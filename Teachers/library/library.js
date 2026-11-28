@@ -1,6 +1,6 @@
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
-let libraryAccess=0;
-import {mountDailyRegister} from './daily-register.js?v=5';
+let libraryAccess=0,windowWillenaSchedulerAccess=0;
+import {mountDailyRegister} from './daily-register.js?v=6-perms';
 import {mountMonthlyRegister} from './monthly-register.js?v=4';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=8';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
@@ -176,7 +176,7 @@ function setupQuickUpload(){
  window.addEventListener('dragend',clear);
 }
 
-async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#bootText').textContent='Read only'}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
+async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;windowWillenaSchedulerAccess=permissions.scheduler||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#libraryReadOnly').hidden=false}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
 function initRegisterTabs(){
@@ -185,7 +185,7 @@ function initRegisterTabs(){
  let expanded=false;try{expanded=localStorage.getItem('willena.library.sidebarExpanded')==='1'}catch{}
  const setExpanded=value=>{expanded=value;shell.classList.toggle('sidebar-expanded',value);toggle.setAttribute('aria-expanded',String(value));toggle.setAttribute('aria-label',value?'Collapse sidebar':'Expand sidebar');try{localStorage.setItem('willena.library.sidebarExpanded',value?'1':'0')}catch{}};
  setExpanded(expanded);toggle.onclick=()=>setExpanded(!expanded);
- dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>S.students});
+ dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>S.students,readOnly:libraryAccess<2});
  const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>S.students,openDay:(date,className)=>switchTab('today',{date,className})});
  async function switchTab(tab,target){
   if(!['today','monthly','raz','makeup'].includes(tab))return;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return;
@@ -203,7 +203,7 @@ function initRegisterTabs(){
  }
  $$('[data-library-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.libraryTab));
  $$('[data-library-section]').forEach(b=>b.onclick=()=>switchTab(b.dataset.librarySection==='register'?lastRegisterTab:b.dataset.librarySection));
- let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly'].includes(sub))lastRegisterTab=sub;if(['today','monthly','raz','makeup'].includes(saved))initial=saved}catch{}
+ let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly'].includes(sub))lastRegisterTab=sub;if(['today','monthly','raz','makeup'].includes(saved))initial=saved;if(initial==='makeup'&&!windowWillenaSchedulerAccess)initial='today'}catch{}
  switchTab(initial);
 }
 

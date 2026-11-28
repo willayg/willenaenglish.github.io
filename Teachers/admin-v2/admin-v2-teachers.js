@@ -63,7 +63,7 @@ function render(){
    };
    item.append(action);
   }
-  else{const protectedLabel=document.createElement('small');protectedLabel.textContent=teacher.is_owner?'Protected account':'Admin account';item.append(protectedLabel)}
+  else{const protectedLabel=document.createElement('small');protectedLabel.textContent=teacher.is_owner?'Protected account':!actorCanEdit?'View only':'Admin account';item.append(protectedLabel)}
   list.append(item);
  }
  if(!items.length)list.textContent=q?'No matching teachers.':activeTab==='archive'?'No archived accounts.':'No active teachers.';

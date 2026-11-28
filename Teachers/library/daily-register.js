@@ -26,7 +26,7 @@ export function classRows(students,records,cls){
  for(const r of records){if(r.class_name===cls&&!out.some(x=>x.student_id===r.student_id))out.push({...r,historical:true})}
  return out.sort((a,b)=>(a.student_name||'').localeCompare(b.student_name||'')||a.student_id.localeCompare(b.student_id));
 }
-export function mountDailyRegister({root,api,getStudents}){
+export function mountDailyRegister({root,api,getStudents,readOnly=false}){
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const d={date:todayKST(),schedule:null,slot:null,records:[],dirty:new Map(),timer:null,saving:null,loading:false,loaded:false,visible:false,manual:false,error:'',request:0,saveFailed:false};
  const dateInput=$('#registerDate'),status=$('#registerStatus'),content=$('#registerContent'),retry=$('#registerSave');
@@ -46,7 +46,7 @@ export function mountDailyRegister({root,api,getStudents}){
  function rowMarkup(r){
   const att=r.attendance||'',jour=r.journal||'',late=att.startsWith('late_'),absent=att==='absent';
   const lateLabel=({late_5:'5분 지각',late_10:'10분 지각',late_15:'15분 지각',late_20:'20분 지각',late_5_10:'5~10분 지각',late_10_15:'10~15분 지각',late_15_plus:'15분 이상 지각'})[att]||'지각';
-  const button=(field,action,label,active,style,title,disabled=false)=>'<button type="button" class="reg-choice '+style+(active?' is-selected':'')+'" data-field="'+field+'" data-action="'+action+'" data-id="'+esc(r.student_id)+'" data-class="'+esc(r.class_name)+'" aria-pressed="'+active+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" '+(disabled?'disabled':'')+'><span data-no-translate lang="ko">'+label+'</span></button>';
+  const button=(field,action,label,active,style,title,disabled=false)=>'<button type="button" class="reg-choice '+style+(active?' is-selected':'')+'" data-field="'+field+'" data-action="'+action+'" data-id="'+esc(r.student_id)+'" data-class="'+esc(r.class_name)+'" aria-pressed="'+active+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" '+((disabled||readOnly)?'disabled':'')+'><span data-no-translate lang="ko">'+label+'</span></button>';
   const clear=(field,disabled)=>button(field,'clear','<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 8a6 6 0 1 1 1 6M4 3v5h5"/></svg>',false,'reg-clear','Clear status',disabled);
   const attendance=button('attendance','present','출석',att==='present','reg-green','Present')+button('attendance','late',lateLabel,late,'reg-amber','Cycle late: 5 → 10 → 15 → 20 minutes')+button('attendance','absent','결석',absent,'reg-red','Absent')+button('attendance','exception','예외',att==='exception','reg-purple','Approved exception')+clear('attendance',!att);
   const journal=button('journal','done','완료',jour==='done','reg-green','Done',absent)+button('journal','in_progress','진행 중',jour==='in_progress','reg-amber','In progress',absent)+button('journal','not_done','미완료',jour==='not_done','reg-red','Not done',absent)+button('journal','book_report','북리포트',jour==='book_report','reg-blue','Book report',absent)+clear('journal',!jour||absent);
@@ -72,6 +72,7 @@ export function mountDailyRegister({root,api,getStudents}){
    html+='<section class="panel register-class"><div class="panel-head"><div><h2 data-no-translate>'+esc(g.cls)+'</h2><p class="muted">'+g.rows.length+' students</p></div><div class="register-bulk"><button type="button" class="secondary" data-all-present="'+esc(g.cls)+'" '+(!g.rows.some(r=>!r.attendance)?'disabled':'')+'>Mark unmarked present</button><button type="button" class="secondary" data-all-done="'+esc(g.cls)+'" '+(!g.rows.some(r=>r.attendance&&r.attendance!=='absent'&&!r.journal)?'disabled':'')+'>Mark journals done</button></div></div><div class="register-progress"><span>Journal completion</span><strong>'+completed+'/'+eligible+'</strong></div><div class="register-track"><div style="width:'+Math.min(100,eligible?completed/eligible*100:0)+'%"></div></div>'+(g.rows.length?'<div class="table-wrap register-table-scroll" data-register-scroll="'+esc(g.cls)+'"><table class="register-table"><thead><tr><th>Student</th><th>Attendance</th><th>Journal</th></tr></thead><tbody>'+g.rows.map(rowMarkup).join('')+'</tbody></table></div>':'<div class="empty">No students in this class.</div>')+'</section>';
   }
   content.innerHTML=html;
+  if(readOnly){$$('[data-all-present],[data-all-done]').forEach(b=>b.disabled=true);}
   const restoreScroll=()=>$$('[data-register-scroll]').forEach(el=>{if(scrollPositions.has(el.dataset.registerScroll))el.scrollLeft=scrollPositions.get(el.dataset.registerScroll)});
   restoreScroll();
   $$('[data-slot]').forEach(el=>el.onclick=()=>{d.manual=true;d.slot=Number(el.dataset.slot);render()});
@@ -91,7 +92,7 @@ export function mountDailyRegister({root,api,getStudents}){
   $$('[data-all-done]').forEach(el=>el.onclick=()=>{for(const r of classRows(getStudents(),d.records,el.dataset.allDone))if(r.attendance&&r.attendance!=='absent'&&!r.journal)patch(r.student_id,r.class_name,{journal:'done'});render();scheduleSave()});
   syncStatus();
  }
- function patch(id,cls,fields){
+ function patch(id,cls,fields){if(readOnly)return;
   const row=d.records.find(r=>r.student_id===id);if(row){Object.assign(row,fields)}else{const s=getStudents().find(x=>x.id===id);if(!s)return;d.records.push({student_id:id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:null,journal:null,...fields})}
   d.dirty.set(id,{...d.dirty.get(id),student_id:id,class_name:cls,...fields});d.error='';d.saveFailed=false;syncStatus();
  }

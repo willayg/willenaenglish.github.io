@@ -270,3 +270,5 @@ dialog:not([open]){display:none!important}
 /* Shared academy makeup workspace. */
 .library-makeup-frame{display:block;width:100%;height:calc(100dvh - 115px);min-height:460px;border:0;background:transparent}
 @media(max-width:760px){.library-makeup-frame{height:calc(100dvh - 155px);min-height:330px}}
+
+.library-readonly-notice{position:fixed;right:14px;bottom:14px;z-index:50;border:1px solid #d5dfe2;border-radius:5px;background:#f3f6f7;color:#65777d;padding:5px 9px;font-size:12px}.library-readonly-notice[hidden]{display:none!important}.library-read-only #upload,.library-read-only #manageAccounts,.library-read-only #quickDrop,.library-read-only #prepare,.library-read-only .register-bulk{display:none!important}.library-read-only .reg-choice:disabled{cursor:default;opacity:.85}
