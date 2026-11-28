@@ -2,3 +2,35 @@
 
 /* Teaching-only calendar; a quiet class-specific palette with narrow accent edges. */
 .block.teaching{left:5px;right:5px;background:var(--class-bg,#e5e9e8);border:1px solid transparent;border-left:4px solid var(--class-accent,#8d9d98);color:#36434a;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:5px 9px;font-weight:650;font-size:13px;z-index:1}.block.teaching small{font-weight:500;font-size:10px;color:#5c676d}.block.teaching span{max-width:100%;white-space:nowrap;text-overflow:ellipsis}.block.makeup{left:5px;right:5px;border-radius:5px;z-index:2;background:#f0e6d5;border-color:#d6bd91;color:#705738}.dot.teaching:before{background:#9ba9a5}.dot.makeup:before{background:#c8ab78}.weekDay .mini.rotationLine{background:transparent;font-weight:700;margin-top:10px;padding:3px 0;border-bottom:1px solid var(--line)}.rotationLine small{display:block;font-weight:500}.weekDay .mini.teachingMini{background:var(--class-bg);border-left:3px solid var(--class-accent);color:#36434a;font-size:10px;padding:4px 5px;margin:3px 0}
+
+/* Compact desktop calendar: the parent sidebar already supplies the page title. */
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",sans-serif;color:#28353b;background:#f7f9f9;font-size:13px;--line:#dfe5e7;--accent:#386c70}
+main{padding:10px 12px;max-width:none}
+.schedulerToolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.schedulerToolbar .tabs{margin:0;padding:0;border:0;gap:3px}
+.schedulerToolbar .tabs button{padding:5px 10px;min-height:30px;font-size:12px;font-weight:600;border-radius:5px;color:#617078}
+.schedulerToolbar .tabs button.active{background:#e5eeed;color:#315e61;border-color:#d4e2e1}
+.toolbarActions{gap:5px}
+.toolbarActions button,.dateToolbar button{font-size:12px;min-height:29px;padding:4px 9px;font-weight:600;border-radius:5px}
+.iconButton{display:inline-grid;place-items:center;padding:0!important;width:29px;min-width:29px;line-height:1;font-size:21px!important}
+.dateToolbar,.dateNav,.calendarStatus{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dateToolbar{justify-content:space-between;padding:8px 0;min-height:44px}
+.dateNav input[type=date]{font-size:13px;font-weight:650;border:0;background:transparent;padding:3px 2px;min-width:128px;width:auto;color:#28353b}
+.weekday{font-size:12px;color:#66757b;padding-left:3px;font-weight:500}
+.rotationPending{background:transparent;color:#8b744d;border:1px solid #e6dac6!important;font-size:11px!important;padding:3px 6px!important;min-height:23px!important}
+.closedLabel{font-size:11px;color:#856225;padding:3px 6px}
+#notice:empty,#calendarEvents:empty{display:none}
+#notice{margin:5px 0}
+.eventLine{margin:0 0 6px}
+.calendarScroll{border-radius:7px}
+.timeGrid{grid-template-columns:47px repeat(4,minmax(112px,1fr));min-width:520px}
+.timeHead{padding:6px 4px;min-height:38px;background:#f1f4f4;color:#35454b;font-size:13px;font-weight:650}
+.timeHead small{font-size:10px;line-height:1.2;color:#728087;margin-top:2px}
+.timeHeadAxis{font-size:10px;font-weight:500;display:grid;place-items:center;color:#6d7c83}
+.timeMark{font-size:10px;color:#78858a;padding:2px 4px;font-variant-numeric:tabular-nums}
+.block.teaching{left:3px;right:3px;border-left-width:3px;border-radius:3px;padding:4px 7px;gap:3px;font-size:13px;font-weight:650;color:#37434a}
+.block.teaching small{font-size:10px;font-weight:500;color:#59666d;font-variant-numeric:tabular-nums}
+.block.makeup{left:3px;right:3px;border-radius:3px}
+.week{gap:4px;min-width:800px}
+.weekDay{padding:6px;border-radius:5px}
+@media(max-width:720px){main{padding:6px}.schedulerToolbar{gap:5px;padding-bottom:5px}.schedulerToolbar .tabs button{padding:5px 7px;font-size:11px}.toolbarActions{gap:3px}.dateToolbar{padding:6px 0}.calendarStatus{margin-left:auto}}
