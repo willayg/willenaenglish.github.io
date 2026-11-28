@@ -2,7 +2,7 @@
 (()=>{
 'use strict';
 const API='/api/native-staff-calendar';
-const CATS={events:'Willena events',staff:'Staff',academic:'Academic',deadline:'Deadlines'};
+const CATS={events:'Willena events',staff:'Staff',academic:'Academic',deadline:'Deadlines',makeup:'보강'};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -105,6 +105,7 @@ function updateRecipientSummary(){
  $('wcRecipientSummary').textContent=state.recipients.size===0?'Nobody will be notified':state.recipients.size+' staff member'+(state.recipients.size===1?'':'s')+' selected';
 }
 function edit(ev=null,date=dayKey(today)){
+ if(ev?.source==='scheduler'){window.open('/Teachers/scheduler/?date='+encodeURIComponent(ev.event_date),'_blank','noopener');return;}
  const dialog=$('wcDialog');if(!dialog||!state.loaded)return;
  state.edit=ev?.id||null;
  $('wcDialogTitle').textContent=ev?'Edit event':'New event';

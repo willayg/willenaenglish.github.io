@@ -83,3 +83,5 @@
 .wc-dialog .wc-immediate-choice{margin-top:12px;background:transparent}
 .wc-dialog .wc-recipient-error{font-size:12px;color:#ad3c59;grid-column:1/-1;margin:0}
 @media(max-width:600px){.wc-dialog{width:calc(100vw - 16px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);margin:auto}.wc-dialog .wc-dialog-body{padding:12px}.wc-dialog .wc-dialog-header{padding:12px}.wc-dialog .wc-recipient-list{grid-template-columns:1fr}.wc-dialog .wc-dialog-actions{padding:0 12px 12px;flex-wrap:wrap}.wc-dialog .wc-recipient-shortcuts .wc-button{flex:1 1 auto}}
+
+.wc-event.makeup{background:#f9e8cd;color:#78541d;border-color:#e8c58e}.wc-dot.makeup{background:#d7a04d}
