@@ -63,6 +63,7 @@ export async function onRequest({request,env,waitUntil}){
   if(!['GET','POST','PATCH','DELETE'].includes(request.method))return respond({error:'Method not allowed'},405);
   if(request.method!=='GET'&&request.headers.get('Origin')!==ORIGIN)return respond({error:'Invalid request origin'},403);
   const staff=await staffToken(request);if(staff.error)return respond(staff,staff.status);
+  const level=await db(staff.token,'rpc/willena_staff_level_v1','POST',{p_feature:'staff_calendar'});if(typeof level!=='number'||level<(request.method==='GET'?1:2))return respond({error:'Calendar permission denied'},403);
   if(request.method==='GET'&&url.searchParams.get('staff')==='1'){
    const staffRows=await db(staff.token,'rpc/willena_calendar_staff_recipients','POST',{});
    return respond({success:true,self_id:staff.id,staff:(staffRows||[]).map(x=>({id:x.id,name:x.display_name}))});

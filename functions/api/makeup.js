@@ -43,6 +43,7 @@ export async function onRequest({request}){try{
  if(!['GET','POST'].includes(request.method))return json({error:'Method not allowed'},405);
  if(request.method==='POST'&&request.headers.get('Origin')!==u.origin)return json({error:'Origin rejected'},403);
  const a=await auth(request);
+ const level=await db(a,'rpc/willena_staff_level_v1','POST',{p_feature:'scheduler'});if(typeof level!=='number'||level<(request.method==='GET'?1:2))fail('Permission denied: scheduler',403);
  if(request.method==='GET'){
   if(action==='list'){const [students,records,teachers]=await Promise.all([roster(a),all(a,TABLE,{select:cols,order:'missed_date.desc,id.asc'}),all(a,'profiles',{select:'id,name,korean_name',role:'in.(teacher,admin)',approved:'eq.true',order:'name.asc,id.asc'})]);return json({students,records,teachers})}
   fail('Unknown action',404);

@@ -1,11 +1,12 @@
 // Restricted teacher account manager. Authorization is enforced server-side.
+import {staffPermissionRpc,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=1';
 const API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/teacher-management-owner-v1';
 const API_KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 let tokenRefresh=null;
 const root=document.getElementById('view-teachers-manager');
 const nav=document.querySelector('[data-view="teachers-manager"]');
 const $=(s,r=root)=>r.querySelector(s);
-let people=[],loaded=false,activeTab='active',actorId=null,actorIsOwner=false;
+let people=[],loaded=false,activeTab='active',actorId=null,actorIsOwner=false,actorCanEdit=false,permissionMatrix=null,managerMode='accounts';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','"':'&quot;'}[c]));
 async function freshToken(){
  if(!tokenRefresh)tokenRefresh=(async()=>{
@@ -37,7 +38,7 @@ function render(){
  root.querySelectorAll('[data-tm-tab]').forEach(button=>{
   const active=button.dataset.tmTab===activeTab;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active));
  });
- $('#tmAddPanel').hidden=activeTab==='archive';
+ $('#tmAddPanel').hidden=activeTab==='archive'||!actorCanEdit;
  const items=people.filter(x=>(activeTab==='active'?x.approved:!x.approved)&&[x.name,x.username,x.email].join(' ').toLowerCase().includes(q));
  const list=$('#tmList');list.replaceChildren();
  for(const teacher of items){
@@ -49,8 +50,8 @@ function render(){
   const status=document.createElement('span');status.className='tm-state '+(teacher.approved?'active':'retired');status.textContent=teacher.approved?'Active':'Retired';
   item.append(details,status);
   if(teacher.is_owner){const badge=document.createElement('span');badge.className='tm-state';badge.textContent='Owner';badge.style.cssText='background:#fff1c6;color:#93660a';item.append(badge)}
-  const edit=document.createElement('button');edit.type='button';edit.className='control';edit.textContent='Edit';edit.onclick=()=>editTeacher(teacher);if(teacher.role==='teacher'||actorIsOwner||String(teacher.id)===String(actorId))item.append(edit);
-  if(teacher.role==='teacher'&&!teacher.is_owner){
+  const edit=document.createElement('button');edit.type='button';edit.className='control';edit.textContent='Edit';edit.onclick=()=>editTeacher(teacher);if(actorCanEdit&&(teacher.role==='teacher'||actorIsOwner||String(teacher.id)===String(actorId)))item.append(edit);
+  if(actorCanEdit&&teacher.role==='teacher'&&!teacher.is_owner){
    const action=document.createElement('button');action.type='button';action.className='control';
    action.textContent=teacher.approved?'Retire':'Reactivate';
    action.onclick=async()=>{
@@ -149,7 +150,7 @@ function editTeacher(teacher){
  dialog.showModal();
 }
 
-async function refresh(){const data=await request('list');people=data.teachers||[];actorId=data.actor_id||null;actorIsOwner=data.actor_is_owner===true;loaded=true;if(createRole){createRole.options[1].disabled=!actorIsOwner;if(!actorIsOwner)createRole.value='teacher'}render();}
+async function refresh(){const data=await request('list');people=data.teachers||[];actorId=data.actor_id||null;actorIsOwner=data.actor_is_owner===true;actorCanEdit=actorIsOwner||(await loadStaffPermissions(true)).staff_management===2;$('#tmPermissionsTab').hidden=!actorIsOwner;loaded=true;if(createRole){createRole.options[1].disabled=!actorIsOwner;if(!actorIsOwner)createRole.value='teacher'}render();}
 export async function checkAccess(){
  if(!root||!nav)return;
  try{await refresh();nav.hidden=false;nav.style.removeProperty('display');}
@@ -157,7 +158,7 @@ export async function checkAccess(){
 }
 export async function open(){
  if(!loaded)await checkAccess();
- if(loaded)await refresh().catch(e=>message(e.message,true));
+ if(loaded){await refresh().catch(e=>message(e.message,true));if(managerMode==='permissions')await openPermissions()}
 }
 $('#tmSearch')?.addEventListener('input',render);
 root.querySelectorAll('[data-tm-tab]').forEach(button=>button.addEventListener('click',()=>{activeTab=button.dataset.tmTab;render()}));
@@ -176,3 +177,27 @@ createForm?.addEventListener('submit',async e=>{
  }catch(err){message(err.message,true)}
  finally{button.disabled=false}
 });
+
+const levels=['No access','View','Edit'];
+async function openPermissions(){
+ if(!actorIsOwner)return;
+ managerMode='permissions';$('#tmAccounts').hidden=true;$('#tmPermissionsPanel').hidden=false;$('#tmPermissionsTab').classList.add('active');$('#tmAccountsTab').classList.remove('active');
+ const area=$('#tmMatrix');area.textContent='Loading permissions…';
+ try{permissionMatrix=await staffPermissionRpc('willena_staff_permissions_matrix_v1');renderPermissions()}catch(e){area.textContent=e.message}
+}
+function renderPermissions(){
+ const area=$('#tmMatrix');area.replaceChildren();const {features,staff}=permissionMatrix;
+ const table=document.createElement('table');table.className='tm-permission-table';
+ const head=table.createTHead().insertRow();const label=document.createElement('th');label.textContent='Feature';head.append(label);
+ for(const person of staff){const th=document.createElement('th');th.textContent=person.name||'Staff';const small=document.createElement('small');small.textContent=person.is_owner?'Owner':person.role==='admin'?'Admin':'Teacher';th.append(small);head.append(th)}
+ const body=table.createTBody();
+ for(const feature of features){const tr=body.insertRow();const title=tr.insertCell();title.textContent=feature.label;
+  for(const person of staff){const td=tr.insertCell(),button=document.createElement('button');button.type='button';button.className='tm-permission-cell';const level=person.levels[feature.key];button.dataset.level=String(level);button.textContent=person.is_owner?'Full access':levels[level];button.disabled=person.is_owner||(feature.key==='staff_management'&&person.role!=='admin');button.title=person.name+' · '+feature.label+(person.is_owner?' · Protected owner':' · Click to change');
+   button.onclick=async()=>{const next=(person.levels[feature.key]+1)%3;if(!confirm(person.name+' — '+feature.label+': '+levels[next]+'?'))return;button.disabled=true;message('Saving permission…');try{await staffPermissionRpc('willena_staff_permission_set_v1',{p_profile:person.id,p_feature:feature.key,p_level:next});person.levels[feature.key]=next;renderPermissions();message('Permission saved. Server access is updated.')}catch(e){message(e.message,true);button.disabled=false}};
+   td.append(button);
+  }
+ }
+ area.append(table);
+}
+$('#tmPermissionsTab')?.addEventListener('click',openPermissions);
+$('#tmAccountsTab')?.addEventListener('click',()=>{managerMode='accounts';$('#tmAccounts').hidden=false;$('#tmPermissionsPanel').hidden=true;$('#tmPermissionsTab').classList.remove('active');$('#tmAccountsTab').classList.add('active')});

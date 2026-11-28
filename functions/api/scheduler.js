@@ -29,6 +29,7 @@ export async function onRequest({request}){try{
  if(!['GET','POST'].includes(request.method))return json({error:'Method not allowed'},405);
  if(request.method==='POST'&&request.headers.get('Origin')!==u.origin)return json({error:'Origin rejected'},403);
  const a=await auth(request);
+ const level=await db(a,'rpc/willena_staff_level_v1','POST',{p_feature:'scheduler'});if(typeof level!=='number'||level<(request.method==='GET'?1:2))fail('Permission denied: scheduler',403);
  if(request.method==='GET'&&action==='list'){
   const [students,library,records,bookings,config]=await Promise.all([roster(a),all(a,'library_session_schedule_v1',{select:'class_name,start_time,duration_minutes,weekdays',order:'start_time.asc,class_name.asc'}),all(a,absences,{select:absenceCols,order:'missed_date.desc,id.asc'}),all(a,sessions,{select:sessionCols,order:'session_date.asc,start_time.asc,id.asc'}),db(a,settings+'?id=eq.1&select=*')]);
   return json({students,library,records,bookings,config:config[0]});

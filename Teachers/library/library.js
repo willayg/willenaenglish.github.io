@@ -1,3 +1,5 @@
+import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
+let libraryAccess=0;
 import {mountDailyRegister} from './daily-register.js?v=5';
 import {mountMonthlyRegister} from './monthly-register.js?v=4';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=8';
@@ -19,6 +21,7 @@ const metric=(l,v)=>'<div class="metric"><span class="muted">'+esc(l)+'</span><s
 function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'+headers.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'}
 function msg(id,text='',bad=false){$(id).textContent=text;$(id).classList.toggle('error',bad)}
 async function api(action,body,month){
+ if(body!==undefined&&libraryAccess<2)throw Error('Library is read-only for your account');
  const headers={};const setToken=()=>{try{const t=localStorage.getItem('sb_access_token');if(t&&t.includes('.'))headers.Authorization='Bearer '+t}catch{}};setToken();
  if(body!==undefined)headers['Content-Type']='application/json';
  const req=async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch('/api/library?'+new URLSearchParams({action,...(month?{month}:{})}),{method:body===undefined?'GET':'POST',credentials:'include',cache:'no-store',headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});const data=await r.json().catch(e=>{if(controller.signal.aborted)throw e;return {error:'Library API unavailable'}});return {r,data}}catch(e){if(controller.signal.aborted)throw Error('Library request timed out. Please retry.');throw e}finally{clearTimeout(timer)}};
@@ -173,7 +176,7 @@ function setupQuickUpload(){
  window.addEventListener('dragend',clear);
 }
 
-async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
+async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#bootText').textContent='Read only'}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
 function initRegisterTabs(){
@@ -185,7 +188,7 @@ function initRegisterTabs(){
  dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>S.students});
  const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>S.students,openDay:(date,className)=>switchTab('today',{date,className})});
  async function switchTab(tab,target){
-  if(!['today','monthly','raz','makeup'].includes(tab))return;
+  if(!['today','monthly','raz','makeup'].includes(tab))return;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return;
   const token=++navigationRequest;
   // Flush unsaved daily changes, but never lock navigation on a view's data fetch.
   if(activeLibraryTab==='today'&&tab!=='today'){

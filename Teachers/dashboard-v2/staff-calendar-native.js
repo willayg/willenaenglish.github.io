@@ -2,6 +2,7 @@
 (()=>{
 'use strict';
 const API='/api/native-staff-calendar';
+let canEdit=false;
 const CATS={events:'Willena events',staff:'Staff',academic:'Academic',deadline:'Deadlines',makeup:'보강'};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -105,6 +106,7 @@ function updateRecipientSummary(){
  $('wcRecipientSummary').textContent=state.recipients.size===0?'Nobody will be notified':state.recipients.size+' staff member'+(state.recipients.size===1?'':'s')+' selected';
 }
 function edit(ev=null,date=dayKey(today)){
+ if(!canEdit&&ev?.source!=='scheduler'){if(ev)notice(ev.title+(ev.notes?' · '+ev.notes:''));return;}
  if(ev?.source==='scheduler'){window.open('/Teachers/scheduler/?date='+encodeURIComponent(ev.event_date),'_blank','noopener');return;}
  const dialog=$('wcDialog');if(!dialog||!state.loaded)return;
  state.edit=ev?.id||null;
@@ -158,5 +160,5 @@ function init(){
  render();
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('view-staff-calendar')?.classList.contains('active'))load()});
 }
-window.WillenaStaffCalendar={open(){init();loadStaff().then(()=>load());window.WillenaPush?.refresh?.()}};
+window.WillenaStaffCalendar={async open(){try{const m=await import('/Teachers/shared/staff-permissions.js?v=1'),p=await m.loadStaffPermissions(true);if((p.staff_calendar||0)<1){notice('Calendar access denied',true);return}canEdit=p.staff_calendar>=2;init();$('wcNew').hidden=!canEdit;loadStaff().then(()=>load());window.WillenaPush?.refresh?.()}catch(e){notice(e.message,true)}}};
 })();

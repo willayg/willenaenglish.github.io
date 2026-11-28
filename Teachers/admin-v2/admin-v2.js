@@ -67,7 +67,7 @@ function activateView(view){
     enquiriesModulePromise.catch(error=>{const target=$('#enqMessage');if(target)target.textContent=error.message});
   }
   if(view==='teachers-manager'){
-    if(!teachersModulePromise)teachersModulePromise=import('./admin-v2-teachers.js?v=20261127-owner2');
+    if(!teachersModulePromise)teachersModulePromise=import('./admin-v2-teachers.js?v=20261129-perms1');
     teachersModulePromise.then(m=>m.open()).catch(e=>{const el=$('#tmMessage');if(el)el.textContent=e.message});
   }
   if(view==='classes')ensureClasses().catch(error=>{$('#classGridV2').innerHTML=`<div class="empty">${esc(error.message)}</div>`});
@@ -176,11 +176,12 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
+ import('/Teachers/shared/staff-permissions.js?v=1').then(async m=>m.hideRestrictedNavigation(await m.loadStaffPermissions())).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
  bindNavigation();bindStudents();bindLevelTestModes();
- import('./admin-v2-teachers.js?v=20261127-owner2').then(m=>m.checkAccess()).catch(e=>console.warn('Teacher Manager access check unavailable',e));$('#adminV2Boot')?.classList.add('hidden');
+ import('./admin-v2-teachers.js?v=20261129-perms1').then(m=>m.checkAccess()).catch(e=>console.warn('Teacher Manager access check unavailable',e));$('#adminV2Boot')?.classList.add('hidden');
  bootAuth();
  // The red unread badge must appear even when Admin V2 opens on Students.
  import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.refreshEnquiryBadge()).catch(e=>console.debug('[Enquiries] Badge unavailable',e));
