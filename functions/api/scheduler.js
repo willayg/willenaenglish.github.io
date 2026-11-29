@@ -22,7 +22,7 @@ const roster=a=>all(a,'profiles',{select:'id,name,korean_name,username,class,app
 
 
 const sessions='willena_makeup_sessions_v1',settings='willena_scheduler_settings_v1',absences='class_makeups_v1';
-const sessionCols='id,session_date,start_time,duration_minutes,teacher,makeup_type,status,content,updated_at';
+const sessionCols='id,session_date,start_time,duration_minutes,teacher,teacher_id,makeup_type,status,content,updated_at';
 const absenceCols='id,student_id,student_name,korean_name,class_name,missed_date,status,makeup_type,absence_reason,notes,session_id,makeup_date,makeup_time';
 export async function onRequest({request}){try{
  const u=new URL(request.url),action=u.searchParams.get('action')||'';
@@ -31,14 +31,14 @@ export async function onRequest({request}){try{
  const a=await auth(request);
  const level=await db(a,'rpc/willena_staff_level_v1','POST',{p_feature:'scheduler'});if(typeof level!=='number'||level<(request.method==='GET'?1:2))fail('Permission denied: scheduler',403);
  if(request.method==='GET'&&action==='list'){
-  const [students,library,records,bookings,config]=await Promise.all([roster(a),all(a,'library_session_schedule_v1',{select:'class_name,start_time,duration_minutes,weekdays',order:'start_time.asc,class_name.asc'}),all(a,absences,{select:absenceCols,order:'missed_date.desc,id.asc'}),all(a,sessions,{select:sessionCols,order:'session_date.asc,start_time.asc,id.asc'}),db(a,settings+'?id=eq.1&select=*')]);
-  return json({students,library,records,bookings,config:config[0]});
+  const [students,library,records,bookings,config,lines,lineClasses,schedulerStaff,staffProfiles,participants]=await Promise.all([roster(a),all(a,'library_session_schedule_v1',{select:'class_name,start_time,duration_minutes,weekdays',order:'start_time.asc,class_name.asc'}),all(a,absences,{select:absenceCols,order:'missed_date.desc,id.asc'}),all(a,sessions,{select:sessionCols,order:'session_date.asc,start_time.asc,id.asc'}),db(a,settings+'?id=eq.1&select=*'),all(a,'willena_teaching_lines_v1',{select:'id,label,position,anchor_teacher_id',order:'position.asc'}),all(a,'willena_teaching_line_classes_v1',{select:'class_name,line_id,teaching_minutes,ai_minutes',order:'class_name.asc'}),all(a,'willena_scheduler_staff_v1',{select:'profile_id,position',order:'position.asc'}),all(a,'profiles',{select:'id,name,role,approved',role:'in.(teacher,admin)',order:'name.asc,id.asc'}),all(a,'willena_scheduler_participants_v1',{select:'session_id,student_id',order:'session_id.asc,student_id.asc'})]);
+  return json({students,library,records,bookings,config:config[0],lines,lineClasses,schedulerStaff,staffProfiles,participants});
  }
  if(request.method!=='POST')fail('Unknown action',404);
  const raw=await request.text();if(raw.length>30000)fail('Request too large',413);let b;try{b=JSON.parse(raw)}catch{fail('Invalid JSON')};if(!b||typeof b!=='object')fail('Invalid request');
  if(action==='book'){
-  if(!dateOk(b.date)||typeof b.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time)||!Number.isInteger(b.duration)||b.duration<5||b.duration>180||!['Ellen','William','Ellia','Neil'].includes(b.teacher)||!['regular','key_points','self_study'].includes(b.type)||!['tentative','confirmed'].includes(b.status)||!Array.isArray(b.absences)||b.absences.length<1||b.absences.length>150||b.absences.some(x=>!uuid.test(x)))fail('Invalid booking');
-  const id=await db(a,'rpc/willena_scheduler_book_v1','POST',{p_date:b.date,p_time:b.time,p_duration:b.duration,p_teacher:b.teacher,p_type:b.type,p_status:b.status,p_content:str(b.content??'',1000),p_absences:b.absences});return json({id});
+  if(!dateOk(b.date)||typeof b.time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time)||!Number.isInteger(b.duration)||b.duration<5||b.duration>180||!uuid.test(b.teacher_id||'')||!['regular','key_points','self_study','word_test','naesin_help','other'].includes(b.type)||!['tentative','confirmed'].includes(b.status)||!Array.isArray(b.absences)||b.absences.length>150||b.absences.some(x=>!uuid.test(x))||!Array.isArray(b.students)||b.students.length>150||b.students.some(x=>!uuid.test(x)))fail('Invalid booking');
+  const id=await db(a,'rpc/willena_scheduler_book_v2','POST',{p_date:b.date,p_time:b.time,p_duration:b.duration,p_teacher:b.teacher_id,p_type:b.type,p_status:b.status,p_content:str(b.content??'',1000),p_absences:b.absences,p_students:b.students});return json({id});
  }
  if(action==='status'){
   if(!uuid.test(b.id||'')||!['confirmed','completed','cancelled'].includes(b.status))fail('Invalid status');
