@@ -1088,3 +1088,9 @@ html[data-vocab-theme="dark"] .wg-status-pill.is-submitted,html[data-vocab-theme
 .df-word-energy-meter::-moz-progress-bar{background:var(--wg-word-fill);border-radius:999px}
 .df-word-energy.is-ready .df-word-energy-meter{--wg-word-fill:#22784d}
 .df-word-energy-hint{margin:0;font-size:.8rem;font-weight:600}
+
+/* Optional second layer of feedback for a first, not-yet-correct answer. */
+.writing-genius .sp-reveal-example{min-height:44px;max-width:100%;font-size:.83rem}
+.writing-genius .sp-reveal-example[hidden],
+.writing-genius #spSuggestion[hidden],
+.writing-genius #spMasteryNote[hidden]{display:none!important}

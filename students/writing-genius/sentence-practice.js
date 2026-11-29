@@ -25,7 +25,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  const state={student:null,books:[],units:[],session:null,recent:[],today:null,bookReq:0,
   queue:Promise.resolve(),timer:null,loading:false,active:false,screen:'picker',catalogError:false,
   rewards:new Map(),rewardInflight:new Set(),renderer:null,hydrating:false,quota:null,
-  previewReq:0,previewKey:'',previewCount:null,homework:null};
+  previewReq:0,previewKey:'',previewCount:null,homework:null,revealExample:false};
  const answerInput=()=>state.renderer?.host?.querySelector('[data-write]')||null;
  const answerValue=()=>answerInput()?.value||'';
  function showQuota(quota){
@@ -124,40 +124,76 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  }
  const gradeTitle=grade=>grade==='correct'?'정확해요! · 4점':
   grade==='almost'?'거의 맞았어요! · 2점':'다시 살펴봐요 · 0점';
+ function firstRetryHint(result){
+  // Only curated Korean prompts: an AI explanation can itself contain a full example.
+  const note=String(result.explanation_ko||'');
+  const hints=[
+   [/대문자/,'문장 첫 글자를 대문자로 써 보세요.'],
+   [/마침표|물음표|문장 부호/,'문장 끝에 알맞은 문장 부호를 넣어 보세요.'],
+   [/어순|단어 순서/,'영어 단어의 순서를 다시 확인해 보세요.'],
+   [/과거\s*진행|was\/were/,'과거에 하고 있던 일이면 was 또는 were 뒤에 -ing를 써 보세요.'],
+   [/과거형|현재형|시제/,'언제 일어났는지 생각하고 동사의 형태를 확인해 보세요.'],
+   [/복수형|단수형|단수와 복수/,'하나인지 여러 개인지 보고 단어의 형태를 확인해 보세요.'],
+   [/주어.*동사|동사.*주어/,'주어와 동사의 형태가 서로 맞는지 확인해 보세요.'],
+   [/동사/,'동사가 빠지지 않았는지 확인해 보세요.'],
+   [/주어/,'누가 하는 일인지 영어 문장에 들어 있는지 확인해 보세요.'],
+   [/철자|스펠링/,'영어 단어의 철자를 한 번 확인해 보세요.']
+  ];
+  return hints.find(([pattern])=>pattern.test(note))?.[1]||
+   '한국어 문장을 읽고 빠진 뜻이 없는지 확인해 보세요.';
+ }
  function displayGrade(card,resp){
   const result=resp.feedback;
-  if(result)state.renderer?.showFeedback({
-   correct:result.grade==='correct',
+  const correct=result?.grade==='correct';
+  const attempts=Number(resp.attempts||0);
+  const firstRetry=!!result&&!correct&&attempts<2;
+  const showExample=!!result&&(!firstRetry||state.revealExample);
+  if(showExample)state.renderer?.showFeedback({
+   correct,
    message:result.explanation_ko||'한 번 더 확인해 보세요.'
   });
+  else{
+   // The shared renderer otherwise echoes the same feedback above this card.
+   const rendererFeedback=state.renderer?.host?.querySelector('[data-feedback]');
+   rendererFeedback?.classList.remove('show');
+   rendererFeedback?.replaceChildren();
+  }
   $('spFeedback').hidden=!result;
-  $('spCompare').hidden=!result;
-  const correct=result?.grade==='correct';
-  const exhausted=Number(resp.attempts||0)>=10;
+  $('spCompare').hidden=!showExample;
+  const reveal=$('spRevealExample');
+  reveal.hidden=!firstRetry;
+  reveal.setAttribute('aria-expanded',String(firstRetry&&showExample));
+  txt('spRevealExample',showExample?'예문 숨기기':'교재 예문 보기');
+  const exhausted=attempts>=10;
   const typed=answerValue().trim();
   const wasChecked=typed===String(result?.checked_text||'').trim();
   $('spCompareBtn').hidden=correct||exhausted;
   $('spCompareBtn').disabled=!typed||wasChecked;
-  // Show both choices close to feedback, before the model answer.
   $('spNextActions').hidden=!result;
   $('spRetryBtn').hidden=!result||correct||exhausted;
   $('spNextBtn').hidden=!result;
   const isLast=state.session.current_index===state.session.questions.length-1;
   txt('spNextBtn',isLast?'완료':'다음');
-  if(!result){txt('spCompareBtn','AI Willi 확인하기');txt('spMasteryNote','');return}
-  txt('spCompareBtn','다시 확인하기 ('+(resp.attempts||1)+'/10)');
-  $('spGrade').textContent=gradeTitle(result.grade);
+  txt('spModel',showExample?card.model:'');
+  txt('spComparisonNote',showExample?(card.help||'교재 예문은 다른 올바른 표현 중 하나일 수 있어요.'):'');
+  txt('spGradeNote',result?(showExample?(result.explanation_ko||''):firstRetryHint(result)):'');
+  txt('spSuggestion',showExample&&result.suggestion?'추천 표현: '+result.suggestion:'');
+  $('spSuggestion').hidden=!showExample||!result?.suggestion;
+  $('spMasteryNote').hidden=!showExample;
+  if(!result){
+   txt('spCompareBtn','AI Willi 확인하기');txt('spMasteryNote','');txt('spGrade','');return
+  }
+  txt('spCompareBtn','다시 확인하기 ('+(attempts||1)+'/10)');
+  txt('spGrade',gradeTitle(result.grade));
   $('spFeedback').dataset.grade=result.grade;
-  txt('spGradeNote',result.explanation_ko||'');
-  txt('spSuggestion',result.suggestion?'추천 표현: '+result.suggestion:'');
-  refreshMasteryNote();
-  txt('spModel',card.model);
-  txt('spComparisonNote',card.help||'교재 예문은 다른 올바른 표현 중 하나일 수 있어요.');
+  if(showExample)refreshMasteryNote();
+  else txt('spMasteryNote','');
  }
  function showRound(){
   const s=state.session;if(!s)return;
   if(s.status==='completed'||s.current_index>=s.questions.length){showDone();return}
   setScreen('round');
+  state.revealExample=false;
   const i=s.current_index,card=s.questions[i],resp=current();
   txt('spModeLabel',state.sessionContext?.isHomework?'숙제 · 문장 만들기':'문장 만들기');
   txt('spQuestionCount',(i+1)+' / '+s.questions.length);
@@ -573,7 +609,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
    },120));
    if(!saved)notify('확인 결과는 저장됐지만 임시 저장을 다시 시도해야 해요.',true);
    else if(result.feedback.grade!=='correct'){
-    notify('다시 써 보거나 다음 문장으로 넘어갈 수 있어요. ('+resp.attempts+'/10)');
+    if(resp.attempts>1)notify('다시 써 보거나 다음 문장으로 넘어갈 수 있어요. ('+resp.attempts+'/10)');
    }else if(result.cached){
     notify('✓ 교재 문장 또는 저장된 정답에서 바로 확인했어요.');
    }else notify('✓ AI Willi가 정답으로 인정했어요.');
@@ -657,6 +693,13 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  });
  $('spBack').addEventListener('click',()=>{void goBack()});
  $('spCompareBtn').addEventListener('click',()=>{void grade()});
+ $('spRevealExample').addEventListener('click',()=>{
+  if(state.screen!=='round'||state.loading)return;
+  const response=current();
+  if(!response?.feedback||response.feedback.grade==='correct'||Number(response.attempts||0)>=2)return;
+  state.revealExample=!state.revealExample;
+  displayGrade(state.session.questions[state.session.current_index],response);
+ });
  $('spRetryBtn').addEventListener('click',()=>{
   if(state.loading||state.screen!=='round')return;
   const response=current();

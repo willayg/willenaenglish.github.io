@@ -5,7 +5,7 @@ import {studentIdentity,signedInProfile} from '/students/sentence-genius/content
 import {createDiaryFlow} from './diary-flow.js?v=20261128-word-energy1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261023-speaking-ai1';
 import {installWillenaKeyboard,hideWillenaKeyboard} from '/students/shared/willena-keyboard.js?v=20261127-final-fast2';
-import {createSentencePractice} from './sentence-practice.js?v=20261104-unit-tab-label1';
+import {createSentencePractice} from './sentence-practice.js?v=20261129-first-hint1';
 const API_BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const NAV='willenaWritingGeniusNav';
