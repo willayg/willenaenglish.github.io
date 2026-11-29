@@ -1,3 +1,4 @@
+import {bindStaffStaticPrefetch} from '/Teachers/shared/staff-static-prefetch.js?v=1';
 import { loadStudentRoster, replaceStudentRoster } from '/Teachers/shared/student-roster.js?v=20260917-p21';
 import { ensureAuthRefresh, ensureTeacherSession } from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 
@@ -183,6 +184,7 @@ async function bootAuth(){
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
  adminPrefsKey='willena.admin.preferences.v1:'+session.user_id;
+ if(!window.__adminStaticPrefetch){window.__adminStaticPrefetch=true;bindStaffStaticPrefetch($('#adminLayout'),button=>({classes:'/Teachers/admin-v2/admin-v2-classes.js?v=1.18-permissions','level-tests':'/Teachers/admin/admin-level-tests.js?v=20261129-permissions',admissions:'/Teachers/admin-v2/admissions.js?v=20261129-perms2'}[button.dataset.view]||((button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null)));}
  import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);opsNav?.setAccess(p.scheduler||0);if(!new URLSearchParams(location.search).has('view')&&$('#view-students')?.classList.contains('active')&&readPrefs().view==='classes'&&(p.class_setup||0)>0)activateView('classes')}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }

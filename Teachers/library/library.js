@@ -1,3 +1,4 @@
+import {bindStaffStaticPrefetch} from '/Teachers/shared/staff-static-prefetch.js?v=1';
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
 let libraryAccess=0,windowWillenaSchedulerAccess=0;
 import {mountDailyRegister} from './daily-register.js?v=20261129-perf2';
@@ -231,6 +232,7 @@ function initRegisterTabs(){
   return true;
  }
  opsNav=mountOperationsNav({frame:$('#libraryMakeupFrame'),layout:shell,expandSidebar:()=>setExpanded(true),open:()=>switchTab('makeup')});opsNav.setAccess(windowWillenaSchedulerAccess);
+ if(windowWillenaSchedulerAccess>0)bindStaffStaticPrefetch(shell,button=>(button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null);
  $$('[data-library-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.libraryTab));
  $$('[data-library-section]').forEach(b=>b.onclick=()=>switchTab(b.dataset.librarySection==='register'?lastRegisterTab:b.dataset.librarySection));
  let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly'].includes(sub))lastRegisterTab=sub;if(['today','monthly','raz','makeup'].includes(saved))initial=saved;if(initial==='makeup'&&!windowWillenaSchedulerAccess)initial='today'}catch{}
