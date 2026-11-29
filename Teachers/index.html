@@ -904,10 +904,32 @@ const assignmentModeLabels={quiz:'Quiz',spelling_coach:'Spelling Coach',spelling
 function homeworkRoute(action,params={}){return `${FN('homework_api')}?${new URLSearchParams({action,...params})}`}
 function currentHomework(a){return a.active!==false&&!a.ended_at&&!['ended','cancelled','completed','expired'].includes(String(a.status||'').toLowerCase())}
 function homeworkForStudent(a,id){const meta=a.list_meta||{};const ids=Array.isArray(meta.target_student_ids)?meta.target_student_ids:(Array.isArray(meta.target_students)?meta.target_students.map(s=>s.id||s.student_id):[]);return !ids.length||ids.map(String).includes(String(id))}
+function isRosterGrammarBookAssignment(assignment){return String(assignment.source_type||'').toLowerCase()==='grammar_books'}
+async function loadRosterGrammarBookProgress(items,request){
+  if(!items.length)return;
+  try{
+    const rows=await ccRpc('teacher_grammar_book_homework_progress_v1');
+    if(request!==rosterAssignments.request)return;
+    if(!Array.isArray(rows))throw Error('Verified grammar progress unavailable');
+    const byAssignment=new Map(rows.map(row=>[String(row.id),row]));
+    for(const item of items)item.progress=byAssignment.get(String(item.assignment.id))||null;
+  }catch(e){
+    if(request!==rosterAssignments.request)return;
+    for(const item of items)item.error=e.message;
+  }
+}
 function homeworkStudentProgress(item,id){
   const a=item.assignment,p=item.progress;
   if(item.error)return {unknown:true,error:item.error};
   if(!p)return {unknown:true};
+  if(isRosterGrammarBookAssignment(a)){
+    const row=Array.isArray(p.student_rows)?p.student_rows.find(s=>String(s.student_id)===String(id)):null;
+    if(!row||row.done==null||row.total==null)return {unknown:true};
+    const done=Number(row.done),total=Number(row.total);
+    if(!Number.isInteger(done)||!Number.isInteger(total)||done<0||total<=0||done>total)return {unknown:true};
+    const complete=done===total;
+    return {percent:Math.round(100*done/total),complete,started:done>0,done,total,sections:[],detail:done+'/'+total+' questions credited'};
+  }
   const creativeSource=String(a.list_meta?.creative_type||a.list_meta?.source_type||'').toLowerCase();
   if(['writing_genius','puzzles'].includes(creativeSource)){
     const row=(p.students||[]).find(s=>String(s.id)===String(id));
@@ -974,13 +996,17 @@ async function loadRosterAssignments(className){
     rosterAssignments.items=assignments.map(assignment=>({assignment,progress:null,error:''}));
     rosterAssignments.history=(data.assignments||[]).filter(a=>String(a.class||'')===className&&!currentHomework(a));
     renderStudents();
+    // Grammar Books uses assignment-specific mastery credits, not legacy game sessions.
+    const grammarItems=rosterAssignments.items.filter(item=>isRosterGrammarBookAssignment(item.assignment));
+    const otherItems=rosterAssignments.items.filter(item=>!isRosterGrammarBookAssignment(item.assignment));
+    const grammarTask=loadRosterGrammarBookProgress(grammarItems,request);
     let cursor=0;
-    await Promise.all(Array.from({length:Math.min(4,assignments.length)},async()=>{
-      while(cursor<assignments.length){const index=cursor++,item=rosterAssignments.items[index];
+    await Promise.all([grammarTask,...Array.from({length:Math.min(4,otherItems.length)},async()=>{
+      while(cursor<otherItems.length){const item=otherItems[cursor++];
         if(request!==rosterAssignments.request)return;
         try{const action=['writing_genius','puzzles'].includes(String(item.assignment.list_meta?.creative_type||item.assignment.list_meta?.source_type||''))?'creative_assignment_progress':'assignment_progress';const progress=await api(homeworkRoute(action,{assignment_id:item.assignment.id,class:className}));if(request!==rosterAssignments.request)return;item.progress=progress}catch(e){if(request!==rosterAssignments.request)return;item.error=e.message}
       }
-    }));
+    })]);
     // Merge Sentence Genius homework into the canonical student roster view.
     try{
       const extra=await window.SentenceGeniusTeacher?.rosterHomework?.(className);
