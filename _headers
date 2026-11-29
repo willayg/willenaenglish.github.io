@@ -7,9 +7,15 @@
 /Teachers/index.html
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 
-# Teacher dashboard v2 changes frequently during active development.
-# Do not let Cloudflare/browser keep an old shell that points at stale assets.
+# Keep the shell current; allow browser storage of static dashboard assets
+# with mandatory revalidation (no stale JavaScript after a deployment).
 /Teachers/dashboard-v2/*
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/dashboard-v2/
+  Cache-Control: no-store, no-cache, must-revalidate, max-age=0
+
+/Teachers/dashboard-v2/index.html
   Cache-Control: no-store, no-cache, must-revalidate, max-age=0
 
 # Cloudflare Pages custom headers
@@ -43,3 +49,28 @@
 # HTML files - allow caching but revalidate
 /*.html
   Cache-Control: public, max-age=3600, must-revalidate
+
+# Staff app static assets only. API responses and authenticated data remain no-store.
+/Teachers/library/library.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/library/daily-register.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/library/monthly-register.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/library/library.css
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/admin-v2/admin-v2.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/admin-v2/admin-v2-classes.js
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/admin-v2/admin-v2.css
+  Cache-Control: no-cache, must-revalidate, max-age=0
+
+/Teachers/icons/*
+  Cache-Control: public, max-age=86400, must-revalidate

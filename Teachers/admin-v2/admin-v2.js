@@ -11,6 +11,9 @@ let classesModulePromise=null;
 let levelTestsPromise=null;
 let enquiriesModulePromise=null;
 let teachersModulePromise=null;
+let adminPrefsKey='',restoredFilters=false;
+function readPrefs(){try{return adminPrefsKey?JSON.parse(localStorage.getItem(adminPrefsKey)||'{}'):{} }catch{return {}}}
+function savePrefs(patch){if(!adminPrefsKey)return;try{localStorage.setItem(adminPrefsKey,JSON.stringify({...readPrefs(),...patch}))}catch{}}
 
 function loginUrl(){return `/Teachers/login.html?redirect=${encodeURIComponent(location.pathname+location.search)}`}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -56,6 +59,7 @@ async function ensureLevelTests(){
 }
 function activateView(view){
   setView(view);opsNav?.setActive(view==='makeup');
+  if(['students','classes'].includes(view))savePrefs({view});
   if(view==='monthly-reports'){const frame=$('#adminMonthlyReportsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);}
   if(view!=='enquiries')import('./admin-v2-enquiries.js?v=20261129-perf4').then(m=>m.closeEnquiriesDrawer()).catch(()=>{});
 
@@ -80,7 +84,7 @@ function bindNavigation(){
   const layout=$('#adminLayout'),toggle=$('#railCollapseToggle');toggle?.addEventListener('click',()=>{const expanded=layout.classList.toggle('sidebar-expanded');toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'Collapse sidebar':'Expand sidebar')})
 }
 function buildFilters(){
-  const classFilter=$('#classFilter'),gradeFilter=$('#gradeFilter');const currentClass=classFilter.value,currentGrade=gradeFilter.value;
+  const classFilter=$('#classFilter'),gradeFilter=$('#gradeFilter');const prefs=!restoredFilters?readPrefs():{};const currentClass=classFilter.value||prefs.className||'',currentGrade=gradeFilter.value||prefs.grade||'';if(state.students.length)restoredFilters=true;
   const cls=classes(),grades=[...new Set(state.students.map(s=>s.grade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   classFilter.innerHTML='<option value="">All classes</option><option value="__none__">No class</option>'+cls.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
   gradeFilter.innerHTML='<option value="">All grades</option>'+grades.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
@@ -154,7 +158,7 @@ function bindLevelTestModes(){
 }
 
 function bindStudents(){
-  $('#studentSearch').addEventListener('input',applyFilters);$('#classFilter').addEventListener('change',applyFilters);$('#gradeFilter').addEventListener('change',applyFilters);$('#studentRefresh').addEventListener('click',()=>loadStudents(true));$('#addStudent').addEventListener('click',openAdd);$('#closeStudentDrawer').addEventListener('click',closeStudent);$('#studentDrawerBg').addEventListener('click',e=>{if(e.target===$('#studentDrawerBg'))closeStudent()});$('#closeAddStudentDrawer').addEventListener('click',closeAdd);$('#cancelAddStudent').addEventListener('click',closeAdd);$('#addStudentDrawerBg').addEventListener('click',e=>{if(e.target===$('#addStudentDrawerBg'))closeAdd()});$('#addStudentForm').addEventListener('submit',createStudentFromDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeStudent();closeAdd()}})
+  $('#studentSearch').addEventListener('input',applyFilters);$('#classFilter').addEventListener('change',()=>{savePrefs({className:$('#classFilter').value});applyFilters()});$('#gradeFilter').addEventListener('change',()=>{savePrefs({grade:$('#gradeFilter').value});applyFilters()});$('#studentRefresh').addEventListener('click',()=>loadStudents(true));$('#addStudent').addEventListener('click',openAdd);$('#closeStudentDrawer').addEventListener('click',closeStudent);$('#studentDrawerBg').addEventListener('click',e=>{if(e.target===$('#studentDrawerBg'))closeStudent()});$('#closeAddStudentDrawer').addEventListener('click',closeAdd);$('#cancelAddStudent').addEventListener('click',closeAdd);$('#addStudentDrawerBg').addEventListener('click',e=>{if(e.target===$('#addStudentDrawerBg'))closeAdd()});$('#addStudentForm').addEventListener('submit',createStudentFromDrawer);document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();closeStudent();closeAdd()}})
 }
 window.addEventListener('willena-student-enrolled',()=>loadStudents(true));
 function showAuthRetry(message){
@@ -178,7 +182,8 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
- import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);opsNav?.setAccess(p.scheduler||0)}).catch(e=>console.warn('Permission navigation unavailable',e));
+ adminPrefsKey='willena.admin.preferences.v1:'+session.user_id;
+ import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);opsNav?.setAccess(p.scheduler||0);if(!new URLSearchParams(location.search).has('view')&&$('#view-students')?.classList.contains('active')&&readPrefs().view==='classes'&&(p.class_setup||0)>0)activateView('classes')}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
