@@ -178,6 +178,7 @@ function setupQuickUpload(){
 
 async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;windowWillenaSchedulerAccess=permissions.scheduler||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#libraryReadOnly').hidden=false}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
+import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=1';
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
 function initRegisterTabs(){
  if(dailyRegister)return;
@@ -185,26 +186,29 @@ function initRegisterTabs(){
  let expanded=false;try{expanded=localStorage.getItem('willena.library.sidebarExpanded')==='1'}catch{}
  const setExpanded=value=>{expanded=value;shell.classList.toggle('sidebar-expanded',value);toggle.setAttribute('aria-expanded',String(value));toggle.setAttribute('aria-label',value?'Collapse sidebar':'Expand sidebar');try{localStorage.setItem('willena.library.sidebarExpanded',value?'1':'0')}catch{}};
  setExpanded(expanded);toggle.onclick=()=>setExpanded(!expanded);
+ let opsNav=null;
  dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>S.students,readOnly:libraryAccess<2});
  const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>S.students,openDay:(date,className)=>switchTab('today',{date,className})});
  async function switchTab(tab,target){
-  if(!['today','monthly','raz','makeup'].includes(tab))return;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return;
+  if(!['today','monthly','raz','makeup'].includes(tab))return false;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return false;
   const token=++navigationRequest;
   // Flush unsaved daily changes, but never lock navigation on a view's data fetch.
   if(activeLibraryTab==='today'&&tab!=='today'){
-   const safe=await dailyRegister.hide();if(!safe||token!==navigationRequest)return;
+   const safe=await dailyRegister.hide();if(!safe||token!==navigationRequest)return false;
   }
   activeLibraryTab=tab;const registerTab=['today','monthly'].includes(tab);if(registerTab)lastRegisterTab=tab;$('#libraryTimeView').hidden=!registerTab;$('#todayView').hidden=tab!=='today';$('#monthlyView').hidden=tab!=='monthly';$('#razView').hidden=tab!=='raz';$('#makeupView').hidden=tab!=='makeup';
-  if(tab==='makeup'){const frame=$('#libraryMakeupFrame');if(!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);else frame.contentWindow?.postMessage({type:'willena:makeup:activate'},location.origin)}
+  opsNav?.setActive(tab==='makeup');
   $$('[data-library-section]').forEach(b=>{const active=b.dataset.librarySection===(registerTab?'register':tab);b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
   $$('[data-library-tab]').forEach(b=>{const active=b.dataset.libraryTab===lastRegisterTab;b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
   try{localStorage.setItem('willena.library.tab',tab);localStorage.setItem('willena.library.registerTab',lastRegisterTab)}catch{}
   try{if(tab==='today')await dailyRegister.show(target);if(tab==='monthly')await monthlyRegister.show()}catch(e){console.error('Library view could not load',e);if(token===navigationRequest){const id=tab==='today'?'#registerStatus':tab==='monthly'?'#registerMonthStatus':'#status';msg(id,e.message||'Could not load the register.',true)}}
+  return true;
  }
+ opsNav=mountOperationsNav({frame:$('#libraryMakeupFrame'),layout:shell,expandSidebar:()=>setExpanded(true),open:()=>switchTab('makeup')});opsNav.setAccess(windowWillenaSchedulerAccess);
  $$('[data-library-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.libraryTab));
  $$('[data-library-section]').forEach(b=>b.onclick=()=>switchTab(b.dataset.librarySection==='register'?lastRegisterTab:b.dataset.librarySection));
  let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly'].includes(sub))lastRegisterTab=sub;if(['today','monthly','raz','makeup'].includes(saved))initial=saved;if(initial==='makeup'&&!windowWillenaSchedulerAccess)initial='today'}catch{}
- switchTab(initial);
+ if(initial==='makeup')opsNav.openLast();else switchTab(initial);
 }
 
 initLibraryLanguage();$('#confirmImport').onclick=saveImport;$('#manageAccounts').onclick=openAccountList;$('#accountSearch').oninput=renderAccountList;$('#accountSource').onchange=renderAccountList;$('#retry').onclick=boot;$('#month').onchange=()=>{if(!$('#month').value)return;S.month=$('#month').value;load().catch(()=>{})};$('#class').onchange=renderResults;$('#search').oninput=renderResults;setupQuickUpload();$('#prepare').onclick=openAwards;$('#confirmAwards').onclick=saveAwards;$('#awardHistory').onclick=openAwardHistory;$('#goldPDF').onclick=()=>certificatePrint('Gold');$('#silverPDF').onclick=()=>certificatePrint('Silver');$$('[data-close]').forEach(b=>b.onclick=()=>{if(!S.busy&&!S.parsing)$('#'+b.dataset.close).close()});['importDialog','awardDialog','accountDialog','historyDialog'].forEach(id=>$('#'+id).addEventListener('cancel',e=>{if(S.busy||S.parsing)e.preventDefault()}));boot();

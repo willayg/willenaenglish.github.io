@@ -3,7 +3,9 @@ import { ensureAuthRefresh, ensureTeacherSession } from '/Teachers/auth-refresh.
 
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=1';
 const ADMIN='/.netlify/functions/teacher_admin';
+let opsNav=null;
 const state={students:[],filtered:[],selected:null};
 let classesModulePromise=null;
 let levelTestsPromise=null;
@@ -53,8 +55,7 @@ async function ensureLevelTests(){
   return levelTestsPromise;
 }
 function activateView(view){
-  setView(view);
-  if(view==='makeup'){const frame=$('#adminMakeupFrame');if(frame){if(!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);else frame.contentWindow?.postMessage({type:'willena:makeup:activate'},location.origin)}}
+  setView(view);opsNav?.setActive(view==='makeup');
   if(view==='monthly-reports'){const frame=$('#adminMonthlyReportsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);}
   if(view!=='enquiries')import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.closeEnquiriesDrawer()).catch(()=>{});
 
@@ -74,6 +75,7 @@ function activateView(view){
   if(view==='level-tests')ensureLevelTests().catch(error=>{$('#levelTestRows').innerHTML=`<tr><td colspan="5" class="empty">${esc(error.message)}</td></tr>`});
 }
 function bindNavigation(){
+  opsNav=mountOperationsNav({frame:$('#adminMakeupFrame'),layout:$('#adminLayout'),expandSidebar:()=>{if(!$('#adminLayout').classList.contains('sidebar-expanded'))$('#railCollapseToggle')?.click()},open:()=>{activateView('makeup');return true}});
   $$('[data-view]').forEach(button=>button.addEventListener('click',()=>activateView(button.dataset.view)));
   const layout=$('#adminLayout'),toggle=$('#railCollapseToggle');toggle?.addEventListener('click',()=>{const expanded=layout.classList.toggle('sidebar-expanded');toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?'Collapse sidebar':'Expand sidebar')})
 }
@@ -176,7 +178,7 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
- import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p)}).catch(e=>console.warn('Permission navigation unavailable',e));
+ import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);opsNav?.setAccess(p.scheduler||0)}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
