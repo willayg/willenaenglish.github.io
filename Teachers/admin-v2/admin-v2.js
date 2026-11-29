@@ -132,9 +132,9 @@ async function createStudentFromDrawer(event){
 }
 
 async function loadStudents(force=false){
-  if(force){$('#studentStatus').textContent='Refreshing…';$('#studentList').innerHTML='<div class="empty">Refreshing students…</div>'}
+  if(force){$('#studentStatus').textContent='Refreshing…';if(!state.students.length)$('#studentList').innerHTML='<div class="empty">Refreshing students…</div>'}
   try{const roster=await loadStudentRoster({force,repairSession:true,onRefresh:fresh=>{state.students=fresh.students||[];buildFilters();applyFilters();populateAddClass()}});state.students=roster.students||[];buildFilters();applyFilters();populateAddClass()}
-  catch(error){console.error('[Admin V2] roster/authorization failed',error);const code=Number(error.status);if(code===401||code===403){const session=await ensureTeacherSession();if(session?.temporary){showAuthRetry('Connection interrupted. Your login is still saved.');return}if(!session?.success){location.replace(loginUrl());return}if(code===403){location.replace('/Teachers/');return}showAuthRetry('Could not load admin records. Your teacher login is still active.');return}$('#studentStatus').textContent='Could not load students';$('#studentList').innerHTML=`<div class="empty">${esc(error.message)}</div>`}
+  catch(error){console.error('[Admin V2] roster/authorization failed',error);const code=Number(error.status);if(code===401||code===403){const session=await ensureTeacherSession();if(session?.temporary){showAuthRetry('Connection interrupted. Your login is still saved.');return}if(!session?.success){location.replace(loginUrl());return}if(code===403){location.replace('/Teachers/');return}showAuthRetry('Could not load admin records. Your teacher login is still active.');return}if(state.students.length){$('#studentStatus').textContent='Refresh failed — showing last loaded records. Use Refresh to retry.';return}$('#studentStatus').textContent='Could not load students';$('#studentList').innerHTML=`<div class="empty">${esc(error.message)}</div>`}
 }
 function bindLevelTestModes(){
   const tabs=$('[data-level-test-mode]');

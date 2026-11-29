@@ -28,7 +28,7 @@ export function classRows(students,records,cls){
 }
 export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promise.resolve(),readOnly=false}){
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
- const d={date:todayKST(),schedule:null,slot:null,records:[],dirty:new Map(),timer:null,saving:null,loading:false,loaded:false,visible:false,manual:false,error:'',request:0,saveFailed:false};
+ const d={date:todayKST(),schedule:null,slot:null,records:[],dirty:new Map(),timer:null,saving:null,loading:false,loaded:false,visible:false,manual:false,error:'',request:0,saveFailed:false,stale:false};
  const dateInput=$('#registerDate'),status=$('#registerStatus'),content=$('#registerContent'),retry=$('#registerSave');
  const localMinute=()=>timeMinutes(kstNow().slice(11,16));
  const slots=()=>slotsFor(d.schedule||[],d.date);
@@ -39,7 +39,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   retry.hidden=!hasPending()&&!d.saveFailed;retry.disabled=!!d.saving||d.loading;
   retry.textContent=d.saveFailed?'Retry save':'Save changes';
   status.classList.toggle('error',!!d.error);
-  status.textContent=d.error||(d.loading?'Loading register…':d.saving?'Saving register…':dirtyCount()?'Unsaved changes':d.loaded?'All changes saved':'');
+  status.textContent=d.error||(d.loading?(d.loaded?'Updating register…':'Loading register…'):d.saving?'Saving register…':dirtyCount()?'Unsaved changes':d.loaded?'All changes saved':'');
   dateInput.disabled=d.loading;
  }
  function setError(e){d.error=e?.message||String(e);syncStatus()}
@@ -56,7 +56,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   const scrollPositions=new Map($$('[data-register-scroll]').map(el=>[el.dataset.registerScroll,el.scrollLeft]));
   const list=slots(),slot=activeSlot();dateInput.value=d.date;dateInput.max=todayKST();
   $('#registerPrev').disabled=d.loading;$('#registerToday').disabled=d.loading;$('#registerNext').disabled=d.loading||d.date>=todayKST();
-  if(d.loading){content.innerHTML='<div class="empty">Loading register…</div>';syncStatus();return}
+  if(d.loading&&!d.loaded){content.innerHTML='<div class="empty">Loading register…</div>';syncStatus();return}
   if(!d.loaded){content.innerHTML='<div class="empty">Could not load the register.</div><button class="secondary" id="registerReload">Reload register</button>';$('#registerReload').onclick=()=>loadDate(d.date);syncStatus();return}
   if(!list.length){content.innerHTML='<section class="panel register-weekend"><h2>No scheduled Library Time</h2><p class="muted">Choose a school day to view the register.</p><button class="secondary" id="previousSchoolDay">Previous school day</button></section>';$('#previousSchoolDay').onclick=()=>changeDate(previousSchoolDay(d.date,d.schedule));syncStatus();return}
   const current=d.date===todayKST()?list.find(s=>localMinute()>=s.start&&localMinute()<s.end):null;
@@ -72,7 +72,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
    html+='<section class="panel register-class"><div class="panel-head"><div><h2 data-no-translate>'+esc(g.cls)+'</h2><p class="muted">'+g.rows.length+' students</p></div><div class="register-bulk"><button type="button" class="secondary" data-all-present="'+esc(g.cls)+'" '+(!g.rows.some(r=>!r.attendance)?'disabled':'')+'>Mark unmarked present</button><button type="button" class="secondary" data-all-done="'+esc(g.cls)+'" '+(!g.rows.some(r=>r.attendance&&r.attendance!=='absent'&&!r.journal)?'disabled':'')+'>Mark journals done</button></div></div><div class="register-progress"><span>Journal completion</span><strong>'+completed+'/'+eligible+'</strong></div><div class="register-track"><div style="width:'+Math.min(100,eligible?completed/eligible*100:0)+'%"></div></div>'+(g.rows.length?'<div class="table-wrap register-table-scroll" data-register-scroll="'+esc(g.cls)+'"><table class="register-table"><thead><tr><th>Student</th><th>Attendance</th><th>Journal</th></tr></thead><tbody>'+g.rows.map(rowMarkup).join('')+'</tbody></table></div>':'<div class="empty">No students in this class.</div>')+'</section>';
   }
   content.innerHTML=html;
-  if(readOnly){$$('[data-all-present],[data-all-done]').forEach(b=>b.disabled=true);}
+  if(readOnly||d.loading||d.stale){$('[data-field],[data-all-present],[data-all-done]').forEach(b=>b.disabled=true);}
   const restoreScroll=()=>$$('[data-register-scroll]').forEach(el=>{if(scrollPositions.has(el.dataset.registerScroll))el.scrollLeft=scrollPositions.get(el.dataset.registerScroll)});
   restoreScroll();
   $$('[data-slot]').forEach(el=>el.onclick=()=>{d.manual=true;d.slot=Number(el.dataset.slot);render()});
@@ -92,7 +92,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   $$('[data-all-done]').forEach(el=>el.onclick=()=>{for(const r of classRows(getStudents(),d.records,el.dataset.allDone))if(r.attendance&&r.attendance!=='absent'&&!r.journal)patch(r.student_id,r.class_name,{journal:'done'});render();scheduleSave()});
   syncStatus();
  }
- function patch(id,cls,fields){if(readOnly)return;
+ function patch(id,cls,fields){if(readOnly||d.loading||d.stale)return;
   const row=d.records.find(r=>r.student_id===id);if(row){Object.assign(row,fields)}else{const s=getStudents().find(x=>x.id===id);if(!s)return;d.records.push({student_id:id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:null,journal:null,...fields})}
   d.dirty.set(id,{...d.dirty.get(id),student_id:id,class_name:cls,...fields});d.error='';d.saveFailed=false;syncStatus();
  }
@@ -107,9 +107,9 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   if(d.dirty.size)await flush();
  }
  async function loadDate(date){
-  const token=++d.request;d.loading=true;d.loaded=false;d.error='';render();
-  try{const [schedule,day]=await Promise.all([d.schedule?Promise.resolve({schedule:d.schedule}):api('register-schedule'),api('register-day',undefined,date),ensureRoster()]);if(token!==d.request)return;d.schedule=schedule.schedule||[];d.records=day.records||[];d.date=date;d.slot=chooseSlot(slots(),date===todayKST()?localMinute():0);d.manual=date!==todayKST();d.loaded=true}
-  catch(e){if(token===d.request)setError(e)}
+  const token=++d.request,keep=d.loaded&&d.date===date;d.loading=true;d.loaded=keep;d.error='';render();
+  try{const [schedule,day]=await Promise.all([d.schedule?Promise.resolve({schedule:d.schedule}):api('register-schedule'),api('register-day',undefined,date),ensureRoster()]);if(token!==d.request)return;d.schedule=schedule.schedule||[];d.records=day.records||[];d.date=date;d.slot=chooseSlot(slots(),date===todayKST()?localMinute():0);d.manual=date!==todayKST();d.loaded=true;d.stale=false}
+  catch(e){if(token===d.request){if([401,403].includes(e.status)){d.loaded=false;d.records=[];d.schedule=null}d.stale=true;setError(e);if(keep&&d.loaded)d.error+=' — showing last loaded register (read only). Select Today or the date to retry.'}}
   finally{if(token===d.request){d.loading=false;render()}}
  }
  async function changeDate(date){

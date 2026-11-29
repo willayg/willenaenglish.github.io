@@ -1,7 +1,7 @@
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
 let libraryAccess=0,windowWillenaSchedulerAccess=0;
-import {mountDailyRegister} from './daily-register.js?v=20261129-startup1';
-import {mountMonthlyRegister} from './monthly-register.js?v=20261129-startup1';
+import {mountDailyRegister} from './daily-register.js?v=20261129-perf2';
+import {mountMonthlyRegister} from './monthly-register.js?v=20261129-perf2';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=9';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
 import {ensureTeacherSession,ensureAuthRefresh} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
@@ -25,7 +25,7 @@ async function api(action,body,month){
  const headers={};const setToken=()=>{try{const t=localStorage.getItem('sb_access_token');if(t&&t.includes('.'))headers.Authorization='Bearer '+t}catch{}};setToken();
  if(body!==undefined)headers['Content-Type']='application/json';
  const req=async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch('/api/library?'+new URLSearchParams({action,...(month?{month}:{})}),{method:body===undefined?'GET':'POST',credentials:'include',cache:'no-store',headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});const data=await r.json().catch(e=>{if(controller.signal.aborted)throw e;return {error:'Library API unavailable'}});return {r,data}}catch(e){if(controller.signal.aborted)throw Error('Library request timed out. Please retry.');throw e}finally{clearTimeout(timer)}};
- let {r,data}=await req();if(r.status===401){await ensureTeacherSession();setToken();({r,data}=await req())}if(!r.ok)throw Error(data.error||'Request failed');return data
+ let {r,data}=await req();if(r.status===401){await ensureTeacherSession();setToken();({r,data}=await req())}if(!r.ok)throw Object.assign(Error(data.error||'Request failed'),{status:r.status});return data
 }
 // Attendance needs only the student roster. Raz-Kids account links and hints are
 // fetched exclusively for the reading view; all snapshots remain in this page.
