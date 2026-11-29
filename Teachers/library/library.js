@@ -1,7 +1,7 @@
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
 let libraryAccess=0,windowWillenaSchedulerAccess=0;
-import {mountDailyRegister} from './daily-register.js?v=6-perms';
-import {mountMonthlyRegister} from './monthly-register.js?v=4';
+import {mountDailyRegister} from './daily-register.js?v=20261129-startup1';
+import {mountMonthlyRegister} from './monthly-register.js?v=20261129-startup1';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=9';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
 import {ensureTeacherSession,ensureAuthRefresh} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
@@ -27,11 +27,23 @@ async function api(action,body,month){
  const req=async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch('/api/library?'+new URLSearchParams({action,...(month?{month}:{})}),{method:body===undefined?'GET':'POST',credentials:'include',cache:'no-store',headers,body:body===undefined?undefined:JSON.stringify(body),signal:controller.signal});const data=await r.json().catch(e=>{if(controller.signal.aborted)throw e;return {error:'Library API unavailable'}});return {r,data}}catch(e){if(controller.signal.aborted)throw Error('Library request timed out. Please retry.');throw e}finally{clearTimeout(timer)}};
  let {r,data}=await req();if(r.status===401){await ensureTeacherSession();setToken();({r,data}=await req())}if(!r.ok)throw Error(data.error||'Request failed');return data
 }
-let setupPending=null,setupReady=false;
+// Attendance needs only the student roster. Raz-Kids account links and hints are
+// fetched exclusively for the reading view; all snapshots remain in this page.
+let registerStudents=null,registerRosterPending=null;
+function ensureRegisterRoster(){
+ if(registerStudents!==null)return Promise.resolve(registerStudents);
+ if(registerRosterPending)return registerRosterPending;
+ registerRosterPending=api('register-roster').then(data=>{
+  if(!Array.isArray(data.students))throw Error('Invalid register roster');
+  registerStudents=data.students;return registerStudents;
+ }).finally(()=>{registerRosterPending=null});
+ return registerRosterPending;
+}
+let setupPending=null,setupReady=false,razLoadedMonth=null,razViewPending=null;
 async function ensureSetup(force=false){
  if(setupPending)return setupPending;
  if(setupReady&&!force)return;
- setupPending=(async()=>{const setup=await api('setup');S.students=setup.students||[];S.accounts=setup.accounts||[];S.hints=setup.hints||[];setupReady=true;dailyRegister?.refreshRoster()})();
+ setupPending=(async()=>{const setup=await api('setup');S.students=setup.students||[];S.accounts=setup.accounts||[];S.hints=setup.hints||[];setupReady=true;if(!registerRosterPending){registerStudents=S.students;dailyRegister?.refreshRoster()}})();
  try{await setupPending}finally{setupPending=null}
 }
 function renderResults(){const all=ranks(),q=norm($('#search').value),cls=$('#class').value,rows=all.filter(x=>(!cls||x.cls===cls)&&(!q||[x.s.name,x.s.korean_name,x.s.username,x.cls].some(v=>norm(v).includes(q))));const imported=all.filter(x=>x.r);$('#stats').innerHTML=metric('Imported students',imported.length)+metric('Active readers',imported.filter(x=>x.score>0).length)+metric('Reading points',imported.reduce((n,x)=>n+x.score,0).toLocaleString());const multi=all.filter(x=>x.multiple).length;$('#results').innerHTML=(multi?'<div class="notice warning">'+multi+' students have multiple account reports; excluded from automatic ranking until reviewed.</div>':'')+(rows.length?table(['Rank','Student','Class','Listen','Read','Rec.','Points','Through'],rows.map(x=>'<tr><td class="rank">'+esc(x.rank??'—')+'</td><td class="namecell"><strong data-no-translate>'+esc(x.s.name||x.s.korean_name)+'</strong><small data-no-translate>'+esc(x.s.korean_name)+'</small></td><td data-no-translate>'+esc(x.cls)+'</td>'+['listens','reads','recordings'].map(k=>'<td class="num">'+esc(x.r?x.r[k]:'—')+'</td>').join('')+'<td class="num points">'+esc(x.multiple?'Review':x.score??'—')+'</td><td>'+esc(x.r?x.r.through_date.slice(5):x.multiple?'Multiple accounts':'Not imported')+'</td></tr>')):empty('No matching students'))}
@@ -62,7 +74,14 @@ function renderAwards(){
  $('#awards').innerHTML=awardCoverageHTML(c)+(changed?'<div class="notice warning">New reading reports arrived after confirmation. Review and reconfirm before printing.</div>':'')+(!a&&c.imported.length?'<div class="muted small">Provisional results. Confirm only after all reports have been checked.</div>':'')+awardCards(rec,c);
 }
 function render(){const old=$('#class').value,classes=[...new Set(ranks().map(x=>x.cls))].sort();$('#class').innerHTML=opt('','All classes')+classes.map(c=>opt(c,c,c===old)).join('');renderReports();renderResults();renderAwards()}
-async function load(full=false){const run=++S.run;$('#upload').disabled=true;$('#manageAccounts').disabled=true;$('#quickDrop').disabled=true;$('#prepare').disabled=true;$('#awardHistory').disabled=true;$('#goldPDF').disabled=true;$('#silverPDF').disabled=true;msg('#status','Loading…');try{const [m]=await Promise.all([api('month',undefined,S.month+'-01'),ensureSetup(full)]);if(run!==S.run)return;S.results=m.results||[];S.awards=m.awards;render();$('#upload').disabled=false;$('#manageAccounts').disabled=false;$('#quickDrop').disabled=false;$('#awardHistory').disabled=false;msg('#status')}catch(e){if(run===S.run){S.results=[];S.awards=null;render();$('#prepare').disabled=true;$('#goldPDF').disabled=true;$('#silverPDF').disabled=true;msg('#status',e.message,true)}throw e}}
+async function load(full=false){const run=++S.run;$('#upload').disabled=true;$('#manageAccounts').disabled=true;$('#quickDrop').disabled=true;$('#prepare').disabled=true;$('#awardHistory').disabled=true;$('#goldPDF').disabled=true;$('#silverPDF').disabled=true;msg('#status','Loading…');try{const [m]=await Promise.all([api('month',undefined,S.month+'-01'),ensureSetup(full)]);if(run!==S.run)return;S.results=m.results||[];S.awards=m.awards;razLoadedMonth=S.month;render();$('#upload').disabled=false;$('#manageAccounts').disabled=false;$('#quickDrop').disabled=false;$('#awardHistory').disabled=false;msg('#status')}catch(e){if(run===S.run){S.results=[];S.awards=null;razLoadedMonth=null;render();$('#prepare').disabled=true;$('#goldPDF').disabled=true;$('#silverPDF').disabled=true;msg('#status',e.message,true)}throw e}}
+function openRazView(){
+ if(razLoadedMonth===S.month)return Promise.resolve();
+ if(razViewPending?.month===S.month)return razViewPending.promise;
+ const job={month:S.month,promise:null};
+ job.promise=load().finally(()=>{if(razViewPending===job)razViewPending=null});
+ razViewPending=job;return job.promise;
+}
 async function addFiles(list){if(S.parsing||S.busy)return;S.parsing=true;$('#confirmImport').disabled=true;try{if(S.files.length+list.length>30)throw Error('Maximum 30 CSVs');const next=[];for(const file of list){if(file.size>2e6)throw Error('File too large');const rows=parseRaz(await file.text()),dates=file.name.match(/(\d{4}-\d{2}-\d{2})[_ ](\d{4}-\d{2}-\d{2})/),source=inferSource(rows,S.students,S.accounts,S.hints);const f={filename:file.name,source,month:dates?.[1]||S.month+'-01',through:dates?.[2]||(S.month===today.slice(0,7)?today:S.month+'-01'),rows};matchFile(f,S.students,S.accounts,S.hints);next.push(f)}S.files.push(...next);renderImport();msg('#importMessage','Files parsed. Review only the accounts that need attention.')}catch(e){msg('#importMessage',e.message,true)}finally{S.parsing=false;$('#confirmImport').disabled=S.busy||!S.files.length}}
 
 function renderImport(){
@@ -176,7 +195,14 @@ function setupQuickUpload(){
  window.addEventListener('dragend',clear);
 }
 
-async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;windowWillenaSchedulerAccess=permissions.scheduler||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#libraryReadOnly').hidden=false}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
+async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;windowWillenaSchedulerAccess=permissions.scheduler||0;if(libraryAccess<1)throw Error('Library access denied');$('#month').value=S.month;
+ if(libraryAccess<2){document.body.classList.add('library-read-only');$('#libraryReadOnly').hidden=false}
+ // The header's own identity/notification requests are not needed to display
+ // the already-authorized Library workspace. Apply navigation restrictions
+ // again when the header finishes mounting.
+ const headerTask=mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});
+ hideRestrictedNavigation(permissions);initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;
+ headerTask.then(header=>{mountLibraryLanguage(header.root);hideRestrictedNavigation(permissions)}).catch(e=>console.warn('Library header unavailable',e));}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
 import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=3';
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
@@ -187,8 +213,8 @@ function initRegisterTabs(){
  const setExpanded=value=>{expanded=value;shell.classList.toggle('sidebar-expanded',value);toggle.setAttribute('aria-expanded',String(value));toggle.setAttribute('aria-label',value?'Collapse sidebar':'Expand sidebar');try{localStorage.setItem('willena.library.sidebarExpanded',value?'1':'0')}catch{}};
  setExpanded(expanded);toggle.onclick=()=>setExpanded(!expanded);
  let opsNav=null;
- dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>S.students,readOnly:libraryAccess<2});
- const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>S.students,openDay:(date,className)=>switchTab('today',{date,className})});
+ dailyRegister=mountDailyRegister({root:$('#todayView'),api,getStudents:()=>registerStudents||[],ensureRoster:ensureRegisterRoster,readOnly:libraryAccess<2});
+ const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>registerStudents||[],ensureRoster:ensureRegisterRoster,openDay:(date,className)=>switchTab('today',{date,className})});
  async function switchTab(tab,target){
   if(!['today','monthly','raz','makeup'].includes(tab))return false;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return false;
   const token=++navigationRequest;
@@ -201,7 +227,7 @@ function initRegisterTabs(){
   $$('[data-library-section]').forEach(b=>{const active=b.dataset.librarySection===(registerTab?'register':tab);b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
   $$('[data-library-tab]').forEach(b=>{const active=b.dataset.libraryTab===lastRegisterTab;b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
   try{localStorage.setItem('willena.library.tab',tab);localStorage.setItem('willena.library.registerTab',lastRegisterTab)}catch{}
-  try{if(tab==='today')await dailyRegister.show(target);if(tab==='monthly')await monthlyRegister.show()}catch(e){console.error('Library view could not load',e);if(token===navigationRequest){const id=tab==='today'?'#registerStatus':tab==='monthly'?'#registerMonthStatus':'#status';msg(id,e.message||'Could not load the register.',true)}}
+  try{if(tab==='today')await dailyRegister.show(target);if(tab==='monthly')await monthlyRegister.show();if(tab==='raz')await openRazView()}catch(e){console.error('Library view could not load',e);if(token===navigationRequest){const id=tab==='today'?'#registerStatus':tab==='monthly'?'#registerMonthStatus':'#status';msg(id,e.message||'Could not load the register.',true)}}
   return true;
  }
  opsNav=mountOperationsNav({frame:$('#libraryMakeupFrame'),layout:shell,expandSidebar:()=>setExpanded(true),open:()=>switchTab('makeup')});opsNav.setAccess(windowWillenaSchedulerAccess);

@@ -26,7 +26,7 @@ export function classRows(students,records,cls){
  for(const r of records){if(r.class_name===cls&&!out.some(x=>x.student_id===r.student_id))out.push({...r,historical:true})}
  return out.sort((a,b)=>(a.student_name||'').localeCompare(b.student_name||'')||a.student_id.localeCompare(b.student_id));
 }
-export function mountDailyRegister({root,api,getStudents,readOnly=false}){
+export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promise.resolve(),readOnly=false}){
  const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
  const d={date:todayKST(),schedule:null,slot:null,records:[],dirty:new Map(),timer:null,saving:null,loading:false,loaded:false,visible:false,manual:false,error:'',request:0,saveFailed:false};
  const dateInput=$('#registerDate'),status=$('#registerStatus'),content=$('#registerContent'),retry=$('#registerSave');
@@ -108,7 +108,7 @@ export function mountDailyRegister({root,api,getStudents,readOnly=false}){
  }
  async function loadDate(date){
   const token=++d.request;d.loading=true;d.loaded=false;d.error='';render();
-  try{const [schedule,day]=await Promise.all([d.schedule?Promise.resolve({schedule:d.schedule}):api('register-schedule'),api('register-day',undefined,date)]);if(token!==d.request)return;d.schedule=schedule.schedule||[];d.records=day.records||[];d.date=date;d.slot=chooseSlot(slots(),date===todayKST()?localMinute():0);d.manual=date!==todayKST();d.loaded=true}
+  try{const [schedule,day]=await Promise.all([d.schedule?Promise.resolve({schedule:d.schedule}):api('register-schedule'),api('register-day',undefined,date),ensureRoster()]);if(token!==d.request)return;d.schedule=schedule.schedule||[];d.records=day.records||[];d.date=date;d.slot=chooseSlot(slots(),date===todayKST()?localMinute():0);d.manual=date!==todayKST();d.loaded=true}
   catch(e){if(token===d.request)setError(e)}
   finally{if(token===d.request){d.loading=false;render()}}
  }

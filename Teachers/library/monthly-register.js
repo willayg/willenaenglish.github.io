@@ -4,7 +4,7 @@ const A={'present':'✓','late_5':'5m','late_10':'10m','late_15':'15m','late_20'
 const J={'done':'O','in_progress':'ING','not_done':'X','book_report':'BR'};
 export function monthDays(month,weekdays){const d=new Date(month+'-01T00:00:00Z'),out=[];while(d.toISOString().slice(0,7)===month){const key=d.toISOString().slice(0,10);if(weekdays.includes(dayOfWeek(key)))out.push(key);d.setUTCDate(d.getUTCDate()+1)}return out}
 export function monthlyRows(students,records,cls){const by=new Map();for(const s of students)if(s.class===cls)by.set(s.id,{id:s.id,name:s.name||s.korean_name||'Unnamed',ko:s.korean_name||'',historical:false});for(const r of records)if(r.class_name===cls&&!by.has(r.student_id))by.set(r.student_id,{id:r.student_id,name:r.student_name||r.korean_name||'Unnamed',ko:r.korean_name||'',historical:true});return [...by.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id))}
-export function mountMonthlyRegister({root,api,getStudents,openDay}){
+export function mountMonthlyRegister({root,api,getStudents,ensureRoster=()=>Promise.resolve(),openDay}){
  const $=s=>root.querySelector(s);const monthInput=$('#registerMonth'),classInput=$('#registerMonthClass'),body=$('#registerMonthBody'),status=$('#registerMonthStatus');
  let month=todayKST().slice(0,7),cls='',mode='attendance',schedule=[],records=[],loaded=false,loading=false,error='',seq=0;
  function render(){
@@ -26,7 +26,7 @@ export function mountMonthlyRegister({root,api,getStudents,openDay}){
   h+='</tbody></table></div><div class="month-legend">'+options.map(([v,l])=>'<span><i data-state="'+esc(v)+'" data-no-translate>'+esc(codes[v]||'·')+'</i>'+esc(l)+'</span>').join('')+'</div><p class="muted small">Past months include the current roster plus saved historical records. Unmarked days are not used for attendance grades.</p>';
   body.innerHTML=h;body.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day,cls));
  }
- async function load(){const token=++seq;loading=true;loaded=false;error='';render();try{const result=await api('register-month',undefined,month+'-01');if(token!==seq)return;schedule=result.schedule||[];records=result.records||[];if(!schedule.some(s=>s.class_name===cls))cls=schedule[0]?.class_name||'';classInput.innerHTML=schedule.map(s=>'<option data-no-translate value="'+esc(s.class_name)+'"'+(s.class_name===cls?' selected':'')+'>'+esc(s.class_name)+'</option>').join('');loaded=true}catch(e){if(token===seq)error=e.message||String(e)}finally{if(token===seq){loading=false;render()}}}
+ async function load(){const token=++seq;loading=true;loaded=false;error='';render();try{const [result]=await Promise.all([api('register-month',undefined,month+'-01'),ensureRoster()]);if(token!==seq)return;schedule=result.schedule||[];records=result.records||[];if(!schedule.some(s=>s.class_name===cls))cls=schedule[0]?.class_name||'';classInput.innerHTML=schedule.map(s=>'<option data-no-translate value="'+esc(s.class_name)+'"'+(s.class_name===cls?' selected':'')+'>'+esc(s.class_name)+'</option>').join('');loaded=true}catch(e){if(token===seq)error=e.message||String(e)}finally{if(token===seq){loading=false;render()}}}
  monthInput.onchange=()=>{if(monthInput.value&&monthInput.value<=todayKST().slice(0,7)&&monthInput.value>='2026-01'){month=monthInput.value;load()}else monthInput.value=month};
  classInput.onchange=()=>{cls=classInput.value;render()};root.querySelectorAll('[data-register-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.registerMode;render()});
  return {async show(){await load()}};
