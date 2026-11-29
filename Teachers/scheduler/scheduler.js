@@ -1,4 +1,5 @@
-import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=1';
+import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
+import {operationsFetch,recoverOperationsSession} from '/Teachers/shared/operations-session.js?v=1';
 import {ensureTeacherSession,ensureAuthRefresh} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
 const $=id=>document.getElementById(id), $$=q=>[...document.querySelectorAll(q)];
@@ -10,7 +11,7 @@ const types={regular:'정규 보강',key_points:'키포인트',self_study:'자�
 const classPalette=[["#e6dfd3","#9b876c"],["#e9e1d9","#b28d7e"],["#e9e4d1","#a69660"],["#e4e5d5","#92976f"],["#e0e9dc","#749478"],["#dce7e5","#6e9b97"],["#dae7ec","#7299ac"],["#e0e4ed","#8595b1"],["#e3e1ee","#9589b1"],["#e9e0ea","#a58ba5"],["#e9dee0","#b18a91"],["#e3e5e9","#8995a1"],["#dce5e0","#7e9e8e"],["#e9e5e1","#aa9383"],["#e1e2e7","#888ba1"]];let classColors={};function normClass(s){return String(s||'').toLowerCase().replace(/[\s-]+/g,'')}function classStyle(c){const [bg,accent]=classColors[normClass(c)]||['#e5e9e8','#8d9d98'];return '--class-bg:'+bg+';--class-accent:'+accent+';'}
 const S={date:day(),view:'day',students:[],library:[],records:[],bookings:[],config:null,events:[],loading:false,selected:new Set(),filter:'',query:'',editor:null,permission:0};
 const norm=s=>String(s||'').toLowerCase().replace(/[\s-]+/g,''),name=s=>[s.name||s.student_name,s.korean_name].filter(Boolean).join(' · ');
-async function api(path,body){const headers={};try{const t=localStorage.getItem('sb_access_token')||window.WillenaAPI?.getLocalAccessToken?.();if(t)headers.Authorization='Bearer '+t}catch{}if(body!==undefined)headers['Content-Type']='application/json';const r=await fetch(path,{method:body===undefined?'GET':'POST',credentials:'include',cache:'no-store',headers,body:body===undefined?undefined:JSON.stringify(body)}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'Request failed');return j}
+const api=operationsFetch;
 const req=(a,b)=>api('/api/scheduler?action='+a,b);
 const hostNav=window.parent!==window&&new URLSearchParams(location.search).get('nav')==='host';
 const validHostView=v=>['day','week','month','absences','arrangements','brief','settings'].includes(v);
@@ -155,5 +156,24 @@ $('editorForm').onsubmit=async e=>{e.preventDefault();if(!$('editor').open||$('s
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('editor').open&&!$('save').disabled)$('editor').close()});$('close').onclick=$('cancel').onclick=()=>{if(!$('save').disabled)$('editor').close()};$('newAbsence').onclick=openAbsence;$('newSession').onclick=()=>openBooking();$('newAppointment').onclick=()=>openAppointment();$('newEvent').onclick=()=>openEvent();$('refresh').onclick=load;
 async function dateChange(d){S.date=d;await loadEvents();render()}
 $('date').onchange=()=>dateChange($('date').value);$('today').onclick=()=>dateChange(day());$('prev').onclick=()=>dateChange(S.view==='month'?monthShift(-1):add(S.date,S.view==='week'?-7:-1));$('next').onclick=()=>dateChange(S.view==='month'?monthShift(1):add(S.date,S.view==='week'?7:1));$$('[data-mode]').forEach(b=>b.onclick=()=>{S.view=b.dataset.mode;render()});$$('[data-view]').forEach(b=>b.onclick=()=>{if($('editor').open)$('editor').close();S.view=b.dataset.view;render()});
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const m=e.data;if(m?.type==='willena:operations:navigate'&&hostNav&&validHostView(m.view)){if($('editor').open&&$('save').disabled){reportHost();return}if($('editor').open)$('editor').close();S.view=m.view;if(S.config){render();load()}return}if(['willena:makeup:activate','willena:scheduler:activate'].includes(m?.type)&&!$('editor').open)load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('editor').open)load()});
-(async()=>{try{const u=await ensureTeacherSession();if(!u?.success)throw Error('Staff login required. Sign in again and refresh.');ensureAuthRefresh();const p=await loadStaffPermissions(true);S.permission=p.scheduler||0;if(S.permission<1)throw Error('Scheduler access denied');$('newAbsence').hidden=S.permission<2;$('newSession').hidden=S.permission<2;$('newAppointment').hidden=S.permission<2;if(window.parent===window){$('teacher-header').hidden=false;await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'})}const params=new URLSearchParams(location.search),requested=params.get('date');if(validHostView(params.get('view')))S.view=params.get('view');if(/^\d{4}-\d{2}-\d{2}$/.test(requested||''))S.date=requested;await load()}catch(e){$('notice').textContent=e.message}})();
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const m=e.data;if(m?.type==='willena:operations:navigate'&&hostNav&&validHostView(m.view)){if($('editor').open&&$('save').disabled){reportHost();return}if($('editor').open)$('editor').close();S.view=m.view;if(S.config){render();load()}else if(!initialized)bootOperations();return}if(['willena:makeup:activate','willena:scheduler:activate'].includes(m?.type)&&!$('editor').open)load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('editor').open)(initialized?load():bootOperations())});
+let initialized=false,booting=null;
+async function bootOperations(){
+ if(booting)return booting;
+ booting=(async()=>{try{
+  $('notice').textContent='로그인 확인 중…';
+  await recoverOperationsSession();
+  if(window.parent===window)ensureAuthRefresh();
+  const p=await loadStaffPermissions(true);S.permission=p.scheduler||0;if(S.permission<1)throw Error('Scheduler access denied');
+  if(!initialized){
+   if(window.parent===window){$('teacher-header').hidden=false;await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'})}
+   const params=new URLSearchParams(location.search),requested=params.get('date');if(validHostView(params.get('view')))S.view=params.get('view');if(/^\d{4}-\d{2}-\d{2}$/.test(requested||''))S.date=requested;
+   initialized=true;
+  }
+  await load();
+ }catch(e){$('notice').textContent=e.message;if(e.sessionExpired&&window.parent===window){const link=document.createElement('a');link.href='/Teachers/login.html?redirect='+encodeURIComponent(location.pathname+location.search);link.textContent=' 로그인';$('notice').append(link)}}})().finally(()=>{booting=null});
+ return booting;
+}
+$('refresh').onclick=()=>initialized?load():bootOperations();
+window.addEventListener('online',()=>{if(!document.hidden&&!$('editor').open)(initialized?load():bootOperations())});
+bootOperations();
