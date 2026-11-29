@@ -56,14 +56,14 @@ function activateView(view){
   setView(view);
   if(view==='makeup'){const frame=$('#adminMakeupFrame');if(frame){if(!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);else frame.contentWindow?.postMessage({type:'willena:makeup:activate'},location.origin)}}
   if(view==='monthly-reports'){const frame=$('#adminMonthlyReportsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);}
-  if(view!=='enquiries')import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.closeEnquiriesDrawer()).catch(()=>{});
+  if(view!=='enquiries')import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.closeEnquiriesDrawer()).catch(()=>{});
 
   if(view==='admissions'){
-    import('./admissions.js?v=20261127-march').then(m=>m.openAdmissions()).catch(()=>{ $('#admission-message').textContent='입학 관리 화면을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' });
+    import('./admissions.js?v=20261129-perms2').then(m=>m.openAdmissions()).catch(()=>{ $('#admission-message').textContent='입학 관리 화면을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' });
   }
   if(view==='enquiries'){
-    if(!enquiriesModulePromise)enquiriesModulePromise=import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.mountEnquiries());
-    else enquiriesModulePromise=enquiriesModulePromise.then(()=>import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.refreshEnquiries())).catch(()=>{enquiriesModulePromise=null;return import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.mountEnquiries())});
+    if(!enquiriesModulePromise)enquiriesModulePromise=import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.mountEnquiries());
+    else enquiriesModulePromise=enquiriesModulePromise.then(()=>import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.refreshEnquiries())).catch(()=>{enquiriesModulePromise=null;return import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.mountEnquiries())});
     enquiriesModulePromise.catch(error=>{const target=$('#enqMessage');if(target)target.textContent=error.message});
   }
   if(view==='teachers-manager'){
@@ -176,7 +176,7 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
- import('/Teachers/shared/staff-permissions.js?v=1').then(async m=>m.hideRestrictedNavigation(await m.loadStaffPermissions())).catch(e=>console.warn('Permission navigation unavailable',e));
+ import('/Teachers/shared/staff-permissions.js?v=2').then(async m=>m.hideRestrictedNavigation(await m.loadStaffPermissions())).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
@@ -184,8 +184,8 @@ function boot(){
  import('./admin-v2-teachers.js?v=20261129-perms2').then(m=>m.checkAccess()).catch(e=>console.warn('Teacher Manager access check unavailable',e));$('#adminV2Boot')?.classList.add('hidden');
  bootAuth();
  // The red unread badge must appear even when Admin V2 opens on Students.
- import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.refreshEnquiryBadge()).catch(e=>console.debug('[Enquiries] Badge unavailable',e));
- setInterval(()=>{if(!document.hidden)import('./admin-v2-enquiries.js?v=20261112-scroll2').then(m=>m.refreshEnquiryBadge()).catch(()=>{})},60000);
+ import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.refreshEnquiryBadge()).catch(e=>console.debug('[Enquiries] Badge unavailable',e));
+ setInterval(()=>{if(!document.hidden)import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.refreshEnquiryBadge()).catch(()=>{})},60000);
  const initialView=new URLSearchParams(location.search).get('view');
  if(['enquiries','admissions','monthly-reports'].includes(initialView))activateView(initialView);
 }

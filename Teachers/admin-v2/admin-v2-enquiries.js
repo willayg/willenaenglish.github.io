@@ -1,3 +1,5 @@
+import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=2';
+let access=0;
 const root=document.getElementById('view-enquiries');
 const api='/api/enquiries';
 const $=selector=>root.querySelector(selector)||document.querySelector(selector);
@@ -64,7 +66,7 @@ function openDetail(id,trigger){
  document.getElementById('enqDrawerMeta').textContent=(TYPES[x.enquiry_type]||'상담 문의')+' · '+new Date(x.created_at).toLocaleString('ko-KR');
  detail();
  document.getElementById('enqClose').focus({preventScroll:true});
- if(!x.read_at){
+ if(access>=2&&!x.read_at){
   request('mark_read',{id:x.id}).then(()=>{
    x.read_at=new Date().toISOString();
    unreadBadge();
@@ -81,7 +83,8 @@ function openDetail(id,trigger){
 function detail(){
  const x=rows.find(r=>r.id===selected),pane=$('#enqDetail');if(!x)return;
  pane.innerHTML='<div class="enq-meta"><div><small>학생 학년</small>'+esc(x.student_grade)+'</div><div><small>문의 유형</small>'+esc(TYPES[x.enquiry_type]||x.enquiry_type)+'</div><div><small>전화번호</small><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div><div><small>접수일</small>'+new Date(x.created_at).toLocaleString('ko-KR')+'</div></div><div class="enq-detail-message">'+esc(x.message)+'</div><label for="enqStatus">진행 상태</label><select id="enqStatus">'+Object.entries(STATUS).map(([k,v])=>'<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+v+'</option>').join('')+'</select><label for="enqNotes">내부 상담 메모</label><textarea id="enqNotes" maxlength="6000" placeholder="통화 내용, 상담 예약, 후속 조치 등을 기록하세요.">'+esc(x.admin_notes||'')+'</textarea><button id="enqSave" type="button" class="control admin-primary" style="margin-top:12px">변경사항 저장</button><p id="enqSaveResult" class="enq-feedback" role="status"></p>';
- $('#enqSave').addEventListener('click',async()=>{
+ $('#enqStatus').disabled=access<2;$('#enqNotes').readOnly=access<2;$('#enqSave').hidden=access<2;
+ $('#enqSave').addEventListener('click',async()=>{if(access<2)return;
   const save=$('#enqSave'),newStatus=$('#enqStatus').value,notes=$('#enqNotes').value;
   save.disabled=true;$('#enqSaveResult').textContent='저장 중…';
   try{
@@ -101,7 +104,8 @@ export async function refreshEnquiries(force=false){
  }finally{busy=false;$('#enqRefresh').disabled=false}
 }
 export function closeEnquiriesDrawer(){closeDetail()}
-export function mountEnquiries(){
+export async function mountEnquiries(){
+ access=(await loadStaffPermissions(true)).enquiries||0;if(access<1)return;
  if(!root)return;
  if(!started){
    started=true;
@@ -119,6 +123,7 @@ export function mountEnquiries(){
 
 // Unread count is available even before the enquiries view is opened.
 export async function refreshEnquiryBadge(){
+ try{access=(await loadStaffPermissions()).enquiries||0;if(access<1)return;}catch{return;}
  if(busy)return;
  try{const data=await request('list');rows=Array.isArray(data.enquiries)?data.enquiries:[];lastFetch=Date.now();unreadBadge();}
  catch(error){console.debug('[Enquiries] Badge refresh unavailable',error.message)}

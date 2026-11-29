@@ -1,3 +1,5 @@
+import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=2';
+let access=0;
 import {ensureTeacherSession} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 
 const root = document.querySelector('#view-admissions');
@@ -98,21 +100,21 @@ function openDetail(row) {
   fields.replaceChildren(...pairs.flatMap(([label,value])=>[element('dt',label),element('dd',value)]));
   byId('link-label').hidden=true; byId('link').value=''; byId('action-status').textContent='';
   const actions=byId('actions'); actions.replaceChildren();
-  if(!row.confirmed_at) actions.append(button(row.renewal_received===false?'대기 확인 · 안내 대상 확정':'연장 확정',()=>change('confirm',row),'primary'));
+  if(access>=2&&!row.confirmed_at) actions.append(button(row.renewal_received===false?'대기 확인 · 안내 대상 확정':'연장 확정',()=>change('confirm',row),'primary'));
   if(row.confirmed_at && tab==='seminar' && row.invitation_key) {
     const url = 'https://willenaenglish.com/admissions/briefing-2027/#'+row.invitation_key;
     actions.append(button('초대 링크 복사',async()=>{
       try { await navigator.clipboard.writeText(url); byId('action-status').textContent='개별 초대 링크를 복사했습니다.'; }
       catch { byId('link-label').hidden=false;const link=byId('link');link.value=url;link.select();byId('action-status').textContent='선택된 링크를 복사해 주세요.'; }
     },'primary'));
-    if(!row.notified_at)actions.append(button('안내 완료 표시',()=>change('notified',row)));
+    if(access>=2&&!row.notified_at)actions.append(button('안내 완료 표시',()=>change('notified',row)));
   }
-  actions.append(button('신청 삭제',()=>change('remove',row),'danger'));
+  if(access>=2)actions.append(button('신청 삭제',()=>change('remove',row),'danger'));
   if(!detail.open)detail.showModal();
 }
 
 async function change(action,row) {
-  if(changing)return;
+  if(changing||access<2)return;
   if(action==='remove'&&!window.confirm(row.student_name+' 학생의 입학·대기·설명회 내역을 삭제할까요?'))return;
   if(action==='confirm'&&!window.confirm(row.student_name+' 학생을 기존 대기 명단과 대조하셨나요? 확정하면 설명회 안내 대상이 됩니다.'))return;
   changing=true; const cohort=year;
@@ -130,7 +132,8 @@ async function change(action,row) {
 function refreshVisible() {
   if(root.classList.contains('active')&&!document.hidden&&!detail.open&&!changing) refresh({silent:true});
 }
-export function openAdmissions() {
+export async function openAdmissions() {
+  access=(await loadStaffPermissions(true)).admissions||0;if(access<1){byId('message').textContent='Access denied';return;}
   if(!root.classList.contains('active'))return;
   if(!bound){
     bound=true;

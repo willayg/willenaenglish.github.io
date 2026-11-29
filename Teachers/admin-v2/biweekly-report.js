@@ -5,6 +5,7 @@
  const ROOT='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
  const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
  const $=s=>document.querySelector(s);
+ let access=0;
  const state={loaded:false,busy:false,runs:[],run:null,rows:[],selected:null};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
  const n=v=>Number(v)||0;
@@ -17,7 +18,7 @@
  function note(s){return String(s?.teacher_note||'').trim()}
  function total(s){const m=s.metrics||{};return n(m.study?.attempts)+n(m.arcade?.attempts)+n(m.test_prep?.attempts)+n(m.grammar?.stages)+n(m.writing?.checks)}
  function setStatus(msg,bad=false){const e=$('#bwStatus');if(!e)return;e.textContent=msg;e.classList.toggle('error',bad)}
- function setBusy(v){state.busy=v;['#bwGenerate','#bwReload','#bwPublish'].forEach(sel=>{const el=$(sel);if(el)el.disabled=v||((sel==='#bwPublish')&&(!state.run||state.run.status!=='draft'))})}
+ function setBusy(v){state.busy=v;['#bwGenerate','#bwReload','#bwPublish'].forEach(sel=>{const el=$(sel);if(el)el.disabled=v||(access<2&&sel!=='#bwReload')||((sel==='#bwPublish')&&(!state.run||state.run.status!=='draft'))})}
  function token(){return window.WillenaAPI?.getLocalAccessToken?.()||''}
  async function refreshAuth(){
    const api=window.WillenaAPI?.fetch||((url,opts)=>fetch(url,{...opts,credentials:'include'}));
@@ -62,7 +63,7 @@
    const withNote=rows.filter(s=>note(s)).length;
    $('#bwStats').innerHTML=run?metricCard(rows.length,'Students in snapshot')+metricCard(withActivity,'Students with activity')+metricCard(rows.length-withActivity,'No activity recorded')+metricCard(withNote,'Teacher notes saved'):'';
    $('#bwRunState').textContent=run?(run.status==='published'?'Published / locked':'Draft / editable'):'Not generated';
-   $('#bwPublish').disabled=state.busy||!run||run.status!=='draft';
+   $('#bwPublish').disabled=access<2||state.busy||!run||run.status!=='draft';
    const classes=[...new Set(rows.map(r=>r.class_name||'Unassigned'))].sort();
    const filter=$('#bwClass'),old=filter.value;
    filter.innerHTML='<option value="">All classes</option>'+classes.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
@@ -130,8 +131,8 @@
    $('#bwDrawerTitle').textContent=s.student_name||'Student';
    $('#bwDrawerMeta').textContent=(s.class_name||'')+' · '+formatDate(state.run.period_start)+' – '+formatDate(state.run.period_end);
    $('#bwNote').value=s.teacher_note||'';
-   $('#bwNote').disabled=state.run.status!=='draft';
-   $('#bwSaveNote').disabled=state.run.status!=='draft';
+   $('#bwNote').disabled=access<2||state.run.status!=='draft';
+   $('#bwSaveNote').disabled=access<2||state.run.status!=='draft';
    $('#bwNoteState').textContent=state.run.status==='published'?'Published report is locked.':'';
    updatePreview();
    $('#bwDrawerBg').classList.add('open');$('#bwDrawerBg').setAttribute('aria-hidden','false');
@@ -140,7 +141,7 @@
  }
  function updatePreview(){if(state.selected)$('#bwReportCard').innerHTML=reportMarkup(state.selected)}
  function closeDrawer(){$('#bwDrawerBg').classList.remove('open');$('#bwDrawerBg').setAttribute('aria-hidden','true');state.selected=null}
- async function saveNote(){
+ async function saveNote(){if(access<2)return;
    if(!state.selected||state.run?.status!=='draft')return;
    const button=$('#bwSaveNote');button.disabled=true;$('#bwNoteState').textContent='Saving…';
    try{
@@ -210,7 +211,7 @@
    try{downloadBlob(await imageBlob());hint('PNG downloaded. Attach it in your message app.')}
    catch(err){hint(err.message)}finally{b.disabled=false}
  }
- async function generate(){
+ async function generate(){if(access<2)return;
    if(state.busy)return;
    const start=$('#bwStart').value,end=$('#bwEnd').value;
    if(!start||!end){setStatus('Select the first day of a 14-day period.',true);return}
@@ -223,7 +224,7 @@
      setStatus((result.existing?'Loaded existing snapshot. ':'Snapshot created. ')+result.count+' student reports ready. Select a student to preview.');
    }catch(err){setStatus(err.message,true)}finally{setBusy(false)}
  }
- async function publish(){
+ async function publish(){if(access<2)return;
    if(!state.run||state.run.status!=='draft'||state.busy)return;
    if(!window.confirm('Publish and lock this reporting period? Teacher notes can no longer be edited after publishing.'))return;
    setBusy(true);
@@ -235,7 +236,7 @@
    }catch(err){setStatus(err.message,true)}finally{setBusy(false)}
  }
  async function init(){
-   if(state.loaded)return;state.loaded=true;
+   try{access=(await (await import('/Teachers/shared/staff-permissions.js?v=2')).loadStaffPermissions(true)).biweekly_reports||0;}catch(e){setStatus(e.message,true);return;}if(access<1){setStatus('Access denied',true);return;}if(access<2){$('#bwGenerate').hidden=true;$('#bwPublish').hidden=true;$('#bwSaveNote').hidden=true;}if(state.loaded)return;state.loaded=true;
    const korea=todayKorea();$('#bwStart').value=shiftDay(korea,-14);setPeriod();
    setStatus('Loading reporting periods…');
    try{await loadRuns();if(state.runs.length)await loadRun(state.runs[0].id);else render();
