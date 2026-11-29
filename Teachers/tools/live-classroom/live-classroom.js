@@ -98,8 +98,16 @@ function render(){
 }
 // Load roster and presence independently. A slow auth check must never leave the page blank.
 let accessGranted=false;
+function viewVisible(){
+ if(document.hidden)return false;
+ try{
+  const frame=window.frameElement;
+  if(frame&&frame.closest('[hidden],.view:not(.active)'))return false;
+ }catch{}
+ return true;
+}
 async function refresh(){
- if(state.refreshing||!accessGranted||document.hidden)return;
+ if(state.refreshing||!accessGranted||!viewVisible())return;
  state.refreshing=true;
  try{
   await loadPresence();
@@ -121,7 +129,17 @@ function registerUI(){
   await refresh();
  });
  setInterval(refresh,15000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+ document.addEventListener("visibilitychange",()=>{if(viewVisible())refresh();});
+ // Hidden same-origin iframes do not receive a document visibility event on sidebar switches.
+ try{
+  const frame=window.frameElement;
+  if(frame){
+   let wasVisible=viewVisible();
+   const observer=new MutationObserver(()=>{const visible=viewVisible();if(visible&&!wasVisible)refresh();wasVisible=visible;});
+   for(let el=frame;el;el=el.parentElement)observer.observe(el,{attributes:true,attributeFilter:['class','hidden']});
+   window.addEventListener('pagehide',()=>observer.disconnect(),{once:true});
+  }
+ }catch{}
 }
 async function boot(){
  registerUI();

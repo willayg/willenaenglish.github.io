@@ -1,4 +1,4 @@
-import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=2';
+import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
 let access=0;
 const root=document.getElementById('view-enquiries');
 const api='/api/enquiries';
@@ -124,7 +124,9 @@ export async function mountEnquiries(){
 // Unread count is available even before the enquiries view is opened.
 export async function refreshEnquiryBadge(){
  try{access=(await loadStaffPermissions()).enquiries||0;if(access<1)return;}catch{return;}
- if(busy)return;
+ if(busy||Date.now()-lastFetch<12000||(started&&root.classList.contains('active')))return;
+ busy=true;
  try{const data=await request('list');rows=Array.isArray(data.enquiries)?data.enquiries:[];lastFetch=Date.now();unreadBadge();}
  catch(error){console.debug('[Enquiries] Badge refresh unavailable',error.message)}
+ finally{busy=false}
 }
