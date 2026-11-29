@@ -1,5 +1,6 @@
 // Library-only EN / 한국어 / bilingual display. Never translate stored values or student names.
 const translations={
+ "Operations":"운영 관리","Schedule":"일정","Absences / Makeups":"결석 / 보강","Student arrangements":"학생 일정","Daily briefing":"일일 브리핑","Settings":"설정",
  "Past date · Check enrolment changes.":"이전 날짜 · 반 변경 여부를 확인하세요.",
  "Past dates show the current class roster plus any previously saved records. Check enrolment changes before editing.":"이전 날짜에는 현재 반 명단과 저장된 이전 기록이 표시됩니다. 수정 전 반 변경 여부를 확인하세요.",
 

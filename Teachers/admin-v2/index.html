@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/components/teacher-header/teacher-header.css?v=20260919-p2-3">
 <link rel="stylesheet" href="/Teachers/admin/admin-level-tests.css?v=20260813-archive1">
 <link rel="stylesheet" href="/Teachers/admin/admin-level-test-pips.css?v=20260812-pips3">
-<link rel="stylesheet" href="./admin-v2.css?v=1.37-drawer-close"><link rel="stylesheet" href="/Teachers/shared/operations-nav.css?v=1">
+<link rel="stylesheet" href="./admin-v2.css?v=1.37-drawer-close"><link rel="stylesheet" href="/Teachers/shared/operations-nav.css?v=3">
 <link rel="stylesheet" href="./admin-v2-level-tests.css?v=1.32">
 <link rel="stylesheet" href="./visitor-enrollment.css?v=1">
 <link rel="stylesheet" href="./biweekly-report.css?v=20261101-v1">
@@ -42,7 +42,7 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
     <button type="button" class="nav" onclick="location.assign('/Teachers/library/')" title="Library"><span class="nav-icon" aria-hidden="true">▤</span><span>Library</span></button><div class="operations-group" data-operations-group hidden><button type="button" class="nav operations-toggle" data-operations-toggle aria-expanded="false" aria-controls="operationsSubnav" title="Operations"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3m2 0h3m-8 3h3"/></svg></span><span class="operations-label">Operations <i class="operations-chevron" aria-hidden="true"></i></span></button><div class="operations-subnav" id="operationsSubnav" hidden><button type="button" data-operations-view="day">일정</button><button type="button" data-operations-view="absences">결석 / 보강<span class="operations-count" hidden></span></button><button type="button" data-operations-view="arrangements">학생 일정</button><button type="button" data-operations-view="brief">일일 브리핑</button><button type="button" data-operations-view="settings">설정</button></div></div><button type="button" class="nav" data-view="staff-calendar" title="Shared Willena Calendar"><span class="nav-icon" aria-hidden="true">▦</span><span>Willena Calendar</span></button><button class="nav" type="button" data-view="teachers-manager" hidden style="display:none"><span class="nav-icon" aria-hidden="true">♙</span><span>Teachers Manager</span></button><div class="rail-spacer"></div>
   </aside>
   <main class="workspace">
-<section class="view" id="view-makeup" aria-label="Operations"><iframe id="adminMakeupFrame" title="Willena Operations" data-src="/Teachers/scheduler/?embedded=1&amp;nav=host" style="display:block;width:100%;height:calc(100dvh - 125px);min-height:460px;border:0;background:transparent"></iframe></section>
+<section class="view" id="view-makeup" aria-label="Operations"><iframe id="adminMakeupFrame" title="Willena Operations" data-src="/Teachers/scheduler/?embedded=1&amp;nav=host" style="display:block;width:100%;height:calc(100dvh - 125px);min-height:0;border:0;background:transparent"></iframe></section>
 <section class="view" id="view-staff-calendar" aria-label="Shared Willena Calendar">
   <iframe id="adminSharedCalendarFrame" title="Willena Calendar — shared with Teachers" data-src="/Teachers/?view=staff-calendar&amp;embed=calendar" style="display:block;width:100%;min-height:75vh;height:calc(100dvh - 125px);border:0;border-radius:12px;background:transparent" loading="lazy"></iframe>
 </section>
@@ -179,7 +179,7 @@ document.querySelector('[data-view="staff-calendar"]')?.addEventListener('click'
  if(frame && !frame.getAttribute('src'))frame.setAttribute('src',frame.getAttribute('data-src'));
 });
 </script>
-<script type="module" src="./admin-v2.js?v=20261129-operations-nav2"></script>
+<script type="module" src="./admin-v2.js?v=20261129-operations-nav3"></script>
 <script type="module" src="./biweekly-report.js?v=20261129-perms2"></script>
 <script>
 (function(){

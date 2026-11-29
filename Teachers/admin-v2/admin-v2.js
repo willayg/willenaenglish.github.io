@@ -3,7 +3,7 @@ import { ensureAuthRefresh, ensureTeacherSession } from '/Teachers/auth-refresh.
 
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
-import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=2';
+import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=3';
 const ADMIN='/.netlify/functions/teacher_admin';
 let opsNav=null;
 const state={students:[],filtered:[],selected:null};

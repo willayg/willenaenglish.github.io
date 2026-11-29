@@ -56,3 +56,45 @@ dialog{position:fixed;top:0;right:0;bottom:0;left:auto;margin:0;height:100dvh;ma
 
 /* Admin and Library own navigation in integrated mode. */
 .operations-host-nav .opsNav{display:none!important}.operations-host-nav .opsShell{display:block;min-height:0}.operations-host-nav .opsMain{padding:8px 10px}.operations-host-nav .calendarScroll{max-height:calc(100dvh - 108px)}
+
+/* Genius Assignments design tokens; teacher-specific schedule colours remain unchanged. */
+:root{font-family:Poppins,Arial,"Noto Sans KR",sans-serif;color:#343343;background:#f3f4f6;--ink:#343343;--muted:#7d8390;--cyan:#4fb9c8;--accent:#297c87;--line:#e7e9ef;--bg:#f3f4f6;--shadow:0 8px 24px rgba(40,40,60,.07);font-size:13px}
+body{font-family:inherit;background:var(--bg);color:var(--ink)}
+.opsShell{background:var(--bg)}.opsMain{padding:16px}
+.operations-host-nav,.operations-host-nav body,.operations-host-nav .opsShell,.operations-host-nav .opsMain{background:transparent!important;min-height:0}
+.operations-host-nav .opsMain{padding:0}
+.schedulerToolbar{border:0;margin:0 0 12px;padding:0;gap:10px;min-height:34px}
+.schedulerToolbar h1{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.toolbarActions{gap:6px}
+.toolbarActions button:not(.secondary),.bar button:not(.secondary):not(.seg button),.dialogFoot button:not(.secondary),#saveSettings,.slotActions button:not(.secondary){background:#eafafa;border:1.5px solid #4fb9c8;color:#297c87;font-weight:700;border-radius:9px}
+button.secondary{background:#fff;color:#526a74;border:1px solid #d6e1e5;border-radius:9px;font-weight:600}
+.toolbarActions button,.dateToolbar button{min-height:32px;padding:5px 10px;font-size:12px}
+.iconButton{width:32px;min-width:32px;line-height:1}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#fff;border:1px solid #d6e1e5;color:#343343;border-radius:9px;padding:7px 9px;font:inherit}
+.dateNav input[type=date]{border:1px solid #d6e1e5;border-radius:9px;padding:5px 8px;background:#fff;min-height:32px}
+.dateToolbar{padding:0 0 9px;min-height:0}
+.seg{border:1px solid #d6e1e5;border-radius:10px;background:#fff}
+.seg button{padding:7px 12px;min-height:32px;background:#fff;color:#60747c;font:700 12px Poppins,Arial,sans-serif}
+.seg button.active{background:#004e55;color:white}
+.opsTable{background:#fff;border:1px solid #dce7e9;border-radius:12px;overflow:auto;margin:0 0 12px}
+.opsTable table{border-collapse:collapse;min-width:0;font-size:12px}
+.opsTable th,.opsTable td{padding:8px 10px;text-align:left;border-bottom:1px solid #edf1f2;vertical-align:middle}
+.opsTable th{background:#f4f9fa;color:#526a74;font-size:11px;font-weight:700}
+.opsTable td{color:#52676c}
+.opsTable tbody tr:last-child td{border-bottom:0}
+.opsTable td.empty{padding:12px 10px;text-align:center;color:#7d8390;font-size:12px;font-weight:500}
+.opsTable td button{font-size:11px;min-height:26px;padding:3px 7px}
+.opsMain .bar{margin:6px 0 9px;gap:8px}
+.opsMain .bar h2,.opsMain .panel h2{font-size:14px;color:#343343;font-weight:700;margin:0}
+.opsMain .panel{border:1px solid #dce7e9;border-radius:12px;padding:10px;background:#fff;box-shadow:none}
+.calendarScroll,.monthGrid{border-color:#d7e7e9;border-radius:12px;background:#fff}
+.timeHead,.monthHead{background:#f4f9fa;color:#526a74}
+.calendarScroll{max-height:calc(100dvh - 112px)}
+.block.teaching,.block.makeup,.block.event{border-radius:5px}
+.block.teaching{background:var(--class-bg);border-left-color:var(--class-accent)}
+.monthDay.selected{outline:2px solid #288f99;outline-offset:-2px;background:#eefafb}
+.opsMain dialog{background:#fff;border-left:1px solid #d7e7e9;box-shadow:-8px 0 24px rgba(40,40,60,.10);color:var(--ink)}
+.dialogHead h2{font-size:16px;font-weight:700}.dialogHead,.dialogFoot{border-color:#e7e9ef}
+.field{color:#52676c;font-weight:600}.pickList{border:1px solid #dce7e9;border-radius:10px}.pickList label:has(input:checked){background:#eaf9fc}
+.chips button{border:1px solid #e1e8eb;border-radius:9px;background:#f5f8fa;color:#52676c}.chips button.active{border-color:#4fb9c8;background:#eaf9fc;color:#297c87}
+@media(max-width:700px){.schedulerToolbar h1{font-size:18px}.toolbarActions button{font-size:11px;padding:5px 7px}.opsMain{padding:10px}.operations-host-nav .opsMain{padding:0}.opsTable th,.opsTable td{padding:7px 8px}}
