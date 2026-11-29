@@ -178,7 +178,7 @@ function setupQuickUpload(){
 
 async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checking staff login…';try{const u=await ensureTeacherSession();if(!u?.success){if(u?.temporary)throw Error('Unable to verify login. Retry.');sessionStorage.setItem('teacher:returnTo','/Teachers/library/');location.replace('/Teachers/login.html');return}ensureAuthRefresh();const permissions=await loadStaffPermissions(true);libraryAccess=permissions.library||0;windowWillenaSchedulerAccess=permissions.scheduler||0;if(libraryAccess<1)throw Error('Library access denied');const header=await mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});mountLibraryLanguage(header.root);$('#month').value=S.month;await ensureSetup();initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;hideRestrictedNavigation(permissions);if(libraryAccess<2){document.body.classList.add('library-read-only');$('#libraryReadOnly').hidden=false}load().catch(()=>{})}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
-import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=1';
+import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=2';
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
 function initRegisterTabs(){
  if(dailyRegister)return;
