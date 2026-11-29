@@ -1,4 +1,4 @@
-import {staffAccessToken,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=3';
+import {staffAccessToken,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
 import { getStudentRoster } from '/Teachers/shared/student-roster.js?v=20260917-p21';
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -43,7 +43,7 @@ async function resolveUserId(){
 async function edge(url,options={}){
   const id=await resolveUserId();
   const headers={...(options.headers||{}),'x-user-id':id};
-  if(url===CLASS_API||url.startsWith(CLASS_API+'?')||url===ORDER_API||url.startsWith(ORDER_API+'?'))headers.Authorization='Bearer '+await staffAccessToken();
+  if(url===CLASS_API||url.startsWith(CLASS_API+'?')||url===ORDER_API||url.startsWith(ORDER_API+'?')){const token=await staffAccessToken();headers.Authorization='Bearer '+token;headers['x-user-id']=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;}
   if(options.body)headers['Content-Type']='application/json';
   const r=await fetch(url,{...options,headers,credentials:'omit',cache:'no-store'});
   const d=await r.json().catch(()=>({}));

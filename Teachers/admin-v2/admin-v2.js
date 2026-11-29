@@ -38,14 +38,14 @@ function selectField(label,id,options,current=''){return `<label class="admin-fo
 
 function setView(view){$$('.view').forEach(section=>section.classList.toggle('active',section.id===`view-${view}`));$$('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view))}
 async function ensureClasses(){
-  if(!classesModulePromise)classesModulePromise=import('./admin-v2-classes.js?v=1.17-permissions').then(mod=>mod.mountClasses());
+  if(!classesModulePromise)classesModulePromise=import('./admin-v2-classes.js?v=1.18-permissions').then(mod=>mod.mountClasses());
   return classesModulePromise;
 }
 async function ensureLevelTests(){
   if(levelTestsPromise)return levelTestsPromise;
   levelTestsPromise=new Promise((resolve,reject)=>{
     if(window.__adminV2LevelTestsLoaded){$('#levelTestRefresh')?.click();resolve();return}
-    const script=document.createElement('script');script.src='/Teachers/admin/admin-level-tests.js?v=20261104-enroll3';script.async=true;
+    const script=document.createElement('script');script.src='/Teachers/admin/admin-level-tests.js?v=20261129-permissions';script.async=true;
     script.onload=()=>{window.__adminV2LevelTestsLoaded=true;$('#levelTestRefresh')?.click();resolve()};
     script.onerror=()=>reject(new Error('Could not load Level Tests'));
     document.head.appendChild(script);
@@ -67,7 +67,7 @@ function activateView(view){
     enquiriesModulePromise.catch(error=>{const target=$('#enqMessage');if(target)target.textContent=error.message});
   }
   if(view==='teachers-manager'){
-    if(!teachersModulePromise)teachersModulePromise=import('./admin-v2-teachers.js?v=20261129-perms2');
+    if(!teachersModulePromise)teachersModulePromise=import('./admin-v2-teachers.js?v=20261129-perms5');
     teachersModulePromise.then(m=>m.open()).catch(e=>{const el=$('#tmMessage');if(el)el.textContent=e.message});
   }
   if(view==='classes')ensureClasses().catch(error=>{$('#classGridV2').innerHTML=`<div class="empty">${esc(error.message)}</div>`});
@@ -176,12 +176,12 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
- import('/Teachers/shared/staff-permissions.js?v=3').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p)}).catch(e=>console.warn('Permission navigation unavailable',e));
+ import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p)}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
  bindNavigation();bindStudents();bindLevelTestModes();
- import('./admin-v2-teachers.js?v=20261129-perms2').then(m=>m.checkAccess()).catch(e=>console.warn('Teacher Manager access check unavailable',e));$('#adminV2Boot')?.classList.add('hidden');
+ import('./admin-v2-teachers.js?v=20261129-perms5').then(m=>m.checkAccess()).catch(e=>console.warn('Teacher Manager access check unavailable',e));$('#adminV2Boot')?.classList.add('hidden');
  bootAuth();
  // The red unread badge must appear even when Admin V2 opens on Students.
  import('./admin-v2-enquiries.js?v=20261129-perms2').then(m=>m.refreshEnquiryBadge()).catch(e=>console.debug('[Enquiries] Badge unavailable',e));

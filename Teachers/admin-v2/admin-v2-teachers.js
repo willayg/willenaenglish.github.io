@@ -1,5 +1,5 @@
 // Restricted teacher account manager. Authorization is enforced server-side.
-import {staffPermissionRpc,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=1';
+import {staffPermissionRpc,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
 const API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/teacher-management-owner-v1';
 const API_KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 let tokenRefresh=null;
@@ -191,9 +191,11 @@ function renderPermissions(){
  const head=table.createTHead().insertRow();const label=document.createElement('th');label.textContent='Feature';head.append(label);
  for(const person of staff){const th=document.createElement('th');th.textContent=person.name||'Staff';const small=document.createElement('small');small.textContent=person.is_owner?'Owner':person.role==='admin'?'Admin':'Teacher';th.append(small);head.append(th)}
  const body=table.createTBody();
- for(const feature of features){const tr=body.insertRow();const title=tr.insertCell();title.textContent=feature.label;
+ const groups=[['Academy operations',['staff_management','class_setup','scheduler','library','staff_calendar','admissions','enquiries']],['Teaching & activities',['level_test_review','naesin_groups','genius_live','teacher_resources']],['Reporting & analytics',['monthly_ai_reports','biweekly_reports','genius_analytics','monthly_leaderboard']]];
+ const order=groups.flatMap(([title,keys])=>[{section:title},...keys.map(key=>features.find(f=>f.key===key)).filter(Boolean)]);for(const feature of features)if(!groups.some(g=>g[1].includes(feature.key)))order.push(feature);
+ for(const feature of order){if(feature.section){const row=body.insertRow(),cell=row.insertCell();cell.colSpan=staff.length+1;cell.className='tm-permission-section';cell.textContent=feature.section;continue}const tr=body.insertRow();const title=tr.insertCell();title.textContent=feature.label;
   for(const person of staff){const td=tr.insertCell(),button=document.createElement('button');button.type='button';button.className='tm-permission-cell';const level=person.levels[feature.key];button.dataset.level=String(level);button.textContent=person.is_owner?'Full access':levels[level];button.disabled=person.is_owner||(feature.key==='staff_management'&&person.role!=='admin');button.title=person.name+' · '+feature.label+(person.is_owner?' · Protected owner':' · Click to change');
-   button.onclick=async()=>{const next=(person.levels[feature.key]+1)%3;if(!confirm(person.name+' — '+feature.label+': '+levels[next]+'?'))return;button.disabled=true;message('Saving permission…');try{await staffPermissionRpc('willena_staff_permission_set_v1',{p_profile:person.id,p_feature:feature.key,p_level:next});person.levels[feature.key]=next;renderPermissions();message('Permission saved. Server access is updated.')}catch(e){message(e.message,true);button.disabled=false}};
+   button.onclick=async()=>{const next=(person.levels[feature.key]+1)%(['genius_analytics','monthly_leaderboard'].includes(feature.key)?2:3);if(!confirm(person.name+' — '+feature.label+': '+levels[next]+'?'))return;button.disabled=true;message('Saving permission…');try{await staffPermissionRpc('willena_staff_permission_set_v1',{p_profile:person.id,p_feature:feature.key,p_level:next});person.levels[feature.key]=next;renderPermissions();message('Permission saved. Server access is updated.')}catch(e){message(e.message,true);button.disabled=false}};
    td.append(button);
   }
  }

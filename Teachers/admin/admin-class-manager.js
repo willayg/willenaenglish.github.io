@@ -22,7 +22,7 @@
   async function edge(url,options={}){
     const id=await resolveUserId();
     const headers={...(options.headers||{}),'x-user-id':id};
-    if(url===CLASS_API||url.startsWith(CLASS_API+'?')){const m=await import('/Teachers/shared/staff-permissions.js?v=3');headers.Authorization='Bearer '+await m.staffAccessToken();}
+    if(url===CLASS_API||url.startsWith(CLASS_API+'?')){const m=await import('/Teachers/shared/staff-permissions.js?v=4');{const token=await m.staffAccessToken();headers.Authorization='Bearer '+token;headers['x-user-id']=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub;}}
     if(options.body)headers['Content-Type']='application/json';
     const r=await fetch(url,{...options,headers,credentials:'omit',cache:'no-store'});
     const d=await r.json().catch(()=>({}));
@@ -60,7 +60,7 @@
     if(classesLoaded)return classRows;
     if(classesLoading)return classesLoading;
     classesLoading=loadClasses().finally(()=>{classesLoading=null});
-    if(!classOrderLoaded){classOrderLoaded=true;import('/Teachers/admin/admin-class-order.js?v=20261129-perms').catch(e=>console.warn('[Admin class order] failed to load',e))}
+    if(!classOrderLoaded){classOrderLoaded=true;import('/Teachers/admin/admin-class-order.js?v=20261129-perms2').catch(e=>console.warn('[Admin class order] failed to load',e))}
     return classesLoading;
   }
   window.renderClasses=function(){const counts=Object.fromEntries(canonical.map(c=>[c,0]));students.forEach(s=>{if(counts[s.class]!==undefined)counts[s.class]++});const byName=new Map(classRows.map(c=>[c.name,c]));document.getElementById('classGrid').innerHTML=canonical.map(name=>{const row=byName.get(name)||{},books=(row.books||[]).filter(b=>b.book_title);const meta=books.length?`<div class="class-meta"><b>${tr('books')}:</b> ${books.map(b=>`<span class="book-chip ${b.source_type==='manual'?'manual':''}">${esc(b.book_title)} <small>${b.source_type==='manual'?tr('manualBadge'):tr('catalogBadge')}</small></span>`).join(' ')}</div>`:row.level?`<div class="class-meta"><b>${tr('level')}:</b> ${esc(row.level)}</div>`:'';return`<div class="card class-card" data-class-id="${esc(row.id||'')}"><h3>${esc(name)}</h3>${meta}<div class="count">${counts[name]||0}</div><div class="mut">${tr('students')}</div><button data-view-class="${esc(name)}">${tr('viewRoster')}</button></div>`}).join('');document.querySelectorAll('[data-view-class]').forEach(b=>b.onclick=()=>{document.getElementById('classFilter').value=b.dataset.viewClass;apply();setPage('students')})};

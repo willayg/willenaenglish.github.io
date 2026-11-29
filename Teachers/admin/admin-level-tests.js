@@ -43,6 +43,19 @@ function lang(){return window.AdminI18n&&window.AdminI18n.language==='ko'?'ko':'
 function tr(key){return(words[lang()]||words.en)[key]||key}
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]})}
 async function api(url,options){
+ // Review and archive calls use the verified Supabase service instead of the older shared class worker.
+ if(url===endpoint||url.startsWith(endpoint+'?')){
+   const query=new URL(url,location.origin).searchParams;let action=query.get('action')||'';
+   if(options?.body)try{action=JSON.parse(options.body).action||action}catch{}
+   if(['list_level_tests','list_archived_level_tests','level_test_detail','set_level_test_archived'].includes(action)){
+     const m=await import('/Teachers/shared/staff-permissions.js?v=4'),p=await m.loadStaffPermissions(true);
+     const write=action==='set_level_test_archived';
+     if((p.level_test_review||0)<(write?2:1))throw Error('Level test permission denied');
+     const token=await m.staffAccessToken();
+     const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/level-test-admin'+(query.size?'?'+query:''),{method:options?.method||'GET',headers:{Authorization:'Bearer '+token,apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e','Content-Type':'application/json'},body:options?.body,cache:'no-store'});
+     const data=await response.json().catch(()=>({}));if(!response.ok||data.success===false)throw Error(data.error||'Level test request failed');return data;
+   }
+ }
  if(typeof window.verifiedSession==='function'){
   var session=await window.verifiedSession();
   if(!session)throw new Error('Not signed in');
