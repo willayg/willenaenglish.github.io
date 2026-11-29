@@ -878,6 +878,7 @@ async function auth(){
   }
   try{const p=await api(`${FN('supabase_auth')}?action=get_profile&user_id=${encodeURIComponent(session.user_id)}`);$('#teacherName').textContent=p.name||p.username||'Teacher'}catch{}
   if(status)status.textContent='';
+  staffClassPreferenceKey='willena.teachers.selectedClass.v1:'+session.user_id;
   mod.ensureAuthRefresh();
   return true;
 }
@@ -895,7 +896,8 @@ function rsRenderClassTabs(){
  host.querySelectorAll('[data-rs-class]').forEach(btn=>btn.onclick=()=>{if($('#classSelect').value===btn.dataset.rsClass)return;$('#classSelect').value=btn.dataset.rsClass;void loadClass()});
  const active=host.querySelector('.active');if(active){const left=active.offsetLeft-host.offsetLeft;if(left<host.scrollLeft||left+active.offsetWidth>host.scrollLeft+host.clientWidth)host.scrollLeft=Math.max(0,left-8)}
 }
-async function loadClasses(){try{const j=await api(endpoint('teacher_classes'));state.classes=j.classes||[];$('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.student_count})</option>`).join('');const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(state.classes.length){state.className=state.classes[0].name;$('#classSelect').value=state.className;await loadClass()}else rsRenderClassTabs()}catch(e){$('#classSelect').innerHTML='<option>Could not load classes</option>';$('#rsClassTabs').textContent='Could not load classes';$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load students.'}}
+let staffClassPreferenceKey='';
+async function loadClasses(){try{const j=await api(endpoint('teacher_classes'));state.classes=j.classes||[];$('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.student_count})</option>`).join('');const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(state.classes.length){let saved='';try{if(staffClassPreferenceKey)saved=localStorage.getItem(staffClassPreferenceKey)||''}catch{};const selected=state.classes.find(c=>c.name===saved)||state.classes[0];$('#classSelect').value=selected.name;rsRenderClassTabs();if(trackingVisible()&&!state.rosterLoading&&!state.rosterRequest)await loadClass()}else rsRenderClassTabs()}catch(e){$('#classSelect').innerHTML='<option>Could not load classes</option>';$('#rsClassTabs').textContent='Could not load classes';$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load students.'}}
 
 const rosterAssignments={className:'',loading:false,error:'',items:[],history:[],request:0};
 const assignmentModeLabels={quiz:'Quiz',spelling_coach:'Spelling Coach',spelling_test:'Spelling Test',speaking:'Speaking'};
@@ -1378,6 +1380,7 @@ function renderStudents(){
 async function loadClass(force=false){
   force=force===true;
   const name=$('#classSelect').value;if(!name)return;
+  try{if(staffClassPreferenceKey)localStorage.setItem(staffClassPreferenceKey,name)}catch{}
   rsRenderClassTabs();
   const request=(state.rosterRequest||0)+1;state.rosterRequest=request;
   state.className=name;state.days=Number($('#daysSelect').value)||30;state.students=[];state.rosterLoading=true;
@@ -2763,6 +2766,8 @@ async function loadClassOverview(force=false){
 
 async function openClassFromOverview(name,days){$('#classSelect').value=name;$('#daysSelect').value=String(days);state.className=name;state.days=days;switchView('students');await loadClass()}
 const teacherStudentsTabKey='willena.teachers.studentsSubtab.v1';
+function trackingVisible(){return !!$('#view-students')?.classList.contains('active')&&!$('#studentTrackingPanel')?.hidden}
+function loadInitialTracking(){if(trackingVisible()&&state.classes.length&&$('#classSelect').value&&!state.rosterRequest&&!state.rosterLoading)void loadClass()}
 function openStudentsSubtab(tab){
  const live=tab==='live';
  const tracking=document.getElementById('studentTrackingPanel');
@@ -2779,11 +2784,12 @@ function openStudentsSubtab(tab){
   if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','/Teachers/tools/live-classroom/index.html?embedded=1');
  }
  try{sessionStorage.setItem(teacherStudentsTabKey,live?'live':'tracking')}catch{}
+ if(!live)loadInitialTracking();
 }
 document.querySelectorAll('[data-students-tab]').forEach(btn=>btn.addEventListener('click',()=>openStudentsSubtab(btn.dataset.studentsTab)));
 try{openStudentsSubtab(sessionStorage.getItem(teacherStudentsTabKey)||'tracking')}catch{openStudentsSubtab('tracking')}
 const teacherViewKey='willena.teachers.activeView.v1';
-function switchView(v){if(v==='free-talking-genius'&&window.FreeTalkingGeniusTeacher?.openView){window.FreeTalkingGeniusTeacher.openView();return}if(!document.documentElement.classList.contains('willena-calendar-embed'))try{localStorage.setItem(teacherViewKey,v)}catch{};if(v==='genius-live'){const frame=$('#geniusLiveFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','/Teachers/tools/genius-live/?embedded=1');}if(v==='monthly-reports'){const frame=$('#monthlyReportsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);}if(v==='achievement-tests'){const frame=$('#achievementTestsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','/Teachers/tools/assessment_grid/');}$$('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));$$('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='utilities'){window.WillenaUtilitiesTabs?.activate?.();}if(v==='assignments'){window.UniversalAssignments?.activate?.();window.UniversalAssignments?.refresh?.()}if(v==='sentence-genius'){window.SentenceGeniusTeacher?.openTeacher?.()}if(v==='staff-calendar')window.WillenaStaffCalendar?.open?.();if(v==='classes')loadClassOverview();if(v==='leaderboard')loadTeacherLeaderboard();if(v==='class-leaders')loadClassLeaders();if(v==='puzzles')loadPuzzleInsights();if(v==='english-arcade')loadArcadeInsights()}
+function switchView(v){if(v==='free-talking-genius'&&window.FreeTalkingGeniusTeacher?.openView){window.FreeTalkingGeniusTeacher.openView();return}if(!document.documentElement.classList.contains('willena-calendar-embed'))try{localStorage.setItem(teacherViewKey,v)}catch{};if(v==='genius-live'){const frame=$('#geniusLiveFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','/Teachers/tools/genius-live/?embedded=1');}if(v==='monthly-reports'){const frame=$('#monthlyReportsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src',frame.dataset.src);}if(v==='achievement-tests'){const frame=$('#achievementTestsFrame');if(frame&&!frame.getAttribute('src'))frame.setAttribute('src','/Teachers/tools/assessment_grid/');}$$('.view').forEach(x=>x.classList.toggle('active',x.id===`view-${v}`));$$('[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===v));if(v==='students')loadInitialTracking();if(v==='utilities'){window.WillenaUtilitiesTabs?.activate?.();}if(v==='assignments'){window.UniversalAssignments?.activate?.();window.UniversalAssignments?.refresh?.()}if(v==='sentence-genius'){window.SentenceGeniusTeacher?.openTeacher?.()}if(v==='staff-calendar')window.WillenaStaffCalendar?.open?.();if(v==='classes')loadClassOverview();if(v==='leaderboard')loadTeacherLeaderboard();if(v==='class-leaders')loadClassLeaders();if(v==='puzzles')loadPuzzleInsights();if(v==='english-arcade')loadArcadeInsights()}
 $('#rsDrawerTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>rsSetDrawerTab(b.dataset.rsDrawerTab));
 $('#rosterAssignmentsClose').onclick=rsCloseAssignments;
 $('#rosterAssignmentsOverlay').onclick=e=>{if(e.target.id==='rosterAssignmentsOverlay')rsCloseAssignments()};
@@ -2791,7 +2797,7 @@ document.querySelectorAll('[data-rs-assign-tab]').forEach(b=>b.onclick=()=>{if(w
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rosterAssignmentsOverlay').hidden)rsCloseAssignments()});
 $('#classSelect').onchange=loadClass;$('#daysSelect').onchange=loadClass;$('#refreshBtn').onclick=()=>loadClass(true);$('#searchInput').oninput=renderStudents;$('#rosterAssignmentFilter').onchange=renderStudents;$('#classRefreshBtn').onclick=()=>loadClassOverview(true);$('#puzzleClass').onchange=()=>loadPuzzleInsights(true);$('#puzzleDays').onchange=()=>loadPuzzleInsights(true);$('#puzzleRefreshBtn').onclick=()=>loadPuzzleInsights(true);$('#arcadeDays').onchange=()=>loadArcadeInsights(true);$('#arcadeRefreshBtn').onclick=()=>loadArcadeInsights(true);$('#leaderScope').onchange=()=>loadTeacherLeaderboard(true);$('#leaderMetric').onchange=()=>loadTeacherLeaderboard(true);$('#leaderRefreshBtn').onclick=()=>loadTeacherLeaderboard(true);$('#closeDrawer').onclick=()=>window.TeacherHistory?.requestClose?.('student')||closeStudentDrawerDirect();$('#drawerBg').onclick=e=>{if(e.target===$('#drawerBg')){if(window.TeacherHistory?.requestClose)window.TeacherHistory.requestClose('student');else closeStudentDrawerDirect()}};$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
-(async()=>{if(await auth()){loadClasses();let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(new URLSearchParams(location.search).get('view')==='staff-calendar')restored='staff-calendar';if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored)}})();
+(async()=>{if(await auth()){let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(new URLSearchParams(location.search).get('view')==='staff-calendar')restored='staff-calendar';if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored);void loadClasses()}})();
 </script>
 <script src="./vocab-v1.js?v=20261025-genius-snapshot-v1"></script>
 <script src="./word-genius-mastery.js?v=20261019-goldunits1"></script>
@@ -3225,7 +3231,7 @@ window.addEventListener('message',async event=>{
   });
  });
 })();
-</script><script src="./genius-usage-analytics.js?v=20261121-tabs3"></script>
+</script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script>
 <script src="./teacher-homework-bell.js?v=20261121-bell3"></script>
 <script type="module">import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=4';window.addEventListener('willena:teacher-header-ready',async()=>{try{hideRestrictedNavigation(await loadStaffPermissions())}catch{}});try{hideRestrictedNavigation(await loadStaffPermissions())}catch{}</script><script type="module" src="/Teachers/shared/operations-notice.js?v=20261129-1"></script></body>
 </html>

@@ -272,15 +272,9 @@
     window.WillenaAPI?.setLocalTokens?.(body.access_token,body.refresh_token||'');
     return body.access_token;
   }
-  let pending=null;
-  async function load() {
-    const id=++ui.current;
-    pending?.abort();
-    const controller=new AbortController();
-    pending=controller;
-    const message=$('#gaMessage',section);
-    message.className='ga-loading';message.textContent='Loading usage analytics…';message.hidden=false;
-    if (!ui.data) $('#gaContent',section).hidden=true;
+  let pending=null,pendingKey='',shownKey='';
+  const usageCache=new Map(),CACHE_MS=60000,MAX_CACHE=24;
+  async function load(force=false) {
     const params=new URLSearchParams({
       days:ui.period==='custom'?'30':ui.period,
       ...(ui.className?{class:ui.className}:{}),
@@ -290,6 +284,16 @@
       params.set('start',$('#gaStart',section).value);
       params.set('end',$('#gaEnd',section).value);
     }
+    const cacheKey=params.toString(),cached=usageCache.get(cacheKey);
+    if(pending&&pendingKey===cacheKey&&force!==true)return;
+    const id=++ui.current;
+    pending?.abort();pending=null;pendingKey='';
+    if(cached){ui.data=cached.data;shownKey=cacheKey;render();if(force!==true&&Date.now()-cached.at<CACHE_MS)return;}
+    else if(shownKey!==cacheKey){ui.data=null;shownKey='';$('#gaContent',section).hidden=true;}
+    const controller=new AbortController();pending=controller;pendingKey=cacheKey;
+    const message=$('#gaMessage',section);
+    message.className='ga-loading';message.textContent=cached?'Updating usage analytics…':'Loading usage analytics…';message.hidden=false;
+    if(!ui.data)$('#gaContent',section).hidden=true;
     const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/genius-usage-analytics';
     try {
       const token=await teacherToken();
@@ -305,9 +309,9 @@
         body:JSON.stringify(body)
       });
       const result=await response.json().catch(()=>({}));
-      if(!response.ok||result.success===false)throw new Error(result.error||'Analytics request failed ('+response.status+')');
+      if(!response.ok||result.success===false)throw Object.assign(new Error(result.error||'Analytics request failed ('+response.status+')'),{status:response.status});
       if(id!==ui.current)return;
-      ui.data=result;
+      ui.data=result;shownKey=cacheKey;usageCache.delete(cacheKey);usageCache.set(cacheKey,{data:result,at:Date.now()});while(usageCache.size>MAX_CACHE)usageCache.delete(usageCache.keys().next().value);
       if(!ui.className&&!ui.app) {
         ui.classOptions=(result.classes||[]).map(c=>c.name).filter(name=>name&&name!=='Unassigned').sort((a,b)=>a.localeCompare(b));
       }
@@ -316,10 +320,11 @@
       render();
     }catch(err) {
       if(controller.signal.aborted||id!==ui.current)return;
+      if([401,403].includes(err.status)){usageCache.clear();ui.data=null;shownKey='';}
       message.hidden=false;message.className='ga-error';message.textContent='Usage analytics unavailable: '+err.message;
       if(!ui.data)$('#gaContent',section).hidden=true;
     }finally{
-      if(id===ui.current) pending=null;
+      if(id===ui.current){pending=null;pendingKey='';}
     }
   }
   $('#gaPeriod',section).addEventListener('change',event=>{
@@ -329,7 +334,7 @@
   });
   $('#gaClass',section).addEventListener('change',event=>{ui.className=event.target.value;load();});
   section.querySelectorAll('[data-ga-tab]').forEach(tab=>tab.addEventListener('click',()=>selectTab(tab.dataset.gaTab)));
-  $('#gaRefresh',section).addEventListener('click',load);
+  $('#gaRefresh',section).addEventListener('click',()=>load(true));
   $('#gaApply',section).addEventListener('click',()=>{
     const start=$('#gaStart',section).value,end=$('#gaEnd',section).value;
     const days=(new Date(end)-new Date(start))/86400000;
@@ -361,5 +366,5 @@
   });
   viewObserver.observe(section,{attributes:true,attributeFilter:['class']});
   if(section.classList.contains('active'))load();
-  window.WillenaGeniusUsage={open:changeView,refresh:load};
+  window.WillenaGeniusUsage={open:changeView,refresh:()=>load(true)};
 })();
