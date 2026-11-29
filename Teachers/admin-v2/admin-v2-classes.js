@@ -1,3 +1,4 @@
+import {staffAccessToken,loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=3';
 import { getStudentRoster } from '/Teachers/shared/student-roster.js?v=20260917-p21';
 
 const $=(s,r=document)=>r.querySelector(s);
@@ -5,7 +6,7 @@ const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const CLASS_API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/admin_classes';
 const CONTENT_API='https://gxwfsqxyuufqtitspfqg.supabase.co/functions/v1/source_content_admin';
 const ORDER_API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/admin_class_order';
-let userId='';
+let userId='',classLevel=0;
 let rows=[];
 let loaded=false;
 let activeClass=null;
@@ -42,6 +43,7 @@ async function resolveUserId(){
 async function edge(url,options={}){
   const id=await resolveUserId();
   const headers={...(options.headers||{}),'x-user-id':id};
+  if(url===CLASS_API||url.startsWith(CLASS_API+'?')||url===ORDER_API||url.startsWith(ORDER_API+'?'))headers.Authorization='Bearer '+await staffAccessToken();
   if(options.body)headers['Content-Type']='application/json';
   const r=await fetch(url,{...options,headers,credentials:'omit',cache:'no-store'});
   const d=await r.json().catch(()=>({}));
@@ -90,7 +92,7 @@ async function loadClasses(force=false){
   return rows;
 }
 
-function beginOrder(){
+function beginOrder(){if(classLevel<2)return;
   if(orderEditing)return;
   orderEditing=true;orderBefore=rows.map(r=>String(r.id));
   $('#classOrderEditV2').hidden=true;$('#classOrderCancelV2').hidden=false;$('#classOrderDoneV2').hidden=false;
@@ -167,8 +169,8 @@ async function deleteClass(row){
   }
 }
 
-function openEdit(name){const row=rows.find(r=>r.name===name);if(row)renderDrawer(row,'edit')}
-function openAdd(){renderDrawer({name:'',books:[],level:null},'add')}
+function openEdit(name){const row=rows.find(r=>r.name===name);if(row){renderDrawer(row,'edit');if(classLevel<2){for(const el of $('#classDrawerBodyV2').querySelectorAll('input,select,textarea'))el.disabled=true;$('#classSaveV2').hidden=true;$('#classDeleteV2').hidden=true}}}
+function openAdd(){if(classLevel<2)return;renderDrawer({name:'',books:[],level:null},'add')}
 function syncLevel(){const has=[1,2,3].some(n=>$('#classBook'+n)?.value.trim());const level=$('#classLevelV2');if(level){level.disabled=has;if(has)level.value=''}}
 function bookStatus(id){const input=$('#'+id),el=$('#'+id+'Status'),b=selectedBooks.get(id);if(!input||!el)return;el.textContent=input.value.trim()?(b?.book_id?'Linked to curriculum DB':'Select a database book from the search results'):''}
 function hideMenus(except=''){
@@ -248,12 +250,13 @@ function bookPayload(id){
   return {book_id:b.book_id,title:b.title,series:b.series,level:b.level,source_type:'catalog'};
 }
 
-async function saveDrawer(){
+async function saveDrawer(){if(classLevel<2)return;
   const error=$('#classDrawerErrorV2');error.textContent='';const btn=$('#classSaveV2');btn.disabled=true;let books;try{books=[1,2,3].map(n=>bookPayload(`classBook${n}`)).filter(Boolean);}catch(e){error.textContent=e.message;btn.disabled=false;return}const level=books.length?null:$('#classLevelV2').value;
   try{if(drawerMode==='add'){const name=$('#classNameV2').value.trim().replace(/\s+/g,' ');if(!name)throw new Error('Enter a class name');if(rows.some(r=>String(r.name).toLowerCase()===name.toLowerCase()))throw new Error('That class already exists');const d=await edge(CLASS_API,{method:'POST',body:JSON.stringify({action:'create_class',name,books,level})});rows.push(d.class)}else{const d=await edge(CLASS_API,{method:'POST',body:JSON.stringify({action:'update_class',class_id:activeClass.id,books,level})});const i=rows.findIndex(r=>r.id===d.class.id);if(i>=0)rows[i]=d.class}renderCards();closeDrawer()}catch(e){error.textContent=e.message;btn.disabled=false}
 }
 
 export async function mountClasses(){
+  const permissions=await loadStaffPermissions(true);classLevel=permissions.class_setup||0;if(classLevel<1)throw Error('Class setup access denied');$('#classAddV2').hidden=classLevel<2;$('#classOrderEditV2').hidden=classLevel<2;
   if($('#classAddV2')?.dataset.bound!=='1'){
     $('#classAddV2').dataset.bound='1';$('#classAddV2').onclick=openAdd;$('#classRefreshV2').onclick=()=>loadClasses(true);$('#classDrawerCloseV2').onclick=e=>{e.preventDefault();e.stopPropagation();closeDrawer()};$('#classDrawerBgV2').onclick=e=>{if(e.target===$('#classDrawerBgV2'))closeDrawer()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#classDrawerV2')?.classList.contains('open'))closeDrawer()});document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.admin-book-picker'))hideMenus()});$('#classOrderEditV2').onclick=beginOrder;$('#classOrderCancelV2').onclick=cancelOrder;$('#classOrderDoneV2').onclick=saveOrder;
   }

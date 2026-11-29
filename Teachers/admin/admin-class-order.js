@@ -16,7 +16,7 @@
     const adminEdge=window.AdminClassEdge;
     if(!adminEdge?.resolveUserId)throw new Error('Admin class manager is not ready');
     const userId=await adminEdge.resolveUserId();
-    const headers={...(opts.headers||{}),'x-user-id':userId};
+    const headers={...(opts.headers||{}),'x-user-id':userId};const m=await import('/Teachers/shared/staff-permissions.js?v=3');headers.Authorization='Bearer '+await m.staffAccessToken();
     if(opts.body)headers['Content-Type']='application/json';
     const r=await fetch(API,{...opts,headers,credentials:'omit',cache:'no-store'});
     const d=await r.json().catch(()=>({}));

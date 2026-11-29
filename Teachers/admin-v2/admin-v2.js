@@ -38,7 +38,7 @@ function selectField(label,id,options,current=''){return `<label class="admin-fo
 
 function setView(view){$$('.view').forEach(section=>section.classList.toggle('active',section.id===`view-${view}`));$$('[data-view]').forEach(button=>button.classList.toggle('active',button.dataset.view===view))}
 async function ensureClasses(){
-  if(!classesModulePromise)classesModulePromise=import('./admin-v2-classes.js?v=1.16-safe-delete').then(mod=>mod.mountClasses());
+  if(!classesModulePromise)classesModulePromise=import('./admin-v2-classes.js?v=1.17-permissions').then(mod=>mod.mountClasses());
   return classesModulePromise;
 }
 async function ensureLevelTests(){
@@ -176,7 +176,7 @@ async function bootAuth(){
  // Use the same session validation and refresh as /Teachers/.
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
- import('/Teachers/shared/staff-permissions.js?v=2').then(async m=>m.hideRestrictedNavigation(await m.loadStaffPermissions())).catch(e=>console.warn('Permission navigation unavailable',e));
+ import('/Teachers/shared/staff-permissions.js?v=3').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p)}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
 function boot(){
