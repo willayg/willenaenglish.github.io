@@ -23,7 +23,13 @@ export async function operationsFetch(path,body){
  };
  let {response,data}=await send();
  // Only replay after explicit 401. A failed network request may already have committed a write.
- if(response.status===401){await recoverOperationsSession();({response,data}=await send())}
+ if(response.status===401){
+  const rejected=window.WillenaAPI?.getLocalAccessToken?.();
+  await recoverOperationsSession();
+  const latest=window.WillenaAPI?.getLocalAccessToken?.();
+  if(!latest||latest===rejected)await staffAccessToken(true);
+  ({response,data}=await send())
+ }
  if(!response.ok){const e=new Error(data.error||(response.status===401?'교직원 세션을 복구하지 못했습니다. 다시 시도하세요.':'요청을 처리하지 못했습니다.'));e.status=response.status;throw e}
  return data;
 }

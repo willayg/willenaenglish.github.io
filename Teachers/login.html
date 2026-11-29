@@ -222,7 +222,7 @@
   <script src="/js/api-config.js?v=20260108"></script>
   
   <script type="module">
-    import { ensureAuthRefresh } from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
+    import { ensureAuthRefresh, ensureTeacherSession } from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 
     // Use WillenaAPI to get correct endpoint (Cloudflare worker on custom domains)
     const AUTH_URL = window.WillenaAPI.getApiUrl('/.netlify/functions/supabase_auth');
@@ -387,17 +387,9 @@
     // If already logged in (has session), optionally auto-redirect if redirect= present
     (async () => {
       try {
-        const debugUrl = `${AUTH_URL}?action=debug`;
-        const debugResult = await fetch(debugUrl, { credentials: 'include' });
-        const debugData = await debugResult.json();
-        
-        if (debugData.hasSupabaseUrl && debugData.hasAnonKey && debugData.hasServiceRole) {
-          console.log('✓ Auth service healthy');
-        } else {
-          console.warn('⚠ Auth service missing environment variables');
-        }
-        if (debugData.session && debugData.session.user && debugData.session.user.id) {
-          const activeUserId = debugData.session.user.id;
+        const session = await ensureTeacherSession();
+        if (session?.success && session.user_id) {
+          const activeUserId = session.user_id;
           let activeRole = '';
 
           try {

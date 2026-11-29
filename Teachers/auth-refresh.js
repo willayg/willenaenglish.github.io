@@ -42,6 +42,30 @@ async function refreshRequest() {
   });
 }
 
+// All staff callers use this single refresh path. Keep the existing HttpOnly
+// refresh cookie; do not introduce a second browser refresh-token mechanism.
+let credentialRefreshInFlight = null;
+export function refreshTeacherCredentials() {
+  if (credentialRefreshInFlight) return credentialRefreshInFlight;
+  const perform = async () => {
+    const response = await refreshRequest();
+    const data = await response.json().catch(() => ({}));
+    if (response.ok && data.success && data.access_token) {
+      window.WillenaAPI?.setLocalTokens?.(data.access_token, data.refresh_token || '');
+    }
+    return { ok: response.ok, status: response.status, data };
+  };
+  // Same-origin tabs and embedded tools may otherwise rotate the same cookie
+  // concurrently. Web Locks is optional; older browsers retain single-flight.
+  credentialRefreshInFlight = (async () => {
+    if (typeof navigator.locks?.request === 'function') {
+      return navigator.locks.request('willena-staff-auth-refresh', perform);
+    }
+    return perform();
+  })().finally(() => { credentialRefreshInFlight = null; });
+  return credentialRefreshInFlight;
+}
+
 function redirectAuthenticatedLogin(data) {
   if (!/\/Teachers\/(?:login|signin)(?:\.html)?\/?$/i.test(window.location.pathname)) return;
   if (!data?.success) return;
@@ -72,11 +96,22 @@ export function ensureTeacherSession() {
         return { success: false, temporary: true, reason: 'whoami_unavailable' };
       }
 
-      const refreshed = await refreshRequest();
-      const refreshData = await refreshed.json().catch(() => ({}));
+      const refreshed = await refreshTeacherCredentials();
+      const refreshData = refreshed.data;
       if (!refreshed.ok || !refreshData.success) {
-        // The auth service returns HTTP 200 with success:false for rejected refresh tokens.
-        if (refreshed.ok && refreshData.success === false) return null;
+        // Another tab may have renewed the session while this request waited.
+        const retry = await sessionRequest();
+        const retryData = await retry.json().catch(() => ({}));
+        if (retry.ok && retryData.success && retryData.user_id) {
+          lastRefreshAt = Date.now();
+          return retryData;
+        }
+        // The worker uses "Refresh failed" for network errors AND rejected tokens.
+        // Only an explicitly absent/invalid refresh credential plus a rejected
+        // identity check is definitive; ambiguous failures retain the login.
+        const reason = String(refreshData.message || refreshData.error || '');
+        if ((retry.status === 401 || retry.status === 403) &&
+            /^(?:no refresh token|invalid refresh token|refresh token not found)$/i.test(reason)) return null;
         return { success: false, temporary: true, reason: 'refresh_unavailable' };
       }
 
@@ -86,7 +121,11 @@ export function ensureTeacherSession() {
         lastRefreshAt = Date.now();
         return data;
       }
-      if (response.status === 401 || response.status === 403) return null;
+      // A successful refresh followed by a failed verification is inconsistent,
+      // not evidence that the user deliberately logged out.
+      if (response.status === 401 || response.status === 403) {
+        return { success: false, temporary: true, reason: 'verification_unavailable' };
+      }
       return { success: false, temporary: true, reason: 'verification_unavailable' };
     } catch (error) {
       console.debug('[auth-refresh] teacher session check temporarily unavailable', error);
