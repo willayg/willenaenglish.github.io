@@ -64,7 +64,9 @@ html.embedded{background:#f5f9fa}html.embedded .toolbar{padding:12px;position:st
  <label>반 선택<select id="class"><option value="">전체 반</option></select></label>
  <label>학생 선택<select id="student" disabled><option>먼저 데이터를 불러오세요</option></select></label>
  <button id="reload" type="button">새로고침</button><span class="spacer"></span>
- <button id="print" type="button" class="primary" disabled>성적표 인쇄 / PDF</button>
+ <button id="print" type="button" disabled>인쇄 / PDF</button>
+ <button id="downloadClass" type="button" disabled title="선택한 반의 저장된 리포트만 다운로드">반 전체 ZIP</button>
+ <button id="downloadReport" type="button" class="primary" disabled>이미지 다운로드</button>
 </div>
 <div id="notice" role="status">교사 로그인 확인 중…</div>
 <div class="paper-stage" id="paper" hidden>
@@ -98,7 +100,7 @@ const key='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const commentEndpoint=endpoint.replace('teacher-student-report','teacher-monthly-ai-report');
 let all=[],dataReady=false,request=0,notes=new Map(),activeStudent='',loadedStart='';
 const commentJobs=new Map(),commentErrors=new Map(),currentHashes=new Map(),legacyHashes=new Map();
-let commentTimer=0,canEdit=false,accessKnown=false;
+let commentTimer=0,canEdit=false,accessKnown=false,exportBusy=false;
 const embedded=new URLSearchParams(location.search).get("embedded")==="1";
 if(embedded){document.documentElement.classList.add("embedded");$("reportBack").hidden=true;}
 function paintAccess(){const el=$("reportAccess");el.textContent=!accessKnown?"권한 확인 중":canEdit?"관리자 · 편집 가능":"교사 · 읽기 전용";el.dataset.edit=String(canEdit);}
@@ -146,9 +148,16 @@ function choose(){
 function render(){
  const s=all.find(x=>x.student_id===$('student').value);
  clearTimeout(commentTimer);
- $('paper').hidden=!s;$('print').disabled=true;
+ $('paper').hidden=!s;$('print').disabled=true;$('downloadReport').disabled=true;
+ updateExportControls();
  if(!s)return;
  const {start,end}=monthRange();
+ renderPaper(s,{start,end},$);
+ const k=s.student_id+'|'+start;
+ syncComment(k);
+ commentTimer=setTimeout(()=>{if(currentCommentKey()===k)generateComment(false);},300);
+}
+function renderPaper(s,{start,end},$){
  $('dateHeading').textContent=start.slice(0,4)+'년 '+Number(start.slice(5,7))+'월 · 월간 학습 기록';
  const koreanName=String(s.korean_name||'').trim(),englishName=String(s.name||'').trim();
  $('studentName').textContent=koreanName&&englishName&&koreanName!==englishName?koreanName+' ('+englishName+')':koreanName||englishName;
@@ -186,9 +195,6 @@ function render(){
  $('heroLabel').textContent='정답 '+(first+verified)+' · 연습 후 '+fixed+' · 추가 연습 '+pending;
  $('hero').hidden=task===0;
  $('footer').textContent=start+' ~ '+end+' · 윌레나 원어민 영어학원';
- const k=s.student_id+'|'+start;
- syncComment(k);
- commentTimer=setTimeout(()=>{if(currentCommentKey()===k)generateComment(false);},300);
 }
 function currentCommentKey(){
  if(!dataReady||!activeStudent||loadedStart!==monthRange().start)return '';
@@ -202,7 +208,9 @@ function syncComment(k){
  $('generateComment').disabled=busy;
  $('generateComment').textContent=saved?'다시 작성':'다시 시도';
  $('commentStatus').textContent=busy?'AI Willi가 이번 달 기록을 확인하고 있습니다.':err||(saved?(hash&&saved.facts_hash!==hash?(saved.facts_hash===legacyHash?(canEdit?'이전 말투로 저장된 리포트입니다. 다시 작성을 누르면 새 선생님 말투로 변경됩니다.':'이전 말투로 저장된 리포트입니다. 관리자에게 다시 작성을 요청해 주세요.'):(canEdit?'학습 기록 또는 작성 방식이 변경되었습니다. 필요하면 다시 작성하세요.':'학습 기록 또는 작성 방식이 변경되었습니다. 관리자에게 문의하세요.')):'저장된 월간 리포트'):'');
- $('print').disabled=!saved?.comment||busy||!dataReady;
+ $('print').disabled=!saved?.comment||busy||!dataReady||exportBusy;
+ $('downloadReport').disabled=$('print').disabled;
+ updateExportControls();
 }
 async function callComment(token,payload){
  const res=await fetch(commentEndpoint,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+token},body:JSON.stringify(payload)});
@@ -274,7 +282,7 @@ async function generateComment(force=false){
 }
 async function load(){
  clearTimeout(commentTimer);commentErrors.clear();accessKnown=false;canEdit=false;paintAccess();
- const sequence=++request;dataReady=false;$('reload').disabled=true;$('paper').hidden=true;$('print').disabled=true;status('교사 인증 및 학습 기록 불러오는 중…');
+ const sequence=++request;dataReady=false;$('reload').disabled=true;$('paper').hidden=true;$('print').disabled=true;$('downloadReport').disabled=true;updateExportControls();status('교사 인증 및 학습 기록 불러오는 중…');
  try{
   const token=await teacherToken();const range=monthRange();
   const resp=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+token},body:JSON.stringify({...range})});
@@ -296,6 +304,141 @@ $('month').addEventListener('change',load);$('reload').addEventListener('click',
 $('student').addEventListener('change',()=>{activeStudent=$('student').value;render()});
 $('generateComment').addEventListener('click',()=>{const k=currentCommentKey();if(!k||!canEdit)return;commentErrors.delete(k);generateComment(notes.has(k));});
 $('print').addEventListener('click',()=>{if(dataReady&&notes.get(currentCommentKey())?.comment&&!commentJobs.has(currentCommentKey()))window.print()});
+
+function updateExportControls(){
+ $('downloadClass').disabled=exportBusy||!dataReady||!$('class').value||!all.some(s=>s.class_name===$('class').value);
+}
+function safeFilename(s){return String(s||'학생').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,80)||'학생';}
+function reportFilename(s,range){return range.start.slice(0,7)+'_'+safeFilename(s.class_name)+'_'+safeFilename(s.korean_name||s.name)+(s.korean_name&&s.name&&s.korean_name!==s.name?'_'+safeFilename(s.name):'')+'.png';}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function exportPaper(s,range,comment){
+ const page=$('paper').querySelector('.page').cloneNode(true);
+ const find=id=>page.querySelector('#'+id);
+ renderPaper(s,range,find);find('comment').textContent=comment;
+ return page;
+}
+async function reportImage(page){
+ if(document.fonts?.ready)await document.fonts.ready;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ if(!ctx)throw new Error('이미지를 만들 수 없습니다.');
+ const W=800,L=64,R=W-L,C=W/2,inner=R-L;
+ const get=id=>page.querySelector('#'+id);
+ const txt=id=>get(id).textContent.trim();
+ const font=(size,weight=400)=>{ctx.font=weight+' '+size+'px "Noto Sans KR","Malgun Gothic",sans-serif';};
+ function draw(){
+  let y=52;
+  const write=(value,x,yy,size=16,weight=400,color='#243b42',align='left')=>{font(size,weight);ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='top';ctx.fillText(String(value),x,yy);};
+  const rule=(yy,dashed=true)=>{ctx.strokeStyle='#bcbdb6';ctx.lineWidth=1;ctx.setLineDash(dashed?[5,5]:[]);ctx.beginPath();ctx.moveTo(L,yy);ctx.lineTo(R,yy);ctx.stroke();ctx.setLineDash([]);};
+  const bar=(el,yy,x=L,w=inner,h=12)=>{
+   const segments=Array.from(el.querySelectorAll('span')).map(n=>({v:Number(n.style.flexGrow)||0,c:n.classList.contains('green')?'#548d80':n.classList.contains('orange')?'#dba35c':'#aeb5b5'})).filter(n=>n.v>0);
+   const sum=segments.reduce((a,b)=>a+b.v,0);ctx.fillStyle='#dadcd9';ctx.fillRect(x,yy,w,h);
+   let offset=x;for(const v of segments){const width=w*v.v/sum;ctx.fillStyle=v.c;ctx.fillRect(offset,yy,Math.max(0,width-1),h);offset+=width;}
+  };
+  function wrap(value,maxWidth,size,weight){
+   font(size,weight);const lines=[];
+   for(const para of String(value).split('\n')){
+    if(!para.trim()){lines.push('');continue;}
+    let line='';for(const ch of Array.from(para)){if(line&&ctx.measureText(line+ch).width>maxWidth){lines.push(line.trimEnd());line=ch.trimStart();}else line+=ch;}lines.push(line.trimEnd());
+   }return lines;
+  }
+  const sectionHeading=t=>{write(t,L,y,18,800);y+=36;};
+  const rows=el=>{for(const row of el.querySelectorAll('.line')){write(row.querySelector('span').textContent,L,y,15,400);write(row.querySelector('b').textContent,R,y,15,700,'#243b42','right');y+=29;rule(y);y+=13;}};
+  rule(y);y+=33;
+  write('W I L L E N A',C,y,17,700,'#223b46','center');y+=42;
+  write(txt('dateHeading'),C,y,15,400,'#778581','center');y+=34;
+  const nameLines=wrap(txt('studentName'),inner,38,800);for(const name of nameLines){write(name,C,y,38,800,'#192f3d','center');y+=49;}
+  write(txt('classHeading'),C,y,16,400,'#778581','center');y+=53;
+  if(!get('hero').hidden){
+   write('이번 달 해결한 학습 과제',C,y,15,400,'#778581','center');y+=30;
+   write(txt('headline'),C,y,45,800,'#1b4037','center');y+=65;
+   bar(get('heroBar'),y,C-220,440,16);y+=25;
+   write(txt('heroLabel'),C,y,13,400,'#65736e','center');y+=37;rule(y);y+=28;
+  }
+  if(!get('skillSection').hidden){
+   sectionHeading('영역별 학습 기록');
+   for(const el of get('skills').children){
+    if(el.tagName==='H2'){y+=12;sectionHeading(el.textContent);continue;}
+    if(!el.classList.contains('skill'))continue;
+    const h=el.querySelector('.skill-head'),m=el.querySelector('.meta');
+    write(h.querySelector('span').textContent,L,y,16,600);write(h.querySelector('strong').textContent,R,y,16,800,'#243b42','right');y+=30;
+    bar(el.querySelector('.bar'),y);y+=23;
+    write(m.children[0].textContent,L,y,12,400,'#65736e');write(m.children[1].textContent,R,y,12,400,'#65736e','right');y+=25;rule(y);y+=17;
+   }
+   const legend=[['#548d80','정답'],['#dba35c','연습 후 해결'],['#aeb5b5','추가 연습 필요']];
+   let x=L;for(const [color,label] of legend){ctx.fillStyle=color;ctx.fillRect(x,y+4,10,10);write(label,x+16,y,12,400,'#65736e');font(12);x+=ctx.measureText(label).width+40;}y+=43;
+  }
+  if(!get('otherSection').hidden){sectionHeading('그 밖의 학습 활동');rows(get('other'));y+=15;}
+  rule(y,false);y+=22;sectionHeading('학습 활동 요약');rows(get('overview'));
+  for(const line of wrap(page.querySelector('.summary-footnote').textContent,inner,12,400)){write(line,L,y,12,400,'#778581');y+=20;}y+=28;
+  ctx.save();ctx.translate(C,y+18);ctx.rotate(-Math.PI/30);ctx.strokeStyle='#648f83';ctx.lineWidth=2;ctx.strokeRect(-86,-17,172,34);write('월간 학습 기록',0,-10,15,800,'#648f83','center');ctx.restore();y+=65;
+  rule(y);y+=22;write('AI Willi 학습 리포트',L,y,19,800,'#344f52');y+=38;
+  for(const line of wrap(txt('comment'),inner,17,400)){write(line,L,y,17,400);y+=29;}
+  y+=10;write('AI Willi가 온라인 학습 기록을 바탕으로 분석하였습니다.',L,y,12,400,'#778581');y+=32;rule(y);y+=27;
+  write(txt('footer'),C,y,12,400,'#778581','center');y+=38;rule(y);return y+52;
+ }
+ const height=Math.ceil(draw());
+ const scale=2;canvas.width=W*scale;canvas.height=height*scale;ctx.scale(scale,scale);
+ ctx.fillStyle='#f0ece2';ctx.fillRect(0,0,W,height);ctx.fillStyle='#faf9f5';ctx.fillRect(20,20,W-40,height-40);ctx.strokeStyle='#e7e3d9';ctx.strokeRect(20,20,W-40,height-40);draw();
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('이미지 저장에 실패했습니다.')),'image/png'));
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0;});
+function crc32(bytes){let c=0xffffffff;for(const b of bytes)c=crcTable[(c^b)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+async function zipReports(entries){
+ const parts=[],central=[];let offset=0,centralSize=0;
+ const encoder=new TextEncoder();
+ for(const entry of entries){
+  const name=encoder.encode(entry.name),data=new Uint8Array(await entry.blob.arrayBuffer()),crc=crc32(data);
+  const local=new Uint8Array(30+name.length),l=new DataView(local.buffer);
+  l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,data.length,true);l.setUint32(22,data.length,true);l.setUint16(26,name.length,true);local.set(name,30);
+  const dir=new Uint8Array(46+name.length),d=new DataView(dir.buffer);
+  d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,33,true);d.setUint32(16,crc,true);d.setUint32(20,data.length,true);d.setUint32(24,data.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);dir.set(name,46);
+  parts.push(local,data);central.push(dir);offset+=local.length+data.length;centralSize+=dir.length;
+ }
+ const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+ return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+function setExportBusy(busy){
+ exportBusy=busy;
+ for(const id of ['month','class','reload'])$(id).disabled=busy;
+ $('student').disabled=busy||!$('student').options.length;
+ const k=currentCommentKey();if(k)syncComment(k);
+ updateExportControls();
+}
+$('downloadReport').addEventListener('click',async()=>{
+ const k=currentCommentKey(),s=all.find(x=>x.student_id===activeStudent),comment=notes.get(k)?.comment;
+ if(exportBusy||!dataReady||!s||!comment||commentJobs.has(k))return;
+ const range=monthRange();setExportBusy(true);
+ try{downloadBlob(await reportImage(exportPaper(s,range,comment)),reportFilename(s,range));status('이미지 다운로드를 시작했습니다.');}
+ catch(e){status(e.message||'이미지 다운로드에 실패했습니다.',true);}
+ finally{setExportBusy(false);}
+});
+$('downloadClass').addEventListener('click',async()=>{
+ const cls=$('class').value,range=monthRange(),students=all.filter(s=>s.class_name===cls);
+ if(exportBusy||!dataReady||!cls||!students.length)return;
+ if(!window.confirm(cls+'반 '+students.length+'명의 저장된 리포트를 개별 이미지로 다운로드할까요? 미작성 리포트는 제외됩니다.'))return;
+ setExportBusy(true);
+ const entries=[],skipped=[],names=new Set();
+ try{
+  const token=await teacherToken();
+  for(let i=0;i<students.length;i++){
+   const s=students[i];status('리포트 준비 중 '+(i+1)+' / '+students.length+' · '+cls+'반');
+   try{
+    const saved=await callComment(token,{action:'get',student_id:s.student_id,month:range.start});
+    if(!saved?.comment){skipped.push((s.korean_name||s.name)+' — 미작성');continue;}
+    let name=reportFilename(s,range),suffix=2;while(names.has(name)){name=reportFilename(s,range).replace(/\.png$/,'_'+(suffix++)+'.png');}names.add(name);
+    entries.push({name,blob:await reportImage(exportPaper(s,range,saved.comment))});
+   }catch(err){skipped.push((s.korean_name||s.name)+' — 불러오기/내보내기 실패');}
+  }
+  if(!entries.length){status('다운로드할 저장된 리포트가 없습니다. '+skipped.join(', '),true);return;}
+  if(skipped.length)entries.push({name:'미포함_학생.txt',blob:new Blob(['다운로드에 포함되지 않은 학생:\n'+skipped.join('\n')],{type:'text/plain;charset=utf-8'})});
+  downloadBlob(await zipReports(entries),range.start.slice(0,7)+'_'+safeFilename(cls)+'_월간리포트.zip');
+  status((entries.length-(skipped.length?1:0))+'명 리포트 다운로드 시작'+(skipped.length?' · 미포함 '+skipped.length+'명: '+skipped.join(', '):''),!!skipped.length);
+ }catch(e){status(e.message||'반 전체 다운로드에 실패했습니다.',true);}
+ finally{setExportBusy(false);}
+});
+
 load();
 })();
 </script>
