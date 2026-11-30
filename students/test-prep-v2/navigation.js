@@ -1,7 +1,7 @@
 import {confirmSessionExit,setSessionProtection} from './session-protection.js?v=1.3.1';
 
 const APP='willena-test-prep-v2';
-const VIEWS=new Set(['home','plan','lesson','practice','result','review','mock','performance']);
+const VIEWS=new Set(['home','plan','lesson','practice','result','review-select','review','mock','performance']);
 let renderRoute=null,beforeChange=null,current=null,started=false,navigationGuard=null;
 
 const text=v=>v==null?null:String(v);
@@ -11,6 +11,7 @@ function normalize(route={}){
   if(view!=='home')out.planId=text(route.planId);
   if(['lesson','practice','result'].includes(view))out.lesson=text(route.lesson);
   if(['practice','result'].includes(view))out.practice=text(route.practice);
+  if(view==='review'){if(route.reviewUnit)out.reviewUnit=text(route.reviewUnit);if(route.reviewCategory)out.reviewCategory=text(route.reviewCategory);}
   if(view==='practice'&&route.taskId)out.taskId=text(route.taskId);
   if(view==='performance'){
     out.assignmentId=text(route.assignmentId);
