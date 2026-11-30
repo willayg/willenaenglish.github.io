@@ -150,7 +150,8 @@ function render(){
  if(!s)return;
  const {start,end}=monthRange();
  $('dateHeading').textContent=start.slice(0,4)+'년 '+Number(start.slice(5,7))+'월 · 월간 학습 기록';
- $('studentName').textContent=s.korean_name||s.name;
+ const koreanName=String(s.korean_name||'').trim(),englishName=String(s.name||'').trim();
+ $('studentName').textContent=koreanName&&englishName&&koreanName!==englishName?koreanName+' ('+englishName+')':koreanName||englishName;
  $('classHeading').textContent=s.class_name+'반'+(s.grade?' · '+s.grade:'');
  let exam=num(s.exam_tasks)>0&&num(s.tasks)===0;
  const task=exam?num(s.exam_tasks):num(s.tasks);
