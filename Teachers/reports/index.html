@@ -312,7 +312,7 @@ function updateExportControls(){
 }
 function safeFilename(s){return String(s||'학생').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,80)||'학생';}
 function reportMonth(range){return new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(range.start+'T00:00:00Z')).toLowerCase();}
-function reportFilename(s,range){return safeFilename(s.class_name)+'_'+safeFilename(s.korean_name||s.name)+'_'+reportMonth(range)+' report.png';}
+function reportFilename(s,range){const names=[s.korean_name,s.name].map(v=>String(v||'').trim()).filter(Boolean);const unique=[...new Set(names)];return safeFilename(s.class_name)+'_'+(unique.length?unique.map(safeFilename).join('_'):'학생')+'_'+reportMonth(range)+' report.png';}
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
