@@ -55,6 +55,30 @@ h2{font-size:16px;margin:28px 0 12px;letter-spacing:-.3px;font-weight:800}
 .report-access[data-edit="true"]{background:#e8f6ec;color:#247b58;border-color:#c4e5d0}
 html.embedded{background:#f5f9fa}html.embedded .toolbar{padding:12px;position:sticky;top:0;z-index:2}html.embedded .toolbar [hidden]{display:none!important}html.embedded .paper-stage{margin:16px auto 28px}
 @media(max-width:600px){html.embedded .toolbar{gap:7px}html.embedded .toolbar label{flex:1 1 100px}html.embedded .toolbar select,html.embedded .toolbar input{min-width:0;width:100%}html.embedded .paper-stage{margin:10px 5px}}
+
+#exportDialog{width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);padding:28px;border:1px solid #d6e4e5;border-radius:16px;background:#fff;color:#243b46;box-shadow:0 20px 70px #19374545}
+#exportDialog::backdrop{background:#243b4670}
+#exportDialog h2{font-size:21px;line-height:1.4;margin:0 0 8px}
+#exportDialog .export-sub{font-size:13px;color:#687e84;line-height:1.7;margin:0 0 22px}
+.export-spinner{width:32px;height:32px;border:3px solid #dcece8;border-top-color:#2d766c;border-radius:50%;animation:exportSpin .85s linear infinite;margin-bottom:18px}
+@keyframes exportSpin{to{transform:rotate(360deg)}}
+#exportDialog[data-state="done"] .export-spinner,#exportDialog[data-state="error"] .export-spinner{display:none}
+.export-phase{font-size:14px;font-weight:700;color:#305e60}
+.export-numbers{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 9px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+#exportPercent{font-size:25px;color:#2d766c}
+#exportProgress{display:block;width:100%;height:12px;border:0;border-radius:12px;overflow:hidden;appearance:none;background:#e6eeee;accent-color:#2d766c}
+#exportProgress::-webkit-progress-bar{background:#e6eeee;border-radius:12px}
+#exportProgress::-webkit-progress-value{background:#2d766c;border-radius:12px;transition:width .2s}
+#exportProgress::-moz-progress-bar{background:#2d766c;border-radius:12px}
+.export-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.export-stats div{padding:12px 5px;text-align:center;border:1px solid #e1e9e9;border-radius:9px;background:#f7faf9;color:#657a80;font-size:11px}
+.export-stats strong{display:block;font-size:21px;color:#253c46;font-variant-numeric:tabular-nums}
+#exportDetail{font-size:13px;color:#637a80;line-height:1.65;overflow-wrap:anywhere;margin:0}
+#exportDialog[data-state="error"] #exportDetail{color:#963d31}
+#exportClose{width:100%;margin-top:20px;border:0;border-radius:8px;background:#2d766c;color:#fff;font-size:14px;font-weight:700;padding:10px}
+#exportClose[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.export-spinner{animation:none}#exportProgress::-webkit-progress-value{transition:none}}
+@media print{#exportDialog{display:none!important}}
 </style></head>
 <body>
 <div class="toolbar">
@@ -69,6 +93,17 @@ html.embedded{background:#f5f9fa}html.embedded .toolbar{padding:12px;position:st
  <button id="downloadClass" type="button" disabled title="선택한 반 또는 전체 반의 저장된 리포트 다운로드">전체 ZIP 다운로드</button>
 </div>
 <div id="notice" role="status">교사 로그인 확인 중…</div>
+<dialog id="exportDialog" aria-labelledby="exportTitle" aria-describedby="exportDetail">
+ <div class="export-spinner" aria-hidden="true"></div>
+ <h2 id="exportTitle">월간 리포트 다운로드</h2>
+ <p class="export-sub" id="exportScope"></p>
+ <div id="exportPhase" class="export-phase" role="status">1 / 3 · AI 리포트 준비 중</div>
+ <div class="export-numbers"><span id="exportCount">0 / 0</span><span id="exportPercent">0%</span></div>
+ <progress id="exportProgress" max="100" value="0" aria-label="전체 다운로드 진행률"></progress>
+ <div class="export-stats"><div><strong id="exportReused">0</strong>기존 리포트</div><div><strong id="exportCreated">0</strong>새로 작성</div><div><strong id="exportFailed">0</strong>미완료</div></div>
+ <p id="exportDetail">완료될 때까지 이 화면을 닫거나 다른 메뉴로 이동하지 마세요.</p>
+ <button id="exportClose" type="button" hidden>닫기</button>
+</dialog>
 <div class="paper-stage" id="paper" hidden>
 <main class="page">
  <header class="report-head"><div class="brand">WILLENA</div><div class="period" id="dateHeading"></div><h1 id="studentName"></h1><small id="classHeading"></small></header>
@@ -406,6 +441,32 @@ async function zipReports(entries){
  const end=new Uint8Array(22),e=new DataView(end.buffer);e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
  return new Blob([...parts,...central,end],{type:'application/zip'});
 }
+function showExportDialog(scope,total){
+ const dialog=$('exportDialog');dialog.dataset.state='busy';
+ $('exportTitle').textContent='월간 리포트 다운로드 중';
+ $('exportScope').textContent=scope+' · '+total+'명';
+ $('exportClose').hidden=true;
+ $('exportDetail').textContent='미작성 AI 리포트는 자동으로 저장됩니다. 완료될 때까지 이 화면을 닫거나 다른 메뉴로 이동하지 마세요.';
+ updateExportDialog('1 / 3 · AI 리포트 준비 중',0,total,0,0,0,0);
+ if(!dialog.open)dialog.showModal();
+}
+function updateExportDialog(phase,done,total,percent,reused,created,failed){
+ $('exportPhase').textContent=phase;
+ $('exportCount').textContent=done+' / '+total+'명';
+ const p=Math.min(100,Math.max(0,Math.floor(percent)));
+ $('exportPercent').textContent=p+'%';$('exportProgress').value=p;
+ $('exportReused').textContent=reused;$('exportCreated').textContent=created;$('exportFailed').textContent=failed;
+}
+function finishExportDialog(ok,message){
+ const dialog=$('exportDialog');dialog.dataset.state=ok?'done':'error';
+ $('exportTitle').textContent=ok?'리포트 다운로드 준비 완료':'다운로드를 완료하지 못했습니다';
+ $('exportPhase').textContent=ok?'3 / 3 · ZIP 생성 완료':'미완료';
+ if(ok){$('exportPercent').textContent='100%';$('exportProgress').value=100;}
+ $('exportDetail').textContent=message;
+ $('exportClose').hidden=false;$('exportClose').focus();
+}
+$('exportClose').addEventListener('click',()=>$('exportDialog').close());
+$('exportDialog').addEventListener('cancel',e=>{if(exportBusy)e.preventDefault();});
 function setExportBusy(busy){
  exportBusy=busy;
  for(const id of ['month','class','reload'])$(id).disabled=busy;
@@ -427,11 +488,12 @@ $('downloadClass').addEventListener('click',async()=>{
  const allowGenerate=canEdit;
  if(!window.confirm(scope+' '+students.length+'명의 리포트를 반별 폴더로 다운로드할까요? '+(allowGenerate?'미작성 AI 리포트는 자동으로 작성 및 저장하며, 기존 리포트는 유지합니다.':'저장된 리포트만 다운로드합니다.')+' 완료될 때까지 이 화면을 열어 두세요.'))return;
  clearTimeout(commentTimer);setExportBusy(true);
+ showExportDialog(scope,students.length);
  const entries=[],skipped=[],names=new Set();
  try{
   const results=new Array(students.length);
   let next=0,processed=0,created=0,reused=0,failed=0;
-  const progress=()=>status('리포트 준비 중 '+processed+' / '+students.length+' · 기존 '+reused+' · 새로 작성 '+created+' · 미완료 '+failed+' · 화면을 닫지 마세요.');
+  const progress=()=>{status('리포트 준비 중 '+processed+' / '+students.length+' · 기존 '+reused+' · 새로 작성 '+created+' · 미완료 '+failed);updateExportDialog('1 / 3 · AI 리포트 준비 중',processed,students.length,80*processed/students.length,reused,created,failed);};
   progress();
   async function prepare(){
    for(;;){
@@ -466,6 +528,7 @@ $('downloadClass').addEventListener('click',async()=>{
    const result=results[i];if(!result)continue;
    const {s,saved}=result;
    status('이미지 생성 중 '+(i+1)+' / '+students.length+' · '+s.class_name+'반');
+   updateExportDialog('2 / 3 · 성적표 이미지 생성 중',i,students.length,80+18*i/students.length,reused,created,skipped.length);
    try{
     const folder=safeFilename(s.class_name).replace(/^\.+$/,'학생');
     const base=folder+'/'+reportFilename(s,range);let name=base,suffix=2;while(names.has(name)){name=base.replace(/\.png$/,'_'+(suffix++)+'.png');}names.add(name);
@@ -473,11 +536,14 @@ $('downloadClass').addEventListener('click',async()=>{
    }catch(err){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 이미지 생성 실패');}
   }
   status('ZIP 파일 생성 중…');
-  if(!entries.length){status('다운로드할 리포트가 없습니다. 미완료 '+skipped.length+'명 · 다시 시도해 주세요.',true);return;}
+  updateExportDialog('3 / 3 · ZIP 파일 생성 중',entries.length,students.length,98,reused,created,skipped.length);
+  if(!entries.length){const msg='다운로드할 리포트가 없습니다. 미완료 '+skipped.length+'명 · 다시 시도해 주세요.';status(msg,true);finishExportDialog(false,msg);return;}
   if(skipped.length)entries.push({name:'미포함_학생.txt',blob:new Blob(['다운로드에 포함되지 않은 학생:\n'+skipped.join('\n')],{type:'text/plain;charset=utf-8'})});
   downloadBlob(await zipReports(entries),range.start.slice(0,7)+'_'+(cls?safeFilename(cls):'All Classes')+'_reports.zip');
-  status((entries.length-(skipped.length?1:0))+'명 리포트 다운로드 시작 · 새로 작성 '+created+'명'+(skipped.length?' · 미포함 '+skipped.length+'명 (ZIP 내 미포함_학생.txt 참고)':''),!!skipped.length);
- }catch(e){status(e.message||'반 전체 다운로드에 실패했습니다.',true);}
+  const exported=entries.length-(skipped.length?1:0);
+  const msg=exported+'명 리포트 다운로드 시작 · 새로 작성 '+created+'명'+(skipped.length?' · 미포함 '+skipped.length+'명 (ZIP 내 미포함_학생.txt 참고)':' · 브라우저 다운로드 폴더를 확인하세요.');
+  status(msg,!!skipped.length);updateExportDialog('3 / 3 · ZIP 생성 완료',exported,students.length,100,reused,created,skipped.length);finishExportDialog(true,msg);
+ }catch(e){const msg=e.message||'반 전체 다운로드에 실패했습니다.';status(msg,true);finishExportDialog(false,msg);}
  finally{setExportBusy(false);}
 });
 
