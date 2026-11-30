@@ -72,7 +72,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
    html+='<section class="panel register-class"><div class="panel-head"><div><h2 data-no-translate>'+esc(g.cls)+'</h2><p class="muted">'+g.rows.length+' students</p></div><div class="register-bulk"><button type="button" class="secondary" data-all-present="'+esc(g.cls)+'" '+(!g.rows.some(r=>!r.attendance)?'disabled':'')+'>Mark unmarked present</button><button type="button" class="secondary" data-all-done="'+esc(g.cls)+'" '+(!g.rows.some(r=>r.attendance&&r.attendance!=='absent'&&!r.journal)?'disabled':'')+'>Mark journals done</button></div></div><div class="register-progress"><span>Journal completion</span><strong>'+completed+'/'+eligible+'</strong></div><div class="register-track"><div style="width:'+Math.min(100,eligible?completed/eligible*100:0)+'%"></div></div>'+(g.rows.length?'<div class="table-wrap register-table-scroll" data-register-scroll="'+esc(g.cls)+'"><table class="register-table"><thead><tr><th>Student</th><th>Attendance</th><th>Journal</th></tr></thead><tbody>'+g.rows.map(rowMarkup).join('')+'</tbody></table></div>':'<div class="empty">No students in this class.</div>')+'</section>';
   }
   content.innerHTML=html;
-  if(readOnly||d.loading||d.stale){$('[data-field],[data-all-present],[data-all-done]').forEach(b=>b.disabled=true);}
+  if(readOnly||d.loading||d.stale){$$('[data-field],[data-all-present],[data-all-done]').forEach(b=>b.disabled=true);}
   const restoreScroll=()=>$$('[data-register-scroll]').forEach(el=>{if(scrollPositions.has(el.dataset.registerScroll))el.scrollLeft=scrollPositions.get(el.dataset.registerScroll)});
   restoreScroll();
   $$('[data-slot]').forEach(el=>el.onclick=()=>{d.manual=true;d.slot=Number(el.dataset.slot);render()});
