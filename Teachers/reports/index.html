@@ -65,7 +65,7 @@ html.embedded{background:#f5f9fa}html.embedded .toolbar{padding:12px;position:st
  <label>학생 선택<select id="student" disabled><option>먼저 데이터를 불러오세요</option></select></label>
  <button id="reload" type="button">새로고침</button><span class="spacer"></span>
  <button id="print" type="button" disabled>인쇄 / PDF</button>
- <button id="downloadClass" type="button" disabled title="선택한 반의 저장된 리포트만 다운로드">반 전체 ZIP</button>
+ <button id="downloadClass" type="button" disabled title="선택한 반 또는 전체 반의 저장된 리포트 다운로드">전체 ZIP 다운로드</button>
  <button id="downloadReport" type="button" class="primary" disabled>이미지 다운로드</button>
 </div>
 <div id="notice" role="status">교사 로그인 확인 중…</div>
@@ -306,10 +306,13 @@ $('generateComment').addEventListener('click',()=>{const k=currentCommentKey();i
 $('print').addEventListener('click',()=>{if(dataReady&&notes.get(currentCommentKey())?.comment&&!commentJobs.has(currentCommentKey()))window.print()});
 
 function updateExportControls(){
- $('downloadClass').disabled=exportBusy||!dataReady||!$('class').value||!all.some(s=>s.class_name===$('class').value);
+ const cls=$('class').value;
+ $('downloadClass').textContent=cls?'반 전체 ZIP':'전체 ZIP 다운로드';
+ $('downloadClass').disabled=exportBusy||!dataReady||!all.some(s=>!cls||s.class_name===cls);
 }
 function safeFilename(s){return String(s||'학생').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,80)||'학생';}
-function reportFilename(s,range){return range.start.slice(0,7)+'_'+safeFilename(s.class_name)+'_'+safeFilename(s.korean_name||s.name)+(s.korean_name&&s.name&&s.korean_name!==s.name?'_'+safeFilename(s.name):'')+'.png';}
+function reportMonth(range){return new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(range.start+'T00:00:00Z')).toLowerCase();}
+function reportFilename(s,range){return safeFilename(s.class_name)+'_'+safeFilename(s.korean_name||s.name)+'_'+reportMonth(range)+' report.png';}
 function downloadBlob(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
 }
@@ -415,25 +418,26 @@ $('downloadReport').addEventListener('click',async()=>{
  finally{setExportBusy(false);}
 });
 $('downloadClass').addEventListener('click',async()=>{
- const cls=$('class').value,range=monthRange(),students=all.filter(s=>s.class_name===cls);
- if(exportBusy||!dataReady||!cls||!students.length)return;
- if(!window.confirm(cls+'반 '+students.length+'명의 저장된 리포트를 개별 이미지로 다운로드할까요? 미작성 리포트는 제외됩니다.'))return;
+ const cls=$('class').value,range=monthRange(),students=all.filter(s=>!cls||s.class_name===cls),scope=cls?cls+'반':'전체 반';
+ if(exportBusy||!dataReady||!students.length)return;
+ if(!window.confirm(scope+' '+students.length+'명의 저장된 리포트를 반별 폴더에 개별 이미지로 다운로드할까요? 미작성 리포트는 제외됩니다.'))return;
  setExportBusy(true);
  const entries=[],skipped=[],names=new Set();
  try{
   const token=await teacherToken();
   for(let i=0;i<students.length;i++){
-   const s=students[i];status('리포트 준비 중 '+(i+1)+' / '+students.length+' · '+cls+'반');
+   const s=students[i];status('리포트 준비 중 '+(i+1)+' / '+students.length+' · '+s.class_name+'반');
    try{
     const saved=await callComment(token,{action:'get',student_id:s.student_id,month:range.start});
-    if(!saved?.comment){skipped.push((s.korean_name||s.name)+' — 미작성');continue;}
-    let name=reportFilename(s,range),suffix=2;while(names.has(name)){name=reportFilename(s,range).replace(/\.png$/,'_'+(suffix++)+'.png');}names.add(name);
+    if(!saved?.comment){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 미작성');continue;}
+    const folder=safeFilename(s.class_name).replace(/^\.+$/,'학생');
+    const base=folder+'/'+reportFilename(s,range);let name=base,suffix=2;while(names.has(name)){name=base.replace(/\.png$/,'_'+(suffix++)+'.png');}names.add(name);
     entries.push({name,blob:await reportImage(exportPaper(s,range,saved.comment))});
-   }catch(err){skipped.push((s.korean_name||s.name)+' — 불러오기/내보내기 실패');}
+   }catch(err){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 불러오기/내보내기 실패');}
   }
   if(!entries.length){status('다운로드할 저장된 리포트가 없습니다. '+skipped.join(', '),true);return;}
   if(skipped.length)entries.push({name:'미포함_학생.txt',blob:new Blob(['다운로드에 포함되지 않은 학생:\n'+skipped.join('\n')],{type:'text/plain;charset=utf-8'})});
-  downloadBlob(await zipReports(entries),range.start.slice(0,7)+'_'+safeFilename(cls)+'_월간리포트.zip');
+  downloadBlob(await zipReports(entries),range.start.slice(0,7)+'_'+(cls?safeFilename(cls):'All Classes')+'_reports.zip');
   status((entries.length-(skipped.length?1:0))+'명 리포트 다운로드 시작'+(skipped.length?' · 미포함 '+skipped.length+'명: '+skipped.join(', '):''),!!skipped.length);
  }catch(e){status(e.message||'반 전체 다운로드에 실패했습니다.',true);}
  finally{setExportBusy(false);}
