@@ -205,7 +205,7 @@ function syncComment(k){
  $('comment').textContent=saved?.comment||(err?'AI 리포트를 불러오지 못했습니다.':accessKnown&&!canEdit&&!busy?'아직 저장된 AI 리포트가 없습니다. 관리자에게 작성을 요청해 주세요.':'학습 기록을 불러오고 있습니다…');
  $('comment').classList.toggle('pending',!saved?.comment);
  $('generateComment').hidden=!canEdit||busy||(!saved&&!err);
- $('generateComment').disabled=busy;
+ $('generateComment').disabled=busy||exportBusy;
  $('generateComment').textContent=saved?'다시 작성':'다시 시도';
  $('commentStatus').textContent=busy?'AI Willi가 이번 달 기록을 확인하고 있습니다.':err||(saved?(hash&&saved.facts_hash!==hash?(saved.facts_hash===legacyHash?(canEdit?'이전 말투로 저장된 리포트입니다. 다시 작성을 누르면 새 선생님 말투로 변경됩니다.':'이전 말투로 저장된 리포트입니다. 관리자에게 다시 작성을 요청해 주세요.'):(canEdit?'학습 기록 또는 작성 방식이 변경되었습니다. 필요하면 다시 작성하세요.':'학습 기록 또는 작성 방식이 변경되었습니다. 관리자에게 문의하세요.')):'저장된 월간 리포트'):'');
  $('print').disabled=!saved?.comment||busy||!dataReady||exportBusy;
@@ -213,7 +213,7 @@ function syncComment(k){
  updateExportControls();
 }
 async function callComment(token,payload){
- const res=await fetch(commentEndpoint,{method:'POST',credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+token},body:JSON.stringify(payload)});
+ const res=await fetch(commentEndpoint,{method:'POST',signal:AbortSignal.timeout(30000),credentials:'omit',cache:'no-store',headers:{'Content-Type':'application/json','apikey':key,'Authorization':'Bearer '+token},body:JSON.stringify(payload)});
  const body=await res.json().catch(()=>({}));
  if(!res.ok||body.success!==true)throw new Error(body.error||'월간 리포트 저장소에 연결하지 못했습니다.');
  accessKnown=true;canEdit=body.can_edit===true;paintAccess();
@@ -243,6 +243,16 @@ function personalizeComment(text,s){
  const particle=/(?:[mnl]|ng)$/i.test(name)?'은':'는';
  return name+particle+' '+body;
 }
+async function writeReportComment(token,facts,s){
+  if(typeof window.WillenaAPI?.fetch!=='function')throw new Error('AI 연결을 준비하지 못했습니다.');
+  const system="당신은 윌레나 영어학원의 AI Willi입니다. 주어진 한 달의 익명 온라인 학습 집계만 바탕으로 학부모에게 전달할 한국어 학습 리포트를 작성하세요. 아이의 학습 과정을 세심하게 살펴주는 친절하고 전문적인 선생님의 존댓말로 작성하세요. 첫 문장은 반드시 '이번 달'로 시작하고 실제 학생 이름은 쓰지 마세요(화면에서 영어 이름을 붙입니다). '~했어요', '~하고 있습니다', '~해 보면 좋겠습니다', '~을 추천드려요' 등을 자연스럽게 사용하고, '기록되었으며', '확인되었습니다', '수행하였습니다' 같은 보고서식 수동 표현을 피하세요. 예를 들어 '추가 연습 필요 8개가 확인되었습니다'보다는 '조금 더 연습하면 좋을 문항이 8개 있었어요'처럼 표현하세요. 첫 문단과 마지막 조언에는 자연스러운 해요체 또는 친절한 권유 표현을 반드시 사용하세요. 기계적인 수치 나열이나 과도한 칭찬, 유아적인 표현을 피하세요. 학습 내용과 실제 성과를 먼저 설명하고, 근거가 있는 보완점과 구체적이고 실천 가능한 다음 학습 방법을 친절하게 안내하세요. 학습 기록이 충분하면 2~4개의 짧은 문단, 약 250~450자로 작성하고 문단 사이에는 빈 줄을 넣으세요. 기록이 적으면 더 짧게 작성하세요. 중요한 수치만 자연스럽게 활용하고 first는 첫 시도 정답, fixed는 연습 후 해결, verified는 정답으로 확인되었으나 첫 시도 여부는 알 수 없음, pending은 추가 연습 필요라는 의미를 구분하세요. 합산이나 수치를 언급할 경우 정확히 계산하세요. 단일 월 기록이므로 이전 달 대비 향상을 주장하지 마세요. 기록이 없는 영역은 언급하지 말고 미참여나 능력 부족으로 단정하지 마세요. 내신만 있는 경우 일반 학습일 0을 학습 부족으로 해석하지 마세요. 데이터가 적으면 기록이 제한적이라고 중립적으로 설명하세요. 교실 태도, 출석, 성격, 발음 수준, 실력 향상, 학습 세부 내용이나 오류 유형을 지어내지 마세요. 시작한 활동과 완료한 활동을 구분하세요. 제목, 마크다운, 이모지, 서명 없이 본문만 반환하세요.";
+  const resp=await window.WillenaAPI.fetch('/.netlify/functions/openai_proxy',{method:'POST',signal:AbortSignal.timeout(90000),headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({endpoint:'chat/completions',payload:{model:'gpt-5.6-luna',reasoning_effort:'low',max_completion_tokens:850,messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(facts)}]}})});
+  const body=await resp.json().catch(()=>({}));
+  const data=body.data||body;
+  const result=data.choices?.[0]?.message?.content;
+  if(!resp.ok||data.error||typeof result!=='string'||!result.trim())throw new Error('AI 리포트 작성에 실패했습니다. 다시 시도해 주세요.');
+ return personalizeComment(result,s);
+}
 async function generateComment(force=false){
  const k=currentCommentKey(),student=activeStudent,month=loadedStart,s=all.find(x=>x.student_id===student);
  if(!k||!s||commentJobs.has(k)||(force&&!canEdit))return;
@@ -263,15 +273,9 @@ async function generateComment(force=false){
    await callComment(token,{action:'get',student_id:student,month});
   }
   if(!canEdit)return;
-  if(typeof window.WillenaAPI?.fetch!=='function')throw new Error('AI 연결을 준비하지 못했습니다.');
-  const system="당신은 윌레나 영어학원의 AI Willi입니다. 주어진 한 달의 익명 온라인 학습 집계만 바탕으로 학부모에게 전달할 한국어 학습 리포트를 작성하세요. 아이의 학습 과정을 세심하게 살펴주는 친절하고 전문적인 선생님의 존댓말로 작성하세요. 첫 문장은 반드시 '이번 달'로 시작하고 실제 학생 이름은 쓰지 마세요(화면에서 영어 이름을 붙입니다). '~했어요', '~하고 있습니다', '~해 보면 좋겠습니다', '~을 추천드려요' 등을 자연스럽게 사용하고, '기록되었으며', '확인되었습니다', '수행하였습니다' 같은 보고서식 수동 표현을 피하세요. 예를 들어 '추가 연습 필요 8개가 확인되었습니다'보다는 '조금 더 연습하면 좋을 문항이 8개 있었어요'처럼 표현하세요. 첫 문단과 마지막 조언에는 자연스러운 해요체 또는 친절한 권유 표현을 반드시 사용하세요. 기계적인 수치 나열이나 과도한 칭찬, 유아적인 표현을 피하세요. 학습 내용과 실제 성과를 먼저 설명하고, 근거가 있는 보완점과 구체적이고 실천 가능한 다음 학습 방법을 친절하게 안내하세요. 학습 기록이 충분하면 2~4개의 짧은 문단, 약 250~450자로 작성하고 문단 사이에는 빈 줄을 넣으세요. 기록이 적으면 더 짧게 작성하세요. 중요한 수치만 자연스럽게 활용하고 first는 첫 시도 정답, fixed는 연습 후 해결, verified는 정답으로 확인되었으나 첫 시도 여부는 알 수 없음, pending은 추가 연습 필요라는 의미를 구분하세요. 합산이나 수치를 언급할 경우 정확히 계산하세요. 단일 월 기록이므로 이전 달 대비 향상을 주장하지 마세요. 기록이 없는 영역은 언급하지 말고 미참여나 능력 부족으로 단정하지 마세요. 내신만 있는 경우 일반 학습일 0을 학습 부족으로 해석하지 마세요. 데이터가 적으면 기록이 제한적이라고 중립적으로 설명하세요. 교실 태도, 출석, 성격, 발음 수준, 실력 향상, 학습 세부 내용이나 오류 유형을 지어내지 마세요. 시작한 활동과 완료한 활동을 구분하세요. 제목, 마크다운, 이모지, 서명 없이 본문만 반환하세요.";
-  const resp=await window.WillenaAPI.fetch('/.netlify/functions/openai_proxy',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({endpoint:'chat/completions',payload:{model:'gpt-5.6-luna',reasoning_effort:'low',max_completion_tokens:850,messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(facts)}]}})});
-  const body=await resp.json().catch(()=>({}));
-  const data=body.data||body;
-  const result=data.choices?.[0]?.message?.content;
-  if(!resp.ok||data.error||typeof result!=='string'||!result.trim())throw new Error('AI 리포트 작성에 실패했습니다. 다시 시도해 주세요.');
+  const comment=await writeReportComment(token,facts,s);
   if(commentJobs.get(k)!==job)return;
-  const saved=await callComment(token,{action:'save',student_id:student,month,comment:personalizeComment(result,s),facts_hash:hash,replace:force});
+  const saved=await callComment(token,{action:'save',student_id:student,month,comment,facts_hash:hash,replace:force});
   if(!saved?.comment)throw new Error('리포트를 저장하지 못했습니다.');
   notes.set(k,saved);
  }catch(e){commentErrors.set(k,e.message||'AI 리포트를 작성하지 못했습니다. 다시 시도해 주세요.');}
@@ -307,8 +311,8 @@ $('print').addEventListener('click',()=>{if(dataReady&&notes.get(currentCommentK
 
 function updateExportControls(){
  const cls=$('class').value;
- $('downloadClass').textContent=cls?'반 전체 ZIP':'전체 ZIP 다운로드';
- $('downloadClass').disabled=exportBusy||!dataReady||!all.some(s=>!cls||s.class_name===cls);
+ $('downloadClass').textContent=exportBusy?'리포트 준비 중…':cls?'반 전체 ZIP':'전체 ZIP 다운로드';
+ $('downloadClass').disabled=exportBusy||!dataReady||!accessKnown||!all.some(s=>cls?s.class_name===cls:String(s.class_name||'').trim().toLowerCase()!=='test');
 }
 function safeFilename(s){return String(s||'학생').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').trim().slice(0,80)||'학생';}
 function reportMonth(range){return new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'}).format(new Date(range.start+'T00:00:00Z')).toLowerCase();}
@@ -418,27 +422,61 @@ $('downloadReport').addEventListener('click',async()=>{
  finally{setExportBusy(false);}
 });
 $('downloadClass').addEventListener('click',async()=>{
- const cls=$('class').value,range=monthRange(),students=all.filter(s=>!cls||s.class_name===cls),scope=cls?cls+'반':'전체 반';
- if(exportBusy||!dataReady||!students.length)return;
- if(!window.confirm(scope+' '+students.length+'명의 저장된 리포트를 반별 폴더에 개별 이미지로 다운로드할까요? 미작성 리포트는 제외됩니다.'))return;
- setExportBusy(true);
+ const cls=$('class').value,range=monthRange(),students=all.filter(s=>cls?s.class_name===cls:String(s.class_name||'').trim().toLowerCase()!=='test'),scope=cls?cls+'반':'전체 반 (Test 제외)';
+ if(exportBusy||!dataReady||!accessKnown||!students.length)return;
+ const allowGenerate=canEdit;
+ if(!window.confirm(scope+' '+students.length+'명의 리포트를 반별 폴더로 다운로드할까요? '+(allowGenerate?'미작성 AI 리포트는 자동으로 작성 및 저장하며, 기존 리포트는 유지합니다.':'저장된 리포트만 다운로드합니다.')+' 완료될 때까지 이 화면을 열어 두세요.'))return;
+ clearTimeout(commentTimer);setExportBusy(true);
  const entries=[],skipped=[],names=new Set();
  try{
-  const token=await teacherToken();
-  for(let i=0;i<students.length;i++){
-   const s=students[i];status('리포트 준비 중 '+(i+1)+' / '+students.length+' · '+s.class_name+'반');
+  const results=new Array(students.length);
+  let next=0,processed=0,created=0,reused=0,failed=0;
+  const progress=()=>status('리포트 준비 중 '+processed+' / '+students.length+' · 기존 '+reused+' · 새로 작성 '+created+' · 미완료 '+failed+' · 화면을 닫지 마세요.');
+  progress();
+  async function prepare(){
+   for(;;){
+    const i=next++;if(i>=students.length)return;
+    const s=students[i],k=s.student_id+'|'+range.start;
+    try{
+     // Let an already-running single-student generation finish before checking storage.
+     const deadline=Date.now()+120000;
+     while(commentJobs.has(k)&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,250));
+     if(commentJobs.has(k))throw new Error('기존 작성 작업이 아직 진행 중입니다.');
+     const token=await teacherToken();
+     let saved=await callComment(token,{action:'get',student_id:s.student_id,month:range.start});
+     if(saved?.comment){reused++;}
+     else if(allowGenerate&&canEdit){
+      const facts=reportFacts(s),hash=await factsHash({style:'teacher-friendly-v2',facts});
+      const comment=await writeReportComment(token,facts,s);
+      // Use the same non-replacing save path as the ordinary report view.
+      saved=await callComment(await teacherToken(),{action:'save',student_id:s.student_id,month:range.start,comment,facts_hash:hash,replace:false});
+      if(!saved?.comment)throw new Error('리포트 저장 실패');
+      created++;
+     }else{throw new Error('미작성 · 관리자 권한 필요');}
+     notes.set(k,saved);commentErrors.delete(k);
+     results[i]={s,saved};
+     if(currentCommentKey()===k)syncComment(k);
+    }catch(err){failed++;skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — '+(err.message||'리포트 작성 실패'));}
+    finally{processed++;progress();}
+   }
+  }
+  // Keep AI traffic bounded rather than launching every student's request at once.
+  await Promise.all(Array.from({length:Math.min(3,students.length)},()=>prepare()));
+  for(let i=0;i<results.length;i++){
+   const result=results[i];if(!result)continue;
+   const {s,saved}=result;
+   status('이미지 생성 중 '+(i+1)+' / '+students.length+' · '+s.class_name+'반');
    try{
-    const saved=await callComment(token,{action:'get',student_id:s.student_id,month:range.start});
-    if(!saved?.comment){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 미작성');continue;}
     const folder=safeFilename(s.class_name).replace(/^\.+$/,'학생');
     const base=folder+'/'+reportFilename(s,range);let name=base,suffix=2;while(names.has(name)){name=base.replace(/\.png$/,'_'+(suffix++)+'.png');}names.add(name);
     entries.push({name,blob:await reportImage(exportPaper(s,range,saved.comment))});
-   }catch(err){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 불러오기/내보내기 실패');}
+   }catch(err){skipped.push(s.class_name+' / '+(s.korean_name||s.name)+' — 이미지 생성 실패');}
   }
-  if(!entries.length){status('다운로드할 저장된 리포트가 없습니다. '+skipped.join(', '),true);return;}
+  status('ZIP 파일 생성 중…');
+  if(!entries.length){status('다운로드할 리포트가 없습니다. 미완료 '+skipped.length+'명 · 다시 시도해 주세요.',true);return;}
   if(skipped.length)entries.push({name:'미포함_학생.txt',blob:new Blob(['다운로드에 포함되지 않은 학생:\n'+skipped.join('\n')],{type:'text/plain;charset=utf-8'})});
   downloadBlob(await zipReports(entries),range.start.slice(0,7)+'_'+(cls?safeFilename(cls):'All Classes')+'_reports.zip');
-  status((entries.length-(skipped.length?1:0))+'명 리포트 다운로드 시작'+(skipped.length?' · 미포함 '+skipped.length+'명: '+skipped.join(', '):''),!!skipped.length);
+  status((entries.length-(skipped.length?1:0))+'명 리포트 다운로드 시작 · 새로 작성 '+created+'명'+(skipped.length?' · 미포함 '+skipped.length+'명 (ZIP 내 미포함_학생.txt 참고)':''),!!skipped.length);
  }catch(e){status(e.message||'반 전체 다운로드에 실패했습니다.',true);}
  finally{setExportBusy(false);}
 });
