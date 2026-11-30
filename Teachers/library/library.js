@@ -1,7 +1,7 @@
 import {bindStaffStaticPrefetch} from '/Teachers/shared/staff-static-prefetch.js?v=1';
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
 let libraryAccess=0,windowWillenaSchedulerAccess=0;
-import {mountDailyRegister} from './daily-register.js?v=20261129-perf2';
+import {mountDailyRegister} from './daily-register.js?v=20261130-registerfix1';
 import {mountMonthlyRegister} from './monthly-register.js?v=20261129-perf2';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=9';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
