@@ -1,4 +1,4 @@
-import {mountAiWilliHelper} from '../shared/ai-willi.js?v=20261201-memory-feedback';
+import {mountAiWilliHelper} from '../shared/ai-willi.js?v=20261201-memory-feedback2';
 import {refreshTrackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 async function getVerbMemoryAccessToken(force=false){const token=()=>window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';if(!force&&token())return token();await refreshTrackingState();return token();}
 const vm=(function memoryModule(){
@@ -250,7 +250,9 @@ function renderQuestion(){
     renderer.setDisabled(true);
     const result={correct:checked.correct,correctAnswer:[checked.answer],method:'exact',message:checked.correct?'':'정답을 확인해 보세요.'};
     renderer.showFeedback(result);
-    const explanation=String(checked.explanation||'').trim();
+    const rawExplanation=String(checked.explanation||'').trim();
+    const rule=activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
+    const explanation=[rawExplanation,rule].filter(Boolean).join('\n\n');
     q.metadata.explanation_ko=explanation;
     const feedback=host.querySelector('[data-feedback]');
     if(explanation&&feedback){const block=el('div','vm-quiz-explanation');block.append(el('strong','','해설'),el('p','',explanation));feedback.append(block)}

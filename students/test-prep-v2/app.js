@@ -125,7 +125,7 @@ function verbMemoryCards(plans){
  const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
  return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-feedback1');
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-feedback2');
 async function refreshVerbMemoryCard(b){
  const host=b.querySelector('[data-vm-ring]');
  if(!host)return;
