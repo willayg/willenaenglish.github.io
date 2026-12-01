@@ -34,7 +34,7 @@ const base=[];
 const colors=['#398592','#546ca5','#b77d45','#6e75b3','#52866f','#9d6d86'];const icons={'Listening':'AUDIO','Book resources':'BOOK','Worksheets':'PDF','Games':'GAME','Tests':'TEST','Websites':'WEB'};
 let userKey='',userId='',activeBooks=[],saved=[],fav=[],recent=[],temporary=[],tab='All resources',book='',queue=[],current=null,toastTimer;
 let config={r2Ready:false,driveClientId:''},configError='',driveToken='',driveExpiry=0,assetMap=new Map(),usageMap=new Map(),localTracks=new Map(),materialCat='',previewRow=null,previewBlob=null,playingBlob=null,playEpoch=0,pendingAsset=null,renderLimit=80;
-const materialCats=['Writing templates','Comics & storyboards','Grammar activities','Speaking & surveys','Flashcards','Classroom games','Phonics & spelling','Projects & posters','Reading activities','Vocabulary & quizzes','Other teaching materials'];
+const materialCats=['Writing templates','Comics & storyboards','Grammar activities','Speaking & surveys','Flashcards','Classroom games','Phonics & spelling','Projects & posters','Reading activities','Vocabulary & quizzes','Middle school exam practice (내신)','Mock tests','Tests & assessments','Other teaching materials'];
 const norm=s=>String(s||'').trim(), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
 function seriesOf(s){return s.replace(/\s+(?:\d+(?:-\d+)?|Starter\s*\d*|Basic\s*\d*|Intermediate\s*\d*)$/i,'')||s}
@@ -142,9 +142,13 @@ function indexFields(f,books,defaults,metadata=[]){
   for(const alias of bookAliases)while(value.includes(' '+alias+' '))value=value.replace(' '+alias+' ',' ');
   return value.trim();
  }).join(' '),has=pattern=>pattern.test(text);
+ const schoolContext=sources.join(' ');
+ const middleSchool=/\b(?:middle\s*(?:school\s*)?[123]|middle school|junior high|grade [789]|ms [123])\b|중학교|중등|중학|중\s*[123](?=\s|$|학년)|내신/.test(schoolContext);
+ const examContext=/\b(?:mock(?:\s+tests?|\s+exams?|\s+papers?)?|tests?|exams?|assessments?|midterms?|final exams?|exam practice|test practice|answer sheets?|past papers?)\b|시험|평가|기출|모의고사|중간고사|기말고사|내신/.test(text);
+ const mockContext=/\bmock\b|\bpast papers?\b|모의고사|기출/.test(text);
  let type=defaults.type,material=null,categoryDetected=false;
  if(/\.mp3$/i.test(f.name)){type='Listening';categoryDetected=true}
- else if(has(/\b(?:test|tests|exam|exams|assessment|mock test|answer sheet)\b|시험|평가/)){type='Tests';categoryDetected=true}
+ else if(examContext){type='Tests';material=middleSchool?'Middle school exam practice (내신)':mockContext?'Mock tests':'Tests & assessments';categoryDetected=true}
  else if(has(/\b(?:board games?|games?|bingo|matching game|card games?|playing cards?|game cards?)\b|게임|빙고/)){type='Games';material='Classroom games';categoryDetected=true}
  else if(has(/\b(?:flash ?cards?|(?:word|picture|vocab(?:ulary)?|phonics|alphabet|letter|number|action|food|fruit|vegetable|animal|grammar|sentence|verb|adjective|conversation|question|prompt|cue|sound|sight word|clue|task|image|illustrated|character|monster|object) cards?|cards)\b|플래시\s*카드|낱말\s*카드|그림\s*카드|단어\s*카드|카드/)){type='Worksheets';material='Flashcards';categoryDetected=true}
  else if(has(/\b(?:comics?|storyboards?)\b|만화/)){type='Worksheets';material='Comics & storyboards';categoryDetected=true}
@@ -158,11 +162,13 @@ function indexFields(f,books,defaults,metadata=[]){
  else if(has(/\b(?:student book|workbook|teacher s? book|answer keys?|textbook|teachers guide|teacher guide)\b|교재|정답/)){type='Book resources';categoryDetected=true}
  else if(has(/\b(?:worksheet[s]?|activities|activity|practice|handouts?)\b|학습지|활동지/)){type='Worksheets';categoryDetected=true}
  const foundBook=bookMatches.size===1?[...bookMatches][0]:null, foundUnit=units.size===1?[...units][0]:null;
+ const schoolExam=type==='Tests'&&middleSchool;
+ const standaloneTest=type==='Tests'&&(schoolExam||mockContext);
  const review=[];
- if(bookMatches.size>1)review.push('conflicting books');else if(!foundBook&&defaults.book==='General')review.push('book');
- if(units.size>1)review.push('conflicting units');else if(!foundUnit&&!defaults.unit&&foundBook)review.push('unit');
+ if(bookMatches.size>1)review.push('conflicting books');else if(!foundBook&&defaults.book==='General'&&!standaloneTest)review.push('book');
+ if(units.size>1)review.push('conflicting units');else if(!foundUnit&&!defaults.unit&&foundBook&&!standaloneTest)review.push('unit');
  if(!categoryDetected)review.push('category');
- return {book:foundBook||defaults.book||'General',unit:foundUnit||defaults.unit||null,type,material_category:material,review,manual:false};
+ return {book:foundBook||(standaloneTest?'General':defaults.book)||'General',unit:foundUnit||(standaloneTest?null:defaults.unit)||null,type,material_category:material,review,manual:false};
 }
 function uploadSuggest(f,metadata=[]){return indexFields(f,uploadBooks(),uploadDefaults(),metadata)}
 function uploadDisplayName(file){
@@ -222,13 +228,13 @@ function uploadRender(){
   row.append(head);
   const fields=document.createElement('div');fields.className='upload-fields';
   const bs=document.createElement('select');bs.setAttribute('aria-label','Textbook');uploadBookOptions(bs,x.book);bs.onchange=()=>{x.book=bs.value;x.manual=true;x.review=x.review.filter(v=>!v.includes('book'));status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
-  const us=document.createElement('input');us.type='number';us.min='1';us.max='99';us.placeholder='Entire book';us.value=x.unit||'';us.setAttribute('aria-label','Unit');us.onchange=()=>{x.unit=us.value?Number(us.value):null;x.manual=true;x.review=x.review.filter(v=>!v.includes('unit'));status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
-  const ts=document.createElement('select');ts.setAttribute('aria-label','Category');for(const t of uploadTypes)ts.add(new Option(t,t));ts.value=x.type;ts.onchange=()=>{x.type=ts.value;x.material_category=null;x.manual=true;x.review=x.review.filter(v=>v!=='category');status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  const us=document.createElement('input');us.type='number';us.min='1';us.max='99';us.placeholder=x.type==='Tests'?'No specific unit':'Entire book';us.value=x.unit||'';us.setAttribute('aria-label','Unit');us.onchange=()=>{x.unit=us.value?Number(us.value):null;x.manual=true;x.review=x.review.filter(v=>!v.includes('unit'));status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  const ts=document.createElement('select');ts.setAttribute('aria-label','Category');for(const t of uploadTypes)ts.add(new Option(t,t));ts.value=x.type;ts.onchange=()=>{x.type=ts.value;x.material_category=x.type==='Tests'?'Tests & assessments':null;material.value=x.material_category||'';x.manual=true;x.review=x.review.filter(v=>v!=='category');status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
   for(const el of [bs,us,ts])el.disabled=uploadBusy||x.created||x.state==='done';if(x.kind==='audio')ts.disabled=true;
   fields.append(bs,us,ts);row.append(fields);
   const material=document.createElement('select');material.setAttribute('aria-label','Activity type');material.add(new Option('Activity type (optional)',''));for(const c of materialCats)material.add(new Option(c,c));material.value=x.material_category||'';
   material.disabled=uploadBusy||x.created||x.state==='done'||x.kind==='audio';
-  material.onchange=()=>{x.material_category=material.value||null;x.manual=true;if(material.value){x.review=x.review.filter(v=>v!=='category');if(!['Worksheets','Games'].includes(x.type)){x.type='Worksheets';ts.value=x.type}}status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  material.onchange=()=>{x.material_category=material.value||null;x.manual=true;if(material.value){x.review=x.review.filter(v=>v!=='category');if(['Middle school exam practice (내신)','Mock tests','Tests & assessments'].includes(material.value)){x.type='Tests';ts.value=x.type}else if(!['Worksheets','Games'].includes(x.type)){x.type='Worksheets';ts.value=x.type}}status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
   if(x.kind!=='audio')row.append(material);
   const status=document.createElement('small');status.textContent=x.message||(x.indexing?'Checking metadata…':x.review?.length?'Review: '+x.review.join(', '):'Ready');if(x.review?.length&&!x.message)status.style.color='#98631f';row.append(status);
   if(x.state==='uploading'){const p=document.createElement('progress');p.max=100;p.value=x.progress||0;row.append(p)}
