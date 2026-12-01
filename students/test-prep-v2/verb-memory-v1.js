@@ -84,7 +84,7 @@ function currentStage(){return activeDeck?.stages?.[activeDeck.stage_index||0]||
 function groups(){return currentStage()?.groups||activeDeck.groups}
 function words(){return groups().flatMap(g=>g.words)}
 function stageLabel(suffix){const st=currentStage();return st?((activeDeck.stage_index||0)+1)+' / '+activeDeck.stages.length+' · '+st.title+' · '+suffix:'1 / 2 · '+suffix}
-function recallTotal(){return activeDeck.stages?.length?activeDeck.stages.reduce((n,s)=>n+(s.type==='table'?s.rows.reduce((a,r)=>a+r.answers.length,0):s.groups.reduce((a,g)=>a+g.words.length,0)),0):activeDeck.groups.flatMap(g=>g.words).length}
+function recallTotal(){return activeDeck.stages?.length?activeDeck.stages.reduce((n,s)=>n+(['table','chunks'].includes(s.type)?s.rows.reduce((a,r)=>a+r.answers.length,0):s.groups.reduce((a,g)=>a+g.words.length,0)),0):activeDeck.groups.flatMap(g=>g.words).length}
 function cleanAnswer(value){return String(value||'').trim().replace(/\s+/g,' ')}
 function memoryTerm(){return currentStage()?'항목':'동사'}
 function count(){return Object.keys(placed).length}
@@ -123,6 +123,17 @@ function selectTopic(planId,deck){
 function learn(){
   clean();heading(activeDeck.title,stageLabel('학습'));
   const stage=currentStage();
+  if(stage?.type==='chunks'){
+    body.append(el('p','vm-instruction',stage.note));
+    const examples=el('div','vm-wrong-list');
+    for(const row of stage.rows){
+      const example=el('div','vm-question-error');
+      for(const line of row.label.split(' / '))example.append(el('p','',line));
+      const answer=row.answers[0][0].replace(/^./,c=>c.toUpperCase()).replace(/\bi\b/g,'I');
+      example.append(el('strong','',answer+'.'));examples.append(example);
+    }
+    body.append(examples,button('암기 확인 시작',startSort,'vm-primary'));return;
+  }
   if(stage?.type==='table'){
     body.append(el('p','vm-instruction',stage.note),makeTable(stage,false),button('암기 확인 시작',startSort,'vm-primary'));
     return;
@@ -141,14 +152,71 @@ function retrySortPlacement(payload,errors,mix=shuffle){
   return {kept:Object.fromEntries(Object.entries(payload).filter(([w])=>!returned.has(w))),returned:returned.size,extra:extra.length};
 }
 function resumeSort(retry){
-  placed={...retry.kept};selected=null;order=shuffle(words());renderSort();
+  placed={...retry.kept};selected=null;
+  if(currentStage()?.type==='chunks'){renderChunkRecall();return}
+  order=shuffle(words());renderSort();
 }
 function startSort(){
   placed={};selected=null;
   const st=currentStage();
   if(st?.type==='table'){renderTableRecall();return}
+  if(st?.type==='chunks'){renderChunkRecall();return}
   order=shuffle(words());renderSort()
 }
+function bindChunkDrag(host,instance){
+  let gesture=null,ignoreClickUntil=0;
+  const reset=()=>{gesture?.ghost?.remove();gesture=null};
+  host.addEventListener('click',e=>{if(performance.now()<ignoreClickUntil&&e.target.closest('[data-chip],[data-built]')){e.preventDefault();e.stopImmediatePropagation()}},true);
+  host.addEventListener('pointerdown',e=>{
+    const chip=e.target.closest('[data-chip],[data-built]');if(!chip||e.button!==0||instance.disabled)return;
+    reset();const fromBuild=chip.hasAttribute('data-built'),key=Number(fromBuild?chip.dataset.built:chip.dataset.chip);
+    if(!Number.isInteger(key))return;
+    gesture={pointerId:e.pointerId,x:e.clientX,y:e.clientY,key,fromBuild,chip,ghost:null};
+    try{chip.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  host.addEventListener('pointermove',e=>{
+    if(!gesture||gesture.pointerId!==e.pointerId)return;
+    if(!gesture.ghost&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)<7)return;
+    if(!gesture.ghost){gesture.ghost=el('div','vm-drag-ghost',gesture.chip.textContent);gesture.ghost.style.pointerEvents='none';dialog.append(gesture.ghost)}
+    e.preventDefault();gesture.ghost.style.left=e.clientX+'px';gesture.ghost.style.top=e.clientY+'px';
+  },{passive:false});
+  host.addEventListener('pointerup',e=>{
+    if(!gesture||gesture.pointerId!==e.pointerId)return;
+    const g=gesture,wasDrag=!!g.ghost;reset();if(!wasDrag)return;
+    ignoreClickUntil=performance.now()+350;
+    const target=document.elementFromPoint(e.clientX,e.clientY);
+    if(!host.contains(target)||instance.disabled)return;
+    const before=instance.state.order.slice();
+    if(target?.closest('[data-build]')&&!g.fromBuild&&!before.includes(g.key))instance.state.order.push(g.key);
+    else if(target?.closest('[data-pool]')&&g.fromBuild)instance.state.order=before.filter(x=>x!==g.key);
+    else return;
+    instance.syncOrder();instance.emit();
+  });
+  host.addEventListener('pointercancel',reset);
+}
+function renderChunkRecall(){
+  clean();heading(activeDeck.title,stageLabel('암기 확인'));
+  const stage=currentStage(),rows=stage.rows,remaining=rows.map((row,i)=>({row,i})).filter(({i})=>!Object.prototype.hasOwnProperty.call(placed,i+':0'));
+  if(!remaining.length){submitSort({...placed},crypto.randomUUID());return}
+  const {row,i}=remaining[0];
+  body.append(el('p','vm-instruction',(rows.length-remaining.length+1)+' / '+rows.length+' · 주어진 관계대명사를 사용하고 중복되는 목적어는 빼세요.'));
+  const host=el('div','question-card vm-question vm-chunk-recall'),next=button(remaining.length===1?'채점하기':'다음 문장',()=>{},'vm-primary');
+  next.disabled=true;body.append(host,next);
+  const q={id:'verb-memory:'+activeDeck.id+':chunks:'+i,form:'chunks',skill:'grammar',prompt:'두 문장을 하나로 연결하세요.',context:{sentences:row.label.split(' / ')},chips:shuffle([...row.chips]),answer:[],input:{language:'english'},grading:{constraints:{}},metadata:{}};
+  renderer=new Renderer(host).render(q,{onChange:()=>{}});
+  const instance=renderer;
+  instance.onChange=()=>{next.disabled=instance.state.order.length!==row.targetCount};
+  bindChunkDrag(host,instance);
+  next.onclick=()=>{
+    if(busy||instance.state.order.length!==row.targetCount)return;
+    const response=String(instance.getResponse()||'').trim();if(!response)return;
+    placed[i+':0']=response;
+    instance.setDisabled(true);next.disabled=true;
+    if(remaining.length===1)submitSort({...placed},crypto.randomUUID());else renderChunkRecall();
+  };
+  body.append(button('학습표 다시 보기',learn,'vm-link'));
+}
+
 function makeTable(stage,recall){
   const table=el('table','vm-form-table');
   const thead=el('thead'),tr=el('tr');tr.append(el('th','','원급'));for(const name of stage.columns)tr.append(el('th','',name));thead.append(tr);table.append(thead);
@@ -209,13 +277,13 @@ async function submitSort(payload,event){
     if(Number.isInteger(result.stage_index))activeDeck.stage_index=result.stage_index;notifyProgress();
     if(result.phase==='quiz'){quizIntro();return}
     if(result.errors.length===0){learn();return}
-    const isTable=currentStage()?.type==='table';
-    const retry=isTable?null:retrySortPlacement(payload,result.errors);
+    const kind=currentStage()?.type,isTable=kind==='table',isChunks=kind==='chunks';
+    const retry=isTable?null:retrySortPlacement(payload,isChunks?result.errors.map(e=>({...e,word:e.key})):result.errors);
     clean();heading('다시 도전하세요.',(result.total-result.errors.length)+' / '+result.total+' · 모두 맞혀야 통과합니다.');
     const wrong=el('div','vm-wrong-list');for(const e of result.errors){const line=el('div','vm-wrong-row');line.append(el('strong','',e.word),el('span','vm-wrong','내 답: '+e.selected),el('span','vm-right','정답: '+e.correct));wrong.append(line)}
     body.append(wrong);
     if(retry){
-      body.append(button(retry.returned+'개 다시 분류',()=>resumeSort(retry),'vm-primary'));
+      body.append(button(retry.returned+(isChunks?'개 문장 다시 만들기':'개 다시 분류'),()=>resumeSort(retry),'vm-primary'));
     }else{
       body.append(button('전체 다시 도전',startSort,'vm-primary'));
     }
@@ -251,7 +319,7 @@ function renderQuestion(){
     const result={correct:checked.correct,correctAnswer:[checked.answer],method:'exact',message:checked.correct?'':'정답을 확인해 보세요.'};
     renderer.showFeedback(result);
     const rawExplanation=String(checked.explanation||'').trim();
-    const rule=activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
+    const rule=activeDeck.id==='relative-object-donga2'?'사람: who / whom / that, 사물: which / that. 목적격 관계대명사는 생략할 수 있고, 뒤 절에 같은 목적어를 다시 쓰지 않습니다. 주격은 생략할 수 없습니다.':activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
     const explanation=[rawExplanation,rule].filter(Boolean).join('\n\n');
     q.metadata.explanation_ko=explanation;
     const feedback=host.querySelector('[data-feedback]');
@@ -293,7 +361,7 @@ function completed(){
 }
 const css=el('style');
 css.textContent=`
-.vm-form-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin:12px 0}.vm-form-table th,.vm-form-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.vm-form-table th{font-weight:700}.vm-form-table thead th{background:var(--soft);font-size:14px}.vm-form-table tbody tr:last-child>*{border-bottom:0}.vm-form-input{width:100%;min-width:0;box-sizing:border-box;background:var(--page);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 7px;font:inherit;font-size:16px}.vm-form-input:focus{outline:2px solid var(--cyan-dark);outline-offset:1px}.vm-quiz-explanation{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.vm-quiz-explanation p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.vm-topic-list{display:grid;gap:12px}.vm-topic .vm-progress-ring{width:58px;height:58px;flex:0 0 58px;background:conic-gradient(var(--card-accent,var(--accent,#ee5f91)) var(--p),var(--track) 0)}.vm-topic .vm-progress-ring:after{inset:6px}.vm-topic .vm-progress-ring b{font-size:13px}.vm-topic{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:18px 15px;border:var(--card-border,2px) solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:78px}.vm-topic-copy{flex:1;min-width:0}.vm-topic-copy strong{display:block;font-size:18px;line-height:1.25}.vm-topic-copy small{display:block;color:var(--muted);font-size:12px;margin-top:6px}.vm-topic-status{font-size:12px;font-weight:700;color:var(--cyan-dark);white-space:nowrap}.vm-topic-status.done{color:var(--good)}.vm-topic-arrow{font-size:24px;color:var(--cyan-dark)}.vm-header [hidden]{display:none!important}.vm-dialog{width:min(940px,calc(100vw - 24px));max-height:92dvh;border:var(--card-border,2px) solid var(--line);border-radius:24px;padding:0;background:var(--page);color:var(--ink);font:inherit;overflow:hidden;box-shadow:0 18px 60px #0003}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#142a37b0}.vm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--card);padding:14px 20px;flex:none}.vm-header strong{font-size:18px}.vm-close,.vm-link{border:0;background:transparent;color:var(--cyan-dark);font-weight:800;padding:10px;min-height:42px}.vm-body{padding:20px;overflow:auto;overscroll-behavior:contain;min-height:0}.vm-title{margin:0 0 5px;font-size:clamp(23px,3.5vw,31px);line-height:1.25}.vm-sub,.vm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}.vm-note{margin:15px 0}.vm-instruction{font-size:15px;line-height:1.55;margin:10px 0 18px}.vm-board{display:grid;grid-template-columns:repeat(var(--vm-cols,3),minmax(0,1fr));gap:10px;align-items:stretch}.vm-learn-col,.vm-zone{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.vm-learn-col{display:flex;flex-direction:column}.vm-group-label{font-size:clamp(17px,3vw,24px);color:var(--cyan-dark);text-align:center;padding:12px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:800;background:var(--soft)}.vm-learn-words{flex:1;display:grid;gap:8px;padding:12px 5px;text-align:center;font-size:clamp(14px,2.7vw,18px);font-weight:700;line-height:1.25}.vm-example{text-align:center;font-size:11px;line-height:1.4;color:var(--cyan-dark);padding:10px 4px;border-top:1px solid var(--line);margin:0;min-height:42px;overflow-wrap:anywhere}.vm-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}.vm-meta strong{font-size:15px;color:var(--ink);white-space:nowrap}.vm-zone{min-height:200px;cursor:pointer}.vm-chips{display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px 5px;min-height:42px}.vm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:39px;font-size:clamp(13px,2.6vw,17px);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;cursor:grab}.vm-chip.selected{outline:2px solid var(--cyan-dark);background:var(--soft)}.vm-drag-ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483647;background:var(--card);border:2px solid var(--cyan-dark);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:800;box-shadow:0 8px 22px #0003}.vm-pool{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vm-pool .vm-chips{justify-content:center}.vm-primary{width:100%;margin-top:16px;border:0;background:var(--cyan-dark,#177d82);color:#fff;font:inherit;font-weight:800;min-height:51px;border-radius:13px;padding:12px 14px}.vm-primary:disabled{opacity:.4;cursor:default}.vm-link{display:block;margin:8px auto 0}.vm-error{color:var(--bad);overflow-wrap:anywhere}.vm-wrong-list{display:grid;gap:8px;margin-top:16px}.vm-wrong-row,.vm-question-error{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14px;flex-wrap:wrap}.vm-wrong-row strong{font-size:17px}.vm-wrong{color:var(--bad)}.vm-right{color:var(--good)}.vm-question-error{display:block}.vm-question-error p{margin:6px 0 0;color:var(--muted);line-height:1.5}.vm-pass{padding:20px;border:2px solid var(--line);border-radius:16px;color:var(--good);font-size:23px;font-weight:800;text-align:center;background:var(--card);margin:12px 0}.vm-question{margin-top:14px}.vm-question [data-question-flag]{display:none!important}
+.vm-form-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin:12px 0}.vm-form-table th,.vm-form-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.vm-form-table th{font-weight:700}.vm-form-table thead th{background:var(--soft);font-size:14px}.vm-form-table tbody tr:last-child>*{border-bottom:0}.vm-form-input{width:100%;min-width:0;box-sizing:border-box;background:var(--page);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 7px;font:inherit;font-size:16px}.vm-form-input:focus{outline:2px solid var(--cyan-dark);outline-offset:1px}.vm-chunk-recall [data-chip],.vm-chunk-recall [data-built]{touch-action:none;user-select:none;-webkit-user-select:none}.vm-chunk-recall [data-build]{min-height:64px}.vm-chunk-recall [data-pool]{min-height:48px}.vm-quiz-explanation{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;line-height:1.6}.vm-quiz-explanation p{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.vm-topic-list{display:grid;gap:12px}.vm-topic .vm-progress-ring{width:58px;height:58px;flex:0 0 58px;background:conic-gradient(var(--card-accent,var(--accent,#ee5f91)) var(--p),var(--track) 0)}.vm-topic .vm-progress-ring:after{inset:6px}.vm-topic .vm-progress-ring b{font-size:13px}.vm-topic{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:18px 15px;border:var(--card-border,2px) solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:78px}.vm-topic-copy{flex:1;min-width:0}.vm-topic-copy strong{display:block;font-size:18px;line-height:1.25}.vm-topic-copy small{display:block;color:var(--muted);font-size:12px;margin-top:6px}.vm-topic-status{font-size:12px;font-weight:700;color:var(--cyan-dark);white-space:nowrap}.vm-topic-status.done{color:var(--good)}.vm-topic-arrow{font-size:24px;color:var(--cyan-dark)}.vm-header [hidden]{display:none!important}.vm-dialog{width:min(940px,calc(100vw - 24px));max-height:92dvh;border:var(--card-border,2px) solid var(--line);border-radius:24px;padding:0;background:var(--page);color:var(--ink);font:inherit;overflow:hidden;box-shadow:0 18px 60px #0003}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#142a37b0}.vm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--card);padding:14px 20px;flex:none}.vm-header strong{font-size:18px}.vm-close,.vm-link{border:0;background:transparent;color:var(--cyan-dark);font-weight:800;padding:10px;min-height:42px}.vm-body{padding:20px;overflow:auto;overscroll-behavior:contain;min-height:0}.vm-title{margin:0 0 5px;font-size:clamp(23px,3.5vw,31px);line-height:1.25}.vm-sub,.vm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}.vm-note{margin:15px 0}.vm-instruction{font-size:15px;line-height:1.55;margin:10px 0 18px}.vm-board{display:grid;grid-template-columns:repeat(var(--vm-cols,3),minmax(0,1fr));gap:10px;align-items:stretch}.vm-learn-col,.vm-zone{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.vm-learn-col{display:flex;flex-direction:column}.vm-group-label{font-size:clamp(17px,3vw,24px);color:var(--cyan-dark);text-align:center;padding:12px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:800;background:var(--soft)}.vm-learn-words{flex:1;display:grid;gap:8px;padding:12px 5px;text-align:center;font-size:clamp(14px,2.7vw,18px);font-weight:700;line-height:1.25}.vm-example{text-align:center;font-size:11px;line-height:1.4;color:var(--cyan-dark);padding:10px 4px;border-top:1px solid var(--line);margin:0;min-height:42px;overflow-wrap:anywhere}.vm-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}.vm-meta strong{font-size:15px;color:var(--ink);white-space:nowrap}.vm-zone{min-height:200px;cursor:pointer}.vm-chips{display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px 5px;min-height:42px}.vm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:39px;font-size:clamp(13px,2.6vw,17px);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;cursor:grab}.vm-chip.selected{outline:2px solid var(--cyan-dark);background:var(--soft)}.vm-drag-ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483647;background:var(--card);border:2px solid var(--cyan-dark);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:800;box-shadow:0 8px 22px #0003}.vm-pool{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vm-pool .vm-chips{justify-content:center}.vm-primary{width:100%;margin-top:16px;border:0;background:var(--cyan-dark,#177d82);color:#fff;font:inherit;font-weight:800;min-height:51px;border-radius:13px;padding:12px 14px}.vm-primary:disabled{opacity:.4;cursor:default}.vm-link{display:block;margin:8px auto 0}.vm-error{color:var(--bad);overflow-wrap:anywhere}.vm-wrong-list{display:grid;gap:8px;margin-top:16px}.vm-wrong-row,.vm-question-error{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14px;flex-wrap:wrap}.vm-wrong-row strong{font-size:17px}.vm-wrong{color:var(--bad)}.vm-right{color:var(--good)}.vm-question-error{display:block}.vm-question-error p{margin:6px 0 0;color:var(--muted);line-height:1.5}.vm-pass{padding:20px;border:2px solid var(--line);border-radius:16px;color:var(--good);font-size:23px;font-weight:800;text-align:center;background:var(--card);margin:12px 0}.vm-question{margin-top:14px}.vm-question [data-question-flag]{display:none!important}
 @media(max-width:600px){.vm-board[style*="--vm-cols: 5"]{grid-template-columns:repeat(2,minmax(0,1fr))}.vm-board[style*="--vm-cols: 5"] .vm-zone{min-height:110px}.vm-form-table th,.vm-form-table td{padding:8px 5px}.vm-form-input{padding:9px 5px}.vm-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}.vm-header{padding:12px 14px}.vm-body{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.vm-board{gap:5px}.vm-zone{min-height:165px}.vm-chips{padding:7px 3px;gap:4px}.vm-chip{padding:6px 7px;min-height:36px}.vm-example{min-height:48px}.vm-pool{padding:8px}.vm-learn-words{gap:7px}}
 `;
 document.head.append(css);
