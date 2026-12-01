@@ -15,8 +15,15 @@ const shuffle=values=>{const a=[...values];for(let i=a.length-1;i>0;i--){const j
 async function refreshToken(){const route='/.netlify/functions/supabase_auth?action=refresh&_='+Date.now();const r=await(window.WillenaAPI?.fetch?window.WillenaAPI.fetch(route,{credentials:'include',cache:'no-store'}):fetch(route,{credentials:'include',cache:'no-store'}));const d=await r.json();if(!r.ok||!d.success||!d.access_token)throw Error('로그인이 필요합니다.');window.WillenaAPI?.setLocalTokens?.(d.access_token,d.refresh_token||'');return d.access_token}
 async function rpc(name,args={}){const send=t=>fetch(URL+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args),cache:'no-store',credentials:'omit'});let t=token();if(!t)t=await refreshToken();let r=await send(t);if(r.status===401)r=await send(await refreshToken());const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.message||'연결을 확인하고 다시 시도하세요.');return data}
 async function load(force=false){const id=identity();if(!id)return [];if(owner!==id){owner=id;cache=[];loaded=0;loading=null}if(!force&&loaded&&Date.now()-loaded<60000)return cache;if(loading)return loading;const p=rpc('grammar_recall_student_v1').then(rows=>{if(identity()!==id)return [];cache=Array.isArray(rows)?rows:[];loaded=Date.now();return cache}).finally(()=>{if(loading===p)loading=null});loading=p;return p}
-function mountCard(){const home=$('#assignmentHome');if(!home||!identity()||history.state?.tp&&history.state.tp!=='home')return;const old=$('#grHome',home);if(old)old.remove();if(!cache.length)return;const card=el('button','gr-home');card.id='grHome';card.type='button';const left=el('div');left.append(el('strong','','문법 암기'),el('small','', '시험 범위 핵심 문법'));const total=cache.reduce((n,d)=>n+d.items.length,0),done=cache.reduce((n,d)=>n+mastered(d),0);const right=el('span','gr-home-count',done+' / '+total+'  ›');card.append(left,right);card.onclick=open;home.prepend(card)}
-function homeEvent(){if(!identity())return;load().then(mountCard).catch(e=>console.warn('[Grammar Recall] list',e.message))}
+let cardError=false;
+function mountCard(){const home=$('#assignmentHome');if(!home||!identity()||history.state?.tp&&history.state.tp!=='home')return;
+const existing=$('#grHome',home);if(!existing)return;
+const right=$('[data-gr-count]',existing);if(!right)return;
+if(owner!==identity()||!loaded){right.textContent=cardError?'다시 시도 ›':'열기 ›';return}
+const total=cache.reduce((n,d)=>n+d.items.length,0),done=cache.reduce((n,d)=>n+mastered(d),0);
+right.textContent=total?done+' / '+total+'  ›':'배정 확인 ›';
+}
+function homeEvent(){if(!identity())return;mountCard();load().then(()=>{cardError=false;mountCard()}).catch(e=>{cardError=true;mountCard();console.warn('[Grammar Recall] list',e.message)})}
 function ensureDialog(){if(dialog)return;dialog=el('dialog','gr-dialog');dialog.setAttribute('aria-label','문법 암기');const bar=el('header','gr-bar');const close=btn('닫기',()=>{if(!busy)dialog.close()},'gr-back');bar.append(el('strong','','문법 암기'),close);main=el('div','gr-main');dialog.append(bar,main);document.body.append(dialog);dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});dialog.addEventListener('close',()=>{session++;deck=null;queue=[];current=null;pending=null;result=null;busy=false;mountCard()})}
 function clear(){main.replaceChildren();main.scrollTop=0}
 function heading(title,sub){main.append(el('h2','gr-title',title));if(sub)main.append(el('p','gr-sub',sub))}

@@ -80,9 +80,10 @@ async function hydrateHome(allPlans,run){
 function renderHome(){
  showHomeSurface();const h=home();if(!h)return;
  const all=plans();
- h.innerHTML=`${wrongMount()}${all.map(plan=>planCompact(plan)).join('')}${taskShelf(all)}${all.length?all.map(plan=>`<section class="tp-exam-section"><div class="tp-lessons">${scopeFor(plan).map(l=>lessonCard(plan,l)).join('')}</div></section>`).join(''):'<div class="tp-review-empty">지정된 시험 대비가 없습니다.</div>'}`;
+ h.innerHTML=`${wrongMount()}${all.map(plan=>planCompact(plan)).join('')}${all.length?'<button type="button" class="gr-home tp-recall-entry" id="grHome" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;min-height:72px;padding:16px 18px;margin:0 0 14px;border:1px solid var(--tp-border,#c3d7dc);border-radius:15px;background:var(--tp-card,#fff);color:var(--tp-ink,#183e4a);cursor:pointer;font:inherit"><span><strong style="display:block;font-size:19px">문법 암기</strong><small style="display:block;margin-top:4px">시험 범위 핵심 문법</small></span><span class="gr-home-count" data-gr-count>열기 ›</span></button>':''}${taskShelf(all)}${all.length?all.map(plan=>`<section class="tp-exam-section"><div class="tp-lessons">${scopeFor(plan).map(l=>lessonCard(plan,l)).join('')}</div></section>`).join(''):'<div class="tp-review-empty">지정된 시험 대비가 없습니다.</div>'}`;
  $$('.tp-lesson-card',h).forEach(b=>b.onclick=()=>renderLesson(b.dataset.lessonPlan,b.dataset.lesson));
  $$('[data-task-plan]',h).forEach(b=>b.onclick=()=>openPractice(b.dataset.taskPlan,b.dataset.taskLesson,b.dataset.taskSkill,'home',b.dataset.taskId));
+ const recallButton=$('#grHome',h);if(recallButton)recallButton.onclick=async()=>{const count=$('[data-gr-count]',recallButton);try{if(!window.WillenaGrammarRecall)await import('./grammar-recall-v1.js?v=20261201-cardfix2');if(!window.WillenaGrammarRecall)throw Error('Grammar Recall unavailable');await window.WillenaGrammarRecall.open()}catch(e){if(count)count.textContent='다시 시도 ›';console.error('[Grammar Recall] open',e);alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}};
  const run=++homeHydration;hydrateHome(all,run);window.dispatchEvent(new CustomEvent('testprep:home-rendered'));
 }
 function renderLesson(planId,lesson,focusSkill=null){
