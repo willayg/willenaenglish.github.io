@@ -315,11 +315,10 @@ function wgExportLogo(){
   const done=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value)};
   const timer=setTimeout(()=>done(null),3000);
   img.onload=()=>done(img);img.onerror=()=>done(null);
-  // Official Willena W vector path only; no background rectangle or bitmap mask.
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"248\" height=\"248\" viewBox=\"23 29 248 248\"><path fill=\"#fff\" d=\"M24,29 L23,31 L23,79 L24,80 L24,211 L25,212 L25,219 L29,231 L34,241 L41,251 L42,251 L48,258 L62,268 L66,269 L73,273 L76,273 L80,275 L90,276 L91,277 L108,277 L114,275 L119,275 L128,271 L130,271 L140,266 L145,262 L148,262 L163,271 L175,275 L179,275 L185,277 L203,277 L204,276 L214,275 L217,273 L220,273 L223,271 L225,271 L227,269 L229,269 L231,267 L234,266 L246,257 L255,247 L261,238 L262,234 L265,229 L266,223 L268,220 L268,215 L269,214 L269,201 L270,200 L270,30 L269,29 L213,29 L213,160 L212,161 L212,207 L211,210 L206,216 L198,220 L189,220 L183,217 L179,213 L175,205 L175,30 L174,29 L119,29 L118,30 L118,202 L117,203 L117,208 L115,212 L109,218 L104,220 L95,220 L90,218 L84,212 L81,206 L81,31 L80,29 Z\"/></svg>");
+  img.src='/Assets/Images/willena-wordmark-white.svg?v=20261201';
  });
 }
-async function wgExportPages(entry,feedback){
+async function wgExportPages(entry,feedback,options={}){
  const font='"Poppins","Noto Sans KR","Malgun Gothic",Arial,sans-serif';
  if(document.fonts){try{await Promise.race([Promise.all([document.fonts.load('400 28px Poppins'),document.fonts.load('600 32px Poppins')]),new Promise(r=>setTimeout(r,1500))])}catch{}}
  const logo=await wgExportLogo();
@@ -344,11 +343,11 @@ async function wgExportPages(entry,feedback){
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#237e86';ctx.fillRect(0,0,W,222);
   setFont(600,22);line('WRITING GENIUS',pad,37,'#d8f4f1');
-  fit(entry.kind==='diary'?'My English diary':'My English writing',pad,70,650,40,600,'#ffffff');
+  fit(entry.kind==='diary'?'My English diary':'My English writing',pad,70,620,40,600,'#ffffff');
   fit(name,pad,135,W-pad*2,31,600,'#ffffff');
   fit(meta,pad,178,W-pad*2,22,400,'#e1f4f2');
   if(logo&&logo.width&&logo.height){
-   const scale=Math.min(160/logo.width,74/logo.height);
+   const scale=Math.min(210/logo.width,86/logo.height);
    ctx.drawImage(logo,W-pad-logo.width*scale,32,logo.width*scale,logo.height*scale);
   }else{
    setFont(600,21);ctx.textAlign='right';line('WILLENA',W-pad,37,'#ffffff');ctx.textAlign='left';
@@ -387,18 +386,19 @@ async function wgExportPages(entry,feedback){
  };
  const plain=text=>[{text:String(text||''),changed:false}];
  newPage();
- const review=reviewLines(entry),difference=writingDiff(review.draft,review.final);
- if(review.matched){
+ const review=reviewLines(entry),showDraft=options.firstDraft!==false;
+ const difference=showDraft?writingDiff(review.draft,review.final):{changed:false};
+ if(showDraft&&review.matched){
   drawSection('First draft · 복원된 초안',difference.changed?difference.original:plain(review.draft),'original');
   if(y+58>maxY)newPage();
   setFont(400,18);line(review.unmatched?'Reconstructed from AI records; some earlier wording is unavailable.':'Reconstructed from AI correction records, not a saved verbatim draft.',pad,y,muted);y+=32;
- }else{
+ }else if(showDraft){
   if(y+58>maxY)newPage();
   setFont(600,23);line('First draft · 초안',pad,y,teal);y+=34;
   setFont(400,19);line('Original draft not available in saved records.',pad,y,muted);y+=38;
  }
  drawSection('Final version · 최종 제출본',difference.changed?difference.corrected:plain(review.final),'final');
- if(String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',plain(String(feedback).trim()),'feedback');
+ if(options.teacherFeedback!==false&&String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',plain(String(feedback).trim()),'feedback');
  pages.forEach((page,i)=>{
   const c=page.getContext('2d');c.fillStyle='#d5e5e5';c.fillRect(pad,H-92,W-pad*2,2);
   c.font='500 19px '+font;c.textBaseline='top';c.fillStyle=muted;
@@ -433,8 +433,8 @@ async function wgExportPdf(pages){
  push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function wgExportFile(entry,feedback,format){
- const pages=await wgExportPages(entry,feedback);
+async function wgExportFile(entry,feedback,format,options){
+ const pages=await wgExportPages(entry,feedback,options);
  let blob;
  if(format==='pdf')blob=await wgExportPdf(pages);
  else{
@@ -460,6 +460,16 @@ function wgExportControls(entry,head){
  const label=make('span','','Download');label.style.cssText='font-size:13px;font-weight:600;color:#267f89;margin-right:4px';
  const note=make('span','wg-t-note');note.setAttribute('role','status');note.style.margin='0';
  let savedFeedback='',loaded=false,busy=false;
+ const choices=make('div','wg-t-export-options');
+ choices.style.cssText='display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin:5px 0 12px';
+ const checkbox=(title,checked)=>{
+  const wrap=make('label');wrap.style.cssText='display:inline-flex;align-items:center;gap:8px;min-height:36px;font-size:13px;color:#315b63;cursor:pointer';
+  const input=make('input');input.type='checkbox';input.checked=checked;
+  input.style.cssText='width:19px;height:19px;accent-color:#237e86;margin:0;cursor:pointer';
+  wrap.append(input,document.createTextNode(title));choices.append(wrap);return input;
+ };
+ const firstDraft=checkbox('First draft',true);
+ const teacherFeedback=checkbox('Teacher feedback',true);
  const buttons=['png','pdf'].map(format=>{
   const button=make('button','control','');button.type='button';button.disabled=true;
   button.style.cssText='min-height:42px;padding:8px 14px;border:1px solid #b9dadd;border-radius:10px;background:#f1faf9;color:#246e76;display:inline-flex;align-items:center;gap:7px;font-weight:600;cursor:pointer';
@@ -467,12 +477,12 @@ function wgExportControls(entry,head){
   button.setAttribute('aria-label','Download student writing as '+format.toUpperCase());
   button.onclick=async()=>{
    if(!loaded||busy)return;busy=true;buttons.forEach(b=>b.disabled=true);note.textContent='Preparing…';
-   try{await wgExportFile(entry,savedFeedback,format);note.textContent='File ready.'}catch(e){note.textContent=e.message||'Download failed.'}
+   try{await wgExportFile(entry,savedFeedback,format,{firstDraft:firstDraft.checked,teacherFeedback:teacherFeedback.checked});note.textContent='File ready.'}catch(e){note.textContent=e.message||'Download failed.'}
    finally{busy=false;buttons.forEach(b=>b.disabled=!loaded)}
   };
   return button;
  });
- row.append(label,...buttons,note);head.append(row);
+ row.append(label,...buttons,note);head.append(choices,row);
  return (feedback,error=false)=>{
   savedFeedback=String(feedback||'');loaded=true;
   buttons.forEach(b=>b.disabled=busy);
