@@ -383,7 +383,6 @@ async function wgExportPages(entry,feedback,options={}){
       ctx.fillStyle=kind==='original'?'#f6d6df':'#ccece6';ctx.fillRect(x,top-1,run.w,lineH-3);
      }
      line(run.text,x,top,run.changed?(kind==='original'?'#913d56':'#11665c'):ink);
-     if(run.changed&&kind==='original'){ctx.fillStyle='#913d56';ctx.fillRect(x,top+15,run.w,1.5)}
      x+=run.w;
     }
    }
