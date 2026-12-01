@@ -52,9 +52,9 @@ async function loadLeaderboard(scope=currentScope,forceRefresh=false){
 const grammarNoticeSeen=new Set();
 async function showGrammarMemoryNotice(uid){
  if(!uid||document.documentElement.classList.contains('leaderboard-only'))return;
- const link=document.querySelector('a[href="/students/test-prep-v2/"]');if(!link)return;
- const key='willena:grammar-memory-launch:20261201:'+uid;
- let token=window.WillenaAPI?.getLocalAccessToken?.()||'';
+ const link=document.querySelector('a[href="/students/test-prep-v2/"]');
+ const key='willena:grammar-memory-launch:20261201-v2:'+uid;
+ let token=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
  const send=t=>fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/verb_memory_notice_v1',{method:'POST',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:'{}',cache:'no-store',credentials:'omit'});
  async function refresh(){const {r,d}=await jsonFetch('/.netlify/functions/supabase_auth?action=refresh&_='+Date.now(),{cache:'no-store'});if(r.ok&&d.success&&d.access_token){window.WillenaAPI?.setLocalTokens?.(d.access_token,'');return d.access_token}return ''}
  try{
@@ -64,14 +64,14 @@ async function showGrammarMemoryNotice(uid){
    const data=await res.json();const count=Number(data?.incomplete);
    if(!Number.isFinite(count)||count<=0)return;
    const style=document.createElement('style');style.textContent='.vm-login-alert{margin:12px 14px;padding:14px 16px;border:2px solid #278b91;border-radius:16px;background:var(--dash-card,#fff);color:var(--dash-ink,#233238);display:flex;gap:10px;align-items:center;flex-wrap:wrap}.vm-login-alert-copy{flex:1;min-width:180px}.vm-login-alert strong{display:block;font-size:18px}.vm-login-alert p{margin:4px 0;font-size:13px}.vm-login-start{background:#177d82;color:white!important;font-weight:800;border-radius:10px;padding:11px 14px;text-decoration:none;white-space:nowrap}.vm-login-dismiss{border:0;background:transparent;color:inherit;font:inherit;padding:10px}.vm-login-highlight{outline:3px solid #278b91!important;outline-offset:3px}.vm-login-label{font-size:11px;display:block;margin-top:3px;color:#177d82;font-weight:800}';document.head.append(style);
-   link.closest('.node-card')?.classList.add('vm-login-highlight');
-   if(!link.querySelector('.vm-login-label')){const tag=document.createElement('span');tag.className='vm-login-label';tag.textContent='문법 암기';link.append(tag)}
-   let seen=grammarNoticeSeen.has(key);try{seen=seen||localStorage.getItem(key)==='1'}catch(_){}
+   link?.closest('.node-card')?.classList.add('vm-login-highlight');
+   if(link&&!link.querySelector('.vm-login-label')){const tag=document.createElement('span');tag.className='vm-login-label';tag.textContent='문법 암기';link.append(tag)}
+   let seen=grammarNoticeSeen.has(key);try{seen=seen||sessionStorage.getItem(key)==='1'}catch(_){}
    if(seen||document.querySelector('.vm-login-alert'))return;
    const head=document.querySelector('.header');if(!head)return;
    const banner=document.createElement('section');banner.className='vm-login-alert';banner.setAttribute('role','alert');banner.innerHTML='<div class="vm-login-alert-copy"><strong>시험 대비 문법 암기</strong><p>시험 범위 핵심 문법을 모두 복습하세요.</p></div><a class="vm-login-start" href="/students/test-prep-v2/?grammar-memory=1">지금 시작하기</a><button class="vm-login-dismiss" type="button" aria-label="알림 닫기">나중에</button>';
    banner.querySelector('p').textContent='시험 범위 핵심 문법 '+count+'개가 남아 있어요. 시험 전에 모두 복습하세요.';
-   const ack=()=>{grammarNoticeSeen.add(key);try{localStorage.setItem(key,'1')}catch(_){}banner.remove()};
+   const ack=()=>{grammarNoticeSeen.add(key);try{sessionStorage.setItem(key,'1')}catch(_){}banner.remove()};
    banner.querySelector('a').addEventListener('click',ack);banner.querySelector('button').addEventListener('click',ack);
    head.insertAdjacentElement('afterend',banner);
  }catch(e){console.warn('[grammar-memory notice] unavailable',e)}
