@@ -122,15 +122,36 @@ function verbMemoryCards(plans){
  const eligible=plans.filter(p=>verbMemoryTopics(p).length);
  if(!eligible.length)return '';
  const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
- return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span style="color:var(--cyan-dark);font-size:23px;font-weight:800">›</span></button>`;
+ return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-progress1');
+async function refreshVerbMemoryCard(b){
+ const host=b.querySelector('[data-vm-ring]');
+ if(!host)return;
+ try{
+   const {loadVerbMemoryProgress}=await verbMemoryModule();
+   const s=await loadVerbMemoryProgress(b.dataset.vmPlans.split(',').filter(Boolean));
+   if(!b.isConnected)return;
+   host.innerHTML=ring(s.percent);
+   host.setAttribute('aria-label',s.completed+' / '+s.total+' 문법 완료');
+   b.title=s.completed+' / '+s.total+' 문법 완료';
+ }catch(e){
+   if(b.isConnected&&!host.dataset.loaded){host.innerHTML=ring(0,'—');host.title='진행률을 불러오지 못했습니다.'}
+   console.warn('[verb-memory-progress]',e);return;
+ }
+ host.dataset.loaded='1';host.title='';
+}
+window.addEventListener('willena:verb-memory-progress',()=>{for(const b of root.querySelectorAll('[data-verb-memory]'))void refreshVerbMemoryCard(b)});
 function wireVerbMemory(){
- for(const b of root.querySelectorAll('[data-verb-memory]'))b.onclick=async()=>{
-   if(b.disabled)return;b.disabled=true;
-   try{const {openVerbMemory}=await import('./verb-memory-v1.js?v=20261201-comparison1');if(b.isConnected)await openVerbMemory(b.dataset.vmPlans.split(',').filter(Boolean),QuestionRenderer)}
-   catch(e){console.error('[verb-memory]',e);if(b.isConnected)alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}
-   finally{b.disabled=false}
- };
+ for(const b of root.querySelectorAll('[data-verb-memory]')){
+   void refreshVerbMemoryCard(b);
+   b.onclick=async()=>{
+     if(b.disabled)return;b.disabled=true;
+     try{const {openVerbMemory}=await verbMemoryModule();if(b.isConnected)await openVerbMemory(b.dataset.vmPlans.split(',').filter(Boolean),QuestionRenderer,()=>{if(b.isConnected)void refreshVerbMemoryCard(b)})}
+     catch(e){console.error('[verb-memory]',e);if(b.isConnected)alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}
+     finally{b.disabled=false}
+   };
+ }
 }
 
 function renderHome(){state={...state,plan:null,lesson:null,practice:null,queue:[],index:0,renderer:null,reviewData:null};const plans=trackingState().plans||[];setBottom('');root.innerHTML=`<div class="heading"><div><h2>내 시험 대비</h2><p>학교 시험 범위를 선택하세요.</p></div></div>${verbMemoryCards(plans)}${assignmentOverview(plans,esc,basketExpanded(),archivedHomework,basketTab)}${plans.length?plans.map(p=>{const loaded=hasCardData(p),s=cardData(p).plan,r=reviewCounts(p),school=p.group?.school||'학교 시험';return `<button class="exam-card" data-plan="${esc(p.id)}"><div class="exam-head"><div><span class="exam-school">${esc(school)}</span><h3 class="exam-title">${esc(p.exam_name||'시험 대비')}</h3><div class="exam-book">${esc(p.book_label||'')}</div></div>${loaded?ring(s.coverage):ring(0,'…')}</div><div class="exam-meta">${loaded?`<span class="pill">${esc(formatCardMetric(s))}</span><span class="pill">${esc(formatAccuracy(s))}</span>`:'<span class="pill">통계 불러오는 중…</span>'}${p.exam_date?`<span class="pill">${esc(p.exam_date)}</span>`:''}${r.now?`<span class="pill">오답 지금 ${r.now}</span>`:''}${r.later?`<span class="pill">나중 ${r.later}</span>`:''}${activeTasks(p).length?`<span class="pill">과제 ${activeTasks(p).length}</span>`:''}</div></button>`}).join(''):'<div class="empty">지정된 시험 대비가 없습니다.</div>'}`;root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>navigate({view:'plan',planId:b.dataset.plan}));wireBasket();wireVerbMemory()}
