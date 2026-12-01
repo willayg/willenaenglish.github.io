@@ -1,0 +1,137 @@
+import {getVerbMemoryAccessToken} from './tracking-client.js?v=20261102-mobile-refresh';
+const vm=(function memoryModule(){
+'use strict';
+const ENDPOINT='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/verb_memory_v1';
+const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+const $=(s,r=document)=>r.querySelector(s);
+const el=(t,c,txt)=>{const n=document.createElement(t);if(c)n.className=c;if(txt!==undefined)n.textContent=txt;return n};
+const button=(text,fn,cls='vm-button')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
+function shuffle(xs){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let dialog,body,closeButton,activePlan,activeDeck,renderer,Renderer,run=0,busy=false,selected=null,placed={},order=[],questions=[],responses=[],index=0,drag=null,ignoreClickUntil=0;
+let onClose=null;
+async function rpc(action,deck=null,payload=null,event=null){
+  let t=await getVerbMemoryAccessToken();
+  if(!t)throw Error('로그인이 필요합니다.');
+  const send=access=>fetch(ENDPOINT,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({p_plan:activePlan,p_action:action,p_deck:deck,p_payload:payload,p_event:event}),cache:'no-store',credentials:'omit'});
+  let res=await send(t);
+  if(res.status===401){t=await getVerbMemoryAccessToken(true);if(t)res=await send(t)}
+  const data=await res.json().catch(()=>null);
+  if(!res.ok)throw Error(data?.message||'서버 연결을 확인해 주세요.');
+  return data;
+}
+function ensureDialog(){
+  if(dialog)return;
+  dialog=el('dialog','vm-dialog');
+  dialog.setAttribute('aria-label','문법 암기');
+  const header=el('header','vm-header');header.append(el('strong','','문법 암기'));
+  closeButton=button('닫기',()=>{if(!busy)dialog.close()},'vm-close');
+  header.append(closeButton);body=el('main','vm-body');dialog.append(header,body);document.body.append(dialog);
+  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+  dialog.addEventListener('close',()=>{run++;cancelDrag();busy=false;disposeRenderer();activeDeck=null;onClose?.();onClose=null});
+  window.addEventListener('pointermove',moveDrag,{passive:false});
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',cancelDrag);
+}
+function disposeRenderer(){if(renderer?.__willenaTextModeListener)window.removeEventListener('willena:test-prep-big-text',renderer.__willenaTextModeListener);renderer=null}
+function clean(){cancelDrag();disposeRenderer();body.replaceChildren();body.scrollTop=0}
+function heading(title,sub){body.append(el('h2','vm-title',title));if(sub)body.append(el('p','vm-sub',sub))}
+function loading(text='불러오는 중…'){clean();heading(activeDeck?.title||'문법 암기',text)}
+function error(e,retry){clean();heading('다시 시도해 주세요.','연결을 확인한 후 다시 시도하세요.');body.append(el('p','vm-error',e.message||String(e)),button('다시 시도',retry,'vm-primary'))}
+function words(){return activeDeck.groups.flatMap(g=>g.words)}
+function count(){return Object.keys(placed).length}
+function setBusy(v){busy=v;closeButton.disabled=v}
+async function open(planId,deckId,rendererClass,closed){
+  if(dialog?.open||busy)return;
+  ensureDialog();Renderer=rendererClass;activePlan=String(planId);activeDeck=null;onClose=closed;dialog.showModal();const r=++run;loading();
+  try{const decks=await rpc('list');if(r!==run||!dialog.open)return;const d=decks.find(x=>x.id===deckId);if(!d){clean();heading('배정된 문법이 없습니다.');return}activeDeck=d;if(d.phase==='complete'){completed();return}if(d.phase==='quiz'){quizIntro();return}learn()}
+  catch(e){if(r===run&&dialog.open)error(e,()=>{dialog.close();open(planId,deckId,rendererClass,closed)})}
+}
+function learn(){
+  clean();heading(activeDeck.title,'1 / 2 · 학습');
+  body.append(el('p','vm-instruction','세 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
+  const board=el('div','vm-board');board.style.setProperty('--vm-cols',activeDeck.groups.length);
+  for(const g of activeDeck.groups){const col=el('section','vm-learn-col');col.append(el('h3','vm-group-label',g.label));const list=el('div','vm-learn-words');for(const w of g.words)list.append(el('span','',w));col.append(list,el('p','vm-example',g.example));board.append(col)}
+  body.append(board,el('p','vm-note',activeDeck.note),button('암기 확인 시작',startSort,'vm-primary'))
+}
+function startSort(){placed={};order=shuffle(words());selected=null;renderSort()}
+function cancelDrag(){if(!drag)return;drag.ghost?.remove();drag=null}
+function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;
+  const d=drag;if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
+  if(!d.ghost){d.ghost=el('div','vm-drag-ghost',d.word);document.body.append(d.ghost)}
+  e.preventDefault();d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
+}
+function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const d=drag;if(!d.ghost){cancelDrag();return}
+  const zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-vm-zone]');ignoreClickUntil=Date.now()+300;cancelDrag();
+  if(zone&&body.contains(zone))put(d.word,zone.dataset.vmZone);else{selected=d.word;renderSort()}
+}
+function put(w,zone){if(busy||!w)return;if(zone==='pool')delete placed[w];else if(activeDeck.groups.some(g=>g.label===zone))placed[w]=zone;selected=null;renderSort()}
+function chip(word){
+  const b=button(word,()=>{if(Date.now()<ignoreClickUntil||busy)return;selected=selected===word?null:word;renderSort()},'vm-chip'+(selected===word?' selected':''));
+  b.setAttribute('aria-pressed',String(selected===word));
+  b.addEventListener('pointerdown',e=>{if(busy||e.button!==0)return;cancelDrag();drag={word,pointer:e.pointerId,x:e.clientX,y:e.clientY,ghost:null};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  return b;
+}
+function renderSort(){
+  const old=body.scrollTop;clean();heading(activeDeck.title,'1 / 2 · 암기 확인');
+  const meta=el('div','vm-meta');meta.append(el('span','','동사를 알맞은 그룹으로 옮기세요.'),el('strong','',count()+' / '+words().length));body.append(meta);
+  const board=el('div','vm-board');board.style.setProperty('--vm-cols',activeDeck.groups.length);
+  for(const g of activeDeck.groups){const zone=el('section','vm-zone');zone.dataset.vmZone=g.label;zone.append(el('h3','vm-group-label',g.label));const list=el('div','vm-chips');for(const w of order.filter(w=>placed[w]===g.label))list.append(chip(w));zone.append(list);zone.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,g.label)};board.append(zone)}
+  const pool=el('section','vm-pool');pool.dataset.vmZone='pool';const poolLabel=el('div','vm-meta');poolLabel.append(el('strong','','동사 모음'),el('span','',(words().length-count())+'개 남음'));pool.append(poolLabel);
+  const list=el('div','vm-chips');for(const w of order.filter(w=>!(w in placed)))list.append(chip(w));pool.append(list);pool.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,'pool')};
+  body.append(board,pool);
+  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=count()!==words().length;body.append(submit,button('학습표 다시 보기',learn,'vm-link'));body.scrollTop=old;
+}
+async function submitSort(payload,event){
+  if(busy)return;setBusy(true);loading('채점 중…');const r=run;
+  try{const result=await rpc('sort',activeDeck.id,payload,event);if(r!==run||!dialog.open)return;
+    activeDeck.phase=result.phase;activeDeck.sort_attempts=result.sort_attempts;
+    if(result.phase==='quiz'){quizIntro();return}
+    clean();heading('다시 도전하세요.',(result.total-result.errors.length)+' / '+result.total+' · 모두 맞혀야 통과합니다.');
+    const wrong=el('div','vm-wrong-list');for(const e of result.errors){const line=el('div','vm-wrong-row');line.append(el('strong','',e.word),el('span','vm-wrong','내 답: '+e.selected),el('span','vm-right','정답: '+e.correct));wrong.append(line)}
+    body.append(wrong,button('전체 다시 도전',startSort,'vm-primary'),button('학습표 다시 보기',learn,'vm-link'))
+  }catch(e){if(r===run&&dialog.open)error(e,()=>submitSort(payload,event))}
+  finally{if(r===run)setBusy(false)}
+}
+function quizIntro(){
+  clean();heading(activeDeck.title,'2 / 2 · 실전 응용');
+  body.append(el('div','vm-pass','암기 확인 완료'),el('p','vm-instruction','5문제 모두 정답이어야 완료됩니다. 틀린 문제가 있으면 새로운 문제 세트로 다시 도전하세요.'),button('실전 응용 시작',loadQuiz,'vm-primary'))
+}
+async function loadQuiz(){
+  if(busy)return;setBusy(true);loading('실전 문제를 불러오는 중…');const r=run;
+  try{const data=await rpc('questions',activeDeck.id);if(r!==run||!dialog.open)return;if(!Array.isArray(data)||data.length!==5)throw Error('문제 세트가 없습니다.');
+    questions=data;responses=[];index=0;renderQuestion()
+  }catch(e){if(r===run&&dialog.open)error(e,loadQuiz)}
+  finally{if(r===run)setBusy(false)}
+}
+function renderQuestion(){
+  clean();heading(activeDeck.title,'실전 응용 · '+(index+1)+' / 5');
+  const data=questions[index],host=el('div','question-card vm-question'),next=button(index===4?'채점하기':'다음 문제',()=>{},'vm-primary');next.disabled=true;body.append(host,next);
+  const q={id:'verb-memory:'+activeDeck.id+':'+index,form:'choice',prompt:data.prompt,context:data.sentences?.length?{sentences:data.sentences}:{},choices:[...data.choices],answer:[],input:{language:'mixed'},grading:{constraints:{}},tracking:{practiceType:'grammar'},metadata:{}};
+  // Use the exact V2 renderer already in the app. No separate question controls.
+  renderer=new Renderer(host).render(q,{onChange:(_,has)=>{next.disabled=!has}});
+  host.querySelector('[data-question-flag]')?.remove();
+  next.onclick=()=>{if(busy||!renderer)return;const selected=renderer.getResponse();const value=q.choices[Number(selected?.[0])-1];if(value===undefined)return;responses[index]=value;renderer.setDisabled(true);next.disabled=true;
+    if(index===4)submitQuiz([...responses],crypto.randomUUID());else{index++;renderQuestion()}
+  };
+}
+async function submitQuiz(payload,event){
+  if(busy)return;setBusy(true);loading('채점 중…');const r=run;
+  try{const result=await rpc('quiz',activeDeck.id,payload,event);if(r!==run||!dialog.open)return;activeDeck.phase=result.phase;activeDeck.quiz_attempts=result.quiz_attempts;if(result.phase==='complete'){completed();return}
+    clean();heading('실전 응용 다시 도전',result.score+' / 5');
+    const wrong=el('div','vm-wrong-list');for(const e of result.errors){const block=el('div','vm-question-error');block.append(el('strong','','문제 '+e.number+' · 정답: '+e.answer),el('p','',e.explanation||'동사와 연결되는 형태를 다시 확인하세요.'));wrong.append(block)}
+    body.append(wrong,button('다음 5문제 도전',loadQuiz,'vm-primary'))
+  }catch(e){if(r===run&&dialog.open)error(e,()=>submitQuiz(payload,event))}
+  finally{if(r===run)setBusy(false)}
+}
+function completed(){
+  clean();heading(activeDeck.title,'완전 정복');body.append(el('div','vm-pass',words().length+' / '+words().length+' 암기 확인'),el('div','vm-pass','5 / 5 실전 응용'),button('완료',()=>dialog.close(),'vm-primary'))
+}
+const css=el('style');
+css.textContent=`
+.vm-dialog{width:min(940px,calc(100vw - 24px));max-height:92dvh;border:var(--card-border,2px) solid var(--line);border-radius:24px;padding:0;background:var(--page);color:var(--ink);font:inherit;overflow:hidden;box-shadow:0 18px 60px #0003}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#142a37b0}.vm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--card);padding:14px 20px;flex:none}.vm-header strong{font-size:18px}.vm-close,.vm-link{border:0;background:transparent;color:var(--cyan-dark);font-weight:800;padding:10px;min-height:42px}.vm-body{padding:20px;overflow:auto;overscroll-behavior:contain;min-height:0}.vm-title{margin:0 0 5px;font-size:clamp(23px,3.5vw,31px);line-height:1.25}.vm-sub,.vm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}.vm-note{margin:15px 0}.vm-instruction{font-size:15px;line-height:1.55;margin:10px 0 18px}.vm-board{display:grid;grid-template-columns:repeat(var(--vm-cols,3),minmax(0,1fr));gap:10px;align-items:stretch}.vm-learn-col,.vm-zone{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.vm-learn-col{display:flex;flex-direction:column}.vm-group-label{font-size:clamp(17px,3vw,24px);color:var(--cyan-dark);text-align:center;padding:12px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:800;background:var(--soft)}.vm-learn-words{flex:1;display:grid;gap:8px;padding:12px 5px;text-align:center;font-size:clamp(14px,2.7vw,18px);font-weight:700;line-height:1.25}.vm-example{text-align:center;font-size:11px;line-height:1.4;color:var(--cyan-dark);padding:10px 4px;border-top:1px solid var(--line);margin:0;min-height:42px;overflow-wrap:anywhere}.vm-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}.vm-meta strong{font-size:15px;color:var(--ink);white-space:nowrap}.vm-zone{min-height:200px;cursor:pointer}.vm-chips{display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px 5px;min-height:42px}.vm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:39px;font-size:clamp(13px,2.6vw,17px);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;cursor:grab}.vm-chip.selected{outline:2px solid var(--cyan-dark);background:var(--soft)}.vm-drag-ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483647;background:var(--card);border:2px solid var(--cyan-dark);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:800;box-shadow:0 8px 22px #0003}.vm-pool{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vm-pool .vm-chips{justify-content:center}.vm-primary{width:100%;margin-top:16px;border:0;background:var(--cyan-dark,#177d82);color:#fff;font:inherit;font-weight:800;min-height:51px;border-radius:13px;padding:12px 14px}.vm-primary:disabled{opacity:.4;cursor:default}.vm-link{display:block;margin:8px auto 0}.vm-error{color:var(--bad);overflow-wrap:anywhere}.vm-wrong-list{display:grid;gap:8px;margin-top:16px}.vm-wrong-row,.vm-question-error{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14px;flex-wrap:wrap}.vm-wrong-row strong{font-size:17px}.vm-wrong{color:var(--bad)}.vm-right{color:var(--good)}.vm-question-error{display:block}.vm-question-error p{margin:6px 0 0;color:var(--muted);line-height:1.5}.vm-pass{padding:20px;border:2px solid var(--line);border-radius:16px;color:var(--good);font-size:23px;font-weight:800;text-align:center;background:var(--card);margin:12px 0}.vm-question{margin-top:14px}.vm-question [data-question-flag]{display:none!important}
+@media(max-width:600px){.vm-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}.vm-header{padding:12px 14px}.vm-body{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.vm-board{gap:5px}.vm-zone{min-height:165px}.vm-chips{padding:7px 3px;gap:4px}.vm-chip{padding:6px 7px;min-height:36px}.vm-example{min-height:48px}.vm-pool{padding:8px}.vm-learn-words{gap:7px}}
+`;
+document.head.append(css);
+return {open};
+})();
+export const openVerbMemory=vm.open;
