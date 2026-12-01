@@ -1,7 +1,7 @@
 import {confirmSessionExit,setSessionProtection} from './session-protection.js?v=1.3.1';
 
 const APP='willena-test-prep-v2';
-const VIEWS=new Set(['home','plan','lesson','practice','result','review-select','review','mock','performance']);
+const VIEWS=new Set(['home','plan','lesson','practice','result','review-select','review','mock','performance','grammar-memory']);
 let renderRoute=null,beforeChange=null,current=null,started=false,navigationGuard=null;
 
 const text=v=>v==null?null:String(v);
@@ -13,6 +13,12 @@ function normalize(route={}){
   if(['practice','result'].includes(view))out.practice=text(route.practice);
   if(view==='review'){if(route.reviewUnit)out.reviewUnit=text(route.reviewUnit);if(route.reviewCategory)out.reviewCategory=text(route.reviewCategory);}
   if(view==='practice'&&route.taskId)out.taskId=text(route.taskId);
+  if(view==='grammar-memory'){
+    out.memoryOrigin=route.memoryOrigin==='plan'?'plan':'home';
+    out.memoryPlans=text(route.memoryPlans)||out.planId;
+    out.memoryPanel=['topic','exercise'].includes(route.memoryPanel)?route.memoryPanel:'menu';
+    if(out.memoryPanel!=='menu'){out.memoryTopicPlan=text(route.memoryTopicPlan);out.memoryDeck=text(route.memoryDeck)}
+  }
   if(view==='performance'){
     out.assignmentId=text(route.assignmentId);
     if(route.performanceMode)out.performanceMode=text(route.performanceMode);
@@ -25,6 +31,11 @@ function valid(route){
   if(route.view!=='home'&&!route.planId)return false;
   if(['lesson','practice','result'].includes(route.view)&&!route.lesson)return false;
   if(['practice','result'].includes(route.view)&&!route.practice)return false;
+  if(route.view==='grammar-memory'){
+    const ids=String(route.memoryPlans||'').split(',').filter(Boolean);
+    if(!ids.includes(route.planId)||!['menu','topic','exercise'].includes(route.memoryPanel))return false;
+    if(route.memoryPanel!=='menu'&&(!route.memoryDeck||!ids.includes(route.memoryTopicPlan)))return false;
+  }
   if(route.view==='performance'&&!route.assignmentId)return false;
   if(route.view==='performance'&&route.performanceMode&&!['order','write'].includes(route.performanceMode))return false;
   if(route.view==='performance'&&route.performanceItemId&&!route.performanceMode)return false;
@@ -74,7 +85,7 @@ export async function replaceRoute(route,{render=true}={}){
   if(!render){current=next;setSessionProtection(false);return next}
   return renderAccepted(next,'replace',prev);
 }
-export function back(){history.back()}
+export function back(steps=1){if(steps===1)history.back();else if(Number.isInteger(steps)&&steps>1&&steps<=3)history.go(-steps)}
 export function currentRoute(){return current?{...current}:{view:'home'}}
 export function isAppHistoryState(state=history.state){return !!fromHistory(state)}
 export function setNavigationGuard(fn){

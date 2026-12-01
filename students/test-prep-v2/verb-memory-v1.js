@@ -10,7 +10,7 @@ const el=(t,c,txt)=>{const n=document.createElement(t);if(c)n.className=c;if(txt
 const button=(text,fn,cls='vm-button')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
 function shuffle(xs){const a=[...xs];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let dialog,body,closeButton,activePlan,activeDeck,renderer,Renderer,run=0,busy=false,selected=null,placed={},order=[],questions=[],responses=[],index=0,drag=null,ignoreClickUntil=0;
-let onClose=null,planIds=[],menuButton;
+let navControls=null,memoryRoute=null,planIds=[],menuButton;
 const listCache=new Map();
 const listPending=new Map();
 const listRevision=new Map();
@@ -66,11 +66,10 @@ function ensureDialog(){
   if(dialog)return;
   dialog=el('dialog','vm-dialog');
   dialog.setAttribute('aria-label','문법 암기');
-  const header=el('header','vm-header');menuButton=button('‹ 문법 목록',()=>{if(!busy)showMenu()},'vm-close');menuButton.hidden=true;header.append(menuButton,el('strong','','문법 암기'));
-  closeButton=button('닫기',()=>{if(!busy)dialog.close()},'vm-close');
+  const header=el('header','vm-header');menuButton=button('‹ 뒤로',()=>{if(!busy)navControls?.back()},'vm-close');menuButton.hidden=true;header.append(menuButton,el('strong','','문법 암기'));
+  closeButton=button('닫기',()=>{if(!busy)navControls?.close()},'vm-close');
   header.append(closeButton);body=el('main','vm-body');dialog.append(header,body);document.body.append(dialog);
-  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-  dialog.addEventListener('close',()=>{run++;cancelDrag();busy=false;disposeRenderer();activeDeck=null;onClose?.();onClose=null});
+  dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)navControls?.back()});
   window.addEventListener('pointermove',moveDrag,{passive:false});
   window.addEventListener('pointerup',endDrag);
   window.addEventListener('pointercancel',cancelDrag);
@@ -89,11 +88,25 @@ function cleanAnswer(value){return String(value||'').trim().replace(/\s+/g,' ')}
 function memoryTerm(){return currentStage()?'항목':'동사'}
 function count(){return Object.keys(placed).length}
 function setBusy(v){busy=v;closeButton.disabled=v;menuButton.disabled=v}
-async function open(ids,rendererClass,closed){
-  if(dialog?.open||busy)return;
-  ensureDialog();Renderer=rendererClass;planIds=[...new Set(ids.map(String))];activePlan=null;activeDeck=null;onClose=closed;dialog.showModal();await showMenu();
+function invalidateActiveList(){
+  if(!activePlan)return;
+  const id=String(activePlan);listCache.delete(id);listRevision.set(id,(listRevision.get(id)||0)+1);listPending.delete(id);
 }
-async function showMenu(){
+function closeMemory(){
+  if(!dialog)return;
+  if(busy)invalidateActiveList();
+  run++;setBusy(false);clean();activeDeck=null;activePlan=null;navControls=null;memoryRoute=null;
+  if(dialog.open)dialog.close();
+}
+async function open(ids,rendererClass,controls,route){
+  ensureDialog();
+  if(busy)invalidateActiveList();
+  run++;setBusy(false);
+  Renderer=rendererClass;planIds=[...new Set(ids.map(String))];navControls=controls;memoryRoute=route;
+  if(!dialog.open)dialog.showModal();
+  await showMenu(route);
+}
+async function showMenu(target=memoryRoute){
   if(busy)return;
   const r=++run;activeDeck=null;activePlan=null;menuButton.hidden=true;loading();
   try{
@@ -101,25 +114,32 @@ async function showMenu(){
     if(r!==run||!dialog.open)return;
     clean();heading('핵심 문법 암기','시험 범위에 맞는 문법을 복습하세요.');
     const topics=rows.flatMap(x=>Array.isArray(x.decks)?x.decks.map(d=>({planId:x.planId,deck:d})):[]);
+    if(target?.memoryPanel!=='menu'&&target?.memoryDeck){const match=topics.find(x=>x.planId===target.memoryTopicPlan&&x.deck.id===target.memoryDeck);if(match){selectTopic(match.planId,match.deck,target.memoryPanel==='exercise');return}}
     if(!topics.length){body.append(el('p','vm-note','배정된 문법이 없습니다.'));return}
     const done=topics.filter(x=>x.deck.phase==='complete').length;
     body.append(el('p','vm-sub',done+' / '+topics.length+' 완료'));
     const list=el('div','vm-topic-list');
     for(const {planId,deck} of topics){
       const status=deck.phase==='complete'?'완료':deck.phase==='quiz'?'실전 응용':'학습 및 암기';
-      const item=button('',()=>selectTopic(planId,deck),'vm-topic');
+      const item=button('',()=>navControls?.topic(planId,deck.id),'vm-topic');
       const copy=el('span','vm-topic-copy');copy.append(el('strong','',deck.title+(topics.filter(x=>x.deck.title===deck.title).length>1?(deck.id.endsWith('-ybm')?' (YBM)':deck.id.endsWith('-donga')?' (동아)':'') :'')),el('small','',(deck.stages?.length?deck.stages.length+'단계 암기':deck.groups.flatMap(g=>g.words).length+'개 동사')+' · 실전 5문제'));
       item.append(copy,progressRing(deck));item.setAttribute('aria-label',deck.title+' · '+status+' · '+topicProgress(deck)+'% 완료');list.append(item);
     }
     body.append(list);
-  }catch(e){if(r===run&&dialog.open)error(e,showMenu)}
+  }catch(e){if(r===run&&dialog.open)error(e,()=>showMenu(target))}
 }
-function selectTopic(planId,deck){
+function selectTopic(planId,deck,exercise=false){
   run++;activePlan=planId;activeDeck=deck;menuButton.hidden=false;
   if(deck.phase==='complete'){completed();return}
-  if(deck.phase==='quiz'){quizIntro();return}
-  learn();
+  if(deck.phase==='quiz'){if(exercise)void loadQuiz();else quizIntro();return}
+  if(exercise)startSort();else learn();
 }
+function beginExercise(){
+  if(busy)return;
+  if(memoryRoute?.memoryPanel!=='exercise'){navControls?.exercise();return}
+  if(activeDeck.phase==='quiz')void loadQuiz();else startSort();
+}
+function studyBack(){if(memoryRoute?.memoryPanel==='exercise')navControls?.back();else learn()}
 function learn(){
   clean();heading(activeDeck.title,stageLabel('학습'));
   const stage=currentStage();
@@ -132,17 +152,17 @@ function learn(){
       const answer=row.answers[0][0].replace(/^./,c=>c.toUpperCase()).replace(/\bi\b/g,'I');
       example.append(el('strong','',answer+'.'));examples.append(example);
     }
-    body.append(examples,button('암기 확인 시작',startSort,'vm-primary'));return;
+    body.append(examples,button('암기 확인 시작',beginExercise,'vm-primary'));return;
   }
   if(stage?.type==='table'){
-    body.append(el('p','vm-instruction',stage.note),makeTable(stage,false),button('암기 확인 시작',startSort,'vm-primary'));
+    body.append(el('p','vm-instruction',stage.note),makeTable(stage,false),button('암기 확인 시작',beginExercise,'vm-primary'));
     return;
   }
   body.append(el('p','vm-instruction',stage?stage.note:'각 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
   const board=el('div','vm-board');board.style.setProperty('--vm-cols',groups().length);
   for(const g of groups()){const col=el('section','vm-learn-col');col.append(el('h3','vm-group-label',g.label));const list=el('div','vm-learn-words');for(const w of g.words)list.append(el('span','',w));col.append(list,el('p','vm-example',g.example));board.append(col)}
   body.append(board);if(!stage)body.append(el('p','vm-note',activeDeck.note));
-  body.append(button('암기 확인 시작',startSort,'vm-primary'))
+  body.append(button('암기 확인 시작',beginExercise,'vm-primary'))
 }
 function retrySortPlacement(payload,errors,mix=shuffle){
   const wrong=new Set(errors.map(e=>e.word).filter(w=>Object.prototype.hasOwnProperty.call(payload,w)));
@@ -217,12 +237,12 @@ function renderChunkRecall(){
     instance.setDisabled(true);next.disabled=true;
     if(remaining.length===1)submitSort({...placed},crypto.randomUUID());else renderChunkRecall();
   };
-  body.append(button('학습표 다시 보기',learn,'vm-link'));
+  body.append(button('학습표 다시 보기',studyBack,'vm-link'));
 }
 
 function makeTable(stage,recall){
   const table=el('table','vm-form-table');
-  const thead=el('thead'),tr=el('tr');tr.append(el('th','','원급'));for(const name of stage.columns)tr.append(el('th','',name));thead.append(tr);table.append(thead);
+  const thead=el('thead'),tr=el('tr');tr.append(el('th','',stage.columnLabel||'원급'));for(const name of stage.columns)tr.append(el('th','',name));thead.append(tr);table.append(thead);
   const tbody=el('tbody');
   const rows=stage.rows.map((row,i)=>({row,i}));
   for(const {row,i} of (recall?shuffle(rows):rows)){
@@ -244,7 +264,7 @@ function makeTable(stage,recall){
 function renderTableRecall(){
   clean();heading(activeDeck.title,stageLabel('암기 확인'));const stage=currentStage();
   body.append(el('p','vm-instruction','빈칸을 모두 채우세요.'),makeTable(stage,true));
-  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=true;submit.dataset.vmSubmitTable='1';body.append(submit,button('학습표 다시 보기',learn,'vm-link'))
+  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=true;submit.dataset.vmSubmitTable='1';body.append(submit,button('학습표 다시 보기',studyBack,'vm-link'))
 }
 function cancelDrag(){if(!drag)return;drag.ghost?.remove();drag=null}
 function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;
@@ -271,7 +291,7 @@ function renderSort(){
   const pool=el('section','vm-pool');pool.dataset.vmZone='pool';const poolLabel=el('div','vm-meta');poolLabel.append(el('strong','',currentStage()?'보기':'동사 모음'),el('span','',(words().length-count())+'개 남음'));pool.append(poolLabel);
   const list=el('div','vm-chips');for(const w of order.filter(w=>!(w in placed)))list.append(chip(w));pool.append(list);pool.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,'pool')};
   body.append(board,pool);
-  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=count()!==words().length;body.append(submit,button('학습표 다시 보기',learn,'vm-link'));body.scrollTop=old;
+  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=count()!==words().length;body.append(submit,button('학습표 다시 보기',studyBack,'vm-link'));body.scrollTop=old;
 }
 async function submitSort(payload,event){
   if(busy)return;setBusy(true);loading('채점 중…');const r=run;
@@ -290,14 +310,14 @@ async function submitSort(payload,event){
     }else{
       body.append(button('전체 다시 도전',startSort,'vm-primary'));
     }
-    body.append(button('학습표 다시 보기',learn,'vm-link'))
+    body.append(button('학습표 다시 보기',studyBack,'vm-link'))
   }catch(e){if(r===run&&dialog.open)error(e,()=>submitSort(payload,event))}
   finally{if(r===run)setBusy(false)}
 }
 let quizRound=0,checkedQuestions=[];
 function quizIntro(){
   clean();heading(activeDeck.title,activeDeck.stages?'실전 응용':'2 / 2 · 실전 응용');
-  body.append(el('div','vm-pass','암기 확인 완료'),el('p','vm-instruction','5문제 모두 정답이어야 완료됩니다. 틀린 문제가 있으면 새로운 문제 세트로 다시 도전하세요.'),button('실전 응용 시작',loadQuiz,'vm-primary'))
+  body.append(el('div','vm-pass','암기 확인 완료'),el('p','vm-instruction','5문제 모두 정답이어야 완료됩니다. 틀린 문제가 있으면 새로운 문제 세트로 다시 도전하세요.'),button('실전 응용 시작',beginExercise,'vm-primary'))
 }
 async function loadQuiz(){
   if(busy)return;setBusy(true);loading('실전 문제를 불러오는 중…');const r=run;
@@ -322,7 +342,7 @@ function renderQuestion(){
     const result={correct:checked.correct,correctAnswer:[checked.answer],method:'exact',message:checked.correct?'':'정답을 확인해 보세요.'};
     renderer.showFeedback(result);
     const rawExplanation=String(checked.explanation||'').trim();
-    const rule=activeDeck.id==='wh-infinitive-donga2'?'의문사 + to + 동사원형은 명사 역할을 합니다. what은 무엇을, how는 방법, where는 장소, when은 시간, which는 어느 것을 뜻합니다.':activeDeck.id==='relative-object-donga2'?'사람: who / whom / that, 사물: which / that. 목적격 관계대명사는 생략할 수 있고, 뒤 절에 같은 목적어를 다시 쓰지 않습니다. 주격 또는 전치사 바로 뒤의 관계대명사는 생략할 수 없습니다.':activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
+    const rule=activeDeck.id.startsWith('reflexive-')?'주어와 목적어가 같으면 알맞은 재귀대명사를 사용합니다. 단수는 -self, 복수는 -selves입니다.'+(activeDeck.id==='reflexive-ybm'?' 강조 용법은 생략할 수 있으며, by oneself는 혼자서라는 뜻입니다.':''):activeDeck.id==='wh-infinitive-donga2'?'의문사 + to + 동사원형은 명사 역할을 합니다. what은 무엇을, how는 방법, where는 장소, when은 시간, which는 어느 것을 뜻합니다.':activeDeck.id==='relative-object-donga2'?'사람: who / whom / that, 사물: which / that. 목적격 관계대명사는 생략할 수 있고, 뒤 절에 같은 목적어를 다시 쓰지 않습니다. 주격 또는 전치사 바로 뒤의 관계대명사는 생략할 수 없습니다.':activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
     const explanation=[rawExplanation,rule].filter(Boolean).join('\n\n');
     q.metadata.explanation_ko=explanation;
     const feedback=host.querySelector('[data-feedback]');
@@ -360,7 +380,7 @@ async function submitQuiz(payload,event){
   finally{if(r===run)setBusy(false)}
 }
 function completed(){
-  clean();heading(activeDeck.title,'완전 정복');body.append(el('div','vm-pass',recallTotal()+' / '+recallTotal()+' 암기 확인'),el('div','vm-pass','5 / 5 실전 응용'),button('문법 목록',showMenu,'vm-primary'))
+  clean();heading(activeDeck.title,'완전 정복');body.append(el('div','vm-pass',recallTotal()+' / '+recallTotal()+' 암기 확인'),el('div','vm-pass','5 / 5 실전 응용'),button('문법 목록',()=>navControls?.menu(),'vm-primary'))
 }
 const css=el('style');
 css.textContent=`
@@ -368,7 +388,8 @@ css.textContent=`
 @media(max-width:600px){.vm-board[style*="--vm-cols: 5"]{grid-template-columns:repeat(2,minmax(0,1fr))}.vm-board[style*="--vm-cols: 5"] .vm-zone{min-height:110px}.vm-form-table th,.vm-form-table td{padding:8px 5px}.vm-form-input{padding:9px 5px}.vm-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}.vm-header{padding:12px 14px}.vm-body{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.vm-board{gap:5px}.vm-zone{min-height:165px}.vm-chips{padding:7px 3px;gap:4px}.vm-chip{padding:6px 7px;min-height:36px}.vm-example{min-height:48px}.vm-pool{padding:8px}.vm-learn-words{gap:7px}}
 `;
 document.head.append(css);
-return {open,progressForPlans};
+return {open,closeMemory,progressForPlans};
 })();
 export const openVerbMemory=vm.open;
+export const closeVerbMemory=vm.closeMemory;
 export const loadVerbMemoryProgress=vm.progressForPlans;

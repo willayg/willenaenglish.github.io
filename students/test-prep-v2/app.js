@@ -12,7 +12,7 @@ import {startSentencePracticeV1,stopSentencePracticeV1} from './sentence-practic
 import {loadCardStats,invalidateCardStats,getStatsDiagnostics,formatCardMetric,formatAccuracy,reviewCounts} from './stats-client.js?v=2.16a';
 import {loadReviewQueue,refreshReviewQueue} from './targeted-review-client.js?v=1.0.0';
 import {renderMockTestPreflight,stopMockTest} from './mock-test.js?v=1.4.3';
-import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261130-targeted-review';
+import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261201-grammar-history';
 import {setSessionProtection} from './session-protection.js?v=1.3.1';
 import {loadPerformanceAssignments,performanceAssignmentsForPlan,performanceAssignmentById} from './performance-source.js?v=1.0.0';
 import {startPerformanceLearning,stopPerformanceLearning} from './performance-learning.js?v=1.0.0';
@@ -119,6 +119,8 @@ function verbMemoryTopics(plan){
   if(book==='middle2-donga-leebyungmin'&&has(8))a.push({id:'wh-infinitive-donga2',title:'의문사 + to부정사'});
   if(book==='middle1-donga-leebyungmin'&&has(7))a.push({id:'comparative-donga',title:'비교급'});
   if(book==='middle1-ybm-kimeunhyeong'&&has(7))a.push({id:'comparison-ybm',title:'비교급 / 최상급'});
+  if(book==='middle1-donga-leebyungmin'&&has(7))a.push({id:'reflexive-donga',title:'재귀대명사'});
+  if(book==='middle1-ybm-kimeunhyeong'&&has(5))a.push({id:'reflexive-ybm',title:'재귀대명사'});
   return a;
 }
 function verbMemoryCards(plans){
@@ -127,7 +129,26 @@ function verbMemoryCards(plans){
  const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
  return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-wh-infinitive');
+let memoryModuleLoaded=null;
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-history-reflexive').then(mod=>(memoryModuleLoaded=mod,mod));
+function memoryDepth(route){return route.memoryPanel==='exercise'?3:route.memoryPanel==='topic'?2:1}
+async function renderMemoryRoute(route){
+  const ids=String(route.memoryPlans||'').split(',').filter(id=>planById(id));
+  if(!ids.length||!ids.includes(route.planId)){await replaceRoute({view:'home'});return}
+  if(!root.querySelector('[data-verb-memory]')){
+    if(route.memoryOrigin==='plan')renderLessons(planById(route.planId));else renderHome();
+  }
+  const mod=await verbMemoryModule();
+  if(JSON.stringify(currentRoute())!==JSON.stringify(route))return;
+  const controls={
+    topic:(planId,deckId)=>navigate({...route,memoryPanel:'topic',memoryTopicPlan:planId,memoryDeck:deckId}),
+    exercise:()=>navigate({...route,memoryPanel:'exercise'}),
+    back:()=>back(),
+    menu:()=>{const n=memoryDepth(currentRoute())-1;if(n>0)back(n)},
+    close:()=>back(memoryDepth(currentRoute()))
+  };
+  await mod.openVerbMemory(ids,QuestionRenderer,controls,route);
+}
 async function refreshVerbMemoryCard(b){
  const host=b.querySelector('[data-vm-ring]');
  if(!host)return;
@@ -151,7 +172,7 @@ function wireVerbMemory(){
    void refreshVerbMemoryCard(b);
    b.onclick=async()=>{
      if(b.disabled)return;b.disabled=true;
-     try{const {openVerbMemory}=await verbMemoryModule();if(b.isConnected)await openVerbMemory(b.dataset.vmPlans.split(',').filter(Boolean),QuestionRenderer,()=>{if(b.isConnected)void refreshVerbMemoryCard(b)})}
+     try{const ids=b.dataset.vmPlans.split(',').filter(Boolean),route=currentRoute();if(b.isConnected&&ids.length)await navigate({view:'grammar-memory',planId:route.view==='plan'?route.planId:ids[0],memoryPlans:ids.join(','),memoryOrigin:route.view==='plan'?'plan':'home',memoryPanel:'menu'})}
      catch(e){console.error('[verb-memory]',e);if(b.isConnected)alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}
      finally{b.disabled=false}
    };
@@ -308,6 +329,7 @@ async function finishReview(){const route=currentRoute();if(route.view!=='review
 function renderReviewDone(plan,data,answered,correct){const s=data?.summary||{},canContinue=(s.now||0)>0;setBottom('');root.innerHTML=`<button class="back" id="reviewDoneBack">← ${esc(plan.book_label||'시험 범위')}</button><div class="card result review-result"><div class="score">${correct}/${answered}</div><h2>${canContinue?'이번 묶음 복습 완료':'지금 할 오답 완료'}</h2><div class="statline">${canContinue?`지금 ${s.now}개 · 나중 ${s.later||0}개`:(s.later?`${s.later}개는 1시간 후 다시 복습해요.`:'모든 오답을 정리했어요.')}</div>${reviewOverview(data)}<div class="review-actions">${canContinue?'<button class="review-primary" id="reviewContinue">다음 오답 계속하기 →</button>':''}<button class="review-secondary" id="reviewReturn">오답 선택으로 돌아가기</button></div></div>`;$('#reviewDoneBack').onclick=back;$('#reviewReturn').onclick=back;$('#reviewContinue')?.addEventListener('click',()=>replaceRoute({...currentRoute(),view:'review',planId:plan.id}))}
 
 function beforeRouteChange(previous,next){
+  if(previous?.view==='grammar-memory'&&next?.view!=='grammar-memory')memoryModuleLoaded?.closeVerbMemory();
   if(previous?.view==='performance'&&next?.view!=='performance'){stopPerformanceLearning().catch(e=>console.warn('[test-prep-v2] performance leave close failed',e));setBottom('');return}
   if(previous?.view==='practice'&&next?.view!=='practice'){
     try{window.speechSynthesis?.cancel?.()}catch(_){ }
@@ -334,7 +356,7 @@ function beforeRouteChange(previous,next){
   if(previous?.view==='review'&&next?.view!=='review'){completeSession({correct:state.score,total:state.index+(state.checked?1:0),wrongIds:state.wrongIds}).catch(e=>console.warn('[test-prep-v2] review leave close failed',e));state.renderer=null;setBottom('');return}
   if(previous?.view==='mock'&&next?.view!=='mock'){stopMockTest();state.renderer=null;setBottom('')}
 }
-async function renderRoute(route){if(route.view==='home'){renderHome();return}const plan=planById(route.planId);if(!plan){await replaceRoute({view:'home'});return}if(route.view==='plan'){renderLessons(plan);return}if(route.view==='performance'){const assignment=performanceAssignmentById(route.assignmentId);if(!assignment||String(assignment.plan_id)!==String(plan.id)){await replaceRoute({view:'plan',planId:plan.id});return}state.plan=plan;state.lesson=assignment.unit_key||null;state.practice='performance';state.renderer=null;setBottom('');await startPerformanceLearning({host:root,bottom,plan,assignment,studentId:trackingState().user?.id||null,onExit:back});return}if(route.view==='mock'){state.plan=plan;state.lesson=null;state.practice=null;state.renderer=null;setBottom('');await renderMockTestPreflight({host:root,plan,studentId:trackingState().user?.id||null,onBack:back});return}if(route.view==='lesson'){await renderLesson(plan,route.lesson);return}if(route.view==='practice'){await startPracticeRoute(plan,route.lesson,route.practice,route.taskId||null);return}if(route.view==='review-select'){await renderReviewPicker(plan);return}if(route.view==='review'){await startReviewRoute(plan);return}if(route.view==='result'){renderResult(plan,route)}}
+async function renderRoute(route){if(route.view==='grammar-memory'){await renderMemoryRoute(route);return}if(route.view==='home'){renderHome();return}const plan=planById(route.planId);if(!plan){await replaceRoute({view:'home'});return}if(route.view==='plan'){renderLessons(plan);return}if(route.view==='performance'){const assignment=performanceAssignmentById(route.assignmentId);if(!assignment||String(assignment.plan_id)!==String(plan.id)){await replaceRoute({view:'plan',planId:plan.id});return}state.plan=plan;state.lesson=assignment.unit_key||null;state.practice='performance';state.renderer=null;setBottom('');await startPerformanceLearning({host:root,bottom,plan,assignment,studentId:trackingState().user?.id||null,onExit:back});return}if(route.view==='mock'){state.plan=plan;state.lesson=null;state.practice=null;state.renderer=null;setBottom('');await renderMockTestPreflight({host:root,plan,studentId:trackingState().user?.id||null,onBack:back});return}if(route.view==='lesson'){await renderLesson(plan,route.lesson);return}if(route.view==='practice'){await startPracticeRoute(plan,route.lesson,route.practice,route.taskId||null);return}if(route.view==='review-select'){await renderReviewPicker(plan);return}if(route.view==='review'){await startReviewRoute(plan);return}if(route.view==='result'){renderResult(plan,route)}}
 async function refreshVisibleStats(){const route=currentRoute();if(route&&['home','plan','lesson'].includes(route.view))await renderRoute(route)}
 
 async function boot(){try{perf.update();root.innerHTML='<div class="loading">Test Prep v2.25을 준비하는 중...</div>';await initTracking();if(!trackingState().user)return;await refreshArchivedHomework().catch(e=>console.warn('[v2] archive load failed',e));perf.mark('auth');try{await loadAssignmentResults()}catch(e){console.warn('[test-prep-v2] assignment results unavailable',e)}updateUser();try{await loadPerformanceAssignments()}catch(e){console.warn('[test-prep-v2] performance assignments unavailable',e)}let route=initNavigation({render:renderRoute,beforeRouteChange,initialRoute:{view:'home'}});if(route.view==='practice'||route.view==='result'){route={view:'lesson',planId:route.planId,lesson:route.lesson};await replaceRoute(route,{render:false})}if(route.view==='review'){route={view:'plan',planId:route.planId};await replaceRoute(route,{render:false})}await renderRoute(route);
