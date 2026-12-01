@@ -1,0 +1,81 @@
+name: Bind private teacher resources R2 (preview only)
+on:
+  push:
+    branches: [teachers]
+    paths:
+      - '.github/workflows/bind-teacher-resource-r2.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: teacher-resource-r2-preview
+  cancel-in-progress: false
+jobs:
+  bind:
+    if: github.ref == 'refs/heads/teachers'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Configure and verify preview binding
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, sys
+          token, account = os.environ.get('CF_TOKEN'), os.environ.get('CF_ACCOUNT')
+          if not token or not account:
+              sys.exit('Cloudflare API credentials are not configured in GitHub.')
+          project = 'willenaenglish-github-io'
+          binding = 'TEACHER_RESOURCES_PRIVATE'
+          bucket = 'willena-teacher-resources'
+          url = f'https://api.cloudflare.com/client/v4/accounts/{account}/pages/projects/{project}'
+          def request(method, payload=None):
+              req = urllib.request.Request(url, method=method, headers={'Authorization': 'Bearer '+token, 'Content-Type': 'application/json'}, data=None if payload is None else json.dumps(payload).encode())
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as res:
+                      body = json.load(res)
+              except urllib.error.HTTPError as e:
+                  sys.exit(f'Cloudflare {method} failed (HTTP {e.code}). Check Pages Write permission.')
+              if not body.get('success'):
+                  sys.exit(f'Cloudflare {method} returned an error.')
+              return body['result']
+          before = request('GET')
+          source = before.get('source', {}).get('config', {})
+          if before.get('name') != project or before.get('production_branch') == 'teachers' or source.get('repo_name') != 'willenaenglish.github.io' or str(source.get('owner','')).lower() != 'willayg':
+              sys.exit('Project or branch verification failed; no changes made.')
+          configs = before.get('deployment_configs', {})
+          preview = configs.get('preview')
+          if not isinstance(preview, dict):
+              sys.exit('Preview configuration missing; no changes made.')
+          prior = preview.get('r2_buckets') or {}
+          existing = prior.get(binding)
+          if existing and existing.get('name') != bucket:
+              sys.exit('Binding points to a different bucket; refusing to replace it.')
+          if existing and existing.get('name') == bucket:
+              print('Preview binding already correct.')
+          else:
+              desired = dict(prior)
+              desired[binding] = {'name': bucket}
+              request('PATCH', {'deployment_configs': {'preview': {'r2_buckets': desired}}})
+          after = request('GET').get('deployment_configs', {})
+          actual = after.get('preview', {}).get('r2_buckets') or {}
+          if actual.get(binding, {}).get('name') != bucket:
+              sys.exit('Preview binding verification failed.')
+          for name, value in prior.items():
+              if actual.get(name) != value:
+                  sys.exit('Existing preview R2 binding changed unexpectedly.')
+          if (after.get('production', {}).get('r2_buckets') or {}) != (configs.get('production', {}).get('r2_buckets') or {}):
+              sys.exit('Production R2 bindings changed unexpectedly.')
+          print('Verified preview R2 binding. Other R2 bindings preserved.')
+          PY
+      - name: Trigger Teachers redeploy
+        env:
+          CF_HOOK: ${{ secrets.CF_PAGES_TEACHERS_HOOK }}
+        run: |
+          if [ -z "$CF_HOOK" ]; then
+            echo "Binding verified, but the Teachers deploy hook is missing."
+            exit 1
+          fi
+          curl --silent --show-error --fail --max-time 30 --output /dev/null --request POST "$CF_HOOK"
+          echo "Teachers deployment requested."
