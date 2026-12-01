@@ -354,7 +354,14 @@ async function wgExportPages(entry,feedback,options={}){
   }
   y=257;
  };
+ let previousSection=false;
  const drawSection=(label,parts,kind)=>{
+  // Only draw separators between included sections on the same page.
+  if(previousSection){
+   if(y+8+65+lineH>maxY)newPage();
+   else{ctx.fillStyle='#d5e5e5';ctx.fillRect(pad,y-11,W-pad*2,2);y+=8}
+  }
+  previousSection=true;
   setFont(400,26);
   const lines=wgExportWrap(ctx,parts,W-pad*2-38);
   let index=0;
@@ -386,16 +393,10 @@ async function wgExportPages(entry,feedback,options={}){
  };
  const plain=text=>[{text:String(text||''),changed:false}];
  newPage();
- const review=reviewLines(entry),showDraft=options.firstDraft!==false;
+ const review=reviewLines(entry),showDraft=options.firstDraft!==false&&review.matched>0;
  const difference=showDraft?writingDiff(review.draft,review.final):{changed:false};
- if(showDraft&&review.matched){
+ if(showDraft){
   drawSection('First draft · 복원된 초안',difference.changed?difference.original:plain(review.draft),'original');
-  if(y+58>maxY)newPage();
-  setFont(400,18);line(review.unmatched?'Reconstructed from AI records; some earlier wording is unavailable.':'Reconstructed from AI correction records, not a saved verbatim draft.',pad,y,muted);y+=32;
- }else if(showDraft){
-  if(y+58>maxY)newPage();
-  setFont(600,23);line('First draft · 초안',pad,y,teal);y+=34;
-  setFont(400,19);line('Original draft not available in saved records.',pad,y,muted);y+=38;
  }
  drawSection('Final version · 최종 제출본',difference.changed?difference.corrected:plain(review.final),'final');
  if(options.teacherFeedback!==false&&String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',plain(String(feedback).trim()),'feedback');
