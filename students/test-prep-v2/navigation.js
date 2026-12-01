@@ -85,7 +85,7 @@ export async function replaceRoute(route,{render=true}={}){
   if(!render){current=next;setSessionProtection(false);return next}
   return renderAccepted(next,'replace',prev);
 }
-export function back(steps=1){if(steps===1)history.back();else if(Number.isInteger(steps)&&steps>1&&steps<=3)history.go(-steps)}
+export function back(steps=1){if(Number.isInteger(steps)&&steps>1&&steps<=3)history.go(-steps);else history.back()}
 export function currentRoute(){return current?{...current}:{view:'home'}}
 export function isAppHistoryState(state=history.state){return !!fromHistory(state)}
 export function setNavigationGuard(fn){

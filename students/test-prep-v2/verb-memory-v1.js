@@ -53,6 +53,7 @@ function notifyProgress(){
   window.dispatchEvent(new CustomEvent('willena:verb-memory-progress'));
 }
 async function rpc(action,deck=null,payload=null,event=null,planId=activePlan){
+  const requestRun=run;
   let t=await getVerbMemoryAccessToken();
   if(!t)throw Error('로그인이 필요합니다.');
   const send=access=>fetch(ENDPOINT,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+access,'Content-Type':'application/json'},body:JSON.stringify({p_plan:planId,p_action:action,p_deck:deck,p_payload:payload,p_event:event}),cache:'no-store',credentials:'omit'});
@@ -60,6 +61,7 @@ async function rpc(action,deck=null,payload=null,event=null,planId=activePlan){
   if(res.status===401){t=await getVerbMemoryAccessToken(true);if(t)res=await send(t)}
   const data=await res.json().catch(()=>null);
   if(!res.ok)throw Error(data?.message||'서버 연결을 확인해 주세요.');
+  if(requestRun!==run&&['sort','quiz'].includes(action)){invalidatePlanList(planId);window.dispatchEvent(new CustomEvent('willena:verb-memory-progress'))}
   return data;
 }
 function ensureDialog(){
@@ -88,10 +90,11 @@ function cleanAnswer(value){return String(value||'').trim().replace(/\s+/g,' ')}
 function memoryTerm(){return currentStage()?'항목':'동사'}
 function count(){return Object.keys(placed).length}
 function setBusy(v){busy=v;closeButton.disabled=v;menuButton.disabled=v}
-function invalidateActiveList(){
-  if(!activePlan)return;
-  const id=String(activePlan);listCache.delete(id);listRevision.set(id,(listRevision.get(id)||0)+1);listPending.delete(id);
+function invalidatePlanList(planId){
+  if(!planId)return;
+  const id=String(planId);listCache.delete(id);listRevision.set(id,(listRevision.get(id)||0)+1);listPending.delete(id);
 }
+function invalidateActiveList(){invalidatePlanList(activePlan)}
 function closeMemory(){
   if(!dialog)return;
   if(busy)invalidateActiveList();

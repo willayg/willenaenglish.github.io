@@ -12,7 +12,7 @@ import {startSentencePracticeV1,stopSentencePracticeV1} from './sentence-practic
 import {loadCardStats,invalidateCardStats,getStatsDiagnostics,formatCardMetric,formatAccuracy,reviewCounts} from './stats-client.js?v=2.16a';
 import {loadReviewQueue,refreshReviewQueue} from './targeted-review-client.js?v=1.0.0';
 import {renderMockTestPreflight,stopMockTest} from './mock-test.js?v=1.4.3';
-import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261201-grammar-history';
+import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261201-grammar-history2';
 import {setSessionProtection} from './session-protection.js?v=1.3.1';
 import {loadPerformanceAssignments,performanceAssignmentsForPlan,performanceAssignmentById} from './performance-source.js?v=1.0.0';
 import {startPerformanceLearning,stopPerformanceLearning} from './performance-learning.js?v=1.0.0';
@@ -130,7 +130,7 @@ function verbMemoryCards(plans){
  return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
 let memoryModuleLoaded=null;
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-history-reflexive').then(mod=>(memoryModuleLoaded=mod,mod));
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-history-reflexive2').then(mod=>(memoryModuleLoaded=mod,mod));
 function memoryDepth(route){return route.memoryPanel==='exercise'?3:route.memoryPanel==='topic'?2:1}
 async function renderMemoryRoute(route){
   const ids=String(route.memoryPlans||'').split(',').filter(id=>planById(id));
