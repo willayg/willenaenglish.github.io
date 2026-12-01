@@ -12,7 +12,7 @@ export async function onRequest({request,env}){
  const check=await fetch(SCORE+'/rest/v1/rpc/willena_staff_level_v1',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify({p_feature:'teacher_resources'}),cache:'no-store'});if(!check.ok)return reply(503,{error:'Permission check unavailable'});const level=await check.json();if(typeof level!=='number'||level<(request.method==='GET'?1:2))return reply(403,{error:'Resource permission denied'});
  const url=new URL(request.url),action=url.searchParams.get('action'),bucket=env.TEACHER_RESOURCES_PRIVATE;
  const service=env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_KEY;
- if(action==='config'&&request.method==='GET'){const result={r2Ready:!!bucket&&!!service,driveClientId:env.TEACHER_RESOURCES_GOOGLE_CLIENT_ID||''};if(auth.role==='admin'){result.diagnostics={bucketBound:!!bucket,serviceKeyConfigured:!!service};}return reply(200,result);}
+ if(action==='config'&&request.method==='GET'){const result={r2Ready:!!bucket&&!!service,driveClientId:env.TEACHER_RESOURCES_GOOGLE_CLIENT_ID||''};if(auth.role==='admin'){result.diagnostics={bucketBound:!!bucket,serviceKeyConfigured:!!service,branch:env.CF_PAGES_BRANCH||null,commit:env.CF_PAGES_COMMIT_SHA?String(env.CF_PAGES_COMMIT_SHA).slice(0,10):null,diagnosticVersion:'20261201-r2-redeploy1'};}return reply(200,result);}
  if(!bucket||!service)return reply(503,{error:'Private teacher resource R2 binding and database service key are not configured'});
  const id=url.searchParams.get('id')||'',kind=url.searchParams.get('kind')||'';if(!uuid.test(id)||!['pdf','audio'].includes(kind))return reply(400,{error:'Invalid resource or file type'});
  const row=await getRow(id,auth);if(!row)return reply(404,{error:'Resource not found'});
