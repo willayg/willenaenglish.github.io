@@ -38,7 +38,13 @@ function clean(){cancelDrag();disposeRenderer();body.replaceChildren();body.scro
 function heading(title,sub){body.append(el('h2','vm-title',title));if(sub)body.append(el('p','vm-sub',sub))}
 function loading(text='불러오는 중…'){clean();heading(activeDeck?.title||'문법 암기',text)}
 function error(e,retry){clean();heading('다시 시도해 주세요.','연결을 확인한 후 다시 시도하세요.');body.append(el('p','vm-error',e.message||String(e)),button('다시 시도',retry,'vm-primary'))}
-function words(){return activeDeck.groups.flatMap(g=>g.words)}
+function currentStage(){return activeDeck?.stages?.[activeDeck.stage_index||0]||null}
+function groups(){return currentStage()?.groups||activeDeck.groups}
+function words(){return groups().flatMap(g=>g.words)}
+function stageLabel(suffix){const st=currentStage();return st?((activeDeck.stage_index||0)+1)+' / '+activeDeck.stages.length+' · '+st.title+' · '+suffix:'1 / 2 · '+suffix}
+function recallTotal(){return activeDeck.stages?.length?activeDeck.stages.reduce((n,s)=>n+(s.type==='table'?s.rows.reduce((a,r)=>a+r.answers.length,0):s.groups.reduce((a,g)=>a+g.words.length,0)),0):activeDeck.groups.flatMap(g=>g.words).length}
+function cleanAnswer(value){return String(value||'').trim().replace(/\s+/g,' ')}
+function memoryTerm(){return currentStage()?'항목':'동사'}
 function count(){return Object.keys(placed).length}
 function setBusy(v){busy=v;closeButton.disabled=v;menuButton.disabled=v}
 async function open(ids,rendererClass,closed){
@@ -60,7 +66,7 @@ async function showMenu(){
     for(const {planId,deck} of topics){
       const status=deck.phase==='complete'?'완료':deck.phase==='quiz'?'실전 응용':'학습 및 암기';
       const item=button('',()=>selectTopic(planId,deck),'vm-topic');
-      const copy=el('span','vm-topic-copy');copy.append(el('strong','',deck.title),el('small','',deck.groups.flatMap(g=>g.words).length+'개 동사 · 실전 5문제'));
+      const copy=el('span','vm-topic-copy');copy.append(el('strong','',deck.title),el('small','',(deck.stages?.length?deck.stages.length+'단계 암기':deck.groups.flatMap(g=>g.words).length+'개 동사')+' · 실전 5문제'));
       item.append(copy,el('span',deck.phase==='complete'?'vm-topic-status done':'vm-topic-status',status),el('span','vm-topic-arrow','›'));list.append(item);
     }
     body.append(list);
@@ -73,13 +79,50 @@ function selectTopic(planId,deck){
   learn();
 }
 function learn(){
-  clean();heading(activeDeck.title,'1 / 2 · 학습');
-  body.append(el('p','vm-instruction','각 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
-  const board=el('div','vm-board');board.style.setProperty('--vm-cols',activeDeck.groups.length);
-  for(const g of activeDeck.groups){const col=el('section','vm-learn-col');col.append(el('h3','vm-group-label',g.label));const list=el('div','vm-learn-words');for(const w of g.words)list.append(el('span','',w));col.append(list,el('p','vm-example',g.example));board.append(col)}
-  body.append(board,el('p','vm-note',activeDeck.note),button('암기 확인 시작',startSort,'vm-primary'))
+  clean();heading(activeDeck.title,stageLabel('학습'));
+  const stage=currentStage();
+  if(stage?.type==='table'){
+    body.append(el('p','vm-instruction',stage.note),makeTable(stage,false),button('암기 확인 시작',startSort,'vm-primary'));
+    return;
+  }
+  body.append(el('p','vm-instruction',stage?stage.note:'각 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
+  const board=el('div','vm-board');board.style.setProperty('--vm-cols',groups().length);
+  for(const g of groups()){const col=el('section','vm-learn-col');col.append(el('h3','vm-group-label',g.label));const list=el('div','vm-learn-words');for(const w of g.words)list.append(el('span','',w));col.append(list,el('p','vm-example',g.example));board.append(col)}
+  body.append(board);if(!stage)body.append(el('p','vm-note',activeDeck.note));
+  body.append(button('암기 확인 시작',startSort,'vm-primary'))
 }
-function startSort(){placed={};order=shuffle(words());selected=null;renderSort()}
+function startSort(){
+  placed={};selected=null;
+  const st=currentStage();
+  if(st?.type==='table'){renderTableRecall();return}
+  order=shuffle(words());renderSort()
+}
+function makeTable(stage,recall){
+  const table=el('table','vm-form-table');
+  const thead=el('thead'),tr=el('tr');tr.append(el('th','','원급'));for(const name of stage.columns)tr.append(el('th','',name));thead.append(tr);table.append(thead);
+  const tbody=el('tbody');
+  const rows=stage.rows.map((row,i)=>({row,i}));
+  for(const {row,i} of (recall?shuffle(rows):rows)){
+    const tr=el('tr');tr.append(el('th','',row.label));
+    row.answers.forEach((accepted,j)=>{
+      const td=el('td');
+      if(!recall){td.textContent=accepted.join(' / ')}
+      else{
+        const input=el('input','vm-form-input');input.type='text';input.autocomplete='off';input.autocapitalize='off';input.spellcheck=false;input.lang='en';input.placeholder='?';input.setAttribute('aria-label',row.label+' '+stage.columns[j]);input.dataset.cell=i+':'+j;input.value=placed[input.dataset.cell]||'';
+        input.addEventListener('input',()=>{placed[input.dataset.cell]=input.value;const btn=body.querySelector('[data-vm-submit-table]');if(btn)btn.disabled=stage.rows.some((r,ri)=>r.answers.some((_,ci)=>!cleanAnswer(placed[ri+':'+ci])))});
+        td.append(input)
+      }
+      tr.append(td)
+    });
+    tbody.append(tr)
+  }
+  table.append(tbody);return table
+}
+function renderTableRecall(){
+  clean();heading(activeDeck.title,stageLabel('암기 확인'));const stage=currentStage();
+  body.append(el('p','vm-instruction','빈칸을 모두 채우세요.'),makeTable(stage,true));
+  const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=true;submit.dataset.vmSubmitTable='1';body.append(submit,button('학습표 다시 보기',learn,'vm-link'))
+}
 function cancelDrag(){if(!drag)return;drag.ghost?.remove();drag=null}
 function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;
   const d=drag;if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
@@ -90,7 +133,7 @@ function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const d=drag;if(
   const zone=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-vm-zone]');ignoreClickUntil=Date.now()+300;cancelDrag();
   if(zone&&body.contains(zone))put(d.word,zone.dataset.vmZone);else{selected=d.word;renderSort()}
 }
-function put(w,zone){if(busy||!w)return;if(zone==='pool')delete placed[w];else if(activeDeck.groups.some(g=>g.label===zone))placed[w]=zone;selected=null;renderSort()}
+function put(w,zone){if(busy||!w)return;if(zone==='pool')delete placed[w];else if(groups().some(g=>g.label===zone))placed[w]=zone;selected=null;renderSort()}
 function chip(word){
   const b=button(word,()=>{if(Date.now()<ignoreClickUntil||busy)return;selected=selected===word?null:word;renderSort()},'vm-chip'+(selected===word?' selected':''));
   b.setAttribute('aria-pressed',String(selected===word));
@@ -98,11 +141,11 @@ function chip(word){
   return b;
 }
 function renderSort(){
-  const old=body.scrollTop;clean();heading(activeDeck.title,'1 / 2 · 암기 확인');
-  const meta=el('div','vm-meta');meta.append(el('span','','동사를 알맞은 그룹으로 옮기세요.'),el('strong','',count()+' / '+words().length));body.append(meta);
-  const board=el('div','vm-board');board.style.setProperty('--vm-cols',activeDeck.groups.length);
-  for(const g of activeDeck.groups){const zone=el('section','vm-zone');zone.dataset.vmZone=g.label;zone.append(el('h3','vm-group-label',g.label));const list=el('div','vm-chips');for(const w of order.filter(w=>placed[w]===g.label))list.append(chip(w));zone.append(list);zone.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,g.label)};board.append(zone)}
-  const pool=el('section','vm-pool');pool.dataset.vmZone='pool';const poolLabel=el('div','vm-meta');poolLabel.append(el('strong','','동사 모음'),el('span','',(words().length-count())+'개 남음'));pool.append(poolLabel);
+  const old=body.scrollTop;clean();heading(activeDeck.title,stageLabel('암기 확인'));
+  const meta=el('div','vm-meta');meta.append(el('span','',memoryTerm()+'을(를) 알맞은 그룹으로 옮기세요.'),el('strong','',count()+' / '+words().length));body.append(meta);
+  const board=el('div','vm-board');board.style.setProperty('--vm-cols',groups().length);
+  for(const g of groups()){const zone=el('section','vm-zone');zone.dataset.vmZone=g.label;zone.append(el('h3','vm-group-label',g.label));const list=el('div','vm-chips');for(const w of order.filter(w=>placed[w]===g.label))list.append(chip(w));zone.append(list);zone.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,g.label)};board.append(zone)}
+  const pool=el('section','vm-pool');pool.dataset.vmZone='pool';const poolLabel=el('div','vm-meta');poolLabel.append(el('strong','',currentStage()?'보기':'동사 모음'),el('span','',(words().length-count())+'개 남음'));pool.append(poolLabel);
   const list=el('div','vm-chips');for(const w of order.filter(w=>!(w in placed)))list.append(chip(w));pool.append(list);pool.onclick=e=>{if(!e.target.closest('.vm-chip')&&selected&&Date.now()>=ignoreClickUntil)put(selected,'pool')};
   body.append(board,pool);
   const submit=button('채점하기',()=>submitSort({...placed},crypto.randomUUID()),'vm-primary');submit.disabled=count()!==words().length;body.append(submit,button('학습표 다시 보기',learn,'vm-link'));body.scrollTop=old;
@@ -111,7 +154,9 @@ async function submitSort(payload,event){
   if(busy)return;setBusy(true);loading('채점 중…');const r=run;
   try{const result=await rpc('sort',activeDeck.id,payload,event);if(r!==run||!dialog.open)return;
     activeDeck.phase=result.phase;activeDeck.sort_attempts=result.sort_attempts;
+    if(Number.isInteger(result.stage_index))activeDeck.stage_index=result.stage_index;
     if(result.phase==='quiz'){quizIntro();return}
+    if(result.errors.length===0){learn();return}
     clean();heading('다시 도전하세요.',(result.total-result.errors.length)+' / '+result.total+' · 모두 맞혀야 통과합니다.');
     const wrong=el('div','vm-wrong-list');for(const e of result.errors){const line=el('div','vm-wrong-row');line.append(el('strong','',e.word),el('span','vm-wrong','내 답: '+e.selected),el('span','vm-right','정답: '+e.correct));wrong.append(line)}
     body.append(wrong,button('전체 다시 도전',startSort,'vm-primary'),button('학습표 다시 보기',learn,'vm-link'))
@@ -119,7 +164,7 @@ async function submitSort(payload,event){
   finally{if(r===run)setBusy(false)}
 }
 function quizIntro(){
-  clean();heading(activeDeck.title,'2 / 2 · 실전 응용');
+  clean();heading(activeDeck.title,activeDeck.stages?'실전 응용':'2 / 2 · 실전 응용');
   body.append(el('div','vm-pass','암기 확인 완료'),el('p','vm-instruction','5문제 모두 정답이어야 완료됩니다. 틀린 문제가 있으면 새로운 문제 세트로 다시 도전하세요.'),button('실전 응용 시작',loadQuiz,'vm-primary'))
 }
 async function loadQuiz(){
@@ -144,18 +189,18 @@ async function submitQuiz(payload,event){
   if(busy)return;setBusy(true);loading('채점 중…');const r=run;
   try{const result=await rpc('quiz',activeDeck.id,payload,event);if(r!==run||!dialog.open)return;activeDeck.phase=result.phase;activeDeck.quiz_attempts=result.quiz_attempts;if(result.phase==='complete'){completed();return}
     clean();heading('실전 응용 다시 도전',result.score+' / 5');
-    const wrong=el('div','vm-wrong-list');for(const e of result.errors){const block=el('div','vm-question-error');block.append(el('strong','','문제 '+e.number+' · 정답: '+e.answer),el('p','',e.explanation||'동사와 연결되는 형태를 다시 확인하세요.'));wrong.append(block)}
+    const wrong=el('div','vm-wrong-list');for(const e of result.errors){const block=el('div','vm-question-error');block.append(el('strong','','문제 '+e.number+' · 정답: '+e.answer),el('p','',e.explanation||'학습표의 규칙을 다시 확인하세요.'));wrong.append(block)}
     body.append(wrong,button('다음 5문제 도전',loadQuiz,'vm-primary'))
   }catch(e){if(r===run&&dialog.open)error(e,()=>submitQuiz(payload,event))}
   finally{if(r===run)setBusy(false)}
 }
 function completed(){
-  clean();heading(activeDeck.title,'완전 정복');body.append(el('div','vm-pass',words().length+' / '+words().length+' 암기 확인'),el('div','vm-pass','5 / 5 실전 응용'),button('문법 목록',showMenu,'vm-primary'))
+  clean();heading(activeDeck.title,'완전 정복');body.append(el('div','vm-pass',recallTotal()+' / '+recallTotal()+' 암기 확인'),el('div','vm-pass','5 / 5 실전 응용'),button('문법 목록',showMenu,'vm-primary'))
 }
 const css=el('style');
 css.textContent=`
-.vm-topic-list{display:grid;gap:12px}.vm-topic{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:18px 15px;border:var(--card-border,2px) solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:78px}.vm-topic-copy{flex:1;min-width:0}.vm-topic-copy strong{display:block;font-size:18px;line-height:1.25}.vm-topic-copy small{display:block;color:var(--muted);font-size:12px;margin-top:6px}.vm-topic-status{font-size:12px;font-weight:700;color:var(--cyan-dark);white-space:nowrap}.vm-topic-status.done{color:var(--good)}.vm-topic-arrow{font-size:24px;color:var(--cyan-dark)}.vm-header [hidden]{display:none!important}.vm-dialog{width:min(940px,calc(100vw - 24px));max-height:92dvh;border:var(--card-border,2px) solid var(--line);border-radius:24px;padding:0;background:var(--page);color:var(--ink);font:inherit;overflow:hidden;box-shadow:0 18px 60px #0003}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#142a37b0}.vm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--card);padding:14px 20px;flex:none}.vm-header strong{font-size:18px}.vm-close,.vm-link{border:0;background:transparent;color:var(--cyan-dark);font-weight:800;padding:10px;min-height:42px}.vm-body{padding:20px;overflow:auto;overscroll-behavior:contain;min-height:0}.vm-title{margin:0 0 5px;font-size:clamp(23px,3.5vw,31px);line-height:1.25}.vm-sub,.vm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}.vm-note{margin:15px 0}.vm-instruction{font-size:15px;line-height:1.55;margin:10px 0 18px}.vm-board{display:grid;grid-template-columns:repeat(var(--vm-cols,3),minmax(0,1fr));gap:10px;align-items:stretch}.vm-learn-col,.vm-zone{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.vm-learn-col{display:flex;flex-direction:column}.vm-group-label{font-size:clamp(17px,3vw,24px);color:var(--cyan-dark);text-align:center;padding:12px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:800;background:var(--soft)}.vm-learn-words{flex:1;display:grid;gap:8px;padding:12px 5px;text-align:center;font-size:clamp(14px,2.7vw,18px);font-weight:700;line-height:1.25}.vm-example{text-align:center;font-size:11px;line-height:1.4;color:var(--cyan-dark);padding:10px 4px;border-top:1px solid var(--line);margin:0;min-height:42px;overflow-wrap:anywhere}.vm-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}.vm-meta strong{font-size:15px;color:var(--ink);white-space:nowrap}.vm-zone{min-height:200px;cursor:pointer}.vm-chips{display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px 5px;min-height:42px}.vm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:39px;font-size:clamp(13px,2.6vw,17px);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;cursor:grab}.vm-chip.selected{outline:2px solid var(--cyan-dark);background:var(--soft)}.vm-drag-ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483647;background:var(--card);border:2px solid var(--cyan-dark);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:800;box-shadow:0 8px 22px #0003}.vm-pool{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vm-pool .vm-chips{justify-content:center}.vm-primary{width:100%;margin-top:16px;border:0;background:var(--cyan-dark,#177d82);color:#fff;font:inherit;font-weight:800;min-height:51px;border-radius:13px;padding:12px 14px}.vm-primary:disabled{opacity:.4;cursor:default}.vm-link{display:block;margin:8px auto 0}.vm-error{color:var(--bad);overflow-wrap:anywhere}.vm-wrong-list{display:grid;gap:8px;margin-top:16px}.vm-wrong-row,.vm-question-error{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14px;flex-wrap:wrap}.vm-wrong-row strong{font-size:17px}.vm-wrong{color:var(--bad)}.vm-right{color:var(--good)}.vm-question-error{display:block}.vm-question-error p{margin:6px 0 0;color:var(--muted);line-height:1.5}.vm-pass{padding:20px;border:2px solid var(--line);border-radius:16px;color:var(--good);font-size:23px;font-weight:800;text-align:center;background:var(--card);margin:12px 0}.vm-question{margin-top:14px}.vm-question [data-question-flag]{display:none!important}
-@media(max-width:600px){.vm-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}.vm-header{padding:12px 14px}.vm-body{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.vm-board{gap:5px}.vm-zone{min-height:165px}.vm-chips{padding:7px 3px;gap:4px}.vm-chip{padding:6px 7px;min-height:36px}.vm-example{min-height:48px}.vm-pool{padding:8px}.vm-learn-words{gap:7px}}
+.vm-form-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin:12px 0}.vm-form-table th,.vm-form-table td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.vm-form-table th{font-weight:700}.vm-form-table thead th{background:var(--soft);font-size:14px}.vm-form-table tbody tr:last-child>*{border-bottom:0}.vm-form-input{width:100%;min-width:0;box-sizing:border-box;background:var(--page);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 7px;font:inherit;font-size:16px}.vm-form-input:focus{outline:2px solid var(--cyan-dark);outline-offset:1px}.vm-topic-list{display:grid;gap:12px}.vm-topic{display:flex;align-items:center;gap:10px;text-align:left;width:100%;padding:18px 15px;border:var(--card-border,2px) solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:78px}.vm-topic-copy{flex:1;min-width:0}.vm-topic-copy strong{display:block;font-size:18px;line-height:1.25}.vm-topic-copy small{display:block;color:var(--muted);font-size:12px;margin-top:6px}.vm-topic-status{font-size:12px;font-weight:700;color:var(--cyan-dark);white-space:nowrap}.vm-topic-status.done{color:var(--good)}.vm-topic-arrow{font-size:24px;color:var(--cyan-dark)}.vm-header [hidden]{display:none!important}.vm-dialog{width:min(940px,calc(100vw - 24px));max-height:92dvh;border:var(--card-border,2px) solid var(--line);border-radius:24px;padding:0;background:var(--page);color:var(--ink);font:inherit;overflow:hidden;box-shadow:0 18px 60px #0003}.vm-dialog[open]{display:flex;flex-direction:column}.vm-dialog::backdrop{background:#142a37b0}.vm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:var(--card);padding:14px 20px;flex:none}.vm-header strong{font-size:18px}.vm-close,.vm-link{border:0;background:transparent;color:var(--cyan-dark);font-weight:800;padding:10px;min-height:42px}.vm-body{padding:20px;overflow:auto;overscroll-behavior:contain;min-height:0}.vm-title{margin:0 0 5px;font-size:clamp(23px,3.5vw,31px);line-height:1.25}.vm-sub,.vm-note{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 16px}.vm-note{margin:15px 0}.vm-instruction{font-size:15px;line-height:1.55;margin:10px 0 18px}.vm-board{display:grid;grid-template-columns:repeat(var(--vm-cols,3),minmax(0,1fr));gap:10px;align-items:stretch}.vm-learn-col,.vm-zone{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}.vm-learn-col{display:flex;flex-direction:column}.vm-group-label{font-size:clamp(17px,3vw,24px);color:var(--cyan-dark);text-align:center;padding:12px 4px;margin:0;border-bottom:1px solid var(--line);font-weight:800;background:var(--soft)}.vm-learn-words{flex:1;display:grid;gap:8px;padding:12px 5px;text-align:center;font-size:clamp(14px,2.7vw,18px);font-weight:700;line-height:1.25}.vm-example{text-align:center;font-size:11px;line-height:1.4;color:var(--cyan-dark);padding:10px 4px;border-top:1px solid var(--line);margin:0;min-height:42px;overflow-wrap:anywhere}.vm-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);margin-bottom:10px}.vm-meta strong{font-size:15px;color:var(--ink);white-space:nowrap}.vm-zone{min-height:200px;cursor:pointer}.vm-chips{display:flex;align-content:flex-start;justify-content:center;flex-wrap:wrap;gap:6px;padding:9px 5px;min-height:42px}.vm-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 9px;min-height:39px;font-size:clamp(13px,2.6vw,17px);font-weight:700;white-space:nowrap;touch-action:none;user-select:none;cursor:grab}.vm-chip.selected{outline:2px solid var(--cyan-dark);background:var(--soft)}.vm-drag-ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:2147483647;background:var(--card);border:2px solid var(--cyan-dark);color:var(--ink);border-radius:10px;padding:10px 15px;font-weight:800;box-shadow:0 8px 22px #0003}.vm-pool{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.vm-pool .vm-chips{justify-content:center}.vm-primary{width:100%;margin-top:16px;border:0;background:var(--cyan-dark,#177d82);color:#fff;font:inherit;font-weight:800;min-height:51px;border-radius:13px;padding:12px 14px}.vm-primary:disabled{opacity:.4;cursor:default}.vm-link{display:block;margin:8px auto 0}.vm-error{color:var(--bad);overflow-wrap:anywhere}.vm-wrong-list{display:grid;gap:8px;margin-top:16px}.vm-wrong-row,.vm-question-error{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:14px;flex-wrap:wrap}.vm-wrong-row strong{font-size:17px}.vm-wrong{color:var(--bad)}.vm-right{color:var(--good)}.vm-question-error{display:block}.vm-question-error p{margin:6px 0 0;color:var(--muted);line-height:1.5}.vm-pass{padding:20px;border:2px solid var(--line);border-radius:16px;color:var(--good);font-size:23px;font-weight:800;text-align:center;background:var(--card);margin:12px 0}.vm-question{margin-top:14px}.vm-question [data-question-flag]{display:none!important}
+@media(max-width:600px){.vm-board[style*="--vm-cols: 5"]{grid-template-columns:repeat(2,minmax(0,1fr))}.vm-board[style*="--vm-cols: 5"] .vm-zone{min-height:110px}.vm-form-table th,.vm-form-table td{padding:8px 5px}.vm-form-input{padding:9px 5px}.vm-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;margin:0}.vm-header{padding:12px 14px}.vm-body{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}.vm-board{gap:5px}.vm-zone{min-height:165px}.vm-chips{padding:7px 3px;gap:4px}.vm-chip{padding:6px 7px;min-height:36px}.vm-example{min-height:48px}.vm-pool{padding:8px}.vm-learn-words{gap:7px}}
 `;
 document.head.append(css);
 return {open};
