@@ -288,29 +288,41 @@ function draftAssessmentForm(entry,host){
 }
 
 // Parent-facing export: browser-only; never upload the student's text.
-function wgExportWrap(ctx,text,width){
- const lines=[];
- for(const paragraph of String(text??'').replace(/\r\n?/g,'\n').split('\n')){
-  let line='';
-  for(const token of paragraph.match(/\s+|\S+/gu)||[]){
-   if(ctx.measureText(line+token).width<=width){line+=token;continue}
-   if(line.trim()){lines.push(line.trimEnd());line=''}
-   if(!token.trim())continue;
+function wgExportWrap(ctx,parts,width){
+ const lines=[];let current=[],used=0;
+ const flush=()=>{while(current.length&&!current.at(-1).text.trim())current.pop();lines.push(current);current=[];used=0};
+ const put=(text,changed)=>{const w=ctx.measureText(text).width;current.push({text,changed,w});used+=w};
+ for(const part of parts){
+  for(const token of String(part.text??'').replace(/\r\n?/g,'\n').match(/\n|[^\S\n]+|[^\s]+/gu)||[]){
+   if(token==='\n'){flush();continue}
+   const space=!token.trim(),w=ctx.measureText(token).width;
+   if(used+w>width&&current.length)flush();
+   if(space&&!current.length)continue;
+   if(w<=width){put(token,part.changed);continue}
+   let chunk='';
    for(const ch of Array.from(token)){
-    if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line=''}
-    line+=ch;
+    if(chunk&&used+ctx.measureText(chunk+ch).width>width){put(chunk,part.changed);flush();chunk=''}
+    chunk+=ch;
    }
+   if(chunk)put(chunk,part.changed);
   }
-  lines.push(line.trimEnd());
  }
- return lines;
+ flush();return lines;
 }
 function wgExportLogo(){
  return new Promise(resolve=>{
   const img=new Image();let finished=false;
   const done=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value)};
   const timer=setTimeout(()=>done(null),3000);
-  img.onload=()=>done(img);img.onerror=()=>done(null);
+  img.onload=()=>{
+   try{
+    const mask=document.createElement('canvas');mask.width=img.naturalWidth;mask.height=img.naturalHeight;
+    const ctx=mask.getContext('2d');if(!ctx){done(null);return}
+    ctx.drawImage(img,0,0);ctx.globalCompositeOperation='source-in';
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,mask.width,mask.height);
+    done(mask);
+   }catch{done(null)}
+  };img.onerror=()=>done(null);
   img.src='/Assets/Images/color-logo.png';
  });
 }
@@ -318,7 +330,7 @@ async function wgExportPages(entry,feedback){
  const font='"Poppins","Noto Sans KR","Malgun Gothic",Arial,sans-serif';
  if(document.fonts){try{await Promise.race([Promise.all([document.fonts.load('400 28px Poppins'),document.fonts.load('600 32px Poppins')]),new Promise(r=>setTimeout(r,1500))])}catch{}}
  const logo=await wgExportLogo();
- const W=1000,H=1414,pad=76,maxY=H-116,lineH=43;
+ const W=1000,H=1414,pad=70,maxY=H-112,lineH=36;
  const teal='#237e86',ink='#203640',muted='#60747b';
  const name=[entry.korean_name,entry.name].map(x=>String(x||'').trim()).filter((x,i,a)=>x&&a.findIndex(v=>v.toLowerCase()===x.toLowerCase())===i).join(' / ')||'Student';
  const stamp=entry.submitted_at||entry.activity_at||entry.updated_at;
@@ -337,43 +349,63 @@ async function wgExportPages(entry,feedback){
   ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create export canvas.');
   pages.push(canvas);
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
-  ctx.fillStyle=teal;ctx.fillRect(0,0,W,13);
-  ctx.fillStyle='#e9f5f4';ctx.fillRect(0,13,W,250);
-  setFont(600,23);line('WRITING GENIUS',pad,51,teal);
-  fit(entry.kind==='diary'?'My English diary':'My English writing',pad,86,665,43,600,ink);
-  fit(name,pad,157,W-pad*2,33,600,ink);
-  fit(meta,pad,204,W-pad*2,23,400,muted);
-  if(logo&&logo.naturalWidth&&logo.naturalHeight){
-   const scale=Math.min(150/logo.naturalWidth,92/logo.naturalHeight);
-   ctx.drawImage(logo,W-pad-logo.naturalWidth*scale,44,logo.naturalWidth*scale,logo.naturalHeight*scale);
+  ctx.fillStyle='#237e86';ctx.fillRect(0,0,W,222);
+  setFont(600,22);line('WRITING GENIUS',pad,37,'#d8f4f1');
+  fit(entry.kind==='diary'?'My English diary':'My English writing',pad,70,650,40,600,'#ffffff');
+  fit(name,pad,135,W-pad*2,31,600,'#ffffff');
+  fit(meta,pad,178,W-pad*2,22,400,'#e1f4f2');
+  if(logo&&logo.width&&logo.height){
+   const scale=Math.min(160/logo.width,74/logo.height);
+   ctx.drawImage(logo,W-pad-logo.width*scale,32,logo.width*scale,logo.height*scale);
   }else{
-   setFont(600,21);ctx.textAlign='right';line('WILLENA',W-pad,53,teal);ctx.textAlign='left';
+   setFont(600,21);ctx.textAlign='right';line('WILLENA',W-pad,37,'#ffffff');ctx.textAlign='left';
   }
-  y=305;
+  y=257;
  };
- const drawSection=(label,body,isFeedback)=>{
-  setFont(400,29);
-  const lines=wgExportWrap(ctx,body,W-pad*2-36);
+ const drawSection=(label,parts,kind)=>{
+  setFont(400,26);
+  const lines=wgExportWrap(ctx,parts,W-pad*2-38);
   let index=0;
   while(index<lines.length){
    if(y+65+lineH>maxY)newPage();
    setFont(600,23);line(label+(index?' · continued':''),pad,y,teal);
-   y+=43;
-   const count=Math.min(lines.length-index,Math.floor((maxY-y-28)/lineH));
+   y+=38;
+   const count=Math.min(lines.length-index,Math.floor((maxY-y-24)/lineH));
    if(count<=0){newPage();continue}
-   const height=count*lineH+28;
-   ctx.fillStyle=isFeedback?'#eef7f6':'#f8fafb';
+   const height=count*lineH+24;
+   ctx.fillStyle=kind==='original'?'#fdf7f8':kind==='feedback'?'#eef7f6':'#f8fafb';
    ctx.fillRect(pad,y,W-pad*2,height);
-   ctx.fillStyle=isFeedback?'#70c5bf':'#d2e4e5';ctx.fillRect(pad,y,5,height);
-   setFont(400,29);
-   for(let i=0;i<count;i++)line(lines[index+i],pad+18,y+14+i*lineH);
-   index+=count;y+=height+35;
+   ctx.fillStyle=kind==='original'?'#e6a0b4':kind==='feedback'?'#70c5bf':'#89c8c5';ctx.fillRect(pad,y,5,height);
+   setFont(400,26);
+   for(let i=0;i<count;i++){
+    let x=pad+19;const top=y+12+i*lineH;
+    for(const run of lines[index+i]){
+     if(run.changed){
+      ctx.fillStyle=kind==='original'?'#f6d6df':'#ccece6';ctx.fillRect(x,top-1,run.w,lineH-3);
+     }
+     line(run.text,x,top,run.changed?(kind==='original'?'#913d56':'#11665c'):ink);
+     if(run.changed&&kind==='original'){ctx.fillStyle='#913d56';ctx.fillRect(x,top+15,run.w,1.5)}
+     x+=run.w;
+    }
+   }
+   index+=count;y+=height+24;
    if(index<lines.length)newPage();
   }
  };
+ const plain=text=>[{text:String(text||''),changed:false}];
  newPage();
- drawSection('Student writing · 학생 글',String(entry.body||''),false);
- if(String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',String(feedback).trim(),true);
+ const review=reviewLines(entry),difference=writingDiff(review.draft,review.final);
+ if(review.matched){
+  drawSection('First draft · 복원된 초안',difference.changed?difference.original:plain(review.draft),'original');
+  if(y+58>maxY)newPage();
+  setFont(400,18);line(review.unmatched?'Reconstructed from AI records; some earlier wording is unavailable.':'Reconstructed from AI correction records, not a saved verbatim draft.',pad,y,muted);y+=32;
+ }else{
+  if(y+58>maxY)newPage();
+  setFont(600,23);line('First draft · 초안',pad,y,teal);y+=34;
+  setFont(400,19);line('Original draft not available in saved records.',pad,y,muted);y+=38;
+ }
+ drawSection('Final version · 최종 제출본',difference.changed?difference.corrected:plain(review.final),'final');
+ if(String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',plain(String(feedback).trim()),'feedback');
  pages.forEach((page,i)=>{
   const c=page.getContext('2d');c.fillStyle='#d5e5e5';c.fillRect(pad,H-92,W-pad*2,2);
   c.font='500 19px '+font;c.textBaseline='top';c.fillStyle=muted;
