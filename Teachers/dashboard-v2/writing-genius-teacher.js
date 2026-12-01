@@ -314,16 +314,9 @@ function wgExportLogo(){
   const img=new Image();let finished=false;
   const done=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value)};
   const timer=setTimeout(()=>done(null),3000);
-  img.onload=()=>{
-   try{
-    const mask=document.createElement('canvas');mask.width=img.naturalWidth;mask.height=img.naturalHeight;
-    const ctx=mask.getContext('2d');if(!ctx){done(null);return}
-    ctx.drawImage(img,0,0);ctx.globalCompositeOperation='source-in';
-    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,mask.width,mask.height);
-    done(mask);
-   }catch{done(null)}
-  };img.onerror=()=>done(null);
-  img.src='/Assets/Images/color-logo.png';
+  img.onload=()=>done(img);img.onerror=()=>done(null);
+  // Official Willena W vector path only; no background rectangle or bitmap mask.
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"248\" height=\"248\" viewBox=\"23 29 248 248\"><path fill=\"#fff\" d=\"M24,29 L23,31 L23,79 L24,80 L24,211 L25,212 L25,219 L29,231 L34,241 L41,251 L42,251 L48,258 L62,268 L66,269 L73,273 L76,273 L80,275 L90,276 L91,277 L108,277 L114,275 L119,275 L128,271 L130,271 L140,266 L145,262 L148,262 L163,271 L175,275 L179,275 L185,277 L203,277 L204,276 L214,275 L217,273 L220,273 L223,271 L225,271 L227,269 L229,269 L231,267 L234,266 L246,257 L255,247 L261,238 L262,234 L265,229 L266,223 L268,220 L268,215 L269,214 L269,201 L270,200 L270,30 L269,29 L213,29 L213,160 L212,161 L212,207 L211,210 L206,216 L198,220 L189,220 L183,217 L179,213 L175,205 L175,30 L174,29 L119,29 L118,30 L118,202 L117,203 L117,208 L115,212 L109,218 L104,220 L95,220 L90,218 L84,212 L81,206 L81,31 L80,29 Z\"/></svg>");
  });
 }
 async function wgExportPages(entry,feedback){
