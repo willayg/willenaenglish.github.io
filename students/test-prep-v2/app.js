@@ -124,7 +124,8 @@ function verbMemoryTopics(plan){
   if(book==='middle2-donga-leebyungmin'&&has(8))a.push({id:'so-that-donga2',title:'so ~ that'});
   if(book==='middle2-donga-leebyungmin'&&has(7))a.push({id:'although-donga2',title:'접속사 although'});
   if(book==='middle1-ybm-kimeunhyeong'&&has(8))a.push({id:'purpose-infinitive-ybm',title:'목적의 to부정사'});
-  if(book==='middle1-donga-leebyungmin'&&has(5))a.push({id:'it-donga',title:'비인칭 주어 it'},{id:'there-be-donga',title:'There is / There are'});
+  if(book==='middle1-donga-leebyungmin'&&has(5))a.push({id:'it-donga',title:'비인칭 주어 it'});
+  if(book==='middle1-donga-leebyungmin'&&has(4))a.push({id:'there-be-donga',title:'There is / There are'},{id:'past-donga',title:'과거시제'});
   if(book==='middle1-donga-leebyungmin'&&has(7))a.push({id:'when-donga',title:'접속사 when'});
   if(book==='middle1-donga-leebyungmin'&&has(8))a.push({id:'that-donga',title:'접속사 that'},{id:'should-donga',title:'조동사 should'});
   if(book==='middle1-ybm-kimeunhyeong'&&has(6))a.push({id:'when-ybm',title:'접속사 when'},{id:'should-ybm',title:'조동사 should'});
