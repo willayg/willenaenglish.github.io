@@ -117,14 +117,15 @@ function verbMemoryTopics(plan){
   return a;
 }
 function verbMemoryCards(plans){
- const topics=plans.flatMap(p=>verbMemoryTopics(p).map(t=>({...t,planId:p.id})));
- if(!topics.length)return '';
- return `<section class="verb-memory-shelf" style="display:grid;gap:10px"><div style="font-weight:800;color:var(--heading);font-size:17px">문법 암기</div>${topics.map(t=>`<button type="button" class="exam-card" data-verb-memory="${esc(t.id)}" data-vm-plan="${esc(t.planId)}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:70px"><span><strong style="display:block;font-size:19px">${esc(t.title)}</strong><small style="display:block;color:var(--muted);margin-top:5px">분류 암기 · 실전 5문제</small></span><span style="color:var(--cyan-dark);font-size:23px;font-weight:800">›</span></button>`).join('')}</section>`;
+ const eligible=plans.filter(p=>verbMemoryTopics(p).length);
+ if(!eligible.length)return '';
+ const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
+ return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span style="color:var(--cyan-dark);font-size:23px;font-weight:800">›</span></button>`;
 }
 function wireVerbMemory(){
  for(const b of root.querySelectorAll('[data-verb-memory]'))b.onclick=async()=>{
    if(b.disabled)return;b.disabled=true;
-   try{const {openVerbMemory}=await import('./verb-memory-v1.js?v=20261201-approved2');if(b.isConnected)await openVerbMemory(b.dataset.vmPlan,b.dataset.verbMemory,QuestionRenderer)}
+   try{const {openVerbMemory}=await import('./verb-memory-v1.js?v=20261201-singlecard1');if(b.isConnected)await openVerbMemory(b.dataset.vmPlans.split(',').filter(Boolean),QuestionRenderer)}
    catch(e){console.error('[verb-memory]',e);if(b.isConnected)alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}
    finally{b.disabled=false}
  };
