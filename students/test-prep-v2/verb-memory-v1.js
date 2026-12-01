@@ -329,9 +329,13 @@ async function loadQuiz(){
   }catch(e){if(r===run&&dialog.open)error(e,loadQuiz)}
   finally{if(r===run)setBusy(false)}
 }
+function setQuizActionLabel(button,label,suffix=''){
+  button.textContent=label+suffix;
+  button.setAttribute('aria-label',label);
+}
 function renderQuestion(){
   clean();heading(activeDeck.title,'실전 응용 · '+(index+1)+' / 5');
-  const data=questions[index],host=el('div','question-card vm-question'),next=button('채점하기',()=>{},'vm-primary');next.disabled=true;body.append(host,next);
+  const data=questions[index],host=el('div','question-card vm-question'),next=button('채점하기',()=>{},'vm-primary');setQuizActionLabel(next,'채점하기');next.disabled=true;body.append(host,next);
   const q={id:'verb-memory:'+activeDeck.id+':'+quizRound+':'+index,form:'choice',skill:'grammar',prompt:data.prompt,context:data.sentences?.length?{sentences:data.sentences}:{},choices:[...data.choices],answer:[],input:{language:'mixed'},grading:{constraints:{}},tracking:{practiceType:'grammar'},metadata:{}};
   renderer=new Renderer(host).render(q,{onChange:(_,has)=>{next.disabled=!has}});
   host.querySelector('[data-question-flag]')?.remove();
@@ -351,7 +355,7 @@ function renderQuestion(){
     const feedback=host.querySelector('[data-feedback]');
     if(explanation&&feedback){const block=el('div','vm-quiz-explanation');block.append(el('strong','','해설'),el('p','',explanation));feedback.append(block)}
     mountAiWilliHelper({container:body,question:q,response:[String(selectedIndex)],result,section:'grammar',practiceType:'grammar',existingExplanation:explanation,allowCorrect:true,cacheEnabled:false});
-    next.disabled=false;next.textContent=index===4?'결과 보기 →':'다음 문제 →';
+    next.disabled=false;setQuizActionLabel(next,index===4?'결과 보기':'다음 문제',' →');
     next.onclick=()=>{if(busy)return;if(index===4)submitQuiz([...responses],crypto.randomUUID());else{index++;renderQuestion()}};
   }
   const previous=checkedQuestions[index];
@@ -359,7 +363,7 @@ function renderQuestion(){
   next.onclick=async()=>{
     if(busy||!renderer)return;
     const selected=renderer.getResponse(),value=q.choices[Number(selected?.[0])-1];if(value===undefined)return;
-    setBusy(true);next.disabled=true;renderer.setDisabled(true);next.textContent='채점 중…';
+    setBusy(true);next.disabled=true;renderer.setDisabled(true);setQuizActionLabel(next,'채점 중…');
     const r=run;
     try{
       const checked=await rpc('check_question',activeDeck.id,{round:quizRound,index,answer:value});
@@ -368,7 +372,7 @@ function renderQuestion(){
     }catch(e){
       if(r===run&&dialog.open){
         const feedback=host.querySelector('[data-feedback]');if(feedback){feedback.className='feedback show warn';feedback.textContent='답안을 확인하지 못했어요. 같은 답으로 다시 시도하세요.'}
-        next.disabled=false;next.textContent='다시 확인';console.warn('[verb-memory] check failed',e)
+        next.disabled=false;setQuizActionLabel(next,'다시 확인');console.warn('[verb-memory] check failed',e)
       }
     }finally{if(r===run)setBusy(false)}
   };
