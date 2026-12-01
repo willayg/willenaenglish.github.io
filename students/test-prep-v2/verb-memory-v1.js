@@ -199,10 +199,10 @@ function renderChunkRecall(){
   const stage=currentStage(),rows=stage.rows,remaining=rows.map((row,i)=>({row,i})).filter(({i})=>!Object.prototype.hasOwnProperty.call(placed,i+':0'));
   if(!remaining.length){submitSort({...placed},crypto.randomUUID());return}
   const {row,i}=remaining[0];
-  body.append(el('p','vm-instruction',(rows.length-remaining.length+1)+' / '+rows.length+' · 주어진 관계대명사를 사용하고 중복되는 목적어는 빼세요.'));
+  body.append(el('p','vm-instruction',(rows.length-remaining.length+1)+' / '+rows.length+' · 필요한 어구만 사용하고 중복되는 목적어는 빼세요.'));
   const host=el('div','question-card vm-question vm-chunk-recall'),next=button(remaining.length===1?'채점하기':'다음 문장',()=>{},'vm-primary');
   next.disabled=true;body.append(host,next);
-  const q={id:'verb-memory:'+activeDeck.id+':chunks:'+i,form:'chunks',skill:'grammar',prompt:'두 문장을 하나로 연결하세요.',context:{sentences:row.label.split(' / ')},chips:shuffle([...row.chips]),answer:[],input:{language:'english'},grading:{constraints:{}},metadata:{}};
+  const q={id:'verb-memory:'+activeDeck.id+':chunks:'+i,form:'chunks',skill:'grammar',prompt:row.prompt||'두 문장을 하나로 연결하세요.',context:{sentences:row.label.split(' / ')},chips:shuffle([...row.chips]),answer:[],input:{language:'english'},grading:{constraints:{}},metadata:{}};
   renderer=new Renderer(host).render(q,{onChange:()=>{}});
   const instance=renderer;
   instance.onChange=()=>{next.disabled=instance.state.order.length!==row.targetCount};
@@ -319,7 +319,7 @@ function renderQuestion(){
     const result={correct:checked.correct,correctAnswer:[checked.answer],method:'exact',message:checked.correct?'':'정답을 확인해 보세요.'};
     renderer.showFeedback(result);
     const rawExplanation=String(checked.explanation||'').trim();
-    const rule=activeDeck.id==='relative-object-donga2'?'사람: who / whom / that, 사물: which / that. 목적격 관계대명사는 생략할 수 있고, 뒤 절에 같은 목적어를 다시 쓰지 않습니다. 주격은 생략할 수 없습니다.':activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
+    const rule=activeDeck.id==='relative-object-donga2'?'사람: who / whom / that, 사물: which / that. 목적격 관계대명사는 생략할 수 있고, 뒤 절에 같은 목적어를 다시 쓰지 않습니다. 주격 또는 전치사 바로 뒤의 관계대명사는 생략할 수 없습니다.':activeDeck.id==='sensory-donga'?'상태를 나타내는 감각동사 뒤에는 형용사를, 명사 앞에는 like를 사용합니다.':activeDeck.id.startsWith('comparative')||activeDeck.id.startsWith('comparison')?'원급에 따라 -er / more 또는 불규칙 비교급을 사용합니다. 비교급 강조는 much, far, even, a lot, still입니다.'+(activeDeck.id.startsWith('comparison')?' 최상급은 -est / most 또는 불규칙 형태를 사용합니다.':''):activeDeck.id.startsWith('dative')?'4형식을 3형식으로 바꿀 때 동사에 맞는 전치사를 선택합니다.':activeDeck.id==='inf-gerund'?'동사에 따라 목적어로 to부정사 또는 동명사를 선택합니다. 일부 동사는 둘 다 가능합니다.':'';
     const explanation=[rawExplanation,rule].filter(Boolean).join('\n\n');
     q.metadata.explanation_ko=explanation;
     const feedback=host.querySelector('[data-feedback]');
