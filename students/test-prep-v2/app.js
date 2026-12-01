@@ -121,16 +121,19 @@ function verbMemoryTopics(plan){
   if(book==='middle1-ybm-kimeunhyeong'&&has(7))a.push({id:'comparison-ybm',title:'비교급 / 최상급'});
   if(book==='middle1-donga-leebyungmin'&&has(7))a.push({id:'reflexive-donga',title:'재귀대명사'});
   if(book==='middle1-ybm-kimeunhyeong'&&has(5))a.push({id:'reflexive-ybm',title:'재귀대명사'});
+  if(book==='middle2-donga-leebyungmin'&&has(8))a.push({id:'so-that-donga2',title:'so ~ that'});
+  if(book==='middle2-donga-leebyungmin'&&has(7))a.push({id:'although-donga2',title:'접속사 although'});
+  if(book==='middle1-ybm-kimeunhyeong'&&has(8))a.push({id:'purpose-infinitive-ybm',title:'목적의 to부정사'});
   return a;
 }
 function verbMemoryCards(plans){
  const eligible=plans.filter(p=>verbMemoryTopics(p).length);
  if(!eligible.length)return '';
  const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
- return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
+ return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기 <span data-vm-new hidden style="font-size:12px;color:var(--cyan-dark);margin-left:5px">필수 복습</span></strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
 let memoryModuleLoaded=null;
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-history-reflexive2').then(mod=>(memoryModuleLoaded=mod,mod));
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-advanced-notice').then(mod=>(memoryModuleLoaded=mod,mod));
 function memoryDepth(route){return route.memoryPanel==='exercise'?3:route.memoryPanel==='topic'?2:1}
 async function renderMemoryRoute(route){
   const ids=String(route.memoryPlans||'').split(',').filter(id=>planById(id));
@@ -157,6 +160,7 @@ async function refreshVerbMemoryCard(b){
    const s=await loadVerbMemoryProgress(b.dataset.vmPlans.split(',').filter(Boolean));
    if(!b.isConnected)return;
    host.innerHTML=ring(s.percent);
+   b.classList.toggle('vm-review-highlight',s.total>s.completed);const mark=b.querySelector('[data-vm-new]');if(mark)mark.hidden=s.total===s.completed;
    const count=b.querySelector('[data-vm-count]');if(count)count.textContent=s.total+'개 문법 · 핵심 정리 및 암기';
    host.setAttribute('aria-label',s.completed+' / '+s.total+' 문법 완료');
    b.title=s.completed+' / '+s.total+' 문법 완료';
@@ -360,7 +364,14 @@ async function renderRoute(route){if(route.view==='grammar-memory'){await render
 async function refreshVisibleStats(){const route=currentRoute();if(route&&['home','plan','lesson'].includes(route.view))await renderRoute(route)}
 
 async function boot(){try{perf.update();root.innerHTML='<div class="loading">Test Prep v2.25을 준비하는 중...</div>';await initTracking();if(!trackingState().user)return;await refreshArchivedHomework().catch(e=>console.warn('[v2] archive load failed',e));perf.mark('auth');try{await loadAssignmentResults()}catch(e){console.warn('[test-prep-v2] assignment results unavailable',e)}updateUser();try{await loadPerformanceAssignments()}catch(e){console.warn('[test-prep-v2] performance assignments unavailable',e)}let route=initNavigation({render:renderRoute,beforeRouteChange,initialRoute:{view:'home'}});if(route.view==='practice'||route.view==='result'){route={view:'lesson',planId:route.planId,lesson:route.lesson};await replaceRoute(route,{render:false})}if(route.view==='review'){route={view:'plan',planId:route.planId};await replaceRoute(route,{render:false})}await renderRoute(route);
-const focusedTaskId=new URLSearchParams(location.search).get('homework');
+const params=new URLSearchParams(location.search);
+const focusedTaskId=params.get('homework');
+if(params.get('grammar-memory')==='1'&&!focusedTaskId){
+  const url=new URL(location.href);url.searchParams.delete('grammar-memory');history.replaceState(history.state,'',url);
+  if(currentRoute().view!=='home')await replaceRoute({view:'home'});
+  const b=root.querySelector('[data-verb-memory]'),ids=b?.dataset.vmPlans.split(',').filter(Boolean)||[];
+  if(ids.length)await navigate({view:'grammar-memory',planId:ids[0],memoryPlans:ids.join(','),memoryOrigin:'home',memoryPanel:'menu'});
+}
 if(focusedTaskId){
   const match=(trackingState().plans||[]).map(plan=>({plan,task:taskById(plan,focusedTaskId)})).find(x=>x.task&&x.task.active!==false);
   if(match&&match.task.lesson&&PRACTICES[match.task.practice_type]){
