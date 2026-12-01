@@ -286,6 +286,175 @@ function draftAssessmentForm(entry,host){
    }catch(e){note.textContent=e.message}finally{save.disabled=false}
  };
 }
+
+// Parent-facing export: browser-only; never upload the student's text.
+function wgExportWrap(ctx,text,width){
+ const lines=[];
+ for(const paragraph of String(text??'').replace(/\r\n?/g,'\n').split('\n')){
+  let line='';
+  for(const token of paragraph.match(/\s+|\S+/gu)||[]){
+   if(ctx.measureText(line+token).width<=width){line+=token;continue}
+   if(line.trim()){lines.push(line.trimEnd());line=''}
+   if(!token.trim())continue;
+   for(const ch of Array.from(token)){
+    if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line=''}
+    line+=ch;
+   }
+  }
+  lines.push(line.trimEnd());
+ }
+ return lines;
+}
+function wgExportLogo(){
+ return new Promise(resolve=>{
+  const img=new Image();let finished=false;
+  const done=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value)};
+  const timer=setTimeout(()=>done(null),3000);
+  img.onload=()=>done(img);img.onerror=()=>done(null);
+  img.src='/Assets/Images/color-logo.png';
+ });
+}
+async function wgExportPages(entry,feedback){
+ const font='"Poppins","Noto Sans KR","Malgun Gothic",Arial,sans-serif';
+ if(document.fonts){try{await Promise.race([Promise.all([document.fonts.load('400 28px Poppins'),document.fonts.load('600 32px Poppins')]),new Promise(r=>setTimeout(r,1500))])}catch{}}
+ const logo=await wgExportLogo();
+ const W=1000,H=1414,pad=76,maxY=H-116,lineH=43;
+ const teal='#237e86',ink='#203640',muted='#60747b';
+ const name=[entry.korean_name,entry.name].map(x=>String(x||'').trim()).filter((x,i,a)=>x&&a.findIndex(v=>v.toLowerCase()===x.toLowerCase())===i).join(' / ')||'Student';
+ const stamp=entry.submitted_at||entry.activity_at||entry.updated_at;
+ const date=stamp?new Date(stamp).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Seoul'}):'';
+ const meta=[entry.class_name,date].filter(Boolean).join('  ·  ');
+ const pages=[];let canvas,ctx,y;
+ const setFont=(weight,size)=>{ctx.font=weight+' '+size+'px '+font;ctx.textBaseline='top'};
+ const line=(text,x,top,color=ink)=>{ctx.fillStyle=color;ctx.fillText(text,x,top)};
+ const fit=(text,x,top,maxWidth,startSize,weight,color)=>{
+  let size=startSize;setFont(weight,size);
+  while(size>17&&ctx.measureText(text).width>maxWidth)setFont(weight,--size);
+  ctx.fillStyle=color;ctx.fillText(text,x,top,maxWidth);
+ };
+ const newPage=()=>{
+  canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create export canvas.');
+  pages.push(canvas);
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=teal;ctx.fillRect(0,0,W,13);
+  ctx.fillStyle='#e9f5f4';ctx.fillRect(0,13,W,250);
+  setFont(600,23);line('WRITING GENIUS',pad,51,teal);
+  fit(entry.kind==='diary'?'My English diary':'My English writing',pad,86,665,43,600,ink);
+  fit(name,pad,157,W-pad*2,33,600,ink);
+  fit(meta,pad,204,W-pad*2,23,400,muted);
+  if(logo&&logo.naturalWidth&&logo.naturalHeight){
+   const scale=Math.min(150/logo.naturalWidth,92/logo.naturalHeight);
+   ctx.drawImage(logo,W-pad-logo.naturalWidth*scale,44,logo.naturalWidth*scale,logo.naturalHeight*scale);
+  }else{
+   setFont(600,21);ctx.textAlign='right';line('WILLENA',W-pad,53,teal);ctx.textAlign='left';
+  }
+  y=305;
+ };
+ const drawSection=(label,body,isFeedback)=>{
+  setFont(400,29);
+  const lines=wgExportWrap(ctx,body,W-pad*2-36);
+  let index=0;
+  while(index<lines.length){
+   if(y+65+lineH>maxY)newPage();
+   setFont(600,23);line(label+(index?' · continued':''),pad,y,teal);
+   y+=43;
+   const count=Math.min(lines.length-index,Math.floor((maxY-y-28)/lineH));
+   if(count<=0){newPage();continue}
+   const height=count*lineH+28;
+   ctx.fillStyle=isFeedback?'#eef7f6':'#f8fafb';
+   ctx.fillRect(pad,y,W-pad*2,height);
+   ctx.fillStyle=isFeedback?'#70c5bf':'#d2e4e5';ctx.fillRect(pad,y,5,height);
+   setFont(400,29);
+   for(let i=0;i<count;i++)line(lines[index+i],pad+18,y+14+i*lineH);
+   index+=count;y+=height+35;
+   if(index<lines.length)newPage();
+  }
+ };
+ newPage();
+ drawSection('Student writing · 학생 글',String(entry.body||''),false);
+ if(String(feedback||'').trim())drawSection('Teacher feedback · 선생님 코멘트',String(feedback).trim(),true);
+ pages.forEach((page,i)=>{
+  const c=page.getContext('2d');c.fillStyle='#d5e5e5';c.fillRect(pad,H-92,W-pad*2,2);
+  c.font='500 19px '+font;c.textBaseline='top';c.fillStyle=muted;
+  c.fillText('Willena English Academy',pad,H-70);
+  c.textAlign='right';c.fillText((i+1)+' / '+pages.length,W-pad,H-70);c.textAlign='left';
+ });
+ return pages;
+}
+function wgExportBlob(canvas,type,quality){
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not create file.')),type,quality));
+}
+// A small, self-contained PDF writer for the already-rendered A4 pages.
+// Binary JPEG streams are kept separate from ASCII PDF syntax.
+async function wgExportPdf(pages){
+ const enc=new TextEncoder(),parts=[],offsets=[0];let length=0;
+ const push=value=>{const bytes=typeof value==='string'?enc.encode(value):value;parts.push(bytes);length+=bytes.byteLength};
+ const obj=(id,head,bytes,tail='')=>{offsets[id]=length;push(id+' 0 obj\n'+head);if(bytes)push(bytes);push(tail+'\nendobj\n')};
+ push('%PDF-1.4\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i],id=3+i*3,image=id+1,content=id+2;
+  const jpg=new Uint8Array(await (await wgExportBlob(p,'image/jpeg',0.94)).arrayBuffer());
+  obj(id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+image+' 0 R >> >> /Contents '+content+' 0 R >>');
+  obj(image,'<< /Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.byteLength+' >>\nstream\n',jpg,'\nendstream');
+  const stream='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+  obj(content,'<< /Length '+enc.encode(stream).byteLength+' >>\nstream\n'+stream+'endstream');
+ }
+ const xref=length;
+ push('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+ for(let i=1;i<offsets.length;i++)push(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ push('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function wgExportFile(entry,feedback,format){
+ const pages=await wgExportPages(entry,feedback);
+ let blob;
+ if(format==='pdf')blob=await wgExportPdf(pages);
+ else{
+  let canvas=pages[0];
+  if(pages.length>1){
+   if(pages.length>5)throw Error('This writing is too long for one image. Please use PDF.');
+   canvas=document.createElement('canvas');canvas.width=pages[0].width;canvas.height=pages[0].height*pages.length;
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Please use PDF for this longer writing.');
+   pages.forEach((p,i)=>ctx.drawImage(p,0,i*p.height));
+  }
+  blob=await wgExportBlob(canvas,'image/png');
+ }
+ const who=String(entry.korean_name||entry.name||'student');
+ const date=entry.submitted_at||entry.activity_at||entry.updated_at;
+ const day=date?new Date(date).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}):'';
+ const base=[entry.class_name,who,'writing',day].filter(Boolean).join('_').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_').slice(0,150);
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=base+'.'+format;document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function wgExportControls(entry,head){
+ const row=make('div','wg-t-export-row');row.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 4px';
+ const label=make('span','','Download');label.style.cssText='font-size:13px;font-weight:600;color:#267f89;margin-right:4px';
+ const note=make('span','wg-t-note');note.setAttribute('role','status');note.style.margin='0';
+ let savedFeedback='',loaded=false,busy=false;
+ const buttons=['png','pdf'].map(format=>{
+  const button=make('button','control','');button.type='button';button.disabled=true;
+  button.style.cssText='min-height:42px;padding:8px 14px;border:1px solid #b9dadd;border-radius:10px;background:#f1faf9;color:#246e76;display:inline-flex;align-items:center;gap:7px;font-weight:600;cursor:pointer';
+  button.innerHTML='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></svg>'+format.toUpperCase();
+  button.setAttribute('aria-label','Download student writing as '+format.toUpperCase());
+  button.onclick=async()=>{
+   if(!loaded||busy)return;busy=true;buttons.forEach(b=>b.disabled=true);note.textContent='Preparing…';
+   try{await wgExportFile(entry,savedFeedback,format);note.textContent='File ready.'}catch(e){note.textContent=e.message||'Download failed.'}
+   finally{busy=false;buttons.forEach(b=>b.disabled=!loaded)}
+  };
+  return button;
+ });
+ row.append(label,...buttons,note);head.append(row);
+ return (feedback,error=false)=>{
+  savedFeedback=String(feedback||'');loaded=true;
+  buttons.forEach(b=>b.disabled=busy);
+  note.textContent=error?'Feedback unavailable; writing only.':'';
+ };
+}
+
 function detail(entry){
  const host=$('#wgTeacherDetail');if(!host)return;host.replaceChildren();
  if(!entry){host.append(make('div','wg-t-empty','Choose student writing to read it.'));return}
@@ -297,6 +466,7 @@ function detail(entry){
  const attribution=make('p','wg-t-note','Assigned by: '+(entry.assigned_teacher_id?(entry.assigned_teacher_name||'Unknown teacher'):'Self-started')+
   (entry.has_teacher_feedback===true?' · Feedback by: '+(entry.feedback_teacher_name||'Unknown teacher'):''));
  head.append(attribution);
+ const setExportFeedback=entry.status==='submitted'?wgExportControls(entry,head):null;
  host.append(head);
  if(entry.prompt_text)host.append(make('div','wg-t-prompt',entry.prompt_text));
  const section=(title,body,cls)=>{const wrapper=make('section','wg-t-version');wrapper.append(make('h3','wg-t-version-title',title),make('div','wg-t-paper '+(cls||''),body));host.append(wrapper);return wrapper};
@@ -332,8 +502,8 @@ function detail(entry){
  const note=make('p','wg-t-feedback-note','Loading feedback…');
  const save=make('button','wg-t-save-feedback','Send feedback & award points');save.type='button';
  label.append(input);form.append(textarea,label,save,note);host.append(form);
- feedbackApi(entry.id).then(result=>{textarea.value=result.feedback||'';input.value=result.bonus_points||0;note.textContent=result.feedback?.trim()?'Feedback already sent'+(entry.feedback_sent_at?' · '+new Date(entry.feedback_sent_at).toLocaleString('en-US',{timeZone:'Asia/Seoul'}):'')+(result.bonus_points?' · '+result.bonus_points+' points':''):'No teacher feedback yet.'}).catch(e=>note.textContent=e.message);
- save.onclick=async()=>{const bonus=Number(input.value);if(!Number.isInteger(bonus)||bonus<0||bonus>50){note.textContent='Choose 0–50 points.';return}save.disabled=true;note.textContent='Saving…';try{const data=await feedbackApi(entry.id,textarea.value,bonus);note.textContent='Feedback sent!';entry.has_teacher_feedback=Boolean(String(data.feedback||'').trim());entry.feedback_sent_at=new Date().toISOString();render();void refreshFeedbackBadge();const splash=make('div','wg-t-sent-splash');splash.setAttribute('role','status');splash.innerHTML='<span class="wg-t-sent-check" aria-hidden="true">✓</span><strong>Feedback sent!</strong><span>학생에게 전달했어요.</span>';const dialog=$('.wg-t-modal-dialog');dialog?.append(splash);setTimeout(()=>{splash.remove();closeDiaryModal()},1200)}catch(e){note.textContent=e.message}finally{save.disabled=false}};
+ feedbackApi(entry.id).then(result=>{setExportFeedback?.(result.feedback);textarea.value=result.feedback||'';input.value=result.bonus_points||0;note.textContent=result.feedback?.trim()?'Feedback already sent'+(entry.feedback_sent_at?' · '+new Date(entry.feedback_sent_at).toLocaleString('en-US',{timeZone:'Asia/Seoul'}):'')+(result.bonus_points?' · '+result.bonus_points+' points':''):'No teacher feedback yet.'}).catch(e=>{note.textContent=e.message;setExportFeedback?.('',true)});
+ save.onclick=async()=>{const bonus=Number(input.value);if(!Number.isInteger(bonus)||bonus<0||bonus>50){note.textContent='Choose 0–50 points.';return}save.disabled=true;note.textContent='Saving…';try{const data=await feedbackApi(entry.id,textarea.value,bonus);setExportFeedback?.(data.feedback);note.textContent='Feedback sent!';entry.has_teacher_feedback=Boolean(String(data.feedback||'').trim());entry.feedback_sent_at=new Date().toISOString();render();void refreshFeedbackBadge();const splash=make('div','wg-t-sent-splash');splash.setAttribute('role','status');splash.innerHTML='<span class="wg-t-sent-check" aria-hidden="true">✓</span><strong>Feedback sent!</strong><span>학생에게 전달했어요.</span>';const dialog=$('.wg-t-modal-dialog');dialog?.append(splash);setTimeout(()=>{splash.remove();closeDiaryModal()},1200)}catch(e){note.textContent=e.message}finally{save.disabled=false}};
 }
 function renderPractice(){
  const container=$('#wgTeacherList'),count=$('#wgTeacherCount');if(!container)return;
