@@ -110,7 +110,94 @@ function uploadKind(f){return /\.pdf$/i.test(f.name)?'pdf':/\.mp3$/i.test(f.name
 function uploadBooks(){return [...new Set(['General',...activeBooks.map(x=>x.title),...saved.map(x=>x.book)])].sort((a,b)=>a==='General'?-1:b==='General'?1:a.localeCompare(b,undefined,{numeric:true}))}
 function uploadBookOptions(el,value){el.replaceChildren(...uploadBooks().map(x=>new Option(x,x)));el.value=value||'General';if(!el.value)el.value='General'}
 function uploadDefaults(){return {book:$('uploadBook').value,unit:$('uploadUnit').value?Number($('uploadUnit').value):null,type:$('uploadType').value}}
-function uploadSuggest(f){const v=uploadDefaults(),path=(f.webkitRelativePath||f.name).replace(/[_-]/g,' ').toLowerCase();const found=uploadBooks().filter(x=>x!=='General').sort((a,b)=>b.length-a.length).find(x=>path.includes(x.toLowerCase()));const u=path.match(/\bunit\s*0?([1-9]\d?)\b/i);return {book:book||found||v.book,unit:v.unit||(u?Number(u[1]):null),type:uploadKind(f)==='audio'?'Listening':/\b(test|exam|quiz)\b/i.test(path)?'Tests':/\bgame\b/i.test(path)?'Games':v.type}}
+function indexNormalize(value){
+ return String(value||'').normalize('NFKC').toLowerCase().replace(/([a-z가-힣])(\d)/g,'$1 $2').replace(/(\d)([a-z가-힣])/g,'$1 $2').replace(/[^\p{L}\p{N}]+/gu,' ').trim().replace(/\s+/g,' ');
+}
+function indexAliases(title){
+ const n=indexNormalize(title), aliases=[n,n.replace(/^oxford /,'')];
+ const eu=n.match(/\beverybody up (\d+)\b/),buzz=n.match(/\bbuzz (\d+)\b/),sw=n.match(/\bskills world reading (?:with )?writing (\d+)\b/);
+ if(eu)aliases.push('eu '+eu[1],'everybodyup '+eu[1]);
+ if(buzz)aliases.push('buzz '+buzz[1],'oxfordbuzz '+buzz[1]);
+ if(sw)aliases.push('sw '+sw[1],'skills world '+sw[1],'skillsworld '+sw[1]);
+ return [...new Set(aliases.filter(a=>a.length>=3))];
+}
+function indexMatch(text,phrase){return (' '+text+' ').includes(' '+phrase+' ')}
+function indexFields(f,books,defaults,metadata=[]){
+ const filename=String(f.name||'').replace(/\.(pdf|mp3)$/i,'');
+ const folder=String(f.webkitRelativePath||'').split('/').slice(0,-1).reverse();
+ const sources=[filename,...folder,...metadata].map(indexNormalize).filter(Boolean);
+ const bookMatches=new Set();
+ for(const source of sources){
+  for(const title of books)if(title!=='General'&&indexAliases(title).some(a=>indexMatch(source,a)))bookMatches.add(title);
+ }
+ const units=new Set();
+ for(const source of sources){
+  for(const match of source.matchAll(/(?:^| )(?:unit|u|lesson|l|단원|과)\s*0?([1-9]\d?)(?= |$)/g))units.add(Number(match[1]));
+  for(const match of source.matchAll(/(?:^| )0?([1-9]\d?)\s*(?:단원|과)(?= |$)/g))units.add(Number(match[1]));
+ }
+ const text=sources.join(' '),has=pattern=>pattern.test(text);
+ let type=defaults.type,material=null,categoryDetected=false;
+ if(/\.mp3$/i.test(f.name)){type='Listening';categoryDetected=true}
+ else if(has(/\b(?:test|tests|exam|exams|assessment|mock test|answer sheet)\b|시험|평가/)){type='Tests';categoryDetected=true}
+ else if(has(/\b(?:flash ?cards?|word cards?|picture cards?)\b|플래시카드|낱말 카드/)){type='Worksheets';material='Flashcards';categoryDetected=true}
+ else if(has(/\b(?:board games?|games?|bingo|matching game|card game)\b|게임|빙고/)){type='Games';material='Classroom games';categoryDetected=true}
+ else if(has(/\b(?:comics?|storyboards?)\b|만화/)){type='Worksheets';material='Comics & storyboards';categoryDetected=true}
+ else if(has(/\b(?:writing|diary|essay|writing template)\b|쓰기|작문/)){type='Worksheets';material='Writing templates';categoryDetected=true}
+ else if(has(/\b(?:grammar|structure|sentence patterns?)\b|문법/)){type='Worksheets';material='Grammar activities';categoryDetected=true}
+ else if(has(/\b(?:speaking|surveys?|interviews?|role play|conversation)\b|말하기|설문/)){type='Worksheets';material='Speaking & surveys';categoryDetected=true}
+ else if(has(/\b(?:phonics|spelling|alphabet)\b|파닉스|철자/)){type='Worksheets';material='Phonics & spelling';categoryDetected=true}
+ else if(has(/\b(?:projects?|posters?)\b|포스터|프로젝트/)){type='Worksheets';material='Projects & posters';categoryDetected=true}
+ else if(has(/\b(?:reading|comprehension|reading passage)\b|독해|읽기/)){type='Worksheets';material='Reading activities';categoryDetected=true}
+ else if(has(/\b(?:vocab(?:ulary)?|word lists?|quizzes?|quiz|word search)\b|단어|어휘/)){type='Worksheets';material='Vocabulary & quizzes';categoryDetected=true}
+ else if(has(/\b(?:student book|workbook|teacher s? book|answer keys?|textbook|teachers guide|teacher guide)\b|교재|정답/)){type='Book resources';categoryDetected=true}
+ else if(has(/\b(?:worksheet[s]?|activities|activity|practice|handouts?)\b|학습지|활동지/)){type='Worksheets';categoryDetected=true}
+ const foundBook=bookMatches.size===1?[...bookMatches][0]:null, foundUnit=units.size===1?[...units][0]:null;
+ const review=[];
+ if(bookMatches.size>1)review.push('conflicting books');else if(!foundBook&&defaults.book==='General')review.push('book');
+ if(units.size>1)review.push('conflicting units');else if(!foundUnit&&!defaults.unit&&foundBook)review.push('unit');
+ if(!categoryDetected)review.push('category');
+ return {book:foundBook||defaults.book||'General',unit:foundUnit||defaults.unit||null,type,material_category:material,review,manual:false};
+}
+function uploadSuggest(f,metadata=[]){return indexFields(f,uploadBooks(),uploadDefaults(),metadata)}
+// Local, bounded metadata reader. No external request or document upload.
+async function uploadMetadata(f){
+ const result=[];
+ if(/\.pdf$/i.test(f.name)){
+  // Best effort: plain PDF Info strings and uncompressed XMP near file boundaries.
+  const size=262144, first=await f.slice(0,size).arrayBuffer(),last=f.size>size?await f.slice(Math.max(size,f.size-size)).arrayBuffer():null;
+  const decoder=new TextDecoder('windows-1252'),text=decoder.decode(first)+(last?'\n'+decoder.decode(last):'');
+  for(const m of text.matchAll(/\/(?:Title|Subject|Keywords)\s*\(((?:\\.|[^\\)]){1,250})\)/g)){
+   const v=m[1].replace(/\\([()\\])/g,'$1').replace(/\\[nrt]/g,' ').replace(/\\[0-7]{1,3}/g,' ');
+   if(v.trim())result.push(v);
+  }
+  for(const m of text.matchAll(/<rdf:li(?:\s[^>]*)?>([^<]{1,250})<\/rdf:li>/gi))result.push(m[1].replace(/&amp;/g,'&'));
+ }else if(/\.mp3$/i.test(f.name)){
+  const bytes=new Uint8Array(await f.slice(0,262144).arrayBuffer());
+  const sync=(o)=>((bytes[o]&127)<<21)|((bytes[o+1]&127)<<14)|((bytes[o+2]&127)<<7)|(bytes[o+3]&127);
+  const be=(o)=>bytes[o]*16777216+bytes[o+1]*65536+bytes[o+2]*256+bytes[o+3];
+  if(bytes.length>=10&&bytes[0]===73&&bytes[1]===68&&bytes[2]===51&&[3,4].includes(bytes[3])&&!(bytes[5]&192)){
+   const limit=Math.min(bytes.length,10+sync(6));
+   for(let o=10;o+10<=limit;){
+    const id=String.fromCharCode(...bytes.slice(o,o+4)),len=bytes[3]===4?sync(o+4):be(o+4);
+    if(!/^[A-Z0-9]{4}$/.test(id)||len<=0||o+10+len>limit)break;
+    if(['TIT2','TALB','TIT1','TIT3'].includes(id)&&len<=4096&&!bytes[o+9]){
+     const enc=bytes[o+10],data=bytes.slice(o+11,o+10+len);
+     try{const v=new TextDecoder(enc===0?'windows-1252':enc===3?'utf-8':enc===2?'utf-16be':'utf-16').decode(data).replace(/\0/g,' ').trim();if(v)result.push(v.slice(0,250))}catch{}
+    }
+    o+=10+len;
+   }
+  }
+ }
+ return result.slice(0,20);
+}
+async function indexPending(items){
+ for(const x of items){
+  try{const tags=await uploadMetadata(x.file);if(!uploads.includes(x)||x.manual||x.created||x.state!=='pending')continue;
+   if(tags.length)Object.assign(x,indexFields(x.file,uploadBooks(),x.defaults,tags));
+  }catch{}finally{x.indexing=false}
+ }
+ if(!uploadBusy&&items.some(x=>uploads.includes(x)))uploadRender();
+}
 function uploadRender(){
  const list=$('uploadList');list.replaceChildren();
  for(const x of uploads){
@@ -121,22 +208,26 @@ function uploadRender(){
   if(!uploadBusy&&x.state!=='done'){const rm=document.createElement('button');rm.textContent='Remove';rm.onclick=()=>{uploads=uploads.filter(y=>y!==x);uploadRender()};head.append(rm)}
   row.append(head);
   const fields=document.createElement('div');fields.className='upload-fields';
-  const bs=document.createElement('select');bs.setAttribute('aria-label','Textbook');uploadBookOptions(bs,x.book);bs.onchange=()=>x.book=bs.value;
-  const us=document.createElement('input');us.type='number';us.min='1';us.max='99';us.placeholder='Entire book';us.value=x.unit||'';us.setAttribute('aria-label','Unit');us.onchange=()=>x.unit=us.value?Number(us.value):null;
-  const ts=document.createElement('select');ts.setAttribute('aria-label','Category');for(const t of uploadTypes)ts.add(new Option(t,t));ts.value=x.type;ts.onchange=()=>x.type=ts.value;
+  const bs=document.createElement('select');bs.setAttribute('aria-label','Textbook');uploadBookOptions(bs,x.book);bs.onchange=()=>{x.book=bs.value;x.manual=true;x.review=x.review.filter(v=>!v.includes('book'));status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  const us=document.createElement('input');us.type='number';us.min='1';us.max='99';us.placeholder='Entire book';us.value=x.unit||'';us.setAttribute('aria-label','Unit');us.onchange=()=>{x.unit=us.value?Number(us.value):null;x.manual=true;x.review=x.review.filter(v=>!v.includes('unit'));status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  const ts=document.createElement('select');ts.setAttribute('aria-label','Category');for(const t of uploadTypes)ts.add(new Option(t,t));ts.value=x.type;ts.onchange=()=>{x.type=ts.value;x.material_category=null;x.manual=true;x.review=x.review.filter(v=>v!=='category');status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
   for(const el of [bs,us,ts])el.disabled=uploadBusy||x.created||x.state==='done';if(x.kind==='audio')ts.disabled=true;
   fields.append(bs,us,ts);row.append(fields);
-  const status=document.createElement('small');status.textContent=x.message||'Ready';row.append(status);
+  const material=document.createElement('select');material.setAttribute('aria-label','Activity type');material.add(new Option('Activity type (optional)',''));for(const c of materialCats)material.add(new Option(c,c));material.value=x.material_category||'';
+  material.disabled=uploadBusy||x.created||x.state==='done'||x.kind==='audio';
+  material.onchange=()=>{x.material_category=material.value||null;x.manual=true;if(material.value){x.review=x.review.filter(v=>v!=='category');if(!['Worksheets','Games'].includes(x.type)){x.type='Worksheets';ts.value=x.type}}status.textContent=x.review.length?'Review: '+x.review.join(', '):'Ready'};
+  if(x.kind!=='audio')row.append(material);
+  const status=document.createElement('small');status.textContent=x.message||(x.indexing?'Checking metadata…':x.review?.length?'Review: '+x.review.join(', '):'Ready');if(x.review?.length&&!x.message)status.style.color='#98631f';row.append(status);
   if(x.state==='uploading'){const p=document.createElement('progress');p.max=100;p.value=x.progress||0;row.append(p)}
   list.append(row);
  }
- const done=uploads.filter(x=>x.state==='done').length,failed=uploads.filter(x=>x.state==='error').length,n=uploads.length-done;
- $('uploadStatus').textContent=(uploads.length?done+' / '+uploads.length+' uploaded':'Choose files')+(failed?' · '+failed+' failed':'')+(skippedUploads?' · '+skippedUploads+' unsupported, duplicate or oversized files skipped':'');
+ const done=uploads.filter(x=>x.state==='done').length,failed=uploads.filter(x=>x.state==='error').length,n=uploads.length-done,checking=uploads.filter(x=>x.indexing).length,review=uploads.filter(x=>x.state==='pending'&&x.review?.length).length;
+ $('uploadStatus').textContent=(uploads.length?done+' / '+uploads.length+' uploaded':'Choose files')+(checking?' · '+checking+' indexing':'')+(review?' · '+review+' need review':'')+(failed?' · '+failed+' failed':'')+(skippedUploads?' · '+skippedUploads+' unsupported, duplicate or oversized files skipped':'');
  $('uploadSubmit').textContent=uploadBusy?'Uploading…':(failed?'Retry ':'Upload ')+n+' files';
- $('uploadSubmit').disabled=uploadBusy||!n||!$('uploadRights').checked||!config.r2Ready;
+ $('uploadSubmit').disabled=uploadBusy||!!checking||!n||!$('uploadRights').checked||!config.r2Ready;
  for(const id of ['uploadClose','uploadBrowse','uploadBook','uploadUnit','uploadType','uploadApply','uploadRights'])$(id).disabled=uploadBusy;
 }
-function uploadAdd(files){if(uploadBusy)return;for(const file of files){const kind=uploadKind(file);if(uploads.length>=100||!kind||!file.size||file.size>uploadLimit||uploads.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified&&(x.file.webkitRelativePath||'')===(file.webkitRelativePath||''))){skippedUploads++;continue}uploads.push({file,kind,id:crypto.randomUUID(),...uploadSuggest(file),state:'pending',created:false,progress:0})}uploadRender()}
+function uploadAdd(files){if(uploadBusy)return;const added=[];for(const file of files){const kind=uploadKind(file);if(uploads.length>=100||!kind||!file.size||file.size>uploadLimit||uploads.some(x=>x.file.name===file.name&&x.file.size===file.size&&x.file.lastModified===file.lastModified&&(x.file.webkitRelativePath||'')===(file.webkitRelativePath||''))){skippedUploads++;continue}const x={file,kind,id:crypto.randomUUID(),...uploadSuggest(file),defaults:uploadDefaults(),indexing:true,state:'pending',created:false,progress:0};uploads.push(x);added.push(x)}uploadRender();void indexPending(added)}
 async function uploadOpen(){if(resourceAccess<2||uploadBusy)return false;if(!config.r2Ready)await refreshStorageConfig();if(!config.r2Ready){$('managePanel').open=true;$('setup').hidden=false;notify(storageMessage());return false}uploads=[];skippedUploads=0;uploadBookOptions($('uploadBook'),book||'General');$('uploadUnit').value=/^\d+$/.test($('unit').value)?$('unit').value:'';$('uploadType').value=uploadTypes.includes(tab)?tab:'Worksheets';$('uploadRights').checked=false;uploadRender();$('uploadDialog').showModal();return true}
 function uploadFile(x){return new Promise((resolve,reject)=>{
  const token=apiHeaders().Authorization;if(!token){reject(Error('Sign in again.'));return}
@@ -150,12 +241,13 @@ async function uploadEnsureRow(x){
  const existing=await db('teacher_resources_v1?select=id,created_by&id=eq.'+encodeURIComponent(x.id)+'&limit=1');
  if(existing?.length){if(existing[0].created_by!==userId)throw Error('Resource ownership mismatch');x.created=true;return}
  const info=bookInfo(x.book);
- const row={id:x.id,book_id:info?.id||null,book_title:x.book,series:info?.series||seriesOf(x.book),name:x.file.name.slice(0,240),unit:x.unit,type:x.kind==='audio'?'Listening':x.type,source:'R2',url:location.origin+'/Teachers/resources/?resource='+x.id,direct:false,mime_type:x.kind==='pdf'?'application/pdf':'audio/mpeg'};
+ const row={id:x.id,book_id:info?.id||null,book_title:x.book,series:info?.series||seriesOf(x.book),name:x.file.name.slice(0,240),unit:x.unit,type:x.kind==='audio'?'Listening':x.type,material_category:x.material_category||null,original_folder:String(x.file.webkitRelativePath||'').split('/').slice(0,-1).join('/').slice(0,500)||null,source:'R2',url:location.origin+'/Teachers/resources/?resource='+x.id,direct:false,mime_type:x.kind==='pdf'?'application/pdf':'audio/mpeg'};
  await db('teacher_resources_v1',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify(row)});x.created=true;
 }
 async function uploadSubmit(){
- if(uploadBusy||resourceAccess<2||!config.r2Ready||!$('uploadRights').checked)return;
+ if(uploadBusy||resourceAccess<2||!config.r2Ready||!$('uploadRights').checked||uploads.some(x=>x.indexing))return;
  const pending=uploads.filter(x=>x.state!=='done');
+ if(pending.some(x=>x.review?.length)&&!confirm('Some files have uncertain indexing. Upload using the displayed selections?'))return;
  if(pending.some(x=>x.unit!==null&&(!Number.isInteger(x.unit)||x.unit<1||x.unit>99))){notify('Unit must be 1–99.');return}
  uploadBusy=true;uploadRender();const hashes=new Set(uploads.filter(x=>x.state==='done').map(x=>x.hashKey));
  try{for(const x of pending){
@@ -178,7 +270,7 @@ $('uploadDrop').ondragover=e=>{e.preventDefault();if(!uploadBusy)$('uploadDrop')
 $('uploadDrop').ondragleave=()=>$('uploadDrop').classList.remove('dragging');
 $('uploadDrop').ondrop=e=>{e.preventDefault();$('uploadDrop').classList.remove('dragging');uploadAdd(e.dataTransfer.files)};
 for(const id of ['uploadFiles','uploadFolder'])$(id).onchange=()=>{if(id!=='uploadFolder'||isResourceAdmin)uploadAdd($(id).files);$(id).value=''};
-$('uploadApply').onclick=()=>{const v=uploadDefaults();for(const x of uploads)if(x.state!=='done'&&!x.created){x.book=v.book;x.unit=v.unit;x.type=x.kind==='audio'?'Listening':v.type}uploadRender()};
+$('uploadApply').onclick=()=>{const v=uploadDefaults();for(const x of uploads)if(x.state!=='done'&&!x.created){x.book=v.book;x.unit=v.unit;x.type=x.kind==='audio'?'Listening':v.type;x.material_category=null;x.manual=true;x.review=[]}uploadRender()};
 $('uploadRights').onchange=uploadRender;$('uploadSubmit').onclick=uploadSubmit;
 $('uploadClose').onclick=()=>{if(!uploadBusy)$('uploadDialog').close()};$('uploadDialog').oncancel=e=>{if(uploadBusy)e.preventDefault()};
 
