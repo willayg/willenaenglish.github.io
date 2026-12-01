@@ -116,6 +116,7 @@ function verbMemoryTopics(plan){
   if(book==='middle1-ybm-kimeunhyeong'&&has(8))a.push({id:'dative-ybm',title:'수여동사'});
   if(book==='middle1-donga-leebyungmin'&&has(6))a.push({id:'sensory-donga',title:'감각동사'});
   if(book==='middle2-donga-leebyungmin'&&has(7))a.push({id:'relative-object-donga2',title:'목적격 관계대명사'});
+  if(book==='middle2-donga-leebyungmin'&&has(8))a.push({id:'wh-infinitive-donga2',title:'의문사 + to부정사'});
   if(book==='middle1-donga-leebyungmin'&&has(7))a.push({id:'comparative-donga',title:'비교급'});
   if(book==='middle1-ybm-kimeunhyeong'&&has(7))a.push({id:'comparison-ybm',title:'비교급 / 최상급'});
   return a;
@@ -126,7 +127,7 @@ function verbMemoryCards(plans){
  const total=eligible.reduce((n,p)=>n+verbMemoryTopics(p).length,0);
  return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기</strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-test-all');
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-wh-infinitive');
 async function refreshVerbMemoryCard(b){
  const host=b.querySelector('[data-vm-ring]');
  if(!host)return;
