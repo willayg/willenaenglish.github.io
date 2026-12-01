@@ -39,7 +39,7 @@ export async function onRequest({request,env}){
   if(!await verifiedService(env))return reply(503,{error:'Storage database credentials rejected. Ask an administrator to configure a valid Supabase server key in Cloudflare.'});
   return reply(200,{success:true});
  }
- if(action==='config'&&request.method==='GET'){const result={r2Ready:!!bucket&&keyConfigured,driveClientId:env.TEACHER_RESOURCES_GOOGLE_CLIENT_ID||''};if(auth.role==='admin'){result.diagnostics={bucketBound:!!bucket,serviceKeyConfigured:keyConfigured,branch:env.CF_PAGES_BRANCH||null,commit:env.CF_PAGES_COMMIT_SHA?String(env.CF_PAGES_COMMIT_SHA).slice(0,10):null,diagnosticVersion:'20261201-upload-preflight1'};}return reply(200,result);}
+ if(action==='config'&&request.method==='GET'){const result={r2Ready:!!bucket&&keyConfigured,driveClientId:env.TEACHER_RESOURCES_GOOGLE_CLIENT_ID||''};if(auth.role==='admin'){result.diagnostics={bucketBound:!!bucket,serviceKeyConfigured:keyConfigured,branch:env.CF_PAGES_BRANCH||null,commit:env.CF_PAGES_COMMIT_SHA?String(env.CF_PAGES_COMMIT_SHA).slice(0,10):null,diagnosticVersion:'20261201-upload-secret-redeploy2'};}return reply(200,result);}
  if(!bucket)return reply(503,{error:'Private teacher resource R2 binding is not configured'});
  const id=url.searchParams.get('id')||'',kind=url.searchParams.get('kind')||'';if(!uuid.test(id)||!['pdf','audio'].includes(kind))return reply(400,{error:'Invalid resource or file type'});
  const row=await getRow(id,auth);if(!row)return reply(404,{error:'Resource not found'});
