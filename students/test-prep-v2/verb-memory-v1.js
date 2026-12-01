@@ -132,6 +132,16 @@ function learn(){
   body.append(board);if(!stage)body.append(el('p','vm-note',activeDeck.note));
   body.append(button('암기 확인 시작',startSort,'vm-primary'))
 }
+function retrySortPlacement(payload,errors,mix=shuffle){
+  const wrong=new Set(errors.map(e=>e.word).filter(w=>Object.prototype.hasOwnProperty.call(payload,w)));
+  const correct=Object.keys(payload).filter(w=>!wrong.has(w));
+  const extra=mix(correct).slice(0,wrong.size*2);
+  const returned=new Set([...wrong,...extra]);
+  return {kept:Object.fromEntries(Object.entries(payload).filter(([w])=>!returned.has(w))),returned:returned.size,extra:extra.length};
+}
+function resumeSort(retry){
+  placed={...retry.kept};selected=null;order=shuffle(words());renderSort();
+}
 function startSort(){
   placed={};selected=null;
   const st=currentStage();
@@ -198,9 +208,17 @@ async function submitSort(payload,event){
     if(Number.isInteger(result.stage_index))activeDeck.stage_index=result.stage_index;notifyProgress();
     if(result.phase==='quiz'){quizIntro();return}
     if(result.errors.length===0){learn();return}
+    const isTable=currentStage()?.type==='table';
+    const retry=isTable?null:retrySortPlacement(payload,result.errors);
     clean();heading('다시 도전하세요.',(result.total-result.errors.length)+' / '+result.total+' · 모두 맞혀야 통과합니다.');
     const wrong=el('div','vm-wrong-list');for(const e of result.errors){const line=el('div','vm-wrong-row');line.append(el('strong','',e.word),el('span','vm-wrong','내 답: '+e.selected),el('span','vm-right','정답: '+e.correct));wrong.append(line)}
-    body.append(wrong,button('전체 다시 도전',startSort,'vm-primary'),button('학습표 다시 보기',learn,'vm-link'))
+    body.append(wrong);
+    if(retry){
+      body.append(button(retry.returned+'개 다시 분류',()=>resumeSort(retry),'vm-primary'));
+    }else{
+      body.append(button('전체 다시 도전',startSort,'vm-primary'));
+    }
+    body.append(button('학습표 다시 보기',learn,'vm-link'))
   }catch(e){if(r===run&&dialog.open)error(e,()=>submitSort(payload,event))}
   finally{if(r===run)setBusy(false)}
 }
