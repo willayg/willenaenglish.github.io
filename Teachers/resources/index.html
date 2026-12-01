@@ -145,8 +145,8 @@ function indexFields(f,books,defaults,metadata=[]){
  let type=defaults.type,material=null,categoryDetected=false;
  if(/\.mp3$/i.test(f.name)){type='Listening';categoryDetected=true}
  else if(has(/\b(?:test|tests|exam|exams|assessment|mock test|answer sheet)\b|시험|평가/)){type='Tests';categoryDetected=true}
- else if(has(/\b(?:flash ?cards?|word cards?|picture cards?)\b|플래시카드|낱말 카드/)){type='Worksheets';material='Flashcards';categoryDetected=true}
- else if(has(/\b(?:board games?|games?|bingo|matching game|card game)\b|게임|빙고/)){type='Games';material='Classroom games';categoryDetected=true}
+ else if(has(/\b(?:board games?|games?|bingo|matching game|card games?|playing cards?|game cards?)\b|게임|빙고/)){type='Games';material='Classroom games';categoryDetected=true}
+ else if(has(/\b(?:flash ?cards?|(?:word|picture|vocab(?:ulary)?|phonics|alphabet|letter|number|action|food|fruit|vegetable|animal|grammar|sentence|verb|adjective|conversation|question|prompt|cue|sound|sight word|clue|task|image|illustrated|character|monster|object) cards?|cards)\b|플래시\s*카드|낱말\s*카드|그림\s*카드|단어\s*카드|카드/)){type='Worksheets';material='Flashcards';categoryDetected=true}
  else if(has(/\b(?:comics?|storyboards?)\b|만화/)){type='Worksheets';material='Comics & storyboards';categoryDetected=true}
  else if(has(/\b(?:writing|diary|essay|writing template)\b|쓰기|작문/)){type='Worksheets';material='Writing templates';categoryDetected=true}
  else if(has(/\b(?:grammar|structure|sentence patterns?)\b|문법/)){type='Worksheets';material='Grammar activities';categoryDetected=true}
