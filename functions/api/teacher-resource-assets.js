@@ -2,6 +2,10 @@
 // No use of public audio bucket or public download links.
 const SCORE='https://fiieuiktlsivwfgyivai.supabase.co', KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// New opaque secret keys are API keys, not JWT bearer tokens.
+function serviceHeaders(key){
+ return {apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'};
+}
 const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 async function staff(request){let token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'').trim();if(!token){const m=(request.headers.get('Cookie')||'').match(/(?:^|;\s*)sb_access=([^;]+)/);if(m)try{token=decodeURIComponent(m[1])}catch{}}if(!token)return null;const headers={apikey:KEY,Authorization:'Bearer '+token};const u=await fetch(SCORE+'/auth/v1/user',{headers,cache:'no-store'});if(!u.ok)return null;const user=await u.json();if(!uuid.test(user.id||''))return null;const p=await fetch(SCORE+'/rest/v1/profiles?select=id,role,approved&id=eq.'+user.id+'&limit=1',{headers,cache:'no-store'});if(!p.ok)return null;const profile=(await p.json())[0];return profile?.approved===true&&['teacher','admin'].includes(String(profile.role).toLowerCase())?{id:user.id,headers,role:String(profile.role).toLowerCase()}:null}
 async function getRow(id,auth){const r=await fetch(SCORE+'/rest/v1/teacher_resources_v1?select=id,name,type,source,created_by&id=eq.'+id+'&limit=1',{headers:auth.headers,cache:'no-store'});if(!r.ok)throw Error('Catalogue verification failed');return (await r.json())[0]}
@@ -11,7 +15,7 @@ export async function onRequest({request,env}){
  const auth=await staff(request);if(!auth)return reply(403,{error:'Approved teacher login required'});
  const check=await fetch(SCORE+'/rest/v1/rpc/willena_staff_level_v1',{method:'POST',headers:{...auth.headers,'Content-Type':'application/json'},body:JSON.stringify({p_feature:'teacher_resources'}),cache:'no-store'});if(!check.ok)return reply(503,{error:'Permission check unavailable'});const level=await check.json();if(typeof level!=='number'||level<(request.method==='GET'?1:2))return reply(403,{error:'Resource permission denied'});
  const url=new URL(request.url),action=url.searchParams.get('action'),bucket=env.TEACHER_RESOURCES_PRIVATE;
- const service=env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_KEY;
+ const service=String(env.SUPABASE_SECRET_KEY||env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_KEY||'').trim();
  if(action==='config'&&request.method==='GET'){const result={r2Ready:!!bucket&&!!service,driveClientId:env.TEACHER_RESOURCES_GOOGLE_CLIENT_ID||''};if(auth.role==='admin'){result.diagnostics={bucketBound:!!bucket,serviceKeyConfigured:!!service,branch:env.CF_PAGES_BRANCH||null,commit:env.CF_PAGES_COMMIT_SHA?String(env.CF_PAGES_COMMIT_SHA).slice(0,10):null,diagnosticVersion:'20261201-r2-redeploy1'};}return reply(200,result);}
  if(!bucket||!service)return reply(503,{error:'Private teacher resource R2 binding and database service key are not configured'});
  const id=url.searchParams.get('id')||'',kind=url.searchParams.get('kind')||'';if(!uuid.test(id)||!['pdf','audio'].includes(kind))return reply(400,{error:'Invalid resource or file type'});
@@ -33,8 +37,8 @@ export async function onRequest({request,env}){
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');const key=prefix+hash+'.'+ext;
  // Content-addressed keys prevent an accidental overwrite of a previous version.
  await bucket.put(key,bytes,{httpMetadata:{contentType:mime,cacheControl:'private, no-store'}});
- const saved=await fetch(SCORE+'/rest/v1/teacher_resource_assets_v1?on_conflict=resource_id,kind',{method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({resource_id:id,kind,object_key:key,bytes:len,created_by:auth.id})});
- if(!saved.ok)return reply(502,{error:'File stored but catalogue write failed; retry to repair'});
+ const saved=await fetch(SCORE+'/rest/v1/teacher_resource_assets_v1?on_conflict=resource_id,kind',{method:'POST',headers:serviceHeaders(service),body:JSON.stringify({resource_id:id,kind,object_key:key,bytes:len,created_by:auth.id})});
+ if(!saved.ok){console.error('teacher-resource-assets catalogue write status',saved.status);return reply(502,{error:saved.status===401?'File stored, but server database credentials were rejected (401). Retry after configuration is fixed.':'File stored but catalogue write failed; retry to repair'});}
  return reply(200,{success:true,resource_id:id,kind,bytes:len});
  }catch(e){console.error('teacher-resource-assets',String(e?.message||e).slice(0,160));return reply(502,{error:'Resource service unavailable'})}
 }
