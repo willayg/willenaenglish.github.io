@@ -1,4 +1,5 @@
-import {getVerbMemoryAccessToken} from './tracking-client.js?v=20261102-mobile-refresh';
+import {refreshTrackingState} from './tracking-client.js?v=20261102-mobile-refresh';
+async function getVerbMemoryAccessToken(force=false){const token=()=>window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';if(!force&&token())return token();await refreshTrackingState();return token();}
 const vm=(function memoryModule(){
 'use strict';
 const ENDPOINT='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/verb_memory_v1';
@@ -42,13 +43,15 @@ function count(){return Object.keys(placed).length}
 function setBusy(v){busy=v;closeButton.disabled=v}
 async function open(planId,deckId,rendererClass,closed){
   if(dialog?.open||busy)return;
-  ensureDialog();Renderer=rendererClass;activePlan=String(planId);activeDeck=null;onClose=closed;dialog.showModal();const r=++run;loading();
+  ensureDialog();Renderer=rendererClass;activePlan=String(planId);activeDeck=null;onClose=closed;dialog.showModal();await loadDeck(deckId);
+}
+async function loadDeck(deckId){const r=++run;loading();
   try{const decks=await rpc('list');if(r!==run||!dialog.open)return;const d=decks.find(x=>x.id===deckId);if(!d){clean();heading('배정된 문법이 없습니다.');return}activeDeck=d;if(d.phase==='complete'){completed();return}if(d.phase==='quiz'){quizIntro();return}learn()}
-  catch(e){if(r===run&&dialog.open)error(e,()=>{dialog.close();open(planId,deckId,rendererClass,closed)})}
+  catch(e){if(r===run&&dialog.open)error(e,()=>loadDeck(deckId))}
 }
 function learn(){
   clean();heading(activeDeck.title,'1 / 2 · 학습');
-  body.append(el('p','vm-instruction','세 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
+  body.append(el('p','vm-instruction','각 그룹의 동사를 모두 기억하세요. 준비되면 암기 확인을 시작하세요.'));
   const board=el('div','vm-board');board.style.setProperty('--vm-cols',activeDeck.groups.length);
   for(const g of activeDeck.groups){const col=el('section','vm-learn-col');col.append(el('h3','vm-group-label',g.label));const list=el('div','vm-learn-words');for(const w of g.words)list.append(el('span','',w));col.append(list,el('p','vm-example',g.example));board.append(col)}
   body.append(board,el('p','vm-note',activeDeck.note),button('암기 확인 시작',startSort,'vm-primary'))
@@ -57,7 +60,7 @@ function startSort(){placed={};order=shuffle(words());selected=null;renderSort()
 function cancelDrag(){if(!drag)return;drag.ghost?.remove();drag=null}
 function moveDrag(e){if(!drag||drag.pointer!==e.pointerId)return;
   const d=drag;if(!d.ghost&&Math.hypot(e.clientX-d.x,e.clientY-d.y)<7)return;
-  if(!d.ghost){d.ghost=el('div','vm-drag-ghost',d.word);document.body.append(d.ghost)}
+  if(!d.ghost){d.ghost=el('div','vm-drag-ghost',d.word);dialog.append(d.ghost)}
   e.preventDefault();d.ghost.style.left=e.clientX+'px';d.ghost.style.top=e.clientY+'px';
 }
 function endDrag(e){if(!drag||drag.pointer!==e.pointerId)return;const d=drag;if(!d.ghost){cancelDrag();return}

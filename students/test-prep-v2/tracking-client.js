@@ -266,5 +266,3 @@ window.addEventListener('online',async()=>{await flushAttemptBatch('online');awa
 window.addEventListener('pagehide',()=>{saveOutbox();savePendingCloses();saveSessionRecord()});
 
 export function trackingState(){return{...state,sync:{queuedAttempts:outbox.length,flushing:!!flushPromise,pendingSessionCloses:pendingCloses.length}}}
-
-export async function getVerbMemoryAccessToken(force=false){return (!force&&token())||await refreshToken()}

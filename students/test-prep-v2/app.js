@@ -124,7 +124,7 @@ function verbMemoryCards(plans){
 function wireVerbMemory(){
  for(const b of root.querySelectorAll('[data-verb-memory]'))b.onclick=async()=>{
    if(b.disabled)return;b.disabled=true;
-   try{const {openVerbMemory}=await import('./verb-memory-v1.js?v=20261201-approved1');if(b.isConnected)await openVerbMemory(b.dataset.vmPlan,b.dataset.verbMemory,QuestionRenderer)}
+   try{const {openVerbMemory}=await import('./verb-memory-v1.js?v=20261201-approved2');if(b.isConnected)await openVerbMemory(b.dataset.vmPlan,b.dataset.verbMemory,QuestionRenderer)}
    catch(e){console.error('[verb-memory]',e);if(b.isConnected)alert('문법 암기를 열지 못했습니다. 다시 시도해 주세요.')}
    finally{b.disabled=false}
  };
