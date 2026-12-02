@@ -53,7 +53,7 @@ function remapAnswers(answer,map,n){
 function sameOrder(order){return order.every((oldIndex,newIndex)=>oldIndex===newIndex)}
 
 export function shuffleChoiceQuestion(question){
-  if(!question||!['choice','multi'].includes(String(question.form||'')))return question;
+  if(!question||question.metadata?.preserveChoiceOrder===true||!['choice','multi'].includes(String(question.form||'')))return question;
   const choices=Array.isArray(question.choices)?question.choices:[];
   const n=choices.length;
   if(n<2)return question;

@@ -317,7 +317,7 @@ async function submitSort(payload,event){
   }catch(e){if(r===run&&dialog.open)error(e,()=>submitSort(payload,event))}
   finally{if(r===run)setBusy(false)}
 }
-let quizRound=0,checkedQuestions=[];
+let quizRound=0,checkedQuestions=[],quizServerShuffled=false;
 function quizIntro(){
   clean();heading(activeDeck.title,activeDeck.stages?'실전 응용':'2 / 2 · 실전 응용');
   body.append(el('div','vm-pass','암기 확인 완료'),el('p','vm-instruction','5문제 모두 정답이어야 완료됩니다. 틀린 문제가 있으면 새로운 문제 세트로 다시 도전하세요.'),button('실전 응용 시작',beginExercise,'vm-primary'))
@@ -325,7 +325,7 @@ function quizIntro(){
 async function loadQuiz(){
   if(busy)return;setBusy(true);loading('실전 문제를 불러오는 중…');const r=run;
   try{const data=await rpc('quiz_state',activeDeck.id);if(r!==run||!dialog.open)return;if(!Array.isArray(data?.questions)||data.questions.length!==5||!Array.isArray(data.checked))throw Error('문제 세트가 없습니다.');
-    questions=data.questions;quizRound=data.round;checkedQuestions=data.checked;responses=checkedQuestions.map(x=>x.selected);index=Math.max(0,checkedQuestions.length-1);renderQuestion()
+    questions=data.questions;quizRound=data.round;quizServerShuffled=data.server_shuffled===true;checkedQuestions=data.checked;responses=checkedQuestions.map(x=>x.selected);index=Math.max(0,checkedQuestions.length-1);renderQuestion()
   }catch(e){if(r===run&&dialog.open)error(e,loadQuiz)}
   finally{if(r===run)setBusy(false)}
 }
@@ -336,8 +336,9 @@ function setQuizActionLabel(button,label,suffix=''){
 function renderQuestion(){
   clean();heading(activeDeck.title,'실전 응용 · '+(index+1)+' / 5');
   const data=questions[index],host=el('div','question-card vm-question'),next=button('채점하기',()=>{},'vm-primary');setQuizActionLabel(next,'채점하기');next.disabled=true;body.append(host,next);
-  const q={id:'verb-memory:'+activeDeck.id+':'+quizRound+':'+index,form:'choice',skill:'grammar',prompt:data.prompt,context:data.sentences?.length?{sentences:data.sentences}:{},choices:[...data.choices],answer:[],input:{language:'mixed'},grading:{constraints:{}},tracking:{practiceType:'grammar'},metadata:{}};
+  const q={id:'verb-memory:'+activeDeck.id+':'+quizRound+':'+index,form:'choice',skill:'grammar',prompt:data.prompt,context:data.sentences?.length?{sentences:data.sentences}:{},choices:quizServerShuffled?[...data.choices]:shuffle(data.choices),answer:[],input:{language:'mixed'},grading:{constraints:{}},tracking:{practiceType:'grammar'},metadata:{preserveChoiceOrder:true}};
   renderer=new Renderer(host).render(q,{onChange:(_,has)=>{next.disabled=!has}});
+  const shownAt=performance.now();let responseMs=null;
   host.querySelector('[data-question-flag]')?.remove();
   function displayFeedback(checked){
     const answerIndex=q.choices.indexOf(checked.answer)+1,selectedIndex=q.choices.indexOf(checked.selected)+1;
@@ -363,10 +364,11 @@ function renderQuestion(){
   next.onclick=async()=>{
     if(busy||!renderer)return;
     const selected=renderer.getResponse(),value=q.choices[Number(selected?.[0])-1];if(value===undefined)return;
+    if(responseMs===null)responseMs=Math.min(86400000,Math.max(0,Math.round(performance.now()-shownAt)));
     setBusy(true);next.disabled=true;renderer.setDisabled(true);setQuizActionLabel(next,'채점 중…');
     const r=run;
     try{
-      const checked=await rpc('check_question',activeDeck.id,{round:quizRound,index,answer:value});
+      const checked=await rpc('check_question',activeDeck.id,{round:quizRound,index,answer:value,display_order:[...q.choices],response_ms:responseMs});
       if(r!==run||!dialog.open)return;
       displayFeedback(checked)
     }catch(e){
