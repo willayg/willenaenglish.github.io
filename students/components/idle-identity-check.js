@@ -7,6 +7,7 @@
 "use strict";
 if(window.WillenaIdleIdentity)return;
 const IDLE_MS=5*60*1000;
+const TEST_PREP_V2=/^\/students\/test-prep-v2(?:\/|$)/.test(location.pathname);
 const KEY="willena:idle-identity:last-interaction:v1";
 const TAB_KEY="willena:identity:tab-established:v4";
 const TAB_INSTANCE_KEY="willena:identity:tab-instance:v4";
@@ -71,6 +72,7 @@ function working(){
  if(path.includes("/Games/english_arcade/play"))return true;
  if(path.includes("/students/test-prep-v2/")){
   const route=history.state?.app==="willena-test-prep-v2"?history.state.route||{}:{};
+  if(document.querySelector("dialog.vm-dialog[open]"))return true;
   // Protect question, mock and performance pages and their result transitions.
   if(["practice","mock","performance","result","review"].includes(route.view))return true;
   const search=new URLSearchParams(location.search);
@@ -104,6 +106,8 @@ function mount(){
  const style=document.createElement("style");style.textContent=`
 #wil-idle-check{position:fixed!important;inset:0!important;z-index:2147483647!important;background:rgba(21,40,52,.51)!important;display:grid!important;place-items:center!important;padding:20px!important;box-sizing:border-box!important;font-family:Poppins,Arial,sans-serif!important}
 #wil-idle-check[hidden]{display:none!important}
+dialog#wil-idle-check{width:auto;height:auto;max-width:none;max-height:none;margin:0;border:0}
+dialog#wil-idle-check::backdrop{background:transparent}
 #wil-idle-check .wil-idle-panel{box-sizing:border-box!important;width:min(390px,100%)!important;background:#fff!important;color:#293d46!important;border:3px solid #83d9e1!important;border-radius:22px!important;box-shadow:0 18px 55px rgba(10,32,46,.2)!important;text-align:center!important;padding:28px 22px!important}
 #wil-idle-check h2{margin:0 0 9px!important;color:#d84991!important;font-size:23px!important;line-height:1.35!important;font-weight:800!important}
 #wil-idle-check p{font-size:15px!important;line-height:1.5!important;margin:0 0 22px!important;color:#526671!important}
@@ -112,7 +116,8 @@ function mount(){
 #wil-idle-check button.wil-yes{background:#eafafb!important;border-color:#63cbd8!important}
 #wil-idle-check button:focus-visible{outline:3px solid #f3a5cc!important;outline-offset:2px!important}
 `;document.head.appendChild(style);
- const root=document.createElement("div");root.id="wil-idle-check";root.hidden=true;
+ const root=document.createElement(TEST_PREP_V2?"dialog":"div");root.id="wil-idle-check";root.hidden=true;
+ root.addEventListener("cancel",event=>event.preventDefault());
  root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby","wil-idle-title");
  const panel=document.createElement("div");panel.className="wil-idle-panel";
  const title=document.createElement("h2");title.id="wil-idle-title";
@@ -123,10 +128,12 @@ function mount(){
  actions.append(yes,no);panel.append(title,sub,actions);root.append(panel);document.body.appendChild(root);
  yes.addEventListener("click",()=>{
   const mustReload=accountChanged;
+  if(root.open)root.close();
   root.hidden=true;prompting=false;pendingCheck=false;accountChanged=false;newTab=false;
   try{sessionStorage.setItem(VERIFIED_KEY,verifiedId);}catch{}
   record();
   if(mustReload)location.reload();
+  else if(TEST_PREP_V2)window.dispatchEvent(new Event("willena:identity-confirmed"));
  });
  no.addEventListener("click",async()=>{
   yes.disabled=true;no.disabled=true;no.textContent="로그아웃 중…";
@@ -159,7 +166,9 @@ async function ask(){
   const ui=mount();ui.title.textContent=person.name+" 학생 맞나요?";
   ui.sub.textContent=person.className||"";
   ui.yes.disabled=false;ui.no.disabled=false;ui.no.textContent="아니요, 다른 학생이에요";
-  ui.root.hidden=false;prompting=true;ui.yes.focus();
+  ui.root.hidden=false;
+  if(typeof ui.root.showModal==="function"&&!ui.root.open)ui.root.showModal();
+  prompting=true;ui.yes.focus();
  }catch(e){console.warn("[Idle Identity] check unavailable",e);pendingCheck=true;}
  finally{busy=false;}
 }
@@ -238,5 +247,5 @@ window.addEventListener("focus",()=>{
  checkForStudentChange();
  if(!document.hidden&&pendingCheck&&now()-last>=IDLE_MS)ask();
 });
-window.WillenaIdleIdentity={check:ask,isPending:()=>pendingCheck||newTab||now()-last>=IDLE_MS,isShowing:()=>prompting};
+window.WillenaIdleIdentity={check:ask,isPending:()=>pendingCheck||newTab||now()-last>=IDLE_MS,isShowing:()=>prompting,blocksGrammarEntry:()=>prompting||newTab||accountChanged};
 })();

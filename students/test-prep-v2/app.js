@@ -141,6 +141,10 @@ function verbMemoryCards(plans){
 let memoryModuleLoaded=null;
 const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261201-quiz-action-label').then(mod=>(memoryModuleLoaded=mod,mod));
 function memoryDepth(route){return route.memoryPanel==='exercise'?3:route.memoryPanel==='topic'?2:1}
+window.addEventListener('willena:identity-confirmed',()=>{
+  const route=currentRoute();
+  if(route?.view==='grammar-memory'&&!document.querySelector('dialog.vm-dialog[open]'))void renderMemoryRoute(route).catch(e=>console.warn('[verb-memory] resume failed',e));
+});
 async function renderMemoryRoute(route){
   const ids=String(route.memoryPlans||'').split(',').filter(id=>planById(id));
   if(!ids.length||!ids.includes(route.planId)){await replaceRoute({view:'home'});return}
@@ -149,6 +153,8 @@ async function renderMemoryRoute(route){
   }
   const mod=await verbMemoryModule();
   if(JSON.stringify(currentRoute())!==JSON.stringify(route))return;
+  const identity=window.WillenaIdleIdentity;
+  if(identity?.blocksGrammarEntry?.()){void identity.check();return;}
   const controls={
     topic:(planId,deckId)=>navigate({...route,memoryPanel:'topic',memoryTopicPlan:planId,memoryDeck:deckId}),
     exercise:()=>navigate({...route,memoryPanel:'exercise'}),
