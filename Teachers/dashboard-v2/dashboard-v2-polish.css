@@ -192,15 +192,3 @@
   .mobile-tabs > .mobile-tab { flex: 0 0 auto !important; }
 }
 
-@media(min-width:701px){
- .rail.teacher-rail-compact:not(.teacher-rail-more-open)>.teacher-rail-secondary:not(.active){display:none!important}
- .rail.teacher-rail-compact>.rail-collapse-toggle{order:-3}
- .rail.teacher-rail-compact>.nav[data-view="students"]{order:-2}
- .rail.teacher-rail-compact>.nav[data-view="classes"]{order:-1}
- .rail.teacher-rail-compact>.nav[data-view="lesson-log"]{order:0}
- .rail.teacher-rail-compact>.nav:not(.teacher-rail-secondary):not(.teacher-rail-more):not([data-view="students"]):not([data-view="classes"]):not([data-view="lesson-log"]){order:1}
- .rail.teacher-rail-compact>.teacher-rail-more{order:2}
- .rail.teacher-rail-compact>.teacher-rail-secondary{order:3}
- .rail.teacher-rail-compact>.rail-spacer{order:4}
- .rail.teacher-rail-compact>.nav[data-view="staff-calendar"]{order:5}
-}
