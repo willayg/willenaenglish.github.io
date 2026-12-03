@@ -63,7 +63,7 @@ const icons={students:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><
 function refreshRailIcons(){Array.from(document.querySelectorAll('.rail .nav')).forEach(btn=>{const icon=$('.nav-icon',btn),svg=icons[btn.dataset.view];if(icon&&svg&&(icon.dataset.svgReady!=='1'||icon.querySelector('img'))){icon.innerHTML=svg;icon.dataset.svgReady='1'}})}
 function normalizeNavOrder(){
   const rail=$('.rail');
-  if(rail){
+  if(rail&&rail.dataset.groupedNav!=='1'){
     const spacer=$('.rail-spacer',rail);
     const buttons=NAV_ORDER.map(v=>rail.querySelector(`.nav[data-view="${v}"]`)).filter(Boolean);
     const current=$$('.nav',rail).filter(b=>NAV_ORDER.includes(b.dataset.view));
