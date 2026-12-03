@@ -183,10 +183,10 @@ function className(root,link){
 }
 function bookName(link){
  const root=link.closest('#lessonLogRoot')||document.getElementById('view-lesson-log');
- const known=t=>/^(?:buzz|everybody up|skills world reading and writing) \d$/.test(normTitle(t));
+ const known=t=>!!pageBookByTitle(t);
  const active=[...root.querySelectorAll('button[aria-selected="true"],button[aria-pressed="true"],button.active,button.is-active,[role="tab"][aria-selected="true"]')].filter(el=>el.getClientRects().length).map(el=>clean(el.textContent)).filter(t=>!(/^(?:today|following now|daily log|history|book progress|refresh|all classes|my classes|general\s*\/\s*event|\+ other book)$/i.test(t)||/\bline$/i.test(t)||/\d{1,2}:\d{2}/.test(t)));
  let linked='';try{linked=new URL(link.getAttribute('href')||location.href,location.href).searchParams.get('book')||''}catch{}
- const selected=[...new Map(active.filter(known).map(t=>[normTitle(t),t])).values()];
+ const selected=[...new Map(active.filter(known).map(t=>[String(pageBookByTitle(t).id),t])).values()];
  if(selected.length===1)return selected[0];
  return linked||active.find(t=>/\b\d+\b/.test(t))||'Selected textbook';
 }
@@ -238,14 +238,31 @@ const missionApps=[
 ];
 const missionState=new WeakMap(),missionCatalog=new Map(),missionChoice=new Map();
 let missionOverview=null,missionOverviewAt=0;
-const normTitle=s=>{
- let t=clean(s).toLowerCase().replace(/^oxford\s+/,'').replace(/\s*(?:\+\s*app)\s*$/i,'').replace(/\s+(?:3e|3rd edition)$/,'').replace(/\bgrammer\b/g,'grammar').replace(/\s+/g,' ').trim();
- const buzz=t.match(/^(?:buzz|bz)\s*[- ]?\s*([1-6])$/);if(buzz)return 'buzz '+buzz[1];
- const eu=t.match(/^(?:everybody\s*up|eu)\s*[- ]?\s*([1-6])$/);if(eu)return 'everybody up '+eu[1];
- const rw=t.match(/^(?:(?:skills\s*world)\s*[:–-]?\s*)?(?:reading\s*(?:(?:with|and|&|\/|\+)\s*)?writ(?:ing|e)|r\s*(?:&|\/|\+)?\s*w|rw)\s*[- ]?\s*([1-6])$/);
- if(rw)return 'skills world reading and writing '+rw[1];
- return t;
-};
+const normTitle=s=>clean(s).toLowerCase().replace(/^oxford\s+/,'').replace(/\s*\+\s*app\s*$/i,'').replace(/[\s\-–—&/]+/g,' ').trim();
+let pageCatalog=null,pageCatalogRequest=null,pageCatalogAt=0;
+function loadPageCatalog(){
+ if(pageCatalog&&Date.now()-pageCatalogAt<60000)return Promise.resolve(pageCatalog);
+ if(pageCatalogRequest)return pageCatalogRequest;
+ pageCatalogRequest=Promise.resolve().then(async()=>{
+  const res=await fetch(ccCatalog+'content_books?select=id,title,metadata&status=in.(published,review)&limit=1000',{headers:{apikey:ccCatalogKey,Authorization:'Bearer '+ccCatalogKey},cache:'no-store'});
+  if(!res.ok)throw Error('Textbook page catalogue unavailable ('+res.status+')');
+  const rows=await res.json();if(!Array.isArray(rows))throw Error('Invalid textbook catalogue');
+  pageCatalog=rows;pageCatalogAt=Date.now();return rows;
+ }).finally(()=>{pageCatalogRequest=null});
+ return pageCatalogRequest;
+}
+function matchesCatalogueBook(row,title){
+ const n=normTitle(title);
+ return !!n&&[row.title,...(Array.isArray(row.metadata?.lesson_page_map_v1?.aliases)?row.metadata.lesson_page_map_v1.aliases:[])].some(t=>normTitle(t)===n);
+}
+function pageBookByTitle(title){
+ const matches=(pageCatalog||[]).filter(b=>matchesCatalogueBook(b,title));
+ return matches.length===1?matches[0]:null;
+}
+function pageMapForBook(bookId){
+ return (pageCatalog||[]).find(b=>String(b.id)===String(bookId))?.metadata?.lesson_page_map_v1||null;
+}
+
 function loadMissionOverview(){
  if(missionOverview&&Date.now()-missionOverviewAt<60000)return missionOverview;
  missionOverviewAt=Date.now();const p=Promise.resolve().then(()=>ccRpc('teacher_curriculum_overview_v1'));missionOverview=p;
@@ -277,51 +294,55 @@ function previousLessonWork(root,row){
  }
  return '';
 }
-// Printed Student Book pages, not Teacher's Guide or PDF page indexes.
-// Everybody Up 3e levels 2/5/6: publisher teacher guides, scope and sequence.
-// Oxford Buzz levels 1/3/4/6: publisher student/teacher samples, syllabus.
-// Skills World RW: level 1 contents + shared 14-page topic layout (levels 2-4).
-const corePageRanges=[[6,15],[16,25],[28,37],[38,47],[50,59],[60,69],[72,81],[82,91]];
-const skillsPageRanges=Array.from({length:12},(_,i)=>{const first=8+14*Math.floor(i/2)+4*(i%2);return [first,first+3]});
-const pageMapForBook=title=>{
- const t=normTitle(title).replace(/\s+(?:3e|3rd edition)$/,'');
- if(/^(?:everybody up (?:2|5|6)|buzz (?:1|3|4|6))$/.test(t))return {ranges:corePageRanges,confidence:'verified'};
- if(/^skills world reading and writing [1-4]$/.test(t))return {ranges:skillsPageRanges,confidence:/ 1$/.test(t)?'verified':'series'};
- return null;
-};
-function pageMapUnitNumbers(title,pages){
- const map=pageMapForBook(title);if(!map)return [];
- const nums=new Set();
- for(const p of pages){
-  if(!Number.isInteger(p[0])||!Number.isInteger(p[1])||p[0]<1||p[1]<p[0]||p[1]-p[0]>100)return [];
-  for(let n=p[0];n<=p[1];n++){
-   const i=map.ranges.findIndex(([a,b])=>n>=a&&n<=b);if(i<0)return [];nums.add(i+1);
-  }
+// Generic resolver: all ranges, confidence and book aliases are catalog data.
+function studentPageRanges(work){
+ const raw=clean(work).replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296));
+ const re=/\b(?:SB|S\.?\s*B\.?|student\s*book|pages?|pp?\.?)\s*(?:pp?\.?\s*)?(\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*)/gi;
+ const spans=[...raw.matchAll(re)].filter(m=>!/W\s*$/i.test(raw.slice(0,m.index))&&!/\b(?:WB|workbook)\s*$/i.test(raw.slice(0,m.index)));
+ const bare=!spans.length&&/^\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*\s*(?:\+\s*app)?$/i.test(raw)?[raw]:[];
+ const ranges=[];for(const part of [...spans.map(m=>m[1]),...bare])for(const p of part.matchAll(/(\d+)(?:\s*[-–—~]\s*(\d+))?/g)){
+  const a=Number(p[1]),b=Number(p[2]||p[1]);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b-a>200)return [];ranges.push([a,b]);
  }
- return [...nums];
+ return ranges;
 }
-function detectedMissionUnit(work,units,title=''){
- const isSkills=/^skills world reading and writing \d$/.test(normTitle(title));
- const explicit=[...work.matchAll(isSkills?/\b(?:unit|u)\s*\.?\s*(\d+)\b/gi:/\b(?:unit|chapter|u|ch)\s*\.?\s*(\d+)\b/gi)].map(m=>Number(m[1]));
- if(explicit.length){const distinct=[...new Set(explicit)];return distinct.length===1?units.find(u=>Number(u.unit_number)===distinct[0])||null:null}
- // Support SB36–37, SB pp. 36 and 37, and separate SB ranges.
- // Only accept an unlabelled range if this is the complete classwork entry.
- const pages=[];const spans=[...work.matchAll(/\b(?:SB|S\.?\s*B\.?|student\s*book|pages?|pp?\.?)\s*(?:pp?\.?\s*)?(\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*)/gi)].filter(m=>!/W\s*$/i.test(work.slice(0,m.index))&&!/\b(?:WB|workbook)\s*$/i.test(work.slice(0,m.index)));
- const bare=!spans.length&&/^(?:pp?\.?\s*)?\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*$/i.test(work)?[work]:[];
- for(const value of [...spans.map(m=>m[1]),...bare])for(const p of value.matchAll(/(\d+)(?:\s*[-–—~]\s*(\d+))?/g))pages.push([Number(p[1]),Number(p[2]||p[1])]);
- if(!pages.length||pages.some(([a,b])=>a<1||b<a))return null;
- const map=pageMapForBook(title);
- if(map){
-  const nums=pageMapUnitNumbers(title,pages);
-  return nums.length===1?units.find(u=>Number(u.unit_number)===nums[0])||null:null;
+function resolveUnitFromMap(work,units,map){
+ const chapterAmbiguous=units.some(u=>u.metadata?.topic_number!=null);
+ const explicit=[...work.matchAll(chapterAmbiguous?/\b(?:unit|u)\s*\.?\s*(\d+)\b/gi:/\b(?:unit|chapter|u|ch)\s*\.?\s*(\d+)\b/gi)].map(m=>Number(m[1]));
+ if(explicit.length){const unique=[...new Set(explicit)];return unique.length===1?{unit:units.find(u=>Number(u.unit_number)===unique[0])||null,confidence:'explicit'}:null}
+ const pages=studentPageRanges(work);if(!pages.length)return null;
+ const dbRanges=Array.isArray(map?.unit_ranges)?map.unit_ranges:[];
+ const ranges=dbRanges.length?dbRanges:units.filter(u=>Number.isInteger(Number(u.metadata?.page_start))&&Number(u.metadata.page_start)>0&&Number(u.metadata?.page_end)>=Number(u.metadata.page_start)).map(u=>({unit_number:u.unit_number,sb_start:Number(u.metadata.page_start),sb_end:Number(u.metadata.page_end),confidence:'metadata'}));
+ const nums=new Set();let confidence='verified';
+ for(const [a,b] of pages)for(let n=a;n<=b;n++){
+  const hits=ranges.filter(x=>n>=Number(x.sb_start)&&n<=Number(x.sb_end));if(hits.length!==1)return null;
+  nums.add(Number(hits[0].unit_number));if(hits[0].confidence!=='verified')confidence=hits[0].confidence||'unverified';
  }
- const matching=units.filter(u=>{const a=Number(u.metadata?.page_start),b=Number(u.metadata?.page_end);return Number.isInteger(a)&&a>0&&b>=a&&pages.every(p=>p[0]>=a&&p[1]<=b)});
- return matching.length===1?matching[0]:null;
+ if(nums.size!==1)return null;
+ const unit=units.find(u=>Number(u.unit_number)===[...nums][0]);return unit?{unit,confidence}:null;
+}
+function resolveWorkbookFromMap(work,map){
+ const ranges=studentPageRanges(work),db=map?.workbook_ranges;
+ if(!ranges.length||!Array.isArray(db)||!db.length)return null;
+ const result=[];let confidence='verified';
+ for(const [a,b] of ranges){
+  const numbers=[];
+  for(let n=a;n<=b;n++){
+   const hits=db.filter(r=>n>=Number(r.sb_start)&&n<=Number(r.sb_end));
+   if(hits.length!==1)return null;const x=hits[0],start=Number(x.wb_start),end=Number(x.wb_end);
+   if(!Number.isInteger(start)||start<1||!Number.isInteger(end)||end-start!==Number(x.sb_end)-Number(x.sb_start))return null;
+   numbers.push(start+n-Number(x.sb_start));if(x.confidence!=='verified')confidence=x.confidence||'unverified';
+  }
+  let first=numbers[0],last=first;for(const n of numbers.slice(1)){if(n===last+1){last=n;continue}result.push(first===last?String(first):first+'-'+last);first=last=n}result.push(first===last?String(first):first+'-'+last);
+ }
+ return {pages:result.join(', '),confidence};
 }
 window.WillenaBookUnitMap=Object.freeze({
- getRanges(title){const map=pageMapForBook(title);return map?map.ranges.map(([start,end],i)=>({unit:i+1,start,end,confidence:map.confidence})):[]},
- resolve(title,work,units){return detectedMissionUnit(work,units,title)}
+ async load(bookId){await loadPageCatalog();return pageMapForBook(bookId)},
+ getRanges(bookId){return (pageMapForBook(bookId)?.unit_ranges||[]).map(r=>({unit:r.unit_number,start:r.sb_start,end:r.sb_end,confidence:r.confidence}))},
+ resolve(bookId,work,units){return resolveUnitFromMap(work,units,pageMapForBook(bookId))?.unit||null},
+ matchWorkbook(bookId,work){return resolveWorkbookFromMap(work,pageMapForBook(bookId))}
 });
+
 async function loadMissionAssignments(name){
  try{
   const data=await api(homeworkRoute('list_assignments',{class:name}));
@@ -369,14 +390,14 @@ function renderMissionPanel(st){
    else requestAnimationFrame(()=>document.getElementById('universalAssignments')?.scrollIntoView({behavior:'smooth',block:'start'}));
   };grid.append(b);
  }
- status.textContent=!known?'App availability unavailable.':!grid.children.length?'No assignable Genius content for this unit.':st.suggestion?'Unit suggested from previous lesson.':st.detected?(pageMapForBook(book.book_title)?.confidence==='series'?'Unit suggested from series page map.':'Unit detected from classwork.'):'';
+ status.textContent=!known?'App availability unavailable.':!grid.children.length?'No assignable Genius content for this unit.':st.suggestion?'Unit suggested from previous lesson.':st.detected?(st.confidence!=='verified'&&st.confidence!=='explicit'?'Unit suggested from series page map.':'Unit detected from classwork.'):'';
 }
 function refreshMissionSelection(st,work,previous=''){
  if(!st.units)return;const signature=st.context+'|'+work+'|'+previous;if(st.signature===signature)return;
  st.signature=signature;st.work=work;
- const detected=detectedMissionUnit(work,st.units,st.book.book_title);
+ const resolved=resolveUnitFromMap(work,st.units,st.pageMap);const detected=resolved?.unit||null;
  const appOnly=/^(?:app|apps|genius|app practice|genius practice)$/i.test(work);
- const suggested=!detected&&appOnly?detectedMissionUnit(previous,st.units,st.book.book_title):null;
+ const suggested=!detected&&appOnly?resolveUnitFromMap(previous,st.units,st.pageMap)?.unit:null;st.confidence=resolved?.confidence||'';
  st.selected=missionChoice.has(signature)?missionChoice.get(signature):String(detected?.id||suggested?.id||'');
  st.detected=!!detected&&!missionChoice.has(signature);st.suggestion=!!suggested&&!missionChoice.has(signature);
  renderMissionPanel(st);
@@ -390,15 +411,15 @@ function updateMissionPanel(root,row,name,bookTitle){
  st={context,panel,name,work,selected:'',signature:'',units:null};missionState.set(row,st);
  panel.querySelector('select').onchange=e=>{st.selected=e.target.value;st.detected=false;st.suggestion=false;missionChoice.set(st.signature,st.selected);renderMissionPanel(st)};
  (async()=>{
-  const overview=await loadMissionOverview();
+  const [overview]=await Promise.all([loadMissionOverview(),loadPageCatalog()]);
   const cls=(overview.classes||[]).filter(c=>clean(c.name).toLowerCase()===name.toLowerCase());
   if(cls.length!==1)throw Error('Class not found');
-  const books=(overview.books||[]).filter(b=>String(b.class_id)===String(cls[0].id)&&normTitle(b.book_title)===normTitle(bookTitle));
+  const catalogBook=pageBookByTitle(bookTitle);const books=(overview.books||[]).filter(b=>String(b.class_id)===String(cls[0].id)&&(catalogBook?String(b.book_id)===String(catalogBook.id):normTitle(b.book_title)===normTitle(bookTitle)));
   if(books.length!==1)throw Error('Textbook not matched to this class');
   const book=books[0];
   const {units,availability}=await loadMissionCatalog(book.book_id);
   if(missionState.get(row)!==st||!panel.isConnected)return;
-  Object.assign(st,{book,units,availability,assignments:null});refreshMissionSelection(st,getLessonWork(root,row),previousLessonWork(root,row));
+  Object.assign(st,{book,units,availability,pageMap:pageMapForBook(book.book_id),assignments:null});refreshMissionSelection(st,getLessonWork(root,row),previousLessonWork(root,row));
   const assignments=await loadMissionAssignments(name);
   if(missionState.get(row)!==st||!panel.isConnected)return;
   st.assignments=assignments;renderMissionPanel(st);
@@ -433,19 +454,8 @@ function update(root){
  }
 }
 
-function buzzWorkbookMatch(book,work){
- if(!/^buzz [1-6]$/.test(normTitle(book)))return null;
- const raw=clean(work).replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296));
- const re=/\b(?:SB|S\.?\s*B\.?|student\s*book|pages?|pp?\.?)\s*(?:pp?\.?\s*)?(\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*)/gi;
- const spans=[...raw.matchAll(re)].filter(m=>!/W\s*$/i.test(raw.slice(0,m.index))&&!/\b(?:WB|workbook)\s*$/i.test(raw.slice(0,m.index)));
- const bare=!spans.length&&/^\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*\s*(?:\+\s*app)?$/i.test(raw)?[raw]:[];
- const ranges=[];for(const part of [...spans.map(m=>m[1]),...bare])for(const p of part.matchAll(/(\d+)(?:\s*[-–—~]\s*(\d+))?/g)){
-  const a=Number(p[1]),b=Number(p[2]||p[1]);if(a<4||b>93||a>b)return null;ranges.push([a-2,b-2]);
- }
- if(!ranges.length)return null;
- return ranges.map(([a,b])=>a===b?String(a):a+'-'+b).join(', ');
-}
-function buzzMergeHomework(old,pages){
+
+function mergeWorkbookHomework(old,pages){
  const target='WB '+pages;
  const regex=/\b(?:WB|W\.?\s*B\.?|workbook)\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*/i;
  if(regex.test(old))return old.replace(regex,()=>target);
@@ -469,31 +479,37 @@ function writeHomeworkField(field,value){
  }
  field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
 }
-function installBuzzWorkbookMatch(root){
+function installDatabaseWorkbookMatch(root){
  root.addEventListener('click',ev=>{
   const btn=ev.target.closest('button,a,[role="button"]');if(!btn||!root.contains(btn))return;
   const label=clean([btn.textContent,btn.title,btn.getAttribute('aria-label')].filter(Boolean).join(' '));
   if(!/\bmatch\b/i.test(label)||!/\bSB\b|student\s*book/i.test(label)||!/\bWB\b|workbook/i.test(label))return;
   const resources=[...root.querySelectorAll('.ll-shortcut:not(.ll-shortcut-live)')].filter(el=>el.getClientRects().length);
   if(resources.length!==1)return;
-  const resource=resources[0],book=bookName(resource),row=resource.closest('.ll-shortcut-grid');
-  if(!row||!/^buzz [1-6]$/.test(normTitle(book)))return;
-  const work=getLessonWork(root,row),pages=buzzWorkbookMatch(book,work);if(!pages)return;
+  const resource=resources[0],title=bookName(resource),row=resource.closest('.ll-shortcut-grid');if(!row)return;
   const field=homeworkFieldForMatch(root,btn);if(!field)return;
-  // Let the original handler do its job first. Only fill if it leaves the
-  // visible homework unchanged, and recheck the selected book and classwork.
-  const before=field.value??field.textContent??'';
-  setTimeout(()=>{
-   if(!row.isConnected||normTitle(bookName(resource))!==normTitle(book)||getLessonWork(root,row)!==work)return;
+  // Intercept this recognized control: no legacy guesses for mapped or unmapped books.
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const work=getLessonWork(root,row),before=field.value??field.textContent??'';
+  const report=msg=>{const s=missionState.get(row)?.panel?.querySelector('.ll-mission-status');if(s)s.textContent=msg;else alert(msg)};
+  (async()=>{
+   await loadPageCatalog();
+   const state=missionState.get(row),book=state?.book&&normTitle(state.context.split('|').slice(1).join('|'))===normTitle(title)?{id:state.book.book_id}:pageBookByTitle(title);
+   if(!book){report('Textbook not matched in the content database.');return}
+   const match=resolveWorkbookFromMap(work,pageMapForBook(book.id));
+   if(!match){report('No database workbook match for these pages. Enter homework manually.');return}
+   if(!row.isConnected||normTitle(bookName(resource))!==normTitle(title)||getLessonWork(root,row)!==work)return;
    const current=homeworkFieldForMatch(root,btn);if(!current||(current.value??current.textContent??'')!==before)return;
-   const value=buzzMergeHomework(before,pages);if(value!==before)writeHomeworkField(current,value);
-  },120);
+   if(match.confidence!=='verified'&&!confirm('Suggested workbook pages '+match.pages+' (series mapping, not individually verified). Use these pages?'))return;
+   const value=mergeWorkbookHomework(before,match.pages);if(value!==before)writeHomeworkField(current,value);
+   report('Workbook matched from content database.');
+  })().catch(()=>report('Textbook page catalogue unavailable. Enter homework manually.'));
  },true);
 }
 
 function init(){
  const root=document.getElementById('view-lesson-log');if(!root)return;
- installBuzzWorkbookMatch(root);
+ installDatabaseWorkbookMatch(root);
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{update(root)}catch(e){console.warn('Lesson shortcut cards:',e)}})};
  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','class','aria-selected','aria-pressed']});root.addEventListener('input',e=>{if(e.target.matches('textarea,input[type=text],[contenteditable=true]'))schedule()});root.addEventListener('change',schedule);root.addEventListener('click',()=>{schedule();setTimeout(schedule,150)});schedule();
 }
