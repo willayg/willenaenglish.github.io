@@ -59,3 +59,9 @@
 #lessonLogRoot .ll-legend{display:flex;flex:0 0 auto;align-items:center;justify-content:center;padding:6px 12px;gap:10px;border:0;white-space:nowrap}
 #lessonLogRoot .ll-panel{width:100%;min-width:0}
 @media(max-width:720px){#lessonLogRoot .ll-class{min-width:100px;padding:8px 11px}#lessonLogRoot .ll-legend{display:none}}
+
+/* Free-form lesson text with recognition hints. */
+#lessonLogRoot .ll-edit-section textarea[data-field="classwork"],#lessonLogRoot .ll-edit-section textarea[data-field="homework"]{min-height:52px;font-size:14px}
+#lessonLogRoot .ll-recognition{color:var(--ll-accent);margin:4px 0 0;line-height:1.35}
+#lessonLogRoot .ll-recognition[hidden]{display:none}
+#lessonLogRoot .ll-extra-actions{margin:4px 0 6px}
