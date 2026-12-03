@@ -432,8 +432,68 @@ function update(root){
   updateMissionPanel(root,row,name,bookName(a));
  }
 }
+
+function buzzWorkbookMatch(book,work){
+ if(!/^buzz [1-6]$/.test(normTitle(book)))return null;
+ const raw=clean(work).replace(/[０-９]/g,c=>String(c.charCodeAt(0)-65296));
+ const re=/\b(?:SB|S\.?\s*B\.?|student\s*book|pages?|pp?\.?)\s*(?:pp?\.?\s*)?(\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*)/gi;
+ const spans=[...raw.matchAll(re)].filter(m=>!/W\s*$/i.test(raw.slice(0,m.index))&&!/\b(?:WB|workbook)\s*$/i.test(raw.slice(0,m.index)));
+ const bare=!spans.length&&/^\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*\s*(?:\+\s*app)?$/i.test(raw)?[raw]:[];
+ const ranges=[];for(const part of [...spans.map(m=>m[1]),...bare])for(const p of part.matchAll(/(\d+)(?:\s*[-–—~]\s*(\d+))?/g)){
+  const a=Number(p[1]),b=Number(p[2]||p[1]);if(a<4||b>93||a>b)return null;ranges.push([a-2,b-2]);
+ }
+ if(!ranges.length)return null;
+ return ranges.map(([a,b])=>a===b?String(a):a+'-'+b).join(', ');
+}
+function buzzMergeHomework(old,pages){
+ const target='WB '+pages;
+ const regex=/\b(?:WB|W\.?\s*B\.?|workbook)\s*(?:pp?\.?\s*)?\d+(?:\s*[-–—~]\s*\d+)?(?:\s*(?:,|&|and)\s*\d+(?:\s*[-–—~]\s*\d+)?)*/i;
+ if(regex.test(old))return old.replace(regex,()=>target);
+ if(!clean(old))return target;
+ return old.replace(/\s+$/,'')+'; '+target;
+}
+function homeworkFieldForMatch(root,button){
+ const fields=[...root.querySelectorAll('textarea,input[type="text"],[contenteditable="true"]')].filter(el=>!el.disabled&&!el.readOnly&&el.getClientRects().length);
+ const descriptor=el=>[el.id,el.name,el.getAttribute('aria-label'),el.getAttribute('placeholder'),...(el.labels?[...el.labels].map(l=>l.textContent):[])].join(' ');
+ const candidates=fields.filter(el=>/\bhome\s*work\b|homework/i.test(descriptor(el))||[el.previousElementSibling,el.parentElement?.previousElementSibling].some(x=>/^home\s*work$/i.test(clean(x?.textContent))));
+ for(let p=button.parentElement;p&&p!==root;p=p.parentElement){
+  const local=candidates.filter(el=>p.contains(el));if(local.length===1)return local[0];
+ }
+ return candidates.length===1?candidates[0]:null;
+}
+function writeHomeworkField(field,value){
+ if(field.getAttribute('contenteditable')==='true')field.textContent=value;
+ else{
+  const proto=field.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto,'value').set.call(field,value);
+ }
+ field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
+}
+function installBuzzWorkbookMatch(root){
+ root.addEventListener('click',ev=>{
+  const btn=ev.target.closest('button,a,[role="button"]');if(!btn||!root.contains(btn))return;
+  const label=clean([btn.textContent,btn.title,btn.getAttribute('aria-label')].filter(Boolean).join(' '));
+  if(!/\bmatch\b/i.test(label)||!/\bSB\b|student\s*book/i.test(label)||!/\bWB\b|workbook/i.test(label))return;
+  const resources=[...root.querySelectorAll('.ll-shortcut:not(.ll-shortcut-live)')].filter(el=>el.getClientRects().length);
+  if(resources.length!==1)return;
+  const resource=resources[0],book=bookName(resource),row=resource.closest('.ll-shortcut-grid');
+  if(!row||!/^buzz [1-6]$/.test(normTitle(book)))return;
+  const work=getLessonWork(root,row),pages=buzzWorkbookMatch(book,work);if(!pages)return;
+  const field=homeworkFieldForMatch(root,btn);if(!field)return;
+  // Let the original handler do its job first. Only fill if it leaves the
+  // visible homework unchanged, and recheck the selected book and classwork.
+  const before=field.value??field.textContent??'';
+  setTimeout(()=>{
+   if(!row.isConnected||normTitle(bookName(resource))!==normTitle(book)||getLessonWork(root,row)!==work)return;
+   const current=homeworkFieldForMatch(root,btn);if(!current||(current.value??current.textContent??'')!==before)return;
+   const value=buzzMergeHomework(before,pages);if(value!==before)writeHomeworkField(current,value);
+  },120);
+ },true);
+}
+
 function init(){
  const root=document.getElementById('view-lesson-log');if(!root)return;
+ installBuzzWorkbookMatch(root);
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{update(root)}catch(e){console.warn('Lesson shortcut cards:',e)}})};
  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','class','aria-selected','aria-pressed']});root.addEventListener('input',e=>{if(e.target.matches('textarea,input[type=text],[contenteditable=true]'))schedule()});root.addEventListener('change',schedule);root.addEventListener('click',()=>{schedule();setTimeout(schedule,150)});schedule();
 }
