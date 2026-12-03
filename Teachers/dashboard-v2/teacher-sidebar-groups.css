@@ -36,3 +36,12 @@
 .rail[data-grouped-nav="1"]>.rail-spacer{display:none!important}
 /* Never override a permission-hidden item, even with grid-specific notification rules. */
 .rail[data-grouped-nav="1"]>.tg-child[hidden],.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.tg-child.tg-folded{display:none!important}
+
+/* Match or exceed existing notification-grid specificity in both rail modes. */
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.nav[data-view].tg-child:is(.tg-folded,[hidden]),
+.layout:not(.sidebar-expanded) .rail[data-grouped-nav="1"]>.nav[data-view].tg-child:is(.tg-folded,[hidden]){display:none!important}
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.teacher-group-heading:has(.tg-pill:not([hidden])){display:grid;grid-template-columns:18px minmax(0,1fr) 13px;column-gap:6px;row-gap:3px}
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.teacher-group-heading:has(.tg-pill:not([hidden]))>.tg-icon{grid-column:1;grid-row:1 / 3}
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.teacher-group-heading:has(.tg-pill:not([hidden]))>.tg-label{grid-column:2;grid-row:1}
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.teacher-group-heading:has(.tg-pill:not([hidden]))>.tg-chevron{grid-column:3;grid-row:1}
+.layout.sidebar-expanded .rail[data-grouped-nav="1"]>.teacher-group-heading:has(.tg-pill:not([hidden]))>.tg-alerts{grid-column:2 / 4;grid-row:2}
