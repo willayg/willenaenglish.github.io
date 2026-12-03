@@ -163,7 +163,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
      const transcript=String(payload.transcript||'').trim();
      if(!transcript)throw Error('음성이 들리지 않았어요. 다시 시도해 주세요.');
      if(id!==run)return;
-     onTranscript?.(transcript);
+     onTranscript?.(transcript,{appealReceipt:payload.appeal_receipt||null});
      say('받아쓰기가 끝났어요. 답변을 확인해 보세요.');
     }catch(e){
      if(id===run)say(e?.name==='AbortError'?'음성 확인 시간이 초과됐어요. 다시 시도해 주세요.':String(e?.message||e));
