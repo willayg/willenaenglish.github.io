@@ -32,7 +32,7 @@ const overlap=(a,b)=>a&&b&&a[0]<=b[1]&&b[0]<=a[1];
 const fieldRange=k=>{const f=st.form;const a=Number(f?.[k+'_start']),z=Number(f?.[k+'_end']);return Number.isInteger(a)&&Number.isInteger(z)&&a>0&&z>=a?[a,z]:null};
 // Historical evidence, not a publisher-verified crosswalk. Keep conflicting ranges uncertain.
 const historyOffsets={
- 'everybody up 2':[[4,21,2],[22,23,4],[24,25,2],[28,35,4]],
+ 'everybody up 2':[[4,21,2],[28,35,4]],
  'everybody up 5':[[4,25,2],[32,35,4]],
  'everybody up 6':[[4,23,2],[28,33,4]]
 };
@@ -104,11 +104,11 @@ case 'mine':if(!leave())return;st.dirty=false;st.onlyMine=!st.onlyMine;if(st.onl
 case 'book':case 'record':if(leave()){st.book=v;st.mode='daily';reset();render()}return;
 case 'other':if(leave()){const v=prompt('Book title');if(v?.trim()){st.book=v.trim().slice(0,200);reset();render()}}return;
 case 'flag':st.form.homework_flags=st.form.homework_flags.includes(v)?st.form.homework_flags.filter(x=>x!==v):[...st.form.homework_flags,v];dirty();render();return;
-case 'step':{const [k,n]=v.split(':');const first=Number(st.form[k+'_start']||1);if(!st.form[k+'_start'])st.form[k+'_start']=first;st.form[k+'_end']=Math.max(first,Math.min(9999,Number(st.form[k+'_end']||first)+Number(n)));if(k==='wb'){st.wbEdited=true;st.wbHint=''}else if(!st.wbEdited)suggestWB(false);dirty();render();return}
+case 'step':{const [k,n]=v.split(':');const first=Number(st.form[k+'_start']||1);if(!st.form[k+'_start']){if(Number(n)<0)return;st.form[k+'_start']=first;}st.form[k+'_end']=Math.max(first,Math.min(9999,Number(st.form[k+'_end']||first)+Number(n)));if(k==='wb'){st.wbEdited=true;st.wbHint=''}else if(!st.wbEdited)suggestWB(false);dirty();render();return}
 case 'reset':if(leave()){reset();render()}return;
 case 'copy':{const r=st.dayRows.find(x=>x.id===v&&x.status==='imported');if(r&&leave()){st.form=importedDraft(r);st.wbEdited=Boolean(fieldRange('wb')||st.form.homework);st.wbHint='';dirty();st.msg='Copied from original sheet. Check before saving.';render()}return}
 case 'nextpages':st.wbEdited=false;suggestPages();dirty();render();return;
-case 'matchwb':st.wbEdited=false;suggestWB(false);dirty();render();return;
+case 'matchwb':{const map=mappedWB(fieldRange('sb'));if(map){st.wbEdited=false;suggestWB(false);dirty()}else st.wbHint='No reliable mapping for these pages — existing homework kept';render();return}
 case 'extra':{const el=root.querySelector('[data-field="homework"]');if(!el)return;st.form.homework+=(st.form.homework.trim()?'\n':'')+v;el.value=st.form.homework;dirty();refreshWarnings();el.focus();el.setSelectionRange(el.value.length,el.value.length);return}
 case 'openrow':{const r=st.rows.find(x=>x.id===v);if(r&&leave()){st.mode='daily';load(r.lesson_date,r.class_id,r.book_title||'General / event')}return}
 case 'more':if(st.busy)return;st.busy=true;try{const cid=st.cid;const rows=await rest({select:COLS,class_id:'eq.'+cid,order:'lesson_date.desc,id.desc',limit:'250',offset:String(st.rows.length)});if(cid===st.cid){st.rows.push(...rows);st.more=rows.length===250}}catch(err){st.msg=err.message;st.error=true}finally{st.busy=false;render()}return;
