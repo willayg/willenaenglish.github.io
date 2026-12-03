@@ -140,7 +140,7 @@ async function drawCreate(){
  const count=()=>{
   const n=$$('[data-chapter]:checked',form).length;
   $('#gbHwSelected',el).textContent=n+' selected';
-  const button=$('#gbHwSubmit',el),hasModes=$('[data-grammar-mode]:checked',form).length>0;
+  const button=$('#gbHwSubmit',el),hasModes=$$('[data-grammar-mode]:checked',form).length>0;
   button.textContent=n?'Assign Mission · '+n+' unit'+(n===1?'':'s')+' →':'Assign Mission →';
   button.disabled=store.loading||!selectedBook()?.playable||!n||!classSelect.value||!hasModes;
  };
@@ -215,7 +215,7 @@ async function drawCreate(){
   $$('[data-chapter]',form).forEach(input=>input.checked=event.target.checked);
   count();scheduleClassPreview();
  });
- $('[data-grammar-mode]',form).forEach(input=>input.addEventListener('change',count));
+ $$('[data-grammar-mode]',form).forEach(input=>input.addEventListener('change',count));
  form.addEventListener('submit',submit);
  populateBooks();
 }
@@ -250,7 +250,7 @@ async function submit(e){
   if(!Array.isArray(saved)||saved.length!==rows.length)throw Error('Server did not confirm every assignment; check Manage Homework before retrying.');
   window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:rows.length+' Grammar book chapter'+(rows.length===1?'':'s')+' · '+klass}}));
   store.sub='manage';await drawManage();
- }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=!f.elements.klass.value||!$('[data-chapter]:checked',f).length||!$('[data-grammar-mode]:checked',f).length}
+ }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=!f.elements.klass.value||!$$('[data-chapter]:checked',f).length||!$$('[data-grammar-mode]:checked',f).length}
 }
 async function fetchRecords(){
  await Promise.all([loadStudents(),loadBooks()]);
