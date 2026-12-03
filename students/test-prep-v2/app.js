@@ -8,7 +8,7 @@ import {createPerfDebug} from './perf-debug.js?v=1.0.0';
 import {resolveContentIds,reviewQuestionFromItem} from './content-source.js?v=20261026-multi-answer-fix';
 import {initTracking,refreshTrackingState,refreshPlanSnapshot,setTrackingContext,startSession,recordAttempt,completeSession,homeworkSet,loadHomeworkArchives,archiveHomework,trackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 import {startVocabularyLearning} from './vocab-learning.js?v=20261106-tracking-context-fix';
-import {startSentencePracticeV1,stopSentencePracticeV1} from './sentence-practice-v1.js?v=20261106-tracking-context-fix';
+import {startSentencePracticeV1,stopSentencePracticeV1,startTextMaster,stopTextMaster,textMasterAllowed} from './sentence-practice-v1.js?v=20261203-text-master-pilot';
 import {loadCardStats,invalidateCardStats,getStatsDiagnostics,formatCardMetric,formatAccuracy,reviewCounts} from './stats-client.js?v=2.16a';
 import {loadReviewQueue,refreshReviewQueue} from './targeted-review-client.js?v=1.0.0';
 import {renderMockTestPreflight,stopMockTest} from './mock-test.js?v=1.4.3';
@@ -27,12 +27,13 @@ const PRACTICES={
   communication:{label:'Communication',desc:'핵심 대화 표현',kind:'stored'},
   grammar:{label:'Grammar',desc:'핵심 문법',kind:'stored'},
   sentences:{label:'본문외우기',desc:'본문 문장 완성',kind:'sentence-v1'},
+  text_master:{label:'본문 · 대화문 Master',desc:'한국어 해석 · 영어 말하기 (테스트)',kind:'text-master'} ,
   reading:{label:'Reading',desc:'본문 이해',kind:'stored'},
   constructed_response:{label:'서술형',desc:'저장된 영작 · 교정 · 다답형',kind:'written'}
 };
 
 function scopeFor(plan){const scope=plan?.group?.scope||{},lessons=Array.isArray(scope.lessons)?scope.lessons.filter(x=>x?.lesson).map(x=>({...x,external:false})):[],external=Array.isArray(scope.external_passages)?scope.external_passages.map(x=>({...x,lesson:x?.lesson||x?.label||x?.unit_label||'',external:true})).filter(x=>x.lesson&&x.unit_id):[];if(lessons.length||external.length)return[...lessons,...external];return(plan?.units||[]).map(lesson=>({lesson,sections:plan?.practice_types||[],external:false}))}
-function sectionsFor(plan,lesson){const row=scopeFor(plan).find(x=>String(x.lesson)===String(lesson)),sections=new Set((row?.sections||[]).map(x=>String(x).toLowerCase()));if(sections.has('vocabulary'))sections.add('vocab_test');sections.add('sentences');return sections}
+function sectionsFor(plan,lesson){const row=scopeFor(plan).find(x=>String(x.lesson)===String(lesson)),sections=new Set((row?.sections||[]).map(x=>String(x).toLowerCase()));if(sections.has('vocabulary'))sections.add('vocab_test');sections.add('sentences');if(textMasterAllowed())sections.add('text_master');else sections.delete('text_master');return sections}
 function planById(id){return(trackingState().plans||[]).find(p=>String(p.id)===String(id))||null}
 function taskById(plan,id){return (plan?.tasks||[]).find(t=>String(t.id)===String(id))||null}
 function taskIsExternal(plan,task){return scopeFor(plan).some(x=>x.external&&String(x.unit_id||'')===String(task?.unit_id||''))}
@@ -224,7 +225,7 @@ async function refreshAfterPracticeExit({sessionClosed=false}={}){
   back();
 }
 
-async function startPracticeRoute(plan,lesson,practice,taskId=null){const config=PRACTICES[practice];if(!config){return replaceRoute({view:'lesson',planId:plan.id,lesson})}const task=taskId?taskById(plan,taskId):null;state.plan=plan;state.lesson=lesson;state.practice=practice;state.queue=[];state.index=0;state.score=0;state.wrongIds=[];state.checked=false;state.renderer=null;root.innerHTML='<div class="loading">문제를 불러오는 중...</div>';setBottom('');try{const ids=await resolveContentIds(plan,lesson,task?.unit_id||null);if(!practiceRouteMatches(practice,plan.id,lesson))return;state.ids=ids;setTrackingContext(plan,lesson);if(practice==='sentences'){root.innerHTML='<div id="sentencePracticeHost"></div>';const host=$('#sentencePracticeHost');await startSentencePracticeV1({host,plan,lesson,unitId:ids.unitId,onExit:refreshAfterSentencePractice});return}const frozen=task?await homeworkSet(task.id):null;const loaded=await loadPracticeContent({kind:config.kind,practice,unitId:ids.unitId,studentId:trackingState().user?.id||null,planId:plan.id,lesson,count:task?Math.max(1,Number(task.target_count)||10):20,homework:!!task,fixedQuestionIds:frozen?.initialized?frozen.question_ids:null});if(!practiceRouteMatches(practice,plan.id,lesson))return;if(loaded.mode==='workflow'&&loaded.kind==='vocab-learning'){root.innerHTML='<div id="vocabActivityHost"></div>';const host=$('#vocabActivityHost');await startVocabularyLearning({host,plan,lesson,unitId:ids.unitId,onExit:()=>refreshAfterPracticeExit({sessionClosed:true})});return}if(!loaded.rawCount){root.innerHTML=`<button class="back" id="emptyBack">← ${esc(lesson)}</button><div class="empty">이 영역에 사용할 문제가 없습니다.</div>`;$('#emptyBack').onclick=back;return}if(!loaded.pool.length){root.innerHTML=`<button class="back" id="emptyBack">← ${esc(lesson)}</button><div class="empty">선택할 수 있는 문제가 없습니다.</div>`;$('#emptyBack').onclick=back;return}state.queue=loaded.pool;
+async function startPracticeRoute(plan,lesson,practice,taskId=null){const config=PRACTICES[practice];if(!config||(practice==='text_master'&&!textMasterAllowed())){return replaceRoute({view:'lesson',planId:plan.id,lesson})}const task=taskId?taskById(plan,taskId):null;state.plan=plan;state.lesson=lesson;state.practice=practice;state.queue=[];state.index=0;state.score=0;state.wrongIds=[];state.checked=false;state.renderer=null;root.innerHTML='<div class="loading">문제를 불러오는 중...</div>';setBottom('');try{const ids=await resolveContentIds(plan,lesson,task?.unit_id||null);if(!practiceRouteMatches(practice,plan.id,lesson))return;state.ids=ids;setTrackingContext(plan,lesson);if(practice==='text_master'){root.innerHTML='<div id="sentencePracticeHost"></div>';await startTextMaster({host:$('#sentencePracticeHost'),plan,lesson,unitId:ids.unitId,onExit:back});return}if(practice==='sentences'){root.innerHTML='<div id="sentencePracticeHost"></div>';const host=$('#sentencePracticeHost');await startSentencePracticeV1({host,plan,lesson,unitId:ids.unitId,onExit:refreshAfterSentencePractice});return}const frozen=task?await homeworkSet(task.id):null;const loaded=await loadPracticeContent({kind:config.kind,practice,unitId:ids.unitId,studentId:trackingState().user?.id||null,planId:plan.id,lesson,count:task?Math.max(1,Number(task.target_count)||10):20,homework:!!task,fixedQuestionIds:frozen?.initialized?frozen.question_ids:null});if(!practiceRouteMatches(practice,plan.id,lesson))return;if(loaded.mode==='workflow'&&loaded.kind==='vocab-learning'){root.innerHTML='<div id="vocabActivityHost"></div>';const host=$('#vocabActivityHost');await startVocabularyLearning({host,plan,lesson,unitId:ids.unitId,onExit:()=>refreshAfterPracticeExit({sessionClosed:true})});return}if(!loaded.rawCount){root.innerHTML=`<button class="back" id="emptyBack">← ${esc(lesson)}</button><div class="empty">이 영역에 사용할 문제가 없습니다.</div>`;$('#emptyBack').onclick=back;return}if(!loaded.pool.length){root.innerHTML=`<button class="back" id="emptyBack">← ${esc(lesson)}</button><div class="empty">선택할 수 있는 문제가 없습니다.</div>`;$('#emptyBack').onclick=back;return}state.queue=loaded.pool;
 if(task){
  if(['sentences','vocabulary'].includes(practice))throw Error('이 숙제 유형의 고정 문제 세트는 아직 지원하지 않습니다.');
  let hw=frozen;
@@ -348,6 +349,7 @@ function renderReviewDone(plan,data,answered,correct){const s=data?.summary||{},
 function beforeRouteChange(previous,next){
   if(previous?.view==='grammar-memory'&&next?.view!=='grammar-memory')memoryModuleLoaded?.closeVerbMemory();
   if(previous?.view==='performance'&&next?.view!=='performance'){stopPerformanceLearning().catch(e=>console.warn('[test-prep-v2] performance leave close failed',e));setBottom('');return}
+  if(previous?.view==='practice'&&previous.practice==='text_master'){stopTextMaster();setBottom('');return}
   if(previous?.view==='practice'&&next?.view!=='practice'){
     try{window.speechSynthesis?.cancel?.()}catch(_){ }
     // finishPractice already closed + refreshed before moving practice -> result.
