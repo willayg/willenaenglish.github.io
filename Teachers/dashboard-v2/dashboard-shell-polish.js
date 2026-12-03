@@ -91,6 +91,24 @@ function mountUtilities(){const rail=$('.rail'),main=$('.workspace');if(!rail||!
 <a class="app-card utility-card" href="/Teachers/tools/control-room/"><span class="chip">ADMIN</span><h3>Control Room</h3><p>Teacher-side controls and checks.</p></a>
 <a class="app-card utility-card" href="/Teachers/tools/book-quiz/"><span class="chip">TOOL</span><h3>Book Quiz</h3><p>Book quiz utility.</p></a>
 </div>`;main.appendChild(view);const st=document.createElement('style');st.textContent='.utility-card{display:block;color:inherit;text-decoration:none;cursor:pointer}.utility-card:hover{transform:translateY(-1px)}';document.head.appendChild(st);const openView=()=>{$$('.view').forEach(x=>x.classList.toggle('active',x===view));$$('[data-view]').forEach(x=>x.classList.toggle('active',x===btn))};btn.onclick=()=>utilitiesUnlocked()?openView():showUtilitiesGate(openView);refreshRailIcons();normalizeNavOrder()}
-function boot(){mountRailToggle();mountUtilities();refreshRailIcons();normalizeNavOrder();const rail=$('.rail'),mobile=$('.mobile-tabs');if(rail)new MutationObserver(()=>{refreshRailIcons();normalizeNavOrder()}).observe(rail,{childList:true,subtree:true});if(mobile)new MutationObserver(normalizeNavOrder).observe(mobile,{childList:true,subtree:true})}
+
+function compactTeacherRail(){
+ const rail=$('.rail');if(!rail)return;
+ const main=new Set(['students','classes','lesson-log','leaderboard','naesin-v2','assignments','apps','staff-calendar']);
+ const toggle=$('#teacherRailMore',rail);
+ if(!toggle){
+  const b=document.createElement('button');b.type='button';b.id='teacherRailMore';b.className='nav teacher-rail-more';b.title='More tools';b.setAttribute('aria-expanded','false');
+  b.innerHTML='<span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span><span>More tools</span>';
+  b.onclick=()=>{const expanded=rail.classList.toggle('teacher-rail-more-open');b.setAttribute('aria-expanded',String(expanded));b.lastElementChild.textContent=expanded?'Fewer tools':'More tools';};
+  rail.appendChild(b);
+ }
+ for(const button of rail.querySelectorAll(':scope > .nav[data-view]')){
+  const secondary=!main.has(button.dataset.view);
+  if(button.classList.contains('teacher-rail-secondary')!==secondary)button.classList.toggle('teacher-rail-secondary',secondary);
+ }
+ rail.classList.add('teacher-rail-compact');
+}
+
+function boot(){mountRailToggle();mountUtilities();refreshRailIcons();normalizeNavOrder();compactTeacherRail();const rail=$('.rail'),mobile=$('.mobile-tabs');if(rail)new MutationObserver(()=>{refreshRailIcons();normalizeNavOrder();compactTeacherRail()}).observe(rail,{childList:true,subtree:true});if(mobile)new MutationObserver(normalizeNavOrder).observe(mobile,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();

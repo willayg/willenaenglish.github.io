@@ -13,3 +13,38 @@
 #lessonLogRoot .ll-teacher{display:flex;gap:12px;align-items:end;flex-wrap:wrap}#lessonLogRoot .ll-teacher label{max-width:270px;flex:1;min-width:160px}#lessonLogRoot .ll-teacher small{padding:9px 0}#lessonLogRoot .ll-work{display:grid;grid-template-columns:1fr 1fr;gap:20px}#lessonLogRoot .ll-work>div{min-width:0}#lessonLogRoot .ll-pages{display:flex;gap:6px;align-items:center;margin-bottom:11px}#lessonLogRoot .ll-pages input{width:62px;padding:8px 5px;text-align:center;font-size:18px;font-weight:650;appearance:textfield}#lessonLogRoot .ll-pages input::-webkit-inner-spin-button{appearance:none}#lessonLogRoot .ll-pages strong{color:var(--ll-muted);font-size:12px;width:25px}#lessonLogRoot .ll-work .ll-chips{margin-top:10px}
 #lessonLogRoot .ll-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fbfdfd;padding:15px 20px}#lessonLogRoot .ll-message{flex:1;font-size:12px;color:#25805c;min-width:80px}#lessonLogRoot .ll-message.error{color:#b73b3b}#lessonLogRoot .ll-empty{padding:25px;color:var(--ll-muted)}#lessonLogRoot .ll-empty .ll-btn{margin:8px}#lessonLogRoot .ll-table-wrap{overflow:auto}#lessonLogRoot table{border-collapse:collapse;width:100%;font-size:12px}#lessonLogRoot th,#lessonLogRoot td{border-bottom:1px solid #e6edef;padding:12px;text-align:left;vertical-align:top;min-width:90px;overflow-wrap:anywhere}#lessonLogRoot th{background:#f5f8f9;color:var(--ll-muted);white-space:nowrap}#lessonLogRoot .ll-progress{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;padding:18px}#lessonLogRoot .ll-progress article{border:1px solid var(--ll-border);border-radius:9px;padding:15px}#lessonLogRoot .ll-big{display:block;font-size:23px;line-height:1.35;margin:6px 0;overflow-wrap:anywhere}#lessonLogRoot .ll-progress p{font-size:12px;color:var(--ll-muted)}#lessonLogRoot .ll-day-note{font-size:12px;color:var(--ll-muted);margin:0 0 12px}
 @media(max-width:1100px){#lessonLogRoot .ll-work{grid-template-columns:1fr}}@media(max-width:720px){#lessonLogRoot .ll-grid{grid-template-columns:1fr}#lessonLogRoot .ll-classes{display:flex;overflow:auto}#lessonLogRoot .ll-class{min-width:max-content;width:auto;border-bottom:0}#lessonLogRoot .ll-class.active{box-shadow:inset 0 -3px var(--ll-accent)}#lessonLogRoot .ll-legend{display:none}#lessonLogRoot .ll-section,#lessonLogRoot .ll-panel-head,#lessonLogRoot .ll-footer{padding:13px}#lessonLogRoot .ll-top h1{font-size:22px}}
+/* Compact daily editor: history and today's editable fields side by side. */
+#lessonLogRoot .ll-top{padding:0 0 9px;gap:10px;border-bottom:1px solid var(--ll-border);margin-bottom:10px;justify-content:space-between}
+#lessonLogRoot .ll-top .ll-tabs{border:0;margin:0;gap:8px;flex:1;justify-content:flex-end}
+#lessonLogRoot .ll-top .ll-tabs .ll-btn{padding:9px 7px}
+#lessonLogRoot .ll-top .ll-tabs .refresh{margin-left:0}
+#lessonLogRoot .ll-panel-head{padding:10px 14px}
+#lessonLogRoot .ll-panel-head h2{font-size:20px}
+#lessonLogRoot .ll-bookbar{padding:9px 14px}
+#lessonLogRoot .ll-linebar{margin-bottom:9px}
+#lessonLogRoot .ll-grid{grid-template-columns:minmax(140px,180px) minmax(0,1fr);gap:10px}
+#lessonLogRoot .ll-class{padding:10px}
+#lessonLogRoot .ll-editor-grid{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(300px,1.28fr);align-items:start}
+#lessonLogRoot .ll-reference-col{padding:12px;border-right:1px solid var(--ll-border);min-width:0;align-self:stretch;background:#fbfdfd}
+#lessonLogRoot .ll-reference{padding:9px 10px;margin:8px 0;line-height:1.45;font-size:12px}
+#lessonLogRoot .ll-today-col{min-width:0;padding:11px 14px}
+#lessonLogRoot .ll-today-heading,#lessonLogRoot .ll-inline-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#lessonLogRoot .ll-today-heading h3,#lessonLogRoot .ll-inline-heading h3{margin:0}
+#lessonLogRoot .ll-teacher-inline{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ll-muted)}
+#lessonLogRoot .ll-teacher-inline input{max-width:150px;padding:6px 8px}
+#lessonLogRoot .ll-edit-section{padding-top:9px;margin-top:9px;border-top:1px solid #e7eef0}
+#lessonLogRoot .ll-edit-section h3{margin-bottom:6px}
+#lessonLogRoot .ll-edit-section .ll-inline-heading h3{margin:0}
+#lessonLogRoot .ll-pages{margin:6px 0;gap:5px}
+#lessonLogRoot .ll-pages input{width:55px;padding:5px 4px;font-size:17px}
+#lessonLogRoot textarea{padding:7px 9px;min-height:34px}
+#lessonLogRoot .ll-extra-actions{margin:6px 0}
+#lessonLogRoot .ll-extra-actions .ll-btn,#lessonLogRoot .ll-home-flags .ll-btn{padding:5px 8px;font-size:11px}
+#lessonLogRoot .ll-home-flags{margin-top:7px}
+#lessonLogRoot .ll-wb-hint{min-height:0;color:#657a83;margin:3px 0}
+#lessonLogRoot .ll-warnings{font-size:11px;color:#946314;background:#fff7e7;border-left:3px solid #d2a24e;border-radius:4px;padding:7px 9px;margin-top:7px;line-height:1.45}
+#lessonLogRoot .ll-warnings[hidden]{display:none}
+#lessonLogRoot .ll-resource-link{font-size:11px;margin-top:10px}#lessonLogRoot .ll-resource-link a{color:var(--ll-accent)}
+#lessonLogRoot .ll-footer{padding:9px 14px;position:sticky;bottom:0;border-top:1px solid var(--ll-border);z-index:1}
+@media(max-width:1000px){#lessonLogRoot .ll-editor-grid{grid-template-columns:1fr}#lessonLogRoot .ll-reference-col{border-right:0;border-bottom:1px solid var(--ll-border)}}
+@media(max-width:720px){#lessonLogRoot .ll-grid{grid-template-columns:1fr}#lessonLogRoot .ll-top .ll-tabs{justify-content:flex-start}}
