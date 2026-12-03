@@ -35,10 +35,10 @@
 .gf-hw-group-actions{display:flex;justify-content:flex-end;margin-top:12px}
 @media(max-width:640px){.gf-hw-form-grid{grid-template-columns:1fr}.gf-hw-student{grid-template-columns:1fr auto}.gf-hw-student>span:nth-child(2){display:none}}
 
-/* Keep assignment controls visible while teachers scroll a long grammar catalog. */
+/* Assignment controls remain in the normal form flow. */
 #uaGrammarHomework .gf-hw-form{min-width:0}
 #uaGrammarHomework .gf-hw-footer{
- position:sticky;top:80px;z-index:15;display:flex;align-items:center;
+ position:static;display:flex;align-items:center;
  gap:12px;flex-wrap:wrap;min-width:0;padding:13px 16px;
  border:1.5px solid #b4dee6;border-radius:15px;background:rgba(255,255,255,.98);
  box-shadow:0 5px 18px rgba(34,64,81,.12);
@@ -50,14 +50,13 @@
 #uaGrammarHomework .gf-hw-footer [hidden]{display:none!important}
 #uaGrammarHomework .gf-hw-modules{min-height:0;max-height:min(56vh,590px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 @media(max-width:640px){
- #uaGrammarHomework .gf-hw-footer{top:70px;padding:10px;gap:9px}
+ #uaGrammarHomework .gf-hw-footer{padding:10px;gap:9px}
  #uaGrammarHomework .gf-hw-footer #gfHwSubmit{flex:1;min-width:0}
  #uaGrammarHomework .gf-hw-footer #gfHwMessage{min-width:100%;flex-basis:100%}
  #uaGrammarHomework .gf-hw-modules{max-height:58vh}
 }
 
-/* Dashboard .panel normally clips overflow; allow this workspace's sticky controls to follow the page scroll. */
-#view-assignments #universalAssignments{overflow:visible}
+
 
 /* Grammar Genius student-first homework tracking */
 .gf-hw-toolbar{flex-wrap:wrap;gap:10px}
@@ -148,13 +147,12 @@
 #uaGrammarHomework .grammar-assignment-form input[type=checkbox]{accent-color:#168e98;flex:none}
 #uaGrammarHomework .grammar-assignment-form .grammar-assignment-note{font-size:12px;color:#657984;margin:0}
 #uaGrammarHomework .grammar-assignment-form .gf-hw-pre-assignment:has(>div:empty){display:none}
-#uaGrammarHomework .grammar-assignment-form .gf-hw-footer{position:sticky;top:auto;bottom:12px}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-footer{position:static;box-shadow:none}
 #uaGrammarHomework .grammar-assignment-form .gf-hw-footer button[type=submit]{min-width:190px;min-height:44px}
 #uaGrammarHomework .grammar-assignment-form .gf-hw-footer [role=status]{flex:1;min-width:0;font-size:12px;color:#3b6874}
 #uaGrammarHomework .grammar-assignment-form .gf-hw-footer .gf-hw-error{color:#bb3c54}
 @media(max-width:640px){
  #uaGrammarHomework .grammar-assignment-form{padding:14px;gap:13px}
  #uaGrammarHomework .grammar-assignment-form .gf-hw-form-grid,#uaGrammarHomework .grammar-assignment-form .gf-hw-levels{grid-template-columns:1fr}
- #uaGrammarHomework .grammar-assignment-form .gf-hw-footer{bottom:8px}
  #uaGrammarHomework .grammar-assignment-form .gf-hw-footer button[type=submit]{min-width:0;flex:1}
 }
