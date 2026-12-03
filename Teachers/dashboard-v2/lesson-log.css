@@ -86,3 +86,11 @@ dialog.ll-homework-display:fullscreen{width:100%;height:100%;background:#fff}
 .ll-hw-display-main h1{font-size:clamp(28px,5vw,64px);color:#247b86;margin:0;line-height:1.2;font-weight:700}
 .ll-hw-display-content{font-size:clamp(30px,6.5vw,88px);line-height:1.4;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;width:100%;text-align:center}
 .ll-hw-long .ll-hw-display-content{font-size:clamp(22px,3.7vw,52px)}
+
+/* Live teaching time — compact inline control, no dashboard sidebar changes. */
+#lessonLogRoot .ll-date{flex-wrap:wrap;min-width:0}
+#lessonLogRoot .ll-live{display:flex;align-items:center;gap:7px;padding:0 5px;flex-wrap:wrap;min-width:0}
+#lessonLogRoot .ll-live-clock{font-size:15px;font-variant-numeric:tabular-nums;color:var(--ll-accent)}
+#lessonLogRoot .ll-live-label{font-size:11px;color:var(--ll-muted);line-height:1.35}
+#lessonLogRoot .ll-live-label[data-state="current"]{color:var(--ll-accent);font-weight:600}
+#lessonLogRoot .ll-class.ll-teaching-now strong::after{content:' · Now';color:var(--ll-accent);font-size:10px;font-weight:600}
