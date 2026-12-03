@@ -1,0 +1,16 @@
+/* Standalone student mic uses the same FTG glyph, state attributes and countdown ring. */
+.shared-speech-mic-standalone{position:relative;display:grid;place-items:center;justify-self:center;margin:12px auto;width:clamp(130px,29vw,175px);aspect-ratio:1;border-radius:50%;border:8px solid #ed6cad;outline:6px solid #62ced8;background:#fff;color:#d52d90;cursor:pointer;overflow:visible;padding:0;box-sizing:border-box;transition:border-color .2s,outline-color .2s}
+.shared-speech-mic-standalone .ft-circle-glow{position:absolute;inset:15px;border-radius:50%;pointer-events:none}
+.shared-speech-mic-standalone .ft-circle-mic{display:grid;place-items:center;grid-area:1/1;position:relative;z-index:1}
+.shared-speech-mic-standalone .ft-circle-mic svg{width:54%;height:auto;max-width:72px}
+.shared-speech-mic-standalone .ft-record-countdown{display:none;position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);transform:rotate(-90deg);overflow:visible;pointer-events:none}
+.shared-speech-mic-standalone .ft-record-countdown-track{fill:none;stroke:#ed6cad;stroke-width:9;stroke-dasharray:100;stroke-dashoffset:var(--ft-record-offset,0);stroke-linecap:butt}
+.shared-speech-mic-standalone[data-ai-recording="true"]{border-color:transparent;outline-color:transparent;color:#16834d;background:#f1fff6}
+.shared-speech-mic-standalone[data-ai-recording="true"] .ft-record-countdown{display:block}
+.shared-speech-mic-standalone[data-ai-recording="true"] .ft-record-countdown-track{stroke:#48bc7a}
+.shared-speech-mic-standalone[data-transcribing="true"]{border-color:#ed6cad;outline-color:#f2c1dd;color:#d52d90;cursor:wait;opacity:.7}
+.shared-speech-mic-standalone[data-transcribing="true"] .ft-circle-mic{animation:shared-mic-thinking 1s ease-in-out infinite alternate}
+.shared-speech-mic-standalone:disabled:not([data-transcribing="true"]){opacity:.55;cursor:default}
+.shared-speech-mic-standalone:focus-visible{outline:5px solid #19777e;outline-offset:4px}
+@keyframes shared-mic-thinking{from{opacity:.4;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){.shared-speech-mic-standalone,.shared-speech-mic-standalone .ft-circle-mic{animation:none;transition:none}}

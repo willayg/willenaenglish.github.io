@@ -1,12 +1,21 @@
-// Free Talking alpha: explicit 30-second recording, no browser STT or live transcript.
+// Shared Free Talking / Text Master recorder: continuous audio, configurable silence, optional visual-only live dictation.
 // Cancel increments the run ID; stale async results are never added to a later question.
-export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onState,onProgress,onQuiet}){
- const maxMs=30000;
- const silenceMs=3000;
- const startGraceMs=6500;
+export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onState,onProgress,onQuiet,silenceMs=3000,maxMs=30000,startGraceMs=6500,language='en',onInterimTranscript}){
  let run=0,stream=null,recorder=null,stopTimer=null,request=null,starting=false,recording=false,processing=false;
  let audioContext=null,audioSource=null,analyser=null,voiceTimer=null,progressTimer=null;
- let preparing=null;
+ let preparing=null,preview=null,previewTimer=null,previewCommitted='',previewLatest='';
+ function stopPreview(){clearTimeout(previewTimer);previewTimer=null;const r=preview;preview=null;if(r){r.onresult=null;r.onend=null;r.onerror=null;try{r.abort()}catch{}}}
+ function beginPreview(id){
+  if(!onInterimTranscript||id!==run||!recording)return;
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return;
+  try{const r=new Speech();preview=r;r.lang=language==='ko'?'ko-KR':'en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;let fatal=false,final='';
+   const valid=()=>preview===r&&id===run&&recording;
+   r.onresult=e=>{if(!valid())return;const parts=Array.from(e.results);final=parts.filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();previewLatest=parts.map(x=>x[0]?.transcript||'').join(' ').trim();onInterimTranscript([previewCommitted,previewLatest].filter(Boolean).join(' '))};
+   r.onerror=e=>{if(!valid())return;if(e.error!=='no-speech')fatal=true};
+   r.onend=()=>{if(!valid())return;preview=null;previewCommitted=[previewCommitted,final||previewLatest].filter(Boolean).join(' ');previewLatest='';if(!fatal)previewTimer=setTimeout(()=>beginPreview(id),150)};
+   r.start();
+  }catch{stopPreview()}
+ }
  const say=message=>onStatus?.(message);
  const status=()=>onState?.({recording,processing:starting||processing});
  const clearTimer=()=>{if(stopTimer!==null){clearTimeout(stopTimer);stopTimer=null}if(progressTimer!==null){clearInterval(progressTimer);progressTimer=null}};
@@ -47,7 +56,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
     }else aboveCount=0;
     const now=performance.now();
     if(heardSpeech&&now-lastSpeechAt>=silenceMs){
-     say('3초 동안 말소리가 없어 녹음을 마쳤어요. AI가 확인할게요.');
+     say((silenceMs/1000)+'초 동안 말소리가 없어 녹음을 마쳤어요. AI가 확인할게요.');
      stop();
     }else if(!heardSpeech&&now-startedAt>=startGraceMs){
      // Do not upload empty microphone recordings.
@@ -67,7 +76,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
   ++run;preparing=null;stopVoiceMonitor();release();return true;
  }
  function cancel(){
-  ++run;clearTimer();stopVoiceMonitor();request?.abort();request=null;
+  ++run;clearTimer();stopVoiceMonitor();stopPreview();request?.abort();request=null;
   preparing=null;
   try{if(recorder?.state==='recording')recorder.stop()}catch{}
   recorder=null;starting=false;recording=false;processing=false;release();onProgress?.(0);status();
@@ -120,7 +129,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
    recorder.onerror=()=>{if(id!==run)return;cancel();say('녹음 중 문제가 발생했어요. 다시 시도해 주세요.')};
    recorder.onstop=async()=>{
     if(id!==run)return;
-    clearTimer();stopVoiceMonitor();recording=false;processing=true;release();status();
+    clearTimer();stopVoiceMonitor();stopPreview();recording=false;processing=true;release();status();
     const audio=new Blob(chunks,{type:mime});
     if(audio.size<600){processing=false;status();say('목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?');onQuiet?.();return}
     say('AI가 전체 답변을 받아쓰고 있어요…');
@@ -130,7 +139,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
     try{
      const data=new FormData();
      data.append('session_id',sessionId);data.append('question_id',questionId);
-     data.append('purpose',purpose);
+     data.append('purpose',purpose);if(purpose==='text-master')data.append('language',language);
      data.append('audio',audio,'answer.'+(mime.includes('mp4')?'mp4':mime.includes('ogg')?'ogg':'webm'));
      const send=async token=>fetch('/api/free-talking-transcribe',{
       method:'POST',credentials:'include',
@@ -147,7 +156,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
       throw Error(payload?.error||'AI 음성 인식에 실패했어요.');
      }
      const transcript=String(payload.transcript||'').trim();
-     if(!transcript)throw Error('영어가 들리지 않았어요. 다시 시도해 주세요.');
+     if(!transcript)throw Error('음성이 들리지 않았어요. 다시 시도해 주세요.');
      if(id!==run)return;
      onTranscript?.(transcript);
      say('받아쓰기가 끝났어요. 답변을 확인해 보세요.');
@@ -160,17 +169,17 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
    };
    recorder.start(250);
    starting=false;recording=true;processing=false;status();
-   say('녹음 중 · 천천히 말하세요. 끝나면 원을 다시 누르세요. (최대 30초)');
+   say('녹음 중 · 천천히 말하세요. 끝나면 원을 다시 누르세요. (최대 '+Math.round(maxMs/1000)+'초)');
    const recordStartedAt=performance.now();
    onProgress?.(0);
    progressTimer=setInterval(()=>onProgress?.(Math.min(1,(performance.now()-recordStartedAt)/maxMs)),100);
    stopTimer=setTimeout(()=>stop(),maxMs);
-   monitorVoice(id);
+   monitorVoice(id);previewCommitted='';previewLatest='';beginPreview(id);
   }catch(e){if(id===run){cancel();say(String(e?.message||'녹음을 시작하지 못했어요.'))}}
  }
  function stop(){
   if(!recording||!recorder)return;
-  clearTimer();stopVoiceMonitor();
+  clearTimer();stopVoiceMonitor();stopPreview();
   recording=false;processing=true;status();
   try{recorder.stop()}catch{cancel();say('녹음을 완료하지 못했어요. 다시 시도해 주세요.')}
  }

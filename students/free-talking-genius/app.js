@@ -10,7 +10,8 @@ import {playStudentSfx,preloadStudentSfx} from '/students/shared/student-sfx.js?
 import {capturePointOrigin,showPointAward} from '/students/components/student-point-feedback.js';
 import {geniusSessionContext} from '/students/components/genius-session-context.js?v=20261104-a';
 import {createFreeTalkingVoice} from './question-voice.js?v=20261114-clone-transparent3';
-import {createFreeTalkingRecorder} from './ai-recording.js?v=20261107-media-route8';
+import {createFreeTalkingRecorder} from './ai-recording.js?v=20261203-shared-mic';
+import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261203-shared';
 import {createFreeTalkingRetryVoice} from './retry-voice.js?v=20261114-clone-transparent3';
 import {createFreeTalkingCharacters} from './character-actor.js?v=20261115-modular-p2-2';
 import {DUSK_UNLOCK_POINTS} from './dusk-character.js?v=20261114-no-legacy-card1';
@@ -29,6 +30,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const state={skippedIds:new Set(),student:null,profile:null,books:[],bookId:null,missionAssignments:[],missionError:'',questions:[],unitTitles:new Map(),unit:1,mode:null,sessions:[],attempts:[],session:null,renderer:null,
  current:null,cursor:0,feedback:null,loading:false,finishing:false,identity:null,awards:new Set(),hints:new Map(),hintTexts:new Map(),phase:'ready',repeatStep:false,repeatMode:null,repeatTranscript:null,repeatChecking:false,seenChallenges:new Set()};
 const groups=()=>state.questions.filter(x=>x.book_id===state.bookId&&Number(x.unit_number)===state.unit).sort((a,b)=>a.question_number-b.question_number);
+mountSharedSpeechMic($('ftTurnCircle'));
 const questionVoice=createFreeTalkingVoice({host:$('ftWilliVoice'),getToken:token});
 const characters=createFreeTalkingCharacters({circle:$('ftTurnCircle'),session:$('ftSession'),voiceHost:$('ftWilliVoice'),choices:{ftChooseLili:'bunny-v3',ftChoosePigfish:'pigfish',ftChooseWilly:'willy',ftChooseDusk:'dusk'}});
 const guide=createFreeTalkingGuide();
@@ -55,7 +57,7 @@ const aiRecorder=createFreeTalkingRecorder({
  onStatus:message=>{$('ftRecordStatus').textContent=message},
  onQuiet:encourageQuietSpeech,
  onProgress:progress=>{
-  $('ftTurnCircle').style.setProperty('--ft-record-offset',String(Math.max(0,Math.min(100,progress*100))));
+  setSpeechMicProgress($('ftTurnCircle'),progress);
  },
  onTranscript:text=>{
   if(visibleScreen!=='ftSession')return;
@@ -92,9 +94,7 @@ const aiRecorder=createFreeTalkingRecorder({
    newIdea.classList.toggle('is-recording',recording&&state.repeatMode==='new');
    newIdea.textContent=recording&&state.repeatMode==='new'?'녹음 끝내기':'새 아이디어';
   }
-  $('ftTurnCircle').dataset.listening=recording?'true':'false';
-  $('ftTurnCircle').dataset.aiRecording=recording?'true':'false';
-  $('ftTurnCircle').dataset.transcribing=processing?'true':'false';
+  setSpeechMicState($('ftTurnCircle'),{recording,processing});
   $('ftSubmit').disabled=state.loading||recording||processing||!validAnswer();
  }
 });

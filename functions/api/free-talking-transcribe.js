@@ -2,6 +2,9 @@
 // Student JWT + active session and question ownership are checked before any paid AI call.
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+const PILOT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';
+const CONTENT_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+let pilotWindow=0,pilotCount=0;
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function db(path,token){
@@ -29,7 +32,11 @@ export async function onRequestPost({request,env}){
   const questionId=String(data.get('question_id')||'');
   const purpose=String(data.get('purpose')||'answer');
   const file=data.get('audio');
-  if(!UUID.test(sessionId)||!UUID.test(questionId)||!file||typeof file.arrayBuffer!=='function')
+  const pilot=purpose==='text-master';
+  if(pilot&&auth.id!==PILOT)return reply(403,{success:false,error:'Pilot access only'});
+  const language=pilot?String(data.get('language')||''):'en';
+  if(pilot&&!['en','ko'].includes(language))return reply(400,{success:false,error:'Invalid language'});
+  if(!UUID.test(sessionId)||!(pilot?CONTENT_ID:UUID).test(questionId)||!file||typeof file.arrayBuffer!=='function')
    return reply(400,{success:false,error:'Missing recording information'});
   if(file.size<600)return reply(422,{success:false,error_code:'QUIET_AUDIO',error:'목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?'});
   if(file.size>5_000_000)return reply(413,{success:false,error:'녹음 파일 크기가 너무 커요.'});
@@ -37,6 +44,12 @@ export async function onRequestPost({request,env}){
   const extensions={'audio/webm':'webm','audio/mp4':'mp4','audio/ogg':'ogg','audio/mpeg':'mp3','audio/wav':'wav'};
   const extension=extensions[mime];
   if(!extension)return reply(415,{success:false,error:'지원하지 않는 녹음 형식이에요.'});
+  if(pilot){
+   const now=Date.now();if(now-pilotWindow>=3600000){pilotWindow=now;pilotCount=0}if(pilotCount>=240)return reply(429,{success:false,error:'Pilot recording limit reached'});pilotCount++;
+   const content='https://gxwfsqxyuufqtitspfqg.supabase.co',key=['sb_publishable_','G-FYhFDL4OGdL892gY1Zg_','epdbEeqO'].join('');
+   const check=await fetch(content+'/rest/v1/test_prep_sentence_items_v2?select=canonical_id&unit_id=eq.'+encodeURIComponent(sessionId)+'&canonical_id=eq.'+encodeURIComponent(questionId)+'&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(9000)});
+   if(!check.ok||!(await check.json())?.length)return reply(400,{success:false,error:'Unknown textbook sentence'});
+  }else{
   const session=await db('free_talking_sessions?select=id,student_id,mode,status&student_id=eq.'+auth.id+'&id=eq.'+sessionId+'&limit=1',auth.token);
   if(!session.ok)return reply(503,{success:false,error:'Could not verify recording session'});
   if(session.value?.[0]?.status!=='in_progress'||(session.value[0].mode!=='speaking'&&purpose!=='rehearse'))
@@ -58,12 +71,13 @@ export async function onRequestPost({request,env}){
   const q=qr.ok?(await qr.json())?.[0]:null;
   if(!q||q.book_id!==active.value[0].book_id||q.unit_id!==active.value[0].unit_id)
    return reply(400,{success:false,error:'Question does not belong to this round'});
+  }
   const key=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
   if(!key)return reply(503,{success:false,error:'AI transcription unavailable'});
   const upstream=new FormData();
   upstream.append('file',file,'answer.'+extension);
   upstream.append('model','gpt-4o-mini-transcribe');
-  upstream.append('language','en');
+  upstream.append('language',language);
   // Only language=en: long context prompts can be echoed as transcripts
   // for quiet audio, exposing instructions to a student's answer UI.
   upstream.append('response_format','json');
@@ -90,10 +104,11 @@ export async function onRequestPost({request,env}){
   const hangul=(transcript.match(/[\uAC00-\uD7A3]/g)||[]).length;
   const letters=(transcript.match(/[a-z]/gi)||[]).length;
   const han=(transcript.match(/\p{Script=Han}/gu)||[]).length;
-  if(han>=2&&han>=letters/3){
+  if(language==='ko'&&hangul===0)return reply(422,{success:false,error_code:'WRONG_LANGUAGE',error:'한국어로 다시 말해 주세요.'});
+  if(language==='en'&&han>=2&&han>=letters/3){
    return reply(422,{success:false,error_code:'WRONG_LANGUAGE',error:'영어로 잘 인식되지 않았어요. 영어로 다시 말해 주세요.'});
   }
-  if(hangul>0&&hangul>=letters/3){
+  if(language==='en'&&hangul>0&&hangul>=letters/3){
    return reply(422,{success:false,error:'영어 답변으로 인식되지 않았어요. 영어로 다시 녹음해 주세요.'});
   }
   return reply(200,{success:true,transcript});
