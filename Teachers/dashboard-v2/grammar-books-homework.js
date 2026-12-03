@@ -117,19 +117,19 @@ async function drawCreate(){
  const classes=store.classNames||[];
  const options=classes.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
  // Match Writing Genius: class → assigned textbooks → "Other book" → content.
- el.innerHTML='<form id="gbHwForm" class="ua-feature ua-genius-assign gb-form">'+
+ el.innerHTML='<form id="gbHwForm" class="ua-feature ua-genius-assign gf-hw-form grammar-assignment-form gb-form">'+
  '<h3>Assign Grammar Genius mission</h3>'+
  '<label>Class <select class="control" name="klass" required><option value="">Choose class</option>'+options+'</select></label>'+
  '<label>Textbook <select class="control" name="book" required><option value="">Choose class first</option></select></label>'+
  '<p class="ua-note" id="gbHwBookStatus" role="status">Choose a class to see its textbooks.</p>'+
  '<div id="gbHwBookContent" hidden>'+
- '<div class="gf-hw-picker-top"><strong id="gbHwBookTitle">Units</strong><span id="gbHwSelected">0 selected</span></div>'+
+ '<div class="gf-hw-picker-top"><strong id="gbHwBookTitle">Units</strong><span id="gbHwSelected" aria-live="polite">0 selected</span></div>'+
  '<div class="gb-select-head"><strong>Units</strong><label><input type="checkbox" id="gbSelectAll"> All</label></div>'+
  '<div class="gb-chapter-list" id="gbHwUnitList"></div>'+
- '<strong>Activities</strong><div class="gb-mode-row">'+MODES.map(([id,title])=>'<label><input type="checkbox" data-grammar-mode="'+id+'" checked> '+esc(title)+'</label>').join('')+'</div></div>'+
+ '<strong class="grammar-assignment-label">Activities</strong><div class="gb-mode-row">'+MODES.map(([id,title])=>'<label><input type="checkbox" data-grammar-mode="'+id+'" checked> '+esc(title)+'</label>').join('')+'</div></div>'+
  '<div class="gf-hw-form-grid"><label>Available from<input class="control" type="date" name="start" required></label>'+
  '<label>Due date<input class="control" type="date" name="due" required></label></div>'+
- '<div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
+ '<p class="grammar-assignment-note">New mission · counts only new assignment work.</p><div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
  '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Assign Mission →</button>'+
  '<span id="gbHwNotice" role="status"></span></div></form>';
  const form=$('#gbHwForm',el),bookSelect=form.elements.book,classSelect=form.elements.klass;
@@ -140,7 +140,9 @@ async function drawCreate(){
  const count=()=>{
   const n=$$('[data-chapter]:checked',form).length;
   $('#gbHwSelected',el).textContent=n+' selected';
-  $('#gbHwSubmit',el).disabled=!selectedBook()?.playable||!n||!classSelect.value;
+  const button=$('#gbHwSubmit',el),hasModes=$('[data-grammar-mode]:checked',form).length>0;
+  button.textContent=n?'Assign Mission · '+n+' unit'+(n===1?'':'s')+' →':'Assign Mission →';
+  button.disabled=store.loading||!selectedBook()?.playable||!n||!classSelect.value||!hasModes;
  };
  const bindChapters=()=>$$('[data-chapter]',form).forEach(input=>input.addEventListener('change',()=>{count();scheduleClassPreview()}));
  let previewStamp=0,previewTimer=null;
@@ -213,6 +215,7 @@ async function drawCreate(){
   $$('[data-chapter]',form).forEach(input=>input.checked=event.target.checked);
   count();scheduleClassPreview();
  });
+ $('[data-grammar-mode]',form).forEach(input=>input.addEventListener('change',count));
  form.addEventListener('submit',submit);
  populateBooks();
 }
@@ -247,7 +250,7 @@ async function submit(e){
   if(!Array.isArray(saved)||saved.length!==rows.length)throw Error('Server did not confirm every assignment; check Manage Homework before retrying.');
   window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:rows.length+' Grammar book chapter'+(rows.length===1?'':'s')+' · '+klass}}));
   store.sub='manage';await drawManage();
- }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=false}
+ }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=!f.elements.klass.value||!$('[data-chapter]:checked',f).length||!$('[data-grammar-mode]:checked',f).length}
 }
 async function fetchRecords(){
  await Promise.all([loadStudents(),loadBooks()]);
