@@ -32,10 +32,15 @@ export async function onRequestPost({request,env}){
   const questionId=String(data.get('question_id')||'');
   const purpose=String(data.get('purpose')||'answer');
   const file=data.get('audio');
-  const pilot=purpose==='text-master';
+  const pilot=purpose==='text-master'||purpose==='text-master-ko'||purpose==='text-master-en';
   if(pilot&&auth.id!==PILOT)return reply(403,{success:false,error:'Pilot access only'});
-  const language=pilot?String(data.get('language')||''):'en';
-  if(pilot&&!['en','ko'].includes(language))return reply(400,{success:false,error:'Invalid language'});
+  const normalizeLanguage=value=>{const lang=String(value||'').trim().toLowerCase().replace(/_/g,'-');if(lang==='ko'||lang==='ko-kr')return 'ko';if(lang==='en'||lang==='en-us'||lang==='en-gb')return 'en';return ''};
+  const purposeLanguage=purpose==='text-master-ko'?'ko':purpose==='text-master-en'?'en':'';
+  const formLanguage=normalizeLanguage(data.get('language'));
+  const queryLanguage=normalizeLanguage(new URL(request.url).searchParams.get('language'));
+  const language=pilot?(purposeLanguage||formLanguage||queryLanguage):'en';
+  if(pilot&&!language)return reply(400,{success:false,error:'음성 언어 설정을 찾을 수 없어요. 앱을 새로고침해 주세요.',error_code:'LANGUAGE_REQUIRED'});
+  if(pilot&&[purposeLanguage,formLanguage,queryLanguage].some(v=>v&&v!==language))return reply(400,{success:false,error:'음성 언어 설정이 일치하지 않아요. 앱을 새로고침해 주세요.',error_code:'LANGUAGE_MISMATCH'});
   if(!UUID.test(sessionId)||!(pilot?CONTENT_ID:UUID).test(questionId)||!file||typeof file.arrayBuffer!=='function')
    return reply(400,{success:false,error:'Missing recording information'});
   if(file.size<600)return reply(422,{success:false,error_code:'QUIET_AUDIO',error:'목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?'});
@@ -46,7 +51,7 @@ export async function onRequestPost({request,env}){
   if(!extension)return reply(415,{success:false,error:'지원하지 않는 녹음 형식이에요.'});
   if(pilot){
    const now=Date.now();if(now-pilotWindow>=3600000){pilotWindow=now;pilotCount=0}if(pilotCount>=240)return reply(429,{success:false,error:'Pilot recording limit reached'});pilotCount++;
-   const content='https://gxwfsqxyuufqtitspfqg.supabase.co',key=['sb_publishable_','G-FYhFDL4OGdL892gY1Zg_','epdbEeqO'].join('');
+   const content='https://gxwfsqxyuufqtitspfqg.supabase.co',key=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
    const check=await fetch(content+'/rest/v1/test_prep_sentence_items_v2?select=canonical_id&unit_id=eq.'+encodeURIComponent(sessionId)+'&canonical_id=eq.'+encodeURIComponent(questionId)+'&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(9000)});
    if(!check.ok||!(await check.json())?.length)return reply(400,{success:false,error:'Unknown textbook sentence'});
   }else{

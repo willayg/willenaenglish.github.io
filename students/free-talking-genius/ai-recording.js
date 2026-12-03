@@ -139,9 +139,11 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
     try{
      const data=new FormData();
      data.append('session_id',sessionId);data.append('question_id',questionId);
-     data.append('purpose',purpose);if(purpose==='text-master')data.append('language',language);
+     const textMaster=purpose==='text-master'||purpose==='text-master-ko'||purpose==='text-master-en';
+     const speechLanguage=purpose==='text-master-ko'?'ko':purpose==='text-master-en'?'en':language==='ko'?'ko':'en';
+     data.append('purpose',textMaster?'text-master-'+speechLanguage:purpose);if(textMaster)data.append('language',speechLanguage);
      data.append('audio',audio,'answer.'+(mime.includes('mp4')?'mp4':mime.includes('ogg')?'ogg':'webm'));
-     const send=async token=>fetch('/api/free-talking-transcribe',{
+     const send=async token=>fetch('/api/free-talking-transcribe'+(textMaster?'?language='+encodeURIComponent(speechLanguage):''),{
       method:'POST',credentials:'include',
       headers:{Authorization:'Bearer '+token},
       body:data,signal:controller.signal,cache:'no-store'});

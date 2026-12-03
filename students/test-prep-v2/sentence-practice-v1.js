@@ -254,7 +254,7 @@ export async function stopSentencePracticeV1(){
 
 
 // Student A pilot: separate from legacy sentence-order progress and rewards.
-import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?v=20261203-shared-mic';
+import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?v=20261203-language-fix2';
 import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261203-shared';
 import {gradeWithAiWilli} from '../shared/ai-willi.js?v=1.0.3';
 import {spokenTokens} from '../shared/sentence-speech-tolerance.js?v=20261104-determiner2';
@@ -299,7 +299,7 @@ function tmRender(a){
    else if(!waiting){showStatus(lastStatus||'눌러서 말하기');}
   }
  });
- mic.onclick=()=>{if(!tmActive(a,q)||waiting||answered||recorder.isProcessing())return;if(recorder.isRecording()){recorder.stop();return}finalTranscript='';lastStatus='';showWords(0);setSpeechMicProgress(mic,0);void recorder.start(a.unitId,q.id,'text-master')};
+ mic.onclick=()=>{if(!tmActive(a,q)||waiting||answered||recorder.isProcessing())return;if(recorder.isRecording()){recorder.stop();return}finalTranscript='';lastStatus='';showWords(0);setSpeechMicProgress(mic,0);void recorder.start(a.unitId,q.id,ko?'text-master-ko':'text-master-en')};
  a.cancelMic=()=>recorder.cancel();
 }
 const tmKey=(planId,unitId,passageId)=>'willena:text-master:v1:'+TEXT_MASTER_STUDENT+':'+planId+':'+unitId+(passageId?':'+passageId:'');
