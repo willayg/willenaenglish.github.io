@@ -33,11 +33,11 @@ async function mount(sub){
 }
 async function renderCreate(){
  const [mods,names]=await Promise.all([catalog(),classes()]);const el=root();if(!el||state.mode!=='create')return;
- el.innerHTML='<form id="gfHwForm" class="ua-feature ua-genius-assign gf-hw-form grammar-assignment-form"><h3>Assign Grammar Genius mission</h3><label>Class<select required id="gfHwClass" class="control"><option value="">Choose class</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select></label><div class="gf-hw-picker-top"><strong>Grammar points and levels</strong><span id="gfHwSelected" aria-live="polite">0 selected</span></div><div class="gf-hw-modules">'+mods.map(m=>'<fieldset class="gf-hw-module"><legend>'+esc(title(m))+' <small>'+esc(m.englishTitle||'')+'</small></legend><label class="gf-hw-all"><input type="checkbox" data-all="'+esc(m.id)+'"> All levels</label><div class="gf-hw-levels">'+(m.stages||[]).map(s=>'<label><input type="checkbox" data-stage="'+esc(s.id)+'" data-module="'+esc(m.id)+'"><span>Level '+esc(s.number)+' · '+esc(stitle(s))+'</span></label>').join('')+'</div></fieldset>').join('')+'</div><div class="gf-hw-form-grid"><label>Completion requirement<select id="gfHwGoal" class="control"><option value="80">Pass · 80%</option><option value="100">Gold · 100%</option></select></label><label>Due date<input required type="date" id="gfHwDue" class="control"></label></div><p class="grammar-assignment-note">Existing mastery counts towards completion.</p><div class="gf-hw-pre-assignment"><div id="gfHwPreviewReport" aria-live="polite"></div></div><div class="gf-hw-footer"><button type="submit" id="gfHwSubmit" class="control ua-primary">Assign Mission →</button><button type="button" class="control gf-hw-view" id="gfHwView" hidden>View assignments →</button><span id="gfHwMessage" role="status" aria-live="polite"></span></div></form>';
+ el.innerHTML='<form id="gfHwForm" class="ua-feature ua-genius-assign gf-hw-form grammar-assignment-form"><h3>Assign Grammar Genius mission</h3><label>Class<select required id="gfHwClass" class="control"><option value="">Choose class</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select></label><div class="gf-hw-picker-top"><strong>Grammar points and levels</strong><span id="gfHwSelected" aria-live="polite">0 selected</span></div><div class="gf-hw-modules">'+mods.map(m=>'<fieldset class="gf-hw-module"><legend>'+esc(title(m))+' <small>'+esc(m.englishTitle||'')+'</small></legend><label class="gf-hw-all"><input type="checkbox" data-all="'+esc(m.id)+'"> All levels</label><div class="gf-hw-levels">'+(m.stages||[]).map(s=>'<label><input type="checkbox" data-stage="'+esc(s.id)+'" data-module="'+esc(m.id)+'"><span>Level '+esc(s.number)+' · '+esc(stitle(s))+'</span></label>').join('')+'</div></fieldset>').join('')+'</div><div class="gf-hw-form-grid"><label>Completion requirement<select id="gfHwGoal" class="control"><option value="80">Pass · 80%</option><option value="100">Gold · 100%</option></select></label><label>Due date<input required type="date" id="gfHwDue" class="control"></label></div><p class="grammar-assignment-note">Assign Mission counts existing mastery. Start Fresh requires new work.</p><div class="gf-hw-pre-assignment"><div id="gfHwPreviewReport" aria-live="polite"></div></div><div class="gf-hw-footer"><button type="submit" id="gfHwSubmit" class="control" value="continue">Assign Mission →</button><button type="submit" id="gfHwFresh" class="control ua-primary" value="fresh">Start Fresh →</button><button type="button" class="control gf-hw-view" id="gfHwView" hidden>View assignments →</button><span id="gfHwMessage" role="status" aria-live="polite"></span></div></form>';
  const d=new Date(Date.now()+7*864e5);$('#gfHwDue',el).value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  let previewSeq=0,previewTimer=null;
  const schedulePreview=()=>{const stamp=++previewSeq;clearTimeout(previewTimer);const host=$('#gfHwPreviewReport',el);if(!$('#gfHwClass',el).value||!el.querySelector('[data-stage]:checked')){host.replaceChildren();return}host.textContent='Loading class progress…';previewTimer=setTimeout(()=>void loadPreview(stamp),220)};
- const count=()=>{const n=el.querySelectorAll('[data-stage]:checked').length;$('#gfHwSelected',el).textContent=n+' selected';const button=$('#gfHwSubmit',el);button.textContent=n?'Assign Mission · '+n+' level'+(n===1?'':'s')+' →':'Assign Mission →';button.disabled=!n||!$('#gfHwClass',el).value||state.loading;if(n)$('#gfHwView',el).hidden=true};count();
+ const count=()=>{const n=el.querySelectorAll('[data-stage]:checked').length;$('#gfHwSelected',el).textContent=n+' selected';const button=$('#gfHwSubmit',el);button.textContent=n?'Assign Mission · '+n+' level'+(n===1?'':'s')+' →':'Assign Mission →';button.disabled=!n||!$('#gfHwClass',el).value||state.loading;const fresh=$('#gfHwFresh',el);fresh.disabled=button.disabled;fresh.textContent=n?'Start Fresh · '+n+' level'+(n===1?'':'s')+' →':'Start Fresh →';if(n)$('#gfHwView',el).hidden=true};count();
  $('#gfHwView',el).onclick=()=>document.querySelector('#universalAssignments [data-ua-sub="manage"]')?.click();
  el.querySelectorAll('[data-all]').forEach(x=>x.onchange=()=>{el.querySelectorAll('[data-module="'+CSS.escape(x.dataset.all)+'"]').forEach(y=>y.checked=x.checked);count();schedulePreview()});
  el.querySelectorAll('[data-stage]').forEach(x=>x.onchange=()=>{const all=el.querySelector('[data-all="'+CSS.escape(x.dataset.module)+'"]');const children=[...el.querySelectorAll('[data-module="'+CSS.escape(x.dataset.module)+'"]')];if(all)all.checked=children.every(c=>c.checked);count();schedulePreview()});
@@ -69,24 +69,24 @@ async function renderCreate(){
  $('#gfHwForm',el).onsubmit=submit;
 }
 async function submit(e){
- e.preventDefault();if(state.loading)return;
+ e.preventDefault();if(state.loading)return;const fresh=e.submitter?.value==='fresh';
  const el=root(),names=await catalog(),klass=$('#gfHwClass',el).value,goal=Number($('#gfHwGoal',el).value),date=$('#gfHwDue',el).value;
  const chosen=[...el.querySelectorAll('[data-stage]:checked')].map(input=>{const m=names.find(x=>String(x.id)===input.dataset.module),s=m?.stages?.find(x=>String(x.id)===input.dataset.stage);return m&&s?{m,s}:null}).filter(Boolean);
  if(!klass||!date||!chosen.length){message('Choose a class, due date, and at least one level.',true);return}
- state.loading=true;$('#gfHwSubmit',el).disabled=true;message('Creating '+chosen.length+' level assignments…');
+ state.loading=true;$('#gfHwSubmit',el).disabled=true;$('#gfHwFresh',el).disabled=true;message('Creating '+chosen.length+(fresh?' fresh':'')+' level assignments…');
  try{
   const batch=crypto.randomUUID(),due_at=new Date(date+'T23:59:59').toISOString();
   const creator=jwtUserId(token());if(!creator)throw Error('Teacher session is unavailable');
-  const rows=chosen.map(({m,s})=>({batch_id:batch,class_name:klass,module_id:String(m.id),stage_id:String(s.id),module_title:title(m),stage_title:stitle(s),completion_percent:goal,due_at,created_by:creator}));
+  const rows=chosen.map(({m,s})=>({batch_id:batch,class_name:klass,module_id:String(m.id),stage_id:String(s.id),module_title:title(m),stage_title:stitle(s),completion_percent:goal,due_at,created_by:creator,fresh_session:fresh}));
   await table('',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(rows)});
   const confirmed=await table('?select=id&batch_id=eq.'+encodeURIComponent(batch)+'&limit='+rows.length);
   if(!Array.isArray(confirmed)||confirmed.length!==rows.length)throw Error('The server did not confirm all '+rows.length+' items. Please check Manage Homework before retrying.');
-  message('Assigned '+confirmed.length+' separate homework item'+(confirmed.length===1?'':'s')+' to '+klass+'.');
+  message('Assigned '+confirmed.length+(fresh?' fresh':'')+' homework item'+(confirmed.length===1?'':'s')+' to '+klass+'.');
   window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:confirmed.length+' Grammar Genius items · '+klass}}));
   el.querySelectorAll('[data-stage],[data-all]').forEach(x=>x.checked=false);
   $('#gfHwSelected',el).textContent='0 selected';
   $('#gfHwView',el).hidden=false;
- }catch(error){message('Could not assign: '+error.message,true)}finally{state.loading=false;const selected=el.querySelectorAll('[data-stage]:checked').length;$('#gfHwSubmit',el).disabled=!selected||!$('#gfHwClass',el).value;$('#gfHwSubmit',el).textContent=selected?'Assign Mission · '+selected+' level'+(selected===1?'':'s')+' →':'Assign Mission →'}
+ }catch(error){message('Could not assign: '+error.message,true)}finally{state.loading=false;const selected=el.querySelectorAll('[data-stage]:checked').length;$('#gfHwSubmit',el).disabled=!selected||!$('#gfHwClass',el).value;$('#gfHwSubmit',el).textContent=selected?'Assign Mission · '+selected+' level'+(selected===1?'':'s')+' →':'Assign Mission →';$('#gfHwFresh',el).disabled=$('#gfHwSubmit',el).disabled;$('#gfHwFresh',el).textContent=selected?'Start Fresh · '+selected+' level'+(selected===1?'':'s')+' →':'Start Fresh →'}
 }
 function jwtUserId(t){try{const part=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch{return''}}
 
@@ -147,7 +147,7 @@ async function paintBatchView(){
  if(!shared){el.innerHTML='<div class="gf-hw-error">Shared homework cards unavailable.</div>';return}
  el.innerHTML='<div class="ua-genius-manage-list">'+shared.groupByDate(entries,a=>shared.card({
   id:a.id,className:a.class_name,qrUrl:'https://students.willenaenglish.com/students/grammar-foundations/?homework='+encodeURIComponent(a.id),
-  task:[a.module_title,a.stage_title].filter(Boolean).join(' · '),
+  task:[a.module_title,a.stage_title,a.fresh_session?'Fresh session':''].filter(Boolean).join(' · '),
   dueAt:a.due_at,createdBy:a.created_by,progressLabel:'Student progress',
   body:'<div id="gfHwDetail-'+esc(a.id)+'" class="gf-hw-students"></div>'
  }))+'</div>';
