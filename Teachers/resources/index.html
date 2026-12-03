@@ -27,6 +27,18 @@
 .bookhead .cover.mini-book{flex-basis:54px;width:54px;height:69px}
 @media(max-width:700px){#books .series-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cover.mini-book{flex-basis:38px;width:38px;height:50px}.series-toggle b{font-size:14px}}
 @media(max-width:350px){#books .series-grid{grid-template-columns:1fr}}
+
+/* Browser-independent touch PDF preview, one page at a time to limit memory. */
+.preview-dialog #previewFrame[hidden],#mobilePdfViewer[hidden]{display:none!important}
+#mobilePdfViewer{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#e8eef0}
+.mobile-pdf-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px;background:#fff;border-bottom:1px solid var(--line)}
+.mobile-pdf-nav button{min-width:44px;min-height:40px;padding:6px 12px}
+.mobile-pdf-nav span{font-size:13px;font-weight:650;color:var(--ink);white-space:nowrap}
+#mobilePdfScroll{height:55vh;height:55dvh;overflow:auto;padding:8px;overscroll-behavior:contain}
+#mobilePdfCanvas{display:block;margin:auto;background:white;max-width:100%;height:auto;box-shadow:0 1px 5px #183e4a22}
+#mobilePdfCanvas[hidden]{display:none}
+.preview-dialog #previewTitle{min-width:0;overflow-wrap:anywhere;flex:1}
+.preview-dialog{overflow:auto}
 </style></head><body>
 <header><div class="brand"><div class="mark">W</div><div><b>WILLENA</b><small>Teacher Resources</small></div></div><a class="action" href="/Teachers/">Dashboard</a></header>
 <div id="gate" class="status">Checking teacher session…</div>
@@ -41,7 +53,7 @@
 </main>
 <div id="player" class="player" hidden><div class="track"><b id="playingTitle"></b><br><small id="playStatus">Audio player</small></div><audio id="audio" controls preload="metadata"></audio><button id="prev" aria-label="Previous track">Prev</button><button id="next" aria-label="Next track">Next</button><select id="rate" aria-label="Playback speed"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select><button id="loop" aria-pressed="false">Repeat off</button><button id="closePlayer" aria-label="Close player">Close</button></div>
 <dialog id="uploadDialog" class="upload-dialog" aria-labelledby="uploadTitle"><div class="sectionhead"><h2 id="uploadTitle">Upload resources</h2><button id="uploadClose">Close</button></div><div id="uploadDrop" class="upload-drop"><b>Drop files here</b><small>PDF and MP3 · 20 MB per file</small><button id="uploadBrowse">Browse files</button></div><input id="uploadFiles" type="file" accept=".pdf,.mp3,application/pdf,audio/mpeg" multiple hidden><input id="uploadFolder" type="file" webkitdirectory multiple hidden><div class="upload-fields"><label>Textbook<select id="uploadBook"></select></label><label>Unit<input id="uploadUnit" type="number" min="1" max="99" placeholder="Entire book"></label><label>Category<select id="uploadType"><option>Worksheets</option><option>Book resources</option><option>Games</option><option>Tests</option><option>Listening</option></select></label></div><button id="uploadApply">Apply to all pending files</button><div id="uploadList" class="upload-list"></div><div class="dialogfoot upload-footer"><div class="upload-footer-info"><p id="uploadStatus" role="status" aria-live="polite"></p><div id="uploadBatchProgress" class="upload-batch-progress" hidden><div class="upload-progress-label"><strong id="uploadProgressCount">0 / 0 uploaded</strong><strong id="uploadProgressPercent">0%</strong></div><progress id="uploadProgressBar" max="100" value="0" aria-label="Overall upload progress"></progress><div id="uploadProgressDetail" class="upload-progress-detail"></div></div></div><button id="uploadSubmit" class="primary" disabled>Upload files</button></div></dialog><dialog id="uploadNoticeDialog" class="early-dialog" aria-labelledby="uploadNoticeTitle" aria-describedby="uploadNoticeText"><h2 id="uploadNoticeTitle"></h2><p id="uploadNoticeText" style="white-space:pre-line"></p><div class="dialogfoot"><button type="button" id="uploadNoticeCancel">Cancel</button><button type="button" id="uploadNoticeOK" class="primary">OK</button></div></dialog><dialog id="addDialog"><form id="addForm"><h2>Add resource</h2><p class="muted">Add a shared teaching link or PDF/MP3 file. Local files are session-only; private R2 uploads require storage setup.</p><label>Resource name<input id="name" type="text" required maxlength="180"></label><label>Book<input id="bookInput" type="text" list="bookOptions" placeholder="General resource" maxlength="100"><datalist id="bookOptions"></datalist></label><label>Unit<input id="unitInput" type="number" min="1" max="99" placeholder="Entire book"></label><label>Category<select id="typeInput"></select></label><label>Source<select id="sourceInput"><option>Website</option><option>Google Drive</option><option>R2</option><option>Local file</option><option value="R2 upload">R2 upload (shared file)</option></select></label><label id="urlLabel">Resource link<input id="urlInput" type="url" placeholder="https://…"></label><label id="fileLabel" hidden>Choose PDF or audio<input type="file" id="localFile" accept="application/pdf,audio/*,.pdf,.mp3,.m4a,.wav,.ogg"></label><label id="directLabel"><span><input id="direct" type="checkbox" style="width:auto"> Direct playable audio URL (not a webpage)</span></label><p class="error" id="formError" role="alert"></p><div class="dialogfoot"><button type="button" id="cancelAdd">Cancel</button><button class="primary" type="submit">Save resource</button></div></form></dialog>
-<dialog id="previewDialog" class="preview-dialog"><div class="sectionhead"><h2 id="previewTitle">Resource preview</h2><button id="closePreview">Close</button></div><p id="previewHelp" class="muted"></p><div class="toolbar"><button id="previewDownload">Download</button><button id="previewPrint">Print PDF</button><button id="previewUpload">Attach PDF copy</button><a id="previewOriginal" class="action" target="_blank" rel="noopener noreferrer">Open original ↗</a></div><iframe id="previewFrame" title="Resource preview" referrerpolicy="no-referrer"></iframe></dialog><input type="file" id="assetFile" accept="application/pdf,.pdf,audio/mpeg,.mp3" hidden><input type="file" id="audioFiles" accept="audio/mpeg,.mp3" multiple hidden><div id="toast" class="toast" role="status" hidden></div>
+<dialog id="previewDialog" class="preview-dialog"><div class="sectionhead"><h2 id="previewTitle">Resource preview</h2><button id="closePreview">Close</button></div><p id="previewHelp" class="muted"></p><div class="toolbar"><button id="previewDownload">Download</button><button id="previewPrint">Print PDF</button><button id="previewUpload">Attach PDF copy</button><a id="previewOriginal" class="action" target="_blank" rel="noopener noreferrer">Open original ↗</a></div><iframe id="previewFrame" title="Resource preview" referrerpolicy="no-referrer"></iframe><section id="mobilePdfViewer" aria-label="PDF preview" hidden><div class="mobile-pdf-nav"><button id="mobilePdfPrev" type="button" aria-label="Previous page" disabled>‹</button><span id="mobilePdfCount" aria-live="polite">Loading…</span><button id="mobilePdfNext" type="button" aria-label="Next page" disabled>›</button></div><div id="mobilePdfScroll"><canvas id="mobilePdfCanvas" aria-label="PDF page" hidden></canvas></div></section></dialog><input type="file" id="assetFile" accept="application/pdf,.pdf,audio/mpeg,.mp3" hidden><input type="file" id="audioFiles" accept="audio/mpeg,.mp3" multiple hidden><div id="toast" class="toast" role="status" hidden></div>
 <script type="module">
 import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=2';
 let resourceAccess=0;
@@ -166,8 +178,83 @@ function renderMaterials(){const wrap=$('materialCards');wrap.replaceChildren();
 function renderTracks(){const list=book?all().filter(r=>r.book===book&&track(r)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})):[];$('trackSection').hidden=!list.length||tab!=='Listening';$('copyTracks').hidden=resourceAccess<2;if(!list.length)return;$('trackHelp').textContent=list.length+' tracks · '+list.filter(r=>ready(r,'audio')).length+' stored in R2 · '+(config.driveClientId?'Connect Google Drive to play originals.':'Choose downloaded MP3s for native playback, or open tracks in Drive.');$('copyTracks').disabled=!config.r2Ready||(!config.driveClientId&&!list.some(r=>localTracks.has(r.name.toLowerCase())));const wrap=$('trackGrid');wrap.replaceChildren();for(const r of list){const b=document.createElement('button');b.textContent=r.name.match(/(?:trk|track)[ _-]*(\d+)/i)?.[1]||r.name;b.title=r.name;b.setAttribute('aria-pressed',String(current?.id===r.id));b.onclick=()=>{if(r.direct||ready(r,'audio')||config.driveClientId||localTracks.has(r.name.toLowerCase()))play(r);else{window.open(r.url,'_blank','noopener,noreferrer');touch(r);logEvent(r,'open')}};wrap.append(b)}}
 function downloadBlob(blob,name){const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(href),60000)}
 async function downloadResource(r){logEvent(r,'download');touch(r);if(ready(r,'pdf')){downloadBlob(await assetRequest('file',r,'pdf'),r.name.replace(/\.[^.]+$/,'')+'.pdf');return}if(r.source==='Google Drive'&&fileId(r)){if(config.driveClientId){downloadBlob(await driveBlob(r),r.name);return}window.open('https://drive.google.com/uc?export=download&id='+encodeURIComponent(fileId(r)),'_blank','noopener,noreferrer');return}if(r.source==='Local file'){const a=document.createElement('a');a.href=r.url;a.download=r.name;a.click();return}window.open(r.url,'_blank','noopener,noreferrer')}
-async function showPreview(r){previewRow=r;if(previewBlob){URL.revokeObjectURL(previewBlob);previewBlob=null}$('previewTitle').textContent=r.name;$('previewOriginal').href=r.url;$('previewOriginal').hidden=r.source==='R2'&&r.url.includes('/Teachers/resources/?resource=');$('previewHelp').textContent='Loading preview…';$('previewFrame').src='about:blank';$('previewPrint').disabled=true;$('previewUpload').hidden=resourceAccess<2; $('previewUpload').disabled=resourceAccess<2||!config.r2Ready||!/^[-a-f0-9]{36}$/i.test(r.id);$('previewDialog').showModal();touch(r);logEvent(r,'preview');try{let src;if(ready(r,'pdf')){const blob=await assetRequest('file',r,'pdf');if(previewRow!==r)return;src=previewBlob=URL.createObjectURL(blob);$('previewPrint').disabled=false;$('previewHelp').textContent=''}else if(r.source==='Google Drive'&&fileId(r)){src='https://drive.google.com/file/d/'+encodeURIComponent(fileId(r))+'/preview';$('previewHelp').textContent='If preview is unavailable, open the original file.'}else if(r.source==='Local file'||fmt(r)==='pdf'){src=r.url;$('previewHelp').textContent='';$('previewPrint').disabled=false}else throw Error('No browser preview for this format');if(previewRow===r)$('previewFrame').src=src}catch(e){$('previewHelp').textContent=e.message}}
-$('closePreview').onclick=()=>$('previewDialog').close();$('previewDialog').onclose=()=>{$('previewFrame').src='about:blank';if(previewBlob)URL.revokeObjectURL(previewBlob);previewBlob=null;previewRow=null};$('previewDownload').onclick=()=>{if(previewRow)downloadResource(previewRow).catch(e=>notify(e.message))};$('previewPrint').onclick=()=>{if(!previewRow)return;logEvent(previewRow,'print');try{$('previewFrame').contentWindow.print()}catch{window.open($('previewFrame').src,'_blank','noopener,noreferrer')}};
+const PDFJS_BASE='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/';
+let pdfModulePromise=null,previewEpoch=0,pdfLoadTask=null,pdfDoc=null,pdfRenderTask=null,pdfPageNumber=1,pdfRenderEpoch=0,pdfResizeTimer=0;
+const touchPdfPreview=()=>/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia('(pointer:coarse)').matches);
+function loadPdfRenderer(){
+ if(!pdfModulePromise)pdfModulePromise=import(PDFJS_BASE+'legacy/build/pdf.min.mjs').then(lib=>{lib.GlobalWorkerOptions.workerSrc=PDFJS_BASE+'legacy/build/pdf.worker.min.mjs';return lib}).catch(e=>{pdfModulePromise=null;throw e});
+ return pdfModulePromise;
+}
+function resetMobilePdf(){
+ ++pdfRenderEpoch;clearTimeout(pdfResizeTimer);
+ if(pdfRenderTask){try{pdfRenderTask.cancel()}catch{}pdfRenderTask=null}
+ if(pdfLoadTask){Promise.resolve(pdfLoadTask.destroy()).catch(()=>{});pdfLoadTask=null}
+ pdfDoc=null;pdfPageNumber=1;
+ $('mobilePdfViewer').hidden=true;$('mobilePdfCount').textContent='Loading…';
+ $('mobilePdfPrev').disabled=true;$('mobilePdfNext').disabled=true;
+ const c=$('mobilePdfCanvas');c.hidden=true;c.width=1;c.height=1;
+ $('previewFrame').hidden=false;
+}
+async function renderMobilePdfPage(number,epoch=previewEpoch){
+ if(!pdfDoc||epoch!==previewEpoch)return;
+ const doc=pdfDoc,run=++pdfRenderEpoch;
+ if(pdfRenderTask){try{pdfRenderTask.cancel()}catch{}pdfRenderTask=null}
+ pdfPageNumber=Math.max(1,Math.min(doc.numPages,number));
+ const pageNum=pdfPageNumber;
+ $('mobilePdfPrev').disabled=true;$('mobilePdfNext').disabled=true;
+ $('mobilePdfCount').textContent='Page '+pageNum+' / '+doc.numPages;
+ try{
+  const page=await doc.getPage(pageNum);
+  if(epoch!==previewEpoch||run!==pdfRenderEpoch)return;
+  const base=page.getViewport({scale:1});
+  const width=Math.max(100,$('mobilePdfScroll').clientWidth-16);
+  const scale=Math.min(width/base.width,Math.sqrt(2500000/(base.width*base.height)));
+  const viewport=page.getViewport({scale});
+  const density=Math.min(window.devicePixelRatio||1,2,Math.sqrt(4000000/(viewport.width*viewport.height)));
+  const canvas=document.createElement('canvas');canvas.id='mobilePdfCanvas';canvas.setAttribute('aria-label','PDF page '+pageNum+' of '+doc.numPages);
+  canvas.width=Math.max(1,Math.floor(viewport.width*density));canvas.height=Math.max(1,Math.floor(viewport.height*density));canvas.style.width=Math.floor(viewport.width)+'px';canvas.style.height='auto';
+  const task=page.render({canvas,viewport,transform:[density,0,0,density,0,0]});pdfRenderTask=task;
+  await task.promise;
+  if(epoch!==previewEpoch||run!==pdfRenderEpoch)return;
+  $('mobilePdfCanvas').replaceWith(canvas);$('mobilePdfScroll').scrollTop=0;
+  $('previewHelp').textContent='';pdfRenderTask=null;
+ }catch(e){
+  if(epoch!==previewEpoch||run!==pdfRenderEpoch)return;
+  $('previewHelp').textContent='This page could not be rendered. Try another page or Download.';pdfRenderTask=null;
+ }finally{if(epoch===previewEpoch&&run===pdfRenderEpoch){$('mobilePdfPrev').disabled=pageNum<=1;$('mobilePdfNext').disabled=pageNum>=doc.numPages}}
+}
+async function openMobilePdf(blob,epoch){
+ $('previewFrame').hidden=true;$('mobilePdfViewer').hidden=false;
+ const lib=await loadPdfRenderer();if(epoch!==previewEpoch)return;
+ const data=new Uint8Array(await blob.arrayBuffer());if(epoch!==previewEpoch)return;
+ const task=lib.getDocument({data,cMapUrl:PDFJS_BASE+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS_BASE+'standard_fonts/',wasmUrl:PDFJS_BASE+'wasm/',isEvalSupported:false,enableXfa:false});
+ pdfLoadTask=task;const doc=await task.promise;if(epoch!==previewEpoch)return;
+ pdfDoc=doc;await renderMobilePdfPage(1,epoch);
+}
+$('mobilePdfPrev').onclick=()=>renderMobilePdfPage(pdfPageNumber-1);
+$('mobilePdfNext').onclick=()=>renderMobilePdfPage(pdfPageNumber+1);
+window.addEventListener('resize',()=>{if(!pdfDoc||$('mobilePdfViewer').hidden)return;clearTimeout(pdfResizeTimer);pdfResizeTimer=setTimeout(()=>renderMobilePdfPage(pdfPageNumber),180)});
+async function showPreview(r){
+ const epoch=++previewEpoch;resetMobilePdf();previewRow=r;if(previewBlob){URL.revokeObjectURL(previewBlob);previewBlob=null}
+ $('previewTitle').textContent=r.name;$('previewOriginal').href=r.url;$('previewOriginal').hidden=r.source==='R2'&&r.url.includes('/Teachers/resources/?resource=');$('previewHelp').textContent='Loading preview…';$('previewFrame').src='about:blank';$('previewPrint').disabled=true;$('previewUpload').hidden=resourceAccess<2;$('previewUpload').disabled=resourceAccess<2||!config.r2Ready||!/^[-a-f0-9]{36}$/i.test(r.id);
+ if(!$('previewDialog').open)$('previewDialog').showModal();touch(r);logEvent(r,'preview');
+ try{
+  let src,blob=null;
+  if(ready(r,'pdf')){blob=await assetRequest('file',r,'pdf');if(epoch!==previewEpoch)return;src=previewBlob=URL.createObjectURL(blob);$('previewPrint').disabled=false}
+  else if(r.source==='Google Drive'&&fileId(r)){src='https://drive.google.com/file/d/'+encodeURIComponent(fileId(r))+'/preview';$('previewHelp').textContent='If preview is unavailable, open the original file.';if(epoch===previewEpoch)$('previewFrame').src=src;return}
+  else if(r.source==='Local file'||fmt(r)==='pdf'){src=r.url;$('previewPrint').disabled=false;if(touchPdfPreview()){try{const response=await fetch(src);if(response.ok)blob=await response.blob()}catch{}}}
+  else throw Error('No browser preview for this format');
+  if(epoch!==previewEpoch)return;
+  if(blob&&touchPdfPreview()){
+   try{await openMobilePdf(blob,epoch);return}catch(e){if(epoch!==previewEpoch)return;resetMobilePdf();$('previewHelp').textContent='Inline preview unavailable. Use Download or Open original.'}
+  }else $('previewHelp').textContent=touchPdfPreview()?'If inline preview is unavailable, use Download or Open original.':'';
+  if(epoch===previewEpoch)$('previewFrame').src=src;
+ }catch(e){if(epoch===previewEpoch)$('previewHelp').textContent=e.message}
+}
+$('closePreview').onclick=()=>$('previewDialog').close();
+$('previewDialog').onclose=()=>{if($('previewDialog').open)return;++previewEpoch;resetMobilePdf();$('previewFrame').src='about:blank';if(previewBlob)URL.revokeObjectURL(previewBlob);previewBlob=null;previewRow=null};
+$('previewDownload').onclick=()=>{if(previewRow)downloadResource(previewRow).catch(e=>notify(e.message))};
+$('previewPrint').onclick=()=>{if(!previewRow)return;logEvent(previewRow,'print');if(touchPdfPreview()){const src=previewBlob||previewRow.url;window.open(src,'_blank','noopener,noreferrer');return}try{$('previewFrame').contentWindow.print()}catch{window.open($('previewFrame').src,'_blank','noopener,noreferrer')}};
 $('previewUpload').onclick=()=>{if(previewRow){pendingAsset={r:previewRow,kind:'pdf'};$('assetFile').accept='application/pdf,.pdf';$('assetFile').click()}};
 $('assetFile').onchange=async()=>{const f=$('assetFile').files[0],p=pendingAsset;$('assetFile').value='';pendingAsset=null;if(!f||!p)return;if(!confirm('Confirm that Willena has permission to store and share this file privately with teaching staff.'))return;try{await assetRequest('file',p.r,p.kind,f);await refreshLibrary();notify('PDF copy saved. Reopen the preview to view it.')}catch(e){notify(e.message)}};
 $('connectDrive').onclick=()=>connectGoogle().then(()=>notify('Google Drive connected for this session.')).catch(e=>notify(e.message));
