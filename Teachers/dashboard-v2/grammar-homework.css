@@ -131,13 +131,30 @@
 .gb-edit-modal .gf-hw-form{gap:13px}
 @media(max-width:640px){.gb-chapter-list{grid-template-columns:1fr}.gb-mode-row{gap:8px}.gb-form .gf-hw-form-grid{grid-template-columns:1fr}.gb-book-tabs{flex-wrap:wrap}}
 
-/* Textbook homework: same compact stacked fields used by other Assign forms. */
-#gbHwForm.ua-genius-assign{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:15px;padding:20px;background:#fff;border:1px solid #e1e9ed;border-radius:16px}
-#gbHwForm>h3{margin:0;font-size:18px;color:#313846}
-#gbHwForm>label{display:grid;gap:7px;font-size:13px;font-weight:750;color:#343343}
-#gbHwForm select.control,#gbHwForm input.control{width:100%;min-width:0;min-height:44px;box-sizing:border-box}
+/* Shared Grammar Genius assignment form (Textbooks and Foundations). */
+#uaGrammarHomework .grammar-assignment-form{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:16px;padding:20px;background:#fff;border:1px solid #e1e9ed;border-radius:16px;min-width:0}
+#uaGrammarHomework .grammar-assignment-form>h3{margin:0;font-size:18px;color:#313846}
+#uaGrammarHomework .grammar-assignment-form>label{display:grid;gap:7px;font-size:13px;font-weight:750;color:#343343}
+#uaGrammarHomework .grammar-assignment-form select.control,#uaGrammarHomework .grammar-assignment-form input.control{width:100%;min-width:0;min-height:44px;height:44px;box-sizing:border-box;font-size:14px}
 #gbHwForm #gbHwBookContent{display:grid;gap:12px}
 #gbHwForm #gbHwBookContent[hidden]{display:none}
 #gbHwForm .ua-note{margin:0;color:#75838b;font-size:12px}
-#gbHwForm .gf-hw-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(max-width:640px){#gbHwForm .gf-hw-form-grid{grid-template-columns:1fr}}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-form-grid label{font-size:13px;font-weight:750;color:#343343}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-picker-top strong,.grammar-assignment-label{font-size:15px;color:#313846;font-weight:750}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-levels label{background:#fff;border:1px solid #dce9ec;border-radius:11px;padding:12px;font-size:13px;color:#2d4651}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-levels label:has(input:checked){background:#f3fdfe;border-color:#6ccbd5}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-levels{grid-template-columns:repeat(auto-fit,minmax(205px,1fr))}
+#uaGrammarHomework .grammar-assignment-form input[type=checkbox]{accent-color:#168e98;flex:none}
+#uaGrammarHomework .grammar-assignment-form .grammar-assignment-note{font-size:12px;color:#657984;margin:0}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-pre-assignment:has(>div:empty){display:none}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-footer{position:sticky;top:auto;bottom:12px}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-footer button[type=submit]{min-width:190px;min-height:44px}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-footer [role=status]{flex:1;min-width:0;font-size:12px;color:#3b6874}
+#uaGrammarHomework .grammar-assignment-form .gf-hw-footer .gf-hw-error{color:#bb3c54}
+@media(max-width:640px){
+ #uaGrammarHomework .grammar-assignment-form{padding:14px;gap:13px}
+ #uaGrammarHomework .grammar-assignment-form .gf-hw-form-grid,#uaGrammarHomework .grammar-assignment-form .gf-hw-levels{grid-template-columns:1fr}
+ #uaGrammarHomework .grammar-assignment-form .gf-hw-footer{bottom:8px}
+ #uaGrammarHomework .grammar-assignment-form .gf-hw-footer button[type=submit]{min-width:0;flex:1}
+}
