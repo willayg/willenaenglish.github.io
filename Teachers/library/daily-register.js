@@ -1,5 +1,7 @@
 // Shared Library register module. The schedule and all records are staff-only data.
 export const ATTENDANCE=[['','Not marked'],['present','Present'],['late_5','Late 5m'],['late_10','Late 10m'],['late_15','Late 15m'],['late_20','Late 20m'],['late_5_10','Late 5–10m'],['late_10_15','Late 10–15m'],['late_15_plus','Late 15m+'],['absent','Absent'],['exception','Approved exception']];
+export const EXCEPTION_REASONS=[['sickness','질병','Sickness'],['medical','병원 진료','Medical appointment'],['travel','가족 여행','Family trip'],['school','학교 행사','School event'],['family','가정 사정','Family circumstances'],['academy','타 학원 일정','Other academy schedule'],['approved','사전 승인','Pre-approved absence'],['other','기타','Other']];
+export function exceptionLabel(reason,full=true){if(!reason)return '';if(reason.startsWith('other:'))return full?'기타: '+reason.slice(6):'기타';return EXCEPTION_REASONS.find(x=>x[0]===reason)?.[1]||''}
 export const JOURNAL=[['','Not marked'],['done','Done'],['in_progress','In progress'],['not_done','Not done'],['book_report','Book report']];
 export const LATE_STEPS=['late_5','late_10','late_15','late_20'];
 export function nextLate(value){const at=LATE_STEPS.indexOf(value);return LATE_STEPS[(at+1)%LATE_STEPS.length]}
@@ -22,7 +24,7 @@ export function previousSchoolDay(date,schedule){
 }
 export function classRows(students,records,cls){
  const by=new Map(records.map(r=>[r.student_id,r]));const out=[];
- for(const s of students){if(s.class!==cls||by.has(s.id)&&by.get(s.id).class_name!==cls)continue;const old=by.get(s.id);out.push({student_id:s.id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:old?.attendance??null,journal:old?.journal??null})}
+ for(const s of students){if(s.class!==cls||by.has(s.id)&&by.get(s.id).class_name!==cls)continue;const old=by.get(s.id);out.push({student_id:s.id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:old?.attendance??null,exception_reason:old?.exception_reason??null,journal:old?.journal??null})}
  for(const r of records){if(r.class_name===cls&&!out.some(x=>x.student_id===r.student_id))out.push({...r,historical:true})}
  return out.sort((a,b)=>(a.student_name||'').localeCompare(b.student_name||'')||a.student_id.localeCompare(b.student_id));
 }
@@ -31,6 +33,32 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
  const d={date:todayKST(),schedule:null,slot:null,records:[],dirty:new Map(),timer:null,saving:null,loading:false,loaded:false,visible:false,manual:false,error:'',request:0,saveFailed:false,stale:false};
  const dateInput=$('#registerDate'),status=$('#registerStatus'),content=$('#registerContent'),retry=$('#registerSave');
  const books=new Map();
+ const reasonDialog=document.createElement('dialog');reasonDialog.className='register-reason-dialog';reasonDialog.setAttribute('aria-label','Exception reason / 예외 사유');root.append(reasonDialog);
+ let reasonTarget=null;
+ function chooseReason(value){
+  const target=reasonTarget;if(!target||target.date!==d.date||readOnly||d.loading||d.stale||!d.visible){reasonDialog.close();return}
+  patch(target.id,target.cls,{attendance:'exception',exception_reason:value});
+  reasonDialog.close();render();scheduleSave();
+ }
+ function openReason(id,cls,anchor){
+  if(readOnly||d.loading||d.stale)return;
+  const row=classRows(getStudents(),d.records,cls).find(x=>x.student_id===id);if(!row)return;
+  const current=row.attendance==='exception'?row.exception_reason||'':'';
+  reasonTarget={id,cls,date:d.date};
+  reasonDialog.innerHTML='<div class="reason-head"><strong data-no-translate>예외 사유</strong><button type="button" class="reason-close" aria-label="Close">×</button></div><div class="reason-grid">'+EXCEPTION_REASONS.map(([key,ko,en])=>'<button type="button" data-reason="'+key+'" class="reg-choice reg-purple'+(current===key||key==='other'&&current.startsWith('other:')?' is-selected':'')+'" title="'+esc(en)+'"><span data-no-translate>'+esc(ko)+'</span></button>').join('')+'</div><form class="reason-other" hidden><label data-no-translate for="libraryOtherReason">기타 사유</label><input id="libraryOtherReason" maxlength="160" required><button type="submit" class="primary" data-no-translate>저장</button></form>';
+  const other=reasonDialog.querySelector('form'),input=other.querySelector('input');
+  reasonDialog.querySelector('.reason-close').onclick=()=>reasonDialog.close();
+  reasonDialog.querySelectorAll('[data-reason]').forEach(b=>b.onclick=()=>{if(b.dataset.reason==='other'){other.hidden=false;input.value=current.startsWith('other:')?current.slice(6):'';input.focus();positionReason(anchor)}else chooseReason(b.dataset.reason)});
+  other.onsubmit=e=>{e.preventDefault();const value=input.value.trim();if(value)chooseReason('other:'+value)};
+  reasonDialog.showModal();positionReason(anchor);
+ }
+ function positionReason(anchor){
+  const rect=anchor.getBoundingClientRect(),w=reasonDialog.offsetWidth,h=reasonDialog.offsetHeight;
+  reasonDialog.style.left=Math.max(8,Math.min(rect.left,window.innerWidth-w-8))+'px';
+  reasonDialog.style.top=Math.max(8,Math.min(rect.bottom+6,window.innerHeight-h-8))+'px';
+ }
+ reasonDialog.addEventListener('click',e=>{if(e.target!==reasonDialog)return;const r=reasonDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)reasonDialog.close()});
+ reasonDialog.addEventListener('close',()=>{reasonTarget=null});
  const dialog=$('#bookReportDialog'),bookTitle=$('#bookReportTitle'),bookDate=$('#bookReportDate'),bookStudent=$('#bookReportStudent');
  let bookTarget=null;const bookDelete=$('#bookReportDelete');
  function openBook(id,cls){if(readOnly||d.loading||d.stale)return;const r=classRows(getStudents(),d.records,cls).find(x=>x.student_id===id);if(!r||r.attendance==='absent')return;bookTarget={id,cls,date:d.date};const book=books.get(id);bookStudent.textContent=r.student_name;bookTitle.value=book?.book_title||'';bookDate.value=book?.book_start_date||d.date;bookDate.max=d.date;bookDelete.disabled=!book&&r.journal!=='book_report';bookTitle.setCustomValidity('');dialog.showModal();bookTitle.focus()}
@@ -59,7 +87,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   const lateLabel=({late_5:'5분 지각',late_10:'10분 지각',late_15:'15분 지각',late_20:'20분 지각',late_5_10:'5~10분 지각',late_10_15:'10~15분 지각',late_15_plus:'15분 이상 지각'})[att]||'지각';
   const button=(field,action,label,active,style,title,disabled=false)=>'<button type="button" class="reg-choice '+style+(active?' is-selected':'')+'" data-field="'+field+'" data-action="'+action+'" data-id="'+esc(r.student_id)+'" data-class="'+esc(r.class_name)+'" aria-pressed="'+active+'" aria-label="'+esc(title)+'" title="'+esc(title)+'" '+((disabled||readOnly)?'disabled':'')+'><span data-no-translate lang="ko">'+label+'</span></button>';
   const clear=(field,disabled)=>button(field,'clear','<svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 8a6 6 0 1 1 1 6M4 3v5h5"/></svg>',false,'reg-clear','Clear status',disabled);
-  const attendance=button('attendance','present','출석',att==='present','reg-green','Present')+button('attendance','late',lateLabel,late,'reg-amber','Cycle late: 5 → 10 → 15 → 20 minutes')+button('attendance','absent','결석',absent,'reg-red','Absent')+button('attendance','exception','예외',att==='exception','reg-purple','Approved exception')+clear('attendance',!att);
+  const attendance=button('attendance','present','출석',att==='present','reg-green','Present')+button('attendance','late',lateLabel,late,'reg-amber','Cycle late: 5 → 10 → 15 → 20 minutes')+button('attendance','absent','결석',absent,'reg-red','Absent')+'<div class="reg-exception-wrap">'+button('attendance','exception','예외',att==='exception','reg-purple','Approved exception')+(att==='exception'&&r.exception_reason?'<button type="button" class="reg-reason-pill" data-field="attendance" data-action="exception" data-id="'+esc(r.student_id)+'" data-class="'+esc(r.class_name)+'" title="'+esc(exceptionLabel(r.exception_reason))+'" '+(readOnly?'disabled':'')+' data-no-translate>'+esc(exceptionLabel(r.exception_reason))+'</button>':'')+'</div>'+clear('attendance',!att);
   const journal=button('journal','done','완료',jour==='done','reg-green','Done',absent)+button('journal','in_progress','진행 중',jour==='in_progress','reg-amber','In progress',absent)+button('journal','not_done','미완료',jour==='not_done','reg-red','Not done',absent)+button('journal','book_report','북리포트',jour==='book_report','reg-blue','Book report',absent)+clear('journal',!jour||absent);
   return '<tr><td class="register-name"><strong data-no-translate>'+esc(r.student_name)+'</strong><small data-no-translate>'+esc(r.korean_name&&r.korean_name!==r.student_name?r.korean_name:'')+'</small>'+(r.historical?'<small>Previous class record</small>':'')+'</td><td><div class="reg-choices" role="group" aria-label="Attendance">'+attendance+'</div></td><td><div class="reg-choices" role="group" aria-label="Journal">'+journal+'</div>'+bookMarkup(r)+'</td></tr>';
  }
@@ -90,6 +118,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   $('#registerAuto').onclick=()=>{d.manual=false;d.slot=chooseSlot(slots(),localMinute());render()};
   $$('[data-field]').forEach(el=>el.onclick=async()=>{
    const {id,field,action}=el.dataset,cls=el.dataset.class;
+   if(field==='attendance'&&action==='exception'){openReason(id,cls,el);return}
    if(field==='journal'&&action==='book_report'){openBook(id,cls);return}
    if(field==='journal'&&(d.dirty.get(id)?.book_title||d.dirty.get(id)?.book_cleared)){try{await flush()}catch{return}}
    const current=d.records.find(r=>r.student_id===id)?.[field]||null;
@@ -106,6 +135,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   syncStatus();
  }
  function patch(id,cls,fields){if(readOnly||d.loading||d.stale)return;
+  if(Object.hasOwn(fields,'attendance')&&fields.attendance!=='exception')fields={...fields,exception_reason:null};
   const row=d.records.find(r=>r.student_id===id);if(row){Object.assign(row,fields)}else{const s=getStudents().find(x=>x.id===id);if(!s)return;d.records.push({student_id:id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:null,journal:null,...fields})}
   const next={...d.dirty.get(id),student_id:id,class_name:cls,...fields};if(fields.book_title){delete next.book_cleared}else if(fields.book_cleared){delete next.book_title;delete next.book_start_date}d.dirty.set(id,next);d.error='';d.saveFailed=false;syncStatus();
  }
@@ -134,6 +164,6 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
  dateInput.onchange=()=>changeDate(dateInput.value);
  $('#registerToday').onclick=()=>changeDate(todayKST());$('#registerPrev').onclick=()=>shift(-1);$('#registerNext').onclick=()=>shift(1);retry.onclick=()=>flush().catch(()=>{});
  window.addEventListener('beforeunload',e=>{if(hasPending()){e.preventDefault();e.returnValue=''}});
- setInterval(()=>{if(!d.visible||d.loading||!d.loaded||d.manual||hasPending()||dialog.open)return;if(d.date!==todayKST()){changeDate(todayKST());return}const next=chooseSlot(slots(),localMinute());if(next!==d.slot){d.slot=next;render()}},15000);
- return {async show(target){d.visible=true;if(!hasPending()){await loadDate(target?.date||d.date);if(target?.className&&d.loaded){const wanted=slots().find(s=>s.classes.includes(target.className));if(wanted){d.slot=wanted.start;d.manual=true;render()}}}else render()},async hide(){try{await flush();d.visible=false;return true}catch{return false}},refreshRoster(){if(d.loaded&&d.visible)render()}};
+ setInterval(()=>{if(!d.visible||d.loading||!d.loaded||d.manual||hasPending()||dialog.open||reasonDialog.open)return;if(d.date!==todayKST()){changeDate(todayKST());return}const next=chooseSlot(slots(),localMinute());if(next!==d.slot){d.slot=next;render()}},15000);
+ return {async show(target){d.visible=true;if(!hasPending()){await loadDate(target?.date||d.date);if(target?.className&&d.loaded){const wanted=slots().find(s=>s.classes.includes(target.className));if(wanted){d.slot=wanted.start;d.manual=true;render()}}}else render()},async hide(){if(reasonDialog.open)reasonDialog.close();try{await flush();d.visible=false;return true}catch{return false}},refreshRoster(){if(d.loaded&&d.visible)render()}};
 }
