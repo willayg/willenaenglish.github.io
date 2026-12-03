@@ -8,11 +8,11 @@ import {createPerfDebug} from './perf-debug.js?v=1.0.0';
 import {resolveContentIds,reviewQuestionFromItem} from './content-source.js?v=20261026-multi-answer-fix';
 import {initTracking,refreshTrackingState,refreshPlanSnapshot,setTrackingContext,startSession,recordAttempt,completeSession,homeworkSet,loadHomeworkArchives,archiveHomework,trackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 import {startVocabularyLearning} from './vocab-learning.js?v=20261106-tracking-context-fix';
-import {startSentencePracticeV1,stopSentencePracticeV1,startTextMaster,stopTextMaster,textMasterAllowed,listTextMasterPassages} from './sentence-practice-v1.js?v=20261203-language-fix2';
+import {startSentencePracticeV1,stopSentencePracticeV1,startTextMaster,stopTextMaster,textMasterAllowed,listTextMasterPassages} from './sentence-practice-v1.js?v=20261203-independent-modes';
 import {loadCardStats,invalidateCardStats,getStatsDiagnostics,formatCardMetric,formatAccuracy,reviewCounts} from './stats-client.js?v=2.16a';
 import {loadReviewQueue,refreshReviewQueue} from './targeted-review-client.js?v=1.0.0';
 import {renderMockTestPreflight,stopMockTest} from './mock-test.js?v=1.4.3';
-import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261203-text-master-menu';
+import {initNavigation,navigate,replaceRoute,back,currentRoute} from './navigation.js?v=20261203-independent-modes';
 import {setSessionProtection} from './session-protection.js?v=1.3.1';
 import {loadPerformanceAssignments,performanceAssignmentsForPlan,performanceAssignmentById} from './performance-source.js?v=1.0.0';
 import {startPerformanceLearning,stopPerformanceLearning} from './performance-learning.js?v=1.0.0';
@@ -206,10 +206,12 @@ async function renderTextMasterMenu(route){
  if(!textMasterAllowed()){await replaceRoute({view:'home'});return}
  const plans=(trackingState().plans||[]).filter(p=>route.textOrigin!=='plan'||String(p.id)===String(route.planId));
  const scope=plans.flatMap(plan=>scopeFor(plan).map(unit=>({plan,unit})));
- const current=()=>{const r=currentRoute();return r.view==='text-master-menu'&&r.planId===route.planId&&r.textOrigin===route.textOrigin&&textMasterAllowed()};
+ const english=route.textMode==='english';
+ const current=()=>{const r=currentRoute();return r.view==='text-master-menu'&&r.planId===route.planId&&r.textOrigin===route.textOrigin&&r.textMode===route.textMode&&textMasterAllowed()};
  setBottom('');
- root.innerHTML='<button type="button" class="back" id="tmMenuBack">← 시험 대비</button><div class="heading"><div><h2>본문 · 대화문 Master</h2><p>연습할 본문 또는 대화문을 선택하세요.</p></div></div><div class="loading" id="tmMenuContent">본문 목록을 불러오는 중...</div>';
+ root.innerHTML='<button type="button" class="back" id="tmMenuBack">← 시험 대비</button><div class="heading"><div><h2>본문 · 대화문 Master</h2><p>원하는 연습부터 시작하세요.</p></div></div><div role="group" aria-label="연습 선택" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px"><button type="button" data-tm-mode="korean" aria-pressed="'+(!english)+'" class="exam-card" style="margin:0;padding:15px 10px;text-align:center;min-width:0;'+(!english?'border-color:var(--cyan-dark);box-shadow:inset 0 0 0 1px var(--cyan-dark)':'')+'"><strong style="display:block;font-size:17px">한국어 해석</strong><small style="display:block;color:var(--muted);margin-top:5px">영어 → 한국어</small></button><button type="button" data-tm-mode="english" aria-pressed="'+english+'" class="exam-card" style="margin:0;padding:15px 10px;text-align:center;min-width:0;'+(english?'border-color:var(--cyan-dark);box-shadow:inset 0 0 0 1px var(--cyan-dark)':'')+'"><strong style="display:block;font-size:17px">영어 말하기</strong><small style="display:block;color:var(--muted);margin-top:5px">한국어 → 영어</small></button></div><div class="loading" id="tmMenuContent">본문 목록을 불러오는 중...</div>';
  $('#tmMenuBack').onclick=back;
+ root.querySelectorAll('[data-tm-mode]').forEach(btn=>btn.onclick=()=>{const textMode=btn.dataset.tmMode;if(textMode!==route.textMode&&textMasterAllowed())void replaceRoute({...route,textMode})});
  const batches=await Promise.all(scope.map(async ({plan,unit})=>{try{const ids=await resolveContentIds(plan,unit.lesson,unit.unit_id||null);const passages=await listTextMasterPassages(plan.id,ids.unitId);return {plan,unit,passages}}catch(e){console.warn('[text-master] passage list',e);return{plan,unit,error:true,passages:[]}}}));
  if(!current())return;
  const container=$('#tmMenuContent');if(!container)return;container.className='';
@@ -221,19 +223,19 @@ async function renderTextMasterMenu(route){
   for(const b of visible){
    blocks.push('<h3 style="margin:15px 0 7px;font-size:14px;color:var(--muted)">'+esc(b.unit.lesson)+(b.unit.external?' · 외부지문':'')+'</h3>');
    if(b.error){blocks.push('<div class="empty">본문 목록을 불러오지 못했습니다.</div>');continue}
-   for(const p of b.passages){const i=links.push({planId:b.plan.id,lesson:b.unit.lesson,passageId:p.id})-1;blocks.push('<button type="button" class="exam-card" data-tm-passage="'+i+'" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 16px;min-height:68px"><span><strong style="display:block;font-size:16px">'+esc(p.title)+'</strong><small style="display:block;color:var(--muted);margin-top:5px">'+(p.dialogue?'대화문':'본문')+' · '+p.total+'문장 · 해석 '+p.meaning+'/'+p.total+' · 암기 '+p.mastered+'/'+p.total+'</small></span><span>'+ring(p.percent)+'</span></button>')}
+   for(const p of b.passages){const i=links.push({planId:b.plan.id,lesson:b.unit.lesson,passageId:p.id})-1;blocks.push('<button type="button" class="exam-card" data-tm-passage="'+i+'" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 16px;min-height:68px"><span><strong style="display:block;font-size:16px">'+esc(p.title)+'</strong><small style="display:block;color:var(--muted);margin-top:5px">'+(p.dialogue?'대화문':'본문')+' · '+p.total+'문장 · '+(english?'암기 '+p.mastered:'해석 '+p.meaning)+'/'+p.total+'</small></span><span>'+ring(Math.round((english?p.mastered:p.meaning)/p.total*100))+'</span></button>')}
   }
  }
  container.innerHTML=blocks.length?blocks.join(''):'<div class="empty">시험 범위에 등록된 본문 또는 대화문이 없습니다.</div>';
- container.querySelectorAll('[data-tm-passage]').forEach(btn=>btn.onclick=()=>{const item=links[Number(btn.dataset.tmPassage)];if(item&&textMasterAllowed())void navigate({view:'text-master',...item,textOrigin:route.textOrigin,textMenuPlan:route.planId})});
+ container.querySelectorAll('[data-tm-passage]').forEach(btn=>btn.onclick=()=>{const item=links[Number(btn.dataset.tmPassage)];if(item&&textMasterAllowed())void navigate({view:'text-master',...item,textOrigin:route.textOrigin,textMode:route.textMode,textMenuPlan:route.planId})});
 }
 async function renderTextMasterPassage(route){
  if(!textMasterAllowed()){await replaceRoute({view:'home'});return}
  const plan=planById(route.planId),unit=plan&&scopeFor(plan).find(u=>String(u.lesson)===String(route.lesson));
- if(!unit){await replaceRoute({view:'text-master-menu',planId:route.textMenuPlan||route.planId,textOrigin:route.textOrigin});return}
+ if(!unit){await replaceRoute({view:'text-master-menu',planId:route.textMenuPlan||route.planId,textOrigin:route.textOrigin,textMode:route.textMode});return}
  setBottom('');root.innerHTML='<div class="loading">본문 문장을 불러오는 중...</div>';
  const isCurrent=()=>JSON.stringify(currentRoute())===JSON.stringify(route)&&textMasterAllowed();
- try{const ids=await resolveContentIds(plan,route.lesson,unit.unit_id||null);if(!isCurrent())return;root.innerHTML='<div id="textMasterHost"></div>';await startTextMaster({host:$('#textMasterHost'),plan,lesson:route.lesson,unitId:ids.unitId,passageId:route.passageId,onExit:()=>back()})}
+ try{const ids=await resolveContentIds(plan,route.lesson,unit.unit_id||null);if(!isCurrent())return;root.innerHTML='<div id="textMasterHost"></div>';await startTextMaster({host:$('#textMasterHost'),plan,lesson:route.lesson,unitId:ids.unitId,passageId:route.passageId,mode:route.textMode,onExit:()=>back()})}
  catch(e){if(isCurrent()){root.innerHTML='<button class="back" id="tmFailBack">← 본문 목록</button><div class="empty">본문을 불러오지 못했습니다. 다시 시도해 주세요.</div>';$('#tmFailBack').onclick=back;console.warn('[text-master]',e)}}
 }
 function renderHome(){state={...state,plan:null,lesson:null,practice:null,queue:[],index:0,renderer:null,reviewData:null};const plans=trackingState().plans||[];setBottom('');root.innerHTML=`<div class="heading"><div><h2>내 시험 대비</h2><p>학교 시험 범위를 선택하세요.</p></div></div>${verbMemoryCards(plans)}${textMasterCard(plans)}${assignmentOverview(plans,esc,basketExpanded(),archivedHomework,basketTab)}${plans.length?plans.map(p=>{const loaded=hasCardData(p),s=cardData(p).plan,r=reviewCounts(p),school=p.group?.school||'학교 시험';return `<button class="exam-card" data-plan="${esc(p.id)}"><div class="exam-head"><div><span class="exam-school">${esc(school)}</span><h3 class="exam-title">${esc(p.exam_name||'시험 대비')}</h3><div class="exam-book">${esc(p.book_label||'')}</div></div>${loaded?ring(s.coverage):ring(0,'…')}</div><div class="exam-meta">${loaded?`<span class="pill">${esc(formatCardMetric(s))}</span><span class="pill">${esc(formatAccuracy(s))}</span>`:'<span class="pill">통계 불러오는 중…</span>'}${p.exam_date?`<span class="pill">${esc(p.exam_date)}</span>`:''}${r.now?`<span class="pill">오답 지금 ${r.now}</span>`:''}${r.later?`<span class="pill">나중 ${r.later}</span>`:''}${activeTasks(p).length?`<span class="pill">과제 ${activeTasks(p).length}</span>`:''}</div></button>`}).join(''):'<div class="empty">지정된 시험 대비가 없습니다.</div>'}`;root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>navigate({view:'plan',planId:b.dataset.plan}));wireBasket();wireVerbMemory();wireTextMaster()}
