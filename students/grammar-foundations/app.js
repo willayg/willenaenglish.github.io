@@ -1,4 +1,4 @@
-import {fetchGrammarHomework,homeworkCards} from './homework.js?v=1.00';
+import {fetchGrammarHomework,homeworkCards} from './homework.js?v=20261203-fresh1';
 import {QuestionRenderer} from '../shared/student-question-renderer.js?v=20261025-shared-unified-v1';
 import {gradeQuestion} from '../shared/question-grader.js?v=2.1.2';
 import {mountAiWilliHelper,decorateAiWilliFeedback} from '../shared/ai-willi.js?v=1.1.0';
@@ -67,7 +67,7 @@ function groupStats(group){
   return {passed,total,pct,sets:group.items.length};
 }
 function resetRound(mod=null,stage=null){
-  state={group:mod?groupNumber(mod):state.group,module:mod,stage,index:0,score:0,renderer:null,checked:false,results:[],resultSaved:false};
+  state={group:mod?groupNumber(mod):state.group,module:mod,stage,index:0,score:0,renderer:null,checked:false,results:[],resultSaved:false,startedAt:Date.now()};
 }
 function resetChallenge(mod=null,questions=[],poolMeta=null){
   challengeState={module:mod,questions:Array.isArray(questions)?questions:[],index:0,score:0,renderer:null,checked:false,results:[],resultSaved:false,poolMeta};
@@ -75,7 +75,7 @@ function resetChallenge(mod=null,questions=[],poolMeta=null){
 function saveRoundSnapshot(resumeIndex=state.index){
   if(!state.module||!state.stage)return null;
   return sessionStore.save({
-    kind:'foundation',moduleId:state.module.id,stageId:state.stage.id,
+    kind:'foundation',moduleId:state.module.id,stageId:state.stage.id,startedAt:state.startedAt||Date.now(),
     index:Math.max(0,Number(resumeIndex)||0),score:Number(state.score)||0,
     results:Array.isArray(state.results)?state.results:[],total:state.stage.questions.length
   });
@@ -93,7 +93,7 @@ function restoreRound(mod,stage){
   if(!row||row.kind==='challenge'||String(row.moduleId)!==String(mod?.id)||String(row.stageId)!==String(stage?.id))return false;
   const index=Math.max(0,Math.min(Number(row.index)||0,stage.questions.length));
   if(index>=stage.questions.length){sessionStore.clear();return false}
-  state={group:groupNumber(mod),module:mod,stage,index,score:Number(row.score)||0,renderer:null,checked:false,results:Array.isArray(row.results)?row.results:[],resultSaved:false};
+  state={group:groupNumber(mod),module:mod,stage,index,score:Number(row.score)||0,renderer:null,checked:false,results:Array.isArray(row.results)?row.results:[],resultSaved:false,startedAt:Number(row.startedAt||row.updatedAt)||Date.now()};
   sessionStore.setActive(true);
   return true;
 }
@@ -161,6 +161,8 @@ async function saveStageResult(){
   try{
     const data=await progressEdge('save_stage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     if(data.progress)progressMap.set(progressKey(data.progress.module_id,data.progress.stage_id),data.progress);
+    await loadHomework();
+    void window.WillenaMissionBasket?.refresh?.();
     return true;
   }catch(e){console.error('[grammar-foundations] progress save failed',e);return false}
 }
@@ -236,7 +238,14 @@ function renderHome(){
   state={group:null,module:null,stage:null,index:0,score:0,renderer:null,checked:false,results:[],resultSaved:false};setBottom('');
   root.innerHTML=`<h1 class="gf-title">Grammar Genius 내신</h1><div class="gf-kicker gf-title-en">중학교 문법 기초 학습</div><p class="gf-subtitle">Step을 골라 문법을 차근차근 완성하세요.</p>${savedSessionHomeCard()}${focusedGrammarHomeworkHtml()}<div class="gf-targets gf-step-grid">${groups().map(stepCard).join('')}</div>`;
   root.querySelectorAll('[data-open-group]').forEach(btn=>btn.onclick=()=>nav.navigate({view:'group',group:Number(btn.dataset.openGroup)}));
-  root.querySelectorAll('[data-homework-stage]').forEach(btn=>btn.onclick=()=>nav.navigate({view:'practice',moduleId:btn.dataset.homeworkModule,stageId:btn.dataset.homeworkStage}));
+  root.querySelectorAll('[data-homework-stage]').forEach(btn=>btn.onclick=()=>{
+    const h=grammarHomework.find(row=>String(row.id)===btn.dataset.homeworkId),saved=sessionStore.load();
+    if(h?.fresh_session&&!h.complete&&saved&&saved.kind!=='challenge'&&String(saved.moduleId)===String(h.module_id)&&String(saved.stageId)===String(h.stage_id)&&Number(saved.startedAt||saved.updatedAt||0)<Math.max(Date.parse(h.created_at)||0,Date.parse(h.start_at)||0)){
+      if(!window.confirm('새 숙제는 처음부터 풀어야 해요. 새로 시작할까요?'))return;
+      sessionStore.clear();setSessionProtection(false);
+    }
+    void nav.navigate({view:'practice',moduleId:btn.dataset.homeworkModule,stageId:btn.dataset.homeworkStage});
+  });
   document.getElementById('gfViewAllHomework')?.addEventListener('click',()=>{
     const url=new URL(location.href);url.searchParams.delete('homework');
     history.replaceState(history.state,'',url.pathname+url.search+url.hash);
