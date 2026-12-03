@@ -1,7 +1,7 @@
 import {bindStaffStaticPrefetch} from '/Teachers/shared/staff-static-prefetch.js?v=1';
 import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=1';
 let libraryAccess=0,windowWillenaSchedulerAccess=0;
-import {mountDailyRegister} from './daily-register.js?v=20261203-bookreport1';
+import {mountDailyRegister} from './daily-register.js?v=20261203-bookreport2';
 import {mountLineup} from './lineup.js?v=20261203-1';
 import {mountMonthlyRegister} from './monthly-register.js?v=20261129-perf2';
 import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=20261203-bookreport1';

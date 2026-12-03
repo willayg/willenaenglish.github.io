@@ -87,7 +87,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   restoreScroll();
   $$('[data-slot]').forEach(el=>el.onclick=()=>{d.manual=true;d.slot=Number(el.dataset.slot);render()});
   $('#registerAuto').onclick=()=>{d.manual=false;d.slot=chooseSlot(slots(),localMinute());render()};
-  $('[data-field]').forEach(el=>el.onclick=async()=>{
+  $$('[data-field]').forEach(el=>el.onclick=async()=>{
    const {id,field,action}=el.dataset,cls=el.dataset.class;
    if(field==='journal'&&action==='book_report'){openBook(id,cls);return}
    if(field==='journal'&&d.dirty.get(id)?.book_title){try{await flush()}catch{return}}
