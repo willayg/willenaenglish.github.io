@@ -129,8 +129,8 @@ async function drawCreate(){
  '<strong class="grammar-assignment-label">Activities</strong><div class="gb-mode-row">'+MODES.map(([id,title])=>'<label><input type="checkbox" data-grammar-mode="'+id+'" checked> '+esc(title)+'</label>').join('')+'</div></div>'+
  '<div class="gf-hw-form-grid"><label>Available from<input class="control" type="date" name="start" required></label>'+
  '<label>Due date<input class="control" type="date" name="due" required></label></div>'+
- '<p class="grammar-assignment-note">New mission · counts only new assignment work.</p><div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
- '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Assign Mission →</button>'+
+ '<p class="grammar-assignment-note">Start Fresh · every new textbook assignment requires new work.</p><div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
+ '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Start Fresh →</button>'+
  '<span id="gbHwNotice" role="status"></span></div></form>';
  const form=$('#gbHwForm',el),bookSelect=form.elements.book,classSelect=form.elements.klass;
  const today=new Date(),due=new Date(today.valueOf()+7*86400000);
@@ -141,7 +141,7 @@ async function drawCreate(){
   const n=$$('[data-chapter]:checked',form).length;
   $('#gbHwSelected',el).textContent=n+' selected';
   const button=$('#gbHwSubmit',el),hasModes=$$('[data-grammar-mode]:checked',form).length>0;
-  button.textContent=n?'Assign Mission · '+n+' unit'+(n===1?'':'s')+' →':'Assign Mission →';
+  button.textContent=n?'Start Fresh · '+n+' unit'+(n===1?'':'s')+' →':'Start Fresh →';
   button.disabled=store.loading||!selectedBook()?.playable||!n||!classSelect.value||!hasModes;
  };
  const bindChapters=()=>$$('[data-chapter]',form).forEach(input=>input.addEventListener('change',()=>{count();scheduleClassPreview()}));
