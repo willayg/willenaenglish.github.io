@@ -259,7 +259,7 @@ import {spokenTokens} from '../shared/sentence-speech-tolerance.js?v=20261104-de
 const TEXT_MASTER_STUDENT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';
 export function textMasterAllowed(){return String(trackingState().user?.id||'')===TEXT_MASTER_STUDENT}
 let tm=null;
-export function stopTextMaster(){const a=tm;tm=null;if(a){a.recognition?.abort();a.recognition=null}}
+export function stopTextMaster(){const a=tm;tm=null;if(a){try{a.recognition?.abort()}catch{}a.recognition=null}}
 const tmNorm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
 const tmEnglish=s=>spokenTokens(s);
 function tmPrefix(target,heard){let i=0;while(i<target.length&&i<heard.length&&target[i]===heard[i])i++;return i}
@@ -284,9 +284,24 @@ function tmRender(a){
  if(!Speech){mic.disabled=true;showStatus('이 브라우저는 음성 인식을 지원하지 않아요. Chrome 또는 지원되는 브라우저에서 다시 열어 주세요.','bad');return}
  mic.onclick=()=>{if(!tmActive(a,q)||waiting||answered)return;if(a.recognition){a.recognition.stop();return}let recognition=new Speech();a.recognition=recognition;recognition.lang=ko?'ko-KR':'en-US';recognition.interimResults=true;recognition.continuous=false;recognition.maxAlternatives=1;let heard='',failed=false;showWords(0);recognition.onstart=()=>{if(!tmActive(a,q))return;mic.classList.add('listening');mic.querySelector('span').textContent='듣는 중 · 눌러서 종료';showStatus('듣는 중…')};recognition.onresult=e=>{if(!tmActive(a,q))return;heard=Array.from(e.results).map(r=>r[0]?.transcript||'').join(' ').trim();showStatus(heard||'듣는 중…');if(!ko)showWords(tmPrefix(target,tmEnglish(heard)))};recognition.onerror=e=>{failed=true;if(tmActive(a,q))showStatus(e.error==='not-allowed'?'마이크 권한을 허용해 주세요.':'음성 인식 오류. 다시 시도해 주세요.','bad')};recognition.onend=()=>{if(a.recognition===recognition)a.recognition=null;if(!tmActive(a,q))return;mic.classList.remove('listening');mic.querySelector('span').textContent='말하기';if(!failed)void grade(heard)};try{recognition.start()}catch{a.recognition=null;showStatus('마이크를 시작하지 못했어요.','bad')}};
 }
-export async function startTextMaster({host,plan,lesson,unitId,onExit}){
+const tmKey=(planId,unitId,passageId)=>'willena:text-master:v1:'+TEXT_MASTER_STUDENT+':'+planId+':'+unitId+(passageId?':'+passageId:'');
+const tmSignature=rows=>JSON.stringify(rows.map(q=>[q.id,q.text,q.ko,q.speaker]));
+function tmPassageState(planId,unitId,passageId,rows){
+ const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}};
+ const saved=read(tmKey(planId,unitId,passageId));if(saved?.version===1&&saved.signature===tmSignature(rows))return saved;
+ const old=read(tmKey(planId,unitId));if(old?.version!==1)return null;
+ try{const oldSig=new Map(JSON.parse(old.signature).map(row=>[row[0],JSON.stringify(row)]));if(!rows.every(q=>oldSig.get(q.id)===JSON.stringify([q.id,q.text,q.ko,q.speaker])))return null;
+ const ids=new Set(rows.map(q=>q.id)),filter=a=>Array.isArray(a)?a.filter(id=>ids.has(id)):[];const meaning=filter(old.meaning);return{version:1,signature:tmSignature(rows),round:meaning.length===rows.length?2:1,queue:filter(old.queue),meaning,assisted:filter(old.assisted),mastered:filter(old.mastered)}}catch{return null}
+}
+export async function listTextMasterPassages(planId,unitId){
+ if(!textMasterAllowed())return [];
+ const rows=await loadItems(unitId),groups=new Map();
+ for(const q of rows){if(!q.passageId)continue;if(!groups.has(q.passageId))groups.set(q.passageId,[]);groups.get(q.passageId).push(q)}
+ return [...groups].map(([id,items])=>{const saved=tmPassageState(planId,unitId,id,items),valid=new Set(items.map(q=>q.id)),count=a=>new Set((Array.isArray(a)?a:[]).filter(x=>valid.has(x))).size,meaning=count(saved?.meaning),mastered=count(saved?.mastered);return{id,title:items[0].passageTitle,dialogue:items.some(q=>q.speaker),total:items.length,meaning,mastered,percent:Math.round((meaning+mastered)/(2*items.length)*100)}})
+}
+export async function startTextMaster({host,plan,lesson,unitId,passageId=null,onExit}){
  stopTextMaster();if(!textMasterAllowed())throw Error('이 테스트는 사용할 수 없습니다.');
- tmStyles();ensureStyles();const a={host,plan,lesson,unitId,onExit,round:1,items:[],queue:[],meaning:new Set(),assisted:new Set(),mastered:new Set(),recognition:null,key:'willena:text-master:v1:'+TEXT_MASTER_STUDENT+':'+plan.id+':'+unitId};tm=a;host.innerHTML='<div class="loading">본문 문장을 불러오는 중...</div>';const rows=await loadItems(unitId);if(tm!==a||!host.isConnected||!textMasterAllowed())return;
+ tmStyles();ensureStyles();const a={host,plan,lesson,unitId,onExit,round:1,items:[],queue:[],meaning:new Set(),assisted:new Set(),mastered:new Set(),recognition:null,key:tmKey(plan.id,unitId,passageId)};tm=a;host.innerHTML='<div class="loading">본문 문장을 불러오는 중...</div>';const allRows=await loadItems(unitId);const rows=passageId?allRows.filter(q=>q.passageId===String(passageId)):allRows;if(tm!==a||!host.isConnected||!textMasterAllowed())return;
  if(!rows.length||rows.some(q=>!q.ko)){host.innerHTML='<button class="back" data-tm-back>← 돌아가기</button><div class="empty">본문 또는 한국어 번역이 아직 준비되지 않았습니다.</div>';host.querySelector('[data-tm-back]').onclick=onExit;return}
- a.items=rows;a.queue=[...rows];a.signature=JSON.stringify(rows.map(q=>[q.id,q.text,q.ko,q.speaker]));tmRestore(a);tmRender(a);
+ a.items=rows;a.queue=[...rows];a.signature=tmSignature(rows);if(passageId){const prior=tmPassageState(plan.id,unitId,passageId,rows);if(prior)try{localStorage.setItem(a.key,JSON.stringify(prior))}catch{}}tmRestore(a);tmRender(a);
 }

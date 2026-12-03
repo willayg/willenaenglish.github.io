@@ -1,7 +1,7 @@
 import {confirmSessionExit,setSessionProtection} from './session-protection.js?v=1.3.1';
 
 const APP='willena-test-prep-v2';
-const VIEWS=new Set(['home','plan','lesson','practice','result','review-select','review','mock','performance','grammar-memory']);
+const VIEWS=new Set(['home','plan','lesson','practice','result','review-select','review','mock','performance','grammar-memory','text-master-menu','text-master']);
 let renderRoute=null,beforeChange=null,current=null,started=false,navigationGuard=null;
 
 const text=v=>v==null?null:String(v);
@@ -13,6 +13,8 @@ function normalize(route={}){
   if(['practice','result'].includes(view))out.practice=text(route.practice);
   if(view==='review'){if(route.reviewUnit)out.reviewUnit=text(route.reviewUnit);if(route.reviewCategory)out.reviewCategory=text(route.reviewCategory);}
   if(view==='practice'&&route.taskId)out.taskId=text(route.taskId);
+  if(view==='text-master-menu'||view==='text-master')out.textOrigin=route.textOrigin==='plan'?'plan':'home';
+  if(view==='text-master'){out.lesson=text(route.lesson);out.passageId=text(route.passageId);out.textMenuPlan=text(route.textMenuPlan)||out.planId;}
   if(view==='grammar-memory'){
     out.memoryOrigin=route.memoryOrigin==='plan'?'plan':'home';
     out.memoryPlans=text(route.memoryPlans)||out.planId;
@@ -31,6 +33,7 @@ function valid(route){
   if(route.view!=='home'&&!route.planId)return false;
   if(['lesson','practice','result'].includes(route.view)&&!route.lesson)return false;
   if(['practice','result'].includes(route.view)&&!route.practice)return false;
+  if(route.view==='text-master'&&(!route.lesson||!route.passageId||!route.textMenuPlan))return false;
   if(route.view==='grammar-memory'){
     const ids=String(route.memoryPlans||'').split(',').filter(Boolean);
     if(!ids.includes(route.planId)||!['menu','topic','exercise'].includes(route.memoryPanel))return false;
