@@ -70,10 +70,24 @@ function printable(value){
   }
   return String(value);
 }
-function block(key,value,under=[]){
+function sentenceMarkKeys(q){
+  if(q?.form!==FORMS.choice)return new Set();
+  const prompt=String(q.prompt||'');
+  if(!/(개수|몇\s*개|몇\s*문장|how many)/iu.test(prompt))return new Set();
+  if(!/(문장|어법|문법|표현|sentence|statement|grammatical)/iu.test(prompt))return new Set();
+  return new Set(['sentences','items','statements','sentence','options','given'].filter(key=>{
+    const rows=q.context?.[key];
+    return Array.isArray(rows)&&rows.length>=2&&rows.every(x=>typeof x==='string'&&x.trim());
+  }));
+}
+function sentenceMarkHtml(text,index,under){
+  return '<div class="context-item qr-mark-row"><span class="qr-mark-copy">'+marked(text,under)+'</span><span class="qr-mark-controls" role="group" aria-label="'+(index+1)+'번 문장 표시"><button type="button" class="qr-mark-button" data-sentence-mark="O" aria-label="맞다고 생각함" aria-pressed="false">O</button><button type="button" class="qr-mark-button" data-sentence-mark="X" aria-label="틀리다고 생각함" aria-pressed="false">X</button></span></div>';
+}
+function block(key,value,under=[],markable=false){
   const val=printable(value);if(val===''||(Array.isArray(val)&&!val.length))return'';
   const label=LABELS[key]||key.replace(/_/g,' ');
   if(Array.isArray(val)){
+    if(markable)return `<div class="context-block"><div class="context-label">${esc(label)}</div><div class="context-list">${val.map((x,i)=>sentenceMarkHtml(x,i,under)).join('')}</div></div>`;
     const compact=COMPACT_LIST_KEYS.has(key)?' compact':'';
     return `<div class="context-block"><div class="context-label">${esc(label)}</div><div class="context-list${compact}">${val.map(x=>`<div class="context-item">${marked(x,under)}</div>`).join('')}</div></div>`;
   }
@@ -81,9 +95,9 @@ function block(key,value,under=[]){
 }
 function contextHtml(question){
   const c=question?.context&&typeof question.context==='object'&&!Array.isArray(question.context)?question.context:{};
-  const under=spans(c),seen=new Set(),out=[];
-  for(const key of PREFERRED){if(hiddenContextKey(key))continue;if(Object.prototype.hasOwnProperty.call(c,key)){seen.add(key);out.push(block(key,c[key],under))}}
-  for(const [key,value] of Object.entries(c)){if(seen.has(key)||hiddenContextKey(key))continue;out.push(block(key,value,under))}
+  const under=spans(c),seen=new Set(),out=[],markKeys=sentenceMarkKeys(question);
+  for(const key of PREFERRED){if(hiddenContextKey(key))continue;if(Object.prototype.hasOwnProperty.call(c,key)){seen.add(key);out.push(block(key,c[key],under,markKeys.has(key)))}}
+  for(const [key,value] of Object.entries(c)){if(seen.has(key)||hiddenContextKey(key))continue;out.push(block(key,value,under,markKeys.has(key)))}
   return out.filter(Boolean).join('');
 }
 function answerParts(question){return Array.isArray(question?.answer)?question.answer:[]}
@@ -164,7 +178,7 @@ export class QuestionRenderer{
     if(question?.form===FORMS.speaking)this.ensureSpeakingStyles();
     const controls=this.controls(question);
     this.host.innerHTML=`<div class="prompt">${promptHtml(question)}</div><div class="context">${contextHtml(question)}</div>${guidanceHtml(question)}<div data-answer>${controls}</div><div class="feedback" data-feedback></div>`;
-    this.bind(question);this.emit();applyBoldMarkup(this.host);return this;
+    this.bindSentenceMarks();this.bind(question);this.emit();applyBoldMarkup(this.host);return this;
   }
   controls(q){
     if(q.form===FORMS.choice||q.form===FORMS.multi)return `<div class="choices">${q.choices.map((x,i)=>`<button type="button" class="choice" data-choice="${i+1}"><span>${numberMark(i)}</span> ${textHtml(x)}</button>`).join('')}</div>`;
@@ -386,6 +400,35 @@ export class QuestionRenderer{
     if(q.form===FORMS.spellingCoach)return this.host.querySelector('[data-spelling-input]')?.value.trim()||'';
     if(q.form===FORMS.speaking)return String(this.state.speakingTranscript||'').trim();
     return null;
+  }
+  bindSentenceMarks(){
+    const groups=this.host.querySelectorAll('.qr-mark-controls');
+    if(!groups.length)return;
+    this.ensureSentenceMarkStyles();
+    groups.forEach(group=>{
+      const buttons=[...group.querySelectorAll('[data-sentence-mark]')];
+      buttons.forEach(btn=>btn.addEventListener('click',()=>{
+        if(this.disabled||btn.disabled)return;
+        const wasPressed=btn.getAttribute('aria-pressed')==='true';
+        buttons.forEach(other=>other.setAttribute('aria-pressed',String(!wasPressed&&other===btn)));
+      }));
+    });
+  }
+  ensureSentenceMarkStyles(){
+    if(document.getElementById('willenaSentenceMarkStyles'))return;
+    const style=document.createElement('style');
+    style.id='willenaSentenceMarkStyles';
+    style.textContent=`
+      .context .context-item.qr-mark-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
+      .qr-mark-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+      .qr-mark-controls{display:flex;gap:4px;flex:none;align-items:center}
+      .qr-mark-controls .qr-mark-button{display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:1.5px solid var(--line,#aebec5);border-radius:9px;background:var(--card,transparent);color:var(--ink,inherit);font:inherit;font-size:19px;font-weight:800;cursor:pointer;touch-action:manipulation}
+      .qr-mark-controls .qr-mark-button[aria-pressed="true"][data-sentence-mark="O"]{border-color:var(--good,#26834b);color:var(--good,#26834b);background:color-mix(in srgb,var(--good,#26834b) 13%,var(--card,transparent))}
+      .qr-mark-controls .qr-mark-button[aria-pressed="true"][data-sentence-mark="X"]{border-color:var(--bad,#c63b52);color:var(--bad,#c63b52);background:color-mix(in srgb,var(--bad,#c63b52) 13%,var(--card,transparent))}
+      .qr-mark-button:focus-visible{outline:2px solid var(--cyan-dark,#177d82);outline-offset:2px}
+      .qr-mark-button:disabled{cursor:default;opacity:.8}
+    `;
+    document.head.appendChild(style);
   }
   ensureSpeakingStyles(){
     if(document.getElementById('willenaSpeakingStyles'))return;

@@ -41,8 +41,8 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <script type="importmap">
 {
   "imports": {
-    "/students/test-prep-v2/question-renderer.js?v=2.20.6": "/students/test-prep-v2/question-renderer-accessible.js?v=20261025-shared-unified-v1",
-    "/students/test-prep-v2/question-renderer.js": "/students/test-prep-v2/question-renderer-accessible.js?v=20261025-shared-unified-v1",
+    "/students/test-prep-v2/question-renderer.js?v=2.20.6": "/students/test-prep-v2/question-renderer-accessible.js?v=20261203-shared-sentence-marks",
+    "/students/test-prep-v2/question-renderer.js": "/students/test-prep-v2/question-renderer-accessible.js?v=20261203-shared-sentence-marks",
     "/students/test-prep-v2/practice-loader.js?v=2.0.2": "/students/test-prep-v2/practice-loader.js?v=2.0.4",
     "/students/test-prep-v2/perf-debug.js?v=1.0.0": "/students/test-prep-v2/perf-debug.js?v=1.0.1",
     "/students/test-prep-v2/mock-test.js?v=1.4.3": "/students/test-prep-v2/mock-test.js?v=1.4.8",
@@ -103,7 +103,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 <script type="module" src="./grammar-guide.js?v=2.1.4"></script>
 <script type="module" src="./grammar-guide-single.js?v=1.2.2"></script>
 <script type="module">
-import {QuestionRenderer} from './question-renderer-accessible.js?v=20261025-shared-unified-v1';
+import {QuestionRenderer} from './question-renderer-accessible.js?v=20261203-shared-sentence-marks';
 import {trackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 import {currentRoute} from './navigation.js?v=2.21.4';
 import {installWillenaKeyboard} from '../shared/willena-keyboard.js?v=1.5.1';
@@ -114,7 +114,7 @@ installChoiceShufflePlugin({Renderer:QuestionRenderer});
 installQuestionFlags({Renderer:QuestionRenderer,contextProvider:()=>{const t=trackingState(),r=currentRoute?.()||{};return{studentId:t.user?.id||null,planId:r.planId||t.plan?.id||null,lesson:r.lesson||t.lesson||null,practiceType:r.practice||t.practice||null,reviewMode:r.view==='review',appRevision:'2.25.188'};}});
 </script>
 <link rel="stylesheet" href="./targeted-review.css?v=1.0.0">
-<script type="module" src="./app.js?v=20261203-sentence-marks"></script>
+<script type="module" src="./app.js?v=20261203-shared-sentence-marks"></script>
 <script type="module" src="./stats-display-v1.js?v=1.3.1"></script>
 <script defer src="/students/components/live-presence.js?v=20261103-naesin2"></script>
 <script defer src="/students/components/idle-identity-check.js?v=20261202-test-prep-modal"></script>

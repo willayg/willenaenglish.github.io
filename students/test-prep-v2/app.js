@@ -1,6 +1,6 @@
 import {assignmentOverview} from './assignment-overview.js?v=2.25.184';
 import {assignmentMetrics,loadAssignmentResults} from './assignment-results.js?v=2.25.181';
-import {QuestionRenderer} from './question-renderer-accessible.js?v=20261025-shared-unified-v1';
+import {QuestionRenderer} from './question-renderer-accessible.js?v=20261203-shared-sentence-marks';
 import {gradeQuestion} from '../shared/question-grader.js?v=2.4.4';
 import {createQuestionSession} from './question-session.js?v=2.25.181';
 import {loadPracticeContent,questionAllowedForStudent} from './practice-loader.js?v=2.25.181';
@@ -139,7 +139,7 @@ function verbMemoryCards(plans){
  return `<button type="button" class="exam-card" data-verb-memory data-vm-plans="${esc(eligible.map(p=>p.id).join(','))}" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:17px 20px;min-height:76px"><span><strong style="display:block;font-size:20px">문법 암기 <span data-vm-new hidden style="font-size:12px;color:var(--cyan-dark);margin-left:5px">필수 복습</span></strong><small data-vm-count style="display:block;color:var(--muted);margin-top:5px">${total}개 문법 · 핵심 정리 및 암기</small><small data-vm-notice hidden style="display:block;color:var(--cyan-dark);font-weight:700;margin-top:6px"></small></span><span data-vm-ring>${ring(0,"…")}</span></button>`;
 }
 let memoryModuleLoaded=null;
-const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261203-sentence-marks').then(mod=>(memoryModuleLoaded=mod,mod));
+const verbMemoryModule=()=>import('./verb-memory-v1.js?v=20261203-shared-sentence-marks').then(mod=>(memoryModuleLoaded=mod,mod));
 function memoryDepth(route){return route.memoryPanel==='exercise'?3:route.memoryPanel==='topic'?2:1}
 window.addEventListener('willena:identity-confirmed',()=>{
   const route=currentRoute();
