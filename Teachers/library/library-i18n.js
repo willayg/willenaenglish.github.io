@@ -1,5 +1,6 @@
 // Library-only EN / 한국어 / bilingual display. Never translate stored values or student names.
 const translations={
+ "Book title":"책 제목","Start date":"시작일","Started":"시작일","New book":"새 책","Invalid book report details":"북리포트 정보를 확인해 주세요.",
  "Line Up":"퇴실 순서","Refresh":"새로고침","Next to leave":"다음 퇴실","Dismissed":"퇴실 완료","Dismiss":"퇴실","Undo":"취소","No students in this session.":"이 시간대에 학생이 없습니다.","Loading lineup…":"퇴실 순서 불러오는 중…","Could not load lineup. Refresh to retry.":"퇴실 순서를 불러올 수 없습니다. 새로고침해 주세요.","All students dismissed":"모든 학생 퇴실 완료","Saved on this device":"이 기기에 저장됨","Could not save on this device":"이 기기에 저장할 수 없습니다.",
  "Operations":"운영 관리","Schedule":"일정","Absences / Makeups":"결석 / 보강","Student arrangements":"학생 일정","Daily briefing":"일일 브리핑","Settings":"설정",
  "Past date · Check enrolment changes.":"이전 날짜 · 반 변경 여부를 확인하세요.",
