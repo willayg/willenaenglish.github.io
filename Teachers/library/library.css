@@ -272,3 +272,13 @@ dialog:not([open]){display:none!important}
 @media(max-width:760px){.library-makeup-frame{height:calc(100dvh - 155px);min-height:330px}}
 
 .library-readonly-notice{position:fixed;right:14px;bottom:14px;z-index:50;border:1px solid #d5dfe2;border-radius:5px;background:#f3f6f7;color:#65777d;padding:5px 9px;font-size:12px}.library-readonly-notice[hidden]{display:none!important}.library-read-only #upload,.library-read-only #manageAccounts,.library-read-only #quickDrop,.library-read-only #prepare,.library-read-only .register-bulk{display:none!important}.library-read-only .reg-choice:disabled{cursor:default;opacity:.85}
+
+/* Daily lineup: compact, class-independent within each session. */
+.lineup-panel{margin-top:12px}.lineup-panel .panel-head{align-items:center}
+.lineup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.lineup-student{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid #dce5e8;border-radius:10px;min-width:0;background:#fff}
+.lineup-student.is-next{border-color:#2f8490;background:#edf7f7}.lineup-student.is-done{opacity:.65}
+.lineup-student .lineup-num{font-size:1.1rem;font-weight:700;text-align:center;color:#2c6873}
+.lineup-student strong,.lineup-student small{display:block;overflow-wrap:anywhere}.lineup-student small{font-size:.75rem;color:#657e8a}
+.lineup-student button{white-space:nowrap}.lineup-student.is-done strong{text-decoration:line-through}
+.lineup-next{font-weight:600;color:#2c6873}.lineup-summary{font-variant-numeric:tabular-nums}
