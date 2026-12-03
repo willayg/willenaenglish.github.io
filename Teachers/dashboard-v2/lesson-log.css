@@ -24,7 +24,7 @@
 #lessonLogRoot .ll-linebar{margin-bottom:9px}
 #lessonLogRoot .ll-grid{grid-template-columns:minmax(140px,180px) minmax(0,1fr);gap:10px}
 #lessonLogRoot .ll-class{padding:10px}
-#lessonLogRoot .ll-editor-grid{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(300px,1.28fr);align-items:start}
+#lessonLogRoot .ll-editor-grid{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);align-items:start}
 #lessonLogRoot .ll-reference-col{padding:12px;border-right:1px solid var(--ll-border);min-width:0;align-self:stretch;background:#fbfdfd}
 #lessonLogRoot .ll-reference{padding:9px 10px;margin:8px 0;line-height:1.45;font-size:12px}
 #lessonLogRoot .ll-today-col{min-width:0;padding:11px 14px}
@@ -46,7 +46,7 @@
 #lessonLogRoot .ll-warnings[hidden]{display:none}
 #lessonLogRoot .ll-resource-link{font-size:11px;margin-top:10px}#lessonLogRoot .ll-resource-link a{color:var(--ll-accent)}
 #lessonLogRoot .ll-footer{padding:9px 14px;position:sticky;bottom:0;border-top:1px solid var(--ll-border);z-index:1}
-@media(max-width:1000px){#lessonLogRoot .ll-editor-grid{grid-template-columns:1fr}#lessonLogRoot .ll-reference-col{border-right:0;border-bottom:1px solid var(--ll-border)}}
+@media(max-width:720px){#lessonLogRoot .ll-editor-grid{grid-template-columns:1fr}#lessonLogRoot .ll-reference-col{border-right:0;border-bottom:1px solid var(--ll-border)}}
 @media(max-width:720px){#lessonLogRoot .ll-grid{grid-template-columns:1fr}#lessonLogRoot .ll-top .ll-tabs{justify-content:flex-start}}
 
 /* Lesson Log: class subtabs immediately under the teaching line selector. */
