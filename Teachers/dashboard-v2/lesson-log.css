@@ -65,3 +65,24 @@
 #lessonLogRoot .ll-recognition{color:var(--ll-accent);margin:4px 0 0;line-height:1.35}
 #lessonLogRoot .ll-recognition[hidden]{display:none}
 #lessonLogRoot .ll-extra-actions{margin:4px 0 6px}
+
+/* Compact reference summary and classroom homework display. */
+#lessonLogRoot .ll-reference{background:transparent;border:0;border-bottom:1px solid var(--ll-border);border-radius:0;padding:5px 0 10px;margin:0 0 8px;line-height:1.4}
+#lessonLogRoot .ll-reference-work{display:block;font-size:14px;margin:3px 0;font-weight:600}
+#lessonLogRoot .ll-reference p{margin:5px 0}
+#lessonLogRoot .ll-reference .ll-btn{margin-top:7px}
+#lessonLogRoot .ll-source-details{font-size:12px;color:var(--ll-muted);margin-top:8px}
+#lessonLogRoot .ll-source-details summary{cursor:pointer}
+#lessonLogRoot .ll-homework-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+#lessonLogRoot .ll-homework-feedback{color:var(--ll-accent);margin:3px 0}
+#lessonLogRoot .ll-homework-feedback[hidden]{display:none}
+dialog.ll-homework-display{box-sizing:border-box;position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:clamp(20px,4vw,56px);background:#fff;color:#172c35;overflow:auto;font-family:inherit}
+dialog.ll-homework-display::backdrop{background:#fff}
+dialog.ll-homework-display:fullscreen{width:100%;height:100%;background:#fff}
+.ll-hw-display-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ll-hw-display-book{font-size:clamp(16px,2.5vw,32px);font-weight:600;color:#526870}
+.ll-hw-display-close{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:10px 16px;font:inherit;font-size:15px;cursor:pointer;color:#243a45}
+.ll-hw-display-main{min-height:75%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(20px,4vh,48px);padding:20px 0}
+.ll-hw-display-main h1{font-size:clamp(28px,5vw,64px);color:#247b86;margin:0;line-height:1.2;font-weight:700}
+.ll-hw-display-content{font-size:clamp(30px,6.5vw,88px);line-height:1.4;font-weight:650;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;width:100%;text-align:center}
+.ll-hw-long .ll-hw-display-content{font-size:clamp(22px,3.7vw,52px)}
