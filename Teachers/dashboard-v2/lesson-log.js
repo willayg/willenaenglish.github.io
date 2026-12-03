@@ -38,8 +38,8 @@ function mappedWB(sb){
  if(/^buzz [1346]$/.test(title)&&sb.every(([a,z])=>a>=4&&z<=39))return {pages:P.merge(sb.map(([a,z])=>[a-2,z-2])),label:'Estimated from Buzz lesson history'};
  if(/^everybody up [256]$/.test(title)){
   const map=P.mapEverybodyUp(sb);if(!map)return null;
-  const verified=/[56]$/.test(title);
-  return {pages:map.pages,label:(verified?'Everybody Up 3rd ed. teacher’s guide':'EU 3rd-edition pattern — Level 2 unverified')+(map.omitted?' · Exam Trainer has no regular WB mapping':'')};
+  const verified=/[56]$/.test(title)||(title==='everybody up 2'&&sb.every(([a,b])=>a>=16&&b<=25));
+  return {pages:map.pages,label:(verified?'Everybody Up 3rd ed. teacher’s guide':'EU 3rd-edition pattern — Level 2 beyond Unit 2 not verified')+(map.omitted?' · Exam Trainer has no regular WB mapping':'')};
  }
  return null
 }
@@ -60,7 +60,7 @@ function warnings(){
   const duplicates=past.filter(r=>P.overlap(hw[kind],P.parse(P.withLegacy(r,'wb'),'wb')[kind]));
   if(duplicates.length){const latest=duplicates[0];out.push(kind.toUpperCase()+' homework overlaps an earlier assignment ('+latest.lesson_date+'). '+(latest.status==='imported'?'Check sheet entry.':'Check before repeating.'))}
  }
- if(hw.wb.length&&map?.pages.length&&P.pretty(hw.wb)!==P.pretty(map.pages))out.push('WB '+P.pretty(hw.wb)+' differs from '+(key(st.book)==='everybody up 5'||key(st.book)==='everybody up 6'?'guide pages ':'suggested pages ')+P.pretty(map.pages)+'. Check whether intentional.');
+ if(hw.wb.length&&map?.pages.length&&P.pretty(hw.wb)!==P.pretty(map.pages))out.push('WB '+P.pretty(hw.wb)+' differs from '+(map.label.includes('teacher’s guide')?'guide pages ':'suggested pages ')+P.pretty(map.pages)+'. Check whether intentional.');
  if(sb.length&&hw.sb.some(a=>a[1]>sb.at(-1)[1]))out.push('SB homework includes pages beyond today’s classwork. Check whether intentional.');
  return out
 }

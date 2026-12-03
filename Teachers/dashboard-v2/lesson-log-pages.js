@@ -1,6 +1,6 @@
 (function pagesModule(){
 'use strict';
-const numList=String.raw`\d{1,4}(?:\s*[-–—~]\s*\d{1,4})?(?:\s*(?:,\s*(?:and\s+)?|(?:and|&|/)\s*)\s*(?:p(?:p)?\.?\s*)?\d{1,4}(?:\s*[-–—~]\s*\d{1,4})?)*`;
+const numList=String.raw`\d{1,4}(?:\s*[-–—~]\s*\d{1,4})?(?:\s*(?:,\s*(?:and\s+)?|(?:and|&|/|\+)\s*)\s*(?:p(?:p)?\.?\s*)?\d{1,4}(?:\s*[-–—~]\s*\d{1,4})?)*`;
 const label=String.raw`(?:student\s*book|work\s*book|sb|wb)`;
 const typeOf=s=>/^s/i.test(s)?'sb':'wb';
 function intervals(s){const out=[];for(const m of String(s).matchAll(/(\d{1,4})(?:\s*[-–—~]\s*(\d{1,4}))?/g)){const a=Number(m[1]),b=Number(m[2]||m[1]);if(a>=1&&b>=a&&b<=9999)out.push([a,b])}return merge(out)}
