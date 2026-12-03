@@ -736,6 +736,18 @@ function paint(){if(!state){activeReveal?.close();gameMusic.setPhase("lobby");se
 async function doAction(action,options={}){if(busy)return;if(action==="next"||action==="cancel"){activeReveal?.close()}busy=true;try{state=await api(action,{pin,...options});if(state.status==="cancelled"){pin="";state=null;sessionStorage.removeItem("genius.live.host.pin")}lastView="";autoReveal=false;paint()}catch(e){notify(e.message,true)}finally{busy=false}}
 async function refresh(){if(!pin||busy)return;try{const simulation=!!(state?.simulation&&state.status==="question");try{state=await api(simulation?"simulate_ghosts":"state",{pin})}catch(e){if(!simulation||!/Simulation action not available in this round/i.test(e.message))throw e;state=await api("state",{pin})}if(!state.teacher)throw Error("This game belongs to another teacher.");if(state.status==="cancelled"){pin="";state=null;sessionStorage.removeItem("genius.live.host.pin")}paint()}catch(e){notify(e.message,true)}}
 function tick(){if(!state||state.status!=="question")return;const rem=Math.max(0,Date.parse(state.deadline)-Date.now()),sec=Math.ceil(rem/1000),t=$("#timer"),bar=$("#timerBar");if(t)t.textContent=sec+"s";if(bar)bar.style.width=(100*rem/(state.seconds*1000))+"%";if(rem===0&&!autoReveal&&!busy){autoReveal=true;doAction("reveal")}}
+const requestedClass=new URLSearchParams(location.search).get("class")||"";
+function applyRequestedClass(){
+ if(!requestedClass)return;
+ const key=requestedClass.trim().toLowerCase();
+ const exact=classes.filter(c=>String(c.id)===requestedClass||String(c.name||"").trim().toLowerCase()===key);
+ if(exact.length===1){selectedClassId=exact[0].id;resetToClassBooks()}
+ else notify("Class not found. Choose a class from the list.",true);
+}
+async function loadRequestedCatalog(){
+ const data=await api("catalog");catalog=data.books||[];classes=data.classes||[];classBookIds=data.classBookIds||{};
+ resetToClassBooks();applyRequestedClass();
+}
 async function login(){
  try{const session=await ensureTeacherSession();
   if(!session?.success){if(session?.temporary){notify("Connection problem. Your login has not been cleared. Reload to retry.",true);return}location.replace("/Teachers/login.html?redirect="+encodeURIComponent(location.pathname));return}
@@ -743,8 +755,8 @@ async function login(){
   const res=await window.WillenaAPI.fetch(u,{cache:"no-store"}),r=await res.json();
   if(!res.ok||!["teacher","admin"].includes(String(r.role||"").toLowerCase()))throw Error("Teacher access required.");
   ensureAuthRefresh();initialized=true;
-  if(pin){await refresh();if(state){notify("");return}pin="";sessionStorage.removeItem("genius.live.host.pin")}
-  notify("Loading books…");const data=await api("catalog");catalog=data.books||[];classes=data.classes||[];classBookIds=data.classBookIds||{};resetToClassBooks();notify("");setup();
+  if(pin){await refresh();if(state){if(requestedClass){try{await loadRequestedCatalog()}catch(e){console.warn("Could not preload class selection",e)}}notify("");return}pin="";sessionStorage.removeItem("genius.live.host.pin")}
+  notify("Loading books…");await loadRequestedCatalog();if(!requestedClass||selectedClassId)notify("");setup();
  }catch(e){notify(e.message,true);$("#app").innerHTML='<div class="panel"><h2>Could not open Genius Live</h2><button id="retryLogin">Retry login</button> <a href="/Teachers/">Teachers Dashboard</a></div>';$("#retryLogin").onclick=login}}
 setInterval(()=>{if(initialized&&pin&&document.visibilityState==="visible")refresh()},1800);
 setInterval(tick,200);
