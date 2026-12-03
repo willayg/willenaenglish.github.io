@@ -464,13 +464,32 @@ function mergeWorkbookHomework(old,pages){
 }
 function homeworkFieldForMatch(root,button){
  const fields=[...root.querySelectorAll('textarea,input[type="text"],[contenteditable="true"]')].filter(el=>!el.disabled&&!el.readOnly&&el.getClientRects().length);
+ const after=fields.filter(el=>Boolean(button.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
  const descriptor=el=>[el.id,el.name,el.getAttribute('aria-label'),el.getAttribute('placeholder'),...(el.labels?[...el.labels].map(l=>l.textContent):[])].join(' ');
- const candidates=fields.filter(el=>/\bhome\s*work\b|homework/i.test(descriptor(el))||[el.previousElementSibling,el.parentElement?.previousElementSibling].some(x=>/^home\s*work$/i.test(clean(x?.textContent))));
+ // The live editor's homework placeholder is "WB 30 and 50, SB pages, writing, QR…",
+ // not the word "homework". Look for that placeholder as well as labels.
+ const candidates=after.filter(el=>/\bhome\s*work\b|homework|\bWB\b.*\bSB\b/i.test(descriptor(el))||[el.previousElementSibling,el.parentElement?.previousElementSibling].some(x=>/^home\s*work$/i.test(clean(x?.textContent))));
  for(let p=button.parentElement;p&&p!==root;p=p.parentElement){
   const local=candidates.filter(el=>p.contains(el));if(local.length===1)return local[0];
+  const adjacent=after.filter(el=>p.contains(el)&&el.tagName==='TEXTAREA');
+  if(adjacent.length===1)return adjacent[0];
  }
  return candidates.length===1?candidates[0]:null;
 }
+function matchButtonContext(root,button){
+ const rows=[...root.querySelectorAll('.ll-shortcut-grid')].filter(el=>el.getClientRects().length&&(el.compareDocumentPosition(button)&Node.DOCUMENT_POSITION_FOLLOWING));
+ const row=rows.reverse().find(el=>missionState.get(el)?.book)||rows[0];
+ const resource=row?.querySelector('.ll-shortcut:not(.ll-shortcut-live)');
+ return row&&resource?{row,resource}:null;
+}
+function workbookMatchStatus(root,button,message){
+ const old=[...root.querySelectorAll('small,p,div,span')].find(el=>el.childElementCount===0&&/^no reliable matching pages\s*[—–-]\s*homework kept$/i.test(clean(el.textContent)));
+ if(old){old.textContent=message;return}
+ const existing=root.querySelector('[data-ll-workbook-status]');
+ if(existing){existing.textContent=message;return}
+ if(button.isConnected){const s=document.createElement('p');s.dataset.llWorkbookStatus='1';s.className='ll-mission-status';s.setAttribute('role','status');s.textContent=message;button.parentElement.after(s)}
+}
+
 function writeHomeworkField(field,value){
  if(field.getAttribute('contenteditable')==='true')field.textContent=value;
  else{
@@ -480,30 +499,30 @@ function writeHomeworkField(field,value){
  field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
 }
 function installDatabaseWorkbookMatch(root){
- root.addEventListener('click',ev=>{
-  const btn=ev.target.closest('button,a,[role="button"]');if(!btn||!root.contains(btn))return;
+ // Capture on document, before legacy listeners on the editor or its root.
+ document.addEventListener('click',ev=>{
+  const btn=ev.target.closest?.('button,a,[role="button"]');if(!btn||!root.contains(btn))return;
   const label=clean([btn.textContent,btn.title,btn.getAttribute('aria-label')].filter(Boolean).join(' '));
   if(!/\bmatch\b/i.test(label)||!/\bSB\b|student\s*book/i.test(label)||!/\bWB\b|workbook/i.test(label))return;
-  const resources=[...root.querySelectorAll('.ll-shortcut:not(.ll-shortcut-live)')].filter(el=>el.getClientRects().length);
-  if(resources.length!==1)return;
-  const resource=resources[0],title=bookName(resource),row=resource.closest('.ll-shortcut-grid');if(!row)return;
-  const field=homeworkFieldForMatch(root,btn);if(!field)return;
-  // Intercept this recognized control: no legacy guesses for mapped or unmapped books.
+  const ctx=matchButtonContext(root,btn),field=homeworkFieldForMatch(root,btn);
+  // Always suppress the old matcher for this explicit control.
   ev.preventDefault();ev.stopImmediatePropagation();
-  const work=getLessonWork(root,row),before=field.value??field.textContent??'';
-  const report=msg=>{const s=missionState.get(row)?.panel?.querySelector('.ll-mission-status');if(s)s.textContent=msg;else alert(msg)};
+  const report=msg=>workbookMatchStatus(root,btn,msg);
+  if(!ctx||!field){report('Cannot locate the selected textbook or homework field.');return}
+  const {row,resource}=ctx, state=missionState.get(row);
+  const title=bookName(resource),work=getLessonWork(root,row),before=field.value??field.textContent??'';
   (async()=>{
    await loadPageCatalog();
-   const state=missionState.get(row),book=state?.book&&normTitle(state.context.split('|').slice(1).join('|'))===normTitle(title)?{id:state.book.book_id}:pageBookByTitle(title);
+   const book=state?.book?{id:state.book.book_id}:pageBookByTitle(title);
    if(!book){report('Textbook not matched in the content database.');return}
    const match=resolveWorkbookFromMap(work,pageMapForBook(book.id));
-   if(!match){report('No database workbook match for these pages. Enter homework manually.');return}
+   if(!match){report('No database workbook match for these pages — homework kept.');return}
    if(!row.isConnected||normTitle(bookName(resource))!==normTitle(title)||getLessonWork(root,row)!==work)return;
    const current=homeworkFieldForMatch(root,btn);if(!current||(current.value??current.textContent??'')!==before)return;
    if(match.confidence!=='verified'&&!confirm('Suggested workbook pages '+match.pages+' (series mapping, not individually verified). Use these pages?'))return;
    const value=mergeWorkbookHomework(before,match.pages);if(value!==before)writeHomeworkField(current,value);
-   report('Workbook matched from content database.');
-  })().catch(()=>report('Textbook page catalogue unavailable. Enter homework manually.'));
+   report('Matched WB '+match.pages+' from content database.');
+  })().catch(()=>report('Textbook page catalogue unavailable — homework kept.'));
  },true);
 }
 
