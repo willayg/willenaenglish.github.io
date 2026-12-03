@@ -110,6 +110,21 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 <link rel="stylesheet" href="./lesson-log.css?v=20261203-live1">
 <script src="./lesson-log-pages.js?v=20261203-1" defer></script>
 <script src="./lesson-log.js?v=20261203-live1" defer></script>
+<style id="lesson-log-shortcuts-style">
+#lessonLogRoot .ll-shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:7px 0 0;width:100%}
+#lessonLogRoot .ll-shortcut{display:flex!important;align-items:center;gap:9px;min-height:63px;min-width:0;padding:9px 10px!important;border:1px solid #dce7e9;border-radius:11px;background:#fff;color:#193f4c!important;text-align:left;text-decoration:none!important;font:inherit;box-sizing:border-box;cursor:pointer;transition:background .15s,border-color .15s}
+#lessonLogRoot .ll-shortcut:hover{border-color:#86c8cd;background:#f5fbfc}
+#lessonLogRoot .ll-shortcut:focus-visible{outline:2px solid #168b99;outline-offset:2px}
+#lessonLogRoot .ll-shortcut-symbol{display:grid;place-items:center;width:36px;height:36px;flex:none;background:#e5f3f4;color:#247d87;border-radius:9px}
+#lessonLogRoot .ll-shortcut-live .ll-shortcut-symbol{background:#fff2d9;color:#a46c1d}
+#lessonLogRoot .ll-shortcut-symbol svg{width:21px;height:21px}
+#lessonLogRoot .ll-shortcut-copy{display:grid;gap:3px;min-width:0;flex:1}
+#lessonLogRoot .ll-shortcut-copy b{font-size:13px;font-weight:750;line-height:1.2;color:#193f4c}
+#lessonLogRoot .ll-shortcut-copy small{font-size:11px;font-weight:500;color:#607980;overflow-wrap:anywhere;line-height:1.25}
+#lessonLogRoot .ll-shortcut-arrow{color:#78989e;flex:none;width:14px;height:14px}
+@media(max-width:420px){#lessonLogRoot .ll-shortcut-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script defer src="./lesson-log-shortcuts.js?v=20261203-cards1"></script>
 <link rel="stylesheet" href="./genius-usage-analytics.css?v=20261121-tabs3">
 <link rel="stylesheet" href="./teacher-homework-bell.css?v=20261121-bell3">
 <style id="cc-book-puzzle-availability-style">
