@@ -123,6 +123,20 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 #lessonLogRoot .ll-shortcut-copy small{font-size:11px;font-weight:500;color:#607980;overflow-wrap:anywhere;line-height:1.25}
 #lessonLogRoot .ll-shortcut-arrow{color:#78989e;flex:none;width:14px;height:14px}
 @media(max-width:420px){#lessonLogRoot .ll-shortcut-grid{grid-template-columns:minmax(0,1fr)}}
+
+#view-lesson-log .ll-missions{margin:10px 0 0;padding:10px 0 0;border-top:1px solid #dce7e9;width:100%}
+#view-lesson-log .ll-mission-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+#view-lesson-log .ll-mission-head strong{font-size:14px;color:#193f4c}
+#view-lesson-log .ll-mission-unit{max-width:60%;min-width:95px;border:1px solid #a7d5d9;background:#e5f3f4;color:#216d76;border-radius:8px;padding:6px 8px;font:inherit;font-size:12px}
+#view-lesson-log .ll-mission-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#view-lesson-log .ll-mission-app{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;padding:7px 3px;background:white;border:1px solid #dce7e9;border-radius:9px;color:#193f4c;font:inherit;font-size:12px;font-weight:650;text-align:center;cursor:pointer}
+#view-lesson-log .ll-mission-app:hover:not(:disabled){background:#f0fafb;border-color:#86c8cd}
+#view-lesson-log .ll-mission-app:disabled{opacity:.5;cursor:default}
+#view-lesson-log .ll-mission-app svg{width:23px;height:23px;color:#287c85}
+#view-lesson-log .ll-mission-tick{position:absolute;top:5px;right:6px;font-size:13px;color:#24916d;font-weight:800}
+#view-lesson-log .ll-mission-status{color:#607980;font-size:11px;margin:5px 0 0;line-height:1.35}
+#view-lesson-log .ll-mission-status:empty{display:none}
+#view-lesson-log .ll-mission-app:focus-visible{outline:2px solid #168b99;outline-offset:2px}
 </style>
 <script id="lesson-log-shortcuts-inline">
 (function(){
@@ -185,6 +199,122 @@ function openLive(ev,link,name){
  if(frame.getAttribute('src')!==target)frame.setAttribute('src',target);
  const newTab=document.getElementById('geniusGameNewTab');if(newTab)newTab.href=link.href;
 }
+
+const missionApps=[
+ ['word','Word','<path d="M3 19 9 5l6 14M5.5 13h7M15 10h6M18 10v9m-3 0h6"/>'],
+ ['sentence','Sentence','<path d="M4 5h16M4 10h12M4 15h16M4 20h10"/>'],
+ ['grammar','Grammar','<path d="M12 4a4 4 0 0 0-7 3 4 4 0 0 0-1 7 4 4 0 0 0 4 6 4 4 0 0 0 4-3m0-13a4 4 0 0 1 7 3 4 4 0 0 1 1 7 4 4 0 0 1-4 6 4 4 0 0 1-4-3m0-13v13M7 10l2 2m8-2-2 2"/>'],
+ ['talking','Speaking','<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/>'],
+ ['freeconversation','Free Talking','<path d="M20 11a7 7 0 0 1-7 7H8l-4 3v-5a7 7 0 1 1 16-5zM8 11h.01M12 11h.01M16 11h.01"/>'],
+ ['writing','Writing','<path d="m14 5 5 5M4 20l5-1L21 7l-5-5L4 14zM4 20h16"/>']
+];
+const missionState=new WeakMap(),missionCatalog=new Map(),missionChoice=new Map();
+let missionOverview=null,missionOverviewAt=0;
+const normTitle=s=>clean(s).toLowerCase().replace(/^oxford\s+/,'').replace(/\breading with writing\b/g,'reading and writing').replace(/\bgrammer\b/g,'grammar');
+function loadMissionOverview(){
+ if(missionOverview&&Date.now()-missionOverviewAt<60000)return missionOverview;
+ missionOverviewAt=Date.now();const p=Promise.resolve().then(()=>ccRpc('teacher_curriculum_overview_v1'));missionOverview=p;
+ p.catch(()=>{if(missionOverview===p)missionOverview=null});return p;
+}
+function loadMissionCatalog(bookId){
+ const id=String(bookId);
+ if(missionCatalog.has(id))return missionCatalog.get(id);
+ const p=Promise.all([ccUnits(id),ccLoadPublishedAvailability([id])]).then(([raw,map])=>({units:ccCurriculumUnits(raw),availability:map.get(id)||null}));
+ missionCatalog.set(id,p);p.catch(()=>{if(missionCatalog.get(id)===p)missionCatalog.delete(id)});return p;
+}
+function getLessonWork(root,row){
+ const fields=[...root.querySelectorAll('textarea,input[type="text"]')].filter(el=>!el.disabled&&(row.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
+ const labeled=fields.find(el=>/classwork|class.work/i.test([el.id,el.name,el.getAttribute('aria-label'),el.getAttribute('placeholder'),...(el.labels?[...el.labels].map(l=>l.textContent):[])].join(' ')));
+ return clean((labeled||fields.find(el=>el.tagName==='TEXTAREA'))?.value||'');
+}
+function detectedMissionUnit(work,units){
+ const explicit=[...work.matchAll(/\b(?:unit|chapter)\s*(\d+)\b/gi)].map(m=>Number(m[1]));
+ if(explicit.length){const distinct=[...new Set(explicit)];return distinct.length===1?units.find(u=>Number(u.unit_number)===distinct[0])||null:null}
+ const pages=[...work.matchAll(/\bSB\s*(?:p(?:p)?\.?\s*)?(\d+)(?:\s*[-–—~]\s*(\d+))?/gi)];
+ if(!pages.length)return null;
+ const matching=units.filter(u=>{const start=Number(u.metadata?.page_start),end=Number(u.metadata?.page_end);return Number.isInteger(start)&&start>0&&end>=start&&pages.every(p=>Number(p[1])>=start&&Number(p[2]||p[1])<=end&&Number(p[2]||p[1])>=Number(p[1]))});
+ return matching.length===1?matching[0]:null;
+}
+async function loadMissionAssignments(name){
+ try{
+  const data=await api(homeworkRoute('list_assignments',{class:name}));
+  if(!Array.isArray(data.assignments))return null;
+  const list=data.assignments.filter(a=>String(a.class||'').toLowerCase()===name.toLowerCase()&&currentHomework(a));
+  try{const extra=await window.SentenceGeniusTeacher?.rosterHomework?.(name);if(Array.isArray(extra))list.push(...extra.map(x=>x.assignment||x))}catch{}
+  return list;
+ }catch{return null}
+}
+function missionAlreadyAssigned(list,book,unit,key){
+ if(!Array.isArray(list))return false;
+ const typesByApp={word:['vocab_study','vocab_catalog','word_genius'],sentence:['sentence_genius'],grammar:['grammar_books','grammar_genius','grammar_coursebook','grammar_books_homework','grammar_book'],talking:['free_talking_genius','free_talking','freeconversation'],freeconversation:['free_talking_genius','free_talking','freeconversation'],writing:['writing_genius']};
+ return list.some(a=>{
+  if(!currentHomework(a))return false;const m=a.list_meta||{},types=[a.source_type,m.source_app,m.app,m.creative_type,m.source_type].map(v=>String(v||'').toLowerCase());
+  if(!types.some(t=>typesByApp[key]?.includes(t)))return false;
+  if(key==='talking'||key==='freeconversation'){const conv=String(m.mission_mode||'').toLowerCase()==='conversation'||types.includes('freeconversation')||(Array.isArray(m.required_modes)&&m.required_modes.includes('conversation'));if(conv!==(key==='freeconversation'))return false;}
+  if(String(m.book_id||m.source_book_id||a.book_id||'')!==String(book.book_id))return false;
+  const ids=[m.unit_id,m.source_unit_id,a.unit_id,...(Array.isArray(m.source_unit_ids)?m.source_unit_ids:[]),...(Array.isArray(m.unit_ids)?m.unit_ids:[])].filter(Boolean).map(String);
+  return ids.includes(String(unit.id))||(!ids.length&&String(m.unit_number??m.chapter??'')===String(unit.unit_number));
+ });
+}
+function missionAvailable(availability,unit,key){
+ const values=availability?.[key];if(!(values instanceof Map))return false;
+ if(key==='grammar'&&unit._chapterLessons)return unit._chapterLessons.some(u=>Number(values.get(String(u.unit_number)))>0);
+ return Number(values.get(key==='grammar'?String(unit.unit_number):String(unit.id)))>0;
+}
+function renderMissionPanel(st){
+ const {panel,book,units,availability,name}=st;if(!panel.isConnected)return;
+ const select=panel.querySelector('.ll-mission-unit'),grid=panel.querySelector('.ll-mission-grid'),status=panel.querySelector('.ll-mission-status');
+ select.disabled=!units.length;select.replaceChildren(new Option('Choose unit',''));
+ for(const u of units){const n=u.unit_number,label=(u._chapterLessons?'Chapter ':'Unit ')+n+(String(book.current_unit??'')===String(n)||String(book.current_unit??'')===String(u.id)?' · current':'');select.add(new Option(label,String(u.id)))}
+ const unit=units.find(u=>String(u.id)===st.selected);select.value=unit?String(unit.id):'';
+ grid.replaceChildren();
+ if(!unit){status.textContent='Choose the unit for this lesson.';return}
+ const known=!!availability;
+ for(const [key,label,icon] of missionApps){
+  if(!missionAvailable(availability,unit,key))continue;
+  const b=document.createElement('button');b.type='button';b.className='ll-mission-app';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg><span>'+label+'</span>';
+  if(missionAlreadyAssigned(st.assignments,book,unit,key)){const tick=document.createElement('span');tick.className='ll-mission-tick';tick.textContent='✓';tick.title='Active mission already exists';b.append(tick)}
+  b.onclick=()=>{
+   if(!window.UniversalAssignments?.openCreate){alert('Assignment editor is not ready. Try again.');return}
+   switchView('assignments');
+   const ok=window.UniversalAssignments.openCreate({skill:key,className:name,bookId:book.book_id,bookTitle:book.book_title,unitId:unit.id,unitNumber:unit.unit_number});
+   if(!ok)alert('The assignment editor is not ready. Please try again.');
+   else requestAnimationFrame(()=>document.getElementById('universalAssignments')?.scrollIntoView({behavior:'smooth',block:'start'}));
+  };grid.append(b);
+ }
+ status.textContent=!known?'App availability unavailable.':!grid.children.length?'No assignable Genius content for this unit.':st.detected?'Unit detected from classwork.':'';
+}
+function refreshMissionSelection(st,work){
+ if(!st.units)return;const signature=st.context+'|'+work;if(st.signature===signature)return;
+ st.signature=signature;st.work=work;
+ const detected=detectedMissionUnit(work,st.units);
+ st.selected=missionChoice.get(signature)||String(detected?.id||'');st.detected=!!detected&&!missionChoice.has(signature);
+ renderMissionPanel(st);
+}
+function updateMissionPanel(root,row,name,bookTitle){
+ if(!name||!bookTitle||bookTitle==='Selected textbook'){row.nextElementSibling?.classList.contains('ll-missions')&&row.nextElementSibling.remove();return}
+ let st=missionState.get(row);const context=name+'|'+bookTitle,work=getLessonWork(root,row);
+ if(st?.context===context){refreshMissionSelection(st,work);return}
+ if(st?.panel)st.panel.remove();
+ const panel=document.createElement('section');panel.className='ll-missions';panel.innerHTML='<div class="ll-mission-head"><strong>Assign mission</strong><select class="ll-mission-unit" aria-label="Mission unit" disabled><option>Loading…</option></select></div><div class="ll-mission-grid"></div><p class="ll-mission-status" role="status">Loading available apps…</p>';row.after(panel);
+ st={context,panel,name,work,selected:'',signature:'',units:null};missionState.set(row,st);
+ panel.querySelector('select').onchange=e=>{st.selected=e.target.value;st.detected=false;missionChoice.set(st.signature,st.selected);renderMissionPanel(st)};
+ (async()=>{
+  const overview=await loadMissionOverview();
+  const cls=(overview.classes||[]).filter(c=>clean(c.name).toLowerCase()===name.toLowerCase());
+  if(cls.length!==1)throw Error('Class not found');
+  const books=(overview.books||[]).filter(b=>String(b.class_id)===String(cls[0].id)&&normTitle(b.book_title)===normTitle(bookTitle));
+  if(books.length!==1)throw Error('Textbook not matched to this class');
+  const book=books[0];
+  const {units,availability}=await loadMissionCatalog(book.book_id);
+  if(missionState.get(row)!==st||!panel.isConnected)return;
+  Object.assign(st,{book,units,availability,assignments:null});refreshMissionSelection(st,getLessonWork(root,row));
+  const assignments=await loadMissionAssignments(name);
+  if(missionState.get(row)!==st||!panel.isConnected)return;
+  st.assignments=assignments;renderMissionPanel(st);
+ })().catch(e=>{if(missionState.get(row)===st&&panel.isConnected){panel.querySelector('.ll-mission-status').textContent=e.message+' · Reopen Lesson Log to retry.'}});
+}
+
 function update(root){
  const matches=el=>el.classList.contains('ll-shortcut')&&!el.classList.contains('ll-shortcut-live')||/^teacher\s+resources\s*(?:[↗→›⤴]|\s)*$/i.test(clean(el.textContent));
  const controls=[...root.querySelectorAll('a,button,[role="button"],[data-action]')].filter(matches);
@@ -209,12 +339,13 @@ function update(root){
    live.dataset.className=name;const u=new URL('/Teachers/tools/genius-live/',location.origin);u.searchParams.set('class',name);live.href=u.pathname+u.search;live.setAttribute('aria-label','Open Genius Live for '+name);
    live.querySelector('.ll-shortcut-copy small').textContent=name;
   }
+  updateMissionPanel(root,row,name,bookName(a));
  }
 }
 function init(){
  const root=document.getElementById('view-lesson-log');if(!root)return;
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{update(root)}catch(e){console.warn('Lesson shortcut cards:',e)}})};
- new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','class','aria-selected','aria-pressed']});schedule();
+ new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','class','aria-selected','aria-pressed']});root.addEventListener('input',e=>{if(e.target.matches('textarea,input[type=text]'))schedule()});schedule();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
