@@ -32,10 +32,11 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
  const dateInput=$('#registerDate'),status=$('#registerStatus'),content=$('#registerContent'),retry=$('#registerSave');
  const books=new Map();
  const dialog=$('#bookReportDialog'),bookTitle=$('#bookReportTitle'),bookDate=$('#bookReportDate'),bookStudent=$('#bookReportStudent');
- let bookTarget=null;
- function openBook(id,cls){if(readOnly||d.loading||d.stale)return;const r=classRows(getStudents(),d.records,cls).find(x=>x.student_id===id);if(!r||r.attendance==='absent')return;bookTarget={id,cls,date:d.date};const book=books.get(id);bookStudent.textContent=r.student_name;bookTitle.value=book?.book_title||'';bookDate.value=book?.book_start_date||d.date;bookDate.max=d.date;dialog.showModal();bookTitle.focus()}
+ let bookTarget=null;const bookDelete=$('#bookReportDelete');
+ function openBook(id,cls){if(readOnly||d.loading||d.stale)return;const r=classRows(getStudents(),d.records,cls).find(x=>x.student_id===id);if(!r||r.attendance==='absent')return;bookTarget={id,cls,date:d.date};const book=books.get(id);bookStudent.textContent=r.student_name;bookTitle.value=book?.book_title||'';bookDate.value=book?.book_start_date||d.date;bookDate.max=d.date;bookDelete.disabled=!book&&r.journal!=='book_report';bookTitle.setCustomValidity('');dialog.showModal();bookTitle.focus()}
  $('#bookReportCancel').onclick=()=>dialog.close();
- $('#bookReportNew').onclick=()=>{bookTitle.value='';bookDate.value=d.date;bookTitle.focus()};
+ $('#bookReportNew').onclick=()=>{bookTitle.value='';bookTitle.setCustomValidity('');bookDate.value=d.date;bookTitle.focus()};
+ bookDelete.onclick=async()=>{const target=bookTarget;if(!target||target.date!==d.date||d.loading||d.stale||readOnly||bookDelete.disabled)return;if(!window.confirm('Delete this book report? / 이 북리포트 기록을 삭제하시겠습니까?'))return;try{await flush()}catch{return}if(bookTarget!==target||target.date!==d.date||d.loading||d.stale)return;patch(target.id,target.cls,{journal:null,book_cleared:true});books.delete(target.id);dialog.close();render();scheduleSave()};
  $('#bookReportForm').onsubmit=e=>{e.preventDefault();const target=bookTarget,title=bookTitle.value.trim(),start=bookDate.value;if(!title){bookTitle.setCustomValidity('Enter a book title');bookTitle.reportValidity();return}if(!target||target.date!==d.date||d.loading||d.stale||readOnly||!start||start>d.date)return;const fields={journal:'book_report',book_title:title,book_start_date:start};patch(target.id,target.cls,fields);books.set(target.id,fields);dialog.close();render();scheduleSave()};
  bookTitle.oninput=()=>bookTitle.setCustomValidity('');
  dialog.addEventListener('close',()=>{bookTarget=null;bookTitle.setCustomValidity('')});
@@ -90,7 +91,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   $$('[data-field]').forEach(el=>el.onclick=async()=>{
    const {id,field,action}=el.dataset,cls=el.dataset.class;
    if(field==='journal'&&action==='book_report'){openBook(id,cls);return}
-   if(field==='journal'&&d.dirty.get(id)?.book_title){try{await flush()}catch{return}}
+   if(field==='journal'&&(d.dirty.get(id)?.book_title||d.dirty.get(id)?.book_cleared)){try{await flush()}catch{return}}
    const current=d.records.find(r=>r.student_id===id)?.[field]||null;
    patch(id,cls,{[field]:nextRegisterStatus(field,action,current)});
    const left=new Map($$('[data-register-scroll]').map(el=>[el.dataset.registerScroll,el.scrollLeft]));
@@ -106,7 +107,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
  }
  function patch(id,cls,fields){if(readOnly||d.loading||d.stale)return;
   const row=d.records.find(r=>r.student_id===id);if(row){Object.assign(row,fields)}else{const s=getStudents().find(x=>x.id===id);if(!s)return;d.records.push({student_id:id,class_name:cls,student_name:s.name||s.korean_name||'Unnamed',korean_name:s.korean_name||'',attendance:null,journal:null,...fields})}
-  d.dirty.set(id,{...d.dirty.get(id),student_id:id,class_name:cls,...fields});d.error='';d.saveFailed=false;syncStatus();
+  const next={...d.dirty.get(id),student_id:id,class_name:cls,...fields};if(fields.book_title){delete next.book_cleared}else if(fields.book_cleared){delete next.book_title;delete next.book_start_date}d.dirty.set(id,next);d.error='';d.saveFailed=false;syncStatus();
  }
  function scheduleSave(){clearTimeout(d.timer);d.timer=setTimeout(()=>{flush().catch(()=>{})},650)}
  async function flush(){
@@ -114,7 +115,7 @@ export function mountDailyRegister({root,api,getStudents,ensureRoster=()=>Promis
   if(!d.dirty.size)return;
   const batch=[...d.dirty.values()],date=d.date;d.dirty.clear();d.error='';d.saveFailed=false;
   d.saving=(async()=>{try{const res=await api('register-save',{date,rows:batch});if(res.saved!==batch.length)throw Error('Register save incomplete. Retry.')}
-    catch(e){for(const r of batch)d.dirty.set(r.student_id,{...r,...d.dirty.get(r.student_id)});d.saveFailed=true;setError(e);throw e}
+    catch(e){for(const r of batch){const newer=d.dirty.get(r.student_id),merged={...r,...newer};if(newer?.book_title)delete merged.book_cleared;else if(newer?.book_cleared){delete merged.book_title;delete merged.book_start_date}d.dirty.set(r.student_id,merged)}d.saveFailed=true;setError(e);throw e}
     finally{d.saving=null;syncStatus()}})();syncStatus();await d.saving;
   if(d.dirty.size)await flush();
  }

@@ -284,3 +284,5 @@ dialog:not([open]){display:none!important}
 .lineup-next{font-weight:600;color:#2c6873}.lineup-summary{font-variant-numeric:tabular-nums}
 
 .register-book-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:7px 0 0;padding:5px 8px;background:#eef5f6;border-radius:6px;color:#365c68;font-size:.79rem;overflow-wrap:anywhere}.register-book-meta strong{font-weight:600}.register-book-meta time{font-variant-numeric:tabular-nums}.book-report-dialog{width:min(460px,calc(100% - 24px));max-width:460px}.book-report-fields{display:grid;gap:12px;margin:16px 0}.book-report-fields label{display:grid;gap:5px}.book-report-fields input{width:100%;box-sizing:border-box}.book-report-actions{display:flex;justify-content:space-between;gap:8px}
+
+.book-report-actions{flex-wrap:wrap;align-items:center}.book-report-actions .book-report-delete{color:#ab3535;border-color:#e0b5b5;margin-left:auto}.book-report-actions .book-report-delete:hover:not(:disabled){background:#fff2f2}.book-report-actions .book-report-delete:disabled{opacity:.45}
