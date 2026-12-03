@@ -156,3 +156,7 @@
  #uaGrammarHomework .grammar-assignment-form .gf-hw-form-grid,#uaGrammarHomework .grammar-assignment-form .gf-hw-levels{grid-template-columns:1fr}
  #uaGrammarHomework .grammar-assignment-form .gf-hw-footer button[type=submit]{min-width:0;flex:1}
 }
+
+/* Same unchecked Start Fresh option as Sentence Genius. */
+#uaGrammarHomework .grammar-assignment-form>label.grammar-fresh-option{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:400;color:inherit;cursor:pointer;line-height:1.5}
+#uaGrammarHomework .grammar-fresh-option input{margin:0;width:auto;height:auto;accent-color:#168e98}
