@@ -129,8 +129,8 @@ async function drawCreate(){
  '<strong class="grammar-assignment-label">Activities</strong><div class="gb-mode-row">'+MODES.map(([id,title])=>'<label><input type="checkbox" data-grammar-mode="'+id+'" checked> '+esc(title)+'</label>').join('')+'</div></div>'+
  '<div class="gf-hw-form-grid"><label>Available from<input class="control" type="date" name="start" required></label>'+
  '<label>Due date<input class="control" type="date" name="due" required></label></div>'+
- '<p class="grammar-assignment-note">Start Fresh · every new textbook assignment requires new work.</p><div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
- '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Start Fresh →</button>'+
+ '<label class="sgt-fresh-option grammar-fresh-option"><input type="checkbox" id="gbHwFresh"> Start Fresh · create a separate mission and count only new work</label><div class="gf-hw-pre-assignment"><div id="gbHwPreviewReport" aria-live="polite"></div></div>'+
+ '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Assign Mission</button>'+
  '<span id="gbHwNotice" role="status"></span></div></form>';
  const form=$('#gbHwForm',el),bookSelect=form.elements.book,classSelect=form.elements.klass;
  const today=new Date(),due=new Date(today.valueOf()+7*86400000);
@@ -141,7 +141,7 @@ async function drawCreate(){
   const n=$$('[data-chapter]:checked',form).length;
   $('#gbHwSelected',el).textContent=n+' selected';
   const button=$('#gbHwSubmit',el),hasModes=$$('[data-grammar-mode]:checked',form).length>0;
-  button.textContent=n?'Start Fresh · '+n+' unit'+(n===1?'':'s')+' →':'Start Fresh →';
+  button.textContent='Assign Mission';
   button.disabled=store.loading||!selectedBook()?.playable||!n||!classSelect.value||!hasModes;
  };
  const bindChapters=()=>$$('[data-chapter]',form).forEach(input=>input.addEventListener('change',()=>{count();scheduleClassPreview()}));
@@ -208,7 +208,7 @@ async function drawCreate(){
    }
    if(stamp!==previewStamp)return;
    window.WillenaGeniusHomeworkCard?.classReadiness(host,[...byStudent.values()].map(r=>({name:r.name,percent:100*r.done/r.total})),
-    'Previous Grammar Genius homework results for selected units. New assignments start separately.');
+    'Previous Grammar Genius homework results for selected units. Start Fresh creates a separate mission.');
   }catch(e){if(stamp===previewStamp)host.textContent='Previous progress unavailable: '+e.message}
  }
  $('#gbSelectAll',el).addEventListener('change',event=>{
@@ -226,7 +226,7 @@ function koreanDate(value){
 function isoDate(date,end=false){return new Date(date+(end?'T23:59:59+09:00':'T00:00:00+09:00')).toISOString()}
 async function submit(e){
  e.preventDefault();if(store.loading)return;
- const f=e.currentTarget,klass=f.elements.klass.value,start=f.elements.start.value,due=f.elements.due.value;
+ const f=e.currentTarget,klass=f.elements.klass.value,start=f.elements.start.value,due=f.elements.due.value,fresh=$('#gbHwFresh',f).checked;
  const book=(store.books||[]).find(b=>b.id===f.elements.book.value);
  const chapters=$$('[data-chapter]:checked',f).map(e=>Number(e.dataset.chapter));
  const modes=$$('[data-grammar-mode]:checked',f).map(e=>e.dataset.grammarMode);
@@ -234,23 +234,38 @@ async function submit(e){
  if(chapters.some(chapter=>!book.units.some(unit=>unit.number===chapter)))return notice('Invalid unit selection.',true);
  if(isoDate(due,true)<isoDate(start))return notice('Due date must be on or after the start date.',true);
  const creator=teacherId();if(!creator)return notice('Teacher login unavailable.',true);
- store.loading=true;$('#gbHwSubmit',f).disabled=true;notice('Assigning…');
+ store.loading=true;$('#gbHwSubmit',f).disabled=true;$('#gbHwFresh',f).disabled=true;notice('Assigning…');
  try{
   const rows=chapters.map(chapter=>({
    created_by:creator,class:klass,source_type:'grammar_books',
    title:book.title+' · Unit '+chapter+' · '+(book.units.find(u=>u.number===chapter)?.title||''),
    list_key:'grammar_books:'+book.bookKey+':chapter:'+chapter,
    list_title:book.title+' · Unit '+chapter,
-   list_meta:{app:'grammar_books',book_key:book.bookKey,chapter,required_modes:modes,source_book_id:book.id,book_title:book.title},
+   list_meta:{app:'grammar_books',book_key:book.bookKey,chapter,required_modes:modes,source_book_id:book.id,book_title:book.title,fresh_session:fresh},
    goal_type:'completed_modes',goal_value:modes.length,
    start_at:isoDate(start),due_at:isoDate(due,true),active:true,status:'active',
    allow_manual_complete:false
   }));
-  const saved=await table('',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(rows)});
-  if(!Array.isArray(saved)||saved.length!==rows.length)throw Error('Server did not confirm every assignment; check Manage Homework before retrying.');
-  window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:rows.length+' Grammar book chapter'+(rows.length===1?'':'s')+' · '+klass}}));
+  let renewed=0;const pending=[];
+  const sameModes=(a,b)=>Array.isArray(a)&&a.length===b.length&&[...a].sort().join('|')===[...b].sort().join('|');
+  for(const row of rows){
+   if(fresh){pending.push(row);continue}
+   const params=new URLSearchParams({select:'id,list_meta,status',class:'eq.'+klass,source_type:'eq.grammar_books',list_key:'eq.'+row.list_key,order:'created_at.desc'});
+   const previous=await table('?'+params.toString());
+   if(!Array.isArray(previous))throw Error('Could not check existing assignments.');
+   const match=previous.find(a=>a.status!=='cancelled'&&a.list_meta?.fresh_session!==true&&a.list_meta?.fresh_session!=='true'&&String(a.list_meta?.source_book_id)===String(book.id)&&sameModes(a.list_meta?.required_modes,modes));
+   if(!match){pending.push(row);continue}
+   const saved=await table('?id=eq.'+encodeURIComponent(match.id),{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({start_at:row.start_at,due_at:row.due_at,active:true,status:'active',ended_at:null})});
+   if(!Array.isArray(saved)||saved.length!==1)throw Error('Renewal not confirmed; check Manage Homework before retrying.');
+   renewed++;
+  }
+  if(pending.length){
+   const saved=await table('',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(pending)});
+   if(!Array.isArray(saved)||saved.length!==pending.length)throw Error('Server did not confirm every assignment; check Manage Homework before retrying.');
+  }
+  window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:rows.length+' Grammar book chapter'+(rows.length===1?'':'s')+' · '+klass+(renewed?' · '+renewed+' renewed':'')}}));
   store.sub='manage';await drawManage();
- }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=!f.elements.klass.value||!$$('[data-chapter]:checked',f).length||!$$('[data-grammar-mode]:checked',f).length}
+ }catch(error){notice('Could not assign: '+error.message,true)}finally{store.loading=false;if($('#gbHwFresh',f))$('#gbHwFresh',f).disabled=false;if($('#gbHwSubmit',f))$('#gbHwSubmit',f).disabled=!f.elements.klass.value||!$$('[data-chapter]:checked',f).length||!$$('[data-grammar-mode]:checked',f).length}
 }
 async function fetchRecords(){
  await Promise.all([loadStudents(),loadBooks()]);
