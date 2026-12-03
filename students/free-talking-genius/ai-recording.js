@@ -1,20 +1,23 @@
 // Shared Free Talking / Text Master recorder: continuous audio, configurable silence, optional visual-only live dictation.
 // Cancel increments the run ID; stale async results are never added to a later question.
-export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onState,onProgress,onQuiet,silenceMs=3000,maxMs=30000,startGraceMs=6500,language='en',onInterimTranscript}){
+export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onState,onProgress,onQuiet,silenceMs=3000,maxMs=30000,startGraceMs=6500,language='en',onInterimTranscript,onPreviewState}){
  let run=0,stream=null,recorder=null,stopTimer=null,request=null,starting=false,recording=false,processing=false;
  let audioContext=null,audioSource=null,analyser=null,voiceTimer=null,progressTimer=null;
  let preparing=null,preview=null,previewTimer=null,previewCommitted='',previewLatest='';
- function stopPreview(){clearTimeout(previewTimer);previewTimer=null;const r=preview;preview=null;if(r){r.onresult=null;r.onend=null;r.onerror=null;try{r.abort()}catch{}}}
+ function stopPreview(){clearTimeout(previewTimer);previewTimer=null;const r=preview;preview=null;if(r){r.onresult=null;r.onend=null;r.onerror=null;r.onstart=null;try{r.abort()}catch{}}}
  function beginPreview(id){
   if(!onInterimTranscript||id!==run||!recording)return;
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech)return;
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){onPreviewState?.('unavailable');return;}
   try{const r=new Speech();preview=r;r.lang=language==='ko'?'ko-KR':'en-US';r.continuous=true;r.interimResults=true;r.maxAlternatives=1;let fatal=false,final='';
    const valid=()=>preview===r&&id===run&&recording;
-   r.onresult=e=>{if(!valid())return;const parts=Array.from(e.results);final=parts.filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();previewLatest=parts.map(x=>x[0]?.transcript||'').join(' ').trim();onInterimTranscript([previewCommitted,previewLatest].filter(Boolean).join(' '))};
-   r.onerror=e=>{if(!valid())return;if(e.error!=='no-speech')fatal=true};
+   r.onstart=()=>{if(valid())onPreviewState?.('listening')};
+   r.onresult=e=>{if(!valid())return;onPreviewState?.('active');const parts=Array.from(e.results);final=parts.filter(x=>x.isFinal).map(x=>x[0]?.transcript||'').join(' ').trim();previewLatest=parts.map(x=>x[0]?.transcript||'').join(' ').trim();onInterimTranscript([previewCommitted,previewLatest].filter(Boolean).join(' '))};
+   r.onerror=e=>{if(!valid())return;if(e.error!=='no-speech'){fatal=true;onPreviewState?.('unavailable')}};
    r.onend=()=>{if(!valid())return;preview=null;previewCommitted=[previewCommitted,final||previewLatest].filter(Boolean).join(' ');previewLatest='';if(!fatal)previewTimer=setTimeout(()=>beginPreview(id),150)};
-   r.start();
-  }catch{stopPreview()}
+   // On browsers supporting recognition from an existing live track, reuse it.
+   // Older implementations may ignore the optional argument.
+   const track=stream?.getAudioTracks()?.[0];try{if(track)r.start(track);else r.start()}catch{r.start()}
+  }catch{stopPreview();onPreviewState?.('unavailable')}
  }
  const say=message=>onStatus?.(message);
  const status=()=>onState?.({recording,processing:starting||processing});
@@ -176,7 +179,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
    onProgress?.(0);
    progressTimer=setInterval(()=>onProgress?.(Math.min(1,(performance.now()-recordStartedAt)/maxMs)),100);
    stopTimer=setTimeout(()=>stop(),maxMs);
-   monitorVoice(id);previewCommitted='';previewLatest='';beginPreview(id);
+   monitorVoice(id);previewCommitted='';previewLatest='';if(onInterimTranscript)onPreviewState?.('starting');beginPreview(id);
   }catch(e){if(id===run){cancel();say(String(e?.message||'녹음을 시작하지 못했어요.'))}}
  }
  function stop(){

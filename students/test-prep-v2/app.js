@@ -8,7 +8,7 @@ import {createPerfDebug} from './perf-debug.js?v=1.0.0';
 import {resolveContentIds,reviewQuestionFromItem} from './content-source.js?v=20261026-multi-answer-fix';
 import {initTracking,refreshTrackingState,refreshPlanSnapshot,setTrackingContext,startSession,recordAttempt,completeSession,homeworkSet,loadHomeworkArchives,archiveHomework,trackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 import {startVocabularyLearning} from './vocab-learning.js?v=20261106-tracking-context-fix';
-import {startSentencePracticeV1,stopSentencePracticeV1,startTextMaster,stopTextMaster,textMasterAllowed,listTextMasterPassages} from './sentence-practice-v1.js?v=20261203-word-alignment';
+import {startSentencePracticeV1,stopSentencePracticeV1,startTextMaster,stopTextMaster,textMasterAllowed,listTextMasterPassages} from './sentence-practice-v1.js?v=20261203-retry-score';
 import {loadCardStats,invalidateCardStats,getStatsDiagnostics,formatCardMetric,formatAccuracy,reviewCounts} from './stats-client.js?v=2.16a';
 import {loadReviewQueue,refreshReviewQueue} from './targeted-review-client.js?v=1.0.0';
 import {renderMockTestPreflight,stopMockTest} from './mock-test.js?v=1.4.3';
@@ -223,7 +223,7 @@ async function renderTextMasterMenu(route){
   for(const b of visible){
    blocks.push('<h3 style="margin:15px 0 7px;font-size:14px;color:var(--muted)">'+esc(b.unit.lesson)+(b.unit.external?' · 외부지문':'')+'</h3>');
    if(b.error){blocks.push('<div class="empty">본문 목록을 불러오지 못했습니다.</div>');continue}
-   for(const p of b.passages){const i=links.push({planId:b.plan.id,lesson:b.unit.lesson,passageId:p.id})-1;blocks.push('<button type="button" class="exam-card" data-tm-passage="'+i+'" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 16px;min-height:68px"><span><strong style="display:block;font-size:16px">'+esc(p.title)+'</strong><small style="display:block;color:var(--muted);margin-top:5px">'+(p.dialogue?'대화문':'본문')+' · '+p.total+'문장 · '+(english?'암기 '+p.mastered:'해석 '+p.meaning)+'/'+p.total+'</small></span><span>'+ring(Math.round((english?p.mastered:p.meaning)/p.total*100))+'</span></button>')}
+   for(const p of b.passages){const i=links.push({planId:b.plan.id,lesson:b.unit.lesson,passageId:p.id})-1;blocks.push('<button type="button" class="exam-card" data-tm-passage="'+i+'" style="display:flex;align-items:center;justify-content:space-between;text-align:left;padding:13px 16px;min-height:68px"><span><strong style="display:block;font-size:16px">'+esc(p.title)+'</strong><small style="display:block;color:var(--muted);margin-top:5px">'+(p.dialogue?'대화문':'본문')+' · '+p.total+'문장 · '+(english?'암기 '+p.mastered:'해석 '+p.meaning)+'/'+p.total+(english&&p.bestEnglish!==null?' · 최고 '+p.bestEnglish+'%':'')+'</small></span><span>'+ring(Math.round((english?p.mastered:p.meaning)/p.total*100))+'</span></button>')}
   }
  }
  container.innerHTML=blocks.length?blocks.join(''):'<div class="empty">시험 범위에 등록된 본문 또는 대화문이 없습니다.</div>';

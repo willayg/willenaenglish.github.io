@@ -81,7 +81,7 @@ export async function onRequestPost({request,env}){
   if(!key)return reply(503,{success:false,error:'AI transcription unavailable'});
   const upstream=new FormData();
   upstream.append('file',file,'answer.'+extension);
-  upstream.append('model','gpt-4o-mini-transcribe');
+  upstream.append('model',pilot&&language==='en'?'gpt-4o-transcribe':'gpt-4o-mini-transcribe');
   upstream.append('language',language);
   // Only language=en: long context prompts can be echoed as transcripts
   // for quiet audio, exposing instructions to a student's answer UI.
