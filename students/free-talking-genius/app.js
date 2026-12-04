@@ -11,7 +11,7 @@ import {capturePointOrigin,showPointAward} from '/students/components/student-po
 import {geniusSessionContext} from '/students/components/genius-session-context.js?v=20261104-a';
 import {createFreeTalkingVoice} from './question-voice.js?v=20261114-clone-transparent3';
 import {createFreeTalkingRecorder} from './ai-recording.js?v=20261204-record-ready';
-import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-record-ready';
+import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-yellow-spinner';
 import {createFreeTalkingRetryVoice} from './retry-voice.js?v=20261114-clone-transparent3';
 import {createFreeTalkingCharacters} from './character-actor.js?v=20261115-modular-p2-2';
 import {DUSK_UNLOCK_POINTS} from './dusk-character.js?v=20261114-no-legacy-card1';

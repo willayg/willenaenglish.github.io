@@ -255,7 +255,7 @@ export async function stopSentencePracticeV1(){
 
 // Student A pilot: separate from legacy sentence-order progress and rewards.
 import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?v=20261204-record-ready';
-import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-record-ready';
+import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-yellow-spinner';
 import {gradeWithAiWilli} from '../shared/ai-willi.js?v=1.0.3';
 import {spokenTokens} from '../shared/sentence-speech-tolerance.js?v=20261104-determiner2';
 const TEXT_MASTER_STUDENT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';

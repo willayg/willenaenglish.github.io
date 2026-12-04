@@ -15,8 +15,14 @@
 @keyframes shared-mic-thinking{from{opacity:.4;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.shared-speech-mic-standalone,.shared-speech-mic-standalone .ft-circle-mic{animation:none;transition:none}}
 
-/* Connecting is deliberately still and grey/amber, never a recording animation. */
+/* Connecting has a separate yellow indeterminate spinner, not the recording countdown. */
 .shared-speech-mic[data-connecting="true"]{border-color:#d3a44b!important;outline-color:#d7dce0!important;background:#f8fafb!important;color:#8a754b!important;cursor:wait!important;animation:none!important;box-shadow:none!important;opacity:1!important}
 .shared-speech-mic[data-connecting="true"] .ft-circle-mic{animation:none!important;transform:none!important;opacity:1!important}
 .shared-speech-mic[data-connecting="true"] .ft-record-countdown{display:none!important}
 .shared-speech-mic-standalone[data-ai-recording="true"] .ft-circle-mic{animation:none;opacity:1}
+
+.shared-speech-mic .shared-mic-connecting-spinner{display:none;position:absolute;inset:5px;box-sizing:border-box;border-radius:50%;border:7px solid #f9e8a8;border-top-color:#eab308;border-right-color:#eab308;pointer-events:none;z-index:12}
+.shared-speech-mic[data-connecting="true"] .shared-mic-connecting-spinner{display:block;animation:shared-mic-connect-spin .8s linear infinite}
+.shared-speech-mic[data-connecting="true"]{border-color:#f2d775!important;outline-color:transparent!important;color:#c79a0a!important}
+@keyframes shared-mic-connect-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.shared-speech-mic[data-connecting="true"] .shared-mic-connecting-spinner{animation:none}}

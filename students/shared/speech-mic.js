@@ -3,8 +3,9 @@ const PARTS='<span class="ft-circle-glow" aria-hidden="true"></span><svg class="
 export function mountSharedSpeechMic(button,{standalone=false}={}){
  if(!button)return null;
  if(!button.querySelector('.ft-circle-mic')){const temp=document.createElement('template');temp.innerHTML=PARTS;button.prepend(temp.content)}
+ if(!button.querySelector('.shared-mic-connecting-spinner')){const spinner=document.createElement('span');spinner.className='shared-mic-connecting-spinner';spinner.setAttribute('aria-hidden','true');button.append(spinner)}
  button.classList.add('shared-speech-mic');if(standalone){button.classList.add('shared-speech-mic-standalone');button.dataset.phase='student';}
- if(!document.querySelector('link[data-shared-speech-mic-css]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/students/shared/speech-mic.css?v=20261204-record-ready';link.dataset.sharedSpeechMicCss='1';document.head.append(link)}
+ if(!document.querySelector('link[data-shared-speech-mic-css]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/students/shared/speech-mic.css?v=20261204-yellow-spinner';link.dataset.sharedSpeechMicCss='1';document.head.append(link)}
  return button;
 }
 export function setSpeechMicProgress(button,progress){button?.style.setProperty('--ft-record-offset',String(Math.max(0,Math.min(100,Number(progress||0)*100))))}
