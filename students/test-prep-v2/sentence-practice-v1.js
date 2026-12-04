@@ -254,8 +254,8 @@ export async function stopSentencePracticeV1(){
 
 
 // Student A pilot: separate from legacy sentence-order progress and rewards.
-import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?v=20261203-ai-appeal';
-import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261203-shared';
+import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?v=20261204-record-ready';
+import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-record-ready';
 import {gradeWithAiWilli} from '../shared/ai-willi.js?v=1.0.3';
 import {spokenTokens} from '../shared/sentence-speech-tolerance.js?v=20261104-determiner2';
 const TEXT_MASTER_STUDENT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';
@@ -347,8 +347,8 @@ function tmRender(a){
   onPreviewState:ko?undefined:phase=>{if(!tmActive(a,q)||answered||waiting||!recorder.isRecording())return;if(phase==='unavailable'){transcript.hidden=false;transcript.textContent='실시간 받아쓰기를 지원하지 않아요. 녹음 후 인식된 문장을 보여드려요.'}},
   onInterimTranscript:ko?undefined:heard=>{if(!tmActive(a,q)||answered||waiting)return;transcript.hidden=false;transcript.textContent='실시간 인식: '+heard;showWords(retained,false,tmRetryAlign(target,tmEnglish(heard),retained,names).matched)},
   onTranscript:(heard,meta)=>{if(tmActive(a,q)){finalTranscript=heard;appealReceipt=meta?.appealReceipt||null}},
-  onState:({recording,processing})=>{
-   if(!tmActive(a,q)||answered)return;setSpeechMicState(mic,{recording,processing});if(recording)showStatus('듣는 중…');else if(processing){showStatus('음성 확인 중…');}
+  onState:({recording,processing,starting})=>{
+   if(!tmActive(a,q)||answered)return;setSpeechMicState(mic,{recording,processing,starting});if(starting){showStatus('마이크 연결 중 · 잠시 기다려 주세요.');micLabel.textContent='초록색이 되면 말하세요.'}else if(recording){showStatus('지금 말하세요!','good');micLabel.textContent='녹음 중 · 눌러서 종료'}else if(processing){showStatus('음성 확인 중…');micLabel.textContent='AI가 확인하고 있어요.';}
    else if(finalTranscript){const heard=finalTranscript;finalTranscript='';showStatus(heard);void grade(heard)}
    else if(!waiting){showStatus(lastStatus||'눌러서 말하기');}
   }

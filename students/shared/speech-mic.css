@@ -14,3 +14,9 @@
 .shared-speech-mic-standalone:focus-visible{outline:5px solid #19777e;outline-offset:4px}
 @keyframes shared-mic-thinking{from{opacity:.4;transform:scale(.92)}to{opacity:1;transform:scale(1.05)}}
 @media(prefers-reduced-motion:reduce){.shared-speech-mic-standalone,.shared-speech-mic-standalone .ft-circle-mic{animation:none;transition:none}}
+
+/* Connecting is deliberately still and grey/amber, never a recording animation. */
+.shared-speech-mic[data-connecting="true"]{border-color:#d3a44b!important;outline-color:#d7dce0!important;background:#f8fafb!important;color:#8a754b!important;cursor:wait!important;animation:none!important;box-shadow:none!important;opacity:1!important}
+.shared-speech-mic[data-connecting="true"] .ft-circle-mic{animation:none!important;transform:none!important;opacity:1!important}
+.shared-speech-mic[data-connecting="true"] .ft-record-countdown{display:none!important}
+.shared-speech-mic-standalone[data-ai-recording="true"] .ft-circle-mic{animation:none;opacity:1}

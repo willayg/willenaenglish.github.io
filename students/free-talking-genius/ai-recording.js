@@ -3,7 +3,7 @@
 export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onState,onProgress,onQuiet,silenceMs=3000,maxMs=30000,startGraceMs=6500,language='en',onInterimTranscript,onPreviewState}){
  let run=0,stream=null,recorder=null,stopTimer=null,request=null,starting=false,recording=false,processing=false;
  let audioContext=null,audioSource=null,analyser=null,voiceTimer=null,progressTimer=null;
- let preparing=null,preview=null,previewTimer=null,previewCommitted='',previewLatest='';
+ let preparing=null,preview=null,previewTimer=null,previewCommitted='',previewLatest='',readyTimeout=null,settleTimer=null;
  function stopPreview(){clearTimeout(previewTimer);previewTimer=null;const r=preview;preview=null;if(r){r.onresult=null;r.onend=null;r.onerror=null;r.onstart=null;try{r.abort()}catch{}}}
  function beginPreview(id){
   if(!onInterimTranscript||id!==run||!recording)return;
@@ -20,7 +20,8 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
   }catch{stopPreview();onPreviewState?.('unavailable')}
  }
  const say=message=>onStatus?.(message);
- const status=()=>onState?.({recording,processing:starting||processing});
+ const status=()=>onState?.({recording,starting,processing:starting||processing,transcribing:processing});
+ const clearReadyTimers=()=>{clearTimeout(readyTimeout);clearTimeout(settleTimer);readyTimeout=null;settleTimer=null};
  const clearTimer=()=>{if(stopTimer!==null){clearTimeout(stopTimer);stopTimer=null}if(progressTimer!==null){clearInterval(progressTimer);progressTimer=null}};
  function stopVoiceMonitor(){
   if(voiceTimer!==null){clearInterval(voiceTimer);voiceTimer=null}
@@ -79,7 +80,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
   ++run;preparing=null;stopVoiceMonitor();release();return true;
  }
  function cancel(){
-  ++run;clearTimer();stopVoiceMonitor();stopPreview();request?.abort();request=null;
+  ++run;clearReadyTimers();clearTimer();stopVoiceMonitor();stopPreview();request?.abort();request=null;
   preparing=null;
   try{if(recorder?.state==='recording')recorder.stop()}catch{}
   recorder=null;starting=false;recording=false;processing=false;release();onProgress?.(0);status();
@@ -101,7 +102,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
     const media=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
     if(id!==run){media.getTracks().forEach(t=>t.stop());return false}
     stream=media;
-    say('마이크 준비 완료 · 원을 누르면 바로 녹음해요.');
+    say(starting?'마이크 연결 중… 초록색이 되면 말하세요.':'마이크 준비 완료 · 원을 누르면 녹음해요.');
     return true;
    }catch(e){
     if(id===run)say(e?.name==='NotAllowedError'?'마이크 권한을 허용해 주세요.':'마이크를 준비하지 못했어요.');
@@ -116,23 +117,41 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
    say('이 브라우저는 AI 녹음을 지원하지 않아요. 브라우저 방식을 사용해 주세요.');return;
   }
   const id=run;
-  starting=true;status();
+  starting=true;status();say('마이크 연결 중… 초록색이 되면 말하세요.');
   if(!(stream?.active&&stream.getAudioTracks().some(t=>t.readyState==='live'))){
    // Only the first use should need this fallback. prepare() normally runs on toggle.
-   if(!(await prepare())||id!==run){starting=false;status();return}
+   if(!(await prepare())||id!==run){if(id===run){starting=false;status()}return}
   }
-  if(id!==run){starting=false;status();return}
+  if(id!==run)return;
   try{
    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus','audio/ogg']
     .find(t=>MediaRecorder.isTypeSupported(t));
    if(!mime)throw Error('지원되는 녹음 형식이 없어요.');
    recorder=new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:48000});
    const chunks=[];
-   recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+   const capture=recorder;let didStart=false,hasData=false;
+   const checkReady=()=>{
+    if(id!==run||!starting||recorder!==capture||capture.state!=='recording'||!didStart||!hasData||settleTimer!==null)return;
+    // The recorder has actually produced audio. Allow the Bluetooth route a short
+    // settling period while audio is already being captured, before saying "speak".
+    settleTimer=setTimeout(()=>{
+     settleTimer=null;if(id!==run||!starting||recorder!==capture||capture.state!=='recording')return;
+     const track=stream?.getAudioTracks()?.[0];if(!track||track.readyState!=='live'||track.muted)return;
+     clearReadyTimers();starting=false;recording=true;processing=false;
+     say('녹음 중 · 지금 말하세요! 끝나면 원을 다시 누르세요.');status();
+     const recordStartedAt=performance.now();onProgress?.(0);
+     progressTimer=setInterval(()=>onProgress?.(Math.min(1,(performance.now()-recordStartedAt)/maxMs)),100);
+     stopTimer=setTimeout(()=>stop(),maxMs);
+     monitorVoice(id);previewCommitted='';previewLatest='';if(onInterimTranscript)onPreviewState?.('starting');beginPreview(id);
+    },300);
+   };
+   capture.onstart=()=>{didStart=true;checkReady()};
+   capture.ondataavailable=e=>{if(id!==run||recorder!==capture)return;if(e.data?.size){chunks.push(e.data);hasData=true;checkReady()}};
+   readyTimeout=setTimeout(()=>{if(id===run&&starting){cancel();say('마이크 연결이 늦어지고 있어요. 다시 눌러 주세요.')}},8000);
    recorder.onerror=()=>{if(id!==run)return;cancel();say('녹음 중 문제가 발생했어요. 다시 시도해 주세요.')};
    recorder.onstop=async()=>{
     if(id!==run)return;
-    clearTimer();stopVoiceMonitor();stopPreview();recording=false;processing=true;release();status();
+    clearReadyTimers();clearTimer();stopVoiceMonitor();stopPreview();starting=false;recording=false;processing=true;release();status();
     const audio=new Blob(chunks,{type:mime});
     if(audio.size<600){processing=false;status();say('목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?');onQuiet?.();return}
     say('AI가 전체 답변을 받아쓰고 있어요…');
@@ -172,14 +191,7 @@ export function createFreeTalkingRecorder({getToken,onStatus,onTranscript,onStat
      if(id===run){request=null;processing=false;status()}
     }
    };
-   recorder.start(250);
-   starting=false;recording=true;processing=false;status();
-   say('녹음 중 · 천천히 말하세요. 끝나면 원을 다시 누르세요. (최대 '+Math.round(maxMs/1000)+'초)');
-   const recordStartedAt=performance.now();
-   onProgress?.(0);
-   progressTimer=setInterval(()=>onProgress?.(Math.min(1,(performance.now()-recordStartedAt)/maxMs)),100);
-   stopTimer=setTimeout(()=>stop(),maxMs);
-   monitorVoice(id);previewCommitted='';previewLatest='';if(onInterimTranscript)onPreviewState?.('starting');beginPreview(id);
+   capture.start(250);
   }catch(e){if(id===run){cancel();say(String(e?.message||'녹음을 시작하지 못했어요.'))}}
  }
  function stop(){

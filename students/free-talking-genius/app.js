@@ -10,8 +10,8 @@ import {playStudentSfx,preloadStudentSfx} from '/students/shared/student-sfx.js?
 import {capturePointOrigin,showPointAward} from '/students/components/student-point-feedback.js';
 import {geniusSessionContext} from '/students/components/genius-session-context.js?v=20261104-a';
 import {createFreeTalkingVoice} from './question-voice.js?v=20261114-clone-transparent3';
-import {createFreeTalkingRecorder} from './ai-recording.js?v=20261203-shared-mic';
-import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261203-shared';
+import {createFreeTalkingRecorder} from './ai-recording.js?v=20261204-record-ready';
+import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-record-ready';
 import {createFreeTalkingRetryVoice} from './retry-voice.js?v=20261114-clone-transparent3';
 import {createFreeTalkingCharacters} from './character-actor.js?v=20261115-modular-p2-2';
 import {DUSK_UNLOCK_POINTS} from './dusk-character.js?v=20261114-no-legacy-card1';
@@ -73,9 +73,9 @@ const aiRecorder=createFreeTalkingRecorder({
   $('ftEditTranscript').disabled=false;
   $('ftSubmit').disabled=state.loading||!validAnswer();
  },
- onState:({recording,processing})=>{
+ onState:({recording,processing,starting})=>{
   if(state.repeatStep&&recording)$('ftRepeatMessage').textContent='녹음 중…';
-  if(state.repeatStep&&processing)$('ftRepeatMessage').textContent='확인 중…';
+  if(state.repeatStep&&processing)$('ftRepeatMessage').textContent=starting?'마이크 연결 중…':'확인 중…';
   if(state.repeatStep&&!recording&&!processing&&state.repeatTranscript&&!state.repeatChecking){
    const spoken=state.repeatTranscript;state.repeatTranscript=null;
    void submitRepetition(spoken);
@@ -94,7 +94,7 @@ const aiRecorder=createFreeTalkingRecorder({
    newIdea.classList.toggle('is-recording',recording&&state.repeatMode==='new');
    newIdea.textContent=recording&&state.repeatMode==='new'?'녹음 끝내기':'새 아이디어';
   }
-  setSpeechMicState($('ftTurnCircle'),{recording,processing});
+  setSpeechMicState($('ftTurnCircle'),{recording,processing,starting});
   $('ftSubmit').disabled=state.loading||recording||processing||!validAnswer();
  }
 });

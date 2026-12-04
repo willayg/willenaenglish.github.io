@@ -4,8 +4,11 @@ export function mountSharedSpeechMic(button,{standalone=false}={}){
  if(!button)return null;
  if(!button.querySelector('.ft-circle-mic')){const temp=document.createElement('template');temp.innerHTML=PARTS;button.prepend(temp.content)}
  button.classList.add('shared-speech-mic');if(standalone){button.classList.add('shared-speech-mic-standalone');button.dataset.phase='student';}
- if(!document.querySelector('link[data-shared-speech-mic-css]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/students/shared/speech-mic.css?v=20261203-shared';link.dataset.sharedSpeechMicCss='1';document.head.append(link)}
+ if(!document.querySelector('link[data-shared-speech-mic-css]')){const link=document.createElement('link');link.rel='stylesheet';link.href='/students/shared/speech-mic.css?v=20261204-record-ready';link.dataset.sharedSpeechMicCss='1';document.head.append(link)}
  return button;
 }
 export function setSpeechMicProgress(button,progress){button?.style.setProperty('--ft-record-offset',String(Math.max(0,Math.min(100,Number(progress||0)*100))))}
-export function setSpeechMicState(button,{recording=false,processing=false}={}){if(!button)return;button.dataset.listening=String(recording);button.dataset.aiRecording=String(recording);button.dataset.transcribing=String(processing);if(button.classList.contains('shared-speech-mic-standalone')){button.disabled=processing;button.setAttribute('aria-pressed',String(recording));button.setAttribute('aria-label',processing?'음성 확인 중':recording?'녹음 끝내기':'말하기 시작')}}
+export function setSpeechMicState(button,{recording=false,starting=false,processing=false}={}){
+ if(!button)return;button.dataset.listening=String(recording);button.dataset.aiRecording=String(recording);button.dataset.connecting=String(starting);button.dataset.transcribing=String(processing&&!starting);
+ if(button.classList.contains('shared-speech-mic-standalone')){button.disabled=starting||processing;button.setAttribute('aria-pressed',String(recording));button.setAttribute('aria-label',starting?'마이크 연결 중':processing?'음성 확인 중':recording?'녹음 끝내기':'말하기 시작')}
+}
