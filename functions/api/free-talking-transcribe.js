@@ -92,11 +92,17 @@ export async function onRequestPost({request,env}){
   const extensions={'audio/webm':'webm','audio/mp4':'mp4','audio/ogg':'ogg','audio/mpeg':'mp3','audio/wav':'wav'};
   const extension=extensions[mime];
   if(!extension)return reply(415,{success:false,error:'지원하지 않는 녹음 형식이에요.'});
+  let koreanSpeechTopic='';
   if(pilot){
    if(!await textMasterAccess(auth,sessionId,questionId))return reply(403,{success:false,error:'배정된 본문이 아닙니다.'});const now=Date.now();let limit=pilotLimits.get(auth.id);if(!limit||now-limit.at>=3600000){limit={at:now,count:0};pilotLimits.set(auth.id,limit)}if(limit.count>=240)return reply(429,{success:false,error:'Recording limit reached'});limit.count++;
    const content='https://gxwfsqxyuufqtitspfqg.supabase.co',key=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
-   const check=await fetch(content+'/rest/v1/test_prep_sentence_items_v2?select=canonical_id&unit_id=eq.'+encodeURIComponent(sessionId)+'&canonical_id=eq.'+encodeURIComponent(questionId)+'&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(9000)});
-   if(!check.ok||!(await check.json())?.length)return reply(400,{success:false,error:'Unknown textbook sentence'});
+   const check=await fetch(content+'/rest/v1/test_prep_sentence_items_v2?select=canonical_id,passage_title,speaker&unit_id=eq.'+encodeURIComponent(sessionId)+'&canonical_id=eq.'+encodeURIComponent(questionId)+'&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(9000)});
+   const verifiedSentence=check.ok?(await check.json())?.[0]:null;
+   if(!verifiedSentence)return reply(400,{success:false,error:'Unknown textbook sentence'});
+   if(language==='ko'){
+    const safeLabel=value=>String(value||'').replace(/[^\p{L}\p{N} .,'’()–-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,100);
+    koreanSpeechTopic=[safeLabel(verifiedSentence.passage_title),safeLabel(verifiedSentence.speaker)].filter(Boolean).join(' / ');
+   }
   }else{
   const session=await db('free_talking_sessions?select=id,student_id,mode,status&student_id=eq.'+auth.id+'&id=eq.'+sessionId+'&limit=1',auth.token);
   if(!session.ok)return reply(503,{success:false,error:'Could not verify recording session'});
@@ -124,10 +130,13 @@ export async function onRequestPost({request,env}){
   if(!key)return reply(503,{success:false,error:'AI transcription unavailable'});
   const upstream=new FormData();
   upstream.append('file',file,'answer.'+extension);
-  upstream.append('model',pilot&&language==='en'?'gpt-4o-transcribe':'gpt-4o-mini-transcribe');
+  upstream.append('model',pilot?'gpt-4o-transcribe':'gpt-4o-mini-transcribe');
   upstream.append('language',language);
-  // Only language=en: long context prompts can be echoed as transcripts
-  // for quiet audio, exposing instructions to a student's answer UI.
+  // Short topic-only hints for Korean comprehension, never the target sentence
+  // or expected translation; prompts can otherwise be echoed during silence.
+  if(pilot&&language==='ko'){
+   upstream.append('prompt','한국 중학생의 자연스러운 한국어 말하기. 실제 발화만 받아쓰기. 정답 추측 금지.'+(koreanSpeechTopic?' 교재 주제 및 화자: '+koreanSpeechTopic:''));
+  }
   upstream.append('response_format','json');
   const result=await fetch('https://api.openai.com/v1/audio/transcriptions',{
    method:'POST',headers:{Authorization:'Bearer '+key},body:upstream,signal:AbortSignal.timeout(55000)});
@@ -142,7 +151,7 @@ export async function onRequestPost({request,env}){
   // Even if a transcription provider accidentally emits its own context,
   // a child's response must not be replaced with instructional prose.
   const leakedContext=/english\s+language\s+speaking\s+practice\s+by\s+korean\s+children|transcribe\s+the\s+english\s+actually\s+spoken|preserve\s+incomplete\s+sentences|do\s+not\s+translate\s+korean\s+speech|do\s+not\s+invent\s+an\s+answer/i;
-  if(leakedContext.test(transcript)){
+  if(leakedContext.test(transcript)||(pilot&&language==='ko'&&/한국 중학생의 자연스러운 한국어 말하기|실제\s*발화만\s*받아쓰기|정답\s*추측\s*금지|교재\s*주제\s*및\s*화자/.test(transcript))){
    console.warn('[Free Talking transcribe] rejected model prompt echo');
    return reply(422,{success:false,error_code:'QUIET_AUDIO',error:'목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?'});
   }
