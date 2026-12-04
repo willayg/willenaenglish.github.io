@@ -133,6 +133,7 @@ async function drawCreate(){
  '<div class="gf-hw-footer"><button type="submit" class="control ua-primary" id="gbHwSubmit" disabled>Assign Mission</button>'+
  '<span id="gbHwNotice" role="status"></span></div></form>';
  const form=$('#gbHwForm',el),bookSelect=form.elements.book,classSelect=form.elements.klass;
+ window.WillenaHomeworkRecipients.mount(form,classSelect);
  const today=new Date(),due=new Date(today.valueOf()+7*86400000);
  form.elements.start.value=koreanDate(today);form.elements.due.value=koreanDate(due);
  const message=$('#gbHwBookStatus',el),unitList=$('#gbHwUnitList',el),content=$('#gbHwBookContent',el);
@@ -236,12 +237,13 @@ async function submit(e){
  const creator=teacherId();if(!creator)return notice('Teacher login unavailable.',true);
  store.loading=true;$('#gbHwSubmit',f).disabled=true;$('#gbHwFresh',f).disabled=true;notice('Assigning…');
  try{
+  const recipientIds=window.WillenaHomeworkRecipients.read(f);
   const rows=chapters.map(chapter=>({
    created_by:creator,class:klass,source_type:'grammar_books',
    title:book.title+' · Unit '+chapter+' · '+(book.units.find(u=>u.number===chapter)?.title||''),
    list_key:'grammar_books:'+book.bookKey+':chapter:'+chapter,
    list_title:book.title+' · Unit '+chapter,
-   list_meta:{app:'grammar_books',book_key:book.bookKey,chapter,required_modes:modes,source_book_id:book.id,book_title:book.title,fresh_session:fresh},
+   list_meta:{app:'grammar_books',book_key:book.bookKey,chapter,required_modes:modes,source_book_id:book.id,book_title:book.title,fresh_session:fresh,...(recipientIds?{target_student_ids:recipientIds}:{})},
    goal_type:'completed_modes',goal_value:modes.length,
    start_at:isoDate(start),due_at:isoDate(due,true),active:true,status:'active',
    allow_manual_complete:false
@@ -253,7 +255,7 @@ async function submit(e){
    const params=new URLSearchParams({select:'id,list_meta,status',class:'eq.'+klass,source_type:'eq.grammar_books',list_key:'eq.'+row.list_key,order:'created_at.desc'});
    const previous=await table('?'+params.toString());
    if(!Array.isArray(previous))throw Error('Could not check existing assignments.');
-   const match=previous.find(a=>a.status!=='cancelled'&&a.list_meta?.fresh_session!==true&&a.list_meta?.fresh_session!=='true'&&String(a.list_meta?.source_book_id)===String(book.id)&&sameModes(a.list_meta?.required_modes,modes));
+   const match=previous.find(a=>a.status!=='cancelled'&&a.list_meta?.fresh_session!==true&&a.list_meta?.fresh_session!=='true'&&String(a.list_meta?.source_book_id)===String(book.id)&&sameModes(a.list_meta?.required_modes,modes)&&window.WillenaHomeworkRecipients.same(a.list_meta?.target_student_ids,recipientIds));
    if(!match){pending.push(row);continue}
    const saved=await table('?id=eq.'+encodeURIComponent(match.id),{method:'PATCH',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify({start_at:row.start_at,due_at:row.due_at,active:true,status:'active',ended_at:null})});
    if(!Array.isArray(saved)||saved.length!==1)throw Error('Renewal not confirmed; check Manage Homework before retrying.');
@@ -303,7 +305,7 @@ function renderAssignment(a){
   notStarted:data.rows.filter(r=>r.done===0).length,
   label:'Class progress',summary:data.done+'/'+data.total+' complete · '+Math.max(0,data.total-data.done)+' not complete'
  })+'<div class="ghc-progress-modes">'+esc(modeNames)+'</div>'+buttons;
- return shared.card({id:a.id,className:a.class,task:a.title,dueAt:a.due_at,createdBy:a.created_by,progressLabel:'Student progress',progressPercent:data.pct,body,qrUrl:a.list_meta?.source_book_id?'https://students.willenaenglish.com/students/grammar-books/?book='+encodeURIComponent(a.list_meta.source_book_id)+'&unit='+encodeURIComponent(a.list_meta?.chapter||1)+'&homework='+encodeURIComponent(a.id):''});
+ return shared.card({id:a.id,className:a.class,targetStudentIds:a.list_meta?.target_student_ids,task:a.title,dueAt:a.due_at,createdBy:a.created_by,progressLabel:'Student progress',progressPercent:data.pct,body,qrUrl:a.list_meta?.source_book_id?'https://students.willenaenglish.com/students/grammar-books/?book='+encodeURIComponent(a.list_meta.source_book_id)+'&unit='+encodeURIComponent(a.list_meta?.chapter||1)+'&homework='+encodeURIComponent(a.id):''});
 }
 async function drawManage(){
  const el=panel();if(!el)return;el.innerHTML='<div class="gf-hw-loading">Loading book assignments…</div>';

@@ -374,7 +374,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   if(!snapshotOnly)overviewSelections.clear();
   const sources=[
    {app:'Word Genius',table:'homework_assignments',select:'id,created_by,class,title,status,active,created_at,due_at,ended_at,list_key,list_meta,source_type',label:r=>r.title||r.class||'Vocabulary homework',isActive:r=>r.active!==false&&!['ended','archived','closed','completed','cancelled'].includes(r.status)},
-   {app:'Grammar Genius',table:'grammar_foundation_homework',select:'id,created_by,class_name,module_title,stage_title,active,created_at,due_at,closed_at',label:r=>[r.module_title,r.stage_title].filter(Boolean).join(' · '),isActive:r=>r.active!==false},
+   {app:'Grammar Genius',table:'grammar_foundation_homework',select:'id,created_by,class_name,module_title,stage_title,active,created_at,due_at,closed_at,target_student_ids',label:r=>[r.module_title,r.stage_title].filter(Boolean).join(' · '),isActive:r=>r.active!==false},
    {app:'Sentence Genius',table:'sentence_genius_homework',select:'id,created_by,class_name,title,book_title,unit_label,active,created_at,due_at',label:r=>r.title||r.book_title||'Sentence homework',isActive:r=>r.active!==false},
    {app:'내신',table:'test_prep_tasks',select:'id,created_by,title,lesson,practice_type,active,created_at,due_at,completed_at,student_id,target_count',label:r=>r.title||[r.lesson,r.practice_type].filter(Boolean).join(' · '),isActive:r=>r.active!==false}
   ];
@@ -399,7 +399,8 @@ async function loadOverview(scopeName='my',force=false,options={}){
   const errors=[],rows=[];
   fetched.forEach((result,index)=>{if(result.status==='fulfilled')rows.push(...result.value);else errors.push(sources[index].app+': '+result.reason.message)});
   // Resolve per-student assignments to the actual student profile and class.
-  const studentIds=[...new Set(rows.map(r=>id(r.student_id)).filter(Boolean))];
+  const targetIds=row=>[...new Set([...(row.student_id?[row.student_id]:[]),...(Array.isArray(row.target_student_ids)?row.target_student_ids:[]),...(Array.isArray(row.list_meta?.target_student_ids)?row.list_meta.target_student_ids:[])].map(id).filter(Boolean))].sort();
+  const studentIds=[...new Set(rows.flatMap(targetIds))];
   let students=new Map();
   if(studentIds.length)try{
    const profiles=await overviewGet('profiles?select=id,name,username,korean_name,class&id=in.('+studentIds.join(',')+')');
@@ -776,11 +777,10 @@ async function loadOverview(scopeName='my',force=false,options={}){
    // Group per-student homework by student and class-wide homework by class.
    // Only include verified question progress in aggregate percentages.
    const groupOf=row=>{
-    const person=students.get(id(row.student_id));
-    const day=assignedDateKey(row.created_at);
-     return row.student_id
-      ? {key:day+':student:'+id(row.student_id),title:person?(person.name||person.username||person.korean_name||'Student'):'Student name unavailable',sub:person?.class||'Student homework'}
-      : {key:day+':class:'+String(row.class||row.class_name||'Unassigned'),title:String(row.class||row.class_name||'Unassigned class'),sub:'Class homework'};
+    const targets=targetIds(row), day=assignedDateKey(row.created_at), cls=String(row.class||row.class_name||'Unassigned');
+    if(targets.length===1){const person=students.get(targets[0]);return {key:day+':student:'+targets[0],title:displayStudentName(targets[0]),sub:person?.class||cls};}
+    if(targets.length>1)return {key:day+':selected:'+cls+':'+targets.join(','),title:cls+' · '+targets.length+' selected students',sub:'Individual homework'};
+    return {key:day+':class:'+cls,title:cls,sub:'Class homework'};
    };
    const grouping=new Map();
    visible.forEach(row=>{const group=groupOf(row);if(!grouping.has(group.key))grouping.set(group.key,{...group,items:[]});grouping.get(group.key).items.push(row)});

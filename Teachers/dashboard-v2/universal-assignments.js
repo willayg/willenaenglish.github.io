@@ -40,6 +40,7 @@ function homeworkForm(app,body){
  '<div><div id="uaClassProgressReport" aria-live="polite"></div></div>'+
  '<button class="control ua-primary" type="submit">Assign Mission →</button><div id="uaNewHomeworkStatus" role="status"></div></form>';
  const form=body.querySelector('form'),date=form.elements.due;
+ window.WillenaHomeworkRecipients.mount(form,form.elements['class']);
  if(app==='writing'){
   const fields=body.querySelector('#uaSentenceBookFields'),message=body.querySelector('#uaSentenceBookStatus');
   const OP='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
@@ -157,7 +158,8 @@ function homeworkForm(app,body){
    if(!cls||!title||!date.value)throw Error('Select a class, title and due date.');
    const due=new Date(date.value+'T23:59:59+09:00').toISOString();
    if(app==='writing'&&kind==='sentence'&&(!form.elements.book.value||!form.elements.unit.value))throw Error('Choose a textbook and unit.');
-   const meta={source_type:'wordlist',creative_type:app==='writing'?'writing_genius':'puzzles',kind,app:app==='writing'?'writing_genius':'puzzles',prompt_text:prompt,required_count:1};
+   const recipientIds=window.WillenaHomeworkRecipients.read(form);
+   const meta={...(recipientIds?{target_student_ids:recipientIds}:{}),source_type:'wordlist',creative_type:app==='writing'?'writing_genius':'puzzles',kind,app:app==='writing'?'writing_genius':'puzzles',prompt_text:prompt,required_count:1};
    if(app==='writing'&&kind==='sentence'){
     meta.book_id=form.elements.book.value;meta.unit_id=form.elements.unit.value;
     meta.book_title=form.elements.book.selectedOptions[0]?.textContent||'Textbook';
@@ -217,7 +219,7 @@ async function creativeManage(app,body){
     '<div class="ua-genius-current-history"><button type="button" data-period="current" class="'+(view==='current'?'active':'')+'">Current</button><button type="button" data-period="history" class="'+(view==='history'?'active':'')+'">History</button></div>'+
     '<button type="button" class="control" id="uaCreativeRefresh">Refresh</button></div>'+
     (chosen.length?'<div class="ua-genius-manage-list">'+window.WillenaGeniusHomeworkCard.groupByDate(chosen,a=>
-     window.WillenaGeniusHomeworkCard.card({id:a.id,className:a.class,qrUrl:'https://students.willenaenglish.com'+(app==='writing'?'/students/writing-genius/?homework='+encodeURIComponent(a.id):'/students/wordsearch/?homework='+encodeURIComponent(a.id)+'&mode='+encodeURIComponent(a.list_meta?.kind||'boggle')),
+     window.WillenaGeniusHomeworkCard.card({id:a.id,className:a.class,targetStudentIds:a.list_meta?.target_student_ids,qrUrl:'https://students.willenaenglish.com'+(app==='writing'?'/students/writing-genius/?homework='+encodeURIComponent(a.id):'/students/wordsearch/?homework='+encodeURIComponent(a.id)+'&mode='+encodeURIComponent(a.list_meta?.kind||'boggle')),
      task:(a.list_meta?.kind==='sentence'?(a.list_meta?.unit_label||a.title):(a.title||'Homework')),
      dueAt:a.due_at,teacher:a.teacher_name||a.created_by_name||'',createdBy:a.created_by,
      progressLabel:'Student progress',

@@ -8,11 +8,11 @@ function dday(value){
  const diff=Math.round((at(due)-at(now))/86400000);
  return diff===0?'D-Day':diff>0?'D-'+diff:'D+'+Math.abs(diff);
 }
-function card({className,task,dueAt,teacher,progressLabel='Progress',progressPercent=null,body='',action='',id='',createdBy='',qrUrl='' }){
+function card({className,task,dueAt,teacher,progressLabel='Progress',progressPercent=null,body='',action='',id='',createdBy='',qrUrl='',targetStudentIds=null }){
  const pct=Number(progressPercent),valid=progressPercent!==null&&progressPercent!==undefined&&Number.isFinite(pct);
  return '<article class="genius-homework-card" data-genius-card="'+esc(id)+'">'+
  '<div class="ghc-top"><strong class="ghc-class">'+esc(className||'Class unavailable')+'</strong><span class="ghc-day">'+esc(dday(dueAt))+'</span>'+(qrUrl?'<button type="button" class="ghc-qr-trigger" data-ghc-qr="'+esc(qrUrl)+'" data-ghc-qr-title="'+esc(className||'Homework')+'" data-ghc-qr-task="'+esc(task||'Homework')+'" aria-label="Show homework QR code" title="Show homework QR code"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/><rect x="14" y="2" width="8" height="8"/><rect x="2" y="14" width="8" height="8"/><path d="M14 14h3v3h-3zM21 14v4h-3M14 21h4m3 0v-2"/></svg></button>':'')+'</div>'+
- '<div class="ghc-task">'+esc(task||'Homework')+'</div>'+
+ '<div class="ghc-task">'+esc(task||'Homework')+'</div>'+(Array.isArray(targetStudentIds)&&targetStudentIds.length?'<div class="ghc-app-label">'+targetStudentIds.length+' selected student'+(targetStudentIds.length===1?'':'s')+'</div>':'')+
  '<div class="ghc-teacher" data-ghc-teacher="'+esc(createdBy)+'">'+esc(teacher||'Teacher')+'</div>'+ 
  '<div class="ghc-ring'+(valid?' has-data':'')+'" data-ghc-ring="'+esc(id)+'"'+(valid?' style="--ghc-pct:'+Math.max(0,Math.min(100,Math.round(pct)))+'%"':'')+' role="img" aria-label="'+esc(valid?'Class progress '+Math.round(pct)+'%':'Class progress not available')+'"><span>'+(valid?Math.round(pct)+'%':'—')+'</span></div>'+
  (valid?'<div class="ghc-meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.max(0,Math.min(100,pct))+'"><span style="width:'+Math.max(0,Math.min(100,pct))+'%"></span></div>':'')+

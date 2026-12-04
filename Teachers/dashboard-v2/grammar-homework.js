@@ -66,6 +66,7 @@ async function renderCreate(){
     'Previous Grammar Foundations results for selected levels; not a new assessment.');
   }catch(error){if(stamp===previewSeq)host.textContent='Previous progress unavailable: '+error.message}
  }
+ window.WillenaHomeworkRecipients.mount($('#gfHwForm',el),$('#gfHwClass',el));
  $('#gfHwForm',el).onsubmit=submit;
 }
 async function submit(e){
@@ -75,13 +76,14 @@ async function submit(e){
  if(!klass||!date||!chosen.length){message('Choose a class, due date, and at least one level.',true);return}
  state.loading=true;$('#gfHwSubmit',el).disabled=true;$('#gfHwFresh',el).disabled=true;message('Creating '+chosen.length+(fresh?' fresh':'')+' level assignments…');
  try{
+  const recipientIds=window.WillenaHomeworkRecipients.read(e.currentTarget||$('#gfHwForm',el));
   const batch=crypto.randomUUID(),due_at=new Date(date+'T23:59:59').toISOString();
   const creator=jwtUserId(token());if(!creator)throw Error('Teacher session is unavailable');
-  const rows=chosen.map(({m,s})=>({batch_id:batch,class_name:klass,module_id:String(m.id),stage_id:String(s.id),module_title:title(m),stage_title:stitle(s),completion_percent:goal,due_at,created_by:creator,fresh_session:fresh}));
+  const rows=chosen.map(({m,s})=>({batch_id:batch,class_name:klass,module_id:String(m.id),stage_id:String(s.id),module_title:title(m),stage_title:stitle(s),completion_percent:goal,due_at,created_by:creator,fresh_session:fresh,target_student_ids:recipientIds}));
   await table('',{method:'POST',headers:{'Content-Type':'application/json','Prefer':'return=representation'},body:JSON.stringify(rows)});
   const confirmed=await table('?select=id&batch_id=eq.'+encodeURIComponent(batch)+'&limit='+rows.length);
   if(!Array.isArray(confirmed)||confirmed.length!==rows.length)throw Error('The server did not confirm all '+rows.length+' items. Please check Manage Homework before retrying.');
-  message('Assigned '+confirmed.length+(fresh?' fresh':'')+' homework item'+(confirmed.length===1?'':'s')+' to '+klass+'.');
+  message('Assigned '+confirmed.length+(fresh?' fresh':'')+' homework item'+(confirmed.length===1?'':'s')+' to '+(recipientIds?recipientIds.length+' selected student(s) in ':'')+klass+'.');
   window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:confirmed.length+' Grammar Genius items · '+klass}}));
   el.querySelectorAll('[data-stage],[data-all]').forEach(x=>x.checked=false);
   $('#gfHwSelected',el).textContent='0 selected';$('#gfHwFresh',el).checked=false;
@@ -146,7 +148,7 @@ async function paintBatchView(){
  const shared=window.WillenaGeniusHomeworkCard;
  if(!shared){el.innerHTML='<div class="gf-hw-error">Shared homework cards unavailable.</div>';return}
  el.innerHTML='<div class="ua-genius-manage-list">'+shared.groupByDate(entries,a=>shared.card({
-  id:a.id,className:a.class_name,qrUrl:'https://students.willenaenglish.com/students/grammar-foundations/?homework='+encodeURIComponent(a.id),
+  id:a.id,className:a.class_name,targetStudentIds:a.target_student_ids,qrUrl:'https://students.willenaenglish.com/students/grammar-foundations/?homework='+encodeURIComponent(a.id),
   task:[a.module_title,a.stage_title,a.fresh_session?'Fresh session':''].filter(Boolean).join(' · '),
   dueAt:a.due_at,createdBy:a.created_by,progressLabel:'Student progress',
   body:'<div id="gfHwDetail-'+esc(a.id)+'" class="gf-hw-students"></div>'
