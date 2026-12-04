@@ -345,7 +345,8 @@ function tmFullAttempt(target,heard,names){
 function tmLockIndices(a,q,targetLength){return new Set(a.locked?.questionId===q.id&&a.locked?.assisted===!a.assisted.has(q.id)&&Array.isArray(a.locked.indices)?a.locked.indices.filter(i=>Number.isInteger(i)&&i>=0&&i<targetLength):[])}
 // Each prompted sentence is equally weighted; assisted and unassisted recall
 // are separate questions. Failed recognized attempts reduce only that question.
-const tmQuestionScore=misses=>Math.max(0,100-10*tmRetryCount(misses));
+// Cap deductions at 20 points; a correctly completed sentence earns at least 80%.
+const tmQuestionScore=misses=>Math.max(80,100-10*tmRetryCount(misses));
 const tmQuestionKey=(q,assisted)=>q.id+':'+(assisted?'hint':'recall');
 const tmAverage=values=>values.length?Math.round(values.reduce((sum,x)=>sum+x,0)/values.length*10)/10:null;
 function tmAssess(a,q,assisted){const key=tmQuestionKey(q,assisted);return tmQuestionScore(a.questionRetries[key]||0)}
