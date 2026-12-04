@@ -12,7 +12,7 @@ returns boolean language sql immutable set search_path='' as $$
  end
 $$;
 revoke all on function public.homework_recipient_matches_v1(jsonb,uuid) from public;
-grant execute on function public.homework_recipient_matches_v1(jsonb,uuid) to authenticated,service_role;
+grant execute on function public.homework_recipient_matches_v1(jsonb,uuid) to anon,authenticated,service_role;
 
 -- Validation runs for new or changed recipient lists, not for old assignments whose students later move class.
 create or replace function private.validate_homework_recipients_v1(p_class text,p_ids jsonb)
@@ -682,6 +682,11 @@ begin
   order by next_due_at for update skip locked
  loop
   if item.source_table='grammar_foundation_homework' then
+   begin
+    perform private.validate_homework_recipients_v1(h.class_name,to_jsonb(h.target_student_ids)) from public.grammar_foundation_homework h where h.id=item.source_id;
+   exception when sqlstate '22023' then
+    update public.homework_recurring_app_schedules set active=false where id=item.id;continue;
+   end;
    insert into public.grammar_foundation_homework
     (batch_id,class_name,module_id,stage_id,module_title,stage_title,completion_percent,due_at,start_at,created_by,active,fresh_session,target_student_ids)
    select gen_random_uuid(),class_name,module_id,stage_id,module_title,stage_title,completion_percent,item.next_due_at,now(),created_by,true,fresh_session,target_student_ids
@@ -729,6 +734,311 @@ end $function$;
 revoke all on function public.sg_homework_create_v3(text,uuid,text,uuid,text,text,uuid[],text[],timestamptz,boolean,uuid[]) from public,anon;
 grant execute on function public.sg_homework_create_v3(text,uuid,text,uuid,text,text,uuid[],text[],timestamptz,boolean,uuid[]) to authenticated;
 
+CREATE OR REPLACE FUNCTION public.award_vocab_golden_unit_v1(p_student_id uuid, p_book_id uuid, p_unit_id uuid, p_quiz_total integer, p_spelling_total integer, p_speaking_total integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  s public.student_vocab_unit_snapshot_v1;
+  v_existing public.student_achievements;
+  v_row public.student_achievements;
+  v_earned_now boolean := false;
+  v_coach_ready boolean := false;
+  v_coach_assignment uuid;
+begin
+  if p_quiz_total <= 0 or p_spelling_total <= 0 or p_speaking_total < 0 then
+    return jsonb_build_object('success',false,'eligible',false,'reason','invalid_eligible_counts');
+  end if;
+
+  select * into v_existing
+  from public.student_achievements
+  where student_id=p_student_id
+    and achievement_type='vocab_golden_unit'
+    and book_id=p_book_id
+    and unit_id=p_unit_id;
+
+  if found then
+    return jsonb_build_object(
+      'success',true,'eligible',true,'earned',true,'earned_now',false,
+      'achievement',jsonb_build_object(
+        'book_id',v_existing.book_id,'unit_id',v_existing.unit_id,
+        'earned_at',v_existing.earned_at,'metadata',v_existing.metadata
+      )
+    );
+  end if;
+
+  s := public.refresh_student_vocab_unit_snapshot_v1(p_student_id,p_book_id,p_unit_id,'study-v1');
+
+  -- Coach is an assignment-only alternative for beginner homework.
+  -- It never alters the student's independent Spelling Test mastery.
+  select h.id into v_coach_assignment
+  from public.homework_assignments h
+  where h.source_type='vocab_study'
+    and h.list_meta->>'coach_golden_enabled'='true'
+    and h.list_meta->'required_modes' ? 'spelling_coach'
+    and not (h.list_meta->'required_modes' ? 'spelling_test')
+    and h.list_meta->>'source_book_id'=p_book_id::text
+    and (h.list_meta->>'source_unit_id'=p_unit_id::text
+        or (jsonb_typeof(h.list_meta->'source_unit_ids')='array'
+            and h.list_meta->'source_unit_ids' ? p_unit_id::text))
+    and (h.active IS TRUE)
+    and (h.class=(select p.class from public.profiles p where p.id=p_student_id))
+    and public.homework_recipient_matches_v1(h.list_meta,p_student_id)
+    and (select count(*) from public.study_assignment_targets t where t.assignment_id=h.id)>=p_spelling_total
+    and not exists (
+      select 1 from public.study_assignment_targets t
+      where t.assignment_id=h.id
+        and not public.vocab_assignment_cell_pass_v2(h.id,p_student_id,t.lexical_entry_id,'spelling_coach')
+    )
+  order by h.created_at desc limit 1;
+  v_coach_ready := v_coach_assignment is not null;
+
+  if coalesce(s.vocabulary_passed_count,0) < p_quiz_total
+     or (coalesce(s.spelling_test_passed_count,0) < p_spelling_total and not v_coach_ready)
+     or (p_speaking_total > 0 and coalesce(s.speaking_passed_count,0) < p_speaking_total) then
+    return jsonb_build_object(
+      'success',true,'eligible',false,'earned',false,'earned_now',false,
+      'progress',jsonb_build_object(
+        'quiz_passed',coalesce(s.vocabulary_passed_count,0),
+        'quiz_total',p_quiz_total,
+        'spelling_passed',coalesce(s.spelling_test_passed_count,0),
+        'spelling_total',p_spelling_total,
+        'speaking_passed',coalesce(s.speaking_passed_count,0),
+        'speaking_total',p_speaking_total
+      )
+    );
+  end if;
+
+  insert into public.student_achievements(
+    student_id,achievement_type,book_id,unit_id,metadata
+  ) values (
+    p_student_id,'vocab_golden_unit',p_book_id,p_unit_id,
+    jsonb_build_object(
+      'quiz_total',p_quiz_total,
+      'spelling_total',p_spelling_total,
+      'speaking_total',p_speaking_total,
+      'spelling_route',case when v_coach_ready and coalesce(s.spelling_test_passed_count,0)<p_spelling_total then 'spelling_coach' else 'spelling_test' end,
+      'coach_assignment_id',v_coach_assignment,
+      'reward_scheme','vocab-golden-unit-v1'
+    )
+  )
+  on conflict (student_id,achievement_type,book_id,unit_id) do nothing
+  returning * into v_row;
+
+  if found then
+    v_earned_now := true;
+  else
+    select * into v_row
+    from public.student_achievements
+    where student_id=p_student_id
+      and achievement_type='vocab_golden_unit'
+      and book_id=p_book_id
+      and unit_id=p_unit_id;
+  end if;
+
+  return jsonb_build_object(
+    'success',true,'eligible',true,'earned',true,'earned_now',v_earned_now,
+    'achievement',jsonb_build_object(
+      'book_id',v_row.book_id,'unit_id',v_row.unit_id,
+      'earned_at',v_row.earned_at,'metadata',v_row.metadata
+    )
+  );
+end;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.jelly_energy_evidence_v1(p_class text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_role text; v_class text; v_target text; v_result jsonb;
+begin
+ select p.role,p.class into v_role,v_class from public.profiles p
+ where p.id=auth.uid() and p.approved=true;
+ if v_role in ('teacher','admin') then
+  if nullif(trim(p_class),'') is null then raise exception 'Class required' using errcode='22023'; end if;
+  v_target:=lower(trim(p_class));
+ elsif v_role='student' then
+  if p_class is not null then raise exception 'Student access is self only' using errcode='42501'; end if;
+  v_target:=lower(trim(v_class));
+ else
+  raise exception 'Approved login required' using errcode='42501';
+ end if;
+ with roster as (
+  select p.id,p.class from public.profiles p
+  where p.role='student' and p.approved=true
+  and ((v_role='student' and p.id=auth.uid()) or
+       (v_role in ('teacher','admin') and lower(trim(p.class))=v_target and coalesce(p.is_ghost,false)=false))
+ ), books as (
+  select distinct on (b.book_id) b.book_id,b.book_title,b.catalog_level,
+   case when b.book_title ilike 'Grammar Ten%' then 'grammar_ten_'||(regexp_match(b.book_title,'([0-9]+) Abort the migration on a broken recipient predicate.
+do $$
+declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
+begin
+ if not public.homework_recipient_matches_v1('{}'::jsonb,a)
+ or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
+ or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
+ or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
+  raise exception 'Recipient predicate failed';
+ end if;
+end $$;
+commit;
+))[1]
+    when b.book_title ~* '^Oxford Buzz [0-9]+ Abort the migration on a broken recipient predicate.
+do $$
+declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
+begin
+ if not public.homework_recipient_matches_v1('{}'::jsonb,a)
+ or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
+ or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
+ or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
+  raise exception 'Recipient predicate failed';
+ end if;
+end $$;
+commit;
+ then 'buzz'||(regexp_match(b.book_title,'([0-9]+) Abort the migration on a broken recipient predicate.
+do $$
+declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
+begin
+ if not public.homework_recipient_matches_v1('{}'::jsonb,a)
+ or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
+ or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
+ or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
+  raise exception 'Recipient predicate failed';
+ end if;
+end $$;
+commit;
+))[1]
+    when b.book_title ~* '^Everybody Up [0-9]+' then 'eu'||(regexp_match(b.book_title,'^Everybody Up ([0-9]+)'))[1]
+    else null end grammar_key
+  from public.class_book_assignments b join public.classes c on c.id=b.class_id
+  where b.status='active' and c.status='active' and lower(trim(c.name))=v_target and b.book_id is not null
+  order by b.book_id,b.created_at desc nulls last,b.id
+ ), words as (
+  select v.student_id,v.book_id,v.unit_id,v.vocabulary_passed_count vocabulary,
+   v.spelling_coach_passed_count spelling_coach,v.spelling_test_passed_count spelling_test,v.speaking_passed_count speaking
+  from public.student_vocab_unit_snapshot_v1 v join roster r on r.id=v.student_id join books b on b.book_id=v.book_id
+ ), sentence_passes as (
+  select a.student_id,a.book_id,a.unit_id::text unit_id,a.skill,a.content_id sentence_id
+  from public.study_attempts a join roster r on r.id=a.student_id join books b on b.book_id=a.book_id
+  where a.skill in ('sentence_coach','sentence_unscramble','sentence_speaking') and a.is_correct=true and a.content_id is not null
+  union
+  select a.student_id,b.book_id,h.list_meta->>'source_unit_id',('sentence_'||a.mode)::text,a.sentence_id
+  from public.sentence_genius_homework_answers a join roster r on r.id=a.student_id
+  join public.homework_assignments h on h.id=a.assignment_id
+  join books b on b.book_id::text=h.list_meta->>'source_book_id'
+  where h.list_meta->>'app'='sentence_genius' and h.list_meta->>'source_unit_id' is not null
+ ), sentences as (
+  select student_id,book_id,unit_id,skill,count(distinct sentence_id)::int done
+  from sentence_passes group by 1,2,3,4
+ ), writing as (
+  select s.student_id,b.book_id,s.unit_id,s.exercise_type,
+    bool_or(s.status='completed' or s.completed_at is not null) completed
+  from public.writing_genius_sentence_sessions s join roster r on r.id=s.student_id
+  join books b on b.book_id::text=s.book_id where s.unit_id is not null
+  group by 1,2,3,4
+ ), grammar_rows as (
+  select g.student_id,b.book_id,g.chapter_number::int unit_number,g.mode::text skill,
+   least(case when g.book_key='grammar_ten_2' then 8 else 5 end,
+     greatest(0,coalesce(g.best_correct,0),coalesce(cardinality(g.mastered_question_ids),0)))::int done,
+   (case when g.book_key='grammar_ten_2' then 8 else 5 end)::int total
+  from public.student_grammar_book_chapter_progress g join roster r on r.id=g.student_id
+  join books b on b.grammar_key=g.book_key where g.mode in ('choose','check','hunt')
+  union all
+  select c.student_id,b.book_id,(h.list_meta->>'chapter')::int,c.mode::text,
+   least(case when h.list_meta->>'book_key'='grammar_ten_2' then 8 else 5 end,
+     greatest(0,coalesce(c.correct_count,0),coalesce(cardinality(c.mastered_question_ids),0)))::int,
+   (case when h.list_meta->>'book_key'='grammar_ten_2' then 8 else 5 end)::int
+  from public.grammar_book_homework_completions c join roster r on r.id=c.student_id
+  join public.homework_assignments h on h.id=c.assignment_id and h.source_type='grammar_books'
+  join books b on b.book_id::text=h.list_meta->>'source_book_id' and b.grammar_key=h.list_meta->>'book_key'
+  where c.mode in ('choose','check','hunt') and (h.list_meta->>'chapter') ~ '^[0-9]+ Abort the migration on a broken recipient predicate.
+do $$
+declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
+begin
+ if not public.homework_recipient_matches_v1('{}'::jsonb,a)
+ or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
+ or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
+ or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
+  raise exception 'Recipient predicate failed';
+ end if;
+end $$;
+commit;
+
+ ), grammar_grouped as (
+  select student_id,book_id,unit_number,skill,max(done) done,max(total) total from grammar_rows group by 1,2,3,4
+ ), grammar_gold as (
+  select student_id,book_id,unit_number from grammar_grouped
+  group by 1,2,3 having count(*) filter(where done>=total)=3
+ ), talking_gold as (
+  select distinct s.student_id,s.book_id,s.unit_number
+  from public.free_talking_sessions s join roster r on r.id=s.student_id join books b on b.book_id=s.book_id
+  where s.mode='speaking' and s.status='completed'
+ ), conversation_gold as (
+  select distinct p.student_id,p.book_id,p.unit_id
+  from public.free_talking_conversation_progress p join roster r on r.id=p.student_id join books b on b.book_id=p.book_id
+  where p.contributions>=8 and exists (
+    select 1 from public.homework_assignments h
+    where h.class=r.class and h.list_meta->>'source_app'='free_talking_genius' and h.list_meta->>'mission_mode'='conversation'
+      and public.homework_recipient_matches_v1(h.list_meta,p.student_id)
+      and h.list_meta->>'book_id'=p.book_id::text and h.list_meta->>'unit_id'=p.unit_id::text
+  )
+ ), puzzles_gold as (
+  select s.user_id student_id,b.book_id
+  from public.progress_sessions s join roster r on r.id=s.user_id join books b on b.book_id::text=s.summary->>'book_id'
+  where s.mode in ('wordsearch','crossword','boggle','mixmatch','wordle')
+   and s.ended_at is not null and s.summary->>'completed'='true'
+  group by 1,2 having count(distinct s.mode)=5
+ ), claims as (
+  select j.student_id,j.book_id,j.unit_id,j.app from public.teacher_unit_jelly_rewards j join roster r on r.id=j.student_id
+ )
+ select jsonb_build_object(
+  'students',coalesce((select jsonb_agg(id) from roster),'[]'::jsonb),
+  'books',coalesce((select jsonb_agg(to_jsonb(b)) from books b),'[]'::jsonb),
+  'words',coalesce((select jsonb_agg(to_jsonb(w)) from words w),'[]'::jsonb),
+  'sentences',coalesce((select jsonb_agg(to_jsonb(s)) from sentences s),'[]'::jsonb),
+  'writing',coalesce((select jsonb_agg(to_jsonb(w)) from writing w),'[]'::jsonb),
+  'grammar',coalesce((select jsonb_agg(to_jsonb(g)) from grammar_gold g),'[]'::jsonb),
+  'talking',coalesce((select jsonb_agg(to_jsonb(t)) from talking_gold t),'[]'::jsonb),
+  'freeconversation',coalesce((select jsonb_agg(to_jsonb(f)) from conversation_gold f),'[]'::jsonb),
+  'puzzles',coalesce((select jsonb_agg(to_jsonb(p)) from puzzles_gold p),'[]'::jsonb),
+  'claims',coalesce((select jsonb_agg(to_jsonb(c)) from claims c),'[]'::jsonb)
+ ) into v_result;
+ return v_result;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.run_due_homework_recurrences()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+declare item record; src public.homework_assignments%rowtype; made int:=0;
+begin
+ if session_user not in ('postgres','supabase_admin') then raise exception 'cron only';end if;
+ for item in select * from public.homework_recurring_schedules where active=true and next_due_at<=now()+interval '1 day' order by next_due_at for update skip locked loop
+  select * into src from public.homework_assignments where id=item.source_assignment_id;
+  if found then
+   begin
+    perform private.validate_homework_recipients_v1(src.class,src.list_meta->'target_student_ids');
+   exception when sqlstate '22023' then
+    update public.homework_recurring_schedules set active=false where id=item.id;continue;
+   end;
+   insert into public.homework_assignments(created_by,class,title,description,source_type,list_key,list_title,list_meta,start_at,due_at,status,goal_type,goal_value,allow_manual_complete,active)
+   values(src.created_by,src.class,src.title,src.description,src.source_type,src.list_key,src.list_title,coalesce(src.list_meta,'{}'::jsonb)-'run_tokens',now(),item.next_due_at,'active',src.goal_type,src.goal_value,src.allow_manual_complete,true);
+   made:=made+1;
+  else
+   update public.homework_recurring_schedules set active=false where id=item.id;continue;
+  end if;
+  update public.homework_recurring_schedules set next_due_at=next_due_at+(interval '1 day'*interval_days) where id=item.id;
+ end loop;
+ return made;
+end $function$;
+
 -- Read-only invariant checks. Abort the migration on a broken recipient predicate.
 do $$
 declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
@@ -739,5 +1049,11 @@ begin
  or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
   raise exception 'Recipient predicate failed';
  end if;
+ if not public.homework_recipient_matches_v1('{"target_student_ids":[]}'::jsonb,a) then raise exception 'Legacy class assignment compatibility failed';end if;
+ begin
+  perform private.validate_homework_recipients_v1('__invalid_homework_class__',jsonb_build_array(a));
+  raise exception 'Invalid recipient was accepted';
+ exception when sqlstate '22023' then null;
+ end;
 end $$;
 commit;
