@@ -1,5 +1,7 @@
 import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
 let access=0;
+const t=v=>window.WillenaAdminLanguage?.t(v)??v;
+const tx=(en,ko)=>window.WillenaAdminLanguage?.tx(en,ko)??ko;
 const root=document.getElementById('view-enquiries');
 const api='/api/enquiries';
 const $=selector=>root.querySelector(selector)||document.querySelector(selector);
@@ -34,13 +36,13 @@ function unreadBadge(){
 }
 function render(){
  const display=filtered(),list=$('#enqList');
- $('#enqCount').textContent=display.length+'건';
+ $('#enqCount').textContent=tx(display.length+' enquiries',display.length+'건');
  unreadBadge();
  list.replaceChildren();
  if(!display.length)list.innerHTML='<div class="enq-empty">표시할 문의가 없습니다.</div>';
  display.forEach(x=>{
   const button=document.createElement('button');button.type='button';button.className='enq-row'+(!x.read_at?' enq-unread-row':'');
-  button.innerHTML='<span class="enq-row-top"><strong>'+esc(x.parent_name)+'</strong><span class="enq-badge '+esc(x.status)+'">'+esc(STATUS[x.status]||x.status)+'</span><span class="enq-row-arrow" aria-hidden="true">›</span></span><small>'+esc(x.student_grade)+' · '+esc(TYPES[x.enquiry_type]||x.enquiry_type)+' · '+new Date(x.created_at).toLocaleString('ko-KR')+'</small><span class="preview">'+esc(x.message)+'</span>';
+  button.innerHTML='<span class="enq-row-top"><strong>'+esc(x.parent_name)+'</strong><span class="enq-badge '+esc(x.status)+'">'+esc(t(STATUS[x.status]||x.status))+'</span><span class="enq-row-arrow" aria-hidden="true">›</span></span><small>'+esc(x.student_grade)+' · '+esc(t(TYPES[x.enquiry_type]||x.enquiry_type))+' · '+new Date(x.created_at).toLocaleString(tx('en-GB','ko-KR'))+'</small><span class="preview">'+esc(x.message)+'</span>';
   button.onclick=()=>openDetail(x.id,button);
   list.append(button);
  });
@@ -62,8 +64,8 @@ function openDetail(id,trigger){
  const drawer=document.getElementById('enqDrawerBg');
  drawer.classList.add('open');
  document.body.classList.add('enq-drawer-open');
- document.getElementById('enqDrawerName').textContent=x.parent_name+' 님 문의';
- document.getElementById('enqDrawerMeta').textContent=(TYPES[x.enquiry_type]||'상담 문의')+' · '+new Date(x.created_at).toLocaleString('ko-KR');
+ document.getElementById('enqDrawerName').textContent=tx('Enquiry from '+x.parent_name,x.parent_name+' 님 문의');
+ document.getElementById('enqDrawerMeta').textContent=t(TYPES[x.enquiry_type]||'상담 문의')+' · '+new Date(x.created_at).toLocaleString(tx('en-GB','ko-KR'));
  detail();
  document.getElementById('enqClose').focus({preventScroll:true});
  if(access>=2&&!x.read_at){
@@ -82,7 +84,7 @@ function openDetail(id,trigger){
 }
 function detail(){
  const x=rows.find(r=>r.id===selected),pane=$('#enqDetail');if(!x)return;
- pane.innerHTML='<div class="enq-meta"><div><small>학생 학년</small>'+esc(x.student_grade)+'</div><div><small>문의 유형</small>'+esc(TYPES[x.enquiry_type]||x.enquiry_type)+'</div><div><small>전화번호</small><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div><div><small>접수일</small>'+new Date(x.created_at).toLocaleString('ko-KR')+'</div></div><div class="enq-detail-message">'+esc(x.message)+'</div><label for="enqStatus">진행 상태</label><select id="enqStatus">'+Object.entries(STATUS).map(([k,v])=>'<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+v+'</option>').join('')+'</select><label for="enqNotes">내부 상담 메모</label><textarea id="enqNotes" maxlength="6000" placeholder="통화 내용, 상담 예약, 후속 조치 등을 기록하세요.">'+esc(x.admin_notes||'')+'</textarea><button id="enqSave" type="button" class="control admin-primary" style="margin-top:12px">변경사항 저장</button><p id="enqSaveResult" class="enq-feedback" role="status"></p>';
+ pane.innerHTML='<div class="enq-meta"><div><small>학생 학년</small>'+esc(x.student_grade)+'</div><div><small>문의 유형</small>'+esc(t(TYPES[x.enquiry_type]||x.enquiry_type))+'</div><div><small>전화번호</small><a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div><div><small>접수일</small>'+new Date(x.created_at).toLocaleString(tx('en-GB','ko-KR'))+'</div></div><div class="enq-detail-message">'+esc(x.message)+'</div><label for="enqStatus">진행 상태</label><select id="enqStatus">'+Object.entries(STATUS).map(([k,v])=>'<option value="'+k+'"'+(k===x.status?' selected':'')+'>'+t(v)+'</option>').join('')+'</select><label for="enqNotes">내부 상담 메모</label><textarea id="enqNotes" maxlength="6000" placeholder="통화 내용, 상담 예약, 후속 조치 등을 기록하세요.">'+esc(x.admin_notes||'')+'</textarea><button id="enqSave" type="button" class="control admin-primary" style="margin-top:12px">변경사항 저장</button><p id="enqSaveResult" class="enq-feedback" role="status"></p>';
  $('#enqStatus').disabled=access<2;$('#enqNotes').readOnly=access<2;$('#enqSave').hidden=access<2;
  $('#enqSave').addEventListener('click',async()=>{if(access<2)return;
   const save=$('#enqSave'),newStatus=$('#enqStatus').value,notes=$('#enqNotes').value;
@@ -130,3 +132,5 @@ export async function refreshEnquiryBadge(){
  catch(error){console.debug('[Enquiries] Badge refresh unavailable',error.message)}
  finally{busy=false}
 }
+
+document.addEventListener('willena-language-change',()=>{if(!started)return;render();if(selected){const x=rows.find(r=>r.id===selected);if(x){document.getElementById('enqDrawerName').textContent=tx('Enquiry from '+x.parent_name,x.parent_name+' 님 문의');document.getElementById('enqDrawerMeta').textContent=t(TYPES[x.enquiry_type]||'상담 문의')+' · '+new Date(x.created_at).toLocaleString(tx('en-GB','ko-KR'));const notes=$('#enqNotes')?.value,status=$('#enqStatus')?.value,saving=$('#enqSave')?.disabled&&access>=2;if(!saving){detail();if(notes!==undefined)$('#enqNotes').value=notes;if(status!==undefined)$('#enqStatus').value=status}}}});
