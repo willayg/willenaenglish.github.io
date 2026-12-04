@@ -874,44 +874,8 @@ begin
        (v_role in ('teacher','admin') and lower(trim(p.class))=v_target and coalesce(p.is_ghost,false)=false))
  ), books as (
   select distinct on (b.book_id) b.book_id,b.book_title,b.catalog_level,
-   case when b.book_title ilike 'Grammar Ten%' then 'grammar_ten_'||(regexp_match(b.book_title,'([0-9]+) Abort the migration on a broken recipient predicate.
-do $$
-declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
-begin
- if not public.homework_recipient_matches_v1('{}'::jsonb,a)
- or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
- or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
- or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
-  raise exception 'Recipient predicate failed';
- end if;
-end $$;
-commit;
-))[1]
-    when b.book_title ~* '^Oxford Buzz [0-9]+ Abort the migration on a broken recipient predicate.
-do $$
-declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
-begin
- if not public.homework_recipient_matches_v1('{}'::jsonb,a)
- or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
- or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
- or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
-  raise exception 'Recipient predicate failed';
- end if;
-end $$;
-commit;
- then 'buzz'||(regexp_match(b.book_title,'([0-9]+) Abort the migration on a broken recipient predicate.
-do $$
-declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
-begin
- if not public.homework_recipient_matches_v1('{}'::jsonb,a)
- or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
- or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
- or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
-  raise exception 'Recipient predicate failed';
- end if;
-end $$;
-commit;
-))[1]
+   case when b.book_title ilike 'Grammar Ten%' then 'grammar_ten_'||(regexp_match(b.book_title,'([0-9]+)$'))[1]
+    when b.book_title ~* '^Oxford Buzz [0-9]+$' then 'buzz'||(regexp_match(b.book_title,'([0-9]+)$'))[1]
     when b.book_title ~* '^Everybody Up [0-9]+' then 'eu'||(regexp_match(b.book_title,'^Everybody Up ([0-9]+)'))[1]
     else null end grammar_key
   from public.class_book_assignments b join public.classes c on c.id=b.class_id
@@ -955,19 +919,7 @@ commit;
   from public.grammar_book_homework_completions c join roster r on r.id=c.student_id
   join public.homework_assignments h on h.id=c.assignment_id and h.source_type='grammar_books'
   join books b on b.book_id::text=h.list_meta->>'source_book_id' and b.grammar_key=h.list_meta->>'book_key'
-  where c.mode in ('choose','check','hunt') and (h.list_meta->>'chapter') ~ '^[0-9]+ Abort the migration on a broken recipient predicate.
-do $$
-declare a uuid:='00000000-0000-0000-0000-000000000001'; b uuid:='00000000-0000-0000-0000-000000000002';
-begin
- if not public.homework_recipient_matches_v1('{}'::jsonb,a)
- or not public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),a)
- or public.homework_recipient_matches_v1(jsonb_build_object('target_student_ids',jsonb_build_array(a)),b)
- or public.homework_recipient_matches_v1('{"target_student_ids":"invalid"}'::jsonb,a) then
-  raise exception 'Recipient predicate failed';
- end if;
-end $$;
-commit;
-
+  where c.mode in ('choose','check','hunt') and (h.list_meta->>'chapter') ~ '^[0-9]+$'
  ), grammar_grouped as (
   select student_id,book_id,unit_number,skill,max(done) done,max(total) total from grammar_rows group by 1,2,3,4
  ), grammar_gold as (
