@@ -153,6 +153,7 @@ async function showCreate(host){
  '<div class="gf-hw-pre-assignment"><div id="ftTeacherPrevious" aria-live="polite">Choose class, book and units to preview progress.</div></div>'+
  '<div class="gf-hw-footer"><button class="control ua-primary" type="submit" id="ftTeacherSubmit" disabled>Assign Mission</button><span id="ftTeacherNotice" role="status"></span></div></form>';
  const form=$('form',host),klass=form.elements.klass,book=form.elements.book,notice=$('#ftTeacherNotice',host),unitList=$('#ftTeacherUnits',host);
+ window.WillenaHomeworkRecipients.mount(form,klass);
  const now=new Date(),next=new Date(now.valueOf()+7*86400000);
  const localDate=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);
  form.elements.start.value=localDate(now);form.elements.due.value=localDate(next);
@@ -218,6 +219,7 @@ async function showCreate(host){
   if(chosen.length!==selected.length||chosen.some(u=>u.count<8)){notice.textContent='One or more units are not ready.';return}
   state.loading=true;const submit=$('#ftTeacherSubmit',host);submit.disabled=true;let done=0;
   try{
+   const recipientIds=window.WillenaHomeworkRecipients.read(form);
    const groupId='ft-'+Date.now().toString(36),live=mode()==='conversation';
    for(const u of chosen){
     const title=(state.books.find(x=>x.id===book.value)?.title||'Free Talking')+' · Unit '+u.unit_number+(live?' · AI Conversation':'');
@@ -225,11 +227,11 @@ async function showCreate(host){
       source_app:'free_talking_genius',source_type:'wordlist',app:'free_talking_genius',
       book_id:book.value,unit_id:u.id,unit_number:u.unit_number,mission_mode:live?'conversation':'speaking',required_modes:[live?'conversation':'speaking'],
       question_count:8,pass_score:8,fresh_session:!live&&form.elements.fresh.checked,
-      assignment_group_id:groupId,assignment_group_title:title
+      assignment_group_id:groupId,assignment_group_title:title,...(recipientIds?{target_student_ids:recipientIds}:{})
      },start_at:starts.toISOString(),due_at:due.toISOString(),goal_type:'completions',goal_value:8};
     await homework('create_assignment',payload);done++;
    }
-   notice.textContent='Assigned '+done+(live?' AI conversation':' structured Speaking')+' unit'+(done===1?'':'s')+' to '+klass.value+'.';
+   notice.textContent='Assigned '+done+(live?' AI conversation':' structured Speaking')+' unit'+(done===1?'':'s')+' to '+(recipientIds?recipientIds.length+' selected student(s) in ':'')+klass.value+'.';
    window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:done+' Free Talking '+(live?'conversation':'speaking')+' missions · '+klass.value}}));
    window.WillenaAssignmentsV1?.reload?.();
    await loadAssignments();

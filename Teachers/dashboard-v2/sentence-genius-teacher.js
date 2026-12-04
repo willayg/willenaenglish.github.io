@@ -576,6 +576,7 @@ function createShell(){
 }
 async function mountCreate(root){
  const classEl=$('#sgtClass',root),bookEl=$('#sgtBook',root),unitHost=$('#sgtUnits',root);
+ window.WillenaHomeworkRecipients.mount($('#sgtAssignForm',root),classEl);
  try{
   const [cls,b]=await Promise.all([classes(),books()]);
   classEl.innerHTML='<option value="">Choose a class</option>'+cls.map(c=>'<option value="'+escapeHtml(c.name)+'">'+escapeHtml(c.display_name||c.name)+'</option>').join('');
@@ -641,6 +642,7 @@ async function mountCreate(root){
    if(!className||!book||!ids.length||!modes.length||!day){status(root,'Choose a class, book, units, steps and due date.');return}
    btn.disabled=true;let saved=0;
    try{
+    const recipientIds=window.WillenaHomeworkRecipients.read($('#sgtAssignForm',root));
     // Validate each unit against current published sentence content first.
     const payloads=[];
     for(const id of ids){
@@ -649,10 +651,10 @@ async function mountCreate(root){
      if(!targets.length)throw Error('Unit '+u.unit_number+' has no eligible translated sentences');
      payloads.push({p_class:className,p_book_id:book.id,p_book_title:book.title,p_unit_id:id,
       p_unit_label:'Unit '+u.unit_number,p_title:book.title+' · Unit '+u.unit_number,
-      p_targets:targets,p_modes:modes,p_due_at:new Date(day+'T23:59:59+09:00').toISOString(),p_fresh:$('#sgtFreshAssignment',root).checked});
+      p_targets:targets,p_modes:modes,p_due_at:new Date(day+'T23:59:59+09:00').toISOString(),p_fresh:$('#sgtFreshAssignment',root).checked,p_target_student_ids:recipientIds});
     }
-    let renewed=0;for(const payload of payloads){const result=await rpc('sg_homework_create_v2',payload);saved++;if(result.renewed)renewed++}
-    status(root,'Saved '+saved+' unit'+(saved===1?'':'s')+' for '+className+' ('+renewed+' renewed, '+(saved-renewed)+' new).');
+    let renewed=0;for(const payload of payloads){const result=await rpc('sg_homework_create_v3',payload);saved++;if(result.renewed)renewed++}
+    status(root,'Saved '+saved+' unit'+(saved===1?'':'s')+' for '+(recipientIds?recipientIds.length+' selected student(s) in ':'')+className+' ('+renewed+' renewed, '+(saved-renewed)+' new).');
     if(saved)window.dispatchEvent(new CustomEvent('willena:assignment-created',{detail:{message:saved+' Sentence Genius units · '+className}}));
    }catch(e){status(root,'Saved '+saved+' units. '+e.message)}
    finally{btn.disabled=false}
