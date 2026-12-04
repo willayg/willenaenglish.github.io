@@ -2,9 +2,9 @@
 // Student JWT + active session and question ownership are checked before any paid AI call.
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
-const PILOT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';
+async function textMasterAccess(auth,unit,question){const r=await fetch(BASE+'/rest/v1/rpc/text_master_student_v1',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+auth.token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'access',p_unit_id:unit,p_question_id:question}),signal:AbortSignal.timeout(9000)});return r.ok&&(await r.json())?.allowed===true}
 const CONTENT_ID=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-let pilotWindow=0,pilotCount=0;
+const pilotLimits=new Map();
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function db(path,token){
@@ -38,10 +38,10 @@ const appealWords=text=>String(text||'').normalize('NFKC').toLowerCase().replace
 const APPEAL_PROTECTED=new Set('a an the this that these those i you he she it we they my your his her its our their me him us them is am are was were be been being do does did have has had can cannot could will would shall should may might must not no never and or but if because although before after than to for from at in on of with by as more less most least one two three four five six seven eight nine ten first second third'.split(' '));
 let appealWindow=0,appealCount=0;const appealCache=new Map();
 async function handleAppeal(request,env,auth){
- if(auth.id!==PILOT)return reply(403,{success:false,error:'Pilot access only'});
+ 
  const key=appealKey(env);if(!key)return reply(503,{success:false,error:'AI review unavailable'});
  const body=await request.json().catch(()=>null);if(body?.action!=='text-master-appeal')return reply(400,{success:false,error:'Invalid appeal'});
- const p=await readReceipt(env,body.receipt,auth);if(!p)return reply(400,{success:false,error:'다시 녹음한 후 AI 확인을 요청해 주세요.'});
+ const p=await readReceipt(env,body.receipt,auth);if(p&&!await textMasterAccess(auth,p.unit,p.question))return reply(403,{success:false,error:'Scope access required'});if(!p)return reply(400,{success:false,error:'다시 녹음한 후 AI 확인을 요청해 주세요.'});
  const now=Date.now();if(now-appealWindow>=3600000){appealWindow=now;appealCount=0;appealCache.clear()}
  if(appealCache.has(p.nonce))return reply(200,appealCache.get(p.nonce));if(appealCount>=100)return reply(429,{success:false,error:'AI 확인 한도에 도달했어요.'});appealCount++;
  const content='https://gxwfsqxyuufqtitspfqg.supabase.co',contentKey=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
@@ -76,7 +76,7 @@ export async function onRequestPost({request,env}){
   const purpose=String(data.get('purpose')||'answer');
   const file=data.get('audio');
   const pilot=purpose==='text-master'||purpose==='text-master-ko'||purpose==='text-master-en';
-  if(pilot&&auth.id!==PILOT)return reply(403,{success:false,error:'Pilot access only'});
+
   const normalizeLanguage=value=>{const lang=String(value||'').trim().toLowerCase().replace(/_/g,'-');if(lang==='ko'||lang==='ko-kr')return 'ko';if(lang==='en'||lang==='en-us'||lang==='en-gb')return 'en';return ''};
   const purposeLanguage=purpose==='text-master-ko'?'ko':purpose==='text-master-en'?'en':'';
   const formLanguage=normalizeLanguage(data.get('language'));
@@ -93,7 +93,7 @@ export async function onRequestPost({request,env}){
   const extension=extensions[mime];
   if(!extension)return reply(415,{success:false,error:'지원하지 않는 녹음 형식이에요.'});
   if(pilot){
-   const now=Date.now();if(now-pilotWindow>=3600000){pilotWindow=now;pilotCount=0}if(pilotCount>=240)return reply(429,{success:false,error:'Pilot recording limit reached'});pilotCount++;
+   if(!await textMasterAccess(auth,sessionId,questionId))return reply(403,{success:false,error:'배정된 본문이 아닙니다.'});const now=Date.now();let limit=pilotLimits.get(auth.id);if(!limit||now-limit.at>=3600000){limit={at:now,count:0};pilotLimits.set(auth.id,limit)}if(limit.count>=240)return reply(429,{success:false,error:'Recording limit reached'});limit.count++;
    const content='https://gxwfsqxyuufqtitspfqg.supabase.co',key=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
    const check=await fetch(content+'/rest/v1/test_prep_sentence_items_v2?select=canonical_id&unit_id=eq.'+encodeURIComponent(sessionId)+'&canonical_id=eq.'+encodeURIComponent(questionId)+'&limit=1',{headers:{apikey:key,Authorization:'Bearer '+key},cache:'no-store',signal:AbortSignal.timeout(9000)});
    if(!check.ok||!(await check.json())?.length)return reply(400,{success:false,error:'Unknown textbook sentence'});

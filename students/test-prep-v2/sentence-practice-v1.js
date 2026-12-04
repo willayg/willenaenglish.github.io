@@ -258,8 +258,31 @@ import {createFreeTalkingRecorder} from '../free-talking-genius/ai-recording.js?
 import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-yellow-spinner';
 import {gradeWithAiWilli} from '../shared/ai-willi.js?v=1.0.3';
 import {spokenTokens} from '../shared/sentence-speech-tolerance.js?v=20261104-determiner2';
-const TEXT_MASTER_STUDENT='5ff64b5e-85dc-4f3b-8438-1ae75084a0f4';
-export function textMasterAllowed(){return String(trackingState().user?.id||'')===TEXT_MASTER_STUDENT}
+export function textMasterAllowed(){return Boolean(trackingState().user?.id&&(trackingState().plans||[]).length)}
+const TM_RPC='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/text_master_student_v1';
+const tmPending=new Map(),tmWriting=new Map();let tmCatalog=[];
+async function tmRpc(body){
+ const token=()=>window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
+ const send=t=>fetch(TM_RPC,{method:'POST',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',credentials:'omit'});
+ let r=await send(token());if(r.status===401){const res=await(window.WillenaAPI?.fetch?window.WillenaAPI.fetch('/.netlify/functions/supabase_auth?action=refresh',{credentials:'include',cache:'no-store'}):fetch('/.netlify/functions/supabase_auth?action=refresh',{credentials:'include',cache:'no-store'}));const d=await res.json();if(!res.ok||!d.access_token)throw Error('로그인이 필요합니다.');window.WillenaAPI?.setLocalTokens?.(d.access_token,d.refresh_token||'');r=await send(d.access_token)}
+ const data=await r.json().catch(()=>null);if(!r.ok)throw Error(data?.message||'본문 진행률을 불러오지 못했어요.');return data
+}
+function tmRead(key){try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}}
+function tmWrite(key,state){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+function tmSync(row,state){const key=tmKey(row.plan_id,row.unit_id,row.passage_id);tmPending.set(key,{row,state,user:trackingState().user?.id});if(tmWriting.has(key))return;const run=async()=>{while(tmPending.has(key)){const job=tmPending.get(key);if(job.user!==trackingState().user?.id){tmPending.delete(key);break}tmPending.delete(key);try{await tmRpc({p_action:'save',p_plan_id:job.row.plan_id,p_passage_id:job.row.passage_id,p_state:job.state});if(tmRead(key)?.savedAt===job.state.savedAt)tmWrite(key,{...job.state,syncPending:false});window.dispatchEvent(new CustomEvent('willena:text-master-progress'))}catch(e){if(!tmPending.has(key))tmPending.set(key,job);console.warn('[text-master] progress sync',e);break}}};const p=run().finally(()=>tmWriting.delete(key));tmWriting.set(key,p)}
+window.addEventListener('online',()=>{for(const job of tmPending.values())tmSync(job.row,job.state)});
+export async function loadTextMasterCatalog(){
+ const uid=trackingState().user?.id;if(!uid)return [];
+ const rows=await tmRpc({p_action:'list'});if(uid!==trackingState().user?.id)return [];
+ tmCatalog=Array.isArray(rows)?rows:[];
+ return tmCatalog.map(row=>{const key=tmKey(row.plan_id,row.unit_id,row.passage_id),local=tmRead(key);let state=row.state;
+ if(local?.version===1&&(local.syncPending||!state)){state={...local,savedAt:local.savedAt||Date.now(),syncPending:true};tmWrite(key,state);tmSync(row,state)}
+ else if(state){tmWrite(key,{...state,syncPending:false})}
+ const count=v=>Math.min(row.total,new Set(Array.isArray(v)?v:[]).size),meaning=count(state?.meaning),mastered=count(state?.mastered),assisted=Math.max(mastered,count(state?.assisted));
+ return {...row,meaning,mastered,assisted,bestEnglish:state?.scoreVersion===2&&Number.isFinite(state.bestEnglish)?state.bestEnglish:null};
+ });
+}
+
 let tm=null;
 export function stopTextMaster(){const a=tm;tm=null;if(a){a.cancelMic?.();try{a.recognition?.abort()}catch{}a.recognition=null}}
 const tmNorm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
@@ -336,7 +359,7 @@ function tmRestoreAssessment(a,r){
 }
 function tmRetryCount(value){return Math.min(100000,Math.max(0,Math.floor(Number(value)||0)))}
 function tmActive(a,q){return tm===a&&a.host.isConnected&&a.queue[0]===q&&textMasterAllowed()}
-function tmSave(a,queue=a.queue){try{a.queues[a.round]=queue.map(x=>x.id);localStorage.setItem(a.key,JSON.stringify({version:1,signature:a.signature,round:a.round,queue:a.queues[a.round],queues:a.queues,locked:a.locked,retries:a.retries,scoreVersion:2,questionRetries:a.questionRetries,questionScores:a.questionScores,legacyBest:a.legacyBest,bestEnglish:a.bestEnglish,lastEnglish:a.lastEnglish,meaning:[...a.meaning],assisted:[...a.assisted],mastered:[...a.mastered]}))}catch{}}
+function tmSave(a,queue=a.queue){a.queues[a.round]=queue.map(x=>x.id);const data={savedAt:Date.now(),syncPending:true,version:1,signature:a.signature,round:a.round,queue:a.queues[a.round],queues:a.queues,locked:a.locked,retries:a.retries,scoreVersion:2,questionRetries:a.questionRetries,questionScores:a.questionScores,legacyBest:a.legacyBest,bestEnglish:a.bestEnglish,lastEnglish:a.lastEnglish,meaning:[...a.meaning],assisted:[...a.assisted],mastered:[...a.mastered]};tmWrite(a.key,data);if(a.passageId)tmSync({plan_id:a.plan.id,unit_id:a.unitId,passage_id:a.passageId},data)}
 function tmRestore(a){try{const r=JSON.parse(localStorage.getItem(a.key)||'null');if(r?.version!==1||r.signature!==a.signature)return;const map=new Map(a.items.map(q=>[q.id,q]));const valid=xs=>Array.isArray(xs)?xs.filter(id=>map.has(id)):[];a.meaning=new Set(valid(r.meaning));a.assisted=new Set(valid(r.assisted));a.mastered=new Set(valid(r.mastered));a.locked=r.locked&&map.has(r.locked.questionId)?r.locked:null;a.retries=r.scoreVersion===2?tmRetryCount(r.retries):0;tmRestoreAssessment(a,r);a.queues={1:valid(r.queues?.[1]??(r.round!==2?r.queue:[])),2:valid(r.queues?.[2]??(r.round===2?r.queue:[]))};const eligible=q=>a.round===1?!a.meaning.has(q.id):!a.mastered.has(q.id);a.queue=[...new Set([...a.queues[a.round],...a.items.filter(eligible).map(q=>q.id)])].map(id=>map.get(id)).filter(eligible)}catch{}}
 function tmStyles(){if(document.getElementById('tmPilotStyle'))return;const s=document.createElement('style');s.id='tmPilotStyle';s.textContent='.tm-wrap{max-width:760px;margin:auto;display:grid;gap:14px}.tm-card{border:2px solid var(--line);border-radius:22px;background:var(--soft);padding:22px;display:grid;gap:14px}.tm-prompt{font-size:clamp(20px,4vw,28px);font-weight:800;line-height:1.5;overflow-wrap:anywhere}.tm-words{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;align-items:center}.tm-word{min-width:38px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-weight:700;text-align:center}.tm-word.done{background:#dcfce7;color:#166534;border-color:#86efac}.tm-word.missed{background:#fee2e2;color:#991b1b;border-color:#fca5a5}.tm-word.preview{background:#e0f2fe;color:#075985;border-color:#7dd3fc}.tm-word.hint{opacity:.8}.tm-heard{font-size:14px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.tm-heard[hidden]{display:none}.tm-appeal{justify-self:center;padding:10px 16px;border:1px solid var(--cyan-dark);border-radius:12px;background:var(--soft);color:var(--cyan-dark);font-weight:750;cursor:pointer}.tm-appeal[hidden]{display:none}.tm-appeal:disabled{opacity:.55}.tm-mic{display:grid;place-items:center;gap:7px;border:0;border-radius:18px;padding:14px;background:#19777e;color:white;font:700 16px inherit;min-height:58px;cursor:pointer}.tm-mic.listening{background:#16834d}.tm-mic:disabled{opacity:.55}.tm-status{min-height:24px;color:var(--muted);font-weight:650;overflow-wrap:anywhere}.tm-status.good{color:var(--good)}.tm-status.bad{color:var(--bad)}.tm-progress{height:8px;background:var(--track);border-radius:99px;overflow:hidden}.tm-progress i{height:100%;display:block;background:var(--pink)}.tm-reference{font-size:15px;line-height:1.5}.tm-next{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:750}.tm-mic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}';document.head.append(s)}
 function tmRender(a){
@@ -404,7 +427,7 @@ function tmRender(a){
  a.cancelMic=()=>recorder.cancel();
  if(!ko&&target.length>0&&retained.size===target.length){a.locked={questionId:q.id,assisted,indices:[...retained],complete:true};tmSave(a);advance(true,'','');}
 }
-const tmKey=(planId,unitId,passageId)=>'willena:text-master:v1:'+TEXT_MASTER_STUDENT+':'+planId+':'+unitId+(passageId?':'+passageId:'');
+const tmKey=(planId,unitId,passageId)=>'willena:text-master:v1:'+String(trackingState().user?.id||'')+':'+planId+':'+unitId+(passageId?':'+passageId:'');
 const tmSignature=rows=>JSON.stringify(rows.map(q=>[q.id,q.text,q.ko,q.speaker]));
 function tmPassageState(planId,unitId,passageId,rows){
  const read=key=>{try{return JSON.parse(localStorage.getItem(key)||'null')}catch{return null}};
@@ -420,8 +443,8 @@ export async function listTextMasterPassages(planId,unitId){
  return [...groups].map(([id,items])=>{const saved=tmPassageState(planId,unitId,id,items),valid=new Set(items.map(q=>q.id)),count=a=>new Set((Array.isArray(a)?a:[]).filter(x=>valid.has(x))).size,meaning=count(saved?.meaning),mastered=count(saved?.mastered),assisted=Math.max(mastered,count(saved?.assisted));const pending=saved?.locked,question=items.find(q=>q.id===pending?.questionId);let pendingHint=0,pendingRecall=0;if(question&&pending.complete===true&&Array.isArray(pending.indices)&&new Set(pending.indices.filter(i=>Number.isInteger(i)&&i>=0&&i<tmEnglish(question.text).length)).size===tmEnglish(question.text).length){if(pending.assisted&&!saved.assisted?.includes(question.id))pendingHint=1;if(!pending.assisted&&!saved.mastered?.includes(question.id))pendingRecall=1}return{id,title:items[0].passageTitle,dialogue:items.some(q=>q.speaker),total:items.length,meaning,mastered:Math.min(items.length,mastered+pendingRecall),assisted:Math.min(items.length,assisted+pendingHint),bestEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.bestEnglish)?saved.bestEnglish:null,lastEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.lastEnglish)?saved.lastEnglish:null,percent:Math.round((meaning+mastered)/(2*items.length)*100)}})
 }
 export async function startTextMaster({host,plan,lesson,unitId,passageId=null,mode='korean',onExit}){
- stopTextMaster();if(!textMasterAllowed())throw Error('이 테스트는 사용할 수 없습니다.');
- tmStyles();ensureStyles();const a={host,plan,lesson,unitId,onExit,round:mode==='english'?2:1,items:[],queue:[],queues:{1:[],2:[]},locked:null,retries:0,questionRetries:{},questionScores:{},legacyBest:null,bestEnglish:null,lastEnglish:null,meaning:new Set(),assisted:new Set(),mastered:new Set(),recognition:null,key:tmKey(plan.id,unitId,passageId)};tm=a;host.innerHTML='<div class="loading">본문 문장을 불러오는 중...</div>';const allRows=await loadItems(unitId);const rows=passageId?allRows.filter(q=>q.passageId===String(passageId)):allRows;if(tm!==a||!host.isConnected||!textMasterAllowed())return;
+ stopTextMaster();if(!textMasterAllowed()||!passageId||!tmCatalog.some(x=>String(x.plan_id)===String(plan.id)&&x.unit_id===unitId&&x.passage_id===passageId))throw Error('배정된 본문이 아닙니다.');
+ tmStyles();ensureStyles();const a={host,plan,lesson,unitId,passageId,onExit,round:mode==='english'?2:1,items:[],queue:[],queues:{1:[],2:[]},locked:null,retries:0,questionRetries:{},questionScores:{},legacyBest:null,bestEnglish:null,lastEnglish:null,meaning:new Set(),assisted:new Set(),mastered:new Set(),recognition:null,key:tmKey(plan.id,unitId,passageId)};tm=a;host.innerHTML='<div class="loading">본문 문장을 불러오는 중...</div>';const allRows=await loadItems(unitId);const rows=passageId?allRows.filter(q=>q.passageId===String(passageId)):allRows;if(tm!==a||!host.isConnected||!textMasterAllowed())return;
  if(!rows.length||rows.some(q=>!q.ko)){host.innerHTML='<button class="back" data-tm-back>← 돌아가기</button><div class="empty">본문 또는 한국어 번역이 아직 준비되지 않았습니다.</div>';host.querySelector('[data-tm-back]').onclick=onExit;return}
  a.items=rows;a.queue=[...rows];a.signature=tmSignature(rows);if(passageId){const prior=tmPassageState(plan.id,unitId,passageId,rows);if(prior)try{localStorage.setItem(a.key,JSON.stringify(prior))}catch{}}tmRestore(a);tmRender(a);
 }

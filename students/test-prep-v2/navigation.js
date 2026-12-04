@@ -14,7 +14,7 @@ function normalize(route={}){
   if(view==='review'){if(route.reviewUnit)out.reviewUnit=text(route.reviewUnit);if(route.reviewCategory)out.reviewCategory=text(route.reviewCategory);}
   if(view==='practice'&&route.taskId)out.taskId=text(route.taskId);
   if(view==='text-master-menu'||view==='text-master'){out.textOrigin=route.textOrigin==='plan'?'plan':'home';out.textMode=route.textMode==='english'?'english':'korean';}
-  if(view==='text-master'){out.lesson=text(route.lesson);out.passageId=text(route.passageId);out.textMenuPlan=text(route.textMenuPlan)||out.planId;}
+  if(view==='text-master'){out.lesson=text(route.lesson);out.passageId=text(route.passageId);if(route.textUnit)out.textUnit=text(route.textUnit);out.textMenuPlan=text(route.textMenuPlan)||out.planId;}
   if(view==='grammar-memory'){
     out.memoryOrigin=route.memoryOrigin==='plan'?'plan':'home';
     out.memoryPlans=text(route.memoryPlans)||out.planId;
