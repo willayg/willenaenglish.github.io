@@ -190,7 +190,25 @@ function bookName(link){
  if(selected.length===1)return selected[0];
  return linked||active.find(t=>/\b\d+\b/.test(t))||'Selected textbook';
 }
-function openLive(ev,link,name){
+function openResources(ev){
+  if(ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
+  const link=ev.target.closest('#lessonLogRoot a[href]');
+  if(!link)return;
+  const source=new URL(link.href,location.href);
+  if(source.origin!==location.origin||!/^\/Teachers\/resources\/?$/i.test(source.pathname))return;
+  ev.preventDefault();
+  const nav=[...document.querySelectorAll('[data-view="teacher-resources"]')].find(el=>!el.hidden&&!el.disabled&&el.getClientRects().length);
+  const frame=document.getElementById('teacherResourcesFrame');
+  if(!nav||!frame){window.alert('Teacher Resources is not available for this account.');return}
+  const url=new URL(frame.dataset.src||'/Teachers/resources/?embedded=1',location.origin);
+  url.searchParams.set('embedded','1');
+  const book=source.searchParams.get('book');
+  if(book)url.searchParams.set('book',book);
+  frame.setAttribute('src',url.pathname+url.search);
+  nav.click();
+  window.scrollTo({top:0,left:0,behavior:'instant'});
+ }
+ function openLive(ev,link,name){
  if(ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)return;
  const nav=[...document.querySelectorAll('[data-view="genius-live"]')].find(el=>!el.hidden&&el.getClientRects().length);
  const frame=document.getElementById('geniusLiveFrame');
@@ -529,6 +547,7 @@ function installDatabaseWorkbookMatch(root){
 function init(){
  const root=document.getElementById('view-lesson-log');if(!root)return;
  installDatabaseWorkbookMatch(root);
+  root.addEventListener('click',openResources,true);
  let queued=false;const schedule=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{update(root)}catch(e){console.warn('Lesson shortcut cards:',e)}})};
  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['href','class','aria-selected','aria-pressed']});root.addEventListener('input',e=>{if(e.target.matches('textarea,input[type=text],[contenteditable=true]'))schedule()});root.addEventListener('change',schedule);root.addEventListener('click',()=>{schedule();setTimeout(schedule,150)});schedule();
 }
