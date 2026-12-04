@@ -148,7 +148,7 @@ async function paintBatchView(){
  const shared=window.WillenaGeniusHomeworkCard;
  if(!shared){el.innerHTML='<div class="gf-hw-error">Shared homework cards unavailable.</div>';return}
  el.innerHTML='<div class="ua-genius-manage-list">'+shared.groupByDate(entries,a=>shared.card({
-  id:a.id,className:a.class_name,qrUrl:'https://students.willenaenglish.com/students/grammar-foundations/?homework='+encodeURIComponent(a.id),
+  id:a.id,className:a.class_name,targetStudentIds:a.target_student_ids,qrUrl:'https://students.willenaenglish.com/students/grammar-foundations/?homework='+encodeURIComponent(a.id),
   task:[a.module_title,a.stage_title,a.fresh_session?'Fresh session':''].filter(Boolean).join(' · '),
   dueAt:a.due_at,createdBy:a.created_by,progressLabel:'Student progress',
   body:'<div id="gfHwDetail-'+esc(a.id)+'" class="gf-hw-students"></div>'

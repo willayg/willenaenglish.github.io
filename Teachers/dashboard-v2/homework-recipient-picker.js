@@ -19,7 +19,7 @@ async function roster(cls){
  for(const row of rows){const id=String(row.id||row.user_id||row.student_id||'').trim();if(id)byId.set(id,{id,name:String(row.name||row.korean_name||row.username||'Student'),korean:String(row.korean_name||'')})}
  return [...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
-function mount(form,classSelect){
+function mount(form,classSelect,{onChange=()=>{}}={}){
  if(!form||!classSelect)throw Error('Recipient selector requires a class field.');
  if(pickers.has(form))return;
  const box=document.createElement('fieldset');box.className='willena-hw-recipient';
@@ -51,7 +51,8 @@ function mount(form,classSelect){
   }
   summary();
  }
- function summary(){q('.whr-summary').textContent=mode()==='class'?(classSelect.value?'Entire class · '+classSelect.value:'Choose a class'):(selected.size+' of '+rows.length+' students selected')}
+ function summary(){q('.whr-summary').textContent=mode()==='class'?(classSelect.value?'Entire class · '+classSelect.value:'Choose a class'):(selected.size+' of '+rows.length+' students selected');onChange(snapshot())}
+ function snapshot(){return {mode:mode(),count:selected.size,valid:!!classSelect.value&&(mode()==='class'||(state==='ready'&&loadedClass===classSelect.value&&selected.size>0))}}
  async function load(){
   const cls=classSelect.value,stamp=++epoch;selected.clear();rows=[];loadedClass='';err='';search.value='';
   if(!cls||mode()!=='students'){state='idle';render();return}
@@ -67,12 +68,12 @@ function mount(form,classSelect){
  q('[data-whr-clear]').onclick=()=>{selected.clear();render()};
  q('[data-whr-retry]').onclick=()=>void load();
  form.addEventListener('reset',()=>queueMicrotask(()=>{if(form.isConnected)void load()}));
- (classSelect.closest('.sgt-fields')||classSelect.closest('label')||classSelect).after(box);
- pickers.set(form,{read(){if(mode()==='class')return null;if(state!=='ready'||loadedClass!==classSelect.value)throw Error('Wait for the selected class roster to load.');const ids=[...selected].filter(id=>rows.some(r=>r.id===id)).sort();if(!ids.length)throw Error('Choose at least one student.');return ids;}});
+ (classSelect.closest('.sgt-fields,.ua-catalog-fields')||classSelect.closest('label')||classSelect).after(box);
+ pickers.set(form,{snapshot,read(){if(mode()==='class')return null;if(state!=='ready'||loadedClass!==classSelect.value)throw Error('Wait for the selected class roster to load.');const ids=[...selected].filter(id=>rows.some(r=>r.id===id)).sort();if(!ids.length)throw Error('Choose at least one student.');return ids;}});
  render();
 }
 function read(form){const picker=pickers.get(form);if(!picker)throw Error('Recipient selector is unavailable. Reload before assigning.');return picker.read()}
 function same(a,b){const normalize=v=>Array.isArray(v)?[...new Set(v.map(String))].sort().join('|'):'';return normalize(a)===normalize(b)}
 const css=document.createElement('style');css.textContent='.willena-hw-recipient{min-width:0;margin:10px 0;padding:12px;border:1px solid #d8e7e8;border-radius:12px;background:#fff;grid-column:1/-1}.willena-hw-recipient legend{font-size:13px;font-weight:800;color:#395c64;padding:0 5px}.whr-scope,.whr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.whr-scope label,.whr-list label{display:flex!important;align-items:center;gap:8px;cursor:pointer;padding:8px;border:1px solid #e0eaeb;border-radius:8px;background:#f7fafb;font-size:13px}.whr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;max-height:220px;overflow:auto;margin:8px 0}.whr-tools{margin-top:8px}.whr-tools input{flex:1;min-width:120px}.willena-hw-recipient input[type=radio],.willena-hw-recipient input[type=checkbox]{accent-color:#218e86;width:17px;height:17px;flex:none}.whr-summary{margin:8px 0 0;font-size:12px;color:#55767c;font-weight:650}.whr-target[hidden]{display:none!important}';document.head.append(css);
-window.WillenaHomeworkRecipients=Object.freeze({mount,read,same});
+window.WillenaHomeworkRecipients=Object.freeze({mount,read,same,snapshot:form=>pickers.get(form)?.snapshot()||{mode:'class',count:0,valid:false}});
 })();

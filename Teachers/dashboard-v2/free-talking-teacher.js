@@ -96,7 +96,7 @@ function renderManage(host){
    const actions='<div class="ua-actions">'+(state.history
     ?'<button class="control ua-primary" type="button" data-ft-restore="'+esc(a.id)+'">Restore to Current</button>'
     :'<button class="control" type="button" data-ft-end="'+esc(a.id)+'">End mission</button>')+'</div>';
-   return cards.card({id:a.id,className:a.class,task:a.title,createdBy:a.created_by,teacher:a.teacher_name||'Teacher',dueAt:a.due_at,progressLabel:'Student progress',progressPercent:p.avg,body,action:actions,qrUrl:unitUrl(a)});
+   return cards.card({id:a.id,className:a.class,targetStudentIds:a.list_meta?.target_student_ids,task:a.title,createdBy:a.created_by,teacher:a.teacher_name||'Teacher',dueAt:a.due_at,progressLabel:'Student progress',progressPercent:p.avg,body,action:actions,qrUrl:unitUrl(a)});
   }):'<div class="ua-empty">No '+(state.history?'previous':'current')+' Free Talking missions.</div>')+'</div>';
  for(const a of rows){const p=stats(a);cards.updateRing(a.id,p.avg,host)}
  for(const a of rows){const card=Array.from(host.querySelectorAll('[data-genius-card]')).find(el=>el.dataset.geniusCard===String(a.id));if(!card)continue;const meta=a.list_meta||{};void cards.jellyRows?.(card,{className:a.class,bookId:meta.book_id||meta.source_book_id,unitId:meta.unit_id||meta.source_unit_id,app:isConversation(a)?'freeconversation':'talking'}).catch(e=>console.warn('[Free Talking] Jelly Time',e))}
