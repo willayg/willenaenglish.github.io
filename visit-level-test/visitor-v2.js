@@ -2,6 +2,7 @@
 'use strict';
 var VERSION='adaptive-2026-09-v2';
 var FLOW_VERSION='shared-speaking-phase11';
+var phonicsInstance=null,phonicsAssessment=null;
 var overlay=null,speakingInstance=null,speakingState=null,driveTimer=null,lastDrive='';
 window.WillenaVisitorV2Config=window.WillenaVisitorV2Config||{};
 window.WillenaVisitorV2Config.enabled=false;
@@ -38,6 +39,7 @@ function introHtml(){
  return'<div class="visitor-v2-intro"><strong>'+(name?'Speaking check · '+name:'Student speaking check')+'</strong><span>Use only the prompts you need and score responses from 1–5. Accept the recommended computer-test start level or override it.</span></div>';
 }
 function renderSpeaking(){
+ if(phonicsInstance){phonicsInstance.destroy();phonicsInstance=null}phonicsAssessment=null;
  installStyle();
  var module=window.WillenaAssessmentSpeaking;
  if(!module||typeof module.create!=='function'){
@@ -53,11 +55,19 @@ function renderSpeaking(){
   lang:isKo()?'ko':'en',
   state:seed,
   onChange:function(state){saveSpeaking(state)},
-  onComplete:function(state){saveSpeaking(state);beginStudentTest(state)}
+  onComplete:function(state){saveSpeaking(state);renderPhonics(state)}
  });
  speakingState=speakingInstance.getState();saveSpeaking(speakingState);
 }
 
+function renderPhonics(state){
+ destroySpeaking();
+ if(!overlay||!window.WillenaAssessmentPhonics){showStartupError();return}
+ var key='willena_visitor_phonics_draft_v1:'+candidateId(),draft={};
+ try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{}}catch(_){}
+ overlay.innerHTML='<div class="visitor-v2-wrap"><section class="visitor-v2-card"><div id="visitorPhonicsHost"></div></section></div>';
+ phonicsInstance=window.WillenaAssessmentPhonics.create({host:overlay.querySelector('#visitorPhonicsHost'),lang:isKo()?'ko':'en',ratings:draft,onChange:function(ratings){try{sessionStorage.setItem(key,JSON.stringify(ratings))}catch(_){}},onComplete:function(result){phonicsAssessment=result;phonicsInstance.destroy();phonicsInstance=null;try{sessionStorage.removeItem(key)}catch(_){}beginStudentTest(state)}});
+}
 function stopDrive(){if(driveTimer)clearInterval(driveTimer);driveTimer=null;lastDrive=''}
 function showStartupError(){
  stopDrive();installStyle();
@@ -101,6 +111,7 @@ function beginStudentTest(state){
  var ctx=ensureContext(),candidate=window.WillenaProspectiveCandidate||{};
  ctx.setup=Object.assign({},ctx.setup||{}, {
   source:'willena-visitor',visitor_version:VERSION,visitor_flow:FLOW_VERSION,teacher_prior:true,
+  phonics_assessment:phonicsAssessment,
   speaking_level:speakingLevel,
   speaking_recommended_level:Number(rec.recommended_level)||null,
   speaking_estimate:Number(rec.estimate)||null,
@@ -113,14 +124,15 @@ function beginStudentTest(state){
   teacher_notes:String(state.teacher_notes||''),
   grade:Number(candidate.setup_grade)||null,listening:1,length:50
  });
- try{sessionStorage.setItem('willena_visitor_v2_teacher_assessment',JSON.stringify({version:VERSION,flow:FLOW_VERSION,speaking:state,at:new Date().toISOString()}))}catch(_){}
+ try{sessionStorage.setItem('willena_visitor_v2_teacher_assessment',JSON.stringify({version:VERSION,flow:FLOW_VERSION,speaking:state,phonics:phonicsAssessment,at:new Date().toISOString()}))}catch(_){}
  handoff(startLevel);
  var recorder=window.WillenaLevelTestRecorder;
  if(recorder&&typeof recorder.syncSetup==='function'){
-  recorder.syncSetup().catch(function(error){console.warn('[VisitorPhase11] speaking setup sync failed',error)}).then(driveSetup,driveSetup);
+  function syncTeacherAssessment(){recorder.syncSetup().then(driveSetup,function(error){console.warn('[Visitor] teacher assessment sync failed',error);if(!overlay)return;overlay.innerHTML='<div class="visitor-v2-wrap"><section class="visitor-v2-card visitor-v2-handoff"><h2>'+(isKo()?'교사 평가 저장 실패':'Could not save teacher assessment')+'</h2><p>'+(isKo()?'연결을 확인하고 다시 시도해 주세요.':'Check the connection and retry before starting the student test.')+'</p><button type="button" class="visitor-v2-go">'+(isKo()?'다시 시도':'Retry')+'</button></section></div>';overlay.querySelector('button').onclick=function(){handoff(startLevel);syncTeacherAssessment()}})}
+  syncTeacherAssessment();
  }else driveSetup();
 }
 
 window.addEventListener('willena:candidate-ready',function(){setTimeout(renderSpeaking,0)});
-new MutationObserver(function(){if(speakingInstance)speakingInstance.setLanguage(isKo()?'ko':'en')}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+new MutationObserver(function(){if(speakingInstance)speakingInstance.setLanguage(isKo()?'ko':'en');if(phonicsInstance)phonicsInstance.setLanguage(isKo()?'ko':'en')}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
