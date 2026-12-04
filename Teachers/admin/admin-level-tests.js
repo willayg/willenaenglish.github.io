@@ -39,7 +39,25 @@ var words={
  en:{all:'All',online:'Online test',internal:'Willena Student',visitor:'Face-to-face test',newLabel:'New',archived:'Archived',name:'Name',date:'Date',level:'Level',status:'Status',source:'Source',search:'Search student, class or school',refresh:'Refresh',completed:'Completed',progress:'In progress',loading:'Loading level tests…',loadingArchive:'Loading archived level tests…',none:'No matching level tests.',noneArchive:'No archived level tests.',restore:'Restore',archive:'Archive',fullReport:'Full report',fullResults:'Full test results',miniReport:'Mini report',studentInfo:'Student information',englishName:'English name',koreanName:'Korean name',phone:'Phone',school:'School',grade:'Grade',studentClass:'Class',username:'Username',email:'Email',notRecorded:'Not recorded',estimated:'ESTIMATED STARTING LEVEL',estimatedNote:'Based on the recorded recommended level and the same skill model used by the full report.',skills:'Estimated level by skill',teacherAssessment:'Teacher assessment',notAssessed:'Not assessed',teacherNote:'This skill will be assessed directly by the teacher.',speakingPendingNote:'Speaking assessment has not been completed.',evidenceNote:'At least three questions are needed to estimate this skill.',studentAnswer:'Student answer',correctAnswer:'Correct answer',correct:'Correct',needsWork:'Needs work',answers:'answers',archiveSelected:'Archive selected',restoreSelected:'Restore selected',selectAll:'Select all visible tests'},
  ko:{all:'전체',online:'온라인 테스트',internal:'윌레나 재원생',visitor:'대면 테스트',newLabel:'신규',archived:'보관함',name:'이름',date:'날짜',level:'레벨',status:'상태',source:'응시 유형',search:'학생, 반 또는 학교 검색',refresh:'새로고침',completed:'완료',progress:'진행 중',loading:'레벨 테스트를 불러오는 중…',loadingArchive:'보관된 레벨 테스트를 불러오는 중…',none:'검색 결과가 없습니다.',noneArchive:'보관된 레벨 테스트가 없습니다.',restore:'복원',archive:'보관',fullReport:'전체 보고서',fullResults:'전체 테스트 결과',miniReport:'간단 보고서',studentInfo:'학생 정보',englishName:'영어 이름',koreanName:'한국 이름',phone:'전화번호',school:'학교',grade:'학년',studentClass:'반',username:'아이디',email:'이메일',notRecorded:'미입력',estimated:'예상 시작 레벨',estimatedNote:'저장된 추천 레벨과 전체 보고서에 사용된 동일한 영역별 분석을 바탕으로 합니다.',skills:'영역별 예상 레벨',teacherAssessment:'교사 평가',notAssessed:'평가되지 않음',teacherNote:'이 영역은 원어민 원장님이 직접 평가합니다.',speakingPendingNote:'말하기 평가가 아직 완료되지 않았습니다.',evidenceNote:'이 영역을 평가하려면 최소 3문항이 필요합니다.',studentAnswer:'학생 답변',correctAnswer:'정답',correct:'정답',needsWork:'오답',answers:'개 답변',archiveSelected:'선택 항목 보관',restoreSelected:'선택 항목 복원',selectAll:'현재 보이는 테스트 모두 선택'}
 };
-function lang(){return window.AdminI18n&&window.AdminI18n.language==='ko'?'ko':'en'}
+var selectedLanguage=null;
+try{selectedLanguage=localStorage.getItem('willena_admin_level_tests_language')}catch(_){}
+function lang(){return selectedLanguage==='ko'||selectedLanguage==='en'?selectedLanguage:window.AdminI18n&&window.AdminI18n.language==='ko'?'ko':'en'}
+function tx(en,ko){return lang()==='ko'?ko:en}
+function setLanguage(value){selectedLanguage=value==='ko'?'ko':'en';try{localStorage.setItem('willena_admin_level_tests_language',selectedLanguage)}catch(_){}localizeStatic()}
+function languageControls(){
+ var containers=[document.querySelector('#view-level-tests .page-head'),document.querySelector('.level-test-drawer-head')];
+ if(!document.getElementById('levelTestLanguageStyles')){
+  var style=document.createElement('style');style.id='levelTestLanguageStyles';
+  style.textContent='.level-test-lang{display:inline-flex;align-items:center;flex:0 0 auto;gap:2px;padding:3px;border:1px solid #b9e1e5;border-radius:10px;background:#f5fbfc;margin-left:auto}.level-test-lang button{border:0;background:transparent;color:#698087;border-radius:7px;padding:7px 9px;font:700 11px Poppins,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.level-test-lang button[aria-pressed="true"]{background:#267985;color:#fff}.level-test-drawer-head{flex-wrap:wrap}.level-test-drawer-head .level-test-lang{margin-left:auto}.level-test-mini-phonics .level-test-mini-segments{display:flex}.level-test-mini-phonics .level-test-mini-segments i{flex:1;min-width:0}.level-test-mini-phonics .level-test-mini-segments i.is-score-end{border:2px solid var(--report-pink)}';
+  document.head.appendChild(style);
+ }
+ containers.forEach(function(container){
+  if(!container)return;
+  var control=container.querySelector('.level-test-lang');
+  if(!control){control=document.createElement('div');control.className='level-test-lang';control.setAttribute('role','group');control.setAttribute('aria-label','Language / 언어');control.innerHTML='<button type="button" data-lang="ko">한국어</button><button type="button" data-lang="en">English</button>';control.addEventListener('click',function(e){var b=e.target.closest('[data-lang]');if(b)setLanguage(b.dataset.lang)});var close=container.querySelector('[data-close-level-test]');container.insertBefore(control,close||null)}
+  control.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.lang===lang()))});
+ });
+}
 function tr(key){return(words[lang()]||words.en)[key]||key}
 function esc(value){return String(value==null?'':value).replace(/[&<>"']/g,function(char){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]})}
 async function api(url,options){
@@ -70,8 +88,8 @@ async function api(url,options){
 function labelSource(source){return source==='prospective'?tr('online'):source==='internal'?tr('internal'):tr('visitor')}
 function labelStatus(status){return status==='completed'?tr('completed'):tr('progress')}
 function publicLevel(level){var n=Number(level);if(!n)return'—';return n<=2?'S'+n:String(n-2)}
-function fullLevel(level){var n=Number(level);if(!n)return'Not estimated';return n<=2?'Starter '+n:'Level '+(n-2)}
-function when(row){var raw=row.completed_at||row.started_at||row.updated_at;if(!raw)return'—';try{return new Intl.DateTimeFormat(undefined,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(raw))}catch(_){return raw}}
+function fullLevel(level){var n=Number(level);if(!n)return tx('Not estimated','미평가');return n<=2?tx('Starter ','스타터 ')+n:tx('Level ','레벨 ')+(n-2)}
+function when(row){var raw=row.completed_at||row.started_at||row.updated_at;if(!raw)return'—';try{return new Intl.DateTimeFormat(lang()==='ko'?'ko-KR':'en-GB',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(raw))}catch(_){return raw}}
 function name(row){return row.student_name||row.korean_name||row.username||'Student'}
 function skillFor(value){var normalized=String(value||'').trim().toLowerCase();if(normalized.indexOf('unscramble')>=0||normalized.indexOf('sentence_build')>=0||normalized==='sentence_making')return'sentence_building';return({vocabulary:'vocabulary',grammar:'grammar',grammar_error:'grammar',question_response:'grammar',listening:'listening',reading:'reading',speaking:'speaking',writing:'writing'})[normalized]||'other'}
 function skillName(value){var labels=lang()==='ko'?{vocabulary:'어휘',grammar:'문법',listening:'듣기',reading:'읽기',sentence_building:'문장 구조 파악 능력',speaking:'말하기',writing:'쓰기',other:'기타'}:{vocabulary:'Vocabulary',grammar:'Grammar',listening:'Listening',reading:'Reading',sentence_building:'Sentence making',speaking:'Speaking',writing:'Writing',other:'Other'};return labels[value]||String(value||labels.other)}
@@ -153,10 +171,14 @@ function localizeStatic(){
  ['name','date','level','status','source'].forEach(function(key,index){if(headings[index])headings[index].textContent=tr(key)});
  byId('levelTestFullReport').textContent=tr('fullReport');
  byId('levelTestFullResults').textContent=tr('fullResults');
- if(byId('levelTestManualOverride'))byId('levelTestManualOverride').textContent='Manual override';
+ if(byId('levelTestManualOverride'))byId('levelTestManualOverride').textContent=tx('Manual override','수동 수정');
+ var title=document.querySelector('#view-level-tests .page-head h1');if(title)title.textContent=tx('Level Tests','레벨 테스트');
+ document.querySelectorAll('[data-level-test-mode]').forEach(function(b){b.textContent=b.dataset.levelTestMode==='manual'?tx('Manual Input','수동 입력'):tx('Auto Input','자동 입력')});
+ languageControls();
  byId('levelTestResultsBack').textContent='← '+tr('miniReport');
  var resultsTitle=document.querySelector('.level-test-results-head h2');if(resultsTitle)resultsTitle.textContent=tr('fullResults');
- if(activeRow){byId('levelTestDetailSource').textContent=labelSource(activeRow.source);setArchiveButton(activeFilter==='archived')}
+ if(activeRow){byId('levelTestDetailSource').textContent=labelSource(activeRow.source);setArchiveButton(activeFilter==='archived');byId('levelTestDetailMeta').textContent=[activeRow.class_name||activeRow.school,when(activeRow)].filter(Boolean).join(' · ')}
+ if(activeDetail){renderMini(activeDetail);if(byId('levelTestResults').classList.contains('show'))renderFullResults();updateVisitorEnrollButton()}
  render();
 }
 
@@ -188,11 +210,11 @@ function render(){
  updateBulkControls(rows);
 }
 
-function answer(value){if(Array.isArray(value))return value.join(' ');if(value&&typeof value==='object')return JSON.stringify(value);if(value===null||value===undefined||value==='')return'No answer';return String(value)}
+function answer(value){if(Array.isArray(value))return value.join(' ');if(value&&typeof value==='object')return JSON.stringify(value);if(value===null||value===undefined||value==='')return tx('No answer','응답 없음');return String(value)}
 function sentenceText(value){if(typeof value==='string'){var encoded=value.trim();if(encoded.charAt(0)==='['&&encoded.charAt(encoded.length-1)===']'){try{var decoded=JSON.parse(encoded);if(Array.isArray(decoded))value=decoded}catch(_){}}}return answer(value).normalize('NFKC').toLocaleLowerCase('en-US').replace(/[.,!?;:。！？、，；：]+$/gu,'').replace(/\s+/g,' ').trim()}
 function repairResponse(row){if(String(row.item_type||row.question_type)!=='sentence_unscramble')return row;row.is_correct=sentenceText(row.selected_answer)===sentenceText(row.correct_answer);return row}
 function infoField(label,value){return'<div><small>'+esc(label)+'</small><b>'+esc(value||tr('notRecorded'))+'</b></div>'}
-function levelParts(level){var n=Math.max(1,Math.min(12,Number(level)||1));return{label:n<=2?'Starter':'Level',number:n<=2?n:n-2}}
+function levelParts(level){var n=Math.max(1,Math.min(12,Number(level)||1));return{label:n<=2?tx('Starter','스타터'):tx('Level','레벨'),number:n<=2?n:n-2}}
 function skillSummary(skill,level){
  var n=Math.max(1,Math.min(12,Number(level)||1)),band=n<=2?0:n<=5?1:n<=8?2:3;
  var summaries={
@@ -204,6 +226,16 @@ function skillSummary(skill,level){
   writing:['Writes familiar words and very short modelled sentences.','Writes short connected sentences about familiar topics.','Develops organised paragraphs with useful detail and varied language.','Writes extended, well-organised responses with precise language.'],
   speaking:['Responds with familiar words and short practised phrases.','Answers simple questions and talks briefly about familiar topics.','Speaks in connected sentences and explains ideas with useful detail.','Communicates fluently and flexibly across less familiar topics.']
  };
+ var korean={
+ vocabulary:['친숙한 교실 단어와 사물, 일상 동작을 이해합니다.','다양한 일상 어휘와 유용한 표현을 이해합니다.','학교생활, 일상 및 짧은 글의 폭넓은 어휘를 이해합니다.','다양한 주제의 정확하고 낯선 어휘를 이해합니다.'],
+ grammar:['기본 어순과 짧은 문장 패턴을 이해합니다.','일반적인 문장 패턴과 의문문, 기본 시제를 이해합니다.','다양한 문법을 활용하여 연결된 내용과 세부 정보를 이해합니다.','복잡한 문장 구조와 섬세한 문법 관계를 이해합니다.'],
+ listening:['친숙한 단어와 짧은 음성 지시를 이해합니다.','짧은 일상 대화와 간단한 수업 지시를 이해합니다.','친숙한 주제의 연결된 말과 주요 세부 내용을 이해합니다.','길고 빠른 말을 이해하고 의미와 세부 내용, 태도를 파악합니다.'],
+ reading:['매우 짧은 문장에서 친숙한 단어와 의미를 이해합니다.','친숙한 사람, 장소, 일상에 관한 짧은 글을 이해합니다.','연결된 글에서 중심 내용과 세부 정보를 파악합니다.','긴 글과 함축된 의미, 복잡한 글의 구조를 이해합니다.'],
+ sentence_building:['친숙한 단어와 패턴으로 짧은 문장을 구성합니다.','일반적인 문법과 어순을 사용해 일상 문장을 구성합니다.','정확하고 다양한 표현으로 연결된 긴 문장을 구성합니다.','복잡한 패턴으로 정확하고 유연한 문장을 구성합니다.'],
+ writing:['친숙한 단어와 짧은 예시 문장을 씁니다.','친숙한 주제에 대해 연결된 짧은 문장을 씁니다.','세부 내용과 다양한 표현을 사용하여 체계적인 문단을 씁니다.','정확한 언어로 길고 체계적인 글을 씁니다.'],
+ speaking:['친숙한 단어와 익숙한 짧은 표현으로 대답합니다.','간단한 질문에 답하고 친숙한 주제를 짧게 말합니다.','연결된 문장으로 생각과 세부 내용을 설명합니다.','덜 친숙한 주제에서도 유창하고 유연하게 소통합니다.']
+ };
+ if(lang()==='ko')return (korean[skill]||['기초 능력을 보입니다.','능력이 발달 중입니다.','안정적인 능력을 보입니다.','높은 수준의 능력을 보입니다.'])[band];
  return(summaries[skill]||['Shows emerging ability in this area.','Shows developing ability in this area.','Shows secure ability in this area.','Shows advanced ability in this area.'])[band];
 }
 function levelSegments(level){
@@ -214,6 +246,13 @@ function levelSegments(level){
   html+='<i class="'+(internalLevel<current?'is-complete':internalLevel===current?'is-current':'')+'"></i>';
  }
  return html;
+}
+function phonicsScore(attempt){var a=attempt?.setup?.phonics_assessment??attempt?.metadata?.phonics_assessment;return a?.status==='completed'&&Number.isInteger(a.score)&&a.score>=0&&a.score<=100&&Number(a.assessed_groups)>0?a.score:null}
+function phonicsMini(attempt){
+ var score=phonicsScore(attempt);if(score===null)return '';
+ var n=Math.round(score/10),pips=Array.from({length:10},function(_,i){return '<i class="'+(i<n?'is-complete ':'')+(i===n-1?'is-score-end':'')+'"></i>'}).join('');
+ var note=score>=75?tx('Applies most assessed phonics patterns confidently.','대부분의 평가된 파닉스 규칙을 안정적으로 적용할 수 있습니다.'):score>=40?tx('Understands basic phonics patterns but needs practice with some decoding skills.','기본 파닉스 규칙을 이해하며 일부 읽기 규칙은 추가 연습이 필요합니다.'):tx('Needs further practice with foundational phonics and word decoding.','기초 파닉스와 단어 읽기 연습이 필요합니다.');
+ return '<article class="level-test-mini-skill level-test-mini-phonics"><div class="level-test-mini-skill-head"><h4>'+tx('Phonics','파닉스')+'</h4><span>'+score+'%</span></div><div class="level-test-mini-segments" role="img" aria-label="'+score+'%">'+pips+'</div><p>'+note+'</p></article>';
 }
 function renderMini(data){
  var responses=Array.isArray(data.responses)?data.responses:[],candidate=data.candidate||{},attempt=data.attempt||{};
@@ -230,19 +269,19 @@ function renderMini(data){
   else if(key==='speaking'){label=tr('notAssessed');note=tr('speakingPendingNote')}
   else{label=tr('notAssessed');note=tr('evidenceNote')}
   return'<article class="level-test-mini-skill '+(result.assessed?'':'is-unassessed')+'"><div class="level-test-mini-skill-head"><h4>'+skillName(key)+'</h4><span>'+esc(label)+'</span></div>'+(result.assessed?'<div class="level-test-mini-segments" aria-label="'+esc(label)+'">'+levelSegments(level)+'</div>':'')+'<p>'+esc(note)+'</p></article>';
- }).join('');
- byId('levelTestDetailBody').innerHTML='<section class="level-test-profile"><h3>Student information</h3><div class="level-test-info">'+infoField('English name',candidate.student_name)+infoField('Korean name',candidate.korean_name)+infoField('Phone',candidate.phone)+infoField('School',candidate.school_name)+infoField('Grade',candidate.school_grade)+infoField('Class',candidate.class_name)+infoField('Username',candidate.username)+infoField('Email',candidate.email)+'</div></section><section class="level-test-mini-report"><section class="level-test-mini-hero"><small>ESTIMATED STARTING LEVEL</small><div class="level-test-mini-level"><span>'+parts.label+'</span><strong>'+parts.number+'</strong></div><p>Based on the same corrected response evidence and skill model used by the full report.</p><div class="level-test-mini-segments level-test-mini-placement-pips" role="img" aria-label="'+esc(fullLevel(overall))+' placement result">'+levelSegments(overall)+'</div><div class="level-test-mini-placement-stages"><span>Starter</span><span>Foundation</span><span>Elementary</span><span>Intermediate</span><span>Advanced</span><span>Proficient</span></div></section><section class="level-test-mini-skill-card"><h3>Estimated level by skill</h3><div class="level-test-mini-skills">'+skills+'</div></section></section>';
+ }).join('')+phonicsMini(attempt);
+ byId('levelTestDetailBody').innerHTML='<section class="level-test-profile"><h3>'+tr('studentInfo')+'</h3><div class="level-test-info">'+infoField(tr('englishName'),candidate.student_name)+infoField(tr('koreanName'),candidate.korean_name)+infoField(tr('phone'),candidate.phone)+infoField(tr('school'),candidate.school_name)+infoField(tr('grade'),candidate.school_grade)+infoField(tr('studentClass'),candidate.class_name)+infoField(tr('username'),candidate.username)+infoField(tr('email'),candidate.email)+'</div></section><section class="level-test-mini-report"><section class="level-test-mini-hero"><small>'+tr('estimated')+'</small><div class="level-test-mini-level"><span>'+parts.label+'</span><strong>'+parts.number+'</strong></div><p>'+tr('estimatedNote')+'</p><div class="level-test-mini-segments level-test-mini-placement-pips" role="img" aria-label="'+esc(fullLevel(overall))+' placement result">'+levelSegments(overall)+'</div><div class="level-test-mini-placement-stages">'+(lang()==='ko'?['스타터','기초','초급','중급','고급','숙련']:['Starter','Foundation','Elementary','Intermediate','Advanced','Proficient']).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div></section><section class="level-test-mini-skill-card"><h3>'+tr('skills')+'</h3><div class="level-test-mini-skills">'+skills+'</div></section></section>';
 }
 function renderFullResults(){
  if(!activeDetail)return;
  var rows=activeDetail.responses||[],groups={};
  rows.forEach(function(row){var key=row.skill||skillFor(row.item_type||row.question_type);(groups[key]||(groups[key]=[])).push(row)});
  var order=['vocabulary','grammar','listening','reading','sentence_building','writing','speaking','other'];
- byId('levelTestResultsMeta').textContent=name(activeDetail.candidate||{})+' · '+rows.length+' answers';
+ byId('levelTestResultsMeta').textContent=name(activeDetail.candidate||{})+' · '+rows.length+' '+tr('answers');
  byId('levelTestResultsBody').innerHTML=order.filter(function(key){return groups[key]&&groups[key].length}).map(function(key){
   var category=groups[key],correct=category.filter(function(x){return x.is_correct===true}).length;
-  return'<section class="level-test-result-category"><div class="level-test-result-category-head"><h3>'+skillName(key)+'</h3><span>'+correct+' of '+category.length+' correct</span></div>'+category.map(function(row){return'<article class="level-test-answer '+(row.is_correct?'correct':'wrong')+'"><div class="level-test-answer-number">'+esc(row.answer_index)+'</div><div><h4>'+esc(row.prompt_snapshot||'Question')+'</h4><dl><div><dt>Student answer</dt><dd>'+esc(answer(row.selected_answer))+'</dd></div><div><dt>Correct answer</dt><dd>'+esc(answer(row.correct_answer))+'</dd></div></dl></div><span class="level-test-answer-state">'+(row.is_correct?'Correct':'Needs work')+'</span></article>'}).join('')+'</section>';
- }).join('')||'<p class="level-test-empty">No responses were recorded.</p>';
+  return'<section class="level-test-result-category"><div class="level-test-result-category-head"><h3>'+skillName(key)+'</h3><span>'+(lang()==='ko'?category.length+'문항 중 '+correct+'문항 정답':correct+' of '+category.length+' correct')+'</span></div>'+category.map(function(row){return'<article class="level-test-answer '+(row.is_correct?'correct':'wrong')+'"><div class="level-test-answer-number">'+esc(row.answer_index)+'</div><div><h4>'+esc(row.prompt_snapshot||tx('Question','문항'))+'</h4><dl><div><dt>'+tr('studentAnswer')+'</dt><dd>'+esc(answer(row.selected_answer))+'</dd></div><div><dt>'+tr('correctAnswer')+'</dt><dd>'+esc(answer(row.correct_answer))+'</dd></div></dl></div><span class="level-test-answer-state">'+(row.is_correct?tr('correct'):tr('needsWork'))+'</span></article>'}).join('')+'</section>';
+ }).join('')||'<p class="level-test-empty">'+tx('No responses were recorded.','기록된 응답이 없습니다.')+'</p>';
  byId('levelTestResults').classList.add('show');
  byId('levelTestResults').setAttribute('aria-hidden','false');
 }
@@ -256,7 +295,7 @@ function updateVisitorEnrollButton(){
  button.hidden=!visitor;
  button.disabled=!visitor||!activeDetail;
  var linked=activeDetail?.candidate?.metadata?.enrolled_student_id||activeDetail?.attempt?.metadata?.enrolled_student_id;
- button.textContent=linked?'Enrolled ✓':'Enroll student';
+ button.textContent=linked?tx('Enrolled ✓','등록 완료 ✓'):tx('Enroll student','학생 등록');
  button.disabled=button.disabled||Boolean(linked);
 }
 function closeVisitorEnrollModal(){
@@ -328,7 +367,7 @@ function open(id){
  byId('levelTestDetailSource').textContent=labelSource(row.source);
  byId('levelTestDetailName').textContent=name(row);
  byId('levelTestDetailMeta').textContent=[row.class_name||row.school,when(row)].filter(Boolean).join(' · ');
- byId('levelTestDetailBody').innerHTML='<p class="level-test-empty">Loading mini report…</p>';
+ byId('levelTestDetailBody').innerHTML='<p class="level-test-empty">'+tx('Loading mini report…','간단 보고서를 불러오는 중…')+'</p>';
  updateVisitorEnrollButton();byId('levelTestArchive').disabled=true;byId('levelTestManualOverride').disabled=true;byId('levelTestFullReport').disabled=true;byId('levelTestFullResults').disabled=true;
  setArchiveButton(activeFilter==='archived');
  byId('levelTestResults').classList.remove('show');

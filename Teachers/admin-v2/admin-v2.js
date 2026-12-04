@@ -51,7 +51,7 @@ async function ensureLevelTests(){
   if(levelTestsPromise)return levelTestsPromise;
   levelTestsPromise=new Promise((resolve,reject)=>{
     if(window.__adminV2LevelTestsLoaded){$('#levelTestRefresh')?.click();resolve();return}
-    const script=document.createElement('script');script.src='/Teachers/admin/admin-level-tests.js?v=20261129-permissions';script.async=true;
+    const script=document.createElement('script');script.src='/Teachers/admin/admin-level-tests.js?v=20261204-phonics-lang1';script.async=true;
     script.onload=()=>{window.__adminV2LevelTestsLoaded=true;$('#levelTestRefresh')?.click();resolve()};
     script.onerror=()=>reject(new Error('Could not load Level Tests'));
     document.head.appendChild(script);
@@ -184,7 +184,7 @@ async function bootAuth(){
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
  adminPrefsKey='willena.admin.preferences.v1:'+session.user_id;
- if(!window.__adminStaticPrefetch){window.__adminStaticPrefetch=true;bindStaffStaticPrefetch($('#adminLayout'),button=>({classes:'/Teachers/admin-v2/admin-v2-classes.js?v=1.18-permissions','level-tests':'/Teachers/admin/admin-level-tests.js?v=20261129-permissions',admissions:'/Teachers/admin-v2/admissions.js?v=20261129-perms2'}[button.dataset.view]||((button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null)));}
+ if(!window.__adminStaticPrefetch){window.__adminStaticPrefetch=true;bindStaffStaticPrefetch($('#adminLayout'),button=>({classes:'/Teachers/admin-v2/admin-v2-classes.js?v=1.18-permissions','level-tests':'/Teachers/admin/admin-level-tests.js?v=20261204-phonics-lang1',admissions:'/Teachers/admin-v2/admissions.js?v=20261129-perms2'}[button.dataset.view]||((button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null)));}
  import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);opsNav?.setAccess(p.scheduler||0);if(!new URLSearchParams(location.search).has('view')&&$('#view-students')?.classList.contains('active')&&readPrefs().view==='classes'&&(p.class_setup||0)>0)activateView('classes')}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
