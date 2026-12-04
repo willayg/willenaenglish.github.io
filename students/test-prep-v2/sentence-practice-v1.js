@@ -312,10 +312,10 @@ function tmJudge(target,heard){
  return {matched:new Set(target.map((_,k)=>k)),correct:true,extra:0,tolerated:true};
 }
 // Name-specific recognition aliases only; do not relax ordinary word endings.
-const TM_NAME_ALIASES={tommy:new Set(['tommy','tommie','tomy','tummy'])};
+const TM_NAME_ALIASES={tommy:new Set(['tommy','tommie','tomy','tummy']),seojun:new Set(['seojun','seojoon','sojun','sojoon','suhjun','suhjoon','seojuhn','sujun','s u jun'.replace(/ /g,'')])};
 function tmNamePositions(rawWords){
  const positions=new Map();let index=0;
- for(const word of rawWords){const parts=tmEnglish(word);if(parts.length===1&&/^Tommy[.,!?;:]?$/.test(word))positions.set(index,TM_NAME_ALIASES.tommy);index+=parts.length}
+ for(const word of rawWords){const parts=tmEnglish(word);if(parts.length===1&&/^[A-Z]/.test(word)&&Object.hasOwn(TM_NAME_ALIASES,parts[0]))positions.set(index,TM_NAME_ALIASES[parts[0]]);index+=parts.length}
  return positions;
 }
 // On a retry, prefer matching remaining positions when the same word appears
@@ -330,11 +330,17 @@ function tmRetryAlign(target,heard,locked,names){
  while(i<n&&j<m){if(match(i,j)&&dp[i][j]===value(i)+dp[i+1][j+1]){matched.add(i);if(target[i]!==heard[j])tolerated=true;i++;j++}else if(dp[i+1][j]>dp[i][j+1])i++;else j++}
  return {matched,tolerated,extra:m-matched.size};
 }
-function tmMergeAttempt(target,heard,locked,names){
- const strict=tmJudge(target,heard);
- const alignment=strict.correct?strict:tmRetryAlign(target,heard,locked,names);
- const combined=new Set([...locked,...alignment.matched]);
- return {...alignment,matched:combined,correct:target.length>0&&combined.size===target.length};
+// Each recording must contain the entire sentence; never merge separate attempts.
+function tmFullAttempt(target,heard,names){
+ const nameAliases=[...names.values()],words=[];
+ for(let j=0;j<heard.length;j++){
+  const joined=heard[j]+(heard[j+1]||'');
+  if(j+1<heard.length&&nameAliases.some(group=>group.has(joined))){words.push(joined);j++}
+  else words.push(heard[j]);
+ }
+ const strict=tmJudge(target,words);
+ const alignment=strict.correct?strict:tmRetryAlign(target,words,new Set(),names);
+ return {...alignment,correct:target.length>0&&words.length===target.length&&alignment.matched.size===target.length};
 }
 function tmLockIndices(a,q,targetLength){return new Set(a.locked?.questionId===q.id&&a.locked?.assisted===!a.assisted.has(q.id)&&Array.isArray(a.locked.indices)?a.locked.indices.filter(i=>Number.isInteger(i)&&i>=0&&i<targetLength):[])}
 // Each prompted sentence is equally weighted; assisted and unassisted recall
@@ -378,7 +384,7 @@ function tmRender(a){
  let retryMask=false;
  const showWords=(matched=retained,final=false,preview=new Set())=>{if(!words)return;let cumulative=0;words.innerHTML=rawWords.map((w,i)=>{const length=tmEnglish(w).length,first=cumulative;cumulative+=length;const indices=Array.from({length},(_,k)=>first+k),got=length>0&&indices.every(k=>matched.has(k)),pending=!got&&length>0&&indices.every(k=>matched.has(k)||preview.has(k)),hint=assisted&&!retryMask&&(i%3===0);return '<span class="tm-word'+(got?' done':pending?' preview':final?' missed':hint?' hint':'')+'">'+esc(got||pending||final||hint?w:'____')+'</span>'}).join('')};showWords(retained,retained.size>0);
  a.host.querySelector('[data-tm-back]').onclick=a.onExit;
- let waiting=false,answered=false,appealReceipt=null,appealPending=false,appealUsed=false,failedTranscript='',lockedBeforeAttempt=new Set();
+ let waiting=false,answered=false,appealReceipt=null,appealPending=false,appealUsed=false,failedTranscript='';
  const appeal=a.host.querySelector('[data-tm-appeal]');
  const showStatus=(s,c='')=>{status.textContent=s;status.className='tm-status '+c};
  const transcript=a.host.querySelector('[data-tm-heard]');
@@ -386,7 +392,7 @@ function tmRender(a){
  const freeRetry=(message='음성이 정확하게 인식되지 않은 것 같아요. 다시 한번 말해 주세요.')=>{if(!tmActive(a,q)||answered)return;showStatus(message,'retry');micLabel.textContent='다시 말하기 · 점수 차감 없음';mic.disabled=false;ref.hidden=true;next.hidden=true};
  const updateQuestionScore=()=>{const score=a.host.querySelector('.spv1-head b');if(score&&!ko)score.textContent=done+' / '+total+' · 문장 '+tmAssess(a,q,assisted)+'%'};
  const advance=(correct,heard,feedback)=>{if(!tmActive(a,q)||answered)return;answered=true;const nextQueue=tmCredit(a,q,assisted,correct);if(appeal)appeal.hidden=true;mic.disabled=true;micLabel.textContent='';showStatus(correct?'정답입니다!':feedback||'다시 복습해 보세요.',correct?'good':'bad');if(!correct&&ko){ref.hidden=false;ref.textContent='해석 예시: '+q.ko}const completed=tmProgress(a),heading=a.host.querySelector('.spv1-head b'),bar=a.host.querySelector('.tm-progress i');if(heading)heading.textContent=completed+' / '+total+(ko?'':' · 문장 '+tmAssess(a,q,assisted)+'%');if(bar)bar.style.width=Math.round(completed/total*100)+'%';next.hidden=false;next.onclick=()=>{if(!tmActive(a,q))return;a.queue=nextQueue;tmRender(a)}};
- const grade=async heard=>{if(!tmActive(a,q)||answered||waiting)return;if(!heard.trim()){if(ko)freeRetry('음성이 인식되지 않았어요. 다시 말해 주세요.');else{showStatus('음성이 인식되지 않았어요. 다시 말해 주세요.');mic.disabled=false}return}waiting=true;mic.disabled=true;showStatus(ko?'AI Willi가 해석을 확인하고 있어요…':heard);try{if(ko){transcript.hidden=false;transcript.textContent='인식된 문장: '+heard;const passageContext=a.items.filter(item=>item.passageId===q.passageId).sort((x,y)=>x.sentenceOrder-y.sentenceOrder).map(item=>({order:item.sentenceOrder,speaker:item.speaker,english:item.text}));const verdict=await gradeWithAiWilli({id:q.id,prompt:'영어 문장의 뜻을 자연스러운 한국어로 말하세요.',context:{english:q.text,speaker:q.speaker,passageTitle:q.passageTitle,sentenceOrder:q.sentenceOrder,passageContext},answer:[q.ko],form:'write',tracking:{questionType:'full_sentence_translation'}},heard,{family:'spoken_korean_comprehension',semanticRule:'Assess understanding of the English meaning, not literal translation.',constraints:{}});if(tmActive(a,q)){if(verdict.verdict==='correct')advance(true,heard,'');else if(verdict.verdict==='incorrect')advance(false,heard,verdict.explanationKo);else freeRetry()}}else{lockedBeforeAttempt=new Set(retained);const spoken=tmEnglish(heard),alignment=tmMergeAttempt(target,spoken,retained,names);retained=alignment.matched;a.locked={questionId:q.id,assisted,indices:[...retained],complete:alignment.correct};showWords(retained,true);transcript.hidden=false;transcript.textContent='인식된 문장: '+heard;if(alignment.correct){tmSave(a);advance(true,heard,'');if(alignment.tolerated)showStatus('정답입니다! · 음성 인식 보정','good')}else{tmChangeRetry(a,q,assisted,1);failedTranscript=heard;appealUsed=false;if(appeal){appeal.hidden=!appealReceipt;appeal.disabled=false;appeal.textContent='AI에게 다시 확인 요청'}tmSave(a);updateQuestionScore();showStatus('빨간 단어만 다시 말해도 돼요. · 이 문장 '+tmAssess(a,q,assisted)+'%','bad');micLabel.textContent='다시 말하기';mic.disabled=false;next.hidden=true}}}catch(e){if(tmActive(a,q)){if(ko)freeRetry('답을 확인하지 못했어요. 다시 말해 주세요.');else{showStatus('답을 확인하지 못했어요. 다시 말해 주세요.','bad');mic.disabled=false}}}finally{waiting=false}};
+ const grade=async heard=>{if(!tmActive(a,q)||answered||waiting)return;if(!heard.trim()){if(ko)freeRetry('음성이 인식되지 않았어요. 다시 말해 주세요.');else{showStatus('음성이 인식되지 않았어요. 다시 말해 주세요.');mic.disabled=false}return}waiting=true;mic.disabled=true;showStatus(ko?'AI Willi가 해석을 확인하고 있어요…':heard);try{if(ko){transcript.hidden=false;transcript.textContent='인식된 문장: '+heard;const passageContext=a.items.filter(item=>item.passageId===q.passageId).sort((x,y)=>x.sentenceOrder-y.sentenceOrder).map(item=>({order:item.sentenceOrder,speaker:item.speaker,english:item.text}));const verdict=await gradeWithAiWilli({id:q.id,prompt:'영어 문장의 뜻을 자연스러운 한국어로 말하세요.',context:{english:q.text,speaker:q.speaker,passageTitle:q.passageTitle,sentenceOrder:q.sentenceOrder,passageContext},answer:[q.ko],form:'write',tracking:{questionType:'full_sentence_translation'}},heard,{family:'spoken_korean_comprehension',semanticRule:'Assess understanding of the English meaning, not literal translation.',constraints:{}});if(tmActive(a,q)){if(verdict.verdict==='correct')advance(true,heard,'');else if(verdict.verdict==='incorrect')advance(false,heard,verdict.explanationKo);else freeRetry()}}else{const spoken=tmEnglish(heard),alignment=tmFullAttempt(target,spoken,names);retained=alignment.matched;a.locked={questionId:q.id,assisted,indices:[...retained],complete:alignment.correct,fullSentence:true};showWords(retained,true);transcript.hidden=false;transcript.textContent='인식된 문장: '+heard;if(alignment.correct){tmSave(a);advance(true,heard,'');if(alignment.tolerated)showStatus('정답입니다! · 음성 인식 보정','good')}else{tmChangeRetry(a,q,assisted,1);failedTranscript=heard;appealUsed=false;if(appeal){appeal.hidden=!appealReceipt;appeal.disabled=false;appeal.textContent='AI에게 다시 확인 요청'}tmSave(a);updateQuestionScore();showStatus('문장 전체를 처음부터 끝까지 다시 말해 주세요. · 이 문장 '+tmAssess(a,q,assisted)+'%','bad');micLabel.textContent='다시 말하기';mic.disabled=false;next.hidden=true}}}catch(e){if(tmActive(a,q)){if(ko)freeRetry('답을 확인하지 못했어요. 다시 말해 주세요.');else{showStatus('답을 확인하지 못했어요. 다시 말해 주세요.','bad');mic.disabled=false}}}finally{waiting=false}};
  mountSharedSpeechMic(mic,{standalone:true});
  const micLabel=a.host.querySelector('[data-tm-mic-label]');
  let finalTranscript='',lastStatus='';
@@ -397,7 +403,7 @@ function tmRender(a){
   onProgress:progress=>{if(tmActive(a,q))setSpeechMicProgress(mic,progress)},
   onQuiet:()=>{if(tmActive(a,q)){if(ko)freeRetry('목소리가 잘 안 들려요. 다시 말해 주세요.');else{showStatus('목소리가 잘 안 들려요. 다시 말해 주세요.','bad');showWords(retained)}}},
   onPreviewState:ko?undefined:phase=>{if(!tmActive(a,q)||answered||waiting||!recorder.isRecording())return;if(phase==='unavailable'){transcript.hidden=false;transcript.textContent='실시간 받아쓰기를 지원하지 않아요. 녹음 후 인식된 문장을 보여드려요.'}},
-  onInterimTranscript:ko?undefined:heard=>{if(!tmActive(a,q)||answered||waiting)return;transcript.hidden=false;transcript.textContent='실시간 인식: '+heard;showWords(retained,false,tmRetryAlign(target,tmEnglish(heard),retained,names).matched)},
+  onInterimTranscript:ko?undefined:heard=>{if(!tmActive(a,q)||answered||waiting)return;transcript.hidden=false;transcript.textContent='실시간 인식: '+heard;showWords(new Set(),false,tmFullAttempt(target,tmEnglish(heard),names).matched)},
   onTranscript:(heard,meta)=>{if(tmActive(a,q)){finalTranscript=heard;appealReceipt=meta?.appealReceipt||null}},
   onState:({recording,processing,starting})=>{
    if(!tmActive(a,q)||answered)return;setSpeechMicState(mic,{recording,processing,starting});if(starting){showStatus('마이크 연결 중 · 잠시 기다려 주세요.');micLabel.textContent='초록색이 되면 말하세요.'}else if(recording){showStatus('지금 말하세요!','good');micLabel.textContent='녹음 중 · 눌러서 종료'}else if(processing){showStatus('음성 확인 중…');micLabel.textContent='AI가 확인하고 있어요.';}
@@ -405,7 +411,7 @@ function tmRender(a){
    else if(!waiting){if(ko&&lastStatus&&/다시|실패|초과|인식되지|들리지|문제가/.test(lastStatus))freeRetry(lastStatus);else showStatus(lastStatus||'눌러서 말하기');}
   }
  });
- mic.onclick=()=>{if(!tmActive(a,q)||waiting||answered||appealPending||recorder.isProcessing())return;if(recorder.isRecording()){recorder.stop();return}finalTranscript='';lastStatus='';appealReceipt=null;appealUsed=false;failedTranscript='';if(appeal)appeal.hidden=true;transcript.hidden=ko;transcript.textContent=ko?'':'실시간 인식 준비 중…';retryMask=Boolean(a.locked?.questionId===q.id&&a.locked?.assisted===assisted);showWords(retained,false);setSpeechMicProgress(mic,0);void recorder.start(a.unitId,q.id,ko?'text-master-ko':'text-master-en')};
+ mic.onclick=()=>{if(!tmActive(a,q)||waiting||answered||appealPending||recorder.isProcessing())return;if(recorder.isRecording()){recorder.stop();return}finalTranscript='';lastStatus='';appealReceipt=null;appealUsed=false;failedTranscript='';if(appeal)appeal.hidden=true;transcript.hidden=ko;transcript.textContent=ko?'':'실시간 인식 준비 중…';retryMask=Boolean(a.locked?.questionId===q.id&&a.locked?.assisted===assisted);showWords(new Set(),false);setSpeechMicProgress(mic,0);void recorder.start(a.unitId,q.id,ko?'text-master-ko':'text-master-en')};
  if(appeal)appeal.onclick=async()=>{
   if(!tmActive(a,q)||answered||waiting||appealPending||appealUsed||!appealReceipt||!failedTranscript||recorder.isRecording()||recorder.isProcessing())return;
   appealPending=true;appeal.disabled=true;mic.disabled=true;appeal.textContent='AI 확인 중…';
@@ -416,18 +422,17 @@ function tmRender(a){
    if(!response.ok||!result?.success)throw Error(result?.error||'AI 확인에 실패했어요.');
    appealUsed=true;appeal.hidden=true;
    if(!result.approved){showStatus(result.reason_ko||'음성 인식 오류로 확인되지 않았어요. 다시 말해 주세요.','bad');return}
-   const corrected=tmEnglish(result.corrected_transcript),merged=tmMergeAttempt(target,corrected,lockedBeforeAttempt,names);
-   // Retain previously verified words, but only refund if the adjudicated attempt
-   // actually completes the sentence. A genuine other mistake still costs a retry.
-   retained=new Set([...retained,...merged.matched]);a.locked={questionId:q.id,assisted,indices:[...retained],complete:merged.correct};showWords(retained,true);
+   const corrected=tmEnglish(result.corrected_transcript),merged=tmFullAttempt(target,corrected,names);
+   // Review only this recording, never combine words across attempts.
+   retained=merged.matched;a.locked={questionId:q.id,assisted,indices:[...retained],complete:merged.correct,fullSentence:true};showWords(retained,true);
    transcript.textContent='인식된 문장: '+failedTranscript;
    if(merged.correct){tmChangeRetry(a,q,assisted,-1);updateQuestionScore();tmSave(a);advance(true,failedTranscript,'');showStatus('AI 확인 완료 · 감점 복구','good')}
-   else{tmSave(a);showStatus('AI가 인식 오류를 수정했어요. 남은 빨간 단어를 말해 주세요.','bad')}
+   else{tmSave(a);showStatus('AI가 인식 오류를 수정했어요. 문장 전체를 다시 말해 주세요.','bad')}
   }catch(e){if(tmActive(a,q)&&!answered){showStatus(String(e?.message||e),'bad');appeal.hidden=false;appeal.textContent='AI에게 다시 확인 요청'}}
   finally{appealPending=false;if(tmActive(a,q)&&!answered){mic.disabled=false;appeal.disabled=appealUsed;}}
  };
  a.cancelMic=()=>recorder.cancel();
- if(!ko&&target.length>0&&retained.size===target.length){a.locked={questionId:q.id,assisted,indices:[...retained],complete:true};tmSave(a);advance(true,'','');}
+ if(!ko&&a.locked?.fullSentence===true&&a.locked?.complete===true&&target.length>0&&retained.size===target.length){a.locked={questionId:q.id,assisted,indices:[...retained],complete:true,fullSentence:true};tmSave(a);advance(true,'','');}
 }
 const tmKey=(planId,unitId,passageId)=>'willena:text-master:v1:'+String(trackingState().user?.id||'')+':'+planId+':'+unitId+(passageId?':'+passageId:'');
 const tmSignature=rows=>JSON.stringify(rows.map(q=>[q.id,q.text,q.ko,q.speaker]));
@@ -442,7 +447,7 @@ export async function listTextMasterPassages(planId,unitId){
  if(!textMasterAllowed())return [];
  const rows=await loadItems(unitId),groups=new Map();
  for(const q of rows){if(!q.passageId)continue;if(!groups.has(q.passageId))groups.set(q.passageId,[]);groups.get(q.passageId).push(q)}
- return [...groups].map(([id,items])=>{const saved=tmPassageState(planId,unitId,id,items),valid=new Set(items.map(q=>q.id)),count=a=>new Set((Array.isArray(a)?a:[]).filter(x=>valid.has(x))).size,meaning=count(saved?.meaning),mastered=count(saved?.mastered),assisted=Math.max(mastered,count(saved?.assisted));const pending=saved?.locked,question=items.find(q=>q.id===pending?.questionId);let pendingHint=0,pendingRecall=0;if(question&&pending.complete===true&&Array.isArray(pending.indices)&&new Set(pending.indices.filter(i=>Number.isInteger(i)&&i>=0&&i<tmEnglish(question.text).length)).size===tmEnglish(question.text).length){if(pending.assisted&&!saved.assisted?.includes(question.id))pendingHint=1;if(!pending.assisted&&!saved.mastered?.includes(question.id))pendingRecall=1}return{id,title:items[0].passageTitle,dialogue:items.some(q=>q.speaker),total:items.length,meaning,mastered:Math.min(items.length,mastered+pendingRecall),assisted:Math.min(items.length,assisted+pendingHint),bestEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.bestEnglish)?saved.bestEnglish:null,lastEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.lastEnglish)?saved.lastEnglish:null,percent:Math.round((meaning+mastered)/(2*items.length)*100)}})
+ return [...groups].map(([id,items])=>{const saved=tmPassageState(planId,unitId,id,items),valid=new Set(items.map(q=>q.id)),count=a=>new Set((Array.isArray(a)?a:[]).filter(x=>valid.has(x))).size,meaning=count(saved?.meaning),mastered=count(saved?.mastered),assisted=Math.max(mastered,count(saved?.assisted));const pending=saved?.locked,question=items.find(q=>q.id===pending?.questionId);let pendingHint=0,pendingRecall=0;if(question&&pending.fullSentence===true&&pending.complete===true&&Array.isArray(pending.indices)&&new Set(pending.indices.filter(i=>Number.isInteger(i)&&i>=0&&i<tmEnglish(question.text).length)).size===tmEnglish(question.text).length){if(pending.assisted&&!saved.assisted?.includes(question.id))pendingHint=1;if(!pending.assisted&&!saved.mastered?.includes(question.id))pendingRecall=1}return{id,title:items[0].passageTitle,dialogue:items.some(q=>q.speaker),total:items.length,meaning,mastered:Math.min(items.length,mastered+pendingRecall),assisted:Math.min(items.length,assisted+pendingHint),bestEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.bestEnglish)?saved.bestEnglish:null,lastEnglish:saved?.scoreVersion===2&&Number.isFinite(saved?.lastEnglish)?saved.lastEnglish:null,percent:Math.round((meaning+mastered)/(2*items.length)*100)}})
 }
 export async function startTextMaster({host,plan,lesson,unitId,passageId=null,mode='korean',onExit}){
  stopTextMaster();if(!textMasterAllowed()||!passageId||!tmCatalog.some(x=>String(x.plan_id)===String(plan.id)&&x.unit_id===unitId&&x.passage_id===passageId))throw Error('배정된 본문이 아닙니다.');
