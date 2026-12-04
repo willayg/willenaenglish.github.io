@@ -41,11 +41,11 @@ var words={
 };
 var selectedLanguage=null;
 try{selectedLanguage=localStorage.getItem('willena_admin_level_tests_language')}catch(_){}
-function lang(){return selectedLanguage==='ko'||selectedLanguage==='en'?selectedLanguage:window.AdminI18n&&window.AdminI18n.language==='ko'?'ko':'en'}
+function lang(){if(window.WillenaAdminLanguage)return window.WillenaAdminLanguage.language;return selectedLanguage==='ko'||selectedLanguage==='en'?selectedLanguage:window.AdminI18n&&window.AdminI18n.language==='ko'?'ko':'en'}
 function tx(en,ko){return lang()==='ko'?ko:en}
-function setLanguage(value){selectedLanguage=value==='ko'?'ko':'en';try{localStorage.setItem('willena_admin_level_tests_language',selectedLanguage)}catch(_){}localizeStatic()}
+function setLanguage(value){if(window.WillenaAdminLanguage){window.WillenaAdminLanguage.set(value);return}selectedLanguage=value==='ko'?'ko':'en';try{localStorage.setItem('willena_admin_level_tests_language',selectedLanguage)}catch(_){}localizeStatic()}
 function languageControls(){
- var containers=[document.querySelector('#view-level-tests .page-head'),document.querySelector('.level-test-drawer-head')];
+ var containers=[window.WillenaAdminLanguage?null:document.querySelector('#view-level-tests .page-head'),document.querySelector('.level-test-drawer-head')];
  if(!document.getElementById('levelTestLanguageStyles')){
   var style=document.createElement('style');style.id='levelTestLanguageStyles';
   style.textContent='.level-test-lang{display:inline-flex;align-items:center;flex:0 0 auto;gap:2px;padding:3px;border:1px solid #b9e1e5;border-radius:10px;background:#f5fbfc;margin-left:auto}.level-test-lang button{border:0;background:transparent;color:#698087;border-radius:7px;padding:7px 9px;font:700 11px Poppins,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.level-test-lang button[aria-pressed="true"]{background:#267985;color:#fff}.level-test-drawer-head{flex-wrap:wrap}.level-test-drawer-head .level-test-lang{margin-left:auto}.level-test-mini-phonics .level-test-mini-segments{display:flex}.level-test-mini-phonics .level-test-mini-segments i{flex:1;min-width:0}.level-test-mini-phonics .level-test-mini-segments i.is-score-end{border:2px solid var(--report-pink)}';
