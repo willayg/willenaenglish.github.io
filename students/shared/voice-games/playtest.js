@@ -1,0 +1,12 @@
+// Explicitly opt-in, device-local text diagnostics. No audio recording or server upload.
+export function createPlaytest({storage,context,version='shared1',gameId='voice-game',storageKey,format='voice-game-playtest-v1',limit=700,onChange=()=>{}}){
+ const key=storageKey||gameId+'-playtest-transcript-v1';
+ let enabled=false,entries=[],seq=0;
+ try{const saved=JSON.parse(storage.getItem(key)||'[]');if(Array.isArray(saved))entries=saved.slice(-limit);seq=entries.reduce((n,e)=>Math.max(n,Number(e.id)||0),0);}catch{}
+ function persist(){try{storage.setItem(key,JSON.stringify(entries));}catch{}onChange({enabled,count:entries.length,last:entries.at(-1)});}
+ function add(type,data={}){if(!enabled)return null;const entry={id:++seq,time:new Date().toISOString(),type,...context(),...data};entries.push(entry);if(entries.length>limit)entries=entries.slice(-limit);persist();return entry.id;}
+ function toggle(){if(enabled){add('session-stop');enabled=false;persist();}else{enabled=true;add('session-start',{version});}return enabled;}
+ function clear(){entries=[];seq=0;try{storage.removeItem(key);}catch{}persist();}
+ function exportText(){return JSON.stringify({format,gameId,version,exportedAt:new Date().toISOString(),note:'Browser STT text only; unrecognized sounds may have no transcript. Review before sharing.',entries},null,2);}
+ return {add,toggle,clear,exportText,get enabled(){return enabled;},get count(){return entries.length;},refresh:persist};
+}
