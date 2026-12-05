@@ -1,3 +1,5 @@
+import {recoverKeywordIntent,recoverEmbeddedCommand} from '../../shared/voice-games/keyword-intent.js?v=1';
+import {keywordTargets,getKeywordSpecs} from './engine/keyword-config.js?v=1';
 import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=2';
 import {resolveReaction,reactionNames} from '../../shared/voice-games/interactions.js?v=1';
 import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=2';
@@ -16,8 +18,8 @@ import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
-const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'cloud2',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'cloud2',onEntry:e=>cloud.add(e),context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'intent1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'intent1',onEntry:e=>cloud.add(e),context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -82,7 +84,7 @@ function reactionDecision(raw){const r=resolveReaction(raw,reactionContext());re
 function interpret(alternatives){
  const d=chooseSpeech(alternatives,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});
  if(d.reason==='negated'){const reaction=reactionDecision(alternatives[0]?.text||'');if(reaction?.reaction.id==='refuse')return {text:alternatives[0].text,method:'context-intent',decision:reaction};}
- if(d.decision||d.reason!=='unrecognized')return d.method!=='context-correction'&&d.decision?.contextual?{...d,method:'context-intent'}:d;
+ if(d.decision||d.reason!=='unrecognized')return d.method!=='context-correction'&&d.decision?.contextual?{...d,method:d.decision.contextual==='keyword intent'?'keyword-intent':d.decision.contextual==='embedded command'?'embedded-command':'context-intent'}:d;
  const text=alternatives[0]?.text||'',q=clean(text);
  // Short, clearly addressed questions or attempted commands deserve an occasional contextual reply.
  // Ordinary background conversation remains silent; never guess a story action from this fallback.
@@ -152,7 +154,21 @@ function resolve(raw){
  const q=clean(raw);
  const eatRepeat=q.match(/^(?:eat|swallow) (?:(?:it|that|this) )?(?:eat|swallow) (.+)$/);if(eatRepeat){const d=resolveCore('eat '+eatRepeat[1]);if(d?.cmd==='eatItem'&&ready(d))return {...d,contextual:'repeated object request'};}
  if(/^(?:golden )?key (?:you have to|you should|you can) (?:take|get|pick up) (?:golden )?key$/.test(q))return resolveCore('take key');
- return null;
+ const keyword=recoverKeywordIntent(raw,{specs:getKeywordSpecs(mission.stages[s.stage].id),resolve:resolveCore,ready,targets:keywordTargets,clean});
+ if(keyword?.ambiguous)return null;
+ if(keyword?.decision)return keyword.decision;
+ // Also accept known playful interactions and performances embedded in longer utterances.
+ // Never strip a different explicitly named object or infer a story command from one word.
+ const hasWord=(t,w)=>(' '+t+' ').includes(' '+w+' ');
+ const solo=new Set(['dance','sing','burp','sneeze','cough','hiccup','laugh','cry','whistle','jump','spin','fart','poop','poo','wink','smile','hide','sleep']);
+ return recoverEmbeddedCommand(raw,{resolve:resolveCore,ready,clean,signature:d=>d.rule?'rule:'+d.rule.id:d.cmd==='reaction'?'reaction:'+d.reaction.id+':'+(d.target?.id||''):d.cmd+':'+(d.item||''),accept:({decision:d,phrase,full,before,after})=>{
+  if(d.rule)return false;
+  if(['assist','look','attention','hello','bye','thanks','dialogue','go','left','right','up','down','stop','eat','eatContext','openRemaining'].includes(d.cmd))return false;
+  if(keywordTargets.some(w=>hasWord(full,w)&&!hasWord(phrase,w)))return false;
+  if(phrase.split(' ').length===1&&(!solo.has(phrase)||before&& !/^(?:i want to|i want you to|you should|you need to|you must|lets|let us|do|make|start|try to)$/.test(before)))return false;
+  return true;
+ }});
+
 }
 async function playReaction(d,g){
  const r=d.reaction,o=d.target,actor=o?.kind==='actor',prop=o?.kind==='object';
@@ -180,7 +196,7 @@ async function play(raw,meta=null){
  if(busy)return;const g=generation,d=meta?.decision||resolve(raw);
  if(!d){transcript.add('ignored-input',{text:raw,source:meta?'speech':'typed'});return;}
  $('heard').textContent=meta?.method==='context-correction'?'Understood: '+raw:'You said: '+raw;
- const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,status:ready(d)?'accepted':'blocked'});
+ const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(d.rule||!['dialogue','assist','thanks','attention'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
  if(d.rule){const r=d.rule;if(r.need?.some(c=>!check(s,c))){outcome='blocked';await blockedFeedback('prerequisite');return;}if(r.target&&!await approach(r.target,g))return;if(r.anim==='give'||r.anim==='celebrate')await approach(mission.stages[s.stage].actors[0]?.id,g);if(g!==generation)return;
  if(r.anim==='wakeOctopus'){await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});}
