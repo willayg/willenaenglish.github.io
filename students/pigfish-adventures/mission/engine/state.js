@@ -1,4 +1,4 @@
-import {language} from './language-config.js?v=1';
+import {language} from './language-config.js?v=2';
 export function fresh(m){return {version:1,mission:m.id,stage:0,flags:m.stages.map(s=>({...s.initial})),inventory:[],delivered:[],secrets:[],eaten:null,last:null,complete:false};}
 export function load(m,storage){try{const d=JSON.parse(storage.getItem('pigfish-mission-'+m.id)||'null');if(d?.version===1&&d.mission===m.id&&Number.isInteger(d.stage)&&d.stage>=0&&d.stage<m.stages.length&&Array.isArray(d.flags)&&d.flags.length===m.stages.length&&Array.isArray(d.inventory)&&Array.isArray(d.secrets))return {...d,delivered:Array.isArray(d.delivered)?d.delivered:[]};}catch{}return fresh(m);}
 export function save(s,storage){try{storage.setItem('pigfish-mission-'+s.mission,JSON.stringify(s));}catch{}}
