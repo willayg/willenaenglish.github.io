@@ -1,5 +1,5 @@
 // Explicitly opt-in, device-local text diagnostics. No audio recording or server upload.
-export function createPlaytest({storage,context,version='speech4',onChange=()=>{}}){
+export function createPlaytest({storage,context,version='context6',onChange=()=>{}}){
  const key='pigfish-playtest-transcript-v1',limit=700;
  let enabled=false,entries=[],seq=0;
  try{const saved=JSON.parse(storage.getItem(key)||'[]');if(Array.isArray(saved))entries=saved.slice(-limit);seq=entries.reduce((n,e)=>Math.max(n,Number(e.id)||0),0);}catch{}
