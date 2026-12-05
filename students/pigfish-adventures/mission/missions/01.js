@@ -71,3 +71,47 @@ home.promptOffers=[
 // Narrative dependencies and recovery are authored separately from the language engine.
 mission.stages[2].recovery=[{need:['!friend','!has:sock'],line:'The pirate is missing a sock. Maybe it is back near those boxes. Shall we go back and look?'}];
 mission.stages[2].promptOffers=[{line:mission.stages[2].recovery[0].line,rule:'goBack'}];
+
+// Authored progressive clues, and replies to the narrator's own questions.
+// Answers acknowledge knowledge; they do not silently move the player.
+const [h,k,sh,c,pal]=mission.stages;
+h.intro+=' You can talk to him.';
+c.rules.find(r=>r.id==='leave').p+='|(?:lets |let us |how about we )?(?:go (?:and )?|swim (?:and )?)?(?:find|look for|visit|see) king|(?:lets |let us |how about we )?(?:go|head|swim) (?:back )?to (?:the )?palace';
+h.guidance=[
+ {need:['sleeping'],target:'pig',lines:['Pigfish is fast asleep.','He will listen when he wakes up.','Perhaps you could ask him to wake up.']},
+ {need:['!doorOpen'],target:'door',lines:['Someone is knocking at the door.','The visitor is waiting outside.','The door needs to be opened.']},
+ {need:['!has:letter'],target:'letter',lines:['The crab has something for you.','He is offering you a letter.','You can ask him to give it to you.']},
+ {need:['!read'],lines:['What does the letter say?','Perhaps we should read the letter together.']},
+ {need:['read'],lines:['The King needs help.','We can leave the house and look for the crown.']}
+];
+k.guidance=[
+ {need:['!openBlue'],target:'box-blue',lines:['Which box is small and blue?','There is something useful inside the small blue box.','We could look inside it.']},
+ {need:['!has:key'],target:'key',lines:['There is a key nearby.','A key might help us open something later.','We can put it in our bag.']},
+ {need:['!openYellow'],target:'box-yellow',lines:['Have you looked inside the other boxes?','There is still a yellow box to explore.','Something in there may help us later.']},
+ {need:['!has:sock'],target:'sock',lines:['There is something else we might need.','The sock could belong to someone.','We could take it with us.']},
+ {need:['has:key'],lines:['Ready to explore somewhere else?','We can swim onward now.']}
+];
+sh.guidance=[
+ {need:['!friend','!has:sock'],target:'pirate',lines:[sh.recovery[0].line,'We left some things near the boxes. Shall we go back?','The pirate needs his other sock. We can return to the forest.']},
+ {need:['!friend'],target:'pirate',lines:['Look at the pirate. What is missing?','He has only one sock, and we have another.','Perhaps we could give it to him.']},
+ {need:['!has:map'],target:'map',lines:['He has a map for you.','The pirate is offering us something to read.','The map will show us where to go.']},
+ {need:['friend'],lines:['Where does the map lead?','The cave is our next destination.']}
+];
+c.guidance=[
+ {need:['!octopusAwake'],target:'octopus',lines:['How could you wake up the octopus?','He is asleep, but he might hear us.','Perhaps we could make a noise or ask him to wake up.']},
+ {need:['!doorOpen'],target:'door',lines:['The door is locked. Do you have something that can open it?','Look in our bag. What might fit the lock?','We have a key that could unlock this door.']},
+ {need:['!has:crown'],target:'crown',lines:['Look inside the cave.','There is something shiny inside.','We can take it with us.']},
+ {need:['has:crown'],lines:['Who needs that crown?','The King is waiting for his crown.','We can go back to the palace.']}
+];
+pal.guidance=[{need:['has:crown'],target:'king',lines:['The King is waiting for something.','We found something that belongs to him.','Perhaps we could give him his crown.']}];
+function question(stage,line,p,reply,rule,need=[]){
+ (stage.questions||=[]).push({line,answers:[{p,line:reply,need}]});
+ if(rule)(stage.promptOffers||=[]).push({line:reply,rule});
+}
+question(k,'Which box is small and blue?','(?:the )?blue(?: (?:box|one|chest))?|(?:the )?(?:small|little) blue(?: (?:box|one|chest))?','Yes, the little blue one. Shall we open it?','blue',['!openBlue']);
+question(sh,'Look at the pirate. What is missing?','(?:a |the |his )?(?:other )?sock|(?:he (?:is missing|needs|lost) (?:a |the |his )?(?:other )?sock)','Yes, his other sock. Shall we give it to him?','giveSock',['!friend','has:sock']);
+question(sh,'Where does the map lead?','(?:to )?(?:the )?(?:magic )?cave|(?:it|the map) (?:leads|goes|points|takes us) to (?:the )?(?:magic )?cave','Yes, the cave. Shall we go there?','leave',['friend','has:map']);
+for(const line of ['The door is locked. Do you have something that can open it?','Look in our bag. What might fit the lock?'])question(c,line,'(?:a |the |our |golden )?key|(?:we|i) (?:have|have got|got) (?:a |the |our )?(?:golden )?key','Yes, the key! Shall we try it in the lock?','unlock',['octopusAwake','has:key','!doorOpen']);
+question(c,'Who needs that crown?','(?:the )?king|(?:the )?king (?:needs|wants|lost) (?:the |his |that )?crown|(?:it|the crown) belongs to (?:the )?king|(?:the )?king does','Exactly! The King needs it. Shall we go to the palace?','leave',['has:crown']);
+sh.promptOffers.push({line:'We left some things near the boxes. Shall we go back?',rule:'goBack'});
+k.promptOffers=[...(k.promptOffers||[]),{line:'Ready to explore somewhere else?',rule:'leave'}];
