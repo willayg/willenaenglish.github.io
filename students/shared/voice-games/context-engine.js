@@ -23,7 +23,7 @@ export function createContextMemory(){
  };
 }
 const families=[
- ['acquire',/^(?:(?:give|hand|pass|bring|send) (?:me|us) (.+)|(?:give|hand|pass|bring|send) (.+) to (?:me|us)|(?:have|take|grab|get|collect|fetch|accept|receive|pick up|pick|taking|getting|grabbing|collecting|picking up) (.+)|pick (.+) up|(?:hand|pass) (.+) over|(?:hand|pass) over (.+)|(?:want|need) (.+))$/],
+ ['acquire',/^(?:(?:give|hand|pass|bring|send) (?:me|us) (.+)|(?:give|hand|pass|bring|send) (.+) to (?:me|us)|(?:have|take|grab|get|collect|fetch|accept|receive|pick up|taking|getting|grabbing|collecting|picking up) (.+)|pick (.+) up|(?:hand|handing|pass|passing) (.+) over|(?:hand|pass) over (.+)|(?:want|need) (.+))$/],
  ['inspect',/^(?:(?:have|take) a (?:look|peek) (?:at|inside|in) (.+)|(?:look at|look inside|look in|check out|check|inspect|examine|see|read|reading|looking at) (.+)|(?:see|find out) what(?:s| is) (?:inside|in) (.+)|(?:wonder|i wonder) what(?:s| is) (?:inside|in) (.+)|what does (.+) say)$/],
  ['open',/^(?:open|opening|opens|unlock) (.+)$/],
  ['transfer',/^(?:give|giving|gives|hand|pass|deliver|return|offer) (.+)$/],
@@ -34,7 +34,7 @@ const families=[
 ];
 export function parseContextSpeech(raw){
  const t=conversationalText(raw);if(!t)return null;
- for(const [intent,re] of families){const m=t.match(re);if(m)return {intent,reference:(m.slice(1).find(Boolean)||'').trim(),text:t};}
+ for(const [intent,re] of [...families].sort((a,b)=>(a[0]==='inspect'?-1:0)-(b[0]==='inspect'?-1:0))){const m=t.match(re);if(m)return {intent,reference:(m.slice(1).find(Boolean)||'').trim(),text:t};}
  if(/^(?:have a look|take a look|have a peek|look inside|read it|see whats inside|see what is inside)$/.test(t))return {intent:'inspect',reference:'it',text:t};
  return null;
 }
