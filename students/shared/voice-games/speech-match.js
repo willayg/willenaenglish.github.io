@@ -1,7 +1,7 @@
 // Contextual, local-only speech recovery. Never changes an already understood command.
 const negation=/\b(?:dont|do not|not|never|cannot|cant|wont|shouldnt|should not)\b/;
-const normal=t=>String(t||'').toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
-const action=/\b(?:get|take|pick|grab|collect|eat|swallow|give|hand|pass|offer|bring|return|deliver|open|unlock|close|wear|use|read|wake|tickle|talk|ask|look|put|squeeze|squeak)\b/;
+import {normalizeSpeech as normal} from './language.js?v=2';
+const action=/\b(?:get|take|pick|grab|collect|fetch|eat|swallow|give|hand|pass|offer|bring|return|deliver|open|unlock|close|wear|use|read|wake|tickle|talk|ask|look|put|squeeze|squeak)\b/;
 const replaceToken=(t,from,to)=>t.replace(new RegExp('\\b'+from+'\\b','g'),to);
 function repairs(raw,context,aliases,allowCorrection){
  const known=new Set(Object.keys(aliases));
