@@ -56,6 +56,13 @@ export function resolveContextSpeech(raw,{memory,candidates,group,clarify}){
   else {const prefix=ref.match(/^(him|her|pirate|crab|king|messenger) (.+)$/);if(prefix){ref=prefix[2];options=options.filter(c=>c.recipients?.includes(prefix[1]));}}
  }
  if(!options.length)return null;
+ if(intent==='open'&&/\band\b/.test(ref)){
+  const names=ref.split(/\s+and\s+/).map(x=>x.replace(/\s+(?:boxes|chests|box|chest)$/,'').trim());
+  if(names.length>=2&&names.length<=4){
+   const found=names.map(n=>options.filter(c=>c.group==='box'&&c.aliases.includes(n)));
+   if(found.every(a=>a.length===1)&&new Set(found.map(a=>a[0].id)).size===found.length)return group(found.map(a=>a[0]).filter(c=>!c.done),raw);
+  }
+ }
  if(intent==='open'&&plural.test(ref)){
   const all=options.filter(c=>c.group==='box'&&!c.done);
   if(/^both/.test(ref)&&all.length!==2)return null;
@@ -75,6 +82,13 @@ export function resolveContextSpeech(raw,{memory,candidates,group,clarify}){
   if(matches.length)options=matches;else if(intent==='open'||intent==='inspect'){const color=ref.match(/^(?:red|blue|yellow|gold|golden|small|little|big|large|medium|middle)(?: one| box| chest)?$/);if(color)options=options.filter(c=>c.aliases.includes(color[0].split(' ')[0]));else return null;}else return null;
  }
  if(options.length===1)return {...options[0].decision,text:raw,contextual:'semantic context'};
- if(options.length>1&&isRef)return clarify(options,raw);
+ if(options.length>1&&(isRef||/^(?:box|chest)$/.test(ref)))return clarify(options.filter(c=>!c.done).length?options.filter(c=>!c.done):options,raw);
  return null;
+}
+
+// Only split explicit action clauses; "red and blue boxes" is a single noun phrase.
+export function splitActionClauses(raw){
+ const text=conversationalText(raw);if(!text||text.split(' ').length>36)return null;
+ const chunks=text.split(/\s+(?:and then|then|and)\s+(?=(?:please |just |lets |let us |we should |i will |ill )?(?:open|unlock|take|pick|get|grab|collect|fetch|read|look|inspect|check|give|hand|pass|return|go|swim|move|wake|eat|wear|put|use|dance|sing|close|stop)\b)/);
+ return chunks.length>1&&chunks.length<=4?chunks:null;
 }
