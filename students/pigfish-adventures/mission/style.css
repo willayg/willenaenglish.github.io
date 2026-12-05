@@ -84,9 +84,9 @@
 @media(prefers-reduced-motion:reduce){.discovery-pop,.discovery-spark,.npc[class*="react-"] svg,.object[class*="react-"] svg{animation:none}.discovery-spark{display:none}}
 
 /* Turn-taking is communicated by the entire world, not a microphone button. */
-.stage{filter:grayscale(1);transition:filter .35s ease,border-color .25s ease}
-.stage[data-turn="listen"]{filter:grayscale(0);border-color:#8bd4bb}
-.stage[data-turn="story"],.stage[data-turn="action"],.stage[data-turn="connect"],.stage[data-turn="off"],.stage[data-turn="error"]{filter:grayscale(1)}
+.stage{filter:saturate(.28) brightness(1.08) contrast(.88);transition:filter .35s ease,border-color .25s ease}
+.stage[data-turn="listen"]{filter:saturate(1) brightness(1) contrast(1);border-color:#8bd4bb}
+.stage[data-turn="story"],.stage[data-turn="action"],.stage[data-turn="connect"],.stage[data-turn="off"],.stage[data-turn="error"]{filter:saturate(.28) brightness(1.08) contrast(.88)}
 /* Keep completion celebratory when there is no longer a speaking task. */
 .stage:has(#completion:not([hidden])){filter:none}
 .header-actions{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-end}
