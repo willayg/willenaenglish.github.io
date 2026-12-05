@@ -9,6 +9,8 @@
 .actor.shocked .pose{animation:shock .62s ease-out both}.actor.shocked .pf-eyes{transform-box:fill-box;transform-origin:center;transform:scale(1.28,1.4)}.actor.shocked .pf-talk-mouth{display:block}.actor.shocked .pf-rest-mouth{display:none}.actor.shocked::after{content:'!?';position:absolute;top:-14%;left:42%;font-size:clamp(25px,5vw,46px);font-weight:900;color:#fff1b0;text-shadow:2px 3px #532f48;animation:shockmark .55s both}.actor.disgusted .pose{animation:recoil .22s ease-in-out infinite alternate}.actor.disgusted .pf-eyes{transform-box:fill-box;transform-origin:center;transform:scaleY(.65)}@keyframes shock{0%{transform:scale(1)}25%{transform:scale(1.2,.83) rotate(-9deg)}65%{transform:scale(.9,1.16) rotate(8deg)}100%{transform:scale(1.03)}}@keyframes shockmark{0%{opacity:0;transform:translateY(10px) scale(.5)}25%,100%{opacity:1;transform:translateY(-7px) scale(1)}}@keyframes recoil{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
 
 .room-decor{position:absolute;inset:0;z-index:1;pointer-events:none}.room-decor svg{width:100%;height:100%;display:block}.tag{z-index:2}.stage[data-room="1"] .scenery,.stage[data-room="2"] .scenery{filter:none}.stage[data-room="1"] .chest,.stage[data-room="2"] .chest{filter:none}.kelp-stalk{transform-box:fill-box;transform-origin:bottom center;animation:kelpSway 3.8s ease-in-out infinite alternate}.stage.room-change .room-decor{animation:roomshift .5s ease-out}@keyframes kelpSway{from{transform:skewX(-3deg)}to{transform:skewX(4deg)}}
+
+.mic.mic-on{border-color:#84e0c3;background:#3d7774;color:#e7fff2}.mic.mic-on.listening{background:#81dcb9;color:#153b37;box-shadow:0 0 0 4px #81dcb944}.mic.connecting{animation:pulse 1s infinite}#micHelp{display:block;text-align:center;color:#b9d6d9;font-size:12px}
 </style></head><body><main>
 <header><div><small>WILLENA · EXPERIMENTAL</small><h1>Pigfish Adventures</h1></div><button id="reset" type="button">Reset</button></header>
 <section class="stage" id="stage" aria-label="Underwater playground">
@@ -20,7 +22,7 @@
 <div class="toast" id="toast" hidden role="status"></div>
 </section>
 <div class="caption"><div style="flex:1"><small>THE NARRATOR</small><p id="line" aria-live="polite">Hello. This is Pigfish. Tell him what to do.</p></div><button id="replay" type="button" aria-label="Play narrator">▶</button></div>
-<section class="controls"><button id="mic" class="mic" type="button" aria-label="Tap to speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><strong id="micLabel">Tap to speak</strong><div id="status" class="status" role="status">Try saying “Open the box.”</div><div id="heard" class="heard"></div></section>
+<section class="controls"><button id="mic" class="mic" type="button" aria-label="Start hands-free microphone" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><strong id="micLabel">Tap once to start listening</strong><small id="micHelp">Hands-free: keeps listening until you turn it off.</small><div id="status" class="status" role="status">Try saying “Open the box.”</div><div id="heard" class="heard"></div></section>
 <div class="secrets"><span id="count">0 / 9 secrets found</span><div class="slots" id="slots"></div></div>
 <details><summary>Command guide &amp; typing fallback</summary><p><small>Say any of these. There are nine secret actions, too. Try asking naturally — Pigfish remembers his last trick.</small></p><div id="try" class="try"></div><form id="form" class="test"><input id="typed" type="text" autocomplete="off" placeholder="Type a command" aria-label="Type a command"><button>Try</button></form></details>
 <footer>Voice is optional. Browser speech recognition may send audio to your browser provider for processing. This prototype does not save recordings or transcripts. Secret discoveries are saved on this device only. <a style="color:#b8d8dc" href="../dashboard">Student dashboard</a></footer>
@@ -99,13 +101,24 @@ function startCruise(){if(cruising)return;freeze();cruising=true;cruiseLast=0;$(
 async function findBox(g){const a=$('actor');dir=1;a.classList.add('costume-trip');place(112,52);await wait(970);if(g!==generation)return false;nextRoom(1);a.style.transition='none';place(-12,52);void a.offsetWidth;a.style.transition='';place(61,62);await wait(970);if(g!==generation)return false;a.classList.remove('costume-trip');return true;}
 let lastCommand=null,lastPoopKind=null;
 let currentLine='Hello. This is Pigfish. Tell him what to do.';
-let listening=false,recognizer=null,hasResult=false,ignoreEnd=false;
+let listening=false,recognizer=null,micEnabled=false,starting=false,narrating=false,restartTimer=0,narrationTimer=0,recognitionTimer=0,narrationId=0,retryCount=0;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const synth=window.speechSynthesis;
+function cancelNarrator(){
+ narrationId++;clearTimeout(narrationTimer);narrating=false;try{synth?.cancel();}catch{}refreshMic();
+}
 function say(text,play=true){
  currentLine=text;$('line').textContent=text;
- if(!play||!synth)return;
- try{synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.86;u.pitch=.88;const voices=synth.getVoices();const v=voices.find(v=>v.lang==='en-GB'&&/male|daniel|george|oliver|ryan/i.test(v.name)&&!/female/i.test(v.name))||voices.find(v=>v.lang==='en-GB');if(v)u.voice=v;synth.speak(u);}catch{}
+ if(!play||!synth){scheduleListen();return;}
+ const id=++narrationId;clearTimeout(narrationTimer);narrating=true;pauseRecognition();refreshMic();
+ function finished(){if(id!==narrationId)return;narrationId++;clearTimeout(narrationTimer);narrating=false;refreshMic();scheduleListen(350);}
+ try{
+  synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';u.rate=.86;u.pitch=.88;
+  const voices=synth.getVoices();const v=voices.find(v=>v.lang==='en-GB'&&/male|daniel|george|oliver|ryan/i.test(v.name)&&!/female/i.test(v.name))||voices.find(v=>v.lang==='en-GB');if(v)u.voice=v;
+  u.onend=finished;u.onerror=finished;
+  narrationTimer=setTimeout(()=>{if(id!==narrationId)return;try{synth.cancel();}catch{}finished();},Math.max(6500,text.length*125+2000));
+  synth.speak(u);
+ }catch{finished();}
 }
 function status(s){$('status').textContent=s;}
 function updateSecrets(){
@@ -181,28 +194,71 @@ async function execute(cmd,raw){
  }else if(cmd==='sleep'){
   $('actor').classList.add('sleep');unlock('sleep');say('Pigfish? Hello? Oh dear.');
  }
- }finally{if(g===generation){busy=false;refreshMic();}}
+ }finally{if(g===generation){busy=false;refreshMic();scheduleListen();}}
 }
 function refreshMic(){
- $('mic').disabled=busy||!SpeechRecognition;$('mic').classList.toggle('listening',listening);$('micLabel').textContent=listening?'Listening…':SpeechRecognition?'Tap to speak':'Voice unavailable — type below';
+ const m=$('mic');m.disabled=!SpeechRecognition;
+ m.classList.toggle('listening',listening);m.classList.toggle('mic-on',micEnabled);m.classList.toggle('connecting',starting);
+ m.setAttribute('aria-pressed',String(micEnabled));m.setAttribute('aria-label',micEnabled?'Turn microphone off':'Start hands-free microphone');
+ $('micLabel').textContent=!SpeechRecognition?'Voice unavailable — type below':!micEnabled?'Tap once to start listening':listening?'Listening…':starting?'Connecting microphone…':narrating?'Narrator speaking…':busy?'Pigfish is busy…':'Getting ready to listen…';
+ $('micHelp').textContent=micEnabled?'Microphone on · tap to turn off':'Hands-free: keeps listening until you turn it off.';
 }
-function stopRecognition(){if(recognizer){ignoreEnd=true;try{recognizer.abort();}catch{}recognizer=null;}listening=false;refreshMic();}
+function pauseRecognition(){
+ clearTimeout(restartTimer);restartTimer=0;clearTimeout(recognitionTimer);
+ const r=recognizer;recognizer=null;listening=false;starting=false;
+ if(r){try{r.abort();}catch{}}
+ refreshMic();
+}
+function stopRecognition(){micEnabled=false;retryCount=0;pauseRecognition();}
+function scheduleListen(delay=300){
+ clearTimeout(restartTimer);restartTimer=0;
+ if(!micEnabled||!SpeechRecognition||busy||narrating||recognizer||document.hidden)return;
+ restartTimer=setTimeout(()=>{restartTimer=0;startRecognition();},delay);
+}
 function startRecognition(){
- enableAudio();
- if(!SpeechRecognition||busy)return;
- if(listening){try{recognizer.stop();}catch{}return;}
- try{synth?.cancel();}catch{}
- const r=new SpeechRecognition();recognizer=r;hasResult=false;ignoreEnd=false;r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
- r.onstart=()=>{if(recognizer!==r)return;listening=true;refreshMic();status('Listening… say a command.');};
- r.onresult=e=>{if(recognizer!==r||hasResult)return;const a=Array.from(e.results[e.resultIndex]||[]);const blocked=/\b(?:dont|do not|not|never|cant|cannot|wont)\b/.test((a[0]?.transcript||'').toLowerCase().replace(/['’]/g,''));const candidate=blocked?null:a.find(t=>match(t.transcript,lastCommand));hasResult=true;listening=false;refreshMic();execute(candidate?match(candidate.transcript,lastCommand):null,(candidate||a[0])?.transcript||'');};
- r.onerror=e=>{if(recognizer!==r)return;hasResult=true;listening=false;refreshMic();status(e.error==='not-allowed'?'Microphone permission is blocked. Use the typing fallback or allow the microphone.':e.error==='no-speech'?'No speech heard. Try again.':'Voice unavailable ('+e.error+'). Try typing.');};
- r.onend=()=>{if(recognizer!==r)return;recognizer=null;listening=false;refreshMic();if(!hasResult&&!ignoreEnd)status('Nothing heard. Tap to try again.');};
- try{r.start();listening=true;refreshMic();status('Connecting microphone…');}catch{recognizer=null;listening=false;refreshMic();status('Could not start voice. Try typing.');}
+ if(!micEnabled||!SpeechRecognition||busy||narrating||recognizer||document.hidden)return;
+ let r;try{r=new SpeechRecognition();}catch{stopRecognition();status('Voice unavailable. Try typing.');return;}
+ recognizer=r;starting=true;refreshMic();r.lang='en-US';r.continuous=true;r.interimResults=false;r.maxAlternatives=5;
+ let accepted=false,retryDelay=350;
+ r.onstart=()=>{if(recognizer!==r)return;clearTimeout(recognitionTimer);starting=false;listening=true;refreshMic();status('Go ahead — Pigfish is listening.');};
+ r.onresult=e=>{
+  if(recognizer!==r||accepted)return;
+  const results=Array.from(e.results).slice(e.resultIndex);
+  const result=results.find(z=>z.isFinal!==false);if(!result)return;
+  const a=Array.from(result);const blocked=/\b(?:dont|do not|not|never|cant|cannot|wont)\b/.test((a[0]?.transcript||'').toLowerCase().replace(/['’]/g,''));
+  const candidate=blocked?null:a.find(t=>match(t.transcript,lastCommand));
+  accepted=true;retryCount=0;pauseRecognition();
+  Promise.resolve(execute(candidate?match(candidate.transcript,lastCommand):null,(candidate||a[0])?.transcript||'')).catch(()=>status('Something went wrong. Try again.')).finally(()=>scheduleListen());
+ };
+ r.onerror=e=>{
+  if(recognizer!==r)return;
+  if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){
+   stopRecognition();status(e.error==='audio-capture'?'No microphone available. Check your device.':'Microphone unavailable. Check permission or use typing.');return;
+  }
+  if(e.error==='no-speech'||e.error==='aborted'){retryDelay=400;return;}
+  retryCount++;retryDelay=Math.min(5000,700*retryCount);
+  if(retryCount>=4){stopRecognition();status('Voice connection lost. Tap the microphone to reconnect.');return;}
+  status('Reconnecting microphone…');
+ };
+ r.onend=()=>{
+  if(recognizer!==r)return;clearTimeout(recognitionTimer);recognizer=null;starting=false;listening=false;refreshMic();scheduleListen(retryDelay);
+ };
+ try{
+  r.start();recognitionTimer=setTimeout(()=>{if(recognizer!==r||!starting)return;pauseRecognition();retryCount++;if(retryCount>=4){stopRecognition();status('Could not connect. Tap to retry.');}else scheduleListen(900);},7000);
+ }catch{pauseRecognition();retryCount++;if(retryCount>=4){stopRecognition();status('Could not connect. Tap to retry.');}else scheduleListen(900);}
 }
-function reset(){lastCommand=null;lastPoopKind=null;generation++;stopCruise();stopRecognition();busy=false;wake();$('actor').classList.remove('munch','strain','fart','spin','dance','princess','costume-trip','cruising','shocked','disgusted');$('stage').querySelectorAll('.poop-prop,.cloud,.particle').forEach(el=>el.remove());room=0;keyRoom=0;opened=[false,false,false];keyState='box';kx=76;ky=62;drawRoom();move(25,52);dir=1;$('face').style.transform='scaleX(-1)';$('heard').textContent='';$('toast').hidden=true;clearTimeout(toastTimer);status('Try saying “Open the box.”');say('Hello. This is Pigfish. Tell him what to do.',false);try{synth?.cancel();}catch{}refreshMic();}
-$('reset').onclick=reset;$('mic').onclick=startRecognition;$('replay').onclick=()=>{if(listening)stopRecognition();say(currentLine);};
-$('form').onsubmit=e=>{e.preventDefault();enableAudio();if(busy)return;const raw=$('typed').value.trim();if(!raw)return;stopRecognition();execute(match(raw,lastCommand),raw);$('typed').value='';};
-guides.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{enableAudio();if(busy)return;stopRecognition();execute(match(s,lastCommand),s);};$('try').append(b);});
+function toggleMic(){
+ enableAudio();
+ if(micEnabled){stopRecognition();status('Microphone off.');return;}
+ if(!SpeechRecognition)return;
+ micEnabled=true;retryCount=0;cancelNarrator();refreshMic();status('Connecting microphone…');
+ if(!busy)startRecognition();else scheduleListen();
+}
+function reset(){lastCommand=null;lastPoopKind=null;generation++;stopCruise();stopRecognition();busy=false;wake();$('actor').classList.remove('munch','strain','fart','spin','dance','princess','costume-trip','cruising','shocked','disgusted');$('stage').querySelectorAll('.poop-prop,.cloud,.particle').forEach(el=>el.remove());room=0;keyRoom=0;opened=[false,false,false];keyState='box';kx=76;ky=62;drawRoom();move(25,52);dir=1;$('face').style.transform='scaleX(-1)';$('heard').textContent='';$('toast').hidden=true;clearTimeout(toastTimer);status('Try saying “Open the box.”');say('Hello. This is Pigfish. Tell him what to do.',false);cancelNarrator();refreshMic();}
+$('reset').onclick=reset;$('mic').onclick=toggleMic;$('replay').onclick=()=>{pauseRecognition();say(currentLine);};
+$('form').onsubmit=e=>{e.preventDefault();enableAudio();if(busy)return;const raw=$('typed').value.trim();if(!raw)return;pauseRecognition();Promise.resolve(execute(match(raw,lastCommand),raw)).finally(()=>scheduleListen());$('typed').value='';};
+guides.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{enableAudio();if(busy)return;pauseRecognition();Promise.resolve(execute(match(s,lastCommand),s)).finally(()=>scheduleListen());};$('try').append(b);});
 updateSecrets();reset();if(!SpeechRecognition){$('status').textContent='Speech recognition is not supported here. Try Chrome or the typing fallback.';document.querySelector('details').open=true;}
-window.addEventListener('pagehide',()=>{stopCruise();stopRecognition();try{synth?.cancel();}catch{}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRecognition();cancelNarrator();status('Microphone paused. Tap to start again.');}});
+window.addEventListener('pagehide',()=>{stopCruise();stopRecognition();cancelNarrator();});
 </script></body></html>
