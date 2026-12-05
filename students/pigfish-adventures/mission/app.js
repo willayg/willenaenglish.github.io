@@ -1,20 +1,21 @@
+import {resolveReaction,reactionNames} from '../../shared/voice-games/interactions.js?v=1';
 import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=2';
 import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=1';
-import {celebrate} from './engine/finale.js?v=20261205-swim1';
-import {characters} from './assets/characters.js?v=20261205-swim1';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-swim1';
-import {objectArt} from './assets/objects.js?v=20261205-swim1';
-import {mission} from './missions/01.js?v=20261205-swim1';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-swim1';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-swim1';
+import {celebrate} from './engine/finale.js?v=20261205-reactions1';
+import {characters} from './assets/characters.js?v=20261205-reactions1';
+import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-reactions1';
+import {objectArt} from './assets/objects.js?v=20261205-reactions1';
+import {mission} from './missions/01.js?v=20261205-reactions1';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
 import {createVoice} from '../../shared/voice-games/voice.js?v=1';
-import {manifest} from './assets/audio/manifest.js?v=20261205-swim1';
-const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
+import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
+const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'shared2',context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'reactions1',context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -32,7 +33,11 @@ async function runFinale(g){
  try{await celebrate({config:mission.finale,stage:$('stage'),cast:$('cast'),objectArt,characters,wait,say,animatePig:(cls,ms)=>anim(cls,ms,g),position,tone,valid:()=>g===generation,showCompletion:()=>{if(g===generation)$('completion').hidden=false;}});}
  finally{if(g===generation){finaleRunning=false;render();$('explore').focus?.({preventScroll:true});}}
 }
-function announceSecret(id){$('toast').textContent='Secret discovered: '+(names[id]||id);$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2400);}
+function announceSecret(id){
+ const toast=$('toast');toast.replaceChildren();const star=document.createElement('span'),label=document.createElement('small'),title=document.createElement('strong');star.className='discovery-medal';star.textContent='★';label.textContent='SECRET DISCOVERED!';title.textContent=names[id]||id;toast.append(star,label,title);toast.hidden=false;toast.classList.remove('discovery-pop');void toast.offsetWidth;toast.classList.add('discovery-pop');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;toast.classList.remove('discovery-pop');},2800);
+ for(let i=0;i<18;i++){const a=i*Math.PI/9,e=document.createElement('span');e.className='discovery-spark';e.textContent=i%3===0?'✦':'•';e.style.setProperty('--dx',Math.cos(a)*(60+i%4*15)+'px');e.style.setProperty('--dy',Math.sin(a)*(38+i%4*12)+'px');e.style.setProperty('--h',String((i*43+30)%360));$('stage').append(e);setTimeout(()=>e.remove(),1250);}
+ tone(660,880,.16,'sine');setTimeout(()=>tone(880,1320,.22,'sine'),170);transcript.add('secret-discovery',{secret:id,title:names[id]||id});
+}
 function say(text,who='narrator',force=false){
  const key=who+'|'+text,now=Date.now();
  // Leave the current story subtitle alone for repeat chatter; explicit replay and hints bypass this.
@@ -67,8 +72,14 @@ function ready(d){
  if(d.cmd==='sockHat'||d.cmd==='duckSqueak')return availableItem(d.cmd==='sockHat'?'sock':'duck');
  return true;
 }
+function reactionContext(){
+ const stage=mission.stages[s.stage];
+ return {actors:stage.actors.filter(visible).map(o=>({...o,kind:'actor',aliases:({messenger:['crab','messenger crab','visitor'],pirate:['crab','pirate crab','captain'],octopus:['big octopus','sleeping octopus'],king:['fish king','royal fish']})[o.id]||[]})),objects:stage.objects.filter(visible).map(o=>({...o,kind:'object',aliases:o.id.startsWith('box-')?[o.id.slice(4)+' box',o.id.slice(4)+' chest']:[]})),clean,offer:!!(pendingOffer?.stage===s.stage&&pendingOffer.until>=Date.now())};
+}
+function reactionDecision(raw){const r=resolveReaction(raw,reactionContext());return r?{cmd:'reaction',...r,text:raw,contextual:'character interaction'}:null;}
 function interpret(alternatives){
  const d=chooseSpeech(alternatives,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});
+ if(d.reason==='negated'){const reaction=reactionDecision(alternatives[0]?.text||'');if(reaction?.reaction.id==='refuse')return {text:alternatives[0].text,method:'context-intent',decision:reaction};}
  if(d.decision||d.reason!=='unrecognized')return d.method!=='context-correction'&&d.decision?.contextual?{...d,method:'context-intent'}:d;
  const text=alternatives[0]?.text||'',q=clean(text);
  // Short, clearly addressed questions or attempted commands deserve an occasional contextual reply.
@@ -86,10 +97,17 @@ function recognitionFeedback(info){
  $('mic').classList.add('heard-pulse');
  heardTimer=setTimeout(()=>{$('mic').classList.remove('heard-pulse');if(voiceState?.active&&!info.chosen)$('heard').textContent='Say something to Pigfish.';},4500);
 }
-function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/^(again|once more|one more time|do it|do that|repeat it|repeat that)$/.test(t)&&s.last)text=s.last;
- const q=clean(text);
+function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);let text=raw;if(/^(again|once more|one more time|do it|do that|repeat it|repeat that)$/.test(t)&&s.last)text=s.last;
+ let q=clean(text);
+ // Descriptions of ordinary pickups are not grammar tests.
+ q=q.replace(/\b(?:smelly|stinky|dirty|golden|rubber|old|little|big|shiny|nice)\s+(?=(?:sock|key|duck|letter|map|crown)\b)/g,'');
  const literal=String(text).toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
  const stage=mission.stages[s.stage];
+ // Reverse-perspective requests: "give me X" means acquire an available object, never give away an item.
+ const request=q.match(/^(?:give|hand|pass|bring|show|send) (?:me|us) (letter|map|key|sock|duck|crown)$/)||q.match(/^(?:give|hand|pass|bring|show|send) (letter|map|key|sock|duck|crown) to (?:me|us)$/)||q.match(/^(?:i want|i need|can i have|may i have) (letter|map|key|sock|duck|crown)$/);
+ if(request){const r=findRule(mission,s,'take '+request[1]);if(r?.give?.includes(request[1]))return {rule:r,text,contextual:'request pickup'};}
+ // A clearly named box can be opened in this scene without insisting on a verb.
+ if(s.stage===1&&/^(red|blue|yellow|golden|gold) (box|chest)$/.test(q)){const c=q.split(' ')[0],id=['gold','golden'].includes(c)?'yellow':c;return {rule:stage.rules.find(r=>r.id===id),text,contextual:'named box'};}
  // A vague reference can only select a single currently visible uncollected pickup.
  if(/^(?:get|take|grab|pick up|collect|fetch) (?:stuff|thing|things|item|it|one)$/.test(q)){
  const candidates=stage.objects.filter(o=>visible(o)&&!o.id.startsWith('box-')&&!s.inventory.includes(o.id)&&o.id!==s.eaten&&!s.delivered.includes(o.id)).map(o=>findRule(mission,s,'take '+o.id)).filter(r=>r?.give?.length&&ready({rule:r}));
@@ -109,7 +127,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/
  const dialogue=mission.stages[s.stage].conversation?.find(r=>new RegExp('^(?:'+r.p+')$').test(q)&&!r.need?.some(c=>!check(s,c)));
  if(dialogue)return {cmd:'dialogue',dialogue,text};
  if(/^(take|get|pick up|collect|grab) it$/.test(q)&&selected){const r=findRule(mission,s,'take '+selected);if(r)return {rule:r,text};}
- const rule=findRule(mission,s,text);if(rule)return {rule,text};
+ const rule=findRule(mission,s,text)||findRule(mission,s,q);if(rule)return {rule,text};
  if(/^(open|unlock) (box|chest)$/.test(q)&&s.stage===1){const boxes=mission.stages[1].objects.filter(o=>o.id.startsWith('box-'));const nearest=boxes.slice().sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];return {rule:findRule(mission,s,'open '+nearest.id.slice(4)+' box'),text};}
  if(/^(eat|swallow) (letter|key|sock|duck|crown|map)$/.test(q))return {cmd:'eatItem',item:q.split(' ').at(-1),text};
  if(/^(eat|swallow|lick|taste) (poop|poo|your poop|your own poop)$/.test(q))return {cmd:'refusePoop',text};
@@ -117,6 +135,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/
  if(/^(wear|put on) sock( as hat)?$/.test(q))return {cmd:'sockHat',text};
  if(/^(squeak|squeeze) (rubber )?duck$/.test(q))return {cmd:'duckSqueak',text};
  if(/^(help|hint|what now|what should i do|look around|what do i do)$/.test(q))return {cmd:'look',text};
+ const interaction=reactionDecision(q)||reactionDecision(raw);if(interaction)return interaction;
  const cmd=match(text,s.last?match(s.last):null);
  // A playground-only command is not a successful mission match.
  const supported=['left','right','up','down','go','fast','slow','backwards','turn','stop','look','sleep','wake','eat','eatContext','poop','poopKey','refusePoop','fart','spinFart','dance','princess','normal','hello','bye'];
@@ -129,15 +148,37 @@ function resolve(raw){
  if(s.stage===1&&/^open door open (?:another|next|other) (?:box|chest)$/.test(clean(raw)))return resolveCore('open another box');
  // Only extract a trailing repeated object request if the entire utterance resolves to one action.
  const q=clean(raw);
+ const eatRepeat=q.match(/^(?:eat|swallow) (?:it|that|this) (?:eat|swallow) (.+)$/);if(eatRepeat){const d=resolveCore('eat '+eatRepeat[1]);if(d?.cmd==='eatItem'&&ready(d))return {...d,contextual:'repeated object request'};}
  if(/^(?:golden )?key (?:you have to|you should|you can) (?:take|get|pick up) (?:golden )?key$/.test(q))return resolveCore('take key');
  return null;
+}
+async function playReaction(d,g){
+ const r=d.reaction,o=d.target,actor=o?.kind==='actor',prop=o?.kind==='object';
+ if(o&&!await approach(o.id,g))return;
+ const el=o?(actor?$('cast'):$('props')).querySelector('[data-id="'+o.id+'"]'):null;
+ const px=o?.x??x,py=o?.y??y,klass='react-'+r.other;
+ const duration=['dance','guitar','drums','ballet','party','sing','race'].includes(r.id)?2000:1300;
+ const fx=()=>{effect(r.icon,'reaction-symbol',px,Math.max(13,py-17));};
+ if(el)el.classList.add(klass);
+ if(r.id==='photo'){$('stage').classList.add('camera-flash');setTimeout(()=>$('stage').classList.remove('camera-flash'),450);}
+ if(['guitar','drums','sing','whistle','party','dance','clap','birthday'].includes(r.id)){tone(330,490,.22,'triangle');setTimeout(()=>tone(440,660,.18,'triangle'),250);setTimeout(()=>tone(550,830,.2,'triangle'),520);}
+ else if(['block','break','poke','knock'].includes(r.id))tone(130,65,.15,'triangle');
+ else if(r.id==='fart')tone(90,35,.4,'sawtooth');
+ else tone(350,500,.18,'sine');
+ try{await anim(r.pig,duration,g,fx);}finally{el?.classList.remove(klass);}
+ if(g!==generation)return;
+ if(r.title)award('reaction:'+r.id);
+ // Friendly reactions are optional; quiet requests really do stay quiet.
+ const who=actor?o.id:'narrator';
+ const response=r.id==='name'&&actor?'I am '+({messenger:'the messenger',pirate:'the pirate',octopus:'the octopus',king:'the King'}[o.id]||o.id)+'.':r.line;
+ if(response)await say(response,who);
 }
 async function doTrick(cmd,g){const t=trickDefs[cmd];if(!t)return false;if(t.anim==='costume'){position(115,52);await wait(850);if(g!==generation)return true;setCostume(cmd);position(40,52);await wait(850);}else{const f=()=>{if(['burp','sneeze','cough','hiccup','sing','whistle'].includes(cmd))tone(cmd==='whistle'?900:cmd==='sing'?440:110,cmd==='whistle'?1250:cmd==='sing'?550:60);if(['laugh','tickle'].includes(cmd))effect('Ha!');if(cmd==='cry')effect('💧');if(cmd==='kiss')effect('♥');if(cmd==='sing'||cmd==='whistle')effect('♪');if(cmd==='blowBubbles')effect('○ ○');if(cmd==='angry'||cmd==='scared')effect('!?');};await anim(t.anim,t.ms,g,f);}if(g===generation){award(cmd);await say(t.line);}return true;}
 async function play(raw,meta=null){
  if(busy)return;const g=generation,d=meta?.decision||resolve(raw);
  if(!d){transcript.add('ignored-input',{text:raw,source:meta?'speech':'typed'});return;}
  $('heard').textContent=meta?.method==='context-correction'?'Understood: '+raw:'You said: '+raw;
- const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,status:ready(d)?'accepted':'blocked'});
+ const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,status:ready(d)?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(d.rule||!['dialogue','assist','thanks','attention'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
  if(d.rule){const r=d.rule;if(r.need?.some(c=>!check(s,c))){outcome='blocked';await blockedFeedback('prerequisite');return;}if(r.target&&!await approach(r.target,g))return;if(r.anim==='give'||r.anim==='celebrate')await approach(mission.stages[s.stage].actors[0]?.id,g);if(g!==generation)return;
  if(r.anim==='wakeOctopus'){await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});}
@@ -147,6 +188,7 @@ async function play(raw,meta=null){
  else{render();if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation)await say(result.line,result.speaker);}return;}
  const cmd=d.cmd;
  if(cmd==='dialogue'){await say(d.dialogue.line,d.dialogue.speaker,true);return;}
+ if(cmd==='reaction'){await playReaction(d,g);return;}
  if(cmd==='thanks'){effect('♥','',x,y-12);await say('You are welcome.');return;}
  if(cmd==='attention'){await anim('hop',500,g);return;}
  if(cmd==='openRemaining'){
@@ -174,7 +216,7 @@ async function play(raw,meta=null){
  }catch(e){outcome='error';transcript.add('execution-error',{action,message:String(e?.message||e)});throw e;}finally{if(g===generation){transcript.add('action-result',{actionId:event,action,outcome});busy=false;save(s,storage);voice.setBusy(false);}}}
 const voice=createVoice({onText:play,interpret,onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:v=>{voiceState=v;$('mic').disabled=!v.supported;$('mic').classList.toggle('on',v.enabled);$('mic').classList.toggle('listening',v.active);$('mic').classList.toggle('connecting',v.starting);$('mic').classList.toggle('detecting',v.detecting);$('mic').setAttribute('aria-pressed',String(v.enabled));$('mic').setAttribute('aria-label',v.enabled?'Microphone on, tap to listen':'Start microphone');$('micStop').hidden=!v.enabled;$('micLabel').textContent=!v.supported?'Use typing below':v.error?'Microphone unavailable — tap to retry':!v.enabled?'Tap to talk':v.detecting?'I can hear you…':v.active?'Listening…':v.starting?'Connecting…':v.speaking?'Listen to the story…':v.busy?'Pigfish is doing it…':'Getting ready…';$('micHelp').textContent=v.error?v.error:v.enabled?'Keep talking. No need to tap again.':'Tap once, then speak.';}});
 $('mic').onclick=()=>{enableAudio();transcript.add('mic-tap',{enabled:!!voiceState?.enabled});voice.listen();};$('micStop').onclick=()=>{transcript.add('mic-stop');voice.stop();};$('recordBadge').onclick=()=>{const panel=$('transcriptToggle').closest('details');panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'nearest'});};$('replay').onclick=()=>{if(!busy)say(line,speaker,true);};$('hint').onclick=()=>{if(!busy)say(hint(mission,s),'narrator',true);};$('form').onsubmit=e=>{e.preventDefault();enableAudio();const v=$('typed').value.trim();if(v&&!busy){$('typed').value='';play(v);}};
-$('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;generation++;stopMove();voice.stop();voice.cancel();voice.setBusy(false);busy=false;s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects').forEach(e=>e.remove());$('pig').className='pig';setCostume(null);position(25,58);render();say(mission.stages[0].intro);};
+$('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;generation++;stopMove();voice.stop();voice.cancel();voice.setBusy(false);busy=false;s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();say(mission.stages[0].intro);};
 $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 $('transcriptToggle').onclick=()=>transcript.toggle();
