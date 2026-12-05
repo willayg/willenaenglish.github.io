@@ -1,5 +1,5 @@
-import {currentRoute} from './navigation.js?v=2.21.0';
-import {trackingState} from './tracking-client.js?v=2.17t';
+import {currentRoute} from './navigation.js?v=20261204-text-master-rollout';
+import {trackingState} from './tracking-client.js?v=20261102-mobile-refresh';
 import {resolveContentIds} from './content-source.js?v=2.24.4';
 import {contentDbGet} from '../shared/content-db.js?v=1.0.0';
 
@@ -283,16 +283,23 @@ function renderLauncher(panel,keys,rawTargets){
 }
 
 async function hydratePanel(stop,panel,token){
+  const showUnavailable=()=>{
+    if(token===installToken&&panel.isConnected)panel.innerHTML='<div class="gg-launch-empty"><b>문법 설명</b><small>문법 정보를 불러오지 못했습니다.</small></div>';
+  };
+  const timeout=setTimeout(showUnavailable,10000);
   try{
     const context=await lessonTargets();
-    if(token!==installToken||!stop.isConnected||!context)return;
+    if(token!==installToken||!stop.isConnected||!panel.isConnected)return;
+    if(!context){showUnavailable();return}
     const route=currentRoute?.()||{};
     if(route.view!=='lesson'||String(route.planId)!==String(context.route.planId)||String(route.lesson)!==String(context.route.lesson))return;
     const keys=resolveGuideKeys(context.targets);
     renderLauncher(panel,keys,context.targets);
   }catch(error){
     console.warn('[grammar-guide] stated-target resolver failed',error);
-    if(token===installToken&&panel.isConnected)panel.innerHTML='<div class="gg-launch-empty"><b>문법 설명</b><small>문법 정보를 불러오지 못했습니다.</small></div>';
+    showUnavailable();
+  }finally{
+    clearTimeout(timeout);
   }
 }
 function installGuidePanel(){
