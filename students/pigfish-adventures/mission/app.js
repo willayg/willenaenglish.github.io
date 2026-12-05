@@ -1,12 +1,12 @@
-import {celebrate} from './engine/finale.js?v=20261205-finale2';
-import {characters} from './assets/characters.js?v=20261205-finale2';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-finale2';
-import {objectArt} from './assets/objects.js?v=20261205-finale2';
-import {mission} from './missions/01.js?v=20261205-finale2';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-finale2';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-finale2';
-import {createVoice} from './engine/voice.js?v=20261205-finale2';
-import {manifest} from './assets/audio/manifest.js?v=20261205-finale2';
+import {celebrate} from './engine/finale.js?v=20261205-art3';
+import {characters} from './assets/characters.js?v=20261205-art3';
+import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-art3';
+import {objectArt} from './assets/objects.js?v=20261205-art3';
+import {mission} from './missions/01.js?v=20261205-art3';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-art3';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-art3';
+import {createVoice} from './engine/voice.js?v=20261205-art3';
+import {manifest} from './assets/audio/manifest.js?v=20261205-art3';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false;
