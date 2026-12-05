@@ -5,6 +5,8 @@
 
 .actor.cruising{transition:none}.actor.cruising .pf-tail{animation-duration:.22s}.actor.spin .pose{animation:jetspin .6s linear infinite}.actor.dance .pose{animation:dance .55s ease-in-out infinite}.actor.costume-trip{transition:left .95s ease-in-out,top .95s ease-in-out;}.costume{position:absolute;inset:0;pointer-events:none;display:none}.costume svg{width:100%;height:100%;overflow:visible}.princess .costume{display:block}.poop-prop{position:absolute;z-index:3;width:7%;min-width:19px;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;animation:poopdrop .65s cubic-bezier(.2,.6,.4,1) both}.poop-prop svg{width:100%;height:100%;overflow:visible}.room-prize{position:absolute;left:76%;top:60%;width:8%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;pointer-events:none}.room-prize svg{width:100%;height:100%}.stage[data-room="1"] .scenery{filter:hue-rotate(35deg) brightness(.86)}.stage[data-room="2"] .scenery{filter:hue-rotate(305deg) brightness(.91)}.stage[data-room="1"] .chest{filter:hue-rotate(45deg)}.stage[data-room="2"] .chest{filter:hue-rotate(295deg)}.stage .scenery{transition:filter .4s}.stage.room-change .scenery{animation:roomshift .5s ease-out}.sparkle{position:absolute;z-index:6;font-size:20px;color:#ffe2a1;pointer-events:none;animation:rise 1s forwards}
 @keyframes jetspin{to{transform:rotate(360deg)}}@keyframes dance{0%,100%{transform:translateY(0) rotate(-14deg) scale(1.05,.95)}50%{transform:translateY(-20%) rotate(14deg) scale(.92,1.08)}}@keyframes poopdrop{from{transform:translate(-50%,-160%) scale(.35);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}@keyframes roomshift{from{transform:translateX(9%);opacity:.6}to{transform:translateX(0);opacity:1}}
+
+.actor.shocked .pose{animation:shock .62s ease-out both}.actor.shocked .pf-eyes{transform-box:fill-box;transform-origin:center;transform:scale(1.28,1.4)}.actor.shocked .pf-talk-mouth{display:block}.actor.shocked .pf-rest-mouth{display:none}.actor.shocked::after{content:'!?';position:absolute;top:-14%;left:42%;font-size:clamp(25px,5vw,46px);font-weight:900;color:#fff1b0;text-shadow:2px 3px #532f48;animation:shockmark .55s both}.actor.disgusted .pose{animation:recoil .22s ease-in-out infinite alternate}.actor.disgusted .pf-eyes{transform-box:fill-box;transform-origin:center;transform:scaleY(.65)}@keyframes shock{0%{transform:scale(1)}25%{transform:scale(1.2,.83) rotate(-9deg)}65%{transform:scale(.9,1.16) rotate(8deg)}100%{transform:scale(1.03)}}@keyframes shockmark{0%{opacity:0;transform:translateY(10px) scale(.5)}25%,100%{opacity:1;transform:translateY(-7px) scale(1)}}@keyframes recoil{from{transform:rotate(-7deg)}to{transform:rotate(8deg)}}
 </style></head><body><main>
 <header><div><small>WILLENA · EXPERIMENTAL</small><h1>Pigfish Adventures</h1></div><button id="reset" type="button">Reset</button></header>
 <section class="stage" id="stage" aria-label="Underwater playground">
@@ -17,14 +19,36 @@
 </section>
 <div class="caption"><div style="flex:1"><small>THE NARRATOR</small><p id="line" aria-live="polite">Hello. This is Pigfish. Tell him what to do.</p></div><button id="replay" type="button" aria-label="Play narrator">▶</button></div>
 <section class="controls"><button id="mic" class="mic" type="button" aria-label="Tap to speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><strong id="micLabel">Tap to speak</strong><div id="status" class="status" role="status">Try saying “Open the box.”</div><div id="heard" class="heard"></div></section>
-<div class="secrets"><span id="count">0 / 8 secrets found</span><div class="slots" id="slots"></div></div>
-<details><summary>Command guide &amp; typing fallback</summary><p><small>Say any of these. There are eight secret actions, too.</small></p><div id="try" class="try"></div><form id="form" class="test"><input id="typed" type="text" autocomplete="off" placeholder="Type a command" aria-label="Type a command"><button>Try</button></form></details>
+<div class="secrets"><span id="count">0 / 9 secrets found</span><div class="slots" id="slots"></div></div>
+<details><summary>Command guide &amp; typing fallback</summary><p><small>Say any of these. There are nine secret actions, too. Try asking naturally — Pigfish remembers his last trick.</small></p><div id="try" class="try"></div><form id="form" class="test"><input id="typed" type="text" autocomplete="off" placeholder="Type a command" aria-label="Type a command"><button>Try</button></form></details>
 <footer>Voice is optional. Browser speech recognition may send audio to your browser provider for processing. This prototype does not save recordings or transcripts. Secret discoveries are saved on this device only. <a style="color:#b8d8dc" href="../dashboard">Student dashboard</a></footer>
 </main><script type="module">
 import { PIGFISH_ART } from '../free-talking-genius/character-art.js';
 const $=id=>document.getElementById(id);
 $('art').innerHTML=PIGFISH_ART;
-function match(raw){
+function match(raw,last=null){
+ let t=String(raw).toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
+ if(!t||/\b(?:dont|do not|not|never|cant|cannot|wont|shouldnt)\b/.test(t))return null;
+ for(let i=0;i<8;i++){
+  let before=t;
+  t=t.replace(/^(?:(?:hey|okay|ok|alright|well|so|now|then|please|and|just)\s+|pig\s*fish\s+|(?:can|could|would|will)\s+you\s+|(?:i want you to|i would like you to|id like you to|lets|how about you)\s+)/,'').trim().replace(/\s+(?:please|pig\s*fish|for me|now|okay|ok|will you|can you|would you)$/,'').trim();
+  if(t===before)break;
+ }
+ if(/^(?:again|once more|one more time|repeat(?: it| that)?|(?:do|try) (?:it|that|the same thing)(?: again| once more| one more time)?)$/.test(t))return last;
+ for(let i=0;i<5;i++)t=t.replace(/\s+(?:again|once more|one more time|another time|a second time|for me|please|pig\s*fish|now)$/,'').trim();
+ if(/^(?:eat|swallow|taste|lick|try eating|have a bite of|take a bite of) (?:(?:some|the|that|this|a|your|his|own)\s+)*(?:poop|poo|pooh|poops|poos|doo doo|doodoo|turd|poopy|poopoo|poo poo)$/.test(t))return 'refusePoop';
+ if(/^(?:eat|swallow|taste|lick) (?:it|that|this)$/.test(t)&&last==='poop')return 'eatContext';
+ if(/^(?:do|make|have|give me|take) (?:another|one more|some|a) (?:poop|poo|pooh)$|^(?:pooh|poop more|poop some more)$/.test(t))return 'poop';
+ if(/^(?:do|make|give me|let out) (?:another|one more|a big) fart$/.test(t))return 'fart';
+ if(/^(?:show me your dance|do your dance|keep dancing|do some dancing)$/.test(t))return 'dance';
+ if(/^(?:stop moving|wait there|stay there|hold on)$/.test(t))return 'stop';
+ if(/^(?:keep on going|keep on swimming|go ahead)$/.test(t))return 'go';
+ if(/^(?:find me|get) (?:another|a new|the next) (?:treasure )?(?:box|chest)$/.test(t))return 'findBox';
+ if(/^(?:turn into|dress yourself as) (?:a |the )?princess$/.test(t))return 'princess';
+ if(/^(?:fart and spin around|fart in circles|make a spinning fart)$/.test(t))return 'spinFart';
+ return matchExact(t);
+}
+function matchExact(raw){
  const s=String(raw).toLowerCase().replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim().replace(/^(hey |okay |ok )?pig\s*fish\s*/,"").replace(/^(can|could|would) you\s+/,"").replace(/^(?:now\s+|please\s+)+/,"").replace(/\s+please$/,"").trim();
  if(!s||/\b(don t|do not|not|never)\b/.test(s))return null;
  const rules=[
@@ -54,7 +78,7 @@ function match(raw){
  return rules.find(r=>r[1].test(s))?.[0]||null;
 }
 const guides=['Swim left','Swim right','Swim up','Swim down','Stop','Open the box','Close the box','Take the key','Drop the key','Look around','Now go','Find another box'];
-const secretNames={eat:'Bottomless pit',poop:'Special delivery',fart:'Jet propulsion',sleep:'Five more minutes',normalPoop:'Nature calls',spinFart:'Super jet propulsion',dance:'Disco fish',princess:'Your Royal Fishness'};
+const secretNames={eat:'Bottomless pit',poop:'Special delivery',fart:'Jet propulsion',sleep:'Five more minutes',normalPoop:'Nature calls',spinFart:'Super jet propulsion',dance:'Disco fish',princess:'Your Royal Fishness',refusePoop:'Absolutely not!'};
 const secrets=new Set();
 try{const saved=JSON.parse(localStorage.getItem('pigfish-playground-secrets-v1')||'[]');if(Array.isArray(saved))saved.filter(x=>Object.hasOwn(secretNames,x)).forEach(x=>secrets.add(x));}catch{}
 let x=25,y=52,dir=1,boxOpen=false,keyState='box',kx=76,ky=62,busy=false,generation=0,toastTimer=0;
@@ -70,6 +94,7 @@ function place(nx,ny){x=nx;y=ny;$('actor').style.left=x+'%';$('actor').style.top
 function stopCruise(){cruising=false;cancelAnimationFrame(cruiseFrame);cruiseFrame=0;$('actor').classList.remove('cruising');}
 function startCruise(){if(cruising)return;freeze();cruising=true;cruiseLast=0;$('actor').classList.add('cruising');function frame(t){if(!cruising)return;const dt=cruiseLast?Math.min(.05,(t-cruiseLast)/1000):0;cruiseLast=t;let nx=x+dir*24*dt;if(nx>111){nextRoom(1);nx=-11;}else if(nx< -11){nextRoom(-1);nx=111;}place(nx,y);cruiseFrame=requestAnimationFrame(frame);}cruiseFrame=requestAnimationFrame(frame);}
 async function findBox(g){const a=$('actor');dir=1;a.classList.add('costume-trip');place(112,52);await wait(970);if(g!==generation)return false;nextRoom(1);a.style.transition='none';place(-12,52);void a.offsetWidth;a.style.transition='';place(61,62);await wait(970);if(g!==generation)return false;a.classList.remove('costume-trip');return true;}
+let lastCommand=null,lastPoopKind=null;
 let currentLine='Hello. This is Pigfish. Tell him what to do.';
 let listening=false,recognizer=null,hasResult=false,ignoreEnd=false;
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -98,9 +123,11 @@ function burst(cx,cy,cloud=false){for(let i=0;i<(cloud?1:5);i++){const p=documen
 function setChest(open){opened[room]=open;drawRoom();}
 async function approachKey(g){if(keyState==='held')return true;move(kx-9,ky-3);await wait(860);return g===generation;}
 async function execute(cmd,raw){
+ $('heard').textContent=raw?'You said: '+raw:'';
+ if(cmd==='eatContext')cmd=lastPoopKind==='key'&&keyState==='loose'&&keyRoom===room?'eat':'refusePoop';
  if(!cmd){say("Hmm. I didn't quite catch that. Try again.");status('Try another command.');return;}
  if(busy){status('Pigfish is busy for a moment.');return;}
- $('heard').textContent='You said: '+raw;status('Command understood.');if(cmd!=='sleep')wake();
+ $('heard').textContent='You said: '+raw;status('Command understood.');lastCommand=cmd;if(cmd!=='sleep')wake();
  const g=generation;
  if(cmd==='go'){startCruise();say('Off we go!');return;}
  if(cruising){stopCruise();place(Math.max(11,Math.min(89,x)),y);}
@@ -128,8 +155,15 @@ async function execute(cmd,raw){
  }else if(cmd==='poop'||cmd==='poopKey'){
   if(cmd==='poopKey'&&keyState!=='eaten'){say('There is no key in Pigfish.');return;}
   if(!await animateClass('strain',700,g))return;fartSound(.24);
-  if(keyState==='eaten'){keyState='loose';keyRoom=room;kx=Math.max(5,Math.min(95,x-dir*10));ky=Math.min(86,y+12);setKey();burst(kx,ky);unlock('poop');say("Well. I won't be touching that.");}
-  else{normalPoop();unlock('normalPoop');say('Good heavens. Pigfish!');}
+  if(keyState==='eaten'){lastPoopKind='key';keyState='loose';keyRoom=room;kx=Math.max(5,Math.min(95,x-dir*10));ky=Math.min(86,y+12);setKey();burst(kx,ky);unlock('poop');say("Well. I won't be touching that.");}
+  else{lastPoopKind='poop';normalPoop();unlock('normalPoop');say('Good heavens. Pigfish!');}
+ }else if(cmd==='refusePoop'){
+  const a=$('actor');say('Eat WHAT?! Absolutely not!');a.classList.add('shocked');await wait(620);if(g!==generation)return;
+  a.classList.remove('shocked');a.classList.add('disgusted','costume-trip');dir=x>50?1:-1;place(x,y);await wait(100);if(g!==generation)return;
+  place(dir===1?115:-15,Math.max(25,y-12));await wait(1050);if(g!==generation)return;
+  await wait(450);if(g!==generation)return;dir=-dir;place(x,y);await wait(70);if(g!==generation)return;
+  place(dir===1?25:75,49);await wait(1050);if(g!==generation)return;
+  a.classList.remove('disgusted','costume-trip');unlock('refusePoop');say('Some things are not food.');
  }else if(cmd==='spinFart'){
   say('Oh no. Not the super fart.');$('actor').classList.add('spin','cruising');
   const sx=x,sy=y,start=performance.now();let last=-1000;
@@ -157,15 +191,15 @@ function startRecognition(){
  try{synth?.cancel();}catch{}
  const r=new SpeechRecognition();recognizer=r;hasResult=false;ignoreEnd=false;r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=5;
  r.onstart=()=>{if(recognizer!==r)return;listening=true;refreshMic();status('Listening… say a command.');};
- r.onresult=e=>{if(recognizer!==r||hasResult)return;const a=Array.from(e.results[e.resultIndex]||[]);const candidate=a.find(t=>match(t.transcript));hasResult=true;listening=false;refreshMic();execute(candidate?match(candidate.transcript):null,(candidate||a[0])?.transcript||'');};
+ r.onresult=e=>{if(recognizer!==r||hasResult)return;const a=Array.from(e.results[e.resultIndex]||[]);const blocked=/\b(?:dont|do not|not|never|cant|cannot|wont)\b/.test((a[0]?.transcript||'').toLowerCase().replace(/['’]/g,''));const candidate=blocked?null:a.find(t=>match(t.transcript,lastCommand));hasResult=true;listening=false;refreshMic();execute(candidate?match(candidate.transcript,lastCommand):null,(candidate||a[0])?.transcript||'');};
  r.onerror=e=>{if(recognizer!==r)return;hasResult=true;listening=false;refreshMic();status(e.error==='not-allowed'?'Microphone permission is blocked. Use the typing fallback or allow the microphone.':e.error==='no-speech'?'No speech heard. Try again.':'Voice unavailable ('+e.error+'). Try typing.');};
  r.onend=()=>{if(recognizer!==r)return;recognizer=null;listening=false;refreshMic();if(!hasResult&&!ignoreEnd)status('Nothing heard. Tap to try again.');};
  try{r.start();listening=true;refreshMic();status('Connecting microphone…');}catch{recognizer=null;listening=false;refreshMic();status('Could not start voice. Try typing.');}
 }
-function reset(){generation++;stopCruise();stopRecognition();busy=false;wake();$('actor').classList.remove('munch','strain','fart','spin','dance','princess','costume-trip','cruising');$('stage').querySelectorAll('.poop-prop,.cloud,.particle').forEach(el=>el.remove());room=0;keyRoom=0;opened=[false,false,false];keyState='box';kx=76;ky=62;drawRoom();move(25,52);dir=1;$('face').style.transform='scaleX(-1)';$('heard').textContent='';$('toast').hidden=true;clearTimeout(toastTimer);status('Try saying “Open the box.”');say('Hello. This is Pigfish. Tell him what to do.',false);try{synth?.cancel();}catch{}refreshMic();}
+function reset(){lastCommand=null;lastPoopKind=null;generation++;stopCruise();stopRecognition();busy=false;wake();$('actor').classList.remove('munch','strain','fart','spin','dance','princess','costume-trip','cruising','shocked','disgusted');$('stage').querySelectorAll('.poop-prop,.cloud,.particle').forEach(el=>el.remove());room=0;keyRoom=0;opened=[false,false,false];keyState='box';kx=76;ky=62;drawRoom();move(25,52);dir=1;$('face').style.transform='scaleX(-1)';$('heard').textContent='';$('toast').hidden=true;clearTimeout(toastTimer);status('Try saying “Open the box.”');say('Hello. This is Pigfish. Tell him what to do.',false);try{synth?.cancel();}catch{}refreshMic();}
 $('reset').onclick=reset;$('mic').onclick=startRecognition;$('replay').onclick=()=>{if(listening)stopRecognition();say(currentLine);};
-$('form').onsubmit=e=>{e.preventDefault();enableAudio();if(busy)return;const raw=$('typed').value.trim();if(!raw)return;stopRecognition();execute(match(raw),raw);$('typed').value='';};
-guides.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{enableAudio();if(busy)return;stopRecognition();execute(match(s),s);};$('try').append(b);});
+$('form').onsubmit=e=>{e.preventDefault();enableAudio();if(busy)return;const raw=$('typed').value.trim();if(!raw)return;stopRecognition();execute(match(raw,lastCommand),raw);$('typed').value='';};
+guides.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{enableAudio();if(busy)return;stopRecognition();execute(match(s,lastCommand),s);};$('try').append(b);});
 updateSecrets();reset();if(!SpeechRecognition){$('status').textContent='Speech recognition is not supported here. Try Chrome or the typing fallback.';document.querySelector('details').open=true;}
 window.addEventListener('pagehide',()=>{stopCruise();stopRecognition();try{synth?.cancel();}catch{}});
 </script></body></html>
