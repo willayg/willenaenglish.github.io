@@ -67,3 +67,7 @@ home.promptOffers=[
  {line:'It is me! I have a letter for you. Can you open the door?',rule:'door'},
  {line:'Help! I cannot find my crown. Please find it!',rule:'leave'}
 ];
+
+// Narrative dependencies and recovery are authored separately from the language engine.
+mission.stages[2].recovery=[{need:['!friend','!has:sock'],line:'The pirate is missing a sock. Maybe it is back near those boxes. Shall we go back and look?'}];
+mission.stages[2].promptOffers=[{line:mission.stages[2].recovery[0].line,rule:'goBack'}];
