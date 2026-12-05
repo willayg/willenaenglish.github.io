@@ -1,0 +1,1 @@
+Standalone mission engine. Reusable SVG assets in assets/. Declarative content in missions/. Pure game state and command matching in engine/. Browser speech recognition and replaceable audio manifest. Browser TTS for development; no paid AI calls during gameplay. Progress persists locally. The free-play prototype is separate.
