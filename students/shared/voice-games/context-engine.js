@@ -7,7 +7,7 @@ export function conversationalText(raw){
  if(/\b(?:dont|do not|not|never|cannot|cant|wont|shouldnt|should not|didnt)\b/.test(t))return '';
  if(/\b(?:said|says|told|asked|pretend|if|whether|instead of)\b/.test(t))return '';
  for(let i=0;i<5;i++){const prev=t;t=t.replace(/^(?:okay|ok|well|so|yes|yeah|right|now|please|then|just|oh|hey|pigfish|pig fish|pick fish|big fish) /,'')
- .replace(/^(?:lets|let us|shall we|shall i|can we|could we|should we|can i|could i|may i|can you|could you|would you|will you|would you mind|do you mind|how about|what about|i think (?:we should|ill|i will)|i think|i would like to|id like to|i want to|i need to|i will|ill|we should|we can|we could|perhaps we should|maybe we should|perhaps|maybe|you should|you can|you need to|let me|let him|let her) /,'')
+ .replace(/^(?:lets|let us|shall we|shall i|can we|could we|should we|can i|could i|may i|can you|could you|would you mind|do you mind|would you|will you|how about|what about|i think (?:we should|ill|i will)|i think|i would like to|id like to|i want to|i need to|i will|ill|we should|we can|we could|perhaps we should|maybe we should|perhaps|maybe|you should|you can|you need to|let me|let him|let her) /,'')
  .replace(/ (?:please|together|for me|right now|shall we|why dont we|pigfish|pig fish)$/,'').trim();if(prev===t)break;}
  return t;
 }
@@ -44,7 +44,7 @@ const plural=/^(?:all(?: of)? (?:the )?(?:boxes|chests|them|those|these)|(?:boxe
 export function resolveContextSpeech(raw,{memory,candidates,group,clarify}){
  const q=parseContextSpeech(raw),t=conversationalText(raw);if(!t)return null;
  const pending=memory.pending();
- if(pending){const name=tidy(t).replace(/ one$/,'');const match=pending.options.filter(c=>c.aliases.some(a=>tidy(a)===name||tidy(a).split(' ').includes(name)));if(match.length===1&&candidates.some(c=>c.id===match[0].id))return {...candidates.find(c=>c.id===match[0].id).decision,text:raw,contextual:'clarification answer'};}
+ if(pending){const name=tidy(t).replace(/ one$/,'');const match=pending.options.filter(c=>c.aliases.some(a=>tidy(a)===name||tidy(a).split(' ').includes(name)));if(match.length===1&&candidates.some(c=>c.id===match[0].id&&c.key===match[0].key))return {...candidates.find(c=>c.id===match[0].id&&c.key===match[0].key).decision,text:raw,contextual:'clarification answer'};}
  if(!q)return null;
  let ref=tidy(q.reference),intent=q.intent;
  let options=candidates.filter(c=>c.intents.includes(intent));
