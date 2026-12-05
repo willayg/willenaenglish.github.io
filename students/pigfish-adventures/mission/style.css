@@ -82,3 +82,28 @@
 @keyframes discoveryPop{0%{opacity:0;transform:translateX(-50%) scale(.45) rotate(-9deg)}14%{opacity:1;transform:translateX(-50%) scale(1.09) rotate(2deg)}24%,88%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
 @keyframes discoveryBurst{0%{opacity:1;transform:translate(0,0) scale(.5)}65%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 20px)) scale(.2)}}
 @media(prefers-reduced-motion:reduce){.discovery-pop,.discovery-spark,.npc[class*="react-"] svg,.object[class*="react-"] svg{animation:none}.discovery-spark{display:none}}
+
+/* Turn-taking is communicated by the entire world, not a microphone button. */
+.stage{filter:grayscale(1);transition:filter .35s ease,border-color .25s ease}
+.stage[data-turn="listen"]{filter:grayscale(0);border-color:#8bd4bb}
+.stage[data-turn="story"],.stage[data-turn="action"],.stage[data-turn="connect"],.stage[data-turn="off"],.stage[data-turn="error"]{filter:grayscale(1)}
+/* Keep completion celebratory when there is no longer a speaking task. */
+.stage:has(#completion:not([hidden])){filter:none}
+.header-actions{flex-direction:row;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#voicePause{font-size:12px;background:transparent;border-color:#597783;color:#c7dfdf}
+.speech-panel{margin:0 0 12px;background:#18394a;border:1px solid #587987;border-radius:14px;padding:12px 15px;display:grid;gap:8px}
+.speech-heading{display:flex;align-items:center;gap:8px;min-height:30px}
+#turnLabel{font-size:clamp(15px,2.8vw,20px);color:#d5dfdf}
+.speech-panel[data-turn="listen"]{border-color:#8bd4bb;background:#183e43}
+.speech-panel[data-turn="listen"] #turnLabel{color:#a6ebd2}
+#turnDot{display:block;width:10px;height:10px;border-radius:50%;background:#9fe6c9;flex:none;box-shadow:0 0 0 4px #9fe6c922}
+.speech-heading #hint{margin-left:auto;font-size:12px;padding:5px 9px;background:transparent;white-space:nowrap}
+.speech-transcript{background:#102b38;border:1px solid #466572;border-radius:10px;padding:9px 12px;min-height:75px}
+.speech-transcript small{font-size:10px;letter-spacing:1.4px;font-weight:750;color:#b6d3d6}
+#heard{font-size:clamp(22px,4vw,31px);font-weight:650;line-height:1.3;text-align:left;color:#f6f5e9;min-height:32px;margin:3px 0 0;overflow-wrap:anywhere}
+#heard.empty{color:#91abb0;font-size:clamp(17px,3vw,22px);font-weight:500}
+#heard.interim{color:#c8e7d8}
+#voiceStart{background:#8fe2bf;color:#163d37;border:1px solid #b9f4d8;font-size:17px;padding:12px 18px}
+#voiceNotice{font-size:13px;color:#f6d1a0;margin:0}
+#voiceNotice:empty{display:none}
+@media(max-width:500px){.speech-panel{padding:9px 11px;gap:6px}.speech-transcript{min-height:68px;padding:7px 10px}.header-actions{gap:5px}.header-actions button{font-size:12px;padding:6px 9px}}
