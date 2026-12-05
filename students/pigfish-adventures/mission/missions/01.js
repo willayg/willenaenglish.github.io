@@ -39,3 +39,18 @@ for(const stage of mission.stages)for(const rule of stage.rules)if(intents[stage
 
 // The final scene is data, not hard-coded into the shared game controller.
 mission.finale={recipient:'king',reward:'crown',rewardX:69.5,rewardY:32,guests:['messenger','pirate','octopus'],thanks:'You found my crown! Thank you, Pigfish!',celebration:'Three cheers for Pigfish! Hip hip hooray!',closing:'You saved the day. Well done!'};
+
+// In-world responses to questions; dialogue does not automatically solve puzzles.
+const conversation={
+ home:[
+ {id:'whoDoor',p:'who(?:s| is) (?:there|at door|outside|knocking|it|that)|who there|who at door|who knocking|anybody there|anyone there|hello',need:['!sleeping','!doorOpen'],line:'It is me! I have a letter for you. Can you open the door?',speaker:'messenger'},
+ {id:'whoVisitor',p:'who(?:s| is) (?:there|that|it)|who are you|who you|who there',need:['doorOpen'],line:'I am a messenger. I have a letter for you!',speaker:'messenger'},
+ {id:'whatLetter',p:'what(?:s| is) (?:that|this|it|letter)|what is in letter|what does letter say|what letter',need:['doorOpen'],line:'A letter from the King. Take it and read it.',speaker:'messenger'},
+ {id:'inviteVisitor',p:'come in|come inside|please come in',need:['!sleeping','!doorOpen'],line:'Hello! Can you open the door for me?',speaker:'messenger'}
+ ],
+ kelp:[{id:'askBoxes',p:'what(?:s| is) (?:in|inside) (?:box|boxes|chest|chests)|which box|where(?:s| is) key|where key|what box',line:'Have a look at the boxes. One of them has the key.',speaker:'narrator'}],
+ ship:[{id:'askPirate',p:'who are you|who you|who(?:s| is) (?:that|there)|what (?:do you|you) want|what (?:do you|you) need|can we come in|why|why not',line:'I am a pirate. I am missing something!',speaker:'pirate'}],
+ cave:[{id:'askCave',p:'who(?:s| is) (?:that|there)|what(?:s| is) (?:that|this)|why (?:is he|he is) sleeping|where(?:s| is) (?:crown|door)',line:'Look carefully. What is in our way?',speaker:'narrator'}],
+ palace:[{id:'askKing',p:'who are you|who you|who(?:s| is) that|what (?:do you|you) want|what (?:do you|you) need',line:'Hello! Have you brought something for me?',speaker:'king'}]
+};
+for(const stage of mission.stages)stage.conversation=conversation[stage.id]||[];
