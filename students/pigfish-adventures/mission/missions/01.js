@@ -1,6 +1,6 @@
 // Declarative mission content. Conditions and actions are interpreted by the shared engine.
 export const mission={id:'01',title:'The Missing Crown',stages:[
-{id:'home',name:'Pigfish’s house',intro:'This is Pigfish. Pigfish is sleeping. Again.',initial:{sleeping:true},actors:[{id:'messenger',x:76,y:65,when:'doorOpen'}],objects:[{id:'door',x:80,y:54,size:24,unless:'doorOpen'},{id:'letter',x:64,y:65,size:10,when:'doorOpen'}],rules:[
+{id:'home',name:'Pigfish’s house',intro:'This is Pigfish. Pigfish is sleeping. Again.',initial:{sleeping:true},actors:[{id:'messenger',x:76,y:65,when:'doorOpen'}],objects:[{id:'door',x:79.5,y:48.1,size:19,height:56,unless:'doorOpen'},{id:'letter',x:64,y:65,size:10,when:'doorOpen'}],rules:[
 {id:'wake',p:'wake up|wake|stop sleeping|get up|open your eyes',set:{sleeping:false},line:'Good morning. Oh! Someone is at the door.',anim:'wake'},
 {id:'door',p:'open door|answer door|let (him|crab) in',need:['!sleeping'],set:{doorOpen:true},line:'Hello, Pigfish! I have a letter for you.',speaker:'messenger',anim:'door',target:'door'},
 {id:'takeLetter',p:'(take|get|pick up|collect|grab|accept) letter|take it',need:['doorOpen'],give:['letter'],line:'A letter from the King! Read it.',anim:'take',target:'letter'},
@@ -21,7 +21,7 @@ export const mission={id:'01',title:'The Missing Crown',stages:[
 {id:'goBack',p:'go back|go to (kelp forest|forest)|find sock|go back to (kelp forest|forest)',next:1,line:'Back we go.',anim:'travel'},
 {id:'giveDuck',p:'give (pirate|crab|him) (rubber )?duck|give (rubber )?duck to (pirate|crab|him)',need:['has:duck'],line:'A duck? I need a sock, not a duck!',speaker:'pirate',secret:'wrongGift'},
 {id:'leave',p:'(lets |let us )?go|go on|continue|go to (magic )?cave|follow map|go inside|enter ship|swim away|go forward',need:['friend','has:map'],next:3,line:'Follow the map!',anim:'travel'}],hints:[['!friend','Look at the pirate. What is missing?'],['!has:map','He has a map for you.'],['friend','Where does the map lead?']]},
-{id:'cave',name:'The magic cave',intro:'A big octopus is asleep. We need to get past him.',actors:[{id:'octopus',x:65,y:58,unless:'octopusAwake'}],objects:[{id:'door',x:79,y:54,size:24,unless:'doorOpen'},{id:'crown',x:80,y:61,size:12,when:'doorOpen'}],rules:[
+{id:'cave',name:'The magic cave',intro:'A big octopus is asleep. We need to get past him.',actors:[{id:'octopus',x:65,y:58,unless:'octopusAwake'}],objects:[{id:'door',x:76.5,y:49,size:24,height:57,unless:'doorOpen'},{id:'crown',x:80,y:61,size:12,when:'doorOpen'}],rules:[
 {id:'wakeOctopus',p:'wake (up )?octopus|wake octopus up|wake up( octopus)?|tickle octopus|sing( song)?|fart|do fart|shout|make loud noise|say hello to octopus',set:{octopusAwake:true},line:'What?! Oh. Hello! I will move.',speaker:'octopus',anim:'wakeOctopus'},
 {id:'unlock',p:'use (golden )?key( to (open|unlock) door)?|unlock door( with key)?|open door with key|put key in (door|lock)',need:['octopusAwake','has:key'],set:{doorOpen:true},line:'Click! The door is open.',anim:'door',target:'door'},
 {id:'door',p:'open door|go inside|enter cave',need:['doorOpen'],line:'Look inside!',anim:'look'},
