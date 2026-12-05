@@ -2,15 +2,15 @@ import {language,speechAliases,allowCorrection} from './engine/language-config.j
 import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=1';
-import {celebrate} from './engine/finale.js?v=20261205-shared2';
-import {characters} from './assets/characters.js?v=20261205-shared2';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-shared2';
-import {objectArt} from './assets/objects.js?v=20261205-shared2';
-import {mission} from './missions/01.js?v=20261205-shared2';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-shared2';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-shared2';
+import {celebrate} from './engine/finale.js?v=20261205-swim1';
+import {characters} from './assets/characters.js?v=20261205-swim1';
+import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-swim1';
+import {objectArt} from './assets/objects.js?v=20261205-swim1';
+import {mission} from './missions/01.js?v=20261205-swim1';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-swim1';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-swim1';
 import {createVoice} from '../../shared/voice-games/voice.js?v=1';
-import {manifest} from './assets/audio/manifest.js?v=20261205-shared2';
+import {manifest} from './assets/audio/manifest.js?v=20261205-swim1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
