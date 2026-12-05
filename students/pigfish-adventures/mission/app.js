@@ -135,11 +135,11 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
  if(/^(wear|put on) sock( as hat)?$/.test(q))return {cmd:'sockHat',text};
  if(/^(squeak|squeeze) (rubber )?duck$/.test(q))return {cmd:'duckSqueak',text};
  if(/^(help|hint|what now|what should i do|look around|what do i do)$/.test(q))return {cmd:'look',text};
- const interaction=reactionDecision(q)||reactionDecision(raw);if(interaction)return interaction;
+ const interaction=reactionDecision(q)||reactionDecision(raw);if(interaction&&(interaction.target||!['dance','sing','kiss','flip','cry','laugh','dead','whistle','burp','sneeze','hello','bye'].includes(interaction.reaction.id)))return interaction;
  const cmd=match(text,s.last?match(s.last):null);
  // A playground-only command is not a successful mission match.
  const supported=['left','right','up','down','go','fast','slow','backwards','turn','stop','look','sleep','wake','eat','eatContext','poop','poopKey','refusePoop','fart','spinFart','dance','princess','normal','hello','bye'];
- return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:null;}
+ return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:interaction;}
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw){
  const direct=resolveCore(raw);if(direct)return direct;
@@ -148,7 +148,7 @@ function resolve(raw){
  if(s.stage===1&&/^open door open (?:another|next|other) (?:box|chest)$/.test(clean(raw)))return resolveCore('open another box');
  // Only extract a trailing repeated object request if the entire utterance resolves to one action.
  const q=clean(raw);
- const eatRepeat=q.match(/^(?:eat|swallow) (?:it|that|this) (?:eat|swallow) (.+)$/);if(eatRepeat){const d=resolveCore('eat '+eatRepeat[1]);if(d?.cmd==='eatItem'&&ready(d))return {...d,contextual:'repeated object request'};}
+ const eatRepeat=q.match(/^(?:eat|swallow) (?:(?:it|that|this) )?(?:eat|swallow) (.+)$/);if(eatRepeat){const d=resolveCore('eat '+eatRepeat[1]);if(d?.cmd==='eatItem'&&ready(d))return {...d,contextual:'repeated object request'};}
  if(/^(?:golden )?key (?:you have to|you should|you can) (?:take|get|pick up) (?:golden )?key$/.test(q))return resolveCore('take key');
  return null;
 }
