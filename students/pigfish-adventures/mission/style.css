@@ -38,3 +38,5 @@
 .narration{background:linear-gradient(135deg,#254754,#1c384b);border-color:#62818b}
 .narration p{color:#fff5df}.narration small{color:#c2d8d3}.bag .item{background:#274754;border-color:#62828a;color:#f9edcf}
 @media(max-width:500px){.stage{border-radius:15px}}
+
+.playtest-panel{margin-top:10px;font-size:13px;color:#c9dfdc}.playtest-panel p{margin:8px 0}.transcript-actions{display:flex;flex-wrap:wrap;gap:7px}.transcript-actions button{font-size:12px;padding:7px 10px}.transcript-actions button[aria-pressed="true"]{background:#855b55;border-color:#e5ad9e}#transcriptPreview{overflow-wrap:anywhere;color:#f1d6a2}#transcriptStatus{display:block;color:#bfe0cf}
