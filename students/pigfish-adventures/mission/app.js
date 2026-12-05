@@ -1,18 +1,20 @@
-import {chooseSpeech} from './engine/speech-match.js?v=20261205-context6';
-import {createPlaytest} from './engine/playtest.js?v=20261205-context6';
-import {celebrate} from './engine/finale.js?v=20261205-context6';
-import {characters} from './assets/characters.js?v=20261205-context6';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-context6';
-import {objectArt} from './assets/objects.js?v=20261205-context6';
-import {mission} from './missions/01.js?v=20261205-context6';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-context6';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-context6';
-import {createVoice} from './engine/voice.js?v=20261205-context6';
-import {manifest} from './assets/audio/manifest.js?v=20261205-context6';
+import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=1';
+import {resolveAffirmation} from '../../shared/voice-games/language.js?v=1';
+import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=1';
+import {createPlaytest} from '../../shared/voice-games/playtest.js?v=1';
+import {celebrate} from './engine/finale.js?v=20261205-shared1';
+import {characters} from './assets/characters.js?v=20261205-shared1';
+import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-shared1';
+import {objectArt} from './assets/objects.js?v=20261205-shared1';
+import {mission} from './missions/01.js?v=20261205-shared1';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-shared1';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-shared1';
+import {createVoice} from '../../shared/voice-games/voice.js?v=1';
+import {manifest} from './assets/audio/manifest.js?v=20261205-shared1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
-const transcript=createPlaytest({storage,context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'shared1',context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -66,7 +68,7 @@ function ready(d){
  return true;
 }
 function interpret(alternatives){
- const d=chooseSpeech(alternatives,{resolve,ready,context:speechContext()});
+ const d=chooseSpeech(alternatives,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});
  if(d.decision||d.reason!=='unrecognized')return d.decision?.contextual?{...d,method:'context-intent'}:d;
  const text=alternatives[0]?.text||'',q=clean(text);
  // Short, clearly addressed questions or attempted commands deserve an occasional contextual reply.
@@ -88,8 +90,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/
  const q=clean(text);
  const literal=String(text).toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
  const stage=mission.stages[s.stage];
- if(pendingOffer?.stage===s.stage&&pendingOffer.until>=Date.now()&&/^(?:(?:now|okay|ok|well) )*(?:yes(?: i can| i will| sure| please)?|sure|of course|okay|ok|i can|i will|alright|all right|no problem|lets do it)$/.test(literal)){
- const r=stage.rules.find(r=>r.id===pendingOffer.rule);if(r&&ready({rule:r}))return {rule:r,text,contextual:'affirmation'};}
+ const affirmative=resolveAffirmation(text,pendingOffer,{stage:s.stage,findRule:id=>stage.rules.find(r=>r.id===id),ready});if(affirmative)return affirmative;
  if(/^(thank you(?: very much)?|thanks(?: a lot)?|thankyou)$/.test(q))return {cmd:'thanks',text};
  if(/^(?:pig|pick|big)\s*fish$/.test(literal))return {cmd:'attention',text};
  if(s.stage===1&&/^(?:open|unlock) (?:(?:all (?:of )?)?(?:other|remaining|rest of|all) |all )(?:box|boxes|chest|chests)$/.test(q))return {cmd:'openRemaining',text};
@@ -118,13 +119,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw){
  const direct=resolveCore(raw);if(direct)return direct;
- const t=String(raw).toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
- if(!t||/\b(?:dont|do not|not|never|cannot|cant|wont|shouldnt|should not)\b/.test(t))return null;
- if(/\b(?:pig|pick|big)\s*fish\b/.test(t)){
- const parts=t.split(/\b(?:pig|pick|big)\s*fish\b/).filter(x=>x.trim());const last=parts.at(-1)?.trim();if(last){const d=resolveCore(last);if(d&&ready(d))return {...d,contextual:'addressed command'};}
- }
- const words=clean(raw).split(' ');
- for(let i=1;i<=Math.floor(words.length/2);i++){const first=words.slice(0,i).join(' '),second=words.slice(i).join(' ');if(first===second){const d=resolveCore(first);if(d&&ready(d))return {...d,contextual:'repeated command'};}}
+ const recovered=language.resolveAddressed(raw,resolveCore,ready);if(recovered)return recovered;
  // Recovery of a self-correction from an object that is not in this scene.
  if(s.stage===1&&/^open door open (?:another|next|other) (?:box|chest)$/.test(clean(raw)))return resolveCore('open another box');
  // Only extract a trailing repeated object request if the entire utterance resolves to one action.
@@ -172,7 +167,7 @@ async function play(raw,meta=null){
  if(await doTrick(cmd,g))return;
  if(cmd==='hello'||cmd==='bye'){await say(cmd==='hello'?'Hello there!':'Goodbye!');return;}outcome='ignored';
  }catch(e){outcome='error';transcript.add('execution-error',{action,message:String(e?.message||e)});throw e;}finally{if(g===generation){transcript.add('action-result',{actionId:event,action,outcome});busy=false;save(s,storage);voice.setBusy(false);}}}
-const voice=createVoice({onText:play,interpret,onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:'./assets/audio/',onState:v=>{voiceState=v;$('mic').disabled=!v.supported;$('mic').classList.toggle('on',v.enabled);$('mic').classList.toggle('listening',v.active);$('mic').classList.toggle('connecting',v.starting);$('mic').classList.toggle('detecting',v.detecting);$('mic').setAttribute('aria-pressed',String(v.enabled));$('mic').setAttribute('aria-label',v.enabled?'Microphone on, tap to listen':'Start microphone');$('micStop').hidden=!v.enabled;$('micLabel').textContent=!v.supported?'Use typing below':v.error?'Microphone unavailable — tap to retry':!v.enabled?'Tap to talk':v.detecting?'I can hear you…':v.active?'Listening…':v.starting?'Connecting…':v.speaking?'Listen to the story…':v.busy?'Pigfish is doing it…':'Getting ready…';$('micHelp').textContent=v.error?v.error:v.enabled?'Keep talking. No need to tap again.':'Tap once, then speak.';}});
+const voice=createVoice({onText:play,interpret,onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:v=>{voiceState=v;$('mic').disabled=!v.supported;$('mic').classList.toggle('on',v.enabled);$('mic').classList.toggle('listening',v.active);$('mic').classList.toggle('connecting',v.starting);$('mic').classList.toggle('detecting',v.detecting);$('mic').setAttribute('aria-pressed',String(v.enabled));$('mic').setAttribute('aria-label',v.enabled?'Microphone on, tap to listen':'Start microphone');$('micStop').hidden=!v.enabled;$('micLabel').textContent=!v.supported?'Use typing below':v.error?'Microphone unavailable — tap to retry':!v.enabled?'Tap to talk':v.detecting?'I can hear you…':v.active?'Listening…':v.starting?'Connecting…':v.speaking?'Listen to the story…':v.busy?'Pigfish is doing it…':'Getting ready…';$('micHelp').textContent=v.error?v.error:v.enabled?'Keep talking. No need to tap again.':'Tap once, then speak.';}});
 $('mic').onclick=()=>{enableAudio();transcript.add('mic-tap',{enabled:!!voiceState?.enabled});voice.listen();};$('micStop').onclick=()=>{transcript.add('mic-stop');voice.stop();};$('recordBadge').onclick=()=>{const panel=$('transcriptToggle').closest('details');panel.open=true;panel.scrollIntoView({behavior:'smooth',block:'nearest'});};$('replay').onclick=()=>{if(!busy)say(line,speaker,true);};$('hint').onclick=()=>{if(!busy)say(hint(mission,s),'narrator',true);};$('form').onsubmit=e=>{e.preventDefault();enableAudio();const v=$('typed').value.trim();if(v&&!busy){$('typed').value='';play(v);}};
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;generation++;stopMove();voice.stop();voice.cancel();voice.setBusy(false);busy=false;s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects').forEach(e=>e.remove());$('pig').className='pig';setCostume(null);position(25,58);render();say(mission.stages[0].intro);};
 $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
