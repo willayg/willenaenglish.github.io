@@ -54,3 +54,16 @@ const conversation={
  palace:[{id:'askKing',p:'who are you|who you|who(?:s| is) that|what (?:do you|you) want|what (?:do you|you) need',line:'Hello! Have you brought something for me?',speaker:'king'}]
 };
 for(const stage of mission.stages)stage.conversation=conversation[stage.id]||[];
+
+// Natural phrasing observed during playtesting; no grammar assessment.
+const home=mission.stages[0],kelp=mission.stages[1];
+home.rules.find(r=>r.id==='door').p+='|come in|come inside|let (?:visitor|messenger) in|invite (?:him|crab|messenger) in';
+home.conversation=home.conversation.filter(r=>r.id!=='inviteVisitor');
+home.conversation.find(r=>r.id==='whoDoor').p+='|there who(?:s| is) there|who(?:s| is) there who is (?:this|that|it)|who is this';
+home.rules.find(r=>r.id==='readLetter').p+='|open letter(?: and read (?:it|letter))?|read letter and open it|read and open letter|with letter';
+home.rules.find(r=>r.id==='leave').p+='|(?:lets |let us )?(?:move|move on|go to (?:kingdom|king|palace)|help king|find (?:his )?crown|find crown for king|start quest)|time to go|time to leave|go help king';
+for(const stage of mission.stages.slice(1,4)){stage.rules.find(r=>r.id==='leave').p+='|(?:lets |let us )?move(?: on)?|time to go|lets continue';}
+home.promptOffers=[
+ {line:'It is me! I have a letter for you. Can you open the door?',rule:'door'},
+ {line:'Help! I cannot find my crown. Please find it!',rule:'leave'}
+];
