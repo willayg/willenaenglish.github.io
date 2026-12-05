@@ -40,3 +40,6 @@
 @media(max-width:500px){.stage{border-radius:15px}}
 
 .playtest-panel{margin-top:10px;font-size:13px;color:#c9dfdc}.playtest-panel p{margin:8px 0}.transcript-actions{display:flex;flex-wrap:wrap;gap:7px}.transcript-actions button{font-size:12px;padding:7px 10px}.transcript-actions button[aria-pressed="true"]{background:#855b55;border-color:#e5ad9e}#transcriptPreview{overflow-wrap:anywhere;color:#f1d6a2}#transcriptStatus{display:block;color:#bfe0cf}
+
+.header-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}#recordBadge{font-size:11px;padding:4px 8px;background:transparent;color:#b6cfcd;border-color:#466a76}#recordBadge.recording{color:#ffd0c5;border-color:#d68f83;background:#694b49}
+#micHelp{font-size:12px;text-align:center}#micStop{font-size:11px;padding:5px 9px;background:transparent;color:#bdcece;border-color:#456572}.mic.detecting{animation:voiceWave .7s infinite alternate}.mic.heard-pulse{outline:3px solid #f5d593;outline-offset:4px}#heard.unmatched{color:#b9d6d8}#heard{max-width:100%;overflow-wrap:anywhere}@keyframes voiceWave{to{box-shadow:0 0 0 12px #86dfbd33;transform:scale(1.06)}}
