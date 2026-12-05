@@ -1,11 +1,11 @@
-import {characters} from './assets/characters.js';
-import {scenery} from './assets/scenery.js';
-import {objectArt} from './assets/objects.js';
-import {mission} from './missions/01.js';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js';
-import {createVoice} from './engine/voice.js';
-import {manifest} from './assets/audio/manifest.js';
+import {characters} from './assets/characters.js?v=20261205-intents2';
+import {scenery} from './assets/scenery.js?v=20261205-intents2';
+import {objectArt} from './assets/objects.js?v=20261205-intents2';
+import {mission} from './missions/01.js?v=20261205-intents2';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-intents2';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-intents2';
+import {createVoice} from './engine/voice.js?v=20261205-intents2';
+import {manifest} from './assets/audio/manifest.js?v=20261205-intents2';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false;
