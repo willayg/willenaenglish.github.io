@@ -17,6 +17,22 @@ import {createVoice} from '../../shared/voice-games/voice.js?v=1';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
+
+// Read-only recovery: capture saved data before the recorder can append a new session.
+const recoveryKeys=['pigfish-playtest-transcript-v1','pigfish-mission-01-cloud-outbox-v1','pigfish-mission-01'];
+function readRecovery(){
+ const result={};
+ for(const key of recoveryKeys){try{const raw=storage.getItem(key);result[key]=raw===null?null:JSON.parse(raw);}catch{result[key]=null;}}
+ return result;
+}
+const recoveryBefore=readRecovery();
+function recoverySnapshot(){
+ const current=readRecovery(),old=recoveryBefore;
+ const entries=Array.isArray(old[recoveryKeys[0]])?old[recoveryKeys[0]]:[];
+ const pending=Array.isArray(old[recoveryKeys[1]])?old[recoveryKeys[1]]:[];
+ return {format:'pigfish-playtest-recovery-v1',exportedAt:new Date().toISOString(),entries,pending,progress:old[recoveryKeys[2]],currentEntries:Array.isArray(current[recoveryKeys[0]])?current[recoveryKeys[0]]:[],currentPending:Array.isArray(current[recoveryKeys[1]])?current[recoveryKeys[1]]:[]};
+}
+
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
 const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'intent2',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
 const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'intent2',onEntry:e=>cloud.add(e),context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
@@ -263,3 +279,18 @@ $('endPlaytest').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(cloud.active)void cloud.flush();});
 window.addEventListener('online',()=>{void cloud.flush();});
 transcript.refresh();
+
+function showRecovery(){
+ const snapshot=recoverySnapshot();
+ $('recoveryCount').textContent='Saved before refresh: '+snapshot.entries.length+' transcript entries · '+snapshot.pending.length+' pending uploads. Latest saved entry: '+(snapshot.entries.at(-1)?.time||'none');
+ return JSON.stringify(snapshot,null,2);
+}
+$('copyRecovery').onclick=async()=>{
+ const json=showRecovery();
+ try{await navigator.clipboard.writeText(json);$('recoveryStatus').textContent='Copied. Paste into ChatGPT.';}catch{$('recoveryText').hidden=false;$('recoveryText').value=json;$('recoveryText').focus();$('recoveryText').select();$('recoveryStatus').textContent='Select and copy the JSON manually.';}
+};
+$('downloadRecovery').onclick=()=>{
+ const blob=new Blob([showRecovery()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='pigfish-recovery-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+showRecovery();
