@@ -1,5 +1,5 @@
-import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=1';
-import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=3';
+import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=20261206-release1';
+import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=20261206-release1';
 import {recoverKeywordIntent,recoverEmbeddedCommand} from '../../shared/voice-games/keyword-intent.js?v=2';
 import {keywordTargets,getKeywordSpecs} from './engine/keyword-config.js?v=1';
 import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=2';
@@ -12,10 +12,10 @@ import {celebrate} from './engine/finale.js?v=20261205-cloud1';
 import {characters} from './assets/characters.js?v=20261205-reactions1';
 import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-reactions1';
 import {objectArt} from './assets/objects.js?v=20261205-reactions1';
-import {mission} from './missions/01.js?v=20261206-context5';
+import {mission} from './missions/01.js?v=20261206-release1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
 import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
-import {createVoice} from '../../shared/voice-games/voice.js?v=2';
+import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-release1';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
