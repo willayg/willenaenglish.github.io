@@ -43,3 +43,12 @@
 
 .header-actions{display:flex;flex-direction:column;align-items:flex-end;gap:5px}#recordBadge{font-size:11px;padding:4px 8px;background:transparent;color:#b6cfcd;border-color:#466a76}#recordBadge.recording{color:#ffd0c5;border-color:#d68f83;background:#694b49}
 #micHelp{font-size:12px;text-align:center}#micStop{font-size:11px;padding:5px 9px;background:transparent;color:#bdcece;border-color:#456572}.mic.detecting{animation:voiceWave .7s infinite alternate}.mic.heard-pulse{outline:3px solid #f5d593;outline-offset:4px}#heard.unmatched{color:#b9d6d8}#heard{max-width:100%;overflow-wrap:anywhere}@keyframes voiceWave{to{box-shadow:0 0 0 12px #86dfbd33;transform:scale(1.06)}}
+
+/* Ambient wildlife: independent motion layers keep the silhouettes and tail strokes consistent. */
+.ambient-fish-motion{animation:ambientFishSwim var(--swim-duration,26s) var(--swim-delay,0s) linear infinite;will-change:transform;pointer-events:none}
+.ambient-fish-bob{animation:ambientFishBob 2.6s ease-in-out infinite}
+.ambient-fish-tail{transform-box:fill-box;transform-origin:left center;animation:ambientFishTail .48s ease-in-out infinite alternate}
+@keyframes ambientFishSwim{from{transform:translateX(var(--swim-from))}to{transform:translateX(var(--swim-to))}}
+@keyframes ambientFishBob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
+@keyframes ambientFishTail{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.ambient-fish-motion,.ambient-fish-bob,.ambient-fish-tail{animation-play-state:paused}}
