@@ -1005,13 +1005,14 @@ try{
     <div><h1>Leaderboard</h1><div class="panel-sub">Same leaderboard data as the student dashboard.</div></div>
     <div class="filters">
       <select class="control" id="leaderScope"><option value="global">Everybody</option><option value="class">My Class</option></select>
+      <select class="control" id="leaderPeriod" aria-label="Leaderboard period"><option value="month">This Month</option><option value="all">All Time</option></select>
       <select class="control" id="leaderMetric"><option value="super">Super Points</option><option value="points">Points</option><option value="stars">Stars</option></select>
       <button class="control" id="leaderRefreshBtn" type="button">Refresh</button>
     </div>
   </div>
   <div class="panel">
     <div class="panel-head">
-      <div><div class="panel-title" id="leaderTitle">Everybody</div><div class="panel-sub">This month</div></div>
+      <div><div class="panel-title" id="leaderTitle">Everybody</div><div class="panel-sub" id="leaderPeriodLabel">This month</div></div>
       <span class="count-pill" id="leaderCount">0 students</span>
     </div>
     <div class="student-list" id="teacherLeaderboard"><div class="empty">Open Leaderboard to load rankings.</div></div>
@@ -1944,16 +1945,17 @@ function leaderboardScore(e,metric){
   if(metric==='stars')return `${e.stars.toLocaleString()} ★`;
   return `${e.superScore.toLocaleString()} ⚡`;
 }
-function renderTeacherLeaderboard(data,scope,metric){
+function renderTeacherLeaderboard(data,scope,metric,period='month'){
   const rows=leaderboardSorted(data,metric);
   $('#leaderTitle').textContent=scope==='class'?(data?.class||'My Class'):'Everybody';
+  $('#leaderPeriodLabel').textContent=period==='all'?'All time':'This month';
   $('#leaderCount').textContent=`${rows.length} student${rows.length===1?'':'s'}`;
   if(!rows.length){$('#teacherLeaderboard').innerHTML='<div class="empty">No leaderboard data yet.</div>';return}
   $('#teacherLeaderboard').innerHTML=rows.map((e,i)=>`<div class="student-row leaderboard-row"><div class="leader-rank">${i+1}</div><div class="student-main"><div class="student-name">${esc(e.name)}${e.self?' · You':''}</div><div class="student-meta">${e.class?esc(e.class):''}</div></div><div class="leader-score">${esc(leaderboardScore(e,metric))}</div></div>`).join('');
 }
 let teacherLeaderboardRequest=0;
-async function fetchCanonicalMonthlyLeaderboard(section,metric='super'){
-  const url='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/willena-monthly-leaderboard-v2?'+new URLSearchParams({section,metric});
+async function fetchCanonicalMonthlyLeaderboard(section,metric='super',timeframe='month'){
+  const url='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/willena-monthly-leaderboard-v2?'+new URLSearchParams({section,metric,timeframe});
   const access=()=>window.WillenaAPI?.getLocalAccessToken?.()||null;
   async function refreshToken(){
     const refreshUrl=FN('supabase_auth')+'?action=refresh&_='+Date.now();
@@ -1971,16 +1973,18 @@ async function fetchCanonicalMonthlyLeaderboard(section,metric='super'){
   return j;
 }
 async function loadTeacherLeaderboard(force=false){
-  const scope=$('#leaderScope')?.value||'global',metric=$('#leaderMetric')?.value||'super';
+  const scope=$('#leaderScope')?.value||'global',metric=$('#leaderMetric')?.value||'super',period=$('#leaderPeriod')?.value||'month';
   const request=++teacherLeaderboardRequest;
+  $('#leaderPeriodLabel').textContent=period==='all'?'All time':'This month';
+  $('#leaderCount').textContent='—';
   $('#teacherLeaderboard').innerHTML='<div class="empty">Loading leaderboard…</div>';
   try{
     const section=scope==='class'?'leaderboard_stars_class':'leaderboard_stars_global';
-    const j=await fetchCanonicalMonthlyLeaderboard(section,metric);
+    const j=await fetchCanonicalMonthlyLeaderboard(section,metric,period);
     if(request!==teacherLeaderboardRequest)return;
     if(!Array.isArray(j.leaderboard))throw Error('Invalid leaderboard response');
-    state.leaderboardLoadedKey=scope+'|'+metric;state.leaderboardData=j;
-    renderTeacherLeaderboard(j,scope,metric);
+    state.leaderboardLoadedKey=scope+'|'+metric+'|'+period;state.leaderboardData=j;
+    renderTeacherLeaderboard(j,scope,metric,period);
   }catch(e){
     if(request!==teacherLeaderboardRequest)return;
     state.leaderboardLoadedKey=null;state.leaderboardData=null;
@@ -3273,7 +3277,7 @@ $('#rosterAssignmentsClose').onclick=rsCloseAssignments;
 $('#rosterAssignmentsOverlay').onclick=e=>{if(e.target.id==='rosterAssignmentsOverlay')rsCloseAssignments()};
 document.querySelectorAll('[data-rs-assign-tab]').forEach(b=>b.onclick=()=>{if(window.rsAssignmentStudent)rsAssignmentsPanelRender(window.rsAssignmentStudent,b.dataset.rsAssignTab)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rosterAssignmentsOverlay').hidden)rsCloseAssignments()});
-$('#classSelect').onchange=loadClass;$('#daysSelect').onchange=loadClass;$('#refreshBtn').onclick=()=>loadClass(true);$('#searchInput').oninput=renderStudents;$('#rosterAssignmentFilter').onchange=renderStudents;$('#classRefreshBtn').onclick=()=>loadClassOverview(true);$('#puzzleClass').onchange=()=>loadPuzzleInsights(true);$('#puzzleDays').onchange=()=>loadPuzzleInsights(true);$('#puzzleRefreshBtn').onclick=()=>loadPuzzleInsights(true);$('#arcadeDays').onchange=()=>loadArcadeInsights(true);$('#arcadeRefreshBtn').onclick=()=>loadArcadeInsights(true);$('#leaderScope').onchange=()=>loadTeacherLeaderboard(true);$('#leaderMetric').onchange=()=>loadTeacherLeaderboard(true);$('#leaderRefreshBtn').onclick=()=>loadTeacherLeaderboard(true);$('#closeDrawer').onclick=()=>window.TeacherHistory?.requestClose?.('student')||closeStudentDrawerDirect();$('#drawerBg').onclick=e=>{if(e.target===$('#drawerBg')){if(window.TeacherHistory?.requestClose)window.TeacherHistory.requestClose('student');else closeStudentDrawerDirect()}};$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
+$('#classSelect').onchange=loadClass;$('#daysSelect').onchange=loadClass;$('#refreshBtn').onclick=()=>loadClass(true);$('#searchInput').oninput=renderStudents;$('#rosterAssignmentFilter').onchange=renderStudents;$('#classRefreshBtn').onclick=()=>loadClassOverview(true);$('#puzzleClass').onchange=()=>loadPuzzleInsights(true);$('#puzzleDays').onchange=()=>loadPuzzleInsights(true);$('#puzzleRefreshBtn').onclick=()=>loadPuzzleInsights(true);$('#arcadeDays').onchange=()=>loadArcadeInsights(true);$('#arcadeRefreshBtn').onclick=()=>loadArcadeInsights(true);$('#leaderScope').onchange=()=>loadTeacherLeaderboard(true);$('#leaderMetric').onchange=()=>loadTeacherLeaderboard(true);$('#leaderPeriod').onchange=()=>loadTeacherLeaderboard(true);$('#leaderRefreshBtn').onclick=()=>loadTeacherLeaderboard(true);$('#closeDrawer').onclick=()=>window.TeacherHistory?.requestClose?.('student')||closeStudentDrawerDirect();$('#drawerBg').onclick=e=>{if(e.target===$('#drawerBg')){if(window.TeacherHistory?.requestClose)window.TeacherHistory.requestClose('student');else closeStudentDrawerDirect()}};$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 (async()=>{if(await auth()){let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(['staff-calendar','lesson-log'].includes(new URLSearchParams(location.search).get('view')))restored=new URLSearchParams(location.search).get('view');if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored);void loadClasses()}})();
 </script>
