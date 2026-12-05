@@ -3,7 +3,7 @@
 if(!window.WillenaAPI||window.__willenaLeaderboardDetails)return;
 window.__willenaLeaderboardDetails=true;
 const store=Object.create(null);
-window.addEventListener('willena:leaderboard-data',e=>{const {scope,metric,data}=e.detail||{};if(scope&&metric&&Array.isArray(data?.leaderboard)){store[scope+'|'+metric]=data;queueMicrotask(decorate)}});
+window.addEventListener('willena:leaderboard-data',e=>{const {scope,metric,period='month',data}=e.detail||{};if(scope&&metric&&Array.isArray(data?.leaderboard)){store[scope+'|'+metric+'|'+period]=data;queueMicrotask(decorate)}});
 function maskKorean(value){
   const s=String(value||'').trim();
   if(!s)return'';
@@ -18,7 +18,8 @@ function decorate(){
   if(!root)return;
   const scope=document.querySelector('.scope-tabs .tab.active')?.dataset.scope||'global';
   const metric=document.querySelector('.metric-tab.active')?.dataset.metric||'super';
-  const data=store[scope+'|'+metric];
+  const period=document.querySelector('.period-tabs .tab.active')?.dataset.period||'month';
+  const data=store[scope+'|'+metric+'|'+period];
   if(!data)return;
   const entries=sorted(data,metric);
   const rows=[...root.querySelectorAll('.row')];
@@ -52,5 +53,5 @@ function decorate(){
 const observer=new MutationObserver(decorate);
 const start=()=>{const root=document.querySelector('#leaderRows');if(root){observer.observe(root,{childList:true,subtree:true});decorate()}else setTimeout(start,80)};
 start();
-document.querySelectorAll('.metric-tab,.scope-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>setTimeout(decorate,0)));
+document.querySelectorAll('.metric-tab,.scope-tabs .tab,.period-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>setTimeout(decorate,0)));
 })();
