@@ -55,7 +55,11 @@ function match(raw,last=null){
  if(/^(?:find me|get) (?:another|a new|the next) (?:treasure )?(?:box|chest)$/.test(t))return 'findBox';
  if(/^(?:turn into|dress yourself as) (?:a |the )?princess$/.test(t))return 'princess';
  if(/^(?:fart and spin around|fart in circles|make a spinning fart)$/.test(t))return 'spinFart';
- return extraRules.find(([id,re])=>re.test(t))?.[0]||matchExact(t);
+ // Articles and demonstratives are not gameplay requirements. Keep size and colour adjectives.
+ const direct=extraRules.find(([id,re])=>re.test(t))?.[0]||matchExact(t);
+ if(direct)return direct;
+ const bare=t.replace(/\b(?:a|an|the|this|that|these|those)\s+(?=(?:\w+\s+)*(?:box|chest|key|door|sock|crown|duck|letter|map|poop|poo)\b)/g,'').trim();
+ return extraRules.find(([id,re])=>re.test(bare))?.[0]||matchExact(bare);
 }
 function matchExact(raw){
  const s=String(raw).toLowerCase().replace(/[^\w\s]/g," ").replace(/\s+/g," ").trim().replace(/^(hey |okay |ok )?pig\s*fish\s*/,"").replace(/^(can|could|would) you\s+/,"").replace(/^(?:now\s+|please\s+)+/,"").replace(/\s+please$/,"").trim();
