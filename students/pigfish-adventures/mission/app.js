@@ -1,4 +1,4 @@
-import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech} from '../../shared/voice-games/context-engine.js?v=2';
+import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=3';
 import {recoverKeywordIntent,recoverEmbeddedCommand} from '../../shared/voice-games/keyword-intent.js?v=2';
 import {keywordTargets,getKeywordSpecs} from './engine/keyword-config.js?v=1';
 import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=2';
@@ -36,8 +36,8 @@ function recoverySnapshot(){
 
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
 const contextMemory=createContextMemory();
-const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'context3',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'context3',onEntry:e=>cloud.add(e),context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'context4',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'context4',onEntry:e=>cloud.add(e),context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -66,9 +66,9 @@ function say(text,who='narrator',force=false){
  if(!force&&who==='narrator'&&lastSpoken.has(key)&&now-lastSpoken.get(key)<12000){transcript.add('narration-suppressed',{text,speaker:who,reason:'recent repeat'});return Promise.resolve();}
  lastSpoken.set(key,now);if(lastSpoken.size>100)lastSpoken.delete(lastSpoken.keys().next().value);
  const offer=mission.stages[s.stage].promptOffers?.find(o=>o.line===text);if(offer)pendingOffer={stage:s.stage,rule:offer.rule,until:Date.now()+60000};
- rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;transcript.add('narration',{speaker:who,text});return voice.say(text,who);
+ if(!text.startsWith('Which one?'))rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;transcript.add('narration',{speaker:who,text});return voice.say(text,who);
 }
-function storyHint(){const stage=mission.stages[s.stage];const recovery=stage.recovery?.find(r=>r.need.every(c=>check(s,c)));return recovery?.line||hint(mission,s);}
+function storyHint(){if(s.eaten)return hint(mission,s);const stage=mission.stages[s.stage];const recovery=stage.recovery?.find(r=>r.need.every(c=>check(s,c)));return recovery?.line||hint(mission,s);}
 function blockedFeedback(reason){
  transcript.add('blocked-feedback',{reason});
  if(Date.now()-lastBlockedAt<12000)return Promise.resolve();
@@ -204,7 +204,8 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
  const supported=['left','right','up','down','go','fast','slow','backwards','turn','stop','look','sleep','wake','eat','eatContext','poop','poopKey','refusePoop','fart','spinFart','dance','princess','normal','hello','bye'];
  return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:interaction;}
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
-function resolve(raw){
+function resolve(raw,allowPlan=true){
+ const clauses=allowPlan?splitActionClauses(raw):null;if(clauses){const first=resolve(clauses[0],false);if(first&&ready(first)&&!['clarify','assist','look','dialogue'].includes(first.cmd))return {cmd:'sequence',clauses,text:raw,contextual:'multi-action request'};}
  const q0=parseContextSpeech(raw);
  // Resolve discourse references before legacy rules like "take it" can guess a target.
  const context=contextResolve(raw);if(context)return context;
@@ -258,7 +259,7 @@ async function doTrick(cmd,g){const t=trickDefs[cmd];if(!t)return false;if(t.ani
 async function play(raw,meta=null){
  if(busy)return;const g=generation,d=meta?.decision||resolve(raw);
  if(!d){transcript.add('ignored-input',{text:raw,source:meta?'speech':'typed'});return;}
- if(d.cmd==='sequence'){const steps=d.steps||[];transcript.add('action-plan',{text:raw,actions:steps.map(v=>v.rule?.id||v.cmd),method:d.contextual});if(!steps.length){busy=true;voice.setBusy(true);try{await say(d.emptyLine||'Already done.');}finally{busy=false;voice.setBusy(false);}return;}for(const step of steps){if(g!==generation||!ready(step))break;await play(raw,{...meta,method:d.contextual||'sequence',decision:{...step,text:raw}});}return;}
+ if(d.cmd==='sequence'){const steps=d.steps||[];transcript.add('action-plan',{text:raw,actions:steps.map(v=>v.rule?.id||v.cmd),clauses:d.clauses||null,method:d.contextual});if(d.clauses){for(const clause of d.clauses){if(g!==generation)break;const next=resolve(clause,false);if(!next){transcript.add('plan-stopped',{clause,reason:'unrecognized'});break;}if(!ready(next)){await play(clause,{...meta,decision:next});break;}await play(clause,{...meta,method:'sequential-context',decision:next});if(next.cmd==='clarify'||s.complete)break;}return;}if(!steps.length){busy=true;voice.setBusy(true);try{await say(d.emptyLine||'Already done.');}finally{busy=false;voice.setBusy(false);}return;}for(const step of steps){if(g!==generation||!ready(step))break;await play(raw,{...meta,method:d.contextual||'sequence',decision:{...step,text:raw}});}return;}
  $('heard').textContent=meta?.method==='context-correction'?'Understood: '+raw:'You said: '+raw;
  const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(d.cmd!=='clarify')contextMemory.clarify(null);if(d.rule||!['dialogue','assist','thanks','attention','clarify'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
@@ -266,7 +267,7 @@ async function play(raw,meta=null){
  if(r.anim==='wakeOctopus'){await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});}
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
- if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation)await say(rec.line);}}
+ if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
  else{render();if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation)await say(result.line,result.speaker);}return;}
  const cmd=d.cmd;
  if(cmd==='clarify'){contextMemory.clarify({options:d.options});await say('Which one? '+d.options.map(o=>o.aliases[0]).join(' or ')+'?', 'narrator',true);return;}
