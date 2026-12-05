@@ -38,6 +38,8 @@ const CATALOG=[
   {key:'conjunctions',title:'접속사',aliases:['conjunctions','conjunction_but','although','although_but','contrast']},
   {key:'object-relative-pronouns',title:'목적격 관계대명사',aliases:['object_relative_pronouns','object_relative_pronoun','objective_relative_pronoun','relative_pronoun_object','relative_pronoun','relative_pronoun_omission','who_whom_which_that','object_relative_that','whom','preposition_whom','what_vs_that','that_after_superlative','that_after_every','that_after_all','that_mixed_antecedent','that_mixed_antecedents']},
   {key:'although-concession',title:'접속사 although',aliases:['although_concession','concessive_conjunction','although_vs_but','although_not_but','concessive_clause','although_vs_despite','despite_vs_although','despite_gerund','in_spite_of','even_though']},
+  {key:'question-word-to-infinitive',title:'의문사 + to부정사',aliases:['question_word_to_infinitive','question_word_to','wh_to_infinitive','wh_to']},
+  {key:'so-that-result',title:'so … that 결과 구문',aliases:['so_that_result','so_adjective_that','so_adverb_that']},
   {key:'indirect-questions',title:'간접의문문',aliases:['indirect_questions']},
   {key:'countability',title:'셀 수 있는·없는 명사',aliases:['countability','countable_nouns','countable_uncountable','advice_uncountable']},
   {key:'sentence-patterns',title:'문장 형식과 어순',aliases:['word_order','sentence_roles','3형식','4형식','base_verb']},
@@ -47,6 +49,50 @@ const CATALOG=[
 ];
 
 const GUIDES={
+  'question-word-to-infinitive':{
+    title:'의문사 + to부정사',
+    summary:'무엇을 할지, 어떻게 할지, 언제 할지처럼 아직 정하지 않았거나 알아야 할 내용을 짧게 표현할 때 써요.',
+    formula:'의문사 + to + 동사원형',
+    sections:[
+      {title:'의문사에 따라 뜻이 달라져요',examples:[
+        ['what: 무엇을','I don’t know what to bring to the festival.','축제에 무엇을 가져가야 할지 모르겠어요.'],
+        ['how: 어떻게','Can you show me how to make it?','그걸 어떻게 만드는지 보여 줄 수 있나요?'],
+        ['when: 언제','We haven’t decided when to leave.','우리는 언제 출발할지 아직 정하지 않았어요.'],
+        ['where: 어디에','She told us where to meet.','그녀는 우리에게 어디에서 만날지 알려 줬어요.']
+      ]},
+      {title:'긴 의문절을 짧게 바꾸기',pattern:'what I should bring → what to bring',examples:[
+        ['같은 사람이 행동할 때','I don’t know what I should bring. → I don’t know what to bring.','두 문장 모두 가져가는 사람은 I(나)예요.']
+      ],note:'to 뒤에는 주어를 따로 쓰지 않아요. 누가 행동하는지 문맥에서 알 수 있을 때 이 형태를 써요.'},
+      {title:'시험에서 자주 틀리는 두 가지',table:[
+        ['to 뒤에는 동사원형','how to folding the paper (X) → how to fold the paper (O)'],
+        ['what과 how의 역할','what to make it (X) → what to make (O) / how to make it (O)']
+      ],note:'what은 ‘무엇을’이라는 목적어 역할을 하므로 여기서는 it을 겹쳐 쓰지 않아요. how는 ‘어떻게’라는 방법이므로, how to make it에서 it을 그대로 써요.'}
+    ],
+    exam:{prompt:'“나는 무엇을 가져가야 할지 모르겠어.”와 뜻이 같은 문장은?',choices:['① I don’t know what to bring.','② I don’t know what to bring it.','③ I don’t know what bring.','④ I don’t know what to bringing.'],answer:'① I don’t know what to bring.',explanation:'what이 bring의 목적어 역할을 하므로 it을 덧붙이지 않아요. to 뒤에는 동사원형 bring을 써요.'},
+    memory:[['형태','의문사 + to + 동사원형'],['what to make','무엇을 만들지'],['how to make it','그것을 어떻게 만들지']]
+  },
+  'so-that-result':{
+    title:'so … that 결과 구문',
+    summary:'어떤 상태나 행동의 정도가 커서 어떤 결과가 생겼는지 보여 주는 표현이에요. ‘너무 ~해서 …하다’로 이해하면 쉬워요.',
+    formula:'so + 형용사/부사 + that + 주어 + 동사',
+    sections:[
+      {title:'정도와 결과를 나눠 읽기',examples:[
+        ['형용사: quiet','The room was so quiet that I could hear the clock.','방이 너무 조용해서 시계 소리까지 들렸어요.'],
+        ['부사: fast','He spoke so fast that I couldn’t follow him.','그가 너무 빨리 말해서 무슨 말인지 따라가기 어려웠어요.']
+      ],note:'so 바로 뒤의 말은 정도를 나타내고, that 뒤에는 그 결과를 나타내는 문장이 와요.'},
+      {title:'결과절에는 주어와 동사가 있어요',table:[
+        ['옳은 문장','The box was so heavy that I couldn’t lift it.'],
+        ['결과절의 구조','that + I(주어) + couldn’t lift(동사) + it(목적어)'],
+        ['잘못된 문장','The box was so heavy that I couldn’t lift. (X, 이 문장에서는 it이 필요해요.)']
+      ]},
+      {title:'결과와 목적을 구별하기',examples:[
+        ['결과: 너무 ~해서','The music was so loud that we couldn’t talk.','음악이 너무 커서 우리는 대화할 수 없었어요.'],
+        ['목적: ~할 수 있도록','We turned down the music so that we could talk.','대화할 수 있도록 음악 소리를 줄였어요.']
+      ],note:'이 단원의 결과 구문에서는 so와 that 사이에 형용사나 부사가 와요. 목적을 나타내는 so that은 여기처럼 두 단어가 붙어 있어요.'}
+    ],
+    exam:{prompt:'“동생은 너무 피곤해서 바로 잠들었어요.”에 알맞은 문장은?',choices:['① My brother was very tired that he fell asleep right away.','② My brother was so tired that he fell asleep right away.','③ My brother was so tired that fell asleep right away.','④ My brother was tired so that he could fall asleep right away.'],answer:'② My brother was so tired that he fell asleep right away.',explanation:'so + 형용사 tired + that 뒤에 결과를 나타내는 he fell asleep right away가 와요.'},
+    memory:[['so 뒤','형용사 또는 부사'],['that 뒤','결과: 주어 + 동사'],['구별','so … that은 정도와 결과 / 목적의 so that은 ~할 수 있도록']]
+  },
   'to-infinitive':{
     title:'to부정사',summary:'to + 동사원형이 문장에서 명사처럼 쓰이거나 동사의 목적어가 되는 패턴을 익혀요.',formula:'to + 동사원형',
     sections:[
