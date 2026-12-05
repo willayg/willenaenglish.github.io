@@ -8,6 +8,15 @@ const matches=(t,group)=>group.some(p=>has(t,p));
 export function recoverKeywordIntent(raw,{specs=[],resolve,ready=()=>true,targets=[],clean=words}={}){
  const t=words(raw);
  if(!t||isNegated(raw)||/\b(?:didnt|did not|wasnt|isnt|arent|couldnt|wouldnt|no)\b/.test(t)||/\b(?:said|told|heard|quoted|means|meaning|how do you say|what does|what if|why did)\b/.test(t))return null;
+ // If the player gives two distinct instructions, execute the first available clause only.
+ // Do not split compound verbs such as "go and get", or combined colours/objects.
+ const split=t.match(/^(.+?) (?:and then|then|and) (?=(?:wake|wakes|open|opens|unlock|take|takes|get|gets|grab|collect|pick|fetch|give|gives|hand|pass|read|reads|eat|swallow|use|wear|put|punch|hit|hug|kiss|tickle|dance|sing|go|swim|move|fart|poop)\b)/);
+ if(split&&!/\b(?:go|come)$/.test(split[1])){
+  const first=resolve(split[1]);
+  if(first&&ready(first))return {decision:{...first,text:raw,contextual:'keyword intent',matchedIntent:'first-clause'},blocked:false};
+  const recovered=recoverKeywordIntent(split[1],{specs,resolve,ready,targets,clean});
+  if(recovered?.decision&&!recovered.blocked)return {...recovered,decision:{...recovered.decision,text:raw}};
+ }
  const input=clean(raw)||t,mentioned=targets.filter(p=>has(t,p));
  const found=[];
  for(const spec of specs){
