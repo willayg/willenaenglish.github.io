@@ -27,3 +27,14 @@
 .stage[data-scene="home"] .sleep #zzz{color:#fff2d8;text-shadow:0 2px 2px #39616e;right:-5%;top:-7%}
 .stage[data-scene="home"] #fx .bed-cover{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 .bed-cover svg{width:100%;height:100%;display:block}
+
+/* Storybook art direction: soft colored outlines, warm highlights, readable foreground silhouettes. */
+.stage{border:2px solid #7195a0;border-radius:21px;background:#365e72;box-shadow:0 13px 30px #071a2a66}
+#scene:after{background:radial-gradient(ellipse at 48% 40%,transparent 55%,#183b4a23 100%)}
+.npc svg{filter:drop-shadow(0 5px 3px #243e4b55)}.pig .art svg{filter:drop-shadow(0 4px 2px #1e414c44)}
+.object svg{filter:drop-shadow(0 4px 2px #2b48534d)}.object[data-id^="box-"]{isolation:isolate}.object[data-id^="box-"] svg{filter:drop-shadow(0 4px 2px #26465355)}
+.object:not([data-id="door"]):not([data-id^="box-"]) svg{overflow:visible}
+#location{background:#1b4053d9;color:#f7ebd1;border:1px solid #9ab8b24d;letter-spacing:.25px;font-weight:700}
+.narration{background:linear-gradient(135deg,#254754,#1c384b);border-color:#62818b}
+.narration p{color:#fff5df}.narration small{color:#c2d8d3}.bag .item{background:#274754;border-color:#62828a;color:#f9edcf}
+@media(max-width:500px){.stage{border-radius:15px}}
