@@ -52,3 +52,33 @@
 @keyframes ambientFishBob{0%,100%{transform:translateY(-1px)}50%{transform:translateY(3px)}}
 @keyframes ambientFishTail{from{transform:scaleX(.55)}to{transform:scaleX(1)}}
 @media(prefers-reduced-motion:reduce){.ambient-fish-motion,.ambient-fish-bob,.ambient-fish-tail{animation-play-state:paused}}
+
+/* Shared-style reactions use inner SVG transforms, preserving placement and puzzle hit areas. */
+.npc[class*="react-"] svg,.object[class*="react-"] svg{transform-origin:center;transform-box:fill-box}
+.react-shake svg,.react-block svg,.react-disgust svg{animation:reactionShake .18s alternate infinite}
+.react-hop svg,.react-rumble svg{animation:reactionHop .45s ease-in-out infinite}
+.react-blush svg{animation:reactionBlush .7s ease-in-out alternate infinite}
+.react-escape svg{animation:reactionEscape 1.25s ease-in-out infinite}
+.react-dance svg,.react-laugh svg{animation:reactionDance .35s ease-in-out alternate infinite}
+.react-spin svg{animation:reactionSpin 1.2s ease-in-out infinite}
+.react-vanish svg,.react-quiet svg{animation:reactionVanish 1.1s ease-in-out}
+.react-look svg,.react-follow svg,.react-pose svg{animation:reactionPose .55s alternate infinite}
+.react-sad svg,.react-sleep svg{animation:reactionDroop .65s alternate infinite}
+.reaction-symbol{font-size:clamp(18px,4vw,40px);color:#fff5b4;text-shadow:0 2px 4px #183d4b;z-index:4}
+@keyframes reactionShake{from{transform:rotate(-9deg) translateX(-4%)}to{transform:rotate(9deg) translateX(4%)}}
+@keyframes reactionHop{50%{transform:translateY(-18%) scale(1.05,.94)}}
+@keyframes reactionBlush{to{filter:saturate(2) hue-rotate(335deg);transform:scale(1.06)}}
+@keyframes reactionEscape{0%,100%{transform:translateX(0)}45%{transform:translateX(60%) rotate(14deg)}}
+@keyframes reactionDance{from{transform:rotate(-12deg) scale(1.05,.94)}to{transform:rotate(12deg) scale(.94,1.05)}}
+@keyframes reactionSpin{to{transform:rotate(360deg)}}
+@keyframes reactionVanish{40%,70%{opacity:.15;transform:scale(.4)}}
+@keyframes reactionPose{to{transform:rotate(-8deg) scale(1.1)}}
+@keyframes reactionDroop{to{transform:translateY(8%) scale(1.06,.92);opacity:.7}}
+.stage.camera-flash:after{content:"";position:absolute;inset:0;background:white;pointer-events:none;z-index:14;animation:reactionCamera .42s ease-out forwards}
+@keyframes reactionCamera{from{opacity:.85}to{opacity:0}}
+#toast{top:12%;bottom:auto;left:50%;max-width:82%;min-width:42%;display:grid;justify-items:center;gap:5px;background:linear-gradient(160deg,#fff5cd,#ebbf64);border:3px solid #fff1b2;color:#48384b;box-shadow:0 0 0 5px #bd895b55,0 9px 35px #16314c88;z-index:16;pointer-events:none;border-radius:18px;padding:12px 20px}
+#toast[hidden]{display:none}#toast small{font-size:clamp(9px,2vw,13px);letter-spacing:.13em;font-weight:900}#toast strong{font-size:clamp(15px,3vw,27px);line-height:1.1}.discovery-medal{font-size:clamp(26px,6vw,52px);line-height:1;color:#b67b27;text-shadow:0 2px #fff7d2}.discovery-pop{animation:discoveryPop 2.8s ease both}
+.discovery-spark{position:absolute;left:50%;top:27%;font-size:24px;z-index:17;pointer-events:none;color:hsl(var(--h) 90% 75%);text-shadow:0 0 8px #fff7c8;animation:discoveryBurst 1.2s ease-out forwards}
+@keyframes discoveryPop{0%{opacity:0;transform:translateX(-50%) scale(.45) rotate(-9deg)}14%{opacity:1;transform:translateX(-50%) scale(1.09) rotate(2deg)}24%,88%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-12px)}}
+@keyframes discoveryBurst{0%{opacity:1;transform:translate(0,0) scale(.5)}65%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),calc(var(--dy) + 20px)) scale(.2)}}
+@media(prefers-reduced-motion:reduce){.discovery-pop,.discovery-spark,.npc[class*="react-"] svg,.object[class*="react-"] svg{animation:none}.discovery-spark{display:none}}
