@@ -1,20 +1,20 @@
-import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=1';
-import {resolveAffirmation} from '../../shared/voice-games/language.js?v=1';
-import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=1';
+import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=2';
+import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
+import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=1';
-import {celebrate} from './engine/finale.js?v=20261205-shared1';
-import {characters} from './assets/characters.js?v=20261205-shared1';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-shared1';
-import {objectArt} from './assets/objects.js?v=20261205-shared1';
-import {mission} from './missions/01.js?v=20261205-shared1';
-import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-shared1';
-import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-shared1';
+import {celebrate} from './engine/finale.js?v=20261205-shared2';
+import {characters} from './assets/characters.js?v=20261205-shared2';
+import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-shared2';
+import {objectArt} from './assets/objects.js?v=20261205-shared2';
+import {mission} from './missions/01.js?v=20261205-shared2';
+import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-shared2';
+import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-shared2';
 import {createVoice} from '../../shared/voice-games/voice.js?v=1';
-import {manifest} from './assets/audio/manifest.js?v=20261205-shared1';
+import {manifest} from './assets/audio/manifest.js?v=20261205-shared2';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets};
 let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
 let s=load(mission,storage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,heardTimer=0,voiceState=null,pendingOffer=null;
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'shared1',context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'shared2',context:()=>({stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete}),onChange:v=>{$('transcriptToggle').textContent=v.enabled?'Stop transcript':'Start transcript';$('recordBadge').textContent=v.enabled?'● Transcript on':'Transcript off';$('recordBadge').classList.toggle('recording',v.enabled);$('transcriptToggle').setAttribute('aria-pressed',String(v.enabled));$('transcriptCount').textContent=(v.enabled?'Recording recognized speech · ':'Not recording · ')+v.count+' entries';$('transcriptPreview').textContent=v.last?v.last.type+' · '+(v.last.alternatives?.[0]?.text||v.last.text||v.last.action||v.last.reason||''):'';}});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -69,7 +69,7 @@ function ready(d){
 }
 function interpret(alternatives){
  const d=chooseSpeech(alternatives,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});
- if(d.decision||d.reason!=='unrecognized')return d.decision?.contextual?{...d,method:'context-intent'}:d;
+ if(d.decision||d.reason!=='unrecognized')return d.method!=='context-correction'&&d.decision?.contextual?{...d,method:'context-intent'}:d;
  const text=alternatives[0]?.text||'',q=clean(text);
  // Short, clearly addressed questions or attempted commands deserve an occasional contextual reply.
  // Ordinary background conversation remains silent; never guess a story action from this fallback.
@@ -90,6 +90,11 @@ function resolveCore(raw){const t=clean(raw);if(!t)return null;let text=raw;if(/
  const q=clean(text);
  const literal=String(text).toLowerCase().replace(/['’]/g,'').replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
  const stage=mission.stages[s.stage];
+ // A vague reference can only select a single currently visible uncollected pickup.
+ if(/^(?:get|take|grab|pick up|collect|fetch) (?:stuff|thing|things|item|it|one)$/.test(q)){
+ const candidates=stage.objects.filter(o=>visible(o)&&!o.id.startsWith('box-')&&!s.inventory.includes(o.id)&&o.id!==s.eaten&&!s.delivered.includes(o.id)).map(o=>findRule(mission,s,'take '+o.id)).filter(r=>r?.give?.length&&ready({rule:r}));
+ if(candidates.length===1)return {rule:candidates[0],text,contextual:'unique visible pickup'};
+ }
  const affirmative=resolveAffirmation(text,pendingOffer,{stage:s.stage,findRule:id=>stage.rules.find(r=>r.id===id),ready});if(affirmative)return affirmative;
  if(/^(thank you(?: very much)?|thanks(?: a lot)?|thankyou)$/.test(q))return {cmd:'thanks',text};
  if(/^(?:pig|pick|big)\s*fish$/.test(literal))return {cmd:'attention',text};
