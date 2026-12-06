@@ -2,10 +2,41 @@ import {createIllustratedAssets,animationFPS,crabFrameCount} from './illustrated
 import {selectPigAnimation} from './retro-bedroom.js?v=20261206-bedroom1';
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function ctx(c){const g=c.getContext('2d');if(!g)throw Error('Canvas unavailable');g.imageSmoothingEnabled=true;return g;}
-export function installIllustratedBedroom(){
+
+// The production painting is stored in the repository. Extract only the moving
+// pieces; retain its full-resolution brushwork, including the bed's front lip.
+export function separatePainting(img){
+ const W=1648,H=928,w=1600,h=900;
+ const room=makeCanvas(w,h),cover=makeCanvas(w,h),door=makeCanvas(410,410);
+ const rg=ctx(room),cg=ctx(cover),dg=ctx(door);
+ const panel={x:1343,y:425,rx:200,ry:204};
+ // Clip and crop the exact painted door. The doorway behind it is a dark
+ // recessed aperture; the frame and step remain part of the base painting.
+ dg.save();dg.scale(410/(panel.rx*2),410/(panel.ry*2));dg.translate(-panel.x+panel.rx,-panel.y+panel.ry);
+ dg.beginPath();dg.ellipse(panel.x,panel.y,panel.rx,panel.ry,0,0,Math.PI*2);dg.clip();dg.drawImage(img,0,0,W,H);dg.restore();
+ rg.save();rg.scale(w/W,h/H);rg.drawImage(img,0,0,W,H);rg.beginPath();rg.ellipse(panel.x,panel.y,panel.rx,panel.ry,0,0,Math.PI*2);rg.clip();
+ const depth=rg.createRadialGradient(panel.x-35,panel.y-55,30,panel.x,panel.y,220);
+ depth.addColorStop(0,'#245b78');depth.addColorStop(.7,'#193b5d');depth.addColorStop(1,'#11243b');
+ rg.fillStyle=depth;rg.fillRect(panel.x-panel.rx,panel.y-panel.ry,panel.rx*2,panel.ry*2);rg.restore();
+ // Mask just the blanket and shell front, never the pillow or shell headboard.
+ // The original painting is sampled at its exact location, so no seams appear.
+ cg.save();cg.scale(w/W,h/H);
+ cg.beginPath();cg.moveTo(60,648);cg.bezierCurveTo(92,606,151,577,228,568);
+ cg.bezierCurveTo(332,557,483,557,558,582);cg.bezierCurveTo(616,603,644,640,661,676);
+ cg.lineTo(659,797);cg.lineTo(58,797);cg.closePath();cg.clip();cg.drawImage(img,0,0,W,H);cg.restore();
+ return {room,cover,door};
+}
+async function loadPainting(){
+ const {painting}=await import('./bedroom-painted-image.js?v=20261206-painted1');
+ const img=new Image();img.src=painting;await img.decode();return separatePainting(img);
+}
+
+export async function installIllustratedBedroom(){
  const stage=document.getElementById('stage'),pig=document.getElementById('pig');
  if(!stage||!pig)return;
  const {images,getPigSheet}=createIllustratedAssets();
+ const classic=new URLSearchParams(location.search).get('room')==='classic';
+ let painted=false;if(!classic){try{Object.assign(images,await loadPainting());painted=true;}catch(error){console.error('Painted room unavailable',error);document.getElementById('retroNotice').textContent='Painted artwork unavailable · using classic illustration';}}
  const slots=new Map();let scheduled=false,active=false,moveUntil=0,lastPosition='',lastMood='',moodStart=0,lastPigFrame=-1,lastCrabFrame=-1,lastRoomAt=-Infinity,animationHandle=0,stopped=false;
  function remove(slot){slot.svg.classList.remove('bedroom-illustrated-source');slot.canvas.remove();slots.delete(slot.svg);}
  function reset(){for(const slot of [...slots.values()])remove(slot);lastPigFrame=-1;lastCrabFrame=-1;}
@@ -20,14 +51,14 @@ export function installIllustratedBedroom(){
  }
  function scan(){
   scheduled=false;const home=stage.dataset.scene==='home';
-  if(!home){if(active){reset();active=false;document.body.classList.remove('bedroom-smooth');}return;}
-  if(!active){active=true;document.body.classList.add('bedroom-smooth');lastPigFrame=-1;lastCrabFrame=-1;}
+  if(!home){if(active){reset();active=false;document.body.classList.remove('bedroom-smooth','bedroom-painted');}return;}
+  if(!active){active=true;document.body.classList.add('bedroom-smooth');if(painted)document.body.classList.add('bedroom-painted');lastPigFrame=-1;lastCrabFrame=-1;}
   for(const slot of [...slots.values()])if(!slot.svg.isConnected)remove(slot);
   const q=s=>document.querySelector(s);
   mount(q('#scene > svg'),'room',1600,900);
   if(mount(q('#art > svg'),'pig',400,400))lastPigFrame=-1;
   if(mount(q('#cast .npc[data-id="messenger"] > svg'),'crab',400,400))lastCrabFrame=-1;
-  mount(q('#props .object[data-id="door"] > svg'),'door',360,360);
+  mount(q('#props .object[data-id="door"] > svg'),'door',painted?410:360,painted?410:360);
   mount(q('#props .object[data-id="letter"] > svg'),'letter',160,160);
   mount(q('#fx .bed-cover > svg'),'cover',1600,900);
   for(const item of document.querySelectorAll('#bag .item'))if(item.textContent.trim()==='letter')mount(item.querySelector('svg'),'letter',160,160);
@@ -39,6 +70,7 @@ export function installIllustratedBedroom(){
  obs.observe(stage,{childList:true,subtree:true,attributes:true,attributeFilter:['data-scene']});
  const bag=document.getElementById('bag');if(bag)obs.observe(bag,{childList:true,subtree:true});
  function animateRoom(g,t){
+  if(painted){g.drawImage(images.room,156,56,424,270,156,56,424,270);g.save();g.scale(1600/1648,900/928);g.beginPath();g.ellipse(378,220,207,175,0,0,Math.PI*2);g.clip();g.beginPath();g.rect(156,58,445,248);g.clip();const x=600-(t/22)%455;for(let i=0;i<3;i++){const px=x+i*41,py=144+i%2*32+Math.sin(t/850+i)*4;g.globalAlpha=.44;g.fillStyle='#21768f';g.beginPath();g.ellipse(px,py,12,6,0,0,Math.PI*2);g.fill();g.beginPath();g.moveTo(px+9,py);g.lineTo(px+20,py-7);g.lineTo(px+20,py+7);g.closePath();g.fill();}g.restore();return;}
   // Only repaint the moving porthole, rather than copying the full HD room every frame.
   g.drawImage(images.room,198,64,336,336,198,64,336,336);
   g.save();g.scale(2,2);g.beginPath();g.arc(183,115,81,0,Math.PI*2);g.clip();
@@ -70,7 +102,7 @@ export function installIllustratedBedroom(){
  }
  function loop(){if(stopped)return;tick();animationHandle=requestAnimationFrame(loop);}
  scan();loop();
- const stop=()=>{stopped=true;cancelAnimationFrame(animationHandle);obs.disconnect();reset();document.body.classList.remove('bedroom-smooth');};
+ const stop=()=>{stopped=true;cancelAnimationFrame(animationHandle);obs.disconnect();reset();document.body.classList.remove('bedroom-smooth','bedroom-painted');};
  window.addEventListener('pagehide',e=>{if(!e.persisted)stop();},{once:true});
  return {scan,stop};
 }
