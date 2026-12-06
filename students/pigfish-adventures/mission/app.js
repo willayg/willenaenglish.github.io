@@ -28,7 +28,7 @@ import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPo
 import {languageMedals,storyMedals,doorLanguage,createCollection,storyAwardFor,catalog} from './v2/achievements.js?v=1';
 import {parsePickupGroup,pickupPlan} from './v2/pickup-group.js?v=1';
 import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=1';
-import {createRunScope,readRun} from './v2/run-scope.js?v=1';
+import {createRunScope,readRun} from './v2/run-scope.js?v=2';
 const gameV2=document.body.dataset.gameVersion==='2';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
@@ -79,7 +79,7 @@ function newRunRecording(){
  if(!gameV2)return;
  const enabled=transcript.enabled,authorized=cloud.active&&validCode(testCode)&&!/invalid test code/i.test(cloudStatus.message);
  if(enabled)transcript.add('run-ended');
- cloud.stop();void cloud.flush();runs.newRun();cloudStatus={active:false,pending:0,message:''};installRunRecorder();
+ cloud.stop();void cloud.flush();runs.newRun();s=fresh(mission);cloudStatus={active:false,pending:0,message:''};installRunRecorder();
  if(authorized)cloud.start(testCode);
  if(enabled)transcript.toggle();
  $('recoveryRun').value='current';updateLoggingUI();
@@ -249,7 +249,7 @@ function recognitionFeedback(info){
  lastHeard=raw.trim();showSpeech(lastHeard);if(gameV2&&!info.action&&!voiceState?.speaking)commandFeedback('Not understood. Try: '+nextCommand(s)+'.');
 }
 function canInterruptNarration(){return gameV2&&!finaleRunning&&!s.complete&&!s.flags[4]?.royalGuardCaught&&!pendingInterruption&&!$('stage').querySelector('.royal-guards')&&!$('achievementBook').open;}
-function interpretInterruption(alternatives){for(let i=0;i<alternatives.length;i++){const text=alternatives[i].text,d=resolve(text);if(d&&ready(d)&&!['assist','look','clarify','dialogue'].includes(d.cmd)&&!['embedded command','keyword intent'].includes(d.contextual))return {text,decision:d,method:'spoken-interruption',index:i};}return {method:'ignored',reason:'not a clear interruption'};}
+function interpretInterruption(alternatives){for(let i=0;i<alternatives.length;i++){const text=alternatives[i].text,d=resolve(text);if(d&&ready(d)&&!['assist','look','clarify','dialogue','commandHelp'].includes(d.cmd)&&!['embedded command','keyword intent'].includes(d.contextual))return {text,decision:d,method:'spoken-interruption',index:i};}return {method:'ignored',reason:'not a clear interruption'};}
 function drainInterruption(){clearTimeout(interruptTimer);if(!pendingInterruption)return;if(pendingInterruption.generation!==generation){pendingInterruption=null;return;}if(busy||activePlays||voiceState?.busy||voiceState?.speaking)return;interruptTimer=setTimeout(()=>{const p=pendingInterruption;if(!p||p.generation!==generation||busy||activePlays||voiceState?.busy||voiceState?.speaking)return;pendingInterruption=null;const d=resolve(p.text);if(d&&ready(d))void play(p.text,{...p.meta,decision:d});else transcript.add('interruption-discarded',{text:p.text,reason:'scene or prerequisites changed'});},0);}
 function queueInterruption(meta){if(!canInterruptNarration())return false;pendingInterruption={text:meta.text,meta,generation};transcript.add('narration-interrupted',{text:meta.text,speaker,line,source:'speech'});return true;}
 function voiceTurn(v){
@@ -386,7 +386,7 @@ function resetAdventureV2(retryPalace=false){
  generation++;const g=generation;stopMove();voice.stop();voice.cancel();voice.setBusy(true);busy=true;
  closeInspection();lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');
  if(retryPalace){s.flags[4].royalGuardCaught=false;s.flags[4].royalRetryVoice=false;s.flags[4].kingAngry=false;s.last=null;transcript.add('palace-retry');}
- else{newRunRecording();s=fresh(mission);transcript.add('mission-restart',{source:'game-over'});}
+ else{newRunRecording();transcript.add('mission-restart',{source:'game-over'});}
  selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;
  $('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark,.royal-guards').forEach(e=>e.remove());
  clearTimeout(toastTimer);$('toast').hidden=true;medalQueue=[];medalShowing=false;medalGeneration=g;
@@ -501,7 +501,7 @@ if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection
   // Starting a new adventure may replace V2 progress, never original progress.
   if(!resume&&hasProgress()&&!confirm('Start a new adventure? Your current V2 progress will be replaced.'))return;
   setMenuLogging();
-  if(!resume){newRunRecording();closeInspection();generation++;stopMove();voice.cancel();busy=false;voice.setBusy(false);s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();}
+  if(!resume){closeInspection();generation++;stopMove();voice.cancel();busy=false;voice.setBusy(false);newRunRecording();selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();}
   menu.hidden=true;shell.hidden=false;document.body.classList.remove('menu-open');$('stage').dataset.fullColor=String($('testFullColor').checked);
   line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;speaker='narrator';$('line').textContent=line;$('speaker').textContent='NARRATOR';
   voiceStarted=false;
@@ -603,7 +603,7 @@ if(gameV2){
  $('recoveryPanel').addEventListener('toggle',()=>{if($('recoveryPanel').open)showRecovery();});
  $('recoveryRun').onchange=()=>{$('recoveryStatus').textContent='';$('recoveryText').hidden=true;showRecovery();};
  const feedback=$('feedbackDialog');$('leaveFeedback').onclick=()=>{$('feedbackStatus').textContent='';feedback.showModal();$('feedbackInput').focus();};$('feedbackClose').onclick=()=>feedback.close();
- $('feedbackForm').onsubmit=e=>{e.preventDefault();const text=$('feedbackInput').value.trim();if(!text)return;const saved=transcript.addExplicit('playtest-feedback',{text,source:'feedback-form'});$('feedbackStatus').textContent=saved&&transcript.lastSaveOk?'Saved to this adventure’s transcript.':'Could not save locally. Please copy your feedback before closing.';if(saved&&transcript.lastSaveOk){$('feedbackInput').value='';showRecovery();}};
+ $('feedbackForm').onsubmit=e=>{e.preventDefault();const text=$('feedbackInput').value.trim();if(!text)return;const saved=transcript.addExplicit('playtest-feedback',{text,source:'feedback-form'});$('feedbackStatus').textContent=saved&&transcript.lastSaveOk?'Saved to this adventure’s transcript.':'Could not save locally. Please copy your feedback before closing.';if(saved&&transcript.lastSaveOk){$('feedbackInput').value='';$('recoveryRun').value='current';showRecovery();}};
  // Retry already-authorized pending queues for archived runs, without mixing them into the current run.
- if(validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id)continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
+ if(validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id||!runs.canRetry(run.id))continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
 }
