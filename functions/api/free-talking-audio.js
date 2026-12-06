@@ -1,3 +1,5 @@
+import {NARRATOR_LINES,NARRATOR_VOICE,NARRATOR_MODEL} from '../../cloudflare-workers/get-audio-urls/src/pigfish-narrator-lines.js';
+const PIGFISH_NARRATOR_LINES=new Set(NARRATOR_LINES);
 // Free Talking Genius: authenticated question audio, cached in Willena's existing R2 audio store.
 // Question text comes from the published Content Database, never from browser-supplied text.
 import {generateQuestionWav} from '../_lib/free-talking-realtime-wav.js';
@@ -187,8 +189,36 @@ async function probeAudioStorage(request){
  return {success:result.stored===true,storage_ready:result.stored===true,
   storage_path:'shared_worker',code:result.code||'R2_READY'};
 }
+// Deployment-only Pigfish narration: reuse the existing provider and R2 transport.
+async function pigfishNarration(request,env,body){
+ if(!PIGFISH_NARRATOR_LINES.has(body.line))return json(400,{success:false,code:'UNKNOWN_NARRATION'});
+ let phase='r2_lookup';
+ try{
+  const existing=await audioStore(request,{action:'pigfish_lookup',line:body.line});
+  if(existing.stored===true)return json(200,{success:true,stored:true,existing:true,key:existing.key});
+  phase='elevenlabs';
+  if(!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY))return json(503,{success:false,code:'ELEVENLABS_NOT_CONFIGURED'});
+  const audio=await elevenAudio({env,text:body.line,voiceId:NARRATOR_VOICE,modelId:NARRATOR_MODEL});
+  phase='r2_put';
+  const saved=await audioStore(request,{action:'bridge_put',line:body.line,audio:base64(audio)});
+  if(saved.stored!==true)throw Error('R2_WRITE_UNVERIFIED');
+  return json(200,{success:true,stored:true,existing:!!saved.existing,key:saved.key});
+ }catch(error){
+  const reason=String(error?.message||error).slice(0,140);
+  console.warn('[Pigfish narrator]',phase,reason);
+  return json(503,{success:false,code:'PIGFISH_'+phase.toUpperCase(),detail:reason});
+ }
+}
 export async function onRequestPost({request,env,context}){
  try{
+  if(/^Bearer [a-f0-9]{64}$/.test(request.headers.get('Authorization')||'')){
+   if(Number(request.headers.get('content-length')||0)>4096)return json(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+   const raw=await request.text();
+   if(raw.length>4096)return json(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+   const payload=JSON.parse(raw);
+   if(payload?.action==='pigfish_narrator')return pigfishNarration(request,env,payload);
+   return json(400,{success:false,code:'UNKNOWN_BRIDGE_ACTION'});
+  }
   const userId=await verifyStudent(request);
   if(!userId)return json(401,{success:false,error:'학생 로그인을 확인해 주세요.'});
   const body=await request.json().catch(()=>null);
@@ -345,5 +375,5 @@ export async function onRequestPost({request,env,context}){
   return json(503,{success:false,error:'Question audio unavailable'});}
 }
 export async function onRequestGet({env}){
- return json(200,{success:true,service:'free-talking-question-audio',configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
+ return json(200,{success:true,service:'free-talking-question-audio',pigfish_narrator_bridge:3,configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
 }
