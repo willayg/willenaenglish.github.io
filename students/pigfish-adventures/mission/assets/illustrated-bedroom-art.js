@@ -23,29 +23,29 @@ function weed(g,x,y,h,color,phase=0){
 }
 function coral(g,x,y,s,col){g.save();g.translate(x,y);g.scale(s,s);paint(g,'M0 0 Q-5 -25 -1 -54 M-1 -18 Q-24 -16 -26 -42 M-1 -30 Q25 -26 25 -48 M-25 -31 L-37 -42 M25 -35 L37 -43',null,col,11);g.restore()}
 function bubble(g,x,y,r,alpha=.52){g.save();g.globalAlpha=alpha;ellipse(g,x,y,r,r,null,'#a7e4e6',1.5);paint(g,'M'+(x-r*.58)+' '+(y-r*.4)+' q2 -3 4 -3',null,'#f3f7dd',1.6);g.restore()}
-function room(g){
- g.fillStyle=linear(g,0,0,0,450,[[0,'#16486c'],[.65,'#397f94'],[1,'#639ca4']]);g.fillRect(0,0,800,450);
+function room(g,flat=false){
+ g.fillStyle=flat?'#397f91':linear(g,0,0,0,450,[[0,'#16486c'],[.65,'#397f94'],[1,'#639ca4']]);g.fillRect(0,0,800,450);
  // Layered curved shell architecture, warm coral trim and cool underwater tones.
  paint(g,'M0 0H800V65 C718 22 677 51 624 65 C552 23 502 16 448 48 C361 2 286 41 230 61 C145 14 68 30 0 88Z','#315877');
  paint(g,'M0 0H800V27 C708 -3 657 15 620 31 C544 -8 500 -12 449 16 C366 -21 284 11 231 30 C148 -8 60 6 0 49Z','#4d7d92');
- paint(g,'M0 345 C121 321 250 350 392 341 S652 326 800 339 V450H0Z',linear(g,0,335,0,450,[[0,'#9bbfc0'],[1,'#5b8ca1']]));
+ paint(g,'M0 345 C121 321 250 350 392 341 S652 326 800 339 V450H0Z',flat?'#91b9b5':linear(g,0,335,0,450,[[0,'#9bbfc0'],[1,'#5b8ca1']]));
  paint(g,'M0 397 C155 365 277 402 401 391 S650 378 800 389V450H0Z','#6e9da9');
  paint(g,'M0 435 Q167 406 340 433 T800 425V450H0Z','#54839a');
  // Quiet speckled light, no harsh outlines in the environment.
  let seed=291;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- for(let i=0;i<300;i++){const x=rand()*800,y=rand()*450;g.globalAlpha=.06+rand()*.12;ellipse(g,x,y,1+rand()*2,1+rand(),i%2?'#cce8d7':'#193c66')}g.globalAlpha=1;
+ for(let i=0;!flat&&i<300;i++){const x=rand()*800,y=rand()*450;g.globalAlpha=.06+rand()*.12;ellipse(g,x,y,1+rand()*2,1+rand(),i%2?'#cce8d7':'#193c66')}g.globalAlpha=1;
  // Deep round window. Moving fish will be a separate canvas layer.
  ellipse(g,183,116,104,104,'#284c70');ellipse(g,183,115,100,100,'#b29ec2');ellipse(g,183,115,93,93,'#e4c6cc');ellipse(g,183,115,87,87,'#2c7299');
  g.save();g.beginPath();g.arc(183,115,84,0,TAU);g.clip();
- g.fillStyle=linear(g,0,35,0,200,[[0,'#56bfd4'],[.6,'#288eae'],[1,'#195c8b']]);g.fillRect(96,28,174,174);
+ g.fillStyle=flat?'#389fb9':linear(g,0,35,0,200,[[0,'#56bfd4'],[.6,'#288eae'],[1,'#195c8b']]);g.fillRect(96,28,174,174);
  paint(g,'M92 151Q123 117 157 139T225 143T276 128V204H92Z','#358ca6');
  paint(g,'M91 170Q131 143 163 167T224 156T276 158V206H91Z','#226d91');
- for(const [x,y,h,c] of [[121,202,64,'#277c8b'],[145,205,91,'#2c8290'],[226,204,70,'#2c8290'],[250,204,90,'#327e89']])weed(g,x,y,h,c);
+ if(!flat)for(const [x,y,h,c] of [[121,202,64,'#277c8b'],[145,205,91,'#2c8290'],[226,204,70,'#2c8290'],[250,204,90,'#327e89']])weed(g,x,y,h,c);
  paint(g,'M110 102Q115 58 150 43',null,'#c2e9e7',5);g.restore();
  for(let i=0;i<8;i++){let a=i*TAU/8;ellipse(g,183+Math.cos(a)*96,115+Math.sin(a)*96,3.2,3.2,'#f6dfce')}
  // Large shell bed, correctly positioned underneath the original sleeping mascot.
  ellipse(g,197,350,146,19,'#4d748e');
- shell(g,197,261,1.72,linear(g,70,155,310,330,[[0,'#f5d2c2'],[1,'#d2a1b9']]),'#b48aa8');
+ shell(g,197,261,1.72,flat?'#edc1be':linear(g,70,155,310,330,[[0,'#f5d2c2'],[1,'#d2a1b9']]),'#b48aa8');
  ellipse(g,197,299,137,39,'#ebc6b5','#b389a1',3);
  ellipse(g,197,286,128,30,'#fff0d6');
  ellipse(g,149,280,43,17,'#fdf0ed','#c4a8c4',2);
@@ -57,14 +57,16 @@ function room(g){
  ellipse(g,366,356,45,9,'#588296');
  paint(g,'M334 340Q348 319 347 302H385Q384 323 400 340Q367 355 334 340Z','#b6a4c9','#8490ad',3);
  ellipse(g,367,306,43,13,'#edc7bc','#af97b2',3);
- shell(g,367,291,.55,'#f5ce9e','#c89991');g.fillStyle=radial(g,367,266,45,[[0,'#ffe9ae66'],[1,'#ffe9ae00']]);g.fillRect(318,218,98,96);
+ shell(g,367,291,.55,'#f5ce9e','#c89991');if(!flat){g.fillStyle=radial(g,367,266,45,[[0,'#ffe9ae66'],[1,'#ffe9ae00']]);g.fillRect(318,218,98,96);}
  ellipse(g,367,266,17,17,'#fff0c0','#d9b98f',2);ellipse(g,361,260,6,5,'#fffbe7');
- // Hanging jellyfish light.
+ // Hanging jellyfish light (legacy illustration only).
+ if(!flat){
  paint(g,'M385 0V34',null,'#254564',4);
  g.fillStyle=radial(g,385,67,74,[[0,'#ffedb52e'],[1,'#ffedb500']]);g.fillRect(310,0,150,142);
  paint(g,'M344 71Q344 34 385 33Q425 34 426 71Q414 81 405 71Q395 84 385 73Q374 84 364 71Q353 82 344 71Z','#edc28e','#c39898',3);
  paint(g,'M352 64Q362 41 375 39 M392 39Q408 46 417 64',null,'#ffe5b4',3);
  for(let i=0;i<5;i++){const x=354+i*15,y=94+Math.sin(i*Math.PI/4)*9;paint(g,'M'+x+' 76Q'+(x+4)+' 87 '+x+' '+y,null,'#e6c396',2);ellipse(g,x,y,4,4,'#fff1b5')}
+ }
  // Niche shelves with curved outline.
  paint(g,'M412 269V139Q412 91 462 89Q516 87 524 136V269Z','#285773','#8197b5',7);
  paint(g,'M420 266V143Q420 98 463 97Q508 96 516 142V266Z','#1d496e');
@@ -78,9 +80,9 @@ function room(g){
  ellipse(g,636,318,95,11,'#94a9b0');ellipse(g,636,315,93,9,'#e0c3be');
  ellipse(g,509,391,99,23,'#a780a9');ellipse(g,509,388,94,22,'#d9acbf');ellipse(g,509,388,78,16,null,'#f0cfcc',4);ellipse(g,509,388,57,10,null,'#bc90ac',3);
  // Organic foreground framing, shells and coral.
- for(const [x,y,h,c] of [[15,418,110,'#458d87'],[33,423,78,'#78b6a0'],[780,433,139,'#448b85'],[757,429,89,'#70a99a']])weed(g,x,y,h,c);
+ if(!flat)for(const [x,y,h,c] of [[15,418,110,'#458d87'],[33,423,78,'#78b6a0'],[780,433,139,'#448b85'],[757,429,89,'#70a99a']])weed(g,x,y,h,c);
  coral(g,51,430,.9,'#dc99b0');coral(g,751,419,1.1,'#d194ae');shell(g,285,426,.25,'#efc6b8','#b995ae');
- for(const [x,y,r] of [[42,112,5],[54,83,3],[746,63,6],[730,91,3],[296,174,4],[309,155,2.8]])bubble(g,x,y,r);
+ if(!flat)for(const [x,y,r] of [[42,112,5],[54,83,3],[746,63,6],[730,91,3],[296,174,4],[309,155,2.8]])bubble(g,x,y,r);
 }
 function cover(g){
  paint(g,'M75 309Q194 351 322 309Q316 371 197 372Q88 369 75 309Z','#d9a9bc','#b2809c',3);
@@ -140,9 +142,9 @@ function letter(g){round(g,7,26,146,108,10,'#fff0cd','#594a57',5);paint(g,'M9 29
 export const frameCounts={idle:42,swim:20,sleep:40,talk:16,wink:6,shocked:8,sad:8,angry:8,munch:16};
 export const animationFPS=24;
 export const crabFrameCount=24;
-export function createIllustratedAssets(){
+export function createIllustratedAssets({flat=false}={}){
  const roomCanvas=canvas(1600,900),coverCanvas=canvas(1600,900);
- for(const [c,fn] of [[roomCanvas,room],[coverCanvas,cover]]){const g=c.getContext('2d');g.scale(2,2);fn(g)}
+ for(const [c,fn] of [[roomCanvas,room],[coverCanvas,cover]]){const g=c.getContext('2d');g.scale(2,2);fn(g,flat)}
  // Build only the current animation's sheet, not a huge atlas of every possible mood.
  const size=400,cols=8,sheets=new Map();
  function getPigSheet(name){
@@ -158,4 +160,78 @@ export function createIllustratedAssets(){
  const crabSheet=canvas(3200,1200),cg=crabSheet.getContext('2d');for(let i=0;i<crabFrameCount;i++){cg.save();cg.translate(i%8*400,Math.floor(i/8)*400);crab(cg,i,crabFrameCount);cg.restore()}
  const dc=canvas(360,360),lc=canvas(160,160);door(dc.getContext('2d'));letter(lc.getContext('2d'));
  return {images:{room:roomCanvas,cover:coverCanvas,crab:crabSheet,door:dc,letter:lc},getPigSheet};
+}
+
+// Low-resolution transparent motion layer. All coordinates use the original
+// 800 x 450 composition; furniture, door and Pigfish retain their own depth.
+function swayWeed(g,x,y,h,color,t,phase){
+ g.save();g.translate(x,y);g.scale(h/100,h/100);
+ const s=Math.sin(t*.8+phase)*12,b=Math.sin(t*.8+phase+.6)*7;
+ paint(g,`M0 0 C${-14+b} -24 ${8+b} -38 ${-1+s*.6} -54 C${-15+s} -76 ${-7+s} -89 ${6+s} -100 C${1+s} -78 ${23+s*.8} -70 ${16+s*.6} -48 C${7+b} -27 ${21+b} -10 0 0Z`,color);
+ g.restore();
+}
+function driftingFish(g,x,y,size,dir,color,t,phase){
+ g.save();g.translate(x,y);g.scale(size*dir,size);
+ const tail=5+3*Math.sin(t*12+phase);
+ paint(g,`M-6 0 L-17 ${-tail} Q-14 0 -17 ${tail} Z`,color);
+ ellipse(g,0,0,10,5,color);
+ ellipse(g,5,-1,1,1,'#ccece1');
+ g.restore();
+}
+function lightBeam(g,x,y,endX,endY,width,alpha){
+ const grad=g.createLinearGradient(x,y,endX,endY);
+ grad.addColorStop(0,`rgba(214,255,227,${alpha})`);
+ grad.addColorStop(.65,`rgba(214,255,227,${alpha*.48})`);
+ grad.addColorStop(1,'rgba(214,255,227,0)');
+ g.fillStyle=grad;g.beginPath();g.moveTo(x-5,y);g.lineTo(x+5,y);g.lineTo(endX+width,endY);g.lineTo(endX-width,endY);g.closePath();g.fill();
+}
+export function drawFlatAmbient(g,ms){
+ const t=ms/1000;
+ g.clearRect(0,0,800,450);
+ // Moving underwater view, fully clipped inside the glass.
+ g.save();g.beginPath();g.arc(183,115,82,0,TAU);g.clip();
+ for(let i=0;i<4;i++){
+  const x=110+i*38,drift=Math.sin(t*.38+i*1.1)*18;
+  lightBeam(g,x,27,x+28+drift,205,12+i*3,.16+.04*Math.sin(t*.6+i));
+ }
+ for(const [x,y,h,c,p] of [[121,202,64,'#277c8b',.3],[145,205,91,'#2c8290',1.7],[226,204,70,'#2c8290',3.2],[250,204,90,'#327e89',4.7]])swayWeed(g,x,y,h,c,t,p);
+ const fish=[[17,73,.75,1,'#225e85',.1],[12,113,1,-1,'#235c80',3.2],[20,92,.62,1,'#397c98',2.7],[9,150,.56,-1,'#296d8b',1.5],[14,136,.72,1,'#246b8b',4.1]];
+ fish.forEach(([speed,y,size,dir,c,phase],i)=>{
+  const f=(t*speed+i*61)%210,x=dir===1?78+f:288-f;
+  driftingFish(g,x,y+Math.sin(t*1.1+phase)*4,size,dir,c,t,phase);
+ });
+ for(let i=0;i<9;i++){
+  const p=((t*(.085+i%3*.018)+i*.147)%1),x=111+(i*47)%143+Math.sin(t*1.2+i)*5,y=205-p*185;
+  bubble(g,x,y,1.7+i%3*.9,.66*Math.min(1,p*7,(1-p)*7));
+ }
+ g.restore();
+ // Floor-only caustics, with holes for furniture and the rug.
+ g.save();g.beginPath();
+ g.moveTo(0,345);g.bezierCurveTo(121,321,250,350,392,341);g.bezierCurveTo(534,332,660,326,800,339);g.lineTo(800,450);g.lineTo(0,450);g.closePath();
+ g.moveTo(55,300);g.lineTo(340,300);g.lineTo(340,360);g.lineTo(291,380);g.lineTo(89,380);g.lineTo(55,350);g.closePath();
+ g.moveTo(320,318);g.lineTo(412,318);g.lineTo(412,369);g.lineTo(320,369);g.closePath();
+ g.moveTo(405,388);g.ellipse(509,388,104,27,0,0,TAU);g.closePath();
+ g.clip('evenodd');
+ for(let i=0;i<3;i++){
+  const d=Math.sin(t*.37+i*.9)*33;
+  lightBeam(g,140+i*32,163,310+i*146+d,480,34+i*15,.27+.045*Math.sin(t*.48+i));
+ }
+ // A warped mesh of softly moving, connected light cells rather than
+ // static streaks. Perspective increases the cell size towards the viewer.
+ const point=(i,j)=>{const scale=1+j*.23;return [400+(i-7)*52*scale+Math.sin(t*.65+j*1.8+i*.72)*10,331+j*27+Math.sin(t*.8+i*.9+j*1.45)*6];};
+ g.lineCap='round';g.lineJoin='round';
+ for(let j=0;j<5;j++)for(let i=0;i<15;i++){
+  const a=point(i,j),b=point(i+1,j),c=point(i,j+1);
+  g.beginPath();g.moveTo(...a);g.quadraticCurveTo((a[0]+b[0])/2,(a[1]+b[1])/2+4*Math.sin(t+i),...b);
+  g.moveTo(...a);g.quadraticCurveTo((a[0]+c[0])/2+6*Math.cos(t+j+i),(a[1]+c[1])/2,...c);
+  g.strokeStyle='rgba(222,255,225,.075)';g.lineWidth=5+j*.5;g.stroke();
+  g.strokeStyle='rgba(232,255,231,.19)';g.lineWidth=1.3+j*.25;g.stroke();
+ }
+ g.restore();
+ // Foreground plants and occasional bubbles remain independent of the room.
+ for(const [x,y,h,c,p] of [[15,418,110,'#458d87',1],[33,423,78,'#78b6a0',2.8],[780,433,139,'#448b85',4],[757,429,89,'#70a99a',5.3]])swayWeed(g,x,y,h,c,t,p);
+ for(let i=0;i<5;i++){
+  const p=(t*.062+i*.22)%1;
+  bubble(g,(i%2?738:38)+Math.sin(t*.8+i)*8+i%3*9,352-p*330,2+i%3,.32*Math.min(1,p*8,(1-p)*8));
+ }
 }
