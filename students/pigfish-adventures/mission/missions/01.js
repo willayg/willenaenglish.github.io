@@ -6,14 +6,14 @@ export const mission={id:'01',title:'The Missing Crown',stages:[
 {id:'takeLetter',p:'(take|get|pick up|collect|grab|accept) letter|take it',need:['doorOpen'],give:['letter'],line:'A letter from the King! Read it.',anim:'take',target:'letter'},
 {id:'readLetter',p:'read letter|read it|read',need:['has:letter'],set:{read:true},line:'Help! I cannot find my crown. Please find it!',speaker:'king',anim:'read'},
 {id:'leave',p:'(lets |let us )?go|go outside|leave|go out|start adventure|swim away|go forward|start swimming|go on|go now',need:['read'],next:1,line:'Off we go!',anim:'travel'}],hints:[['sleeping','He is asleep. What can you say?'],['!doorOpen','Someone is knocking at the door.'],['!has:letter','The crab has something for you.'],['!read','What does the letter say?'],['read','Time to go!']]},
-{id:'kelp',name:'The kelp forest',intro:'Look at those boxes. The key is in the small blue box.',actors:[],objects:[{id:'box-red',x:24,y:72,size:20},{id:'box-blue',x:51,y:74,size:13},{id:'box-yellow',x:77,y:72,size:17},{id:'duck',x:24,y:60,size:10,when:'openRed'},{id:'key',x:51,y:64,size:8,when:'openBlue'},{id:'sock',x:77,y:60,size:10,when:'openYellow'}],rules:[
+{id:'kelp',name:'The kelp forest',intro:'Oh, look! Three boxes. A yellow box, a little blue box, and a big red box. I wonder what is inside.',actors:[],objects:[{id:'box-red',x:24,y:72,size:20},{id:'box-blue',x:51,y:74,size:13},{id:'box-yellow',x:77,y:72,size:17},{id:'duck',x:24,y:60,size:10,when:'openRed'},{id:'key',x:51,y:64,size:8,when:'openBlue'},{id:'sock',x:77,y:60,size:10,when:'openYellow'}],rules:[
 {id:'red',p:'open (big |large )?red (box|chest)|open (big|large) (box|chest)',set:{openRed:true},line:'A rubber duck. Of course.',anim:'open',target:'box-red'},
-{id:'blue',p:'open (small |little )?blue (box|chest)|open (small|little) (box|chest)',set:{openBlue:true},line:'There it is! A golden key.',anim:'open',target:'box-blue'},
+{id:'blue',p:'open (small |little )?blue (box|chest)|open (small|little) (box|chest)',set:{openBlue:true},line:'Oh! A golden key. That might come in handy.',anim:'open',target:'box-blue'},
 {id:'yellow',p:'open (medium |middle )?yellow (box|chest)|open medium (box|chest)',set:{openYellow:true},line:'A rather smelly sock.',anim:'open',target:'box-yellow'},
 {id:'takeDuck',p:'(take|get|pick up|collect|grab) (rubber )?duck',need:['openRed'],give:['duck'],line:'Squeak!',anim:'take',target:'duck'},
 {id:'takeKey',p:'(take|get|pick up|collect|grab) (golden )?key',need:['openBlue'],give:['key'],line:'That may be useful.',anim:'take',target:'key'},
 {id:'takeSock',p:'(take|get|pick up|collect|grab) (smelly )?sock',need:['openYellow'],give:['sock'],line:'Hold your nose.',anim:'take',target:'sock'},
-{id:'leave',p:'(lets |let us )?go|go on|continue|find (another|next) (box|place)|go to (ship|shipwreck|sunken ship)|swim away|go forward',need:['has:key'],next:2,line:'On we go.',anim:'travel'}],hints:[['!openBlue','Which box is small and blue?'],['!has:key','You can take the key.'],['!openYellow','Have you looked inside the other boxes?'],['!has:sock','Something inside a box might be useful later.'],['has:key','Ready to explore somewhere else?']]},
+{id:'leave',p:'(lets |let us )?go|go on|continue|find (another|next) (box|place)|go to (ship|shipwreck|sunken ship)|swim away|go forward',need:['has:key'],next:2,line:'On we go.',anim:'travel'}],hints:[['!openBlue','I wonder what is inside those boxes.'],['!has:key','You can take the key.'],['!openYellow','Have you looked inside the other boxes?'],['!has:sock','Something inside a box might be useful later.'],['has:key','Ready to explore somewhere else?']]},
 {id:'ship',name:'The sunken ship',intro:'Oh. A pirate. He is only wearing one sock.',actors:[{id:'pirate',x:73,y:60}],objects:[{id:'map',x:66,y:72,size:11,when:'friend'}],rules:[
 {id:'giveSock',p:'give (pirate|crab|him) (your )?sock|give (your )?sock to (pirate|crab|him)|offer sock|give it to (him|pirate)',need:['has:sock'],take:['sock'],set:{friend:true},line:'A sock! Thank you. Here is a map.',speaker:'pirate',anim:'give'},
 {id:'talk',p:'talk to (pirate|crab)|ask (pirate|crab)( .+)?|hello pirate|can i come in|let me in|say hello to (pirate|crab)',line:'I need my other sock!',speaker:'pirate'},
@@ -48,7 +48,7 @@ const conversation={
  {id:'whatLetter',p:'what(?:s| is) (?:that|this|it|letter)|what is in letter|what does letter say|what letter',need:['doorOpen'],line:'A letter from the King. Take it and read it.',speaker:'messenger'},
  {id:'inviteVisitor',p:'come in|come inside|please come in',need:['!sleeping','!doorOpen'],line:'Hello! Can you open the door for me?',speaker:'messenger'}
  ],
- kelp:[{id:'askBoxes',p:'what(?:s| is) (?:in|inside) (?:box|boxes|chest|chests)|which box|where(?:s| is) key|where key|what box',line:'Have a look at the boxes. One of them has the key.',speaker:'narrator'}],
+ kelp:[{id:'askBoxes',p:'what(?:s| is) (?:in|inside) (?:box|boxes|chest|chests)|which box|where(?:s| is) key|where key|what box',line:'They are all different. I wonder what is hiding inside.',speaker:'narrator'}],
  ship:[{id:'askPirate',p:'who are you|who you|who(?:s| is) (?:that|there)|what (?:do you|you) want|what (?:do you|you) need|can we come in|why|why not',line:'I am a pirate. I am missing something!',speaker:'pirate'}],
  cave:[{id:'askCave',p:'who(?:s| is) (?:that|there)|what(?:s| is) (?:that|this)|why (?:is he|he is) sleeping|where(?:s| is) (?:crown|door)',line:'Look carefully. What is in our way?',speaker:'narrator'}],
  palace:[{id:'askKing',p:'who are you|who you|who(?:s| is) that|what (?:do you|you) want|what (?:do you|you) need',line:'Hello! Have you brought something for me?',speaker:'king'}]
@@ -85,7 +85,7 @@ h.guidance=[
  {need:['read'],lines:['The King needs help.','We can leave the house and look for the crown.']}
 ];
 k.guidance=[
- {need:['!openBlue'],target:'box-blue',lines:['Which box is small and blue?','There is something useful inside the small blue box.','We could look inside it.']},
+ {need:['!openBlue'],lines:['I wonder what is inside those boxes.','Some boxes have not been opened yet.','Perhaps we could look inside the unopened boxes.']},
  {need:['!has:key'],target:'key',lines:['There is a key nearby.','A key might help us open something later.','We can put it in our bag.']},
  {need:['!openYellow'],target:'box-yellow',lines:['Have you looked inside the other boxes?','There is still a yellow box to explore.','Something in there may help us later.']},
  {need:['!has:sock'],target:'sock',lines:['There is something else we might need.','The sock could belong to someone.','We could take it with us.']},
@@ -108,7 +108,6 @@ function question(stage,line,p,reply,rule,need=[]){
  (stage.questions||=[]).push({line,answers:[{p,line:reply,need}]});
  if(rule)(stage.promptOffers||=[]).push({line:reply,rule});
 }
-question(k,'Which box is small and blue?','(?:the )?blue(?: (?:box|one|chest))?|(?:the )?(?:small|little) blue(?: (?:box|one|chest))?','Yes, the little blue one. Shall we open it?','blue',['!openBlue']);
 question(sh,'Look at the pirate. What is missing?','(?:a |the |his )?(?:other )?sock|(?:he (?:is missing|needs|lost) (?:a |the |his )?(?:other )?sock)','Yes, his other sock. Shall we give it to him?','giveSock',['!friend','has:sock']);
 question(sh,'Where does the map lead?','(?:to )?(?:the )?(?:magic )?cave|(?:it|the map) (?:leads|goes|points|takes us) to (?:the )?(?:magic )?cave','Yes, the cave. Shall we go there?','leave',['friend','has:map']);
 for(const line of ['The door is locked. Do you have something that can open it?','Look in our bag. What might fit the lock?'])question(c,line,'(?:a |the |our |golden )?key|(?:we|i) (?:have|have got|got) (?:a |the |our )?(?:golden )?key','Yes, the key! Shall we try it in the lock?','unlock',['octopusAwake','has:key','!doorOpen']);
