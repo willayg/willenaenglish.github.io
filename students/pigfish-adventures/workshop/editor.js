@@ -1,9 +1,10 @@
+import {guardSVG} from '../mission/assets/royal-guard.js?v=1';
 import {characters} from '../mission/assets/characters.js?v=20261206-ocean1';
 import {scenery} from '../mission/assets/flat-scenery.js?v=20261206-ocean1';
 const $=id=>document.getElementById(id);
-const names={pirate:'Shark pirate',king:'Sea turtle king',octopus:'Octopus',messenger:'Messenger crab'};
+const names={pirate:'Shark pirate',king:'Sea turtle king',octopus:'Octopus',messenger:'Messenger crab',guard:'Royal guard'};
 const storageKey='pigfish-character-workshop-v1';
-const originals=Object.fromEntries(Object.keys(names).map(id=>[id,characters[id]]));
+const originals=Object.fromEntries(Object.keys(names).map(id=>[id,id==='guard'?guardSVG():characters[id]]));
 let drafts={},active='pirate',partId='',selectedColor='',history={},baseline=null;
 try{drafts=JSON.parse(localStorage.getItem(storageKey)||'{}')||{};}catch{}
 const values={dx:0,dy:0,sx:100,sy:100,rotation:0};

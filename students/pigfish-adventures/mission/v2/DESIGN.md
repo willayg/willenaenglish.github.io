@@ -123,3 +123,7 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Punching the King before completion triggers a two-guard escort and game-over overlay. Retry palace retains the crown; restart uses existing reset. Guard art is a first-pass SVG.
 - Common development-commentary phrases excluded from command recovery while recognition logs remain available; narrow deterministic filter, not general AI intent detection.
 - Code-level validation only; visual tuning of contact, bubbles, guard animation and crown placement requires live play.
+
+### Royal guard character
+- Royal crab guard: armoured navy-and-gold helmet, burgundy royal trim, crown breastplate, broad pincers and stern brows. Shared vector geometry is used for editable SVG and animated raster frames.
+- Added to character workshop and art viewer (base, idle, walk, arrest, escort, salute, talk, blink, angry). Palace arrest reuses the same guard assets. Workshop draft edits remain local until published as code.

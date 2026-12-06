@@ -13,7 +13,8 @@ import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
 import {celebrate} from './engine/finale.js?v=cast1';
-import {installCastSprites} from './assets/cast-renderer.js?v=cast17';
+import {installCastSprites} from './assets/cast-renderer.js?v=cast18';
+import {guardSVG} from './assets/royal-guard.js?v=1';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
 import {scenery,homeBedCover} from './assets/flat-scenery.js?v=palace1';
 import {objectArt} from './assets/objects.js?v=20261206-ocean1';
@@ -336,8 +337,8 @@ async function playReaction(d,g){
  if(response)await say(response,who);
 }
 async function royalGuardGameOver(g){
- const stage=$('stage'),guards=document.createElement('div');guards.className='royal-guards';guards.innerHTML='<div class="royal-guard left">'+guardArt()+'</div><div class="royal-guard right">'+guardArt()+'</div>';stage.append(guards);
- try{await say('Guards! Take him away!', 'king',true);if(g!==generation)return;position(50,69);await wait(850);if(g!==generation)return;guards.classList.add('escort');position(-12,69);await wait(850);if(g!==generation)return;s.flags[4].royalGuardCaught=true;save(s,progressStorage);transcript.add('game-over',{reason:'punched king'});voice.stop();$('royalGameOver').hidden=false;}finally{guards.remove();}
+ const stage=$('stage'),guards=document.createElement('div');guards.className='royal-guards';guards.innerHTML='<div class="royal-guard left" data-cast-id="guard" data-guard-mode="walk">'+guardSVG()+'</div><div class="royal-guard right" data-cast-id="guard" data-guard-mode="walk">'+guardSVG()+'</div>';stage.append(guards);
+ try{await say('Guards! Take him away!', 'king',true);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='arrest';position(50,69);await wait(850);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='escort';guards.classList.add('escort');position(-12,69);await wait(850);if(g!==generation)return;s.flags[4].royalGuardCaught=true;save(s,progressStorage);transcript.add('game-over',{reason:'punched king'});voice.stop();$('royalGameOver').hidden=false;}finally{guards.remove();}
 }
 function retryRoyalScene(){if(!gameV2)return;generation++;voice.cancel();busy=false;voice.setBusy(false);s.flags[4].royalGuardCaught=false;s.flags[4].kingAngry=false;$('royalGameOver').hidden=true;position(25,58);render();void say('Let us try that again. We have a crown to return.','narrator',true);}
 async function doTrick(cmd,g){const t=trickDefs[cmd];if(!t)return false;if(t.anim==='costume'){position(115,52);await wait(850);if(g!==generation)return true;setCostume(cmd);position(40,52);await wait(850);}else{const f=()=>{if(['burp','sneeze','cough','hiccup','sing','whistle'].includes(cmd))tone(cmd==='whistle'?900:cmd==='sing'?440:110,cmd==='whistle'?1250:cmd==='sing'?550:60);if(['laugh','tickle'].includes(cmd))effect('Ha!');if(cmd==='cry')effect('💧');if(cmd==='kiss')effect('♥');if(cmd==='sing'||cmd==='whistle')effect('♪');if(cmd==='blowBubbles')effect('○ ○');if(cmd==='angry'||cmd==='scared')effect('!?');};await anim(t.anim,t.ms,g,f);}if(g===generation){award(cmd);await say(t.line);}return true;}

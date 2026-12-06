@@ -216,3 +216,5 @@
 .game-v2 .royal-guard.left{left:25%}.game-v2 .royal-guard.right{left:75%}.game-v2 .royal-guards.escort .royal-guard.left{left:-22%}.game-v2 .royal-guards.escort .royal-guard.right{left:8%}
 @keyframes guardArrive{from{opacity:0;scale:.8}to{opacity:1;scale:1}}
 .game-v2 .stage>#royalGameOver{z-index:295;display:grid;place-items:center;pointer-events:auto;background:#11263be6;padding:10px}.game-v2 .royal-game-over-card{text-align:center;max-width:85%;color:#fff0d4}.game-v2 .royal-game-over-card small{color:#e4c28e;letter-spacing:.12em}.game-v2 .royal-game-over-card h2{font-size:clamp(18px,4vw,38px);margin:2px 0}.game-v2 .royal-game-over-card p{margin:4px 0 10px;font-size:clamp(11px,2vw,17px)}.game-v2 .royal-game-over-card button{margin:3px;background:#385d76;border:1px solid #c9b58b;color:#fff0d4}.game-v2 .stage:has(#royalGameOver:not([hidden])){filter:none}
+
+.game-v2 .royal-guard{aspect-ratio:1;width:24%}.game-v2 .royal-guard .cast-sprite{width:100%;height:100%;display:block}.game-v2 .royal-guard.left{left:29%}.game-v2 .royal-guard.right{left:71%}
