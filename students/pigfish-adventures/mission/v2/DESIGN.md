@@ -159,3 +159,7 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 
 - Shark's new `putSock` pose is shared with the animation viewer. The offered sock moves to the bare fin while the pectoral fin moves; the second sock remains fitted afterward. Triggered once on successful sock handover, before the shark's thank-you line. The animation is a first-pass vector motion, not yet visually reviewed.
 - Short courtesy replies after narration ends (e.g. thank you) are no longer suppressed just because they overlap with the previous spoken line. Active narration echo protection remains enabled. Browser acoustic behavior still requires live testing.
+
+### Chatty-player handoff, rounds 11–15
+- All five synthetic typed players finished; no claim of voice validation. Explicit clause planner supports commands before/after harmless chatter, repeated action phrases, clear handover/permission requests, and sequential story actions. Matching uses anchored scene-specific grammar, not arbitrary substring keywords. Negated, quoted and hypothetical action clauses are excluded; actual engine readiness is rechecked before each action. No inventory or locked-door bypass.
+- Common duck, food, treasure-map and crown questions receive short authored asides. Clipboard export always exposes JSON, and the message distinguishes accepted write from independently verified clipboard contents. No new cloud permission.

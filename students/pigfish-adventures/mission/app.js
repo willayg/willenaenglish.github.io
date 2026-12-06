@@ -27,9 +27,10 @@ const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)
 import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=6';
 import {languageMedals,storyMedals,doorLanguage,createCollection,storyAwardFor,catalog,actionLanguage,grammarRule,socialMedal} from './v2/achievements.js?v=2';
 import {parsePickupGroup,pickupPlan} from './v2/pickup-group.js?v=1';
-import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=2';
+import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=3';
 import {createRunScope,readRun} from './v2/run-scope.js?v=2';
 import {npcConversation,dismissal} from './v2/npc-conversation.js?v=1';
+import {chatPlan,unsafeCommand,sceneAside} from './v2/chatty-intent.js?v=1';
 const gameV2=document.body.dataset.gameVersion==='2';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
@@ -179,6 +180,7 @@ function speechContext(){
  return [...words];
 }
 function ready(d){
+ if(d.cmd==='chatPlan'){const first=d.hits[0],rule=mission.stages[s.stage].rules.find(r=>r.id===first.rule);return first.stage===s.stage&&!!rule&&ready({rule});}
  if(d.rule){const r=d.rule;return !r.need?.some(c=>!check(s,c))&&!r.give?.some(i=>s.eaten===i||s.delivered.includes(i));}
  if(d.cmd==='eatItem')return !s.eaten&&availableItem(d.item);
  if(d.cmd==='eat'||d.cmd==='eatContext')return !s.eaten&&availableItem('key');
@@ -232,6 +234,7 @@ function contextResolve(raw){
 function interpret(alternatives){
  const original=alternatives;const adjusted=alternatives.map(a=>{const fixed=repairJoinedWords(a.text);return {...a,text:/\bwhy don['’]?t (?:we|you)\b/i.test(fixed)&&conversationalText(fixed)?conversationalText(fixed):fixed};});
  let d=chooseSpeech(adjusted,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});if(d.decision&&adjusted[d.index]?.text!==original[d.index]?.text)d={...d,text:original[d.index]?.text||d.text,from:original[d.index]?.text,to:adjusted[d.index]?.text,method:'context-correction'};
+ if(d.reason==='negated'&&gameV2){const p=chatPlan(original[0]?.text||'',s,{duckVisible:availableItem('duck')});if(p?.hits?.length&&!p.unsafe){const decision=resolve(original[0].text);if(decision?.cmd==='chatPlan'||decision?.rule)return {text:original[0].text,method:'context-intent',decision};}}
  if(d.reason==='negated'&&gameV2&&dismissal(original[0]?.text,s)){const chat=npcConversation(original[0].text,s);if(chat)return {text:original[0].text,method:'context-intent',decision:{cmd:'npcChat',chat,text:original[0].text}};}
  if(d.reason==='negated'){const reaction=reactionDecision(alternatives[0]?.text||'');if(reaction?.reaction.id==='refuse')return {text:alternatives[0].text,method:'context-intent',decision:reaction};}
  if(d.decision||d.reason!=='unrecognized')return d.method!=='context-correction'&&d.decision?.contextual?{...d,method:d.decision.contextual==='keyword intent'?'keyword-intent':d.decision.contextual==='embedded command'?'embedded-command':'context-intent'}:d;
@@ -310,6 +313,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
  return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:interaction;}
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw,allowPlan=true){
+ if(gameV2&&allowPlan){const duckVisible=availableItem('duck'),plan=chatPlan(raw,s,{duckVisible});if(plan?.unsafe&&!dismissal(raw,s))return null;if(plan?.hits?.length){const hits=plan.hits,first=hits[0],r=mission.stages[first.stage]?.rules.find(r=>r.id===first.rule);if(r&&first.stage===s.stage){if(hits.length===1&&first.phrase.trim()===String(raw).trim().toLowerCase().replace(/[.!?]+$/,'').trim())return {rule:r,text:raw,contextual:'explicit action clause'};return {cmd:'chatPlan',hits,text:raw,contextual:'chatty action clauses'};}}}
  if(gameV2){const q=playerCommand(raw,s);if(q?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===q.rule);if(rule)return {rule,text:raw,contextual:'player phrase'};}if(q?.hint)return {cmd:'commandHelp',text:raw,help:q.hint};}
  if(gameV2&&/\b(?:should go away at this point|should just go away|should not say|should say something like|that kind of multiple items)\b/i.test(String(raw)))return null;
  if(gameV2&&allowPlan){const request=parsePickupGroup(raw);if(request){const candidates=contextCandidates().filter(c=>c.intents.includes('acquire')&&c.decision.rule?.give?.length);const plan=pickupPlan(request,candidates);if(plan?.missing?.length)return {cmd:'dialogue',dialogue:{line:'We cannot collect '+plan.missing.join(' and ')+' right now.',speaker:'narrator'},text:raw,contextual:'unavailable collective pickup'};if(plan)return {cmd:'sequence',steps:plan.steps,text:raw,contextual:'collective pickup',emptyLine:'There is nothing else to pick up.'};}}
@@ -403,7 +407,9 @@ async function doTrick(cmd,g){const t=trickDefs[cmd];if(!t)return false;if(t.ani
 async function play(raw,meta=null){activePlays++;try{return await playAction(raw,meta);}finally{activePlays--;if(gameV2)drainInterruption();}}
 async function playAction(raw,meta=null){
  if(gameV2){if(!meta||meta.source==='touch'){lastHeard=String(raw).trim();showSpeech(lastHeard);}commandFeedback('');}if(busy||gameV2&&s.flags[4]?.royalGuardCaught&&!s.complete)return;const g=generation,d=meta?.decision||resolve(raw);
+ if(!d&&gameV2&&!unsafeCommand(raw)){const aside=sceneAside(raw,s,availableItem('duck'));if(aside){transcript.add('side-conversation',{text:raw,reply:aside.line});await say(aside.line,aside.speaker,true);return;}}
  if(!d){transcript.add('ignored-input',{text:raw,source:meta?'speech':'typed'});if(gameV2&&!meta){commandFeedback('Not understood. Try: '+nextCommand(s)+'.');return;}guideSync();if(!s.complete&&likelyAttempt(raw)&&guide.miss())await giveGuidance(false);return;}
+ if(gameV2&&d.cmd==='chatPlan'){transcript.add('action-plan',{text:raw,actions:d.hits.map(h=>h.rule),method:'chatty clauses'});for(const h of d.hits){if(g!==generation||s.complete)break;const r=mission.stages[s.stage].rules.find(r=>r.id===h.rule);if(h.stage!==s.stage||!r){commandFeedback('We still have another action to do. Try: '+nextCommand(s)+'.');break;}const ok=ready({rule:r});await play(h.phrase,{...meta,source:meta?.source||(meta?'speech':'typed'),method:'chatty-clause',decision:{rule:r,text:h.phrase}});if(!ok||g!==generation)break;}if(g===generation&&!s.complete){const aside=sceneAside(raw,s,availableItem('duck'));if(aside)await say(aside.line,aside.speaker,true);}return;}
  if(d.cmd==='sequence'){const steps=d.steps||[];transcript.add('action-plan',{text:raw,actions:steps.map(v=>v.rule?.id||v.cmd),clauses:d.clauses||null,method:d.contextual});if(d.clauses){for(const clause of d.clauses){if(g!==generation)break;const next=resolve(clause,false);if(!next){transcript.add('plan-stopped',{clause,reason:'unrecognized'});break;}if(!ready(next)){await play(clause,{...meta,decision:next});break;}await play(clause,{...meta,method:'sequential-context',decision:next});if(next.cmd==='clarify'||s.complete)break;}return;}if(!steps.length){busy=true;voice.setBusy(true);try{await say(d.emptyLine||'Already done.');}finally{busy=false;voice.setBusy(false);}return;}for(const step of steps){if(g!==generation||!ready(step))break;await play(raw,{...meta,method:d.contextual||'sequence',decision:{...step,text:raw}});}return;}
  if(!meta){lastHeard=String(raw).trim();showSpeech(lastHeard);}
  const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?.source||(meta?'speech':'typed'),method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)&&d.cmd!=='commandHelp'?'accepted':'blocked'});
@@ -594,7 +600,7 @@ function showRecovery(){
 }
 $('copyRecovery').onclick=async()=>{
  const json=showRecovery();
- try{await navigator.clipboard.writeText(json);$('recoveryStatus').textContent='Copied. Paste into ChatGPT.';}catch{$('recoveryText').hidden=false;$('recoveryText').value=json;$('recoveryText').focus();$('recoveryText').select();$('recoveryStatus').textContent='Select and copy the JSON manually.';}
+ if(gameV2){$('recoveryText').hidden=false;$('recoveryText').value=json;}try{await navigator.clipboard.writeText(json);$('recoveryStatus').textContent=gameV2?'Clipboard write accepted. If pasting is empty, select the JSON below or Download.':'Copied. Paste into ChatGPT.';}catch{$('recoveryText').hidden=false;$('recoveryText').value=json;$('recoveryText').focus();$('recoveryText').select();$('recoveryStatus').textContent='Select and copy the JSON manually, or Download.';}
 };
 $('downloadRecovery').onclick=()=>{
  const blob=new Blob([showRecovery()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');

@@ -12,7 +12,9 @@ export function playerCommand(raw,state){
   if(/^(red|blue|yellow)(?: box)?$/.test(t))return {rule:t.split(' ')[0]};
   if(t==='open'||t==='box'||t==='boxes')return {hint:'Which box? Try: open the red box.'};
  }
+ if(stage===4&&/^(?:here(?:s| is) (?:your|the) crown|you can have (?:your|the) crown|(?:can i )?give it back to you)$/.test(t))return {rule:'finish'};
  if(stage===2&&/^(?:here (?:is|are)|heres|this is) (?:your|the) (?:other )?sock$/.test(t))return {rule:'giveSock'};
+ if(stage===3&&/^(?:(?:excuse me )?(?:(?:can|could|may|would) (?:i|we|you) )?(?:get past you|go past you|let (?:me|us) past|let (?:me|us) through))$/.test(t))return f.octopusMoved?{hint:f.doorOpen?'Try: take the crown.':'Try: use the key.'}:{rule:'moveOctopus'};
  if(stage===3&&/^(?:(?:i want to |i need to |may i |can i )?(?:go|swim|walk|get) (?:into|inside|in) (?:the )?cave|move (?:over|out of) (?:the )?way|move over|move aside|let me through)(?: how are you today though)?$/.test(t)&&!f.octopusMoved)return {rule:'moveOctopus'};
  if(stage===3&&/^(?:(?:go|swim|move) (?:on )?through|go inside|enter (?:the )?cave)$/.test(t)){
   if(!f.octopusAwake)return {hint:'The octopus is asleep. Try: wake up the octopus.'};
