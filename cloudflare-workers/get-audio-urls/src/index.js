@@ -568,13 +568,12 @@ async function pigfishObjectKey(line){
 async function pigfishGenerate(env,line,key){
   const previous=await env.AUDIO_BUCKET.head(key);
   if(previous)return {stored:true,existing:true,key};
-  const body={text:line,model_id:NARRATOR_MODEL,voice_settings:NARRATOR_SETTINGS};
-  const secret=env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY;
-  if(!secret)throw Error('ELEVENLABS_KEY_NOT_CONFIGURED_ON_AUDIO_WORKER');
-  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(NARRATOR_VOICE)+'?output_format=mp3_44100_128',{
-    method:'POST',headers:{'xi-api-key':secret,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)
+  const secret=env.PIGFISH_BRIDGE_TOKEN;
+  if(!secret)throw Error('PIGFISH_BRIDGE_NOT_CONFIGURED');
+  const r=await fetch('https://students.willenaenglish.com/api/pigfish-narrator-synthesis',{
+    method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({line}),signal:AbortSignal.timeout(50000)
   });
-  if(!r.ok)throw Error('ELEVENLABS_HTTP_'+r.status);
+  if(!r.ok){const result=await r.json().catch(()=>null);throw Error('PAGES_SYNTHESIS_'+r.status+'_'+String(result?.code||'UNKNOWN'));}
   const bytes=new Uint8Array(await r.arrayBuffer());
   const mp3=(bytes[0]===73&&bytes[1]===68&&bytes[2]===51)||(bytes[0]===255&&(bytes[1]&224)===224);
   if(bytes.length<500||bytes.length>1250000||!mp3)throw Error('INVALID_MP3');
@@ -596,12 +595,22 @@ async function pigfishNarrator(request,env){
     }
     if(request.method!=='POST')return pigfishJson(405,{success:false,code:'METHOD_NOT_ALLOWED'});
     // Only verified staff can spend credits. GET never generates audio.
-    if(!await ftAuth(request,true))return pigfishJson(401,{success:false,code:'STAFF_AUTH_REQUIRED'});
+    const token=request.headers.get('Authorization')||'';
+    const expected=env.PIGFISH_BRIDGE_TOKEN;
+    let bridge=false;
+    if(expected&&/^Bearer [a-f0-9]{64}$/.test(token)){
+      const enc=new TextEncoder();
+      const a=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(token.slice(7))));
+      const b=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(expected)));
+      let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];bridge=diff===0;
+    }
+    if(!bridge&&!await ftAuth(request,true))return pigfishJson(401,{success:false,code:'STAFF_AUTH_REQUIRED'});
     if(Number(request.headers.get('content-length')||0)>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
     const raw=await request.text();
     if(raw.length>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
     const body=JSON.parse(raw);
-    if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),lines:pigfishLines.size});
+    if(body?.action==='bridge_verify')return pigfishJson(bridge?200:401,{verified:bridge});
+    if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,bridge_configured:!!env.PIGFISH_BRIDGE_TOKEN,lines:pigfishLines.size});
     if(body?.action!=='warm'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
     const key=await pigfishObjectKey(body.line);
     let task=pigfishInFlight.get(key);
@@ -612,7 +621,7 @@ async function pigfishNarrator(request,env){
     return pigfishJson(200,{success:true,...await task});
   }catch(error){
     console.warn('[Pigfish narrator]',String(error?.message||error).slice(0,160));
-    return pigfishJson(503,{success:false,code:'NARRATOR_UNAVAILABLE'});
+    return pigfishJson(503,{success:false,code:'NARRATOR_UNAVAILABLE',detail:String(error?.message||error).slice(0,120)});
   }
 }
 
