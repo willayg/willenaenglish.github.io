@@ -601,6 +601,7 @@ async function pigfishNarrator(request,env){
     const raw=await request.text();
     if(raw.length>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
     const body=JSON.parse(raw);
+    if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),lines:pigfishLines.size});
     if(body?.action!=='warm'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
     const key=await pigfishObjectKey(body.line);
     let task=pigfishInFlight.get(key);
