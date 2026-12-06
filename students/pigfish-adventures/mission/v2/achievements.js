@@ -10,6 +10,7 @@ export const languageMedals={
 };
 export const routeMedals={
  'route:sockSurprise':{title:'Sock Surprise',description:'Get past the pirate by returning his sock in an unexpected way.',category:'Alternative Routes'},
+ 'route:quackDistraction':{title:'Quack Distraction',description:'Distract the cave guardian with a rubber duck and make it to the palace.',category:'Alternative Routes'},
  'route:secondChance':{title:'Second Chance',description:'Recover an item from the floor after Pigfish poops it out.',category:'Alternative Routes'}
 };
 export const storyMedals={
