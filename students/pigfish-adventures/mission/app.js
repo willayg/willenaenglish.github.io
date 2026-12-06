@@ -12,7 +12,7 @@ import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
 import {celebrate} from './engine/finale.js?v=cast1';
-import {installCastSprites} from './assets/cast-renderer.js?v=cast12';
+import {installCastSprites} from './assets/cast-renderer.js?v=cast14';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
 import {scenery,homeBedCover} from './assets/flat-scenery.js?v=20261206-ocean1';
 import {objectArt} from './assets/objects.js?v=20261206-ocean1';
@@ -308,7 +308,7 @@ async function play(raw,meta=null){
  const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(d.cmd!=='clarify')contextMemory.clarify(null);if(d.cmd!=='assist'&&d.cmd!=='look')guide.ask(null);if(d.rule||!['dialogue','assist','thanks','attention','clarify'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
  if(d.rule){const r=d.rule;if(r.need?.some(c=>!check(s,c))){outcome='blocked';await blockedFeedback('prerequisite');return;}if(r.target&&!await approach(r.target,g))return;if(r.anim==='give'||r.anim==='celebrate')await approach(mission.stages[s.stage].actors[0]?.id,g);if(g!==generation)return;
- if(r.anim==='wakeOctopus'){castSprites?.wake(true);await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});castSprites?.wake(false);}
+ if(r.anim==='wakeOctopus'){castSprites?.wake(true);await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',1050,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});castSprites?.wake(false);}
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}

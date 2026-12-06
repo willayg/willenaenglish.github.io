@@ -1,13 +1,14 @@
 import {drawCrabFrame} from './crab-pose.js?v=cast10';
 import {drawSharkFrame} from './shark-pose-v9.js';
-import {drawOctopusFrame,drawKingFrame} from './octopus-king-poses.js?v=cast12';
+import {drawKingFrame} from './octopus-king-poses.js?v=cast12';
+import {drawOctopusFrame} from './octopus-king-review.js?v=cast14';
 // Pigfish Adventures supporting cast — hand-authored flat character geometry.
 // Transparent raster frames are baked on demand and shared by the mission and viewer.
 const TAU=Math.PI*2, ink='#2b2529';
 export const FPS=24,SIZE=512;
 export const castNames={pirate:'Shark pirate',messenger:'Messenger crab',octopus:'Octopus',king:'Turtle king'};
-export const animations={idle:48,talk:24,blink:12,swim:24,walk:24,sleep:48,wake:24,surprised:20,angry:24,sad:24,cheer:24};
-export const castModes={pirate:['idle','talk','blink','swim','surprised','angry','sad','cheer'],messenger:['idle','talk','blink','walk','surprised','angry','sad','cheer'],octopus:['idle','talk','blink','swim','sleep','wake','surprised','angry','sad','cheer'],king:['idle','talk','blink','swim','surprised','angry','sad','cheer']};
+export const animations={idle:48,talk:24,blink:12,swim:24,walk:24,sleep:48,wake:24,surprised:20,angry:24,sad:24,cheer:24,wave:36,point:36,think:48};
+export const castModes={pirate:['idle','talk','blink','swim','surprised','angry','sad','cheer'],messenger:['idle','talk','blink','walk','surprised','angry','sad','cheer'],octopus:['idle','talk','blink','swim','sleep','wake','surprised','angry','sad','cheer','wave','point','think'],king:['idle','talk','blink','swim','surprised','angry','sad','cheer']};
 const cache=new Map();
 function draw(g,id,mode,i,n,variant,size=SIZE){
  if(id==='pirate')drawSharkFrame(g,size,mode,i,n,variant==='friend');
