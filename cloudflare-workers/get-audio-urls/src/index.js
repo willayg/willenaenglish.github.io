@@ -570,23 +570,12 @@ async function pigfishGenerate(env,line,key){
   if(previous)return {stored:true,existing:true,key};
   const body={text:line,model_id:NARRATOR_MODEL,voice_settings:NARRATOR_SETTINGS};
   const secret=env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY;
-  let bytes;
-  if(secret){
-    const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(NARRATOR_VOICE)+'?output_format=mp3_44100_128',{
-      method:'POST',headers:{'xi-api-key':secret,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)
-    });
-    if(!r.ok)throw Error('ELEVENLABS_HTTP_'+r.status);
-    bytes=new Uint8Array(await r.arrayBuffer());
-  }else{
-    // Same configured synthesis fallback as Free Talking Genius.
-    const r=await fetch('https://willenaenglish.netlify.app/.netlify/functions/eleven_labs_proxy',{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,voice_id:NARRATOR_VOICE}),signal:AbortSignal.timeout(35000)
-    });
-    if(!r.ok)throw Error('ELEVENLABS_PROXY_HTTP_'+r.status);
-    const data=await r.json();
-    if(typeof data.audio!=='string'||data.audio.length>1680000)throw Error('INVALID_TTS_PAYLOAD');
-    bytes=Uint8Array.from(atob(data.audio),c=>c.charCodeAt(0));
-  }
+  if(!secret)throw Error('ELEVENLABS_KEY_NOT_CONFIGURED_ON_AUDIO_WORKER');
+  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(NARRATOR_VOICE)+'?output_format=mp3_44100_128',{
+    method:'POST',headers:{'xi-api-key':secret,'Content-Type':'application/json',Accept:'audio/mpeg'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)
+  });
+  if(!r.ok)throw Error('ELEVENLABS_HTTP_'+r.status);
+  const bytes=new Uint8Array(await r.arrayBuffer());
   const mp3=(bytes[0]===73&&bytes[1]===68&&bytes[2]===51)||(bytes[0]===255&&(bytes[1]&224)===224);
   if(bytes.length<500||bytes.length>1250000||!mp3)throw Error('INVALID_MP3');
   const put=await env.AUDIO_BUCKET.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'audio/mpeg',cacheControl:'public, max-age=31536000, immutable'},customMetadata:{voice:NARRATOR_VOICE,model:NARRATOR_MODEL}});
