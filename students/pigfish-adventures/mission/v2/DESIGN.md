@@ -111,3 +111,8 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 
 ### Recording reliability correction
 - Keep persisted V2 authorization independent of the original game after successful inheritance. Preserve explicit V2 opt-out. A missing or invalid credential is visibly labeled as local backup, with a restore control outside the hidden settings; do not report cloud sync until acknowledged by the server. No public credential or unauthorized student recording.
+
+### Latest playtest and story-first interface (20:39–20:45 KST)
+- Cloud confirmed 148 events / 39 recognition events. Letter/map inspection, apology and octopus move, and final crown return completed.
+- Remove the gameplay dashboard header; put narration in a connected story dock; short onscreen NPC speech in cream speech bubbles, with dock retaining text for accessibility and longer narration. Small menu opens progress/settings; mic controls below scene.
+- Further playtest feedback: box occlusion, contact animation, clickable map landmarks, octopus movement behind Pigfish, crown fit, royal guards/game-over. These are addressed in the next increment.

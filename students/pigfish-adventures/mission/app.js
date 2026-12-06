@@ -96,6 +96,16 @@ function inspectItem(id){
  else{const art=document.createElement('div');art.className='item-preview';art.innerHTML=objectArt(id);body.append(art);}
  panel.hidden=false;transcript.add('item-inspected',{item:id});
 }
+function syncSceneSpeech(){
+ if(!gameV2)return;
+ const bubble=$('sceneSpeech'),actor=$('cast').querySelector('[data-id="'+speaker+'"]'),visibleSpeaker=!!actor||speaker==='pigfish';
+ const show=visibleSpeaker&&line.length<=120&&!!voiceState?.speaking&&$('inspection').hidden&&!s.complete;
+ // The inspection and completion overlays take precedence.
+ bubble.hidden=!show;
+ if(!show)return;
+ const node=actor||$('pig'),ax=parseFloat(node.style.left)||50,ay=parseFloat(node.style.top)||55;
+ const center=Math.max(23,Math.min(77,ax));bubble.style.left=center+'%';bubble.style.top=Math.max(5,ay-33)+'%';bubble.style.setProperty('--tail',Math.max(12,Math.min(88,50+(ax-center)*2.5))+'%');$('sceneSpeechText').textContent=line;
+}
 function say(text,who='narrator',force=false){
  const key=who+'|'+text,now=Date.now();
  // Leave the current story subtitle alone for repeat chatter; explicit replay and hints bypass this.
@@ -103,7 +113,7 @@ function say(text,who='narrator',force=false){
  lastSpoken.set(key,now);if(lastSpoken.size>100)lastSpoken.delete(lastSpoken.keys().next().value);
  const offer=mission.stages[s.stage].promptOffers?.find(o=>o.line===text);if(offer)pendingOffer={stage:s.stage,rule:offer.rule,until:Date.now()+60000};
  guideSync();const question=mission.stages[s.stage].questions?.find(o=>o.line===text);if(question)guide.ask(question);
- if(!text.startsWith('Which one?'))rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;transcript.add('narration',{speaker:who,text});castSprites?.speak(who);return Promise.resolve(voice.say(text,who)).finally(()=>castSprites?.speak(''));
+ if(!text.startsWith('Which one?'))rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;if(gameV2)syncSceneSpeech();transcript.add('narration',{speaker:who,text});castSprites?.speak(who);return Promise.resolve(voice.say(text,who)).finally(()=>castSprites?.speak(''));
 }
 function storyHint(){if(s.eaten)return hint(mission,s);const stage=mission.stages[s.stage];const recovery=stage.recovery?.find(r=>r.need.every(c=>check(s,c)));return recovery?.line||hint(mission,s);}
 function currentGuidance(){
@@ -206,7 +216,7 @@ function recognitionFeedback(info){
  lastHeard=raw.trim();showSpeech(lastHeard);
 }
 function voiceTurn(v){
- voiceState=v;
+ voiceState=v;if(gameV2)syncSceneSpeech();
  const canSpeak=!!(v.enabled&&v.active&&!v.speaking&&!v.busy&&!v.starting&&!v.error);
  const mode=v.speaking?'story':v.busy?'action':canSpeak?'listen':v.error?'error':v.enabled?'connect':'off';
  $('stage').dataset.turn=mode;$('speechPanel').dataset.turn=mode;if(gameV2){$('v2Turn').dataset.turn=mode;$('v2Turn').textContent=canSpeak?'Your turn':mode==='story'?'Story':mode==='action'?'Action':mode==='connect'?'Connecting':mode==='error'?'Voice unavailable':'Ready';}
@@ -407,7 +417,7 @@ $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;}
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
 if(bedroomMode||illustratedMode){$('retroNotice').hidden=gameV2;}
-if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection;
+if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection;const settings=$('gameSettings'),quick=$('quickMenu');quick.onclick=()=>{const open=settings.hidden;settings.hidden=!open;settings.open=open;quick.setAttribute('aria-expanded',String(open));if(open)settings.scrollIntoView({block:'nearest',behavior:'smooth'});};settings.addEventListener('toggle',()=>{if(!settings.open){settings.hidden=true;quick.setAttribute('aria-expanded','false');}});
  const shell=$('gameShell'),menu=$('openingMenu'),menuStart=$('menuStart'),menuContinue=$('menuContinue'),menuType=$('menuType'),menuLogging=$('menuLogging');
  // Menu is independent of the live stage; background comes from the same art.
  $('openingScene').innerHTML=scenery.kelp;
@@ -434,7 +444,7 @@ if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection
   else{enableAudio();$('v2Typing').open=true;$('typeToggle').setAttribute('aria-expanded','true');$('typed').focus();if(!s.complete)say(line,'narrator',true);}
  }
  menuStart.onclick=()=>enterMenuGame();menuContinue.onclick=()=>enterMenuGame({resume:true});menuType.onclick=()=>enterMenuGame({resume:hasProgress(),typing:true});
- $('returnMenu').onclick=()=>{closeInspection();generation++;stopMove();voice.cancel();voice.stop();busy=false;voice.setBusy(false);save(s,progressStorage);shell.hidden=true;menu.hidden=false;document.body.classList.add('menu-open');syncMenu();menuStart.focus();};
+ $('returnMenu').onclick=()=>{settings.open=false;settings.hidden=true;quick.setAttribute('aria-expanded','false');closeInspection();generation++;stopMove();voice.cancel();voice.stop();busy=false;voice.setBusy(false);save(s,progressStorage);shell.hidden=true;menu.hidden=false;document.body.classList.add('menu-open');syncMenu();menuStart.focus();};
  syncMenu();syncLog();
  if(!voiceState?.supported)$('menuStatus').textContent='Voice is unavailable in this browser. You can still play by typing.';
  const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{menuLogging.checked=!transcript.enabled;setMenuLogging();};}
@@ -475,7 +485,7 @@ if(gameV2){
   const enabled=transcript.enabled,invalid=/invalid test code/i.test(cloudStatus.message),remote=cloud.active&&!invalid;
   const label=remote?(cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':cloudStatus.message==='Synced to private test database'?'Recording · cloud synced':'Recording · cloud') : enabled?(invalid?'Local backup · cloud code invalid':'Local backup · cloud authorization missing'):'Recording off';
   $('recordingStatus').textContent=label;$('recordingStatus').dataset.recording=String(enabled);
-  $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);$('menuCloudWarning').hidden=remote||!enabled;$('gameCloudWarning').hidden=remote||!enabled;
+  $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);$('menuCloudWarning').hidden=remote||!enabled;$('gameCloudWarning').hidden=remote||!enabled;document.body.dataset.cloudBackup=String(!remote&&enabled);
   $('menuLogging').checked=enabled;$('localLog').textContent=enabled?'Stop recording':'Start local logging';$('localLog').setAttribute('aria-pressed',String(enabled));
   $('menuCloud').textContent=remote?'Stop cloud recording':'Enable cloud recording';
   $('cloudLog').textContent=$('menuCloud').textContent;

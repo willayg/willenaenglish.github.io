@@ -177,3 +177,33 @@
 @media(prefers-reduced-motion:reduce){.game-v2 #toast.discovery-pop{animation:none}}
 
 .game-v2 .scene-wrap{position:relative;min-width:0}.game-v2 .inspection{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:8px;background:#0d253d88;overflow:auto}.game-v2 .inspection-card{width:min(92%,410px);max-height:100%;overflow:auto;background:#162e43;border:2px solid #c5a16c;border-radius:14px;color:#ffedcf;padding:10px;box-shadow:0 8px 30px #081524b0}.game-v2 .inspection-card header{margin:0 0 8px;gap:6px;font-size:14px}.game-v2 .inspection-card header button{padding:0 8px;min-height:28px;font-size:20px;line-height:1}.game-v2 .letter-paper{background:#f0deb3;color:#634737;padding:10px 16px;border-radius:5px;border:1px solid #b89968;font-family:Georgia,serif;font-size:clamp(12px,2vw,17px)}.game-v2 .letter-paper p{margin:5px 0}.game-v2 .letter-signature{text-align:right;font-style:italic}.game-v2 .letter-seal{float:right;width:36px;height:36px}.game-v2 .letter-seal svg,.game-v2 .map-paper svg{width:100%;height:auto;display:block}.game-v2 .map-destination{margin-top:6px;width:100%;background:#e7c386;color:#553c2d;border-color:#fce7b4;padding:6px;font-size:12px}.game-v2 .item-preview{width:min(50%,130px);margin:auto}.game-v2 .item-preview svg{width:100%;display:block}.game-v2 #bag button.item{cursor:pointer}.game-v2 #bag button.item:hover{border-color:#e7c386}
+
+/* Story-first interface: the scene and its attached dialogue dock are one frame. */
+.game-v2 .game-shell{max-width:1260px;padding:clamp(6px,1.5vw,18px)}
+.game-v2 .game-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+.game-v2 .story-frame{border:2px solid #7499a9;border-radius:16px;overflow:hidden;background:#16364a;box-shadow:0 8px 25px #08172555}
+.game-v2 .story-frame:has(.stage[data-turn="listen"]){border-color:#9fdec0}
+.game-v2 .story-frame .stage{border:0;border-radius:0;box-shadow:none;display:block}
+.game-v2 .story-frame .narration{border:0;border-top:1px solid #7d9a9a55;border-radius:0;padding:12px 15px;background:linear-gradient(110deg,#183b50,#193044);min-height:70px;gap:10px;align-items:center}
+.game-v2 .story-frame .narration p{font-size:clamp(15px,2.1vw,22px);margin:3px 0 0}
+.game-v2 .story-frame .narration small{color:#d1b986;font-size:10px}
+.game-v2 .quick-menu{position:absolute;z-index:5;top:8px;right:8px;width:37px;height:37px;border-radius:50%;padding:7px;background:#102e42c9;border:1px solid #afc4c4a0;color:#f6e8cc;box-shadow:0 2px 7px #0e263a70}
+.game-v2 .quick-menu svg{width:100%;height:100%;display:block}
+.game-v2[data-cloud-backup="true"] .quick-menu:after{content:'!';position:absolute;right:-3px;top:-3px;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;background:#f0bd79;color:#3e3027;font-size:11px}
+.game-v2 .scene-speech{position:absolute;z-index:1;width:max-content;max-width:43%;transform:translate(-50%,-5%);background:#fff2d5;color:#3d3842;border:2px solid #a28877;border-radius:16px;padding:9px 13px;box-shadow:0 3px 8px #12334b50;font-size:clamp(11px,1.7vw,19px);font-weight:650;line-height:1.25;text-align:center;pointer-events:none;animation:bubbleAppear .18s ease-out}
+.game-v2 .scene-speech:after{content:'';position:absolute;left:var(--tail,50%);bottom:-9px;width:14px;height:14px;transform:translateX(-50%) rotate(45deg);background:#fff2d5;border-bottom:2px solid #a28877;border-right:2px solid #a28877}
+@keyframes bubbleAppear{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+.game-v2 .primary-adventure-controls{margin:8px 0 0}
+.game-v2 .primary-adventure-controls #voiceStart,.game-v2 .primary-adventure-controls #voicePause{min-height:42px;font-size:14px}
+.game-v2 .play-column{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,30%);gap:8px}
+.game-v2 .typing-panel{grid-column:1/-1}
+.game-v2 .speech-panel{padding:9px;gap:5px}
+.game-v2 .speech-transcript{min-height:0;padding:5px 8px}
+.game-v2 #heard{font-size:15px;min-height:0}
+.game-v2 .game-settings{margin-top:10px;border:1px solid #405d71;padding:10px}
+.game-v2 .game-settings .journey{margin:8px 0 0;flex-wrap:wrap}
+.game-v2 .game-settings .game-header{margin:8px 0}
+.game-v2 .game-settings .world-footer{padding:6px 0}
+.game-v2 .game-settings .header-actions{flex-wrap:wrap}
+@media(max-width:480px){.game-v2 .story-frame .narration{padding:9px 10px;min-height:62px}.game-v2 .play-column{grid-template-columns:1fr}.game-v2 .scene-speech{font-size:11px;padding:6px 8px;border-radius:10px;max-width:46%}.game-v2 .quick-menu{width:32px;height:32px}.game-v2 .speech-panel #turnLabel{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.game-v2 .scene-speech{animation:none}}
