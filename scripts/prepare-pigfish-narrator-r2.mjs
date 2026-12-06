@@ -20,9 +20,15 @@ if(!token||token.length<40)throw Error('Use an existing authenticated teacher/ad
 const unknown=await fetch(clipUrl('__unknown_pigfish_line__'),{signal:AbortSignal.timeout(15000)});
 const check=await unknown.json().catch(()=>null);
 if(unknown.status!==404||check?.code!=='UNKNOWN_LINE')throw Error('Pigfish narrator Worker route not deployed.');
-const preflight=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
-const readiness=await preflight.json().catch(()=>null);
-if(!preflight.ok||!readiness?.storage_ready||!readiness?.bridge_configured)throw Error('Worker R2 or private bridge configuration not ready; no generation attempted.');
+let ready=false;
+for(let attempt=0;attempt<10;attempt++){
+  const preflight=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
+  const readiness=await preflight.json().catch(()=>null);
+  if(preflight.ok&&readiness?.storage_ready&&readiness?.bridge_configured){ready=true;break;}
+  console.log(JSON.stringify({preflight:preflight.status,code:readiness?.code,bridge:readiness?.bridge_configured,storage:readiness?.storage_ready}));
+  await new Promise(r=>setTimeout(r,3000));
+}
+if(!ready)throw Error('Worker R2 or private bridge configuration not ready; no generation attempted.');
 let generated=0,existing=0;
 for(const line of lines){
   const head=await fetch(clipUrl(line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
@@ -34,7 +40,7 @@ for(const line of lines){
     body:JSON.stringify({action:'warm',line}),signal:AbortSignal.timeout(80000)
   });
   const result=await response.json().catch(()=>null);
-  if(!response.ok||result?.stored!==true)throw Error('Generation stopped: '+(result?.code||response.status));
+  if(!response.ok||result?.stored!==true)throw Error('Generation stopped: '+(result?.detail||result?.code||response.status));
   const verified=await fetch(clipUrl(line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
   if(!verified.ok||!verified.headers.get('content-type')?.includes('audio/mpeg'))throw Error('R2 readback verification failed');
   if(result.existing)existing++;else generated++;
