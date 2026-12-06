@@ -20,6 +20,9 @@ if(!token||token.length<40)throw Error('Use an existing authenticated teacher/ad
 const unknown=await fetch(clipUrl('__unknown_pigfish_line__'),{signal:AbortSignal.timeout(15000)});
 const check=await unknown.json().catch(()=>null);
 if(unknown.status!==404||check?.code!=='UNKNOWN_LINE')throw Error('Pigfish narrator Worker route not deployed.');
+const preflight=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
+const readiness=await preflight.json().catch(()=>null);
+if(!preflight.ok||!readiness?.storage_ready||!readiness?.elevenlabs_configured)throw Error('Worker R2 or ElevenLabs configuration not ready; no generation attempted.');
 let generated=0,existing=0;
 for(const line of lines){
   const head=await fetch(clipUrl(line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
