@@ -183,3 +183,10 @@
 .bedroom-painted .stage[data-scene="home"] .bed-cover{z-index:1}
 .bedroom-painted .stage[data-scene="home"] #fx{z-index:6}
 .bedroom-painted .stage[data-scene="home"] #scene{z-index:0}
+
+/* Cove scene geometry mirrors the painted room; retain engine depth layers. */
+.bedroom-cove .stage[data-scene="home"] #props .object[data-id="door"]{left:81.5%!important;top:45.78%!important;width:24.5%!important;height:44%!important;transform-origin:1% 50%}
+.bedroom-cove .stage[data-scene="home"] #pig.sleep{left:21.7%!important;top:56.5%!important}
+.bedroom-cove .stage[data-scene="home"] #scene{z-index:0}
+.bedroom-cove .stage[data-scene="home"] #fx{z-index:6}
+.bedroom-cove .stage[data-scene="home"] .bed-cover{z-index:1}
