@@ -12,8 +12,8 @@ const request=/^(?:(?:can|could|would|may) (?:you|i|we) (?:please )?|i (?:want|n
 const unsafe=/\b(?:if|unless|suppose|imagine|pretend|what if|might|maybe we could|would have|should have|said|says|say the words|tell me to|asked me to|example|quote)\b/;
 const negative=/\b(?:don't|do not|never|cannot|can't|won't|shouldn't|mustn't|not|no longer)\b/;
 const quoted=/["“”‘]|(?:^|\s)'[^']+'(?:\s|$)/;
-export function unsafeCommand(raw){const t=norm(raw);return quoted.test(String(raw))||(/^(?:if|unless|suppose|imagine|pretend|what if|don't|do not|never|please don't|please do not|please never)\b/.test(t))||/^(?:i|he|she|they|you) (?:said|says|say|asked|told)\b/.test(t);}
-function parts(raw){return norm(raw).replace(/\b(and then|then)\b/g,';').split(/[.!?;,]+|\band\s+(?=(?:let's|let us|please|can you|could you|read it|read the letter|give it back|give the crown|take the|open the|use the|go to)\b)/).map(x=>x.trim()).filter(Boolean);}
+export function unsafeCommand(raw){const t=norm(raw);return quoted.test(String(raw))||(/^(?:if|unless|suppose|imagine|pretend|what if|don't|do not|never|please don't|please do not|please never)\b/.test(t))||/^(?:i|he|she|they|you) (?:said|says|say|asked|told)\b/.test(t)||t.split(/[.!?;]+/).some(sentence=>/\b(?:if|unless|suppose|imagine|pretend|what if|i wonder if|i was told|he told me|she told me|i heard someone say)\b/.test(sentence)&&sentence.includes(','));}
+function parts(raw){return norm(raw).replace(/\b(and then|then)\b/g,';').replace(/\s+(?=(?:wow(?: wow)?|buddy we can|thank you|thanks mister|i hope it)\b)/g,';').split(/[.!?;,]+|\band\s+(?=(?:let's|let us|please|can you|could you|read it|read the letter|give it back|give the crown|take the|open the|use the|go to)\b)/).map(x=>x.trim()).filter(Boolean);}
 function strip(t){return t.replace(lead,'').replace(request,'').replace(lead,'').replace(/\s+(?:please|buddy|pigfish|captain|mister|your majesty)$/,'').trim();}
 function ruleAt(t,stage){for(const [id,p] of Object.entries(imperative[stage]||{}))if(new RegExp('^(?:'+p+')$').test(t))return id;return null;}
 export function chatPlan(raw,s,{duckVisible=false}={}){
