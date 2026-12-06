@@ -1,3 +1,4 @@
+import {floorCaustics} from './floor-caustics.js?v=light1';
 // Kelp cove — hand-authored flat environment, using the same 800x450
 // coordinate system and visual palette as the illustrated bedroom.
 // No interactive object is painted into the backdrop.
@@ -64,8 +65,8 @@ art+=fan(110,350,.39,'#b98da9','#e3b0bb')+sponge(282,345,.65)+fan(526,350,.37,'#
 art+=P('M0 367 Q82 347 177 358 Q282 369 396 354 Q508 340 609 358 Q717 373 800 352 V450H0Z','#a8c8b5');
 art+=P('M0 396 Q139 373 253 393 Q376 413 500 392 Q635 371 800 390 V450H0Z','#c4d5bc');
 art+=P('M0 431 Q130 406 244 424 Q386 445 505 422 Q635 397 800 415 V450H0Z','#a1c3b0');
+art+=floorCaustics('kelp','M0 367 Q82 347 177 358 Q282 369 396 354 Q508 340 609 358 Q717 373 800 352 V450H0Z');
 art+=P('M86 392 Q141 383 174 387 M280 409 Q341 398 377 406 M475 378 Q516 373 555 380 M650 409 Q699 398 744 406','none','#88b5aa',2.2);
-art+=G(P('M79 374 Q119 355 158 369 Q196 384 241 368 Q210 392 166 386 Q122 373 79 374Z','#e6e9c7')+P('M314 387 Q354 371 396 383 Q433 392 470 378 Q443 403 393 397 Q355 383 314 387Z','#e6e9c7')+P('M548 405 Q584 387 626 397 Q669 407 712 390 Q673 418 627 410 Q586 400 548 405Z','#e6e9c7'),'','class="forest-caustics forest-motion" opacity=".48"');
 for(const [x,y,s] of [[83,411,1],[143,429,.6],[272,383,.5],[324,427,.85],[453,420,.65],[550,411,.8],[691,432,.8],[743,387,.5]])art+=E(x,y,5*s,2.2*s,'#89b5aa')+E(x+9*s,y-3*s,2.5*s,1.3*s,'#e4dfc1');
 art+=shell(113,399,.46)+star(288,424,.82,-12)+shell(468,403,.37)+star(562,427,.64,18)+shell(706,397,.48);
 // Low detail stays near the edges, not in the Pigfish/chest interaction lane.

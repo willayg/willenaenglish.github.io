@@ -228,3 +228,18 @@
 .stage.hide-ambient .ship-motion{visibility:hidden}
 .stage.hide-ambient .ship-weed-sway,.stage.hide-ambient .ship-flag,.stage.hide-ambient .ship-rope{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.ship-motion,.ship-weed-sway,.ship-school-left,.ship-school-right,.ship-bubble,.ship-fish-bob,.ship-flag,.ship-rope{animation:none!important}}
+
+/* Shared floor caustics and cavern ambient effects. They never intercept clicks
+   or change the normal microphone-state saturation treatment. */
+.world-floor-caustics{pointer-events:none}
+.stage.hide-ambient .world-floor-caustics,.stage.hide-ambient .cave-motion{visibility:hidden}
+.stage.hide-ambient .cave-weed{animation-play-state:paused}
+.cave-rays{transform-box:fill-box;transform-origin:0 0;animation:forestRayDrift 13s ease-in-out infinite alternate}
+.cave-bubble{animation:forestBubbleRise var(--bubble-duration,16s) var(--bubble-delay,0s) linear infinite}
+.cave-weed{transform-box:fill-box;transform-origin:50% 100%;animation:forestKelpSway 6s var(--sway-delay,0s) ease-in-out infinite alternate}
+.cave-door-glow{animation:caveGlow 6s ease-in-out infinite alternate}
+@keyframes caveGlow{from{opacity:.22}to{opacity:.64}}
+.cave-sparkles{animation:caveSparkle 9s ease-in-out infinite alternate}
+@keyframes caveSparkle{from{opacity:.24;transform:translateY(2px)}to{opacity:.68;transform:translateY(-8px)}}
+.stage[data-scene="cave"] #scene{background:#263c63}
+@media(prefers-reduced-motion:reduce){.cave-motion,.cave-weed,.cave-bubble,.cave-rays,.cave-door-glow,.cave-sparkles{animation:none!important}}

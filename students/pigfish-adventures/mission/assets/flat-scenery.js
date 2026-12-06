@@ -1,5 +1,7 @@
-import {sunkenShipArt} from './sunken-ship-art.js?v=ship1';
-import {kelpForestArt} from './kelp-forest-art.js?v=forest1';
+import {magicCaveArt} from './magic-cave-art.js?v=cave1';
+import {floorCaustics} from './floor-caustics.js?v=light1';
+import {sunkenShipArt} from './sunken-ship-art.js?v=light1';
+import {kelpForestArt} from './kelp-forest-art.js?v=light1';
 // Flat graphic environments. Interactive items are separate SVG layers.
 const svg=body=>'<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+body+'</svg>';
 const shell=(x,y,scale=1,color='#e5b1b7')=>'<g transform="translate('+x+' '+y+') scale('+scale+')"><path d="M0 40Q-70 20-67-18Q-66-45-39-39Q-32-68-8-53Q11-75 30-49Q58-57 68-32Q88 1 0 40Z" fill="'+color+'" stroke="#f3d7bb" stroke-width="5" stroke-linejoin="round"/><path d="M0 31L-38-29M0 31L-9-47M0 31L30-42M0 31L58-20" fill="none" stroke="#ad8297" stroke-width="4" stroke-linecap="round"/></g>';
@@ -21,12 +23,9 @@ const home=svg('<rect width="800" height="450" fill="#174c72"/><path d="M0 0H800
  coral(35,435,1.15,'#e5a1b4')+kelp(28,370,102,'#6ca99b')+coral(754,420,1.1,'#d6a0b3')+kelp(790,420,160,'#66a795')+bubbles([[51,197,6],[67,167,4],[537,118,5],[539,94,3]]));
 const kelpForest=kelpForestArt;
 const ship=sunkenShipArt;
-const cave=svg(sea('#225678','#2a6683','#234f73','#7794a3')+
- '<path d="M0 0H800V450H0V357Q55 300 79 238Q54 132 124 70Q219-3 342 61Q452 13 565 58Q671 29 745 107Q797 187 747 281Q750 340 800 360V450H0Z" fill="#35476c"/><path d="M0 0H800V74Q719 13 632 69Q539 28 473 88Q353 28 250 93Q112 34 0 109Z" fill="#4d5f83"/><path d="M0 440V357Q70 324 82 250Q72 166 118 111Q148 81 169 95Q88 174 123 254Q131 344 64 396Q34 420 0 440Z" fill="#68799c"/><path d="M800 450V349Q742 317 756 244Q795 133 700 91Q733 173 712 250Q698 346 753 398Z" fill="#596b8f"/>'+
- '<path d="M0 365Q169 340 354 370T800 354V450H0Z" fill="#8399ad"/>'+portal(612,220.5,90,'#b9aac9','#172d4b')+
- '<g fill="#a7bed1" opacity=".7"><circle cx="229" cy="96" r="5"/><circle cx="211" cy="126" r="4"/><circle cx="456" cy="105" r="6"/><circle cx="471" cy="120" r="3"/></g>'+coral(54,402,1.15,'#b998d0')+coral(735,412,1.3,'#a897c8')+kelp(12,450,126,'#467c91')+kelp(782,450,117,'#4f829a'));
+const cave=magicCaveArt;
 const palace=svg(sea('#257da0','#4b9cb2','#337e9a','#b7ccbf')+
- '<path d="M0 0H800V86Q670 13 519 78Q376 20 242 74Q127 19 0 91Z" fill="#659bad"/><path d="M0 342Q400 315 800 342V450H0Z" fill="#c5d6cb"/><path d="M0 393Q400 359 800 393V450H0Z" fill="#9bbcb9"/>'+
+ '<path d="M0 0H800V86Q670 13 519 78Q376 20 242 74Q127 19 0 91Z" fill="#659bad"/><path d="M0 342Q400 315 800 342V450H0Z" fill="#c5d6cb"/><path d="M0 393Q400 359 800 393V450H0Z" fill="#9bbcb9"/>'+floorCaustics('palace','M0 342Q400 315 800 342V450H0Z')+
  '<g transform="translate(125 143)"><circle r="86" fill="#e3c6ad"/><circle r="70" fill="#52a4bf"/><path d="M-68 28Q0-4 68 28V45Q0 84-68 45Z" fill="#3384a0"/><path d="M-47-40Q-26-63-6-60" fill="none" stroke="#c6e9df" stroke-width="5" stroke-linecap="round"/></g>'+
  '<g transform="translate(408 139)"><circle r="67" fill="#e3c6ad"/><circle r="53" fill="#50a4be"/><path d="M-38-35Q-20-49-3-46" fill="none" stroke="#c6e9df" stroke-width="4" stroke-linecap="round"/></g>'+
  '<g transform="translate(586 270)">'+shell(0,-44,2.2,'#a99acb')+'<path d="M-136 29Q-129-7-88-12H88Q129-7 136 29Q113 61 0 61Q-114 61-136 29Z" fill="#9b668e" stroke="#e5c0a0" stroke-width="9"/><ellipse cy="76" rx="150" ry="21" fill="#b09aba"/><ellipse cy="69" rx="128" ry="17" fill="#e2c0a8"/></g>'+

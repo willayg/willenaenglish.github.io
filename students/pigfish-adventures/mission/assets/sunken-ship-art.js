@@ -1,3 +1,4 @@
+import {floorCaustics} from './floor-caustics.js?v=light1';
 // Sunken ship: a complete new composition with the original mission coordinates.
 // The wreck occupies the middle distance; the shark and map stay on separate
 // gameplay layers. Flat color planes, deliberately simple highlights and
@@ -64,12 +65,12 @@ a+=G(wreck,'translate(-3 12) rotate(-6 305 250) scale(1.04)');
 a+=P('M0 354 Q90 330 176 350 Q247 367 339 354 Q457 323 552 348 Q675 369 800 340V450H0Z','#83aaa7');
 a+=P('M0 389 Q121 369 237 385 Q350 402 468 379 Q620 355 800 380V450H0Z','#b2cabb');
 a+=P('M0 425 Q154 405 273 425 Q408 442 554 417 Q665 396 800 418V450H0Z','#91b9ad');
+a+=floorCaustics('ship','M0 354 Q90 330 176 350 Q247 367 339 354 Q457 323 552 348 Q675 369 800 340V450H0Z');
 // Abandoned anchor and plank debris on the far left; the play lane remains
 // empty on the right for the pirate and his interactive map.
 a+=G(E(0,5,35,9,'#537f8850')+P('M-5 -71H5V-14 Q23 -11 34 -31 L44 -21 Q29 4 3 5 Q-26 5 -42 -21 L-32 -31 Q-21 -11 -5 -14Z','#63768b','#45576c',3)+E(0,-78,10,10,'none','#45576c',6)+P('M-25 -48H25','none','#45576c',7)+P('M-24 -50H24','none','#9aabb0',2),'translate(105 386) rotate(-26) scale(.8)');
 a+=G(P('M-56 -5 L29 -15 L39 -8 L-49 7Z','#a78c7d','#776574',2)+P('M-41 -2 L21 -10','none','#d1ae93',1.8)+P('M-22 13 L48 5 L56 13 L-15 24Z','#927a78','#776574',2),'translate(318 380) rotate(5)');
 a+=rock(41,382,.8,'#66849c','#96aab7','#526d88')+rock(433,383,.57,'#66849c','#91a8b1','#526d88')+rock(742,370,.82,'#66849c','#96aab7','#526d88');
-a+=G(P('M60 395 Q108 375 152 391 Q189 403 229 385 Q198 412 152 406 Q102 393 60 395Z','#e0e9d2')+P('M328 419 Q369 400 416 411 Q469 421 508 398 Q475 431 419 424 Q375 414 328 419Z','#e0e9d2')+P('M578 389 Q612 373 658 382 Q699 394 738 375 Q710 405 659 398 Q618 385 578 389Z','#e0e9d2'),'','class="ship-caustics ship-motion" opacity=".5"');
 a+=P('M132 412 Q165 405 193 410 M258 435 Q296 426 326 431 M473 390 Q503 385 536 391 M630 432 Q680 421 712 429','none','#81a9a4',2.2);
 for(const [x,y,s] of [[88,420,1],[219,400,.7],[275,435,.9],[423,408,.6],[553,436,.8],[672,411,.9],[719,390,.6]])a+=E(x,y,5*s,2*s,'#7fa7a5')+E(x+9*s,y-3*s,2.4*s,1.4*s,'#dfdbc1');
 a+=weed(-3,447,221,1,near,1)+weed(41,445,139,-1,near,3)+weed(800,449,208,-1,near,4)+weed(758,441,143,1,near,2);

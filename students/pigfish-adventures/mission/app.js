@@ -1,3 +1,4 @@
+import {installFloorLighting} from './assets/floor-caustics.js?v=light1';
 import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=cast11';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
 import {installPixelSkin} from './assets/pixel-skin.js?v=20261206-pixel1';
@@ -14,7 +15,7 @@ import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
 import {celebrate} from './engine/finale.js?v=cast1';
 import {installCastSprites} from './assets/cast-renderer.js?v=cast16';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
-import {scenery,homeBedCover} from './assets/flat-scenery.js?v=ship1';
+import {scenery,homeBedCover} from './assets/flat-scenery.js?v=cave1';
 import {objectArt} from './assets/objects.js?v=20261206-ocean1';
 import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
@@ -377,7 +378,7 @@ if(testMode){
 }
 
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
-$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom().catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
+$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(!pixelMode)installFloorLighting($('stage'));if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom().catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
