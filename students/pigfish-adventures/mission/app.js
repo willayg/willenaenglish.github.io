@@ -1,4 +1,4 @@
-import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=20261206-illustrated1a';
+import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=20261206-smooth24';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
 import {installPixelSkin} from './assets/pixel-skin.js?v=20261206-pixel1';
 import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=20261206-release1';
