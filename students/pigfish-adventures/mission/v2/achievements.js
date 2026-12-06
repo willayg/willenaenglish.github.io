@@ -8,6 +8,10 @@ export const languageMedals={
  'language:gratitude':{title:'Grateful Guest',description:'Thank a character.',example:'Thank you!',category:'Language'},
  'language:apology':{title:'Making Amends',description:'Apologise to a character.',example:'I am sorry.',category:'Language'}
 };
+export const routeMedals={
+ 'route:sockSurprise':{title:'Sock Surprise',description:'Get past the pirate by returning his sock in an unexpected way.',category:'Alternative Routes'},
+ 'route:secondChance':{title:'Second Chance',description:'Recover an item from the floor after Pigfish poops it out.',category:'Alternative Routes'}
+};
 export const storyMedals={
  'story:letter':{title:'A Royal Mission',description:'Read the King’s letter.',category:'Story'},
  'story:boxes':{title:'Treasure Hunter',description:'Open all three treasure chests.',category:'Story'},
@@ -30,7 +34,7 @@ export function createCollection(storage,definitions,initial=[]){
  return {add,has:id=>entries.has(id),ids:()=>[...entries],count:()=>entries.size,merge:ids=>{for(const id of ids||[])add(id);}};
 }
 export function storyAwardFor(action,state){if(action==='readLetter')return 'story:letter';if(['red','blue','yellow'].includes(action)&&['openRed','openBlue','openYellow'].every(k=>state.flags[1]?.[k]))return 'story:boxes';if(action==='giveSock')return 'story:friend';if(action==='takeCrown')return 'story:crown';if(action==='finish'&&state.complete)return 'story:hero';return null;}
-export function catalog(names){const out={...storyMedals,...languageMedals};for(const [id,title] of Object.entries(names))if(!Object.hasOwn(out,id))out[id]={title,description:'Discover an optional interaction.',category:id.startsWith('reaction:')?'Interactions':'Tricks & secrets'};return out;}
+export function catalog(names){const out={...storyMedals,...languageMedals,...routeMedals};for(const [id,title] of Object.entries(names))if(!Object.hasOwn(out,id))out[id]={title,description:'Discover an optional interaction.',category:id.startsWith('reaction:')?'Interactions':'Tricks & secrets'};return out;}
 
 const patterns={
  wake:'wake up|get up|get out of bed',door:'open (?:the |your )?door',takeLetter:'(?:take|collect|pick up) (?:the |a )?letter',readLetter:'read (?:the )?letter',
