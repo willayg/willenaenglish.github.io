@@ -1,6 +1,6 @@
 // Declarative mission content. Conditions and actions are interpreted by the shared engine.
 export const mission={id:'01',title:'The Missing Crown',stages:[
-{id:'home',name:'Pigfish’s house',intro:'This is Pigfish. Pigfish is sleeping. Again.',initial:{sleeping:true},actors:[{id:'messenger',x:76,y:65,when:'doorOpen'}],objects:[{id:'door',x:79.5,y:48.1,size:19,height:56,unless:'doorOpen'},{id:'letter',x:64,y:65,size:10,when:'doorOpen'}],rules:[
+{id:'home',name:'Pigfish’s house',intro:'This is Pigfish. Pigfish is sleeping. Again.',initial:{sleeping:true},actors:[{id:'messenger',x:76,y:65,when:'doorOpen'}],objects:[{id:'door',x:79.5,y:48,size:22.5,height:40,unless:'doorOpen'},{id:'letter',x:64,y:65,size:10,when:'doorOpen'}],rules:[
 {id:'wake',p:'wake up|wake|stop sleeping|get up|open your eyes',set:{sleeping:false},line:'Good morning. Oh! Someone is at the door.',anim:'wake'},
 {id:'door',p:'open door|answer door|let (him|crab) in',need:['!sleeping'],set:{doorOpen:true},line:'Hello, Pigfish! I have a letter for you.',speaker:'messenger',anim:'door',target:'door'},
 {id:'takeLetter',p:'(take|get|pick up|collect|grab|accept) letter|take it',need:['doorOpen'],give:['letter'],line:'A letter from the King! Read it.',anim:'take',target:'letter'},
@@ -14,20 +14,20 @@ export const mission={id:'01',title:'The Missing Crown',stages:[
 {id:'takeKey',p:'(take|get|pick up|collect|grab) (golden )?key',need:['openBlue'],give:['key'],line:'That may be useful.',anim:'take',target:'key'},
 {id:'takeSock',p:'(take|get|pick up|collect|grab) (smelly )?sock',need:['openYellow'],give:['sock'],line:'Hold your nose.',anim:'take',target:'sock'},
 {id:'leave',p:'(lets |let us )?go|go on|continue|find (another|next) (box|place)|go to (ship|shipwreck|sunken ship)|swim away|go forward',need:['has:key'],next:2,line:'On we go.',anim:'travel'}],hints:[['!openBlue','I wonder what is inside those boxes.'],['!has:key','You can take the key.'],['!openYellow','Have you looked inside the other boxes?'],['!has:sock','Something inside a box might be useful later.'],['has:key','Ready to explore somewhere else?']]},
-{id:'ship',name:'The sunken ship',intro:'Oh. A pirate. He is only wearing one sock.',actors:[{id:'pirate',x:73,y:60}],objects:[{id:'map',x:66,y:72,size:11,when:'friend'}],rules:[
+{id:'ship',name:'The sunken ship',intro:'Oh. A shark pirate. He is only wearing one sock.',actors:[{id:'pirate',x:73,y:60}],objects:[{id:'map',x:66,y:72,size:11,when:'friend'}],rules:[
 {id:'giveSock',p:'give (pirate|crab|him) (your )?sock|give (your )?sock to (pirate|crab|him)|offer sock|give it to (him|pirate)',need:['has:sock'],take:['sock'],set:{friend:true},line:'A sock! Thank you. Here is a map.',speaker:'pirate',anim:'give'},
 {id:'talk',p:'talk to (pirate|crab)|ask (pirate|crab)( .+)?|hello pirate|can i come in|let me in|say hello to (pirate|crab)',line:'I need my other sock!',speaker:'pirate'},
 {id:'takeMap',p:'(take|get|pick up|collect|grab|read|look at) map|take it',need:['friend'],give:['map'],line:'The map shows a cave.',anim:'take',target:'map'},
 {id:'goBack',p:'go back|go to (kelp forest|forest)|find sock|go back to (kelp forest|forest)',next:1,line:'Back we go.',anim:'travel'},
 {id:'giveDuck',p:'give (pirate|crab|him) (rubber )?duck|give (rubber )?duck to (pirate|crab|him)',need:['has:duck'],line:'A duck? I need a sock, not a duck!',speaker:'pirate',secret:'wrongGift'},
 {id:'leave',p:'(lets |let us )?go|go on|continue|go to (magic )?cave|follow map|go inside|enter ship|swim away|go forward',need:['friend','has:map'],next:3,line:'Follow the map!',anim:'travel'}],hints:[['!friend','Look at the pirate. What is missing?'],['!has:map','He has a map for you.'],['friend','Where does the map lead?']]},
-{id:'cave',name:'The magic cave',intro:'A big octopus is asleep. We need to get past him.',actors:[{id:'octopus',x:65,y:58,unless:'octopusAwake'}],objects:[{id:'door',x:76.5,y:49,size:24,height:57,unless:'doorOpen'},{id:'crown',x:80,y:61,size:12,when:'doorOpen'}],rules:[
+{id:'cave',name:'The magic cave',intro:'A big octopus is asleep. We need to get past him.',actors:[{id:'octopus',x:65,y:58,unless:'octopusAwake'}],objects:[{id:'door',x:76.5,y:49,size:22.5,height:40,unless:'doorOpen'},{id:'crown',x:80,y:61,size:12,when:'doorOpen'}],rules:[
 {id:'wakeOctopus',p:'wake (up )?octopus|wake octopus up|wake up( octopus)?|tickle octopus|sing( song)?|fart|do fart|shout|make loud noise|say hello to octopus',set:{octopusAwake:true},line:'What?! Oh. Hello! I will move.',speaker:'octopus',anim:'wakeOctopus'},
 {id:'unlock',p:'use (golden )?key( to (open|unlock) door)?|unlock door( with key)?|open door with key|put key in (door|lock)',need:['octopusAwake','has:key'],set:{doorOpen:true},line:'Click! The door is open.',anim:'door',target:'door'},
 {id:'door',p:'open door|go inside|enter cave',need:['doorOpen'],line:'Look inside!',anim:'look'},
 {id:'takeCrown',p:'(take|get|pick up|collect|grab) (golden )?crown|take it',need:['doorOpen'],give:['crown'],line:'There it is!',anim:'take',target:'crown'},
 {id:'leave',p:'(lets |let us )?go|go on|continue|go to palace|go (back )?to king|return crown|swim away|go forward',need:['has:crown'],next:4,line:'To the palace!',anim:'travel'}],hints:[['!octopusAwake','How could you wake up the octopus?'],['!doorOpen','The door is locked. Do you have something that can open it?'],['!has:crown','Look inside the cave.'],['has:crown','Who needs that crown?']]},
-{id:'palace',name:'The royal palace',intro:'At last. Here is the King.',actors:[{id:'king',x:73,y:55}],objects:[],rules:[
+{id:'palace',name:'The royal palace',intro:'At last. Here is the King, a very old sea turtle.',actors:[{id:'king',x:73,y:55}],objects:[],rules:[
 {id:'wear',p:'(wear|put on|try on) crown|be king',need:['has:crown'],secret:'royalTry',line:'That is not your crown, Pigfish!',anim:'king'},
 {id:'bow',p:'bow|bow to king|say hello to king|greet king',line:'Hello, Pigfish!',speaker:'king',anim:'bow'},
 {id:'finish',p:'give (king|him) (his |your )?crown|give (his )?crown (back )?to (king|him)|return (his )?crown( to king)?|give (it|him it)( back)?( to king)?',need:['has:crown'],take:['crown'],complete:true,line:'You found my crown! Thank you, Pigfish!',speaker:'king',anim:'celebrate'}],hints:[['has:crown','The King is waiting for something.']]}
@@ -38,7 +38,7 @@ const intents={"home":{"wake":{"verb":"wake","target":["self"]},"door":{"verb":"
 for(const stage of mission.stages)for(const rule of stage.rules)if(intents[stage.id]?.[rule.id])rule.intent=intents[stage.id][rule.id];
 
 // The final scene is data, not hard-coded into the shared game controller.
-mission.finale={recipient:'king',reward:'crown',rewardX:69.5,rewardY:32,guests:['messenger','pirate','octopus'],thanks:'You found my crown! Thank you, Pigfish!',celebration:'Three cheers for Pigfish! Hip hip hooray!',closing:'You saved the day. Well done!'};
+mission.finale={recipient:'king',reward:'crown',rewardX:66.4,rewardY:35.2,guests:['messenger','pirate','octopus'],thanks:'You found my crown! Thank you, Pigfish!',celebration:'Three cheers for Pigfish! Hip hip hooray!',closing:'You saved the day. Well done!'};
 
 // In-world responses to questions; dialogue does not automatically solve puzzles.
 const conversation={
