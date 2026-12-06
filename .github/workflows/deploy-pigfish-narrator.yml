@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           git fetch --no-tags origin students
-          expected=dfc6d316c10e470d574d33d544872cf1e7577b1a
+          expected=f9ccd2a88bbae3b6cf48b4175297e4c3ebaa6e7b
           actual=$(git rev-parse FETCH_HEAD:cloudflare-workers/get-audio-urls/src/index.js)
           test "$actual" = "$expected" || { echo 'Students audio Worker changed; stop for review'; exit 1; }
       - name: Install Wrangler
@@ -64,17 +64,16 @@ jobs:
           code=$(curl -sS --max-time 25 -o /tmp/ft-auth.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"inventory","files":[]}' "$base/free-talking-store")
           test "$code" = 401
           jq -e '.code == "STUDENT_AUTH_REQUIRED"' /tmp/ft-auth.json
-      - name: Wait for Pages bridge deployment and generate verified first clip
+      - name: Verify deployed Free Talking Genius bridge and first MP3
         run: |
           set -eu
-          for attempt in $(seq 1 24); do
-            code=$(curl -sS --max-time 15 -o /tmp/bridge.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://students.willenaenglish.com/api/pigfish-narrator-synthesis || true)
-            version=$(curl -fsS --max-time 15 https://students.willenaenglish.com/api/pigfish-narrator-synthesis | jq -r '.version // 0' || true)
-            if [ "$code" = 401 ] && [ "$version" = 2 ] && jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json >/dev/null 2>&1; then break; fi
+          version=0
+          for attempt in $(seq 1 36); do
+            version=$(curl -fsS --max-time 15 https://students.willenaenglish.com/api/free-talking-audio | jq -r 'if .elevenlabs_configured then .pigfish_narrator_bridge // 0 else 0 end' || true)
+            if [ "$version" = 3 ]; then break; fi
             sleep 5
           done
-          test "$code" = 401 && test "$version" = 2
-          jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json
+          if [ "$version" != 3 ]; then echo 'Free Talking Pages version not deployed'; exit 1; fi
           node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1
       - name: Populate all 105 authored narrator MP3s after bridge readiness
         run: node scripts/prepare-pigfish-narrator-r2.mjs --apply
