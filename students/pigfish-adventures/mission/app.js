@@ -1,4 +1,4 @@
-import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=20261206-cove2';
+import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=cast1';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
 import {installPixelSkin} from './assets/pixel-skin.js?v=20261206-pixel1';
 import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=20261206-release1';
@@ -11,7 +11,8 @@ import {language,speechAliases,allowCorrection} from './engine/language-config.j
 import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
-import {celebrate} from './engine/finale.js?v=20261205-cloud1';
+import {celebrate} from './engine/finale.js?v=cast1';
+import {installCastSprites} from './assets/cast-renderer.js?v=cast1';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
 import {scenery,homeBedCover} from './assets/flat-scenery.js?v=20261206-ocean1';
 import {objectArt} from './assets/objects.js?v=20261206-ocean1';
@@ -39,6 +40,7 @@ function recoverySnapshot(){
 }
 
 const illustratedMode=new URLSearchParams(location.search).get('art')==='illustrated';
+let castSprites=null;
 const bedroomMode=new URLSearchParams(location.search).get('art')==='bedroom';
 const testMode=illustratedMode||bedroomMode||new URLSearchParams(location.search).get('test')==='1';
 const pixelMode=new URLSearchParams(location.search).get('art')==='pixel';
@@ -52,8 +54,8 @@ $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
 function visible(o){return (!o.when||check(s,o.when))&&(!o.unless||!check(s,o.unless))&&!s.inventory.includes(o.id)&&s.eaten!==o.id&&!s.delivered.includes(o.id);}
-function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];contextMemory.sync(stage.id);guideSync();if(shownStage!==s.stage){$('scene').innerHTML=scenery[stage.id];$('fx').replaceChildren();shownStage=s.stage;$('stage').dataset.scene=stage.id;} $('location').textContent=stage.name;
- if(illustratedMode)$('retroNotice').textContent=stage.id==='home'?'Illustrated bedroom · playtest':'Illustrated bedroom only · this scene uses vector art';
+function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];contextMemory.sync(stage.id);guideSync();if(shownStage!==s.stage){$('scene').innerHTML=scenery[stage.id];$('fx').replaceChildren();shownStage=s.stage;$('stage').dataset.scene=stage.id;} $('location').textContent=stage.name;$('stage').dataset.pirateFriend=String(!!s.flags[2]?.friend);
+ if(illustratedMode)$('retroNotice').textContent='Illustrated character sprites · playtest';
  if(bedroomMode)$('retroNotice').textContent=stage.id==='home'?'Native pixel bedroom · playtest':'Native pixel bedroom only · this scene uses vector art';
  if(testMode){$('testPrev').disabled=s.stage===0;$('testNext').disabled=s.stage===mission.stages.length-1;$('testLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});}
  $('progress').replaceChildren(...mission.stages.map((_,i)=>{const n=document.createElement('span');n.className=s.complete||i<s.stage?'done':i===s.stage?'current':'';return n;}));
@@ -80,7 +82,7 @@ function say(text,who='narrator',force=false){
  lastSpoken.set(key,now);if(lastSpoken.size>100)lastSpoken.delete(lastSpoken.keys().next().value);
  const offer=mission.stages[s.stage].promptOffers?.find(o=>o.line===text);if(offer)pendingOffer={stage:s.stage,rule:offer.rule,until:Date.now()+60000};
  guideSync();const question=mission.stages[s.stage].questions?.find(o=>o.line===text);if(question)guide.ask(question);
- if(!text.startsWith('Which one?'))rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;transcript.add('narration',{speaker:who,text});return voice.say(text,who);
+ if(!text.startsWith('Which one?'))rememberNarration(text,who);line=text;speaker=who;$('speaker').textContent=who.toUpperCase();$('line').textContent=text;transcript.add('narration',{speaker:who,text});castSprites?.speak(who);return Promise.resolve(voice.say(text,who)).finally(()=>castSprites?.speak(''));
 }
 function storyHint(){if(s.eaten)return hint(mission,s);const stage=mission.stages[s.stage];const recovery=stage.recovery?.find(r=>r.need.every(c=>check(s,c)));return recovery?.line||hint(mission,s);}
 function currentGuidance(){
@@ -306,7 +308,7 @@ async function play(raw,meta=null){
  const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?'speech':'typed',method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(d.cmd!=='clarify')contextMemory.clarify(null);if(d.cmd!=='assist'&&d.cmd!=='look')guide.ask(null);if(d.rule||!['dialogue','assist','thanks','attention','clarify'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
  if(d.rule){const r=d.rule;if(r.need?.some(c=>!check(s,c))){outcome='blocked';await blockedFeedback('prerequisite');return;}if(r.target&&!await approach(r.target,g))return;if(r.anim==='give'||r.anim==='celebrate')await approach(mission.stages[s.stage].actors[0]?.id,g);if(g!==generation)return;
- if(r.anim==='wakeOctopus'){await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});}
+ if(r.anim==='wakeOctopus'){castSprites?.wake(true);await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',800,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});castSprites?.wake(false);}
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
@@ -375,7 +377,7 @@ if(testMode){
 }
 
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
-$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(illustratedMode){installIllustratedBedroom().catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
+$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom().catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();

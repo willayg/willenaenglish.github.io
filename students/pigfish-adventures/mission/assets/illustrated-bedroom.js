@@ -61,7 +61,7 @@ export async function installIllustratedBedroom(){
   const q=s=>document.querySelector(s);
   mount(q('#scene > svg'),'room',1600,900);
   if(mount(q('#art > svg'),'pig',400,400))lastPigFrame=-1;
-  if(mount(q('#cast .npc[data-id="messenger"] > svg'),'crab',400,400))lastCrabFrame=-1;
+  // Supporting cast is now rendered by the shared cast sprite renderer.
   mount(q('#props .object[data-id="door"] > svg'),'door',painted?410:360,painted?410:360);
   mount(q('#props .object[data-id="letter"] > svg'),'letter',160,160);
   mount(q('#fx .bed-cover > svg'),'cover',1600,900);
