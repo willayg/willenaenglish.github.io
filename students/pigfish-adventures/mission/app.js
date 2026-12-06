@@ -1,3 +1,4 @@
+import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
 import {installPixelSkin} from './assets/pixel-skin.js?v=20261206-pixel1';
 import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=20261206-release1';
 import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=20261206-release1';
@@ -36,19 +37,21 @@ function recoverySnapshot(){
  return {format:'pigfish-playtest-recovery-v1',exportedAt:new Date().toISOString(),entries,pending,progress:old[recoveryKeys[2]],currentEntries:Array.isArray(current[recoveryKeys[0]])?current[recoveryKeys[0]]:[],currentPending:Array.isArray(current[recoveryKeys[1]])?current[recoveryKeys[1]]:[]};
 }
 
-const testMode=new URLSearchParams(location.search).get('test')==='1';
+const bedroomMode=new URLSearchParams(location.search).get('art')==='bedroom';
+const testMode=bedroomMode||new URLSearchParams(location.search).get('test')==='1';
 const pixelMode=new URLSearchParams(location.search).get('art')==='pixel';
 const progressStorage=testMode?{getItem:()=>null,setItem:()=>{}}:storage;
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
 const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,art:pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,art:bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
 function visible(o){return (!o.when||check(s,o.when))&&(!o.unless||!check(s,o.unless))&&!s.inventory.includes(o.id)&&s.eaten!==o.id&&!s.delivered.includes(o.id);}
 function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];contextMemory.sync(stage.id);guideSync();if(shownStage!==s.stage){$('scene').innerHTML=scenery[stage.id];$('fx').replaceChildren();shownStage=s.stage;$('stage').dataset.scene=stage.id;} $('location').textContent=stage.name;
+ if(bedroomMode)$('retroNotice').textContent=stage.id==='home'?'Native pixel bedroom · playtest':'Native pixel bedroom only · this scene uses vector art';
  if(testMode){$('testPrev').disabled=s.stage===0;$('testNext').disabled=s.stage===mission.stages.length-1;$('testLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});}
  $('progress').replaceChildren(...mission.stages.map((_,i)=>{const n=document.createElement('span');n.className=s.complete||i<s.stage?'done':i===s.stage?'current':'';return n;}));
  $('props').replaceChildren(...stage.objects.filter(visible).map(o=>{const el=document.createElement('div');el.className='object';el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.size+'%';if(o.height)el.style.height=o.height+'%';const color=o.id.slice(4);el.innerHTML=objectArt(o.id,!!flags['open'+color[0]?.toUpperCase()+color.slice(1)]);return el;}));
@@ -369,10 +372,11 @@ if(testMode){
 }
 
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
-$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
+$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
-const artLink=$('artMode');artLink.textContent=pixelMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');artLink.href=location.pathname+'?'+artQuery.toString();
+const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
+if(bedroomMode){$('retroNotice').hidden=false;}
 // The invitation authorizes this device once, not ordinary visitors.
 const consentKey='pigfish-playtest-authorization-v1';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);
