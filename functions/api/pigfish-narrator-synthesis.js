@@ -15,6 +15,9 @@ export async function onRequestPost({request,env}){
   if(raw.length>4096)return reply(413,'PAYLOAD_TOO_LARGE');
   const body=JSON.parse(raw);
   if(!lines.has(body?.line))return reply(400,'UNKNOWN_LINE');
+  const clip=await fetch(worker+'?line='+encodeURIComponent(body.line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
+  if(clip.ok)return new Response(JSON.stringify({success:true,stored:true,existing:true}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
+  if(clip.status!==404)return reply(503,'R2_LOOKUP_FAILED');
   const key=env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY;
   if(!key)return reply(503,'ELEVENLABS_NOT_CONFIGURED');
   const audio=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(NARRATOR_VOICE)+'?output_format=mp3_44100_128',{
@@ -24,6 +27,11 @@ export async function onRequestPost({request,env}){
   if(!audio.ok)return reply(502,'ELEVENLABS_HTTP_'+audio.status);
   const bytes=await audio.arrayBuffer();
   if(bytes.byteLength<500||bytes.byteLength>1250000)return reply(502,'INVALID_AUDIO');
-  return new Response(bytes,{headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store'}});
+  const data=new Uint8Array(bytes);let binary='';
+  for(let i=0;i<data.length;i+=8192)binary+=String.fromCharCode(...data.subarray(i,i+8192));
+  const saved=await fetch(worker,{method:'POST',headers:{Authorization:authorization,'Content-Type':'application/json'},body:JSON.stringify({action:'bridge_put',line:body.line,audio:btoa(binary)}),signal:AbortSignal.timeout(15000)});
+  const result=await saved.json().catch(()=>null);
+  if(!saved.ok||!result?.stored)return reply(503,'R2_WRITE_'+String(result?.code||saved.status));
+  return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  }catch(e){return reply(503,'SYNTHESIS_UNAVAILABLE');}
 }
