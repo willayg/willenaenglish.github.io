@@ -29,7 +29,7 @@ const ELEVEN_VOICES=Object.freeze({
 });
 const ELEVEN_MODEL='eleven_v3';
 // ElevenLabs requires the API key on Cloudflare, not Netlify.
-async function elevenAudio({env,text,voiceId,modelId=ELEVEN_MODEL}){
+async function elevenAudio({env,text,voiceId,modelId=ELEVEN_MODEL,diagnoseProvider=false}){
  const settings=modelId==='eleven_v3'?{stability:0.5}:{stability:0.55,similarity_boost:0.8,style:0,use_speaker_boost:false};
  const key=env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY;
  if(key){
@@ -38,7 +38,18 @@ async function elevenAudio({env,text,voiceId,modelId=ELEVEN_MODEL}){
    body:JSON.stringify({text,model_id:modelId,voice_settings:settings}),
    signal:AbortSignal.timeout(25000)
   });
-  if(!response.ok)throw Error('ElevenLabs TTS HTTP '+response.status);
+  if(!response.ok){
+   let reason='ElevenLabs TTS HTTP '+response.status;
+   if(diagnoseProvider){
+    const failure=await response.json().catch(()=>null);
+    const detail=failure?.detail;
+    // Expose only structured provider identifiers to the authenticated deployment job.
+    const safeCode=value=>typeof value==='string'&&/^[a-z][a-z0-9_]{0,55}$/i.test(value)?value:null;
+    const codes=[...new Set([safeCode(detail?.status),safeCode(detail?.code),safeCode(detail?.type),safeCode(failure?.error?.code),safeCode(failure?.error?.type),safeCode(failure?.code)].filter(Boolean))];
+    if(codes.length)reason+=' ('+codes.join(', ')+')';
+   }
+   throw Error(reason);
+  }
   const audio=await response.arrayBuffer();
   if(audio.byteLength<500||audio.byteLength>1200000)throw Error('Invalid ElevenLabs MP3');
   return audio;
@@ -198,7 +209,7 @@ async function pigfishNarration(request,env,body){
   if(existing.stored===true)return json(200,{success:true,stored:true,existing:true,key:existing.key});
   phase='elevenlabs';
   if(!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY))return json(503,{success:false,code:'ELEVENLABS_NOT_CONFIGURED'});
-  const audio=await elevenAudio({env,text:body.line,voiceId:NARRATOR_VOICE,modelId:NARRATOR_MODEL});
+  const audio=await elevenAudio({env,text:body.line,voiceId:NARRATOR_VOICE,modelId:NARRATOR_MODEL,diagnoseProvider:true});
   phase='r2_put';
   const saved=await audioStore(request,{action:'bridge_put',line:body.line,audio:base64(audio)});
   if(saved.stored!==true)throw Error('R2_WRITE_UNVERIFIED');
@@ -375,5 +386,5 @@ export async function onRequestPost({request,env,context}){
   return json(503,{success:false,error:'Question audio unavailable'});}
 }
 export async function onRequestGet({env}){
- return json(200,{success:true,service:'free-talking-question-audio',pigfish_narrator_bridge:3,configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
+ return json(200,{success:true,service:'free-talking-question-audio',pigfish_narrator_bridge:3,pigfish_provider_diagnostics:1,configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
 }
