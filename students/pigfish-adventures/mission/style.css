@@ -190,3 +190,23 @@
 .bedroom-cove .stage[data-scene="home"] #scene{z-index:0}
 .bedroom-cove .stage[data-scene="home"] #fx{z-index:6}
 .bedroom-cove .stage[data-scene="home"] .bed-cover{z-index:1}
+
+/* Kelp cove — low-cost layered animation, independent of interactive props. */
+.kelp-forest-art .forest-kelp-sway{transform-box:fill-box;transform-origin:50% 100%;animation:forestKelpSway var(--kelp-time,6s) var(--kelp-delay,0s) ease-in-out infinite alternate}
+@keyframes forestKelpSway{from{transform:skewX(-2deg) rotate(-1deg)}to{transform:skewX(2.6deg) rotate(1.2deg)}}
+.forest-rays{transform-box:fill-box;transform-origin:50% 0;animation:forestRayDrift 12s ease-in-out infinite alternate}
+@keyframes forestRayDrift{from{transform:skewX(-3deg);opacity:.11}to{transform:skewX(4deg);opacity:.2}}
+.forest-caustics{animation:forestCaustics 8s ease-in-out infinite alternate}
+@keyframes forestCaustics{from{transform:translateX(-8px);opacity:.30}to{transform:translateX(12px);opacity:.58}}
+.forest-swim-one{animation:forestSwimLeft 31s -9s linear infinite}
+.forest-swim-two{animation:forestSwimRight 39s -23s linear infinite}
+@keyframes forestSwimLeft{from{transform:translateX(850px)}to{transform:translateX(-150px)}}
+@keyframes forestSwimRight{from{transform:translateX(-120px) scaleX(-1);transform-origin:50% 50%}to{transform:translateX(870px) scaleX(-1);transform-origin:50% 50%}}
+.forest-fish-tail{animation:forestFishBob 3s ease-in-out infinite alternate}
+@keyframes forestFishBob{to{translate:0 5px}}
+.forest-bubble{animation:forestBubbleRise var(--bubble-duration,16s) var(--bubble-delay,0s) linear infinite}
+@keyframes forestBubbleRise{0%{translate:0 0;opacity:0}10%{opacity:.85}85%{opacity:.55}100%{translate:8px -340px;opacity:0}}
+.stage[data-scene="kelp"] #scene{background:#236c91}
+.stage.hide-ambient .forest-motion{visibility:hidden}
+.stage.hide-ambient .forest-kelp-sway{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.forest-motion,.forest-kelp-sway,.forest-swim,.forest-bubble,.forest-fish-tail{animation:none!important}}
