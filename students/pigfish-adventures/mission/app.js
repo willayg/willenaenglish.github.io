@@ -14,7 +14,7 @@ import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
 import {celebrate} from './engine/finale.js?v=cast1';
 import {installCastSprites} from './assets/cast-renderer.js?v=cast16';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
-import {scenery,homeBedCover} from './assets/flat-scenery.js?v=forest1';
+import {scenery,homeBedCover} from './assets/flat-scenery.js?v=ship1';
 import {objectArt} from './assets/objects.js?v=20261206-ocean1';
 import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
@@ -373,7 +373,7 @@ function jumpTestScene(index){
 if(testMode){
  $('testNav').hidden=false;
  $('testLevels').replaceChildren(...mission.stages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.setAttribute('aria-label','Test scene '+(i+1));b.onclick=()=>jumpTestScene(i);return b;}));
- $('testPrev').onclick=()=>jumpTestScene(s.stage-1);$('testNext').onclick=()=>jumpTestScene(s.stage+1);
+ $('testPrev').onclick=()=>jumpTestScene(s.stage-1);$('testNext').onclick=()=>jumpTestScene(s.stage+1);const color=$('testFullColor');if(color){color.onchange=()=>{$('stage').dataset.fullColor=String(color.checked);};color.onchange();}
 }
 
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};

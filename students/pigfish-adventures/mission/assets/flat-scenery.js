@@ -1,3 +1,4 @@
+import {sunkenShipArt} from './sunken-ship-art.js?v=ship1';
 import {kelpForestArt} from './kelp-forest-art.js?v=forest1';
 // Flat graphic environments. Interactive items are separate SVG layers.
 const svg=body=>'<svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+body+'</svg>';
@@ -19,10 +20,7 @@ const home=svg('<rect width="800" height="450" fill="#174c72"/><path d="M0 0H800
  '<g transform="translate(372 318)"><path d="M-27 14Q-23-15 0-15Q28-15 28 14L41 27Q0 42-42 27Z" fill="#b8a8c7"/><ellipse cy="-13" rx="48" ry="14" fill="#e9c8b5"/>'+shell(0,-35,.56,'#f3c690')+'<circle cy="-39" r="16" fill="#fff2bf"/></g><ellipse cx="456" cy="398" rx="111" ry="27" fill="#d2a0b3"/><ellipse cx="456" cy="398" rx="85" ry="18" fill="none" stroke="#edc2bd" stroke-width="5"/>'+
  coral(35,435,1.15,'#e5a1b4')+kelp(28,370,102,'#6ca99b')+coral(754,420,1.1,'#d6a0b3')+kelp(790,420,160,'#66a795')+bubbles([[51,197,6],[67,167,4],[537,118,5],[539,94,3]]));
 const kelpForest=kelpForestArt;
-const ship=svg(sea('#256584','#327e98','#205a79','#83afaa')+
- '<g transform="translate(425 155) rotate(-9)"><path d="M-322-10Q-280 112-225 148Q-39 232 225 139Q289 99 325-20Q-12 41-322-10Z" fill="#675365" stroke="#374759" stroke-width="10"/><path d="M-310 12Q-9 70 313-3M-286 53Q-11 105 291 43M-251 98Q-4 151 260 85M-189 143Q-2 181 195 125" stroke="#ae8576" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-48 15Q-70-68-46-145" stroke="#a8826a" stroke-width="19" stroke-linecap="round"/><path d="M-52-132Q-140-153-195-104Q-162-66-54-74Z" fill="#52627d" stroke="#35465e" stroke-width="5"/><g transform="translate(-126 -107)" fill="#e5dfca"><circle cy="-3" r="12"/><rect x="-7" y="4" width="14" height="11" rx="4"/><circle cx="-5" cy="-4" r="3" fill="#52627d"/><circle cx="5" cy="-4" r="3" fill="#52627d"/><path d="M-15 16L15 7M-15 7L15 16" stroke="#e5dfca" stroke-width="4" stroke-linecap="round"/></g><circle cx="-166" cy="73" r="32" fill="#dbc292" stroke="#60566a" stroke-width="5"/><circle cx="-166" cy="73" r="23" fill="#1c5273"/><circle cx="-53" cy="95" r="32" fill="#dbc292" stroke="#60566a" stroke-width="5"/><circle cx="-53" cy="95" r="23" fill="#1c5273"/></g>'+
- portal(666,212,56,'#d4ae88','#234b65')+'<circle cx="666" cy="212" r="53" fill="#9d716b"/><path d="M630 192Q666 181 702 192M623 213Q666 205 709 213M632 235Q666 242 700 235" stroke="#735963" stroke-width="4" fill="none"/><circle cx="697" cy="213" r="6" fill="#f1d38f"/>'+
- '<path d="M0 369Q152 336 289 369T550 365T800 365V450H0Z" fill="#a1c0b2"/>'+coral(69,400,1.2,'#ba91ae')+kelp(21,439,146,'#437f80')+kelp(759,424,155,'#468a89')+coral(780,420,1.1,'#dc9e9b'));
+const ship=sunkenShipArt;
 const cave=svg(sea('#225678','#2a6683','#234f73','#7794a3')+
  '<path d="M0 0H800V450H0V357Q55 300 79 238Q54 132 124 70Q219-3 342 61Q452 13 565 58Q671 29 745 107Q797 187 747 281Q750 340 800 360V450H0Z" fill="#35476c"/><path d="M0 0H800V74Q719 13 632 69Q539 28 473 88Q353 28 250 93Q112 34 0 109Z" fill="#4d5f83"/><path d="M0 440V357Q70 324 82 250Q72 166 118 111Q148 81 169 95Q88 174 123 254Q131 344 64 396Q34 420 0 440Z" fill="#68799c"/><path d="M800 450V349Q742 317 756 244Q795 133 700 91Q733 173 712 250Q698 346 753 398Z" fill="#596b8f"/>'+
  '<path d="M0 365Q169 340 354 370T800 354V450H0Z" fill="#8399ad"/>'+portal(612,220.5,90,'#b9aac9','#172d4b')+

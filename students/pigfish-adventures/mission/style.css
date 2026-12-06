@@ -210,3 +210,21 @@
 .stage.hide-ambient .forest-motion{visibility:hidden}
 .stage.hide-ambient .forest-kelp-sway{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.forest-motion,.forest-kelp-sway,.forest-swim,.forest-bubble,.forest-fish-tail{animation:none!important}}
+
+/* Artwork inspection: never alter normal microphone turn feedback unless
+   the user explicitly selects full color in the test scene. */
+.stage[data-full-color="true"]{filter:none!important}
+.sunken-ship-art .ship-weed-sway{transform-box:fill-box;transform-origin:50% 100%;animation:forestKelpSway var(--sway-time,6s) var(--sway-delay,0s) ease-in-out infinite alternate}
+.ship-rays{transform-box:fill-box;transform-origin:50% 0;animation:forestRayDrift 13s ease-in-out infinite alternate}
+.ship-caustics{animation:forestCaustics 9s ease-in-out infinite alternate}
+.ship-school-left{animation:forestSwimLeft 34s -12s linear infinite}
+.ship-school-right{animation:shipSwimRight 43s -27s linear infinite}
+@keyframes shipSwimRight{from{transform:translateX(-150px) scaleX(-1)}to{transform:translateX(940px) scaleX(-1)}}
+.ship-fish-bob{animation:forestFishBob 3s ease-in-out infinite alternate}
+.ship-bubble{animation:forestBubbleRise var(--bubble-duration,16s) var(--bubble-delay,0s) linear infinite}
+.ship-flag,.ship-rope{transform-box:fill-box;transform-origin:0 0;animation:shipCurrent 7s ease-in-out infinite alternate}
+@keyframes shipCurrent{from{transform:skewY(-1.5deg)}to{transform:skewY(2deg)}}
+.stage[data-scene="ship"] #scene{background:#1c5b83}
+.stage.hide-ambient .ship-motion{visibility:hidden}
+.stage.hide-ambient .ship-weed-sway,.stage.hide-ambient .ship-flag,.stage.hide-ambient .ship-rope{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.ship-motion,.ship-weed-sway,.ship-school-left,.ship-school-right,.ship-bubble,.ship-fish-bob,.ship-flag,.ship-rope{animation:none!important}}

@@ -1,7 +1,7 @@
 // Art inspection only: no mission controller, storage, microphone or telemetry.
 import {mission} from '../mission/missions/01.js?v=20261206-ocean1';
 import {characters} from '../mission/assets/characters.js?v=20261206-ocean1';
-import {scenery,homeBedCover} from '../mission/assets/flat-scenery.js?v=forest1';
+import {scenery,homeBedCover} from '../mission/assets/flat-scenery.js?v=ship1';
 import {objectArt} from '../mission/assets/objects.js?v=20261206-ocean1';
 import {installCastSprites} from '../mission/assets/cast-renderer.js?v=cast16';
 import {installIllustratedBedroom} from '../mission/assets/illustrated-bedroom.js?v=cast11';
@@ -26,7 +26,7 @@ function placed(o,isActor,flags){
 }
 function updateLayers(){
  for(const box of $('layers').querySelectorAll('[data-layer]'))stage.classList.toggle('hide-'+box.dataset.layer,!box.checked);
- stage.classList.toggle('inspect-guides',$('guides').checked);
+ stage.classList.toggle('inspect-guides',$('guides').checked);stage.dataset.fullColor=String($('fullColor').checked);
  const clean=[...$('layers').querySelectorAll('[data-layer]')].every(b=>!b.checked||b.dataset.layer==='ambient');
  $('cleanView').textContent=clean?'Show full scene':'Background only';
 }
@@ -60,13 +60,13 @@ function render(){
  if(preset.awakePreview)castle?.speak('octopus');
  tabs.replaceChildren(...mission.stages.map((s,i)=>button((i+1)+'. '+s.name,i===index,()=>{index=i;variant=0;render();})));
  stateBar.replaceChildren(...(states[current.id]??[{label:'Default'}]).map((s,i)=>button(s.label,i===variant,()=>{variant=i;render();})));
- $('sceneInfo').textContent=current.name+' · '+preset.label+' · '+actors.length+' scene character'+(actors.length===1?'':'s')+' · '+objects.length+' props · '+(current.id==='home'?'Illustrated bedroom renderer':current.id==='kelp'?'Kelp cove · layered environment':'Flat scenery + shared character sprites');
+ $('sceneInfo').textContent=current.name+' · '+preset.label+' · '+actors.length+' scene character'+(actors.length===1?'':'s')+' · '+objects.length+' props · '+(current.id==='home'?'Illustrated bedroom renderer':current.id==='kelp'?'Kelp cove · layered environment':current.id==='ship'?'Sunken ship · layered environment':'Flat scenery + shared character sprites');
  updateLayers();
 }
 $('art').innerHTML=characters.pigfish;
 $('layers').addEventListener('change',updateLayers);
 $('cleanView').onclick=()=>{const boxes=[...$('layers').querySelectorAll('[data-layer]')],clean=boxes.every(b=>!b.checked||b.dataset.layer==='ambient');for(const b of boxes)b.checked=b.dataset.layer==='ambient'||clean&&b.dataset.layer!=='label';$('guides').checked=false;updateLayers();};
-$('fullScene').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(stage.requestFullscreen)await stage.requestFullscreen();else $('sceneInfo').textContent='Fullscreen is not supported in this browser.';}catch{$('sceneInfo').textContent='Fullscreen is not available in this browser.';}};
+$('fullScene').onclick=async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();return;}if(stage.requestFullscreen){await stage.requestFullscreen();return;}}catch{}if(parent!==window){parent.postMessage({type:'pigfish-scene-expand'},location.origin);return;}stage.classList.toggle('inspect-expanded');};
 render();
 castle=installCastSprites(stage);
 installIllustratedBedroom().then(value=>{bedroom=value;}).catch(error=>{$('retroNotice').hidden=false;$('retroNotice').textContent='Illustrated bedroom unavailable; showing the original scenery.';console.warn(error);});
