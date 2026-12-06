@@ -120,3 +120,35 @@
 .game-v2 .opening-version{position:absolute;right:20px;bottom:13px;font-size:10px;letter-spacing:1.6px;color:#c0d9d3}
 @media(max-width:760px){.game-v2.menu-open{overflow:auto}.game-v2 .opening-menu{padding:32px 18px 40px;min-height:100svh}.game-v2 .opening-content{margin:0;text-align:center;max-width:400px}.game-v2 .opening-ocean{opacity:.9}.game-v2 .opening-shade{background:linear-gradient(0deg,#102d46ed,#102d4688 85%,#102d4644)}.game-v2 .opening-pig{position:relative;width:clamp(125px,35vw,205px);left:50%;top:18%;opacity:.9}.game-v2 .opening-brand{margin-bottom:10px}.game-v2 .opening-content h1{font-size:clamp(43px,12vw,67px);letter-spacing:-2px;margin:0 0 15px}.game-v2 .opening-chapter{justify-content:center}.game-v2 .opening-actions,.game-v2 .opening-settings{margin-left:auto;margin-right:auto}.game-v2 .opening-content>p{font-size:14px;margin:10px 0 16px}}
 @media(prefers-reduced-motion:reduce){.game-v2 .opening-pig{animation:none}}
+
+/* Concept C: royal treasure. Scoped to the opening screen. */
+.game-v2 .opening-actions{gap:13px;max-width:350px}
+.game-v2 .opening-actions button{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:2px solid #a6b5c1;border-radius:40px;background:#385d76;color:#e1f0e6;box-shadow:0 4px 0 #163a50,inset 0 2px #ffffff16;font-weight:800;transition:transform .15s,filter .15s,box-shadow .15s}
+.game-v2 .opening-actions button[hidden]{display:none!important}
+.game-v2 .opening-actions button svg{width:22px;height:22px;flex:none}
+.game-v2 .opening-actions .menu-primary{min-height:64px;border-radius:40px;background:#e7c386;border:3px solid #fce7b4;color:#654b44;box-shadow:0 5px 0 #a27b59,0 0 25px #eacb8e38,inset 0 -4px #cda976;font-size:20px;padding:12px 32px}
+.game-v2 .opening-actions .menu-primary:before,.game-v2 .opening-actions .menu-primary:after{position:absolute;content:'✦';font-size:13px;color:#fff3ce;top:50%;transform:translateY(-50%);pointer-events:none}
+.game-v2 .opening-actions .menu-primary:before{left:14px}
+.game-v2 .opening-actions .menu-primary:after{right:14px}
+.game-v2 .opening-actions #menuContinue:before{content:'';display:block;width:22px;height:22px;flex:none;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16'/%3E%3C/svg%3E") center/contain no-repeat}
+.game-v2 .opening-actions .menu-secondary{font-size:14px}
+.game-v2 .opening-actions button:active{transform:translateY(3px);filter:brightness(.96);box-shadow:0 1px 0 #163a50}
+.game-v2 .opening-actions .menu-primary:active{box-shadow:0 2px 0 #a27b59,inset 0 -3px #cda976}
+.game-v2 .opening-settings{border-radius:18px;max-width:350px}
+.game-v2 .opening-pig{z-index:0;left:76%;width:clamp(150px,27vw,330px)}
+.game-v2 .opening-content{z-index:1}
+/* Portrait/tablet menu: mascot has its own reserved row, never behind the title. */
+@media(max-width:760px),(orientation:portrait){
+ .game-v2.menu-open{overflow:auto}
+ .game-v2 .opening-menu{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:18px 18px 42px;min-height:100svh}
+ .game-v2 .opening-pig{position:relative;left:auto;top:auto;transform:none;width:clamp(105px,23svh,205px);flex:none;margin:0 auto;opacity:1}
+ .game-v2 .opening-content{width:min(100%,400px);max-width:400px;margin:0;padding:0;text-align:center}
+ .game-v2 .opening-content h1{font-size:clamp(42px,10vw,68px);margin:0 0 15px}
+ .game-v2 .opening-chapter{justify-content:center}
+ .game-v2 .opening-actions,.game-v2 .opening-settings{margin-left:auto;margin-right:auto}
+ .game-v2 .opening-brand{margin-bottom:9px}
+ .game-v2 .opening-content>p{margin:10px 0 18px}
+ .game-v2 .opening-shade{background:linear-gradient(0deg,#102d46ed,#102d4688 85%,#102d4644)}
+ .game-v2 .opening-pig svg{display:block;width:100%;height:100%}
+}
+@media(max-height:650px) and (orientation:portrait){.game-v2 .opening-pig{width:110px}.game-v2 .opening-menu{gap:0}.game-v2 .opening-content h1{font-size:43px}.game-v2 .opening-actions .menu-primary{min-height:54px;font-size:18px}.game-v2 .opening-actions button{min-height:46px}}
