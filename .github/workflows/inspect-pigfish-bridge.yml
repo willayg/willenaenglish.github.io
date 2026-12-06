@@ -1,0 +1,30 @@
+name: Inspect existing Cloudflare voice bridge
+on:
+  push:
+    branches: [feature/pigfish-narrator-r2]
+    paths: ['.github/workflows/inspect-pigfish-bridge.yml']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List Worker names and check secret names only
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          base="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts"
+          auth="Authorization: Bearer $CF_TOKEN"
+          curl -fsS -H "$auth" "$base" | jq -r '.result[] | .id // .name' > /tmp/worker-names
+          cat /tmp/worker-names
+          while IFS= read -r name; do
+            case "$name" in
+              *bridge*|*secret*|*eleven*|*audio*|*voice*|*proxy*)
+                echo "Worker: $name"
+                curl -sS -H "$auth" "$base/$name/secrets" | jq -r 'if .success then [.result[] | .name | select(test("ELEVEN|OPENAI|BRIDGE";"i"))] | join(", ") else "Secret metadata unavailable" end'
+                ;;
+            esac
+          done < /tmp/worker-names
