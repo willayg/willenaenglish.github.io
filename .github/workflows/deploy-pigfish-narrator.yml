@@ -1,0 +1,67 @@
+name: Deploy Pigfish narrator on existing audio Worker
+on:
+  push:
+    branches:
+      - feature/pigfish-narrator-r2
+    paths:
+      - '.github/workflows/deploy-pigfish-narrator.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-get-audio-urls-worker
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify audio Worker has not changed on students
+        shell: bash
+        run: |
+          git fetch --no-tags origin students
+          expected=6b7793e29760b82c6095e9f746b04a40038dc282
+          actual=$(git rev-parse FETCH_HEAD:cloudflare-workers/get-audio-urls/src/index.js)
+          test "$actual" = "$expected" || { echo 'Students audio Worker changed; stop for review'; exit 1; }
+      - name: Install Wrangler
+        working-directory: cloudflare-workers/get-audio-urls
+        run: npm install
+      - name: Validate Worker bundle
+        working-directory: cloudflare-workers/get-audio-urls
+        run: npx wrangler deploy --dry-run
+      - name: Deploy existing Worker preserving configured secrets
+        working-directory: cloudflare-workers/get-audio-urls
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Cloudflare deployment credentials missing'; exit 1; }
+          npx wrangler deploy --keep-vars
+      - name: Configure existing ElevenLabs key if available in GitHub secrets
+        working-directory: cloudflare-workers/get-audio-urls
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ELEVENLABS_KEY: ${{ secrets.ELEVEN_LABS_API_KEY || secrets.ELEVENLABS_API_KEY }}
+        run: |
+          if [ -n "$ELEVENLABS_KEY" ]; then
+            printf '%s' "$ELEVENLABS_KEY" | npx wrangler secret put ELEVEN_LABS_API_KEY
+          else
+            echo 'No ElevenLabs GitHub secret available; existing Worker secrets retained.'
+          fi
+      - name: Verify deployed route and staff write protection
+        run: |
+          base=https://get-audio-urls.willena.workers.dev
+          code=$(curl -sS --max-time 25 -o /tmp/pigfish-unknown.json -w '%{http_code}' "$base/pigfish-narrator?line=__unknown_pigfish_line__")
+          test "$code" = 404
+          jq -e '.code == "UNKNOWN_LINE"' /tmp/pigfish-unknown.json
+          code=$(curl -sS --max-time 25 -o /tmp/pigfish-auth.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"status"}' "$base/pigfish-narrator")
+          test "$code" = 401
+          jq -e '.code == "STAFF_AUTH_REQUIRED"' /tmp/pigfish-auth.json
+          code=$(curl -sS --max-time 25 -o /tmp/ft-auth.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"inventory","files":[]}' "$base/free-talking-store")
+          test "$code" = 401
+          jq -e '.code == "STUDENT_AUTH_REQUIRED"' /tmp/ft-auth.json
