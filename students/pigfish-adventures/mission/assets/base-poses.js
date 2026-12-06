@@ -1,7 +1,9 @@
+import {createCrabPose} from './crab-pose.js?v=cast10';
 import {createSharkPose} from './shark-pose-v9.js';
 const N=144,S=512;
 const images=new Map();
-const ids=['messenger','octopus','king'];
+const ids=['octopus','king'];
+images.set('messenger',createCrabPose());
 images.set('pirate',createSharkPose());
 // Rebuild solid-color regions as smooth closed paths. No enlarged source bitmap.
 function trace(data,palette,idx){
