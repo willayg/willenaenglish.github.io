@@ -152,3 +152,9 @@
  .game-v2 .opening-pig svg{display:block;width:100%;height:100%}
 }
 @media(max-height:650px) and (orientation:portrait){.game-v2 .opening-pig{width:110px}.game-v2 .opening-menu{gap:0}.game-v2 .opening-content h1{font-size:43px}.game-v2 .opening-actions .menu-primary{min-height:54px;font-size:18px}.game-v2 .opening-actions button{min-height:46px}}
+
+/* Title menu has no mascot; center the title and controls across all screens. */
+.game-v2 .opening-content{width:min(100%,490px);margin:0 auto;padding:0;text-align:center}
+.game-v2 .opening-chapter{justify-content:center}
+.game-v2 .opening-actions,.game-v2 .opening-settings{margin-left:auto;margin-right:auto}
+.game-v2 .opening-shade{background:radial-gradient(ellipse at 50% 40%,#102d46a8 0%,#102d46b5 55%,#102d46dc 100%)}

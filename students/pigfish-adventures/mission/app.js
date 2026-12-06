@@ -1,4 +1,3 @@
-import {createIllustratedAssets} from './assets/illustrated-bedroom-art.js?v=cast12';
 import {installFloorLighting} from './assets/floor-caustics.js?v=light1';
 import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=game2';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
@@ -394,7 +393,6 @@ if(gameV2){$('artMode').hidden=true;
  const titleSvg=$('openingScene').querySelector('svg');
  if(titleSvg){const idMap=new Map();for(const el of titleSvg.querySelectorAll('[id]')){const old=el.id;el.id='opening-'+old;idMap.set(old,el.id);}
  for(const el of titleSvg.querySelectorAll('*'))for(const attr of [...el.attributes]){const val=attr.value.replace(/url\(#([^)]+)\)/g,(m,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':m);if(val!==attr.value)el.setAttribute(attr.name,val);}}
- try{const {getPigSheet}=createIllustratedAssets(),atlas=getPigSheet('idle'),c=document.createElement('canvas');c.width=c.height=400;const g=c.getContext('2d');g.drawImage(atlas.sheet,...atlas.frames[0],0,0,400,400);$('openingPig').append(c);}catch{$('openingPig').innerHTML=characters.pigfish;}
  const hasProgress=()=>s.stage>0||s.complete||s.inventory.length>0||s.secrets.length>0||Object.entries(s.flags[0]||{}).some(([k,v])=>v!==(mission.stages[0].initial||{})[k]);
  function syncMenu(){const progress=hasProgress();menuContinue.hidden=!progress;menuContinue.textContent=s.complete?'Continue exploring':'Continue adventure';menuLogging.checked=transcript.enabled;}
  function syncLog(){const btn=$('localLog');btn.textContent=transcript.enabled?'Stop local logging':'Start local logging';btn.setAttribute('aria-pressed',String(transcript.enabled));menuLogging.checked=transcript.enabled;}
