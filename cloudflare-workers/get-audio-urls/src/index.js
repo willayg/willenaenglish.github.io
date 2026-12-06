@@ -1,3 +1,4 @@
+import {NARRATOR_LINES,NARRATOR_VOICE,NARRATOR_MODEL,NARRATOR_SETTINGS} from './pigfish-narrator-lines.js';
 import { PUBLISHED_LEXICAL_WORDS } from './published-lexical-words.js';
 /**
  * Cloudflare Worker: get-audio-urls
@@ -432,7 +433,7 @@ const FT_CONTENT_KEY='sb_publishable_G-FYhHfDL4OGdL892gY1Zg_epdbEeqO';
 const FT_UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const FT_FILE=/^(ft_realtime_v1_|ft_eleven_v1_|ft_fallback_v1_|ft_retry_v1_)[0-9a-f]{32}\.(wav|mp3)$/;
 const ftJson=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-async function ftAuth(request){
+async function ftAuth(request,staffOnly=false){
   const token=String(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'').trim();
   if(token.length<40)return false;
   const headers={apikey:FT_SCORES_KEY,Authorization:'Bearer '+token};
@@ -445,7 +446,7 @@ async function ftAuth(request){
   if(!profile.ok)return false;
   const rows=await profile.json().catch(()=>[]);
   const role=String(rows?.[0]?.role||'').toLowerCase();
-  return (role==='student'&&rows?.[0]?.approved===true)||role==='teacher'||role==='admin';
+  return (!staffOnly&&role==='student'&&rows?.[0]?.approved===true)||role==='teacher'||role==='admin';
 }
 function ftToBase64(buf){
   const bytes=new Uint8Array(buf);let s='';
@@ -554,6 +555,76 @@ async function ftStorage(request,env){
   }
 }
 
+
+// Pigfish authored narration shares the existing AUDIO_BUCKET; no new R2 credentials.
+const pigfishLines=new Set(NARRATOR_LINES);
+const pigfishInFlight=new Map();
+const pigfishJson=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+async function pigfishObjectKey(line){
+  const src=JSON.stringify({version:1,voice:NARRATOR_VOICE,model:NARRATOR_MODEL,settings:NARRATOR_SETTINGS,format:'mp3_44100_128',line});
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src));
+  return 'pigfish/voices/narrator/v1/'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')+'.mp3';
+}
+async function pigfishGenerate(env,line,key){
+  const previous=await env.AUDIO_BUCKET.head(key);
+  if(previous)return {stored:true,existing:true,key};
+  const secret=env.PIGFISH_BRIDGE_TOKEN;
+  if(!secret)throw Error('PIGFISH_BRIDGE_NOT_CONFIGURED');
+  const r=await fetch('https://students.willenaenglish.com/api/pigfish-narrator-synthesis',{
+    method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({line}),signal:AbortSignal.timeout(50000)
+  });
+  if(!r.ok){const result=await r.json().catch(()=>null);throw Error('PAGES_SYNTHESIS_'+r.status+'_'+String(result?.code||'UNKNOWN'));}
+  const bytes=new Uint8Array(await r.arrayBuffer());
+  const mp3=(bytes[0]===73&&bytes[1]===68&&bytes[2]===51)||(bytes[0]===255&&(bytes[1]&224)===224);
+  if(bytes.length<500||bytes.length>1250000||!mp3)throw Error('INVALID_MP3');
+  const put=await env.AUDIO_BUCKET.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'audio/mpeg',cacheControl:'public, max-age=31536000, immutable'},customMetadata:{voice:NARRATOR_VOICE,model:NARRATOR_MODEL}});
+  const head=await env.AUDIO_BUCKET.head(key);
+  if(!head||head.size<500||(put&&head.size!==bytes.length))throw Error('R2_WRITE_UNVERIFIED');
+  return {stored:true,existing:!put,key};
+}
+async function pigfishNarrator(request,env){
+  if(!env.AUDIO_BUCKET)return pigfishJson(503,{success:false,code:'R2_BINDING_MISSING'});
+  try{
+    if(request.method==='GET'||request.method==='HEAD'){
+      const line=new URL(request.url).searchParams.get('line');
+      if(!pigfishLines.has(line))return pigfishJson(404,{success:false,code:'UNKNOWN_LINE'});
+      const key=await pigfishObjectKey(line);
+      const object=request.method==='HEAD'?await env.AUDIO_BUCKET.head(key):await env.AUDIO_BUCKET.get(key);
+      if(!object)return pigfishJson(404,{success:false,code:'AUDIO_NOT_READY'});
+      return new Response(request.method==='HEAD'?null:object.body,{headers:{'Content-Type':'audio/mpeg','Content-Length':String(object.size),'Cache-Control':'public, max-age=86400','X-Content-Type-Options':'nosniff'}});
+    }
+    if(request.method!=='POST')return pigfishJson(405,{success:false,code:'METHOD_NOT_ALLOWED'});
+    // Only verified staff can spend credits. GET never generates audio.
+    const token=request.headers.get('Authorization')||'';
+    const expected=env.PIGFISH_BRIDGE_TOKEN;
+    let bridge=false;
+    if(expected&&/^Bearer [a-f0-9]{64}$/.test(token)){
+      const enc=new TextEncoder();
+      const a=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(token.slice(7))));
+      const b=new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(expected)));
+      let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];bridge=diff===0;
+    }
+    if(!bridge&&!await ftAuth(request,true))return pigfishJson(401,{success:false,code:'STAFF_AUTH_REQUIRED'});
+    if(Number(request.headers.get('content-length')||0)>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+    const raw=await request.text();
+    if(raw.length>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+    const body=JSON.parse(raw);
+    if(body?.action==='bridge_verify')return pigfishJson(bridge?200:401,{verified:bridge});
+    if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,bridge_configured:!!env.PIGFISH_BRIDGE_TOKEN,lines:pigfishLines.size});
+    if(body?.action!=='warm'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
+    const key=await pigfishObjectKey(body.line);
+    let task=pigfishInFlight.get(key);
+    if(!task){
+      task=pigfishGenerate(env,body.line,key).finally(()=>pigfishInFlight.delete(key));
+      pigfishInFlight.set(key,task);
+    }
+    return pigfishJson(200,{success:true,...await task});
+  }catch(error){
+    console.warn('[Pigfish narrator]',String(error?.message||error).slice(0,160));
+    return pigfishJson(503,{success:false,code:'NARRATOR_UNAVAILABLE',detail:String(error?.message||error).slice(0,120)});
+  }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const startTime = Date.now();
@@ -563,6 +634,7 @@ export default {
     const url = new URL(request.url);
 
     if (url.pathname === '/free-talking-store') return ftStorage(request,env);
+    if (url.pathname === '/pigfish-narrator') return pigfishNarrator(request,env);
 
     // Handle CORS preflight for all routes
     if (request.method === 'OPTIONS') {
