@@ -338,9 +338,25 @@ async function playReaction(d,g){
 }
 async function royalGuardGameOver(g){
  const stage=$('stage'),guards=document.createElement('div');guards.className='royal-guards';guards.innerHTML='<div class="royal-guard left" data-cast-id="guard" data-guard-mode="walk">'+guardSVG()+'</div><div class="royal-guard right" data-cast-id="guard" data-guard-mode="walk">'+guardSVG()+'</div>';stage.append(guards);
- try{await say('Guards! Take him away!', 'king',true);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='arrest';position(50,69);await wait(850);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='escort';guards.classList.add('escort');position(-12,69);await wait(850);if(g!==generation)return;s.flags[4].royalGuardCaught=true;save(s,progressStorage);transcript.add('game-over',{reason:'punched king'});voice.stop();$('royalGameOver').hidden=false;}finally{guards.remove();}
+ try{await say('Guards! Take him away!', 'king',true);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='arrest';position(50,69);await wait(850);if(g!==generation)return;for(const guard of guards.children)guard.dataset.guardMode='escort';guards.classList.add('escort');position(-12,69);await wait(850);if(g!==generation)return;s.flags[4].royalGuardCaught=true;s.flags[4].royalRetryVoice=!!voiceState?.enabled;save(s,progressStorage);transcript.add('game-over',{reason:'punched king'});voice.stop();$('royalGameOver').hidden=false;}finally{guards.remove();}
 }
-function retryRoyalScene(){if(!gameV2)return;generation++;voice.cancel();busy=false;voice.setBusy(false);s.flags[4].royalGuardCaught=false;s.flags[4].kingAngry=false;$('royalGameOver').hidden=true;position(25,58);render();void say('Let us try that again. We have a crown to return.','narrator',true);}
+function resetAdventureV2(retryPalace=false){
+ if(!gameV2)return;
+ const resumeVoice=!!(voiceState?.enabled||s.flags[4]?.royalRetryVoice);
+ generation++;const g=generation;stopMove();voice.stop();voice.cancel();voice.setBusy(true);busy=true;
+ closeInspection();lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');
+ if(retryPalace){s.flags[4].royalGuardCaught=false;s.flags[4].royalRetryVoice=false;s.flags[4].kingAngry=false;s.last=null;transcript.add('palace-retry');}
+ else{s=fresh(mission);transcript.add('mission-restart',{source:'game-over'});}
+ selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;
+ $('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark,.royal-guards').forEach(e=>e.remove());
+ clearTimeout(toastTimer);$('toast').hidden=true;medalQueue=[];medalShowing=false;medalGeneration=g;
+ $('royalGameOver').hidden=true;$('pig').className='pig';setCostume(null);position(25,58);render();enableAudio();
+ // Resume voice within the user's actual button gesture; typed-only play stays typed.
+ if(resumeVoice&&voiceState?.supported){voiceStarted=true;voice.listen();}
+ const text=retryPalace?'Let us try that again. We have a crown to return.':mission.stages[0].intro;
+ Promise.resolve(say(text,'narrator',true)).finally(()=>{if(g===generation){busy=false;voice.setBusy(false);}});
+}
+function retryRoyalScene(){resetAdventureV2(true);}
 async function doTrick(cmd,g){const t=trickDefs[cmd];if(!t)return false;if(t.anim==='costume'){position(115,52);await wait(850);if(g!==generation)return true;setCostume(cmd);position(40,52);await wait(850);}else{const f=()=>{if(['burp','sneeze','cough','hiccup','sing','whistle'].includes(cmd))tone(cmd==='whistle'?900:cmd==='sing'?440:110,cmd==='whistle'?1250:cmd==='sing'?550:60);if(['laugh','tickle'].includes(cmd))effect('Ha!');if(cmd==='cry')effect('💧');if(cmd==='kiss')effect('♥');if(cmd==='sing'||cmd==='whistle')effect('♪');if(cmd==='blowBubbles')effect('○ ○');if(cmd==='angry'||cmd==='scared')effect('!?');};await anim(t.anim,t.ms,g,f);}if(g===generation){award(cmd);await say(t.line);}return true;}
 async function play(raw,meta=null){
  if(busy||gameV2&&s.flags[4]?.royalGuardCaught&&!s.complete)return;const g=generation,d=meta?.decision||resolve(raw);
@@ -426,7 +442,7 @@ $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;}
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
 if(bedroomMode||illustratedMode){$('retroNotice').hidden=gameV2;}
-if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection;$('royalRetry').onclick=retryRoyalScene;$('royalRestart').onclick=()=>$('reset').click();const settings=$('gameSettings'),quick=$('quickMenu');quick.onclick=()=>{const open=settings.hidden;settings.hidden=!open;settings.open=open;quick.setAttribute('aria-expanded',String(open));if(open)settings.scrollIntoView({block:'nearest',behavior:'smooth'});};settings.addEventListener('toggle',()=>{if(!settings.open){settings.hidden=true;quick.setAttribute('aria-expanded','false');}});
+if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection;$('royalRetry').onclick=retryRoyalScene;$('royalRestart').onclick=()=>resetAdventureV2(false);const settings=$('gameSettings'),quick=$('quickMenu');quick.onclick=()=>{const open=settings.hidden;settings.hidden=!open;settings.open=open;quick.setAttribute('aria-expanded',String(open));if(open)settings.scrollIntoView({block:'nearest',behavior:'smooth'});};settings.addEventListener('toggle',()=>{if(!settings.open){settings.hidden=true;quick.setAttribute('aria-expanded','false');}});
  const shell=$('gameShell'),menu=$('openingMenu'),menuStart=$('menuStart'),menuContinue=$('menuContinue'),menuType=$('menuType'),menuLogging=$('menuLogging');
  // Menu is independent of the live stage; background comes from the same art.
  $('openingScene').innerHTML=scenery.kelp;
@@ -449,6 +465,7 @@ if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection
   voiceStarted=false;
   // Call the existing start handler in the real click event to preserve the
   // browser's microphone permission and audio user-gesture semantics.
+  if(s.flags[4]?.royalGuardCaught&&!s.complete){voice.stop();return;}
   if(!typing&&voiceState?.supported){$('voiceStart').click();}
   else{enableAudio();$('v2Typing').open=true;$('typeToggle').setAttribute('aria-expanded','true');$('typed').focus();if(!s.complete)say(line,'narrator',true);}
  }

@@ -127,3 +127,6 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 ### Royal guard character
 - Royal crab guard: armoured navy-and-gold helmet, burgundy royal trim, crown breastplate, broad pincers and stern brows. Shared vector geometry is used for editable SVG and animated raster frames.
 - Added to character workshop and art viewer (base, idle, walk, arrest, escort, salute, talk, blink, angry). Palace arrest reuses the same guard assets. Workshop draft edits remain local until published as code.
+
+### Game-over controls correction
+- Game-over overlay moved outside the non-interactive scene art layers. Retry and restart invoke their own reset paths, clear action/animation locks, preserve or reset mission progress respectively, and resume voice only if it was active before capture. No second confirmation on the explicit game-over restart button. Cloud authorization and transcript queues remain untouched.
