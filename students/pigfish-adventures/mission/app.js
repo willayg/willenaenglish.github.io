@@ -13,7 +13,7 @@ import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=3';
 import {celebrate} from './engine/finale.js?v=cast1';
-import {installCastSprites} from './assets/cast-renderer.js?v=cast18';
+import {installCastSprites} from './assets/cast-renderer.js?v=cast19';
 import {guardSVG} from './assets/royal-guard.js?v=1';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
 import {scenery,homeBedCover} from './assets/flat-scenery.js?v=palace1';
@@ -21,7 +21,7 @@ import {objectArt} from './assets/objects.js?v=20261206-ocean1';
 import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
 import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
-import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-barge1';
+import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-barge2';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=6';
@@ -414,7 +414,7 @@ async function playAction(raw,meta=null){
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(gameV2){collectMedal(actionLanguage(raw,r.id));if(r.id==='apologizeOctopus')collectMedal('language:apology');collectMedal(storyAwardFor(r.id,s));}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
- else{render();if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation)await say(result.line,result.speaker);}return;}
+ else{render();if(gameV2&&r.id==='giveSock'){const shark=$('cast').querySelector('[data-id="pirate"]');if(shark){shark.dataset.sockAnimation='true';await wait(2100);if(g!==generation)return;delete shark.dataset.sockAnimation;shark.dataset.mood='';s.flags[2].pirateAngry=false;render();}}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation)await say(result.line,result.speaker);}return;}
  const cmd=d.cmd;
  if(gameV2&&cmd==='commandHelp'){outcome='blocked';commandFeedback(d.help);await say(d.help,'narrator',true);return;}
  if(gameV2&&cmd==='inspectItem'){inspectItem(d.item);return;}if(gameV2&&cmd==='closeInspection'){closeInspection();return;}

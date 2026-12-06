@@ -1,6 +1,6 @@
 import {drawGuardFrame} from './royal-guard.js?v=1';
 import {drawCrabFrame} from './crab-pose.js?v=cast10';
-import {drawSharkFrame} from './shark-pose-v9.js';
+import {drawSharkFrame} from './shark-pose-v9.js?v=sock2';
 import {drawKingFrame} from './turtle-king.js?v=cast16';
 import {drawOctopusFrame} from './octopus-king-review.js?v=cast14';
 // Pigfish Adventures supporting cast — hand-authored flat character geometry.
@@ -8,8 +8,8 @@ import {drawOctopusFrame} from './octopus-king-review.js?v=cast14';
 const TAU=Math.PI*2, ink='#2b2529';
 export const FPS=24,SIZE=512;
 export const castNames={pirate:'Shark pirate',messenger:'Messenger crab',octopus:'Octopus',king:'Turtle king',guard:'Royal guard'};
-export const animations={idle:48,talk:24,blink:12,swim:24,walk:24,sleep:48,wake:24,surprised:20,angry:24,sad:24,cheer:24,wave:36,point:36,think:48,arrest:24,escort:32,salute:24};
-export const castModes={pirate:['idle','talk','blink','swim','surprised','angry','sad','cheer'],messenger:['idle','talk','blink','walk','surprised','angry','sad','cheer'],octopus:['idle','talk','blink','swim','sleep','wake','surprised','angry','sad','cheer','wave','point','think'],king:['idle','walk','talk','blink','swim','surprised','angry','sad','cheer'],guard:['idle','walk','arrest','escort','salute','talk','blink','angry']};
+export const animations={idle:48,talk:24,blink:12,swim:24,walk:24,sleep:48,wake:24,surprised:20,angry:24,sad:24,cheer:24,wave:36,point:36,think:48,arrest:24,escort:32,salute:24,putSock:48};
+export const castModes={pirate:['idle','talk','blink','swim','surprised','angry','sad','cheer','putSock'],messenger:['idle','talk','blink','walk','surprised','angry','sad','cheer'],octopus:['idle','talk','blink','swim','sleep','wake','surprised','angry','sad','cheer','wave','point','think'],king:['idle','walk','talk','blink','swim','surprised','angry','sad','cheer'],guard:['idle','walk','arrest','escort','salute','talk','blink','angry']};
 const cache=new Map();
 function draw(g,id,mode,i,n,variant,size=SIZE){
  if(id==='pirate')drawSharkFrame(g,size,mode,i,n,variant==='friend');

@@ -17,7 +17,7 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
   for(let i=e.resultIndex;i<e.results.length;i++){
    const z=e.results[i];if(z.isFinal===false){interim.push(String(z[0]?.transcript||''));continue;}if(processed.has(i))continue;processed.add(i);hasFinal=true;
    const alternatives=Array.from(z).map(a=>({text:String(a.transcript||''),confidence:Number.isFinite(a.confidence)?a.confidence:null}));
-   const during=speaking,echoWindow=during||Date.now()<echoUntil;const filtered=echoWindow&&bargeIn?alternatives.filter(a=>!isPlaybackEcho(a.text,narration)):alternatives;
+   const during=speaking,echoWindow=during||Date.now()<echoUntil;const filtered=echoWindow&&bargeIn?alternatives.filter(a=>{const courtesy=/^(?:thanks(?: a lot)?|thank you(?: very much)?|thankyou|yes|no|okay|ok)[.!?\s]*$/i.test(a.text.trim());return (!during&&courtesy)||!isPlaybackEcho(a.text,narration);}):alternatives;
    const decision=chosen?{method:'ignored',reason:'same speech batch after command'}:!filtered.length?{method:'ignored',reason:'playback echo'}:during?(bargeIn?.canInterrupt?.()?bargeIn.interpret(filtered):{method:'ignored',reason:'narration locked'}):interpret(filtered);
    const id=onDiagnostic('recognition',{alternatives,chosen:decision.text||null,method:decision.method,correction:decision.from?{from:decision.from,to:decision.to}:null,reason:decision.reason||null,action:decision.decision?.rule?.id||decision.decision?.cmd||null});
    if(!chosen&&decision.decision)chosen={...decision,id,raw:alternatives[0]?.text||'',interrupted:during};

@@ -4,7 +4,8 @@ export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false)
  const t=2*Math.PI*frame/n, wave=Math.sin(t), active=mode!=='base';
  const swim=mode==='swim', cheer=mode==='cheer', angry=mode==='angry', sad=mode==='sad', surprise=mode==='surprised', talk=mode==='talk';
  const blink=mode==='blink'?Math.pow(Math.sin(Math.PI*frame/Math.max(1,n-1)),2):mode==='idle'&&frame>=n-9&&frame<=n-3?Math.pow(Math.sin(Math.PI*(frame-n+9)/6),2):0;
- const moodHappy=cheer||friend&&!angry&&!sad&&!surprise;
+ const dress=mode==='putSock',progress=dress?frame/Math.max(1,n-1):0,seated=dress&&progress>=.80;
+ const moodHappy=cheer||seated||friend&&!angry&&!sad&&!surprise;
  g.save();
  const ink='#202833',blue='#7799ac',light='#dce7e7',navy='#293343',red='#d64d46',gold='#ffc45c',cream='#fff5df';
  g.scale(size/800,size/800);g.translate(0,90);g.translate(400,300);g.translate(swim?wave*8:0,active?(cheer?-Math.abs(wave)*18:wave*5):0);g.rotate(active?(swim?.035:cheer?.028:.008)*wave:0);g.translate(-400,-300);g.lineCap='round';g.lineJoin='round';
@@ -12,7 +13,7 @@ export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false)
  function ell(x,y,rx,ry,fill,stroke=null,w=5){g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke();}}
  // Dorsal fin is part of the main body contour below, not a separate outlined object.
  // The far pelvic fin and its second sock share the original body attachment.
- if(friend){p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);
+ if((friend&&!dress)||seated){p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);
  const farSock='M235 446 Q247 451 258 445 L253 462 Q271 464 275 476 Q275 487 261 488 Q245 488 225 478 Q217 473 221 465Z';p(farSock,red);g.save();g.clip(new Path2D(farSock));p('M219 451 Q241 463 264 455 L261 465 Q240 473 219 462Z M219 477 Q239 465 252 477 L245 490 L218 485Z',cream,null);g.restore();p(farSock,null);
  }else p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);
  // Sock sits on the far pelvic fin, not an extra foot.
@@ -34,10 +35,12 @@ export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false)
  g.restore();p(body,null);
  p('M113 145 C174 142 232 174 270 211',null,'#9db9c8',5);
  // Pectoral fin moves around its shoulder, with no seam at its root.
- g.save();g.translate(368,387);g.rotate(active?(swim?.12:cheer?.09:.025)*Math.sin(t+1.1):0);g.translate(-368,-387);
+ g.save();g.translate(368,387);g.rotate(dress?Math.sin(Math.PI*progress)*.75:active?(swim?.12:cheer?.09:.025)*Math.sin(t+1.1):0);g.translate(-368,-387);
  p('M329 392 C307 425 299 465 306 485 Q310 498 324 494 C359 479 392 445 405 410 Q414 389 404 379 Q370 365 329 392Z',blue,null);
  p('M329 392 C307 425 299 465 306 485 Q310 498 324 494 C359 479 392 445 405 410 Q414 389 404 379',null,ink,7);
  p('M320 466 Q336 447 343 427',null,'#66889d',4);g.restore();
+ // The offered sock is carried toward the bare pelvic fin, then fitted to it.
+ if(dress&&!seated){const u=Math.max(0,Math.min(1,(progress-.10)/.70)),ease=u*u*(3-2*u);g.save();g.translate(355+(235-355)*ease,450+(463-450)*ease-65*Math.sin(Math.PI*ease));g.rotate((1-ease)*-.6);g.scale(1.15-.15*ease,1.15-.15*ease);g.translate(-235,-463);const held='M235 446 Q247 451 258 445 L253 462 Q271 464 275 476 Q275 487 261 488 Q245 488 225 478 Q217 473 221 465Z';p(held,red);g.save();g.clip(new Path2D(held));p('M219 451 Q241 463 264 455 L261 465 Q240 473 219 462Z M219 477 Q239 465 252 477 L245 490 L218 485Z',cream,null);g.restore();p(held,null);g.restore();}
  // Eye patch strap follows the head.
  p('M344 232 Q439 216 538 204 Q571 201 600 214',null,ink,11);
  p('M438 219 Q475 208 516 212 L522 239 C517 267 495 282 468 277 C445 273 433 254 429 236 Q426 226 438 219Z',navy);
