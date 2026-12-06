@@ -116,3 +116,10 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Cloud confirmed 148 events / 39 recognition events. Letter/map inspection, apology and octopus move, and final crown return completed.
 - Remove the gameplay dashboard header; put narration in a connected story dock; short onscreen NPC speech in cream speech bubbles, with dock retaining text for accessibility and longer narration. Small menu opens progress/settings; mic controls below scene.
 - Further playtest feedback: box occlusion, contact animation, clickable map landmarks, octopus movement behind Pigfish, crown fit, royal guards/game-over. These are addressed in the next increment.
+
+### Latest playtest corrections — implemented in V2
+- Box and small prop depth offsets, closer contact animation followed by normal interaction spacing, octopus moves to a persistent background position rather than vanishing, crown coordinates adjusted to the hand-authored king sprite's head.
+- Five clickable map landmarks; currently permitted travel uses existing mission actions. Locked and current locations explain availability instead of bypassing prerequisites.
+- Punching the King before completion triggers a two-guard escort and game-over overlay. Retry palace retains the crown; restart uses existing reset. Guard art is a first-pass SVG.
+- Common development-commentary phrases excluded from command recovery while recognition logs remain available; narrow deterministic filter, not general AI intent detection.
+- Code-level validation only; visual tuning of contact, bubbles, guard animation and crown placement requires live play.
