@@ -161,3 +161,18 @@
 .bedroom-retro h1{font-family:ui-monospace,monospace;letter-spacing:-1px;color:#f4d699}
 .bedroom-retro nav span{border-radius:1px}
 .bedroom-retro .npc[class*="react-"] .bedroom-native-art{transform-origin:center}
+
+/* Smooth illustrated bedroom, kept separate from existing art modes. */
+.bedroom-smooth{background:#152c40;color:#fff3e3}
+.bedroom-smooth .stage{background:#1f5375;border:2px solid #ac9cbf;border-radius:16px;box-shadow:0 4px 18px #101c3644}
+.bedroom-smooth .stage[data-turn="listen"]{border-color:#9fd7bb}
+.bedroom-smooth .bedroom-illustrated-source{display:none!important}
+.bedroom-smooth .bedroom-illustrated-art{display:block;width:100%;height:100%;image-rendering:auto;pointer-events:none}
+.bedroom-smooth .item .bedroom-illustrated-art{width:28px;height:28px;flex:none}
+.bedroom-smooth .narration,.bedroom-smooth .speech-panel{background:#29485f;border:1px solid #8e9dbb;border-radius:12px}
+.bedroom-smooth .speech-panel[data-turn="listen"]{border-color:#9fd7bb;background:#284b54}
+.bedroom-smooth .speech-transcript{background:#1e354e;border-color:#637e9e}
+.bedroom-smooth #location{background:#334761e8;color:#f7e9da;border:1px solid #b7afce}
+.bedroom-smooth #voiceStart{background:#f4d6a8;color:#36425a;border-color:#ffebd0}
+.bedroom-smooth .pig{transition-timing-function:ease-in-out}
+.bedroom-smooth .npc[class*="react-"] .bedroom-illustrated-art{transform-origin:center}
