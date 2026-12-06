@@ -1,4 +1,4 @@
-import {createIllustratedAssets,animationFPS,crabFrameCount,drawFlatAmbient} from './illustrated-bedroom-art.js?v=20261206-cove2';
+import {createIllustratedAssets,animationFPS,crabFrameCount,drawFlatAmbient} from './illustrated-bedroom-art.js?v=cast11';
 import {selectPigAnimation} from './retro-bedroom.js?v=20261206-bedroom1';
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function ctx(c){const g=c.getContext('2d');if(!g)throw Error('Canvas unavailable');g.imageSmoothingEnabled=true;return g;}
