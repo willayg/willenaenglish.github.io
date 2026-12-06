@@ -2,7 +2,7 @@ import {installFloorLighting} from '../mission/assets/floor-caustics.js?v=light1
 // Art inspection only: no mission controller, storage, microphone or telemetry.
 import {mission} from '../mission/missions/01.js?v=20261206-ocean1';
 import {characters} from '../mission/assets/characters.js?v=20261206-ocean1';
-import {scenery,homeBedCover} from '../mission/assets/flat-scenery.js?v=cave1';
+import {scenery,homeBedCover} from '../mission/assets/flat-scenery.js?v=palace1';
 import {objectArt} from '../mission/assets/objects.js?v=20261206-ocean1';
 import {installCastSprites} from '../mission/assets/cast-renderer.js?v=cast16';
 import {installIllustratedBedroom} from '../mission/assets/illustrated-bedroom.js?v=cast11';
@@ -61,7 +61,7 @@ function render(){
  if(preset.awakePreview)castle?.speak('octopus');
  tabs.replaceChildren(...mission.stages.map((s,i)=>button((i+1)+'. '+s.name,i===index,()=>{index=i;variant=0;render();})));
  stateBar.replaceChildren(...(states[current.id]??[{label:'Default'}]).map((s,i)=>button(s.label,i===variant,()=>{variant=i;render();})));
- $('sceneInfo').textContent=current.name+' · '+preset.label+' · '+actors.length+' scene character'+(actors.length===1?'':'s')+' · '+objects.length+' props · '+(current.id==='home'?'Illustrated bedroom renderer':current.id==='kelp'?'Kelp cove · layered environment':current.id==='ship'?'Sunken ship · layered environment':current.id==='cave'?'Magic cave · layered environment':'Flat scenery + shared character sprites');
+ $('sceneInfo').textContent=current.name+' · '+preset.label+' · '+actors.length+' scene character'+(actors.length===1?'':'s')+' · '+objects.length+' props · '+(current.id==='home'?'Illustrated bedroom renderer':current.id==='kelp'?'Kelp cove · layered environment':current.id==='ship'?'Sunken ship · layered environment':current.id==='cave'?'Magic cave · layered environment':current.id==='palace'?'Royal palace · layered throne hall':'Flat scenery + shared character sprites');
  updateLayers();
 }
 $('art').innerHTML=characters.pigfish;

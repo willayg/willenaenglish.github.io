@@ -243,3 +243,18 @@
 @keyframes caveSparkle{from{opacity:.24;transform:translateY(2px)}to{opacity:.68;transform:translateY(-8px)}}
 .stage[data-scene="cave"] #scene{background:#263c63}
 @media(prefers-reduced-motion:reduce){.cave-motion,.cave-weed,.cave-bubble,.cave-rays,.cave-door-glow,.cave-sparkles{animation:none!important}}
+
+/* The royal hall uses the same shared floor light mesh and gentle currents. */
+.stage[data-scene="palace"] #scene{background:#577f9f}
+.palace-banner{transform-box:fill-box;transform-origin:50% 0;animation:palaceBanner 8s ease-in-out infinite alternate}
+@keyframes palaceBanner{from{transform:skewX(-1.2deg) scaleY(.985)}to{transform:skewX(1.5deg) scaleY(1)}}
+.palace-window-rays{transform-box:fill-box;transform-origin:50% 0;animation:forestRayDrift 12s ease-in-out infinite alternate}
+.palace-school{animation:palaceSchool 22s -7s linear infinite}
+@keyframes palaceSchool{from{transform:translateX(255px)}to{transform:translateX(-180px)}}
+.palace-fish-bob{animation:forestFishBob 3s ease-in-out infinite alternate}
+.palace-lamp-glow{animation:caveGlow 7s ease-in-out infinite alternate}
+.palace-bubble{animation:forestBubbleRise var(--bubble-duration,16s) var(--bubble-delay,0s) linear infinite}
+.palace-weed{transform-box:fill-box;transform-origin:50% 100%;animation:forestKelpSway 6s var(--sway-delay,0s) ease-in-out infinite alternate}
+.stage.hide-ambient .palace-motion{visibility:hidden}
+.stage.hide-ambient .palace-banner,.stage.hide-ambient .palace-weed{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.palace-motion,.palace-banner,.palace-weed,.palace-fish-bob,.palace-school,.palace-bubble{animation:none!important}}

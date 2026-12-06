@@ -1,5 +1,5 @@
+import {royalPalaceArt} from './royal-palace-art.js?v=palace1';
 import {magicCaveArt} from './magic-cave-art.js?v=cave1';
-import {floorCaustics} from './floor-caustics.js?v=light1';
 import {sunkenShipArt} from './sunken-ship-art.js?v=light1';
 import {kelpForestArt} from './kelp-forest-art.js?v=light1';
 // Flat graphic environments. Interactive items are separate SVG layers.
@@ -24,12 +24,6 @@ const home=svg('<rect width="800" height="450" fill="#174c72"/><path d="M0 0H800
 const kelpForest=kelpForestArt;
 const ship=sunkenShipArt;
 const cave=magicCaveArt;
-const palace=svg(sea('#257da0','#4b9cb2','#337e9a','#b7ccbf')+
- '<path d="M0 0H800V86Q670 13 519 78Q376 20 242 74Q127 19 0 91Z" fill="#659bad"/><path d="M0 342Q400 315 800 342V450H0Z" fill="#c5d6cb"/><path d="M0 393Q400 359 800 393V450H0Z" fill="#9bbcb9"/>'+floorCaustics('palace','M0 342Q400 315 800 342V450H0Z')+
- '<g transform="translate(125 143)"><circle r="86" fill="#e3c6ad"/><circle r="70" fill="#52a4bf"/><path d="M-68 28Q0-4 68 28V45Q0 84-68 45Z" fill="#3384a0"/><path d="M-47-40Q-26-63-6-60" fill="none" stroke="#c6e9df" stroke-width="5" stroke-linecap="round"/></g>'+
- '<g transform="translate(408 139)"><circle r="67" fill="#e3c6ad"/><circle r="53" fill="#50a4be"/><path d="M-38-35Q-20-49-3-46" fill="none" stroke="#c6e9df" stroke-width="4" stroke-linecap="round"/></g>'+
- '<g transform="translate(586 270)">'+shell(0,-44,2.2,'#a99acb')+'<path d="M-136 29Q-129-7-88-12H88Q129-7 136 29Q113 61 0 61Q-114 61-136 29Z" fill="#9b668e" stroke="#e5c0a0" stroke-width="9"/><ellipse cy="76" rx="150" ry="21" fill="#b09aba"/><ellipse cy="69" rx="128" ry="17" fill="#e2c0a8"/></g>'+
- '<ellipse cx="404" cy="411" rx="180" ry="25" fill="#b799bc"/><ellipse cx="404" cy="411" rx="151" ry="15" fill="none" stroke="#e6bfd0" stroke-width="4"/>'+
- lamp(292,71)+lamp(719,72)+coral(46,423,1.4,'#d99fbe')+coral(765,424,1.2,'#c793b1')+kelp(15,450,115,'#73a8a0')+kelp(791,445,118,'#73a8a0'));
+const palace=royalPalaceArt;
 export const scenery={home,kelp:kelpForest,ship,cave,palace};
 export const homeBedCover=svg('<g transform="translate(197 279)"><path d="M-118 8Q-80-13-30 0Q38 11 119 1L125 27Q103 55 7 58Q-84 60-122 24Z" fill="#c8a8d0" stroke="#f0cfdf" stroke-width="3"/><path d="M-122 24Q0 61 125 26Q120 84 0 89Q-113 80-122 24Z" fill="#d8aab2" stroke="#f4d9be" stroke-width="7"/><path d="M-79 41L-65 69M-34 49L-26 81M14 51L14 84M60 47L51 76M98 39L80 64" stroke="#bb899b" stroke-width="4" stroke-linecap="round"/></g>');
