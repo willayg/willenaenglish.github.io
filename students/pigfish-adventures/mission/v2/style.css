@@ -243,3 +243,6 @@
 .game-v2 .achievement-cell small{font-size:10px;color:#b4cbd1;line-height:1.3}
 .game-v2 #completionAchievementCount{display:block;font-size:12px}
 @media(max-width:480px){.game-v2 .achievement-book{padding:11px}.game-v2 .achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.game-v2 .achievement-emblem{width:48px;height:48px}.game-v2 .achievement-cell{padding:7px 3px}.game-v2 .achievement-cell strong{font-size:11px}}
+
+.game-v2 #skipNarration{background:#e2c38b;border-color:#f1d5a3;color:#47392f;font-weight:750;min-height:40px}.game-v2 #skipNarration[hidden]{display:none!important}
+@media(max-width:480px){.game-v2 #skipNarration{padding:7px 9px;font-size:12px}.game-v2 .primary-adventure-controls #typeToggle{min-width:56px}}
