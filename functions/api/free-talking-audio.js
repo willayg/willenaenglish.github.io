@@ -218,7 +218,19 @@ async function pigfishNarration(request,env,body){
   if(existing.stored===true)return json(200,{success:true,stored:true,existing:true,key:existing.key});
   phase='elevenlabs';
   if(!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY))return json(503,{success:false,code:'ELEVENLABS_NOT_CONFIGURED'});
-  const audio=await elevenAudio({env,text:body.line,voiceId:NARRATOR_VOICE,modelId:NARRATOR_MODEL,diagnoseProvider:true});
+  let audio;
+  try{
+   audio=await elevenAudio({env,text:body.line,voiceId:NARRATOR_VOICE,modelId:NARRATOR_MODEL,diagnoseProvider:true});
+  }catch(narratorError){
+   if(body.line!==NARRATOR_LINES[0]||!String(narratorError?.message).includes('api_key_id_used_as_api_key'))throw narratorError;
+   // One uncached control for the same authored line; never store it under the narrator identity.
+   let control;
+   try{
+    const sample=await elevenAudio({env,text:body.line,voiceId:ELEVEN_VOICES.pigfish,modelId:NARRATOR_MODEL,diagnoseProvider:true});
+    control='generated '+sample.byteLength+' bytes; not stored';
+   }catch(error){control=String(error?.message||'failed').slice(0,120);}
+   throw Error('Pigfish control: '+control);
+  }
   phase='r2_put';
   const saved=await audioStore(request,{action:'bridge_put',line:body.line,audio:base64(audio)});
   if(saved.stored!==true)throw Error('R2_WRITE_UNVERIFIED');
@@ -395,5 +407,5 @@ export async function onRequestPost({request,env,context}){
   return json(503,{success:false,error:'Question audio unavailable'});}
 }
 export async function onRequestGet({env}){
- return json(200,{success:true,service:'free-talking-question-audio',pigfish_narrator_bridge:3,pigfish_provider_diagnostics:2,configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
+ return json(200,{success:true,service:'free-talking-question-audio',pigfish_narrator_bridge:3,pigfish_provider_diagnostics:3,configured:!!(env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY),r2:'shared-worker',direct_r2_bound:false,storage_worker:AUDIO_WORKER,elevenlabs_configured:!!(env.ELEVEN_LABS_API_KEY||env.ELEVENLABS_API_KEY),format:'wav',model:model(env),voice:voice(env)});
 }
