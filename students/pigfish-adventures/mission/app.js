@@ -24,7 +24,7 @@ import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=202
 import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-barge2';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
-import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=7';
+import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=8';
 import {languageMedals,storyMedals,doorLanguage,createCollection,storyAwardFor,catalog,actionLanguage,grammarRule,socialMedal} from './v2/achievements.js?v=2';
 import {parsePickupGroup,pickupPlan} from './v2/pickup-group.js?v=1';
 import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=3';
@@ -32,6 +32,7 @@ import {createRunScope,readRun} from './v2/run-scope.js?v=2';
 import {npcConversation,dismissal} from './v2/npc-conversation.js?v=1';
 import {chatPlan,unsafeCommand,sceneAside} from './v2/chatty-intent.js?v=2';
 import {behaviorIntent,developerComment} from './v2/behavior-patches.js?v=2';
+import {beginnerIntent} from './v2/beginner-intent.js?v=1';
 const gameV2=document.body.dataset.gameVersion==='2';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
@@ -236,6 +237,7 @@ function interpret(alternatives){
  if(gameV2&&developerComment(alternatives[0]?.text))return {method:'ignored',reason:'development commentary'};
  const original=alternatives;const adjusted=alternatives.map(a=>{const fixed=repairJoinedWords(a.text);return {...a,text:/\bwhy don['’]?t (?:we|you)\b/i.test(fixed)&&conversationalText(fixed)?conversationalText(fixed):fixed};});
  let d=chooseSpeech(adjusted,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});if(d.decision&&adjusted[d.index]?.text!==original[d.index]?.text)d={...d,text:original[d.index]?.text||d.text,from:original[d.index]?.text,to:adjusted[d.index]?.text,method:'context-correction'};
+ if(d.reason==='negated'&&gameV2){const b=beginnerIntent(original[0]?.text,s);if(b?.hint)return {text:original[0].text,method:'context-intent',decision:{cmd:'commandHelp',help:b.hint,helpSpeaker:b.speaker,text:original[0].text}};}
  if(d.reason==='negated'&&gameV2){const p=chatPlan(original[0]?.text||'',s,{duckVisible:availableItem('duck')});if(p?.hits?.length&&!p.unsafe){const decision=resolve(original[0].text);if(decision?.cmd==='chatPlan'||decision?.rule)return {text:original[0].text,method:'context-intent',decision};}}
  if(d.reason==='negated'&&gameV2&&dismissal(original[0]?.text,s)){const chat=npcConversation(original[0].text,s);if(chat)return {text:original[0].text,method:'context-intent',decision:{cmd:'npcChat',chat,text:original[0].text}};}
  if(d.reason==='negated'){const reaction=reactionDecision(alternatives[0]?.text||'');if(reaction?.reaction.id==='refuse')return {text:alternatives[0].text,method:'context-intent',decision:reaction};}
@@ -316,6 +318,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw,allowPlan=true){
  if(gameV2){const b=behaviorIntent(raw,s);if(b?.ignore)return null;if(b?.repair){const d=reactionDecision(b.repair);if(d)return {...d,text:raw,contextual:'actor speech repair'};}if(b?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===b.rule);if(rule)return {rule,text:raw,noise:b.noise,contextual:'scene behavior'};}if(b?.hint)return {cmd:'commandHelp',help:b.hint,helpSpeaker:b.speaker,text:raw};if(b?.cmd)return {...b,text:raw,contextual:'scene behavior'};}
+ if(gameV2){const b=beginnerIntent(raw,s);if(b?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===b.rule);if(rule)return {rule,text:raw,contextual:'beginner intent'};}if(b?.hint)return {cmd:'commandHelp',help:b.hint,helpSpeaker:b.speaker,text:raw};}
  if(gameV2&&allowPlan){const duckVisible=availableItem('duck'),plan=chatPlan(raw,s,{duckVisible});if(plan?.unsafe&&!dismissal(raw,s))return null;if(plan?.hits?.length){const hits=plan.hits,first=hits[0],r=mission.stages[first.stage]?.rules.find(r=>r.id===first.rule);if(r&&first.stage===s.stage){if(hits.length===1&&first.phrase.trim()===String(raw).trim().toLowerCase().replace(/[.!?]+$/,'').trim())return {rule:r,text:raw,contextual:'explicit action clause'};return {cmd:'chatPlan',hits,text:raw,contextual:'chatty action clauses'};}}}
  if(gameV2){const q=playerCommand(raw,s);if(q?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===q.rule);if(rule)return {rule,text:raw,contextual:'player phrase'};}if(q?.hint)return {cmd:'commandHelp',text:raw,help:q.hint};}
  if(gameV2&&/\b(?:should go away at this point|should just go away|should not say|should say something like|that kind of multiple items)\b/i.test(String(raw)))return null;
@@ -426,7 +429,7 @@ async function playAction(raw,meta=null){
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(gameV2){collectMedal(actionLanguage(raw,r.id));if(r.id==='apologizeOctopus')collectMedal('language:apology');collectMedal(storyAwardFor(r.id,s));}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
- else{render();if(gameV2&&r.id==='giveSock'){const wasBare=!!s.flags[2].pirateSocksOff;await animatePirateSocks(wasBare?'redress':'dress',g);if(g!==generation)return;s.flags[2].pirateSocksOff=false;s.flags[2].pirateAngry=false;render();}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation){await say(result.line,result.speaker);if(gameV2&&r.id==='wake'&&s.stage===0&&!s.flags[0].doorOpen&&g===generation)await say('Hello? Pigfish! I have a letter for you.','messenger',true);}}return;}
+ else{render();if(gameV2&&r.id==='giveSock'){const wasBare=!!s.flags[2].pirateSocksOff;await animatePirateSocks(wasBare?'redress':'dress',g);if(g!==generation)return;s.flags[2].pirateSocksOff=false;s.flags[2].pirateAngry=false;render();}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation){const spoken=gameV2&&r.id==='moveOctopus'?(s.flags[3].doorOpen?'Of course! The door is open. Look inside.':s.inventory.includes('key')?'Of course! The door is locked. Try your key.':'Of course! The door is locked. We need the golden key.'):result.line;await say(spoken,result.speaker);if(gameV2&&r.id==='wake'&&s.stage===0&&!s.flags[0].doorOpen&&g===generation)await say('Hello? Pigfish! I have a letter for you.','messenger',true);}}return;}
  const cmd=d.cmd;
  if(gameV2&&cmd==='commandHelp'){outcome='blocked';commandFeedback(d.help);await say(d.help,d.helpSpeaker||'narrator',true);return;}
  if(gameV2&&cmd==='pirateSocks'){const f=s.flags[2],wear=d.wear;if(wear&&!f.pirateSocksOff){await say('My socks are already on!','pirate',true);return;}if(!wear&&f.pirateSocksOff){await say('They are already off, little fish.','pirate',true);return;}await animatePirateSocks(wear?'redress':'remove',g);if(g!==generation)return;f.pirateSocksOff=!wear;render();await say(wear?'Ah, warm fins again!':'Phew! A little fresh water for my fins.','pirate',true);return;}
@@ -574,7 +577,7 @@ if(gameV2){
   $('menuLogging').checked=enabled;$('localLog').textContent=enabled?'Stop recording':'Start local logging';$('localLog').setAttribute('aria-pressed',String(enabled));
   $('menuCloud').textContent=remote?'Stop cloud recording':'Enable cloud recording';
   $('cloudLog').textContent=$('menuCloud').textContent;
-  const msg=cloudStatus.message+(cloudStatus.pending?' · '+cloudStatus.pending+' pending uploads':'');
+  const msg=remote?cloudStatus.message+(cloudStatus.pending?' · '+cloudStatus.pending+' pending uploads':''):invalid?'Cloud authorization invalid':cloudStatus.pending?cloudStatus.pending+' pending uploads · cloud recording off':'Cloud recording off';$('playtestStatus').textContent=msg;$('playtestStatus').hidden=false;
   $('menuCloudStatus').textContent=msg;$('playtestPrivacy').hidden=!cloud.active;if($('recoveryPanel').open)showRecovery();
  };
  function changeCloud(){

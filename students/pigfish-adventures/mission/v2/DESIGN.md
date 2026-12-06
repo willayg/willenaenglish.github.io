@@ -172,3 +172,6 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Added bounded recognition for `look in all the boxes`, `get out of bed` with playful insult, crab/crap actor repair, cave destination, and development commentary filtering.
 
 - Redesigned sock dressing as a hand-authored articulated fin reach, cuff grasp, slide and release. Shared sock geometry moves with the gripping fin; no detached floating sock. Added reversible cosmetic remove/put-on commands and poses; inventory ownership and map eligibility unchanged. Both sock count and post-animation appearance persist. Reduced-motion mode uses final frame. Character viewer shares updated atlas. Code-level geometry checks only, visual quality requires player review.
+
+### Beginner chatty rounds 16–18
+- Scene-scoped beginner phrases with missing articles, simple pronouns, repeated words and short explanations map to validated mission actions. Quiet/sneak proposals receive an explanation without waking the octopus automatically. Passage requests while asleep, angry, locked, open or holding the crown receive appropriate state-specific responses. The octopus's permission line identifies the key step, rather than saying the door is already passable. Feedback remains local unless authorized; status no longer describes a never-authorized session as synced.
