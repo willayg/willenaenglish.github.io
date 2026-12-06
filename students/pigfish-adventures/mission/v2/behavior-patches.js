@@ -5,6 +5,8 @@ export function behaviorIntent(raw,s){const t=norm(raw),f=s.flags[s.stage];if(de
  if(s.stage===0&&/^(?:please )?(?:get (?:out of|up from) (?:the |your )?bed|wake up)(?: (?:you(?:'re| are)? )?(?:lazy (?:bastard|fish|bones)|lazybones|pigfish|sleepyhead|you lazy fish))?$/.test(t))return {rule:'wake'};
  if(s.stage===0&&f.doorOpen&&/^(?:punch|hit|kick|slap|poke|hug|tickle) (?:the )?(?:crap|clab|clap)$/.test(t))return {repair:t.replace(/\b(?:crap|clab|clap)$/,'crab')};
  if(s.stage===1&&/^(?:(?:can|could|would) you (?:please )?|please |let's )?(?:look|peek|check|search)(?:ing)? (?:inside|in|into|on)? ?(?:all (?:of )?(?:the )?|the )?(?:boxes|chests)(?: please)?$/.test(t))return {cmd:'openRemaining'};
+ if(s.stage===2&&/^(?:(?:can|could|would) you (?:please )?|please |(?:tell|ask) (?:the )?(?:shark|pirate) to )?(?:take|pull|remove) (?:off (?:your |the |both )?(?:socks?|them)|(?:your |the |both )?(?:socks?|them) off|(?:your |the |both )?socks)(?: please)?$/.test(t))return {cmd:'pirateSocks',wear:false};
+ if(s.stage===2&&/^(?:(?:can|could|would) you (?:please )?|please |(?:tell|ask) (?:the )?(?:shark|pirate) to )?(?:put|pull) (?:on (?:your |the |both )?socks|(?:your |the |both )?socks on)(?: please)?$/.test(t))return {cmd:'pirateSocks',wear:true};
  if(s.stage===2&&/^(?:going|go|swim|head) (?:through|into|to) (?:the )?cave$/.test(t))return {rule:'leave'};
  if(s.stage===3){
  const rudeWords=/(?:\b(?:fuck(?:ing)?|damn(?:ed)?|bloody|stupid|idiot|bitch|asshole|bastard)\b|\bf\*{2,}[a-z]*|\bb\*{2,}[a-z]*)/i;

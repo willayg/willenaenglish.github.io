@@ -1,29 +1,30 @@
 // Original hand-drawn shark base pose, facing right as in the approved art.
 // Native 1024px transparent raster output; no source image, tracing or sharpening.
-export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false){
+export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false,bare=false){
  const t=2*Math.PI*frame/n, wave=Math.sin(t), active=mode!=='base';
  const swim=mode==='swim', cheer=mode==='cheer', angry=mode==='angry', sad=mode==='sad', surprise=mode==='surprised', talk=mode==='talk';
  const blink=mode==='blink'?Math.pow(Math.sin(Math.PI*frame/Math.max(1,n-1)),2):mode==='idle'&&frame>=n-9&&frame<=n-3?Math.pow(Math.sin(Math.PI*(frame-n+9)/6),2):0;
- const dress=mode==='putSock',progress=dress?frame/Math.max(1,n-1):0,seated=dress&&progress>=.80;
- const moodHappy=cheer||seated||friend&&!angry&&!sad&&!surprise;
+ const dress=mode==='putSock',remove=mode==='removeSocks',redress=mode==='putSocks',changing=dress||remove||redress,progress=changing?frame/Math.max(1,n-1):0;
+ const smooth=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);};
+ // Each sock moves through a grasp, guided pull and release, with a shared fin-tip anchor.
+ const pair=(redress||remove)&&friend,first=pair?Math.min(1,progress*2):progress,second=pair?Math.max(0,progress*2-1):progress;
+ const frontOn=remove?first<.34:redress?first>=.76:!bare||dress;
+ const rearOn=remove?friend&&second<.34:redress?friend&&second>=.76:dress?progress>=.76:friend&&!bare;
+ const foot=changing?((dress||(pair&&progress>=.5))&&friend?'rear':'front'):null;
+ const phase=foot==='rear'?second:first;
+ const moodHappy=cheer||friend&&!angry&&!sad&&!surprise;
  g.save();
  const ink='#202833',blue='#7799ac',light='#dce7e7',navy='#293343',red='#d64d46',gold='#ffc45c',cream='#fff5df';
- g.scale(size/800,size/800);g.translate(0,90);g.translate(400,300);g.translate(swim?wave*8:0,active?(cheer?-Math.abs(wave)*18:wave*5):0);g.rotate(active?(swim?.035:cheer?.028:.008)*wave:0);g.translate(-400,-300);g.lineCap='round';g.lineJoin='round';
+ g.scale(size/800,size/800);g.translate(0,90);g.translate(400,300);g.translate(swim?wave*8:0,active?(cheer?-Math.abs(wave)*18:wave*5):0);g.rotate(changing?-.10*Math.sin(Math.PI*phase):active?(swim?.035:cheer?.028:.008)*wave:0);g.translate(-400,-300);g.lineCap='round';g.lineJoin='round';
  function p(d,fill,stroke=ink,w=7){const a=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(a);}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke(a);}return a;}
  function ell(x,y,rx,ry,fill,stroke=null,w=5){g.beginPath();g.ellipse(x,y,rx,ry,0,0,2*Math.PI);if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke();}}
  // Dorsal fin is part of the main body contour below, not a separate outlined object.
- // The far pelvic fin and its second sock share the original body attachment.
- if((friend&&!dress)||seated){p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);
- const farSock='M235 446 Q247 451 258 445 L253 462 Q271 464 275 476 Q275 487 261 488 Q245 488 225 478 Q217 473 221 465Z';p(farSock,red);g.save();g.clip(new Path2D(farSock));p('M219 451 Q241 463 264 455 L261 465 Q240 473 219 462Z M219 477 Q239 465 252 477 L245 490 L218 485Z',cream,null);g.restore();p(farSock,null);
- }else p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);
- // Sock sits on the far pelvic fin, not an extra foot.
- p('M506 407 Q539 396 570 402 Q560 439 542 456 L501 444 Q497 425 506 407Z',blue);
- const sock='M503 439 Q528 455 552 454 L535 478 Q562 479 574 496 Q582 512 562 520 Q537 526 492 509 Q474 504 477 490 Q480 477 503 439Z';
- p(sock,red);
- g.save();g.clip(new Path2D(sock));
- p('M478 454 Q514 474 546 469 L539 481 Q507 485 486 471Z',cream,null);
- p('M479 491 Q511 472 534 492 L523 516 L480 505Z',cream,null);
- g.restore();p(sock,null);
+ // Sock shapes are shared between worn and held poses.
+ const sockRear='M235 446 Q247 451 258 445 L253 462 Q271 464 275 476 Q275 487 261 488 Q245 488 225 478 Q217 473 221 465Z';
+ const sockFront='M503 439 Q528 455 552 454 L535 478 Q562 479 574 496 Q582 512 562 520 Q537 526 492 509 Q474 504 477 490 Q480 477 503 439Z';
+ function drawSock(which){const path=which==='rear'?sockRear:sockFront;p(path,red);g.save();g.clip(new Path2D(path));p(which==='rear'?'M219 451 Q241 463 264 455 L261 465 Q240 473 219 462Z M219 477 Q239 465 252 477 L245 490 L218 485Z':'M478 454 Q514 474 546 469 L539 481 Q507 485 486 471Z M479 491 Q511 472 534 492 L523 516 L480 505Z',cream,null);g.restore();p(path,null);}
+ p('M236 427 Q229 446 238 455 Q249 463 265 436Z',blue);if(rearOn)drawSock('rear');
+ p('M506 407 Q539 396 570 402 Q560 439 542 456 L501 444 Q497 425 506 407Z',blue);if(frontOn)drawSock('front');
  // Tail and body form one continuous silhouette.
  const f=active?(swim?18:cheer?9:4)*wave:0;
  const body=`M65 ${364+f} C89 ${356+f} 131 ${383+f*.6} 155 409 C185 376 198 350 209 327 C188 315 174 300 167 276 C149 225 128 184 101 152 C91 141 96 134 115 133 C185 129 258 170 300 238 C338 217 375 203 411 194 C475 178 534 172 582 194 C613 210 638 239 651 253 C688 240 723 233 745 243 C767 254 761 277 752 296 C737 329 711 345 681 355 C663 401 618 431 570 448 C511 469 445 470 385 460 C311 451 245 457 179 476 C161 513 130 ${543+f*.65} 94 ${556+f} C82 ${560+f} 72 ${555+f} 78 ${543+f} C93 ${514+f*.65} 107 482 111 453 C102 428 82 ${399+f*.75} 63 ${379+f} Q54 ${366+f} 65 ${364+f}Z`;
@@ -34,13 +35,26 @@ export function drawSharkFrame(g,size=1024,mode='base',frame=0,n=1,friend=false)
  p('M168 475 Q211 457 263 454 L240 468 L177 486Z','#b6cbd0',null);
  g.restore();p(body,null);
  p('M113 145 C174 142 232 174 270 211',null,'#9db9c8',5);
- // Pectoral fin moves around its shoulder, with no seam at its root.
- g.save();g.translate(368,387);g.rotate(dress?Math.sin(Math.PI*progress)*.75:active?(swim?.12:cheer?.09:.025)*Math.sin(t+1.1):0);g.translate(-368,-387);
+ // Articulated fin reaches for the cuff, slides it onto the pelvic fin and returns.
+ if(changing&&foot&&(!remove||foot==='front'||friend)&&(!redress||foot==='front'||friend)){
+  const cuff=foot==='rear'?{x:247,y:451}:{x:528,y:453},rest={x:318,y:483},offer=foot==='rear'?{x:610,y:400}:{x:605,y:400};
+  const mix=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
+  const pull=remove?phase>=.34&&phase<.82:phase>=.19&&phase<.76;
+  let tip;
+  if(remove){tip=phase<.34?mix(rest,cuff,smooth(phase/.34)):phase<.82?mix(cuff,offer,smooth((phase-.34)/.48)):mix(offer,rest,smooth((phase-.82)/.18));}
+  else{tip=phase<.19?mix(rest,offer,smooth(phase/.19)):phase<.76?mix(offer,cuff,smooth((phase-.19)/.57)):mix(cuff,rest,smooth((phase-.76)/.24));}
+  // Draw the moving fin in the foreground so its tip really meets the sock cuff.
+  const dx=tip.x-368,dy=tip.y-390,len=Math.max(1,Math.hypot(dx,dy)),nx=-dy/len,ny=dx/len;
+  const path=`M329 392 Q${368+dx*.28+nx*42} ${390+dy*.28+ny*42} ${tip.x+nx*15} ${tip.y+ny*15} Q${tip.x+dx/len*12} ${tip.y+dy/len*12} ${tip.x-nx*13} ${tip.y-ny*13} Q${368+dx*.45-nx*30} ${390+dy*.45-ny*30} 405 382 Q370 365 329 392Z`;
+  p(path,blue,ink,7);
+  if(pull||(!remove&&phase<.19)){const anchor=pull?tip:offer;g.save();g.translate(anchor.x,anchor.y);g.rotate(remove?.18*smooth((phase-.34)/.48):-.16*(1-smooth((phase-.19)/.57)));g.translate(-cuff.x,-cuff.y);drawSock(foot);g.restore();}
+  // A small crease at the gripping fin tip, not a separate floating hand.
+  if(pull)p(`M${tip.x+nx*8} ${tip.y+ny*8} Q${tip.x-dx/len*9} ${tip.y-dy/len*9} ${tip.x-nx*8} ${tip.y-ny*8}`,null,'#66889d',4);
+ }else{
+ g.save();g.translate(368,387);g.rotate(active?(swim?.12:cheer?.09:.025)*Math.sin(t+1.1):0);g.translate(-368,-387);
  p('M329 392 C307 425 299 465 306 485 Q310 498 324 494 C359 479 392 445 405 410 Q414 389 404 379 Q370 365 329 392Z',blue,null);
  p('M329 392 C307 425 299 465 306 485 Q310 498 324 494 C359 479 392 445 405 410 Q414 389 404 379',null,ink,7);
- p('M320 466 Q336 447 343 427',null,'#66889d',4);g.restore();
- // The offered sock is carried toward the bare pelvic fin, then fitted to it.
- if(dress&&!seated){const u=Math.max(0,Math.min(1,(progress-.10)/.70)),ease=u*u*(3-2*u);g.save();g.translate(355+(235-355)*ease,450+(463-450)*ease-65*Math.sin(Math.PI*ease));g.rotate((1-ease)*-.6);g.scale(1.15-.15*ease,1.15-.15*ease);g.translate(-235,-463);const held='M235 446 Q247 451 258 445 L253 462 Q271 464 275 476 Q275 487 261 488 Q245 488 225 478 Q217 473 221 465Z';p(held,red);g.save();g.clip(new Path2D(held));p('M219 451 Q241 463 264 455 L261 465 Q240 473 219 462Z M219 477 Q239 465 252 477 L245 490 L218 485Z',cream,null);g.restore();p(held,null);g.restore();}
+ p('M320 466 Q336 447 343 427',null,'#66889d',4);g.restore();}
  // Eye patch strap follows the head.
  p('M344 232 Q439 216 538 204 Q571 201 600 214',null,ink,11);
  p('M438 219 Q475 208 516 212 L522 239 C517 267 495 282 468 277 C445 273 433 254 429 236 Q426 226 438 219Z',navy);
