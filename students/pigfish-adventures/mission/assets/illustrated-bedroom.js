@@ -1,4 +1,4 @@
-import {createIllustratedAssets,animationFPS,crabFrameCount,drawFlatAmbient} from './illustrated-bedroom-art.js?v=20261206-living1';
+import {createIllustratedAssets,animationFPS,crabFrameCount,drawFlatAmbient} from './illustrated-bedroom-art.js?v=20261206-cove2';
 import {selectPigAnimation} from './retro-bedroom.js?v=20261206-bedroom1';
 function makeCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function ctx(c){const g=c.getContext('2d');if(!g)throw Error('Canvas unavailable');g.imageSmoothingEnabled=true;return g;}
@@ -36,7 +36,8 @@ export async function installIllustratedBedroom(){
  if(!stage||!pig)return;
  const roomMode=new URLSearchParams(location.search).get('room');
  const flat=roomMode!=='classic'&&roomMode!=='painted';
- const {images,getPigSheet}=createIllustratedAssets({flat});
+ const cove=flat&&roomMode!=='living1';
+ const {images,getPigSheet}=createIllustratedAssets({flat,cove});
  let painted=false;if(roomMode==='painted'){try{Object.assign(images,await loadPainting());painted=true;}catch(error){console.error('Painted room unavailable',error);document.getElementById('retroNotice').textContent='Painted artwork unavailable · using classic illustration';}}
  const reducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches??false;
  const slots=new Map();let scheduled=false,active=false,moveUntil=0,lastPosition='',lastMood='',moodStart=0,lastPigFrame=-1,lastCrabFrame=-1,lastRoomAt=-Infinity,animationHandle=0,stopped=false;
@@ -49,13 +50,13 @@ export async function installIllustratedBedroom(){
   if(id==='pig'){const first=getPigSheet(selectPigAnimation(pig.classList));slot.g.drawImage(first.sheet,...first.frames[0],0,0,w,h);}
   else if(id==='crab')slot.g.drawImage(images.crab,0,0,400,400,0,0,w,h);
   else slot.g.drawImage(images[id],0,0,w,h);
-  if(id==='room'&&flat){const layer=makeCanvas(800,450);layer.className='bedroom-illustrated-art bedroom-ambient';layer.setAttribute('aria-hidden','true');Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});c.after(layer);slot.ambient=layer;slot.ambientG=ctx(layer);drawFlatAmbient(slot.ambientG,reducedMotion?0:performance.now());}
+  if(id==='room'&&flat){const layer=makeCanvas(800,450);layer.className='bedroom-illustrated-art bedroom-ambient';layer.setAttribute('aria-hidden','true');Object.assign(layer.style,{position:'absolute',inset:'0',width:'100%',height:'100%',pointerEvents:'none'});c.after(layer);slot.ambient=layer;slot.ambientG=ctx(layer);drawFlatAmbient(slot.ambientG,reducedMotion?0:performance.now(),cove);}
   svg.classList.add('bedroom-illustrated-source');return slot;
  }
  function scan(){
   scheduled=false;const home=stage.dataset.scene==='home';
-  if(!home){if(active){reset();active=false;document.body.classList.remove('bedroom-smooth','bedroom-painted');}return;}
-  if(!active){active=true;document.body.classList.add('bedroom-smooth');if(painted)document.body.classList.add('bedroom-painted');lastPigFrame=-1;lastCrabFrame=-1;}
+  if(!home){if(active){reset();active=false;document.body.classList.remove('bedroom-smooth','bedroom-painted','bedroom-cove');}return;}
+  if(!active){active=true;document.body.classList.add('bedroom-smooth');if(painted)document.body.classList.add('bedroom-painted');if(cove)document.body.classList.add('bedroom-cove');lastPigFrame=-1;lastCrabFrame=-1;}
   for(const slot of [...slots.values()])if(!slot.svg.isConnected)remove(slot);
   const q=s=>document.querySelector(s);
   mount(q('#scene > svg'),'room',1600,900);
@@ -100,12 +101,12 @@ export async function installIllustratedBedroom(){
     slot.g.clearRect(0,0,400,400);slot.g.drawImage(sheet,...frames[index],0,0,400,400);lastPigFrame=index;
    }else if(slot.id==='crab'){
     const k=Math.floor(t/1000*crabFrameCount)%crabFrameCount;if(k!==lastCrabFrame){slot.g.clearRect(0,0,400,400);slot.g.drawImage(images.crab,(k%8)*400,Math.floor(k/8)*400,400,400,0,0,400,400);lastCrabFrame=k;}
-   }else if(slot.id==='room'&&t-lastRoomAt>=1000/30){if(flat){if(!reducedMotion)drawFlatAmbient(slot.ambientG,t);}else animateRoom(slot.g,t);lastRoomAt=t;}
+   }else if(slot.id==='room'&&t-lastRoomAt>=1000/30){if(flat){if(!reducedMotion)drawFlatAmbient(slot.ambientG,t,cove);}else animateRoom(slot.g,t);lastRoomAt=t;}
   }
  }
  function loop(){if(stopped)return;tick();animationHandle=requestAnimationFrame(loop);}
  scan();loop();
- const stop=()=>{stopped=true;cancelAnimationFrame(animationHandle);obs.disconnect();reset();document.body.classList.remove('bedroom-smooth','bedroom-painted');};
+ const stop=()=>{stopped=true;cancelAnimationFrame(animationHandle);obs.disconnect();reset();document.body.classList.remove('bedroom-smooth','bedroom-painted','bedroom-cove');};
  window.addEventListener('pagehide',e=>{if(!e.persisted)stop();},{once:true});
  return {scan,stop};
 }
