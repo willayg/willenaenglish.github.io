@@ -152,3 +152,7 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Local storage and browser permission remain browser-dependent. Test with separate tabs and reload; copied/duplicated tabs that intentionally continue the same active run are not independent new adventures. Legacy mixed data cannot be safely separated retroactively.
 
 - Archived upload retry is restricted to retired runs owned by the current tab, preventing a new tab from writing another live tab's pending queue. Runs started before ownership tracking remain exportable; their queues are not automatically retried from another tab. New recording session metadata now reflects the fresh bedroom state.
+
+### 22:20 playtest — conversation and language
+- Natural NPC greetings, follow-up answers, character names, mission questions, gratitude, apologies and farewells. Character-specific responses reflect story and angry/friendly state. Exact dismissal after `I don't care about the King` is recognized without weakening general negation protection. `Get out of bed`, letter questions, move-over requests and cave-entry intent accepted. Mixed cave request plus greeting prioritizes the actionable request.
+- Grammar awards use explicit rule-aligned sentence patterns across scenes; four new conversation medals. No grammar gate or general AI service. Crab reacts angrily, lunges briefly and Pigfish retreats; apology clears the mood. No violent injury. Live playtest remains required.

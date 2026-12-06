@@ -3,6 +3,7 @@ export function playerCommand(raw,state){
  const t=String(raw).toLowerCase().trim().replace(/[’']/g,'').replace(/[.!?]+$/,'').replace(/\s+/g,' ').replace(/^(?:please |pigfish |(?:can|could|would) you (?:please )?)/,'').replace(/ please$/,'').trim();
  const stage=state.stage, f=state.flags[stage],has=x=>state.inventory.includes(x);
  if(stage===0){
+  if(/^(?:get (?:out of|up from) (?:the |your )?bed|rise and shine|time to wake up)$/.test(t))return {rule:'wake'};
   if(t==='door')return f.sleeping?{hint:'Try: wake up.'}:{rule:'door'};
   if(t==='open')return f.sleeping?{hint:'Try: wake up.'}:{rule:'door'};
   if(/^(?:i (?:can|will|want to) help (?:you|the king) (?:to )?find (?:your|his|the) crown|i (?:can|will) help (?:you|the king))$/.test(t))return {rule:'leave'};
@@ -12,6 +13,7 @@ export function playerCommand(raw,state){
   if(t==='open'||t==='box'||t==='boxes')return {hint:'Which box? Try: open the red box.'};
  }
  if(stage===2&&/^(?:here (?:is|are)|heres|this is) (?:your|the) (?:other )?sock$/.test(t))return {rule:'giveSock'};
+ if(stage===3&&/^(?:(?:i want to |i need to |may i |can i )?(?:go|swim|walk|get) (?:into|inside|in) (?:the )?cave|move (?:over|out of) (?:the )?way|move over|move aside|let me through)(?: how are you today though)?$/.test(t)&&!f.octopusMoved)return {rule:'moveOctopus'};
  if(stage===3&&/^(?:(?:go|swim|move) (?:on )?through|go inside|enter (?:the )?cave)$/.test(t)){
   if(!f.octopusAwake)return {hint:'The octopus is asleep. Try: wake up the octopus.'};
   if(f.octopusAngry)return {hint:'She is angry. Try: I am sorry.'};

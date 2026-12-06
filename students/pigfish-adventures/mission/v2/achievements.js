@@ -2,7 +2,11 @@
 export const languageMedals={
  'language:polite':{title:'Mind Your Manners',description:'Make a polite request.',example:'Could you open the door?',category:'Language'},
  'language:intention':{title:'I Know What I Want',description:'Use want + to + verb.',example:'I want to open the door.',category:'Language'},
- 'language:thirdPerson':{title:'Third-Person Pro',description:'Use third-person singular (3인칭 단수).',example:'Pigfish opens the door.',category:'Language'}
+ 'language:thirdPerson':{title:'Third-Person Pro',description:'Use third-person singular (3인칭 단수).',example:'Pigfish opens the door.',category:'Language'},
+ 'language:conversation':{title:'Ocean Conversationalist',description:'Start a natural conversation.',example:'How are you today?',category:'Language'},
+ 'language:question':{title:'Curious Fish',description:'Ask a character a meaningful question.',example:'What is your name?',category:'Language'},
+ 'language:gratitude':{title:'Grateful Guest',description:'Thank a character.',example:'Thank you!',category:'Language'},
+ 'language:apology':{title:'Making Amends',description:'Apologise to a character.',example:'I am sorry.',category:'Language'}
 };
 export const storyMedals={
  'story:letter':{title:'A Royal Mission',description:'Read the King’s letter.',category:'Story'},
@@ -27,3 +31,21 @@ export function createCollection(storage,definitions,initial=[]){
 }
 export function storyAwardFor(action,state){if(action==='readLetter')return 'story:letter';if(['red','blue','yellow'].includes(action)&&['openRed','openBlue','openYellow'].every(k=>state.flags[1]?.[k]))return 'story:boxes';if(action==='giveSock')return 'story:friend';if(action==='takeCrown')return 'story:crown';if(action==='finish'&&state.complete)return 'story:hero';return null;}
 export function catalog(names){const out={...storyMedals,...languageMedals};for(const [id,title] of Object.entries(names))if(!Object.hasOwn(out,id))out[id]={title,description:'Discover an optional interaction.',category:id.startsWith('reaction:')?'Interactions':'Tricks & secrets'};return out;}
+
+const patterns={
+ wake:'wake up|get up|get out of bed',door:'open (?:the |your )?door',takeLetter:'(?:take|collect|pick up) (?:the |a )?letter',readLetter:'read (?:the )?letter',
+ red:'open (?:the )?(?:big )?red (?:box|chest)',blue:'open (?:the )?(?:little |small )?blue (?:box|chest)',yellow:'open (?:the )?yellow (?:box|chest)',
+ takeDuck:'(?:take|collect|pick up) (?:the )?(?:rubber )?duck',takeKey:'(?:take|collect|pick up) (?:the )?(?:golden )?key',takeSock:'(?:take|collect|pick up) (?:the )?(?:smelly )?sock',
+ giveSock:'give (?:the |your )?sock to (?:the )?(?:pirate|shark)|give (?:the )?(?:pirate|shark) (?:the |your )?sock',
+ takeMap:'(?:take|collect|pick up|look at|read) (?:the )?map',wakeOctopus:'wake (?:up )?(?:the )?octopus|wake (?:the )?octopus up|wake her up',
+ moveOctopus:'move (?:aside|over|out of the way)|let me (?:pass|through)|go (?:in|into the cave)',unlock:'(?:open|unlock) (?:the )?door with (?:the )?(?:golden )?key|use (?:the )?key',
+ takeCrown:'(?:take|collect|pick up) (?:the )?(?:golden )?crown',finish:'give (?:the )?crown to (?:the )?king|return (?:the )?crown',
+ leave:'(?:go|swim) (?:forward|onward|on|through)|go to (?:the )?(?:cave|king|palace)|find (?:the )?crown'
+};
+const third={wake:'wakes up|gets up|gets out of bed',door:'opens (?:the |your )?door',takeLetter:'takes (?:the )?letter',readLetter:'reads (?:the )?letter',red:'opens (?:the )?(?:big )?red box',blue:'opens (?:the )?(?:little |small )?blue box',yellow:'opens (?:the )?yellow box',takeDuck:'takes (?:the )?(?:rubber )?duck',takeKey:'takes (?:the )?(?:golden )?key',takeSock:'takes (?:the )?(?:smelly )?sock',giveSock:'gives (?:the )?sock to (?:the )?(?:pirate|shark)',takeMap:'takes (?:the )?map',wakeOctopus:'wakes (?:up )?(?:the )?octopus',moveOctopus:'asks (?:the )?octopus to move',unlock:'uses (?:the )?key|opens (?:the )?door with (?:the )?key',takeCrown:'takes (?:the )?crown',finish:'gives (?:the )?crown to (?:the )?king',leave:'(?:goes|swims) (?:forward|onward|on)|goes to (?:the )?(?:cave|king|palace)'};
+export function actionLanguage(raw,rule){const t=String(raw).toLowerCase().trim().replace(/[’‘]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').replace(/(?:,? pigfish)$/,'').trim(),p=patterns[rule];if(!p)return null;const test=x=>new RegExp('^(?:'+x+')$').test(t);
+ if(test("(?:(?:could|would|can|couldn't|wouldn't) you (?:please )?|please )(?:"+p+")(?: please)?|(?:"+p+") please"))return 'language:polite';
+ if(test('i want (?:you )?to (?:'+p+')'))return 'language:intention';
+ if(third[rule]&&test('pigfish (?:'+third[rule]+')'))return 'language:thirdPerson';return null;}
+export function grammarRule(raw,stage){for(const r of stage.rules){if(actionLanguage(raw,r.id))return {rule:r,medal:actionLanguage(raw,r.id)};}return null;}
+export function socialMedal(kind){return {greeting:'language:conversation',followup:'language:conversation',question:'language:question',thanks:'language:gratitude',apology:'language:apology'}[kind]||null;}

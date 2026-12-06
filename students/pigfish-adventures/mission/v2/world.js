@@ -35,6 +35,7 @@ export function configureV2(m){
  ship.rules.find(r=>r.id==='giveSock').p+='|here(?:s| is) (?:your |the )?(?:other )?sock';
  home.conversation.push({id:'importantMessage',p:'go away|leave me alone',need:['!sleeping','!read'],line:'Wait! This is really important. I have a letter from the King.',speaker:'messenger'});
  cave.intro='A big octopus is asleep. We need to get past her.';
+ home.rules.find(r=>r.id==='wake').p+='|get out of bed|get up from bed|rise and shine';
  const wake=cave.rules.find(r=>r.id==='wakeOctopus');wake.need=['!octopusAwake'];wake.line='Oh! Hello. What do you want?';
  delete cave.actors[0].unless;
  m.finale.rewardX=69.3;m.finale.rewardY=34.8;
@@ -42,6 +43,7 @@ export function configureV2(m){
  {id:'apologizeOctopus',p:'(?:im |i am )?sorry(?: octopus)?|say sorry(?: to octopus)?|apologi[sz]e(?: to octopus)?|forgive me',need:['octopusAngry'],set:{octopusAngry:false,octopusAwake:true},line:'All right. What do you need?',speaker:'octopus'},
  {id:'moveOctopus',p:'(?:please )?(?:excuse me|move|move aside|move out of (?:the )?way|get out of (?:the )?way|let me (?:pass|through|in)|let us (?:pass|through|in)|i want to (?:get in|go in|go inside|open (?:the )?door|pass|get past|find (?:the )?crown)|i need to (?:get in|go in|open (?:the )?door|pass)|may i (?:pass|go in|come in)|can i (?:pass|go in|come in)|(?:can|could|would) you (?:please )?(?:move|move aside|let me pass))(?: please)?',need:['octopusAwake','!octopusAngry','!octopusMoved'],set:{octopusMoved:true},line:'Of course! Go on through.',speaker:'octopus',anim:'moveOctopus',target:'octopus'});
  const unlock=cave.rules.find(r=>r.id==='unlock');unlock.need=['octopusAwake','octopusMoved','has:key'];unlock.p+='|here(?:s| is) (?:the |a )?key|try key';
+ cave.rules.find(r=>r.id==='moveOctopus').p+='|(?:can |could |would )?(?:you )?(?:please )?move (?:over|out of) (?:the )?way(?: please)?|i want to go into (?:the )?cave';
  cave.hints.splice(1,0,['octopusAngry','She is upset. What could we say?'],['!octopusMoved','Ask the octopus to move.']);
  cave.guidance.splice(1,0,{need:['octopusAngry'],target:'octopus',lines:['She is angry.','Maybe we should say sorry.']},{need:['!octopusMoved'],target:'octopus',lines:['She is awake, but still in our way.','Ask her to move aside.']});
  for(const q of cave.questions||[])for(const a of q.answers||[])if(a.need?.includes('octopusAwake'))a.need.push('octopusMoved');
