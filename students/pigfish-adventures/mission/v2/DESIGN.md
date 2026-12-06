@@ -47,12 +47,50 @@ A recognized verb + target should be sufficient for normal progression. Accept n
 - Avoid awarding a third-person singular medal for an incorrect verb form or a politeness medal for unrelated words. Use recognized text with tolerance for STT uncertainty; define specific criteria later.
 - Achievement names, tiers, repetition policy, counts and UI are still open.
 
-## Next increments (proposed order)
-1. Opening menu and narration/listening state — implemented in current increment.
-2. Agree on a simple action/target schema and validation; collect representative playtest examples with consent.
-3. Prototype temporary AI shadow/fallback interpreter and review process.
-4. Define first small grammar achievement set (door interaction), then add more scenes.
-5. Build achievement collection and replay UX once rules are stable.
+## Development roadmap — playtest of 6 December, 20:11–20:18 KST
+Source: authorized V2 session, 158 events including 57 recognition events. This section is a proposed implementation sequence, not a claim that the changes have shipped. Opening menu, narration colour transition and automatic recording on authorized devices are already implemented.
+
+### Phase 1 — Movement, depth and collisions
+- Shared interaction-distance and movement rules, with character-specific bounds and safe approach points. Pigfish must not obscure NPC faces or bodies unnecessarily.
+- Depth sorting using each actor/object's ground or visual anchor, while preserving background, foreground, scenery, costume, crown and UI layers. Fix poop rendering in front of Pigfish when he swims in front of it.
+- Test every location, normal swimming, approach, reactions, pickups, crown return and celebration. Preserve existing progress and mission rules.
+
+### Phase 2 — Interactive objects
+- Present the letter as an illustrated readable overlay on open/read; narration and replay should remain available. Allow revisiting the letter.
+- Present the map as an illustrated overlay on take/read; consider a tappable cave destination with the same validated travel prerequisites as the voice action. Preserve voice-first play.
+- Upgrade crown, key, sock, duck and other item artwork as a consistent set, reused in world, bag and inspection overlays. Exact list can be confirmed in the next asset pass (inventory feedback was partly garbled by STT).
+- Add object interaction reactions, starting with punching the boxes; examine/shake and other interactions only where supported by the artwork and scene.
+- Acceptance: pickups, reading, overlays, and navigation work with voice and touch; no accidental mission skips.
+
+### Phase 3 — Character personalities and consequences
+- Shared, bounded mood state for NPCs (neutral/friendly/annoyed/angry as proposed initial states). Mood can affect dialogue, reactions and conditions, and must be reversible.
+- Messenger: if sent away, insist that the message is important rather than say "Very well" and leave progression unclear.
+- Shark: punching may provoke a bite attempt and Pigfish swimming away; nearby poop can prompt a context-sensitive comment.
+- Octopus: asleep → awake and still visible → conversation/request → moves aside. Punching can make her angry and require repair (e.g. apology), rather than instantly remove the obstacle. Support simple ways to progress.
+- King: contextual responses to disrespect or courtesy; specific behaviours to agree later. Apply the same spacing/depth fixes as other characters.
+- Shared NPC reaction to nearby poop; avoid incessant repeat comments.
+- Acceptance: no softlocks, no required elaborate English, mood recovery tested, prerequisite scene-jump checkpoints updated; old saved states migrated safely if new flags are introduced.
+
+### Phase 4 — Language engine and temporary AI training
+- Define one action/target schema with optional recipient, object, modifiers and context. Simple target words should remain sufficient; distinguish actual commands from negation, questions, incidental speech, ambiguous and hypothetical commentary.
+- Fix observed gaps: "punch the boxes", "here's the key"; preserve successful multi-object commands ("open all the boxes") and robust recognition corrections. Treat accidental commands embedded in developer commentary as regression cases.
+- First use AI in shadow mode on authorized development playthroughs, compare structured candidates with deterministic outcomes. Consider validated fallback control only after review. The existing engine alone enforces allowed actions, prerequisites, state transitions and animations.
+- Capture recognition alternatives, raw recognized text, deterministic and AI decisions, outcomes, and errors; no raw audio by default. Keep the AI off switch. Human-reviewed examples become rule updates and regression tests.
+- Acceptance: no invalid state transitions, compare match/false-positive rates against recorded examples, preserve deterministic-only play, and measure when AI interpretation can be removed.
+
+### Phase 5 — Achievement presentation and collection
+- Redesign the existing secret/achievement splash as a compact royal-treasure-style notification: deep ocean-blue or muted dark panel, restrained gold rim, light high-contrast text, unmistakable icon, title, short achievement category. Do not use pale lettering on a yellow background.
+- Give every achievement (including existing humour, trick and exploration discoveries) its own original small SVG emblem/logo with a consistent visual family, distinct silhouette and sensible size. Reuse the same icons in notifications, collection book and completion view.
+- Keep the splash short and non-blocking, avoid obscuring actors/objects; queue successive unlocks, respect reduced motion, preserve the existing discovery sound/animation only where it helps. Test readability at phone and desktop sizes.
+- Add grammar achievement detection separately from action matching: polite requests, want + infinitive, third-person singular (3인칭 단수), starting with the bedroom door. One action can accept different constructions; do not penalize short valid commands.
+- Build an achievement book with story, language, humour/exploration categories, earned/locked states and optional hints, separate collection progress from story completion. Ensure opportunities to replay interactions and collect medals without corrupting story state. Names, icons and medal criteria remain proposals until approved.
+- Acceptance: each defined achievement has an icon, text contrast is readable, one-time unlocks are persisted, repeated legitimate commands can earn different language achievements, and normal story completion is unchanged.
+
+### Phase 6 — Integration, replay and balancing
+- Playtest the whole mission as a beginner and a completionist. Include missed commands, negation, multi-actions, NPC hostility/recovery, reading overlays, map navigation, item inspection, achievement chains and save/resume.
+- Compare authorized transcripts before/after each engine change; add deterministic regression cases rather than guess user intent.
+- Keep story missions as data and shared behaviours reusable; identify what needs a second adventure rather than adding hardcoded exceptions to Mission 01.
+- Track story completion separately from optional achievement completion. Continue incremental UI polish and prepare to remove temporary AI once evidence supports it.
 
 ## Open decisions
 - Whether AI should only suggest in shadow mode at first or execute validated fallback actions.
