@@ -35,9 +35,9 @@ for(const line of lines){
   if(head.ok&&head.headers.get('content-type')?.includes('audio/mpeg')){existing++;continue;}
   if(head.status!==404)throw Error('R2 lookup failed: HTTP '+head.status);
   if(generated>=limit)continue;
-  const response=await fetch(endpoint,{
+  const response=await fetch('https://students.willenaenglish.com/api/pigfish-narrator-synthesis',{
     method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({action:'warm',line}),signal:AbortSignal.timeout(80000)
+    body:JSON.stringify({line}),signal:AbortSignal.timeout(80000)
   });
   const result=await response.json().catch(()=>null);
   if(!response.ok||result?.stored!==true)throw Error('Generation stopped: '+(result?.detail||result?.code||response.status));
