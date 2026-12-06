@@ -176,3 +176,10 @@
 .bedroom-smooth #voiceStart{background:#f4d6a8;color:#36425a;border-color:#ffebd0}
 .bedroom-smooth .pig{transition-timing-function:ease-in-out}
 .bedroom-smooth .npc[class*="react-"] .bedroom-illustrated-art{transform-origin:center}
+
+/* Painted bedroom uses a separate mask for each interactive layer. */
+.bedroom-painted .stage[data-scene="home"] #props .object[data-id="door"]{left:81.49%!important;top:45.8%!important;width:24.27%!important;height:43.97%!important;transform-origin:1% 50%}
+.bedroom-painted .stage[data-scene="home"] #pig.sleep{left:21.7%!important;top:56.5%!important}
+.bedroom-painted .stage[data-scene="home"] .bed-cover{z-index:1}
+.bedroom-painted .stage[data-scene="home"] #fx{z-index:6}
+.bedroom-painted .stage[data-scene="home"] #scene{z-index:0}
