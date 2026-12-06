@@ -103,3 +103,8 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - V2 depth ordering and shared NPC approach spacing implemented; original game preserved.
 - Compact high-contrast royal achievement splash with themed SVG medals and queued notifications implemented. Medals use themed pictograms, palette and engraving variants; individually hand-drawn unique artwork is still a polish task.
 - Browser visual verification remains required.
+
+### Implementation log — second increment
+- V2 letter and map inspection overlays, validated map travel, clickable inventory, and collective box-punch reactions implemented.
+- Octopus awakening, apology and movement separated; legacy unlocked cave saves migrate. Messenger insists on delivering the letter. NPC anger flags, pirate retreat reaction and nearby poop comments added. Shark bite animation is still a polish item.
+- Original mission remains unchanged. Browser and live microphone testing required.
