@@ -2,7 +2,7 @@
 // Base and animated poses use precisely the same shell, accessories and proportions.
 export function drawCrabFrame(g,size=1024,mode='base',frame=0,n=1){
  const t=2*Math.PI*frame/n,active=mode!=='base',wave=active?Math.sin(t):0;
- const walk=mode==='walk',talk=mode==='talk',cheer=mode==='cheer',angry=mode==='angry',sad=mode==='sad',surprise=mode==='surprised';
+ const walk=mode==='walk',talk=mode==='talk'||mode==='angryTalk',cheer=mode==='cheer',angry=mode==='angry'||mode==='angryTalk',sad=mode==='sad',surprise=mode==='surprised';
  const blink=mode==='blink'?Math.sin(Math.PI*frame/Math.max(1,n-1))**2:mode==='idle'&&frame>=n-9&&frame<=n-3?Math.sin(Math.PI*(frame-n+9)/6)**2:0;
  const ink='#302925',orange='#f36b38',shade='#d74d2c',highlight='#ff9359',cream='#fff5df',leather='#ac7548',leatherDark='#805135',gold='#efbc68';
  g.save();g.scale(size/800,size/800);g.translate(400,410);
@@ -62,10 +62,10 @@ export function drawCrabFrame(g,size=1024,mode='base',frame=0,n=1){
   p(ey,cream);g.save();g.clip(new Path2D(ey));
   const dx=surprise?5:sad?10:side*3+13;
   e(cx+dx,cy+(sad?9:0),surprise?20:22,26,ink,null);
-  const lid=blink>.01?blink:angry?.35:0;
+  const lid=blink>.01?blink:angry?.52:0;
   if(lid>0){const y=cy-ry+2*ry*lid;p('M'+(cx-55)+' '+(cy-ry-4)+' H'+(cx+55)+' V'+(y+(angry?side*12:0))+' Q'+cx+' '+(y+8)+' '+(cx-55)+' '+(y-(angry?side*12:0))+'Z',orange,null);p('M'+(cx-49)+' '+(y-(angry?side*12:0))+' Q'+cx+' '+(y+8)+' '+(cx+49)+' '+(y+(angry?side*12:0)),null,ink,7);}
   g.restore();p(ey,null);
-  if(angry)p('M'+(cx-28)+' '+(cy-66-side*8)+' Q'+cx+' '+(cy-62)+' '+(cx+27)+' '+(cy-66+side*12),null,ink,10);
+  if(angry)p('M'+(cx-28)+' '+(cy-66+side*22)+' Q'+cx+' '+(cy-62)+' '+(cx+27)+' '+(cy-66-side*22),null,ink,10);
   else if(sad)p('M'+(cx-27)+' '+(cy-64+side*8)+' Q'+cx+' '+(cy-82)+' '+(cx+25)+' '+(cy-64-side*8),null,ink,8);
   else p('M'+(cx-23)+' '+(cy-ry-17-(surprise?9:0))+' Q'+cx+' '+(cy-ry-36-(surprise?9:0))+' '+(cx+24)+' '+(cy-ry-17-(surprise?9:0)),null,ink,9);
  }

@@ -13,7 +13,7 @@ import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=3';
 import {celebrate} from './engine/finale.js?v=cast1';
-import {installCastSprites} from './assets/cast-renderer.js?v=cast19';
+import {installCastSprites} from './assets/cast-renderer.js?v=cast20';
 import {guardSVG} from './assets/royal-guard.js?v=1';
 import {characters} from './assets/characters.js?v=20261206-ocean1';
 import {scenery,homeBedCover} from './assets/flat-scenery.js?v=palace1';
@@ -24,13 +24,14 @@ import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=202
 import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-barge2';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
-import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=6';
+import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=7';
 import {languageMedals,storyMedals,doorLanguage,createCollection,storyAwardFor,catalog,actionLanguage,grammarRule,socialMedal} from './v2/achievements.js?v=2';
 import {parsePickupGroup,pickupPlan} from './v2/pickup-group.js?v=1';
 import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=3';
 import {createRunScope,readRun} from './v2/run-scope.js?v=2';
 import {npcConversation,dismissal} from './v2/npc-conversation.js?v=1';
 import {chatPlan,unsafeCommand,sceneAside} from './v2/chatty-intent.js?v=2';
+import {behaviorIntent,developerComment} from './v2/behavior-patches.js?v=1';
 const gameV2=document.body.dataset.gameVersion==='2';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
@@ -130,12 +131,12 @@ function inspectItem(id){
 }
 function syncSceneSpeech(){
  if(!gameV2)return;
- const bubble=$('sceneSpeech'),actor=$('cast').querySelector('[data-id="'+speaker+'"]'),visibleSpeaker=!!actor||speaker==='pigfish';
+ const bubble=$('sceneSpeech'),actor=$('cast').querySelector('[data-id="'+speaker+'"]'),atDoor=s.stage===0&&speaker==='messenger'&&!s.flags[0].doorOpen,visibleSpeaker=!!actor||speaker==='pigfish'||atDoor;
  const show=visibleSpeaker&&line.length<=120&&!!voiceState?.speaking&&$('inspection').hidden&&!s.complete;
  // The inspection and completion overlays take precedence.
  bubble.hidden=!show;
  if(!show)return;
- const node=actor||$('pig'),ax=parseFloat(node.style.left)||50,ay=parseFloat(node.style.top)||55;
+ bubble.classList.toggle('door-speaker',atDoor);const node=actor||$('pig'),ax=atDoor?79.5:parseFloat(node.style.left)||50,ay=atDoor?48:parseFloat(node.style.top)||55;
  const center=Math.max(23,Math.min(77,ax));bubble.style.left=center+'%';bubble.style.top=Math.max(5,ay-33)+'%';bubble.style.setProperty('--tail',Math.max(12,Math.min(88,50+(ax-center)*2.5))+'%');$('sceneSpeechText').textContent=line;
 }
 function say(text,who='narrator',force=false){
@@ -232,6 +233,7 @@ function contextResolve(raw){
 }
 
 function interpret(alternatives){
+ if(gameV2&&developerComment(alternatives[0]?.text))return {method:'ignored',reason:'development commentary'};
  const original=alternatives;const adjusted=alternatives.map(a=>{const fixed=repairJoinedWords(a.text);return {...a,text:/\bwhy don['’]?t (?:we|you)\b/i.test(fixed)&&conversationalText(fixed)?conversationalText(fixed):fixed};});
  let d=chooseSpeech(adjusted,{resolve,ready,context:speechContext(),aliases:speechAliases,allowCorrection});if(d.decision&&adjusted[d.index]?.text!==original[d.index]?.text)d={...d,text:original[d.index]?.text||d.text,from:original[d.index]?.text,to:adjusted[d.index]?.text,method:'context-correction'};
  if(d.reason==='negated'&&gameV2){const p=chatPlan(original[0]?.text||'',s,{duckVisible:availableItem('duck')});if(p?.hits?.length&&!p.unsafe){const decision=resolve(original[0].text);if(decision?.cmd==='chatPlan'||decision?.rule)return {text:original[0].text,method:'context-intent',decision};}}
@@ -313,6 +315,7 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
  return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:interaction;}
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw,allowPlan=true){
+ if(gameV2){const b=behaviorIntent(raw,s);if(b?.ignore)return null;if(b?.repair){const d=reactionDecision(b.repair);if(d)return {...d,text:raw,contextual:'actor speech repair'};}if(b?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===b.rule);if(rule)return {rule,text:raw,noise:b.noise,contextual:'scene behavior'};}if(b?.hint)return {cmd:'commandHelp',help:b.hint,helpSpeaker:b.speaker,text:raw};if(b?.cmd)return {...b,text:raw,contextual:'scene behavior'};}
  if(gameV2&&allowPlan){const duckVisible=availableItem('duck'),plan=chatPlan(raw,s,{duckVisible});if(plan?.unsafe&&!dismissal(raw,s))return null;if(plan?.hits?.length){const hits=plan.hits,first=hits[0],r=mission.stages[first.stage]?.rules.find(r=>r.id===first.rule);if(r&&first.stage===s.stage){if(hits.length===1&&first.phrase.trim()===String(raw).trim().toLowerCase().replace(/[.!?]+$/,'').trim())return {rule:r,text:raw,contextual:'explicit action clause'};return {cmd:'chatPlan',hits,text:raw,contextual:'chatty action clauses'};}}}
  if(gameV2){const q=playerCommand(raw,s);if(q?.rule){const rule=mission.stages[s.stage].rules.find(r=>r.id===q.rule);if(rule)return {rule,text:raw,contextual:'player phrase'};}if(q?.hint)return {cmd:'commandHelp',text:raw,help:q.hint};}
  if(gameV2&&/\b(?:should go away at this point|should just go away|should not say|should say something like|that kind of multiple items)\b/i.test(String(raw)))return null;
@@ -378,7 +381,7 @@ async function playReaction(d,g){
  if(g!==generation)return;
  if(gameV2&&o&&['block','break','poke','knock','push','hug','kiss','tickle'].includes(r.id)){position(standing.x,standing.y);await wait(550);if(g!==generation)return;}
  if(r.title)award('reaction:'+r.id);
- if(gameV2&&actor){const flags=s.flags[s.stage];if(r.id==='block'||r.id==='insult'){flags[o.id+'Angry']=true;if(o.id==='king'&&r.id==='block'&&!s.complete){await royalGuardGameOver(g);return;}if(o.id==='messenger'&&r.id==='block'){render();const crab=$('cast').querySelector('[data-id="messenger"]');await say('Ow! That was rude! Keep your fins to yourself.',o.id,true);if(g!==generation)return;const px=x<o.x?o.x-12:o.x+12;crab?.classList.add('react-angry');if(crab){crab.style.transition='left .35s ease';crab.style.left=px+'%';}position(x<o.x?Math.max(12,x-22):Math.min(88,x+22),Math.max(24,y-6));await anim('scared',700,g);if(g!==generation)return;render();return;}if(o.id==='octopus'){flags.octopusAwake=true;render();await say('Ow! That was rude. You had better say sorry.',o.id,true);return;}if(o.id==='pirate'&&r.id==='block'){render();const shark=$('cast').querySelector('[data-id="pirate"]');shark?.classList.add('react-angry');await say('Come here, you little fish!',o.id,true);if(g!==generation)return;position(x<o.x?12:88,Math.max(20,y-15));await anim('scared',850,g);shark?.classList.remove('react-angry');return;}}else if(['sorry','friends','compliment'].includes(r.id)){flags[o.id+'Angry']=false;render();}if(o.id==='messenger'&&r.id==='away'){await say(flags.read?'The King’s crown is still missing. We need to find it!': 'Wait! This is really important. I have a letter from the King.',o.id,true);return;}}
+ if(gameV2&&actor){const flags=s.flags[s.stage];if(r.id==='block'||r.id==='insult'){flags[o.id+'Angry']=true;if(o.id==='king'&&r.id==='block'&&!s.complete){await royalGuardGameOver(g);return;}if(o.id==='messenger'&&r.id==='block'){render();const crab=$('cast').querySelector('[data-id="messenger"]');await say('Ow! That was rude! Keep your fins to yourself.',o.id,true);if(g!==generation)return;const px=x<o.x?o.x-12:o.x+12;crab?.classList.add('react-angry');if(crab){crab.style.transition='left .35s ease';crab.style.left=px+'%';}position(x<o.x?Math.max(12,x-22):Math.min(88,x+22),Math.max(24,y-6));await anim('scared',700,g);if(g!==generation)return;render();return;}if(o.id==='octopus'){flags.octopusAwake=true;render();await say('Ow! That was rude. You had better say sorry.',o.id,true);return;}if(o.id==='pirate'&&r.id==='block'){render();const shark=$('cast').querySelector('[data-id="pirate"]');shark?.classList.add('react-angry');await say('Come here, you little fish!',o.id,true);if(g!==generation)return;position(x<o.x?12:88,Math.max(20,y-15));await anim('scared',850,g);shark?.classList.remove('react-angry');return;}}else if(['sorry','friends','compliment'].includes(r.id)&&!(o.id==='octopus'&&flags.octopusAngry&&r.id!=='sorry')){flags[o.id+'Angry']=false;render();}if(o.id==='messenger'&&r.id==='away'){await say(flags.read?'The King’s crown is still missing. We need to find it!': 'Wait! This is really important. I have a letter from the King.',o.id,true);return;}}
  // Friendly reactions are optional; quiet requests really do stay quiet.
  const who=actor?o.id:'narrator';
  const response=r.id==='name'&&actor?'I am '+({messenger:'the messenger',pirate:'the pirate',octopus:'the octopus',king:'the King'}[o.id]||o.id)+'.':r.line;
@@ -417,14 +420,15 @@ async function playAction(raw,meta=null){
  const action=d.rule?.id||d.cmd;const event=transcript.add('action',{recognitionId:meta?.id??null,text:raw,source:meta?.source||(meta?'speech':'typed'),method:meta?.method||'typed',action,item:d.item||null,reaction:d.reaction?.id||null,target:d.target?.id||null,matchedIntent:d.matchedIntent||null,matchedPhrase:d.matchedPhrase||null,status:ready(d)&&d.cmd!=='commandHelp'?'accepted':'blocked'});
  busy=true;voice.setBusy(true);let outcome='completed';try{if(!ready(d)){outcome='blocked';if(gameV2){const message=blockerText(d.rule,s,check)+' Try: '+nextCommand(s)+'.';commandFeedback(message);await say(message,'narrator',true);}else await blockedFeedback('unavailable object or prerequisite');return;}stopMove();if(gameV2&&d.cmd!=='inspectItem'&&d.cmd!=='closeInspection')closeInspection();if(d.cmd!=='clarify')contextMemory.clarify(null);if(d.cmd!=='assist'&&d.cmd!=='look')guide.ask(null);if(d.rule||!['dialogue','assist','thanks','attention','clarify'].includes(d.cmd)){pendingOffer=null;s.last=d.text;}
  if(d.rule){const r=d.rule;if(r.need?.some(c=>!check(s,c))){outcome='blocked';await blockedFeedback('prerequisite');return;}if(gameV2&&s.stage===0&&r.id==='door'&&s.flags[0].doorOpen){collectMedal(doorLanguage(raw));await say('The door is already open.','narrator',true);return;}if(r.target&&!await approach(r.target,g))return;if(r.anim==='give'||r.anim==='celebrate')await approach(mission.stages[s.stage].actors[0]?.id,g);if(g!==generation)return;
- if(r.anim==='wakeOctopus'){castSprites?.wake(true);await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':'shake',1050,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}});castSprites?.wake(false);}
+ if(r.anim==='wakeOctopus'){castSprites?.wake(true);await anim(/fart/i.test(raw)?'strain':/sing/i.test(raw)?'sing':d.noise?'mouth':'shake',1050,g,()=>{if(/fart/i.test(raw)){effect('','cloud',x-dir*8,y);tone(90,40,.25,'sawtooth');}else if(d.noise){effect('AH!','reaction-symbol',x,y-18);tone(390,740,.2,'triangle');}});castSprites?.wake(false);}
  if(gameV2&&r.anim==='moveOctopus'){const oct=$('cast').querySelector('[data-id="octopus"]');if(oct){oct.classList.add('react-swim');oct.style.transition='left 1s ease,top 1s ease';oct.style.zIndex=depth(35,-12);oct.style.left='31%';oct.style.top='35%';await wait(1050);if(g!==generation)return;}}
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(gameV2){collectMedal(actionLanguage(raw,r.id));if(r.id==='apologizeOctopus')collectMedal('language:apology');collectMedal(storyAwardFor(r.id,s));}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
- else{render();if(gameV2&&r.id==='giveSock'){const shark=$('cast').querySelector('[data-id="pirate"]');if(shark){shark.dataset.sockAnimation='true';await wait(2100);if(g!==generation)return;delete shark.dataset.sockAnimation;shark.dataset.mood='';s.flags[2].pirateAngry=false;render();}}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation)await say(result.line,result.speaker);}return;}
+ else{render();if(gameV2&&r.id==='giveSock'){const shark=$('cast').querySelector('[data-id="pirate"]');if(shark){shark.dataset.sockAnimation='true';await wait(2100);if(g!==generation)return;delete shark.dataset.sockAnimation;shark.dataset.mood='';s.flags[2].pirateAngry=false;render();}}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation){await say(result.line,result.speaker);if(gameV2&&r.id==='wake'&&s.stage===0&&!s.flags[0].doorOpen&&g===generation)await say('Hello? Pigfish! I have a letter for you.','messenger',true);}}return;}
  const cmd=d.cmd;
- if(gameV2&&cmd==='commandHelp'){outcome='blocked';commandFeedback(d.help);await say(d.help,'narrator',true);return;}
+ if(gameV2&&cmd==='commandHelp'){outcome='blocked';commandFeedback(d.help);await say(d.help,d.helpSpeaker||'narrator',true);return;}
+ if(gameV2&&cmd==='octopusRude'){const f=s.flags[3];f.octopusAngry=true;f.octopusAwake=true;render();await say('That is no way to speak to me! Say sorry first.','octopus',true);return;}
  if(gameV2&&cmd==='inspectItem'){inspectItem(d.item);return;}if(gameV2&&cmd==='closeInspection'){closeInspection();return;}
  if(cmd==='clarify'){contextMemory.clarify({options:d.options});await say('Which one? '+d.options.map(o=>o.aliases[0]).join(' or ')+'?', 'narrator',true);return;}
  if(gameV2&&cmd==='npcChat'){const chat=d.chat;if(chat.clearAnger){s.flags[s.stage][chat.speaker+'Angry']=false;render();}collectMedal(socialMedal(chat.kind));await say(chat.line,chat.speaker,true);return;}

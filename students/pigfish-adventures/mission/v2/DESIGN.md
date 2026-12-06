@@ -165,3 +165,8 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Common duck, food, treasure-map and crown questions receive short authored asides. Clipboard export always exposes JSON, and the message distinguishes accepted write from independently verified clipboard contents. No new cloud permission.
 
 - Side-question fallback is available for voice as well as typing, and explicit crown questions can receive a short response before the finale. Clause detection also handles a few common punctuation-free speech continuations. Additional state-machine regression checks verify multi-step letter reading, cave permission, key and crown handover prerequisites. This remains bounded authored parsing rather than free-form AI; ambiguous utterances can still need clarification.
+
+### 22:46 playtest personality fixes
+- Closed-door messenger now has an anchored speech bubble and greets Pigfish after waking. Angry messenger's narrowed eyes and brows persist while speaking using combined angryTalk pose.
+- Direct rude octopus demands (including censored profanity in a clear move demand) trigger an angry refusal, not scene travel. Apology clears the mood; lock and palace progression check anger. Polite and ordinary short commands remain valid. Explicit scream/yell/loud noise and recognized nonlexical screams wake her; no added audio capture or microphone amplitude sensing.
+- Added bounded recognition for `look in all the boxes`, `get out of bed` with playful insult, crab/crap actor repair, cave destination, and development commentary filtering.

@@ -250,3 +250,5 @@
 .game-v2 .command-feedback{margin:0;padding:7px 9px;border-left:3px solid #e7c386;background:#172f43;color:#f2dbac;font-size:13px;line-height:1.35;border-radius:4px}.game-v2 .command-feedback[hidden]{display:none!important}
 
 .game-v2 .feedback-dialog{max-width:480px}.game-v2 .feedback-dialog form{display:grid;gap:10px}.game-v2 .feedback-dialog textarea{background:#102638;color:#f5ead4;border:1px solid #69889a;border-radius:8px;padding:10px;font:inherit;width:100%;resize:vertical}.game-v2 #recoveryRun{max-width:100%;color:#e5e8df;background:#233b50;padding:6px;border:1px solid #536e7f;border-radius:6px}.game-v2 #feedbackStatus{min-height:1em;color:#c2e4c9}
+
+.game-v2 .scene-speech.door-speaker{max-width:38%;background:#fff2d5}.game-v2 .scene-speech.door-speaker:after{bottom:-10px}
