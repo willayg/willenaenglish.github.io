@@ -9,10 +9,10 @@ import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
 import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
 import {celebrate} from './engine/finale.js?v=20261205-cloud1';
-import {characters} from './assets/characters.js?v=20261206-storyart';
-import {scenery,homeBedCover} from './assets/scenery.js?v=20261205-reactions1';
-import {objectArt} from './assets/objects.js?v=20261205-reactions1';
-import {mission} from './missions/01.js?v=20261206-storyart';
+import {characters} from './assets/characters.js?v=20261206-ocean1';
+import {scenery,homeBedCover} from './assets/flat-scenery.js?v=20261206-ocean1';
+import {objectArt} from './assets/objects.js?v=20261206-ocean1';
+import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
 import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
 import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-release1';
@@ -40,8 +40,8 @@ const progressStorage=testMode?{getItem:()=>null,setItem:()=>{}}:storage;
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
-const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'context6-testnav',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'context6-testnav',onEntry:e=>cloud.add(e),context:()=>({testMode,stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
+const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -118,7 +118,7 @@ function reactionContext(){
 }
 function reactionDecision(raw){const r=resolveReaction(raw,reactionContext());return r?{cmd:'reaction',...r,text:raw,contextual:'character interaction'}:null;}
 
-const contextAliases={letter:['letter','envelope','note','message'],map:['map','chart'],sock:['sock','stocking','smelly sock'],duck:['duck','rubber duck','toy'],key:['key','golden key'],crown:['crown','golden crown'],door:['door','entrance'],octopus:['octopus','big octopus'],king:['king'],pirate:['pirate','crab'],messenger:['messenger','crab'], 'box-red':['red box','red chest','big box','large box','red','big','large','box','chest'],'box-blue':['blue box','blue chest','small box','little box','blue','small','little','box','chest'],'box-yellow':['yellow box','yellow chest','gold box','golden box','medium box','yellow','gold','golden','medium','middle','box','chest']};
+const contextAliases={letter:['letter','envelope','note','message'],map:['map','chart'],sock:['sock','stocking','smelly sock'],duck:['duck','rubber duck','toy'],key:['key','golden key'],crown:['crown','golden crown'],door:['door','entrance'],octopus:['octopus','big octopus'],king:['king','turtle','sea turtle'],pirate:['pirate','shark','shark pirate'],messenger:['messenger','crab'], 'box-red':['red box','red chest','big box','large box','red','big','large','box','chest'],'box-blue':['blue box','blue chest','small box','little box','blue','small','little','box','chest'],'box-yellow':['yellow box','yellow chest','gold box','golden box','medium box','yellow','gold','golden','medium','middle','box','chest']};
 function contextCandidates(){
  const stage=mission.stages[s.stage],out=[];
  const add=(r,id,intents,extra={})=>{if(!r||!ready({rule:r}))return;out.push({key:r.id,id,aliases:contextAliases[id]||[id],intents,decision:{rule:r},...extra});};
@@ -229,6 +229,9 @@ function resolveCore(raw){const t=clean(raw);if(!t)return reactionDecision(raw);
  return cmd&&(supported.includes(cmd)||Object.hasOwn(trickDefs,cmd))?{cmd,text}:interaction;}
 // Recover addressed and repeated commands without blindly executing arbitrary substrings.
 function resolve(raw,allowPlan=true){
+ const sceneId=mission.stages[s.stage].id;
+ const species=sceneId==='ship'?String(raw).replace(/\b(?:shark pirate|pirate shark|shark)\b/gi,'pirate'):['cave','palace'].includes(sceneId)?String(raw).replace(/\b(?:turtle king|king turtle|sea turtle|old turtle|turtle)\b/gi,'king'):raw;
+ if(species!==raw){const d=resolve(species,allowPlan);if(d)return {...d,text:raw,contextual:'species alias'};}
  const fixed=repairJoinedWords(raw);if(fixed!==raw){const d=resolve(fixed,allowPlan);if(d)return {...d,text:raw,contextual:'joined word repair'};}
  const answer=guide.answer(raw);if(answer&&(!answer.need||answer.need.every(c=>check(s,c))))return {cmd:'dialogue',dialogue:{line:answer.line,speaker:answer.speaker||'narrator'},text:raw,contextual:'question answer'};
  const natural=conversationalText(raw);if(natural){
