@@ -1,31 +1,47 @@
 export function drawKingFrame(g,size=1024,mode='base',i=0,n=1){
  const t=2*Math.PI*i/n,w=mode==='base'?0:Math.sin(t),talk=mode==='talk',cheer=mode==='cheer',sad=mode==='sad',angry=mode==='angry',shock=mode==='surprised';
+ const walking=mode==='walk',base=mode==='base',solemn=!cheer&&!shock&&!sad&&!angry;
  const ink='#222a26',green='#a2b961',shadow='#7b994e',shell='#4b773e',dark='#3d5830',cream='#fff6e6',gold='#ffc655',cape='#8a1b46',fold='#631433',belly='#b6bc6a';
- g.save();g.scale(size/1254,size/1254);g.translate(625,625);g.translate(0,cheer?-12*Math.abs(w):w*4);g.rotate(mode==='swim'?.018*w:0);g.translate(-625,-625);g.lineJoin='round';g.lineCap='round';
+ g.save();g.scale(size/1254,size/1254);g.translate(625,625);g.translate(walking?2*w:0,cheer?-9*Math.abs(w):walking?-3*Math.abs(w):mode==='swim'?w*6:w*1.8);g.rotate(walking?.009*w:mode==='swim'?.012*w:0);g.translate(-625,-625);g.lineJoin='round';g.lineCap='round';
  function p(d,f=null,s=ink,width=11){const q=new Path2D(d);if(f){g.fillStyle=f;g.fill(q);}if(s){g.strokeStyle=s;g.lineWidth=width;g.stroke(q);}return q;}
  function e(x,y,rx,ry,f,s=null,width=10){g.beginPath();g.ellipse(x,y,rx,Math.max(.2,ry),0,0,Math.PI*2);if(f){g.fillStyle=f;g.fill();}if(s){g.strokeStyle=s;g.lineWidth=width;g.stroke();}}
  function pivot(x,y,a,fn){g.save();g.translate(x,y);g.rotate(a);g.translate(-x,-y);fn();g.restore();}
- // Low, broad body and rear feet. The cloak lies across the shell, not beside it.
- p('M452 806 C510 808 550 849 542 900 L494 973 Q484 998 432 999 L340 994 Q306 990 311 967 L355 862 Q382 819 452 806Z',shadow);
- p('M834 820 C893 798 963 834 987 888 L1032 966 Q1047 991 1015 997 H898 Q859 997 847 972 L810 895Z',shadow);
- p('M345 991 Q345 965 365 944 M396 996 Q399 964 420 941 M941 995 Q936 969 915 950 M986 994 Q981 966 964 953',null,dark,8);
+ // Stout, weight-bearing tortoise feet. Each leg has a planted stance
+ // and a lifted recovery phase. The upper roots remain concealed by the body.
+ function step(phase,fn){const a=t+phase;g.save();if(walking)g.translate(20*Math.cos(a),-18*Math.max(0,Math.sin(a)));fn();g.restore();}
+ step(Math.PI,()=>{
+  p('M452 806 C502 807 533 837 529 881 L507 970 Q502 997 473 1000 L341 998 Q312 997 315 973 L348 864 Q373 821 452 806Z',shadow);
+  p('M345 994 Q345 970 362 950 M392 998 Q393 970 411 950',null,dark,8);
+ });
+ step(0,()=>{
+  p('M834 820 C893 798 950 830 976 875 L1018 968 Q1028 995 1001 999 H890 Q856 998 848 975 L810 895Z',shadow);
+  p('M937 996 Q934 971 918 954 M979 996 Q976 972 961 956',null,dark,8);
+ });
  const dome='M611 409 C666 347 755 325 824 340 C947 355 1034 438 1068 548 C1099 645 1080 733 1039 799 C1001 854 935 882 847 870 C725 855 636 785 606 684 C576 587 574 473 611 409Z';
  const dp=p(dome,shell);g.save();g.clip(dp);p('M678 349 L781 402 L737 505 L602 485 M781 402 L900 431 L949 388 M900 431 L939 523 L1012 551 L1062 523 M737 505 L826 574 L939 523 M826 574 L826 694 M1012 551 L1035 650 L1088 688 M939 523 L903 633 L1035 650',null,'#294729',9);g.restore();p(dome,null);
  p('M429 711 C533 662 664 672 771 698 C875 724 947 789 931 859 C907 940 791 969 664 959 C542 949 459 899 419 818 Q396 764 429 711Z',belly);
  p('M445 816 Q620 885 902 809 M491 888 Q662 954 869 877',null,'#7c8245',7);
  // The royal cloak follows a high collar and wraps around the belly and shell.
- const robe='M416 581 C465 519 570 465 662 416 C710 390 743 425 769 473 C785 498 796 512 800 525 C871 525 936 582 980 652 C1036 740 1085 790 1159 828 C1193 847 1201 887 1179 925 C1156 971 1103 987 1055 969 C994 946 945 892 901 848 C842 784 804 760 748 761 C650 764 595 756 530 734 C478 805 419 852 347 868 C284 883 247 848 242 798 C239 743 277 685 334 661 Q345 616 416 581Z';
+ // The collar and clasp are fixed. Water motion grows toward the loose trailing hem.
+ // All coordinates of the cloth, folds and gold edging use the same smooth field.
+ function cloth(d){if(base)return d;const amp=walking?10:mode==='swim'?17:cheer?13:8;return d.replace(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g,(_,xs,ys)=>{const x=+xs,y=+ys;const k=Math.max(0,Math.min(1,(x-770)/425));const f=k*k*(3-2*k);return (x+f*amp*.28*Math.sin(t-1.5-k*1.4)).toFixed(3)+' '+(y+f*amp*Math.sin(t-1.1-k*1.4)).toFixed(3);});}
+ const robe=cloth('M416 581 C465 519 570 465 662 416 C710 390 743 425 769 473 C785 498 796 512 800 525 C871 525 936 582 980 652 C1036 740 1085 790 1159 828 C1193 847 1201 887 1179 925 C1156 971 1103 987 1055 969 C994 946 945 892 901 848 C842 784 804 760 748 761 C650 764 595 756 530 734 C478 805 419 852 347 868 C284 883 247 848 242 798 C239 743 277 685 334 661 Q345 616 416 581Z');
  const rp=p(robe,cape);g.save();g.clip(rp);
  p('M698 436 C769 507 756 569 735 620 Q805 575 794 513Z',fold,null);
  p('M500 708 C616 751 734 730 816 627 C740 686 660 696 551 690Z',fold,null);
- p('M917 682 Q1001 784 1081 842 Q983 807 917 682Z',fold,null);
- p('M258 818 C295 867 350 861 410 818 Q470 776 523 713 C603 752 663 752 742 746 C826 741 876 793 930 854 C994 925 1062 973 1114 949 Q1183 920 1179 850',null,gold,33);
+ p(cloth('M917 682 Q1001 784 1081 842 Q983 807 917 682Z'),fold,null);
+ p(cloth('M258 818 C295 867 350 861 410 818 Q470 776 523 713 C603 752 663 752 742 746 C826 741 876 793 930 854 C994 925 1062 973 1114 949 Q1183 920 1179 850'),null,gold,33);
  g.restore();p(robe,null);
- // Main front flipper overlaps the underside and is broad at the shoulder.
- pivot(703,789,mode==='swim'?.09*w:.008*w,()=>{p('M653 767 C681 750 731 748 760 770 C810 811 828 884 834 967 Q837 1001 809 1006 L679 1006 Q641 1005 632 973 C619 919 606 860 618 816 Q629 783 653 767Z',green);
- e(719,853,25,27,shadow);e(705,901,13,14,shadow);e(763,902,21,22,shadow);p('M717 1004 Q714 969 693 950 M781 1005 Q779 969 758 949',null,dark,9);});
+ // Near hind leg follows the opposite phase to the far hind leg.
+ step(Math.PI,()=>{p('M909 839 Q952 811 991 853 Q1013 904 1033 969 Q1040 995 1008 1000 H914 Q884 998 881 971 L874 901 Q874 859 909 839Z',shadow);
+ p('M925 997 Q925 973 910 958 M978 997 Q974 972 958 958',null,dark,8);});
+ // Thick front leg, not a flipper. Wide planted foot and modest lifting arc.
+ step(0,()=>pivot(703,789,walking?.045*Math.cos(t):mode==='swim'?.035*w:0,()=>{
+ p('M653 767 C681 750 731 748 760 770 C797 803 807 861 811 924 L823 974 Q829 1004 796 1007 H663 Q635 1006 632 978 L621 918 Q610 858 618 816 Q629 783 653 767Z',green);
+ e(719,853,25,27,shadow);e(705,901,13,14,shadow);e(763,902,21,22,shadow);p('M688 1005 Q688 978 677 961 M735 1005 Q734 978 722 961 M782 1005 Q780 978 766 961',null,dark,9);
+ }));
  // The sceptre is one piece; sleeve and hand meet with a wide overlap.
- pivot(348,706,cheer?.04*w:talk?.018*w:0,()=>{
+ pivot(348,706,walking?.032*Math.sin(t+.4):cheer?.04*w:talk?.018*w:0,()=>{
  const staff='M180 469 Q191 621 216 986 Q218 1002 231 1000 L246 998 Q256 996 255 983 L220 461Z';p(staff,'#a95f2a');
  const top='M199 555 C187 524 150 522 137 486 C127 459 140 433 166 410 C115 434 70 406 65 366 C54 292 108 263 171 267 C234 264 280 310 280 370 C280 429 239 461 211 492 Q197 517 220 543Z';p(top,gold);g.save();g.clip(new Path2D(top));p('M77 343 Q105 287 165 285 Q226 285 252 327',null,'#ffe18d',13);g.restore();p(top,null);
  p('M170 369 C197 363 198 398 176 408 C146 422 120 395 131 365 C146 325 198 320 223 351 C258 398 207 442 174 466 Q155 487 179 507',null,'#79471f',10);
@@ -47,7 +63,7 @@ export function drawKingFrame(g,size=1024,mode='base',i=0,n=1){
  const blink=mode==='blink'?Math.sin(Math.PI*i/Math.max(1,n-1))**2:mode==='idle'&&i>=n-8&&i<=n-2?Math.sin(Math.PI*(i-n+8)/6)**2:0;
  for(const [x,y,rx,ry] of [[375,373,40,52],[511,414,58,64]]){
   e(x,y,rx,ry,cream,ink,10);g.save();g.beginPath();g.ellipse(x,y,rx-3,ry-3,0,0,2*Math.PI);g.clip();e(x-rx*.48,y+(sad?12:0),rx*(shock?.38:.55),ry*(shock?.43:.65),ink);
-  const lid=Math.max(blink,angry?.4:0);if(lid>.01){const yy=y-ry+2*ry*lid;p('M'+(x-rx-7)+' '+(y-ry-7)+' H'+(x+rx+7)+' V'+yy+' Q'+x+' '+(yy+10)+' '+(x-rx-7)+' '+yy+'Z',green,null);p('M'+(x-rx)+' '+yy+' Q'+x+' '+(yy+10)+' '+(x+rx)+' '+yy,null,ink,8);}
+  const lid=Math.max(blink,angry?.48:solemn?.27:sad?.16:0);if(lid>.01){const yy=y-ry+2*ry*lid;const tilt=blink>.3?0:angry?10:solemn?4:0;p('M'+(x-rx-7)+' '+(y-ry-7)+' H'+(x+rx+7)+' V'+(yy-tilt)+' Q'+x+' '+(yy+5)+' '+(x-rx-7)+' '+(yy+tilt)+'Z',green,null);p('M'+(x-rx)+' '+(yy+tilt)+' Q'+x+' '+(yy+5)+' '+(x+rx)+' '+(yy-tilt),null,ink,8);}
   g.restore();e(x,y,rx,ry,null,ink,10);
  }
  // Generous, recognisable white eyebrows, not separate eye-sized plates.
@@ -62,7 +78,7 @@ export function drawKingFrame(g,size=1024,mode='base',i=0,n=1){
  if(shock){e(410,553,28,35,'#3b2929',ink,9);e(411,570,15,8,'#e88378');}
  else if(cheer||a>.12){const d=cheer?46:12+a*33;const m='M365 531 Q407 545 466 520 Q446 '+(548+d)+' 411 '+(550+d)+' Q383 '+(548+d)+' 365 531Z';p(m,'#3b2929');g.save();g.clip(new Path2D(m));e(419,552+d*.7,27,13,'#e88378');g.restore();}
  else if(sad||angry)p('M373 564 Q412 '+(sad?532:545)+' 461 563',null,ink,9);
- else {p('M365 531 Q409 552 464 519 Q450 567 415 580 Q384 586 365 531Z','#3b2929');g.save();g.clip(new Path2D('M365 531 Q409 552 464 519 Q450 567 415 580 Q384 586 365 531Z'));e(420,571,26,13,'#e88378');g.restore();}
+ else {p('M365 544 Q412 550 460 537',null,ink,10);p('M459 537 Q470 546 468 553',null,ink,7);}
  e(653,421,13,14,shadow);e(630,458,20,20,shadow);e(655,487,10,12,shadow);
  // Central gold clasp joins the collar to the cloak edge.
  e(520,715,63,65,gold,ink,11);p('M477 715 Q479 676 513 672 Q543 668 557 686',null,'#ffe297',9);
