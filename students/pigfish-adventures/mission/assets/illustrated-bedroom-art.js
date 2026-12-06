@@ -103,7 +103,7 @@ function pig(g,mood,frame,n){
  paint(g,'M345 775 C474 797 587 794 708 735 C674 769 640 785 606 795 C510 820 412 804 345 775Z','#e94878');
  g.save();g.translate(550,590);g.rotate((sleep?0:Math.sin(t+1.8)*8)*Math.PI/180);g.translate(-550,-590);
  paint(g,'M548 570 C630 570 669 621 667 651 Q666 689 627 683 C581 677 537 652 521 614','#f46f93',ink,12);g.restore();
- const blink=mood==='idle'&&frame===n-1;
+ const blink=mood==='idle'&&frame>=n-3&&frame<n-1;
  function eye(cx,cy,rx,ry,pcx,pcy,hx,hy,rot,closed){
   if(closed){paint(g,'M'+(cx-rx*.85)+' '+(cy+6)+'Q'+cx+' '+(cy+50)+' '+(cx+rx*.85)+' '+(cy+6),null,ink,13);return}
   g.save();g.translate(cx,cy);g.rotate(rot*Math.PI/180);ellipse(g,0,0,rx,ry,'#fffdf9',ink,12);g.restore();
@@ -111,8 +111,8 @@ function pig(g,mood,frame,n){
  }
  eye(107,385,60,80,108,393,126,363,9,sleep||blink||mood==='wink');
  eye(309,398,64,81,319,412,342,378,6,sleep||blink);
- const talk=['talk','shocked','munch'].includes(mood)&&(mood==='shocked'||frame%3!==0);
- if(talk){ellipse(g,175,649,42,25+Math.abs(Math.sin(t))*13,'#96304f',ink,10);paint(g,'M150 658Q174 671 198 658',null,'#ffb8c8',9)}
+ const mouthPhase=Math.sin(t*2);const talk=['talk','shocked','munch'].includes(mood)&&(mood==='shocked'||mouthPhase>.08);
+ if(talk){ellipse(g,175,649,42,12+Math.max(0,mouthPhase)*26,'#96304f',ink,10);paint(g,'M150 658Q174 671 198 658',null,'#ffb8c8',9)}
  else paint(g,mood==='sad'?'M135 660Q176 625 220 660':'M135 638Q176 678 220 637',null,ink,12);
  paint(g,'M55 468 C101 437 194 434 254 465 C307 495 314 562 286 604 C260 643 211 651 167 631 C113 639 65 628 46 591 C21 548 23 493 55 468Z','#ffabba',ink,12);
  ellipse(g,101,547,24,34,ink);ellipse(g,208,557,24,34,ink);
@@ -136,13 +136,26 @@ function crab(g,frame,n){
 }
 function door(g){ellipse(g,180,180,178,178,'#8b657e','#604c69',4);ellipse(g,180,180,170,170,'#c48c99');g.save();g.beginPath();g.arc(180,180,166,0,TAU);g.clip();for(let x=48;x<340;x+=45){paint(g,'M'+x+' 0V360',null,'#a56f87',4);paint(g,'M'+(x+5)+' 0V360',null,'#e2adb1',2)}g.restore();shell(g,167,170,1.04,'#f1cfb4','#bd929a');ellipse(g,300,190,23,23,'#bd8e72','#906c72',3);ellipse(g,299,187,19,19,'#f4cd83');ellipse(g,293,180,6,6,'#fff2d1')}
 function letter(g){round(g,7,26,146,108,10,'#fff0cd','#594a57',5);paint(g,'M9 29L80 92L151 29M9 130L58 72M151 130L102 72',null,'#c59c85',3);ellipse(g,80,91,14,14,'#b95a74','#90556d',3)}
-export const frameCounts={idle:8,swim:8,sleep:4,talk:6,wink:2,shocked:3,sad:3,angry:3,munch:6};
+// Preserve approximately the same cycle durations, sampled at 24 fps.
+export const frameCounts={idle:42,swim:20,sleep:40,talk:16,wink:6,shocked:8,sad:8,angry:8,munch:16};
+export const animationFPS=24;
+export const crabFrameCount=24;
 export function createIllustratedAssets(){
  const roomCanvas=canvas(1600,900),coverCanvas=canvas(1600,900);
  for(const [c,fn] of [[roomCanvas,room],[coverCanvas,cover]]){const g=c.getContext('2d');g.scale(2,2);fn(g)}
- const size=400,cols=8,total=Object.values(frameCounts).reduce((a,b)=>a+b,0),sheet=canvas(size*cols,size*Math.ceil(total/cols)),g=sheet.getContext('2d'),frames={};let k=0;
- for(const [name,n] of Object.entries(frameCounts)){frames[name]=[];for(let i=0;i<n;i++){const x=k%cols*size,y=Math.floor(k/cols)*size;g.save();g.beginPath();g.rect(x,y,size,size);g.clip();g.translate(x,y);pig(g,name,i,n);g.restore();frames[name].push([x,y,size,size]);k++}}
- const crabSheet=canvas(1600,400),cg=crabSheet.getContext('2d');for(let i=0;i<4;i++){cg.save();cg.translate(i*400,0);crab(cg,i,4);cg.restore()}
+ // Build only the current animation's sheet, not a huge atlas of every possible mood.
+ const size=400,cols=8,sheets=new Map();
+ function getPigSheet(name){
+  name=Object.hasOwn(frameCounts,name)?name:'idle';
+  if(sheets.has(name)){const v=sheets.get(name);sheets.delete(name);sheets.set(name,v);return v;}
+  const n=frameCounts[name],sheet=canvas(size*Math.min(cols,n),size*Math.ceil(n/cols)),g=sheet.getContext('2d'),frames=[];
+  for(let i=0;i<n;i++){const x=i%cols*size,y=Math.floor(i/cols)*size;g.save();g.beginPath();g.rect(x,y,size,size);g.clip();g.translate(x,y);pig(g,name,i,n);g.restore();frames.push([x,y,size,size]);}
+  const result={sheet,frames};sheets.set(name,result);
+  // Bound decoded bitmap memory on mobile; rebuild an evicted mood if needed.
+  while(sheets.size>2){const key=sheets.keys().next().value,old=sheets.get(key);sheets.delete(key);old.sheet.width=0;old.sheet.height=0;}
+  return result;
+ }
+ const crabSheet=canvas(3200,1200),cg=crabSheet.getContext('2d');for(let i=0;i<crabFrameCount;i++){cg.save();cg.translate(i%8*400,Math.floor(i/8)*400);crab(cg,i,crabFrameCount);cg.restore()}
  const dc=canvas(360,360),lc=canvas(160,160);door(dc.getContext('2d'));letter(lc.getContext('2d'));
- return {images:{room:roomCanvas,cover:coverCanvas,pig:sheet,crab:crabSheet,door:dc,letter:lc},frames};
+ return {images:{room:roomCanvas,cover:coverCanvas,crab:crabSheet,door:dc,letter:lc},getPigSheet};
 }
