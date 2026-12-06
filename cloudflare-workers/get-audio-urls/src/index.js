@@ -491,6 +491,8 @@ async function ftAuthorizedWrite(body){
   return key===await ftHash(String(row.question_en),body.model,body.voice,variant);
 }
 async function ftStorage(request,env){
+  // Deployment-only Pigfish assets share this exact FTG storage bridge. Normal student JWTs follow the original code unchanged.
+  if(request.method==='POST'&&/^Bearer [a-f0-9]{64}$/.test(request.headers.get('Authorization')||''))return pigfishNarrator(request,env);
   if(request.method!=='POST')return ftJson(405,{success:false,code:'METHOD_NOT_ALLOWED'});
   if(!env.AUDIO_BUCKET)return ftJson(503,{success:false,code:'SHARED_R2_BINDING_MISSING'});
   try{
@@ -605,6 +607,12 @@ async function pigfishNarrator(request,env){
     if(body?.action==='bridge_verify')return pigfishJson(bridge?200:401,{verified:bridge});
     if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,bridge_configured:!!env.PIGFISH_BRIDGE_TOKEN,lines:pigfishLines.size});
     if(!bridge)return pigfishJson(403,{success:false,code:'PRIVATE_BRIDGE_REQUIRED'});
+    if(body?.action==='pigfish_lookup'){
+      if(!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
+      const key=await pigfishObjectKey(body.line);
+      const head=await env.AUDIO_BUCKET.head(key);
+      return pigfishJson(200,{success:true,stored:!!head&&head.size>=500,key});
+    }
     if(body?.action!=='bridge_put'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
     if(typeof body.audio!=='string'||body.audio.length>1680000||body.audio.length<500||!/^[A-Za-z0-9+/]+={0,2}$/.test(body.audio))return pigfishJson(400,{success:false,code:'INVALID_AUDIO'});
     const binary=atob(body.audio);
