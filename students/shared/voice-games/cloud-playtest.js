@@ -1,5 +1,5 @@
 // Cloud playtest transport: private, explicitly opted-in, no audio or identity.
-export function createCloudPlaytest({storage,gameId,version,endpoint,onStatus=()=>{},fetcher=globalThis.fetch?.bind(globalThis),clock=globalThis}){
+export function createCloudPlaytest({storage,gameId,version,endpoint,sessionId:fixedSessionId=null,onStatus=()=>{},fetcher=globalThis.fetch?.bind(globalThis),clock=globalThis}){
  const queueKey=gameId+'-cloud-outbox-v1';let queue=[],code='',sessionId='',timer=null,sending=false,failures=0,active=false;
  const max=3000;
  try{const saved=JSON.parse(storage.getItem(queueKey)||'[]');if(Array.isArray(saved))queue=saved.filter(v=>v&&v.entry&&v.sessionId&&v.version).slice(-max);}catch{}
@@ -16,7 +16,7 @@ export function createCloudPlaytest({storage,gameId,version,endpoint,onStatus=()
   }catch{failures++;status('Offline or upload unavailable. Will retry.');return false;}
   finally{sending=false;if(code&&queue.length)schedule(Math.min(30000,800*Math.pow(2,Math.min(failures,5))));}
  }
- function start(testCode){if(!/^[a-f0-9]{48}$/.test(testCode))return false;code=testCode;sessionId=crypto.randomUUID();active=true;failures=0;status('Cloud test recording');schedule();return true;}
+ function start(testCode){if(!/^[a-f0-9]{48}$/.test(testCode))return false;code=testCode;sessionId=fixedSessionId||crypto.randomUUID();active=true;failures=0;status('Cloud test recording');schedule();return true;}
  function add(entry){if(!active||!entry)return;queue.push({sessionId,version,entry});if(queue.length>max){queue=queue.slice(-max);status('Offline buffer full; oldest pending events removed.');}persist();schedule();}
  function stop(){active=false;status(queue.length?'Recording stopped; finishing uploads':'Recording stopped; synced');schedule();}
  function clear(){queue=[];persist();status('Pending uploads cleared');}

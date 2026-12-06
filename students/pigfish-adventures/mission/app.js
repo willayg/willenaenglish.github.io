@@ -6,12 +6,12 @@ import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared
 import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=20261206-release1';
 import {recoverKeywordIntent,recoverEmbeddedCommand} from '../../shared/voice-games/keyword-intent.js?v=2';
 import {keywordTargets,getKeywordSpecs} from './engine/keyword-config.js?v=1';
-import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=2';
+import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=3';
 import {resolveReaction,reactionNames} from '../../shared/voice-games/interactions.js?v=1';
 import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=2';
 import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
-import {createPlaytest} from '../../shared/voice-games/playtest.js?v=2';
+import {createPlaytest} from '../../shared/voice-games/playtest.js?v=3';
 import {celebrate} from './engine/finale.js?v=cast1';
 import {installCastSprites} from './assets/cast-renderer.js?v=cast18';
 import {guardSVG} from './assets/royal-guard.js?v=1';
@@ -28,11 +28,14 @@ import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPo
 import {languageMedals,storyMedals,doorLanguage,createCollection,storyAwardFor,catalog} from './v2/achievements.js?v=1';
 import {parsePickupGroup,pickupPlan} from './v2/pickup-group.js?v=1';
 import {playerCommand,nextCommand,blockerText} from './v2/player-commands.js?v=1';
+import {createRunScope,readRun} from './v2/run-scope.js?v=1';
 const gameV2=document.body.dataset.gameVersion==='2';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
-// Read-only recovery: capture saved data before the recorder can append a new session.
+const runs=gameV2?createRunScope({storage,tab:{getItem:k=>sessionStorage.getItem(k),setItem:(k,v)=>sessionStorage.setItem(k,v)},keys:()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('pigfish-v2:')).map(k=>k.slice(11));}catch{return [];}}}):null;
+const scopedProgress=gameV2?{getItem:k=>runs.current().getItem(k),setItem:(k,v)=>runs.current().setItem(k,v)}:storage;
+// Legacy recovery remains read-only, never merged into a newly scoped run.
 const gameId=gameV2?'pigfish-mission-01-v2':'pigfish-mission-01';
 const recoveryKeys=['pigfish-playtest-transcript-v1',gameId+'-cloud-outbox-v1','pigfish-mission-01'];
 function readRecovery(){
@@ -53,7 +56,7 @@ let castSprites=null;
 const bedroomMode=!gameV2&&new URLSearchParams(location.search).get('art')==='bedroom';
 const testMode=illustratedMode||bedroomMode||new URLSearchParams(location.search).get('test')==='1';
 const pixelMode=!gameV2&&new URLSearchParams(location.search).get('art')==='pixel';
-const progressStorage=testMode&&!gameV2?{getItem:()=>null,setItem:()=>{}}:storage;
+const progressStorage=testMode&&!gameV2?{getItem:()=>null,setItem:()=>{}}:scopedProgress;
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 if(gameV2)migrateV2(s);
 let activePlays=0,pendingInterruption=null,interruptTimer=0;
@@ -63,8 +66,25 @@ const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
 let cloudStatus={active:false,pending:0,message:''};
 let updateLoggingUI=()=>{};
-const cloud=createCloudPlaytest({storage,gameId,version:gameV2?'game2':'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
-const transcript=createPlaytest({storage,gameId:gameV2?'pigfish-mission-01-v2':'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>cloud.add(e),onChange:()=>updateLoggingUI(),context:()=>({testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+let cloud,transcript;
+const cloudTransports=new Map();
+function installRunRecorder(){
+ const id=gameV2?runs.id:null,store=gameV2?runs.at(id):storage;
+ const c=createCloudPlaytest({storage:store,gameId,version:gameV2?'game2':'ocean1',sessionId:id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{if(gameV2&&id!==runs.id)return;cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
+ cloud=c;if(gameV2)cloudTransports.set(id,c);
+ transcript=createPlaytest({storage:store,gameId,storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>c.add(e),onChange:()=>updateLoggingUI(),context:()=>({...(id?{runId:id}:{}),testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+}
+installRunRecorder();
+function newRunRecording(){
+ if(!gameV2)return;
+ const enabled=transcript.enabled,authorized=cloud.active&&validCode(testCode)&&!/invalid test code/i.test(cloudStatus.message);
+ if(enabled)transcript.add('run-ended');
+ cloud.stop();void cloud.flush();runs.newRun();cloudStatus={active:false,pending:0,message:''};installRunRecorder();
+ if(authorized)cloud.start(testCode);
+ if(enabled)transcript.toggle();
+ $('recoveryRun').value='current';updateLoggingUI();
+}
+
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';if(gameV2)$('pig').style.zIndex=depth(y,6);}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -366,7 +386,7 @@ function resetAdventureV2(retryPalace=false){
  generation++;const g=generation;stopMove();voice.stop();voice.cancel();voice.setBusy(true);busy=true;
  closeInspection();lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');
  if(retryPalace){s.flags[4].royalGuardCaught=false;s.flags[4].royalRetryVoice=false;s.flags[4].kingAngry=false;s.last=null;transcript.add('palace-retry');}
- else{s=fresh(mission);transcript.add('mission-restart',{source:'game-over'});}
+ else{newRunRecording();s=fresh(mission);transcript.add('mission-restart',{source:'game-over'});}
  selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;
  $('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark,.royal-guards').forEach(e=>e.remove());
  clearTimeout(toastTimer);$('toast').hidden=true;medalQueue=[];medalShowing=false;medalGeneration=g;
@@ -458,7 +478,7 @@ if(testMode){
  $('testPrev').onclick=()=>jumpTestScene(s.stage-1);$('testNext').onclick=()=>jumpTestScene(s.stage+1);const color=$('testFullColor');if(color){color.onchange=()=>{$('stage').dataset.fullColor=String(color.checked);};color.onchange();}
 }
 
-$('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
+$('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;if(gameV2){resetAdventureV2(false);return;}transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
 $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(!pixelMode)installFloorLighting($('stage'));if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom({allScenes:gameV2}).catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
@@ -481,7 +501,7 @@ if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection
   // Starting a new adventure may replace V2 progress, never original progress.
   if(!resume&&hasProgress()&&!confirm('Start a new adventure? Your current V2 progress will be replaced.'))return;
   setMenuLogging();
-  if(!resume){closeInspection();generation++;stopMove();voice.cancel();busy=false;voice.setBusy(false);s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();}
+  if(!resume){newRunRecording();closeInspection();generation++;stopMove();voice.cancel();busy=false;voice.setBusy(false);s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();}
   menu.hidden=true;shell.hidden=false;document.body.classList.remove('menu-open');$('stage').dataset.fullColor=String($('testFullColor').checked);
   line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;speaker='narrator';$('line').textContent=line;$('speaker').textContent='NARRATOR';
   voiceStarted=false;
@@ -531,14 +551,14 @@ function stopV2Cloud(){
 if(gameV2){
  updateLoggingUI=()=>{
   const enabled=transcript.enabled,invalid=/invalid test code/i.test(cloudStatus.message),remote=cloud.active&&!invalid;
-  const label=remote?(cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':cloudStatus.message==='Synced to private test database'?'Recording · cloud synced':'Recording · cloud') : enabled?(invalid?'Local backup · cloud code invalid':'Local backup · cloud authorization missing'):'Recording off';
+  const failed=/offline|unavailable|buffer full/i.test(cloudStatus.message);const label=transcript.lastSaveOk===false?'Local save failed · export or check storage':remote?(failed?'Cloud upload failed · '+cloudStatus.pending+' pending':cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':cloudStatus.message==='Synced to private test database'?'Recording · cloud synced':'Recording · cloud enabled') : enabled?(invalid?'Local backup · cloud code invalid':'Local recording · cloud not authorized'):'Recording off';
   $('recordingStatus').textContent=label;$('recordingStatus').dataset.recording=String(enabled);
   $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);$('menuCloudWarning').hidden=remote||!enabled;$('gameCloudWarning').hidden=remote||!enabled;document.body.dataset.cloudBackup=String(!remote&&enabled);
   $('menuLogging').checked=enabled;$('localLog').textContent=enabled?'Stop recording':'Start local logging';$('localLog').setAttribute('aria-pressed',String(enabled));
   $('menuCloud').textContent=remote?'Stop cloud recording':'Enable cloud recording';
   $('cloudLog').textContent=$('menuCloud').textContent;
   const msg=cloudStatus.message+(cloudStatus.pending?' · '+cloudStatus.pending+' pending uploads':'');
-  $('menuCloudStatus').textContent=msg;$('playtestPrivacy').hidden=!cloud.active;
+  $('menuCloudStatus').textContent=msg;$('playtestPrivacy').hidden=!cloud.active;if($('recoveryPanel').open)showRecovery();
  };
  function changeCloud(){
   if(cloud.active&&!/invalid test code/i.test(cloudStatus.message)){if(confirm('Stop authorized playtest recording?'))stopV2Cloud();return;}
@@ -559,11 +579,12 @@ $('endPlaytest').onclick=()=>{
  if(!confirm('End automatic playtesting on this device? Previously uploaded test records will expire within 30 days.'))return;
  stopV2Cloud();
 };
-window.addEventListener('pagehide',()=>{if(cloud.active)void cloud.flush();});
-window.addEventListener('online',()=>{void cloud.flush();});
+window.addEventListener('pagehide',()=>{if(gameV2){for(const c of cloudTransports.values())void c.flush();}else if(cloud.active)void cloud.flush();});
+window.addEventListener('online',()=>{if(gameV2){for(const c of cloudTransports.values())void c.flush();}else void cloud.flush();});
 transcript.refresh();
 
 function showRecovery(){
+ if(gameV2){const select=$('recoveryRun'),selected=select.value||'current';select.replaceChildren(new Option('Current adventure · '+runs.id.slice(0,8),'current'),...runs.list().filter(r=>r.id!==runs.id).map(r=>new Option('Archived · '+r.created.slice(0,16).replace('T',' ')+' UTC · '+r.id.slice(0,8),r.id)),new Option('Legacy mixed transcript (before isolation)','legacy'));select.value=[...select.options].some(o=>o.value===selected)?selected:'current';const id=select.value==='current'?runs.id:select.value;const snapshot=id==='legacy'?recoverySnapshot():readRun(runs.at(id),id,gameId);const entries=id==='legacy'?snapshot.currentEntries:snapshot.entries,pending=id==='legacy'?snapshot.currentPending:snapshot.pending;$('recoveryCount').textContent=(id==='legacy'?'Legacy mixed export':'Run '+id.slice(0,8))+' · '+entries.length+' events · '+pending.length+' pending uploads · last save: '+(entries.at(-1)?.time||'none');return JSON.stringify(snapshot,null,2);}
  const snapshot=recoverySnapshot();
  $('recoveryCount').textContent='Current: '+snapshot.currentEntries.length+' transcript entries · '+snapshot.currentPending.length+' pending uploads. Latest entry: '+(snapshot.currentEntries.at(-1)?.time||'none')+'. Before refresh: '+snapshot.entries.length+' entries.';
  return JSON.stringify(snapshot,null,2);
@@ -574,6 +595,15 @@ $('copyRecovery').onclick=async()=>{
 };
 $('downloadRecovery').onclick=()=>{
  const blob=new Blob([showRecovery()],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='pigfish-recovery-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ a.href=url;a.download='pigfish-recovery-'+(gameV2?($('recoveryRun').value==='current'?runs.id:$('recoveryRun').value):Date.now())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 showRecovery();
+
+if(gameV2){
+ $('recoveryPanel').addEventListener('toggle',()=>{if($('recoveryPanel').open)showRecovery();});
+ $('recoveryRun').onchange=()=>{$('recoveryStatus').textContent='';$('recoveryText').hidden=true;showRecovery();};
+ const feedback=$('feedbackDialog');$('leaveFeedback').onclick=()=>{$('feedbackStatus').textContent='';feedback.showModal();$('feedbackInput').focus();};$('feedbackClose').onclick=()=>feedback.close();
+ $('feedbackForm').onsubmit=e=>{e.preventDefault();const text=$('feedbackInput').value.trim();if(!text)return;const saved=transcript.addExplicit('playtest-feedback',{text,source:'feedback-form'});$('feedbackStatus').textContent=saved&&transcript.lastSaveOk?'Saved to this adventure’s transcript.':'Could not save locally. Please copy your feedback before closing.';if(saved&&transcript.lastSaveOk){$('feedbackInput').value='';showRecovery();}};
+ // Retry already-authorized pending queues for archived runs, without mixing them into the current run.
+ if(validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id)continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
+}
