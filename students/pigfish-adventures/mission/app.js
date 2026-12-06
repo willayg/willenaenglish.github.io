@@ -35,6 +35,7 @@ import {behaviorIntent,developerComment} from './v2/behavior-patches.js?v=2';
 import {beginnerIntent} from './v2/beginner-intent.js?v=1';
 import {groundItems,groundItem,sceneGround,sceneObjects,removeGround,expelItem,groundRule,groundAllows,strandedItem,sharkNotices,claimSock,alternativeIntent,distractWithDuck} from './v2/alternative-routes.js?v=3';
 const gameV2=document.body.dataset.gameVersion==='2';
+const cheatMode=gameV2&&new URLSearchParams(location.search).get('cheat')==='1';
 if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals,...routeMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
@@ -99,6 +100,7 @@ function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];con
  if(illustratedMode)$('retroNotice').textContent=gameV2?'Version 2 · shared mission engine · playtest':'Illustrated character sprites · playtest';
  if(gameV2){$('chapterCount').textContent='Scene '+(s.stage+1)+' of '+mission.stages.length;$('chapterTitle').textContent=stage.name;$('inventoryCount').textContent=String(s.inventory.length);$('secretCount').textContent=String(s.secrets.length);updateAchievementCounts();$('bag').setAttribute('aria-label','Inventory: '+s.inventory.length+' items');}
  if(bedroomMode)$('retroNotice').textContent=stage.id==='home'?'Native pixel bedroom · playtest':'Native pixel bedroom only · this scene uses vector art';
+ if(cheatMode){$('cheatLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});$('cheatReplay').textContent='↻ Replay '+(s.stage+1);}
  if(testMode){$('testPrev').disabled=s.stage===0;$('testNext').disabled=s.stage===mission.stages.length-1;$('testLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});}
  $('progress').replaceChildren(...mission.stages.map((_,i)=>{const n=document.createElement('span');n.className=s.complete||i<s.stage?'done':i===s.stage?'current':'';return n;}));
  $('props').replaceChildren(...visibleObjects().map(o=>{const el=document.createElement('div');el.className='object';if(gameV2&&o.ground){el.classList.add('ground-item');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Pick up '+o.id+' from the floor');const take=()=>{if(!busy)void play('take '+o.id,{source:'touch',method:'ground-pickup',decision:{rule:groundRule(s,o.id),text:'take '+o.id}});};el.onclick=take;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();take();}};}el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.size+'%';if(gameV2)el.style.zIndex=objectDepth(o);if(o.height)el.style.height=o.height+'%';const color=o.id.slice(4);el.innerHTML=objectArt(o.id,!!flags['open'+color[0]?.toUpperCase()+color.slice(1)]);return el;}));
@@ -484,7 +486,7 @@ $('replay').onclick=()=>{if(!busy)say(line,speaker,true);};$('hint').onclick=()=
 function testSceneState(index){
  if(!Number.isInteger(index)||index<0||index>=mission.stages.length)return null;
  const checkpoint=fresh(mission);
- const paths=[['wake','door','takeLetter','readLetter','leave'],['blue','takeKey','yellow','takeSock','leave'],['giveSock','takeMap','leave'],(gameV2?['wakeOctopus','moveOctopus','unlock','takeCrown','leave']:['wakeOctopus','unlock','takeCrown','leave'])];
+ const paths=[['wake','door','takeLetter','readLetter','leave'],[...(cheatMode?['red','takeDuck']:[]),'blue','takeKey','yellow','takeSock','leave'],['giveSock','takeMap','leave'],(gameV2?['wakeOctopus','moveOctopus','unlock','takeCrown','leave']:['wakeOctopus','unlock','takeCrown','leave'])];
  for(let i=0;i<index;i++)for(const id of paths[i]){
   const rule=mission.stages[checkpoint.stage].rules.find(r=>r.id===id);
   if(!rule||!apply(mission,checkpoint,rule).ok)throw Error('Invalid test checkpoint: '+id);
@@ -495,13 +497,14 @@ function testSceneState(index){
 function jumpTestScene(index){
  if(!testMode)return;
  const checkpoint=testSceneState(index);if(!checkpoint)return;
- const from=s.stage;generation++;const g=generation;stopMove();voice.setBusy(true);voice.cancel();busy=true;
+ const from=s.stage;const restoreVoice=gameV2&&!!s.flags[4]?.royalGuardCaught&&!!s.flags[4]?.royalRetryVoice;generation++;const g=generation;stopMove();voice.setBusy(true);voice.cancel();busy=true;if(gameV2){pendingInterruption=null;clearTimeout(interruptTimer);medalQueue=[];medalShowing=false;}
  lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');
  s=checkpoint;selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');
  $('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);
- transcript.add('test-scene-jump',{from:from+1,to:index+1});render();
+ transcript.add('test-scene-jump',{from:from+1,to:index+1,cheat:cheatMode});render();if(restoreVoice)voice.listen();
  Promise.resolve(say(mission.stages[index].intro,'narrator',true)).finally(()=>{if(g===generation){busy=false;voice.setBusy(false);}});
 }
+if(cheatMode){$('cheatBar').hidden=false;document.body.classList.add('cheat-mode');const labels=['Bedroom','Boxes','Shark','Octopus','King'];$('cheatLevels').replaceChildren(...labels.map((label,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+' '+label;b.setAttribute('aria-label','Jump to '+mission.stages[i].name);b.onclick=()=>{enableAudio();jumpTestScene(i);};return b;}));$('cheatReplay').onclick=()=>{enableAudio();jumpTestScene(s.stage);};}
 if(testMode){
  $('testNav').hidden=false;
  $('testLevels').replaceChildren(...mission.stages.map((_,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.setAttribute('aria-label','Test scene '+(i+1));b.onclick=()=>jumpTestScene(i);return b;}));
