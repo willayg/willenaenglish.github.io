@@ -22,7 +22,7 @@ const check=await unknown.json().catch(()=>null);
 if(unknown.status!==404||check?.code!=='UNKNOWN_LINE')throw Error('Pigfish narrator Worker route not deployed.');
 let ready=false;
 for(let attempt=0;attempt<10;attempt++){
-  const preflight=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
+  const preflight=await fetch('https://get-audio-urls.willena.workers.dev/free-talking-store',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
   const readiness=await preflight.json().catch(()=>null);
   if(preflight.ok&&readiness?.storage_ready&&readiness?.bridge_configured){ready=true;break;}
   console.log(JSON.stringify({preflight:preflight.status,code:readiness?.code,bridge:readiness?.bridge_configured,storage:readiness?.storage_ready}));
@@ -35,11 +35,13 @@ for(const line of lines){
   if(head.ok&&head.headers.get('content-type')?.includes('audio/mpeg')){existing++;continue;}
   if(head.status!==404)throw Error('R2 lookup failed: HTTP '+head.status);
   if(generated>=limit)continue;
-  const response=await fetch('https://students.willenaenglish.com/api/pigfish-narrator-synthesis',{
+  const response=await fetch('https://students.willenaenglish.com/api/free-talking-audio',{
     method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-    body:JSON.stringify({line}),signal:AbortSignal.timeout(80000)
+    body:JSON.stringify({action:'pigfish_narrator',line}),signal:AbortSignal.timeout(80000)
   });
-  const result=await response.json().catch(()=>null);
+  const raw=await response.text();
+  let result;try{result=JSON.parse(raw)}catch{}
+  if(!result)console.log(JSON.stringify({http:response.status,type:response.headers.get('content-type'),cfRay:response.headers.get('cf-ray'),response:raw.slice(0,180).replace(/[^ -~]/g,' ')}));
   if(!response.ok||result?.stored!==true)throw Error('Generation stopped: '+(result?.detail||result?.code||response.status));
   const verified=await fetch(clipUrl(line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
   if(!verified.ok||!verified.headers.get('content-type')?.includes('audio/mpeg'))throw Error('R2 readback verification failed');
