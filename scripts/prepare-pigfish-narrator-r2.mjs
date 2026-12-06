@@ -28,6 +28,27 @@ for(const stage of mission.stages){
   for(const hint of stage.hints||[])add(hint[1]);
 }
 add(mission.finale?.closing);
+// Additional authored narration from app.js, excluding character dialogue.
+for(const text of [
+  "The shark is distracted. Take the map and swim past him!",
+  "The door is already open.",
+  "The shark is still watching us.",
+  "We need the map first.",
+  "Pick up the key from the floor first.",
+  "We slipped past the shark! Follow the map.",
+  "You are welcome.",
+  "They are all open.",
+  "A tactical retreat.",
+  "Oh, Pigfish. We needed that.",
+  "There is no key inside him.",
+  "Well. I won't be touching that.",
+  "Eat WHAT?! Absolutely not!",
+  "Some things are not food.",
+  "Oh. Very nice.",
+  "Wonderful.",
+  "Let us try that again. We have a crown to return.",
+  "You completed the mission!"
+])add(text);
 const args=process.argv.slice(2),apply=args.includes('--apply');
 const extra=args.find(a=>a.startsWith('--extra='));
 if(extra){
