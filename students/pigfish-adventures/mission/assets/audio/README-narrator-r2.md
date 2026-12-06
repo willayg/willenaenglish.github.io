@@ -1,27 +1,22 @@
-# Pigfish narrator audio — R2 build
+# Pigfish narrator audio — shared Free Talking R2 Worker
 
-Voice: Pigfish Adventures – Narrator (`fDnWqYNe2jfdZtQoHsEb`). Approved energetic voice #1. Model: eleven_multilingual_v2; MP3 44.1 kHz / 128 kbps.
+Voice: Pigfish Adventures – Narrator (`fDnWqYNe2jfdZtQoHsEb`).
+Model: `eleven_v3`, stability 0.5, matching the established Free Talking ElevenLabs path.
+
+## Existing infrastructure
+
+Reuse `cloudflare-workers/get-audio-urls` and its existing `AUDIO_BUCKET` binding to `tts-audio`. No new bucket, R2 API keys, or Pages R2 binding required. Pigfish gets a separate route (`/pigfish-narrator`) on the same Worker; Free Talking's existing endpoint and storage keys remain unchanged.
+
+The Worker uses the existing ElevenLabs environment key if present or the same configured Netlify synthesis proxy used by Free Talking. The narrator voice is fixed in the allowlist. GET/HEAD only serve known authored lines; POST warm requires an authenticated teacher/admin. No arbitrary student text can enter this asset library.
 
 ## Build and rollout
 
-From the repo root, using Node 20+:
+1. Inspect the reviewed 105 lines in `cloudflare-workers/get-audio-urls/src/pigfish-narrator-lines.js`. Dry run: `node scripts/prepare-pigfish-narrator-r2.mjs`.
+2. Deploy the existing audio Worker from the feature branch after review: `cd cloudflare-workers/get-audio-urls && npx wrangler deploy`. Confirm the existing binding and unchanged Free Talking responses.
+3. In an authorized staff environment, supply an existing teacher/admin access token via the environment variable `PIGFISH_STAFF_ACCESS_TOKEN` (never commit it or paste it in chat). Run `node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1` from repo root; audition the opening clip.
+4. Run `node scripts/prepare-pigfish-narrator-r2.mjs --apply` serially. It checks each existing object before synthesis and verifies playback readiness after writing. No R2 keys are required on the runner.
+5. Merge and deploy the students game through its usual pipeline after checking browser playback, interrupt, replay, skip, pause, restart and character voice regression.
 
-1. Run `node scripts/prepare-pigfish-narrator-r2.mjs` for a free dry-run inventory. At implementation time the authored extraction returned 105 distinct strings, 3,462 characters, across the five mission stages plus curated V2 responses.
-2. Install repo dependencies (`npm ci`). Use the existing server-side ELEVENLABS_API_KEY (or ELEVEN_LABS_API_KEY), R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME (defaults to tts-audio), and PIGFISH_AUDIO_PUBLIC_BASE (or R2_PUBLIC_BASE). The public base must serve the nested object key directly over HTTPS. Do not expose credentials in the client.
-3. Run `node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1` as a smoke test. Verify the returned URL and audition in V2. This spends credits only if an object is missing.
-4. Run `node scripts/prepare-pigfish-narrator-r2.mjs --apply` to complete the library. This is resumable: HEAD checks R2 first, and only verified public audio URLs are published in the manifest. Run serially, not concurrently.
-5. Review generated `assets/audio/manifest.js` and `narrator-index.json`, under the mission directory. Bump the manifest import version in app.js and the app.js version in both mission index.html files whenever the manifest changes. Commit the generated index and manifest; deploy through the normal students branch pipeline.
+The Worker generates a SHA-256 key covering the exact text, voice, model, format and settings under `pigfish/voices/narrator/v1/`. Its conditional write prevents overwriting a cached file; serial warming avoids duplicate generation across worker isolates. Public requests cannot trigger paid synthesis. If a recorded clip is unavailable, the game falls back to its existing browser narration.
 
-## Cache and playback
-
-Keys: `pigfish/voices/narrator/v1/<sha256>.mp3`. Hash covers voice ID, model, format, voice settings and exact text. The existing shared voice controller accepts relative local assets and absolute R2 URLs. Its error/cancel/interrupt and browser speech fallback are retained. No API secrets or synthesis requests are made in the student browser.
-
-Coverage is not exhaustive: other dialogue, dynamic hints, variations, and character voices remain on the current fallback. Supply additional curated authored narrator lines via `--extra=path/to/lines.json` (JSON array of strings). Never feed unreviewed student transcripts or personal data into the public asset cache. A future authenticated, rate-limited server-side dynamic synthesis route can handle safe cache misses if needed; it is not included here.
-
-## Validation required before merge
-
-- Verify R2 serving for nested object keys and MIME audio/mpeg.
-- Play the opening narration, replay, skip, interrupt, pause, restart and change rooms on desktop and mobile; test a missing URL to confirm fallback.
-- Confirm NPC voices and typing-mode behavior are unchanged.
-- Check repeated build reports existing assets rather than regenerating.
-- Keep current production source untouched until the verified manifest is populated and tested.
+To extend the library, add reviewed authored lines to the Worker allowlist and the game's corresponding manifest. Do not include unreviewed player speech. Dynamic narration and characters outside the allowlist are unchanged.
