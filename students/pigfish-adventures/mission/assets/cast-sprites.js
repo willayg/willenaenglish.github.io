@@ -1,6 +1,6 @@
 import {drawCrabFrame} from './crab-pose.js?v=cast10';
 import {drawSharkFrame} from './shark-pose-v9.js';
-import {drawKingFrame} from './octopus-king-poses.js?v=cast12';
+import {drawKingFrame} from './turtle-king.js?v=cast15';
 import {drawOctopusFrame} from './octopus-king-review.js?v=cast14';
 // Pigfish Adventures supporting cast — hand-authored flat character geometry.
 // Transparent raster frames are baked on demand and shared by the mission and viewer.
