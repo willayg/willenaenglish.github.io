@@ -63,7 +63,7 @@ export function installIllustratedBedroom(){
    if(slot.id==='pig'&&index!==lastPigFrame){
     slot.g.clearRect(0,0,400,400);slot.g.drawImage(images.pig,...frames[index],0,0,400,400);lastPigFrame=index;
    }else if(slot.id==='crab'){
-    const k=Math.floor(t/250)%4;if(k!==lastCrabFrame){slot.g.clearRect(0,0,400,400);slot.g.drawImage(images.crab,k*80,0,400,400,0,0,400,400);lastCrabFrame=k;}
+    const k=Math.floor(t/250)%4;if(k!==lastCrabFrame){slot.g.clearRect(0,0,400,400);slot.g.drawImage(images.crab,k*400,0,400,400,0,0,400,400);lastCrabFrame=k;}
    }else if(slot.id==='room')animateRoom(slot.g,t);
   }
  }
