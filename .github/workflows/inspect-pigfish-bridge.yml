@@ -28,3 +28,12 @@ jobs:
                 ;;
             esac
           done < /tmp/worker-names
+
+      - name: Check Pages secret binding names only
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -eu
+          curl -fsS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects" |
+            jq -r '.result[] | .name as $name | (.deployment_configs // {}) | to_entries[] | [$name,.key,((.value.env_vars // {}) | keys | map(select(test("ELEVEN|BRIDGE";"i"))) | join(", "))] | @tsv'
