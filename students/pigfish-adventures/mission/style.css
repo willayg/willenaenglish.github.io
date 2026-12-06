@@ -142,3 +142,22 @@
 .pixel-mode preserving placement and puzzle hit areas. */
 .npc[class*="react-"] .retro-raster,.pixel-mode .object[class*="react-"] .retro-raster{transform-origin:center;transform-box:fill-box}
 .pixel-mode .npc[class*="react-"] .retro-raster,.pixel-mode .object[class*="react-"] .retro-raster{animation:none}
+/* Dedicated bedroom prototype; these rules never affect the two existing skins. */
+#retroNotice{font:600 12px/1.4 system-ui,sans-serif;color:#c8cbe0;margin:7px 0 0}
+.bedroom-retro{background:#171f35;color:#fff0d8}
+.bedroom-retro .stage{border:3px solid #9981b5;border-radius:7px;background:#25334c;box-shadow:0 0 0 2px #393454}
+.bedroom-retro .stage[data-turn="listen"]{border-color:#8ac9b9}
+.bedroom-retro .bedroom-native-source{display:none!important}
+.bedroom-retro .bedroom-native-art{display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.bedroom-retro .item .bedroom-native-art{width:28px;height:28px;flex:none}
+.bedroom-retro .pig{transition-timing-function:steps(14,end)}
+.bedroom-retro .npc{animation-timing-function:steps(7,end)}
+.bedroom-retro .narration,.bedroom-retro .speech-panel{border:2px solid #9d83ae;border-radius:7px;background:#302e50;box-shadow:inset 0 0 0 2px #423b60}
+.bedroom-retro .speech-panel[data-turn="listen"]{border-color:#8fd1b6;background:#254452}
+.bedroom-retro .speech-transcript{border-radius:4px;border-color:#8775a0;background:#202c46}
+.bedroom-retro .item,.bedroom-retro button,.bedroom-retro .art-mode{background:#394663;border-color:#9286ac;border-radius:5px;color:#fff1da}
+.bedroom-retro #voiceStart,.bedroom-retro #testLevels .current{background:#f4d699;color:#34304b;border-color:#ffe5c6}
+.bedroom-retro #location{background:#303d5b;border:1px solid #bba0ca;border-radius:4px;color:#ffe5c6;font-family:ui-monospace,monospace}
+.bedroom-retro h1{font-family:ui-monospace,monospace;letter-spacing:-1px;color:#f4d699}
+.bedroom-retro nav span{border-radius:1px}
+.bedroom-retro .npc[class*="react-"] .bedroom-native-art{transform-origin:center}
