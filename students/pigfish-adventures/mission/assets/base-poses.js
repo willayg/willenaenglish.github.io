@@ -1,4 +1,4 @@
-import {createSharkPose} from './shark-pose-v8.js';
+import {createSharkPose} from './shark-pose-v9.js';
 const N=144,S=512;
 const images=new Map();
 const ids=['messenger','octopus','king'];

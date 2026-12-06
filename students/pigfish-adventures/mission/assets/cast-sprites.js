@@ -1,3 +1,4 @@
+import {drawSharkFrame} from './shark-pose-v9.js';
 import {drawReferenceFrame} from './reference-cast.js?v=cast3';
 // Pigfish Adventures supporting cast — hand-authored flat character geometry.
 // Transparent raster frames are baked on demand and shared by the mission and viewer.
@@ -190,10 +191,10 @@ function turtle(g,m,t){
   path(g,'M91 226 L100 218',null,dark,3);
  });
 }
-function draw(g,id,mode,i,n,variant){if(drawReferenceFrame(g,id,mode,i,n,variant))return;g.save();g.scale(SIZE/320,SIZE/320);g.lineCap='round';g.lineJoin='round';g.translate(160,160);g.scale(.88,.88);g.translate(-160,-160);const t=i/n*TAU;
+function draw(g,id,mode,i,n,variant,size=SIZE){if(id==='pirate'){drawSharkFrame(g,size,mode,i,n,variant==='friend');return;}if(drawReferenceFrame(g,id,mode,i,n,variant))return;g.save();g.scale(SIZE/320,SIZE/320);g.lineCap='round';g.lineJoin='round';g.translate(160,160);g.scale(.88,.88);g.translate(-160,-160);const t=i/n*TAU;
 let m=mode;if(mode==='idle'&&i>=n-4&&i<n-1)m='blink';if(mode==='blink'&&(i<3||i>=n-3))m='idle';
 if(mode==='cheer'){g.translate(160,160);g.rotate(Math.sin(t)*.045);g.translate(-160,-160);}
 if(mode==='wake'){g.translate(0,-Math.sin(t/2)*9);}
 if(id==='pirate')shark(g,m,t,variant==='friend');else if(id==='messenger')crab(g,m,t);else if(id==='octopus')octopus(g,m,t);else turtle(g,m,t);g.restore();}
-export function getCastSheet(id,mode='idle',variant=''){if(!castNames[id])throw Error('Unknown character '+id);if(!animations[mode])mode='idle';const key=[id,mode,variant].join(':');if(cache.has(key)){const s=cache.get(key);cache.delete(key);cache.set(key,s);return s;}const n=animations[mode],cols=8,sheet=document.createElement('canvas');sheet.width=SIZE*Math.min(n,cols);sheet.height=SIZE*Math.ceil(n/cols);const g=sheet.getContext('2d'),frames=[];for(let i=0;i<n;i++){const x=i%cols*SIZE,y=Math.floor(i/cols)*SIZE;g.save();g.beginPath();g.rect(x,y,SIZE,SIZE);g.clip();g.translate(x,y);draw(g,id,mode,i,n,variant);g.restore();frames.push([x,y,SIZE,SIZE]);}const value={sheet,frames,fps:FPS};cache.set(key,value);while(cache.size>3){const k=cache.keys().next().value;cache.delete(k);}return value;}
+export function getCastSheet(id,mode='idle',variant=''){if(!castNames[id])throw Error('Unknown character '+id);if(!animations[mode])mode='idle';const key=[id,mode,variant].join(':');if(cache.has(key)){const s=cache.get(key);cache.delete(key);cache.set(key,s);return s;}const n=animations[mode],size=id==='pirate'?512:SIZE,cols=id==='pirate'?6:8,sheet=document.createElement('canvas');sheet.width=size*Math.min(n,cols);sheet.height=size*Math.ceil(n/cols);const g=sheet.getContext('2d'),frames=[];for(let i=0;i<n;i++){const x=i%cols*size,y=Math.floor(i/cols)*size;g.save();g.beginPath();g.rect(x,y,size,size);g.clip();g.translate(x,y);draw(g,id,mode,i,n,variant,size);g.restore();frames.push([x,y,size,size]);}const value={sheet,frames,fps:FPS};cache.set(key,value);while(cache.size>3){const k=cache.keys().next().value;cache.delete(k);}return value;}
 export function paintFrame(canvas,atlas,index){const g=canvas.getContext('2d');g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(atlas.sheet,...atlas.frames[index%atlas.frames.length],0,0,canvas.width,canvas.height);}
