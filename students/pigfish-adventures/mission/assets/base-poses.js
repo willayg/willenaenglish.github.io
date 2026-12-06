@@ -1,6 +1,6 @@
 import {createCrabPose} from './crab-pose.js?v=cast10';
 import {createSharkPose} from './shark-pose-v9.js';
-import {createOctopusPose,createKingPose} from './octopus-king-poses.js?v=cast11';
+import {createOctopusPose,createKingPose} from './octopus-king-poses.js?v=cast12';
 const images=new Map([['pirate',createSharkPose()],['messenger',createCrabPose()],['octopus',createOctopusPose()],['king',createKingPose()]]);
 export function getBasePose(id){return images.get(id);}
 export function drawBasePose(g,id,size=1024){const im=images.get(id);if(!im)return false;g.drawImage(im,0,0,size,size);return true;}

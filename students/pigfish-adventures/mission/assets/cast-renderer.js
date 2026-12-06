@@ -1,4 +1,4 @@
-import {getCastSheet,paintFrame,castNames,FPS,SIZE} from './cast-sprites.js?v=cast11';
+import {getCastSheet,paintFrame,castNames,FPS,SIZE} from './cast-sprites.js?v=cast12';
 // All NPC scenes use the same atlases as the animation viewer. SVG remains a fallback.
 export function installCastSprites(stage){
  if(!stage)return null;

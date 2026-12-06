@@ -22,22 +22,23 @@ function faceMouth(g,x,y,s,w=44){const {p,e}=tools(g);const a=s.talk?Math.abs(Ma
 export function drawOctopusFrame(g,size=1024,mode='base',i=0,n=1){
  const s=state(mode,i,n),{p,e}=tools(g),purple='#b297c9',dark='#9376ad',pale='#dfc9e8';
  g.save();g.scale(size/800,size/800);g.translate(400,420);g.translate(0,s.sleep?2*s.w:s.cheer?-15*Math.abs(s.w):s.w*4);g.rotate(s.swim?.035*s.w:0);g.translate(-400,-420);g.lineJoin='round';g.lineCap='round';
- const motion=s.base?0:s.swim?15:s.cheer?13:s.sleep?2:5;
- // Eight individually animated tapering arms; all roots lie beneath the mantle.
- // Four back arms, followed by four foreground arms, keep the silhouette readable.
+ // Four purpose-drawn, non-self-intersecting arm shapes on each side.
+ // Rigid root overlap with small independent rotations keeps their joints intact.
+ const motion=s.base?0:s.swim?.095:s.cheer?.075:s.sleep?.012:.025;
  const arms=[
- [288,448,125,456,91,413,-1],[512,448,666,456,704,413,1],
- [302,468,105,552,83,584,-1],[498,468,695,552,717,584,1],
- [323,488,218,619,180,650,-1],[477,488,582,619,620,650,1],
- [365,498,345,662,289,686,-1],[435,498,455,662,511,686,1]];
- for(let k=0;k<arms.length;k++){
- const [x,y,tx,ty,ex,ey,dir]=arms[k],w=motion*Math.sin(s.t+k*.8),v=motion*Math.cos(s.t+k*.8)*.55;
- const tipX=ex+v,tipY=ey+w;
- const d='M'+(x-31)+' '+(y-35)+' C'+(x+dir*22-35)+' '+(y+35)+' '+(tx-dir*20)+' '+(ty-42+w)+' '+tx+' '+(ty+w)+' C'+(tx+dir*17)+' '+(ty+25+w)+' '+(tipX+dir*32)+' '+(tipY+25)+' '+tipX+' '+tipY+' C'+(tipX-dir*8)+' '+(tipY-13)+' '+(tipX-dir*29)+' '+(tipY-8)+' '+(tipX-dir*22)+' '+(tipY+3)+' C'+(tx-dir*36)+' '+(ty+12+w)+' '+(x+dir*12+32)+' '+(y+54)+' '+(x+31)+' '+(y-24)+'Z';
- p(d,k<4?dark:purple);g.save();g.clip(new Path2D(d));
- p('M'+(x+dir*8)+' '+(y+9)+' Q'+(tx-dir*12)+' '+(ty+26+w)+' '+tipX+' '+(tipY+8),null,pale,12);
- for(let j=0;j<3;j++)e(tx+(tipX-tx)*j/4,ty+w+5+(tipY-ty)*j/4,5.5,4,pale,null);
- g.restore();p(d,null);
+ {x:295,y:435,d:'M295 435 C247 471 207 454 180 414 C153 373 120 360 92 381 C73 395 68 423 80 440 C90 453 111 445 111 428 C111 411 124 402 137 412 C151 424 154 455 181 480 C218 516 265 511 314 483Z',dots:[[89,426],[92,411],[103,399],[118,395],[137,401]]},
+ {x:303,y:459,d:'M303 459 C249 491 213 520 166 506 C120 490 78 503 60 535 C39 572 68 609 97 605 C110 603 114 589 104 581 C91 573 90 561 101 551 C116 537 139 546 162 557 C222 584 279 550 329 502Z',dots:[[85,589],[78,574],[79,558],[93,542],[113,535],[137,536]]},
+ {x:347,y:485,d:'M347 485 C301 532 269 565 224 579 C192 588 169 613 172 642 C176 665 198 679 215 670 C226 665 226 652 215 647 C203 642 206 627 223 622 C270 608 324 589 369 528Z',dots:[[202,659],[190,646],[190,632],[202,616],[222,603],[244,593]]},
+ {x:382,y:492,d:'M382 492 C356 540 356 595 332 634 C319 657 297 657 282 648 C270 640 259 651 264 665 C270 690 305 706 334 692 C378 672 409 605 415 532Z',dots:[[281,673],[297,682],[315,683],[332,675],[346,660],[359,641]]}
+ ];
+ for(let k=0;k<arms.length;k++)for(const side of [1,-1]){
+ const a=arms[k],phase=k*.8+(side===1?0:1.7);
+ g.save();if(side<0){g.translate(800,0);g.scale(-1,1);}
+ g.translate(a.x,a.y);g.rotate(motion*Math.sin(s.t+phase));g.translate(-a.x,-a.y);
+ p(a.d,k===0?'#a487bb':purple);g.save();g.clip(new Path2D(a.d));
+ // Suction cups follow the curled tips, not a separate disconnected appendage.
+ for(let j=0;j<a.dots.length;j++){const [x,y]=a.dots[j],r=5.5+j*.28;e(x,y,r,r*.72,pale,null);}
+ g.restore();p(a.d,null);g.restore();
  }
  const mantle='M224 386 C188 328 197 230 252 169 C293 122 349 99 410 103 C489 105 558 143 590 207 C628 276 619 355 591 413 C573 456 546 478 502 501 C470 522 436 532 400 529 C347 534 294 514 262 484 C239 459 228 422 224 386Z';
  p(mantle,purple);g.save();g.clip(new Path2D(mantle));
@@ -48,7 +49,7 @@ export function drawOctopusFrame(g,size=1024,mode='base',i=0,n=1){
  // Large round spectacles, close to the face rather than floating.
  const left=365,right=486,cy=360;
  faceEye(g,left,cy,51,57,s,purple,1,-1);faceEye(g,right,cy-5,48,55,s,purple,1,1);
- p('M309 357 L267 365 Q257 366 258 378 M420 354 Q430 345 438 351 M539 351 L557 347',null,ink,9);
+ p('M309 357 L267 365 Q257 366 258 378 M420 354 Q430 346 438 351 M539 351 L557 347',null,ink,9);
  e(left,cy,57,62,null,ink,9);e(right,cy-5,54,60,null,ink,9);
  if(!s.sleep){
   if(s.angry)p('M339 279 L390 292 M460 292 L509 276',null,ink,9);
