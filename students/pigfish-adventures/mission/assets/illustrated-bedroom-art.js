@@ -207,11 +207,13 @@ export function drawFlatAmbient(g,ms){
  g.restore();
  // Floor-only caustics, with holes for furniture and the rug.
  g.save();g.beginPath();
- g.moveTo(0,345);g.bezierCurveTo(121,321,250,350,392,341);g.bezierCurveTo(534,332,660,326,800,339);g.lineTo(800,450);g.lineTo(0,450);g.closePath();
- g.moveTo(55,300);g.lineTo(340,300);g.lineTo(340,360);g.lineTo(291,380);g.lineTo(89,380);g.lineTo(55,350);g.closePath();
- g.moveTo(320,318);g.lineTo(412,318);g.lineTo(412,369);g.lineTo(320,369);g.closePath();
- g.moveTo(405,388);g.ellipse(509,388,104,27,0,0,TAU);g.closePath();
- g.clip('evenodd');
+ g.moveTo(0,345);g.bezierCurveTo(121,321,250,350,392,341);g.bezierCurveTo(534,332,660,326,800,339);g.lineTo(800,450);g.lineTo(0,450);g.closePath();g.clip();
+ // Intersect each exclusion separately so overlapping furniture masks never
+ // turn into illuminated holes, and nothing spills above the floor.
+ const exclude=trace=>{g.beginPath();g.rect(0,0,800,450);trace();g.clip('evenodd');};
+ exclude(()=>{g.moveTo(55,300);g.lineTo(340,300);g.lineTo(340,360);g.lineTo(291,380);g.lineTo(89,380);g.lineTo(55,350);g.closePath();});
+ exclude(()=>{g.rect(320,318,92,51);});
+ exclude(()=>{g.moveTo(613,388);g.ellipse(509,388,104,27,0,0,TAU);g.closePath();});
  for(let i=0;i<3;i++){
   const d=Math.sin(t*.37+i*.9)*33;
   lightBeam(g,140+i*32,163,310+i*146+d,480,34+i*15,.27+.045*Math.sin(t*.48+i));
