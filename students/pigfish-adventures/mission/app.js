@@ -372,7 +372,7 @@ $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcrip
 $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
-const artLink=$('artMode');artLink.textContent=pixelMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');artLink.href=location.pathname+'?'+artQuery.toString()+location.hash;
+const artLink=$('artMode');artLink.textContent=pixelMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');artLink.href=location.pathname+'?'+artQuery.toString();
 // The invitation authorizes this device once, not ordinary visitors.
 const consentKey='pigfish-playtest-authorization-v1';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);
