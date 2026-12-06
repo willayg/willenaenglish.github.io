@@ -1,6 +1,8 @@
+import {createSharkPose} from './shark-pose-v6.js';
 const N=144,S=512;
 const images=new Map();
-const ids=['pirate','messenger','octopus','king'];
+const ids=['messenger','octopus','king'];
+images.set('pirate',createSharkPose());
 // Rebuild solid-color regions as smooth closed paths. No enlarged source bitmap.
 function trace(data,palette,idx){
  const edges=new Map(),W=N+1;
