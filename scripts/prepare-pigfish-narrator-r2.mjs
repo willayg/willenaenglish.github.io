@@ -14,7 +14,7 @@ const endpoint='https://get-audio-urls.willena.workers.dev/pigfish-narrator';
 const clipUrl=line=>endpoint+'?line='+encodeURIComponent(line);
 console.log(JSON.stringify({voice,model,total:lines.length,characters:lines.reduce((s,l)=>s+l.length,0),mode:apply?'apply':'dry-run'},null,2));
 if(!apply){for(const line of lines)console.log(line);process.exit(0);}
-const token=process.env.PIGFISH_STAFF_ACCESS_TOKEN;
+const token=process.env.PIGFISH_BRIDGE_TOKEN||process.env.PIGFISH_STAFF_ACCESS_TOKEN;
 if(!token||token.length<40)throw Error('Use an existing authenticated teacher/admin session access token via PIGFISH_STAFF_ACCESS_TOKEN. No R2 keys needed.');
 // Confirm the correct deployed route before spending any credits.
 const unknown=await fetch(clipUrl('__unknown_pigfish_line__'),{signal:AbortSignal.timeout(15000)});
@@ -22,7 +22,7 @@ const check=await unknown.json().catch(()=>null);
 if(unknown.status!==404||check?.code!=='UNKNOWN_LINE')throw Error('Pigfish narrator Worker route not deployed.');
 const preflight=await fetch(endpoint,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({action:'status'}),signal:AbortSignal.timeout(15000)});
 const readiness=await preflight.json().catch(()=>null);
-if(!preflight.ok||!readiness?.storage_ready||!readiness?.elevenlabs_configured)throw Error('Worker R2 or ElevenLabs configuration not ready; no generation attempted.');
+if(!preflight.ok||!readiness?.storage_ready||!readiness?.bridge_configured)throw Error('Worker R2 or private bridge configuration not ready; no generation attempted.');
 let generated=0,existing=0;
 for(const line of lines){
   const head=await fetch(clipUrl(line),{method:'HEAD',signal:AbortSignal.timeout(15000)});
