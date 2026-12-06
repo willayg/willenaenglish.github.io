@@ -246,3 +246,5 @@
 
 .game-v2 #skipNarration{background:#e2c38b;border-color:#f1d5a3;color:#47392f;font-weight:750;min-height:40px}.game-v2 #skipNarration[hidden]{display:none!important}
 @media(max-width:480px){.game-v2 #skipNarration{padding:7px 9px;font-size:12px}.game-v2 .primary-adventure-controls #typeToggle{min-width:56px}}
+
+.game-v2 .command-feedback{margin:0;padding:7px 9px;border-left:3px solid #e7c386;background:#172f43;color:#f2dbac;font-size:13px;line-height:1.35;border-radius:4px}.game-v2 .command-feedback[hidden]{display:none!important}

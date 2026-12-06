@@ -30,6 +30,9 @@ export function achievementIcon(id){const n=[...id].reduce((h,c)=>(Math.imul(h,3
 // V2 mission extensions: separate awakening from moving aside, preserve old saves.
 export function configureV2(m){
  const [home,kelp,ship,cave,royal]=m.stages;
+ for(const stage of [home,kelp,ship,cave])stage.rules.find(r=>r.id==='leave').p+='|(?:swim|go|move) (?:onward|onwards|forward|forwards|ahead)|go (?:on )?through|go out';
+ home.rules.find(r=>r.id==='leave').p+='|i (?:can|will|want to) help (?:you|king) (?:to )?find (?:your|his|the )?crown';
+ ship.rules.find(r=>r.id==='giveSock').p+='|here(?:s| is) (?:your |the )?(?:other )?sock';
  home.conversation.push({id:'importantMessage',p:'go away|leave me alone',need:['!sleeping','!read'],line:'Wait! This is really important. I have a letter from the King.',speaker:'messenger'});
  cave.intro='A big octopus is asleep. We need to get past her.';
  const wake=cave.rules.find(r=>r.id==='wakeOctopus');wake.need=['!octopusAwake'];wake.line='Oh! Hello. What do you want?';
