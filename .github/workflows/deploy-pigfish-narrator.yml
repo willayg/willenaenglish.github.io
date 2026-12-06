@@ -69,10 +69,11 @@ jobs:
           set -eu
           for attempt in $(seq 1 24); do
             code=$(curl -sS --max-time 15 -o /tmp/bridge.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://students.willenaenglish.com/api/pigfish-narrator-synthesis || true)
-            if [ "$code" = 401 ] && jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json >/dev/null 2>&1; then break; fi
+            version=$(curl -fsS --max-time 15 https://students.willenaenglish.com/api/pigfish-narrator-synthesis | jq -r '.version // 0' || true)
+            if [ "$code" = 401 ] && [ "$version" = 2 ] && jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json >/dev/null 2>&1; then break; fi
             sleep 5
           done
-          test "$code" = 401
+          test "$code" = 401 && test "$version" = 2
           jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json
           node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1
       - name: Populate all 105 authored narrator MP3s after bridge readiness
