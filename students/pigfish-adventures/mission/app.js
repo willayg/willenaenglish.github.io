@@ -1,3 +1,4 @@
+import {createIllustratedAssets} from './assets/illustrated-bedroom-art.js?v=cast12';
 import {installFloorLighting} from './assets/floor-caustics.js?v=light1';
 import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=game2';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
@@ -193,7 +194,7 @@ function voiceTurn(v){
  const mode=v.speaking?'story':v.busy?'action':canSpeak?'listen':v.error?'error':v.enabled?'connect':'off';
  $('stage').dataset.turn=mode;$('speechPanel').dataset.turn=mode;if(gameV2){$('v2Turn').dataset.turn=mode;$('v2Turn').textContent=canSpeak?'Your turn':mode==='story'?'Story':mode==='action'?'Action':mode==='connect'?'Connecting':mode==='error'?'Voice unavailable':'Ready';}
  $('turnLabel').textContent=v.speaking?'Listen to the story':v.busy?'Pigfish is doing it…':canSpeak?(v.detecting?'Keep talking…':'Your turn — speak!'):v.error?'Voice unavailable':!v.supported?'Type below to play':v.enabled?'Getting ready…':'Ready to talk?';
- $('voiceStart').hidden=!!v.enabled||!v.supported;$('voiceStart').disabled=!!(v.speaking||v.busy);$('voiceStart').textContent=v.error?'Try voice again':voiceStarted?'Resume voice':'Start adventure';
+ $('voiceStart').hidden=!!v.enabled||!v.supported;$('voiceStart').disabled=!!(v.speaking||v.busy);$('voiceStart').textContent=v.error?'Try voice again':voiceStarted?'Resume voice':gameV2?'Enable voice':'Start adventure';
  $('voicePause').hidden=!v.enabled;$('voiceNotice').textContent=v.error||(!v.supported?'Voice is not supported in this browser. Use typing below.':'');
  $('turnDot').hidden=!canSpeak;
 }
@@ -385,7 +386,38 @@ $('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;}
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
 if(bedroomMode||illustratedMode){$('retroNotice').hidden=gameV2;}
-if(gameV2){$('artMode').hidden=true;const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{transcript.toggle();$('localLog').textContent=transcript.enabled?'Stop local logging':'Start local logging';$('localLog').setAttribute('aria-pressed',String(transcript.enabled));};}
+if(gameV2){$('artMode').hidden=true;
+ const shell=$('gameShell'),menu=$('openingMenu'),menuStart=$('menuStart'),menuContinue=$('menuContinue'),menuType=$('menuType'),menuLogging=$('menuLogging');
+ // Menu is independent of the live stage; background comes from the same art.
+ $('openingScene').innerHTML=scenery.kelp;
+ // Avoid duplicating document-wide SVG clip IDs when the playable scene is kelp.
+ const titleSvg=$('openingScene').querySelector('svg');
+ if(titleSvg){const idMap=new Map();for(const el of titleSvg.querySelectorAll('[id]')){const old=el.id;el.id='opening-'+old;idMap.set(old,el.id);}
+ for(const el of titleSvg.querySelectorAll('*'))for(const attr of [...el.attributes]){const val=attr.value.replace(/url\(#([^)]+)\)/g,(m,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':m);if(val!==attr.value)el.setAttribute(attr.name,val);}}
+ try{const {getPigSheet}=createIllustratedAssets(),atlas=getPigSheet('idle'),c=document.createElement('canvas');c.width=c.height=400;const g=c.getContext('2d');g.drawImage(atlas.sheet,...atlas.frames[0],0,0,400,400);$('openingPig').append(c);}catch{$('openingPig').innerHTML=characters.pigfish;}
+ const hasProgress=()=>s.stage>0||s.complete||s.inventory.length>0||s.secrets.length>0||Object.entries(s.flags[0]||{}).some(([k,v])=>v!==(mission.stages[0].initial||{})[k]);
+ function syncMenu(){const progress=hasProgress();menuContinue.hidden=!progress;menuContinue.textContent=s.complete?'Continue exploring':'Continue adventure';menuLogging.checked=transcript.enabled;}
+ function syncLog(){const btn=$('localLog');btn.textContent=transcript.enabled?'Stop local logging':'Start local logging';btn.setAttribute('aria-pressed',String(transcript.enabled));menuLogging.checked=transcript.enabled;}
+ function setMenuLogging(){if(menuLogging.checked!==transcript.enabled)transcript.toggle();syncLog();}
+ menuLogging.onchange=setMenuLogging;
+ function enterMenuGame({resume=false,typing=false}={}){
+  // Starting a new adventure may replace V2 progress, never original progress.
+  if(!resume&&hasProgress()&&!confirm('Start a new adventure? Your current V2 progress will be replaced.'))return;
+  setMenuLogging();
+  if(!resume){generation++;stopMove();voice.cancel();busy=false;voice.setBusy(false);s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();lastHeard='';showSpeech('');$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();}
+  menu.hidden=true;shell.hidden=false;document.body.classList.remove('menu-open');$('stage').dataset.fullColor=String($('testFullColor').checked);
+  line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;speaker='narrator';$('line').textContent=line;$('speaker').textContent='NARRATOR';
+  voiceStarted=false;
+  // Call the existing start handler in the real click event to preserve the
+  // browser's microphone permission and audio user-gesture semantics.
+  if(!typing&&voiceState?.supported){$('voiceStart').click();}
+  else{enableAudio();$('v2Typing').open=true;$('typeToggle').setAttribute('aria-expanded','true');$('typed').focus();if(!s.complete)say(line,'narrator',true);}
+ }
+ menuStart.onclick=()=>enterMenuGame();menuContinue.onclick=()=>enterMenuGame({resume:true});menuType.onclick=()=>enterMenuGame({resume:hasProgress(),typing:true});
+ $('returnMenu').onclick=()=>{generation++;stopMove();voice.cancel();voice.stop();busy=false;voice.setBusy(false);save(s,progressStorage);shell.hidden=true;menu.hidden=false;document.body.classList.add('menu-open');syncMenu();menuStart.focus();};
+ syncMenu();syncLog();
+ if(!voiceState?.supported)$('menuStatus').textContent='Voice is unavailable in this browser. You can still play by typing.';
+ const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{transcript.toggle();syncLog();};}
 // The invitation authorizes this device once, not ordinary visitors.
 const consentKey='pigfish-playtest-authorization-v1';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);

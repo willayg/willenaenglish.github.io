@@ -88,3 +88,35 @@
 .game-v2 .primary-adventure-controls #typeToggle{min-width:80px;flex:0 0 auto}
 .game-v2 .primary-adventure-controls #typeToggle:only-child{flex:1}
 @media(max-width:760px){.game-v2 .primary-adventure-controls{margin-bottom:8px}.game-v2 .primary-adventure-controls #voiceStart,.game-v2 .primary-adventure-controls #voicePause{min-height:46px;font-size:16px}}
+
+/* Opening screen: a dedicated title menu, not a control over the gameplay UI. */
+.game-v2.menu-open{overflow:hidden}
+.game-v2 .opening-menu{min-height:100svh;position:relative;display:grid;place-items:center;isolation:isolate;overflow:hidden;padding:24px 20px 40px;background:#193e58;color:#fff3dc}
+.game-v2 .opening-ocean{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#21597b}
+.game-v2 .opening-scene{position:absolute;inset:0;overflow:hidden}
+.game-v2 .opening-scene>svg{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max(100vw,177.78svh);height:max(100svh,56.25vw)}
+.game-v2 .opening-shade{position:absolute;inset:0;background:linear-gradient(90deg,#102d46e8 0%,#102d46b5 36%,#102d461f 100%),linear-gradient(0deg,#102d467c,transparent 40%)}
+.game-v2 .opening-pig{position:absolute;width:clamp(150px,29vw,360px);aspect-ratio:1;left:70%;top:49%;transform:translate(-50%,-50%);animation:openingPigFloat 5s ease-in-out infinite;pointer-events:none}
+.game-v2 .opening-pig canvas{display:block;width:100%;height:100%;object-fit:contain}
+@keyframes openingPigFloat{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -12px;rotate:2deg}}
+.game-v2 .opening-content{width:min(100%,490px);margin-right:clamp(0px,27vw,400px);position:relative;padding:12px 0 0}
+.game-v2 .opening-brand{font-size:12px;letter-spacing:3.5px;font-weight:800;color:#b3ded2;margin-bottom:14px}
+.game-v2 .opening-content h1{font-size:clamp(44px,7.5vw,92px);line-height:.94;letter-spacing:-3px;font-weight:900;color:#fff0d6;text-shadow:0 4px 0 #214560,0 8px 23px #081c34aa;margin:0 0 20px}
+.game-v2 .opening-content h1 span{font-size:.72em;color:#b9e4d3;letter-spacing:-2px}
+.game-v2 .opening-chapter{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:2px;color:#f2ce9c;font-weight:800}
+.game-v2 .opening-chapter span{height:1px;width:22px;background:#d4b98c}
+.game-v2 .opening-content>p{font-size:17px;color:#e0e9df;margin:12px 0 22px}
+.game-v2 .opening-actions{display:grid;gap:10px;max-width:330px}
+.game-v2 .opening-actions button{min-height:48px;text-align:center;font-size:15px;font-weight:750;border-radius:12px;padding:12px 18px;background:#28475ee8;border:1px solid #7795a8;color:#edf3e9}
+.game-v2 .opening-actions .menu-primary{background:#b4e7cb;color:#1b4c45;border:2px solid #e0f8dc;box-shadow:0 5px 0 #4d897f,0 10px 24px #102d4670;font-size:21px;display:flex;align-items:center;justify-content:center;gap:10px;min-height:61px}
+.game-v2 .menu-primary svg{width:25px;height:25px;flex:none}
+.game-v2 .opening-actions .menu-secondary{background:#1d3a52ad;font-size:13px}
+.game-v2 .opening-content .menu-status{font-size:12px;margin:11px 0 0;color:#f4d5b4}
+.game-v2 .opening-settings{max-width:330px;margin-top:20px;background:#142e44a8;border:1px solid #7995a355;color:#c4d8d8;font-size:12px}
+.game-v2 .opening-settings summary{cursor:pointer;color:#b6d8d4;font-size:12px}
+.game-v2 .opening-settings label{display:flex;gap:6px;align-items:center;margin-top:9px}
+.game-v2 .opening-settings input{flex:none;accent-color:#b4e7cb}
+.game-v2 .opening-settings p{font-size:11px;margin:6px 0}
+.game-v2 .opening-version{position:absolute;right:20px;bottom:13px;font-size:10px;letter-spacing:1.6px;color:#c0d9d3}
+@media(max-width:760px){.game-v2.menu-open{overflow:auto}.game-v2 .opening-menu{padding:32px 18px 40px;min-height:100svh}.game-v2 .opening-content{margin:0;text-align:center;max-width:400px}.game-v2 .opening-ocean{opacity:.9}.game-v2 .opening-shade{background:linear-gradient(0deg,#102d46ed,#102d4688 85%,#102d4644)}.game-v2 .opening-pig{position:relative;width:clamp(125px,35vw,205px);left:50%;top:18%;opacity:.9}.game-v2 .opening-brand{margin-bottom:10px}.game-v2 .opening-content h1{font-size:clamp(43px,12vw,67px);letter-spacing:-2px;margin:0 0 15px}.game-v2 .opening-chapter{justify-content:center}.game-v2 .opening-actions,.game-v2 .opening-settings{margin-left:auto;margin-right:auto}.game-v2 .opening-content>p{font-size:14px;margin:10px 0 16px}}
+@media(prefers-reduced-motion:reduce){.game-v2 .opening-pig{animation:none}}
