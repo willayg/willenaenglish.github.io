@@ -160,3 +160,18 @@
 .game-v2 .opening-shade{background:radial-gradient(ellipse at 50% 40%,#102d46a8 0%,#102d46b5 55%,#102d46dc 100%)}
 
 .game-v2 .recording-state{font-size:11px;color:#a4bac4;white-space:nowrap;font-weight:650}.game-v2 .recording-state[data-recording="true"]{color:#b4e6cb}.game-v2 .recording-state:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#8196a4;margin-right:6px}.game-v2 .recording-state[data-recording="true"]:before{background:#91d6b2}.game-v2 #menuRecordStatus{margin:15px 0 0;font-size:12px}.game-v2 .opening-settings #menuCloud{width:100%;margin:5px 0}.game-v2 #menuCloudStatus:empty{display:none}@media(max-width:760px){.game-v2 .journey{flex-wrap:wrap}.game-v2 #recordingStatus{margin-left:auto;font-size:10px}}
+
+/* V2 depth: flatten only positioning containers, not artwork or sprites. */
+.game-v2 #props,.game-v2 #cast,.game-v2 #fx{display:contents;z-index:auto!important}
+.game-v2 #fx .bed-cover{z-index:245!important}
+.game-v2 #cast .received-gift{z-index:240}
+.game-v2 .stage>.finale-effects{z-index:260}
+.game-v2 .stage>#completion{z-index:290}
+.game-v2 #toast{z-index:280;top:4%;bottom:auto;display:flex;align-items:center;justify-content:flex-start;gap:10px;min-width:0;max-width:90%;width:max-content;padding:7px 14px 7px 8px;border-radius:14px;border:2px solid #c9a66f;background:#112b40;color:#fff1db;box-shadow:0 4px 17px #07182688,inset 0 0 0 3px #b9986220;text-align:left}
+.game-v2 #toast .discovery-medal{display:block;flex:none;width:clamp(38px,8vw,65px);line-height:0}
+.game-v2 #toast .discovery-medal svg{width:100%;height:auto}
+.game-v2 #toast small{display:block;color:#e7c58f;font-size:clamp(8px,1.4vw,11px);letter-spacing:.1em;line-height:1.3}
+.game-v2 #toast strong{display:block;color:#fff1db;font-size:clamp(13px,2.5vw,22px);margin-top:4px;line-height:1.15}
+.game-v2 #toast.discovery-pop{animation:v2MedalIn 2.6s ease both}
+@keyframes v2MedalIn{0%{opacity:0;transform:translate(-50%,-12px) scale(.94)}12%,85%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-8px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){.game-v2 #toast.discovery-pop{animation:none}}

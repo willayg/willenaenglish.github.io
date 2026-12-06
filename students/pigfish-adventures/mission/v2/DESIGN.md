@@ -98,3 +98,8 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - Which achievements are visible in advance and which are secret.
 - How to distinguish a request, a statement, negation and a story question.
 - Whether returning to the menu starts a fresh run or continues by default.
+
+### Implementation log — first increment
+- V2 depth ordering and shared NPC approach spacing implemented; original game preserved.
+- Compact high-contrast royal achievement splash with themed SVG medals and queued notifications implemented. Medals use themed pictograms, palette and engraving variants; individually hand-drawn unique artwork is still a polish task.
+- Browser visual verification remains required.
