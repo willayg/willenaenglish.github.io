@@ -1,0 +1,81 @@
+/* Version 2 presentation layer only; the story and speech engine are shared. */
+.game-v2{background:#101f31;color:#eef4ed;font:15px/1.4 system-ui,sans-serif;min-height:100dvh}
+.game-v2 .game-shell{max-width:1520px;padding:clamp(12px,2vw,26px);margin:0 auto}
+.game-v2 .game-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.game-v2 .game-brand{display:flex;gap:10px;align-items:center;min-width:0}
+.game-v2 .brand-mark{width:45px;height:45px;border:1px solid #4c657c;border-radius:13px;background:#253b52;flex:none;display:grid;place-items:center}
+.game-v2 .brand-mark svg{width:36px;height:36px}
+.game-v2 h1{font-size:clamp(19px,2.5vw,30px);line-height:1.1;letter-spacing:-.6px;font-weight:750;color:#f8ecdd;margin:2px 0 0}
+.game-v2 .game-brand small{font-size:9px;letter-spacing:1.5px;color:#9cbdc8;font-weight:750}
+.game-v2 .header-actions{display:flex;gap:9px;align-items:center}
+.game-v2 .backlink,.game-v2 a{color:#a5d6cc;font-size:12px;text-decoration:none}
+.game-v2 button{border-radius:9px;border:1px solid #4a6479;background:#2b4358;color:#eaf1ea;cursor:pointer;font-size:13px;padding:9px 12px}
+.game-v2 .journey{display:flex;align-items:center;gap:18px;margin:0 0 12px;padding:10px 13px;border:1px solid #354d64;border-radius:12px;background:#1b3045}
+.game-v2 .chapter{min-width:155px;display:flex;flex-direction:column;gap:1px}
+.game-v2 .chapter small{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#a9c1cf;font-weight:700}
+.game-v2 .chapter strong{font-size:14px;color:#f9f0dc}
+.game-v2 #progress{margin:0;flex:1;display:flex;gap:5px;max-width:420px}
+.game-v2 #progress span{height:5px;background:#476078}
+.game-v2 #progress span.done{background:#8ccbb6}
+.game-v2 #progress span.current{background:#f2cf8d}
+.game-v2 .turn-pill{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:12px;white-space:nowrap;color:#d6e2e4;background:#2c455b;padding:7px 11px;border-radius:20px;font-weight:700}
+.game-v2 .turn-pill:before{content:'';display:block;width:8px;height:8px;border-radius:50%;background:#9eafbd}
+.game-v2 .turn-pill[data-turn="listen"]{background:#264b46;color:#c7f3dd}
+.game-v2 .turn-pill[data-turn="listen"]:before{background:#91e1b9;box-shadow:0 0 0 3px #91e1b91f}
+.game-v2 .turn-pill[data-turn="story"]:before,.game-v2 .turn-pill[data-turn="action"]:before{background:#f0cb86}
+.game-v2 .turn-pill[data-turn="connect"]:before{background:#f0cb86;animation:pulse 1s infinite}
+.game-v2 .turn-pill[data-turn="error"]:before{background:#ec8a8d}
+.game-v2 .game-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,330px);gap:16px;align-items:start}
+.game-v2 .world-column,.game-v2 .play-column{min-width:0}
+.game-v2 .stage{width:100%;aspect-ratio:16/9;isolation:isolate;box-shadow:0 8px 28px #07132255;border:2px solid #66889b;border-radius:15px;background:#286479}
+.game-v2 .stage[data-turn="listen"]{border-color:#9fe7bf;box-shadow:0 0 0 2px #9fe7bf38,0 8px 28px #07132255}
+.game-v2 .stage #location{display:none}
+.game-v2 .bedroom-illustrated-source{display:none!important}
+.game-v2 .bedroom-illustrated-art{display:block;width:100%;height:100%;image-rendering:auto;pointer-events:none}
+.game-v2 .world-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 2px;color:#a7becb;font-size:12px}
+.game-v2 .world-footer strong{color:#f2ce8c}
+.game-v2 .play-column{display:flex;flex-direction:column;gap:10px}
+.game-v2 .narration,.game-v2 .speech-panel,.game-v2 .inventory-panel,.game-v2 .typing-panel{margin:0;border:1px solid #3b5369;border-radius:12px;background:#1d3248;box-shadow:none;padding:13px}
+.game-v2 .narration{align-items:flex-start}
+.game-v2 .narration small,.game-v2 .speech-transcript small{font-size:10px;letter-spacing:1.3px;color:#a9c1d0;font-weight:750}
+.game-v2 .narration p{font-size:clamp(17px,1.55vw,23px);line-height:1.35;font-weight:650;color:#fff3df;margin:6px 0 0}
+.game-v2 #replay{width:35px;height:35px;flex:none;padding:0;color:#c7e4d9;background:#2d475b}
+.game-v2 .speech-panel{display:grid;gap:10px}
+.game-v2 .speech-heading{display:flex;align-items:center;gap:7px}
+.game-v2 #turnLabel{font-size:15px;font-weight:750;flex:1;color:#dfece6}
+.game-v2 #hint{margin-left:auto;color:#e9cc8f;font-size:12px;padding:6px 10px;background:transparent;border-color:#526377}
+.game-v2 .speech-panel[data-turn="listen"]{border-color:#76be9f;background:#1f3c43}
+.game-v2 .speech-panel[data-turn="listen"] #turnLabel{color:#a8e9c9}
+.game-v2 .speech-transcript{background:#132638;border:1px solid #374d62;border-radius:9px;padding:9px 11px;min-height:74px}
+.game-v2 #heard{min-height:28px;font-size:19px;line-height:1.35;margin:4px 0 0;text-align:left;color:#f8f0e1;font-weight:600}
+.game-v2 #heard.empty{font-size:14px;font-weight:450;color:#92adbb}
+.game-v2 .voice-actions{display:flex;gap:8px;align-items:stretch}
+.game-v2 #voiceStart,.game-v2 #voicePause{flex:1;min-height:46px;font-size:15px;font-weight:750}
+.game-v2 #voiceStart{background:#9ad9bc;color:#163e3c;border-color:#a9e7ca}
+.game-v2 #voicePause{background:#2d4d56;color:#c6e9d9;border:1px solid #577c83}
+.game-v2 #typeToggle{min-width:64px}
+.game-v2 #voiceNotice{margin:0;color:#e6be9d;font-size:12px}
+.game-v2 #voiceNotice:empty{display:none}
+.game-v2 .typing-panel summary{color:#dceae2;font-size:13px;cursor:pointer}
+.game-v2 .typing-panel:not([open]){display:none}
+.game-v2 .typing-panel form{margin:0}
+.game-v2 .typing-panel[open] summary{margin-bottom:9px}
+.game-v2 .typing-panel input{min-width:0;background:#112638;color:white}
+.game-v2 .inventory-head{display:flex;align-items:center;justify-content:space-between;color:#e8e3d6;font-size:14px}
+.game-v2 #inventoryCount{background:#304a60;color:#c4d9db;font-size:11px;padding:2px 7px;border-radius:12px}
+.game-v2 #bag{color:#96b1c0;padding:8px 0 0;min-height:24px;font-size:13px;gap:5px}
+.game-v2 #bag .item{border:1px solid #47647a;background:#263e54;color:#e8e3d6;border-radius:7px}
+.game-v2 #bag .item svg,.game-v2 #bag .bedroom-illustrated-art{width:26px;height:26px}
+.game-v2 .developer-panel{margin-top:15px;background:#192d40;border:1px solid #344c60;border-radius:10px;padding:10px 12px;color:#b4cbd5;font-size:12px}
+.game-v2 .developer-panel>summary{cursor:pointer;font-weight:650}
+.game-v2 .developer-panel>summary span{float:right;font-size:11px;font-weight:400}
+.game-v2 #testNav{flex-wrap:wrap;justify-content:flex-start;background:transparent;border:0;padding:9px 0 0;margin:0}
+.game-v2 #testNav .color-toggle{display:flex;align-items:center;gap:6px;margin-left:auto;white-space:nowrap}
+.game-v2 .color-toggle input{flex:none;accent-color:#9ad9bc}
+.game-v2 .dev-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.game-v2 .dev-note,.game-v2 footer{font-size:11px;color:#91aab9;margin:8px 0 0}
+.game-v2 #recoveryPanel{background:#152739;border:1px solid #344c60;margin-top:10px}
+.game-v2 .completion-card{color:#304d59}
+.game-v2 .completion-card h2{color:#304d59}
+@media(max-width:1000px){.game-v2 .game-layout{grid-template-columns:minmax(0,1fr) minmax(255px,280px);gap:10px}.game-v2 .narration,.game-v2 .speech-panel,.game-v2 .inventory-panel{padding:10px}.game-v2 .narration p{font-size:17px}}
+@media(max-width:760px){.game-v2 .game-layout{grid-template-columns:1fr;gap:8px}.game-v2 .play-column{gap:8px}.game-v2 .world-footer{padding:5px 1px}.game-v2 .game-header{margin-bottom:10px}.game-v2 .brand-mark{width:37px;height:37px}.game-v2 .brand-mark svg{width:30px;height:30px}.game-v2 .journey{gap:10px;padding:8px 9px;margin-bottom:8px}.game-v2 .chapter{min-width:112px}.game-v2 .chapter strong{font-size:12px}.game-v2 .turn-pill{font-size:10px;padding:5px 7px}.game-v2 .backlink{font-size:11px}.game-v2 .game-brand small{font-size:8px;letter-spacing:.8px}.game-v2 .narration p{font-size:17px}.game-v2 .speech-transcript{min-height:55px}.game-v2 .header-actions button{font-size:11px;padding:7px}.game-v2 .speech-panel{gap:7px}.game-v2 #heard{min-height:20px;font-size:16px}.game-v2 #voiceStart,.game-v2 #voicePause{min-height:42px}.game-v2 .stage{border-radius:12px}}

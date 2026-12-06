@@ -1,5 +1,5 @@
 import {installFloorLighting} from './assets/floor-caustics.js?v=light1';
-import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=cast11';
+import {installIllustratedBedroom} from './assets/illustrated-bedroom.js?v=game2';
 import {installRetroBedroom} from './assets/retro-bedroom.js?v=20261206-bedroom1';
 import {installPixelSkin} from './assets/pixel-skin.js?v=20261206-pixel1';
 import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared/voice-games/narrative-guide.js?v=20261206-release1';
@@ -23,7 +23,8 @@ import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=202
 import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-release1';
 import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
-let storage;try{storage=localStorage;}catch{storage={getItem:()=>null,setItem:()=>{}};}
+const gameV2=document.body.dataset.gameVersion==='2';
+let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
 // Read-only recovery: capture saved data before the recorder can append a new session.
 const recoveryKeys=['pigfish-playtest-transcript-v1','pigfish-mission-01-cloud-outbox-v1','pigfish-mission-01'];
@@ -40,23 +41,24 @@ function recoverySnapshot(){
  return {format:'pigfish-playtest-recovery-v1',exportedAt:new Date().toISOString(),entries,pending,progress:old[recoveryKeys[2]],currentEntries:Array.isArray(current[recoveryKeys[0]])?current[recoveryKeys[0]]:[],currentPending:Array.isArray(current[recoveryKeys[1]])?current[recoveryKeys[1]]:[]};
 }
 
-const illustratedMode=new URLSearchParams(location.search).get('art')==='illustrated';
+const illustratedMode=gameV2||new URLSearchParams(location.search).get('art')==='illustrated';
 let castSprites=null;
-const bedroomMode=new URLSearchParams(location.search).get('art')==='bedroom';
+const bedroomMode=!gameV2&&new URLSearchParams(location.search).get('art')==='bedroom';
 const testMode=illustratedMode||bedroomMode||new URLSearchParams(location.search).get('test')==='1';
-const pixelMode=new URLSearchParams(location.search).get('art')==='pixel';
-const progressStorage=testMode?{getItem:()=>null,setItem:()=>{}}:storage;
+const pixelMode=!gameV2&&new URLSearchParams(location.search).get('art')==='pixel';
+const progressStorage=testMode&&!gameV2?{getItem:()=>null,setItem:()=>{}}:storage;
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
-const cloud=createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,art:illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+const cloud=gameV2?{active:false,start:()=>false,add:()=>{},stop:()=>{},flush:async()=>{}}:createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
+const transcript=createPlaytest({storage,gameId:gameV2?'pigfish-mission-01-v2':'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
 function visible(o){return (!o.when||check(s,o.when))&&(!o.unless||!check(s,o.unless))&&!s.inventory.includes(o.id)&&s.eaten!==o.id&&!s.delivered.includes(o.id);}
 function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];contextMemory.sync(stage.id);guideSync();if(shownStage!==s.stage){$('scene').innerHTML=scenery[stage.id];$('fx').replaceChildren();shownStage=s.stage;$('stage').dataset.scene=stage.id;} $('location').textContent=stage.name;$('stage').dataset.pirateFriend=String(!!s.flags[2]?.friend);
- if(illustratedMode)$('retroNotice').textContent='Illustrated character sprites · playtest';
+ if(illustratedMode)$('retroNotice').textContent=gameV2?'Version 2 · shared mission engine · local playtest':'Illustrated character sprites · playtest';
+ if(gameV2){$('chapterCount').textContent='Scene '+(s.stage+1)+' of '+mission.stages.length;$('chapterTitle').textContent=stage.name;$('inventoryCount').textContent=String(s.inventory.length);$('secretCount').textContent=String(s.secrets.length);$('bag').setAttribute('aria-label','Inventory: '+s.inventory.length+' items');}
  if(bedroomMode)$('retroNotice').textContent=stage.id==='home'?'Native pixel bedroom · playtest':'Native pixel bedroom only · this scene uses vector art';
  if(testMode){$('testPrev').disabled=s.stage===0;$('testNext').disabled=s.stage===mission.stages.length-1;$('testLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});}
  $('progress').replaceChildren(...mission.stages.map((_,i)=>{const n=document.createElement('span');n.className=s.complete||i<s.stage?'done':i===s.stage?'current':'';return n;}));
@@ -189,7 +191,7 @@ function voiceTurn(v){
  voiceState=v;
  const canSpeak=!!(v.enabled&&v.active&&!v.speaking&&!v.busy&&!v.starting&&!v.error);
  const mode=v.speaking?'story':v.busy?'action':canSpeak?'listen':v.error?'error':v.enabled?'connect':'off';
- $('stage').dataset.turn=mode;$('speechPanel').dataset.turn=mode;
+ $('stage').dataset.turn=mode;$('speechPanel').dataset.turn=mode;if(gameV2){$('v2Turn').dataset.turn=mode;$('v2Turn').textContent=canSpeak?'Your turn':mode==='story'?'Story':mode==='action'?'Action':mode==='connect'?'Connecting':mode==='error'?'Voice unavailable':'Ready';}
  $('turnLabel').textContent=v.speaking?'Listen to the story':v.busy?'Pigfish is doing it…':canSpeak?(v.detecting?'Keep talking…':'Your turn — speak!'):v.error?'Voice unavailable':!v.supported?'Type below to play':v.enabled?'Getting ready…':'Ready to talk?';
  $('voiceStart').hidden=!!v.enabled||!v.supported;$('voiceStart').disabled=!!(v.speaking||v.busy);$('voiceStart').textContent=v.error?'Try voice again':voiceStarted?'Resume voice':'Start adventure';
  $('voicePause').hidden=!v.enabled;$('voiceNotice').textContent=v.error||(!v.supported?'Voice is not supported in this browser. Use typing below.':'');
@@ -344,7 +346,7 @@ async function play(raw,meta=null){
  if(await doTrick(cmd,g))return;
  if(cmd==='hello'||cmd==='bye'){await say(cmd==='hello'?'Hello there!':'Goodbye!');return;}outcome='ignored';
  }catch(e){outcome='error';transcript.add('execution-error',{action,message:String(e?.message||e)});throw e;}finally{if(g===generation){transcript.add('action-result',{actionId:event,action,outcome});busy=false;save(s,progressStorage);voice.setBusy(false);}}}
-const voice=createVoice({onText:play,interpret,onInterim:text=>showSpeech(text||lastHeard,!!text),onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:voiceTurn});
+const voice=createVoice({onText:play,interpret,onInterim:text=>showSpeech(text||lastHeard,!!text),onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:gameV2?new URL('./assets/audio/',import.meta.url).href:'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:voiceTurn});
 $('voiceStart').onclick=()=>{enableAudio();const first=!voiceStarted;voiceStarted=true;transcript.add('mic-tap',{enabled:!!voiceState?.enabled,control:'start-adventure'});if(first&&!s.complete){voice.setBusy(true);voice.listen();Promise.resolve(say(line,speaker,true)).finally(()=>voice.setBusy(false));}else voice.listen();};
 $('voicePause').onclick=()=>{transcript.add('mic-stop');voice.stop();};
 $('replay').onclick=()=>{if(!busy)say(line,speaker,true);};$('hint').onclick=()=>{if(!busy)giveGuidance(true);};$('form').onsubmit=e=>{e.preventDefault();enableAudio();const v=$('typed').value.trim();if(v&&!busy){$('typed').value='';play(v);}};
@@ -378,17 +380,18 @@ if(testMode){
 }
 
 $('reset').onclick=()=>{if(!confirm('Start the mission again?'))return;transcript.add('mission-restart');lastSpoken.clear();lastBlockedAt=0;lastAssistAt=0;pendingOffer=null;contextMemory.clear();guide.clear();generation++;stopMove();voice.setBusy(true);voice.cancel();busy=false;lastHeard='';showSpeech('');s=fresh(mission);selected=null;shownStage=-1;completionDismissed=false;finaleRunning=false;$('stage').classList.remove('celebrating');$('stage').querySelectorAll('.finale-effects,.discovery-spark').forEach(e=>e.remove());$('toast').hidden=true;clearTimeout(toastTimer);$('pig').className='pig';setCostume(null);position(25,58);render();const resetGeneration=generation;Promise.resolve(say(mission.stages[0].intro)).finally(()=>{if(resetGeneration===generation)voice.setBusy(false);});};
-$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(!pixelMode)installFloorLighting($('stage'));if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom().catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
+$('explore').onclick=()=>{completionDismissed=true;$('completion').hidden=true;};$('replayFinale').onclick=async()=>{if(busy||!s.complete)return;enableAudio();const g=generation;busy=true;voice.setBusy(true);try{await runFinale(g);}finally{if(g===generation){busy=false;voice.setBusy(false);}}};render();if(!pixelMode)installFloorLighting($('stage'));if(illustratedMode){castSprites=installCastSprites($('stage'));installIllustratedBedroom({allScenes:gameV2}).catch(error=>{console.error('Illustrated bedroom unavailable',error);$('retroNotice').textContent='Illustrated artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;});}else if(bedroomMode){try{installRetroBedroom();}catch(error){console.error('Native bedroom renderer unavailable',error);$('retroNotice').textContent='Pixel artwork unavailable. Using vector art instead.';$('retroNotice').hidden=false;}}else if(pixelMode)installPixelSkin();voice.state();line=s.complete?'You completed the mission!':mission.stages[s.stage].intro;$('line').textContent=line;
 
 // Switch visual modes using the same mission URL and preserve test-mode isolation.
 const artLink=$('artMode');artLink.textContent=pixelMode||bedroomMode||illustratedMode?'Vector art':'16-bit art';const artQuery=new URLSearchParams(location.search);if(pixelMode||bedroomMode||illustratedMode)artQuery.delete('art');else artQuery.set('art','pixel');artQuery.set('v','20261206-pixel1');if(bedroomMode||illustratedMode)artQuery.set('test','1');artLink.href=location.pathname+'?'+artQuery.toString();
-if(bedroomMode||illustratedMode){$('retroNotice').hidden=false;}
+if(bedroomMode||illustratedMode){$('retroNotice').hidden=gameV2;}
+if(gameV2){$('artMode').hidden=true;const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{transcript.toggle();$('localLog').textContent=transcript.enabled?'Stop local logging':'Start local logging';$('localLog').setAttribute('aria-pressed',String(transcript.enabled));};}
 // The invitation authorizes this device once, not ordinary visitors.
 const consentKey='pigfish-playtest-authorization-v1';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);
 let testCode='';
 try{const saved=JSON.parse(storage.getItem(consentKey)||'null');if(saved?.accepted===true&&validCode(saved.code))testCode=saved.code;}catch{}
-const invite=new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
+const invite=gameV2?'':new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
 if(validCode(invite)){
  if(invite!==testCode){
   if(confirm('Enable automatic playtesting on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can end playtesting in the footer.')){
@@ -397,7 +400,7 @@ if(validCode(invite)){
  }
  history.replaceState(null,'',location.pathname+location.search);
 }
-if(validCode(testCode)&&cloud.start(testCode)){
+if(!gameV2&&validCode(testCode)&&cloud.start(testCode)){
  transcript.toggle();$('playtestPrivacy').hidden=false;
 }
 $('endPlaytest').onclick=()=>{

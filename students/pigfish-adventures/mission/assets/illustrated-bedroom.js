@@ -31,7 +31,7 @@ async function loadPainting(){
  const img=new Image();img.src=painting;await img.decode();return separatePainting(img);
 }
 
-export async function installIllustratedBedroom(){
+export async function installIllustratedBedroom({allScenes=false}={}){
  const stage=document.getElementById('stage'),pig=document.getElementById('pig');
  if(!stage||!pig)return;
  const roomMode=new URLSearchParams(location.search).get('room');
@@ -55,8 +55,8 @@ export async function installIllustratedBedroom(){
  }
  function scan(){
   scheduled=false;const home=stage.dataset.scene==='home';
-  if(!home){if(active){reset();active=false;document.body.classList.remove('bedroom-smooth','bedroom-painted','bedroom-cove');}return;}
-  if(!active){active=true;document.body.classList.add('bedroom-smooth');if(painted)document.body.classList.add('bedroom-painted');if(cove)document.body.classList.add('bedroom-cove');lastPigFrame=-1;lastCrabFrame=-1;}
+  if(!home){document.body.classList.remove('bedroom-smooth','bedroom-painted','bedroom-cove');if(!allScenes){if(active){reset();active=false;}return;}for(const slot of [...slots.values()])if(slot.id!=='pig'||!slot.svg.isConnected)remove(slot);active=true;if(mount(document.querySelector('#art > svg'),'pig',400,400))lastPigFrame=-1;return;}
+  if(!active){active=true;lastPigFrame=-1;lastCrabFrame=-1;}document.body.classList.add('bedroom-smooth');if(painted)document.body.classList.add('bedroom-painted');if(cove)document.body.classList.add('bedroom-cove');
   for(const slot of [...slots.values()])if(!slot.svg.isConnected)remove(slot);
   const q=s=>document.querySelector(s);
   mount(q('#scene > svg'),'room',1600,900);
@@ -94,7 +94,7 @@ export async function installIllustratedBedroom(){
   const mood=selectPigAnimation(pig.classList,t<moveUntil);
   if(mood!==lastMood){lastMood=mood;moodStart=t;lastPigFrame=-1;}
   const {sheet,frames}=getPigSheet(mood),interval=1000/animationFPS;
-  const index=Math.floor((t-moodStart)/interval)%frames.length;
+  const index=reducedMotion&&allScenes?0:Math.floor((t-moodStart)/interval)%frames.length;
   for(const slot of slots.values()){
    if(!slot.canvas.isConnected)continue;
    if(slot.id==='pig'&&index!==lastPigFrame){
