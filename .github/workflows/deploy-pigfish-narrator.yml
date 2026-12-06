@@ -14,7 +14,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,18 +41,17 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo 'Cloudflare deployment credentials missing'; exit 1; }
           npx wrangler deploy --keep-vars
-      - name: Configure existing ElevenLabs key if available in GitHub secrets
+      - name: Provision private bridge credential on existing audio Worker
         working-directory: cloudflare-workers/get-audio-urls
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          ELEVENLABS_KEY: ${{ secrets.ELEVEN_LABS_API_KEY || secrets.ELEVENLABS_API_KEY }}
         run: |
-          if [ -n "$ELEVENLABS_KEY" ]; then
-            printf '%s' "$ELEVENLABS_KEY" | npx wrangler secret put ELEVEN_LABS_API_KEY
-          else
-            echo 'No ElevenLabs GitHub secret available; existing Worker secrets retained.'
-          fi
+          set -eu
+          token=$(openssl rand -hex 32)
+          echo "::add-mask::$token"
+          printf '%s' "$token" | npx wrangler secret put PIGFISH_BRIDGE_TOKEN
+          echo "PIGFISH_BRIDGE_TOKEN=$token" >> "$GITHUB_ENV"
       - name: Verify deployed route and staff write protection
         run: |
           base=https://get-audio-urls.willena.workers.dev
@@ -65,3 +64,16 @@ jobs:
           code=$(curl -sS --max-time 25 -o /tmp/ft-auth.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"inventory","files":[]}' "$base/free-talking-store")
           test "$code" = 401
           jq -e '.code == "STUDENT_AUTH_REQUIRED"' /tmp/ft-auth.json
+      - name: Wait for Pages bridge deployment and generate verified first clip
+        run: |
+          set -eu
+          for attempt in $(seq 1 24); do
+            code=$(curl -sS --max-time 15 -o /tmp/bridge.json -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{}' https://students.willenaenglish.com/api/pigfish-narrator-synthesis || true)
+            if [ "$code" = 401 ] && jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json >/dev/null 2>&1; then break; fi
+            sleep 5
+          done
+          test "$code" = 401
+          jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json
+          node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1
+      - name: Populate remaining authored narrator MP3s
+        run: node scripts/prepare-pigfish-narrator-r2.mjs --apply
