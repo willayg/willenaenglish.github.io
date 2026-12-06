@@ -423,6 +423,7 @@ if(gameV2){$('artMode').hidden=true;
 // identity, but can reuse the existing private invitation on this device.
 const consentKey='pigfish-playtest-authorization-v1';
 const localRecordKey='pigfish-local-recording-v2';
+const cloudOffKey='pigfish-cloud-recording-disabled-v2';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);
 let testCode='';
 function readConsent(store){try{const saved=JSON.parse(store.getItem(consentKey)||'null');return saved?.accepted===true&&validCode(saved.code)?saved.code:'';}catch{return '';}}
@@ -431,9 +432,14 @@ const invite=new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
 function authorize(code){
  if(!validCode(code))return false;
  if(!confirm('Enable automatic playtest recording on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can stop recording at any time.'))return false;
- testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));}catch{}return true;
+ testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));if(gameV2)storage.removeItem(cloudOffKey);}catch{}return true;
 }
 testCode=readConsent(storage);
+if(gameV2){try{const saved=JSON.parse(storage.getItem(consentKey)||'null');if(saved?.source==='original'&&readConsent(localStorage)!==testCode){storage.removeItem(consentKey);testCode='';}}catch{testCode='';}}
+// The original playtest authorization covers this game's text/event diagnostics.
+// Both versions share the same origin, retention policy and private endpoint.
+// Honor an explicit V2 stop preference; never silently re-enable after opt-out.
+if(gameV2&&!testCode){try{if(storage.getItem(cloudOffKey)!=='yes'){const prior=readConsent(localStorage);if(validCode(prior)){testCode=prior;storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode,source:'original'}));}}}catch{}}
 if(validCode(invite)){
  if(invite!==testCode)authorize(invite);
  history.replaceState(null,'',location.pathname+location.search);
@@ -441,7 +447,7 @@ if(validCode(invite)){
 function stopV2Cloud(){
  if(transcript.enabled)transcript.toggle();
  cloud.stop();void cloud.flush();testCode='';
- try{storage.removeItem(consentKey);}catch{}
+ try{storage.removeItem(consentKey);if(gameV2)storage.setItem(cloudOffKey,'yes');}catch{}
  persistLocalRecording();$('playtestPrivacy').hidden=true;updateLoggingUI();
 }
 if(gameV2){

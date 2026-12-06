@@ -13,7 +13,7 @@ Status: Working design, not a specification to implement all at once.
 - Separate V2 entry point; original game and progress are preserved.
 - Opening menu: Start adventure, Continue when progress exists, play without microphone.
 - Narrator/action state uses the original washed-out world; listening restores full colour. The playtest full-colour override is optional.
-- Text diagnostics remain explicitly opt-in. Local recording (latest 700 events) and authorized cloud recording are available; consent/preferences persist on the device. V2 uploads use a separate game ID, an existing private invitation, and a retry queue. No raw audio.
+- Text diagnostics remain explicitly opt-in. Local recording (latest 700 events) and authorized cloud recording are available; consent/preferences persist on the device. Existing original-game authorization is inherited automatically unless V2 recording was explicitly stopped. V2 uploads use a separate game ID, an existing private invitation, and a retry queue. No raw audio.
 - Current engine, scene rules, voice recognition, contextual interpreter and secret discoveries are shared.
 
 ## Proposed command model
