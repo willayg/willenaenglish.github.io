@@ -25,7 +25,7 @@ jobs:
         run: |
           set -eu
           for attempt in $(seq 1 48); do
-            ready=$(curl -fsS --max-time 12 https://students.willenaenglish.com/api/free-talking-audio | jq -r '.elevenlabs_configured and (.pigfish_narrator_bridge == 3) and (.pigfish_provider_diagnostics == 1)' || true)
+            ready=$(curl -fsS --max-time 12 https://students.willenaenglish.com/api/free-talking-audio | jq -r '.elevenlabs_configured and (.pigfish_narrator_bridge == 3) and ((.pigfish_provider_diagnostics // 0) >= 1)' || true)
             if [ "$ready" = true ]; then exit 0; fi
             sleep 5
           done
