@@ -130,3 +130,9 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 
 ### Game-over controls correction
 - Game-over overlay moved outside the non-interactive scene art layers. Retry and restart invoke their own reset paths, clear action/animation locks, preserve or reset mission progress respectively, and resume voice only if it was active before capture. No second confirmation on the explicit game-over restart button. Cloud authorization and transcript queues remain untouched.
+
+### Achievement book and first grammar medals
+- Persistent per-device collection, separate from current mission progress; old saved secrets imported and story restarts keep collected medals. No changes to cloud recording.
+- Opening menu, game menu and completion screen link to the collection. Story/language medals have visible hints; undiscovered optional interactions remain secret. Duplicate awards do not repeat the splash.
+- Bedroom door accepts three independent grammatical constructions (polite requests including `Couldn’t you open the door?`, want + to, third person singular). Repeat a successful door request in the bedroom to collect another medal without replaying the animation. Basic `Open door` still progresses, and sleeping prerequisite remains. Exact recognized wording is checked, not a generic grammar grader.
+- Five story milestones award medals on successful engine actions. Test jumps do not automatically grant them. Collection is local, not a cross-device account service.

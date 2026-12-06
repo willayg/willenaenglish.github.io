@@ -223,3 +223,23 @@
 .game-v2 .scene-wrap>#royalGameOver{position:absolute;inset:0;z-index:10;display:grid;place-items:center;pointer-events:auto;background:#11263bf2;border-radius:inherit;padding:10px}
 .game-v2 #royalGameOver[hidden]{display:none!important}
 .game-v2 #royalGameOver button{pointer-events:auto;touch-action:manipulation;cursor:pointer}
+
+.game-v2 #menuAchievementBook{gap:12px}.game-v2 #menuAchievementCount{font-size:11px;color:#e8cf9f}
+.game-v2 .achievement-book{width:min(760px,94vw);max-height:88dvh;overflow:auto;background:#162e43;color:#f5e8d2;border:2px solid #c9a66f;border-radius:18px;padding:16px;box-shadow:0 12px 40px #081524a0}
+.game-v2 .achievement-book::backdrop{background:#0a1d30d9}
+.game-v2 .achievement-book>header{position:sticky;top:-16px;z-index:1;background:#162e43;padding:8px 0 12px;border-bottom:1px solid #6a6558;align-items:start}
+.game-v2 .achievement-book header small{color:#e3be83;font-weight:800;letter-spacing:.12em;font-size:10px}
+.game-v2 .achievement-book h2{margin:4px 0;font-size:24px}
+.game-v2 .achievement-book header p{margin:0;color:#b8d6d8;font-size:13px}
+.game-v2 #achievementClose{font-size:23px;line-height:1;padding:6px 11px}
+.game-v2 .achievement-book h3{font-size:15px;color:#e9cd97;margin:16px 0 8px}
+.game-v2 .achievement-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.game-v2 .achievement-cell{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#203a50;border:1px solid #425d70;padding:9px 6px;border-radius:10px;min-width:0}
+.game-v2 .achievement-cell[data-earned="true"]{border-color:#c6a16a;background:#254456}
+.game-v2 .achievement-cell[data-earned="false"] .achievement-emblem{opacity:.45;filter:saturate(.3)}
+.game-v2 .achievement-emblem{width:64px;height:64px;display:block}
+.game-v2 .achievement-emblem svg{width:100%;height:100%;display:block}
+.game-v2 .achievement-cell strong{font-size:12px;line-height:1.2}
+.game-v2 .achievement-cell small{font-size:10px;color:#b4cbd1;line-height:1.3}
+.game-v2 #completionAchievementCount{display:block;font-size:12px}
+@media(max-width:480px){.game-v2 .achievement-book{padding:11px}.game-v2 .achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.game-v2 .achievement-emblem{width:48px;height:48px}.game-v2 .achievement-cell{padding:7px 3px}.game-v2 .achievement-cell strong{font-size:11px}}
