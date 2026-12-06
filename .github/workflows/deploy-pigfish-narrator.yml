@@ -75,5 +75,5 @@ jobs:
           test "$code" = 401
           jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json
           node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1
-      - name: Populate remaining authored narrator MP3s
+      - name: Populate remaining 105 authored narrator MP3s
         run: node scripts/prepare-pigfish-narrator-r2.mjs --apply
