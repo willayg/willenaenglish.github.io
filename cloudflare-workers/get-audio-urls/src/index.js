@@ -558,23 +558,15 @@ async function ftStorage(request,env){
 
 // Pigfish authored narration shares the existing AUDIO_BUCKET; no new R2 credentials.
 const pigfishLines=new Set(NARRATOR_LINES);
-const pigfishInFlight=new Map();
 const pigfishJson=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 async function pigfishObjectKey(line){
   const src=JSON.stringify({version:1,voice:NARRATOR_VOICE,model:NARRATOR_MODEL,settings:NARRATOR_SETTINGS,format:'mp3_44100_128',line});
   const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(src));
   return 'pigfish/voices/narrator/v1/'+Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')+'.mp3';
 }
-async function pigfishGenerate(env,line,key){
+async function pigfishSave(env,key,bytes){
   const previous=await env.AUDIO_BUCKET.head(key);
   if(previous)return {stored:true,existing:true,key};
-  const secret=env.PIGFISH_BRIDGE_TOKEN;
-  if(!secret)throw Error('PIGFISH_BRIDGE_NOT_CONFIGURED');
-  const r=await fetch('https://students.willenaenglish.com/api/pigfish-narrator-synthesis',{
-    method:'POST',headers:{Authorization:'Bearer '+secret,'Content-Type':'application/json'},body:JSON.stringify({line}),signal:AbortSignal.timeout(50000)
-  });
-  if(!r.ok){const result=await r.json().catch(()=>null);throw Error('PAGES_SYNTHESIS_'+r.status+'_'+String(result?.code||'UNKNOWN'));}
-  const bytes=new Uint8Array(await r.arrayBuffer());
   const mp3=(bytes[0]===73&&bytes[1]===68&&bytes[2]===51)||(bytes[0]===255&&(bytes[1]&224)===224);
   if(bytes.length<500||bytes.length>1250000||!mp3)throw Error('INVALID_MP3');
   const put=await env.AUDIO_BUCKET.put(key,bytes,{onlyIf:{etagDoesNotMatch:'*'},httpMetadata:{contentType:'audio/mpeg',cacheControl:'public, max-age=31536000, immutable'},customMetadata:{voice:NARRATOR_VOICE,model:NARRATOR_MODEL}});
@@ -605,20 +597,20 @@ async function pigfishNarrator(request,env){
       let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];bridge=diff===0;
     }
     if(!bridge&&!await ftAuth(request,true))return pigfishJson(401,{success:false,code:'STAFF_AUTH_REQUIRED'});
-    if(Number(request.headers.get('content-length')||0)>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+    const max=bridge?1800000:4096;
+    if(Number(request.headers.get('content-length')||0)>max)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
     const raw=await request.text();
-    if(raw.length>4096)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
+    if(raw.length>max)return pigfishJson(413,{success:false,code:'PAYLOAD_TOO_LARGE'});
     const body=JSON.parse(raw);
     if(body?.action==='bridge_verify')return pigfishJson(bridge?200:401,{verified:bridge});
     if(body?.action==='status')return pigfishJson(200,{success:true,storage_ready:!!env.AUDIO_BUCKET,bridge_configured:!!env.PIGFISH_BRIDGE_TOKEN,lines:pigfishLines.size});
-    if(body?.action!=='warm'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
+    if(!bridge)return pigfishJson(403,{success:false,code:'PRIVATE_BRIDGE_REQUIRED'});
+    if(body?.action!=='bridge_put'||!pigfishLines.has(body.line))return pigfishJson(400,{success:false,code:'UNKNOWN_LINE'});
+    if(typeof body.audio!=='string'||body.audio.length>1680000||body.audio.length<500||!/^[A-Za-z0-9+/]+={0,2}$/.test(body.audio))return pigfishJson(400,{success:false,code:'INVALID_AUDIO'});
+    const binary=atob(body.audio);
+    const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
     const key=await pigfishObjectKey(body.line);
-    let task=pigfishInFlight.get(key);
-    if(!task){
-      task=pigfishGenerate(env,body.line,key).finally(()=>pigfishInFlight.delete(key));
-      pigfishInFlight.set(key,task);
-    }
-    return pigfishJson(200,{success:true,...await task});
+    return pigfishJson(200,{success:true,...await pigfishSave(env,key,bytes)});
   }catch(error){
     console.warn('[Pigfish narrator]',String(error?.message||error).slice(0,160));
     return pigfishJson(503,{success:false,code:'NARRATOR_UNAVAILABLE',detail:String(error?.message||error).slice(0,120)});
