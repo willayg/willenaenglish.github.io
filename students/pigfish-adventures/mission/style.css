@@ -113,3 +113,32 @@
 
 /* Flat world art: retain the exact silhouettes and circular door aspect ratio. */
 #scene:after{background:none}.npc svg,.object svg,.pig .art svg{filter:none}.stage{background:#246c92}.object[data-id="door"]{transform-origin:1% 50%;perspective:500px}.stage[data-scene="palace"] .received-gift,.stage[data-scene="palace"] .finale-gift{width:8%}.stage[data-scene="ship"] .npc[data-id="pirate"]{width:33%}.stage[data-scene="palace"] .npc[data-id="king"]{width:32%}.stage[data-scene="cave"] .npc[data-id="octopus"]{width:29%}
+
+/* Optional 16-bit visual layer: preserve actual game objects and input states. */
+.art-mode{display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap;border:1px solid #62898d;color:#b9e6d4;border-radius:9px;padding:7px 10px;font-weight:700;font-size:12px}
+.pixel-mode{background:#171e36;color:#fff2dd}
+.pixel-mode .stage{border:3px solid #9278bb;border-radius:7px;background:#273359;box-shadow:0 0 0 2px #362c57}
+.pixel-mode .stage[data-turn="listen"]{border-color:#9ddac4}
+.pixel-mode .retro-raster{display:block;image-rendering:pixelated;image-rendering:crisp-edges;max-width:100%;width:100%;height:100%;pointer-events:none}
+.pixel-mode .retro-source{display:none!important}
+.pixel-mode .item .retro-raster{width:28px;height:28px;flex:none}
+.pixel-mode #art,.pixel-mode #costume{image-rendering:pixelated}
+.pixel-mode .narration,.pixel-mode .speech-panel{border:2px solid #a290cb;border-radius:8px;background:#302d55;box-shadow:inset 0 0 0 2px #443967}
+.pixel-mode .speech-transcript{border:1px solid #8576ab;border-radius:5px;background:#1c2441}
+.pixel-mode .speech-panel[data-turn="listen"]{border-color:#9ce3c7;background:#263f4b}
+.pixel-mode .item,.pixel-mode button,.pixel-mode .art-mode{border-radius:5px;background:#3d3d63;border-color:#897db1;color:#fff2dd}
+.pixel-mode #voiceStart,.pixel-mode #testLevels .current{background:#f1d494;border-color:#ffe9b9;color:#382d46}
+.pixel-mode #location{border:1px solid #d3b8df;border-radius:5px;background:#382e58;color:#fff0ce;font-family:ui-monospace,monospace;font-weight:800}
+.pixel-mode header h1{font-family:ui-monospace,monospace;letter-spacing:-1px;color:#f5d69e}
+.pixel-mode nav span{border-radius:1px;background:#44436c}
+.pixel-mode nav span.done{background:#8cc4b7}
+.pixel-mode nav span.current{background:#efd08c}
+.pixel-mode .npc{animation-timing-function:steps(8,end)}
+.pixel-mode .pig{transition-timing-function:steps(14,end)}
+.pixel-mode .pig .pose{image-rendering:pixelated}
+.pixel-mode .fx.poo .retro-raster{width:100%;height:auto}
+@media(max-width:500px){.art-mode{padding:5px 7px;font-size:11px}}
+
+.pixel-mode preserving placement and puzzle hit areas. */
+.npc[class*="react-"] .retro-raster,.pixel-mode .object[class*="react-"] .retro-raster{transform-origin:center;transform-box:fill-box}
+.pixel-mode .npc[class*="react-"] .retro-raster,.pixel-mode .object[class*="react-"] .retro-raster{animation:none}
