@@ -13,7 +13,7 @@ Status: Working design, not a specification to implement all at once.
 - Separate V2 entry point; original game and progress are preserved.
 - Opening menu: Start adventure, Continue when progress exists, play without microphone.
 - Narrator/action state uses the original washed-out world; listening restores full colour. The playtest full-colour override is optional.
-- Text diagnostics are explicitly opt-in and device-local (latest 700 events). No raw audio or V2 cloud upload.
+- Text diagnostics remain explicitly opt-in. Local recording (latest 700 events) and authorized cloud recording are available; consent/preferences persist on the device. V2 uploads use a separate game ID, an existing private invitation, and a retry queue. No raw audio.
 - Current engine, scene rules, voice recognition, contextual interpreter and secret discoveries are shared.
 
 ## Proposed command model
@@ -37,7 +37,7 @@ A recognized verb + target should be sufficient for normal progression. Accept n
 - The AI should return structured candidate actions from an allowlist, never execute arbitrary state changes. Shared engine validates prerequisites and executes actions.
 - Review disagreements and unanswered phrases; convert validated examples into deterministic rules, aliases and regression tests.
 - Keep an AI off switch and measure coverage before removing the interpreter. Browser speech recognition is a separate capability from AI command interpretation.
-- Before any cloud logging or AI service is enabled, agree on consent, retention, access, cost, and child privacy safeguards. Do not silently upload student speech.
+- Cloud diagnostic recording uses explicit device authorization, the existing private database and a 30-day retention policy. Before AI interpretation is enabled, agree on consent, access, cost, and child privacy safeguards. Do not silently upload student speech.
 
 ## Achievements (proposal, not implemented)
 - Separate story completion from grammar achievements and the existing humour/exploration secrets.

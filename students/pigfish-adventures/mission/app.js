@@ -27,7 +27,8 @@ const gameV2=document.body.dataset.gameVersion==='2';
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
 // Read-only recovery: capture saved data before the recorder can append a new session.
-const recoveryKeys=['pigfish-playtest-transcript-v1','pigfish-mission-01-cloud-outbox-v1','pigfish-mission-01'];
+const gameId=gameV2?'pigfish-mission-01-v2':'pigfish-mission-01';
+const recoveryKeys=['pigfish-playtest-transcript-v1',gameId+'-cloud-outbox-v1','pigfish-mission-01'];
 function readRecovery(){
  const result={};
  for(const key of recoveryKeys){try{const raw=storage.getItem(key);result[key]=raw===null?null:JSON.parse(raw);}catch{result[key]=null;}}
@@ -50,8 +51,10 @@ const progressStorage=testMode&&!gameV2?{getItem:()=>null,setItem:()=>{}}:storag
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
-const cloud=gameV2?{active:false,start:()=>false,add:()=>{},stop:()=>{},flush:async()=>{}}:createCloudPlaytest({storage,gameId:'pigfish-mission-01',version:'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{const el=$('playtestStatus');el.textContent=/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;}});
-const transcript=createPlaytest({storage,gameId:gameV2?'pigfish-mission-01-v2':'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>cloud.add(e),context:()=>({testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+let cloudStatus={active:false,pending:0,message:''};
+let updateLoggingUI=()=>{};
+const cloud=createCloudPlaytest({storage,gameId,version:gameV2?'game2':'ocean1',endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
+const transcript=createPlaytest({storage,gameId:gameV2?'pigfish-mission-01-v2':'pigfish-mission-01',storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>cloud.add(e),onChange:()=>updateLoggingUI(),context:()=>({testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 $('art').innerHTML=characters.pigfish;
 function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;y=ny;$('pig').style.left=x+'%';$('pig').style.top=y+'%';$('face').style.transform='scaleX('+(-dir)+')';}
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
@@ -395,8 +398,8 @@ if(gameV2){$('artMode').hidden=true;
  for(const el of titleSvg.querySelectorAll('*'))for(const attr of [...el.attributes]){const val=attr.value.replace(/url\(#([^)]+)\)/g,(m,id)=>idMap.has(id)?'url(#'+idMap.get(id)+')':m);if(val!==attr.value)el.setAttribute(attr.name,val);}}
  const hasProgress=()=>s.stage>0||s.complete||s.inventory.length>0||s.secrets.length>0||Object.entries(s.flags[0]||{}).some(([k,v])=>v!==(mission.stages[0].initial||{})[k]);
  function syncMenu(){const progress=hasProgress();menuContinue.hidden=!progress;menuContinue.textContent=s.complete?'Continue exploring':'Continue adventure';menuLogging.checked=transcript.enabled;}
- function syncLog(){const btn=$('localLog');btn.textContent=transcript.enabled?'Stop local logging':'Start local logging';btn.setAttribute('aria-pressed',String(transcript.enabled));menuLogging.checked=transcript.enabled;}
- function setMenuLogging(){if(menuLogging.checked!==transcript.enabled)transcript.toggle();syncLog();}
+ function syncLog(){updateLoggingUI();}
+ function setMenuLogging(){if(menuLogging.checked!==transcript.enabled){if(!menuLogging.checked&&cloud.active){if(!confirm('Stop authorized cloud and local recording?')){menuLogging.checked=true;return;}stopV2Cloud();}else{transcript.toggle();persistLocalRecording();}}syncLog();}
  menuLogging.onchange=setMenuLogging;
  function enterMenuGame({resume=false,typing=false}={}){
   // Starting a new adventure may replace V2 progress, never original progress.
@@ -415,29 +418,62 @@ if(gameV2){$('artMode').hidden=true;
  $('returnMenu').onclick=()=>{generation++;stopMove();voice.cancel();voice.stop();busy=false;voice.setBusy(false);save(s,progressStorage);shell.hidden=true;menu.hidden=false;document.body.classList.add('menu-open');syncMenu();menuStart.focus();};
  syncMenu();syncLog();
  if(!voiceState?.supported)$('menuStatus').textContent='Voice is unavailable in this browser. You can still play by typing.';
- const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{transcript.toggle();syncLog();};}
-// The invitation authorizes this device once, not ordinary visitors.
+ const typePanel=$('v2Typing');const typeBtn=$('typeToggle');typeBtn.onclick=()=>{typePanel.open=!typePanel.open;if(typePanel.open)$('typed').focus();};typePanel.addEventListener('toggle',()=>typeBtn.setAttribute('aria-expanded',String(typePanel.open)));$('voicePause').textContent='Pause voice';$('localLog').onclick=()=>{menuLogging.checked=!transcript.enabled;setMenuLogging();};}
+// Authorized recording is opt-in. V2 uses its own stored consent and session
+// identity, but can reuse the existing private invitation on this device.
 const consentKey='pigfish-playtest-authorization-v1';
+const localRecordKey='pigfish-local-recording-v2';
 const validCode=code=>typeof code==='string'&&/^[a-f0-9]{48}$/.test(code);
 let testCode='';
-try{const saved=JSON.parse(storage.getItem(consentKey)||'null');if(saved?.accepted===true&&validCode(saved.code))testCode=saved.code;}catch{}
-const invite=gameV2?'':new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
+function readConsent(store){try{const saved=JSON.parse(store.getItem(consentKey)||'null');return saved?.accepted===true&&validCode(saved.code)?saved.code:'';}catch{return '';}}
+function persistLocalRecording(){if(gameV2)try{storage.setItem(localRecordKey,transcript.enabled?'yes':'no');}catch{}}
+const invite=new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
+function authorize(code){
+ if(!validCode(code))return false;
+ if(!confirm('Enable automatic playtest recording on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can stop recording at any time.'))return false;
+ testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));}catch{}return true;
+}
+testCode=readConsent(storage);
 if(validCode(invite)){
- if(invite!==testCode){
-  if(confirm('Enable automatic playtesting on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can end playtesting in the footer.')){
-   testCode=invite;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));}catch{}
-  }
- }
+ if(invite!==testCode)authorize(invite);
  history.replaceState(null,'',location.pathname+location.search);
 }
-if(!gameV2&&validCode(testCode)&&cloud.start(testCode)){
- transcript.toggle();$('playtestPrivacy').hidden=false;
+function stopV2Cloud(){
+ if(transcript.enabled)transcript.toggle();
+ cloud.stop();void cloud.flush();testCode='';
+ try{storage.removeItem(consentKey);}catch{}
+ persistLocalRecording();$('playtestPrivacy').hidden=true;updateLoggingUI();
 }
+if(gameV2){
+ updateLoggingUI=()=>{
+  const enabled=transcript.enabled,invalid=/invalid test code/i.test(cloudStatus.message),remote=cloud.active&&!invalid;
+  const label=remote?(cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':'Recording · cloud'):enabled?(invalid?'Recording locally · cloud code invalid':'Recording · local'):'Recording off';
+  $('recordingStatus').textContent=label;$('recordingStatus').dataset.recording=String(enabled);
+  $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);
+  $('menuLogging').checked=enabled;$('localLog').textContent=enabled?'Stop recording':'Start local logging';$('localLog').setAttribute('aria-pressed',String(enabled));
+  $('menuCloud').textContent=remote?'Stop cloud recording':'Enable cloud recording';
+  $('cloudLog').textContent=$('menuCloud').textContent;
+  const msg=cloudStatus.message+(cloudStatus.pending?' · '+cloudStatus.pending+' pending uploads':'');
+  $('menuCloudStatus').textContent=msg;$('playtestPrivacy').hidden=!cloud.active;
+ };
+ function changeCloud(){
+  if(cloud.active&&!/invalid test code/i.test(cloudStatus.message)){if(confirm('Stop authorized playtest recording?'))stopV2Cloud();return;}
+  let code=testCode;
+  if(!validCode(code))try{code=readConsent(localStorage);}catch{}
+  if(/invalid test code/i.test(cloudStatus.message))code='';
+  if(!validCode(code)){code=(prompt('Enter your private playtest invitation code (48 characters).')||'').trim();if(!validCode(code)){$('menuCloudStatus').textContent='A valid private invitation is required.';$('playtestStatus').textContent='A valid private invitation is required.';$('playtestStatus').hidden=false;return;}}
+  if(!authorize(code))return;
+  if(cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();else transcript.add('cloud-recording-start');persistLocalRecording();updateLoggingUI();}
+ }
+ $('menuCloud').onclick=changeCloud;$('cloudLog').onclick=changeCloud;
+ // Once explicitly enabled, recording survives reloads on this device.
+ if(validCode(testCode)&&cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();persistLocalRecording();}
+ else{let local=false;try{local=storage.getItem(localRecordKey)==='yes';}catch{}if(local&&!transcript.enabled)transcript.toggle();}
+ updateLoggingUI();
+}else if(validCode(testCode)&&cloud.start(testCode)){transcript.toggle();$('playtestPrivacy').hidden=false;}
 $('endPlaytest').onclick=()=>{
  if(!confirm('End automatic playtesting on this device? Previously uploaded test records will expire within 30 days.'))return;
- if(transcript.enabled)transcript.toggle();cloud.stop();void cloud.flush();
- try{storage.removeItem(consentKey);}catch{}
- $('playtestPrivacy').hidden=true;
+ stopV2Cloud();
 };
 window.addEventListener('pagehide',()=>{if(cloud.active)void cloud.flush();});
 window.addEventListener('online',()=>{void cloud.flush();});
@@ -445,7 +481,7 @@ transcript.refresh();
 
 function showRecovery(){
  const snapshot=recoverySnapshot();
- $('recoveryCount').textContent='Saved before refresh: '+snapshot.entries.length+' transcript entries · '+snapshot.pending.length+' pending uploads. Latest saved entry: '+(snapshot.entries.at(-1)?.time||'none');
+ $('recoveryCount').textContent='Current: '+snapshot.currentEntries.length+' transcript entries · '+snapshot.currentPending.length+' pending uploads. Latest entry: '+(snapshot.currentEntries.at(-1)?.time||'none')+'. Before refresh: '+snapshot.entries.length+' entries.';
  return JSON.stringify(snapshot,null,2);
 }
 $('copyRecovery').onclick=async()=>{

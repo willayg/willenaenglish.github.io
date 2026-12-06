@@ -158,3 +158,5 @@
 .game-v2 .opening-chapter{justify-content:center}
 .game-v2 .opening-actions,.game-v2 .opening-settings{margin-left:auto;margin-right:auto}
 .game-v2 .opening-shade{background:radial-gradient(ellipse at 50% 40%,#102d46a8 0%,#102d46b5 55%,#102d46dc 100%)}
+
+.game-v2 .recording-state{font-size:11px;color:#a4bac4;white-space:nowrap;font-weight:650}.game-v2 .recording-state[data-recording="true"]{color:#b4e6cb}.game-v2 .recording-state:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#8196a4;margin-right:6px}.game-v2 .recording-state[data-recording="true"]:before{background:#91d6b2}.game-v2 #menuRecordStatus{margin:15px 0 0;font-size:12px}.game-v2 .opening-settings #menuCloud{width:100%;margin:5px 0}.game-v2 #menuCloudStatus:empty{display:none}@media(max-width:760px){.game-v2 .journey{flex-wrap:wrap}.game-v2 #recordingStatus{margin-left:auto;font-size:10px}}
