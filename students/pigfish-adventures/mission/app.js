@@ -63,7 +63,7 @@ function position(nx,ny,face=true){if(face&&Math.abs(nx-x)>1)dir=nx>x?1:-1;x=nx;
 function setCostume(id){$('costume').innerHTML=id==='princess'?'<svg viewBox="0 0 1024 1024"><g stroke="#875078" stroke-width="13" stroke-linejoin="round"><path d="M405 653Q530 685 660 630L850 873Q720 954 528 907Q350 949 214 860Z" fill="#f8a8e1"/><path d="M405 653Q530 685 660 630L682 690Q530 748 373 711Z" fill="#ffe0f6"/><path d="M115 222L99 91L185 151L236 48L293 153L375 90L357 226Z" fill="#fbd778"/><path d="M115 222L357 226L351 259L121 255Z" fill="#f7b651"/></g></svg>':costumeArt[id]?'<svg viewBox="0 0 1024 1024">'+costumeArt[id]+'</svg>':'';}
 function visible(o){return (!o.when||check(s,o.when))&&(!o.unless||!check(s,o.unless))&&!s.inventory.includes(o.id)&&s.eaten!==o.id&&!s.delivered.includes(o.id);}
 function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];contextMemory.sync(stage.id);guideSync();if(shownStage!==s.stage){$('scene').innerHTML=scenery[stage.id];$('fx').replaceChildren();shownStage=s.stage;$('stage').dataset.scene=stage.id;if(gameV2)closeInspection();} $('location').textContent=stage.name;$('stage').dataset.pirateFriend=String(!!s.flags[2]?.friend);
- if(illustratedMode)$('retroNotice').textContent=gameV2?'Version 2 · shared mission engine · local playtest':'Illustrated character sprites · playtest';
+ if(illustratedMode)$('retroNotice').textContent=gameV2?'Version 2 · shared mission engine · playtest':'Illustrated character sprites · playtest';
  if(gameV2){$('chapterCount').textContent='Scene '+(s.stage+1)+' of '+mission.stages.length;$('chapterTitle').textContent=stage.name;$('inventoryCount').textContent=String(s.inventory.length);$('secretCount').textContent=String(s.secrets.length);$('bag').setAttribute('aria-label','Inventory: '+s.inventory.length+' items');}
  if(bedroomMode)$('retroNotice').textContent=stage.id==='home'?'Native pixel bedroom · playtest':'Native pixel bedroom only · this scene uses vector art';
  if(testMode){$('testPrev').disabled=s.stage===0;$('testNext').disabled=s.stage===mission.stages.length-1;$('testLevels').querySelectorAll('button').forEach((b,i)=>{b.classList.toggle('current',i===s.stage);b.setAttribute('aria-current',i===s.stage?'step':'false');});}
@@ -454,11 +454,12 @@ function authorize(code){
  testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));if(gameV2)storage.removeItem(cloudOffKey);}catch{}return true;
 }
 testCode=readConsent(storage);
-if(gameV2){try{const saved=JSON.parse(storage.getItem(consentKey)||'null');if(saved?.source==='original'&&readConsent(localStorage)!==testCode){storage.removeItem(consentKey);testCode='';}}catch{testCode='';}}
+// A valid persisted V2 authorization is independent of the original game's key.
+// Refreshes, game resets and changes to the original game must not delete it.
 // The original playtest authorization covers this game's text/event diagnostics.
 // Both versions share the same origin, retention policy and private endpoint.
 // Honor an explicit V2 stop preference; never silently re-enable after opt-out.
-if(gameV2&&!testCode){try{if(storage.getItem(cloudOffKey)!=='yes'){const prior=readConsent(localStorage);if(validCode(prior)){testCode=prior;storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode,source:'original'}));}}}catch{}}
+if(gameV2&&!testCode){try{if(storage.getItem(cloudOffKey)!=='yes'){const prior=readConsent(localStorage);if(validCode(prior)){testCode=prior;storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode,source:'inherited-v2'}));}}}catch{}}
 if(validCode(invite)){
  if(invite!==testCode)authorize(invite);
  history.replaceState(null,'',location.pathname+location.search);
@@ -472,9 +473,9 @@ function stopV2Cloud(){
 if(gameV2){
  updateLoggingUI=()=>{
   const enabled=transcript.enabled,invalid=/invalid test code/i.test(cloudStatus.message),remote=cloud.active&&!invalid;
-  const label=remote?(cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':'Recording · cloud'):enabled?(invalid?'Recording locally · cloud code invalid':'Recording · local'):'Recording off';
+  const label=remote?(cloudStatus.pending?'Recording · '+cloudStatus.pending+' queued':cloudStatus.message==='Synced to private test database'?'Recording · cloud synced':'Recording · cloud') : enabled?(invalid?'Local backup · cloud code invalid':'Local backup · cloud authorization missing'):'Recording off';
   $('recordingStatus').textContent=label;$('recordingStatus').dataset.recording=String(enabled);
-  $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);
+  $('menuRecordStatus').textContent=label;$('menuRecordStatus').dataset.recording=String(enabled);$('menuCloudWarning').hidden=remote||!enabled;$('gameCloudWarning').hidden=remote||!enabled;
   $('menuLogging').checked=enabled;$('localLog').textContent=enabled?'Stop recording':'Start local logging';$('localLog').setAttribute('aria-pressed',String(enabled));
   $('menuCloud').textContent=remote?'Stop cloud recording':'Enable cloud recording';
   $('cloudLog').textContent=$('menuCloud').textContent;
@@ -490,7 +491,7 @@ if(gameV2){
   if(!authorize(code))return;
   if(cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();else transcript.add('cloud-recording-start');persistLocalRecording();updateLoggingUI();}
  }
- $('menuCloud').onclick=changeCloud;$('cloudLog').onclick=changeCloud;
+ $('menuCloud').onclick=changeCloud;$('cloudLog').onclick=changeCloud;$('menuCloudWarning').onclick=changeCloud;$('gameCloudWarning').onclick=changeCloud;
  // Once explicitly enabled, recording survives reloads on this device.
  if(validCode(testCode)&&cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();persistLocalRecording();}
  else{let local=false;try{local=storage.getItem(localRecordKey)==='yes';}catch{}if(local&&!transcript.enabled)transcript.toggle();}

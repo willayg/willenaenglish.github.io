@@ -108,3 +108,6 @@ Source: authorized V2 session, 158 events including 57 recognition events. This 
 - V2 letter and map inspection overlays, validated map travel, clickable inventory, and collective box-punch reactions implemented.
 - Octopus awakening, apology and movement separated; legacy unlocked cave saves migrate. Messenger insists on delivering the letter. NPC anger flags, pirate retreat reaction and nearby poop comments added. Shark bite animation is still a polish item.
 - Original mission remains unchanged. Browser and live microphone testing required.
+
+### Recording reliability correction
+- Keep persisted V2 authorization independent of the original game after successful inheritance. Preserve explicit V2 opt-out. A missing or invalid credential is visibly labeled as local backup, with a restore control outside the hidden settings; do not report cloud sync until acknowledged by the server. No public credential or unauthorized student recording.
