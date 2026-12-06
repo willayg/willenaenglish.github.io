@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           git fetch --no-tags origin students
-          expected=6b7793e29760b82c6095e9f746b04a40038dc282
+          expected=dfc6d316c10e470d574d33d544872cf1e7577b1a
           actual=$(git rev-parse FETCH_HEAD:cloudflare-workers/get-audio-urls/src/index.js)
           test "$actual" = "$expected" || { echo 'Students audio Worker changed; stop for review'; exit 1; }
       - name: Install Wrangler
@@ -75,5 +75,5 @@ jobs:
           test "$code" = 401
           jq -e '.code == "BRIDGE_AUTH_REQUIRED"' /tmp/bridge.json
           node scripts/prepare-pigfish-narrator-r2.mjs --apply --limit=1
-      - name: Populate remaining 105 authored narrator MP3s
+      - name: Populate all 105 authored narrator MP3s after bridge readiness
         run: node scripts/prepare-pigfish-narrator-r2.mjs --apply
