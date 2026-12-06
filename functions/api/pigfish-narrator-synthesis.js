@@ -35,3 +35,5 @@ export async function onRequestPost({request,env}){
   return new Response(JSON.stringify(result),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
  }catch(e){return reply(503,'SYNTHESIS_UNAVAILABLE');}
 }
+
+export function onRequestGet(){return new Response(JSON.stringify({service:'pigfish-narrator-synthesis',version:2}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});}
