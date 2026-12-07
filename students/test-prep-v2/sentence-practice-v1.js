@@ -286,7 +286,32 @@ export async function loadTextMasterCatalog(){
 let tm=null;
 export function stopTextMaster(){const a=tm;tm=null;if(a){a.cancelMic?.();try{a.recognition?.abort()}catch{}a.recognition=null}}
 const tmNorm=s=>String(s||'').normalize('NFKC').replace(/[\p{P}\s]/gu,'');
-const tmEnglish=s=>spokenTokens(s);
+// Normalize written numerals and their spoken forms only for Text Master speech.
+function tmExpandSpokenNumbers(input){
+ const small=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+ const tens=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+ const ord={zero:'zeroth',one:'first',two:'second',three:'third',four:'fourth',five:'fifth',six:'sixth',seven:'seventh',eight:'eighth',nine:'ninth',ten:'tenth',eleven:'eleventh',twelve:'twelfth',thirteen:'thirteenth',fourteen:'fourteenth',fifteen:'fifteenth',sixteen:'sixteenth',seventeen:'seventeenth',eighteen:'eighteenth',nineteen:'nineteenth',twenty:'twentieth',thirty:'thirtieth',forty:'fortieth',fifty:'fiftieth',sixty:'sixtieth',seventy:'seventieth',eighty:'eightieth',ninety:'ninetieth',hundred:'hundredth',thousand:'thousandth',million:'millionth',billion:'billionth'};
+ function words(n){
+  if(n<20)return small[n];
+  if(n<100)return tens[Math.floor(n/10)]+(n%10?' '+words(n%10):'');
+  for(const [scale,name] of [[1000000000,'billion'],[1000000,'million'],[1000,'thousand'],[100,'hundred']]){
+   if(n>=scale)return words(Math.floor(n/scale))+' '+name+(n%scale?' '+words(n%scale):'');
+  }
+ }
+ return String(input??'').normalize('NFKC').toLowerCase()
+  .replace(/(?<![\w.])(\d{1,3}(?:,\d{3})+|\d+)(st|nd|rd|th)?(?!\w|\.\d|,\d)/g,(full,digits,suffix)=>{
+   const plain=digits.replace(/,/g,''),n=Number(plain);
+   if(!Number.isSafeInteger(n)||n>999999999999||(plain.length>1&&plain.startsWith('0')))return full;
+   const expected=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');
+   if(suffix&&suffix!==expected)return full;
+   const parts=words(n).split(' ');
+   if(suffix)parts[parts.length-1]=ord[parts[parts.length-1]];
+   return parts.join(' ');
+  })
+  // Restricted recognition spelling variants, not approximate number matching.
+  .replace(/\b(?:twenteeth|twentyth)\b/g,'twentieth');
+}
+const tmEnglish=s=>spokenTokens(tmExpandSpokenNumbers(s));
 // Align recognized words to the textbook in sequence, without blocking all later
 // words after one omission or substitution. Each spoken token can match once.
 function tmAlign(target,heard){
