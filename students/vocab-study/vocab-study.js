@@ -1,7 +1,7 @@
 import {fetchClassBookAssignments,extractClassBookAssignments} from '/students/shared/class-book-assignments.js?v=20261105-shared1';
 import {renderStudentSessionFinish} from '../components/student-session-finish.js?v=1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261124-mic-spinner1';
-import {attachSilentAISpeaking} from './vocab-ai-speech-ui.js?v=20261124-mic-ready1';
+import {attachSilentAISpeaking} from './vocab-ai-speech-ui.js?v=20261207-safari-fallback1';
 import {createSpeakingAudioCache} from './vocab-listening-cache.js?v=20261024-audio-prefetch2';
 import {capturePointOrigin,showPointAward} from '/students/components/student-point-feedback.js?v=20260927-startup2';
 import {getSpellingTarget,matchesSpellingTarget} from './spelling-targets.js?v=20261028-apostrophes1';
@@ -33,6 +33,9 @@ function gradeSpeaking(target,alternatives,options){
  // Unlock the cue on a deliberate mic tap; never pre-open the microphone.
  // Reuse the audio output context to avoid asset/network startup delays.
 let speechCueContext=null;
+// Remember a failed browser speech service for this page session only.
+let browserSpeechUnavailable=false;
+try{browserSpeechUnavailable=sessionStorage.getItem('wg-browser-speech-unavailable')==='1'}catch{}
 function prepareSpeechCue(){
   try{
     const AudioCtx=window.AudioContext||window.webkitAudioContext;
@@ -2160,6 +2163,8 @@ function renderSpeakingQuestion(){
     const renderer=state.renderer;
     host.classList.add('vocab-speech-cues');
     const recognition=renderer.speechRecognition;
+    const canRecord=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+    const fallbackMessage='음성 인식 방식이 변경됐어요. 마이크를 다시 눌러 말해 보세요.';
     const isCurrent=()=>state.speakingSession===session&&!session.checked&&session.words[session.index]===word&&state.renderer===renderer&&!sessionEl.hidden;
     const waitingCue=createSpeechWaitingCue(()=>isCurrent()&&!document.hidden&&host.querySelector('[data-speaking-status]')?.dataset.speechPhase==='starting');
     renderer.onSpeechStartRequest=waitingCue.start;
@@ -2179,6 +2184,12 @@ function renderSpeakingQuestion(){
         const code=String(e?.error||'unknown');
         if(browserPending)browserDiagnostic(code==='no-speech'?'no_speech':'error_'+code);
         else if(isCurrent())diagnostic('startup_error','browser','error_'+code);
+        if(isCurrent()&&canRecord()&&['service-not-allowed','network','not-allowed','audio-capture'].includes(code)){
+          browserSpeechUnavailable=true;
+          try{sessionStorage.setItem('wg-browser-speech-unavailable','1')}catch{}
+          const status=host.querySelector('[data-speaking-status]');
+          if(status){status.textContent=fallbackMessage;status.dataset.speechPhase='idle';}
+        }
       });
       recognition.addEventListener('end',()=>{
         waitingCue.stop();
@@ -2199,8 +2210,9 @@ function renderSpeakingQuestion(){
     const unitKeywords=unique(session.words.map(w=>w.speakingTarget||w.word)).filter(w=>w!==expected).slice(0,15);
     state.aiSpeechUi=attachSilentAISpeaking({
       host,target:expected,keywords:unitKeywords,isCurrent,
+      shouldFallback:()=>browserSpeechUnavailable&&!browserPending,
       shouldAssist:()=>failedAttempts>=2&&!retryState.aiUsed&&!browserPending&&!state.bestSpeakingProgress?.best?.correct,
-      onStart:()=>{waitingCue.start();retryState.aiUsed=true;speakingAttempts++;retryState.attempts=speakingAttempts;},
+      onStart:({fallback}={})=>{waitingCue.start();if(!fallback)retryState.aiUsed=true;speakingAttempts++;retryState.attempts=speakingAttempts;},
       onReady:({duration_ms,source})=>{
         waitingCue.stop();
         if(!isCurrent())return;
@@ -2214,7 +2226,7 @@ function renderSpeakingQuestion(){
         diagnostic('ai_check','openai',outcome,{attempt_no:speakingAttempts,duration_ms,
           grade_points:grade?.points??null,match_reason:grade?.matchedBy||null});
       },
-      onResult:transcript=>{
+      onResult:(transcript,{fallback}={})=>{
         if(!isCurrent())return;
         const matched=matchSpeakingTarget(expected,[transcript]);
         session.aiAcceptedTranscript=transcript;
@@ -2224,7 +2236,7 @@ function renderSpeakingQuestion(){
         if(preview){preview.hidden=false;preview.textContent='“'+transcript+'”';}
         renderer.emit();
         // Only independently matched exact/true homophone answers auto-submit.
-        if(matched.correct&&['exact','spacing','homophone','in_sentence','in_sentence_homophone','numeric_equivalent'].includes(matched.matchedBy))checkSpeaking();
+        if(!fallback&&matched.correct&&['exact','spacing','homophone','in_sentence','in_sentence_homophone','numeric_equivalent'].includes(matched.matchedBy))checkSpeaking();
       }
     });
     // Dispose both audio paths on navigation, skip, or the next question.
