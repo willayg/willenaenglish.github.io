@@ -22,7 +22,7 @@ import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
 import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
 import {createVoice} from '../../shared/voice-games/voice.js?v=20261206-barge2';
-import {manifest} from './assets/audio/manifest.js?v=20261205-reactions1';
+import {manifest} from './assets/audio/manifest.js?v=20261207-narrator1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=10';
 import {languageMedals,storyMedals,routeMedals,doorLanguage,createCollection,storyAwardFor,catalog,actionLanguage,grammarRule,socialMedal} from './v2/achievements.js?v=4';
@@ -36,7 +36,7 @@ import {beginnerIntent} from './v2/beginner-intent.js?v=1';
 import {groundItems,groundItem,sceneGround,sceneObjects,removeGround,expelItem,groundRule,groundAllows,strandedItem,sharkNotices,claimSock,alternativeIntent,distractWithDuck} from './v2/alternative-routes.js?v=3';
 const gameV2=document.body.dataset.gameVersion==='2';
 const cheatMode=gameV2&&new URLSearchParams(location.search).get('cheat')==='1';
-if(gameV2){configureV2(mission);for(const [id,m] of Object.entries({...languageMedals,...storyMedals,...routeMedals}))names[id]=m.title;}
+if(gameV2){configureV2(mission);mission.stages[0].intro='This is Pigfish. Pigfish is sleeping. Again. You can talk to him.';for(const [id,m] of Object.entries({...languageMedals,...storyMedals,...routeMedals}))names[id]=m.title;}
 let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
 const runs=gameV2?createRunScope({storage,tab:{getItem:k=>sessionStorage.getItem(k),setItem:(k,v)=>sessionStorage.setItem(k,v)},keys:()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('pigfish-v2:')).map(k=>k.slice(11));}catch{return [];}}}):null;
@@ -477,7 +477,7 @@ async function playAction(raw,meta=null){
  if(await doTrick(cmd,g))return;
  if(cmd==='hello'||cmd==='bye'){await say(cmd==='hello'?'Hello there!':'Goodbye!');return;}outcome='ignored';
  }catch(e){outcome='error';transcript.add('execution-error',{action,message:String(e?.message||e)});throw e;}finally{if(g===generation){transcript.add('action-result',{actionId:event,action,outcome});busy=false;save(s,progressStorage);voice.setBusy(false);}}}
-const voice=createVoice({onText:play,interpret,bargeIn:gameV2?{canInterrupt:canInterruptNarration,interpret:interpretInterruption,onInterrupt:queueInterruption}:null,onInterim:text=>showSpeech(text||lastHeard,!!text),onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest,audioBase:gameV2?new URL('./assets/audio/',import.meta.url).href:'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:voiceTurn});
+const voice=createVoice({onText:play,interpret,bargeIn:gameV2?{canInterrupt:canInterruptNarration,interpret:interpretInterruption,onInterrupt:queueInterruption}:null,onInterim:text=>showSpeech(text||lastHeard,!!text),onDiagnostic:(type,data)=>{if(type==='recognition')recognitionFeedback(data);return transcript.add(type,data);},manifest:gameV2?manifest:{},audioBase:gameV2?'https://get-audio-urls.willena.workers.dev/audio/':'./assets/audio/',speakerPitches:{narrator:.88,messenger:1.22,pirate:.7,octopus:.68,king:.82},onState:voiceTurn});
 $('voiceStart').onclick=()=>{enableAudio();const first=!voiceStarted;voiceStarted=true;transcript.add('mic-tap',{enabled:!!voiceState?.enabled,control:'start-adventure'});if(first&&!s.complete){const dropped=gameV2&&sharkNotices(s,groundItem(s,'sock'),mission.stages[2].actors[0]);if(dropped){voice.listen();void play('Shark notices the sock',{source:'system',method:'resume-ground-event',decision:{cmd:'resumeSockDiscovery',text:'Shark notices the sock'}});}else{voice.setBusy(true);voice.listen();Promise.resolve(say(line,speaker,true)).finally(()=>voice.setBusy(false));}}else voice.listen();};
 $('voicePause').onclick=()=>{transcript.add('mic-stop');voice.stop();};
 $('replay').onclick=()=>{if(!busy)say(line,speaker,true);};$('hint').onclick=()=>{if(!busy)giveGuidance(true);};$('form').onsubmit=e=>{e.preventDefault();enableAudio();const v=$('typed').value.trim();if(v&&!busy){$('typed').value='';play(v);}else if(gameV2&&v){commandFeedback('Pigfish is busy. Your command is still in the box.');}};
