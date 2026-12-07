@@ -203,7 +203,7 @@ export function attachAISpeakingFallback({host,target,isCurrent,onAccepted,match
 
 // Third-try assistance: same mic, no modal, no background recording.
 // One assisted recording per question visit; normal browser speech resumes afterward.
-export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAssist,onStart,onReady,onResult,onDiagnostic,callApi}){
+export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAssist,shouldFallback,onStart,onReady,onResult,onDiagnostic,callApi}){
   const mic=host?.querySelector('[data-speaking-mic]');
   const status=host?.querySelector('[data-speaking-status]');
   if(!mic)return {dispose(){}};
@@ -216,9 +216,9 @@ export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAss
     recorder=null;
     if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
   }
-  async function capture(){
+  async function capture(fallback=false){
     let context=null,analyser=null,levelTimer=null,voiced=false,lastVoice=0,peakRms=0;
-    busy=true;used=true;started=Date.now();onStart?.();
+    busy=true;if(!fallback)used=true;started=Date.now();onStart?.({fallback});
     const mime=chooseMime();
     mic.disabled=true;mic.classList.add('is-starting');mic.setAttribute('aria-busy','true');
     message('잠시만요! AI 윌리가 마이크를 연결하고 있어요…','starting');
@@ -279,7 +279,7 @@ export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAss
       if(blob.size<400||silence){outcome=blob.size<400?'recording_too_small':'recording_silent';message('AI 윌리가 소리를 듣지 못했어요. 다시 말해 보세요.');return}
       const audio_base64=await toBase64(blob);
       if(!alive())return;
-      const reply=await callApi({action:'transcribe',audio_base64,mime_type:mime,assisted:true,keywords:[target,...keywords]});
+      const reply=await callApi({action:'transcribe',audio_base64,mime_type:mime,...(fallback?{}:{assisted:true,keywords:[target,...keywords]})});
       if(!alive())return;
       if(reply?.success!==true||typeof reply.transcript!=='string')throw new Error('Invalid AI response');
       transcript=reply.transcript.trim();
@@ -288,7 +288,7 @@ export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAss
       message('AI 윌리가 들은 말: “'+transcript+'”');
     }catch(e){
       outcome='error';
-      message(errorMessage(e)+' 일반 말하기로 다시 시도해 주세요.');
+      message(errorMessage(e)+(fallback?' 마이크를 다시 눌러 주세요.':' 일반 말하기로 다시 시도해 주세요.'));
       console.warn('[Word Genius] assisted retry unavailable',e?.name||'error');
     }finally{
       if(levelTimer)clearInterval(levelTimer);
@@ -297,7 +297,7 @@ export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAss
       onDiagnostic?.({outcome,transcript,duration_ms:Math.min(180000,Date.now()-started)});
       if(alive()){
         mic.disabled=false;mic.classList.remove('is-starting','is-listening');mic.removeAttribute('aria-busy');
-        if(transcript)onResult?.(transcript);
+        if(transcript)onResult?.(transcript,{fallback});
       }
     }
   }
@@ -308,9 +308,10 @@ export function attachSilentAISpeaking({host,target,keywords,isCurrent,shouldAss
       if(recorder?.state==='recording')try{recorder.stop()}catch{}
       return;
     }
-    if(used||!shouldAssist()||!navigator.mediaDevices?.getUserMedia||!chooseMime())return;
+    const fallback=!!shouldFallback?.();
+    if((!fallback&&(used||!shouldAssist()))||!navigator.mediaDevices?.getUserMedia||!chooseMime())return;
     e.preventDefault();e.stopImmediatePropagation();
-    void capture();
+    void capture(fallback);
   };
   mic.addEventListener('click',tap,{capture:true});
   return {dispose(){disposed=true;mic.removeEventListener('click',tap,true);cleanup();}};
