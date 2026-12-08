@@ -4,10 +4,17 @@ let account=null;
 function sub(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{return null}}
 async function rpc(args){
  let token=await staffAccessToken();
- if(!account||sub(token)!==account.id)throw Error('Student account changed. Sign in again.');
+ if(account?.id&&sub(token)!==account.id)token=await staffAccessToken(true);
+ if(!account?.id||sub(token)!==account.id)throw Error('Student account changed. Sign in again.');
  const send=t=>fetch(endpoint,{method:'POST',cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(args)});
  let r=await send(token);if(r.status===401){token=await staffAccessToken(true);if(sub(token)!==account.id)throw Error('Account changed');r=await send(token);}
  if(!r.ok){const error=Error(r.status===403?'Participation not authorized':'Unable to save playtest data');error.status=r.status;throw error}return r.json();
+}
+// Dashboard eligibility check; does not accept the notice or begin recording.
+export async function studentPlaytestStatus(){
+ account=await studentIdentity();
+ if(!account?.id)return {allowed:false};
+ return rpc({p_action:'status'});
 }
 export async function initializeStudentPlaytest(){
  const gate=document.getElementById('studentConsent'),status=document.getElementById('studentConsentStatus'),accept=document.getElementById('studentConsentAccept');
