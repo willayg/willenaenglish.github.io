@@ -38,8 +38,9 @@ window.EXAM_LAB={
   if(labSchool&&o.animate&&route[n]?.kind==='heli'&&t>=.22){cv.width=o.width;cv.height=o.height;VW=800;VH=450;g.setTransform(cv.width/800,0,0,cv.height/450,0,0);cinematic((t-.22)/.78,false);return cv}
   cv.width=o.width;cv.height=o.height;VW=o.width/o.scale;VH=o.height/o.scale;camX=o.x;camY=o.y;g.setTransform(o.scale,0,0,o.scale,0,0);g.imageSmoothingEnabled=false;
   if(labSchool)drawBuilding();else{drawBuilding(p);if(typeof dynamicProps==='function')dynamicProps(p)}
+  const mom=typeof momAt==='function'?momAt(p):null;if(o.actor&&mom)drawMom(mom);
   if(o.actor){for(const e of p.enemies||[]){if(labSchool)enemy(e);else if(typeof worker==='function'&&typeof jokeBubble!=='function')worker(e)}if(labSchool&&p.heli)helicopter(p.heli);if(!p.hide){if(p.act==='sleep'&&art.pajamas?.length&&!seq.pajamas){const a=art.girl[4];g.save();g.imageSmoothingEnabled=false;g.translate(174-camX,Y(3)-46-camY);g.rotate(-Math.PI/2);g.drawImage(a,12,4,25,18,-12,-15,47,34);g.restore()}else player(p)}}
-  if(o.actor&&typeof jokeBubble==='function')for(const e of p.enemies||[])worker(e);foreground();if(o.actor&&typeof jokeBubble==='function')for(const e of [...(p.enemies||[]),...(p.speech?[p.speech]:[])])jokeBubble(e);if(p.fade){g.save();g.globalAlpha=p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}return cv
+  if(o.actor&&typeof jokeBubble==='function')for(const e of p.enemies||[])worker(e);foreground();if(o.actor&&typeof jokeBubble==='function')for(const e of [...(mom?[mom]:[]),...(p.enemies||[]),...(p.speech?[p.speech]:[])])jokeBubble(e);if(p.fade){g.save();g.globalAlpha=p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}return cv
  }
 };
 `;
