@@ -53,7 +53,7 @@
   dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>신청 안내</h2><p class="winter-copy"><span>영어로 배우고, 만들고, 경험하는 특별한 겨울!</span><span>우리 아이에게 맞는 특강을 선택해 주세요.</span></p>
   <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
   <div class="winter-dates">주 2회 · 8차시 &nbsp; | &nbsp; 1월 12일(화) 개강<br>주 3회 · 17차시 &nbsp; | &nbsp; 1월 11일(월) 개강</div>
-  <a class="winter-apply" href="/special-classes/">특강 신청하기</a><p class="winter-note">과정별 신청</p>`;
+  <a class="winter-apply" href="/special-classes/">특강 신청하기</a>`;
   document.body.append(dialog);
   dialog.querySelector('.winter-close').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
