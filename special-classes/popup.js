@@ -12,8 +12,8 @@
  #willena-winter-popup .winter-copy{text-align:center;font-size:14px;margin:8px 0 19px;color:#45423e;word-break:keep-all}
  #willena-winter-popup .winter-list{list-style:none;padding:14px 0;margin:0;border-top:1px solid #dcd3c5;border-bottom:1px solid #dcd3c5;display:grid;gap:9px}
  #willena-winter-popup .winter-list li{display:flex;align-items:baseline;gap:9px;justify-content:space-between;font-size:13px;color:#48443d}
- #willena-winter-popup .winter-list b{font-size:14px;font-weight:700;letter-spacing:-.02em}
- #willena-winter-popup .winter-list span{font-size:11px;color:#586650;white-space:nowrap}
+ #willena-winter-popup .winter-list b{font-size:14px;font-weight:700;letter-spacing:-.02em;min-width:0;overflow-wrap:anywhere}
+ #willena-winter-popup .winter-list span{font-size:11px;color:#586650;white-space:normal;text-align:right;word-break:keep-all;flex:0 0 auto;max-width:42%}
  #willena-winter-popup .winter-dates{font-size:12px;margin:16px 0;color:#5c584e;line-height:1.9}
  #willena-winter-popup .winter-apply{display:block;text-align:center;background:#a34d4b;color:white;border-radius:9px;padding:13px 15px;font-weight:750;font-size:16px;text-decoration:none}
  #willena-winter-popup .winter-note{font-size:11px;text-align:center;margin:10px 0 0;color:#676156}
@@ -29,7 +29,7 @@
   if(skip)return;
   const dialog=document.createElement('dialog');dialog.id='willena-winter-popup';dialog.setAttribute('aria-labelledby','winter-title');
   dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo.png" alt="Willena English"><p class="winter-kicker">WILLENA · WINTER 2027</p><h2 id="winter-title">2027 겨울방학 특강<br>신청 안내</h2><p class="winter-copy">영어로 배우고, 만들고, 경험하는 특별한 겨울!<br>우리 아이에게 맞는 특강을 선택해 주세요.</p>
-  <ul class="winter-list"><li><b>English Art Studio</b><span>미술</span></li><li><b>Young Scientists</b><span>과학</span></li><li><b>Cook &amp; Speak</b><span>요리</span></li><li><b>Grammar Boost</b><span>문법</span></li><li><b>TOEFL Primary &amp; Junior</b><span>시험 대비</span></li></ul>
+  <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술 스튜디오</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
   <div class="winter-dates">주 2회 · 8차시 &nbsp; | &nbsp; 1월 12일(화) 개강<br>주 3회 · 17차시 &nbsp; | &nbsp; 1월 11일(월) 개강</div>
   <a class="winter-apply" href="/special-classes/">특강 신청하기</a><p class="winter-note">윌레나 재원생 대상 · 과정별 신청</p>`;
   document.body.append(dialog);
