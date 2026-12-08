@@ -1,58 +1,51 @@
-// Yerin's mum: original 48px game art, warm knit, rose apron, dark trousers, slippers.
+// Yerin's mum, drawn at the original 48x48 resolution, from the approved concept.
+// Small adult head, finer facial clusters, narrow shoulders and long legs.
 window.EXAM_YERIN_MOM={
  fps:{seatedIdle:3,worry:3,talk:5,point:4,encourage:4,stand:4},
  animations:{seatedIdle:[0,0,0,1,0,0,0],worry:[2,2,3,3,4,3,2,2],talk:[5,6,5,7,6,5,0],point:[0,5,8,9,9,10,8,0],encourage:[0,11,12,12,11,0],stand:[13,14,15]},
  build(){
- const C={ink:'#342934',hair:'#49313a',hairM:'#68444a',hairL:'#93645c',skin:'#d49a7d',skinL:'#efbd98',skinH:'#ffd5ae',skinD:'#b87569',knit:'#d7b5a0',knitL:'#f3d9b8',knitD:'#a67e75',apron:'#ac566b',apronL:'#cf7b87',apronD:'#804456',pants:'#41405a',pantsL:'#636078',shoe:'#cbb4b7',shoeL:'#f4dfd4',gold:'#e8b56c'};
+ const colors='332734 49313a 65454b 8a5c54 ac7764 d99b7c efba94 f8d0aa 9b586a bd697a d78a93 6b5769 464056 5b5169 d2b5ad eee0cc b39583'.split(' ').map(c=>'#'+c);
+ const sym='0123456789ABCDEFG',C={ink:colors[0],skin:colors[5],skinL:colors[6],skinH:colors[7],knit:colors[14],knitL:colors[15],knitD:colors[16],apron:colors[9],apronD:colors[8],apronL:colors[10],pants:colors[12],pantsL:colors[13]};
+ // Pixel clusters adapted from the approved illustrated design, not a scaled guard head.
+ const head=['...031.........','..12120012.....','.12122111123...','.110111110023..','.110013226513..','.0001011166710.','.0000221360710.','.1001022277620.','.00021464667G..','.000343655761..','..00023655651..','.....10455G1...'];
+ const standing=['.......1530......','.....3245521.....','....6743565354...','...47758666G86...','...E76534GG4344..','..37F6G8999994G..','..G77548999AA8E..','.26574388889926G.','.E755318888881473','.G567318938882662','.277532999999247.','..53548999999323.','...0475989999940.','....16699999994..','...1265899999933.','...1138999A99922.','....029999999A2..','....03A999999A3..','....03AAAA99AA3..','....01388838832..','.....000000000...','....0CCCC0CCC0...','....0CCC00CCC0...','....0CCC00CCC0...','....0CCC00CCC0...','....0CCC00CCC0...','.....11000120....','.....4GG004GEG...','....1AFFE14EFFG..','....CGEEE2BGEE8..'];
  const frames=[];
  function frame(i){
  const cv=document.createElement('canvas');cv.width=cv.height=48;const a=cv.getContext('2d');
  const r=(x,y,w,h,k)=>{if(w>0&&h>0){a.fillStyle=k;a.fillRect(x,y,w,h)}};
+ function pixels(grid,x,y){for(let yy=0;yy<grid.length;yy++)for(let xx=0;xx<grid[yy].length;xx++){const v=sym.indexOf(grid[yy][xx]);if(v>=0)r(x+xx,y+yy,1,1,colors[v])}}
  function p(pts,k){for(let y=Math.floor(Math.min(...pts.map(q=>q[1])));y<Math.ceil(Math.max(...pts.map(q=>q[1])));y++){const xs=[];for(let j=0;j<pts.length;j++){const A=pts[j],B=pts[(j+1)%pts.length];if((A[1]<=y+.5&&B[1]>y+.5)||(B[1]<=y+.5&&A[1]>y+.5))xs.push(A[0]+(y+.5-A[1])*(B[0]-A[0])/(B[1]-A[1]))}xs.sort((a,b)=>a-b);for(let j=0;j+1<xs.length;j+=2){const l=Math.ceil(xs[j]-.5);r(l,y,Math.ceil(xs[j+1]-.5)-l,1,k)}}}
- function limb(A,B,w,k){const n=Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1]),1);for(let j=0;j<=n;j++)r(Math.round(A[0]+(B[0]-A[0])*j/n)-Math.floor(w/2),Math.round(A[1]+(B[1]-A[1])*j/n)-Math.floor(w/2),w,w,k)}
- function arm(A,B,D){limb(A,B,6,C.ink);limb(B,D,5,C.ink);limb(A,B,4,C.knit);limb(A,[A[0]+1,A[1]+2],3,C.knitL);limb(B,D,3,C.knitL);r(D[0]-1,D[1]-1,4,3,C.ink);r(D[0]-1,D[1]-1,3,2,C.skinL);r(D[0],D[1]-1,2,1,C.skinH)}
- const rise=i>=13?i-13:0,dy=rise===2?-5:rise===1?-2:0,lean=i>=2&&i<=4?1:0;
- // Seated silhouette: bent knees, two slippered feet on floor. Standing poses extend legs.
- if(i>=15){
- p([[17,28],[29,28],[30,35],[28,43],[22,43],[21,36],[19,43],[13,43],[14,35]],C.ink);
- p([[17,29],[23,30],[21,36],[18,42],[14,42],[15,34]],C.pants);p([[24,30],[29,30],[29,35],[27,42],[23,42],[23,35]],C.pantsL);
- }else{
- p([[15,27],[28,27],[35,31],[35,36],[31,43],[25,43],[25,36],[23,34],[22,42],[16,42],[17,35],[13,32]],C.ink);
- p([[16,28],[26,28],[30,31],[29,34],[22,34],[21,41],[17,41],[18,34],[14,31]],C.pants);
- p([[25,29],[33,31],[34,35],[30,42],[26,42],[27,35],[22,33]],C.pantsL);r(27,34,5,1,C.pants);r(26,40,4,1,C.pants);
- }
- p([[16,41],[22,41],[25,44],[25,46],[14,46],[13,44]],C.ink);r(15,43,8,2,C.shoe);r(17,43,5,1,C.shoeL);r(14,45,10,1,C.shoeL);
- p([[26,42],[31,42],[35,44],[35,46],[25,46],[24,44]],C.ink);r(26,44,8,1,C.shoe);r(25,45,9,1,C.shoeL);
- a.save();a.translate(lean,dy);
- // Cream sweater, rose apron with pocket and tied side sash.
- arm([17,20],[14,26],[19,30]);
- p([[18,16],[27,16],[31,19],[32,26],[30,30],[15,30],[13,27],[14,21]],C.ink);
- p([[18,17],[26,17],[29,19],[30,26],[29,29],[16,29],[15,26],[16,21]],C.knit);
- r(16,20,2,6,C.knitL);r(18,19,1,7,C.knitD);r(28,20,2,7,C.knitL);
- p([[20,17],[21,17],[22,21],[27,21],[27,18],[29,19],[29,24],[31,30],[29,33],[15,32],[15,27],[18,22]],C.apronD);
- p([[20,18],[21,18],[22,22],[27,22],[27,20],[28,20],[28,24],[30,30],[28,32],[16,31],[16,27],[19,23]],C.apron);
- r(19,24,8,1,C.apronL);r(21,27,6,4,C.apronD);r(22,27,5,3,C.apronL);r(17,30,4,1,C.apronL);
- // Hair bun and swept fringe, warm skin and small gold earring.
- p([[13,5],[15,2],[20,1],[24,3],[25,6],[23,10],[15,10],[12,8]],C.ink);
- p([[14,5],[16,3],[20,2],[23,4],[23,7],[20,9],[15,8]],C.hair);
- r(16,3,4,1,C.hairL);r(14,5,2,2,C.hairM);r(20,3,1,4,C.hairM);
- p([[16,7],[21,4],[28,4],[32,7],[34,11],[32,16],[28,19],[21,18],[16,15],[14,11]],C.ink);
- p([[17,8],[22,5],[28,5],[31,7],[33,11],[30,15],[27,18],[21,17],[17,14]],C.hair);
- p([[23,7],[28,7],[31,10],[31,13],[33,14],[30,16],[28,18],[23,17],[21,14],[21,11]],C.skin);
- p([[25,8],[28,8],[30,11],[30,13],[31,14],[29,16],[26,17],[24,15],[23,11]],C.skinL);
- p([[16,8],[20,5],[27,5],[29,7],[26,9],[23,10],[21,14],[18,15],[16,12]],C.hairM);
- p([[18,8],[21,6],[26,6],[25,7],[21,9],[19,12],[17,12]],C.hairL);
- r(20,14,2,3,C.skinD);r(21,14,1,2,C.skinL);r(21,16,2,1,C.gold);r(22,17,1,1,C.gold);
- r(27,10,3,1,C.hair);if(i===1||i===3||i===12){r(27,12,3,1,C.ink)}else{r(28,11,1,2,C.ink);r(29,11,1,1,C.skinH)}
- r(30,14,2,1,C.skinH);r(25,14,2,1,'#d8897b');
- if([6,7,9,12].includes(i)){r(28,15,3,2,C.ink);r(29,15,1,1,C.skinH)}
- else if(i>=2&&i<=4){r(28,15,3,1,C.skinD);r(29,14,1,1,C.skinD)}
- else {r(28,15,3,1,C.skinD);r(30,14,1,1,C.skinD)}
- // Separate seated poses: hands wringing/cheek, open palm, point, encouragement.
- const pose={0:[[30,25],[25,30]],1:[[30,25],[25,30]],2:[[30,25],[27,19]],3:[[31,24],[28,17]],4:[[30,25],[28,18]],5:[[32,24],[35,23]],6:[[32,23],[36,22]],7:[[32,24],[35,24]],8:[[32,23],[36,21]],9:[[34,21],[41,20]],10:[[34,22],[40,21]],11:[[31,23],[34,20]],12:[[31,22],[34,19]],13:[[30,25],[27,29]],14:[[31,25],[30,29]],15:[[30,24],[30,31]]}[i];
- arm([28,20],...pose);
- if(i===9||i===10){r(pose[1][0]+2,pose[1][1]-1,3,1,C.skinH)}
- if(i>=2&&i<=4){arm([17,20],[19,26],[23,19]);}
+ function line(A,B,w,k){const n=Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1]),1);for(let j=0;j<=n;j++)r(Math.round(A[0]+(B[0]-A[0])*j/n)-Math.floor(w/2),Math.round(A[1]+(B[1]-A[1])*j/n)-Math.floor(w/2),w,w,k)}
+ function arm(A,B,D){line(A,B,4,C.ink);line(B,D,3,C.ink);line(A,B,3,C.knitD);line(A,B,2,C.knitL);line(B,D,2,C.knit);r(D[0]-1,D[1]-1,3,3,C.skin);r(D[0],D[1]-1,2,1,C.skinH)}
+ if(i===15){pixels(standing,15,16);pixels(head,16,4);r(26,10,1,1,C.ink);return cv}
+ const rise=i===14?3:i===13?1:0,lean=i>=2&&i<=4?1:0;
+ // Long, folded legs on a sofa; ankles and slippers share the floor baseline.
+ p([[17,31],[28,31],[34,34],[34,37],[30,44],[25,44],[26,37],[24,36],[22,44],[17,44],[18,37],[16,35]],C.ink);
+ p([[18,32],[27,32],[30,34],[28,36],[22,36],[21,43],[18,43],[19,36],[17,34]],C.pants);
+ p([[26,32],[32,34],[33,36],[29,43],[26,43],[27,37],[24,35]],C.pantsL);r(28,37,1,4,C.pants);r(18,42,3,1,C.pantsL);
+ p([[17,42],[21,42],[24,44],[24,46],[15,46],[15,44]],C.ink);r(16,44,7,1,C.knit);r(16,45,8,1,C.knitL);
+ p([[26,43],[30,43],[33,44],[34,46],[25,46],[24,45]],C.ink);r(26,44,6,1,C.knit);r(25,45,8,1,C.knitL);
+ a.save();a.translate(lean,-rise);
+ // A tailored cardigan over a slim rose apron, with her near arm drawn separately.
+ r(23,19,4,3,C.skin);r(24,19,2,2,C.skinL);
+ arm([19,24],[17,29],[22,32]);
+ p([[20,21],[26,21],[29,23],[30,29],[29,33],[17,33],[17,29],[18,24]],C.ink);
+ p([[20,22],[26,22],[28,24],[29,29],[28,32],[18,32],[18,28],[19,24]],C.knit);
+ r(19,24,1,4,C.knitL);r(27,24,2,4,C.knitL);r(20,22,1,2,C.knitD);
+ p([[21,22],[22,22],[22,25],[26,25],[26,22],[27,22],[27,28],[29,33],[27,35],[17,34],[18,29],[20,25]],C.apronD);
+ p([[21,23],[22,23],[22,26],[26,26],[26,23],[27,23],[27,28],[28,33],[26,34],[18,33],[19,29],[21,26]],C.apron);
+ r(21,27,6,1,C.apronL);r(22,30,4,2,C.apronD);r(22,30,3,1,C.apronL);r(19,33,5,1,C.apronL);
+ pixels(head,16,8);
+ // Single-pixel eyes and mouth: no oversized cartoon face.
+ if(i===1||i===3||i===12){r(26,14,2,1,C.skinL);r(26,15,2,1,C.ink)}else{r(26,14,1,1,C.ink);r(27,14,1,1,C.skinH)}
+ if([6,7,9,12].includes(i)){r(27,17,2,1,C.ink);r(27,16,1,1,C.skinL)}
+ else if(i>=2&&i<=4){r(27,17,2,1,colors[3])}
+ else {r(27,17,1,1,colors[3]);r(28,16,1,1,colors[4])}
+ r(23,17,1,1,'#c59a58');
+ const pose={0:[[29,28],[25,32]],1:[[29,28],[25,32]],2:[[29,28],[26,23]],3:[[29,27],[27,20]],4:[[29,28],[26,21]],5:[[30,27],[33,26]],6:[[30,26],[34,25]],7:[[30,27],[33,27]],8:[[30,26],[34,24]],9:[[32,24],[39,23]],10:[[32,25],[38,24]],11:[[29,26],[32,23]],12:[[29,25],[32,22]],13:[[29,28],[26,32]],14:[[29,28],[28,31]]}[i];
+ arm([27,24],...pose);
+ if(i===9||i===10){r(pose[1][0]+1,pose[1][1]-1,3,1,C.skinH)}
+ if(i>=2&&i<=4)arm([19,24],[20,29],[24,23]);
  a.restore();return cv
  }
  for(let i=0;i<16;i++)frames.push(frame(i));return frames
