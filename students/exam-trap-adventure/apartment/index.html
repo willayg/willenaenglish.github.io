@@ -192,7 +192,7 @@ function dynamicProps(p){const n=p.scene??stage,t=p.sceneT||0,active=p.sceneT!=n
 }
 
 function foreground(){g.save();g.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<4;f++)g.drawImage(layers[f].front,0,Y(f)-RH,WIDTH,RH+36);g.restore()}
-function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);if(rot)g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
+function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);g.imageSmoothingEnabled=false;if(rot){const center=size*(.5-anchor);g.translate(0,center);g.rotate(rot);g.drawImage(frames[idx%frames.length],-size/2,-size/2,size,size)}else g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
 // Measure the visible foot baseline rather than using the same nominal anchor for every drawn pose.
 function footAnchor(frame){if(!frame)return .94;if(feet.has(frame))return feet.get(frame);let anchor=.94;try{const ctx=frame.getContext('2d'),data=ctx.getImageData(0,0,48,48).data;for(let y=47;y>=0;y--){let count=0;for(let x=4;x<44;x++)if(data[(y*48+x)*4+3]>110)count++;if(count>=3){anchor=(y+1)/48;break}}}catch(e){}feet.set(frame,anchor);return anchor}
 function player(p){
@@ -218,7 +218,7 @@ function stepPose(n,t,wrong){
  if(n===10)p.enemies=[{x:a.x+126+Math.sin(t*Math.PI)*12,y:a.y,dir:-1,swing:wrong?.9:Math.sin(Math.PI*clamp((t-.12)/.72,0,1))}];
  if(wrong){let u=Math.sin(Math.PI*t);p.x=a.x-d*28*u;p.y=a.y-(n===0?30:12)*u;p.act='hit';p.rot=-d*.35*u;return p}
  // Path points are [time fraction, x, world y, shared sprite action, optional rotation].
- function path(pts){let j=0;while(j<pts.length-2&&t>=pts[j+1][0])j++;const A=pts[j],B=pts[j+1],u=clamp((t-A[0])/(B[0]-A[0]),0,1);p.x=mix(A[1],B[1],u);p.y=mix(A[2],B[2],u);p.act=A[3];p.phase=u;p.rot=mix(A[4]||0,B[4]||0,u);p.dir=Math.sign(B[1]-A[1])||d;return p}
+ function path(pts){let j=0;while(j<pts.length-2&&t>=pts[j+1][0])j++;const A=pts[j],B=pts[j+1],u=clamp((t-A[0])/(B[0]-A[0]),0,1);p.x=mix(A[1],B[1],u);p.y=mix(A[2],B[2],u);p.act=A[3];p.phase=u;p.rot=mix(A[4]||0,B[4]??A[4]??0,u);if(A[3]==='run'||A[3]==='idle')p.rot=0;p.dir=Math.sign(B[1]-A[1])||d;return p}
  const y=a.y;
  switch(k){
  case 'bedflip':return path([[0,a.x,y,'run'],[.17,154,y,'jump'],[.32,220,y-42,'jump'],[.47,250,y-110,'flip',.45],[.64,293,y-130,'flip',3.2],[.82,327,y-42,'flip',5.9],[1,b.x,y,'run',Math.PI*2]]);
