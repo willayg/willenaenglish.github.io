@@ -1,0 +1,243 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exam Trap V6 — Five floors</title><style>
+*{box-sizing:border-box}body{margin:0;background:#15141e;color:#f6e9d7;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:10px}header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.brand{font-size:clamp(27px,5vw,40px);font-weight:950;font-style:italic;letter-spacing:-1.5px;color:#ffca91;line-height:1}.brand em{color:#e47c68}.small{font:700 10px monospace;letter-spacing:1px;color:#d0b299}.world{position:relative;overflow:hidden;border:1px solid #9f7c69;background:#302a38}.world canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}.hud{position:absolute;inset:7px 7px auto;display:flex;justify-content:space-between;pointer-events:none;font:700 clamp(9px,1.6vw,12px) monospace;text-shadow:1px 2px #1b1720}.hud>div{background:#24212be8;border:1px solid #8f7064;padding:5px 8px}.hud strong{display:block;font-size:clamp(16px,3vw,22px);color:#ffc691}.hud .right{text-align:right}.life{color:#ff9e8d;letter-spacing:3px}.call{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;background:#221e2adf;color:#ffe1b0;font-size:clamp(11px,2.7vw,19px);font-weight:900;font-style:italic;padding:4px 9px;pointer-events:none}.progress{height:4px;background:#49414d}.progress i{display:block;height:100%;background:#f0bf85;transition:width .25s}.panel{margin-top:9px;padding:clamp(12px,2.7vw,20px);background:linear-gradient(120deg,#292634,#1d1d29);border:1px solid #514754;border-radius:7px}h1,h2,p{margin:0 0 9px}h2{font-size:clamp(20px,3.5vw,29px);line-height:1.3}.muted{color:#c2b4b7}.characters,.answers{display:grid;gap:7px}.characters{grid-template-columns:1fr 1fr}.answers{grid-template-columns:repeat(3,1fr)}button{font:inherit;background:#373140;color:inherit;border:1px solid #746071;border-radius:6px;padding:11px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55}button:focus-visible{outline:3px solid #f8ca8d}.character{display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 35% 30%,#6e5451,#292632)}.character[aria-pressed=true]{border:2px solid #f5c28e}.character canvas{width:80px;height:80px;image-rendering:pixelated}.primary{width:100%;margin-top:9px;background:#efbf89;color:#29232c;font-weight:900}.answers button{font-weight:750;font-size:clamp(17px,3vw,23px);min-height:49px}.answers .right{background:#365847;border-color:#abd5af}.answers .wrong{background:#713c48;border-color:#f0a496}#feedback{min-height:23px;margin:8px 0 0;color:#d3c5b6}#feedback.bad{color:#ffa59e}.route{display:flex;gap:4px;margin:7px 0 0}.route span{flex:1;background:#302b38;padding:4px 1px;text-align:center;color:#9e929d;font:700 9px monospace;border-top:3px solid #504653}.route .done{color:#bed4b5;border-color:#90aa85}.route .active{color:#ffdbab;border-color:#efbd85}#hint{margin:6px 1px 0;color:#d8b99e;font-size:11px}.previews{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.previews button{font-size:11px;padding:7px}summary{font-size:12px;color:#b9aab7;cursor:pointer}#loading{font-size:12px;color:#f2c499}[hidden]{display:none!important}@media(max-width:460px){main{padding:5px}.character canvas{width:63px;height:63px}.character{gap:2px;padding:5px}.route span{font-size:8px}.hud>div{padding:4px}.answers button{padding:8px 3px}}
+</style></head><body><main><header><div><div class="small">윌레나중학교 / V6 · TWO STAIRWELLS</div><div class="brand">EXAM<em>TRAP</em></div></div><button id="restart" hidden>Restart</button></header><div class="world"><canvas id="world" width="800" height="450" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call">ROOFTOP ESCAPE ↑</div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint">Two stairwells · find a way around blocked routes.</p><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><p class="muted">Five floors. Two stairwells. Some exits are blocked. Fight only when you have to.</p><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Rooftop</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script>
+(function(){
+'use strict';
+const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c)c.textContent='GAME ERROR · REFRESH';};
+window.addEventListener('error',e=>report(e.message||'Script error'));
+window.addEventListener('unhandledrejection',e=>report(e.reason&&e.reason.message||String(e.reason)));
+const qs=[
+['Present · 현재형','I ___ thirteen years old.','am','is','are','am','I + am.'],
+['Present · 현재형','My friends ___ in the classroom.','is','am','are','are','Plural subjects take are.'],
+['Present · 현재형','The school gate ___ open.','are','is','am','is','A singular subject takes is.'],
+['Negative · 부정문','She ___ not my teacher.','am','is','are','is','She + is not.'],
+['Negative · 부정문','We ___ not late.','is','are','am','are','We + are not.'],
+['Negative · 부정문','I ___ not ready for the exam.','are','am','is','am','I + am not.'],
+['Questions · 의문문','___ you a middle school student?','Is','Am','Are','Are','Are comes before you.'],
+['Questions · 의문문','___ your bag heavy?','Are','Is','Am','Is','Is comes before a singular subject.'],
+['Questions · 의문문','___ I in the right classroom?','Am','Are','Is','Am','Am comes before I.'],
+['Past · 과거형','Yesterday, I ___ at home.','were','am','was','was','I + was in the past.'],
+['Past · 과거형','They ___ in the gym yesterday.','was','were','is','were','They + were in the past.'],
+['Past · 과거형','___ the doors locked yesterday?','Was','Is','Were','Were','Plural doors take were.'],
+['Mixed · 종합','He ___ not at school last Friday.','is','was','were','was','Last Friday is in the past.'],
+['Mixed · 종합','___ your classmates outside now?','Are','Was','Is','Are','Classmates is plural. Now means present.'],
+['Mixed · 종합','The exam ___ over now!','am','are','is','is','The exam is singular.']];
+const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),VW=800,VH=450,WIDTH=1800,RH=244,GROUND=0;
+if(!g){report('Canvas is unavailable');return}g.imageSmoothingEnabled=false;
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),Y=f=>-RH*f;
+const names=['ENTRANCE','CLASSROOMS','SCIENCE / ENGLISH','LIBRARY','UPPER CORRIDOR','ROOFTOP'],kr=['현관','교실','과학실 / 영어실','도서관','복도','옥상'];
+const WSTAIR=345,ESTAIR=1455;
+const checkpoints=[
+{f:0,x:500},{f:0,x:850},{f:0,x:1170},{f:1,x:1455},
+{f:1,x:1010},{f:1,x:670},{f:2,x:345},
+{f:2,x:640},{f:2,x:1150},{f:3,x:1455},
+{f:3,x:1050},{f:3,x:600},{f:4,x:345},
+{f:4,x:1120},{f:5,x:1455},{f:5,x:1650}];
+const route=[
+{kind:'vault',title:'LOBBY BENCH VAULT',hint:'Head east. The west stairwell is closed.'},
+{kind:'round',title:'ROUNDHOUSE KICK',hint:'One bully blocks the entrance corridor.'},
+{kind:'stairs',stair:'east',title:'EAST STAIRWELL ↑',hint:'West stairs are barricaded — use the east stairs.'},
+{kind:'flee',title:'RUN — A GROUP IS COMING!',hint:'The east stairs are blocked ahead. Get away from the group.'},
+{kind:'sweep',title:'DUCK & LOW SWEEP',hint:'One bully is in the classroom. Duck and get past.'},
+{kind:'rail',stair:'west',title:'WEST BANISTER ASCENT',hint:'Cross the classroom wing to the west stairs.'},
+{kind:'slide',title:'SLIDE UNDER THE LAB BENCH',hint:'Science room — use the low opening.'},
+{kind:'airkick',title:'JUMPING KICK',hint:'One enemy blocks the connecting corridor.'},
+{kind:'stairs',stair:'east',title:'EAST STAIRWELL ↑',hint:'West stairwell closed. Head back east.'},
+{kind:'vault',title:'LIBRARY TABLE VAULT',hint:'Cross the reading area without stopping.'},
+{kind:'groupjump',title:'LEAP OVER THE GROUP!',hint:'Too many enemies. Jump over the reading desks and escape.'},
+{kind:'raildown',stair:'west',title:'DROP, VAULT & CLIMB',hint:'The east stairs are closed. Take the west staircase via its lower landing.'},
+{kind:'bossescape',title:'DODGE THE BIG BULLY',hint:'Too big to fight. Feint, dodge and sprint east.'},
+{kind:'wall',stair:'east',title:'ROOFTOP WALL VAULT ↑',hint:'The roof door at the west stairs is locked. Use the east stairs.'},
+{kind:'heli',title:'HELICOPTER EXTRACTION',hint:'Run to the waiting helicopter and grab its skid.'}];
+const art={girl:[],boy:[],enemy:[],heli:[]};
+const seq={girl:{idle:[4],run:[0,1,2,3],jump:[5,6,7,7,6,8],rail:[5,9,9,9,8],slide:[5,10,10,8],kick:[5,12,12,8],round:[5,12,13,8],sweep:[5,10,8],airkick:[6,13,13,8],vault:[5,6,14,8],hang:[15],hit:[4,7,10,8]},boy:{idle:[0],run:[1,2,3,2],jump:[7,4,4,7],rail:[7,4,5,7],slide:[7,5,5,7],kick:[7,6,6,7],round:[7,6,6,7],sweep:[7,5,5,7],airkick:[4,6,6,7],vault:[7,4,4,7],hang:[4],hit:[0,4,5,7]}};
+let selected='girl',stage=0,lives=3,streak=0,errors=0,restarts=0,total=0,mode='menu',ready=false,busy=false,clock=0,last=0,camX=140,camY=-330,motion=null,callUntil=0,particles=[],previewN=null;
+function load(url,w,h){return new Promise((ok,no)=>{if(!url){no(Error('Missing sprite source'));return}let im=new Image();im.onload=()=>im.naturalWidth===w&&im.naturalHeight===h?ok(im):no(Error('Unexpected sprite dimensions'));im.onerror=()=>no(Error('Sprite load failed'));im.src=url})}
+function split(im){let a=[];for(let y=0;y<im.naturalHeight/48;y++)for(let x=0;x<4;x++){const c=document.createElement('canvas');c.width=c.height=48;const cx=c.getContext('2d');cx.imageSmoothingEnabled=false;cx.drawImage(im,x*48,y*48,48,48,0,0,48,48);a.push(c)}return a}
+const R=(c,x,y,w,h,k)=>{if(w<=0||h<=0)return;c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function L(c,x,y,X,Z,k,w=1){c.strokeStyle=k;c.lineWidth=w;c.lineCap='square';c.beginPath();c.moveTo(Math.round(x),Math.round(y));c.lineTo(Math.round(X),Math.round(Z));c.stroke()}
+function P(c,a,k){c.fillStyle=k;c.beginPath();a.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()}
+function T(c,t,x,y,k='#f4dfc1',s=11){c.fillStyle=k;c.font='bold '+s+'px system-ui,sans-serif';c.fillText(t,x,y)}
+function grad(c,x,y,X,Z,s){const z=c.createLinearGradient(x,y,X,Z);s.forEach(([v,k])=>z.addColorStop(v,k));return z}
+function rand(n){const a=Math.sin(n*127.1+13.7)*43758.5453123;return a-Math.floor(a)}
+function texture(c,x,y,w,h,seed,n=250){for(let i=0;i<n;i++)R(c,x+rand(seed+i*3)*w,y+rand(seed+i*3+1)*h,1+(i%5===0),1,i%2?'#4d3a4b19':'#fff0ca23')}
+function frame(c,x,y,w,h,col='#5b4b56'){R(c,x-3,y-3,w+6,h+6,col);R(c,x-1,y-1,w+2,h+2,'#c8a18b')}
+function scenery(c,x,y,w,h,seed=0){
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ R(c,x,y,w,h,grad(c,x,y,x,y+h,[[0,'#85739b'],[.45,'#dba0a1'],[1,'#ffd99c']]));
+ c.fillStyle='#ffe7b3';c.beginPath();c.arc(x+w*.75,y+h*.36,Math.min(w,h)*.15,0,Math.PI*2);c.fill();
+ for(let i=0;i<8;i++)R(c,x+rand(i+seed)*w,y+rand(i+8)*h*.4,20+rand(i+42)*65,2,'#ffcfb488');
+ P(c,[[x,y+h*.7],[x+w*.18,y+h*.48],[x+w*.34,y+h*.64],[x+w*.54,y+h*.46],[x+w*.78,y+h*.65],[x+w,y+h*.49],[x+w,y+h],[x,y+h]],'#88778f');
+ for(let l=0;l<2;l++)for(let i=0;i<w/19+1;i++){let a=x+i*(l?28:23)-(l?9:0),ht=h*(.18+rand(seed+i*11+l*60)*.29),b=y+h-ht;R(c,a,b,l?22:19,ht,l?'#9e8799':'#bc98a5');R(c,a,b,l?22:19,2,'#e4b7ad');for(let v=6;v<ht-2;v+=7)for(let j=3;j<(l?19:16);j+=6)R(c,a+j,b+v,2,3,rand(i*23+v+j)>.75?'#f5d4a4':'#cbb0b0')}
+ c.restore()
+}
+function windowExterior(c,x,y,w,h,seed){frame(c,x,y,w,h);scenery(c,x,y,w,h,seed);for(let j=1;j<Math.ceil(w/44);j++)L(c,x+w*j/Math.ceil(w/44),y,x+w*j/Math.ceil(w/44),y+h,'#72616c',3);L(c,x,y+h*.42,x+w,y+h*.42,'#79646b',3);P(c,[[x+4,y+1],[x+w*.29,y+1],[x+w*.07,y+h-2],[x+2,y+h-2]],'#fff0ca17');R(c,x-6,y+h+1,w+12,5,'#e3b7a0')}
+function classroomWindow(c,x,y,w,h){frame(c,x,y,w,h);R(c,x,y,w,h,'#716c69');R(c,x+3,y+3,w-6,h-6,'#a4aaa0');R(c,x+9,y+13,w-18,h*.31,'#45635a');R(c,x+9,y+13,w-18,2,'#b39d83');for(let i=0;i<3;i++){let a=x+8+i*(w-14)/3;R(c,a,y+h-15,18,5,'#b99a76');L(c,a+2,y+h-10,a+2,y+h-3,'#5d5c5e',2);L(c,a+15,y+h-10,a+15,y+h-3,'#5d5c5e',2)}L(c,x+w*.5,y,x+w*.5,y+h,'#695b60',3)}
+function sign(c,t,x,y,w=88){R(c,x,y,w,16,'#4c4551');R(c,x+1,y+1,w-2,1,'#8c7479');T(c,t,x+4,y+11,'#f6d7b4',10)}
+function notice(c,x,y,w=65){R(c,x,y,w,45,'#74584e');R(c,x+2,y+2,w-4,41,'#49675b');for(let i=0;i<3;i++){let a=x+6+i*(w-10)/3;R(c,a,y+6,Math.max(7,(w-17)/3),29,i===1?'#e2b9a6':'#e7d7b5');for(let j=0;j<4;j++)R(c,a+2,y+13+j*5,Math.max(3,(w-29)/3),1,'#9d8781')}}
+function door(c,x,y,w,label,open=false){
+ R(c,x-5,y-4,w+10,134,'#675660');R(c,x,y,w,130,'#9d7b68');
+ if(open){R(c,x+3,y+3,w-6,127,'#46434b');R(c,x+8,y+10,w-16,120,'#8e8178');R(c,x+13,y+17,w-26,72,'#b29f8b');R(c,x+17,y+91,w-34,39,'#6f827b');P(c,[[x+8,y+130],[x+18,y+101],[x+w-18,y+101],[x+w-8,y+130]],'#a88b7d');R(c,x+3,y+3,8,127,'#bd967d');R(c,x+w-10,y+3,7,127,'#80675f')}
+ else{R(c,x+3,y+4,w-6,126,'#b9967e');const m=w/2;R(c,x+5,y+8,m-9,62,'#7e7c80');R(c,x+m+4,y+8,m-9,62,'#7e7c80');R(c,x+8,y+11,m-15,56,'#b6ada2');R(c,x+m+7,y+11,m-15,56,'#b9afa0');L(c,x+m,y+4,x+m,y+130,'#6c5755',2);R(c,x+m-6,y+83,3,13,'#665657');R(c,x+m+4,y+83,3,13,'#665657')}
+ sign(c,label,x-3,y-20,w+6)
+}
+function lamp(c,x,y,w){R(c,x,y,w,7,'#594a55');R(c,x+3,y+2,w-6,3,'#ffe5b6');P(c,[[x+3,y+5],[x+w-3,y+5],[x+w+24,y+38],[x-24,y+38]],'#ffde9f0b')}
+function slab(c,x,y,w){R(c,x,y,w,24,grad(c,x,y,x,y+24,[[0,'#d7b49c'],[.13,'#a88d88'],[.6,'#756575'],[1,'#514856']]));R(c,x,y,w,2,'#f5d2a9');R(c,x,y+22,w,2,'#443d4d');texture(c,x,y+4,w,16,x+y,Math.floor(w/3))}
+function table(c,x,y,w=75,h=44,style=0){const top=style===1?'#9faba3':style===2?'#aa8b75':'#c7a583';P(c,[[x,y-h],[x+13,y-h-10],[x+w+13,y-h-10],[x+w,y-h]],top);R(c,x,y-h,w,5,style===1?'#687c79':'#96755d');R(c,x+3,y-h+5,4,h-5,'#53565d');R(c,x+w-7,y-h+5,4,h-5,'#53565d');R(c,x+3,y-4,7,4,'#44434c');R(c,x+w-9,y-4,7,4,'#44434c')}
+function chair(c,x,y){R(c,x,y-31,15,15,'#a6896e');R(c,x+1,y-17,22,4,'#b89b7e');R(c,x+2,y-13,3,13,'#55515a');R(c,x+18,y-13,3,13,'#55515a')}
+function shoe(c,x,y,n=8){for(let i=0;i<n;i++){let a=x+i*24;R(c,a,y,23,72,'#766b6e');for(let j=0;j<3;j++){R(c,a+1,y+j*24+1,21,22,'#b5a593');R(c,a+2,y+j*24+2,18,1,'#e8c6a0');R(c,a+16,y+j*24+9,3,4,'#645957')}}}
+function shelf(c,x,y,w=100,h=118){R(c,x,y-h,w,h,'#776156');R(c,x+4,y-h+4,w-8,h-5,'#49444d');for(let row=0;row<4;row++){let yy=y-h+6+row*(h-8)/4;for(let j=0;j<(w-12)/7;j++){let bh=12+Math.floor(rand(x+row*51+j)*13);let color=['#b8a08c','#78958d','#8a718b','#c59c77','#a97972','#d1bc99'][Math.floor(rand(j*11+row+2)*6)];R(c,x+7+j*7,yy+25-bh,5,bh,color);R(c,x+7+j*7,yy+26-bh,4,1,'#e2c2a050')}R(c,x+3,yy+25,w-6,3,'#a48771')}R(c,x,y-h,w,4,'#be997c');R(c,x,y-h,4,h,'#ab8c75');R(c,x+w-4,y-h,4,h,'#5c5055')}
+function trophy(c,x,y){frame(c,x,y,92,111);R(c,x,y,92,111,'#796970');for(let j=0;j<3;j++){R(c,x+3,y+35+j*35,86,3,'#b18f77');for(let i=0;i<3;i++){let a=x+10+i*26,b=y+12+j*35;R(c,a+4,b,11,11,'#e2bb71');R(c,a,b+2,4,8,'#c49d67');R(c,a+15,b+2,4,8,'#c49d67');R(c,a+8,b+11,3,7,'#d9ad64');R(c,a+4,b+17,12,3,'#a6855d')}}P(c,[[x+2,y+2],[x+31,y+2],[x+6,y+110],[x+2,y+110]],'#fff1c41a')}
+function plant(c,x,y){R(c,x-11,y-21,22,21,'#ae8a78');R(c,x-14,y-23,28,5,'#c5a38a');for(let i=0;i<18;i++){let a=rand(x+i)*35-17,b=rand(i+7)*32+20;L(c,x,y-22,x+a,y-b,'#546a56');R(c,x+a-2,y-b-2,6,4,i%2?'#8b9871':'#5f7b64')}}
+function railing(c,x,y,X,Z){const n=Math.max(1,Math.round(Math.abs(X-x)/27));for(let i=0;i<=n;i++){let a=mix(x,X,i/n),b=mix(y,Z,i/n);R(c,a-2,b-44,4,44,'#62545f');R(c,a-2,b-44,1,44,'#dab8a1')}L(c,x,y-46,X,Z-46,'#493e4c',6);L(c,x,y-47,X,Z-47,'#ecd0b2',2);L(c,x,y-22,X,Z-22,'#84717a',2)}
+function stairSegment(c,x,y,X,Z){railing(c,x+10,y-8,X+10,Z-8);P(c,[[x,y],[X,Z],[X,Z+18],[x,y+18]],'#675765');let n=15;for(let j=0;j<n;j++){let a=mix(x,X,j/n),b=mix(x,X,(j+1)/n),v=mix(y,Z,j/n);let left=Math.min(a,b),right=Math.max(a,b);P(c,[[left,v],[left+13,v-7],[right+13,v-7],[right,v]],'#c9b5a2');R(c,left,v,right-left+1,11,'#8d7e80');R(c,left,v,right-left+1,2,'#f0caa2')}L(c,x,y+18,X,Z+18,'#4d424f',3)}
+const blocked=f=>f%2===0?'west':'east';
+function barrier(c,x,y){R(c,x-21,y-45,42,45,'#5b565c');R(c,x-22,y-45,44,5,'#cbb4a1');for(let i=0;i<4;i++)P(c,[[x-21+i*11,y-40],[x-14+i*11,y-40],[x-21+i*11,y-29],[x-21+i*11,y-35]],'#e3b66a');R(c,x-17,y-30,34,20,'#713e49');T(c,'통행금지',x-15,y-17,'#ffdbad',8)}
+// Each level is an architectural cross-section. Only the inset exterior windows contain skyline art.
+const layers=[];
+function makeFloor(f){
+ let back=document.createElement('canvas'),mid=document.createElement('canvas'),front=document.createElement('canvas');for(const c of [back,mid,front]){c.width=WIDTH;c.height=RH+36}
+ const b=back.getContext('2d'),m=mid.getContext('2d'),a=front.getContext('2d'),y=RH;
+ if(f===5){R(b,0,0,WIDTH,y,'#00000000');for(let i=0;i<WIDTH;i+=32){R(b,i,y-76,2,76,'#8b7c87');L(b,i,y-70,i+32,y-42,'#8b7c8760');L(b,i,y-42,i+32,y-14,'#8b7c8760')}L(b,0,y-76,WIDTH,y-76,'#e0bca3',3);R(b,260,y-112,140,112,'#9b8e8b');R(b,253,y-117,155,7,'#d8b4a0');door(b,298,y-130,64,'옥상 출입구',true);for(let x of [615,880,1135]){R(b,x,y-38,64,38,'#7f7e85');R(b,x-3,y-42,70,6,'#b8ada6');for(let j=0;j<8;j++)R(b,x+5+j*7,y-31,3,24,'#575761')}slab(m,0,y,WIDTH);R(m,1480,y-3,260,3,'#e7c8a0');T(m,'H',1595,y-7,'#e7c8a0',20);return {back,mid,front}}
+ // Structural shell with opaque interior walls; each room is a distinct cutaway.
+ R(b,0,0,WIDTH,y,'#b4a294');R(b,0,0,WIDTH,20,'#655461');R(b,0,20,WIDTH,6,'#ddc0a8');
+ const wall=['#d5c6ad','#d4c4ae','#c4c9be','#d3baa2','#c5bdad'][f];
+ const lower=['#8b9a90','#91a59b','#8f9d9b','#ae9b85','#8a9b95'][f];
+ R(b,0,26,WIDTH,y-26,grad(b,0,26,0,y,[[0,'#95828a'],[.18,wall],[.8,wall],[1,'#b19b93']]));
+ R(b,0,y-63,WIDTH,63,lower);R(b,0,y-65,WIDTH,3,'#e2ceaf');R(b,0,y-6,WIDTH,6,'#6d6467');
+ for(let i=0;i<WIDTH;i+=120){L(b,i,26,i,y-65,'#8c797b30');}texture(b,0,26,WIDTH,y-32,100+f,1600);
+ // A rear window is physically located in each stairwell exterior wall, not behind the rooms.
+ for(const x of [35,1475]){R(b,x,27,290,y-33,'#b1a399');windowExterior(b,x+22,42,241,145,f+x);R(b,x+5,y-36,280,31,'#87918d');T(b,String(f+1).padStart(2,'0')+'F',x+17,39,'#5c5060',17);lamp(b,x+85,28,120)}
+ const pillar=x=>{R(b,x,25,18,y-25,'#8c7a7e');R(b,x,25,3,y-25,'#dbb9a0');R(b,x+15,25,3,y-25,'#695966')};
+ pillar(370);pillar(1412);
+ for(let x=422;x<1380;x+=210)lamp(b,x,30,105);
+ const roomStart=396, roomEnd=1407;
+ if(f===0){
+  sign(b,'현관 · 행정실',465,51,112);shoe(b,426,y-72,8);trophy(b,660,y-111);door(b,800,y-130,84,'행정실',true);notice(b,935,96,78);windowExterior(b,1115,58,215,117,25);plant(b,1347,y);table(m,732,y,70,30);R(m,729,y-32,76,4,'#af9786');
+  // main glass entrance, cutaway to outside only at the actual doorway.
+  frame(b,1025,75,78,169);scenery(b,1025,75,78,169,90);L(b,1064,75,1064,y,'#74606c',4);R(b,1053,y-66,5,14,'#e3c2a2');R(b,1070,y-66,5,14,'#e3c2a2');
+ }else if(f===1){
+  // Left classroom, central doorway, right classroom corridor; glass only shows the adjacent room.
+  R(b,400,43,448,194,'#d4c6ad');R(b,400,43,448,5,'#b3957e');R(b,432,64,178,70,'#4b7161');R(b,429,61,184,5,'#9a7e66');R(b,429,134,184,5,'#b39475');T(b,'중간고사 D-7',449,88,'#f0e0bc',16);T(b,'English · am / is / are',446,108,'#e5dbbc',10);
+  windowExterior(b,635,53,181,87,48);door(b,850,y-130,88,'1학년 2반',true);notice(b,968,81,74);classroomWindow(b,1067,69,106,83);door(b,1222,y-130,86,'1학년 3반',false);R(b,1357,y-108,42,108,'#8f968a');sign(b,'청소 도구',1356,y-124,47);
+  for(let i=0;i<3;i++){table(m,468+i*108,y,59,43);chair(m,445+i*108,y)}table(m,771,y,60,45);
+ }else if(f===2){
+  sign(b,'과학실',410,44,70);windowExterior(b,453,60,201,103,67);R(b,683,69,152,70,'#517165');R(b,682,139,156,4,'#b99c7e');T(b,'SCIENCE LAB',695,88,'#e5d7bf',12);for(let i=0;i<6;i++){R(b,702+i*18,112,12,17,'#a0b6aa');R(b,706+i*18,107,4,6,'#7e938c')}
+  R(b,853,y-92,114,92,'#7e9189');for(let i=0;i<3;i++){R(b,856+i*37,y-89,33,86,'#aab4a6');R(b,880+i*37,y-47,3,9,'#636964')}
+  door(b,1017,y-130,86,'영어실',true);classroomWindow(b,1152,68,132,87);notice(b,1310,86,70);table(m,500,y,131,56,1);table(m,713,y,105,48,1);R(m,725,y-58,28,8,'#71978e');R(m,730,y-68,3,10,'#657b77');L(m,732,y-68,743,y-68,'#bbc3b4',2);
+ }else if(f===3){
+  sign(b,'도서관 · LIBRARY',430,44,122);door(b,400,y-130,79,'입구',true);shelf(b,495,y,112,146);shelf(b,620,y,105,146);windowExterior(b,775,48,228,127,80);shelf(b,1050,y,115,139);shelf(b,1182,y,105,139);plant(b,1370,y);notice(b,1300,65,72);
+  table(m,820,y,130,47,2);table(m,990,y,120,47,2);chair(m,794,y);chair(m,963,y);table(m,528,y,100,45,2);
+ }else{
+  door(b,434,y-130,94,'자료실',false);notice(b,565,83,90);windowExterior(b,698,61,190,105,132);R(b,923,y-95,56,95,'#a6a098');R(b,928,y-91,46,88,'#b4aca0');R(b,962,y-53,4,11,'#635e60');sign(b,'기자재',919,y-111,64);door(b,1030,y-130,92,'교무실',false);classroomWindow(b,1185,71,122,88);sign(b,'옥상 →',1325,61,76);plant(b,1368,y);
+ }
+ // continuous floor slab and shallow, open doorway thresholds
+ P(m,[[0,y-5],[17,y-15],[WIDTH,y-15],[WIDTH,y-5]],'#b8a99a');slab(m,0,y,WIDTH);
+ // Stairwell landings; rear rails only by default. At the stair opening a short near rail is separate.
+ for(const s of ['west','east']){let x=s==='west'?WSTAIR:ESTAIR,outer=s==='west'?145:1655;
+  railing(m,Math.min(x,outer),y,Math.max(x,outer),y);
+  if(blocked(f)===s){barrier(m,x,y);sign(b,'폐쇄',x-27,55,54)}
+  else sign(b,s==='west'?'서쪽 계단 ↑':'동쪽 계단 ↑',x-47,55,94);
+  // limited front rails on the extreme exterior side, never across main character path
+  let e=s==='west'?36:1695;railing(a,e,y,e+65,y);
+ }
+ return {back,mid,front}
+}
+for(let i=0;i<6;i++)layers.push(makeFloor(i));
+function sky(){scenery(g,0,0,VW,VH,18)}
+function drawBuilding(){
+ sky();g.save();g.translate(-Math.round(camX),-Math.round(camY));
+ for(let f=0;f<6;f++){let y=Y(f),a=layers[f];if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(a.back,0,y-RH)}
+ // Stairs occupy their own physical bays and connect each floor with a half-landing.
+ for(let f=0;f<5;f++){let y=Y(f);if(y-camY< -30||Y(f+1)-camY>VH+30)continue;for(const s of ['west','east']){let x=s==='west'?WSTAIR:ESTAIR,o=s==='west'?145:1655;let h=y-RH/2;
+ stairSegment(g,x,y,o,h);slab(g,Math.min(o,o-35),h,70);stairSegment(g,o,h,x,Y(f+1));}}
+ for(let f=0;f<6;f++){let y=Y(f),a=layers[f];if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(a.mid,0,y-RH)}
+ g.restore()
+}
+function foreground(){g.save();g.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<6;f++){let y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(layers[f].front,0,y-RH)}g.restore()}
+function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);if(rot)g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
+function player(p){const list=seq[selected][p.act]||seq[selected].idle;let idx=p.act==='run'?list[Math.floor(clock*14)%list.length]:list[Math.min(list.length-1,Math.floor(clamp(p.phase||0,0,.999)*list.length))];sprite(art[selected],idx,p.x,p.y,112,p.dir||1,1,.94,p.rot||0)}
+function enemy(e){const s=e.big?148:112;g.save();g.globalAlpha=e.alpha==null?1:e.alpha;g.fillStyle='#34263444';g.beginPath();g.ellipse(e.x-camX,e.y-camY,18*(e.big?1.35:1),3,0,0,Math.PI*2);g.fill();g.restore();sprite(art.enemy,e.pose||1,e.x,e.y,s,e.dir||-1,e.alpha==null?1:e.alpha,.94,e.rot||0);if(e.big){R(g,e.x-camX-22,e.y-camY-s*.92,44,4,'#5d2c3d');R(g,e.x-camX-21,e.y-camY-s*.92+1,42,2,'#dc7770')}}
+function helicopter(h){sprite(art.heli,Math.floor(clock*17)%4,h.x,h.y,250,1,1,.5);if(h.light){P(g,[[h.x-camX+45,h.y-camY+24],[h.x-camX+12,h.y-camY+142],[h.x-camX+105,h.y-camY+142]],'#ffe3a51c')}}
+function dust(x,y,color='#e6bfa0'){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*105,vy:-Math.random()*70,life:.22+Math.random()*.25,color})}
+function spark(x,y,dir){for(let i=0;i<4;i++)particles.push({x,y,vx:-dir*(40+Math.random()*90),vy:25+Math.random()*70,life:.18+Math.random()*.16,color:'#ffda91'})}
+function loc(n){let q=checkpoints[clamp(n,0,15)];return {x:q.x,y:Y(q.f),f:q.f}}
+function idlePose(n){let a=loc(n),next=loc(Math.min(n+1,15));return {x:a.x,y:a.y,f:a.f,dir:Math.sign(next.x-a.x)||1,act:'idle',phase:0,enemies:[]}}
+function staticEnemies(n){let m=route[n],a=loc(n),b=loc(n+1);if(!m)return [];let d=Math.sign(b.x-a.x)||1,mid=a.x+(b.x-a.x)*.42;
+ if(['round','sweep','airkick'].includes(m.kind))return [{x:mid,y:a.y,dir:-d,pose:1}];
+ if(m.kind==='flee')return [0,1,2].map(i=>({x:a.x-d*(70+i*50),y:a.y,dir:d,pose:1}));
+ if(m.kind==='groupjump')return [0,1,2].map(i=>({x:mid+d*(i-1)*46,y:a.y,dir:-d,pose:1}));
+ if(m.kind==='bossescape')return [{x:mid,y:a.y,dir:-d,pose:1,big:true}];return []
+}
+function stepPose(n,f,wrong=false){
+ const a=loc(n),b=loc(n+1),m=route[n],d=Math.sign(b.x-a.x)||1,mid=a.x+(b.x-a.x)*.42;
+ const p={x:a.x,y:a.y,f:a.f,dir:d,act:'run',phase:f,enemies:staticEnemies(n)};
+ if(wrong){p.x=a.x-d*15*Math.sin(Math.PI*f);p.act='hit';p.enemies=p.enemies.map(e=>({...e,pose:2}));return p}
+ if(m.kind==='heli'){
+  if(f<.58){let u=f/.58;p.x=mix(a.x,b.x,u);p.y=a.y-60*Math.sin(Math.PI*u);p.act=u<.24?'run':'jump';p.phase=u;p.heli={x:1650,y:a.y-114,light:true}}
+  else{let u=(f-.58)/.42;p.heli={x:1650+u*430,y:a.y-114-u*128};p.x=p.heli.x;p.y=p.heli.y+63;p.act='hang';p.hide=u>.27}return p
+ }
+ if(m.stair){
+  let x=m.stair==='west'?WSTAIR:ESTAIR,o=m.stair==='west'?145:1655;
+  // horizontal run to actual stair door, two stair flights, half landing, then actual destination.
+  const bounds=[0,.26,.56,.84,1], nodes=[[a.x,a.y],[x,a.y],[o,a.y-RH/2],[x,b.y],[b.x,b.y]];
+  let k=0;while(k<3&&f>=bounds[k+1])k++;let u=clamp((f-bounds[k])/(bounds[k+1]-bounds[k]),0,1);p.x=mix(nodes[k][0],nodes[k+1][0],u);p.y=mix(nodes[k][1],nodes[k+1][1],u);p.dir=Math.sign(nodes[k+1][0]-nodes[k][0])|| (m.stair==='west'?-1:1);p.phase=u;p.f=k>=2?b.f:a.f;
+  if(k===1||k===2){if(m.kind==='rail'){p.y-=46*Math.sin(Math.PI*clamp(u*1.8,0,1));p.act=u<.16?'jump':'rail';if(Math.floor(clock*30)%4===0&&motion&&motion.spark!==Math.floor(clock*30)){motion.spark=Math.floor(clock*30);spark(p.x,p.y,p.dir)}}
+   else if(m.kind==='raildown'&&k===1){p.y-=36*Math.sin(Math.PI*u);p.act=u<.23?'vault':'run'}
+   else if(m.kind==='wall'&&k===2){p.act='jump';p.y-=45*Math.sin(Math.PI*u)}else p.act='run';
+  }return p
+ }
+ if(['round','sweep','airkick'].includes(m.kind)){
+  let strike=mid-d*30;
+  if(f<.29){p.x=mix(a.x,strike,f/.29)}
+  else if(f<.65){let u=(f-.29)/.36;p.x=strike+d*8*Math.sin(Math.PI*u);p.act=m.kind;p.phase=u;if(m.kind==='airkick')p.y-=47*Math.sin(Math.PI*u);if(m.kind==='round')p.rot=.22*Math.sin(Math.PI*u);p.enemies=[{x:mid+d*55*clamp((u-.4)/.6,0,1),y:a.y-20*Math.sin(Math.PI*clamp((u-.4)/.6,0,1)),dir:-d,pose:u<.4?2:3,alpha:1-clamp((u-.55)/.45,0,1)}]}
+  else{p.x=mix(strike,b.x,(f-.65)/.35);p.enemies=[]}return p
+ }
+ if(m.kind==='flee'){p.x=mix(a.x,b.x,smooth(f));p.enemies=[0,1,2].map(i=>({x:a.x-d*(65+i*46)+d*(b.x-a.x)*d*f*.65,y:a.y,dir:d,pose:Math.floor(clock*6)%2,alpha:1-clamp((f-.85)/.15,0,1)}));return p}
+ if(m.kind==='groupjump'){p.x=mix(a.x,b.x,f);let u=clamp((f-.16)/.67,0,1);p.y-=116*Math.sin(Math.PI*u);p.act=f<.16||f>.83?'run':'jump';p.phase=u;p.enemies=p.enemies.map(e=>({...e,pose:f>.42?2:1}));return p}
+ if(m.kind==='bossescape'){p.x=mix(a.x,b.x,f);let u=clamp((f-.24)/.48,0,1);if(f>.24&&f<.72){p.y-=12*Math.sin(Math.PI*u);p.act=u<.6?'slide':'jump';p.phase=u}p.enemies=p.enemies.map(e=>({...e,pose:f>.25&&f<.72?2:1}));return p}
+ if(m.kind==='vault'){p.x=mix(a.x,b.x,f);let u=clamp((f-.17)/.65,0,1);p.y-=65*Math.sin(Math.PI*u);p.act=f<.17||f>.82?'run':'vault';p.phase=u;return p}
+ if(m.kind==='slide'){p.x=mix(a.x,b.x,f);p.act=f<.24||f>.78?'run':'slide';p.phase=clamp((f-.24)/.54,0,1);return p}
+ p.x=mix(a.x,b.x,f);return p
+}
+function showLabel(t,ms=1800){$('call').textContent=t;callUntil=performance.now()+ms}
+function loop(now){
+ try{
+ let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
+ if(motion&&f>=1){let m=motion;motion=null;if(!m.wrong){let a=loc(m.n+1);dust(a.x,a.y)}m.done();f=0}
+ let n=motion?motion.n:stage,p=motion?stepPose(n,f,motion.wrong):idlePose(stage);
+ if(!motion){p.enemies=staticEnemies(stage);if(stage===14)p.heli={x:1650,y:Y(5)-114,light:true};if(stage===15){p.heli={x:1720,y:Y(5)-140};p.hide=mode==='finish'}}
+ let targetX=clamp(p.x-VW*.49,0,WIDTH-VW),targetY=p.y-315;
+ if(p.heli&&motion&&route[n].kind==='heli')targetX=clamp(p.x-VW*.52,0,WIDTH-VW);
+ camX+=(targetX-camX)*Math.min(1,dt*7);camY+=(targetY-camY)*Math.min(1,dt*6);
+ drawBuilding();
+ for(const e of p.enemies||[])enemy(e);
+ if(p.heli)helicopter(p.heli);
+ if(ready&&!p.hide){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,p.y-camY+1,20,3,0,0,Math.PI*2);g.fill();player(p)}
+ foreground();
+ for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;q.life-=dt;g.globalAlpha=clamp(q.life*3,0,1);R(g,q.x-camX,q.y-camY,2,2,q.color)}g.globalAlpha=1;particles=particles.filter(q=>q.life>0);
+ for(let i=0;i<20;i++)R(g,(rand(i+9)*VW+clock*(1+i%3))%VW,(rand(i+87)*VH+clock)%VH,1,1,'#ffdfb84d');
+ const vig=g.createRadialGradient(VW/2,VH/2,150,VW/2,VH/2,460);vig.addColorStop(0,'#29213500');vig.addColorStop(1,'#231b2a55');R(g,0,0,VW,VH,vig);
+ if(now>callUntil&&mode!=='finish')$('call').textContent='ROOFTOP ESCAPE ↑';
+ requestAnimationFrame(loop)
+ }catch(e){report(e.message)}
+}
+function hud(){
+ let a=loc(stage),f=a.f;$('playerName').textContent=selected==='girl'?'YERIN':'JIHOON';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('streak').textContent='STREAK '+streak;$('location').textContent=kr[f]+' / '+names[f];$('floor').textContent=f===5?'ROOF':String(f+1).padStart(2,'0')+'F';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('progress').style.width=stage/15*100+'%';$('hint').textContent=route[stage]?.hint||'School escape complete.';
+ $('route').replaceChildren();for(let i=0;i<6;i++){let s=document.createElement('span');s.textContent=i===5?'ROOF':(i+1)+'F';s.className=i<f||stage===15?'done':i===f?'active':'';$('route').append(s)}
+}
+function show(){hud();busy=false;if(stage===15){mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('result').textContent='15 checkpoints · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';showLabel('MISSION COMPLETE',5000);return}
+ let q=qs[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · '+q[0];$('question').textContent=q[1];$('answers').replaceChildren();for(let v of q.slice(2,5)){let b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=route[stage].hint}
+function launch(n,wrong,done){let k=route[n].kind;let ms=wrong?850:k==='heli'?3400:route[n].stair?3300:['flee','groupjump','bossescape'].includes(k)?2600:2300;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
+function answer(b,v){if(busy||mode!=='play')return;busy=true;let q=qs[stage],ok=v===q[5];for(const btn of $('answers').children)btn.disabled=true;b.classList.add(ok?'right':'wrong');
+ if(ok){total++;streak++;$('feedback').textContent='Correct! '+q[6];launch(stage,false,()=>{stage++;show()})}
+ else{errors++;streak=0;lives--;hud();$('feedback').textContent=q[6]+(lives?' Try again.':' Back to the entrance.');$('feedback').className='bad';launch(stage,true,()=>{if(!lives){restarts++;stage=0;lives=3;camX=140;camY=-315;particles=[];show()}else{busy=false;for(const btn of $('answers').children){btn.disabled=false;btn.classList.remove('wrong')}}})}}
+function reset(){motion=null;stage=0;lives=3;streak=errors=restarts=total=0;busy=false;mode='menu';camX=140;camY=-315;particles=[];$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;hud();showLabel('ROOFTOP ESCAPE ↑',1000)}
+function preview(n){if(!ready||mode!=='menu')return;motion=null;stage=n;let a=loc(n);camX=clamp(a.x-VW*.49,0,WIDTH-VW);camY=a.y-315;hud();launch(n,false,()=>{stage=n+1;hud();showLabel('PREVIEW COMPLETE',1500)})}
+for(const k of ['girl','boy'])$(k).onclick=()=>{if(mode!=='menu')return;selected=k;for(const j of ['girl','boy'])$(j).setAttribute('aria-pressed',String(j===k));reset()};
+for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>preview(+b.dataset.n);
+$('start').onclick=()=>{if(!ready)return;reset();mode='play';$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
+Promise.all([load(window.YERIN_ATLAS,192,192),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.boy,192,96),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48)]).then(([a,b,c,d])=>{art.girl=split(a);art.boy=split(b);art.enemy=split(c);art.heli=split(d);for(const k of ['girl','boy']){$(k).querySelector('canvas').getContext('2d').drawImage(art[k][seq[k].idle[0]],0,0)}ready=true;$('start').disabled=false;$('loading').textContent='Both illustrated characters loaded · 5 floors + rooftop';hud()}).catch(e=>report(e.message));
+hud();requestAnimationFrame(loop);
+})();
+</script></body></html>
