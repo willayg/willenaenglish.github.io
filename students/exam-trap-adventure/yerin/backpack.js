@@ -23,7 +23,7 @@ window.EXAM_YERIN_BACKPACK={
   const ux=dx/len,uy=dy/len,rx=uy,ry=-ux;
   // Map the backpack into the torso coordinate system without resampling body art.
   for(let y=0;y<48;y++)for(let x=0;x<48;x++){
-   const X=x+.5-sx,Y=y+.5-sy,bx=Math.floor(X*rx+Y*ry+6),by=Math.floor(X*ux+Y*uy+1);
+   const X=x+.5-sx,Y=y+.5-sy,bx=Math.floor((X*rx+Y*ry+3)*1.08),by=Math.floor(X*ux+Y*uy+1);
    const k=pix[by]?.[bx];if(palette[k]){a.fillStyle=palette[k];a.fillRect(x,y,1,1)}
   }
   a.drawImage(base,0,0);
