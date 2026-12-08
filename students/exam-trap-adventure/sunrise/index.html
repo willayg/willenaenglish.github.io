@@ -102,7 +102,7 @@ function scenery(c,x,y,w,h,seed=0){
  for(let l=0;l<2;l++)for(let i=0;i<w/19+1;i++){let a=x+i*(l?28:23)-(l?9:0),ht=h*(.18+rand(seed+i*11+l*60)*.29),b=y+h-ht;R(c,a,b,l?22:19,ht,l?'#9e8799':'#bc98a5');R(c,a,b,l?22:19,2,'#e4b7ad');for(let v=6;v<ht-2;v+=7)for(let j=3;j<(l?19:16);j+=6)R(c,a+j,b+v,2,3,rand(i*23+v+j)>.75?'#f5d4a4':'#cbb0b0')}
  c.restore()
 }
-function windowExterior(c,x,y,w,h,seed){frame(c,x,y,w,h);scenery(c,x,y,w,h,seed);for(let j=1;j<Math.ceil(w/44);j++)L(c,x+w*j/Math.ceil(w/44),y,x+w*j/Math.ceil(w/44),y+h,'#72616c',3);L(c,x,y+h*.42,x+w,y+h*.42,'#79646b',3);P(c,[[x+4,y+1],[x+w*.29,y+1],[x+w*.07,y+h-2],[x+2,y+h-2]],'#fff0ca17');R(c,x-6,y+h+1,w+12,5,'#e3b7a0')}
+function windowExterior(c,x,y,w,h,seed){frame(c,x,y,w,h);c.clearRect(x,y,w,h);R(c,x,y,w,h,'#e0cfb90b');for(let j=1;j<Math.ceil(w/44);j++)L(c,x+w*j/Math.ceil(w/44),y,x+w*j/Math.ceil(w/44),y+h,'#72616c',3);L(c,x,y+h*.42,x+w,y+h*.42,'#79646b',3);P(c,[[x+4,y+1],[x+w*.29,y+1],[x+w*.07,y+h-2],[x+2,y+h-2]],'#fff0ca17');R(c,x-6,y+h+1,w+12,5,'#e3b7a0')}
 function sign(c,t,x,y,w=88){R(c,x,y,w,16,'#4c4551');R(c,x+1,y+1,w-2,1,'#8c7479');T(c,t,x+4,y+11,'#f6d7b4',10)}
 function notice(c,x,y,w=65){R(c,x,y,w,45,'#74584e');R(c,x+2,y+2,w-4,41,'#49675b');for(let i=0;i<3;i++){let a=x+6+i*(w-10)/3;R(c,a,y+6,Math.max(7,(w-17)/3),29,i===1?'#e2b9a6':'#e7d7b5');for(let j=0;j<4;j++)R(c,a+2,y+13+j*5,Math.max(3,(w-29)/3),1,'#9d8781')}}
 function door(c,x,y,w,label,open=false){
@@ -134,7 +134,7 @@ function morning(c,x,y,w,h,seed=0){
  for(let l=0;l<2;l++)for(let i=0;i<w/19+1;i++){let a=x+i*(l?28:23)-(l?9:0),ht=h*(.18+rand(seed+i*11+l*60)*.29),b=y+h-ht;R(c,a,b,l?22:19,ht,l?'#9e8799':'#bc98a5');R(c,a,b,l?22:19,2,'#e4b7ad');for(let v=6;v<ht-2;v+=7)for(let j=3;j<(l?19:16);j+=6)R(c,a+j,b+v,2,3,rand(i*23+v+j)>.75?'#f5d4a4':'#cbb0b0')}
  c.restore()
 }
-function homeWindow(c,x,y,w,h,seed){frame(c,x,y,w,h,'#b0a7a0');morning(c,x,y,w,h,seed);for(let i=1;i<4;i++)L(c,x+w*i/4,y,x+w*i/4,y+h,'#e7e1db',3);R(c,x-5,y+h,w+10,4,'#e9d9c8')}
+function homeWindow(c,x,y,w,h,seed){frame(c,x,y,w,h,'#b0a7a0');c.clearRect(x,y,w,h);R(c,x,y,w,h,'#f4d9c70b');P(c,[[x+3,y+1],[x+w*.23,y+1],[x+w*.08,y+h-2],[x+3,y+h-2]],'#fff0ca13');for(let i=1;i<4;i++)L(c,x+w*i/4,y,x+w*i/4,y+h,'#e7e1db',3);R(c,x-5,y+h,w+10,4,'#e9d9c8')}
 function bed(c,x,y){R(c,x,y-61,9,61,'#aa8e7d');R(c,x,y-33,177,33,'#bc9d88');R(c,x+5,y-38,167,17,'#f5e6dd');R(c,x+33,y-35,139,28,'#c99ba9');R(c,x+40,y-33,130,3,'#f0c8cc');for(let a=x+48;a<x+170;a+=22)L(c,a,y-31,a,y-9,'#e1b1bc',1);R(c,x+8,y-47,40,13,'#f7eae4');R(c,x+8,y-6,8,6,'#745f59');R(c,x+158,y-6,8,6,'#745f59')}
 function sofa(c,x,y){R(c,x,y-60,137,49,'#a9a5a2');R(c,x+5,y-55,127,33,'#e1d7cf');R(c,x-7,y-31,153,27,'#cbc1b9');R(c,x-7,y-39,14,34,'#b7aaa0');R(c,x+131,y-39,15,34,'#b7aaa0');R(c,x+12,y-49,26,25,'#b88991');R(c,x+100,y-47,22,23,'#899e94');R(c,x+6,y-5,6,5,'#665c5b');R(c,x+128,y-5,6,5,'#665c5b')}
 function cabinets(c,x,y,w){R(c,x,y-113,w,48,'#dedbd4');R(c,x,y-65,w,6,'#a39a93');R(c,x,y-59,w,59,'#bda58c');for(let a=x+1;a<x+w-5;a+=45){L(c,a,y-112,a,y-66,'#a5a39b',1);L(c,a,y-58,a,y,'#977e6c',1);R(c,a+35,y-84,3,11,'#7c7973');R(c,a+34,y-54,4,9,'#766e63')}R(c,x-4,y-65,w+8,5,'#e5e0d8')}
@@ -149,7 +149,22 @@ function makeFloor(f){let back=document.createElement('canvas'),mid=document.cre
 for(const el of [back,mid,front]){el.width=WIDTH*ENV_SCALE;el.height=(RH+36)*ENV_SCALE}
 const b=back.getContext('2d'),m=mid.getContext('2d'),a=front.getContext('2d'),y=RH;
 for(const ctx of [b,m,a]){ctx.setTransform(ENV_SCALE,0,0,ENV_SCALE,0,0);ctx.imageSmoothingEnabled=false}
-if(f===3){
+if(f===4){
+  // Neighbour's 16F apartment: environmental art only, not a route or playable checkpoint.
+  wall(b,y,'#c9afa8','#98858a');
+  homeWindow(b,40,42,218,126,1601);homeWindow(b,620,40,234,130,1602);
+  for(const x of [40,620]){R(b,x-9,37,12,140,'#a18b9c');R(b,x+210,37,18,140,'#b49aa6');R(b,x-6,39,3,135,'#d6b9bb')}
+  bed(m,150,y);shelf(b,278,y,51,110);R(b,330,23,9,y-23,'#9b8584');R(b,335,23,2,y-23,'#d6b9ab');
+  // Closed doors only; no exposed bathroom interiors.
+  door(b,385,y-130,82,'',false);table(m,470,y,65,44);
+  R(b,550,22,9,y-22,'#9f8883');sofa(m,580,y);plant(b,810,y);
+  R(b,862,67,95,57,'#665c66');R(b,868,73,83,45,'#404651');cabinets(b,945,y,140);
+  R(b,1098,y-140,52,140,'#a8a6ab');R(b,1102,y-78,44,2,'#777883');R(b,1170,20,10,y-20,'#9f8883');
+  apartmentDoor(b,1240,y);R(b,1260,y-128,33,13,'#777782');T(b,'1603',1261,y-119,'#e4d6c6',10);
+  elevator(b,1447,y);textLabel(b,'16F',1390,35);sign(b,'엘리베이터',1445,48,107);
+  for(const x of [90,420,680,1010,1390])lamp(b,x,22,70);
+  slab(m,0,y,WIDTH);R(a,0,0,WIDTH,13,'#71616e');R(a,0,13,WIDTH,4,'#b8a0a0');for(const x of [330,550,1170])R(a,x,22,7,y-22,'#9a8179');
+ }else if(f===3){
  wall(b,y,'#e1c7b7','#a98f82');homeWindow(b,40,42,218,126,13);homeWindow(b,620,40,234,130,29);for(const x of [40,620]){for(let j=0;j<5;j++){R(b,x-12+j*6,36,6,139,j%2?'#c3a3ad':'#d8b8bd');R(b,x+205+j*5,36,5,139,j%2?'#bc9da8':'#dec0c3')}P(b,[[x+20,168],[x+175,168],[x+260,y],[x+80,y]],'#ffdcab28')}R(b,0,20,WIDTH,5,'#f5d8bb');R(b,0,y-10,WIDTH,4,'#816d73');
  R(b,0,y-7,1400,7,'#c7ae96');for(let x=0;x<1400;x+=95)R(b,x,y-7,1,7,'#a58b7a');
  textLabel(b,'예린 방',38,32);bed(m,145,y);R(b,103,y-61,31,61,'#b49b83');R(b,99,y-64,40,5,'#e0c4ac');R(b,104,y-78,28,14,'#493b49');T(b,'6:10',108,y-68,'#ffcbac',8);shelf(b,270,y,53,110);R(b,330,25,10,y-25,'#ad9287');R(b,335,25,2,y-25,'#ecd0b6');R(b,350,y-143,96,143,'#92796f');R(b,357,y-137,82,137,grad(b,357,0,439,0,[[0,'#a38a7c'],[.45,'#c1a38d'],[1,'#a38b80']]));R(b,361,y-131,74,2,'#dbc1a9');R(b,426,y-70,5,15,'#63535b');sign(b,'욕실',370,y-160,55);table(m,470,y,67,47);R(b,484,y-80,35,27,'#726d72');R(b,489,y-76,25,19,'#abc2d1');
@@ -163,20 +178,50 @@ if(f===3){
  for(const x of [90,500,900,1300])lamp(b,x,24,90);slab(m,0,y,WIDTH);railing(a,50,y,110,y);
 }else if(f===1){
  R(b,0,0,1220,y,'#d5d0c6');R(b,0,0,1220,20,'#8e8589');for(const x of [45,440,840])homeWindow(b,x,39,230,143,x);door(b,335,y-130,75,'B1 계단',true);textLabel(b,'1F · 관리실',490,32);notice(b,685,69,110);door(b,890,y-130,80,'관리사무소',false);plant(b,1070,y);slab(m,0,y,1220);
- morning(b,1220,0,580,y,18);R(b,1220,y-17,580,17,'#96ae8d');for(let x=1240;x<1800;x+=110)shrub(b,x,y-13);R(b,1450,y-88,85,75,'#b4aea4');R(b,1458,y-80,69,33,'#6a8892');R(b,1445,y-93,95,8,'#777c82');T(b,'경비실',1468,y-45,'#4a515c',12);R(b,1660,y-89,17,89,'#b4aaa0');R(b,1760,y-89,17,89,'#b4aaa0');T(b,'한울 아파트',1671,y-105,'#f0e5d5',12);R(m,1220,y,580,24,'#9b9a96');R(m,1220,y,580,3,'#e1d8c7');
+ // Open-air entrance: show the same exterior through the cutaway.
+ b.clearRect(1220,0,580,y);R(b,1220,y-17,580,17,'#96ae8d');for(let x=1240;x<1800;x+=110)shrub(b,x,y-13);R(b,1450,y-88,85,75,'#b4aea4');R(b,1458,y-80,69,33,'#6a8892');R(b,1445,y-93,95,8,'#777c82');T(b,'경비실',1468,y-45,'#4a515c',12);R(b,1660,y-89,17,89,'#b4aaa0');R(b,1760,y-89,17,89,'#b4aaa0');T(b,'한울 아파트',1671,y-105,'#f0e5d5',12);R(m,1220,y,580,24,'#9b9a96');R(m,1220,y,580,3,'#e1d8c7');
 }else{
  wall(b,y,'#aaa9a6','#85868b');for(let x=0;x<1270;x+=230){R(b,x,26,18,y-26,'#787b80');R(b,x,26,4,y-26,'#c1c2bd');R(b,x,y-75,18,18,'#d8b465');T(b,'B1',x+26,61,'#e8e1d4',16);lamp(b,x+45,25,110)}
  for(const x of [130,660,820]){R(b,x,y-2,142,2,'#dedbd0')}
  door(b,335,y-130,75,'지하 1층',true);car(m,690,y,'#c6c4c0');car(b,450,y,'#9da9ae');cart(b,550,y);sign(b,'출구 →',1120,48,70);slab(m,0,y,1180);
 }
 return {back,mid,front}}
-for(let i=0;i<4;i++)layers.push(makeFloor(i));
-const skyLayer=document.createElement('canvas');skyLayer.width=800;skyLayer.height=450;morning(skyLayer.getContext('2d'),0,0,800,450,7);
-function drawBuilding(p){g.drawImage(skyLayer,0,0,VW,VH);g.save();g.translate(-Math.round(camX),-Math.round(camY));
-for(let f=0;f<4;f++){const y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(layers[f].back,0,y-RH,WIDTH,RH+36)}
+for(let i=0;i<5;i++)layers.push(makeFloor(i));
+// One world-space exterior, rendered behind all architectural layers.
+// Clear glass panes reveal the same skyline; no per-window sun or miniature scene.
+const EXTERIOR={x:-500,y:-2100,w:2800,h:2420};
+const exteriorCanvas=document.createElement('canvas');exteriorCanvas.width=EXTERIOR.w;exteriorCanvas.height=EXTERIOR.h;
+(function buildExterior(){
+ const c=exteriorCanvas.getContext('2d'),W=EXTERIOR.w,H=EXTERIOR.h;
+ c.translate(-EXTERIOR.x,-EXTERIOR.y);
+ const left=EXTERIOR.x,top=EXTERIOR.y,right=left+W,bottom=top+H,ground=-244;
+ R(c,left,top,W,H,grad(c,0,top,0,ground,[[0,"#625d86"],[0.44,"#8880a5"],[0.64,"#c49aac"],[0.83,"#efb18d"],[1,"#f9d5a0"]]));
+ const sx=185,sy=-879;const glow=c.createRadialGradient(sx,sy,5,sx,sy,118);glow.addColorStop(0,'#ffe9b870');glow.addColorStop(1,'#ffe3b000');R(c,sx-118,sy-118,236,236,glow);c.fillStyle='#ffe7b3';c.beginPath();c.arc(sx,sy,29,0,Math.PI*2);c.fill();
+ for(let i=0;i<60;i++){const x=left+rand(i+91)*W,y=top+280+rand(i+187)*1180;R(c,x,y,28+rand(i+21)*113,2+i%3,'#ffd3bc40')}
+ // The distant ridge and buildings have a common horizon and ground plane.
+ const ridge=[[left,bottom],[left,ground-420]];for(let i=0;i<25;i++){const x=left+i*W/24;ridge.push([x,ground-390-rand(i+700)*260])}ridge.push([right,bottom]);P(c,ridge,'#88768e');
+ const heights=[360,560,760];
+ for(let layer=0;layer<3;layer++){
+  let x=left-40,i=0;while(x<right){const w=60+rand(i*17+layer*97)*104,h=heights[layer]*(.55+rand(i*37+layer*11)*.55),y=ground-h;
+   const col=["#b19aab","#9b889c","#877e93"][layer];
+   R(c,x,y,w,Math.max(h,bottom-y),col);R(c,x,y,Math.max(5,w*.08),bottom-y,'#f5c8b23b');R(c,x,y,w,4,'#e6c9ba88');
+   if(i%4===0){R(c,x+w*.35,y-12,w*.3,12,col);R(c,x+w*.48,y-25,2,14,'#938494')}
+   for(let row=y+12;row<ground-10;row+=18)for(let xx=x+12;xx<x+w-9;xx+=15){R(c,xx,row,7,10,rand(i*73+xx+row)>.89?'#ffdcaa':'#665d7a77');R(c,xx,row,7,1,'#e8c5b050')}
+   x+=w+24+rand(i+layer*23)*43;i++;
+  }
+ }
+ R(c,left,ground,W,bottom-ground,'#817b87');
+})();
+function drawExterior(){
+ // World anchored, not stretched to the viewport. Panning/zooming preserves geometry.
+ R(g,0,0,VW,VH,'#8880a5');
+ g.drawImage(exteriorCanvas,EXTERIOR.x-camX,EXTERIOR.y-camY,EXTERIOR.w,EXTERIOR.h);
+}
+function drawBuilding(p){drawExterior();g.save();g.translate(-Math.round(camX),-Math.round(camY));
+for(let f=0;f<layers.length;f++){const y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(layers[f].back,0,y-RH,WIDTH,RH+36)}
 for(let f=0;f<2;f++){const y=Y(f);stairSegment(g,345,y,145,y-RH/2);slab(g,110,y-RH/2,70);stairSegment(g,145,y-RH/2,345,Y(f+1))}
 P(g,[[1180,Y(0)],[1510,Y(1)],[1510,Y(1)+22],[1180,Y(0)+22]],'#8b8c91');L(g,1180,Y(0),1510,Y(1),'#ddd5c9',4);
-for(let f=0;f<4;f++){const y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(layers[f].mid,0,y-RH,WIDTH,RH+36)}
+for(let f=0;f<layers.length;f++){const y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(layers[f].mid,0,y-RH,WIDTH,RH+36)}
 // Animated lift car in the same vertical shaft as the doors.
 if(p.lift){const y=p.y;R(g,1447,y-152,126,152,'#515b66');R(g,1451,y-147,118,147,'#b5bcc1');R(g,1451,y-147,118,5,'#e9edf0');L(g,1458,y-32,1560,y-32,'#727f8b',3);R(g,1447,y,126,5,'#a6aeb2')}
 g.restore()}
@@ -202,7 +247,7 @@ function dynamicProps(p){const n=p.scene??stage,t=p.sceneT||0,active=p.sceneT!=n
  g.restore();
 }
 
-function foreground(){g.save();g.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<4;f++)g.drawImage(layers[f].front,0,Y(f)-RH,WIDTH,RH+36);g.restore()}
+function foreground(){g.save();g.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<layers.length;f++)g.drawImage(layers[f].front,0,Y(f)-RH,WIDTH,RH+36);g.restore()}
 function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);g.imageSmoothingEnabled=false;if(rot){const center=size*(.5-anchor);g.translate(0,center);g.rotate(rot);g.drawImage(frames[idx%frames.length],-size/2,-size/2,size,size)}else g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
 // Measure the visible foot baseline rather than using the same nominal anchor for every drawn pose.
 function footAnchor(frame){if(!frame)return .94;if(feet.has(frame))return feet.get(frame);let anchor=.94;try{const ctx=frame.getContext('2d'),data=ctx.getImageData(0,0,48,48).data;for(let y=47;y>=0;y--){let count=0;for(let x=4;x<44;x++)if(data[(y*48+x)*4+3]>110)count++;if(count>=3){anchor=(y+1)/48;break}}}catch(e){}feet.set(frame,anchor);return anchor}
