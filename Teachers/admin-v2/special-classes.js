@@ -2,7 +2,7 @@ import {loadStaffPermissions} from '/Teachers/shared/staff-permissions.js?v=4';
 import {ensureTeacherSession} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 const root=document.querySelector('#view-special-classes');
 const by=id=>root.querySelector('#special-'+id);
-let programs=[],records=[],selected='all',year=2027,season='winter',loaded=false,bound=false,seq=0,access=0,manualBusy=false,manualContext=null;
+let programs=[],records=[],selected='all',year=2027,season='winter',loaded=false,bound=false,seq=0,access=0,manualBusy=false,manualContext=null,editBusy=false,editContext=null;
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
 function phone(s){return String(s||'').replace(/^(0\d{1,2})(\d{3,4})(\d{4})$/,'$1-$2-$3');}
@@ -15,7 +15,7 @@ function draw(){by('add').hidden=access<2;by('add').disabled=!loaded||available(
  const q=by('search').value.trim().replace(/[\s-]/g,'').toLowerCase(), byProgram=new Map(programs.map(p=>[p.id,p.title]));
  const rows=records.filter(r=>(selected==='all'||r.program_id===selected)&&(!q||[r.student_name,r.student_english_name,r.current_class,r.grade,r.guardian_phone].some(v=>String(v||'').replace(/[\s-]/g,'').toLowerCase().includes(q))));
  by('summary').textContent=loaded?'총 신청 '+records.length+'건 · 현재 표시 '+rows.length+'건':'';
- by('body').replaceChildren(...rows.map(r=>{const tr=el('tr');for(const val of [[r.student_name,r.student_english_name].filter(Boolean).join(' / '),r.current_class,r.grade||'—',phone(r.guardian_phone),byProgram.get(r.program_id)||'—',r.registration_source==='manual'?'직접 등록':'온라인',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
+ by('body').replaceChildren(...rows.map(r=>{const tr=el('tr'),name=[r.student_name,r.student_english_name].filter(Boolean).join(' / '),cell=el('td');if(access>=2){const b=el('button',name,'special-student-link');b.type='button';b.addEventListener('click',()=>openEdit(r));cell.append(b)}else cell.textContent=name;tr.append(cell);for(const val of [r.current_class,r.grade||'—',phone(r.guardian_phone),byProgram.get(r.program_id)||'—',r.registration_source==='manual'?'직접 등록':'온라인',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
  by('empty').hidden=!loaded||rows.length>0;by('empty').textContent=programs.length===0?'이 시즌에 등록된 특강이 없습니다.':q?'검색 결과가 없습니다.':'접수된 신청이 없습니다.';
 }
 async function refresh(){const ticket=++seq;loaded=false;programs=[];records=[];draw();by('message').textContent='특강 신청 내역을 불러오고 있습니다.';try{
@@ -68,6 +68,53 @@ function bindManual(){
  });
 }
 
-export function openSpecialClasses(){if(!root||!root.classList.contains('active'))return;if(!bound){bound=true;bindManual();const selector=by('year');for(let y=2027;y<=2100;y++)selector.append(el('option',y+'년'));Array.from(selector.options).forEach((o,i)=>o.value=String(2027+i));selector.value=String(year);
+
+function openEdit(row){
+ if(access<2||!loaded||!records.some(r=>r.id===row.id))return;
+ const dialog=by('edit-dialog'),form=by('edit-form'),select=by('edit-program');
+ form.reset();by('edit-message').textContent='';by('delete-confirm').hidden=true;by('edit-actions').hidden=false;
+ const choices=programs.filter(p=>p.id===row.program_id||available().some(a=>a.id===p.id));
+ select.replaceChildren(...choices.map(p=>{const o=el('option',p.title);o.value=p.id;return o}));
+ select.value=row.program_id;form.elements.name.value=row.student_name||'';form.elements.english_name.value=row.student_english_name||'';form.elements.english_name.required=Boolean(row.student_english_name);
+ form.elements.current_class.value=row.current_class||'';form.elements.phone.value=phone(row.guardian_phone);
+ editContext={id:row.id,year,season,program:row.program_id,programs:new Set(choices.map(p=>p.id))};
+ by('edit-season').textContent=year+'년 '+(season==='winter'?'겨울방학':'여름방학');
+ dialog.showModal();
+}
+function bindEdit(){
+ const dialog=by('edit-dialog'),form=by('edit-form'),message=by('edit-message'),confirm=by('delete-confirm'),actions=by('edit-actions');
+ const close=()=>{if(!editBusy)dialog.close()};
+ by('edit-close').addEventListener('click',close);by('edit-cancel').addEventListener('click',close);
+ dialog.addEventListener('cancel',e=>{if(editBusy)e.preventDefault()});
+ dialog.addEventListener('close',()=>{form.reset();editContext=null;message.textContent='';confirm.hidden=true;actions.hidden=false});
+ by('delete').addEventListener('click',()=>{if(editBusy||!editContext)return;confirm.hidden=false;actions.hidden=true;message.textContent='';by('delete-cancel').focus()});
+ by('delete-cancel').addEventListener('click',()=>{confirm.hidden=true;actions.hidden=false;by('delete').focus()});
+ async function change(action){
+  if(editBusy||access<2||!editContext)return;
+  const ctx=editContext;let data={id:ctx.id};
+  if(action==='edit'){
+   const fields=Object.fromEntries(new FormData(form));fields.name=fields.name.trim();fields.english_name=fields.english_name.trim();fields.current_class=fields.current_class.trim();fields.phone=fields.phone.replace(/[\s()-]/g,'');
+   if(!ctx.programs.has(fields.program)||!/[가-힣]/.test(fields.name)||(fields.english_name&&!/[A-Za-z]/.test(fields.english_name))||(form.elements.english_name.required&&!fields.english_name)||!fields.current_class||!/^0\d{8,10}$/.test(fields.phone)){message.textContent='학생 이름, 현재 반, 보호자 연락처를 확인해 주세요.';return;}
+   data={...data,...fields};
+  }
+  editBusy=true;const controls=[...form.querySelectorAll('button,input,select')];const prior=controls.map(b=>b.disabled);controls.forEach(b=>b.disabled=true);message.textContent=action==='edit'?'저장 중…':'삭제 중…';
+  try{
+   const url='/api/special-classes?'+new URLSearchParams({action,year:String(ctx.year),season:ctx.season});
+   const opts={method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)};
+   let response=await fetch(url,opts);
+   if(response.status===401){const s=await ensureTeacherSession();if(s?.success)response=await fetch(url,opts)}
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok||result.success!==true||result.state!==(action==='edit'?'updated':'deleted'))throw Error(result.error||'처리에 실패했습니다.');
+   dialog.close();
+   if(year===ctx.year&&season===ctx.season){if(action==='edit'&&selected!=='all')selected=data.program;by('search').value='';await refresh();}
+   by('message').textContent=action==='edit'?'신청 정보가 수정되었습니다.':'신청 내역이 삭제되었습니다.';
+  }catch(e){message.textContent=e.message||'처리에 실패했습니다. 다시 시도해 주세요.';}
+  finally{editBusy=false;controls.forEach((b,i)=>b.disabled=prior[i]);}
+ }
+ form.addEventListener('submit',e=>{e.preventDefault();if(confirm.hidden)change('edit')});
+ by('delete-confirm-button').addEventListener('click',()=>change('delete'));
+}
+
+export function openSpecialClasses(){if(!root||!root.classList.contains('active'))return;if(!bound){bound=true;bindManual();bindEdit();const selector=by('year');for(let y=2027;y<=2100;y++)selector.append(el('option',y+'년'));Array.from(selector.options).forEach((o,i)=>o.value=String(2027+i));selector.value=String(year);
  selector.addEventListener('change',()=>{year=Number(selector.value);selected='all';refresh()});root.querySelectorAll('[data-special-season]').forEach(b=>b.addEventListener('click',()=>{if(season===b.dataset.specialSeason)return;season=b.dataset.specialSeason;selected='all';refresh()}));by('search').addEventListener('input',draw);by('refresh').addEventListener('click',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&root.classList.contains('active'))refresh()});
  }return refresh();}
