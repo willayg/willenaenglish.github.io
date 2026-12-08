@@ -13,7 +13,7 @@
 #march-invitation .march-fold{position:absolute;inset:auto 0 0;height:113px;background:linear-gradient(155deg,#e70773 0%,#f1288c 48%,#cc0066 49%,#e50975 100%);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);z-index:2;pointer-events:none}
 #march-invitation .march-seal{position:absolute;left:50%;bottom:29px;transform:translateX(-50%);z-index:3;width:49px;height:49px;display:grid;place-items:center;border-radius:50%;background:#c6e000;color:#6c8c00;border:3px double #e0ef64;box-shadow:0 2px 5px #6666;font:800 25px Georgia,serif;pointer-events:none}
 #march-invitation :is(a,button):focus-visible{outline:3px solid #008650;outline-offset:3px}
-html:has(#march-invitation[open]){overflow:hidden}
+
 @media(max-width:420px){#march-invitation .march-envelope{padding:31px 9px 55px}#march-invitation .march-card{padding:31px 16px 46px}#march-invitation .march-fold{height:84px}#march-invitation .march-seal{bottom:18px;width:40px;height:40px;font-size:20px}}
 @media(max-height:600px){#march-invitation .march-envelope{padding-top:20px;padding-bottom:45px}#march-invitation .march-card{padding-top:27px;padding-bottom:30px}#march-invitation .march-fold{height:65px}#march-invitation .march-seal{bottom:7px;width:32px;height:32px;font-size:17px}}
 /* The heading receives initial dialog focus for screen readers, not a visible browser focus ring. Interactive controls retain keyboard focus outlines. */
@@ -24,3 +24,31 @@ html:has(#march-invitation[open]){overflow:hidden}
 #march-invitation .march-deadline{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 0;font-size:clamp(14px,3.7vw,18px);font-weight:800;color:#242122;line-height:1.5}
 #march-invitation .march-deadline span{background:#d6ed5b;border-radius:5px;padding:3px 9px;font-size:.85em;white-space:nowrap}
 #march-invitation .march-apply{margin-top:12px}
+
+/* Non-modal announcements share the viewport without blocking one another. */
+#march-invitation{inset:clamp(10px,3vh,30px) auto auto clamp(10px,2vw,28px);margin:0;width:min(520px,calc(50vw - 32px));max-height:calc(100dvh - 40px);z-index:1001}
+#march-invitation .march-envelope{padding:32px 12px 58px}
+#march-invitation .march-card{padding:28px 20px 40px}
+#march-invitation .march-kicker{font-size:13px;margin-bottom:12px}
+#march-invitation h2{font-size:clamp(23px,2.6vw,32px);margin-bottom:12px}
+#march-invitation p{font-size:14px;margin:9px 0;line-height:1.55}
+#march-invitation .march-deadline{font-size:15px;margin-top:12px}
+#march-invitation .march-apply{font-size:15px;padding:12px 8px;margin:10px auto}
+#march-invitation .march-note,#march-invitation .march-waitlist-note{font-size:12px}
+#march-invitation .march-fold{height:88px}
+#march-invitation .march-seal{bottom:16px;width:42px;height:42px;font-size:21px}
+@media(max-width:760px){
+ #march-invitation{inset:calc(env(safe-area-inset-top,0px) + 8px) auto auto 10px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);z-index:1001}
+ body.willena-admission-popup-open.willena-winter-popup-open #march-invitation{max-height:calc(48dvh - env(safe-area-inset-top,0px) - 10px);border-radius:14px}
+ #march-invitation .march-envelope{padding:20px 8px 38px}
+ #march-invitation .march-card{padding:22px 14px 24px}
+ #march-invitation .march-close{top:3px;right:4px;font-size:25px;padding:4px 8px}
+ #march-invitation .march-kicker{font-size:10px;margin-bottom:6px}
+ #march-invitation h2{font-size:21px;line-height:1.2;margin-bottom:8px}
+ #march-invitation p{font-size:12px;line-height:1.45;margin:6px 0}
+ #march-invitation .march-deadline{font-size:13px;margin-top:8px}
+ #march-invitation .march-apply{font-size:12px;padding:9px 6px;margin:8px auto}
+ #march-invitation .march-note,#march-invitation .march-waitlist-note{font-size:10px;line-height:1.45}
+ #march-invitation .march-fold{height:53px}
+ #march-invitation .march-seal{bottom:7px;width:28px;height:28px;font-size:15px}
+}
