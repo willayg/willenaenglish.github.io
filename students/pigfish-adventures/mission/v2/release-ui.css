@@ -1,0 +1,69 @@
+/* Release presentation: no change to developer or legacy interfaces. */
+html.pf-release [hidden]{display:none!important}
+html.pf-release .opening-settings,html.pf-release .developer-panel,html.pf-release .opening-version,html.pf-release #menuRecordStatus,html.pf-release #menuCloudWarning,html.pf-release #recordingStatus,html.pf-release #gameCloudWarning,html.pf-release #playtestStatus,html.pf-release #retroNotice,html.pf-release .world-footer,html.pf-release .backlink,html.pf-release #artMode,html.pf-release .quick-menu:after{display:none!important}
+html.pf-release .opening-content .menu-status:empty{display:none}
+html.pf-release .opening-menu{min-height:100dvh;padding:16px 14px 24px}
+html.pf-release .pf-landscape-note{display:none;font-size:12px;color:#d2e7e0;margin:10px 0}
+html.pf-release .pf-exit{color:#b8d6d8;font-size:12px;margin:8px 0;display:inline-block}
+html.pf-release .pf-student-notice{position:fixed;inset:0;z-index:1000;background:#10283a;display:grid;place-items:center;padding:18px;overflow:auto}
+html.pf-release .pf-notice-card{width:min(100%,520px);max-height:94dvh;overflow:auto;background:#1c3b50;border:1px solid #84aaa9;border-radius:18px;padding:20px;color:#f4f2e6}
+html.pf-release .pf-notice-card h2{color:#ffdfa4;margin:0 0 12px;font-size:23px}
+html.pf-release .pf-notice-card p{font-size:14px;line-height:1.6}
+html.pf-release .pf-notice-card button{display:block;width:100%;min-height:44px;background:#a9dfc3;color:#183f3c;font-weight:800;margin:10px 0}
+html.pf-release .pf-notice-card a{display:block;text-align:center;margin:10px 0}
+html.pf-release .game-shell{padding:clamp(5px,1.3vw,14px);max-width:1280px}
+html.pf-release .game-layout{display:block}
+html.pf-release .story-frame{position:relative;border-radius:13px}
+html.pf-release .scene-wrap{isolation:isolate}
+html.pf-release .inventory-panel{position:absolute;top:7px;right:49px;z-index:5;display:flex;align-items:center;gap:4px;padding:3px 6px;margin:0;max-width:65%;min-height:35px;border:1px solid #9fbab7aa;border-radius:9px;background:#102e42d9}
+html.pf-release .inventory-panel .inventory-head{gap:4px}
+html.pf-release .inventory-panel .inventory-head strong{display:none}
+html.pf-release .inventory-panel #inventoryCount{color:#f5d69a;background:transparent;padding:0 2px;font-size:12px}
+html.pf-release #bag{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;padding:0;gap:3px;min-height:0}
+html.pf-release #bag .item{display:flex;align-items:center;justify-content:center;padding:3px;border:0;border-radius:6px;background:#36566c;min-width:30px;min-height:30px}
+html.pf-release #bag .item span{display:none}
+html.pf-release #bag .item svg,html.pf-release #bag .bedroom-illustrated-art{width:26px;height:26px}
+html.pf-release .inventory-panel:has(#inventoryCount[data-empty="true"]){display:none}
+html.pf-release .pf-controls{display:flex;flex-direction:column;gap:5px;padding:7px;background:#19364a;border-top:1px solid #7d9a9a55;min-width:0}
+html.pf-release .pf-controls .voice-actions{margin:0;gap:5px}
+html.pf-release .pf-controls #voiceStart,html.pf-release .pf-controls #voicePause{font-size:13px;min-height:40px}
+html.pf-release .pf-controls #skipNarration,html.pf-release .pf-controls #typeToggle{font-size:12px;padding:6px 9px;min-width:0;min-height:40px}
+html.pf-release .pf-controls .speech-panel{border:0;background:transparent;padding:3px 6px;gap:4px}
+html.pf-release .pf-controls #turnLabel{font-size:14px}
+html.pf-release .pf-controls .speech-panel[data-turn="listen"]{background:#224b4b;border-radius:8px}
+html.pf-release .speech-transcript{position:absolute;bottom:6px;left:7px;z-index:5;width:max-content;max-width:78%;min-height:0;background:#122b40eb;border:1px solid #a4d1c3;border-radius:9px;padding:5px 9px;color:#fff;pointer-events:none}
+html.pf-release .speech-transcript:has(#heard.empty){display:none}
+html.pf-release .speech-transcript small{font-size:8px;color:#b8d8c6;letter-spacing:1px}
+html.pf-release #heard{font-size:clamp(13px,2.2vw,19px);line-height:1.25;margin:1px 0;min-height:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.pf-release .story-frame .narration{min-height:55px;padding:8px 11px}
+html.pf-release .story-frame .narration p{font-size:clamp(15px,2.5vw,21px);line-height:1.3}
+html.pf-release .typing-panel{padding:6px 9px}
+html.pf-release .pf-reward-pop{position:absolute;z-index:8;top:16%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;width:max-content;max-width:90%;border-radius:13px;background:#172b3beb;border:2px solid #efc77b;padding:8px 13px;color:#ffdb92;box-shadow:0 0 20px #f5cb7744;animation:pfReward 2.8s ease both;font-weight:850;font-size:clamp(14px,2.4vw,23px)}
+html.pf-release .pf-reward-pop span{display:block;font-size:.75em;color:#ffadd8;margin-top:3px}
+@keyframes pfReward{0%{opacity:0;transform:translate(-50%,12px) scale(.7)}16%,82%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-22px) scale(1.04)}}
+html.pf-release .pf-recording-info{font-size:11px;color:#b8d6d8;text-align:center;margin:5px 0}
+html.pf-release .game-settings .header-actions{flex-wrap:wrap}
+html.pf-release #playtestPrivacy:not([hidden]){display:none}
+html.pf-release .pf-withdraw{font-size:12px;margin-top:6px}
+@media(orientation:portrait) and (max-width:850px){html.pf-release .pf-landscape-note{display:block}}
+@media(orientation:landscape) and (max-height:600px){
+ html.pf-release .opening-menu{padding:8px;min-height:100dvh}
+ html.pf-release .opening-content h1{font-size:clamp(30px,10vh,52px);margin-bottom:5px}
+ html.pf-release .opening-brand,html.pf-release .opening-content>p:not(.menu-status){display:none}
+ html.pf-release .opening-actions{gap:5px}
+ html.pf-release .opening-actions button{min-height:34px;padding:5px 12px;font-size:13px}
+ html.pf-release .opening-actions .menu-primary{min-height:42px;font-size:17px}
+ html.pf-release .game-shell{padding:4px}
+ html.pf-release .story-frame{display:grid;grid-template-columns:minmax(0,1fr) minmax(184px,31%);grid-template-rows:auto auto;align-items:start}
+ html.pf-release .scene-wrap{grid-row:1/3;max-width:100%;width:min(100%,calc((100dvh - 16px)*16/9));align-self:center;justify-self:center}
+ html.pf-release .story-frame .narration{grid-column:2;padding:7px 8px;min-height:0;border-top:0}
+ html.pf-release .story-frame .narration p{font-size:14px}
+ html.pf-release .story-frame .narration small{font-size:9px}
+ html.pf-release .story-frame .pf-controls{grid-column:2;align-self:start;padding:5px;gap:4px}
+ html.pf-release .pf-controls .voice-actions{flex-wrap:wrap}
+ html.pf-release .pf-controls #turnLabel{font-size:12px}
+ html.pf-release .pf-controls #voiceStart,html.pf-release .pf-controls #voicePause,html.pf-release .pf-controls #skipNarration,html.pf-release .pf-controls #typeToggle{min-height:34px}
+ html.pf-release .pf-controls #hint{min-height:34px}
+ html.pf-release .pf-recording-info{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){html.pf-release .pf-reward-pop{animation:none}}
