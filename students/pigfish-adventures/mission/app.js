@@ -41,7 +41,7 @@ let touchClues=null;
 if(tapHints)document.body.classList.add('tap-hints');
 let studentApi=null,studentAccount=null;
 if(studentRelease){
- studentApi=await import('./v2/student-playtest.js?v=1');
+ studentApi=await import('./v2/student-playtest.js?v=3');
  studentAccount=await studentApi.initializeStudentPlaytest();
  if(!studentAccount)throw Error('Student playtest access unavailable');
  const sceneWrap=$('stage').parentElement,frame=sceneWrap.parentElement,controls=document.createElement('div');controls.className='pf-controls';
