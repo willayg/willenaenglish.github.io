@@ -151,8 +151,9 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
   <dialog id="special-manual-dialog" aria-labelledby="special-manual-title">
     <form id="special-manual-form">
       <div class="special-dialog-head"><div><h2 id="special-manual-title">직접 신청 등록</h2><p id="special-manual-season" class="panel-sub"></p></div><button type="button" class="control" id="special-manual-close" aria-label="닫기">×</button></div>
-      <p class="panel-sub">전화 또는 방문으로 신청한 학생의 정보를 입력해 주세요.</p>
+      <p class="panel-sub">신청 방법을 선택하고 학생 정보를 입력해 주세요.</p>
       <label class="special-field">신청 특강<select id="special-manual-program" name="program" class="control" required></select></label>
+      <label class="special-field">접수 방법<select name="registration_source" class="control" required><option value="manual">전화신청</option><option value="online">온라인신청</option></select></label>
       <label class="special-field">학생 이름 (한글)<input name="name" class="control" required maxlength="50" placeholder="예) 김윌리" autocomplete="off"></label>
       <label class="special-field">학생 이름 (영어)<input name="english_name" class="control" required maxlength="50" placeholder="예) Willy" autocomplete="off"></label>
       <label class="special-field">현재 윌레나 반<input name="current_class" class="control" required maxlength="80" placeholder="예) Oxford 또는 미재원" autocomplete="off"></label>
@@ -167,6 +168,7 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
     <form id="special-edit-form">
       <div class="special-dialog-head"><div><h2 id="special-edit-title">신청 정보 편집</h2><p id="special-edit-season" class="panel-sub"></p></div><button type="button" class="control" id="special-edit-close" aria-label="닫기">×</button></div>
       <label class="special-field">신청 특강<select name="program" id="special-edit-program" class="control" required></select></label>
+      <label class="special-field">접수 방법<select name="registration_source" class="control" required><option value="manual">전화신청</option><option value="online">온라인신청</option></select></label>
       <label class="special-field">학생 이름 (한글)<input name="name" class="control" required maxlength="50" autocomplete="off"></label>
       <label class="special-field">학생 이름 (영어)<input name="english_name" class="control" maxlength="50" autocomplete="off"></label>
       <label class="special-field">현재 윌레나 반<input name="current_class" class="control" required maxlength="80" autocomplete="off"></label>
@@ -280,7 +282,7 @@ document.querySelector('[data-view="staff-calendar"]')?.addEventListener('click'
  if(frame && !frame.getAttribute('src'))frame.setAttribute('src',frame.getAttribute('data-src'));
 });
 </script>
-<script type="module" src="./admin-v2.js?v=20261208-special6"></script>
+<script type="module" src="./admin-v2.js?v=20261208-special7"></script>
 <script type="module" src="./biweekly-report.js?v=20261204-global1"></script>
 <script>
 (function(){
