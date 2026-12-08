@@ -22,9 +22,10 @@ export function worldIntent(raw,s,objects,{selected=null,hasItem=id=>s.inventory
  if(!t||/\b(?:dont|do not|never|not|cannot|cant|shouldnt)\b/.test(t))return null;
  const target=t=>worldTarget(t,objects,{selected});
  if(/^(?:what(?:s| is) happening|what(?:s| is) going on|what (?:are you|you) doing|what (?:to do|do i do|should i do|can i do)(?: next| now)?|what next|what now|how (?:do|can) (?:i|we) (?:play|continue|help)|help(?: me)?|hint)$/.test(t))return {cmd:'worldHelp'};
+ if(s.stage===0&&/^(?:read|open|look at|examine|inspect) (?:the |a |that |this )?letter$/.test(t)&&!has('letter')&&objects.some(o=>o.id==='letter'))return {cmd:'readOfferedLetter'};
  if(s.stage===0&&/^(?:close|shut) (?:the |your )?door$/.test(t)&&!f.sleeping)return {cmd:'closeHomeDoor'};
- if(s.stage===0&&f.doorOpen&&/^(?:(?:go away|leave me alone|go and leave me alone|go now|you can go(?: now)?|you may go|off you go|goodbye|bye(?: bye|-bye)?|see you(?: later)?)(?: crab| messenger)?|(?:crab|messenger) (?:go away|leave|goodbye|bye))$/.test(t))return {cmd:'dismissMessenger'};
- const move=t.match(/^(?:go|swim|move|walk|come|head) (?:over )?(?:to|towards|toward|up to|next to|near) (.+)$/)||t.match(/^(?:approach|visit|stand next to|look at) (.+)$/);
+ if(s.stage===0&&f.doorOpen&&!f.messengerDismissed&&/^(?:(?:go away|leave me alone|go and leave me alone|go now|you can go(?: now)?|you may go|off you go|goodbye|bye(?: bye|-bye)?|see you(?: later)?)(?: crab| messenger)?|(?:crab|messenger) (?:go away|leave|goodbye|bye))$/.test(t))return {cmd:'dismissMessenger'};
+ const move=t.match(/^(?:go|swim|move|walk|come|head) (?:over )?(?:to|towards|toward|up to|next to|near) (.+)$/)||t.match(/^(?:approach|visit|stand next to) (.+)$/);
  if(move){
   const o=target(move[1]);
   if(o)return {cmd:'approachTarget',targetId:o.id};
