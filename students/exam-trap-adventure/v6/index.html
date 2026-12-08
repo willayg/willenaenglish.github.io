@@ -135,7 +135,7 @@ function scenery(c,x,y,w,h,seed=0){
  for(let l=0;l<2;l++)for(let i=0;i<w/19+1;i++){let a=x+i*(l?28:23)-(l?9:0),ht=h*(.18+rand(seed+i*11+l*60)*.29),b=y+h-ht;R(c,a,b,l?22:19,ht,l?'#9e8799':'#bc98a5');R(c,a,b,l?22:19,2,'#e4b7ad');for(let v=6;v<ht-2;v+=7)for(let j=3;j<(l?19:16);j+=6)R(c,a+j,b+v,2,3,rand(i*23+v+j)>.75?'#f5d4a4':'#cbb0b0')}
  c.restore()
 }
-function windowExterior(c,x,y,w,h,seed){frame(c,x,y,w,h);scenery(c,x,y,w,h,seed);for(let j=1;j<Math.ceil(w/44);j++)L(c,x+w*j/Math.ceil(w/44),y,x+w*j/Math.ceil(w/44),y+h,'#72616c',3);L(c,x,y+h*.42,x+w,y+h*.42,'#79646b',3);P(c,[[x+4,y+1],[x+w*.29,y+1],[x+w*.07,y+h-2],[x+2,y+h-2]],'#fff0ca17');R(c,x-6,y+h+1,w+12,5,'#e3b7a0')}
+function windowExterior(c,x,y,w,h,seed){frame(c,x,y,w,h);c.clearRect(x,y,w,h);R(c,x,y,w,h,'#e0cfb90b');for(let j=1;j<Math.ceil(w/44);j++)L(c,x+w*j/Math.ceil(w/44),y,x+w*j/Math.ceil(w/44),y+h,'#72616c',3);L(c,x,y+h*.42,x+w,y+h*.42,'#79646b',3);P(c,[[x+4,y+1],[x+w*.29,y+1],[x+w*.07,y+h-2],[x+2,y+h-2]],'#fff0ca17');R(c,x-6,y+h+1,w+12,5,'#e3b7a0')}
 function classroomWindow(c,x,y,w,h){frame(c,x,y,w,h);R(c,x,y,w,h,'#716c69');R(c,x+3,y+3,w-6,h-6,'#a4aaa0');R(c,x+9,y+13,w-18,h*.31,'#45635a');R(c,x+9,y+13,w-18,2,'#b39d83');for(let i=0;i<3;i++){let a=x+8+i*(w-14)/3;R(c,a,y+h-15,18,5,'#b99a76');L(c,a+2,y+h-10,a+2,y+h-3,'#5d5c5e',2);L(c,a+15,y+h-10,a+15,y+h-3,'#5d5c5e',2)}L(c,x+w*.5,y,x+w*.5,y+h,'#695b60',3)}
 function sign(c,t,x,y,w=88){R(c,x,y,w,16,'#4c4551');R(c,x+1,y+1,w-2,1,'#8c7479');T(c,t,x+4,y+11,'#f6d7b4',10)}
 function notice(c,x,y,w=65){R(c,x,y,w,45,'#74584e');R(c,x+2,y+2,w-4,41,'#49675b');for(let i=0;i<3;i++){let a=x+6+i*(w-10)/3;R(c,a,y+6,Math.max(7,(w-17)/3),29,i===1?'#e2b9a6':'#e7d7b5');for(let j=0;j<4;j++)R(c,a+2,y+13+j*5,Math.max(3,(w-29)/3),1,'#9d8781')}}
@@ -184,7 +184,7 @@ function makeFloor(f){
  if(f===0){
   sign(b,'현관 · 행정실',465,51,112);shoe(b,426,y-72,8);trophy(b,660,y-111);door(b,800,y-130,84,'행정실',true);notice(b,935,96,78);windowExterior(b,1115,58,215,117,25);plant(b,1347,y);table(m,732,y,70,30);R(m,729,y-32,76,4,'#af9786');
   // main glass entrance, cutaway to outside only at the actual doorway.
-  frame(b,1025,75,78,169);scenery(b,1025,75,78,169,90);L(b,1064,75,1064,y,'#74606c',4);R(b,1053,y-66,5,14,'#e3c2a2');R(b,1070,y-66,5,14,'#e3c2a2');
+  frame(b,1025,75,78,169);b.clearRect(1025,75,78,169);R(b,1025,75,78,169,'#e0cfb90b');L(b,1064,75,1064,y,'#74606c',4);R(b,1053,y-66,5,14,'#e3c2a2');R(b,1070,y-66,5,14,'#e3c2a2');
  }else if(f===1){
   // Left classroom, central doorway, right classroom corridor; glass only shows the adjacent room.
   R(b,400,43,448,194,'#d4c6ad');R(b,400,43,448,5,'#b3957e');R(b,432,64,178,70,'#4b7161');R(b,429,61,184,5,'#9a7e66');R(b,429,134,184,5,'#b39475');T(b,'중간고사 D-7',449,88,'#f0e0bc',16);T(b,'English · am / is / are',446,108,'#e5dbbc',10);
@@ -213,8 +213,37 @@ function makeFloor(f){
  return {back,mid,front}
 }
 for(let i=0;i<6;i++)layers.push(makeFloor(i));
-const skyLayer=document.createElement('canvas');scenery(hdContext(skyLayer,800,450),0,0,800,450,18);
-function sky(){g.drawImage(skyLayer,0,0,VW,VH)}
+// One world-space exterior, rendered behind all architectural layers.
+// Clear glass panes reveal the same skyline; no per-window sun or miniature scene.
+const EXTERIOR={x:-500,y:-2100,w:2800,h:2420};
+const exteriorCanvas=document.createElement('canvas');exteriorCanvas.width=EXTERIOR.w;exteriorCanvas.height=EXTERIOR.h;
+(function buildExterior(){
+ const c=exteriorCanvas.getContext('2d'),W=EXTERIOR.w,H=EXTERIOR.h;
+ c.translate(-EXTERIOR.x,-EXTERIOR.y);
+ const left=EXTERIOR.x,top=EXTERIOR.y,right=left+W,bottom=top+H,ground=0;
+ R(c,left,top,W,H,grad(c,0,top,0,ground,[[0,"#625d86"],[0.44,"#8880a5"],[0.64,"#c49aac"],[0.83,"#efb18d"],[1,"#f9d5a0"]]));
+ const sx=1560,sy=-1300;const glow=c.createRadialGradient(sx,sy,5,sx,sy,118);glow.addColorStop(0,'#ffe9b870');glow.addColorStop(1,'#ffe3b000');R(c,sx-118,sy-118,236,236,glow);c.fillStyle='#ffe7b3';c.beginPath();c.arc(sx,sy,29,0,Math.PI*2);c.fill();
+ for(let i=0;i<60;i++){const x=left+rand(i+91)*W,y=top+280+rand(i+187)*1180;R(c,x,y,28+rand(i+21)*113,2+i%3,'#ffd3bc40')}
+ // The distant ridge and buildings have a common horizon and ground plane.
+ const ridge=[[left,bottom],[left,ground-420]];for(let i=0;i<25;i++){const x=left+i*W/24;ridge.push([x,ground-390-rand(i+700)*260])}ridge.push([right,bottom]);P(c,ridge,'#88768e');
+ const heights=[180,310,430];
+ for(let layer=0;layer<3;layer++){
+  let x=left-40,i=0;while(x<right){const w=60+rand(i*17+layer*97)*104,h=heights[layer]*(.55+rand(i*37+layer*11)*.55),y=ground-h;
+   const col=["#b19aab","#9b889c","#877e93"][layer];
+   R(c,x,y,w,Math.max(h,bottom-y),col);R(c,x,y,Math.max(5,w*.08),bottom-y,'#f5c8b23b');R(c,x,y,w,4,'#e6c9ba88');
+   if(i%4===0){R(c,x+w*.35,y-12,w*.3,12,col);R(c,x+w*.48,y-25,2,14,'#938494')}
+   for(let row=y+12;row<ground-10;row+=18)for(let xx=x+12;xx<x+w-9;xx+=15){R(c,xx,row,7,10,rand(i*73+xx+row)>.89?'#ffdcaa':'#665d7a77');R(c,xx,row,7,1,'#e8c5b050')}
+   x+=w+24+rand(i+layer*23)*43;i++;
+  }
+ }
+ R(c,left,ground,W,bottom-ground,'#817b87');
+})();
+function drawExterior(){
+ // World anchored, not stretched to the viewport. Panning/zooming preserves geometry.
+ R(g,0,0,VW,VH,'#8880a5');
+ g.drawImage(exteriorCanvas,EXTERIOR.x-camX,EXTERIOR.y-camY,EXTERIOR.w,EXTERIOR.h);
+}
+function sky(){drawExterior()}
 function drawBuilding(){
  sky();g.save();g.translate(-Math.round(camX),-Math.round(camY));
  for(let f=0;f<6;f++){let y=Y(f),a=layers[f];if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(a.back,0,y-RH,WIDTH,RH+36)}
