@@ -41,6 +41,33 @@
   #willena-winter-popup .winter-dates{margin:7px 0}
  }
  #willena-winter-popup button:focus-visible,#willena-winter-popup a:focus-visible,#willena-winter-shortcut:focus-visible{outline:3px solid #68745e;outline-offset:3px}
+ #willena-winter-popup{inset:auto clamp(10px,2vw,28px) clamp(10px,3vh,30px) auto;margin:0;width:min(480px,calc(50vw - 32px));max-height:calc(100dvh - 40px);z-index:1002;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+ body.willena-winter-popup-open #willena-winter-shortcut{display:none}
+ @media(min-width:761px) and (max-width:1080px){
+  #willena-winter-popup{padding:18px 16px}
+  #willena-winter-popup h2{font-size:29px}
+  #willena-winter-popup .winter-copy{font-size:clamp(11px,1.55vw,15px);letter-spacing:-.035em}
+  #willena-winter-popup .winter-list b{font-size:15px}
+  #willena-winter-popup .winter-list span{font-size:12px}
+  #willena-winter-popup .winter-dates{font-size:13px}
+ }
+ @media(max-width:760px){
+  #willena-winter-popup{inset:auto 10px calc(env(safe-area-inset-bottom,0px) + 8px) auto;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:18px 16px 14px;line-height:1.4}
+  body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup{max-height:calc(48dvh - env(safe-area-inset-bottom,0px) - 10px)}
+  #willena-winter-popup .winter-logo{width:166px;height:64px;margin:0 auto 6px}
+  #willena-winter-popup h2{font-size:clamp(23px,6.5vw,29px);line-height:1.22;margin:0 0 9px}
+  #willena-winter-popup .winter-copy{font-size:clamp(10px,3.55vw,15px);letter-spacing:-.025em;margin:0 0 12px}
+  #willena-winter-popup .winter-list{padding:10px 0;gap:7px}
+  #willena-winter-popup .winter-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;line-height:1.35}
+  #willena-winter-popup .winter-list b{font-size:clamp(13px,3.7vw,16px);overflow-wrap:normal;word-break:normal}
+  #willena-winter-popup .winter-list span{font-size:clamp(10px,3.1vw,13px);max-width:none;white-space:nowrap;letter-spacing:-.025em}
+  #willena-winter-popup .winter-dates{font-size:clamp(11px,3.45vw,14px);line-height:1.65;margin:11px 0;letter-spacing:-.025em}
+  #willena-winter-popup .winter-apply{font-size:17px;padding:10px 12px;line-height:1.35}
+  body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup{padding:10px 14px}
+  body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup .winter-logo{height:38px;width:128px;margin-bottom:3px}
+  body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup h2{font-size:21px;margin-bottom:5px}
+  body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup .winter-copy{margin-bottom:7px}
+ }
  `;
  async function init(){
   let result;try{const r=await fetch(endpoint,{cache:'no-store',credentials:'omit'});result=await r.json();if(!r.ok||!result.success||!result.programs.some(x=>x.is_open))return;}catch{return;}
@@ -58,7 +85,9 @@
   dialog.querySelector('.winter-close').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   dialog.addEventListener('close',()=>{try{sessionStorage.setItem(dismissed,'1')}catch{}});
-  const admission=document.querySelector('#march-invitation[open]');if(admission)admission.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))dialog.showModal()},{once:true});else if(!document.querySelector('dialog[open]'))dialog.showModal();
+  document.body.classList.add('willena-winter-popup-open');
+ dialog.addEventListener('close',()=>document.body.classList.remove('willena-winter-popup-open'));
+ dialog.show();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
