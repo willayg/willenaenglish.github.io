@@ -45,7 +45,7 @@ const route=[
 {kind:'stairs',stair:'east',title:'EAST STAIRWELL ↑',hint:'West stairwell closed. Head back east.'},
 {kind:'vault',title:'LIBRARY TABLE VAULT',hint:'Cross the reading area without stopping.'},
 {kind:'groupjump',title:'LEAP OVER THE GROUP!',hint:'Too many enemies. Jump over the reading desks and escape.'},
-{kind:'raildown',stair:'west',title:'DROP, VAULT & CLIMB',hint:'The east stairs are closed. Take the west staircase via its lower landing.'},
+{kind:'raildown',stair:'west',title:'WEST STAIR VAULT ↑',hint:'The east stairs are closed. Take the west staircase via the half-landing.'},
 {kind:'bossescape',title:'DODGE THE BIG BULLY',hint:'Too big to fight. Feint, dodge and sprint east.'},
 {kind:'wall',stair:'east',title:'ROOFTOP WALL VAULT ↑',hint:'The roof door at the west stairs is locked. Use the east stairs.'},
 {kind:'heli',title:'HELICOPTER EXTRACTION',hint:'Run to the waiting helicopter and grab its skid.'}];
@@ -124,10 +124,10 @@ function makeFloor(f){
  }else if(f===2){
   sign(b,'과학실',410,44,70);windowExterior(b,453,60,201,103,67);R(b,683,69,152,70,'#517165');R(b,682,139,156,4,'#b99c7e');T(b,'SCIENCE LAB',695,88,'#e5d7bf',12);for(let i=0;i<6;i++){R(b,702+i*18,112,12,17,'#a0b6aa');R(b,706+i*18,107,4,6,'#7e938c')}
   R(b,853,y-92,114,92,'#7e9189');for(let i=0;i<3;i++){R(b,856+i*37,y-89,33,86,'#aab4a6');R(b,880+i*37,y-47,3,9,'#636964')}
-  door(b,1017,y-130,86,'영어실',true);classroomWindow(b,1152,68,132,87);notice(b,1310,86,70);table(m,500,y,131,56,1);table(m,713,y,105,48,1);R(m,725,y-58,28,8,'#71978e');R(m,730,y-68,3,10,'#657b77');L(m,732,y-68,743,y-68,'#bbc3b4',2);
+  door(b,1017,y-130,86,'영어실',true);classroomWindow(b,1152,68,132,87);notice(b,1310,86,70);table(a,500,y,131,56,1);table(m,713,y,105,48,1);R(m,725,y-58,28,8,'#71978e');R(m,730,y-68,3,10,'#657b77');L(m,732,y-68,743,y-68,'#bbc3b4',2);
  }else if(f===3){
   sign(b,'도서관 · LIBRARY',430,44,122);door(b,400,y-130,79,'입구',true);shelf(b,495,y,112,146);shelf(b,620,y,105,146);windowExterior(b,775,48,228,127,80);shelf(b,1050,y,115,139);shelf(b,1182,y,105,139);plant(b,1370,y);notice(b,1300,65,72);
-  table(m,820,y,130,47,2);table(m,990,y,120,47,2);chair(m,794,y);chair(m,963,y);table(m,528,y,100,45,2);
+  table(m,820,y,130,47,2);table(m,990,y,120,47,2);table(m,1200,y,104,42,2);chair(m,794,y);chair(m,963,y);table(m,528,y,100,45,2);
  }else{
   door(b,434,y-130,94,'자료실',false);notice(b,565,83,90);windowExterior(b,698,61,190,105,132);R(b,923,y-95,56,95,'#a6a098');R(b,928,y-91,46,88,'#b4aca0');R(b,962,y-53,4,11,'#635e60');sign(b,'기자재',919,y-111,64);door(b,1030,y-130,92,'교무실',false);classroomWindow(b,1185,71,122,88);sign(b,'옥상 →',1325,61,76);plant(b,1368,y);
  }
@@ -144,7 +144,8 @@ function makeFloor(f){
  return {back,mid,front}
 }
 for(let i=0;i<6;i++)layers.push(makeFloor(i));
-function sky(){scenery(g,0,0,VW,VH,18)}
+const skyLayer=document.createElement('canvas');skyLayer.width=VW;skyLayer.height=VH;scenery(skyLayer.getContext('2d'),0,0,VW,VH,18);
+function sky(){g.drawImage(skyLayer,0,0)}
 function drawBuilding(){
  sky();g.save();g.translate(-Math.round(camX),-Math.round(camY));
  for(let f=0;f<6;f++){let y=Y(f),a=layers[f];if(y-camY< -45||y-RH-camY>VH+35)continue;g.drawImage(a.back,0,y-RH)}
@@ -197,7 +198,7 @@ function stepPose(n,f,wrong=false){
  if(m.kind==='groupjump'){p.x=mix(a.x,b.x,f);let u=clamp((f-.16)/.67,0,1);p.y-=116*Math.sin(Math.PI*u);p.act=f<.16||f>.83?'run':'jump';p.phase=u;p.enemies=p.enemies.map(e=>({...e,pose:f>.42?2:1}));return p}
  if(m.kind==='bossescape'){p.x=mix(a.x,b.x,f);let u=clamp((f-.24)/.48,0,1);if(f>.24&&f<.72){p.y-=12*Math.sin(Math.PI*u);p.act=u<.6?'slide':'jump';p.phase=u}p.enemies=p.enemies.map(e=>({...e,pose:f>.25&&f<.72?2:1}));return p}
  if(m.kind==='vault'){p.x=mix(a.x,b.x,f);let u=clamp((f-.17)/.65,0,1);p.y-=65*Math.sin(Math.PI*u);p.act=f<.17||f>.82?'run':'vault';p.phase=u;return p}
- if(m.kind==='slide'){p.x=mix(a.x,b.x,f);p.act=f<.24||f>.78?'run':'slide';p.phase=clamp((f-.24)/.54,0,1);return p}
+ if(m.kind==='slide'){p.x=mix(a.x,b.x,f);p.act=f<.37||f>.98?'run':'slide';p.phase=clamp((f-.37)/.61,0,1);return p}
  p.x=mix(a.x,b.x,f);return p
 }
 function showLabel(t,ms=1800){$('call').textContent=t;callUntil=performance.now()+ms}
@@ -211,6 +212,7 @@ function loop(now){
  if(p.heli&&motion&&route[n].kind==='heli')targetX=clamp(p.x-VW*.52,0,WIDTH-VW);
  camX+=(targetX-camX)*Math.min(1,dt*7);camY+=(targetY-camY)*Math.min(1,dt*6);
  drawBuilding();
+ if(camY+VH>24)R(g,0,24-camY,VW,camY+VH-24,'#574954');
  for(const e of p.enemies||[])enemy(e);
  if(p.heli)helicopter(p.heli);
  if(ready&&!p.hide){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,p.y-camY+1,20,3,0,0,Math.PI*2);g.fill();player(p)}
