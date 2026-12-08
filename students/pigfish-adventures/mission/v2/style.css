@@ -256,3 +256,13 @@
 .game-v2 .ground-item{cursor:pointer;pointer-events:auto!important;touch-action:manipulation;filter:drop-shadow(0 4px 2px #17253466)}.game-v2 .ground-item:focus-visible{outline:2px solid #ffe2a0;outline-offset:3px;border-radius:12px}
 
 .game-v2 .cheat-bar[hidden]{display:none!important}.game-v2 .cheat-bar{position:absolute;top:8px;left:8px;right:54px;z-index:6;display:flex;align-items:center;gap:5px;flex-wrap:wrap;width:max-content;max-width:calc(100% - 62px);padding:5px 7px;background:#102e42ed;border:1px solid #9eb1b6;border-radius:10px;color:#f4e4bd;box-shadow:0 2px 7px #102e4266}.game-v2 .cheat-bar small{font-size:9px;letter-spacing:.09em;font-weight:800}.game-v2 #cheatLevels{display:flex;gap:4px;flex-wrap:wrap}.game-v2 .cheat-bar button{font-size:clamp(10px,1.4vw,13px);white-space:nowrap;padding:5px 7px;border:1px solid #718c9b;background:#274b60;color:#fff2d6;border-radius:6px;cursor:pointer;touch-action:manipulation}.game-v2 .cheat-bar button.current{background:#e9ce93;color:#243a47;border-color:#fff0c5;font-weight:750}.game-v2 #cheatReplay{background:#725c39;border-color:#dfc58e}.game-v2.cheat-mode .scene-speech{margin-top:20px}@media(max-width:480px){.game-v2 .cheat-bar{gap:3px;padding:4px;left:5px;top:5px;max-width:calc(100% - 46px)}.game-v2 .cheat-bar button{padding:4px;font-size:10px}.game-v2 .cheat-bar small{display:none}}
+
+/* Discovery mode: clues are visible only when the player explores by touch. */
+.game-v2.tap-hints #hint{display:none!important}
+.game-v2.tap-hints .stage .object,.game-v2.tap-hints .stage .npc,.game-v2.tap-hints .stage #pig{pointer-events:auto;cursor:pointer;touch-action:manipulation}
+.game-v2.tap-hints .stage .object:focus-visible,.game-v2.tap-hints .stage .npc:focus-visible,.game-v2.tap-hints .stage #pig:focus-visible{outline:2px solid #fff0ba;outline-offset:3px;border-radius:12px}
+.game-v2 .tap-clue[hidden]{display:none!important}
+.game-v2 .tap-clue{position:absolute;z-index:7;transform:translate(-50%,-15%);width:max-content;max-width:48%;padding:8px 12px;border-radius:12px;background:#fff2d5;color:#44394a;border:2px solid #c6aa7f;box-shadow:0 4px 14px #10243e55;font-size:clamp(12px,1.6vw,18px);font-weight:700;line-height:1.25;text-align:center;pointer-events:none;animation:bubbleAppear .18s ease-out;overflow-wrap:anywhere}
+.game-v2 .tap-clue:after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%) rotate(45deg);width:10px;height:10px;background:#fff2d5;border-bottom:2px solid #c6aa7f;border-right:2px solid #c6aa7f}
+@media(max-width:480px){.game-v2 .tap-clue{padding:6px 8px;max-width:55%;font-size:12px}}
+@media(prefers-reduced-motion:reduce){.game-v2 .tap-clue{animation:none}}
