@@ -1,10 +1,70 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exam Trap V6 — Five floors</title><style>
 *{box-sizing:border-box}body{margin:0;background:#15141e;color:#f6e9d7;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:10px}header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.brand{font-size:clamp(27px,5vw,40px);font-weight:950;font-style:italic;letter-spacing:-1.5px;color:#ffca91;line-height:1}.brand em{color:#e47c68}.small{font:700 10px monospace;letter-spacing:1px;color:#d0b299}.world{position:relative;overflow:hidden;border:1px solid #9f7c69;background:#302a38}.world canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}.hud{position:absolute;inset:7px 7px auto;display:flex;justify-content:space-between;pointer-events:none;font:700 clamp(9px,1.6vw,12px) monospace;text-shadow:1px 2px #1b1720}.hud>div{background:#24212be8;border:1px solid #8f7064;padding:5px 8px}.hud strong{display:block;font-size:clamp(16px,3vw,22px);color:#ffc691}.hud .right{text-align:right}.life{color:#ff9e8d;letter-spacing:3px}.call{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;background:#221e2adf;color:#ffe1b0;font-size:clamp(11px,2.7vw,19px);font-weight:900;font-style:italic;padding:4px 9px;pointer-events:none}.progress{height:4px;background:#49414d}.progress i{display:block;height:100%;background:#f0bf85;transition:width .25s}.panel{margin-top:9px;padding:clamp(12px,2.7vw,20px);background:linear-gradient(120deg,#292634,#1d1d29);border:1px solid #514754;border-radius:7px}h1,h2,p{margin:0 0 9px}h2{font-size:clamp(20px,3.5vw,29px);line-height:1.3}.muted{color:#c2b4b7}.characters,.answers{display:grid;gap:7px}.characters{grid-template-columns:1fr 1fr}.answers{grid-template-columns:repeat(3,1fr)}button{font:inherit;background:#373140;color:inherit;border:1px solid #746071;border-radius:6px;padding:11px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55}button:focus-visible{outline:3px solid #f8ca8d}.character{display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 35% 30%,#6e5451,#292632)}.character[aria-pressed=true]{border:2px solid #f5c28e}.character canvas{width:80px;height:80px;image-rendering:pixelated}.primary{width:100%;margin-top:9px;background:#efbf89;color:#29232c;font-weight:900}.answers button{font-weight:750;font-size:clamp(17px,3vw,23px);min-height:49px}.answers .right{background:#365847;border-color:#abd5af}.answers .wrong{background:#713c48;border-color:#f0a496}#feedback{min-height:23px;margin:8px 0 0;color:#d3c5b6}#feedback.bad{color:#ffa59e}.route{display:flex;gap:4px;margin:7px 0 0}.route span{flex:1;background:#302b38;padding:4px 1px;text-align:center;color:#9e929d;font:700 9px monospace;border-top:3px solid #504653}.route .done{color:#bed4b5;border-color:#90aa85}.route .active{color:#ffdbab;border-color:#efbd85}#hint{margin:6px 1px 0;color:#d8b99e;font-size:11px}.previews{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.previews button{font-size:11px;padding:7px}summary{font-size:12px;color:#b9aab7;cursor:pointer}#loading{font-size:12px;color:#f2c499}[hidden]{display:none!important}@media(max-width:460px){main{padding:5px}.character canvas{width:63px;height:63px}.character{gap:2px;padding:5px}.route span{font-size:8px}.hud>div{padding:4px}.answers button{padding:8px 3px}}
 #menu{max-width:760px;margin:12px auto 0;padding:clamp(12px,3vw,26px);background:radial-gradient(ellipse at 50% 0%,#4b3d45,#211e2b 70%)}#menu h1{font-size:clamp(24px,5vw,40px);margin:5px 0}#menu .characters{gap:10px}#menu .character{flex-direction:column;min-width:0;padding:10px 4px}#menu .character canvas{width:clamp(78px,23vw,148px);height:clamp(78px,23vw,148px)}#menu .character div{text-align:center}#menu .primary{font-size:17px;min-height:45px}#menu .muted{font-size:13px}#menu details{margin-top:8px}#menu #loading{margin:8px 0 0}#menu .small{font-size:10px} @media(max-height:550px) and (orientation:landscape){#menu{margin:4px auto;padding:10px}#menu .character canvas{width:70px;height:70px}#menu .character{flex-direction:row}#menu h1{font-size:24px}#menu .muted{margin-bottom:5px}}
-</style></head><body><main><header><div><div class="small">윌레나중학교 / V6.6 · HD SCHOOL</div><div class="brand">EXAM<em>TRAP</em></div></div><button id="restart" hidden>Restart</button></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call">ROOFTOP ESCAPE ↑</div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint">Two stairwells · find a way around blocked routes.</p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><p class="muted">Five floors. Two stairwells. Some exits are blocked. Fight only when you have to.</p><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
+/* Responsive gameplay uses a true variable-aspect camera, not a stretched canvas. */
+.headerActions{display:flex;gap:6px;align-items:center}
+#full{font-size:20px;line-height:1;padding:6px 10px}
+#hint,#location,#streak{display:none!important}
+#call:not([data-error="true"]){display:none!important}
+#feedback:empty{display:none}
+#app:not([data-view="menu"]){height:100vh;height:100dvh;max-width:1440px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:6px;overflow:hidden}
+#app:not([data-view="menu"]) header{grid-column:1/-1;margin:0;min-height:0}
+#app:not([data-view="menu"]) header .small{font-size:9px}
+#app:not([data-view="menu"]) .brand{font-size:clamp(22px,4vw,33px)}
+#app:not([data-view="menu"]) #restart{padding:7px 10px;font-size:12px}
+#playfield{min-width:0;min-height:0;display:flex;flex-direction:column;gap:3px;grid-row:2}
+.world{flex:1 1 0;min-height:0;min-width:0;position:relative}
+.world canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain;display:block}
+.progress{flex:0 0 3px}
+.route{flex:0 0 auto;margin:0;gap:3px}
+.route span{padding:3px 1px;font-size:9px}
+.hud{inset:5px 6px auto;font-size:10px}
+.hud>div{display:flex;align-items:center;gap:6px;padding:4px 6px;background:#24212bb8;border-color:#8f706477}
+.hud strong{font-size:14px;display:inline}
+.hud .life{letter-spacing:1px}
+#quiz,#finish{grid-row:3;min-width:0;margin:0;padding:clamp(9px,2.5vw,16px);align-self:stretch}
+#quiz h2{font-size:clamp(17px,4.5vw,25px);line-height:1.23;margin:7px 0 9px;overflow-wrap:anywhere}
+#quiz .answers button{font-size:clamp(17px,4vw,23px);min-height:44px;padding:9px 4px}
+#quiz #feedback{font-size:12px;line-height:1.2;min-height:0;margin:6px 0 0}
+#app[data-view="preview"],#app[data-view="cinematic"]{grid-template-rows:auto minmax(0,1fr)}
+#app[data-view="cinematic"] #quiz{display:none!important}
+#app[data-view="cinematic"] .route,#app[data-view="cinematic"] .progress,#app[data-view="finish"] .route,#app[data-view="finish"] .progress{display:none}
+#app[data-view="cinematic"] .world,#app[data-view="finish"] .world{background:#17141f}
+#finish h1{font-size:clamp(19px,4vw,26px);margin:3px 0}
+#finish .primary{margin:6px 0 0;padding:8px}
+#finish #result{font-size:12px;margin:3px 0}
+body.game-active{overflow:hidden;overscroll-behavior:none}
+@media (orientation:landscape){
+ #app[data-view="play"],#app[data-view="action"]{grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:auto minmax(0,1fr)}
+ #app[data-view="play"] #quiz,#app[data-view="action"] #quiz{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow:auto}
+ #quiz .answers{grid-template-columns:1fr}
+ #quiz h2{font-size:clamp(16px,2.6vw,25px)}
+ #quiz .answers button{font-size:clamp(16px,2.6vw,22px);min-height:38px;padding:7px}
+ #app[data-view="action"]{grid-template-columns:minmax(0,1fr)}
+ #app[data-view="action"] #quiz{display:none!important}
+ #app[data-view="action"] .route{display:none}
+ #app[data-view="finish"]{grid-template-columns:minmax(0,1fr) minmax(180px,27%);grid-template-rows:auto minmax(0,1fr)}
+ #app[data-view="finish"] #finish{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center}
+}
+@media (orientation:landscape) and (max-height:420px){
+ #app:not([data-view="menu"]){padding:4px;gap:4px}
+ #app:not([data-view="menu"]) header .small{display:none}
+ #app:not([data-view="menu"]) .brand{font-size:23px}
+ #app:not([data-view="menu"]) #restart,#full{padding:4px 8px}
+ #quiz{padding:7px}
+ #quiz h2{margin:2px 0 4px}
+ #quiz .answers{gap:4px}
+ #quiz .answers button{min-height:34px;padding:5px}
+ #quiz #feedback{font-size:11px;margin:2px 0}
+}
+@media (orientation:portrait) and (max-height:520px){
+ #quiz{padding:6px}#quiz h2{margin:4px 0;font-size:17px}
+ #quiz .answers button{min-height:35px;padding:5px}
+}
+</style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.7 · MOBILE</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
-const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c)c.textContent='GAME ERROR · REFRESH';};
+const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · REFRESH';}};
 window.addEventListener('error',e=>report(e.message||'Script error'));
 window.addEventListener('unhandledrejection',e=>report(e.reason&&e.reason.message||String(e.reason)));
 const qs=[
@@ -23,7 +83,8 @@ const qs=[
 ['Mixed · 종합','He ___ not at school last Friday.','is','was','were','was','Last Friday is in the past.'],
 ['Mixed · 종합','___ your classmates outside now?','Are','Was','Is','Are','Classmates is plural. Now means present.'],
 ['Mixed · 종합','The exam ___ over now!','am','are','is','is','The exam is singular.']];
-const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),VW=800,VH=450,WIDTH=1800,RH=244,GROUND=0,ENV_SCALE=1.5;
+const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),WIDTH=1800,RH=244,GROUND=0,ENV_SCALE=1.5;
+let VW=800,VH=450,viewState='menu',cameraHeight=450,viewRatio=800/450,viewKey='',cameraSnap=true;
 if(!g){report('Canvas is unavailable');return}g.setTransform(ENV_SCALE,0,0,ENV_SCALE,0,0);g.imageSmoothingEnabled=false;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),Y=f=>-RH*f;
 const names=['ENTRANCE','CLASSROOMS','SCIENCE / ENGLISH','LIBRARY','UPPER CORRIDOR','ROOFTOP'],kr=['현관','교실','과학실 / 영어실','도서관','복도','옥상'];
@@ -150,7 +211,7 @@ function makeFloor(f){
  return {back,mid,front}
 }
 for(let i=0;i<6;i++)layers.push(makeFloor(i));
-const skyLayer=document.createElement('canvas');scenery(hdContext(skyLayer,VW,VH),0,0,VW,VH,18);
+const skyLayer=document.createElement('canvas');scenery(hdContext(skyLayer,800,450),0,0,800,450,18);
 function sky(){g.drawImage(skyLayer,0,0,VW,VH)}
 function drawBuilding(){
  sky();g.save();g.translate(-Math.round(camX),-Math.round(camY));
@@ -291,6 +352,7 @@ function hangingAt(x,y,size=100,wind=0){
  g.drawImage(hangArt,girl?0:48,0,48,48,-(girl?24:29)*s,-5*s,size,size);g.restore()
 }
 function makeCity(){
+ const VW=800,VH=450;
  const sky=document.createElement('canvas');const c=hdContext(sky,VW,VH);
  R(c,0,0,VW,VH,grad(c,0,0,0,VH,[[0,'#55466f'],[.30,'#ab6f8d'],[.55,'#ef9b83'],[.72,'#ffcd91'],[1,'#b97e85']]));
  const glow=c.createRadialGradient(535,220,5,535,220,180);glow.addColorStop(0,'#fff0b8c9');glow.addColorStop(.48,'#ffd59d66');glow.addColorStop(1,'#ffd59d00');R(c,0,0,VW,VH,glow);
@@ -316,6 +378,7 @@ function makeCity(){
  return {sky,far,city,near}
 }
 function cinematic(u,finished=false){
+ const VW=800,VH=450;
  if(!cityArt)cityArt=makeCity();
  u=clamp(u,0,1);const drift=finished?Math.sin(clock*.45)*3:0;
  g.drawImage(cityArt.sky,0,0,VW,VH);g.drawImage(cityArt.far,-Math.round(28+u*90),0,1200,VH);g.drawImage(cityArt.city,-Math.round(35+u*170),0,1200,VH);g.drawImage(cityArt.near,-Math.round(50+u*250),0,1200,VH);
@@ -331,14 +394,38 @@ function cinematic(u,finished=false){
  if(u>.78||finished){g.save();g.globalAlpha=finished?1:clamp((u-.78)/.15,0,1);g.textAlign='center';g.font='900 italic 31px system-ui';g.lineWidth=5;g.strokeStyle='#423042';g.strokeText('ESCAPE COMPLETE',400,331);g.fillStyle='#ffe4b0';g.fillText('ESCAPE COMPLETE',400,331);g.font='bold 12px monospace';g.fillStyle='#ffe9cf';g.fillText('SEOUL · AFTER THE EXAM',400,350);g.restore()}
 }
 function showLabel(t,ms=1800){$('call').textContent=t;callUntil=performance.now()+ms}
+function setView(next){
+ if(next===viewState)return;viewState=next;$('app').setAttribute('data-view',next);
+ if(document.body)document.body.classList.toggle('game-active',next!=='menu');
+ if(next==='menu')cameraSnap=true;
+}
+function fitCamera(isCinematic,stair,dt){
+ const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
+ const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
+ const portrait=ratio<1.12,targetHeight=isCinematic?450:stair?455:portrait?385:395;
+ const key=(isCinematic?'movie':'game')+':'+w+':'+h;
+ const resized=key!==viewKey;
+ if(resized){viewKey=key;viewRatio=ratio;cameraHeight=isCinematic?450:cameraHeight;
+  const dw=isCinematic?1200:Math.min(1500,Math.max(600,Math.round(w*1.5)));
+  const dh=isCinematic?675:Math.round(dw/ratio);
+  // Cap high-DPI backing pixels on tall phones, without changing aspect.
+  const shrink=Math.min(1,1440/Math.max(dw,dh));cv.width=Math.max(1,Math.round(dw*shrink));cv.height=Math.max(1,Math.round(dh*shrink));
+ }
+ cameraHeight=isCinematic?450:cameraHeight+(targetHeight-cameraHeight)*Math.min(1,dt*7);
+ VH=isCinematic?450:cameraHeight;VW=isCinematic?800:VH*viewRatio;
+ g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);g.imageSmoothingEnabled=false;
+}
 function loop(now){
  try{
  let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
  if(motion&&f>=1){let m=motion;motion=null;if(!m.wrong){let a=loc(m.n+1);dust(a.x,a.y)}m.done();f=0}
  let n=motion?motion.n:stage;
  const fly=motion&&route[n].kind==='heli'&&!motion.wrong&&f>=.34,hold=!motion&&stage===15;
+ const view=mode==='finish'?'finish':fly?'cinematic':mode==='play'?(motion&&!motion.wrong?'action':'play'):$('playfield').hidden?'menu':'preview';
+ setView(view);
+ if(view==='menu'){requestAnimationFrame(loop);return}
+ fitCamera(!!(fly||hold),!!(motion&&route[n].stair),dt);
  $('gameHud').hidden=!!(fly||hold);
- $('call').hidden=!!(fly||hold);
  if(fly||hold){cinematic(hold?1:(f-.34)/.66,hold);requestAnimationFrame(loop);return}
  let p=motion?stepPose(n,f,motion.wrong):idlePose(stage);
  if(!motion){p.enemies=enterEnemies(stage,Math.max(0,(now-entryStart)/1000));if(stage===14)p.heli={x:1600,y:Y(5)-143,light:true};if(stage===15){p.heli={x:1720,y:Y(5)-140};p.hide=mode==='finish'}}
@@ -348,11 +435,12 @@ function loop(now){
  if(p.act==='slide'&&previousPose&&previousPose.act!=='slide')dust(p.x,p.y);
  if(p.act==='slide'&&motion&&Math.floor(clock*18)!==motion.slideTick){motion.slideTick=Math.floor(clock*18);particles.push({x:p.x-p.dir*20,y:p.y-2,vx:-p.dir*80,vy:-22,life:.20,color:'#efc7a2'})}
  previousPose=p;
- let lead=motion&&p.act==='run'?clamp(dx*3.4,-75,75):0;
- let targetX=clamp(p.x-VW*.49+lead,0,WIDTH-VW),targetY=p.y-315;
- if(p.comedy){targetX=clamp((p.x+p.comedy.x)/2-VW*.49,0,WIDTH-VW)}
- if(p.heli&&motion&&route[n].kind==='heli')targetX=clamp(p.x-VW*.52,0,WIDTH-VW);
- camX+=(targetX-camX)*Math.min(1,dt*12);camY+=(targetY-camY)*Math.min(1,dt*6);
+ let lead=motion&&p.act==='run'?clamp(dx*2.5,-VW*.12,VW*.12):0;
+ let targetX=clamp(p.x-VW*.49+lead,0,Math.max(0,WIDTH-VW)),targetY=Math.min(p.y-VH*.76,24-VH);
+ if(p.comedy){targetX=clamp((p.x+p.comedy.x)/2-VW*.49,0,Math.max(0,WIDTH-VW))}
+ if(p.heli&&motion&&route[n].kind==='heli')targetX=clamp(p.x-VW*.52,0,Math.max(0,WIDTH-VW));
+ if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*12);camY+=(targetY-camY)*Math.min(1,dt*9)}
+ camX=clamp(camX,0,Math.max(0,WIDTH-VW));camY=Math.min(camY,24-VH);
  drawBuilding();
  if(camY+VH>24)R(g,0,24-camY,VW,camY+VH-24,'#574954');
  for(const e of p.enemies||[])enemy(e);
@@ -364,16 +452,16 @@ function loop(now){
  for(const q of particles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=120*dt;q.life-=dt;g.globalAlpha=clamp(q.life*3,0,1);R(g,q.x-camX,q.y-camY,2,2,q.color)}g.globalAlpha=1;particles=particles.filter(q=>q.life>0);
  for(let i=0;i<20;i++)R(g,(rand(i+9)*VW+clock*(1+i%3))%VW,(rand(i+87)*VH+clock)%VH,1,1,'#ffdfb84d');
  const vig=g.createRadialGradient(VW/2,VH/2,150,VW/2,VH/2,460);vig.addColorStop(0,'#29213500');vig.addColorStop(1,'#231b2a55');R(g,0,0,VW,VH,vig);
- if(now>callUntil&&mode!=='finish')$('call').textContent='ROOFTOP ESCAPE ↑';
+ 
  requestAnimationFrame(loop)
  }catch(e){report(e.message)}
 }
 function hud(){
- let a=loc(stage),f=a.f;$('playerName').textContent=selected==='girl'?'YERIN':'JIHOON';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('streak').textContent='STREAK '+streak;$('location').textContent=kr[f]+' / '+names[f];$('floor').textContent=f===5?'ROOF':String(f+1).padStart(2,'0')+'F';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('progress').style.width=stage/15*100+'%';$('hint').textContent=route[stage]?.hint||'School escape complete.';
+ let a=loc(stage),f=a.f;$('playerName').textContent=selected==='girl'?'YERIN':'JIHOON';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('streak').textContent='STREAK '+streak;$('location').textContent=kr[f]+' / '+names[f];$('floor').textContent=f===5?'ROOF':String(f+1).padStart(2,'0')+'F';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('progress').style.width=stage/15*100+'%';$('hint').textContent='';
  $('route').replaceChildren();for(let i=0;i<6;i++){let s=document.createElement('span');s.textContent=i===5?'ROOF':(i+1)+'F';s.className=i<f||stage===15?'done':i===f?'active':'';$('route').append(s)}
 }
 function show(){entryStart=performance.now();hud();busy=false;if(stage===15){mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('result').textContent='15 checkpoints · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';showLabel('MISSION COMPLETE',5000);return}
- let q=qs[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · '+q[0];$('question').textContent=q[1];$('answers').replaceChildren();for(let v of q.slice(2,5)){let b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=route[stage].hint}
+ let q=qs[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · '+q[0];$('question').textContent=q[1];$('answers').replaceChildren();for(let v of q.slice(2,5)){let b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=''}
 // Actual movement speeds, in world pixels per second. Stairs use segment lengths
 // instead of a fixed percentage that made a long approach crawl.
 const SPEED={sprint:650,stair:395,rail:530};
@@ -384,13 +472,14 @@ function stairTiming(n){const a=loc(n),b=loc(n+1),m=route[n],x=m.stair==='west'?
 function duration(n,wrong){const k=route[n].kind,distance=Math.abs(loc(n+1).x-loc(n).x);if(wrong)return 700;if(k==='heli')return 6400;if(route[n].stair)return stairTiming(n).ms;if(k==='flee')return Math.max(1450,distance/SPEED.sprint*1000/.64);if(k==='groupjump')return Math.max(1100,distance/SPEED.sprint*1000+420);if(k==='bossescape')return Math.max(1100,distance/SPEED.sprint*1000+220);if(['round','sweep','airkick'].includes(k))return Math.max(950,distance/SPEED.sprint*1000+420);return Math.max(720,distance/SPEED.sprint*1000+220)}
 function launch(n,wrong,done){let ms=duration(n,wrong);previousPose=null;runDistance=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(b,v){if(busy||mode!=='play')return;busy=true;let q=qs[stage],ok=v===q[5];for(const btn of $('answers').children)btn.disabled=true;b.classList.add(ok?'right':'wrong');
- if(ok){total++;streak++;$('feedback').textContent='Correct! '+q[6];launch(stage,false,()=>{stage++;show()})}
- else{errors++;streak=0;lives--;hud();$('feedback').textContent=q[6]+(lives?' Try again.':' Back to the entrance.');$('feedback').className='bad';launch(stage,true,()=>{if(!lives){restarts++;stage=0;lives=3;camX=140;camY=-315;particles=[];show()}else{busy=false;for(const btn of $('answers').children){btn.disabled=false;btn.classList.remove('wrong')}}})}}
-function reset(){$('gameHud').hidden=false;$('call').hidden=false;previousPose=null;runDistance=0;entryStart=performance.now();$('playfield').hidden=true;motion=null;stage=0;lives=3;streak=errors=restarts=total=0;busy=false;mode='menu';camX=140;camY=-315;particles=[];$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;hud();showLabel('ROOFTOP ESCAPE ↑',1000)}
-function preview(n){if(!ready||mode!=='menu')return;$('playfield').hidden=false;entryStart=performance.now()-1000;motion=null;stage=n;let a=loc(n);camX=clamp(a.x-VW*.49,0,WIDTH-VW);camY=a.y-315;hud();launch(n,false,()=>{stage=n+1;hud();showLabel('PREVIEW COMPLETE',1500)})}
+ if(ok){total++;streak++;$('feedback').textContent='';launch(stage,false,()=>{stage++;show()})}
+ else{errors++;streak=0;lives--;hud();$('feedback').textContent=q[6];$('feedback').className='bad';launch(stage,true,()=>{if(!lives){restarts++;stage=0;lives=3;camX=140;camY=-315;particles=[];show()}else{busy=false;for(const btn of $('answers').children){btn.disabled=false;btn.classList.remove('wrong')}}})}}
+function reset(){setView('menu');cameraSnap=true;$('gameHud').hidden=false;$('call').hidden=true;$('call').removeAttribute('data-error');previousPose=null;runDistance=0;entryStart=performance.now();$('playfield').hidden=true;motion=null;stage=0;lives=3;streak=errors=restarts=total=0;busy=false;mode='menu';camX=140;camY=-315;particles=[];$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;hud();showLabel('ROOFTOP ESCAPE ↑',1000)}
+function preview(n){if(!ready||mode!=='menu')return;$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');cameraSnap=true;entryStart=performance.now()-1000;motion=null;stage=n;let a=loc(n);camX=clamp(a.x-VW*.49,0,WIDTH-VW);camY=a.y-315;hud();launch(n,false,()=>{stage=n+1;hud();showLabel('PREVIEW COMPLETE',1500)})}
 for(const k of ['girl','boy'])$(k).onclick=()=>{if(mode!=='menu')return;selected=k;for(const j of ['girl','boy'])$(j).setAttribute('aria-pressed',String(j===k));reset()};
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>preview(+b.dataset.n);
-$('start').onclick=()=>{if(!ready)return;reset();mode='play';$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
+$('start').onclick=()=>{if(!ready)return;reset();mode='play';setView('play');cameraSnap=true;$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
+if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 Promise.all([load(window.YERIN_ATLAS,192,192),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.boy,192,96),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48)]).then(([a,b,c,d])=>{art.girl=split(a);art.boy=split(b);art.enemy=split(c);art.heli=split(d);for(const k of ['girl','boy']){$(k).querySelector('canvas').getContext('2d').drawImage(art[k][seq[k].idle[0]],0,0)}ready=true;$('start').disabled=false;$('loading').textContent='Both illustrated characters loaded · 5 floors + rooftop';hud()}).catch(e=>report(e.message));
 load(window.EXAM_HELI_HD,160,81).then(im=>{heliHD=rotorlessBody(im)}).catch(()=>{});
 load(window.EXAM_HANG_ATLAS,96,48).then(im=>{hangArt=im}).catch(e=>report(e.message));
