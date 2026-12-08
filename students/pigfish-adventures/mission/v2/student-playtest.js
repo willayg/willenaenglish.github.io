@@ -33,7 +33,7 @@ export async function initializeStudentPlaytest(){
  }catch(e){gate.hidden=false;status.textContent='학생 계정으로 로그인한 뒤 다시 열어 주세요.';return null}
 }
 export async function withdraw(){return rpc({p_action:'withdraw'})}
-const expiry=30*24*60*60*1000;
+const expiry=24*60*60*1000;
 const fresh=e=>e&&Number.isFinite(Date.parse(e.time))&&Date.parse(e.time)>Date.now()-expiry;
 // Keep transcript text only in memory or the temporary upload queue; retain a sequence marker, not a local transcript.
 export function transcriptStorage(store,gameId){
@@ -61,7 +61,7 @@ export function createStudentTransport({storage,gameId,sessionId,onStatus=()=>{}
   finally{sending=false;if(queue.length&&!blocked)schedule(Math.min(30000,350*Math.pow(2,Math.min(failures,6))))}
  }
  function start(){active=true;status('Cloud test recording');schedule();return true}
- function add(entry){if(!active||!entry)return;queue.push({sessionId,version:'student-v1',entry});persist();schedule()}
+ function add(entry){if(!active||!fresh(entry))return;queue=queue.filter(v=>fresh(v.entry));queue.push({sessionId,version:'student-v1',entry});persist();schedule()}
  function stop(){active=false;status('Recording stopped; finishing uploads');schedule()}
  function clear(){queue=[];persist()}
  persist();
