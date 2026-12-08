@@ -6,12 +6,12 @@ import {createNarrativeGuide,repairJoinedWords,likelyAttempt} from '../../shared
 import {createContextMemory,conversationalText,parseContextSpeech,resolveContextSpeech,splitActionClauses} from '../../shared/voice-games/context-engine.js?v=20261206-release1';
 import {recoverKeywordIntent,recoverEmbeddedCommand} from '../../shared/voice-games/keyword-intent.js?v=2';
 import {keywordTargets,getKeywordSpecs} from './engine/keyword-config.js?v=1';
-import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=3';
+import {createCloudPlaytest} from '../../shared/voice-games/cloud-playtest.js?v=20261208-retention';
 import {resolveReaction,reactionNames} from '../../shared/voice-games/interactions.js?v=1';
 import {language,speechAliases,allowCorrection} from './engine/language-config.js?v=2';
 import {resolveAffirmation} from '../../shared/voice-games/language.js?v=2';
 import {chooseSpeech} from '../../shared/voice-games/speech-match.js?v=2';
-import {createPlaytest} from '../../shared/voice-games/playtest.js?v=3';
+import {createPlaytest} from '../../shared/voice-games/playtest.js?v=20261208-retention';
 import {celebrate} from './engine/finale.js?v=cast1';
 import {installCastSprites} from './assets/cast-renderer.js?v=cast22';
 import {guardSVG} from './assets/royal-guard.js?v=1';
@@ -42,7 +42,7 @@ let touchClues=null;
 if(tapHints)document.body.classList.add('tap-hints');
 let studentApi=null,studentAccount=null;
 if(studentRelease){
- studentApi=await import('./v2/student-playtest.js?v=3');
+ studentApi=await import('./v2/student-playtest.js?v=20261208-retention');
  studentAccount=await studentApi.initializeStudentPlaytest();
  if(!studentAccount)throw Error('Student playtest access unavailable');
  const sceneWrap=$('stage').parentElement,frame=sceneWrap.parentElement,controls=document.createElement('div');controls.className='pf-controls';
@@ -100,9 +100,9 @@ let cloud,transcript;
 const cloudTransports=new Map();
 function installRunRecorder(){
  const id=gameV2?runs.id:null,store=gameV2?runs.at(id):storage;
- const c=studentRelease?studentApi.createStudentTransport({storage:store,gameId,sessionId:id,onReward:rewardPopup,onStatus:v=>{if(id!==runs.id)return;cloudStatus=v;updateLoggingUI();}}):createCloudPlaytest({storage:store,gameId,version:gameV2?'game2':'ocean1',sessionId:id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{if(gameV2&&id!==runs.id)return;cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
+ const c=studentRelease?studentApi.createStudentTransport({storage:store,gameId,sessionId:id,onReward:rewardPopup,onStatus:v=>{if(id!==runs.id)return;cloudStatus=v;updateLoggingUI();}}):createCloudPlaytest({storage:store,gameId,maxAgeMs:86400000,version:gameV2?'game2':'ocean1',sessionId:id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{if(gameV2&&id!==runs.id)return;cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
  cloud=c;if(gameV2)cloudTransports.set(id,c);
- transcript=createPlaytest({storage:studentRelease?studentApi.transcriptStorage(store,gameId):store,gameId,storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>c.add(e),onChange:()=>updateLoggingUI(),context:()=>({...(id?{runId:id}:{}),testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+ transcript=createPlaytest({maxAgeMs:86400000,storage:studentRelease?studentApi.transcriptStorage(store,gameId):store,gameId,storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>c.add(e),onChange:()=>updateLoggingUI(),context:()=>({...(id?{runId:id}:{}),testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 }
 installRunRecorder();
 function newRunRecording(){
@@ -659,7 +659,7 @@ function persistLocalRecording(){if(gameV2)try{storage.setItem(localRecordKey,tr
 const invite=new URLSearchParams(location.hash.slice(1)).get('playtest')||'';
 function authorize(code){
  if(!validCode(code))return false;
- if(!confirm('Enable automatic playtest recording on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can stop recording at any time.'))return false;
+ if(!confirm('Enable automatic playtest recording on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 24 hours. No raw audio is saved. For children, a parent or guardian must authorize testing. You can stop recording at any time.'))return false;
  testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));if(gameV2)storage.removeItem(cloudOffKey);}catch{}return true;
 }
 testCode=studentRelease?'':readConsent(storage);
@@ -708,7 +708,7 @@ if(gameV2){
  updateLoggingUI();
 }else if(validCode(testCode)&&cloud.start(testCode)){transcript.toggle();$('playtestPrivacy').hidden=false;}
 $('endPlaytest').onclick=()=>{
- if(!confirm('End automatic playtesting on this device? Previously uploaded test records will expire within 30 days.'))return;
+ if(!confirm('End automatic playtesting on this device? Previously uploaded test records will expire within 24 hours.'))return;
  stopV2Cloud();
 };
 window.addEventListener('pagehide',()=>{if(gameV2){for(const c of cloudTransports.values())void c.flush();}else if(cloud.active)void cloud.flush();});
@@ -739,5 +739,5 @@ if(gameV2){
  $('feedbackForm').onsubmit=e=>{e.preventDefault();const text=$('feedbackInput').value.trim();if(!text)return;const saved=transcript.addExplicit('playtest-feedback',{text,source:'feedback-form'});$('feedbackStatus').textContent=saved&&transcript.lastSaveOk?'Saved to this adventure’s transcript.':'Could not save locally. Please copy your feedback before closing.';if(saved&&transcript.lastSaveOk){$('feedbackInput').value='';$('recoveryRun').value='current';showRecovery();}};
  // Retry already-authorized pending queues for archived runs, without mixing them into the current run.
  if(studentRelease){for(const run of runs.list()){if(run.id===runs.id)continue;const store=runs.at(run.id),c=studentApi.createStudentTransport({storage:store,gameId,sessionId:run.id,onReward:rewardPopup});if(!c.pending)continue;cloudTransports.set(run.id,c);c.start();c.stop();void c.flush();}}
- if(!studentRelease&&validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id||!runs.canRetry(run.id))continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
+ if(!studentRelease&&validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id||!runs.canRetry(run.id))continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,maxAgeMs:86400000,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
 }
