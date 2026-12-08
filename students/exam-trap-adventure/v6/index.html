@@ -61,7 +61,9 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
  #quiz{padding:6px}#quiz h2{margin:4px 0;font-size:17px}
  #quiz .answers button{min-height:35px;padding:5px}
 }
-</style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.9 · SMART CAMERA</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
+#sound{font-size:19px;line-height:1;padding:7px 10px;min-width:34px}#sound[aria-pressed=false]{opacity:.55}#app[data-view="cinematic"] .world,#app[data-view="finish"] .world{background:#000;border-color:#29242f}
+@media(orientation:landscape) and (max-height:420px){#sound{padding:4px 8px}}
+</style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.10 · ARCADE</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="sound" type="button" aria-label="Mute sound effects" aria-pressed="true">♪</button><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
 const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · REFRESH';}};
@@ -377,12 +379,56 @@ function makeCity(){
  for(let i=0;i<28;i++){let x=i*45-10,w=27+rand(i+180)*15,h=30+rand(i+305)*88,y=450-h;R(z,x,y,w,h,i%2?'#625871':'#72617a');R(z,x,y,w,3,'#b38b91');R(z,x+w-7,y+3,7,h-3,'#4f4863');for(let j=8;j<h-4;j+=9)for(let k=4;k<w-7;k+=7)R(z,x+k,y+j,3,4,rand(i*71+j+k)>.6?'#e6b184':'#9f8394')}
  return {sky,far,city,near}
 }
+// Original arcade effects, synthesized locally. Audio is unlocked by a user gesture.
+let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoot=0,flightCue=false;
+try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
+function soundUI(){const b=$('sound');b.textContent=soundOn?'♪':'♪̸';b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'Mute sound effects':'Enable sound effects')}
+function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;master.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
+function tone(type,start,end,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||audio.state!=='running')return;try{const t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
+function hiss(freq,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime+delay,s=audio.createBufferSource(),f=audio.createBiquadFilter(),a=audio.createGain();s.buffer=noiseBuffer;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
+function sfx(k){
+ if(!soundOn)return;
+ switch(k){
+ case 'select':tone('square',420,680,.065,.055);break;
+ case 'correct':tone('square',523,523,.085,.075);tone('triangle',784,1047,.13,.10,.075);break;
+ case 'wrong':tone('square',180,105,.16,.08);tone('triangle',110,75,.12,.075,.09);break;
+ case 'foot':hiss(680,.048,.055);tone('triangle',110,65,.045,.035);break;
+ case 'jump':tone('square',190,610,.17,.065);break;
+ case 'slide':hiss(2300,.24,.12);tone('triangle',150,65,.23,.05);break;
+ case 'rail':hiss(4400,.22,.08);tone('square',330,220,.19,.035);break;
+ case 'land':hiss(800,.095,.085);tone('triangle',145,55,.09,.09);break;
+ case 'hit':hiss(1800,.12,.18);tone('square',160,58,.14,.12);break;
+ case 'trip':tone('square',320,95,.18,.07);hiss(1100,.10,.12,.11);tone('triangle',165,58,.13,.11,.10);break;
+ case 'grab':hiss(2600,.07,.07);tone('triangle',740,330,.14,.09);break;
+ case 'end':tone('triangle',392,392,.18,.08);tone('triangle',523,523,.19,.08,.16);tone('triangle',659,659,.19,.08,.32);tone('triangle',784,784,.42,.085,.48);break;
+ }
+}
+function rotorLevel(level){
+ if(!soundOn||!audio||!master||audio.state!=='running')return;
+ try{if(level>.001&&!rotorVoice){const t=audio.currentTime,o=audio.createOscillator(),lfo=audio.createOscillator(),pulse=audio.createGain(),depth=audio.createGain(),a=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=54;lfo.type='triangle';lfo.frequency.value=17;depth.gain.value=.38;pulse.gain.value=.55;a.gain.value=0;f.type='lowpass';f.frequency.value=300;o.connect(f);f.connect(pulse);lfo.connect(depth);depth.connect(pulse.gain);pulse.connect(a);a.connect(master);o.start(t);lfo.start(t);rotorVoice={o,lfo,a}}
+ if(rotorVoice){const t=audio.currentTime;rotorVoice.a.gain.setTargetAtTime(Math.max(0,level)*.13,t,.12);if(level<=0){rotorVoice.o.stop(t+.5);rotorVoice.lfo.stop(t+.5);rotorVoice=null}}}catch(e){}
+}
+function motionAudio(p,prev,n,f){
+ if(!motion)return;
+ if(motion.wrong){if(!motion.hitSound){motion.hitSound=true;sfx('hit')}return}
+ const old=prev&&prev.act;
+ if(p.act==='run'&&runDistance>=nextFoot){sfx('foot');nextFoot=runDistance+56}
+ if(p.act!==old){if(['jump','vault'].includes(p.act))sfx('jump');if(p.act==='slide')sfx('slide');if(p.act==='rail')sfx('rail');if(old==='jump'&&p.act==='run')sfx('land')}
+ const k=route[n].kind;
+ if(['round','sweep','airkick'].includes(k)&&f>=.43&&!motion.hitSound){motion.hitSound=true;sfx('hit')}
+ if(k==='flee'||k==='groupjump'){const start=k==='flee'?.46:.55;const i=Math.min(3,Math.max(0,Math.floor((f-start)/.105)+1));if(i>(motion.tripSounds||0)){motion.tripSounds=i;sfx('trip')}}
+ if(p.attached&&!motion.grabSound){motion.grabSound=true;sfx('grab')}
+}
+soundUI();
+$('sound').onclick=()=>{if(soundOn){rotorLevel(0);soundOn=false;if(master)master.gain.value=0}else{soundOn=true;unlockAudio();if(master)master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}soundUI()};
 function cinematic(u,finished=false){
  const VW=800,VH=450;
  if(!cityArt)cityArt=makeCity();
- u=clamp(u,0,1);const drift=finished?Math.sin(clock*.45)*3:0;
- g.drawImage(cityArt.sky,0,0,VW,VH);g.drawImage(cityArt.far,-Math.round(28+u*90),0,1200,VH);g.drawImage(cityArt.city,-Math.round(35+u*170),0,1200,VH);g.drawImage(cityArt.near,-Math.round(50+u*250),0,1200,VH);
- const x=mix(238,522,smooth(u))+drift,y=mix(135,114,u)+Math.sin(clock*3)*2.5,scale=1.14;
+ u=clamp(u,0,1);const fade=smooth(clamp((u-.72)/.23,0,1));const drift=0;
+ if(finished||u>=.95){R(g,0,0,VW,VH,'#000');drawComingSoon(finished?1:clamp((u-.95)/.04,0,1));rotorLevel(0);return}
+ rotorLevel((1-fade)*(.8-u*.35));
+ g.drawImage(cityArt.sky,0,0,VW,VH);g.drawImage(cityArt.far,-Math.round(28+u*170),0,1200,VH);g.drawImage(cityArt.city,-Math.round(35+u*240),0,1200,VH);g.drawImage(cityArt.near,-Math.round(50+u*345),0,1200,VH);
+ const x=mix(238,660,u)+drift,y=mix(135,90,u)+Math.sin(clock*3)*2.5,scale=1.14;
  g.save();g.translate(x,y);g.scale(scale,scale);
  drawHelicopter(g,clock);
  g.restore();
@@ -391,7 +437,11 @@ function cinematic(u,finished=false){
  for(let i=0;i<12;i++){let a=((rand(i+72)*VW-clock*(32+i*2))%VW+VW)%VW,b=50+rand(i+99)*230;L(g,a,b,a+20+rand(i+30)*20,b,'#ffe8c436',1)}
  const vig=g.createRadialGradient(400,210,170,400,210,480);vig.addColorStop(0,'#2b203000');vig.addColorStop(1,'#2b20304d');R(g,0,0,VW,VH,vig);
  R(g,0,0,VW,12,'#1e1a27');R(g,0,VH-12,VW,12,'#1e1a27');
- if(u>.78||finished){g.save();g.globalAlpha=finished?1:clamp((u-.78)/.15,0,1);g.textAlign='center';g.font='900 italic 31px system-ui';g.lineWidth=5;g.strokeStyle='#423042';g.strokeText('ESCAPE COMPLETE',400,331);g.fillStyle='#ffe4b0';g.fillText('ESCAPE COMPLETE',400,331);g.font='bold 12px monospace';g.fillStyle='#ffe9cf';g.fillText('SEOUL · AFTER THE EXAM',400,350);g.restore()}
+ if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,VW,VH,'#000');g.restore()}
+}
+function drawComingSoon(alpha){
+ g.save();g.globalAlpha=alpha;g.textAlign='center';g.fillStyle='#f4dbb7';g.font='900 italic 38px system-ui';g.fillText('EXAM TRAP',400,193);g.font='600 24px system-ui';g.fillText('Full game coming soon.',400,239);g.restore()
+
 }
 function showLabel(t,ms=1800){$('call').textContent=t;callUntil=performance.now()+ms}
 function setView(next){
@@ -443,15 +493,15 @@ function fitCamera(isCinematic,stair,dt,encounter=null){
 function loop(now){
  try{
  let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
- if(motion&&f>=1){let m=motion;motion=null;if(!m.wrong){let a=loc(m.n+1);dust(a.x,a.y)}m.done();f=0}
+ if(motion&&f>=1){let m=motion;motion=null;if(!m.wrong){let a=loc(m.n+1);dust(a.x,a.y);if(route[m.n].kind!=='heli')sfx('land')}m.done();f=0}
  let n=motion?motion.n:stage;
- const fly=motion&&route[n].kind==='heli'&&!motion.wrong&&f>=.34,hold=!motion&&stage===15;
+ const fly=motion&&route[n].kind==='heli'&&!motion.wrong&&f>=.22,hold=!motion&&stage===15;
  const view=mode==='finish'?'finish':fly?'cinematic':mode==='play'?(motion&&!motion.wrong?'action':'play'):$('playfield').hidden?'menu':'preview';
  setView(view);
  if(view==='menu'){requestAnimationFrame(loop);return}
  $('gameHud').hidden=!!(fly||hold);
- if(fly||hold){fitCamera(true,false,dt);cinematic(hold?1:(f-.34)/.66,hold);requestAnimationFrame(loop);return}
- let p=motion?stepPose(n,f,motion.wrong):idlePose(stage);
+ if(fly||hold){fitCamera(true,false,dt);const u=hold?1:(f-.22)/.78;if(u>=.95&&!flightCue){flightCue=true;sfx('end')}cinematic(u,hold);requestAnimationFrame(loop);return}
+ let p=motion?stepPose(n,route[n].kind==='heli'&&!motion.wrong?f*.34/.22:f,motion.wrong):idlePose(stage);
  if(!motion){p.enemies=enterEnemies(stage,Math.max(0,(now-entryStart)/1000));if(stage===14)p.heli={x:1600,y:Y(5)-143,light:true};if(stage===15){p.heli={x:1720,y:Y(5)-140};p.hide=mode==='finish'}}
  const encounter=encounterFrame(p);
  fitCamera(false,!!(motion&&route[n].stair),dt,encounter);
@@ -460,6 +510,8 @@ function loop(now){
  if(motion&&p.act==='run'&&previousPose&&previousPose.act==='run'&&Math.abs(dx)<160)runDistance+=Math.hypot(dx,dy)*.92;
  if(p.act==='slide'&&previousPose&&previousPose.act!=='slide')dust(p.x,p.y);
  if(p.act==='slide'&&motion&&Math.floor(clock*18)!==motion.slideTick){motion.slideTick=Math.floor(clock*18);particles.push({x:p.x-p.dir*20,y:p.y-2,vx:-p.dir*80,vy:-22,life:.20,color:'#efc7a2'})}
+ motionAudio(p,previousPose,n,f);
+ rotorLevel(p.heli?.65:0);
  previousPose=p;
  // Look into the direction of travel instead of locking the player to the exact centre.
  const dir=p.dir||1, moving=motion&&['run','slide','jump','vault','rail'].includes(p.act);
@@ -504,16 +556,16 @@ function brake(u){u=clamp(u,0,1);return u<.75?u/0.875:(.75+(u-.75)-(u-.75)*(u-.7
 function stairTiming(n){const a=loc(n),b=loc(n+1),m=route[n],x=m.stair==='west'?WSTAIR:ESTAIR,o=m.stair==='west'?145:1655;const flight=Math.hypot(o-x,RH/2),v=m.kind==='rail'?SPEED.rail:SPEED.stair;
  const times=[Math.max(.08,Math.abs(x-a.x)/SPEED.sprint),flight/v,flight/v,Math.max(.08,Math.abs(b.x-x)/SPEED.sprint)];
  const sum=times.reduce((a,b)=>a+b,0);let acc=0;return {ms:sum*1000,bounds:[0,...times.map(t=>(acc+=t)/sum)]}}
-function duration(n,wrong){const k=route[n].kind,distance=Math.abs(loc(n+1).x-loc(n).x);if(wrong)return 700;if(k==='heli')return 6400;if(route[n].stair)return stairTiming(n).ms;if(k==='flee')return Math.max(1450,distance/SPEED.sprint*1000/.64);if(k==='groupjump')return Math.max(1100,distance/SPEED.sprint*1000+420);if(k==='bossescape')return Math.max(1100,distance/SPEED.sprint*1000+220);if(['round','sweep','airkick'].includes(k))return Math.max(950,distance/SPEED.sprint*1000+420);return Math.max(720,distance/SPEED.sprint*1000+220)}
-function launch(n,wrong,done){let ms=duration(n,wrong);previousPose=null;runDistance=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
-function answer(b,v){if(busy||mode!=='play')return;busy=true;let q=qs[stage],ok=v===q[5];for(const btn of $('answers').children)btn.disabled=true;b.classList.add(ok?'right':'wrong');
+function duration(n,wrong){const k=route[n].kind,distance=Math.abs(loc(n+1).x-loc(n).x);if(wrong)return 700;if(k==='heli')return 10200;if(route[n].stair)return stairTiming(n).ms;if(k==='flee')return Math.max(1450,distance/SPEED.sprint*1000/.64);if(k==='groupjump')return Math.max(1100,distance/SPEED.sprint*1000+420);if(k==='bossescape')return Math.max(1100,distance/SPEED.sprint*1000+220);if(['round','sweep','airkick'].includes(k))return Math.max(950,distance/SPEED.sprint*1000+420);return Math.max(720,distance/SPEED.sprint*1000+220)}
+function launch(n,wrong,done){let ms=duration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;flightCue=false;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
+function answer(b,v){if(busy||mode!=='play')return;unlockAudio();busy=true;let q=qs[stage],ok=v===q[5];sfx(ok?'correct':'wrong');for(const btn of $('answers').children)btn.disabled=true;b.classList.add(ok?'right':'wrong');
  if(ok){total++;streak++;$('feedback').textContent='';launch(stage,false,()=>{stage++;show()})}
  else{errors++;streak=0;lives--;hud();$('feedback').textContent=q[6];$('feedback').className='bad';launch(stage,true,()=>{if(!lives){restarts++;stage=0;lives=3;camX=140;camY=-315;particles=[];show()}else{busy=false;for(const btn of $('answers').children){btn.disabled=false;btn.classList.remove('wrong')}}})}}
-function reset(){setView('menu');cameraSnap=true;$('gameHud').hidden=false;$('call').hidden=true;$('call').removeAttribute('data-error');previousPose=null;runDistance=0;entryStart=performance.now();$('playfield').hidden=true;motion=null;stage=0;lives=3;streak=errors=restarts=total=0;busy=false;mode='menu';camX=140;camY=-315;particles=[];$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;hud();showLabel('ROOFTOP ESCAPE ↑',1000)}
-function preview(n){if(!ready||mode!=='menu')return;$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');cameraSnap=true;entryStart=performance.now()-1000;motion=null;stage=n;let a=loc(n);camX=clamp(a.x-VW*.49,0,WIDTH-VW);camY=a.y-315;hud();launch(n,false,()=>{stage=n+1;hud();showLabel('PREVIEW COMPLETE',1500)})}
-for(const k of ['girl','boy'])$(k).onclick=()=>{if(mode!=='menu')return;selected=k;for(const j of ['girl','boy'])$(j).setAttribute('aria-pressed',String(j===k));reset()};
+function reset(){rotorLevel(0);flightCue=false;setView('menu');cameraSnap=true;$('gameHud').hidden=false;$('call').hidden=true;$('call').removeAttribute('data-error');previousPose=null;runDistance=0;entryStart=performance.now();$('playfield').hidden=true;motion=null;stage=0;lives=3;streak=errors=restarts=total=0;busy=false;mode='menu';camX=140;camY=-315;particles=[];$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;hud();showLabel('ROOFTOP ESCAPE ↑',1000)}
+function preview(n){if(!ready||mode!=='menu')return;unlockAudio();$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');cameraSnap=true;entryStart=performance.now()-1000;motion=null;stage=n;let a=loc(n);camX=clamp(a.x-VW*.49,0,WIDTH-VW);camY=a.y-315;hud();launch(n,false,()=>{stage=n+1;hud();showLabel('PREVIEW COMPLETE',1500)})}
+for(const k of ['girl','boy'])$(k).onclick=()=>{if(mode!=='menu')return;unlockAudio();sfx('select');selected=k;for(const j of ['girl','boy'])$(j).setAttribute('aria-pressed',String(j===k));reset()};
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>preview(+b.dataset.n);
-$('start').onclick=()=>{if(!ready)return;reset();mode='play';setView('play');cameraSnap=true;$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
+$('start').onclick=()=>{if(!ready)return;unlockAudio();sfx('select');reset();mode='play';setView('play');cameraSnap=true;$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 Promise.all([load(window.YERIN_ATLAS,192,192),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.boy,192,96),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48)]).then(([a,b,c,d])=>{art.girl=split(a);art.boy=split(b);art.enemy=split(c);art.heli=split(d);for(const k of ['girl','boy']){$(k).querySelector('canvas').getContext('2d').drawImage(art[k][seq[k].idle[0]],0,0)}ready=true;$('start').disabled=false;$('loading').textContent='Both illustrated characters loaded · 5 floors + rooftop';hud()}).catch(e=>report(e.message));
 load(window.EXAM_HELI_HD,160,81).then(im=>{heliHD=rotorlessBody(im)}).catch(()=>{});
