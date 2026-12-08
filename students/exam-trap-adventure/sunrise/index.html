@@ -196,7 +196,7 @@ const exteriorCanvas=document.createElement('canvas');exteriorCanvas.width=EXTER
  c.translate(-EXTERIOR.x,-EXTERIOR.y);
  const left=EXTERIOR.x,top=EXTERIOR.y,right=left+W,bottom=top+H,ground=-244;
  R(c,left,top,W,H,grad(c,0,top,0,ground,[[0,"#625d86"],[0.44,"#8880a5"],[0.64,"#c49aac"],[0.83,"#efb18d"],[1,"#f9d5a0"]]));
- const sx=185,sy=-879;const glow=c.createRadialGradient(sx,sy,5,sx,sy,118);glow.addColorStop(0,'#ffe9b870');glow.addColorStop(1,'#ffe3b000');R(c,sx-118,sy-118,236,236,glow);c.fillStyle='#ffe7b3';c.beginPath();c.arc(sx,sy,29,0,Math.PI*2);c.fill();
+ const sx=130,sy=-902;const glow=c.createRadialGradient(sx,sy,5,sx,sy,118);glow.addColorStop(0,'#ffe9b870');glow.addColorStop(1,'#ffe3b000');R(c,sx-118,sy-118,236,236,glow);c.fillStyle='#ffe7b3';c.beginPath();c.arc(sx,sy,29,0,Math.PI*2);c.fill();
  for(let i=0;i<60;i++){const x=left+rand(i+91)*W,y=top+280+rand(i+187)*1180;R(c,x,y,28+rand(i+21)*113,2+i%3,'#ffd3bc40')}
  // The distant ridge and buildings have a common horizon and ground plane.
  const ridge=[[left,bottom],[left,ground-420]];for(let i=0;i<25;i++){const x=left+i*W/24;ridge.push([x,ground-390-rand(i+700)*260])}ridge.push([right,bottom]);P(c,ridge,'#88768e');
