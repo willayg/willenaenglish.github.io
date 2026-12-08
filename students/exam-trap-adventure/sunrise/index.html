@@ -102,7 +102,7 @@ for(const k of ['stretch','run'])spriteAtlas.pajama.push(Array.from({length:8},(
 for(const k of ['pickup','eat','vaultEat','push'])spriteAtlas.gesture[k]=Array.from({length:8},(_,i)=>makePose(false,k,i));
 let ready=false;const atlas=new Image();atlas.onload=()=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){const a=document.createElement('canvas');a.width=a.height=48;a.getContext('2d').drawImage(atlas,x*48,y*48,48,48,0,0,48,48);spriteAtlas.shared.push(a)}ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'};atlas.onerror=()=>{$('loading').textContent='Character atlas failed to load. Refresh to retry.'};atlas.src=window.YERIN_ATLAS;
 function drawCharacter(x,y,kind='idle',phase=0,dir=1,pj=false,hasBag=false){const t=clamp(phase,0,.999);let img,size=145;if(pj){img=spriteAtlas.pajama[kind==='run'?1:0][Math.floor(t*8)];size=130}else if(spriteAtlas.gesture[kind]){img=spriteAtlas.gesture[kind][Math.floor(t*8)];size=130}else{const seq={idle:[4],run:[0,1,2,3],jump:[5,6,7,7,6,8],vault:[5,6,14,8],slide:[5,10,10,8],rail:[5,9,9,9,8],hit:[4,7,10,8]}[kind]||[4];img=spriteAtlas.shared[seq[Math.floor(t*seq.length)]];size=145}
- if(!img)return;g.save();g.translate(x,y);g.scale(dir,1);g.imageSmoothingEnabled=false;if(hasBag&&spriteAtlas.gesture[kind]){bag(g,-23,-67)}g.drawImage(img,-size/2,-size*(pj||spriteAtlas.gesture[kind]?.94:.94),size,size);g.restore()}
+ if(!img)return;g.save();g.translate(x,y);g.scale(dir,1);g.imageSmoothingEnabled=false;if(hasBag&&spriteAtlas.gesture[kind]){bag(g,-23,-67)}g.drawImage(img,-size/2,-size*.94,size,size);g.restore()}
 let mode='menu',stage=0,lives=3,errors=0,restarts=0,total=0,questions=[],motion=null,start=0,finished=0,last=0,soundOn=true,audio=null,noise=null,captionUntil=0;
 function unlock(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();noise=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);let data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.8}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){}}
 function beep(freq=600,dur=.11,vol=.045){if(!audio||!soundOn||audio.state!=='running')return;const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime;o.type='triangle';o.frequency.value=freq;v.gain.setValueAtTime(vol,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(audio.destination);o.start(t);o.stop(t+dur)}
@@ -110,7 +110,7 @@ function rush(dur=.4,vol=.045,freq=1300){if(!audio||!noise||!soundOn||audio.stat
 function caption(s,ms=1200){$('caption').textContent=s;$('caption').hidden=false;captionUntil=performance.now()+ms}
 function setMode(v){mode=v;$('app').dataset.mode=v}
 function timerText(ms){let n=Math.floor(ms/1000);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
-function idle(n){const route=RTE[Math.min(n,14)],z=n===15?'outside':route.zone;let x=[205,605,85,300,465,480,692,692,790,790,100,100,690,125,690,945][n];return {z,x,y:F,kind:n===0?'stretch':'idle',phase:0,pj:n===0,bag:n>=2}}
+function idle(n){const route=RTE[Math.min(n,14)],z=n===15?'outside':route.zone;let x=[205,605,85,300,465,480,692,730,790,477,100,302,690,125,690,945][n];return {z,x,y:n===9?290:F,kind:n===0?'stretch':'idle',phase:0,pj:n===0,bag:n>=2,liftOpen:n===6?1:undefined}}
 function pose(n,t,wrong){
  const p=idle(n);p.t=t;p.n=n;if(wrong){p.kind='hit';p.x-=Math.sin(PI*t)*22;p.phase=t;return p}
  const run=(a,b,u)=>{p.x=lerp(a,b,ease(u));p.kind='run';p.phase=(u*3)%1};const jump=(a,b,u,h=80,kind='vault')=>{p.x=lerp(a,b,u);p.y=F-h*Math.sin(PI*u);p.kind=kind;p.phase=u};
@@ -118,7 +118,7 @@ function pose(n,t,wrong){
  case 0:
   if(t<.17){p.kind='stretch';p.phase=seg(t,0,.17);p.x=205;p.y=F-25}
   else if(t<.35){run(205,925,seg(t,.17,.35))}
-  else if(t<.51){p.z='hall';run(45,456,seg(t,.35,.51));p.pj=true;p.door=wave(t,.43,.51)}
+  else if(t<.51){p.z='hall';run(45,456,seg(t,.35,.51));p.pj=true;p.hide=t>.495}
   else if(t<.80){p.z='hall';p.hide=true;p.shower=true;if(motion&&!motion.showered){motion.showered=true;rush(1.15,.12,1600);caption('♪ Shower running…',1300)}}
   else{p.z='hall';p.pj=false;p.door=wave(t,.80,.94);run(456,605,seg(t,.80,1));p.bag=false}
   break;
