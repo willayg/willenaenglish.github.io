@@ -18,19 +18,19 @@ export async function studentPlaytestStatus(){
 }
 export async function initializeStudentPlaytest(){
  const gate=document.getElementById('studentConsent'),status=document.getElementById('studentConsentStatus'),accept=document.getElementById('studentConsentAccept');
- gate.hidden=false;document.getElementById('openingMenu').inert=true;
+ gate.hidden=true;document.getElementById('openingMenu').inert=true;
  try{
   account=await studentIdentity();
   if(!account.id)throw Error('Sign in first');
   const result=await rpc({p_action:'status'});
-  if(!result.allowed){status.textContent='아직 참여할 수 없습니다. 학원에 문의해 주세요.';return null}
+  if(!result.allowed){gate.hidden=false;status.textContent='아직 참여할 수 없습니다. 학원에 문의해 주세요.';return null}
   if(!result.accepted){
-   status.textContent='참여 안내를 확인해 주세요.';accept.hidden=false;
+   gate.hidden=false;status.textContent='참여 안내를 확인해 주세요.';accept.hidden=false;
    await new Promise(resolve=>{accept.onclick=async()=>{accept.disabled=true;try{await rpc({p_action:'accept'});resolve()}catch(e){status.textContent='연결이 원활하지 않습니다. 다시 시도해 주세요.';accept.disabled=false}}});
   }
   gate.hidden=true;document.getElementById('openingMenu').inert=false;
   return {id:account.id,earned:result.earned||[]};
- }catch(e){status.textContent='학생 계정으로 로그인한 뒤 다시 열어 주세요.';return null}
+ }catch(e){gate.hidden=false;status.textContent='학생 계정으로 로그인한 뒤 다시 열어 주세요.';return null}
 }
 export async function withdraw(){return rpc({p_action:'withdraw'})}
 const expiry=30*24*60*60*1000;
