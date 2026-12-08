@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-const REV='AR1.42';
+const REV='AR1.43';
 const ACTIVE_VIEW_ID='view-naesin-v2';
 const INTERVAL_MS=20000;
 let running=false;
@@ -45,11 +45,12 @@ function mountRefreshButton(){
   const add=head.querySelector('#na2Add'),btn=document.createElement('button');
   btn.type='button';btn.className='na2-add na2-refresh';btn.dataset.na2Refresh='1';btn.textContent='↻ 새로고침';
   btn.addEventListener('click',async()=>{if(running)return;const old=btn.textContent;btn.disabled=true;btn.textContent='새로고침 중…';try{await refresh('button')}finally{btn.disabled=false;btn.textContent=old}});
-  head.insertBefore(btn,add||null);
+  if(add?.parentElement&&head.contains(add))add.parentElement.insertBefore(btn,add);
+  else head.appendChild(btn);
 }
 function mount(){
-  mountRefreshButton();
   start();
+  try{mountRefreshButton()}catch(error){console.warn('[Naesin V2 Auto Refresh] button unavailable',error)}
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&isActive())void refresh('visible')});
   window.addEventListener('naesin-v2:shown',()=>{void refresh('shown')});
   if(canPoll())void refresh('mount');
