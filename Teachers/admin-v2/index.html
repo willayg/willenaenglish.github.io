@@ -51,6 +51,20 @@
  #view-special-classes .special-course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:360px){#view-special-classes .special-course-tabs{grid-template-columns:minmax(0,1fr)}}
+
+#view-special-classes .special-head-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+#view-special-classes .special-add{background:#2b7f89;color:#fff;border-color:#2b7f89;font-weight:700;cursor:pointer}
+#view-special-classes .special-add[hidden]{display:none!important}
+#view-special-classes button:disabled{opacity:.55;cursor:not-allowed}
+#special-manual-dialog{width:min(510px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c7e5e9;border-radius:16px;background:white;color:#2e3044;padding:20px;box-sizing:border-box}
+#special-manual-dialog::backdrop{background:#18273370}
+#special-manual-dialog .special-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#special-manual-dialog h2{margin:0}
+#special-manual-dialog .special-field{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:700}
+#special-manual-dialog .special-field .control{width:100%;min-width:0;font:inherit}
+#special-manual-dialog .special-consent{display:flex;align-items:flex-start;gap:8px;margin:15px 0 6px;font-size:13px;line-height:1.6}
+#special-manual-dialog .special-consent input{flex:none;margin-top:4px}
+#special-manual-dialog #special-manual-message{color:#a34d4b}
 </style></head>
 <body>
 <div id="teacher-header"></div>
@@ -112,7 +126,7 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
   </dialog>
 </section>
 <section class="view" id="view-special-classes" lang="ko" aria-label="특강 관리">
-  <div class="page-head"><div><h1>특강 관리</h1><p class="panel-sub">방학 특강 신청 명단</p></div><button class="control" id="special-refresh" type="button">새로고침</button></div>
+  <div class="page-head"><div><h1>특강 관리</h1><p class="panel-sub">방학 특강 신청 명단</p></div><div class="special-head-actions"><button class="control special-add" id="special-add" type="button" hidden disabled>＋ 직접 신청 등록</button><button class="control" id="special-refresh" type="button">새로고침</button></div></div>
   <div class="adm-controls special-controls"><label>연도 <select class="control" id="special-year" aria-label="특강 연도"></select></label>
     <div class="adm-years" role="group" aria-label="방학 시즌"><button type="button" data-special-season="winter" aria-pressed="true">겨울방학</button><button type="button" data-special-season="summer" aria-pressed="false">여름방학</button></div>
     <input id="special-search" class="control" type="search" placeholder="학생 이름 · 반 · 연락처 검색" aria-label="학생 검색">
@@ -120,8 +134,23 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
   <div class="panel adm-panel"><header><h2 id="special-title">2027년 겨울방학 특강</h2><p id="special-summary" class="panel-sub"></p></header>
     <div id="special-courses" class="special-course-tabs" role="group" aria-label="특강별 신청 명단"></div>
     <p id="special-message" class="adm-message" role="status" aria-live="polite"></p>
-    <div class="adm-table-wrap"><table><thead><tr><th>학생 이름 (한글/영어)</th><th>현재 윌레나 반</th><th>학년</th><th>보호자 연락처</th><th>신청 특강</th><th>신청 일시</th></tr></thead><tbody id="special-body"></tbody></table></div><p id="special-empty" class="adm-empty" hidden></p>
+    <div class="adm-table-wrap"><table><thead><tr><th>학생 이름 (한글/영어)</th><th>현재 윌레나 반</th><th>학년</th><th>보호자 연락처</th><th>신청 특강</th><th>접수 방법</th><th>신청 일시</th></tr></thead><tbody id="special-body"></tbody></table></div><p id="special-empty" class="adm-empty" hidden></p>
   </div>
+  <dialog id="special-manual-dialog" aria-labelledby="special-manual-title">
+    <form id="special-manual-form">
+      <div class="special-dialog-head"><div><h2 id="special-manual-title">직접 신청 등록</h2><p id="special-manual-season" class="panel-sub"></p></div><button type="button" class="control" id="special-manual-close" aria-label="닫기">×</button></div>
+      <p class="panel-sub">전화 또는 방문으로 신청한 학생의 정보를 입력해 주세요.</p>
+      <label class="special-field">신청 특강<select id="special-manual-program" name="program" class="control" required></select></label>
+      <label class="special-field">학생 이름 (한글)<input name="name" class="control" required maxlength="50" placeholder="예) 김윌리" autocomplete="off"></label>
+      <label class="special-field">학생 이름 (영어)<input name="english_name" class="control" required maxlength="50" placeholder="예) Willy" autocomplete="off"></label>
+      <label class="special-field">현재 윌레나 반<input name="current_class" class="control" required maxlength="80" placeholder="예) Oxford 또는 미재원" autocomplete="off"></label>
+      <label class="special-field">보호자 연락처<input name="phone" class="control" required type="tel" inputmode="tel" maxlength="22" placeholder="010-1234-5678"></label>
+      <label class="special-consent"><input type="checkbox" name="consent" required> 보호자에게 개인정보 수집·이용을 안내하고 동의를 확인했습니다.</label>
+      <p class="panel-sub">수집: 학생 이름, 현재 반, 연락처, 신청 내역 / 목적: 특강 접수·운영 및 안내, 신청 이력 관리 / 보유: 신청일로부터 3년. 동의 거부 및 정정·삭제 문의: 031-8042-2203.</p>
+      <p id="special-manual-message" class="adm-message" role="status" aria-live="polite"></p>
+      <div class="special-head-actions"><button type="button" class="control" id="special-manual-cancel">취소</button><button type="submit" class="control special-add" id="special-manual-submit">신청 등록</button></div>
+    </form>
+  </dialog>
 </section>
 <section class="view" id="view-enquiries" aria-label="Website enquiry management">
  <div class="page-head"><div><h1>문의 관리 <span id="enqNewCount" class="enq-count">0</span></h1><div class="panel-sub">Website Enquiries · 상담 문의</div></div><div class="enq-head-actions"><button id="wcEnablePush" type="button" class="control">🔔 알림 켜기</button><button id="wcDisablePush" type="button" class="control" hidden>알림 끄기</button><button id="wcTestPush" type="button" class="control" hidden>알림 테스트</button><button id="enqRefresh" type="button" class="control admin-primary">새로고침 ↻</button></div></div><p id="wcPushStatus" hidden role="status" class="enq-notification-status"></p>
