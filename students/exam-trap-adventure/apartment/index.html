@@ -65,6 +65,20 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 @media(orientation:landscape) and (max-height:420px){#sound{padding:4px 8px}}
 
 #menu .character{max-width:320px;margin:auto}#menu .character canvas{width:100px;height:100px}#menu .intro{color:#ebd6bd;line-height:1.5;margin:12px 0}.prototype{font-size:12px;color:#cfb7a5}#call:not([data-error="true"]){display:block!important;pointer-events:none}#call[hidden]{display:none!important}.skymsg{background:#243e61;border:1px solid #7198c5;border-radius:7px;padding:12px;margin:10px 0;color:#d9edff}.skymsg strong{color:#96c8ff}.route span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#timer{font-variant-numeric:tabular-nums}#floor{white-space:nowrap}#previews{display:flex;flex-wrap:wrap;gap:6px}#previews button{font-size:12px;padding:7px}.small{letter-spacing:.06em}
+
+/* Unfolded phones and tablets: reserve the entire width for the scene.
+   Narrow/short landscape phones retain the side-by-side layout. */
+@media (min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2){
+ #app[data-view="play"],#app[data-view="finish"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #app[data-view="play"] #quiz,#app[data-view="finish"] #finish{grid-column:1;grid-row:3;display:block;padding:8px 12px;overflow:visible}
+ #app[data-view="play"] #playfield,#app[data-view="finish"] #playfield{grid-column:1;grid-row:2}
+ #app[data-view="play"] #quiz .answers{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #app[data-view="play"] #quiz h2{font-size:clamp(17px,2.8vw,24px);margin:4px 0 7px}
+ #app[data-view="play"] #quiz .answers button{min-height:42px;padding:7px 4px;font-size:clamp(17px,2.8vw,22px)}
+ #app[data-view="play"] #quiz #feedback{margin:3px 0 0}
+ #app[data-view="play"] #quiz #feedback:empty{display:none}
+ #app[data-view="play"] #quiz #hint{margin:3px 0 0}
+}
 </style></head><body><main id="app" data-view="menu"><header><div><div class="small">SEOUL · YERIN ROUTE · HOME 01</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="sound" type="button" aria-label="Mute sound effects" aria-pressed="true">♪</button><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Apartment escape platform game"></canvas><div class="hud" id="gameHud"><div><span>YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong></div><div class="right"><strong id="floor">15F</strong><span id="score">00 / 15</span><span id="timer">00:00</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <section class="panel" id="menu"><div class="small">CHAPTER 1A · THE MORNING LOCKDOWN</div><h1>Escape the apartment.</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></div><div class="skymsg"><strong>07:45 — LATE FOR SCHOOL!</strong><br>Fifteen questions. One chaotic morning.</div><p class="intro">Yerin is late for school. Every answer triggers a stunt through her apartment, the lift, emergency stairs and the parking garage. Watch out for the maintenance guy! Answer 15 present-tense be-verb questions. Three mistakes send you back to the beginning.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Bed flip</button><button data-n="1">Chair & bag</button><button data-n="2">Sofa</button><button data-n="3">Kitchen</button><button data-n="4">Door roll</button><button data-n="5">Elevator</button><button data-n="9">Stairs</button><button data-n="10">Maintenance guy</button><button data-n="14">Gate</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← Existing school level</a></p></section>
@@ -329,7 +343,8 @@ function setView(next){
 function fitCamera(isCinematic,stair,dt,encounter=null){
  const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
  const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
- const portrait=typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
+ const tablet=typeof window.matchMedia==='function'&&window.matchMedia("(min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2)").matches;
+ const portrait=tablet?ratio<1.12:typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
  // Pull back in portrait so the player can see approaching enemies and the next landing.
  const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
  const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
