@@ -94,17 +94,17 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 #app:is([data-view="play"],[data-view="action"]) #topic{
  height:14px;line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0
 }
-#app:is([data-view="play"],[data-view="action"]) #question{
+#app:is([data-view="play"],[data-view="action"]) #quiz #question{
  height:calc(2.46 * var(--question-font));min-height:0;margin:0;line-height:1.23;
  font-size:var(--question-font);overflow:auto;overscroll-behavior:contain;scrollbar-width:none;overflow-wrap:anywhere;
  display:flex;align-items:center
 }
-#app:is([data-view="play"],[data-view="action"]) #question::-webkit-scrollbar{display:none}
-#app:is([data-view="play"],[data-view="action"]) #answers{
+#app:is([data-view="play"],[data-view="action"]) #quiz #question::-webkit-scrollbar{display:none}
+#app:is([data-view="play"],[data-view="action"]) #quiz #answers{
  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:var(--answer-h);gap:6px;
  min-width:0;margin:0
 }
-#app:is([data-view="play"],[data-view="action"]) #answers button{
+#app:is([data-view="play"],[data-view="action"]) #quiz #answers button{
  width:100%;height:var(--answer-h);min-height:var(--answer-h);max-height:var(--answer-h);min-width:0;
  font-size:clamp(16px,3vw,22px);line-height:1.15;padding:4px 6px;border-width:1px;box-sizing:border-box;
  display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere;overflow:hidden;
@@ -119,15 +119,15 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 @media(orientation:landscape){
  #app:is([data-view="play"],[data-view="action"]){--question-font:clamp(16px,2.6vw,25px);--answer-h:44px;grid-template-columns:minmax(0,1fr) minmax(210px,34%);grid-template-rows:auto minmax(0,1fr)}
  #app:is([data-view="play"],[data-view="action"]) #quiz{grid-column:2;grid-row:2;grid-template-rows:14px calc(3.69 * var(--question-font)) auto 16px}
- #app:is([data-view="play"],[data-view="action"]) #question{height:calc(3.69 * var(--question-font))}
- #app:is([data-view="play"],[data-view="action"]) #answers{grid-template-columns:minmax(0,1fr)}
- #app:is([data-view="play"],[data-view="action"]) #answers button{font-size:clamp(16px,2.6vw,22px)}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #question{height:calc(3.69 * var(--question-font))}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #answers{grid-template-columns:minmax(0,1fr)}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #answers button{font-size:clamp(16px,2.6vw,22px)}
 }
 @media(orientation:landscape) and (max-height:420px){
  #app:is([data-view="play"],[data-view="action"]){--answer-h:36px;--quiz-gap:3px;--question-font:clamp(15px,2.4vw,20px)}
  #app:is([data-view="play"],[data-view="action"]) #quiz{padding:5px 7px;grid-template-rows:12px calc(2.46 * var(--question-font)) auto 14px}
- #app:is([data-view="play"],[data-view="action"]) #question{height:calc(2.46 * var(--question-font))}
- #app:is([data-view="play"],[data-view="action"]) #answers{gap:4px}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #question{height:calc(2.46 * var(--question-font))}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #answers{gap:4px}
  #app:is([data-view="play"],[data-view="action"]) #feedback,#app:is([data-view="play"],[data-view="action"]) #feedback:empty{height:14px;min-height:14px;max-height:14px;line-height:14px}
 }
 @media(orientation:portrait) and (max-height:520px){
@@ -138,9 +138,9 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 @media (min-width:600px) and (min-height:460px) and (pointer:coarse), (min-width:600px) and (min-height:460px) and (max-aspect-ratio:3/2){
  #app:is([data-view="play"],[data-view="action"]){--answer-h:44px;--question-font:clamp(17px,2.8vw,24px);--quiz-gap:4px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
  #app:is([data-view="play"],[data-view="action"]) #quiz{grid-column:1;grid-row:3;grid-template-rows:14px calc(2.46 * var(--question-font)) auto 16px;padding:6px 10px}
- #app:is([data-view="play"],[data-view="action"]) #question{height:calc(2.46 * var(--question-font))}
- #app:is([data-view="play"],[data-view="action"]) #answers{grid-template-columns:repeat(3,minmax(0,1fr))}
- #app:is([data-view="play"],[data-view="action"]) #answers button{font-size:clamp(17px,2.8vw,22px)}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #question{height:calc(2.46 * var(--question-font))}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #answers{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app:is([data-view="play"],[data-view="action"]) #quiz #answers button{font-size:clamp(17px,2.8vw,22px)}
 }
 </style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.11 · STUDENT PILOT</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="sound" type="button" aria-label="Mute sound effects" aria-pressed="true">♪</button><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Checking student access…</p><p id="rewardOffer" hidden style="color:#f5cc9b;font-weight:bold;font-size:14px"></p><a href="/students/dashboard.html" style="display:inline-block;color:#d5c2b4;font-size:12px;margin:6px 0">← Student dashboard</a><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details id="devLab" hidden><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p id="rewardResult" style="color:#ffcf92;font-weight:800"></p><a href="/students/dashboard.html" style="color:#f5d2ad;display:block;padding:7px 0">← Student dashboard</a><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="/students/api-gateway.js?v=20260326c"></script><script src="/js/api-config.js?v=20260324r"></script><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
