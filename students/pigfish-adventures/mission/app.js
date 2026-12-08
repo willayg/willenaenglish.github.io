@@ -35,14 +35,34 @@ import {behaviorIntent,developerComment} from './v2/behavior-patches.js?v=2';
 import {beginnerIntent} from './v2/beginner-intent.js?v=1';
 import {groundItems,groundItem,sceneGround,sceneObjects,removeGround,expelItem,groundRule,groundAllows,strandedItem,sharkNotices,claimSock,alternativeIntent,distractWithDuck} from './v2/alternative-routes.js?v=3';
 const gameV2=document.body.dataset.gameVersion==='2';
-const cheatMode=gameV2&&new URLSearchParams(location.search).get('cheat')==='1';
+const studentRelease=gameV2&&document.documentElement.classList.contains('pf-release');
+let studentApi=null,studentAccount=null;
+if(studentRelease){
+ studentApi=await import('./v2/student-playtest.js?v=1');
+ studentAccount=await studentApi.initializeStudentPlaytest();
+ if(!studentAccount)throw Error('Student playtest access unavailable');
+ const sceneWrap=$('stage').parentElement,frame=sceneWrap.parentElement,controls=document.createElement('div');controls.className='pf-controls';
+ const inventory=document.querySelector('.inventory-panel'),speech=$('speechPanel'),said=document.querySelector('.speech-transcript'),voiceButtons=document.querySelector('.primary-adventure-controls');
+ sceneWrap.append(inventory,said);controls.append(speech,voiceButtons,$('v2Typing'));frame.append(controls);
+ const count=$('inventoryCount');new MutationObserver(()=>{count.dataset.empty=String(count.textContent==='0')}).observe(count,{childList:true,characterData:true,subtree:true});count.dataset.empty=String(count.textContent==='0');
+}
+const releasePrefix=studentRelease?'pigfish-student:'+studentAccount.id+':':'pigfish-v2:';
+const studentRewardQueue=[];let rewardShowing=false;
+function rewardPopup(reward){
+ if(!studentRelease)return;studentRewardQueue.push(reward);if(rewardShowing)return;
+ const next=()=>{const v=studentRewardQueue.shift();if(!v){rewardShowing=false;return}rewardShowing=true;
+ const node=document.createElement('div'),small=document.createElement('span');node.className='pf-reward-pop';node.setAttribute('role','status');node.textContent='+'+v.points+' Points';small.textContent='+'+v.energy+' Jelly Energy';node.append(small);$('stage').parentElement.append(node);
+ setTimeout(()=>{node.remove();next()},2800)};
+ next();
+}
+const cheatMode=gameV2&&!studentRelease&&new URLSearchParams(location.search).get('cheat')==='1';
 if(gameV2){configureV2(mission);mission.stages[0].intro='This is Pigfish. Pigfish is sleeping. Again. You can talk to him.';for(const [id,m] of Object.entries({...languageMedals,...storyMedals,...routeMedals}))names[id]=m.title;}
-let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem('pigfish-v2:'+k),setItem:(k,v)=>local.setItem('pigfish-v2:'+k,v),removeItem:k=>local.removeItem('pigfish-v2:'+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
+let storage;try{const local=localStorage;storage=gameV2?{getItem:k=>local.getItem(releasePrefix+k),setItem:(k,v)=>local.setItem(releasePrefix+k,v),removeItem:k=>local.removeItem(releasePrefix+k)}:local;}catch{storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};}
 
-const runs=gameV2?createRunScope({storage,tab:{getItem:k=>sessionStorage.getItem(k),setItem:(k,v)=>sessionStorage.setItem(k,v)},keys:()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('pigfish-v2:')).map(k=>k.slice(11));}catch{return [];}}}):null;
+const runs=gameV2?createRunScope({storage,tab:{getItem:k=>sessionStorage.getItem(studentRelease?releasePrefix+k:k),setItem:(k,v)=>sessionStorage.setItem(studentRelease?releasePrefix+k:k,v)},keys:()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith(releasePrefix)).map(k=>k.slice(releasePrefix.length));}catch{return [];}}}):null;
 const scopedProgress=gameV2?{getItem:k=>runs.current().getItem(k),setItem:(k,v)=>runs.current().setItem(k,v)}:storage;
 // Legacy recovery remains read-only, never merged into a newly scoped run.
-const gameId=gameV2?'pigfish-mission-01-v2':'pigfish-mission-01';
+const gameId=studentRelease?'pigfish-student-mission-01':gameV2?'pigfish-mission-01-v2':'pigfish-mission-01';
 const recoveryKeys=['pigfish-playtest-transcript-v1',gameId+'-cloud-outbox-v1','pigfish-mission-01'];
 function readRecovery(){
  const result={};
@@ -60,14 +80,14 @@ function recoverySnapshot(){
 const illustratedMode=gameV2||new URLSearchParams(location.search).get('art')==='illustrated';
 let castSprites=null;
 const bedroomMode=!gameV2&&new URLSearchParams(location.search).get('art')==='bedroom';
-const testMode=illustratedMode||bedroomMode||new URLSearchParams(location.search).get('test')==='1';
+const testMode=!studentRelease&&(illustratedMode||bedroomMode||new URLSearchParams(location.search).get('test')==='1');
 const pixelMode=!gameV2&&new URLSearchParams(location.search).get('art')==='pixel';
 const progressStorage=testMode&&!gameV2?{getItem:()=>null,setItem:()=>{}}:scopedProgress;
 let s=load(mission,progressStorage),busy=false,generation=0,x=25,y=58,dir=1,line='',speaker='narrator',selected=null,toastTimer=0,audio=null,cruise=null,shownStage=-1,completionDismissed=false,finaleRunning=false,lastSpoken=new Map(),lastBlockedAt=0,lastAssistAt=0,lastHeard='',voiceStarted=false,voiceState=null,pendingOffer=null;
 if(gameV2)migrateV2(s);
 let activePlays=0,pendingInterruption=null,interruptTimer=0,openingExchangeGeneration=null;
 const achievementCatalog=gameV2?catalog(names):{},collection=gameV2?createCollection(storage,achievementCatalog,s.secrets):null;
-if(gameV2&&s.complete)collection.add('story:hero');
+if(studentRelease)collection.merge(studentAccount.earned.filter(k=>k.startsWith('achievement:')).map(k=>k.slice(12)));if(gameV2&&s.complete)collection.add('story:hero');
 const contextMemory=createContextMemory(),guide=createNarrativeGuide();
 function guideSync(){guide.sync(JSON.stringify([s.stage,s.flags[s.stage],s.inventory.slice().sort(),s.eaten,s.complete]));}
 let cloudStatus={active:false,pending:0,message:''};
@@ -76,9 +96,9 @@ let cloud,transcript;
 const cloudTransports=new Map();
 function installRunRecorder(){
  const id=gameV2?runs.id:null,store=gameV2?runs.at(id):storage;
- const c=createCloudPlaytest({storage:store,gameId,version:gameV2?'game2':'ocean1',sessionId:id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{if(gameV2&&id!==runs.id)return;cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
+ const c=studentRelease?studentApi.createStudentTransport({storage:store,gameId,sessionId:id,onReward:rewardPopup,onStatus:v=>{if(id!==runs.id)return;cloudStatus=v;updateLoggingUI();}}):createCloudPlaytest({storage:store,gameId,version:gameV2?'game2':'ocean1',sessionId:id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest',onStatus:v=>{if(gameV2&&id!==runs.id)return;cloudStatus=v;const el=$('playtestStatus');el.textContent=gameV2?v.message+(v.pending?' · '+v.pending+' queued':''):/invalid|unavailable|buffer full/i.test(v.message)?v.message:'';el.hidden=!el.textContent;updateLoggingUI();}});
  cloud=c;if(gameV2)cloudTransports.set(id,c);
- transcript=createPlaytest({storage:store,gameId,storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>c.add(e),onChange:()=>updateLoggingUI(),context:()=>({...(id?{runId:id}:{}),testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
+ transcript=createPlaytest({storage:studentRelease?studentApi.transcriptStorage(store,gameId):store,gameId,storageKey:'pigfish-playtest-transcript-v1',format:'pigfish-playtest-v1',version:gameV2?'game2':'ocean1',onEntry:e=>c.add(e),onChange:()=>updateLoggingUI(),context:()=>({...(id?{runId:id}:{}),testMode,art:gameV2?'illustrated-v2':illustratedMode?'bedroom-illustrated':bedroomMode?'bedroom-native':pixelMode?'pixel':'vector',stage:mission.stages[s.stage].id,stageNumber:s.stage+1,inventory:[...s.inventory],eaten:s.eaten,complete:s.complete})});
 }
 installRunRecorder();
 function newRunRecording(){
@@ -86,8 +106,8 @@ function newRunRecording(){
  const enabled=transcript.enabled,authorized=cloud.active&&validCode(testCode)&&!/invalid test code/i.test(cloudStatus.message);
  if(enabled)transcript.add('run-ended');
  cloud.stop();void cloud.flush();runs.newRun();s=fresh(mission);cloudStatus={active:false,pending:0,message:''};installRunRecorder();
- if(authorized)cloud.start(testCode);
- if(enabled)transcript.toggle();
+ if(studentRelease)cloud.start();else if(authorized)cloud.start(testCode);
+ if((enabled||studentRelease)&&!transcript.enabled)transcript.toggle();
  $('recoveryRun').value='current';updateLoggingUI();
 }
 
@@ -105,7 +125,7 @@ function render(){const stage=mission.stages[s.stage],flags=s.flags[s.stage];con
  $('progress').replaceChildren(...mission.stages.map((_,i)=>{const n=document.createElement('span');n.className=s.complete||i<s.stage?'done':i===s.stage?'current':'';return n;}));
  $('props').replaceChildren(...visibleObjects().map(o=>{const el=document.createElement('div');el.className='object';if(gameV2&&o.ground){el.classList.add('ground-item');el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label','Pick up '+o.id+' from the floor');const take=()=>{if(!busy)void play('take '+o.id,{source:'touch',method:'ground-pickup',decision:{rule:groundRule(s,o.id),text:'take '+o.id}});};el.onclick=take;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();take();}};}el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.style.width=o.size+'%';if(gameV2)el.style.zIndex=objectDepth(o);if(o.height)el.style.height=o.height+'%';const color=o.id.slice(4);el.innerHTML=objectArt(o.id,!!flags['open'+color[0]?.toUpperCase()+color.slice(1)]);return el;}));
  $('cast').replaceChildren(...stage.actors.filter(visible).map(original=>{const o=gameV2?actorPosition(original,flags):original;const el=document.createElement('div');el.className='npc';el.dataset.id=o.id;el.style.left=o.x+'%';el.style.top=o.y+'%';el.innerHTML=characters[o.id];if(gameV2){el.style.zIndex=depth(o.y,o.id==='octopus'&&flags.octopusMoved?-12:0);if(o.id==='octopus')el.dataset.awake=String(!!flags.octopusAwake);if(flags[o.id+'Angry'])el.dataset.mood='angry';}return el;}));if(s.complete&&!finaleRunning&&mission.finale&&stage.actors.some(o=>o.id===mission.finale.recipient)){const el=document.createElement('div');el.className='received-gift';el.innerHTML=objectArt(mission.finale.reward);el.style.left=mission.finale.rewardX+'%';el.style.top=mission.finale.rewardY+'%';$('cast').append(el);}
- $('pig').classList.toggle('sleep',!!flags.sleeping);const oldCover=$('fx').querySelector('.bed-cover');if(stage.id==='home'&&flags.sleeping){if(!oldCover){const cover=document.createElement('div');cover.className='bed-cover';cover.innerHTML=homeBedCover;$('fx').append(cover);}}else oldCover?.remove();$('bag').replaceChildren(...s.inventory.map(id=>{const el=document.createElement(gameV2?'button':'span');el.className='item';if(gameV2){el.type='button';el.setAttribute('aria-label','Inspect '+id);el.onclick=()=>{if(id==='letter'&&s.stage===0&&!s.flags[0].read&&!busy){void play('read the letter',{source:'touch',method:'bag-read'});}else inspectItem(id);};}el.innerHTML=objectArt(id);const t=document.createElement('span');t.textContent=id;el.append(t);return el;}));if(!s.inventory.length)$('bag').textContent='Your bag is empty.';
+ $('pig').classList.toggle('sleep',!!flags.sleeping);const oldCover=$('fx').querySelector('.bed-cover');if(stage.id==='home'&&flags.sleeping){if(!oldCover){const cover=document.createElement('div');cover.className='bed-cover';cover.innerHTML=homeBedCover;$('fx').append(cover);}}else oldCover?.remove();$('bag').replaceChildren(...s.inventory.map(id=>{const el=document.createElement(gameV2?'button':'span');el.className='item';if(gameV2){el.type='button';el.setAttribute('aria-label','Inspect '+id);el.onclick=()=>{if(id==='letter'&&s.stage===0&&!s.flags[0].read&&!busy){void play('read the letter',{source:'touch',method:'bag-read'});}else inspectItem(id);};}el.innerHTML=objectArt(id);const t=document.createElement('span');t.textContent=id;el.append(t);return el;}));if(!s.inventory.length)$('bag').textContent=studentRelease?'':'Your bag is empty.';
  if(gameV2){$('pig').style.zIndex=depth(y,6);$('royalGameOver').hidden=!(s.stage===4&&s.flags[4].royalGuardCaught&&!s.complete);}$('secrets').textContent=s.secrets.length+' secret discoveries';$('completion').hidden=!s.complete||completionDismissed||finaleRunning;$('score').textContent=s.secrets.length+' secrets discovered';save(s,progressStorage);}
 function award(id){if(unlock(s,id)){announceSecret(id);render();}}
 async function runFinale(g){
@@ -116,7 +136,7 @@ async function runFinale(g){
 }
 let medalQueue=[],medalShowing=false,medalGeneration=-1;
 function announceSecret(id){
- if(gameV2){if(!collection.add(id))return;updateAchievementCounts();transcript.add('secret-discovery',{secret:id,title:names[id]||id});if(medalGeneration!==generation){medalGeneration=generation;medalQueue=[];medalShowing=false;clearTimeout(toastTimer);}medalQueue.push(id);showNextMedal();return;}
+ if(gameV2){const isNew=collection.add(id);if(studentRelease&&Object.hasOwn(achievementCatalog,id))transcript.add('secret-discovery',{secret:id,title:names[id]||id});if(!isNew)return;updateAchievementCounts();if(!studentRelease)transcript.add('secret-discovery',{secret:id,title:names[id]||id});if(medalGeneration!==generation){medalGeneration=generation;medalQueue=[];medalShowing=false;clearTimeout(toastTimer);}medalQueue.push(id);showNextMedal();return;}
  const toast=$('toast');toast.replaceChildren();const star=document.createElement('span'),label=document.createElement('small'),title=document.createElement('strong');star.className='discovery-medal';star.textContent='★';label.textContent='SECRET DISCOVERED!';title.textContent=names[id]||id;toast.append(star,label,title);toast.hidden=false;toast.classList.remove('discovery-pop');void toast.offsetWidth;toast.classList.add('discovery-pop');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.hidden=true;toast.classList.remove('discovery-pop');},2800);
  for(let i=0;i<18;i++){const a=i*Math.PI/9,e=document.createElement('span');e.className='discovery-spark';e.textContent=i%3===0?'✦':'•';e.style.setProperty('--dx',Math.cos(a)*(60+i%4*15)+'px');e.style.setProperty('--dy',Math.sin(a)*(38+i%4*12)+'px');e.style.setProperty('--h',String((i*43+30)%360));$('stage').append(e);setTimeout(()=>e.remove(),1250);}
  tone(660,880,.16,'sine');setTimeout(()=>tone(880,1320,.22,'sine'),170);transcript.add('secret-discovery',{secret:id,title:names[id]||id});
@@ -456,7 +476,7 @@ async function playAction(raw,meta=null){
  if(r.anim==='door'){const door=$('props').querySelector('[data-id="door"]');if(door){door.classList.add('door-opening');tone(220,390,.28);await wait(580);if(g!==generation)return;}}if(r.anim==='king')setCostume('king');if(r.anim==='wake')await anim('hop',650,g);if(r.anim==='bow')await anim('bow',900,g);if(g!==generation)return;
  if(r.complete)finaleRunning=true;const result=apply(mission,s,r);if(!result.ok){outcome='blocked';finaleRunning=false;render();await blockedFeedback(result.line);return;}if(gameV2){if(r.groundPickup){removeGround(s,r.give[0]);collectMedal('route:secondChance');transcript.add('ground-item-recovered',{item:r.give[0]});if(r.give[0]==='crown')collectMedal('story:crown');}if(r.id==='leave'&&s.stage===4&&s.flags[3].duckDistraction){collectMedal('route:quackDistraction');transcript.add('alternative-route',{route:'quackDistraction'});}if(r.id==='leave'&&s.stage===3&&s.flags[2].sockDistraction){collectMedal('route:sockSurprise');transcript.add('alternative-route',{route:'sockSurprise'});}collectMedal(actionLanguage(raw,r.id));if(r.id==='apologizeOctopus')collectMedal('language:apology');collectMedal(storyAwardFor(r.id,s));}if(r.target)contextMemory.mention([r.target]);if(r.give?.length)contextMemory.mention(r.give);if(r.target)selected=r.target.startsWith('box-')?({red:'duck',blue:'key',yellow:'sock'})[r.target.slice(4)]:r.target;
  if(result.travel){position(110,52);await wait(850);if(g!==generation)return;render();$('pig').style.transition='none';position(-10,55);void $('pig').offsetWidth;$('pig').style.transition='';position(25,58);selected=null;await wait(850);if(g!==generation)return;await say(result.line,result.speaker);if(g===generation){await say(mission.stages[s.stage].intro);const rec=mission.stages[s.stage].recovery?.find(r=>r.need.every(c=>check(s,c)));if(rec&&g===generation&&!s.eaten)await say(rec.line);}}
- else{render();if(gameV2&&r.id==='giveSock'){const wasBare=!!s.flags[2].pirateSocksOff;await animatePirateSocks(wasBare?'redress':'dress',g);if(g!==generation)return;s.flags[2].pirateSocksOff=false;s.flags[2].pirateAngry=false;render();}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){setCostume(null);await runFinale(g);}else if(g===generation){const spoken=gameV2&&r.id==='moveOctopus'?(s.flags[3].doorOpen?'Of course! The door is open. Look inside.':s.inventory.includes('key')?'Of course! The door is locked. Try your key.':'Of course! The door is locked. We need the golden key.'):result.line;if(gameV2&&r.id==='wake'&&s.stage===0&&!s.flags[0].doorOpen)await sayOpeningExchange(spoken,result.speaker,g);else if(gameV2&&pigfishPickupLines[r.id])await say(pigfishPickupLines[r.id],'pigfish');else await say(spoken,result.speaker);}}return;}
+ else{render();if(gameV2&&r.id==='giveSock'){const wasBare=!!s.flags[2].pirateSocksOff;await animatePirateSocks(wasBare?'redress':'dress',g);if(g!==generation)return;s.flags[2].pirateSocksOff=false;s.flags[2].pirateAngry=false;render();}if(gameV2&&['readLetter','takeMap'].includes(r.id))inspectItem(r.id==='readLetter'?'letter':'map');if(result.secret)announceSecret(result.secret);if(r.complete&&mission.finale){if(studentRelease){transcript.add('mission-complete',{mission:'01'});void cloud.flush();}setCostume(null);await runFinale(g);}else if(g===generation){const spoken=gameV2&&r.id==='moveOctopus'?(s.flags[3].doorOpen?'Of course! The door is open. Look inside.':s.inventory.includes('key')?'Of course! The door is locked. Try your key.':'Of course! The door is locked. We need the golden key.'):result.line;if(gameV2&&r.id==='wake'&&s.stage===0&&!s.flags[0].doorOpen)await sayOpeningExchange(spoken,result.speaker,g);else if(gameV2&&pigfishPickupLines[r.id])await say(pigfishPickupLines[r.id],'pigfish');else await say(spoken,result.speaker);}}return;}
  const cmd=d.cmd;
  if(gameV2&&cmd==='commandHelp'){outcome='blocked';commandFeedback(d.help);await say(d.help,d.helpSpeaker||'narrator',true);return;}
  if(gameV2&&cmd==='resumeSockDiscovery'){const item=groundItem(s,'sock');if(sharkNotices(s,item,mission.stages[2].actors[0]))await sharkFindsSock(item,g);return;}
@@ -546,7 +566,7 @@ if(gameV2){$('artMode').hidden=true;$('inspectionClose').onclick=closeInspection
  const hasProgress=()=>s.stage>0||s.complete||s.inventory.length>0||s.secrets.length>0||Object.entries(s.flags[0]||{}).some(([k,v])=>v!==(mission.stages[0].initial||{})[k]);
  function syncMenu(){const progress=hasProgress();menuContinue.hidden=!progress;$('menuContinueType').hidden=!progress;menuContinue.textContent=s.complete?'Continue exploring · voice':'Continue adventure · voice';menuLogging.checked=transcript.enabled;}
  function syncLog(){updateLoggingUI();}
- function setMenuLogging(){if(menuLogging.checked!==transcript.enabled){if(!menuLogging.checked&&cloud.active){if(!confirm('Stop authorized cloud and local recording?')){menuLogging.checked=true;return;}stopV2Cloud();}else{transcript.toggle();persistLocalRecording();}}syncLog();}
+ function setMenuLogging(){if(studentRelease){if(!transcript.enabled)transcript.toggle();return;}if(menuLogging.checked!==transcript.enabled){if(!menuLogging.checked&&cloud.active){if(!confirm('Stop authorized cloud and local recording?')){menuLogging.checked=true;return;}stopV2Cloud();}else{transcript.toggle();persistLocalRecording();}}syncLog();}
  menuLogging.onchange=setMenuLogging;
  function enterMenuGame({resume=false,typing=false}={}){
   // Starting a new adventure may replace V2 progress, never original progress.
@@ -582,14 +602,14 @@ function authorize(code){
  if(!confirm('Enable automatic playtest recording on this device? Recognized speech (including incidental background speech), commands, actions and errors will be sent to the private Willena test database for up to 30 days. No raw audio is saved. For children, a parent or guardian must authorize testing. You can stop recording at any time.'))return false;
  testCode=code;try{storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode}));if(gameV2)storage.removeItem(cloudOffKey);}catch{}return true;
 }
-testCode=readConsent(storage);
+testCode=studentRelease?'':readConsent(storage);
 // A valid persisted V2 authorization is independent of the original game's key.
 // Refreshes, game resets and changes to the original game must not delete it.
 // The original playtest authorization covers this game's text/event diagnostics.
 // Both versions share the same origin, retention policy and private endpoint.
 // Honor an explicit V2 stop preference; never silently re-enable after opt-out.
-if(gameV2&&!testCode){try{if(storage.getItem(cloudOffKey)!=='yes'){const prior=readConsent(localStorage);if(validCode(prior)){testCode=prior;storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode,source:'inherited-v2'}));}}}catch{}}
-if(validCode(invite)){
+if(gameV2&&!studentRelease&&!testCode){try{if(storage.getItem(cloudOffKey)!=='yes'){const prior=readConsent(localStorage);if(validCode(prior)){testCode=prior;storage.setItem(consentKey,JSON.stringify({accepted:true,code:testCode,source:'inherited-v2'}));}}}catch{}}
+if(!studentRelease&&validCode(invite)){
  if(invite!==testCode)authorize(invite);
  history.replaceState(null,'',location.pathname+location.search);
 }
@@ -622,7 +642,8 @@ if(gameV2){
  }
  $('menuCloud').onclick=changeCloud;$('cloudLog').onclick=changeCloud;$('menuCloudWarning').onclick=changeCloud;$('gameCloudWarning').onclick=changeCloud;
  // Once explicitly enabled, recording survives reloads on this device.
- if(validCode(testCode)&&cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();persistLocalRecording();}
+ if(studentRelease){cloud.start();if(!transcript.enabled)transcript.toggle();}
+ else if(validCode(testCode)&&cloud.start(testCode)){if(!transcript.enabled)transcript.toggle();persistLocalRecording();}
  else{let local=false;try{local=storage.getItem(localRecordKey)==='yes';}catch{}if(local&&!transcript.enabled)transcript.toggle();}
  updateLoggingUI();
 }else if(validCode(testCode)&&cloud.start(testCode)){transcript.toggle();$('playtestPrivacy').hidden=false;}
@@ -633,6 +654,7 @@ $('endPlaytest').onclick=()=>{
 window.addEventListener('pagehide',()=>{if(gameV2){for(const c of cloudTransports.values())void c.flush();}else if(cloud.active)void cloud.flush();});
 window.addEventListener('online',()=>{if(gameV2){for(const c of cloudTransports.values())void c.flush();}else void cloud.flush();});
 transcript.refresh();
+if(studentRelease){$('studentWithdraw').onclick=async()=>{if(!confirm('플레이테스트 참여를 중단하시겠어요?'))return;try{await studentApi.withdraw();voice.stop();for(const c of cloudTransports.values()){c.clear();c.stop()}location.href='/students/dashboard.html';}catch(e){alert('연결을 확인한 후 다시 시도해 주세요.')}};}
 
 function showRecovery(){
  if(gameV2){const select=$('recoveryRun'),selected=select.value||'current';select.replaceChildren(new Option('Current adventure · '+runs.id.slice(0,8),'current'),...runs.list().filter(r=>r.id!==runs.id).map(r=>new Option('Archived · '+r.created.slice(0,16).replace('T',' ')+' UTC · '+r.id.slice(0,8),r.id)),new Option('Legacy mixed transcript (before isolation)','legacy'));select.value=[...select.options].some(o=>o.value===selected)?selected:'current';const id=select.value==='current'?runs.id:select.value;const snapshot=id==='legacy'?recoverySnapshot():readRun(runs.at(id),id,gameId);const entries=id==='legacy'?snapshot.currentEntries:snapshot.entries,pending=id==='legacy'?snapshot.currentPending:snapshot.pending;$('recoveryCount').textContent=(id==='legacy'?'Legacy mixed export':'Run '+id.slice(0,8))+' · '+entries.length+' events · '+pending.length+' pending uploads · last save: '+(entries.at(-1)?.time||'none');return JSON.stringify(snapshot,null,2);}
@@ -656,5 +678,6 @@ if(gameV2){
  const feedback=$('feedbackDialog');$('leaveFeedback').onclick=()=>{$('feedbackStatus').textContent='';feedback.showModal();$('feedbackInput').focus();};$('feedbackClose').onclick=()=>feedback.close();
  $('feedbackForm').onsubmit=e=>{e.preventDefault();const text=$('feedbackInput').value.trim();if(!text)return;const saved=transcript.addExplicit('playtest-feedback',{text,source:'feedback-form'});$('feedbackStatus').textContent=saved&&transcript.lastSaveOk?'Saved to this adventure’s transcript.':'Could not save locally. Please copy your feedback before closing.';if(saved&&transcript.lastSaveOk){$('feedbackInput').value='';$('recoveryRun').value='current';showRecovery();}};
  // Retry already-authorized pending queues for archived runs, without mixing them into the current run.
- if(validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id||!runs.canRetry(run.id))continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
+ if(studentRelease){for(const run of runs.list()){if(run.id===runs.id)continue;const store=runs.at(run.id),c=studentApi.createStudentTransport({storage:store,gameId,sessionId:run.id,onReward:rewardPopup});if(!c.pending)continue;cloudTransports.set(run.id,c);c.start();c.stop();void c.flush();}}
+ if(!studentRelease&&validCode(testCode)&&cloud.active)for(const run of runs.list()){if(run.id===runs.id||!runs.canRetry(run.id))continue;const store=runs.at(run.id),snapshot=readRun(store,run.id,gameId);if(!snapshot.pending.length)continue;const c=createCloudPlaytest({storage:store,gameId,version:'game2',sessionId:run.id,endpoint:'https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/voice-game-playtest'});cloudTransports.set(run.id,c);c.start(testCode);c.stop();void c.flush();}
 }
