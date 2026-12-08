@@ -151,7 +151,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <section class="panel" id="finish" hidden><div class="small">HOME ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p>Made it out! Now get to school.</p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">Play School Escape →</a></section></main>
 <script src="../yerin/atlas.js?v=6"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/maintenance.js?v=1"></script><script>
 (function(){'use strict';
-const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · REFRESH';}};
+const report=e=>{console.error('Exam Trap sunrise:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120);}};
 window.addEventListener('error',e=>report(e.message||'Script error'));
 window.addEventListener('unhandledrejection',e=>report(e.reason&&e.reason.message||String(e.reason)));
 const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),WIDTH=1800,RH=244,ENV_SCALE=1.5;
@@ -383,11 +383,13 @@ function worker(e){
  sprite(art.maintenance,idx,e.x,e.y,130,e.dir||-1,1,footAnchor(art.maintenance[idx]));
 }
 function jokeBubble(e){
- if(!e.joke)return;
+ if(!Array.isArray(e.joke)||!e.joke.length)return;
  const lines=e.joke,x=e.x-camX,y=e.y-camY-128;
  const w=Math.min(220,Math.max(116,...lines.map(s=>s.length*13+18))),h=lines.length*19+14;
  const left=clamp(x-w*.5,5,Math.max(5,VW-w-5)),top=clamp(y-h-7,5,Math.max(5,VH-h-5));
- g.save();g.fillStyle='#fff0d6';g.strokeStyle='#51404b';g.lineWidth=1.5;g.beginPath();g.roundRect(left,top,w,h,7);g.fill();g.stroke();
+ g.save();g.fillStyle='#fff0d6';g.strokeStyle='#51404b';g.lineWidth=1.5;
+// Explicit pixel-style rounded path: avoid reliance on Canvas roundRect support.
+const rr=7;g.beginPath();g.moveTo(left+rr,top);g.lineTo(left+w-rr,top);g.quadraticCurveTo(left+w,top,left+w,top+rr);g.lineTo(left+w,top+h-rr);g.quadraticCurveTo(left+w,top+h,left+w-rr,top+h);g.lineTo(left+rr,top+h);g.quadraticCurveTo(left,top+h,left,top+h-rr);g.lineTo(left,top+rr);g.quadraticCurveTo(left,top,left+rr,top);g.closePath();g.fill();g.stroke();
  const tail=clamp(x,left+12,left+w-12);P(g,[[tail-5,top+h-1],[tail+6,top+h-1],[tail,top+h+9]],'#fff0d6');
  g.textAlign='center';g.textBaseline='middle';g.font='bold 12px system-ui,sans-serif';g.fillStyle='#55414b';lines.forEach((s,i)=>g.fillText(s,left+w/2,top+14+i*19,w-12));g.restore()
 }
@@ -546,7 +548,7 @@ if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-ca
 if(p.lift)$('floor').textContent=p.liftFloor+'F ↓';
 drawBuilding(p);dynamicProps(p);
 if(ready&&!p.hide){if(p.act!=='sleep'&&p.act!=='wakeUp'){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,(p.groundY??p.y)-camY+1,20,3,0,0,Math.PI*2);g.fill()}player(p)}
-for(const e of p.enemies||[])worker(e);foreground();for(const e of p.enemies||[])jokeBubble(e);
+for(const e of p.enemies||[])worker(e);foreground();for(const e of p.enemies||[]){try{jokeBubble(e)}catch(err){console.warn('Optional maintenance dialogue could not render',err);g.restore()}}
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);
 if(now>callUntil)$('call').hidden=true;if(mode==='play')$('timer').textContent=timerText(now-started);
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
