@@ -63,9 +63,10 @@
 
   async function loadClassStudents(className){
     if(!className)return[];
-    const q=new URLSearchParams({section:'teacher_class_insights',class:className,days:'30'});
-    const data=await api('/.netlify/functions/progress_summary?'+q.toString());
-    return Array.isArray(data.students)?data.students:[];
+    const picker=window.WillenaHomeworkRecipients;
+    if(!picker?.roster)throw Error('Student roster unavailable. Refresh the dashboard.');
+    const rows=await picker.roster(className);
+    return rows.map(s=>({id:s.id,user_id:s.id,name:s.name,registered_name:s.registered,korean_name:s.korean,username:s.username}));
   }
 
   function isCurrent(a){

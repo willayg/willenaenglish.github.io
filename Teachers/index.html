@@ -1261,7 +1261,7 @@ try{
 <div class="wc-dialog-actions"><button id="wcDelete" class="wc-button wc-delete" type="button" hidden>Delete</button><button class="wc-button" type="button" id="wcCancel">Cancel</button><button class="wc-button wc-primary" id="wcSave" type="submit">Save event</button></div></form></dialog>
 <div id="rosterAssignmentsOverlay" class="rs-assign-overlay" hidden><section class="rs-assign-dialog" role="dialog" aria-modal="true" aria-label="Student assignments"><div class="rs-assign-head"><div><h2 id="rosterAssignmentsTitle">Assignments</h2><p>Student mission history</p></div><button type="button" id="rosterAssignmentsClose" aria-label="Close assignments">×</button></div><div class="rs-assign-tabs"><button data-rs-assign-tab="current" class="active" type="button">Current</button><button data-rs-assign-tab="history" type="button">History</button></div><div id="rosterAssignmentsBody" class="rs-assign-body"></div></section></div>
 <div class="drawer-bg" id="drawerBg"><aside class="drawer"><div class="drawer-head"><div class="drawer-head-main"><div class="drawer-name" id="drawerName">Student</div><div class="drawer-meta" id="drawerMeta"></div><div id="rsDrawerBooks" class="rs-dr-books"></div></div><button class="close" id="closeDrawer" aria-label="Close student details">×</button></div><nav id="rsDrawerTabs" role="tablist" aria-label="Student details"><button type="button" role="tab" data-rs-drawer-tab="Overview" aria-selected="false">Overview</button><button type="button" role="tab" data-rs-drawer-tab="Missions" aria-selected="false">Missions</button><button type="button" role="tab" data-rs-drawer-tab="Activity" aria-selected="false">Activity</button><button type="button" role="tab" data-rs-drawer-tab="Mistakes" aria-selected="false">Mistakes</button><button type="button" role="tab" data-rs-drawer-tab="History" aria-selected="false">History</button></nav><div class="drawer-body" id="drawerBody"><div class="empty">Loading…</div></div></aside></div>
-<div id="naesinV2Rev" style="position:fixed;right:12px;bottom:8px;z-index:2147483647;color:#7b8c93;font:700 9px/1.2 Poppins,sans-serif;letter-spacing:.04em;pointer-events:none">v14.83</div>
+<div id="naesinV2Rev" style="position:fixed;right:12px;bottom:8px;z-index:2147483647;color:#7b8c93;font:700 9px/1.2 Poppins,sans-serif;letter-spacing:.04em;pointer-events:none">v14.84</div>
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const FN=n=>`/.netlify/functions/${n}`;
@@ -1811,7 +1811,7 @@ function renderStudents(){
  if(!state.students.length&&state.rosterLoading)return;
  const query=($('#searchInput').value||'').trim().toLowerCase(),filter=$('#rosterAssignmentFilter')?.value||'all';
  const list=state.students.filter(s=>{
-  if(query&&!String(s.name||'').toLowerCase().includes(query)&&!String(s.korean_name||'').toLowerCase().includes(query))return false;
+  if(query&&![s.name,s.registered_name,s.english_name,s.korean_name,s.username].some(v=>String(v||'').toLowerCase().includes(query)))return false;
   if(filter==='all'||rosterAssignments.loading||rosterAssignments.error)return true;
   const h=homeworkSummary(s.user_id);
   return filter==='assigned'?h.rows.length>0:filter==='none'?h.rows.length===0:filter==='complete'?h.rows.length>0&&!h.unknown&&h.complete===h.rows.length:filter==='not_started'?h.known.some(x=>!x.result.started&&!x.result.complete):h.known.some(x=>x.result.started&&!x.result.complete);
@@ -1866,7 +1866,7 @@ async function loadClass(force=false){
   ++rosterAssignments.request;Object.assign(rosterAssignments,{className:name,loading:true,error:'',items:[],history:[]});
   $('#studentList').innerHTML='<div class="empty">Loading students…</div>';$('#statusText').textContent='';
   if(force){curriculum.unitCache.clear();rsClassCache.delete(name);}
-  const rosterTask=api(endpoint('teacher_class_insights',{class:name,days:String(state.days)}));
+  const rosterTask=Promise.all([api(endpoint('teacher_class_insights',{class:name,days:String(state.days)})),ccRpc('teacher_class_student_roster_v1',{p_class:name}).catch(()=>[])]).then(([data,roster])=>{const byId=new Map((Array.isArray(roster)?roster:[]).map(s=>[String(s.id),s]));return {...data,students:(data.students||[]).map(s=>{const p=byId.get(String(s.user_id||s.id));return p?.english_name?{...s,registered_name:p.registered_name||s.name,english_name:p.english_name,name:p.name}:s})}});
   void loadRosterCurriculum(name,force);
   const assignmentTask=loadRosterAssignments(name);
   try{const j=await rosterTask;if(state.rosterRequest!==request)return;state.students=j.students||[];state.rosterLoading=false;renderStudents();await assignmentTask}catch(e){if(state.rosterRequest!==request)return;state.rosterLoading=false;$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load student data.'}
@@ -3285,7 +3285,7 @@ window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 <script src="./word-genius-mastery.js?v=20261019-goldunits1"></script>
 <script src="./genius-homework-card.js?v=20261204-recipients2"></script>
 <script src="./homework-selection.js?v=20261103-shared-all-genius3"></script>
-<script src="./assignments-v1.js?v=20261204-recipients2"></script>
+<script src="./assignments-v1.js?v=20261208-display-names1"></script>
 <script src="./naesin.js?v=20260917-r14-03"></script>
 <script src="./naesin-v2/naesin-v2-data.js?v=20261009-retry69"></script>
 <script src="./naesin-v2/naesin-v2-editor-api.js?v=20260924-r14-25"></script>
@@ -3303,7 +3303,7 @@ window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 <script src="./naesin-v2/naesin-v2-overview.js?v=20261030-5"></script>
 <script data-na2-auto-refresh src="./naesin-v2/naesin-v2-auto-refresh.js?v=20260917-r14-03"></script>
 
-<script src="./homework-recipient-picker.js?v=20261204-recipients2"></script>
+<script src="./homework-recipient-picker.js?v=20261208-display-names1"></script>
 <script src="./free-talking-teacher.js?v=20261204-recipients2"></script>
 <script src="./book-select-helper.js?v=20261102-secure-classbook2"></script>
 <script src="./universal-assignments.js?v=20261204-recipients2"></script>
@@ -3312,7 +3312,7 @@ window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 <script src="./grammar-books-homework.js?v=20261204-recipients2"></script>
 <script src="./grammar-homework-students.js?v=20261019-studentcards1"></script>
 <script src="./word-genius-catalog-assignment.js?v=20261204-recipients2"></script>
-<script src="./universal-assignment-tracker.js?v=20261204-recipients2"></script>
+<script src="./universal-assignment-tracker.js?v=20261208-display-names1"></script>
 <link rel="stylesheet" href="./homework-notifications/homework-notifications.css?v=20261203-pills-a">
 <script src="./homework-notifications/homework-notifications-api.js?v=20261119-personal2"></script>
 <script src="./homework-notifications/homework-notifications.js?v=20261121-bell2"></script>

@@ -118,12 +118,12 @@ async function load(){
   if(!Array.isArray(data))throw Error('Invalid assignment results response');
   const resultMap=new Map(data.map(r=>[id(r.task_id),r]));
   const names=new Map();
-  groups.forEach(item=>(item.members||[]).forEach(m=>{const p=m.student||{};names.set(id(p.id||m.student_id),p.name||p.username||p.korean_name||'Student')}));
+  groups.forEach(item=>(item.members||[]).forEach(m=>{const p=m.student||{};names.set(id(p.id||m.student_id),String(p.english_name||'').trim()||p.name||p.username||p.korean_name||'Student')}));
   const taskStudentIds=[...new Set(tasks.map(t=>id(t.student_id)).filter(Boolean))];
   for(let i=0;i<taskStudentIds.length;i+=150){
     try{
-      const profiles=await get('profiles?select=id,name,username,korean_name&id=in.('+taskStudentIds.slice(i,i+150).join(',')+')');
-      profiles.forEach(p=>names.set(id(p.id),p.name||p.username||p.korean_name||'Student'));
+      const profiles=await get('profiles?select=id,name,english_name,username,korean_name&id=in.('+taskStudentIds.slice(i,i+150).join(',')+')');
+      profiles.forEach(p=>names.set(id(p.id),String(p.english_name||'').trim()||p.name||p.username||p.korean_name||'Student'));
     }catch(error){console.warn('[내신 names] English name lookup unavailable',error);break}
   }
   all=tasks.map(t=>{
@@ -403,7 +403,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   const studentIds=[...new Set(rows.flatMap(targetIds))];
   let students=new Map();
   if(studentIds.length)try{
-   const profiles=await overviewGet('profiles?select=id,name,username,korean_name,class&id=in.('+studentIds.join(',')+')');
+   const profiles=await overviewGet('profiles?select=id,name,english_name,username,korean_name,class&id=in.('+studentIds.join(',')+')');
    students=new Map(profiles.map(p=>[id(p.id),p]));
   }catch(e){errors.push('Student names: '+e.message)}
   const creators=[...new Set(rows.map(r=>id(r.created_by)).filter(Boolean))];
@@ -466,7 +466,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   if(missingIds.length){
     for(let i=0;i<missingIds.length;i+=150){
       try{
-        const found=await overviewGet('profiles?select=id,name,username,korean_name,class&id=in.('+missingIds.slice(i,i+150).join(',')+')');
+        const found=await overviewGet('profiles?select=id,name,english_name,username,korean_name,class&id=in.('+missingIds.slice(i,i+150).join(',')+')');
         found.forEach(profile=>students.set(id(profile.id),profile));
       }catch(error){errors.push('Student display names: '+error.message);break}
     }
@@ -476,7 +476,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   const studentNames=students;
   const duplicateNameCounts=new Map();
   for(const profile of studentNames.values()){
-    const name=String(profile?.name||profile?.username||'').trim().toLocaleLowerCase();
+    const name=String(profile?.english_name||'').trim().toLocaleLowerCase()||String(profile?.name||profile?.username||'').trim().toLocaleLowerCase();
     const cls=String(profile?.class||profile?.class_name||'').trim().toLocaleLowerCase();
     if(!name)continue;
     const key=cls+'|'+name;
@@ -484,7 +484,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   }
   const displayStudentName=(studentId,fallback='Student')=>{
     const profile=studentNames.get(id(studentId));
-    const name=String(profile?.name||profile?.username||fallback||'Student').trim();
+    const name=String(profile?.english_name||'').trim()||String(profile?.name||profile?.username||fallback||'Student').trim();
     if(!profile)return name;
     const cls=String(profile.class||profile.class_name||'').trim().toLocaleLowerCase();
     if((duplicateNameCounts.get(cls+'|'+name.toLocaleLowerCase())||0)<2)return name;
@@ -906,7 +906,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
       const isSingle=groupByKey.get(thisGroup.key)?.items.length===1;
       const detailTrigger=isSingle
        ?'<button type="button" class="ua-overview-open-details" data-ua-detail="'+i+'" aria-expanded="false" aria-controls="uaExpanded'+i+'">Open details</button>'
-       :'<button type="button" class="ua-homework-detail" data-ua-detail="'+i+'" aria-expanded="false"><span><b>'+esc(row.app)+'</b> · '+esc(row.label||'Homework')+'</span><small>'+esc((()=>{const student=students.get(id(row.student_id));return student?[(student.name||student.username||student.korean_name),student.class||''].filter(Boolean).join(' · '):(row.class||row.class_name||'Student name unavailable');})())+' · '+esc(authors.get(id(row.created_by))||'Unknown')+' · '+esc(dday(row.due_at))+'</small><strong>'+esc(status)+(visiblePct===null?'':' · '+visiblePct+'%')+' ▾</strong></button>';
+       :'<button type="button" class="ua-homework-detail" data-ua-detail="'+i+'" aria-expanded="false"><span><b>'+esc(row.app)+'</b> · '+esc(row.label||'Homework')+'</span><small>'+esc((()=>{const student=students.get(id(row.student_id));return student?[(String(student.english_name||'').trim()||student.name||student.username||student.korean_name),student.class||''].filter(Boolean).join(' · '):(row.class||row.class_name||'Student name unavailable');})())+' · '+esc(authors.get(id(row.created_by))||'Unknown')+' · '+esc(dday(row.due_at))+'</small><strong>'+esc(status)+(visiblePct===null?'':' · '+visiblePct+'%')+' ▾</strong></button>';
       return prefix+'<article class="ua-homework-card'+(isSingle?' ua-single-assignment-detail':'')+'" data-ua-card="'+i+'">'+detailTrigger+
         '<div class="ua-homework-expanded ghc-overview-expanded" id="uaExpanded'+i+'" hidden><p class="ghc-overview-detail">'+esc(detail)+'</p>'+
         (grammarResult?.student_rows?overviewStudentProgress(grammarResult.student_rows,{kind:'grammar'}):'')+

@@ -16,7 +16,7 @@ async function roster(cls){
  const rows=await res.json().catch(()=>null);
  if(!res.ok||!Array.isArray(rows))throw Error('Could not load students ('+res.status+').');
  const byId=new Map();
- for(const row of rows){const id=String(row.id||row.user_id||row.student_id||'').trim();if(id)byId.set(id,{id,name:String(row.name||row.korean_name||row.username||'Student'),korean:String(row.korean_name||'')})}
+ for(const row of rows){const id=String(row.id||row.user_id||row.student_id||'').trim();if(id)byId.set(id,{id,name:String(row.english_name||'').trim()||String(row.name||row.korean_name||row.username||'Student'),registered:String(row.registered_name||row.name||''),korean:String(row.korean_name||''),username:String(row.username||'')})}
  return [...byId.values()].sort((a,b)=>a.name.localeCompare(b.name));
 }
 function mount(form,classSelect,{onChange=()=>{}}={}){
@@ -39,7 +39,7 @@ function mount(form,classSelect,{onChange=()=>{}}={}){
    else if(state==='loading')list.textContent='Loading class roster…';
    else if(state==='error')list.textContent=err;
    else if(state==='ready'){
-    const term=search.value.trim().toLowerCase(),visible=rows.filter(r=>(r.name+' '+r.korean).toLowerCase().includes(term));
+    const term=search.value.trim().toLowerCase(),visible=rows.filter(r=>(r.name+' '+r.registered+' '+r.korean+' '+r.username).toLowerCase().includes(term));
     for(const row of visible){
      const label=document.createElement('label'),input=document.createElement('input'),name=document.createElement('span');
      input.type='checkbox';input.value=row.id;input.checked=selected.has(row.id);name.textContent=row.name+(row.korean&&row.korean!==row.name?' · '+row.korean:'');
@@ -75,5 +75,5 @@ function mount(form,classSelect,{onChange=()=>{}}={}){
 function read(form){const picker=pickers.get(form);if(!picker)throw Error('Recipient selector is unavailable. Reload before assigning.');return picker.read()}
 function same(a,b){const normalize=v=>Array.isArray(v)?[...new Set(v.map(String))].sort().join('|'):'';return normalize(a)===normalize(b)}
 const css=document.createElement('style');css.textContent='.willena-hw-recipient{min-width:0;margin:10px 0;padding:12px;border:1px solid #d8e7e8;border-radius:12px;background:#fff;grid-column:1/-1}.willena-hw-recipient legend{font-size:13px;font-weight:800;color:#395c64;padding:0 5px}.whr-scope,.whr-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.whr-scope label,.whr-list label{display:flex!important;align-items:center;gap:8px;cursor:pointer;padding:8px;border:1px solid #e0eaeb;border-radius:8px;background:#f7fafb;font-size:13px}.whr-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:6px;max-height:220px;overflow:auto;margin:8px 0}.whr-tools{margin-top:8px}.whr-tools input{flex:1;min-width:120px}.willena-hw-recipient input[type=radio],.willena-hw-recipient input[type=checkbox]{accent-color:#218e86;width:17px;height:17px;flex:none}.whr-summary{margin:8px 0 0;font-size:12px;color:#55767c;font-weight:650}.whr-target[hidden]{display:none!important}';document.head.append(css);
-window.WillenaHomeworkRecipients=Object.freeze({mount,read,same,snapshot:form=>pickers.get(form)?.snapshot()||{mode:'class',count:0,valid:false}});
+window.WillenaHomeworkRecipients=Object.freeze({mount,read,same,roster,snapshot:form=>pickers.get(form)?.snapshot()||{mode:'class',count:0,valid:false}});
 })();
