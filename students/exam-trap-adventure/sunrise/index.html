@@ -384,7 +384,7 @@ function worker(e){
 }
 function jokeBubble(e){
  if(!Array.isArray(e.joke)||!e.joke.length||e.x<camX-40||e.x>camX+VW+40||e.y<camY||e.y>camY+VH+100)return;
- const lines=e.joke,x=e.x-camX,y=e.y-camY-128;
+ const lines=e.joke,x=e.x-camX,y=e.y-camY-(e.speaker==='yerin'?108:128);
  const w=Math.min(220,Math.max(116,...lines.map(s=>s.length*13+18))),h=lines.length*19+14;
  const left=clamp(x-w*.5,5,Math.max(5,VW-w-5)),top=clamp(y-h-7,5,Math.max(5,VH-h-5));
  g.save();g.fillStyle='#fff0d6';g.strokeStyle='#51404b';g.lineWidth=1.5;
@@ -403,7 +403,7 @@ function idlePose(n){const a=loc(n),b=loc(n+1);return {...a,dir:Math.sign(b.x-a.
 function stepPose(n,t,wrong){
  const a=loc(n),b=loc(n+1),k=route[n].kind,d=Math.sign(b.x-a.x)||1;
  const p={...a,dir:d,act:'run',phase:t,enemies:[actorWorker(n)],scene:n,sceneT:t,wrong,groundY:a.y,bag:n>=2};
- if(n===10){const e=waitingWorker(a);if(!wrong&&t>=.53)e.joke=['학교 잘 다녀와!'];p.enemies=[e]}
+ if(n===10){const e=waitingWorker(a);if(!wrong){if(t>=.14&&t<.64)e.joke=null;else if(t>=.64)e.joke=['학교 잘 다녀와!']}p.enemies=[e]}
  if(wrong){let u=Math.sin(Math.PI*t);p.x=a.x-d*12*u;p.y=a.y-(n===0?38:0)-12*u;p.act=n===0?'sleep':'hit';p.pajamas=n===0;return p}
  // Path points are [time fraction, x, world y, shared sprite action, optional rotation].
  function path(pts){let j=0;while(j<pts.length-2&&t>=pts[j+1][0])j++;const A=pts[j],B=pts[j+1],u=clamp((t-A[0])/(B[0]-A[0]),0,1);p.x=mix(A[1],B[1],u);p.y=mix(A[2],B[2],u);p.act=A[3];p.phase=u;p.rot=mix(A[4]||0,B[4]??A[4]??0,u);if(A[3]==='run'||A[3]==='idle')p.rot=0;p.dir=Math.sign(B[1]-A[1])||d;return p}
@@ -451,7 +451,7 @@ function stepPose(n,t,wrong){
  // Eliminate stationary lead-in/out portions when standing directly at the stair.
  const usable=pts.filter((q,i)=>!i||q[0]!==pts[i-1][0]||q[1]!==pts[i-1][1]);const lengths=usable.slice(1).map((q,i)=>Math.hypot(q[0]-usable[i][0],q[1]-usable[i][1]));let travel=t*lengths.reduce((s,v)=>s+v,0),j=0;while(j<lengths.length-1&&travel>lengths[j]){travel-=lengths[j++]}const u=clamp(travel/lengths[j],0,1),A=usable[j],B=usable[j+1];p.x=mix(A[0],B[0],u);p.y=mix(A[1],B[1],u);p.groundY=p.y;p.dir=Math.sign(B[0]-A[0])||1;p.phase=u;
  if(A[1]!==B[1]){p.act=k==='rail'?'rail':'jump';p.y-=(k==='rail'?16:52)*Math.sin(Math.PI*u)}else p.act='run';return p}
- case 'mopdodge':{p.x=mix(a.x,b.x,smooth(t));p.act=t<.12?'idle':'run';p.phase=t;return p}
+ case 'mopdodge':{p.x=mix(a.x,b.x,smooth(t));p.act=t<.12?'idle':'run';p.phase=t;if(t>=.14&&t<.64)p.speech={x:p.x,y:p.y,speaker:'yerin',joke:['안녕히 계세요!']};return p}
  case 'carpark':{
  // One continuous airborne forward rotation over the entire car, rather than running on its roof.
  if(t<.08){p.x=mix(a.x,630,t/.08);return p}
@@ -566,7 +566,7 @@ if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-ca
 if(p.lift)$('floor').textContent=p.liftFloor+'F ↓';
 drawBuilding(p);dynamicProps(p);
 if(ready&&!p.hide){if(p.act!=='sleep'&&p.act!=='wakeUp'){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,(p.groundY??p.y)-camY+1,20,3,0,0,Math.PI*2);g.fill()}player(p)}
-for(const e of p.enemies||[])worker(e);foreground();for(const e of p.enemies||[]){try{jokeBubble(e)}catch(err){console.warn('Optional maintenance dialogue could not render',err);g.restore()}}
+for(const e of p.enemies||[])worker(e);foreground();for(const e of [...(p.enemies||[]),...(p.speech?[p.speech]:[])]){try{jokeBubble(e)}catch(err){console.warn('Optional dialogue could not render',err);g.restore()}}
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);if(p.fade||mode==='finish'){g.save();g.globalAlpha=mode==='finish'?1:p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}
 if(now>callUntil)$('call').hidden=true;if(mode==='play')$('timer').textContent=timerText(now-started);
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
@@ -575,7 +575,7 @@ function makeQuestions(){return shuffle(originalQuestions).map(([prompt,correct]
 function hud(){const f=loc(stage).f;$('floor').textContent=['B1','1F','2F','15F'][f];$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('progress').style.width=stage/15*100+'%';const zones=[['HOME',0,5],['LIFT',5,7],['STAIRS',7,10],['PARKING',10,14],['GATE',14,15]];$('route').replaceChildren();for(const [label,from,to] of zones){const s=document.createElement('span');s.textContent=label;s.className=stage>=to?'done':stage>=from?'active':'';$('route').append(s)}}
 function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('timer').textContent=timerText(elapsed);$('result').textContent=timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';sfx('end');$('call').hidden=true;return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 현재형 be동사';$('question').textContent=q.prompt;$('answers').replaceChildren();for(const v of q.options){const b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=''}
-function actionDuration(n,wrong){return wrong?850:({morning:4000,baggrab:1300,sofa:1000,breakfast:2700,doorroll:950,lift:7600,liftout:1450,cartjump:2050,stairs:1950,rail:1700,mopdodge:2000,carpark:1850,shutter:1500,ramp:1450,gate:3900}[route[n]?.kind]||1200)}
+function actionDuration(n,wrong){return wrong?850:({morning:4000,baggrab:1300,sofa:1000,breakfast:2700,doorroll:950,lift:7600,liftout:1450,cartjump:2050,stairs:1950,rail:1700,mopdodge:2600,carpark:1850,shutter:1500,ramp:1450,gate:3900}[route[n]?.kind]||1200)}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();for(const b of $('answers').children)b.disabled=true;const n=stage,q=questions[n],ok=v===q.correct;btn.classList.add(ok?'right':'wrong');sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
