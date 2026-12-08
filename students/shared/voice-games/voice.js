@@ -1,8 +1,8 @@
 import {isPlaybackEcho} from './playback-echo.js?v=1';
 // Browser-only speech recognition and pluggable prerecorded dialogue.
-export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=null,onState,manifest={},audioBase='',recognitionLanguage='en-US',speechLanguage='en-GB',speakerPitches={narrator:.88},speechRate=.90,bargeIn=null,utteranceDelay=0}) {
+export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=null,onState,manifest={},audioBase='',recognitionLanguage='en-US',speechLanguage='en-GB',speakerPitches={narrator:.88},speechRate=.90,bargeIn=null,utteranceDelay=0,protectRecordedAudio=false}) {
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
- let enabled=false,rec=null,starting=false,active=false,speaking=false,busy=false,retry=0,timer=0,watch=0,serial=0,player=null,finishSpeech=null,detecting=false,error='',narration='',echoUntil=0;
+ let enabled=false,rec=null,starting=false,active=false,speaking=false,busy=false,retry=0,timer=0,watch=0,serial=0,player=null,finishSpeech=null,detecting=false,error='',narration='',echoUntil=0,recordedPlaying=false;
  let fragments=[],phraseTimer=0,phraseInterim='',lastActivity=0;
  function clearPhrase(){clearTimeout(phraseTimer);phraseTimer=0;fragments=[];phraseInterim='';lastActivity=0;}
  // Some recognizers label successive cumulative hypotheses as final, even at new result indices.
@@ -75,11 +75,11 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
  }
  function state(){onState({enabled,active,starting,speaking,busy,detecting,error,supported:!!SR});}
  function pause(){clearPhrase();clearTimeout(timer);clearTimeout(watch);const r=rec;rec=null;active=false;starting=false;detecting=false;if(r)try{r.abort();}catch{}onInterim?.('');state();}
- function canListen(){return !busy&&!speaking||speaking&&!!bargeIn?.canInterrupt?.();}
+ function canListen(){return !busy&&!speaking||speaking&&!(protectRecordedAudio&&recordedPlaying)&&!!bargeIn?.canInterrupt?.();}
  function resume(ms=350){clearTimeout(timer);if(enabled&&!rec&&canListen()&&!document.hidden)timer=setTimeout(start,ms);}
  function stop(){enabled=false;pause();}
  function start(){if(!SR||!enabled||rec||!canListen()||document.hidden)return;let r;try{r=new SR();}catch{stop();return;}rec=r;starting=true;state();r.lang=recognitionLanguage;r.continuous=true;r.interimResults=typeof onInterim==='function';r.maxAlternatives=5;
- r.onstart=()=>{if(rec!==r)return;clearTimeout(watch);active=true;starting=false;detecting=false;error='';state();};
+ r.onstart=()=>{if(rec!==r)return;clearTimeout(watch);active=true;starting=false;detecting=!!(utteranceDelay&&fragments.length);error='';if(protectRecordedAudio)onDiagnostic('mic-connected');state();};
  r.onspeechstart=()=>{if(rec===r){detecting=true;if(utteranceDelay&&fragments.length)schedulePhrase(Math.max(utteranceDelay,1800));state();}};r.onspeechend=()=>{if(rec===r){detecting=!!(utteranceDelay&&fragments.length);if(utteranceDelay&&fragments.length)schedulePhrase(utteranceDelay);state();}};
  const processed=new Set();
  r.onresult=e=>{
@@ -101,12 +101,60 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
  };
  r.onnomatch=()=>{if(rec===r)onDiagnostic('no-match');};
  r.onerror=e=>{if(rec!==r)return;onDiagnostic('recognition-error',{error:e.error});if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){error='Check microphone permission in your browser.';stop();return;}if(!['no-speech','aborted'].includes(e.error)&&++retry>=4){error='Voice connection lost. Tap to reconnect.';stop();}};
- r.onend=()=>{if(rec!==r)return;clearTimeout(watch);rec=null;active=starting=false;detecting=!!(utteranceDelay&&fragments.length);if(!detecting)onInterim?.('');else if(!phraseTimer)schedulePhrase();state();resume(retry?900:350);};
+ r.onend=()=>{if(rec!==r)return;clearTimeout(watch);if(protectRecordedAudio)onDiagnostic('mic-disconnected',{retry});rec=null;active=starting=false;detecting=!!(utteranceDelay&&fragments.length);if(!detecting)onInterim?.('');else if(!phraseTimer)schedulePhrase();state();resume(retry?900:protectRecordedAudio?100:350);};
  try{r.start();watch=setTimeout(()=>{if(rec!==r||!starting)return;pause();if(++retry>=4){error='Could not connect. Tap to retry.';stop();}else resume(900);},7000);}catch{pause();if(++retry>=4){error='Could not connect. Tap to retry.';stop();}else resume(900);}
  }
- function cancel(){if(speaking)echoUntil=Date.now()+1000;serial++;if(player){player.pause();player=null;}try{synth?.cancel();}catch{}const f=finishSpeech;finishSpeech=null;if(f)f();speaking=false;state();}
+ function cancel(){if(speaking)echoUntil=Date.now()+1000;serial++;recordedPlaying=false;if(player){player.pause();player=null;}try{synth?.cancel();}catch{}const f=finishSpeech;finishSpeech=null;if(f)f();speaking=false;state();}
  function interrupt(){if(!speaking)return false;cancel();resume();return true;}
- function say(text,speaker='narrator'){cancel();const id=serial;narration=text;speaking=true;pause();state();if(bargeIn)resume(120);return new Promise(resolve=>{let timeout,ended=false,fallback=false;const done=()=>{if(ended)return;ended=true;clearTimeout(timeout);if(id===serial){speaking=false;echoUntil=Date.now()+1000;finishSpeech=null;if(player){player.pause();player=null;}state();resume();}resolve();};finishSpeech=done;timeout=setTimeout(()=>{try{synth?.cancel();}catch{}done();},Math.max(7000,text.length*130+2000));const filename=manifest[speaker+'|'+text];if(filename){player=new Audio(audioBase+filename);player.onended=done;player.onerror=tts;player.play().catch(tts);}else tts();function tts(){if(id!==serial||ended||fallback)return;fallback=true;if(player){player.pause();player=null;}if(!synth){done();return;}try{const u=new SpeechSynthesisUtterance(text);u.lang=speechLanguage;u.rate=speechRate;u.pitch=speakerPitches[speaker]||1;const v=synth.getVoices().find(v=>v.lang===speechLanguage);if(v)u.voice=v;u.onend=done;u.onerror=done;synth.speak(u);}catch{done();}}});}
+ function say(text,speaker='narrator'){
+  cancel();const id=serial,filename=manifest[speaker+'|'+text];narration=text;speaking=true;recordedPlaying=!!filename;pause();state();if(bargeIn)resume(120);
+  return new Promise(resolve=>{
+   let timeout,ended=false,fallback=false,started=false,stalled=false,clip=null;
+   const current=()=>id===serial&&!ended;
+   const diagnostic=(type,data={})=>{if(protectRecordedAudio)onDiagnostic(type,{speaker,...data})};
+   const done=reason=>{
+    if(ended)return;ended=true;clearTimeout(timeout);
+    if(id===serial){
+     diagnostic('audio-finished',{reason,recorded:!!clip,playedSeconds:clip?.currentTime??null,duration:clip&&Number.isFinite(clip.duration)?clip.duration:null});
+     speaking=false;recordedPlaying=false;echoUntil=Date.now()+1000;finishSpeech=null;
+     if(player){player.pause();player=null;}state();resume();
+    }
+    resolve();
+   };
+   finishSpeech=()=>done('cancelled');
+   // For a prerecorded clip, the browser's ended event is authoritative. A
+   // generous watchdog is renewed by actual playback progress, not text length.
+   const guard=(ms,callback)=>{clearTimeout(timeout);timeout=setTimeout(()=>{if(current())callback()},ms)};
+   const audioGuard=()=>guard(20000,()=>{diagnostic('audio-timeout',{playedSeconds:clip?.currentTime??0,started});tts()});
+   const ttsGuard=()=>guard(Math.max(12000,text.length*230+5000),()=>{try{synth?.cancel();}catch{}done('tts-timeout')});
+   if(filename){
+    try{
+     clip=new Audio(audioBase+filename);player=clip;
+     clip.onended=()=>done('ended');clip.onerror=()=>{if(current()){diagnostic('audio-error',{code:clip.error?.code??null});tts()}};
+     if(protectRecordedAudio){
+      clip.onplaying=()=>{if(!current()||fallback)return;if(!started)diagnostic('audio-playing',{duration:Number.isFinite(clip.duration)?clip.duration:null});else if(stalled)diagnostic('audio-resumed');started=true;stalled=false;audioGuard()};
+      clip.ontimeupdate=()=>{if(current()&&!fallback)audioGuard()};
+      clip.onwaiting=()=>{if(current()&&!fallback&&!stalled){stalled=true;diagnostic('audio-buffering',{playedSeconds:clip.currentTime??0})}};
+      audioGuard();
+     }else guard(Math.max(7000,text.length*130+2000),()=>done('legacy-timeout'));
+     Promise.resolve(clip.play()).catch(()=>{if(current()){diagnostic('audio-play-rejected');tts()}});
+    }catch{tts()}
+   }else tts();
+   function tts(){
+    if(!current()||fallback)return;fallback=true;
+    if(player){player.pause();player=null;}
+    // Maintain exclusive playback through a recorded-line fallback as well.
+    if(!synth){done('no-tts');return;}
+    diagnostic('audio-tts-fallback',{missingRecording:!filename});
+    if(protectRecordedAudio)ttsGuard();else guard(Math.max(7000,text.length*130+2000),()=>{try{synth?.cancel();}catch{}done('legacy-timeout')});
+    try{
+     const u=new SpeechSynthesisUtterance(text);u.lang=speechLanguage;u.rate=speechRate;u.pitch=speakerPitches[speaker]||1;
+     const v=synth.getVoices().find(v=>v.lang===speechLanguage);if(v)u.voice=v;
+     u.onend=()=>done('tts-ended');u.onerror=()=>done('tts-error');synth.speak(u);
+    }catch{done('tts-error')}
+   }
+  });
+ }
  function listen(){
  if(!SR)return;
  if(enabled){if(canListen()&&!rec){clearTimeout(timer);start();}state();return;}
