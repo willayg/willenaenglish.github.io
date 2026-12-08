@@ -10,7 +10,7 @@ const available=()=>programs.filter(p=>p.is_open&&p.start_date>=new Intl.DateTim
 function draw(){by('add').hidden=access<2;by('add').disabled=!loaded||available().length===0;const title=year+'년 '+(season==='winter'?'겨울방학':'여름방학')+' 특강';by('title').textContent=title;root.querySelectorAll('[data-special-season]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.specialSeason===season)));
  const counts=new Map(programs.map(p=>[p.id,0]));for(const r of records)counts.set(r.program_id,(counts.get(r.program_id)||0)+1);
  const groups=[['all','전체',records.length],...programs.map(p=>[p.id,p.title,counts.get(p.id)||0])];
- if(selected!=='all'&&!programs.some(p=>p.id===selected))selected='all';
+ if(loaded&&selected!=='all'&&!programs.some(p=>p.id===selected))selected='all';
  by('courses').replaceChildren(...groups.map(([id,label,count])=>{const b=el('button',undefined,'control');b.type='button';b.setAttribute('aria-pressed',String(id===selected));b.append(el('span',label),el('strong',count+'명'));b.addEventListener('click',()=>{selected=id;draw()});return b;}));
  const q=by('search').value.trim().replace(/[\s-]/g,'').toLowerCase(), byProgram=new Map(programs.map(p=>[p.id,p.title]));
  const rows=records.filter(r=>(selected==='all'||r.program_id===selected)&&(!q||[r.student_name,r.student_english_name,r.current_class,r.grade,r.guardian_phone].some(v=>String(v||'').replace(/[\s-]/g,'').toLowerCase().includes(q))));
