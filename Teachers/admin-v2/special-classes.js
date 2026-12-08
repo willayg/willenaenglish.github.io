@@ -12,9 +12,9 @@ function draw(){const title=year+'년 '+(season==='winter'?'겨울방학':'여�
  if(selected!=='all'&&!programs.some(p=>p.id===selected))selected='all';
  by('courses').replaceChildren(...groups.map(([id,label,count])=>{const b=el('button',undefined,'control');b.type='button';b.setAttribute('aria-pressed',String(id===selected));b.append(el('span',label),el('strong',count+'명'));b.addEventListener('click',()=>{selected=id;draw()});return b;}));
  const q=by('search').value.trim().replace(/[\s-]/g,'').toLowerCase(), byProgram=new Map(programs.map(p=>[p.id,p.title]));
- const rows=records.filter(r=>(selected==='all'||r.program_id===selected)&&(!q||[r.student_name,r.current_class,r.grade,r.guardian_phone].some(v=>String(v||'').replace(/[\s-]/g,'').toLowerCase().includes(q))));
+ const rows=records.filter(r=>(selected==='all'||r.program_id===selected)&&(!q||[r.student_name,r.student_english_name,r.current_class,r.grade,r.guardian_phone].some(v=>String(v||'').replace(/[\s-]/g,'').toLowerCase().includes(q))));
  by('summary').textContent=loaded?'총 신청 '+records.length+'건 · 현재 표시 '+rows.length+'건':'';
- by('body').replaceChildren(...rows.map(r=>{const tr=el('tr');for(const val of [r.student_name,r.current_class,r.grade,phone(r.guardian_phone),byProgram.get(r.program_id)||'—',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
+ by('body').replaceChildren(...rows.map(r=>{const tr=el('tr');for(const val of [[r.student_name,r.student_english_name].filter(Boolean).join(' / '),r.current_class,r.grade||'—',phone(r.guardian_phone),byProgram.get(r.program_id)||'—',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
  by('empty').hidden=!loaded||rows.length>0;by('empty').textContent=programs.length===0?'이 시즌에 등록된 특강이 없습니다.':q?'검색 결과가 없습니다.':'접수된 신청이 없습니다.';
 }
 async function refresh(){const ticket=++seq;loaded=false;programs=[];records=[];draw();by('message').textContent='특강 신청 내역을 불러오고 있습니다.';try{
