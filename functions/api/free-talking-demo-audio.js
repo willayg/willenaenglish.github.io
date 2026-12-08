@@ -1,3 +1,4 @@
+import {generateOpenAiMp3,OPENAI_AUDIO_MP3_MODEL} from '../_lib/openai-audio-mp3.js';
 // Isolated demo route
 // Free Talking Genius: authenticated question audio, cached in Willena's existing R2 audio store.
 // Question text comes from the published Content Database, never from browser-supplied text.
@@ -236,17 +237,17 @@ export async function onRequestPost({request,env,context}){
    else {
     const apiKey=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
     if(!apiKey)return json(503,{success:false,error:'Speech not configured'});
-    const response=await fetch('https://api.openai.com/v1/audio/speech',{
-     method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
-     body:JSON.stringify({model:ttsModel,voice:ttsVoice,input:corrected,response_format:'mp3',
-      instructions:'Read the corrected English sentence gently and naturally so a young learner can repeat it. Say only the English sentence.'}),
-     signal:AbortSignal.timeout(22000)
-    });
-    if(!response.ok)return json(502,{success:false,error:'Correction voice unavailable'});
-    bytes=await response.arrayBuffer();
+    try{
+      ({bytes}=await generateOpenAiMp3({apiKey,text:corrected,voice:ttsVoice,direction:'Speak gently and naturally so an English learner can repeat the sentence.'}));
+     }catch(error){
+      console.warn('[Free Talking audio] correction failed',error.message);
+      return json(502,{success:false,error:'Correction voice unavailable'});
+     }
    }
    if(bytes.byteLength<500||bytes.byteLength>1200000)throw Error('Invalid corrected speech audio');
    const audio=base64(bytes);
+   // The shared worker authorizes published prompts, not personal corrections.
+   if(!isLili)return json(200,{success:true,audio,content_type:'audio/mpeg',voice:chosen,stored:false,source:'openai_audio'});
    await saveR2(key,audio,'mp3',request,attempt.question_id,ttsModel,ttsVoice,'correction');
    return json(200,{success:true,audio,content_type:'audio/mpeg',voice:chosen,stored:true,source:'correction_r2'});
   }
@@ -294,11 +295,12 @@ export async function onRequestPost({request,env,context}){
   if(url)return json(200,{success:true,...(warmOnly?{}:url),stored:true,cache_status:'hit',source:url.source,model:ttsModel,content_type:'audio/wav',voice:ttsVoice,ai_generated:true});
   // Once Marin's compatible MP3 fallback exists, reuse it immediately.
   // Do not repeatedly attempt a failed Realtime generation on every reload.
-  const fallbackVoice='marin',fallbackModel='gpt-4o-mini-tts';
-  const fallbackKey=await cacheKey(t,fallbackModel,fallbackVoice,'fallback');
+  // The legacy identifier is the shared worker's existing cache protocol, not the generator.
+  const fallbackVoice='marin',cacheModel='gpt-4o-mini-tts';
+  const fallbackKey=await cacheKey(t,cacheModel,fallbackVoice,'fallback');
   const existingFallback=await cachedAudio(fallbackKey,'mp3',request);
   if(existingFallback)return json(200,{success:true,...(warmOnly?{}:existingFallback),
-   cache_status:'hit',source:'r2_fallback',model:fallbackModel,voice:fallbackVoice,
+   cache_status:'hit',source:'r2_fallback',model:cacheModel,voice:fallbackVoice,
    content_type:'audio/mpeg',stored:true,ai_generated:true});
   const apiKey=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
   if(!apiKey)return json(503,{success:false,error:'AI voice is not configured'});
@@ -314,24 +316,16 @@ export async function onRequestPost({request,env,context}){
    if(String(realtimeError?.message||realtimeError)==='R2_WRITE_FAILED')throw realtimeError;
    console.warn('[Free Talking audio] realtime generation failed; trying speech fallback',String(realtimeError?.message||realtimeError).slice(0,160));
   }
-  // Temporary Marin-voice compatibility fallback. Uses the existing OpenAI TTS endpoint
-  // until Realtime generation is fully verified; never touches other apps.
-  // No existing fallback; generate a new one only after Realtime fails.
-  const response=await fetch('https://api.openai.com/v1/audio/speech',{
-   method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},
-   body:JSON.stringify({model:fallbackModel,voice:fallbackVoice,input:t,response_format:'mp3',
-    instructions:'Ask this question naturally, with friendly American English intonation. Speak at a comfortable, unhurried pace without exaggerating syllables. Say only the question.'}),
-   signal:AbortSignal.timeout(22000)
-  });
-  if(!response.ok){
-   console.warn('[Free Talking audio] fallback TTS failed',response.status);
+  // Keep the MP3 backup if Realtime cannot generate the WAV.
+  let fallbackAudio;
+  try{
+   ({base64:fallbackAudio}=await generateOpenAiMp3({apiKey,text:t,voice:fallbackVoice,direction:'Ask naturally in friendly American English at an unhurried pace.'}));
+  }catch(error){
+   console.warn('[Free Talking audio] backup speech failed',error.message);
    return json(502,{success:false,error:'Both Realtime and backup question voices are unavailable'});
   }
-  const mp3=await response.arrayBuffer();
-  if(mp3.byteLength<500||mp3.byteLength>1200000)throw Error('Invalid backup MP3');
-  const fallbackAudio=base64(mp3);
-  const fallbackSaved=await saveR2(fallbackKey,fallbackAudio,'mp3',request,id,fallbackModel,fallbackVoice,'fallback');
-  return json(200,{success:true,...(warmOnly?{}:{audio:fallbackAudio}),cache_status:fallbackSaved.stored?'generated_saved':'generated_unsaved',content_type:'audio/mpeg',source:'openai_tts_fallback',model:fallbackModel,
+  const fallbackSaved=await saveR2(fallbackKey,fallbackAudio,'mp3',request,id,cacheModel,fallbackVoice,'fallback');
+  return json(200,{success:true,...(warmOnly?{}:{audio:fallbackAudio}),cache_status:fallbackSaved.stored?'generated_saved':'generated_unsaved',content_type:'audio/mpeg',source:'openai_tts_fallback',model:OPENAI_AUDIO_MP3_MODEL,
     stored:fallbackSaved.stored,r2_status:fallbackSaved.path||'not_saved',voice:fallbackVoice,ai_generated:true});
  }catch(e){const reason=String(e?.message||e);console.warn('[Free Talking audio] failure',reason);
   if(/^(SHARED_AUDIO_|SHARED_R2_|R2_|STUDENT_AUTH_|INVALID_|AUDIO_KEY_)/.test(reason))

@@ -1,3 +1,4 @@
+import {generateOpenAiMp3} from '../_lib/openai-audio-mp3.js';
 import {CHARACTER_REGISTRY} from '../../shared/free-talking-character-catalog.js';
 import {celebrationFor,celebrationAudioKey} from '../../shared/character-celebration-config.js';
 // Demo-only authenticated ElevenLabs v3 Conversational TTS proxy.
@@ -58,14 +59,16 @@ export async function onRequestPost({request,env,context}){
   if(character==='willi'){
    const openaiKey=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
    if(!openaiKey)return reply(503,'OpenAI speech is not configured');
-   const speech=await fetch('https://api.openai.com/v1/audio/speech',{
-    method:'POST',headers:{Authorization:'Bearer '+openaiKey,'Content-Type':'application/json'},
-    body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'marin',input:sentence,response_format:'mp3',speed:1.04}),
-    signal:AbortSignal.timeout(25000)
-   });
-   if(!speech.ok||!speech.body)return reply(502,'AI Willi speech unavailable ('+speech.status+')');
-   if(cacheKey&&r2){const bytes=await speech.arrayBuffer();scheduleCache(bytes);return new Response(bytes,{status:200,headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store','X-Willena-TTS-Route':'openai-marin','X-Willena-Audio-Cache':'r2-miss','X-Content-Type-Options':'nosniff'}})}
-   return new Response(speech.body,{status:200,headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store','X-Willena-TTS-Route':'openai-marin','X-Content-Type-Options':'nosniff'}});
+   let bytes;
+    try{
+     ({bytes}=await generateOpenAiMp3({apiKey:openaiKey,text:sentence,voice:'marin',timeoutMs:25000,direction:'Speak in a friendly, clear conversational voice.'}));
+    }catch(error){
+     console.warn('[Free Talking Willo] TTS failed',error.message);
+     return reply(502,'Willo speech unavailable');
+    }
+    if(cacheKey&&r2)scheduleCache(bytes);
+    return new Response(bytes,{status:200,headers:{'Content-Type':'audio/mpeg','Cache-Control':'no-store',
+     'X-Willena-TTS-Route':'openai-marin',...(cacheKey&&r2?{'X-Willena-Audio-Cache':'r2-miss'}:{}),'X-Content-Type-Options':'nosniff'}});
   }
   const definition=CHARACTER_REGISTRY.find(c=>c.id===character&&c.status==='published');
   // The speech endpoint is independently callable, so it must enforce the

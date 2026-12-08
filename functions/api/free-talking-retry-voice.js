@@ -1,3 +1,4 @@
+import {generateOpenAiMp3} from '../_lib/openai-audio-mp3.js';
 // Free Talking: fixed Korean encouragement in the currently selected character voice.
 // Strict R2-first: generate only on cache miss, verify put/get before serving audio.
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co';
@@ -28,6 +29,7 @@ async function storage(request,body){
  return data;
 }
 async function keyFor(voice){
+ // The worker validates the fixed phrase against this existing cache protocol.
  const model=voice==='marin'?'gpt-4o-mini-tts':'eleven_v3';
  const voiceId=voice==='marin'?'marin':voice==='pigfish'?PIGFISH_ID:voice==='willy'?WILLY_ID:voice==='prince'?PRINCE_ID:LILI_ID;
  const source=['free_talking_retry_v1',model,voiceId,TEXT].join('|');
@@ -63,13 +65,8 @@ async function synthesize(voice,env){
  }
  const key=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
  if(!key)throw Error('OpenAI voice key missing');
- const response=await fetch('https://api.openai.com/v1/audio/speech',{
-  method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-  body:JSON.stringify({model:'gpt-4o-mini-tts',voice:'marin',input:TEXT,response_format:'mp3',
-   instructions:'Say this short English encouragement warmly and naturally to a young English learner. Speak clearly, in English only, without adding anything.'}),
-  signal:AbortSignal.timeout(25000)});
- if(!response.ok)throw Error('OpenAI TTS '+response.status);
- return b64(await response.arrayBuffer());
+ const {base64}=await generateOpenAiMp3({apiKey:key,text:TEXT,voice:'marin',timeoutMs:25000,direction:'Use a warm, clear tone.'});
+  return base64;
 }
 export async function onRequestPost({request,env}){
  try{

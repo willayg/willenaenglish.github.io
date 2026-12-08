@@ -1,8 +1,10 @@
+import {generateOpenAiMp3,OPENAI_AUDIO_MP3_MODEL} from '../_lib/openai-audio-mp3.js';
 export async function onRequestOptions() {
   return new Response(null, {
     status: 204,
     headers: {
       'Access-Control-Allow-Origin': '*',
+      'X-Willena-Speech-Model': OPENAI_AUDIO_MP3_MODEL,
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     },
@@ -79,36 +81,20 @@ export async function onRequestPost(context) {
     });
   }
 
-  const resp = await fetch('https://api.openai.com/v1/audio/speech', {
-    method: 'POST',
-    headers: {
-      Authorization: 'Bearer ' + key,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini-tts',
-      voice: 'shimmer',
-      input,
-      instructions: String(body.instructions || 'Pronounce this English vocabulary word once, clearly and naturally. Neutral American English. Do not add any other words or sounds.'),
-      response_format: 'mp3',
-    }),
-  });
-
-  if (!resp.ok) {
-    return new Response(JSON.stringify({
-      error: 'OpenAI TTS failed',
-      status: resp.status,
-      detail: (await resp.text()).slice(0, 500),
-    }), {
-      status: 502,
-      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' },
+  let audio;
+  try {
+    ({bytes:audio}=await generateOpenAiMp3({apiKey:key,text:input,voice:'shimmer',
+      direction:String(body.instructions||'Speak clearly and naturally in neutral American English.')}));
+  } catch(error) {
+    return new Response(JSON.stringify({error:'OpenAI TTS failed',detail:error.message}), {
+      status:502,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'}
     });
   }
-
-  return new Response(resp.body, {
+  return new Response(audio, {
     status: 200,
     headers: {
       'Content-Type': 'audio/mpeg',
+      'X-Willena-Speech-Model': OPENAI_AUDIO_MP3_MODEL,
       'Cache-Control': 'no-store',
       'Access-Control-Allow-Origin': '*',
     },
