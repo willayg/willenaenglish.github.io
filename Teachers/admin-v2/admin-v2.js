@@ -65,7 +65,7 @@ function activateView(view){
   if(view!=='enquiries')import('./admin-v2-enquiries.js?v=20261204-global2').then(m=>m.closeEnquiriesDrawer()).catch(()=>{});
 
   if(view==='special-classes'){
-    import('./special-classes.js?v=2').then(m=>m.openSpecialClasses()).catch(e=>{const target=$('#special-message');if(target)target.textContent='특강 관리 화면을 불러오지 못했습니다. 다시 열어 주세요.'});
+    import('./special-classes.js?v=3').then(m=>m.openSpecialClasses()).catch(e=>{const target=$('#special-message');if(target)target.textContent='특강 관리 화면을 불러오지 못했습니다. 다시 열어 주세요.'});
   }
   if(view==='admissions'){
     import('./admissions.js?v=20261204-global2').then(m=>m.openAdmissions()).catch(()=>{ $('#admission-message').textContent='입학 관리 화면을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' });
