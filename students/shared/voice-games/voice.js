@@ -130,7 +130,7 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
    if(filename){
     try{
      clip=new Audio(audioBase+filename);player=clip;
-     clip.onended=()=>done('ended');clip.onerror=()=>{if(current()){diagnostic('audio-error',{code:clip.error?.code??null});tts()}};
+     clip.onended=()=>{if(current()&&!fallback)done('ended')};clip.onerror=()=>{if(current()){diagnostic('audio-error',{code:clip.error?.code??null});tts()}};
      if(protectRecordedAudio){
       clip.onplaying=()=>{if(!current()||fallback)return;if(!started)diagnostic('audio-playing',{duration:Number.isFinite(clip.duration)?clip.duration:null});else if(stalled)diagnostic('audio-resumed');started=true;stalled=false;audioGuard()};
       clip.ontimeupdate=()=>{if(current()&&!fallback)audioGuard()};
