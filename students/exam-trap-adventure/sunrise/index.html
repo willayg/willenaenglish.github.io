@@ -149,7 +149,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <section class="panel" id="menu"><div class="small">CHAPTER 1A · 6:10 AM</div><h1>Yerin's morning.</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></div><div class="skymsg"><strong>06:10 AM — GOOD MORNING!</strong><br>Fifteen questions. One chaotic morning.</div><p class="intro">Yerin wakes at sunrise. Get ready, grab her bag and gimbap, then make it through the apartment complex. Answer 15 present-tense be-verb questions. Three mistakes send you back to the beginning.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Morning routine</button><button data-n="1">Bag grab</button><button data-n="2">Living room</button><button data-n="3">Gimbap stunt</button><button data-n="4">Front door</button><button data-n="5">Elevator</button><button data-n="9">Stairs</button><button data-n="10">Maintenance guy</button><button data-n="14">Gate</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../apartment/" style="color:#f5d2ad">Previous apartment</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
 <section class="panel" id="finish" hidden><div class="small">HOME ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p>Made it out! Now get to school.</p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">Play School Escape →</a></section></main>
-<script src="../yerin/atlas.js?v=6"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/maintenance.js?v=2"></script><script src="../yerin/backpack.js?v=2"></script><script>
+<script src="../yerin/atlas.js?v=6"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/backpack.js?v=2"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap sunrise:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120);}};
 window.addEventListener('error',e=>report(e.message||'Script error'));
@@ -393,8 +393,8 @@ const rr=7;g.beginPath();g.moveTo(left+rr,top);g.lineTo(left+w-rr,top);g.quadrat
  const tail=clamp(x,left+12,left+w-12);P(g,[[tail-5,top+h-1],[tail+6,top+h-1],[tail,top+h+9]],'#fff0d6');
  g.textAlign='center';g.textBaseline='middle';g.font='bold 12px system-ui,sans-serif';g.fillStyle='#55414b';lines.forEach((s,i)=>g.fillText(s,left+w/2,top+14+i*19,w-12));g.restore()
 }
-function waitingWorker(a){const tick=Math.floor(clock/8),j=dadJokes[tick%dadJokes.length],p=clock%8;return {x:a.x+120,y:a.y,dir:-1,act:p<2.9?'talk':p<3.5?'idle':p<5.3?'laugh':'idle',joke:p<2.9?[j[0]]:p<6.4?j:null,focus:true}}
-function residentWorker(n){const a=loc(10);return {x:a.x+120,y:a.y,dir:n>10?1:-1,act:'sweep',focus:false}}
+function waitingWorker(a){const tick=Math.floor(clock/8),j=dadJokes[tick%dadJokes.length],p=clock%8;return {x:a.x+120,y:a.y,dir:-1,act:'sweepTalk',joke:p<3.5?[j[0]]:j,focus:true}}
+function residentWorker(n){return {...waitingWorker(loc(10)),dir:-1,focus:false}}
 function actorWorker(n){return n===10?waitingWorker(loc(10)):residentWorker(n)}
 
 function loc(n){const q=checkpoints[clamp(n,0,15)];return {x:q.x,y:Y(q.f),f:q.f}}
@@ -403,7 +403,7 @@ function idlePose(n){const a=loc(n),b=loc(n+1);return {...a,dir:Math.sign(b.x-a.
 function stepPose(n,t,wrong){
  const a=loc(n),b=loc(n+1),k=route[n].kind,d=Math.sign(b.x-a.x)||1;
  const p={...a,dir:d,act:'run',phase:t,enemies:[actorWorker(n)],scene:n,sceneT:t,wrong,groundY:a.y,bag:n>=2};
- if(n===10){const e=waitingWorker(a);if(wrong){e.act='talk';e.joke=['잠깐! 하나 더!']}else{e.dir=t>.53?1:-1;e.act=t<.32?'talk':t<.53?'surprised':'wave';e.phase=t<.53?undefined:clamp((t-.53)/.47,0,.999);e.joke=t<.53?['예린아, 잠깐!']:['학교 잘 다녀와!']}p.enemies=[e]}
+ if(n===10){const e=waitingWorker(a);if(!wrong&&t>=.53)e.joke=['학교 잘 다녀와!'];p.enemies=[e]}
  if(wrong){let u=Math.sin(Math.PI*t);p.x=a.x-d*12*u;p.y=a.y-(n===0?38:0)-12*u;p.act=n===0?'sleep':'hit';p.pajamas=n===0;return p}
  // Path points are [time fraction, x, world y, shared sprite action, optional rotation].
  function path(pts){let j=0;while(j<pts.length-2&&t>=pts[j+1][0])j++;const A=pts[j],B=pts[j+1],u=clamp((t-A[0])/(B[0]-A[0]),0,1);p.x=mix(A[1],B[1],u);p.y=mix(A[2],B[2],u);p.act=A[3];p.phase=u;p.rot=mix(A[4]||0,B[4]??A[4]??0,u);if(A[3]==='run'||A[3]==='idle')p.rot=0;p.dir=Math.sign(B[1]-A[1])||d;return p}
