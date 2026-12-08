@@ -1,19 +1,67 @@
 import {isPlaybackEcho} from './playback-echo.js?v=1';
 // Browser-only speech recognition and pluggable prerecorded dialogue.
-export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=null,onState,manifest={},audioBase='',recognitionLanguage='en-US',speechLanguage='en-GB',speakerPitches={narrator:.88},speechRate=.90,bargeIn=null}) {
+export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=null,onState,manifest={},audioBase='',recognitionLanguage='en-US',speechLanguage='en-GB',speakerPitches={narrator:.88},speechRate=.90,bargeIn=null,utteranceDelay=0}) {
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,synth=window.speechSynthesis;
  let enabled=false,rec=null,starting=false,active=false,speaking=false,busy=false,retry=0,timer=0,watch=0,serial=0,player=null,finishSpeech=null,detecting=false,error='',narration='',echoUntil=0;
+ let fragments=[],phraseTimer=0,phraseInterim='',lastActivity=0;
+ function clearPhrase(){clearTimeout(phraseTimer);phraseTimer=0;fragments=[];phraseInterim='';lastActivity=0;}
+ function phraseText(){return fragments.map(f=>f[0]?.text||'').join(' ').trim();}
+ function finishPhrase(){
+  clearTimeout(phraseTimer);phraseTimer=0;
+  if(!enabled||!canListen()||document.hidden){clearPhrase();return;}
+  if(!fragments.length){detecting=false;onInterim?.('');state();return;}
+  // Preserve the top alternative for each segment; allow a few complete alternate readings.
+  const parts=fragments,primary=phraseText(),during=speaking,alternatives=[{text:primary,confidence:null}];
+  for(let i=0;i<parts.length&&alternatives.length<5;i++)for(let j=1;j<parts[i].length&&alternatives.length<5;j++){
+   const text=parts.map((p,k)=>(k===i?p[j]:p[0]).text).join(' ').trim();
+   if(!alternatives.some(a=>a.text===text))alternatives.push({text,confidence:null});
+  }
+  clearPhrase();detecting=false;
+  const decision=during?(bargeIn?.canInterrupt?.()?bargeIn.interpret(alternatives):{method:'ignored',reason:'narration locked'}):interpret(alternatives);
+  const id=onDiagnostic('recognition',{alternatives,chosen:decision.text||null,method:decision.method,correction:decision.from?{from:decision.from,to:decision.to}:null,reason:decision.reason||null,action:decision.decision?.rule?.id||decision.decision?.cmd||null,segments:parts.length,buffered:true});
+  onInterim?.('');state();retry=0;
+  if(!decision.decision)return;
+  const chosen={...decision,id,raw:primary,interrupted:during};
+  if(during){if(!bargeIn?.onInterrupt?.(chosen))return;pause();interrupt();return;}
+  pause();Promise.resolve(onText(chosen.text,chosen)).catch(e=>onDiagnostic('execution-error',{message:String(e?.message||e)})).finally(()=>resume());
+ }
+ function schedulePhrase(delay=utteranceDelay){
+  clearTimeout(phraseTimer);phraseTimer=0;if(!fragments.length)return;
+  phraseTimer=setTimeout(finishPhrase,delay);
+ }
+ function bufferedResult(e,processed){
+  let interim=[],received=false,finalSeen=false;
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const z=e.results[i];if(z.isFinal===false){interim.push(String(z[0]?.transcript||''));continue;}
+   if(processed.has(i))continue;processed.add(i);finalSeen=true;
+   const alternatives=Array.from(z).map(a=>({text:String(a.transcript||'').trim(),confidence:Number.isFinite(a.confidence)?a.confidence:null})).filter(a=>a.text);
+   if(!alternatives.length)continue;
+   const during=speaking,echoWindow=during||Date.now()<echoUntil;
+   const filtered=echoWindow&&bargeIn?alternatives.filter(a=>{const courtesy=/^(?:thanks(?: a lot)?|thank you(?: very much)?|thankyou|yes|no|okay|ok)[.!?\s]*$/i.test(a.text);return (!during&&courtesy)||!isPlaybackEcho(a.text,narration);}):alternatives;
+   if(!filtered.length){onDiagnostic('recognition-fragment',{alternatives,reason:'playback echo'});continue;}
+   if(during&&!bargeIn?.canInterrupt?.())continue;
+   fragments.push(filtered);received=true;
+   onDiagnostic('recognition-fragment',{alternatives:filtered});
+  }
+  const nextInterim=interim.join(' ').trim(),changed=nextInterim!==phraseInterim;
+  phraseInterim=nextInterim;
+  if(received||(changed&&nextInterim)){lastActivity=Date.now();schedulePhrase(nextInterim?Math.max(utteranceDelay,1800):utteranceDelay);}
+  else if(finalSeen&&fragments.length&&!phraseTimer)schedulePhrase();
+  detecting=!!(fragments.length||nextInterim);state();
+  if(!speaking)onInterim?.([phraseText(),nextInterim].filter(Boolean).join(' '));
+  retry=0;
+ }
  function state(){onState({enabled,active,starting,speaking,busy,detecting,error,supported:!!SR});}
- function pause(){clearTimeout(timer);clearTimeout(watch);const r=rec;rec=null;active=false;starting=false;detecting=false;if(r)try{r.abort();}catch{}onInterim?.('');state();}
+ function pause(){clearPhrase();clearTimeout(timer);clearTimeout(watch);const r=rec;rec=null;active=false;starting=false;detecting=false;if(r)try{r.abort();}catch{}onInterim?.('');state();}
  function canListen(){return !busy&&!speaking||speaking&&!!bargeIn?.canInterrupt?.();}
  function resume(ms=350){clearTimeout(timer);if(enabled&&!rec&&canListen()&&!document.hidden)timer=setTimeout(start,ms);}
  function stop(){enabled=false;pause();}
  function start(){if(!SR||!enabled||rec||!canListen()||document.hidden)return;let r;try{r=new SR();}catch{stop();return;}rec=r;starting=true;state();r.lang=recognitionLanguage;r.continuous=true;r.interimResults=typeof onInterim==='function';r.maxAlternatives=5;
  r.onstart=()=>{if(rec!==r)return;clearTimeout(watch);active=true;starting=false;detecting=false;error='';state();};
- r.onspeechstart=()=>{if(rec===r){detecting=true;state();}};r.onspeechend=()=>{if(rec===r){detecting=false;state();}};
+ r.onspeechstart=()=>{if(rec===r){detecting=true;if(utteranceDelay&&fragments.length)schedulePhrase(Math.max(utteranceDelay,1800));state();}};r.onspeechend=()=>{if(rec===r){detecting=!!(utteranceDelay&&fragments.length);if(utteranceDelay&&fragments.length)schedulePhrase(utteranceDelay);state();}};
  const processed=new Set();
  r.onresult=e=>{
-  if(rec!==r)return;let chosen=null,hasFinal=false,interim=[];
+  if(rec!==r)return;if(utteranceDelay>0){bufferedResult(e,processed);return;}let chosen=null,hasFinal=false,interim=[];
   for(let i=e.resultIndex;i<e.results.length;i++){
    const z=e.results[i];if(z.isFinal===false){interim.push(String(z[0]?.transcript||''));continue;}if(processed.has(i))continue;processed.add(i);hasFinal=true;
    const alternatives=Array.from(z).map(a=>({text:String(a.transcript||''),confidence:Number.isFinite(a.confidence)?a.confidence:null}));
@@ -31,7 +79,7 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
  };
  r.onnomatch=()=>{if(rec===r)onDiagnostic('no-match');};
  r.onerror=e=>{if(rec!==r)return;onDiagnostic('recognition-error',{error:e.error});if(['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(e.error)){error='Check microphone permission in your browser.';stop();return;}if(!['no-speech','aborted'].includes(e.error)&&++retry>=4){error='Voice connection lost. Tap to reconnect.';stop();}};
- r.onend=()=>{if(rec!==r)return;clearTimeout(watch);rec=null;active=starting=detecting=false;onInterim?.('');state();resume(retry?900:350);};
+ r.onend=()=>{if(rec!==r)return;clearTimeout(watch);rec=null;active=starting=false;detecting=!!(utteranceDelay&&fragments.length);if(!detecting)onInterim?.('');else if(!phraseTimer)schedulePhrase();state();resume(retry?900:350);};
  try{r.start();watch=setTimeout(()=>{if(rec!==r||!starting)return;pause();if(++retry>=4){error='Could not connect. Tap to retry.';stop();}else resume(900);},7000);}catch{pause();if(++retry>=4){error='Could not connect. Tap to retry.';stop();}else resume(900);}
  }
  function cancel(){if(speaking)echoUntil=Date.now()+1000;serial++;if(player){player.pause();player=null;}try{synth?.cancel();}catch{}const f=finishSpeech;finishSpeech=null;if(f)f();speaking=false;state();}
