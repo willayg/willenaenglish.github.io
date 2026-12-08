@@ -15,7 +15,7 @@ function draw(){by('add').hidden=access<2;by('add').disabled=!loaded||available(
  const q=by('search').value.trim().replace(/[\s-]/g,'').toLowerCase(), byProgram=new Map(programs.map(p=>[p.id,p.title]));
  const rows=records.filter(r=>(selected==='all'||r.program_id===selected)&&(!q||[r.student_name,r.student_english_name,r.current_class,r.grade,r.guardian_phone].some(v=>String(v||'').replace(/[\s-]/g,'').toLowerCase().includes(q))));
  by('summary').textContent=loaded?'총 신청 '+records.length+'건 · 현재 표시 '+rows.length+'건':'';
- by('body').replaceChildren(...rows.map(r=>{const tr=el('tr'),name=[r.student_name,r.student_english_name].filter(Boolean).join(' / '),cell=el('td');if(access>=2){const b=el('button',name,'special-student-link');b.type='button';b.addEventListener('click',()=>openEdit(r));cell.append(b)}else cell.textContent=name;tr.append(cell);for(const val of [r.current_class,r.grade||'—',phone(r.guardian_phone),byProgram.get(r.program_id)||'—',r.registration_source==='manual'?'직접 등록':'온라인',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
+ by('body').replaceChildren(...rows.map(r=>{const tr=el('tr'),name=[r.student_name,r.student_english_name].filter(Boolean).join(' / '),cell=el('td');if(access>=2){const b=el('button',name,'special-student-link');b.type='button';b.addEventListener('click',()=>openEdit(r));cell.append(b)}else cell.textContent=name;tr.append(cell);for(const val of [r.current_class,r.grade||'—',phone(r.guardian_phone),byProgram.get(r.program_id)||'—',r.registration_source==='manual'?'전화신청':'온라인신청',fmt.format(new Date(r.created_at))])tr.append(el('td',val));return tr;}));
  by('empty').hidden=!loaded||rows.length>0;by('empty').textContent=programs.length===0?'이 시즌에 등록된 특강이 없습니다.':q?'검색 결과가 없습니다.':'접수된 신청이 없습니다.';
 }
 async function refresh(){const ticket=++seq;loaded=false;programs=[];records=[];draw();by('message').textContent='특강 신청 내역을 불러오고 있습니다.';try{
@@ -31,7 +31,7 @@ async function refresh(){const ticket=++seq;loaded=false;programs=[];records=[];
 function openManual(){
  if(access<2||!loaded||!available().length)return;
  const dialog=by('manual-dialog'),form=by('manual-form'),select=by('manual-program'),choices=available();
- form.reset();by('manual-message').textContent='';
+ form.reset();form.elements.registration_source.value='manual';by('manual-message').textContent='';
  select.replaceChildren(...choices.map(p=>{const o=el('option',p.title);o.value=p.id;return o}));
  if(choices.some(p=>p.id===selected))select.value=selected;
  manualContext={year,season,programs:new Set(choices.map(p=>p.id))};
@@ -49,7 +49,7 @@ function bindManual(){
   e.preventDefault();if(manualBusy||access<2||!manualContext)return;
   const data=Object.fromEntries(new FormData(form));const ctx=manualContext;
   data.name=data.name.trim();data.english_name=data.english_name.trim();data.current_class=data.current_class.trim();data.phone=data.phone.replace(/[\s()-]/g,'');data.consent=form.elements.consent.checked;
-  if(!ctx.programs.has(data.program)||!/[가-힣]/.test(data.name)||!/[A-Za-z]/.test(data.english_name)||!data.current_class||!/^0\d{8,10}$/.test(data.phone)||!data.consent){message.textContent='학생 이름, 현재 반, 보호자 연락처 및 동의를 확인해 주세요.';return}
+  if(!['manual','online'].includes(data.registration_source)||!ctx.programs.has(data.program)||!/[가-힣]/.test(data.name)||!/[A-Za-z]/.test(data.english_name)||!data.current_class||!/^0\d{8,10}$/.test(data.phone)||!data.consent){message.textContent='학생 이름, 현재 반, 보호자 연락처 및 동의를 확인해 주세요.';return}
   manualBusy=true;submit.disabled=true;by('manual-close').disabled=true;by('manual-cancel').disabled=true;submit.textContent='등록 중…';message.textContent='';
   try{
    const url='/api/special-classes?'+new URLSearchParams({year:String(ctx.year),season:ctx.season});
@@ -76,7 +76,7 @@ function openEdit(row){
  const choices=programs.filter(p=>p.id===row.program_id||available().some(a=>a.id===p.id));
  select.replaceChildren(...choices.map(p=>{const o=el('option',p.title);o.value=p.id;return o}));
  select.value=row.program_id;form.elements.name.value=row.student_name||'';form.elements.english_name.value=row.student_english_name||'';form.elements.english_name.required=Boolean(row.student_english_name);
- form.elements.current_class.value=row.current_class||'';form.elements.phone.value=phone(row.guardian_phone);
+ form.elements.registration_source.value=row.registration_source==='manual'?'manual':'online';form.elements.current_class.value=row.current_class||'';form.elements.phone.value=phone(row.guardian_phone);
  editContext={id:row.id,year,season,program:row.program_id,programs:new Set(choices.map(p=>p.id))};
  by('edit-season').textContent=year+'년 '+(season==='winter'?'겨울방학':'여름방학');
  dialog.showModal();
@@ -94,7 +94,7 @@ function bindEdit(){
   const ctx=editContext;let data={id:ctx.id};
   if(action==='edit'){
    const fields=Object.fromEntries(new FormData(form));fields.name=fields.name.trim();fields.english_name=fields.english_name.trim();fields.current_class=fields.current_class.trim();fields.phone=fields.phone.replace(/[\s()-]/g,'');
-   if(!ctx.programs.has(fields.program)||!/[가-힣]/.test(fields.name)||(fields.english_name&&!/[A-Za-z]/.test(fields.english_name))||(form.elements.english_name.required&&!fields.english_name)||!fields.current_class||!/^0\d{8,10}$/.test(fields.phone)){message.textContent='학생 이름, 현재 반, 보호자 연락처를 확인해 주세요.';return;}
+   if(!['manual','online'].includes(fields.registration_source)||!ctx.programs.has(fields.program)||!/[가-힣]/.test(fields.name)||(fields.english_name&&!/[A-Za-z]/.test(fields.english_name))||(form.elements.english_name.required&&!fields.english_name)||!fields.current_class||!/^0\d{8,10}$/.test(fields.phone)){message.textContent='학생 이름, 현재 반, 보호자 연락처를 확인해 주세요.';return;}
    data={...data,...fields};
   }
   editBusy=true;const controls=[...form.querySelectorAll('button,input,select')];const prior=controls.map(b=>b.disabled);controls.forEach(b=>b.disabled=true);message.textContent=action==='edit'?'저장 중…':'삭제 중…';
