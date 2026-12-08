@@ -65,6 +65,20 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 @media(orientation:landscape) and (max-height:420px){#sound{padding:4px 8px}}
 
 #menu .character{max-width:320px;margin:auto}#menu .character canvas{width:100px;height:100px}#menu .intro{color:#ebd6bd;line-height:1.5;margin:12px 0}.prototype{font-size:12px;color:#cfb7a5}#call:not([data-error="true"]){display:block!important;pointer-events:none}#call[hidden]{display:none!important}.skymsg{background:#243e61;border:1px solid #7198c5;border-radius:7px;padding:12px;margin:10px 0;color:#d9edff}.skymsg strong{color:#96c8ff}.route span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#timer{font-variant-numeric:tabular-nums}#floor{white-space:nowrap}#previews{display:flex;flex-wrap:wrap;gap:6px}#previews button{font-size:12px;padding:7px}.small{letter-spacing:.06em}
+
+/* Unfolded phones and tablets: reserve the entire width for the scene.
+   Narrow/short landscape phones retain the side-by-side layout. */
+@media (min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2){
+ #app[data-view="play"],#app[data-view="finish"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #app[data-view="play"] #quiz,#app[data-view="finish"] #finish{grid-column:1;grid-row:3;display:block;padding:8px 12px;overflow:visible}
+ #app[data-view="play"] #playfield,#app[data-view="finish"] #playfield{grid-column:1;grid-row:2}
+ #app[data-view="play"] #quiz .answers{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #app[data-view="play"] #quiz h2{font-size:clamp(17px,2.8vw,24px);margin:4px 0 7px}
+ #app[data-view="play"] #quiz .answers button{min-height:42px;padding:7px 4px;font-size:clamp(17px,2.8vw,22px)}
+ #app[data-view="play"] #quiz #feedback{margin:3px 0 0}
+ #app[data-view="play"] #quiz #feedback:empty{display:none}
+ #app[data-view="play"] #quiz #hint{margin:3px 0 0}
+}
 </style></head><body><main id="app" data-view="menu"><header><div><div class="small">SEOUL · YERIN ROUTE · 06:10 AM</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="sound" type="button" aria-label="Mute sound effects" aria-pressed="true">♪</button><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Apartment escape platform game"></canvas><div class="hud" id="gameHud"><div><span>YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong></div><div class="right"><strong id="floor">15F</strong><span id="score">00 / 15</span><span id="timer">00:00</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <section class="panel" id="menu"><div class="small">CHAPTER 1A · 6:10 AM</div><h1>Yerin's morning.</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></div><div class="skymsg"><strong>06:10 AM — GOOD MORNING!</strong><br>Fifteen questions. One chaotic morning.</div><p class="intro">Yerin wakes at sunrise. Get ready, grab her bag and gimbap, then make it through the apartment complex. Answer 15 present-tense be-verb questions. Three mistakes send you back to the beginning.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Morning routine</button><button data-n="1">Bag grab</button><button data-n="2">Living room</button><button data-n="3">Gimbap stunt</button><button data-n="4">Front door</button><button data-n="5">Elevator</button><button data-n="9">Stairs</button><button data-n="10">Maintenance guy</button><button data-n="14">Gate</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../apartment/" style="color:#f5d2ad">Previous apartment</a></p></section>
@@ -79,7 +93,7 @@ const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),WIDT
 let VW=800,VH=450,viewState='menu',cameraHeight=450,viewRatio=800/450,viewKey='',cameraSnap=true;
 if(!g){report('Canvas is unavailable');return}g.setTransform(ENV_SCALE,0,0,ENV_SCALE,0,0);g.imageSmoothingEnabled=false;
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),physicalY=f=>-RH*f,Y=f=>physicalY(f>=3?f+12:f);
-const originalQuestions=[["I ___ ready for school.","am"],["My bag ___ heavy.","is"],["The windows ___ open.","are"],["I ___ thirteen years old.","am"],["The elevator ___ slow.","is"],["We ___ not late.","are"],["I ___ not afraid.","am"],["The door ___ not locked.","is"],["My shoes ___ not dirty.","are"],["I ___ not tired.","am"],["___ she your neighbour?","Is"],["___ you ready?","Are"],["___ I on the right floor?","Am"],["___ the lift broken?","Is"],["___ the doors open?","Are"]],route=[["morning","SHOWER & GET DRESSED",3,445],["baggrab","GRAB THE SCHOOLBAG",3,550],["sofa","VAULT THE LIVING ROOM",3,790],["breakfast","GIMBAP ON THE FLY",3,1140],["doorroll","OUT THE DOOR!",3,1510],["lift","PRESS BUTTON · 15F → 2F",2,1510],["liftout","SLIP THROUGH THE LIFT DOORS",2,1100],["cartjump","JUMP THE MAINTENANCE CART",2,620],["stairs","JUMP THE HALF-LANDING",1,345],["rail","BANISTER SURF",0,345],["mopdodge","DODGE THE MAINTENANCE WORKER",0,610],["carpark","VAULT THE PARKED CAR",0,900],["shutter","LAST-SECOND SHUTTER SLIDE",0,1180],["ramp","PARKING RAMP SPRINT",1,1510],["gate","VAULT THE GATE",1,1740]].map(([kind,title,f,x])=>({kind,title,f,x}));
+const originalQuestions=[["I ___ ready for school.","am"],["My bag ___ heavy.","is"],["The windows ___ open.","are"],["I ___ thirteen years old.","am"],["The elevator ___ slow.","is"],["We ___ not late.","are"],["I ___ not afraid.","am"],["The door ___ not locked.","is"],["My shoes ___ not dirty.","are"],["I ___ not tired.","am"],["___ she your neighbour?","Is"],["___ you ready?","Are"],["___ I on the right floor?","Am"],["___ the lift broken?","Is"],["___ the doors open?","Are"]],route=[["morning","SHOWER & GET DRESSED",3,470],["baggrab","GRAB THE SCHOOLBAG",3,584],["sofa","VAULT THE LIVING ROOM",3,790],["breakfast","GIMBAP ON THE FLY",3,1140],["doorroll","OUT THE DOOR!",3,1510],["lift","PRESS BUTTON · 15F → 2F",2,1510],["liftout","SLIP THROUGH THE LIFT DOORS",2,1100],["cartjump","JUMP THE MAINTENANCE CART",2,620],["stairs","JUMP THE HALF-LANDING",1,345],["rail","BANISTER SURF",0,345],["mopdodge","DODGE THE MAINTENANCE WORKER",0,610],["carpark","VAULT THE PARKED CAR",0,900],["shutter","LAST-SECOND SHUTTER SLIDE",0,1180],["ramp","PARKING RAMP SPRINT",1,1510],["gate","VAULT THE GATE",1,1740]].map(([kind,title,f,x])=>({kind,title,f,x}));
 const checkpoints=[{f:3,x:200},...route.map(({f,x})=>({f,x}))];
 const art={girl:[],pajamas:[],girlActions:[]},seq={pajamas:{idle:[4],run:[0,1,2,3],sleep:[15],wakeUp:[15,7,5,4],jump:[4,5,6,7,4],hit:[4,5,7,4]},girlActions:{eat:[0,1,2,3,4,5,6,7],eatAir:[8,9,10,11,12,13,14,15],pressButton:[16,17,18,19,20,21,22,23]},girl:{idle:[4],run:[0,1,2,3],jump:[5,6,7,7,6,8],rail:[5,9,9,9,8],slide:[5,10,10,8],vault:[5,6,14,8],flip:[5,6,7,8],sleep:[10],grab:[5,10,4],eat:[14],hit:[4,7,10,8]}};
 const feet=new WeakMap();let selected='girl',stage=0,lives=3,errors=0,restarts=0,total=0,mode='menu',ready=false,busy=false,clock=0,last=0,camX=0,camY=-1000,motion=null,particles=[],runDistance=0,previousPose=null,callUntil=0,questions=[],started=0,elapsed=0,previewStage=null;
@@ -169,7 +183,7 @@ if(f===4){
  R(b,0,y-7,1400,7,'#c7ae96');for(let x=0;x<1400;x+=95)R(b,x,y-7,1,7,'#a58b7a');
  textLabel(b,'예린 방',38,32);bed(m,145,y);R(b,103,y-61,31,61,'#b49b83');R(b,99,y-64,40,5,'#e0c4ac');R(b,104,y-78,28,14,'#493b49');T(b,'6:10',108,y-68,'#ffcbac',8);shelf(b,270,y,53,110);R(b,330,25,10,y-25,'#ad9287');R(b,335,25,2,y-25,'#ecd0b6');R(b,350,y-143,96,143,'#92796f');R(b,357,y-137,82,137,grad(b,357,0,439,0,[[0,'#a38a7c'],[.45,'#c1a38d'],[1,'#a38b80']]));R(b,361,y-131,74,2,'#dbc1a9');R(b,426,y-70,5,15,'#63535b');sign(b,'욕실',370,y-160,55);table(m,470,y,67,47);R(b,484,y-80,35,27,'#726d72');R(b,489,y-76,25,19,'#abc2d1');
  
- R(b,550,22,8,y-22,'#b8a59b');textLabel(b,'거실',574,32);sofa(m,580,y);plant(b,800,y);R(b,856,63,112,66,'#474a55');R(b,862,69,100,54,'#345b82');T(b,'06:10',885,95,'#ffcaad',20);T(b,'GOOD MORNING',870,113,'#e1efff',9);
+ R(b,550,22,8,y-22,'#b8a59b');textLabel(b,'거실',574,32);sofa(m,625,y);plant(b,800,y);R(b,856,63,112,66,'#474a55');R(b,862,69,100,54,'#345b82');T(b,'06:10',885,95,'#ffcaad',20);T(b,'GOOD MORNING',870,113,'#e1efff',9);
  textLabel(b,'주방',942,32);cabinets(b,917,y,162);R(b,1092,y-144,58,144,'#c1c5c7');R(b,1094,y-77,55,2,'#92999f');R(b,1137,y-122,4,24,'#7c868c');P(m,[[830,y-63],[947,y-63],[969,y-51],[852,y-51]],'#f0e0ca');R(m,852,y-51,117,51,'#bba08b');P(m,[[830,y-63],[852,y-51],[852,y],[830,y-10]],'#8f786e');R(m,852,y-51,117,5,'#d8c4b2');for(let i=0;i<3;i++){R(m,857+i*36,y-42,31,37,'#c8ad96');R(m,881+i*36,y-28,3,9,'#816b64')}R(m,854,y-4,114,4,'#8d7369');R(b,1170,20,9,y-20,'#ad9e96');
  textLabel(b,'현관',1189,32);R(b,1235,y-151,94,151,'#b2a59b');R(b,1240,y-146,84,146,'#494b52');R(b,1189,y-83,41,83,'#d0c5b9');R(b,1192,y-44,36,1,'#92877e');textLabel(b,'15F',1390,35);elevator(b,1447,y);sign(b,'엘리베이터',1445,48,107);
  for(const x of [90,420,680,1010,1390])lamp(b,x,22,70);slab(m,0,y,WIDTH);for(let x=0;x<WIDTH;x+=85)L(m,x,y+1,x+22,y+21,'#7f66634a',1);for(const x of [330,550,1170]){R(a,x,22,7,y-22,'#9a8179');R(a,x+1,22,2,y-22,'#d9bda8')}R(a,0,y+20,WIDTH,3,'#534650');
@@ -309,7 +323,7 @@ function stepPose(n,t,wrong){
  case 'baggrab':{
  path([[0,a.x,y,'run'],[.34,508,y,'grab'],[.63,525,y,'grab'],[1,b.x,y,'run']]);p.bag=t>.53;return p}
  case 'sofa':{
- let u=clamp((t-.13)/.72,0,1);p.x=mix(a.x,b.x,t);p.y=y-83*Math.sin(Math.PI*u);p.act=t<.13||t>.85?'run':'vault';p.phase=u;return p}
+ let u=clamp((t-.07)/.83,0,1);p.x=mix(a.x,b.x,t);p.y=y-88*Math.sin(Math.PI*u);p.act=t<.07||t>.90?'run':'vault';p.phase=u;return p}
  case 'breakfast':{
  // One continuous vault: takeoff, tabletop hand plant, snag a slice, bite in the air, land.
  if(t<.20)return path([[0,a.x,y,'run'],[.20,833,y,'run'],[1,b.x,y,'run']]);
@@ -402,7 +416,8 @@ function encounterFrame(p){
 function fitCamera(isCinematic,stair,dt,encounter=null){
  const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
  const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
- const portrait=typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
+ const tablet=typeof window.matchMedia==='function'&&window.matchMedia("(min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2)").matches;
+ const portrait=tablet?ratio<1.12:typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
  // Pull back in portrait so the player can see approaching enemies and the next landing.
  const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
  const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
