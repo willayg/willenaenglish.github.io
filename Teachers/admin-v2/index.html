@@ -23,6 +23,34 @@
 <link rel="stylesheet" href="./admissions.css?v=1">
 <style>
 [data-view="special-classes"][hidden]{display:none!important}.special-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.special-controls label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700}.special-course-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:14px 0}.special-course-tabs button{display:flex;gap:6px;align-items:center;justify-content:space-between;text-align:left;white-space:normal;padding:10px;border-radius:9px;min-height:48px}.special-course-tabs button strong{white-space:nowrap;color:#68745e}.special-course-tabs button[aria-pressed="true"],#view-special-classes [data-special-season][aria-pressed="true"]{background:#eee6dc;border-color:#aa7772;color:#824442}.special-course-tabs button[aria-pressed="true"] strong{color:#824442}#view-special-classes .adm-table-wrap{overflow:auto}#view-special-classes th,#view-special-classes td{white-space:nowrap}#view-special-classes .adm-empty[hidden]{display:none}@media(max-width:700px){.special-course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-tabs{overflow-x:auto}.mobile-tabs .mobile-tab{min-width:54px;flex-shrink:0}.special-controls input{width:100%}}
+
+/* Keep the special-class header, filters and panel inside the admin workspace. */
+#view-special-classes{--adm-teal:#087b87;--adm-border:#b5e4e9;--adm-muted:#516873;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#view-special-classes .page-head{min-width:0;max-width:100%;flex-wrap:wrap;align-items:center}
+#view-special-classes .page-head>div{min-width:0;max-width:100%}
+#view-special-classes h1,#view-special-classes h2{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+#view-special-classes .special-controls{max-width:100%;min-width:0;justify-content:flex-start}
+#view-special-classes .special-controls>*{min-width:0;max-width:100%}
+#view-special-classes .special-controls label{flex:0 0 auto}
+#view-special-classes #special-year{width:auto;min-width:100px}
+#view-special-classes #special-search{flex:1 1 220px;min-width:0;max-width:100%}
+#view-special-classes .adm-panel{width:100%;max-width:100%;min-width:0;margin:0;padding:clamp(16px,2.5vw,28px);box-sizing:border-box}
+#view-special-classes .adm-panel>header{min-width:0;max-width:100%;padding:0;margin:0 0 12px}
+#view-special-classes .special-course-tabs{min-width:0;max-width:100%;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr))}
+#view-special-classes .special-course-tabs button{min-width:0;width:100%;max-width:100%;flex:none}
+#view-special-classes .special-course-tabs button span{min-width:0;overflow-wrap:anywhere}
+#view-special-classes .adm-table-wrap{display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#view-special-classes .adm-table-wrap table{width:100%;min-width:680px}
+@media(max-width:700px){
+ #view-special-classes .page-head{flex-direction:row;align-items:center;gap:10px}
+ #view-special-classes .page-head>div{flex:1 1 160px}
+ #view-special-classes #special-refresh{flex:0 0 auto}
+ #view-special-classes .special-controls{gap:8px}
+ #view-special-classes #special-search{flex:1 1 100%;width:100%}
+ #view-special-classes .adm-panel{padding:14px}
+ #view-special-classes .special-course-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){#view-special-classes .special-course-tabs{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <div id="teacher-header"></div>
