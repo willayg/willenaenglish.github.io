@@ -61,7 +61,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
  #quiz{padding:6px}#quiz h2{margin:4px 0;font-size:17px}
  #quiz .answers button{min-height:35px;padding:5px}
 }
-</style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.8 · MOBILE</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
+</style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.9 · SMART CAMERA</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
 const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · REFRESH';}};
@@ -399,13 +399,31 @@ function setView(next){
  if(document.body)document.body.classList.toggle('game-active',next!=='menu');
  if(next==='menu')cameraSnap=true;
 }
-function fitCamera(isCinematic,stair,dt){
+// Compose encounters around the player and nearby actors, including pursuers behind.
+function encounterFrame(p){
+ const radius=430, reach=350, actors=[];
+ for(const e of p.enemies||[]){
+  const distance=Math.abs(e.x-p.x);
+  if((e.alpha==null?1:e.alpha)<.12||Math.abs(e.y-p.y)>165||distance>radius)continue;
+  const weight=1-smooth(clamp((distance-reach)/(radius-reach),0,1));
+  if(weight>.01)actors.push({x:mix(p.x,e.x,weight),distance});
+ }
+ if(p.comedy&&Math.abs(p.comedy.x-p.x)<radius)actors.push({x:p.comedy.x,distance:Math.abs(p.comedy.x-p.x)});
+ if(!actors.length)return null;
+ actors.sort((a,b)=>a.distance-b.distance);
+ const positions=[p.x,...actors.map(e=>e.x)];
+ const left=Math.min(...positions),right=Math.max(...positions);
+ return {left,right,center:(left+right)/2,span:right-left};
+}
+function fitCamera(isCinematic,stair,dt,encounter=null){
  const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
  const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
  const portrait=typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
  // Pull back in portrait so the player can see approaching enemies and the next landing.
  const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
- const targetHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
+ const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
+ const encounterHeight=encounter?Math.min(portrait?900:590,(encounter.span+145)/ratio):0;
+ const targetHeight=isCinematic?450:Math.max(baseHeight,encounterHeight);
  const key=(isCinematic?'movie':'game')+':'+w+':'+h;
  const resized=key!==viewKey;
  if(resized){viewKey=key;viewRatio=ratio;cameraHeight=isCinematic?450:cameraHeight;
@@ -414,8 +432,12 @@ function fitCamera(isCinematic,stair,dt){
   // Cap high-DPI backing pixels on tall phones, without changing aspect.
   const shrink=Math.min(1,1440/Math.max(dw,dh));cv.width=Math.max(1,Math.round(dw*shrink));cv.height=Math.max(1,Math.round(dh*shrink));
  }
- cameraHeight=isCinematic?450:cameraHeight+(targetHeight-cameraHeight)*Math.min(1,dt*7);
+ const oldW=VW,oldH=VH;
+ const zoomRate=targetHeight>cameraHeight?10:3.7;
+ cameraHeight=isCinematic?450:cameraHeight+(targetHeight-cameraHeight)*Math.min(1,dt*zoomRate);
  VH=isCinematic?450:cameraHeight;VW=isCinematic?800:VH*viewRatio;
+ // Keep the same screen anchor through changes of zoom and aspect.
+ if(!isCinematic&&!cameraSnap){camX-=(VW-oldW)*.5;camY-=(VH-oldH)*.76;}
  g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);g.imageSmoothingEnabled=false;
 }
 function loop(now){
@@ -427,22 +449,32 @@ function loop(now){
  const view=mode==='finish'?'finish':fly?'cinematic':mode==='play'?(motion&&!motion.wrong?'action':'play'):$('playfield').hidden?'menu':'preview';
  setView(view);
  if(view==='menu'){requestAnimationFrame(loop);return}
- fitCamera(!!(fly||hold),!!(motion&&route[n].stair),dt);
  $('gameHud').hidden=!!(fly||hold);
- if(fly||hold){cinematic(hold?1:(f-.34)/.66,hold);requestAnimationFrame(loop);return}
+ if(fly||hold){fitCamera(true,false,dt);cinematic(hold?1:(f-.34)/.66,hold);requestAnimationFrame(loop);return}
  let p=motion?stepPose(n,f,motion.wrong):idlePose(stage);
  if(!motion){p.enemies=enterEnemies(stage,Math.max(0,(now-entryStart)/1000));if(stage===14)p.heli={x:1600,y:Y(5)-143,light:true};if(stage===15){p.heli={x:1720,y:Y(5)-140};p.hide=mode==='finish'}}
+ const encounter=encounterFrame(p);
+ fitCamera(false,!!(motion&&route[n].stair),dt,encounter);
  // Distance-based gait and camera tracking; no phase jump from idle to the next checkpoint.
  let dx=previousPose? p.x-previousPose.x:0,dy=previousPose?p.y-previousPose.y:0;
  if(motion&&p.act==='run'&&previousPose&&previousPose.act==='run'&&Math.abs(dx)<160)runDistance+=Math.hypot(dx,dy)*.92;
  if(p.act==='slide'&&previousPose&&previousPose.act!=='slide')dust(p.x,p.y);
  if(p.act==='slide'&&motion&&Math.floor(clock*18)!==motion.slideTick){motion.slideTick=Math.floor(clock*18);particles.push({x:p.x-p.dir*20,y:p.y-2,vx:-p.dir*80,vy:-22,life:.20,color:'#efc7a2'})}
  previousPose=p;
- let lead=motion&&p.act==='run'?clamp(dx*2.5,-VW*.12,VW*.12):0;
- let targetX=clamp(p.x-VW*.49+lead,0,Math.max(0,WIDTH-VW)),targetY=Math.min(p.y-VH*.76,24-VH);
- if(p.comedy){targetX=clamp((p.x+p.comedy.x)/2-VW*.49,0,Math.max(0,WIDTH-VW))}
+ // Look into the direction of travel instead of locking the player to the exact centre.
+ const dir=p.dir||1, moving=motion&&['run','slide','jump','vault','rail'].includes(p.act);
+ const lead=moving?dir*Math.min(85,VW*.15):dir*Math.min(32,VW*.07);
+ let focus=p.x+lead;
+ if(encounter){
+  // Combat and chase override travel lead. Centre the whole encounter while keeping the player safe.
+  focus=encounter.center;
+  const lo=encounter.right-VW*.5+65,hi=encounter.left+VW*.5-65;
+  if(lo<=hi)focus=clamp(focus,lo,hi);
+ }
+ focus=clamp(focus,p.x-VW*.5+64,p.x+VW*.5-64);
+ let targetX=clamp(focus-VW*.5,0,Math.max(0,WIDTH-VW)),targetY=Math.min(p.y-VH*.76,24-VH);
  if(p.heli&&motion&&route[n].kind==='heli')targetX=clamp(p.x-VW*.52,0,Math.max(0,WIDTH-VW));
- if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*12);camY+=(targetY-camY)*Math.min(1,dt*9)}
+ if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*(encounter?10:7));camY+=(targetY-camY)*Math.min(1,dt*9)}
  camX=clamp(camX,0,Math.max(0,WIDTH-VW));camY=Math.min(camY,24-VH);
  drawBuilding();
  if(camY+VH>24)R(g,0,24-camY,VW,camY+VH-24,'#574954');
