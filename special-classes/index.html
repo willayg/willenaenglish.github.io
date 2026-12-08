@@ -22,7 +22,8 @@
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/special-class-registration';
 const $=id=>document.getElementById(id), status=$('status'), courseCode=new URLSearchParams(location.search).get('course');
 const formatDate=iso=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(iso+'T00:00:00+09:00'));
-const meta=p=>p.audience+' · 주 '+p.weekly_count+'회 / '+p.total_sessions+'차시 · '+formatDate(p.start_date)+' 개강';
+const schedule=p=>p.course_code==='toefl-junior'?'주3회 월,수,금 9:30~10:40':p.weekly_count===2?'주2회 화,목 11:00~11:50':'주3회 월,수,금 11:00~11:50';
+const meta=p=>p.audience+' · '+schedule(p)+' · '+p.total_sessions+'차시 · '+formatDate(p.start_date)+' 개강';
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
 async function request(action,options={}){const r=await fetch(endpoint+'?'+new URLSearchParams({action,year:'2027',season:'winter'}),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',...options});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw new Error(j.error||'잠시 후 다시 시도해 주세요.');return j;}
 function draw(programs){status.textContent='';if(!courseCode){$('catalog').hidden=false;if(!programs.length){status.textContent='등록된 특강이 없습니다.';return;}for(const p of programs){const row=el('article','','course'), left=el('div','');left.append(el('h3',p.title),el('div',meta(p),'meta'),el('p',p.description));const action=p.is_open?el('a','신청','action'):el('span','접수 종료','action');if(p.is_open){action.href='/special-classes/?course='+encodeURIComponent(p.course_code);action.setAttribute('aria-label',p.title+' 신청하기');}else action.setAttribute('aria-disabled','true');row.append(left,action);$('courses').append(row);}return;}
