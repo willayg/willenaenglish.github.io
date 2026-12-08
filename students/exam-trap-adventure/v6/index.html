@@ -63,6 +63,20 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 }
 #sound{font-size:19px;line-height:1;padding:7px 10px;min-width:34px}#sound[aria-pressed=false]{opacity:.55}#app[data-view="cinematic"] .world,#app[data-view="finish"] .world{background:#000;border-color:#29242f}
 @media(orientation:landscape) and (max-height:420px){#sound{padding:4px 8px}}
+
+/* Unfolded phones and tablets: reserve the entire width for the scene.
+   Narrow/short landscape phones retain the side-by-side layout. */
+@media (min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2){
+ #app[data-view="play"],#app[data-view="finish"]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto}
+ #app[data-view="play"] #quiz,#app[data-view="finish"] #finish{grid-column:1;grid-row:3;display:block;padding:8px 12px;overflow:visible}
+ #app[data-view="play"] #playfield,#app[data-view="finish"] #playfield{grid-column:1;grid-row:2}
+ #app[data-view="play"] #quiz .answers{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #app[data-view="play"] #quiz h2{font-size:clamp(17px,2.8vw,24px);margin:4px 0 7px}
+ #app[data-view="play"] #quiz .answers button{min-height:42px;padding:7px 4px;font-size:clamp(17px,2.8vw,22px)}
+ #app[data-view="play"] #quiz #feedback{margin:3px 0 0}
+ #app[data-view="play"] #quiz #feedback:empty{display:none}
+ #app[data-view="play"] #quiz #hint{margin:3px 0 0}
+}
 </style></head><body><main id="app" data-view="menu"><header><div><div class="small">윌레나중학교 / V6.11 · STUDENT PILOT</div><div class="brand">EXAM<em>TRAP</em></div></div><div class="headerActions"><button id="sound" type="button" aria-label="Mute sound effects" aria-pressed="true">♪</button><button id="full" hidden aria-label="Toggle fullscreen">⛶</button><button id="restart" hidden>Restart</button></div></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Checking student access…</p><p id="rewardOffer" hidden style="color:#f5cc9b;font-weight:bold;font-size:14px"></p><a href="/students/dashboard.html" style="display:inline-block;color:#d5c2b4;font-size:12px;margin:6px 0">← Student dashboard</a><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details id="devLab" hidden><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p id="rewardResult" style="color:#ffcf92;font-weight:800"></p><a href="/students/dashboard.html" style="color:#f5d2ad;display:block;padding:7px 0">← Student dashboard</a><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="/students/api-gateway.js?v=20260326c"></script><script src="/js/api-config.js?v=20260324r"></script><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
@@ -497,7 +511,8 @@ function encounterFrame(p){
 function fitCamera(isCinematic,stair,dt,encounter=null){
  const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
  const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
- const portrait=typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
+ const tablet=typeof window.matchMedia==='function'&&window.matchMedia("(min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2)").matches;
+ const portrait=tablet?ratio<1.12:typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
  // Pull back in portrait so the player can see approaching enemies and the next landing.
  const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
  const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
