@@ -1,11 +1,11 @@
 // 16-bit style / original 48x48 game cells. One stable stance, small pose changes.
 window.EXAM_MAINTENANCE={
- fps:{idle:3,talk:5,laugh:4,wave:4,surprised:3,sweep:4},
- animations:{idle:[0,0,0,0,1,0,0,0],talk:[2,3,2,3,4,3,2,0],laugh:[5,6,5,6,5,0],wave:[0,7,8,9,8,7,0],surprised:[10,10,0],sweep:[11,12,13,12,11,14,15,14]},
+ fps:{idle:3,talk:5,laugh:4,wave:4,surprised:3,sweep:4,sweepTalk:8},
+ animations:{idle:[0,0,0,0,1,0,0,0],talk:[2,3,2,3,4,3,2,0],laugh:[5,6,5,6,5,0],wave:[0,7,8,9,8,7,0],surprised:[10,10,0],sweep:[11,12,13,12,11,14,15,14],sweepTalk:[11,16,17,17,23,23,17,12,11,21,19,24,25,20,19,14]},
  build(){
  const frames=[];
  const C={o:'#302b3b',hair:'#3f343b',hairL:'#695151',skin:'#c88e72',skinL:'#eab398',skinH:'#f5c7a5',skinD:'#a46759',navy:'#41425d',navyL:'#66647f',navyD:'#35354b',gold:'#d3a04f',goldL:'#edc075',shirt:'#96929a',shirtD:'#6f707f',trouser:'#51474d',trouserL:'#746367',shoe:'#35303b'};
- function frame(i){
+ function frame(i,mouth='normal'){
  const cv=document.createElement('canvas');cv.width=cv.height=48;const a=cv.getContext('2d');
  const r=(x,y,w,h,k)=>{a.fillStyle=k;a.fillRect(x,y,w,h)};
  function p(pts,k){for(let y=Math.floor(Math.min(...pts.map(q=>q[1])));y<Math.ceil(Math.max(...pts.map(q=>q[1])));y++){let xs=[];for(let j=0;j<pts.length;j++){const A=pts[j],B=pts[(j+1)%pts.length];if((A[1]<=y+.5&&B[1]>y+.5)||(B[1]<=y+.5&&A[1]>y+.5))xs.push(A[0]+(y+.5-A[1])*(B[0]-A[0])/(B[1]-A[1]))}xs.sort((a,b)=>a-b);for(let j=0;j+1<xs.length;j+=2){const l=Math.ceil(xs[j]-.5),h=Math.ceil(xs[j+1]-.5)-l;if(h>0)r(l,y,h,1,k)}}}
@@ -29,10 +29,10 @@ window.EXAM_MAINTENANCE={
  p([[18,6],[26,5],[30,8],[30,11],[32,12],[31,14],[28,16],[22,16],[18,13],[17,10]],C.skin);
  p([[22,6],[28,7],[29,10],[27,12],[30,13],[28,15],[23,15],[21,12]],C.skinL);
  r(17,8,3,4,C.hair);r(18,9,1,2,C.hairL);r(18,13,2,1,C.skinD);r(21,15,5,1,C.skinD);
- const blink=i===1, laugh=i===5||i===6,open=i===3||i===4||laugh||i===10;
+ const blink=i===1, laugh=i===5||i===6,open=mouth==='open'||(mouth==='normal'&&(i===3||i===4||laugh||i===10));
  r(25,9,4,1,C.hair);if(!blink&&!laugh){r(27,10,1,2,C.o);r(28,10,1,1,C.skinH)}else r(26,10,3,1,C.hair);
  r(29,12,2,1,C.skinH);
- if(open){r(27,13,4,i===10?3:2,C.hair);if(i!==10)r(28,13,2,1,C.skinH)}else{r(27,14,3,1,C.hair);r(30,13,1,1,C.hair)}
+ if(open){r(27,13,4,i===10?3:2,C.hair);if(i!==10)r(28,13,2,1,C.skinH)}else if(mouth==='half'){r(28,13,2,2,C.hair);r(28,13,1,1,C.skinH)}else{r(27,14,3,1,C.hair);r(30,13,1,1,C.hair)}
  p([[15,5],[18,3],[25,2],[30,4],[32,7],[16,8],[14,7]],C.o);
  p([[16,5],[20,3],[25,3],[29,5],[30,6],[16,7]],C.navy);
  r(18,5,4,1,C.navyL);r(23,4,3,2,C.gold);r(24,3,1,1,C.goldL);r(16,7,18,1,C.o);r(28,6,7,1,C.navyL);
@@ -41,5 +41,9 @@ window.EXAM_MAINTENANCE={
  arm([29,19],...poses[i]);
  return cv
  }
- for(let i=0;i<16;i++)frames.push(frame(i));return frames
+ for(let i=0;i<16;i++)frames.push(frame(i));
+ // Two facial variants of each existing sweep pose; feet, hands and broom remain identical.
+ for(let i=11;i<=15;i++)frames.push(frame(i,'open'));
+ for(let i=11;i<=15;i++)frames.push(frame(i,'half'));
+ return frames
  }};
