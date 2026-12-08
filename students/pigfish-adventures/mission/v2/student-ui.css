@@ -1,0 +1,80 @@
+/* Student presentation only. Existing playtest engine and controls remain available in developer mode. */
+html.pf-student [hidden]{display:none!important}
+html.pf-student .developer-panel,html.pf-student .pf-dev-only,html.pf-student .opening-version,html.pf-student #cheatBar,html.pf-student #playtestStatus{display:none!important}
+html.pf-student #menuRecordStatus[data-recording="false"],html.pf-student #recordingStatus[data-recording="false"]{display:none}
+html.pf-student .opening-settings{display:none}
+html.pf-student .opening-content:has(#menuRecordStatus[data-recording="true"]) .opening-settings{display:block}
+html.pf-student .opening-settings a{display:none}
+html.pf-student .opening-content .menu-status:empty{display:none}
+html.pf-student .opening-content>p{margin:9px 0 16px}
+html.pf-student .opening-brand{font-size:10px;letter-spacing:2px;margin-bottom:10px}
+html.pf-student .opening-menu{padding:20px 16px;min-height:100dvh}
+html.pf-student .opening-actions{gap:9px}
+html.pf-student .opening-actions button{min-height:44px}
+html.pf-student .opening-actions .menu-primary{min-height:56px}
+html.pf-student .opening-actions:has(#menuContinue:not([hidden])) #menuContinue,
+html.pf-student .opening-actions:has(#menuContinueType:not([hidden])) #menuContinueType,
+html.pf-student .opening-actions[data-input="typing"] #menuType{background:#e7c386;color:#654b44;border:2px solid #fce7b4;box-shadow:0 4px 0 #a27b59;font-size:18px;min-height:54px}
+html.pf-student .opening-actions[data-input="voice"] #menuType,
+html.pf-student .opening-actions[data-input="voice"] #menuContinueType,
+html.pf-student .opening-actions[data-input="typing"] #menuStart,
+html.pf-student .opening-actions[data-input="typing"] #menuContinue{display:none!important}
+html.pf-student .opening-actions:has(#menuContinue:not([hidden])) #menuStart,
+html.pf-student .opening-actions:has(#menuContinueType:not([hidden])) #menuType{background:#28475e;color:#edf3e9;border:1px solid #7795a8;box-shadow:none;font-size:14px;min-height:44px}
+html.pf-student .opening-actions #menuAchievementBook{background:transparent;border-color:#90b2b68a;box-shadow:none;font-size:13px}
+html.pf-student .pf-input-mode{display:flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:100%;margin:12px auto 4px;padding:3px;border:1px solid #7595a8;border-radius:30px;background:#122d43c9}
+html.pf-student .pf-input-mode button{border:0;border-radius:24px;background:transparent;color:#c2d8db;min-height:34px;padding:6px 16px;font-size:12px;font-weight:800}
+html.pf-student .pf-input-mode button[aria-pressed="true"]{background:#a9d9c6;color:#204b47}
+html.pf-student .pf-home{display:inline-block;margin:10px auto 0;color:#c1dfd8;font-size:12px}
+html.pf-student .game-shell{max-width:1360px;padding:clamp(6px,1.4vw,16px)}
+html.pf-student .game-layout{gap:9px;grid-template-columns:minmax(0,1fr);align-items:start}
+html.pf-student .world-column,html.pf-student .play-column{min-width:0}
+html.pf-student .story-frame{border-radius:14px}
+html.pf-student .story-frame .narration{padding:10px 12px;min-height:62px}
+html.pf-student .story-frame .narration p{font-size:clamp(16px,2.6vw,21px);line-height:1.33}
+html.pf-student .play-column{display:flex;flex-direction:column;gap:7px}
+html.pf-student .primary-adventure-controls{margin:7px 0 0;gap:6px}
+html.pf-student #voiceStart,html.pf-student #voicePause{min-height:44px;font-size:14px}
+html.pf-student .speech-panel{padding:10px;gap:5px}
+html.pf-student .speech-heading{gap:8px}
+html.pf-student #turnLabel{font-size:clamp(14px,2.8vw,17px)}
+html.pf-student #turnDot:not([hidden]){display:block;flex:none;width:10px;height:10px;border-radius:50%;background:#94e4b5;box-shadow:0 0 0 4px #94e4b528;animation:pulse 1.2s infinite}
+html.pf-student .speech-transcript:has(#heard.empty){display:none}
+html.pf-student .speech-transcript{padding:6px 9px}
+html.pf-student #heard{font-size:16px;line-height:1.25}
+html.pf-student .inventory-panel{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px}
+html.pf-student .inventory-head{gap:6px;flex:none}
+html.pf-student #bag{padding:0;flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center}
+html.pf-student #bag .item{padding:3px 6px;font-size:12px;min-height:34px}
+html.pf-student #bag .item svg,html.pf-student #bag .bedroom-illustrated-art{width:22px;height:22px}
+html.pf-student .game-settings{position:fixed;z-index:100;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,420px);max-height:85dvh;overflow:auto;padding:15px;background:#193347;border:2px solid #a5c9c2;border-radius:16px;box-shadow:0 0 0 100vmax #0a1d30b8,0 12px 35px #081524}
+html.pf-student .game-settings .header-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+html.pf-student .game-settings .header-actions button{min-height:42px}
+html.pf-student .game-settings .journey{gap:8px}
+html.pf-student .game-settings .world-footer{display:none}
+html.pf-student .game-settings>summary{font-weight:800;cursor:pointer}
+html.pf-student .game-settings .pf-close-settings{display:block;width:100%;margin-top:10px;background:#9ad9bc;color:#163e3c}
+html.pf-student .pf-privacy-note{font-size:10px;line-height:1.4;margin:5px 0}
+html.pf-student #playtestPrivacy:not([hidden]){font-size:11px;color:#c5e0d5}
+@media (orientation:landscape) and (min-width:700px){
+ html.pf-student .game-layout{grid-template-columns:minmax(0,1fr) minmax(235px,29%);gap:12px;align-items:start}
+ html.pf-student .play-column .primary-adventure-controls{margin:0}
+ html.pf-student .world-column{max-width:min(100%,calc((100dvh - 102px)*16/9));width:100%;justify-self:center}
+ html.pf-student .story-frame .narration{min-height:54px;padding:7px 10px}
+ html.pf-student .play-column .voice-actions{flex-wrap:wrap}
+}
+@media (orientation:landscape) and (max-height:500px){
+ html.pf-student .opening-menu{padding:10px 14px}
+ html.pf-student .opening-content h1{font-size:clamp(34px,9vh,52px);margin:0 0 7px}
+ html.pf-student .opening-brand,html.pf-student .opening-content>p{display:none}
+ html.pf-student .opening-actions{gap:5px}
+ html.pf-student .opening-actions button{min-height:35px;padding:6px 12px}
+ html.pf-student .opening-actions .menu-primary{min-height:44px}
+ html.pf-student .pf-input-mode{margin-top:7px}
+ html.pf-student .pf-home{margin-top:5px}
+ html.pf-student .game-shell{padding:5px}
+ html.pf-student .game-layout{gap:6px}
+ html.pf-student .play-column{gap:5px}
+ html.pf-student .speech-panel{padding:7px}
+ html.pf-student .story-frame .narration p{font-size:15px}
+}
