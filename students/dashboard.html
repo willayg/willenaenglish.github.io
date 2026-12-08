@@ -308,9 +308,54 @@ html.leaderboard-only #learningUpgrade{display:none!important}
  toggle.addEventListener('keydown',e=>{if(e.key==='Escape')collapse()});
  window.addEventListener('pagehide',collapse);
 })();
-</script><script type="module">
-import {status} from '/students/exam-trap-adventure/v6/rewards.js?v=1';
-const card=document.getElementById('examTrapPilot');
-async function updateExamTrap(){try{const access=await status();card.hidden=!access.allowed;document.getElementById('examTrapOffer').textContent=access.completed?'다시 클리어 · 20 points + 1 Jelly Energy':'첫 클리어 · 100 points + 20 Jelly Energy'}catch(e){card.hidden=true}}
-updateExamTrap();window.addEventListener('pageshow',e=>{if(e.persisted)updateExamTrap()});
+</script><style>
+#examTrapLaunch{border:1px solid #b99274;border-radius:20px;width:min(92vw,420px);max-height:90dvh;overflow:auto;background:linear-gradient(150deg,#292333,#513a45 65%,#8e5a42);color:#fff1db;padding:24px;text-align:center;box-shadow:0 16px 60px #0008;font-family:Poppins,system-ui,sans-serif}
+#examTrapLaunch::backdrop{background:#130f20b8}
+#examTrapLaunch .et-tag{font-size:11px;letter-spacing:2px;color:#f2bd8c;font-weight:800}
+#examTrapLaunch h2{font-size:clamp(31px,9vw,46px);line-height:1;margin:8px 0;color:#ffcc94;font-style:italic;letter-spacing:-2px}
+#examTrapLaunch .et-rewards{display:flex;justify-content:center;gap:10px;margin:18px 0}
+#examTrapLaunch .et-reward{flex:1;background:#241e2b99;border:1px solid #b9927477;border-radius:12px;padding:10px 4px;font-size:12px}
+#examTrapLaunch .et-reward strong{display:block;color:#ffd099;font-size:26px}
+#examTrapLaunch .et-reward:last-child strong{color:#ff9bce}
+#examTrapLaunch button{display:block;width:100%;font:800 16px Poppins,system-ui,sans-serif;cursor:pointer;border:0;border-radius:12px;padding:12px;margin-top:8px;touch-action:manipulation}
+#examTrapPlay{color:#302334;background:#f4c28d}
+#examTrapLater{color:#ead7ca;background:#302535}
+</style>
+<dialog id="examTrapLaunch" aria-labelledby="examTrapLaunchTitle">
+<div class="et-tag">NEW GAME · 학교 탈출</div><h2 id="examTrapLaunchTitle">EXAM TRAP</h2>
+<p style="margin:9px 0;font-weight:700">영어 문제를 풀고 학교를 탈출하라!</p>
+<p style="margin:7px 0;font-size:13px;color:#e6cfbf">15개의 체크포인트 · 옥상 헬리콥터 탈출</p>
+<div class="et-rewards"><div class="et-reward"><strong id="etPopupPoints">+100</strong>POINTS</div><div class="et-reward"><strong id="etPopupEnergy">+20%</strong>JELLY ENERGY</div></div>
+<p id="etPopupCaption" style="font-size:12px;margin:0 0 12px">첫 클리어 보상 · 이후 클리어마다 +20 points / +1% Jelly Energy</p>
+<button type="button" id="examTrapPlay">지금 플레이 ▶</button><button type="button" id="examTrapLater">나중에</button>
+</dialog>
+<script type="module">
+import {status,rpc} from '/students/exam-trap-adventure/v6/rewards.js?v=1';
+const card=document.getElementById('examTrapPilot'),modal=document.getElementById('examTrapLaunch');
+let prompted=false,acknowledging=false,pending=false,observer;
+function maybeShow(){
+ if(!pending||prompted||document.visibilityState!=='visible'||document.querySelector('dialog[open]'))return;
+ try{modal.showModal();prompted=true;pending=false;observer?.disconnect()}catch(e){}
+}
+async function acknowledge(play){
+ if(acknowledging)return;acknowledging=true;modal.close();pending=false;
+ try{await rpc({p_action:'notice_seen'})}catch(e){console.warn('Exam Trap notice could not be saved',e)}
+ if(play)location.href='/students/exam-trap-adventure/v6/?v=6.11';
+ acknowledging=false;
+}
+document.getElementById('examTrapPlay').onclick=()=>acknowledge(true);
+document.getElementById('examTrapLater').onclick=()=>acknowledge(false);
+modal.addEventListener('cancel',e=>{e.preventDefault();acknowledge(false)});
+async function updateExamTrap(){try{
+ const access=await status();card.hidden=!access.allowed;
+ document.getElementById('examTrapOffer').textContent=access.completed?'다시 클리어 · 20 points + 1 Jelly Energy':'첫 클리어 · 100 points + 20 Jelly Energy';
+ if(!access.allowed||!access.notice_pending||prompted)return;
+ document.getElementById('etPopupPoints').textContent=access.completed?'+20':'+100';
+ document.getElementById('etPopupEnergy').textContent=access.completed?'+1%':'+20%';
+ if(access.completed)document.getElementById('etPopupCaption').textContent='다시 클리어 보상';
+ pending=true;
+ observer?.disconnect();observer=new MutationObserver(maybeShow);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+ maybeShow();
+ }catch(e){card.hidden=true}}
+updateExamTrap();document.addEventListener('visibilitychange',maybeShow);window.addEventListener('pageshow',e=>{if(e.persisted)updateExamTrap()});
 </script></body></html>
