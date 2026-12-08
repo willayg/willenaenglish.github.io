@@ -5,7 +5,22 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
  let enabled=false,rec=null,starting=false,active=false,speaking=false,busy=false,retry=0,timer=0,watch=0,serial=0,player=null,finishSpeech=null,detecting=false,error='',narration='',echoUntil=0;
  let fragments=[],phraseTimer=0,phraseInterim='',lastActivity=0;
  function clearPhrase(){clearTimeout(phraseTimer);phraseTimer=0;fragments=[];phraseInterim='';lastActivity=0;}
- function phraseText(){return fragments.map(f=>f[0]?.text||'').join(' ').trim();}
+ // Some recognizers label successive cumulative hypotheses as final, even at new result indices.
+ // Merge those as revisions, while preserving genuine separate chunks and alternatives.
+ const words=t=>String(t||'').trim().split(/\s+/).filter(Boolean);
+ const wordKey=t=>t.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,'');
+ function mergeText(a,b){
+  if(!a)return b||'';if(!b)return a;
+  const x=words(a),y=words(b),X=x.map(wordKey),Y=y.map(wordKey);
+  const prefix=(p,q)=>p.length<=q.length&&p.every((w,i)=>w===q[i]);
+  if(prefix(X,Y))return b;
+  if(prefix(Y,X))return a;
+  // A recognizer may resend the last few words before extending the utterance.
+  for(let n=Math.min(x.length,y.length);n>0;n--)if(X.slice(-n).every((w,i)=>w===Y[i]))return [...x,...y.slice(n)].join(' ');
+  return a+' '+b;
+ }
+ function joinParts(parts,altIndex=-1,alt=0){return parts.reduce((t,p,i)=>mergeText(t,(i===altIndex?p[alt]:p[0])?.text),'').trim();}
+ function phraseText(){return joinParts(fragments);}
  function finishPhrase(){
   clearTimeout(phraseTimer);phraseTimer=0;
   if(!enabled||!canListen()||document.hidden){clearPhrase();return;}
@@ -13,7 +28,7 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
   // Preserve the top alternative for each segment; allow a few complete alternate readings.
   const parts=fragments,primary=phraseText(),during=speaking,alternatives=[{text:primary,confidence:null}];
   for(let i=0;i<parts.length&&alternatives.length<5;i++)for(let j=1;j<parts[i].length&&alternatives.length<5;j++){
-   const text=parts.map((p,k)=>(k===i?p[j]:p[0]).text).join(' ').trim();
+   const text=joinParts(parts,i,j);
    if(!alternatives.some(a=>a.text===text))alternatives.push({text,confidence:null});
   }
   clearPhrase();detecting=false;
@@ -40,7 +55,14 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
    const filtered=echoWindow&&bargeIn?alternatives.filter(a=>{const courtesy=/^(?:thanks(?: a lot)?|thank you(?: very much)?|thankyou|yes|no|okay|ok)[.!?\s]*$/i.test(a.text);return (!during&&courtesy)||!isPlaybackEcho(a.text,narration);}):alternatives;
    if(!filtered.length){onDiagnostic('recognition-fragment',{alternatives,reason:'playback echo'});continue;}
    if(during&&!bargeIn?.canInterrupt?.())continue;
-   fragments.push(filtered);received=true;
+   const current=phraseText(),next=filtered[0].text;
+   const merged=mergeText(current,next);
+   if(current&&wordKey(merged)===wordKey(next)){
+    fragments=[filtered];
+   }else if(!current||wordKey(merged)!==wordKey(current)){
+    fragments.push(filtered);
+   }
+   received=true;
    onDiagnostic('recognition-fragment',{alternatives:filtered});
   }
   const nextInterim=interim.join(' ').trim(),changed=nextInterim!==phraseInterim;
@@ -48,7 +70,7 @@ export function createVoice({onText,interpret,onDiagnostic=()=>null,onInterim=nu
   if(received||(changed&&nextInterim)){lastActivity=Date.now();schedulePhrase(nextInterim?Math.max(utteranceDelay,1800):utteranceDelay);}
   else if(finalSeen&&fragments.length&&!phraseTimer)schedulePhrase();
   detecting=!!(fragments.length||nextInterim);state();
-  if(!speaking)onInterim?.([phraseText(),nextInterim].filter(Boolean).join(' '));
+  if(!speaking)onInterim?.(mergeText(phraseText(),nextInterim));
   retry=0;
  }
  function state(){onState({enabled,active,starting,speaking,busy,detecting,error,supported:!!SR});}
