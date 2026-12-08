@@ -17,6 +17,29 @@
  #willena-winter-popup .winter-apply{display:block;text-align:center;background:#a34d4b;color:white;border-radius:9px;padding:13px 15px;font-weight:750;font-size:20.8px;text-decoration:none}
  #willena-winter-popup .winter-note{font-size:14.3px;text-align:center;margin:10px 0 0;color:#676156}
  #willena-winter-shortcut{position:fixed;right:16px;bottom:18px;z-index:95;background:#a34d4b;color:#fff;font:700 13px/1.4 "Noto Sans KR",sans-serif;text-decoration:none;padding:12px 16px;border-radius:9px;box-shadow:0 3px 12px #45423e25}
+ #willena-winter-popup .winter-copy span{display:block;white-space:nowrap;line-height:1.55}
+ @media(max-width:600px){
+  #willena-winter-popup{width:calc(100% - 24px);max-width:440px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:18px 16px 14px;border-radius:16px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;line-height:1.4}
+  #willena-winter-popup .winter-close{right:5px;top:5px}
+  #willena-winter-popup .winter-logo{width:166px;height:64px;margin:0 auto 6px}
+  #willena-winter-popup h2{font-size:clamp(23px,6.5vw,29px);line-height:1.22;margin:0 0 9px}
+  #willena-winter-popup .winter-copy{font-size:clamp(10px,3.55vw,15px);letter-spacing:-.025em;margin:0 0 12px}
+  #willena-winter-popup .winter-list{padding:10px 0;gap:7px}
+  #willena-winter-popup .winter-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center;line-height:1.35}
+  #willena-winter-popup .winter-list b{font-size:clamp(13px,3.7vw,16px);overflow-wrap:normal;word-break:normal}
+  #willena-winter-popup .winter-list span{font-size:clamp(10px,3.1vw,13px);max-width:none;white-space:nowrap;letter-spacing:-.025em}
+  #willena-winter-popup .winter-dates{font-size:clamp(11px,3.45vw,14px);line-height:1.65;margin:11px 0;letter-spacing:-.025em}
+  #willena-winter-popup .winter-apply{font-size:17px;padding:10px 12px;line-height:1.35}
+  #willena-winter-popup .winter-note{font-size:11px;margin:7px 0 0}
+ }
+ @media(max-width:600px) and (max-height:550px){
+  #willena-winter-popup{padding-top:12px;padding-bottom:10px}
+  #willena-winter-popup .winter-logo{height:48px;width:145px;margin-bottom:3px}
+  #willena-winter-popup h2{font-size:22px;margin-bottom:6px}
+  #willena-winter-popup .winter-copy{margin-bottom:7px}
+  #willena-winter-popup .winter-list{gap:5px;padding:7px 0}
+  #willena-winter-popup .winter-dates{margin:7px 0}
+ }
  #willena-winter-popup button:focus-visible,#willena-winter-popup a:focus-visible,#willena-winter-shortcut:focus-visible{outline:3px solid #68745e;outline-offset:3px}
  `;
  async function init(){
@@ -27,8 +50,8 @@
   let skip=new URLSearchParams(location.search).get('special')==='complete';try{skip=skip||sessionStorage.getItem(dismissed)==='1';}catch{}
   if(skip)return;
   const dialog=document.createElement('dialog');dialog.id='willena-winter-popup';dialog.setAttribute('aria-labelledby','winter-title');
-  dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>신청 안내</h2><p class="winter-copy">영어로 배우고, 만들고, 경험하는 특별한 겨울!<br>우리 아이에게 맞는 특강을 선택해 주세요.</p>
-  <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술 스튜디오</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
+  dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>신청 안내</h2><p class="winter-copy"><span>영어로 배우고, 만들고, 경험하는 특별한 겨울!</span><span>우리 아이에게 맞는 특강을 선택해 주세요.</span></p>
+  <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
   <div class="winter-dates">주 2회 · 8차시 &nbsp; | &nbsp; 1월 12일(화) 개강<br>주 3회 · 17차시 &nbsp; | &nbsp; 1월 11일(월) 개강</div>
   <a class="winter-apply" href="/special-classes/">특강 신청하기</a><p class="winter-note">윌레나 재원생 대상 · 과정별 신청</p>`;
   document.body.append(dialog);
