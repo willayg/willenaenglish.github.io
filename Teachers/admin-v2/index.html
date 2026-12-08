@@ -65,6 +65,18 @@
 #special-manual-dialog .special-consent{display:flex;align-items:flex-start;gap:8px;margin:15px 0 6px;font-size:13px;line-height:1.6}
 #special-manual-dialog .special-consent input{flex:none;margin-top:4px}
 #special-manual-dialog #special-manual-message{color:#a34d4b}
+
+#view-special-classes .special-student-link{border:0;background:none;padding:0;text-align:left;color:#267985;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#special-edit-dialog{width:min(510px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c7e5e9;border-radius:16px;background:#fff;color:#2e3044;padding:20px;box-sizing:border-box}
+#special-edit-dialog::backdrop{background:#18273370}
+#special-edit-dialog .special-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#special-edit-dialog h2{margin:0}
+#special-edit-dialog .special-field{display:grid;gap:5px;margin:12px 0;font-size:13px;font-weight:700}
+#special-edit-dialog .special-field .control{width:100%;min-width:0;font:inherit}
+#special-edit-dialog #special-edit-message{color:#a34d4b}
+#special-edit-dialog .special-danger{color:#a34d4b;border-color:#dfb5b5;background:#fff7f7;font-weight:700;cursor:pointer}
+#special-delete-confirm{padding:12px;border:1px solid #dfb5b5;border-radius:10px;color:#a34d4b;margin:12px 0}
+#special-edit-dialog [hidden]{display:none!important}
 </style></head>
 <body>
 <div id="teacher-header"></div>
@@ -149,6 +161,22 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
       <p class="panel-sub">수집: 학생 이름, 현재 반, 연락처, 신청 내역 / 목적: 특강 접수·운영 및 안내, 신청 이력 관리 / 보유: 신청일로부터 3년. 동의 거부 및 정정·삭제 문의: 031-8042-2203.</p>
       <p id="special-manual-message" class="adm-message" role="status" aria-live="polite"></p>
       <div class="special-head-actions"><button type="button" class="control" id="special-manual-cancel">취소</button><button type="submit" class="control special-add" id="special-manual-submit">신청 등록</button></div>
+    </form>
+  </dialog>
+  <dialog id="special-edit-dialog" aria-labelledby="special-edit-title">
+    <form id="special-edit-form">
+      <div class="special-dialog-head"><div><h2 id="special-edit-title">신청 정보 편집</h2><p id="special-edit-season" class="panel-sub"></p></div><button type="button" class="control" id="special-edit-close" aria-label="닫기">×</button></div>
+      <label class="special-field">신청 특강<select name="program" id="special-edit-program" class="control" required></select></label>
+      <label class="special-field">학생 이름 (한글)<input name="name" class="control" required maxlength="50" autocomplete="off"></label>
+      <label class="special-field">학생 이름 (영어)<input name="english_name" class="control" maxlength="50" autocomplete="off"></label>
+      <label class="special-field">현재 윌레나 반<input name="current_class" class="control" required maxlength="80" autocomplete="off"></label>
+      <label class="special-field">보호자 연락처<input name="phone" class="control" required type="tel" inputmode="tel" maxlength="22"></label>
+      <p id="special-edit-message" class="adm-message" role="status" aria-live="polite"></p>
+      <div id="special-delete-confirm" hidden>
+        <p>이 특강 신청 내역을 삭제하시겠습니까? 삭제하면 복구할 수 없습니다. 다른 특강 신청 내역은 유지됩니다.</p>
+        <div class="special-head-actions"><button type="button" class="control" id="special-delete-cancel">취소</button><button type="button" class="control special-danger" id="special-delete-confirm-button">삭제 확정</button></div>
+      </div>
+      <div class="special-head-actions" id="special-edit-actions"><button type="button" class="control special-danger" id="special-delete">신청 삭제</button><button type="button" class="control" id="special-edit-cancel">닫기</button><button type="submit" class="control special-add" id="special-edit-save">변경 저장</button></div>
     </form>
   </dialog>
 </section>
