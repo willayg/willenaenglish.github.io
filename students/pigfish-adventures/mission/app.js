@@ -21,7 +21,7 @@ import {objectArt} from './assets/objects.js?v=20261206-ocean1';
 import {mission} from './missions/01.js?v=20261206-ocean1';
 import {fresh,load,save,check,hint,clean,findRule,unlock,apply} from './engine/state.js?v=20261205-reactions1';
 import {match,trickDefs,secretNames,costumeArt} from './engine/commands.js?v=20261205-reactions1';
-import {createVoice} from '../../shared/voice-games/voice.js?v=20261208-utterance1';
+import {createVoice} from '../../shared/voice-games/voice.js?v=20261208-dedup2';
 import {manifest} from './assets/audio/manifest.js?v=20261207-hints-pig1';
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),names={...secretNames,...mission.extraSecrets,...reactionNames};
 import {depth,approachPoint,achievementIcon,configureV2,migrateV2,mapArt,actorPosition,objectDepth,contactPoint,mapLandmarks,mapRoute,adventureMap,guardArt} from './v2/world.js?v=10';
