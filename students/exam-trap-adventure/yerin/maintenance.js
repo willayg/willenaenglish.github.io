@@ -1,44 +1,45 @@
-// Original 48x48 pixel-art maintenance ajusshi. Facing right in the atlas.
-window.EXAM_MAINTENANCE={animations:{idle:[0,0,0,1],talk:[2,3,2,4,3,2],wave:[5,6,7,6,5],surprised:[8,9,8],laugh:[10,11,10,11,0]},build(){
+// 16-bit style / original 48x48 game cells. One stable stance, small pose changes.
+window.EXAM_MAINTENANCE={
+ fps:{idle:3,talk:5,laugh:4,wave:4,surprised:3,sweep:4},
+ animations:{idle:[0,0,0,0,1,0,0,0],talk:[2,3,2,3,4,3,2,0],laugh:[5,6,5,6,5,0],wave:[0,7,8,9,8,7,0],surprised:[10,10,0],sweep:[11,12,13,12,11,14,15,14]},
+ build(){
  const frames=[];
- const C={edge:'#302c35',hair:'#51494a',silver:'#948481',skin:'#d7a38a',light:'#efc1a1',shade:'#b37e70',cap:'#344a54',capLight:'#657d7d',coat:'#526b69',coatLight:'#839b8b',coatDark:'#364e51',vest:'#ae986b',vestLight:'#d3be85',pants:'#3a4653',pantsLight:'#59636a',shoe:'#2e3039'};
+ const C={o:'#302b3b',hair:'#3f343b',hairL:'#695151',skin:'#c88e72',skinL:'#eab398',skinH:'#f5c7a5',skinD:'#a46759',navy:'#41425d',navyL:'#66647f',navyD:'#35354b',gold:'#d3a04f',goldL:'#edc075',shirt:'#96929a',shirtD:'#6f707f',trouser:'#51474d',trouserL:'#746367',shoe:'#35303b'};
  function frame(i){
- const c=document.createElement('canvas');c.width=c.height=48;const a=c.getContext('2d');
- function r(x,y,w,h,k){a.fillStyle=k;a.fillRect(x,y,w,h)}
- function p(pts,k){let lo=Math.floor(Math.min(...pts.map(p=>p[1]))),hi=Math.ceil(Math.max(...pts.map(p=>p[1])));for(let y=lo;y<hi;y++){let xs=[];for(let j=0;j<pts.length;j++){const A=pts[j],B=pts[(j+1)%pts.length];if((A[1]<=y+.5&&B[1]>y+.5)||(B[1]<=y+.5&&A[1]>y+.5))xs.push(A[0]+(y+.5-A[1])*(B[0]-A[0])/(B[1]-A[1]))}xs.sort((a,b)=>a-b);for(let j=0;j+1<xs.length;j+=2)r(Math.ceil(xs[j]-.5),y,Math.max(0,Math.ceil(xs[j+1]-.5)-Math.ceil(xs[j]-.5)),1,k)}}
- function arm(A,B,D){const line=(X,Y,w,col)=>{const steps=Math.max(Math.abs(Y[0]-X[0]),Math.abs(Y[1]-X[1]),1);for(let j=0;j<=steps;j++)r(Math.round(X[0]+(Y[0]-X[0])*j/steps)-Math.floor(w/2),Math.round(X[1]+(Y[1]-X[1])*j/steps)-Math.floor(w/2),w,w,col)};line(A,B,6,C.edge);line(B,D,5,C.edge);line(A,B,4,C.coat);line(B,D,3,C.coatLight);r(D[0]-1,D[1]-1,4,4,C.edge);r(D[0]-1,D[1]-1,3,3,C.skin);r(D[0],D[1]-1,2,1,C.light)}
- const bob=i===11?1:0;
- a.save();a.translate(0,bob);
- // trousers: broad adult stance and separated feet
- p([[15,29],[30,29],[31,36],[28,44],[21,44],[21,37],[19,43],[12,43],[13,35]],C.edge);
- p([[16,30],[22,32],[21,36],[17,42],[13,42],[14,35]],C.pants);
- p([[23,31],[29,30],[29,36],[27,42],[22,42],[23,35]],C.pantsLight);
- p([[12,42],[19,42],[20,44],[19,46],[10,46],[10,44]],C.edge);r(11,44,8,1,C.shoe);r(11,45,8,1,'#66616a');
- p([[22,42],[28,42],[32,44],[32,46],[21,46],[21,44]],C.edge);r(22,44,9,1,C.shoe);r(22,45,9,1,'#66616a');
- // far arm, short jacket, reflective working vest
- arm([15,19],[11,25],[12,31]);
- p([[16,15],[27,15],[32,19],[33,27],[31,33],[14,33],[12,29],[13,21]],C.edge);
- p([[17,16],[26,16],[30,19],[31,27],[29,32],[15,32],[14,28],[15,21]],C.coat);
- p([[19,16],[25,17],[29,20],[30,30],[24,31],[23,20]],C.vest);
- p([[18,18],[20,17],[20,31],[16,31],[15,28],[16,21]],C.coatLight);
- r(17,24,13,2,C.vestLight);r(17,26,13,1,'#aeac96');r(22,18,1,13,C.coatDark);r(26,28,4,2,C.coatDark);r(16,28,3,2,C.coatDark);
- // neck and face, broad nose, cheek, salt-and-pepper hair and glasses
- r(21,13,7,5,C.edge);r(22,14,5,3,C.shade);
- p([[17,5],[26,4],[31,7],[31,11],[34,13],[31,15],[29,17],[22,17],[18,14],[16,10]],C.edge);
- p([[19,6],[27,5],[30,8],[30,11],[32,13],[30,14],[28,16],[23,16],[19,13],[18,10]],C.skin);
- p([[22,6],[28,7],[29,10],[27,12],[29,14],[26,15],[23,13],[22,10]],C.light);
- r(18,8,3,4,C.hair);r(18,9,1,3,C.silver);r(19,13,2,1,C.shade);r(21,15,4,1,C.shade);
- r(25,9,6,1,C.edge);r(29,10,2,2,C.edge);r(25,10,1,2,C.hair);r(26,11,3,1,C.shade);r(27,10,1,1,'#ede3cc');
- const open=[3,4,8,9,10,11].includes(i);if(open){r(28,14,3,2,C.edge);r(29,14,2,1,'#efd6bb')}else{r(28,14,3,1,C.hair);r(29,13,2,1,C.shade)}
- // cap and short visor
- p([[16,4],[20,2],[27,2],[31,5],[32,7],[17,7],[15,6]],C.edge);
- p([[17,4],[21,3],[27,3],[30,5],[30,6],[17,6]],C.cap);
- r(19,4,7,1,C.capLight);r(23,4,3,2,C.vestLight);r(17,7,17,1,C.edge);r(28,6,7,1,C.capLight);
- // near arm: resting, small conversational gesticulation, wave, and comic surprise
- const gestures={0:[[30,25],[30,31]],1:[[30,25],[31,31]],2:[[32,24],[35,23]],3:[[33,23],[38,20]],4:[[32,25],[36,27]],5:[[33,23],[35,16]],6:[[33,20],[36,11]],7:[[33,20],[40,13]],8:[[34,21],[38,17]],9:[[32,19],[35,12]],10:[[32,25],[35,26]],11:[[31,24],[34,25]]};
- const [B,D]=gestures[i];arm([28,19],B,D);
- if(i===0||i===1){r(34,28,1,13,'#8c7762');r(33,40,3,3,'#b1a79a');r(32,42,5,2,'#8a817d')}
- a.restore();return c
+ const cv=document.createElement('canvas');cv.width=cv.height=48;const a=cv.getContext('2d');
+ const r=(x,y,w,h,k)=>{a.fillStyle=k;a.fillRect(x,y,w,h)};
+ function p(pts,k){for(let y=Math.floor(Math.min(...pts.map(q=>q[1])));y<Math.ceil(Math.max(...pts.map(q=>q[1])));y++){let xs=[];for(let j=0;j<pts.length;j++){const A=pts[j],B=pts[(j+1)%pts.length];if((A[1]<=y+.5&&B[1]>y+.5)||(B[1]<=y+.5&&A[1]>y+.5))xs.push(A[0]+(y+.5-A[1])*(B[0]-A[0])/(B[1]-A[1]))}xs.sort((a,b)=>a-b);for(let j=0;j+1<xs.length;j+=2){const l=Math.ceil(xs[j]-.5),h=Math.ceil(xs[j+1]-.5)-l;if(h>0)r(l,y,h,1,k)}}}
+ function arm(A,B,D){const line=(u,v,w,k)=>{const n=Math.max(Math.abs(v[0]-u[0]),Math.abs(v[1]-u[1]),1);for(let j=0;j<=n;j++)r(Math.round(u[0]+(v[0]-u[0])*j/n)-Math.floor(w/2),Math.round(u[1]+(v[1]-u[1])*j/n)-Math.floor(w/2),w,w,k)};line(A,B,6,C.o);line(A,B,4,C.shirtD);line(A,[A[0]+1,A[1]+2],4,C.shirt);line(B,D,5,C.o);line(B,D,3,C.skin);r(D[0]-1,D[1]-1,3,3,C.skinL);r(D[0],D[1]-1,2,1,C.skinH)}
+ // Grounded feet and slightly rounded torso, with working trousers and cuff details.
+ p([[15,28],[31,28],[32,34],[30,43],[25,44],[22,39],[20,44],[13,44],[13,36]],C.o);
+ p([[16,30],[23,31],[22,36],[18,42],[14,42],[14,35]],C.trouser);
+ p([[24,30],[30,30],[30,35],[28,42],[24,43],[23,37]],C.trouserL);
+ r(16,35,4,1,C.trouserL);r(25,36,4,3,C.trouser);r(15,41,4,1,C.trouserL);
+ p([[13,42],[19,42],[21,44],[20,46],[10,46],[10,44]],C.o);r(11,44,9,1,C.trouserL);
+ p([[24,42],[29,42],[33,44],[33,46],[23,46],[22,44]],C.o);r(24,44,8,1,C.trouserL);
+ arm([16,19],[12,24],[14,29]);
+ p([[17,15],[27,15],[31,17],[34,23],[33,29],[31,33],[15,33],[12,28],[13,21]],C.o);
+ p([[17,16],[27,16],[30,18],[32,23],[32,29],[30,32],[16,32],[14,27],[15,21]],C.navy);
+ p([[16,17],[19,16],[19,20],[15,22],[14,21]],C.gold);
+ p([[27,16],[30,17],[32,20],[29,21],[27,19]],C.goldL);
+ r(17,22,1,9,C.navyL);r(22,18,1,13,C.navyD);r(23,19,1,10,'#a29a9e');r(25,24,5,5,C.navyD);r(25,24,5,1,C.navyL);r(17,26,4,4,C.navyD);r(17,26,4,1,C.navyL);r(26,20,4,5,'#b8b2ac');r(27,21,2,1,C.gold);r(27,23,2,1,C.navy);
+ // Warm, stocky face, smile, short stubble and dark blue cap.
+ r(20,13,8,5,C.o);r(22,14,5,3,C.skinD);
+ p([[16,5],[25,4],[30,6],[31,10],[34,12],[32,15],[29,17],[22,17],[17,14],[15,10]],C.o);
+ p([[18,6],[26,5],[30,8],[30,11],[32,12],[31,14],[28,16],[22,16],[18,13],[17,10]],C.skin);
+ p([[22,6],[28,7],[29,10],[27,12],[30,13],[28,15],[23,15],[21,12]],C.skinL);
+ r(17,8,3,4,C.hair);r(18,9,1,2,C.hairL);r(18,13,2,1,C.skinD);r(21,15,5,1,C.skinD);
+ const blink=i===1, laugh=i===5||i===6,open=i===3||i===4||laugh||i===10;
+ r(25,9,4,1,C.hair);if(!blink&&!laugh){r(27,10,1,2,C.o);r(28,10,1,1,C.skinH)}else r(26,10,3,1,C.hair);
+ r(29,12,2,1,C.skinH);
+ if(open){r(27,13,4,i===10?3:2,C.hair);if(i!==10)r(28,13,2,1,C.skinH)}else{r(27,14,3,1,C.hair);r(30,13,1,1,C.hair)}
+ p([[15,5],[18,3],[25,2],[30,4],[32,7],[16,8],[14,7]],C.o);
+ p([[16,5],[20,3],[25,3],[29,5],[30,6],[16,7]],C.navy);
+ r(18,5,4,1,C.navyL);r(23,4,3,2,C.gold);r(24,3,1,1,C.goldL);r(16,7,18,1,C.o);r(28,6,7,1,C.navyL);
+ const poses={0:[[31,24],[29,29]],1:[[31,24],[29,29]],2:[[32,24],[34,23]],3:[[32,23],[35,22]],4:[[32,23],[36,22]],5:[[31,24],[29,28]],6:[[31,23],[29,27]],7:[[32,22],[35,17]],8:[[32,21],[35,13]],9:[[32,21],[37,14]],10:[[32,23],[33,20]],11:[[31,24],[34,28]],12:[[32,24],[35,28]],13:[[33,24],[36,28]],14:[[30,24],[33,28]],15:[[29,24],[32,28]]};
+ if(i>=11){const D=poses[i][1],x=35+(i===13?4:i===15?-4:i===12?2:i===14?-2:0);p([[D[0],D[1]],[D[0]+1,D[1]],[x+1,43],[x,43]],'#8e7b64');p([[x-3,42],[x+4,42],[x+5,45],[x-4,45]],'#9a8e80');r(x-3,43,7,1,'#c2ad94')}
+ arm([29,19],...poses[i]);
+ return cv
  }
- for(let i=0;i<12;i++)frames.push(frame(i));return frames
-}};
+ for(let i=0;i<16;i++)frames.push(frame(i));return frames
+ }};
