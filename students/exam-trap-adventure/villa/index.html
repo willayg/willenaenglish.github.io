@@ -305,7 +305,7 @@ function stepPose(n,t,wrong){const a=loc(n),b=loc(n+1),k=route[n].kind,y=a.y;con
  if(t<.30){p.x=482;p.act='highKick';p.phase=clamp((t-.16)/.14)}
  else if(t<.88){p.x=488;p.act='catchSoup';p.phase=clamp((t-.30)/.58)}
  else{p.x=mix(488,b.x,(t-.88)/.12);return p}
- if(t>=.26){const u=clamp((t-.26)/.62);p.bowl={x:mix(518,540,u)+24*Math.sin(Math.PI*u),y:y-62-117*Math.sin(Math.PI*u),rot:Math.PI*4*u,full:false}}
+ if(t>=.26&&t<.70){const u=clamp((t-.26)/.44);p.bowl={x:mix(518,510,u)+24*Math.sin(Math.PI*u),y:y-62-117*Math.sin(Math.PI*u),rot:Math.PI*4*u,full:false}}else if(t>=.70){const u=clamp((t-.70)/.18);p.bowl={x:mix(510,540,u),y:mix(y-62,y-62,u)-13*Math.sin(Math.PI*u),rot:0,full:false};p.act='catchSoup';p.phase=.78+.20*u}
  if(t>=.26&&t<.68){const u=clamp((t-.26)/.42);p.soup={x:mix(518,502,u),y:y-65-103*Math.sin(Math.PI*u),w:12-8*u,h:7-4*u};if(u>.9&&motion&&!motion.slurp){motion.slurp=true;hiss(1100,.18,.15);tone('triangle',330,155,.14,.08)}}
  return p}
  case 'shoes':{
