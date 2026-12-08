@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exam Trap V6 — Five floors</title><style>
 *{box-sizing:border-box}body{margin:0;background:#15141e;color:#f6e9d7;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:10px}header{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px}.brand{font-size:clamp(27px,5vw,40px);font-weight:950;font-style:italic;letter-spacing:-1.5px;color:#ffca91;line-height:1}.brand em{color:#e47c68}.small{font:700 10px monospace;letter-spacing:1px;color:#d0b299}.world{position:relative;overflow:hidden;border:1px solid #9f7c69;background:#302a38}.world canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated}.hud{position:absolute;inset:7px 7px auto;display:flex;justify-content:space-between;pointer-events:none;font:700 clamp(9px,1.6vw,12px) monospace;text-shadow:1px 2px #1b1720}.hud>div{background:#24212be8;border:1px solid #8f7064;padding:5px 8px}.hud strong{display:block;font-size:clamp(16px,3vw,22px);color:#ffc691}.hud .right{text-align:right}.life{color:#ff9e8d;letter-spacing:3px}.call{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);white-space:nowrap;background:#221e2adf;color:#ffe1b0;font-size:clamp(11px,2.7vw,19px);font-weight:900;font-style:italic;padding:4px 9px;pointer-events:none}.progress{height:4px;background:#49414d}.progress i{display:block;height:100%;background:#f0bf85;transition:width .25s}.panel{margin-top:9px;padding:clamp(12px,2.7vw,20px);background:linear-gradient(120deg,#292634,#1d1d29);border:1px solid #514754;border-radius:7px}h1,h2,p{margin:0 0 9px}h2{font-size:clamp(20px,3.5vw,29px);line-height:1.3}.muted{color:#c2b4b7}.characters,.answers{display:grid;gap:7px}.characters{grid-template-columns:1fr 1fr}.answers{grid-template-columns:repeat(3,1fr)}button{font:inherit;background:#373140;color:inherit;border:1px solid #746071;border-radius:6px;padding:11px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.55}button:focus-visible{outline:3px solid #f8ca8d}.character{display:flex;align-items:center;justify-content:center;gap:8px;background:radial-gradient(ellipse at 35% 30%,#6e5451,#292632)}.character[aria-pressed=true]{border:2px solid #f5c28e}.character canvas{width:80px;height:80px;image-rendering:pixelated}.primary{width:100%;margin-top:9px;background:#efbf89;color:#29232c;font-weight:900}.answers button{font-weight:750;font-size:clamp(17px,3vw,23px);min-height:49px}.answers .right{background:#365847;border-color:#abd5af}.answers .wrong{background:#713c48;border-color:#f0a496}#feedback{min-height:23px;margin:8px 0 0;color:#d3c5b6}#feedback.bad{color:#ffa59e}.route{display:flex;gap:4px;margin:7px 0 0}.route span{flex:1;background:#302b38;padding:4px 1px;text-align:center;color:#9e929d;font:700 9px monospace;border-top:3px solid #504653}.route .done{color:#bed4b5;border-color:#90aa85}.route .active{color:#ffdbab;border-color:#efbd85}#hint{margin:6px 1px 0;color:#d8b99e;font-size:11px}.previews{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.previews button{font-size:11px;padding:7px}summary{font-size:12px;color:#b9aab7;cursor:pointer}#loading{font-size:12px;color:#f2c499}[hidden]{display:none!important}@media(max-width:460px){main{padding:5px}.character canvas{width:63px;height:63px}.character{gap:2px;padding:5px}.route span{font-size:8px}.hud>div{padding:4px}.answers button{padding:8px 3px}}
 #menu{max-width:760px;margin:12px auto 0;padding:clamp(12px,3vw,26px);background:radial-gradient(ellipse at 50% 0%,#4b3d45,#211e2b 70%)}#menu h1{font-size:clamp(24px,5vw,40px);margin:5px 0}#menu .characters{gap:10px}#menu .character{flex-direction:column;min-width:0;padding:10px 4px}#menu .character canvas{width:clamp(78px,23vw,148px);height:clamp(78px,23vw,148px)}#menu .character div{text-align:center}#menu .primary{font-size:17px;min-height:45px}#menu .muted{font-size:13px}#menu details{margin-top:8px}#menu #loading{margin:8px 0 0}#menu .small{font-size:10px} @media(max-height:550px) and (orientation:landscape){#menu{margin:4px auto;padding:10px}#menu .character canvas{width:70px;height:70px}#menu .character{flex-direction:row}#menu h1{font-size:24px}#menu .muted{margin-bottom:5px}}
-</style></head><body><main><header><div><div class="small">윌레나중학교 / V6.3 · SEOUL SUNSET</div><div class="brand">EXAM<em>TRAP</em></div></div><button id="restart" hidden>Restart</button></header><div id="playfield" hidden><div class="world"><canvas id="world" width="800" height="450" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call">ROOFTOP ESCAPE ↑</div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint">Two stairwells · find a way around blocked routes.</p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><p class="muted">Five floors. Two stairwells. Some exits are blocked. Fight only when you have to.</p><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
+</style></head><body><main><header><div><div class="small">윌레나중학교 / V6.4 · SEOUL SUNSET</div><div class="brand">EXAM<em>TRAP</em></div></div><button id="restart" hidden>Restart</button></header><div id="playfield" hidden><div class="world"><canvas id="world" width="800" height="450" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"><div><span id="playerName">YERIN</span><strong class="life" id="lives">♥ ♥ ♥</strong><span id="streak">STREAK 0</span></div><div class="right"><span id="location">1F / ENTRANCE</span><strong id="floor">01F</strong><span id="score">00 / 15</span></div></div><div class="call" id="call">ROOFTOP ESCAPE ↑</div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint">Two stairwells · find a way around blocked routes.</p></div><section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><p class="muted">Five floors. Two stairwells. Some exits are blocked. Fight only when you have to.</p><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Loading illustrated sprites…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="../yerin/atlas.js?v=6"></script><script src="../vertical/boy-atlas.js?v=6"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
 const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c)c.textContent='GAME ERROR · REFRESH';};
@@ -173,11 +173,54 @@ function player(p){
 }
 function enemy(e){const s=e.big?148:112;g.save();g.globalAlpha=e.alpha==null?1:e.alpha;g.fillStyle='#34263444';g.beginPath();g.ellipse(e.x-camX,e.y-camY,18*(e.big?1.35:1),3,0,0,Math.PI*2);g.fill();g.restore();if(e.run){const frames=art.boy,idx=[1,2,3,2][Math.floor(clock*19+(e.offset||0))%4];g.save();g.filter='hue-rotate(320deg) saturate(0.85)';sprite(frames,idx,e.x,e.y-3*Math.abs(Math.sin(clock*17+(e.offset||0))),s,e.dir||-1,e.alpha==null?1:e.alpha,.94,.04);g.restore()}
  else sprite(art.enemy,e.pose==null?1:e.pose,e.x,e.y,s,e.dir||-1,e.alpha==null?1:e.alpha,.94,e.rot||0);if(e.big){R(g,e.x-camX-22,e.y-camY-s*.92,44,4,'#5d2c3d');R(g,e.x-camX-21,e.y-camY-s*.92+1,42,2,'#dc7770')}}
+// Remove the baked-in main blades from the illustrated asset. Keep the original
+// fuselage, tail fin, landing skid and mast as a separately composited body.
+function rotorlessBody(im){
+ const c=document.createElement('canvas');c.width=160;c.height=81;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,0,0);
+ ctx.clearRect(25,0,135,27);
+ // Rebuild the small mast at the original hub without restoring the old blades.
+ ctx.fillStyle='#59434b';ctx.fillRect(96,18,5,12);ctx.fillStyle='#ad897a';ctx.fillRect(96,18,2,11);
+ return c
+}
+function drawRotorSystem(ctx,t){
+ // Rotation in the horizontal plane, projected as a shallow ellipse in side view.
+ const hx=33,hy=-42,rx=104,ry=10,angle=t*42;
+ ctx.save();ctx.translate(hx,hy);
+ ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,0,Math.PI*2);ctx.fillStyle='#eed3bd15';ctx.fill();
+ for(let i=0;i<4;i++){
+  const a=angle+i*Math.PI/2;
+  for(let j=5;j>=0;j--){
+   const q=a-j*.13,alpha=(6-j)*.045;
+   const x=Math.cos(q)*rx,y=Math.sin(q)*ry;
+   ctx.strokeStyle='rgba(240,211,184,'+alpha+')';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x,y);ctx.stroke()
+  }
+  const x=Math.cos(a)*rx,y=Math.sin(a)*ry,nx=-Math.sin(a)*1.2,ny=Math.cos(a)*1.2;
+  P(ctx,[[0,0],[x*.18+nx,y*.18+ny],[x+nx,y+ny],[x-nx,y-ny],[x*.18-nx,y*.18-ny]],Math.sin(a)>0?'#cfb19d':'#776073');
+  L(ctx,x*.68,y*.68,x,y,'#ffe2b9aa',1);
+ }
+ R(ctx,-4,-2,8,4,'#70545d');R(ctx,-2,-2,4,2,'#c9a18a');ctx.restore();
+}
+function drawTailRotor(ctx,t){
+ const hx=-125,hy=-13,r=9,a=t*71;
+ ctx.save();ctx.translate(hx,hy);
+ ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fillStyle='#f4d4b020';ctx.fill();
+ for(let i=0;i<3;i++){let q=a+i*Math.PI*2/3;for(let j=3;j>=0;j--){let z=q-j*.18;L(ctx,0,0,Math.cos(z)*r,Math.sin(z)*r,j?'#e4c5a744':'#e8cfb5',j?1:2)}}
+ R(ctx,-2,-2,4,4,'#7c6166');R(ctx,-1,-1,2,2,'#e9c2a3');ctx.restore()
+}
+function drawHelicopter(ctx,t){
+ ctx.imageSmoothingEnabled=false;
+ if(heliHD){
+  drawRotorSystem(ctx,t);
+  ctx.drawImage(heliHD,-145,-74,290,147);
+  drawTailRotor(ctx,t);
+ }else if(art.heli.length){ctx.drawImage(art.heli[Math.floor(t*17)%4],-125,-62,250,125)}
+ R(ctx,-130,-30,4,4,Math.sin(t*10)>0?'#ff9c7c':'#a76467')
+}
 function helicopter(h){
- if(heliHD){let x=h.x-camX,y=h.y-camY;g.save();g.translate(Math.round(x),Math.round(y));g.imageSmoothingEnabled=false;g.drawImage(heliHD,-145,-74,290,147);
- // Rapid rotor overlay and a blinking tail beacon.
- let blade=98+31*Math.abs(Math.sin(clock*34));L(g,32-blade,-43,32+blade,-43,'#e2c8af88',2);L(g,32-blade*.82,-45,32+blade*.82,-45,'#d5bdad66',1);R(g,-130,-30,4,4,Math.sin(clock*9)>0?'#ff8b69':'#c85d55');g.restore();
- }else sprite(art.heli,Math.floor(clock*17)%4,h.x,h.y,250,1,1,.5);if(h.light){P(g,[[h.x-camX+45,h.y-camY+24],[h.x-camX+12,h.y-camY+142],[h.x-camX+105,h.y-camY+142]],'#ffe3a51c')}}
+ g.save();g.translate(Math.round(h.x-camX),Math.round(h.y-camY));
+ if(h.light)P(g,[[45,24],[12,142],[105,142]],'#ffe3a51c');
+ drawHelicopter(g,clock);g.restore()
+}
 function dust(x,y,color='#e6bfa0'){for(let i=0;i<12;i++)particles.push({x,y,vx:(Math.random()-.5)*105,vy:-Math.random()*70,life:.22+Math.random()*.25,color})}
 function spark(x,y,dir){for(let i=0;i<4;i++)particles.push({x,y,vx:-dir*(40+Math.random()*90),vy:25+Math.random()*70,life:.18+Math.random()*.16,color:'#ffda91'})}
 function loc(n){let q=checkpoints[clamp(n,0,15)];return {x:q.x,y:Y(q.f),f:q.f}}
@@ -273,10 +316,7 @@ function cinematic(u,finished=false){
  g.drawImage(cityArt.sky,0,0);g.drawImage(cityArt.far,-Math.round(28+u*90),0);g.drawImage(cityArt.city,-Math.round(35+u*170),0);g.drawImage(cityArt.near,-Math.round(50+u*250),0);
  const x=mix(238,522,smooth(u))+drift,y=mix(135,114,u)+Math.sin(clock*3)*2.5,scale=1.14;
  g.save();g.translate(x,y);g.scale(scale,scale);
- // A warm rim and a blurred moving rotor preserve the original illustrated helicopter.
- if(heliHD){g.imageSmoothingEnabled=false;g.drawImage(heliHD,-145,-74,290,147)}
- else if(art.heli.length){g.drawImage(art.heli[Math.floor(clock*17)%4],-125,-62,250,125)}
- const blade=99+30*Math.abs(Math.sin(clock*38));L(g,32-blade,-44,32+blade,-44,'#ffe3b677',2);L(g,32-blade*.8,-47,32+blade*.8,-47,'#5d496b77',2);R(g,-130,-30,4,4,Math.sin(clock*10)>0?'#ff9c7c':'#a76467');
+ drawHelicopter(g,clock);
  g.restore();
  hangingAt(x+45*scale,y+68*scale,92,.09*Math.sin(clock*4));
  // Fine wind lines move across the frame, never obscuring the character.
@@ -347,7 +387,7 @@ for(const k of ['girl','boy'])$(k).onclick=()=>{if(mode!=='menu')return;selected
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>preview(+b.dataset.n);
 $('start').onclick=()=>{if(!ready)return;reset();mode='play';$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;show()};$('restart').onclick=reset;$('again').onclick=reset;
 Promise.all([load(window.YERIN_ATLAS,192,192),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.boy,192,96),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48)]).then(([a,b,c,d])=>{art.girl=split(a);art.boy=split(b);art.enemy=split(c);art.heli=split(d);for(const k of ['girl','boy']){$(k).querySelector('canvas').getContext('2d').drawImage(art[k][seq[k].idle[0]],0,0)}ready=true;$('start').disabled=false;$('loading').textContent='Both illustrated characters loaded · 5 floors + rooftop';hud()}).catch(e=>report(e.message));
-load(window.EXAM_HELI_HD,160,81).then(im=>{heliHD=im}).catch(()=>{});
+load(window.EXAM_HELI_HD,160,81).then(im=>{heliHD=rotorlessBody(im)}).catch(()=>{});
 load(window.EXAM_HANG_ATLAS,96,48).then(im=>{hangArt=im}).catch(e=>report(e.message));
 hud();requestAnimationFrame(loop);
 })();
