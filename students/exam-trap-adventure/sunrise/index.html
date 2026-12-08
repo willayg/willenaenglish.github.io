@@ -323,7 +323,7 @@ function stepPose(n,t,wrong){
  if(t<.09){p.x=mix(a.x,pressX,clamp(t/.09));p.act='run';p.dir=1;return p}
  if(t<.23){p.x=pressX;p.act='pressButton';p.phase=clamp((t-.09)/.14);p.dir=1;p.buttonLit=p.phase>=.38;if(p.buttonLit&&motion&&!motion.pressed){motion.pressed=true;tone('triangle',820,820,.10,.10)}return p}
  if(t<.34){p.x=mix(pressX,1510,clamp((t-.23)/.11));p.dir=-1;p.act='run';p.buttonLit=true;p.liftDoorOpen=1;return p}
- const u=clamp((t-.34)/.61),q=u<.12?u*u/.24:u>.88?1-(1-u)*(1-u)/.24:(u-.06)/.88;
+ const u=clamp((t-.34)/.61),q=u<.12?u*u/(.24*.88):u>.88?1-(1-u)*(1-u)/(.24*.88):(u-.06)/.88;
  // Ease in/out while keeping a long, nearly constant-speed middle section.
  const d=clamp(q);p.x=1510;p.y=mix(a.y,b.y,d);p.groundY=p.y;p.act='idle';p.lift=true;p.liftFloor=Math.max(2,Math.min(15,Math.ceil(-p.y/RH-1e-7)));
  if(motion&&motion.lastFloor!==p.liftFloor){motion.lastFloor=p.liftFloor;tone('triangle',430,430,.045,.035);if(p.liftFloor===2){tone('triangle',660,660,.13,.09);tone('triangle',880,880,.16,.07,.12)}}
