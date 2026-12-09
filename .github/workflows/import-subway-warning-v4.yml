@@ -16,8 +16,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import pathlib, urllib.request
-          dest = pathlib.Path('students/exam-trap-adventure/subway/voices/cleaner_warning_v4.mp3')
-          request = urllib.request.Request("https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/os1GHkccwzIjzerdEwQ6/8KCKmEK6xZS7Y6n1IdbJ/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bshouting%5D%20%21%21_2026-12-09T16%3A35%3A02.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bshouting%255D%2520%25ED%2595%2599%25EC%2583%259D%2521%2521_2026-12-09T16%253A35%253A02.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=nmVORzjFiqZo8Uh46zgHCyiVzk8=", headers={'User-Agent':'Willena game asset import'})
+          dest = pathlib.Path('students/exam-trap-adventure/subway/voices/cleaner_warning_panicked.mp3')
+          request = urllib.request.Request("https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/vweKCR05XXAPn9YNzkXP/OhgPejb7SEAza31bqL2i/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5BPanicked%5D%5Bshou_2026-12-09T16%3A35%3A42.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255BPanicked%255D%255Bshou_2026-12-09T16%253A35%253A42.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=2dG0fjOEDo-jmGBYauTlGb1aOMM=", headers={'User-Agent':'Willena game asset import'})
           with urllib.request.urlopen(request, timeout=45) as response:
               data = response.read(2000000)
           if len(data) < 500 or not (data[:3] == b'ID3' or (data[0] == 255 and data[1] & 224 == 224)):
@@ -30,8 +30,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add students/exam-trap-adventure/subway/voices/cleaner_warning_v4.mp3
+          git add students/exam-trap-adventure/subway/voices/cleaner_warning_panicked.mp3
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Add V4 shouted Korean cleaner warning"
+          git commit -m "Add approved panicked V4 Korean cleaner warning"
           git pull --rebase origin students
           git push origin HEAD:students
