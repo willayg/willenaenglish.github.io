@@ -244,7 +244,13 @@ for(let i=-4;i<50;i++){const x=i*116,y=-85+streetY(Math.max(0,x))*.30+Math.sin(i
 g.restore();
 // The church is a single world-space landmark seen through the uphill alley, not a parallax roof that drifts behind another building.
 g.save();g.translate(-camX,-camY);
-const x=2140,y=-155;R(g,x,y-138,146,138,'#bbaaa0');R(g,x+74,y-199,53,199,'#b3a09a');P(g,[[x-9,y-138],[x+40,y-171],[x+153,y-138]],'#985c53');P(g,[[x+68,y-199],[x+100,y-230],[x+134,y-199]],'#8c4948');R(g,x+96,y-274,8,47,'#9c3d43');R(g,x+77,y-261,46,8,'#9c3d43');R(g,x+97,y-274,3,47,'#edada0');for(let j=0;j<2;j++){R(g,x+13+j*31,y-108,18,47,'#716a80');R(g,x+16+j*31,y-105,12,40,'#a2b3ba')}T(g,'한울교회',x+9,y-119,'#65515c',12);g.restore()}
+const x=2120,y=streetY(2340)-13;R(g,x,y-148,176,148,'#c4b5a6');R(g,x,y-13,176,13,'#9b8c7f');
+P(g,[[x-9,y-148],[x+70,y-185],[x+184,y-148]],'#9d5f51');R(g,x-9,y-148,193,5,'#82514b');
+const tx=x+106,ty=y-220;R(g,tx,ty,53,220,'#bbaba0');R(g,tx-4,ty,61,6,'#9b857d');
+P(g,[[tx-6,ty],[tx+26,ty-38],[tx+59,ty]],'#98534d');R(g,tx+23,ty-78,7,41,'#9e3b40');R(g,tx+6,ty-65,41,7,'#9e3b40');
+for(let j=0;j<3;j++){const a=x+17+j*26;R(g,a,y-105,15,50,'#786d7c');R(g,a+3,y-102,9,44,'#a6bac1')}
+R(g,x+74,y-62,26,62,'#8d827b');R(g,x+78,y-57,18,57,'#665e60');T(g,'한울교회',x+16,y-122,'#63545d',13);g.restore()}
+
 function villaFacade(c,x,y,w,h,i){
  const pal=[['#af796c','#8c625b','#d5a28b'],['#d2bcaa','#ab9486','#efe0c7'],['#9c786f','#775d5b','#bf9b86'],['#c1ad9e','#97877f','#ded1bb']][i%4];
  const top=y-h,side=18+i%3*5,face=w-side;
@@ -268,49 +274,49 @@ function plasticChair(c,x,y,col){R(c,x,y-38,20,19,col);R(c,x+3,y-35,14,2,'#fffff
 function convenience(c,x,y){villaFacade(c,x,y,306,222,3);R(c,x+2,y-130,302,130,'#c7c9bd');R(c,x+2,y-144,302,31,'#eae4d9');R(c,x+2,y-144,302,5,'#346b69');R(c,x+2,y-118,302,5,'#c49658');T(c,'우리동네 24',x+15,y-125,'#35645f',19);T(c,'편의점',x+215,y-125,'#4d6767',12);for(let j=0;j<4;j++){const a=x+7+j*73;R(c,a,y-109,68,104,'#43565e');R(c,a+4,y-105,60,96,'#9aaeb0');for(let r=0;r<4;r++){R(c,a+6,y-90+r*21,55,3,'#d1c4a6');for(let k=0;k<6;k++)R(c,a+8+k*8,y-101+r*21,5,10,['#d0a46e','#a37e86','#c8c8ab','#648e8d'][(j+r+k)%4])}P(c,[[a+7,y-103],[a+24,y-103],[a+7,y-72]],'#f6edcc55')}T(c,'OPEN',x+18,y-88,'#e8dfab',9)}
 // Every space between neighbouring lots has a back wall, a floor and a street entrance.
 // These are scenery behind the existing player path, not extra collision platforms.
+// Render a connected street elevation, not forced-perspective corridors.
+function masonry(c,x,y,w,h,col='#a99a8c'){
+ if(w<=0||h<=0)return;R(c,x,y,w,h,col);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ for(let j=12;j<h;j+=12){L(c,x,y+j,x+w,y+j,'#7b6c644e',1);for(let k=(j%24===12?0:19);k<w;k+=38)L(c,x+k,y+j-12,x+k,y+j,'#7b6c644e',1)}
+ c.restore()
+}
+function fence(c,a,b,y,h=29){if(b<=a)return;L(c,a,y-h,b,y-h,'#69716e',3);L(c,a,y-4,b,y-4,'#69716e',2);for(let x=a;x<=b;x+=12)L(c,x,y,x,y-h,'#69716e',2)}
 function villaGap(c,a,b,kind,seed){
  const w=b-a;if(w<8)return;
- const l=streetY(a),r=streetY(b),high=Math.min(l,r),back=high-(kind==='steps'?105:kind==='lane'?67:44);
- const inset=Math.min(22,w*.27),al=a+inset,ar=b-inset;
- // Dark side returns give the opening depth. A solid ground wedge extends all the way to the street.
- P(c,[[a,l],[a,back-96],[al,back-55],[al,back],[ar,back],[b,back-80],[b,r]],'#887e79');
- P(c,[[a,l],[b,r],[ar,back],[al,back]],'#a5a099');
- P(c,[[a,l],[al,back],[al+Math.min(10,w*.1),back],[a+Math.min(13,w*.15),l]],'#6f6c68');
- P(c,[[b,r],[ar,back],[ar-Math.min(8,w*.1),back],[b-Math.min(10,w*.13),r]],'#c1b2a0');
- // A real rear boundary: masonry yard wall, recessed doorway, or a landing at the top of steps.
- const wallH=kind==='yard'?54:kind==='steps'?44:62;
- R(c,al,back-wallH,ar-al,wallH,'#a69b90');
- R(c,al-2,back-wallH-4,ar-al+4,5,'#c8b9a5');
- for(let j=9;j<wallH;j+=11){L(c,al,back-wallH+j,ar,back-wallH+j,'#7f746c',1);for(let k=al+(j%22===9?10:23);k<ar;k+=26)L(c,k,back-wallH+j-8,k,back-wallH+j,'#887c73',1)}
- if(kind==='steps'){
-  const count=9;
-  for(let i=0;i<count;i++){const t=i/count,u=(i+1)/count;
-   const x1=mix(a,al,t),x2=mix(b,ar,t),y1=mix(l,back,t),y2=mix(r,back,t);
-   const nx1=mix(a,al,u),nx2=mix(b,ar,u),ny1=mix(l,back,u),ny2=mix(r,back,u);
-   P(c,[[x1,y1],[x2,y2],[nx2,ny2],[nx1,ny1]],i%2?'#aaa096':'#b3a99d');
-   L(c,x1,y1,x2,y2,'#776e67',3);L(c,nx1,ny1,nx2,ny2,'#d5c8b4',1.5)
-  }
-  L(c,a+5,l-40,al+3,back-37,'#565d60',3);
-  for(let j=0;j<5;j++){const u=j/4,x=mix(a+5,al+3,u),y=mix(l,back,u);L(c,x,y,x,y-39,'#697174',2)}
-  if(ar-al>27){R(c,al+5,back-31,ar-al-10,31,'#716e69');R(c,al+7,back-29,ar-al-14,27,'#82938b')}
+ const l=streetY(a),r=streetY(b),high=Math.min(l,r),low=Math.max(l,r);
+ // Narrow service joints are closed by a continuous recessed masonry wall.
+ // No undersized doors, detached props, or converging vector slivers.
+ if(w<55){const top=high-116; masonry(c,a-2,top,w+4,low-top+5,'#92867e');R(c,a-2,top,w+4,5,'#b7a79a');return}
+ // Wider lots contain a real level courtyard supported by a low retaining wall.
+ // Main hill uses a small conventional side staircase and an open view of the church.
+ const isChurch=seed===3;
+ const padY=isChurch?high-13:high-8;
+ P(c,[[a,padY],[b,padY],[b,r+4],[a,l+4]],'#a99c8f');
+ c.save();c.beginPath();c.moveTo(a,padY);c.lineTo(b,padY);c.lineTo(b,r+4);c.lineTo(a,l+4);c.closePath();c.clip();
+ for(let y=padY+11;y<low+5;y+=12){L(c,a,y,b,y,'#7a7068',1);for(let x=a+(Math.round(y-padY)%24===11?0:18);x<b;x+=36)L(c,x,y-11,x,y,'#7a7068',1)}
+ c.restore();
+ R(c,a,padY-3,w,5,'#c4b6a1');
+ if(isChurch){
+  // Open low-walled church yard; stepped path is in side elevation.
+  // Each tread is perfectly horizontal, every riser is vertical.
+  const sx=a+22,ex=a+Math.min(122,w*.43),sy=streetY(sx),ey=padY;
+  const n=Math.max(2,Math.ceil((sy-ey)/9)),dx=(ex-sx)/n,dy=(sy-ey)/n;
+  const pts=[[sx,sy]];
+  for(let i=0;i<n;i++){pts.push([sx+i*dx,sy-(i+1)*dy],[sx+(i+1)*dx,sy-(i+1)*dy])}
+  pts.push([ex,sy+4],[sx,sy+4]);P(c,pts,'#b2a495');
+  for(let i=0;i<n;i++){let x=sx+i*dx,y=sy-(i+1)*dy;L(c,x,y,x+dx,y,'#ded0bb',2);L(c,x,y,x,y+dy,'#7e7068',1)}
+  const wallA=ex+6,wallB=b-8;
+  masonry(c,wallA,padY-24,wallB-wallA,24,'#ab9b89');R(c,wallA-2,padY-26,wallB-wallA+4,4,'#d4c4aa');
+  fence(c,wallA,wallB,padY-26,20);
+  const treeX=b-35,treeY=padY;R(c,treeX-3,treeY-63,6,63,'#87705d');for(let k=0;k<12;k++){let x=treeX+rand(k+31)*38-19,y=treeY-45-rand(k+51)*37;c.beginPath();c.arc(x,y,11,0,Math.PI*2);c.fillStyle=k%2?'#879575':'#697e65';c.fill()}
  }else{
-  for(let i=1;i<=3;i++){const u=i/4;L(c,mix(a,al,u),mix(l,back,u),mix(b,ar,u),mix(r,back,u),'#85817c',1)}
-  if(kind==='lane'){
-   const d=Math.min(37,Math.max(12,ar-al-8)),x=(al+ar-d)/2;
-   R(c,x,back-53,d,53,'#625e60');R(c,x+3,back-50,d-6,50,'#8a918b');
-   R(c,x+d-7,back-25,3,5,'#343d42');
-   L(c,a+4,l-110,a+4,l-5,'#5e676b',4);L(c,a+4,l-20,a+13,l-20,'#5e676b',4);
-   R(c,a+8,l-78,13,17,'#c6b9a7');R(c,a+11,l-75,7,5,'#8c908c')
-  }else{
-   const x=a+w*.28,y=mix(l,r,.28)-12;
-   R(c,x,y-22,18,22,'#658276');R(c,x-2,y-25,22,4,'#495e57');
-   if(w>60){plant(c,b-w*.25,mix(l,r,.75)-12);R(c,a+w*.46,y-10,14,10,'#b79a77')}
-   if(w>100){R(c,a+w*.52,back-29,24,29,'#737f78');R(c,a+w*.52-2,back-31,28,4,'#53655c')}
-  }
+  const wallH=kind==='steps'?30:44;
+  masonry(c,a+3,padY-wallH,w-6,wallH,'#a49a8d');
+  R(c,a+1,padY-wallH-3,w-2,5,'#c6b9a6');fence(c,a+7,b-7,padY-wallH-3,23);
+  if(w>95){const x=a+22;plant(c,x,padY);R(c,b-40,padY-28,24,28,'#70897c');R(c,b-42,padY-30,28,4,'#52675d')}
  }
- // Threshold is continuous with the pavement even where the main road is inclined.
- L(c,a,l,b,r,'#c8b9a7',3)
 }
+
 function drawStreet(c){
  const vis=(x,w=200)=>x+w>camX&&x-w<camX+VW;
  // Continuous earth beneath the street. No transparent strip or background sky below the road.
@@ -349,11 +355,29 @@ function drawStreet(c){
  }
  const poles=[1365,1770,2480,3060,3530,4050];for(let i=0;i<poles.length;i++){const x=poles[i],y=streetY(x);if(!vis(x,750))continue;
  R(c,x-4,y-247,8,247,'#77757b');R(c,x-2,y-245,2,245,'#a69a93');R(c,x-24,y-222,48,5,'#645f68');R(c,x+4,y-180,17,28,'#a5a29b');if(i===poles.length-1)continue;const next=poles[i+1],yy=streetY(next);for(let k=0;k<2;k++){c.beginPath();c.moveTo(x-10+k*18,y-228);c.quadraticCurveTo((x+next)/2,(y+yy)/2-182+k*9,next-10+k*18,yy-228);c.strokeStyle='#535260';c.lineWidth=1.5;c.stroke()}}
- for(const x of [1490,1930,2500,3140,3780,4140])if(vis(x,65))plant(c,x,streetY(x));
- if(vis(2240,180))railing(c,2115,streetY(2115),2330,streetY(2330));
+ for(const x of [1470,1930,2500,3140,3750,4140])if(vis(x,65))plant(c,x,streetY(x));
+ // Church yard has its own low fence.
  if(vis(3900,340))railing(c,3840,streetY(3840),4320,streetY(4320))
 }
 
+function homeExteriorStairs(c,y){
+ // Full masonry side elevation under the stairs, with a supported landing and continuous footing.
+ const outline=[[875,y],[930,y],[1090,-122],[1135,-122],[1290,0],[875,0]];
+ P(c,outline,'#a38b7e');
+ c.save();c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+ masonry(c,875,y,415,-y,'#ab9384');R(c,875,-13,415,13,'#877970');c.restore();
+ // A utility door under the upper flight, with a real lintel and threshold.
+ R(c,903,-100,53,100,'#786f70');R(c,907,-96,45,96,'#938e86');R(c,943,-52,5,9,'#4d5053');R(c,899,-103,61,5,'#bca99a');T(c,'창고',917,-109,'#655b57',10);
+ function flight(a,ay,b,by){
+  const n=15,dx=(b-a)/n,dy=(by-ay)/n,pts=[[a,ay]];
+  for(let i=0;i<n;i++)pts.push([a+(i+1)*dx,ay+i*dy],[a+(i+1)*dx,ay+(i+1)*dy]);
+  pts.push([b,Math.min(0,by+14)],[a,ay+14]);P(c,pts,'#bcaea0');
+  for(let i=0;i<n;i++){const x=a+i*dx,z=ay+i*dy;L(c,x,z,x+dx,z,'#e4d1b8',2);L(c,x+dx,z,x+dx,z+dy,'#796a68',2)}
+  railing(c,a,ay,b,by)
+ }
+ slab(c,875,y,55);flight(930,y,1090,-122);slab(c,1090,-122,45);flight(1135,-122,1290,0);
+ railing(c,875,y,930,y);railing(c,1090,-122,1135,-122)
+}
 function drawBuilding(p){drawExterior();g.save();g.translate(-Math.round(camX),-Math.round(camY));const y=Y(1);
  drawStreet(g);
 if(camX<1320&&camX+VW>0){brick(g,10,-244,865,244);pane(g,55,-193,140,98);pane(g,355,-194,140,96);door(g,660,-130,82,'101호');
@@ -362,7 +386,7 @@ if(camX<1320&&camX+VW>0){brick(g,10,-244,865,244);pane(g,55,-193,140,98);pane(g,
  R(g,237,y-175,83,175,'#b7aca7');R(g,240,y-172,77,169,'#8b8b8e');R(g,245,y-166,67,166,'#aaa7a1');R(g,249,y-162,59,70,'#c8c5bd');sign(g,'욕실',246,y-190,67);R(g,250,y-82,5,9,'#5e555a');table(g,335,y,83,43);chair(g,326,y);R(g,395,y-54,20,5,'#b47669');
  R(g,320,-459,6,215,'#aa9689');cabinets(g,430,y,151);table(g,480,y,73,55);R(g,493,y-57,39,3,'#e5d8c2');
  R(g,615,-459,6,215,'#ad9c8c');shoe(g,638,y-79,3);plant(g,800,y);door(g,765,y-130,90,'201호',true);
- T(g,'지훈이네',35,-448,'#77646a',14);T(g,'부엌',445,-448,'#77646a',13);T(g,'현관',638,-448,'#77646a',13);for(const x of [75,340,660])lamp(g,x,-461,67);slab(g,10,y,865);R(g,0,-487,888,10,'#655563');R(g,0,-489,888,4,'#a88c82');roof(g,0,-489,888,58,'#ad584b');slab(g,875,y,55);brick(g,930,-235,110,235);stairSegment(g,930,y,1090,-122);slab(g,1090,-122,45);stairSegment(g,1135,-122,1290,0);railing(g,875,y,930,y);railing(g,1090,-122,1135,-122)}
+ T(g,'지훈이네',35,-448,'#77646a',14);T(g,'부엌',445,-448,'#77646a',13);T(g,'현관',638,-448,'#77646a',13);for(const x of [75,340,660])lamp(g,x,-461,67);slab(g,10,y,865);R(g,0,-487,888,10,'#655563');R(g,0,-489,888,4,'#a88c82');roof(g,0,-489,888,58,'#ad584b');homeExteriorStairs(g,y)}
  g.restore()}
 function bagProp(c,x,y){R(c,x-10,y-29,20,29,'#393446');R(c,x-8,y-27,16,24,'#56536a');R(c,x-6,y-25,12,12,'#77758b');R(c,x-7,y-10,14,6,'#4a455b');L(c,x-4,y-30,x+4,y-30,'#403747',2)}
 function soupBowl(c,x,y,angle,full){c.save();c.translate(Math.round(x),Math.round(y));c.rotate(angle);P(c,[[-17,-3],[17,-3],[12,8],[-12,8]],'#f1e6d1');R(c,-13,8,26,2,'#9a8d82');R(c,-19,-4,38,4,'#c5b9a7');if(full){R(c,-15,-4,30,3,'#bd8952');R(c,-10,-5,5,2,'#789269');R(c,2,-5,6,2,'#e8d0a5')}c.restore()}
