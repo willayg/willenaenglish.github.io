@@ -56,14 +56,17 @@ const npcScale={businessman:.90,grandma:.80,commuter:.875};
 function actor(c,key,x,y,t,dir=1,action='idle',size=112){let frames=art[key],ids=seq[key]?.[action]||seq[key]?.idle||[0];if(!frames?.length)return;const im=frames[ids[Math.floor(t*6)%ids.length]];size*=npcScale[key]??1;c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot(im),size,size);c.restore()}
 // Ambient NPC choreography uses the illustrated atlas frames, never substitutes player art.
 const npcRoutines={
- attendant:{period:15,range:48,walk:'walk',beats:[[0,2,'idle'],[2,5,'walk'],[5,7,'check'],[7,9,'point','Please tap your phone.'],[9,12,'walk'],[12,15,'idle']],lines:['Please tap your phone.','Have a nice day!','This way, please.']},
- businessman:{period:17,range:0,beats:[[0,4,'idle'],[4,7,'coffee'],[7,11,'sleep'],[11,13,'reaction','Oh! My stop!'],[13,17,'idle']],lines:['I need more coffee.','Oh! My stop!','What a morning.']},
- grandma:{period:19,range:52,walk:'walk',beats:[[0,3,'hold'],[3,6,'walk'],[6,9,'idle'],[9,11,'scold','Good morning!'],[11,14,'walk'],[14,19,'hold']],lines:['Good morning!','Take your time, dear.','Have a good day!']},
- cleaner:{period:20,range:55,walk:'drive',beats:[[0,3,'idle'],[3,8,'drive'],[8,10,'brake','Mind the wet floor!'],[10,15,'drive'],[15,20,'idle']],lines:['Mind the wet floor!','All clean!','Coming through.']},
- clerk:{period:16,range:20,walk:'walk',beats:[[0,3,'idle'],[3,5,'walk'],[5,8,'scan'],[8,10,'handOver','Enjoy your drink!'],[10,12,'walk'],[12,16,'idle']],lines:['Enjoy your drink!','Good morning!','Thank you!']},
- commuter:{period:13,range:58,walk:'run',beats:[[0,3,'phone'],[3,5,'run'],[5,7,'idle'],[7,9,'surprise','Am I late?'],[9,11,'run'],[11,13,'phone']],lines:['Am I late?','Where is my phone?','I need to hurry!']}
+ attendant:{period:15,range:48,walk:'walk',beats:[[0,2,'idle'],[2,5,'walk'],[5,7,'check'],[7,9,'point','학생, 여기에 태그하면 돼요.'],[9,12,'walk'],[12,15,'idle']],lines:['학생, 여기에 태그하면 돼요.','좋은 하루 보내세요!','이쪽으로 오세요.']},
+ businessman:{period:17,range:0,beats:[[0,4,'idle'],[4,7,'coffee'],[7,11,'sleep'],[11,13,'reaction','아, 피곤해… 어? 벌써 내릴 역이야?'],[13,17,'idle']],lines:['커피 한 잔 더 마셔야겠다.','아, 피곤해… 어? 벌써 내릴 역이야?','아침부터 정신없네.']},
+ grandma:{period:19,range:52,walk:'walk',beats:[[0,3,'hold'],[3,6,'walk'],[6,9,'idle'],[9,11,'scold','아이고, 학생! 좋은 하루 보내.'],[11,14,'walk'],[14,19,'hold']],lines:['아이고, 학생! 좋은 하루 보내.','학생, 천천히 가.','학교 잘 다녀와!']},
+ cleaner:{period:20,range:55,walk:'drive',beats:[[0,3,'idle'],[3,8,'drive'],[8,10,'brake','학생, 바닥 미끄러워요! 조심해요.'],[10,15,'drive'],[15,20,'idle']],lines:['학생, 바닥 미끄러워요! 조심해요.','이제 깨끗하네!','잠시 지나갈게요.']},
+ clerk:{period:16,range:20,walk:'walk',beats:[[0,3,'idle'],[3,5,'walk'],[5,8,'scan'],[8,10,'handOver','감사합니다! 맛있게 드세요.'],[10,12,'walk'],[12,16,'idle']],lines:['감사합니다! 맛있게 드세요.','아이고, 학생! 좋은 하루 보내.','감사합니다!']},
+ commuter:{period:13,range:58,walk:'run',beats:[[0,3,'phone'],[3,5,'run'],[5,7,'idle'],[7,9,'surprise','아, 큰일 났네! 지각하겠다!'],[9,11,'run'],[11,13,'phone']],lines:['아, 큰일 났네! 지각하겠다!','내 휴대폰 어디 갔지?','빨리 가야겠다!']}
 };
+const koreanClips={"학생, 여기에 태그하면 돼요.":"attendant","아, 피곤해… 어? 벌써 내릴 역이야?":"businessman","아이고, 학생! 좋은 하루 보내.":"grandma","어? 고쳤네! 아이고, 학생 덕분에 살았다! 고마워!":"cleaner","감사합니다! 맛있게 드세요.":"clerk","아, 큰일 났네! 지각하겠다!":"commuter","학생, 바닥 미끄러워요! 조심해요.":"cleaner_warning"};
+let speechSink=null;
 function npcBubble(c,x,y,message,alpha=1){
+ if(alpha>.35&&koreanClips[message]&&speechSink)speechSink(koreanClips[message]);
  c.save();c.globalAlpha=alpha;c.font='bold 11px system-ui,sans-serif';
  const w=Math.ceil(c.measureText(message).width)+16,h=24;
  R(c,x-w/2-1,y-h-1,w+2,h+2,'#4f4752');R(c,x-w/2,y-h,w,h,'#fff0d5');
@@ -178,15 +181,15 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  const people=[['attendant',660,560,1,1],['clerk',1225,560,-1,4],['businessman',1470,560,1,6],['commuter',1750,560,-1,8],['attendant',4800,560,1,10],['grandma',4110,790,1,11]];
  for(const [k,x,y,dir,seed] of people)if(vis(x-80,160)){
   let opt={};
-  if(k==='attendant'&&((seed===1&&p.n===3)||(seed===10&&p.n===12))&&p.phone)opt={interaction:p.gateOpen?'point':'check',line:p.gateOpen?'Thank you!':'Tap here, please.',phase:p.phase};
-  if(k==='clerk'&&p.n===4&&p.buying)opt={interaction:p.t>.55?'handOver':'scan',line:p.t>.55?(p.boyRoute?'Enjoy your kimbap!':'Enjoy your drink!'):'That will be 1,500 won.',phase:p.phase};
+  if(k==='attendant'&&((seed===1&&p.n===3)||(seed===10&&p.n===12))&&p.phone)opt={interaction:p.gateOpen?'point':'check',line:p.gateOpen?'감사합니다!':'학생, 여기에 태그하면 돼요.',phase:p.phase};
+  if(k==='clerk'&&p.n===4&&p.buying)opt={interaction:p.t>.55?'handOver':'scan',line:p.t>.55?(p.boyRoute?'감사합니다! 맛있게 드세요.':'감사합니다! 맛있게 드세요.'):'천오백 원입니다.',phase:p.phase};
   ambientNPC(c,k,x,y,t,dir,seed,p,opt)
  }
  if(vis(1490,250))ambientNPC(c,'cleaner',1590,560,t,1,5,p,{size:124})
 }
  // Contact indicators stay at the actual card readers rather than jumping the gate.
  if(p.phone&&p.gateOpen){let x=p.n===3?740:4900;T(c,'삑!  ✓',x-8,p.y-104,'#d6efb3',14)}
- if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);if(p.searching)npcBubble(c,p.x,p.y-118,'Where is my card?');
+ if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);if(p.searching)npcBubble(c,p.x,p.y-118,'아, 교통카드 어디 갔지?');
  if(p.denied&&(p.n===3||p.n===12))T(c,'다시 태그해 주세요',p.x+8,p.y-125,'#ffad9e',14);
 }
 // Separate shots: the carriage is never composited with the station during gameplay.
@@ -254,7 +257,7 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
  g.setTransform(sc,0,0,sc,(w-800*sc)/2,(h-450*sc)/2);R(g,0,0,800,450,'#242a38');
  const speed=Math.sin(Math.PI*t)*.9+.1,shift=t*4200;
  if(t<.50){grad(g,0,0,800,450,'#343b48','#232631');for(let i=-2;i<14;i++){let x=((i*105-shift)%1260+1260)%1260-140;R(g,x,35,12,335,'#565d68');R(g,x+12,45,3,310,'#737a79');R(g,x+22,82,60,5,'#f1d7a0');L(g,x,335,x+90,335,'#8c8b86',3)}for(let i=0;i<11;i++){let y=367+i*8;L(g,0,y,800,y,'#606674',i%3===0?3:1)}g.save();g.translate(30+Math.sin(t*9)*2,3*Math.sin(t*82)*speed);trainBody(g,0,340,900,clock,0);g.restore();for(let i=0;i<12;i++){let x=((i*97-shift*1.3)%900+900)%900;R(g,x,70+i%5*52,48+speed*92,1,'#e7d6ad56')}T(g,'2호선  ·  이동 중',28,34,'#f5e2c0',17)}
- else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,p.wrongStop?(t>.86?'다음역 · 도착':'학교앞 · 통과'):(t>.86?'학교앞 · 도착':'다음 역 · 학교앞'),'#4b6671');if(o.actor){ambientNPC(g,'businessman',185,345,clock,1,7,p,{stationary:true,onTrain:true,playerX:390});ambientNPC(g,'grandma',560,345,clock,1,9,p,{stationary:true,onTrain:true,playerX:390});player(g,{x:390,y:345,n:9,t,phase:t,act:p.wrongStop&&t<.84?'sleep':'idle',dir:1},o.character||'girl');if(p.wrongStop&&t>.62&&t<.80)npcBubble(g,390,235,'Zzz…');if(p.wrongStop&&t>.86)npcBubble(g,390,235,'Oh no! My stop!')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
+ else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,p.wrongStop?(t>.86?'다음역 · 도착':'학교앞 · 통과'):(t>.86?'학교앞 · 도착':'다음 역 · 학교앞'),'#4b6671');if(o.actor){ambientNPC(g,'businessman',185,345,clock,1,7,p,{stationary:true,onTrain:true,playerX:390});ambientNPC(g,'grandma',560,345,clock,1,9,p,{stationary:true,onTrain:true,playerX:390});player(g,{x:390,y:345,n:9,t,phase:t,act:p.wrongStop&&t<.84?'sleep':'idle',dir:1},o.character||'girl');if(p.wrongStop&&t>.62&&t<.80)npcBubble(g,390,235,'쿨쿨…');if(p.wrongStop&&t>.86)npcBubble(g,390,235,'헉! 내릴 역 지나쳤잖아!')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
  const fade=t<.035?1-t/.035:t>.96?(t-.96)/.04:0;if(fade>0){g.globalAlpha=clamp(fade);R(g,0,0,800,450,'#202432');g.globalAlpha=1}return cv
 }
 const normal={
@@ -332,18 +335,20 @@ function boyExtra(o,id){
  }
  if(id==='returnArrival'&&!wrong&&t>.18){const tx=mix(3800,2359,smooth(clamp((t-.18)/.68)));trainBody(g,tx,790,1000,clock,t>.86?1:0)}
  if(id==='help'){
-  const m=p.x+62;cleaner(g,m,790);if(o.actor)actor(g,'cleaner',m+18,790,clock,p.dir,'drive',100);
-  if(o.actor&&t>.28&&t<.76)npcBubble(g,m,665,'Thanks for your help!')
+  const m=p.x+62;cleaner(g,m,790);if(o.actor)actor(g,'cleaner',m+18,790,clock,p.dir,t<.28?'brake':'drive',100);
+  if(t<.28){const blink=Math.floor(clock*5)%2===0;if(blink)T(g,'!',m+20,690,'#f9ad82',20);for(let j=0;j<3;j++)R(g,m-22+j*7,739-j*5,3,3,'#b3b6b6')}
+  else if(t<.46)T(g,'✓',m+20,690,'#c6f0a9',20);
+  if(o.actor&&t>.28&&t<.76)npcBubble(g,m,665,'어? 고쳤네! 아이고, 학생 덕분에 살았다! 고마워!')
  }
- if(o.actor){player(g,p,'boy');if(id==='miss'&&t>.56&&!wrong)npcBubble(g,p.x,670,'Oh no! I missed it!');if(id==='returnArrival'&&t>.7&&!wrong)npcBubble(g,p.x,670,'This is the right train!')}
+ if(o.actor){player(g,p,'boy');if(id==='miss'&&t>.56&&!wrong)npcBubble(g,p.x,670,'아, 놓쳤잖아!');if(id==='returnArrival'&&t>.7&&!wrong)npcBubble(g,p.x,670,'이번엔 맞는 열차야!')}
  return cv
 }
 return {
  ...normal,
- metadata(character){const m=normal.metadata();return character==='boy'?{...m,artRevision:'Jihoon · Wrong Train! V11',checkpoints:boyCheckpoints,routes:boyRoutes}:m},
+ metadata(character){const m=normal.metadata();return character==='boy'?{...m,artRevision:'Jihoon · Wrong Train! V12 · Korean dialogue',checkpoints:boyCheckpoints,routes:boyRoutes}:m},
  duration(n,wrong,character){if(character!=='boy')return normal.duration(n,wrong);const id=boySteps[n]?.[0];return wrong?850:typeof id==='number'?normal.duration(id,false):extras[id]?.ms||1500},
  liftCamera(n,t,character){if(character!=='boy')return normal.liftCamera(n,t,character);const id=boySteps[n]?.[0];return typeof id==='number'?normal.liftCamera(id,t,'boy'):extras[id]?boyExtraPose(id,t,false):boyCheckpoints[n]},
- render(o){if(o.character!=='boy')return normal.render(o);
+ render(o){speechSink=typeof o.onSpeech==='function'?o.onSpeech:null;if(o.character!=='boy')return normal.render(o);
   const id=boySteps[o.stage]?.[0];if(id===undefined)return normal.render({...o,stage:15,animate:false});
   if(typeof id==='number')return normal.render({...o,stage:id,wrongStop:o.stage===11||o.stage===12,returnTrain:o.stage>=15&&o.stage<=17});
   // Keep the editor's fit-map overview available for the reused station geometry.
