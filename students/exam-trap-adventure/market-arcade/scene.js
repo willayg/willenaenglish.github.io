@@ -165,15 +165,15 @@ window.EXAM_MARKET={
  for(let j=0;j<Math.floor(w/118);j++)bulb(x+57+j*118,roofY+29);
  for(const xx of [x+9,x+w-14]){R(c,xx,roofY+8,5,-roofY-8,'#8a827d');R(c,xx+1,roofY+8,1,-roofY-8,'#d0b59b')}
  poster(x+w-23,-110,Math.floor(x));
- const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=x+Math.min(w*.43,156);
+ const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=k==='fruit'?x+110:k==='fish'?x+113:k==='parcel'?x+100:x+156;
  // Each merchant is independent and animated: no figures in the scenery itself.
  const near=Math.abs(p.x-vx)<235,react=near&&active,anim=react?Math.floor(t*4):Math.floor(clock*2.5+x/89)%4;
- if(!(k==='fruit'&&x===796)&&!(k==='fish'&&x===1556)&&!(k==='parcel'&&x===4145)&&k!=='snack'&&k!=='banchan')api.vendor(vk,vx,-3,anim,1,react?'reaction':'idle');
+ const showVendor=(k==='fruit'&&x===355)||(k==='fish'&&x===1067)||(k==='parcel'&&x===2538);
  if(k==='fruit'){
-  for(let j=0;j<Math.floor((w-40)/86);j++){const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
+  for(let j=0;j<Math.floor((w-40)/86);j++){if(showVendor&&j===1)continue;const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
   pot(x+w-20,-2);
  }else if(k==='fish'){
-  const xx=x+27,ww=w-56;rect(xx,-52,ww,52,'#7e9da2','#4e6875');R(c,xx+2,-48,ww-4,4,'#d1d9d2');for(let j=0;j<Math.floor(ww/73);j++){const z=xx+3+j*73;foam(z,-52,69,11);for(let q=0;q<3;q++)fish(c,z+11+q*21,-65,q%2?1:-1,.72)}
+  const xx=x+(showVendor?170:27),ww=w-(showVendor?199:56);rect(xx,-52,ww,52,'#7e9da2','#4e6875');R(c,xx+2,-48,ww-4,4,'#d1d9d2');for(let j=0;j<Math.floor(ww/73);j++){const z=xx+3+j*73;foam(z,-52,69,11);for(let q=0;q<3;q++)fish(c,z+11+q*21,-65,q%2?1:-1,.72)}
   if(x===1556){rect(x+w-96,-102,73,65,'#83afb3','#587b85');shade(x+w-93,-98,67,58,'#97c4c5','#44798a');for(let j=0;j<3;j++)fish(c,x+w-80+j*18,-65+Math.sin(clock*1.2+j)*5,1,.5)}
   foam(x+w-80,-1,58,26);
  }else if(k==='banchan'){
@@ -181,7 +181,14 @@ window.EXAM_MARKET={
   for(let j=0;j<Math.floor(ww/43);j++)tray(xx+4+j*43,-54,39,['#b15c44','#778b5d','#cda66c','#967858','#cf995a'][j%5]);L(c,xx,-82,xx+ww,-82,'#bac6c4',2);L(c,xx,-82,xx,-54,'#acb2b2',2);L(c,xx+ww,-82,xx+ww,-54,'#acb2b2',2);
  }else if(k==='snack'){
   const xx=x+35,ww=w-70;rect(xx,-53,ww,53,'#b16b53','#644b4c');R(c,xx+4,-48,ww-8,3,'#d39e73');tray(xx+4,-56,96,'#ca694a');tray(xx+110,-56,100,'#c8a05c');for(let j=0;j<8;j++)L(c,xx+127+j*8,-65,xx+133+j*8,-84,'#e1c399',2);for(let j=0;j<4;j++){const q=(clock*.45+j*.25)%1;ellipse(xx+40+j*12+Math.sin(clock+j)*5,-66-q*34,5+q*6,3+q*6,'rgba(237,224,197,'+(.22*(1-q))+')')}
- }else{for(let j=0;j<5;j++){const xx=x+24+j*62;box(xx,0,56,32+j%2*11);if(j%2===1)box(xx,-43,56,28)}}
+ }else{for(let j=0;j<5;j++){if(showVendor&&(j===0||j===1))continue;const xx=x+24+j*62;box(xx,0,56,32+j%2*11);if(j%2===1)box(xx,-43,56,28)}}
+ // Vendor rendered after the displays, on an open working apron at street level.
+ if(showVendor){
+  const working=react&&((k==='fruit'&&(n===1||n===2))||(k==='fish'&&(n===4||n===5))||(k==='parcel'&&(n===8||n===9)));
+  const move=working?Math.sin(t*Math.PI)*12:0,px=vx+move;
+  ellipse(px,-1,23,3,'#44333c55');
+  api.vendor(vk,px,0,working?Math.min(2,Math.floor(t*3)):anim,1,working?'work':'idle');
+ }
  c.restore();
  }
  // Poles, overhead cables, market alley signs and balcony planters.
@@ -195,7 +202,7 @@ window.EXAM_MARKET={
  if(visible(1420,120)){foam(1420,0,78,49);foam(1430,-49,60,20)}
  if(visible(1750,200)){foam(1710,0,69,24);fish(c,1755+(n===5&&active?t*90:0),-12-(n===5&&active?Math.abs(Math.sin(t*12))*36:0),1,1.4)}
  if(visible(1940,240)){ellipse(2045,3,100,9,'#71969eaa');for(let i=0;i<8;i++)R(c,1970+i*21,1,13,1,'#c6d4cc');if(n===6&&active){for(let i=0;i<5;i++)ellipse(p.x+(i-2)*9,2+Math.sin(t*15+i)*5,4,1,'#bcd0cd99')}}
- if(visible(2350,170)){const x=2350+(n===7&&active?Math.sin(t*Math.PI)*30:0);api.vendor(2,x-36,0,n===7&&active?Math.floor(t*3):0,-1,n===7&&active?'work':'idle');tray(x-15,-78,85,'#ae6755')}
+ if(visible(2350,170)){const x=2350+(n===7&&active?Math.sin(t*Math.PI)*30:0);ellipse(x-55,0,23,3,'#44333c55');api.vendor(2,x-55,0,n===7&&active?Math.min(2,Math.floor(t*3)):Math.floor(clock*2)%4,-1,n===7&&active?'work':'idle');tray(x+15,-78,68,'#ae6755')}
  if(visible(2605,160))for(let i=0;i<3;i++){const x=2605+i*48;foam(x,0,46,26+i*12)}
  if(visible(2910,210)){scooter(c,2920,13);kick(2990,0,'#b18a57',-.7)}
  if(visible(3226,150)){R(c,3230,-84,5,84,'#555d65');R(c,3345,-84,5,84,'#555d65');R(c,3226,-89,127,9,'#a58c71');box(3240,-89,55,25);if(n===10&&active)api.vendor(3,3365,0,Math.floor(t*3),-1,'work')}
