@@ -248,7 +248,7 @@ const normal={
  ready:true,
  metadata(){return {artRevision:'Subway Mayhem · isolated carriage / alighting V9',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
  getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t,character){let p=pose(n,t,false,character);return{x:p.x,y:p.y}},
- render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong,o.character):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};const overview=o.scale<.45&&!o.animate;p.overview=overview;p.boyRoute=o.character==='boy';p.wrongStop=!!o.wrongStop;
+ render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong,o.character):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};const overview=o.scale<.45&&!o.animate;p.overview=overview;p.boyRoute=o.character==='boy';p.wrongStop=!!o.wrongStop;p.returnTrain=!!o.returnTrain;
  if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
  if(n===8&&o.animate&&!o.wrong){
   const t=o.phase,inside=t>=.62;
@@ -292,7 +292,7 @@ function boyExtraPose(id,t,wrong){
  const q=extras[id],u=smooth(t),p={x:q.x,y:q.y,n:7,t,phase:t,act:'idle',dir:1,wrong,boyRoute:true};
  if(wrong)return p;
  if(id==='miss'){p.x=mix(2210,2480,smooth(clamp(t/.48)));p.act=t<.48?'run':t<.78?'hit':'idle'}
- if(id==='help'){p.x=2480+Math.sin(Math.PI*t)*70;p.dir=t<.5?1:-1;p.act=t<.12||t>.9?'idle':'run'}
+ if(id==='help'){p.x=2480+Math.sin(Math.PI*t)*40-270*smooth(clamp((t-.40)/.60));p.dir=t<.35?1:-1;p.act=t<.12||t>.95?'idle':'run'}
  if(id==='transfer'){
   if(t<.47){p.x=mix(4250,4450,smooth(t/.47));p.y=mix(790,665,smooth(t/.47));p.n=11;p.act='run'}
   else {p.x=mix(2010,2210,smooth(clamp((t-.60)/.40)));p.y=mix(665,790,smooth(clamp((t-.60)/.40)));p.n=7;p.act='run'}
@@ -310,7 +310,7 @@ function boyExtra(o,id){
   }else{station(g,1850,560,360,'반대편 승강장');shaft(g,1850,561,360,229);zig(g,1850,560,2210,790);platform(g,2210,790,670,'2호선 · 학교앞 방면');if(o.actor)player(g,p,'boy')}
   fadeBlack(o,t<.32?0:t<.44?smooth((t-.32)/.12):t<.60?1:t<.77?1-smooth((t-.60)/.17):0);return cv
  }
- const cam=shotCamera(o,id==='help'?2480:2480,790);
+ const cam=shotCamera(o,id==='help'?p.x:2480,790);
  platform(g,Math.floor(cam.left)-20,790,Math.ceil(cam.right-cam.left)+40,id==='returnArrival'?'2호선 · 학교앞 방면':'2호선 · 승강장');
  sign(g,2505,598,210,id==='miss'?'열차 출발':'열차 도착 안내','#426d79',id==='help'?'PLEASE WAIT':id==='returnArrival'?'RETURN TRAIN':'NEXT TRAIN');
  if(id==='miss'&&(!o.animate||wrong||t<.83)){
@@ -332,7 +332,7 @@ return {
  liftCamera(n,t,character){if(character!=='boy')return normal.liftCamera(n,t,character);const id=boySteps[n]?.[0];return typeof id==='number'?normal.liftCamera(id,t,'boy'):extras[id]?boyExtraPose(id,t,false):boyCheckpoints[n]},
  render(o){if(o.character!=='boy')return normal.render(o);
   const id=boySteps[o.stage]?.[0];if(id===undefined)return normal.render({...o,stage:15,animate:false});
-  if(typeof id==='number')return normal.render({...o,stage:id,wrongStop:o.stage===11||o.stage===12});
+  if(typeof id==='number')return normal.render({...o,stage:id,wrongStop:o.stage===11||o.stage===12,returnTrain:o.stage>=15&&o.stage<=17});
   // Keep the editor's fit-map overview available for the reused station geometry.
   if(o.scale<.45&&!o.animate)return normal.render({...o,stage:id==='transfer'?11:7});
   cv.width=o.width;cv.height=o.height;return boyExtra(o,id)
