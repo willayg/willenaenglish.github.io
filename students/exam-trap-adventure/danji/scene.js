@@ -124,7 +124,7 @@ window.EXAM_DANJI=(()=>{
  function draw(c,api,p){
  const {R,L,P,T,grad,rand,camX,camY,VW,VH,clock}=api;
  const rect=(x,y,w,h,col,edge='#60616b')=>{R(c,x,y,w,h,edge);R(c,x+1,y+1,w-2,h-2,col)};
- const E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,Math.PI*2);c.fill()};
+ const E=(x,y,rx,ry,col)=>{c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()};
  const vis=(x,w)=>x+w>camX-180&&x<camX+VW+180;
  // Parallax residential skyline; foreground towers are separated by gardens and courtyards.
  R(c,0,0,VW,VH,grad(c,0,0,0,VH,[[0,'#88aac3'],[.56,'#d7c9c1'],[1,'#f8d5aa']]));
