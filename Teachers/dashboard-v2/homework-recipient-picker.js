@@ -68,7 +68,14 @@ function mount(form,classSelect,{onChange=()=>{}}={}){
  q('[data-whr-clear]').onclick=()=>{selected.clear();render()};
  q('[data-whr-retry]').onclick=()=>void load();
  form.addEventListener('reset',()=>queueMicrotask(()=>{if(form.isConnected)void load()}));
- (classSelect.closest('.sgt-fields,.ua-catalog-fields')||classSelect.closest('label')||classSelect).after(box);
+ // Keep recipient selection next to the final assignment controls, after content selection.
+ const fresh=form.querySelector('label.ua-fresh-session,label.sgt-fresh-option');
+ const submit=form.querySelector('button[type="submit"],input[type="submit"]');
+ let anchor=fresh||submit;
+ // Insert at the form level, outside any action-row wrapper.
+ while(anchor&&anchor.parentElement!==form)anchor=anchor.parentElement;
+ if(anchor)anchor.before(box);
+ else (classSelect.closest('.sgt-fields,.ua-catalog-fields')||classSelect.closest('label')||classSelect).after(box);
  pickers.set(form,{snapshot,read(){if(mode()==='class')return null;if(state!=='ready'||loadedClass!==classSelect.value)throw Error('Wait for the selected class roster to load.');const ids=[...selected].filter(id=>rows.some(r=>r.id===id)).sort();if(!ids.length)throw Error('Choose at least one student.');return ids;}});
  render();
 }
