@@ -1,10 +1,10 @@
 // Market Mayhem: continuous side-scrolling Korean market, world-space prop geometry.
 window.EXAM_MARKET={
  stops:[100,400,700,1000,1300,1600,1900,2200,2500,2800,3100,3400,3700,4000,4300,4650],
- titles:['VAULT THE ENTRANCE CRATES','CLIMB THE FRUIT STACK','LEAP OVER ROLLING TANGERINES','RIDE THE STRAY KICKBOARD','VAULT THE FISH COOLER','DODGE THE FLOPPING FISH','CROSS THE WET FLOOR','DUCK UNDER THE BANCHAN TRAY','HOP ACROSS DELIVERY TUBS','DODGE THE DELIVERY MOPED','SLIDE UNDER THE LOADING RACK','CLIMB ONTO THE AWNING FRAME','RUN THE STALL ROOFS','LEAP OVER THE PARCEL MOPED','DASH OUT OF THE MARKET'],
+ titles:['VAULT THE ENTRANCE CRATES','CLIMB THE FRUIT STACK','LEAP OVER ROLLING TANGERINES','RIDE THE STRAY KICKBOARD','RIDE PAST THE FISH COOLER','FLIP OFF THE KICKBOARD','POWER KICK THE FLYING FISH','CATCH THE BANCHAN','EAT THE FLYING BANCHAN','DODGE THE DELIVERY MOPED','SLIDE UNDER THE LOADING RACK','CLIMB ONTO THE AWNING FRAME','RUN THE STALL ROOFS','BACKFLIP OFF THE AWNING · PIGEONS','DASH OUT OF THE MARKET'],
  kinds:['vault','climb','fruit','kickboard','cooler','fish','puddle','tray','tubs','moped','rack','roofUp','roofRun','moped2','exit'],
- surface:[0,0,0,0,0,0,0,0,0,0,0,0,-122,-122,-72*200/550,-72],
- questions:[['___ the crates!','Jump over','Jumps over','Jumping over'],['___ on the boxes.','Climb','Climbs','Climbing'],['___ touch the fruit!','Don’t','Doesn’t','Not'],['___ your balance.','Keep','Keeps','Keeping'],['___ over the cooler.','Leap','Leaps','Leaping'],['___ out for the fish!','Watch','Watches','Watching'],['___ run on the wet floor.','Don’t','Doesn’t','Not'],['___ your head!','Duck','Ducks','Ducking'],['___ carefully.','Step','Steps','Stepping'],['___ the motorcycle!','Avoid','Avoids','Avoiding'],['___ stand up yet.','Don’t','Doesn’t','Not'],['___ the rail.','Grab','Grabs','Grabbing'],['___ moving!','Keep','Keeps','Keeping'],['___ in front of the rider.','Don’t jump','Doesn’t jump','Not jump'],['___ to school!','Run','Runs','Running']],
+ surface:[0,0,0,0,-9,-9,0,0,0,0,0,0,-122,-122,-72*200/550,-72],
+ questions:[['___ the crates!','Jump over','Jumps over','Jumping over'],['___ on the boxes.','Climb','Climbs','Climbing'],['___ touch the fruit!','Don’t','Doesn’t','Not'],['___ your balance.','Keep','Keeps','Keeping'],['___ past the cooler.','Ride','Rides','Riding'],['___ out for the fish!','Watch','Watches','Watching'],['___ the fish away!','Kick','Kicks','Kicking'],['___ the food!','Catch','Catches','Catching'],['___ the banchan!','Eat','Eats','Eating'],['___ the motorcycle!','Avoid','Avoids','Avoiding'],['___ stand up yet.','Don’t','Doesn’t','Not'],['___ the rail.','Grab','Grabs','Grabbing'],['___ moving!','Keep','Keeps','Keeping'],['___ the pigeons!','Avoid','Avoids','Avoiding'],['___ out of the market!','Run','Runs','Running']],
  vendorKinds:['fruit','fish','banchan','parcel','snack'],
  // Hand-pixeled 48px adult characters. Different heads, builds and work clothes,
  // drawn in the same 3/4-side-view proportions as Jihoon's approved sprites.
@@ -153,7 +153,7 @@ window.EXAM_MARKET={
   for(let j=0;j<3;j++){const xx=x+42+j*32;fruit(xx,-5-j*5,28,'#d89746','#597d64')}
   c.restore();continue
  }
- if(k==='exit'){concrete(x+15,-142,w-30,142,'#857e7e',x+2);for(let j=0;j<6;j++)win(x+30+j*79,-125,58,76);sign(x+30,-177,178,'학교 방향 →','#5a6f74');pot(x+30,-2);c.restore();continue}
+ if(k==='exit'){concrete(x+15,-142,w-30,142,'#857e7e',x+2);for(let j=0;j<6;j++)win(x+30+j*79,-125,58,76);pot(x+30,-2);c.restore();continue}
  const upper=-h+27;for(let j=0;j<Math.floor(w/112);j++){const xx=x+21+j*109;win(xx,upper,65,Math.min(58,h-182));if(j===Math.floor(w/112)-1&&h>240)ac(xx+66,upper+23)}
  if(h>260){R(c,x+14,-195,w-28,5,'#7a6864');R(c,x+14,-197,w-28,2,'#d8b99c');}
  const signY=k==='parcel'?-170:-184;sign(x+13,signY,Math.min(w-28,k==='fruit'?w-38:273),name,k==='fruit'?'#e9d8b5':col,k==='fruit'?'#8c4238':'#f4e1c1');
@@ -165,12 +165,12 @@ window.EXAM_MARKET={
  for(let j=0;j<Math.floor(w/118);j++)bulb(x+57+j*118,roofY+29);
  for(const xx of [x+9,x+w-14]){R(c,xx,roofY+8,5,-roofY-8,'#8a827d');R(c,xx+1,roofY+8,1,-roofY-8,'#d0b59b')}
  poster(x+w-23,-110,Math.floor(x));
- const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=k==='fruit'?x+66:k==='fish'?x+113:k==='parcel'?x+47:x+156;
+ const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=k==='fruit'?x+110:k==='fish'?x+113:k==='parcel'?x+47:x+156;
  // Each merchant is independent and animated: no figures in the scenery itself.
  const near=Math.abs(p.x-vx)<235,react=near&&active,anim=react?Math.floor(t*4):Math.floor(clock*2.5+x/89)%4;
  const showVendor=(k==='fruit'&&x===355)||(k==='fish'&&x===1067)||(k==='parcel'&&x===2538);
  if(k==='fruit'){
-  for(let j=0;j<Math.floor((w-40)/86);j++){if(showVendor&&j===0)continue;const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
+  for(let j=0;j<Math.floor((w-40)/86);j++){if(showVendor&&j<=1)continue;const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
   pot(x+w-20,-2);
  }else if(k==='fish'){
   const xx=x+(showVendor?170:27),ww=w-(showVendor?199:56);rect(xx,-52,ww,52,'#7e9da2','#4e6875');R(c,xx+2,-48,ww-4,4,'#d1d9d2');for(let j=0;j<Math.floor(ww/73);j++){const z=xx+3+j*73;foam(z,-52,69,11);for(let q=0;q<3;q++)fish(c,z+11+q*21,-65,q%2?1:-1,.72)}
@@ -187,7 +187,8 @@ window.EXAM_MARKET={
   const working=react&&((k==='fruit'&&(n===1||n===2))||(k==='fish'&&(n===4||n===5))||(k==='parcel'&&(n===8||n===9)));
   const move=working?Math.sin(t*Math.PI)*8:0,px=vx+move;
   ellipse(px,-1,23,3,'#44333c55');
-  api.vendor(vk,px,0,working?Math.min(2,Math.floor(t*3)):anim,1,working?'work':'idle');
+  const tossing=k==='fruit'&&n===1&&active&&t>.23&&t<.61;
+  api.vendor(vk,k==='fruit'?vx:px,k==='fruit'?-14:0,tossing?Math.min(2,Math.floor((t-.23)/.38*3)):working?Math.min(2,Math.floor(t*3)):anim,1,tossing?'reaction':working?'work':'idle');
  }
  c.restore();
  }
@@ -198,16 +199,57 @@ window.EXAM_MARKET={
  if(visible(245,90)){crate(245,0,75,35,'#b68b42')}
  if(visible(493,200)){crate(493,0,68,40,'#638679');crate(561,0,73,75,'#c59a4b');fruit(625,0,52,'#d89948','#578273')}
  if(visible(820,220)){for(let i=0;i<7;i++){let x=820+i*14+(active&&n===2?t*110:0);apple(x,-7-Math.abs(Math.sin(i+4*t))*4,7,'#e69c46')}}
- if(visible(1110,200)){const x=n===3&&active?Math.max(1110,Math.min(1190,p.x)):1110;kick(x,0,'#688b80',-.06);kick(1188,0,'#ad6d61',-.95)}
- if(visible(1420,120)){foam(1420,0,78,49);foam(1430,-49,60,20)}
- if(visible(1750,200)){foam(1710,0,69,24);fish(c,1755+(n===5&&active?t*90:0),-12-(n===5&&active?Math.abs(Math.sin(t*12))*36:0),1,1.4)}
+ if(visible(1110,200)){if(n<3||n===3&&!p.board&&(!active||t<.24))kick(1110,0,'#688b80',-.06);kick(1188,0,'#ad6d61',-.95)}
+ if(p.board){kick(p.x+6,p.y+9,'#688b80',p.boardTilt||0)}else if(n===5&&active&&t>=.22){const q=Math.min(1,(t-.22)/.78);kick(1666+q*118,0,'#688b80',q*.9)}else if(n>=6&&visible(1784,90))kick(1784,0,'#688b80',.9);
+ if(visible(1420,120)){foam(1420,-18,78,49);foam(1430,-67,60,20)}
+ if(visible(1750,200)){foam(1710,0,69,24);if(n!==5||!active)fish(c,1755,-12,1,1.4)}
  if(visible(1940,240)){ellipse(2045,3,100,9,'#71969eaa');for(let i=0;i<8;i++)R(c,1970+i*21,1,13,1,'#c6d4cc');if(n===6&&active){for(let i=0;i<5;i++)ellipse(p.x+(i-2)*9,2+Math.sin(t*15+i)*5,4,1,'#bcd0cd99')}}
- if(visible(2350,170)){const x=2350+(n===7&&active?Math.sin(t*Math.PI)*30:0);ellipse(x-55,0,23,3,'#44333c55');api.vendor(2,x-55,0,n===7&&active?Math.min(2,Math.floor(t*3)):Math.floor(clock*2)%4,-1,n===7&&active?'work':'idle');tray(x+15,-78,68,'#ae6755')}
+ if(visible(2350,170)){const x=2350+(n===7&&active?Math.sin(t*Math.PI)*30:0);ellipse(x-55,0,23,3,'#44333c55');api.vendor(2,x-55,-12,n===7&&active?Math.min(2,Math.floor(t*3)):Math.floor(clock*2)%4,-1,n===7&&active?'work':'idle');tray(x+15,-78,68,'#ae6755')}
  if(visible(2605,160))for(let i=0;i<3;i++){const x=2605+i*48;foam(x,0,46,26+i*12)}
  if(visible(2910,210)){scooter(c,2920,13);kick(2990,0,'#b18a57',-.7)}
  if(visible(3226,150)){R(c,3230,-84,5,84,'#555d65');R(c,3345,-84,5,84,'#555d65');R(c,3226,-89,127,9,'#a58c71');box(3240,-89,55,25);if(n===10&&active)api.vendor(3,3365,0,Math.floor(t*3),-1,'work')}
  if(visible(3460,625)){crate(3460,0,55,32,'#a68d56');crate(3515,0,55,64,'#6c8c72');crate(3570,0,55,94,'#c39855');R(c,3625,-122,460,7,'#51565b');R(c,3625,-122,460,2,'#c1b2a0');for(let x=3640;x<4075;x+=60){R(c,x,-115,5,115,'#72767a');L(c,x,-110,x+24,-83,'#777777',3)}}
  if(visible(4085,120))crate(4085,G(4085),60,35,'#b28e52');
  if(visible(4420,180)){const y=G(4420);box(4420,y,90,34);box(4428,y-34,75,29);kick(4550,G(4550),'#6d8c99',-.8)}
+ // Deterministic airborne props: exact same positions in the game and the scrub viewer.
+ const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t));
+ const arc=(a,b,u,h)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)-Math.sin(Math.PI*u)*h];
+ const orange=(x,y)=>apple(x,y,8,'#e9993c');
+ if(n===1&&active&&t>=.28&&t<.92){
+  if(t<.70){const q=clamp((t-.28)/.42),[x,y]=arc([490,-104],[665,-69],q,104);orange(x,y)}
+  else {const q=clamp((t-.70)/.22);orange(p.x+19,p.y-65-q*9)}
+ }
+ if((n===5||n===6)&&active){
+  const origin=n===5?1740:2040,impact=n===5?.57:.49;
+  for(let i=0;i<7;i++){
+   const start=.12+i*.027;if(t<start)continue;const q=clamp((t-start)/(impact-start));
+   const contact=[n===5?1782:2047,-95-i*6];
+   let x,y,angle;
+   if(t<impact){[x,y]=arc([origin+(i-3)*12,-48],contact,q,45+i*5);angle=q*1.7+i*.32}
+   else{const u=clamp((t-impact)/(1-impact));x=contact[0]+(90+i*19)*u;y=contact[1]-Math.sin(Math.PI*u)*(105+i*8)+u*70;angle=i*.4+u*6.3;}
+   c.save();c.translate(x,y);c.rotate(angle);fish(c,0,0,i%2?1:-1,.8+i*.07);c.restore();
+   if(t>=impact&&t<impact+.08){L(c,x-9,y-9,x-22,y-17,'#fff1cc',2);L(c,x-13,y+4,x-28,y+7,'#fff1cc',2)}
+  }
+ }
+ // Banchan stays suspended over the same checkpoint while the next question is answered.
+ if((n===7&&active&&t>=.28)||n===8){
+  const colors=['#bf5745','#719550','#dcac61','#b59068','#a76547','#8da958'];
+  for(let i=0;i<9;i++){
+   const end=[2500+(i-4)*13,-142-Math.sin(i*1.9)*19];let x,y;
+   if(n===7){const q=clamp((t-.28)/.72);[x,y]=arc([2270+i*4,-82],end,q,72+i*3)}
+   else if(!active){x=end[0];y=end[1]}
+   else{const q=clamp((t-i*.026)/.70);if(q>=1)continue;[x,y]=arc(end,[p.x+15,p.y-76],q,10)}
+   c.save();c.translate(x,y);c.rotate(i*.85+t*4);rect(-5,-3,10,6,colors[i%colors.length],'#62494b');R(c,-3,-2,5,1,'#f4cc83');c.restore()
+  }
+ }
+ // Pigeons scatter out of the player's backflip path. Feet stay on the awning until takeoff.
+ const pigeon=(x,y,q,dir)=>{c.save();c.translate(x,y);c.scale(dir,1);const w=Math.sin(q*Math.PI*2);ellipse(0,0,10,6,'#7c8595');ellipse(5,-4,5,5,'#a3a9b3');P(c,[[9,-4],[15,-2],[9,0]],'#c7a66f');P(c,[[-2,0],[-15,-5-w*16],[-9,4],[3,2]],'#b6bbc2');L(c,-5,3,-9,7,'#515569',2);C(7,-5,1.3,'#292a34');c.restore()};
+ if(n<=13&&visible(4020,170)){
+  for(let i=0;i<6;i++){const start=.13+i*.033,u=n===13&&active?clamp((t-start)/.75):0;
+   if(u===0)pigeon(4035+i*19,-129,0,i%2?1:-1);
+   else if(u<1)pigeon(4035+i*19+(i%2?1:-1)*(85+i*16)*u,-129-(100+i*20)*u,clock*6+i*.21,i%2?1:-1);
+  }
+ }
+
  },
 };
