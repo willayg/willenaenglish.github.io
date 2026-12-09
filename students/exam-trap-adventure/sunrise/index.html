@@ -353,7 +353,7 @@ function dynamicProps(p){const n=p.scene??stage,t=p.sceneT||0,active=p.sceneT!=n
  R(g,1451,cy-146,5,146,'#b6b8b7');R(g,1564,cy-146,5,146,'#b6b8b7');
  }
  cart(g,925-160*ct,cy);if(n===7&&active){for(let i=0;i<4;i++)L(g,950-160*ct+i*8,cy-22-i*6,971-160*ct+i*8,cy-22-i*6,'#e9e7db99',2)}
- const sy=Y(0);const close=n>12?1:n===12&&active?clamp((t-.30)/.70,0,1):0;
+ const sy=Y(0);const close=n>12?1:n===12&&active?clamp((t-.32)/.68,0,1):0;
  R(g,951,sy-143,9,143,'#777b7c');R(g,1066,sy-143,9,143,'#777b7c');const edge=sy-122+close*115;R(g,960,sy-143,106,edge-(sy-143),'#aaaead');for(let yy=sy-141;yy<edge;yy+=7)R(g,960,yy,106,2,'#747b7e');R(g,960,edge-4,106,4,'#e1ba64');R(g,1000,sy-153,20,6,Math.floor(clock*4)%2?'#e5a375':'#b96164');
  const gy=Y(1);g.save();g.translate(1666,gy-64);R(g,0,0,92,6,'#eee0cc');for(let x=6;x<90;x+=18)R(g,x,0,8,6,'#b96164');g.restore();
  g.restore();
@@ -370,7 +370,7 @@ function player(p){
  const cycle=(runDistance/stride)%1;
  const idx=running?list[Math.floor(cycle*list.length)%list.length]:list[Math.min(list.length-1,Math.floor(clamp(p.phase||0,0,.999)*list.length))];
  const grounded=running||p.act==='idle'||p.act==='slide'||p.act==='sweep'||p.act==='pressButton'||p.act==='eat'||p.act==='lowRoll'||p.act==='bow';
- const original=flip?art.yerinFlips:custom?art.girlActions:p.pajamas?art.pajamas:art[selected];const wearing=p.bag&&!p.pajamas&&!p.bagHand;const frames=wearing?(flip?art.flipBag:custom?art.gestureBag:art.girlBag):original;const anchor=grounded||p.act==='sleep'||p.act==='wakeUp'?footAnchor(original[idx]):.94;
+ const original=flip?art.yerinFlips:custom?art.girlActions:p.pajamas?art.pajamas:art[selected];const wearing=p.bag&&!p.pajamas&&!p.bagHand;const frames=wearing?(flip?art.flipBag:custom?art.gestureBag:art.girlBag):original;const anchor=grounded||p.act==='sleep'||p.act==='wakeUp'||p.pajamas&&p.act==='jump'?footAnchor(original[idx]):.94;
  const bob=running?1.7*Math.sin(cycle*Math.PI*2)**2:0;
  sprite(frames,idx,p.x,p.y-bob,112,p.dir||1,1,anchor,0);
  if(p.bagHand){const grips={19:[28,29],20:[24,34],21:[32,26],22:[30,27],23:[29,27]};const [hx,hy]=grips[idx]||[29,29];const xx=p.x-camX+(p.dir||1)*(hx-24)*112/48,yy=p.y-camY+(hy/48-anchor)*112;g.save();g.translate(xx,yy+13);g.rotate((p.dir||1)*.22*Math.sin((p.phase||0)*Math.PI*2));g.scale(.43,.43);bag(g,0,0);g.restore()}
@@ -445,13 +445,13 @@ function stepPose(n,t,wrong){
  const y=a.y;
  switch(k){
  case 'morning':{
- p.pajamas=t<.70;
- // Wake in place on the mattress, then make one deliberate hop onto the floor.
- if(t<.12){p.x=a.x;p.y=y-38;p.groundY=y-38;p.act='wakeUp';p.phase=clamp(t/.12)*.74;return p}
- if(t<.30){const u=clamp((t-.12)/.18);p.x=mix(a.x,338,smooth(u));p.y=y-38*(1-u)-42*Math.sin(Math.PI*u);p.groundY=y;p.act='jump';p.phase=u;return p}
- if(t<.41){p.x=mix(338,397,(t-.30)/.11);p.act='run';return p}
- if(t<.75){p.x=397;p.hide=true;p.shower=true;p.act='idle';if(motion&&!motion.showerSound){motion.showerSound=true;showerSound()}return p}
- p.pajamas=false;p.x=mix(397,b.x,clamp((t-.75)/.25,0,1));p.act=t>=1?'idle':'run';return p}
+ p.pajamas=t<.76;
+ // First rise on the mattress without sliding, then hop down and run.
+ if(t<.16){p.x=a.x;p.y=y-38;p.groundY=y-38;p.act='wakeUp';p.phase=clamp(t/.16);return p}
+ if(t<.34){const u=clamp((t-.16)/.18);p.x=mix(a.x,338,smooth(u));p.y=y-38*(1-u)-48*Math.sin(Math.PI*u);p.groundY=y;p.act='jump';p.phase=u;return p}
+ if(t<.44){p.x=mix(338,397,(t-.34)/.10);p.act='run';return p}
+ if(t<.76){p.x=397;p.hide=true;p.shower=true;p.act='idle';if(motion&&!motion.showerSound){motion.showerSound=true;showerSound()}return p}
+ p.pajamas=false;p.x=mix(397,b.x,clamp((t-.76)/.22));p.act=t>=.98?'idle':'run';return p}
  case 'baggrab':{
  if(t<.12){p.x=mix(a.x,490,t/.12);p.act='run';return p}const u=clamp((t-.12)/.88);p.x=mix(490,b.x,u);p.y=y-21*Math.sin(Math.PI*u);p.act='somersault';p.phase=u;p.bag=u>=.43;p.bagHand=p.bag&&u<.86;return p}
  case 'sofa':{
@@ -495,7 +495,7 @@ function stepPose(n,t,wrong){
  const usable=pts.filter((q,i)=>!i||q[0]!==pts[i-1][0]||q[1]!==pts[i-1][1]);const lengths=usable.slice(1).map((q,i)=>Math.hypot(q[0]-usable[i][0],q[1]-usable[i][1]));let travel=t*lengths.reduce((s,v)=>s+v,0),j=0;while(j<lengths.length-1&&travel>lengths[j]){travel-=lengths[j++]}const u=clamp(travel/lengths[j],0,1),A=usable[j],B=usable[j+1];p.x=mix(A[0],B[0],u);p.y=mix(A[1],B[1],u);p.groundY=p.y;p.dir=Math.sign(B[0]-A[0])||1;p.phase=u;
  if(A[1]!==B[1]){p.act=k==='rail'?'rail':'jump';p.y-=(k==='rail'?16:52)*Math.sin(Math.PI*u)}else p.act='run';return p}
  case 'mopdodge':{
- const stop=a.x+49;
+ const stop=a.x+35;
  if(t<.15){p.x=mix(a.x,stop,t/.15);p.act='run';return p}
  if(t<.50){p.x=stop;p.act='bow';p.phase=(t-.15)/.35;p.speech={x:stop-16,y:p.y,speaker:'yerin',joke:['안녕하세요!']};return p}
  if(t<.57){p.x=stop;p.act='idle';p.speech={x:stop-16,y:p.y,speaker:'yerin',joke:['안녕히 계세요!']};return p}
@@ -507,7 +507,11 @@ function stepPose(n,t,wrong){
  if(t<.90){const u=clamp((t-.08)/.82);p.x=mix(630,895,u);p.y=y-144*Math.sin(Math.PI*u);p.act='flyingFlip';p.phase=u;return p}
  p.x=mix(895,b.x,clamp((t-.90)/.10));return p
  }
- case 'shutter':return path([[0,a.x,y,'run'],[.18,945,y,'slide'],[.72,1110,y,'run'],[1,b.x,y,'run']]);
+ case 'shutter':{
+ if(t<.18){p.x=mix(a.x,939,t/.18);p.act='run';return p}
+ if(t<.76){const u=(t-.18)/.58;p.x=mix(939,1114,u);p.act='slide';p.phase=u<.14?mix(0,.36,u/.14):u>.90?mix(.59,.99,(u-.90)/.10):.50;return p}
+ p.x=mix(1114,b.x,(t-.76)/.24);p.act='run';return p
+ }
  case 'ramp':p.x=mix(a.x,b.x,t);p.y=mix(a.y,b.y,t);p.groundY=p.y;return p;
  case 'gate':{
  if(t<.18){p.x=mix(a.x,1632,t/.18);p.act='run';return p}
@@ -649,6 +653,7 @@ Promise.all([load(window.YERIN_ATLAS,192,192),load(window.EXAM_PAJAMA_ATLASES?.y
 for(const i of [14,15])art.girl[i]=P2.remaster(original[i],'uniform',reference);
 art.pajamas=split(pj).map(cv=>P2.remaster(cv,'pajamas',reference));
 art.yerinPajamas=art.pajamas;seq.yerinPajamas=window.EXAM_PAJAMA_ATLASES.yerinPajamas.animations;
+ seq.pajamas.wakeUp=[15,15,15,7,7,5,4,4];seq.pajamas.jump=[4,5,6,6,7,4];
 art.yerinFlips=split(flips).map(cv=>P2.remaster(cv,'uniform',reference));
 art.maintenance=await window.EXAM_MAINTENANCE.load();if(art.maintenance.length!==16||art.maintenance.some(cv=>cv.width!==120||cv.height!==120))throw Error('Maintenance sprite group failed validation');art.mom=await window.EXAM_YERIN_MOM.load();if(art.mom.length!==16||art.mom.some(cv=>cv.width!==96||cv.height!==96))throw Error('Mom sprite group failed validation');
 // Generate the original gestures first: same shoulder/elbow/hand path and button contact.
@@ -660,7 +665,7 @@ art.gestureBag=bagGestures;
 // Elevator is reached while wearing the backpack; use its actual fingertip and planted feet.
 buttonContact={x:bagAsset.contact[0]/2,y:bagAsset.contact[1]/2,anchor:footAnchor(bagGestures[21])};
 const matched=window.EXAM_YERIN_ACTION_ART.matchFlips(original,art.girl,split(flips),art.girlBag);art.yerinFlips=matched.frames;art.flipBag=matched.bags;
-window.EXAM_YERIN_ART_REVISION='Full gesture artwork V27 · Mum V28 · Maintenance V29 · Apartment choreography V31';
+window.EXAM_YERIN_ART_REVISION='Full gesture artwork V27 · Mum V28 · Maintenance V29 · Apartment choreography V31.1';
 const groupCounts={girl:16,pajamas:16,yerinFlips:24,girlActions:24,girlBag:16,flipBag:24,gestureBag:24};
 for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count||art[key].some(cv=>cv.width!==96||cv.height!==96))throw Error('Yerin sprite group '+key+' failed validation')}
 // A hip-hinged bow built from her own high-detail standing pose: shoes and legs
