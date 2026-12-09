@@ -149,7 +149,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <section class="panel" id="menu"><div class="small">CHAPTER 2A · 6:25 AM</div><h1>Danji Dash</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></div><div class="skymsg"><strong>06:25 AM — PLAYGROUND CHAOS!</strong><br>Fifteen questions. One very long shortcut.</div><p class="intro">Cross the apartment complex through swings, monkey bars, slides, exercise machines and a crowd of kindergarten children. Answer 15 simple-present questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Planters</button><button data-n="1">Bicycles</button><button data-n="2">Grandmas</button><button data-n="3">Swing</button><button data-n="4">Swing launch</button><button data-n="5">Monkey bars</button><button data-n="6">Tower climb</button><button data-n="7">Long slide</button><button data-n="8">Exercise wheels</button><button data-n="12">Kindergarten crowd</button><button data-n="14">Exit</button></div></details><p><a href="../sunrise/" style="color:#f5d2ad">← Yerin’s apartment</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
 <section class="panel" id="finish" hidden><div class="small">DANJI ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button><a href="../lab/?view=level&level=danji" style="color:#f5d2ad;display:block;padding:9px 0">Level Designer →</a></section></main>
-<script src="../sprite-polish.js?v=1"></script><script src="../yerin/atlas.js?v=6"></script><script src="../yerin/pass1.js?v=1"></script><script src="../yerin/pass2.js?v=1"></script><script src="../yerin/action-art.js?v=1"></script><script src="../yerin/gestures-plain-v27.js?v=1"></script><script src="../yerin/gestures-bag-v27.js?v=1"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/maintenance-v29.js?v=1"></script><script>window.EXAM_MAINTENANCE=window.EXAM_MAINTENANCE_V29;</script><script src="../yerin/backpack.js?v=4"></script><script src="../yerin/mom.js?v=28"></script><script src="./illustrated-v2.js?v=1"></script><script src="./monkey-v4.js?v=1"></script><script src="./scene.js?v=7"></script><script>
+<script src="../sprite-polish.js?v=1"></script><script src="../yerin/atlas.js?v=6"></script><script src="../yerin/pass1.js?v=1"></script><script src="../yerin/pass2.js?v=1"></script><script src="../yerin/action-art.js?v=1"></script><script src="../yerin/gestures-plain-v27.js?v=1"></script><script src="../yerin/gestures-bag-v27.js?v=1"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/maintenance-v29.js?v=1"></script><script>window.EXAM_MAINTENANCE=window.EXAM_MAINTENANCE_V29;</script><script src="../yerin/backpack.js?v=4"></script><script src="../yerin/mom.js?v=28"></script><script src="./illustrated-v2.js?v=1"></script><script src="./monkey-v42.js?v=1"></script><script src="./scene.js?v=7"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap danji:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120);}};
 window.addEventListener('error',e=>report(e.message||'Script error'));
@@ -184,7 +184,7 @@ function player(p){
  if(p.act==='monkeyHang'&&art.monkeyHang?.length){
  // Exact approved sprite cycle. The 16 frames alternate two supporting hands.
  // Each half-cycle advances one rung. Anchor the current support hand in world space.
- const a=window.EXAM_DANJI_MONKEY_V4,travel=clamp(p.x-1565,0,275);
+ const a=window.EXAM_DANJI_MONKEY_V42,travel=clamp(p.x-1565,0,275);
  const step=Math.floor(travel/18),phase=(travel-step*18)/18;
  const idx=(step%2)*8+Math.min(7,Math.floor(phase*8));
  const gripX=1574+step*18,gripY=-222;
@@ -370,21 +370,9 @@ await Promise.all(Object.entries(window.EXAM_DANJI_ILLUSTRATED).map(async([key,a
  }));
  // Preserve the previous release pose; replace only traversal with the exact approved rectangular atlas.
  art.monkeyRelease=[art.monkeyHang[7]];seq.monkeyRelease={release:[0]};
- const monkey=window.EXAM_DANJI_MONKEY_V4;
+ const monkey=window.EXAM_DANJI_MONKEY_V42;
  const monkeyImage=await load(monkey.url,monkey.cols*monkey.width,Math.ceil(monkey.count/monkey.cols)*monkey.height);
  art.monkeyHang=Array.from({length:monkey.count},(_,i)=>{const c=document.createElement('canvas');c.width=monkey.width;c.height=monkey.height;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(monkeyImage,(i%monkey.cols)*monkey.width,Math.floor(i/monkey.cols)*monkey.height,monkey.width,monkey.height,0,0,monkey.width,monkey.height);return c});
- // V4.1: shorten the exaggerated overhead sleeve span without rescaling
- // her face, torso, backpack or legs. Preserve the upper grip registration
- // and the horizontal positions of both hands, including the crossing cycle.
- art.monkeyHang=art.monkeyHang.map(frame=>{
-  const c=document.createElement('canvas');c.width=frame.width;c.height=frame.height;
-  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
-  const w=frame.width,h=frame.height;
-  ctx.drawImage(frame,0,0,w,15,0,0,w,15);
-  ctx.drawImage(frame,0,15,w,10,0,15,w,3);
-  ctx.drawImage(frame,0,25,w,h-25,0,18,w,h-25);
-  return c;
- });
  seq.monkeyHang={traverse:Array.from({length:16},(_,i)=>i),hold:[0,8]};
  if(art.monkeyHang.length!==16||art.monkeyHang.some(c=>c.width!==128||c.height!==112))throw Error('Approved monkey bar atlas failed validation');
 // Generate the original gestures first: same shoulder/elbow/hand path and button contact.
@@ -396,7 +384,7 @@ art.gestureBag=bagGestures;
 // Elevator is reached while wearing the backpack; use its actual fingertip and planted feet.
 buttonContact={x:bagAsset.contact[0]/2,y:bagAsset.contact[1]/2,anchor:footAnchor(bagGestures[21])};
 const matched=window.EXAM_YERIN_ACTION_ART.matchFlips(original,art.girl,split(flips),art.girlBag);art.yerinFlips=matched.frames;art.flipBag=matched.bags;
-window.EXAM_YERIN_ART_REVISION='Danji Dash V4.1 · Corrected arm proportions';
+window.EXAM_YERIN_ART_REVISION='Danji Dash V4.2 · Rebuilt shorter articulated arms';
 const groupCounts={girl:16,pajamas:16,yerinFlips:24,girlActions:24,girlBag:16,flipBag:24,gestureBag:24};
 for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count||art[key].some(cv=>cv.width!==96||cv.height!==96))throw Error('Yerin sprite group '+key+' failed validation')}
 // A hip-hinged bow built from her own high-detail standing pose: shoes and legs
