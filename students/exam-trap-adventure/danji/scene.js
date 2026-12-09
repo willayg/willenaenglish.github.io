@@ -59,11 +59,11 @@ window.EXAM_DANJI=(()=>{
  const result=[];
  const add=(key,x,y,act,dir,joke,focus=false,depth=0)=>result.push({key,x,y,act,dir,joke,focus,depth,phase:act==='run'?undefined:on?t:undefined});
  const sayings=[['요즘 애들은 참 빠르네!'],['어머, 아침부터 운동하네!'],['우리 때는 걸어 다녔는데…'],['예쁘게 인사도 잘하네!']];
- add('grandmaA',865, -35,'talk',-1,n===2&&on&&t>.36?['그래, 학교 잘 다녀와!']:sayings[Math.floor(clock/3)%4],n===2);
- add('grandmaB',940,-45,'talk',-1,['아이고, 조심해라!']);
+ add('grandmaA',850,-16,'talk',-1,n===2&&on&&t>.36?['그래, 학교 잘 다녀와!']:Math.floor(clock/3)%2===0?sayings[Math.floor(clock/6)%4]:null,n===2);
+ add('grandmaB',950,-29,'talk',-1,Math.floor(clock/3)%2===1&&!(n===2&&on&&t>.36)?['아이고, 조심해라!']:null);
  // Riders stay in a separate paved lane. The first rider crosses during checkpoint 2.
  add('cyclist',n===1&&on?mix(685,440,t):600+Math.sin(clock*.8)*32,11,'ride',-1,null,n===1);
- add('exerciser',2685,-14,'exercise',1,['하나, 둘, 셋!'],false,-1);
+ add('elderCyclist',2710+Math.sin(clock*.35)*85,16,'ride',1,null,false);
  // Six individually dressed children with distinct trajectories and lane changes.
  for(let i=0;i<6;i++){
  const base=3600+i*105,active=n>=11&&n<=13,local=active&&on?t:0;
@@ -132,18 +132,25 @@ window.EXAM_DANJI=(()=>{
  for(let x=-700;x<5600;x+=330){const h=260+rand(x)*230;R(c,x,-h-50,255,h,'#a8b3b7');R(c,x+255,-h-50,17,h,'#939da9');for(let y=-h-35;y<-75;y+=27)for(let j=0;j<6;j++)R(c,x+12+j*40,y,25,15,'#8799a8')}
  c.restore();
  c.save();c.translate(-camX,-camY);
- const tree=(x,y,seed)=>{R(c,x-5,y-100,10,100,'#7e6659');R(c,x-4,y-100,3,100,'#af9476');for(let i=0;i<8;i++){const xx=x+Math.sin(i*2.4)*27,yy=y-91-rand(seed+i)*55;E(xx,yy,26,22,['#77946d','#658361','#9bab77'][i%3]);E(xx-4,yy-6,17,13,'#a0b18455')}};
+ const tree=(x,y,seed)=>{
+ E(x+9,y+3,37,7,'#5e706b55');P(c,[[x-7,y],[x+8,y],[x+3,y-103],[x-3,y-121]],'#716454');L(c,x,y-59,x-25,y-113,'#806d58',5);L(c,x+2,y-76,x+26,y-122,'#806d58',4);L(c,x-3,y-5,x-2,y-92,'#c2a179',2);
+ const leaf=['#4e6d58','#638365','#76936c','#91a67b','#a9b787'];for(let i=0;i<105;i++){const a=rand(seed+i*7)*Math.PI*2,r=Math.sqrt(rand(seed+i*7+1));const xx=x+Math.cos(a)*r*51,yy=y-123+Math.sin(a)*r*43;const q=5+rand(seed+i*7+2)*11;P(c,[[xx-q,yy],[xx-q*.65,yy-q*.7],[xx+q*.15,yy-q],[xx+q,yy-q*.3],[xx+q*.8,yy+q*.65],[xx,yy+q*.9]],leaf[Math.min(4,Math.floor(rand(seed+i*7+3)*4)+(yy<y-126?1:0))]);}
+ };
  const flowerbed=(x,y,w)=>{rect(x,y-24,w,24,'#b7a48e');R(c,x+4,y-28,w-8,8,'#665f51');for(let i=0;i<w/12;i++){const xx=x+9+i*12;L(c,xx,y-25,xx,y-40, '#617e55',2);E(xx,y-39,5,4,i%2?'#e6b17f':'#d99ca4')}};
  const bench=(x,y)=>{rect(x,y-36,96,7,'#bd9773');rect(x,y-60,96,16,'#a98569');R(c,x+8,y-29,5,29,'#5c6066');R(c,x+81,y-29,5,29,'#5c6066');L(c,x+5,y-59,x+5,y-35,'#66676a',4);L(c,x+91,y-59,x+91,y-35,'#66676a',4)};
  const tower=(x,w,num,col)=>{const h=760+rand(x)*200,top=-h;R(c,x,top,w,h,col);R(c,x+w-30,top,30,h,'#a9a4a2');R(c,x+3,top,w-6,8,'#d0c4b4');R(c,x+w*.34,top,w*.33,h,'#b7b1ae');for(let y=top+26;y<-120;y+=56){for(let j=0;j<4;j++){const xx=x+22+j*(w-45)/4;rect(xx,y,43,30,'#7d929e','#7c7c82');R(c,xx+4,y+3,15,23,'#bbc9c9');R(c,xx+22,y+3,17,23,'#8ea4ad');R(c,xx-3,y+30,49,4,'#b8b5af')}R(c,x+7,y+43,w-38,2,'#c9c0b7')}T(c,String(num),x+w*.46,-176,'#e9e4d9',31);rect(x+w*.38,-114,w*.28,114,'#89959c');rect(x+w*.40,-99,w*.24,99,'#647a85');R(c,x+w*.52,-97,3,94,'#b1b8b8')};
  for(const [x,w,num,col] of [[0,350,101,'#d7c9bd'],[520,360,102,'#c8c3ba'],[2760,400,103,'#d6ccc1'],[4380,380,105,'#cfc7ba']])if(vis(x,w))tower(x,w,num,col);
+ // Distant landscaping adds a separate depth layer behind the play area.
+ for(let x=35;x<4850;x+=95){if(!vis(x,110))continue;const h=15+rand(x+3)*18;R(c,x,-39-h,99,h+9,'#788e75');for(let j=0;j<19;j++){const u=x+rand(x+j*9)*99,v=-39-rand(x+j*9+1)*h;R(c,u,v,4+rand(x+j*9+2)*9,3,['#66816c','#8ea38a','#a6b195'][j%3])}}
  // Layered paving and park surfaces.
  for(let x=Math.max(-80,Math.floor(camX/80)*80-80);x<Math.min(4900,camX+VW+120);x+=80){R(c,x,-35,80,55,'#b9b8aa');for(let j=0;j<4;j++){R(c,x,-34+j*15,80,1,'#8c938e');R(c,x+(j%2)*26,-34+j*15,1,15,'#a0a499')}R(c,x,20,80,5,'#dfd2b7');R(c,x,25,80,52,'#777a82');R(c,x,76,80,20,'#8b8585');for(let i=0;i<20;i++)R(c,x+rand(x+i)*80,28+rand(x+i+9)*44,2,1,'#93929a55')}
  R(c,975,-28,1535,49,'#be9e88');R(c,975,-28,1535,3,'#d8bd98');R(c,980,0,1530,5,'#d7b398');for(let x=985;x<2510;x+=60){R(c,x,-28,1,48,'#a98c7c');R(c,x,-8,60,1,'#b29a87')}
  R(c,2510,-28,910,49,'#86a29a');R(c,2510,-28,910,3,'#aabfb0');for(let x=2520;x<3420;x+=60)R(c,x,-28,1,48,'#6e8e86');
+ // Small seams, chips and sunlit aggregate across the courtyard paving and rubber mats.
+ for(let x=Math.max(0,Math.floor(camX/20)*20);x<Math.min(4900,camX+VW+60);x+=20){for(let i=0;i<6;i++){let xx=x+rand(x+i*7)*20,yy=-27+rand(x+i*7+1)*45;R(c,xx,yy,1+rand(x+i*7+2)*3,1,i%2?'#524d4528':'#f6e4c440')}if(x%60===0)R(c,x,31,23,1,'#b7bbc026')}
  for(const x of [80,390,690,980,2545,2820,3375,4260,4560])if(vis(x-60,120))tree(x,-24,x);
  for(const x of [205,390,700,940,2530,3350,4360])if(vis(x,100))flowerbed(x,-4,x===205?112:72);
- bench(805,-12);bench(908,-22);R(c,800,-116,144,18,'#6e7c78');T(c,'쉼터',849,-104,'#f1e2c7',11);
+ // Benches are included in the illustrated seated grandma frames.R(c,800,-116,144,18,'#6e7c78');T(c,'쉼터',849,-104,'#f1e2c7',11);
  // Bike shelter, two parked bicycles and a planter obstacle.
  const bike=(x,y,col)=>{for(const q of [0,51]){E(x+q,y-15,15,15,'#424650');E(x+q,y-15,11,11,'#c0c0b6');E(x+q,y-15,9,9,'#777f8333')}L(c,x,y-15,x+22,y-40,col,4);L(c,x+22,y-40,x+38,y-15,col,4);L(c,x+38,y-15,x,y-15,col,4);L(c,x+38,y-15,x+45,y-45,'#71777c',3);L(c,x+45,y-45,x+51,y-15,'#71777c',3);L(c,x+14,y-42,x+29,y-42,'#484650',4);L(c,x+42,y-45,x+54,y-45,'#484650',3)};
  if(vis(440,240)){for(const x of [450,665])R(c,x,-120,5,120,'#707f81');P(c,[[435,-116],[461,-143],[654,-143],[688,-116]],'#8ba6aa');R(c,435,-116,253,5,'#526e77');bike(460,-20,'#957b9e');bike(520,-20,'#ad8669');bike(585,-20,'#608b84')}
@@ -159,9 +166,11 @@ window.EXAM_DANJI=(()=>{
  swing(1250,x,y);const u=Math.sin(clock*1.9)*25;swing(1380,1380+u,-44-Math.abs(u)*.25);
  }
  // Monkey bars: 340px hand-over-hand section, linked to the high tower.
- if(vis(1490,690)){for(const x of [1490,1850]){post(x,0,222,'#7299a2');post(x+18,-14,222,'#8caeb2')}beam(1490,-222,1850,-222);beam(1508,-236,1868,-236);for(let x=1502;x<=1850;x+=24)beam(x,-222,x+18,-236,'#c0aa74',4);platform(1470,-128,82);for(let y=-24;y>-128;y-=23)beam(1467,y,1517,y,'#be9a66',4);
+ if(vis(1490,690)){for(const x of [1490,1850]){post(x,0,222,'#7299a2');post(x+18,-14,222,'#8caeb2')}beam(1490,-222,1850,-222);beam(1508,-236,1868,-236);for(let x=1502;x<=1850;x+=24)beam(x,-222,x+18,-236,'#c0aa74',4);platform(1470,-128,82,'#c79963');
+ // Decorative climbing net and striped side panels sit behind the actual traversal.
+ for(let i=0;i<8;i++){L(c,1492+i*7,-125,1492+i*7,-10,'#9a7957',2)}for(let y=-125;y<-8;y+=15)L(c,1490,y,1543,y,'#d4b17e',2);for(let y=-24;y>-128;y-=23)beam(1467,y,1517,y,'#be9a66',4);
  for(const [x,y,w] of [[1890,-118,62],[1940,-158,70],[2000,-185,65],[2070,-205,110]]){post(x+6,0,-y);post(x+w-6,0,-y);platform(x,y,w)}
- for(const x of [2080,2170])post(x,0,285,'#bd9161');P(c,[[2057,-284],[2124,-329],[2194,-284]],'#a86569');P(c,[[2124,-329],[2194,-284],[2183,-276],[2124,-312]],'#865965');R(c,2080,-271,90,5,'#dfc9a3');for(let x=2090;x<2170;x+=15)R(c,x,-269,4,64,'#d4b88a');platform(2070,-205,110)}
+ for(const x of [2080,2170])post(x,0,285,'#bd9161');P(c,[[2057,-284],[2124,-329],[2194,-284]],'#a86569');P(c,[[2124,-329],[2194,-284],[2183,-276],[2124,-312]],'#865965');R(c,2080,-271,90,5,'#dfc9a3');for(let x=2090;x<2170;x+=15)R(c,x,-269,4,64,'#d4b88a');platform(2070,-205,110,'#c7a06e');for(let x=2084;x<2168;x+=21){rect(x,-246,18,40,['#a9646d','#789da6','#d8ac61','#809b81'][Math.floor((x-2084)/21)]);R(c,x+3,-242,12,4,'#eed7a9')}for(let x=1900;x<2070;x+=17){const y=-118-(x-1900)*.51;L(c,x,y-31,x,y,'#b18b61',3)}L(c,1900,-149,2070,-236,'#8a7662',3);}
  // Long curved open slide follows the player's exact descent polyline.
  if(vis(2160,350)){const pts=[[2160,-205],[2220,-190],[2290,-145],[2375,-75],[2455,0]];for(let i=1;i<pts.length;i++){const [x,y]=pts[i-1],[X,Y]=pts[i];beam(x,y-5,X,Y-5,'#85a9b6',15);L(c,x,y-13,X,Y-13,'#d8e6e2',3);L(c,x,y+4,X,Y+4,'#5e8195',4)}for(const [x,y] of pts.slice(1,-1))post(x,0,-y,'#7298a1')}
  // Korean outdoor exercise machines: rotating wheels, stepper plates and a balance beam.
@@ -177,5 +186,16 @@ window.EXAM_DANJI=(()=>{
  if(vis(4410,440)){for(const x of [4470,4640]){post(x,0,170,'#aaa69b');R(c,x-8,-171,16,7,'#c0b9a9')}beam(4470,-162,4640,-162,'#a7a69f',11);rect(4488,-161,135,24,'#687d7e');T(c,'단지 출구',4520,-145,'#f5e9d5',13)}
  c.restore();
  }
- return {points,titles,kinds,durations,questions,at,pose,actors,buildNPCs,draw};
+ function foreground(c,{R,L,P,rand,camX,camY,VW}){
+ c.save();c.translate(-camX,-camY);
+ // A near-side planted strip fills the previously empty lower edge without obscuring the route.
+ R(c,0,77,4900,120,'#b0a18b');R(c,0,77,4900,3,'#ded0ad');R(c,0,92,4900,7,'#7d8d70');
+ for(let x=Math.max(0,Math.floor(camX/95)*95);x<Math.min(4900,camX+VW+100);x+=95){
+ R(c,x+4,102,78,28,'#8a9680');R(c,x+4,102,78,3,'#c4c3a2');
+ for(let j=0;j<45;j++){const xx=x+7+rand(x+j*8)*73,yy=101+rand(x+j*8+1)*23;R(c,xx,yy,4+rand(x+j*8+2)*8,3,['#536e58','#70866a','#91a07b','#a4b18a'][j%4]);if(j%11===0)R(c,xx,yy-4,4,3,j%2?'#d8a6a2':'#e4c78d')}
+ if(Math.floor(x/95)%5===2){R(c,x+47,50,5,53,'#676f6e');R(c,x+44,47,11,5,'#c2b6a0');R(c,x+47,42,5,6,'#e8d4a8')}
+ }
+ c.restore()
+ }
+ return {points,titles,kinds,durations,questions,at,pose,actors,draw,foreground};
 })();
