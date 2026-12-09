@@ -199,9 +199,9 @@ window.EXAM_MARKET={
  if(visible(245,90)){crate(245,0,75,35,'#b68b42')}
  if(visible(493,200)){crate(493,0,68,40,'#638679');crate(561,0,73,75,'#c59a4b');fruit(625,0,52,'#d89948','#578273')}
  if(visible(820,220)){for(let i=0;i<7;i++){let x=820+i*14+(active&&n===2?t*110:0);apple(x,-7-Math.abs(Math.sin(i+4*t))*4,7,'#e69c46')}}
- if(visible(1110,200)){if(n<3||n===3&&!p.board&&(!active||t<.24))kick(1110,0,'#688b80',-.06);kick(1188,0,'#ad6d61',-.95)}
+ if(visible(1110,200)){if(n<3||n===3&&!p.board&&(!active||t<.25))kick(1110,0,'#688b80',-.06);kick(1188,0,'#ad6d61',-.95)}
  if(p.board){kick(p.x+6,p.y+9,'#688b80',p.boardTilt||0)}else if(n===5&&active&&t>=.22){const q=Math.min(1,(t-.22)/.78);kick(1666+q*118,0,'#688b80',q*.9)}else if(n>=6&&visible(1784,90))kick(1784,0,'#688b80',.9);
- if(visible(1420,120)){foam(1420,-18,78,49);foam(1430,-67,60,20)}
+ if(visible(1420,120)){foam(1420,-32,78,49);foam(1430,-81,60,20)}
  if(visible(1750,200)){foam(1710,0,69,24);if(n!==5||!active)fish(c,1755,-12,1,1.4)}
  if(visible(1940,240)){ellipse(2045,3,100,9,'#71969eaa');for(let i=0;i<8;i++)R(c,1970+i*21,1,13,1,'#c6d4cc');if(n===6&&active){for(let i=0;i<5;i++)ellipse(p.x+(i-2)*9,2+Math.sin(t*15+i)*5,4,1,'#bcd0cd99')}}
  if(visible(2350,170)){const x=2350+(n===7&&active?Math.sin(t*Math.PI)*30:0);ellipse(x-55,0,23,3,'#44333c55');api.vendor(2,x-55,-12,n===7&&active?Math.min(2,Math.floor(t*3)):Math.floor(clock*2)%4,-1,n===7&&active?'work':'idle');tray(x+15,-78,68,'#ae6755')}
@@ -216,14 +216,14 @@ window.EXAM_MARKET={
  const arc=(a,b,u,h)=>[mix(a[0],b[0],u),mix(a[1],b[1],u)-Math.sin(Math.PI*u)*h];
  const orange=(x,y)=>apple(x,y,8,'#e9993c');
  if(n===1&&active&&t>=.28&&t<.92){
-  if(t<.70){const q=clamp((t-.28)/.42),[x,y]=arc([490,-104],[665,-69],q,104);orange(x,y)}
+  if(t<.70){const q=clamp((t-.28)/.42),[x,y]=arc([490,-104],[684,-65],q,104);orange(x,y)}
   else {const q=clamp((t-.70)/.22);orange(p.x+19,p.y-65-q*9)}
  }
  if((n===5||n===6)&&active){
-  const origin=n===5?1740:2040,impact=n===5?.57:.49;
+  const origin=n===5?1740:2040,impact=n===5?.70:.52;
   for(let i=0;i<7;i++){
    const start=.12+i*.027;if(t<start)continue;const q=clamp((t-start)/(impact-start));
-   const contact=[n===5?1782:2047,-95-i*6];
+   const contact=[(n===5?1810:2056)+35,-152+(i-3)*4];
    let x,y,angle;
    if(t<impact){[x,y]=arc([origin+(i-3)*12,-48],contact,q,45+i*5);angle=q*1.7+i*.32}
    else{const u=clamp((t-impact)/(1-impact));x=contact[0]+(90+i*19)*u;y=contact[1]-Math.sin(Math.PI*u)*(105+i*8)+u*70;angle=i*.4+u*6.3;}
