@@ -109,7 +109,20 @@ function pose(n,t,wrong,character='girl'){let [a,y]=stops[n],[b,z]=stops[Math.mi
  const arc=h=>Math.sin(Math.PI*t)*h;
  switch(kinds[n]){
  case 'stairs':case 'down2':case 'down3':case 'up1':case 'up2':{
-  if(character==='boy'){p.act=n===1||n===13?'wallRun':'somersault';p.y-=Math.sin(Math.PI*t)*(n===1||n===13?48:65);break}
+  if(character==='boy'){
+   // Feet follow the stair slope during the run-up and recovery. The airborne
+   // segment is a short constant-gravity parabola, not a full-flight sine hover.
+   const vault=n===1||n===13,lo=.28,hi=vault?.58:.64;
+   p.x=mix(a,b,t);p.y=mix(y,z,t);p.act='run';
+   if(t>=lo&&t<hi){
+    const f=(t-lo)/(hi-lo),height=vault?42:58;
+    p.y-=4*height*f*(1-f);p.act=vault?'vault':'somersault';p.phase=f;p.airborne=true;
+   }else if(t>=hi&&t<hi+.075){
+    p.act='crouch';p.phase=0;
+   }
+   if(t>=.985)p.act='idle';
+   break
+  }
   const stand=n===1||n===13,launch=n===2||n===14;
   if(t<.22){p.act='jump';p.phase=t/.22;p.y-=85*smooth(t/.22)+12*Math.sin(Math.PI*t/.22)}
   else if(t<.78){p.act=stand?'handstand':'rail';p.y-=85;p.phase=(t-.22)/.56;p.rail=true;p.rot=0}
@@ -142,7 +155,7 @@ const feet=new WeakMap();
 function foot(im){if(feet.has(im))return feet.get(im);let a=im.getContext('2d').getImageData(0,0,im.width,im.height).data,b=.94;for(let y=im.height-1;y>=0;y--){let n=0;for(let x=0;x<im.width;x++)if(a[(y*im.width+x)*4+3]>110)n++;if(n>=4){b=(y+1)/im.height;break}}feet.set(im,b);return b}
 const palmAnchors=new WeakMap();
 function palmAnchor(im){if(palmAnchors.has(im))return palmAnchors.get(im);const w=im.width,h=im.height,d=im.getContext('2d').getImageData(0,0,w,h).data;let bottom=-1,left=w,right=-1;for(let y=h-1;y>=0;y--){let xs=[];for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128)xs.push(x);if(xs.length>=2){bottom=y+1;break}}if(bottom<0)return {x:.5,y:.94};for(let y=Math.max(0,bottom-4);y<bottom;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){left=Math.min(left,x);right=Math.max(right,x)}const a={x:right>=left?(left+right+1)/(2*w):.5,y:bottom/h};palmAnchors.set(im,a);return a}
-function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(seq.jihoonSubwayStunts[act])key='jihoonSubwayStunts';else if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&!p.depth&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale((p.dir||1)*(p.depth||1),p.depth||1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if((p.food||p.drink)&&character==='boy'){const y=p.act==='catchSoup'?-67:-47;P(c,[[17,y+9],[23,y-2],[30,y+9]],'#302f39');P(c,[[18,y+7],[23,y],[28,y+7]],'#eee1c1');R(c,20,y+5,7,5,'#34473e')}c.restore()}
+function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(seq.jihoonSubwayStunts[act])key='jihoonSubwayStunts';else if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&!p.depth&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale((p.dir||1)*(p.depth||1),p.depth||1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else if(character==='boy'&&p.airborne){const standing=foot(art.boyBag[0]);c.drawImage(im,-56,-112*standing,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if((p.food||p.drink)&&character==='boy'){const y=p.act==='catchSoup'?-67:-47;P(c,[[17,y+9],[23,y-2],[30,y+9]],'#302f39');P(c,[[18,y+7],[23,y],[28,y+7]],'#eee1c1');R(c,20,y+5,7,5,'#34473e')}c.restore()}
 function zig(c,a,y,b,z){if(b>a)stairs(c,a,y,b-a,z-y,true);else{c.save();c.translate(a,0);c.scale(-1,1);stairs(c,0,y,a-b,z-y,true);c.restore()}}
 function shaft(c,x,y,w,h){tile(c,x,y,w,h,'#aeb8b3',38,23);R(c,x,y,w,7,'#59636e');R(c,x,y+7,w,3,'#dce0c8');for(let yy=y+55;yy<y+h;yy+=180){R(c,x+12,yy,w-24,5,'#f5e6b7');R(c,x+8,yy-5,w-16,4,'#747e83')}for(let xx=x+14;xx<x+w;xx+=150){R(c,xx,y,8,h,'#74838a');R(c,xx+2,y,2,h,'#c1c9bd')}}
 function platform(c,x,y,w,label){station(c,x,y,w,label);for(let X=x;X<x+w;X+=15){R(c,X,y-6,12,5,'#d6b65c');R(c,X+3,y-5,2,2,'#a88c53')}R(c,x,y+51,w,11,'#555b65');R(c,x,y+66,w,5,'#aaa79c');R(c,x,y+81,w,4,'#7a7f88');for(let X=x+7;X<x+w;X+=45)R(c,X,y+60,14,27,'#4c4b54')}
@@ -276,12 +289,12 @@ const normal={
 // Jihoon's route shares the map and approved art, but has its own 22-step story.
 // Extra shots deliberately reuse the station geometry as a different station after a fade.
 const boySteps=[
- [0,'Somersault down the entrance stairs'],[1,'Wall-run down the switchback'],[2,'Flying somersault into the concourse'],
+ [0,'Somersault down the entrance stairs'],[1,'Quick vault down the switchback'],[2,'Flying somersault into the concourse'],
  [3,'Forgot the card! Pay with the phone'],[4,'Buy triangle kimbap at CU'],[5,'Eat the kimbap in one bite'],[6,'Rush down to the platform'],
  ['miss','Miss the first train'],['help','Help the cleaner'],[7,'Wait for the next train'],[8,'Board the train'],
  [9,'Doze off — miss the school stop'],[10,'Get off one stop too far'],['transfer','Find the opposite platform'],['returnArrival','Wait for the return train'],
  [8,'Board the return train'],[9,'Ride back to the school stop'],[10,'Get off at the correct station'],
- [11,'Race upstairs'],[12,'Tap out with your phone'],[13,'Wall-run up the escalator'],[14,'Final somersault into daylight']
+ [11,'Race upstairs'],[12,'Tap out with your phone'],[13,'Leap up the escalator'],[14,'Final somersault into daylight']
 ];
 const extras={
  miss:{x:2210,y:790,ms:3900},help:{x:2480,y:790,ms:3500},transfer:{x:4250,y:790,ms:4300},returnArrival:{x:2210,y:790,ms:3600}
@@ -327,7 +340,7 @@ function boyExtra(o,id){
 }
 return {
  ...normal,
- metadata(character){const m=normal.metadata();return character==='boy'?{...m,artRevision:'Jihoon · Wrong Train! V10',checkpoints:boyCheckpoints,routes:boyRoutes}:m},
+ metadata(character){const m=normal.metadata();return character==='boy'?{...m,artRevision:'Jihoon · Wrong Train! V11',checkpoints:boyCheckpoints,routes:boyRoutes}:m},
  duration(n,wrong,character){if(character!=='boy')return normal.duration(n,wrong);const id=boySteps[n]?.[0];return wrong?850:typeof id==='number'?normal.duration(id,false):extras[id]?.ms||1500},
  liftCamera(n,t,character){if(character!=='boy')return normal.liftCamera(n,t,character);const id=boySteps[n]?.[0];return typeof id==='number'?normal.liftCamera(id,t,'boy'):extras[id]?boyExtraPose(id,t,false):boyCheckpoints[n]},
  render(o){if(o.character!=='boy')return normal.render(o);
