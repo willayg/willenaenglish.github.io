@@ -322,13 +322,23 @@ html.leaderboard-only #learningUpgrade{display:none!important}
 #examTrapLaunch .et-reward strong{display:block;color:#ffd099;font-size:26px}
 #examTrapLaunch .et-reward:last-child strong{color:#ff9bce}
 #examTrapLaunch button{display:block;width:100%;font:800 16px Poppins,system-ui,sans-serif;cursor:pointer;border:0;border-radius:12px;padding:12px;margin-top:8px;touch-action:manipulation}
+#examTrapLaunch .et-board{background:#241e2b99;border:1px solid #b9927477;border-radius:12px;padding:10px 12px;margin:10px 0;text-align:left}
+#examTrapLaunch .et-board h3{margin:0 0 6px;text-align:center;font-size:15px;color:#ffd099}
+#examTrapLaunch .et-board ol{list-style:none;margin:0;padding:0}
+#examTrapLaunch .et-board li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #b9927433;font-size:13px}
+#examTrapLaunch .et-board li:last-child{border-bottom:0}
+#examTrapLaunch .et-board .et-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#examTrapLaunch .et-board .et-time{font-weight:800;color:#ffcc94;font-variant-numeric:tabular-nums}
+#examTrapLaunch .et-board .et-rule{margin:6px 0 0;text-align:center;color:#e7cbb8;font-size:11px}
+#examTrapLaunch .et-challenge{margin:10px 0 5px;font-size:20px;font-weight:800;color:#ffcc94}
 #examTrapPlay{color:#302334;background:#f4c28d}
 #examTrapLater{color:#ead7ca;background:#302535}
 </style>
 <dialog id="examTrapLaunch" aria-labelledby="examTrapLaunchTitle">
 <h2 id="examTrapLaunchTitle">EXAM TRAP</h2>
 <img class="et-hero" src="/students/exam-trap-adventure/v6/launch-art.svg?v=1" width="720" height="320" alt="Yerin and Jihoon race through the school at sunset" decoding="async">
-<p style="margin:9px 0;font-weight:700;font-size:115%">Escape the school</p>
+<section class="et-board" aria-label="Top five times"><h3>TOP 5 TIMES</h3><ol id="etTopTimes"></ol><p id="etBoardMessage" class="et-rule" role="status">Loading times…</p><p class="et-rule">Wrong answer = +5 seconds</p></section>
+<p class="et-challenge">Can you beat it?</p>
 <div class="et-rewards"><div class="et-reward"><strong id="etPopupPoints">+100</strong>POINTS</div><div class="et-reward"><strong id="etPopupEnergy">+20%</strong>JELLY ENERGY</div></div>
 <button type="button" id="examTrapPlay">지금 플레이 ▶</button><button type="button" id="examTrapLater">나중에</button>
 </dialog>
@@ -336,6 +346,21 @@ html.leaderboard-only #learningUpgrade{display:none!important}
 import {status,rpc} from '/students/exam-trap-adventure/v6/rewards.js?v=1';
 const card=document.getElementById('examTrapPilot'),modal=document.getElementById('examTrapLaunch');
 let prompted=false,acknowledging=false,pending=false,observer;
+async function loadExamTrapTimes(){
+ const list=document.getElementById('etTopTimes'),message=document.getElementById('etBoardMessage');
+ try{
+  const rows=await rpc({p_action:'leaderboard'});
+  if(!Array.isArray(rows))throw Error('Invalid leaderboard');
+  list.replaceChildren();
+  rows.slice(0,5).forEach((row,i)=>{
+   const li=document.createElement('li'),rank=document.createElement('span'),name=document.createElement('span'),time=document.createElement('span');
+   rank.textContent=String(i+1)+'.';name.className='et-name';name.textContent=String(row.name||'Student')+(row.class?' · '+row.class:'');time.className='et-time';time.textContent=Number(row.seconds).toFixed(1)+'s';
+   li.append(rank,name,time);list.append(li);
+  });
+  message.textContent=rows.length?'':'No times yet. Be the first!';
+  message.hidden=rows.length>0;
+ }catch(e){message.hidden=false;message.textContent='Times unavailable right now.';console.warn('Exam Trap leaderboard',e)}
+}
 function maybeShow(){
  if(!pending||prompted||document.visibilityState!=='visible'||document.querySelector('dialog[open]'))return;
  try{modal.showModal();prompted=true;pending=false;observer?.disconnect()}catch(e){}
@@ -357,6 +382,7 @@ async function updateExamTrap(){try{
  document.getElementById('etPopupEnergy').textContent=access.completed?'+1%':'+20%';
 
  pending=true;
+ void loadExamTrapTimes();
  observer?.disconnect();observer=new MutationObserver(maybeShow);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  maybeShow();
  }catch(e){card.hidden=true}}
