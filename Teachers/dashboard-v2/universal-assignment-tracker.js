@@ -2,6 +2,7 @@
 (()=>{'use strict';
 const expandedHomeworkGroups=new Set();
 let classMissionView='student';
+const cmExpandedStudents=new Set();
 try{const stored=sessionStorage.getItem('willena:class-mission-view');if(['student','mission','matrix'].includes(stored))classMissionView=stored}catch(_){}
 const expandedAssignmentDates=new Set();
 let assignmentDatesInitialized=false;
@@ -22,6 +23,7 @@ assignmentDateStyle.textContent += '.ua-naesin-qr{margin:8px 0 8px 12px;vertical
 assignmentDateStyle.textContent += '.ua-overview-genius-card .ghc-app-label{font-size:14px;font-weight:850;color:#227e87;margin:10px 0 2px;line-height:1.5;overflow-wrap:anywhere}.ua-overview-genius-card .ghc-app-label+.ghc-task{margin-top:2px}';
 assignmentDateStyle.textContent += '.ua-overview-genius-card .ua-single-assignment-detail{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:8px 0 0!important;margin:0!important;min-height:0!important}.ua-overview-open-details{appearance:none;background:#fff;border:1px solid #d9e7ea;border-radius:12px;padding:10px 14px;font:inherit;font-size:13px;color:#2b5963;cursor:pointer;min-height:43px}.ua-overview-open-details:hover{border-color:#9ad6dd;background:#f6fcfc}.ua-overview-open-details:focus-visible{outline:3px solid #2a9ca5;outline-offset:2px}.ua-single-assignment-detail .ua-homework-expanded{margin:10px 0 0!important;padding:12px 0!important}.ua-single-assignment-detail .ua-homework-actions,.ua-single-assignment-detail .ua-delete-area{margin-top:8px}';
 assignmentDateStyle.textContent += ".cm-view-tabs{display:flex;gap:5px;padding:4px;background:#edf3f4;border-radius:12px;margin:10px 0}.cm-view-tabs button{flex:1;min-width:0;font:inherit;font-size:13px;font-weight:750;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#526e76;cursor:pointer}.cm-view-tabs button[aria-pressed=true]{background:white;color:#167e86;box-shadow:0 1px 4px #143a4012}.cm-summary{display:flex;flex-wrap:wrap;gap:7px 12px;margin:10px 0;font-size:12px;color:#4c6973}.cm-summary b{font-size:15px;color:#23464f}.cm-legend{display:flex;flex-wrap:wrap;gap:5px 11px;font-size:11px;color:#516e77;margin:8px 0 12px}.cm-legend span{display:inline-flex;align-items:center;gap:4px}.cm-dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--cm-color);flex:none}.cm-done{--cm-color:#21794e;--cm-bg:#e0f3e9}.cm-working{--cm-color:#92610d;--cm-bg:#fff0d3}.cm-zero{--cm-color:#af3643;--cm-bg:#fae2e4}.cm-unknown{--cm-color:#596c75;--cm-bg:#eef2f4}.cm-na{--cm-color:#87949b;--cm-bg:#f4f6f7}.cm-pending{--cm-color:#92610d;--cm-bg:#fff0d3}.cm-chip{border:0;border-radius:7px;background:var(--cm-bg);color:var(--cm-color);padding:6px 8px;font:inherit;font-weight:700;font-size:11px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}.cm-chip:focus-visible,.cm-view-tabs button:focus-visible{outline:2px solid #2299a5;outline-offset:2px}.cm-students{display:grid;gap:8px}.cm-student{background:white;border:1px solid #dce8ea;border-radius:12px;padding:10px 12px}.cm-student-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#244c54}.cm-student-head strong{font-size:14px}.cm-student-head small{font-size:12px;color:#59737b;white-space:nowrap}.cm-chips{display:flex;flex-wrap:wrap;gap:5px}.cm-matrix-scroll{overflow:auto;max-width:100%;max-height:70vh;border:1px solid #dce8ea;border-radius:12px;background:white}.cm-matrix{border-collapse:separate;border-spacing:0;width:100%;font-size:11px;color:#31545e}.cm-matrix th,.cm-matrix td{padding:6px;text-align:center;border-bottom:1px solid #e5eded;border-right:1px solid #eef2f3;vertical-align:middle}.cm-matrix thead th{position:sticky;top:0;background:#f0f7f7;z-index:2;min-width:76px;max-width:135px;font-size:11px;line-height:1.3}.cm-matrix thead th small{display:block;font-weight:500;margin-top:3px;color:#60757e;overflow-wrap:anywhere}.cm-matrix tr>th:first-child{position:sticky;left:0;background:#f7fbfb;z-index:1;text-align:left;min-width:88px;max-width:140px}.cm-matrix thead tr>th:first-child{z-index:3}.cm-matrix .cm-chip{min-width:42px;text-align:center;white-space:nowrap}.cm-matrix .cm-na{display:inline-block;padding:6px}.cm-mission-summary{display:grid;gap:5px;margin:9px 0 8px;margin-right:-72px}.cm-mission-summary strong{font-size:11px;color:#48636c}.cc-mission-cards.cm-compact .genius-homework-card{min-height:0;padding-top:12px;padding-bottom:12px}.cm-compact .ghc-class{font-size:16px}.cm-compact .ghc-task{font-size:14px}.cm-compact .ghc-teacher{margin-bottom:6px}.cm-view[hidden]{display:none!important}.cm-empty{font-size:12px;color:#627b83;padding:8px 0}.cm-mission-group{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cm-mission-group>strong{margin-right:4px;white-space:nowrap}.cm-mission-group .cm-chip{cursor:default}.cm-matrix .cm-cell-text{font-size:10px}.cm-mission-group .cm-chip:focus-visible{outline:none}@media(max-width:600px){.cm-mission-summary{margin-right:-55px}.cm-view-tabs button{font-size:12px}.cm-student{padding:9px}.cm-chip{font-size:11px}}";
+assignmentDateStyle.textContent += ".cm-student{padding:0;overflow:hidden}.cm-student>summary{list-style:none;cursor:pointer;padding:11px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:10px;color:#244c54}.cm-student>summary::-webkit-details-marker{display:none}.cm-student>summary:focus-visible{outline:2px solid #2299a5;outline-offset:-2px}.cm-student-name{font-weight:750;font-size:14px;overflow-wrap:anywhere}.cm-student-meta{display:grid;justify-items:end;gap:2px}.cm-student-meta b{font-size:18px;line-height:1.1;color:#247d81;font-variant-numeric:tabular-nums}.cm-student-meta small{font-size:11px;color:#59737b;white-space:nowrap}.cm-student-chevron{font-size:13px;color:#62828a;transition:transform .15s}.cm-student[open] .cm-student-chevron{transform:rotate(180deg)}.cm-student-meter{grid-column:1/-1;background:#e8eff0;height:5px;border-radius:10px;overflow:hidden}.cm-student-meter i{display:block;height:100%;background:#299a9d;border-radius:10px}.cm-student-detail{border-top:1px solid #e4edee;padding:8px 12px 12px;display:grid;gap:5px}.cm-student-detail .cm-chip{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8fafb;color:#31545e;font-weight:600}.cm-student-detail .cm-chip b{background:var(--cm-bg);color:var(--cm-color);border-radius:6px;padding:5px 7px;flex:none;max-width:45%;font-size:11px}.cm-student-detail .cm-chip span{min-width:0;overflow-wrap:anywhere}.cm-student-detail .cm-chip:focus-visible{outline-offset:-1px}.cm-student-note{font-size:11px;color:#617983}.cm-summary .cm-dot{margin-right:3px}.cm-summary>span{display:inline-flex;align-items:center;gap:4px}.cm-mission-group button.cm-chip{cursor:pointer}.cm-mission-group button.cm-chip:focus-visible{outline:2px solid #2299a5}.cm-summary{margin-bottom:12px}";
 document.head.appendChild(assignmentDateStyle);
 const ROOT='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -666,14 +668,14 @@ async function loadOverview(scopeName='my',force=false,options={}){
 
   // A single recipient-aware snapshot supplies all three layouts. Missing evidence is not zero.
   let missionRoster=null;
-  const cmLabels={done:'Complete',working:'In progress',zero:'Not started',pending:'Not complete',unknown:'Unknown',na:'Not assigned'};
+  const cmLabels={done:'Complete',working:'In progress',zero:'Not started',unknown:'Unknown',na:'Not assigned'};
   const cmShort={ 'Word Genius':'WG','Sentence Genius':'SG','Grammar Genius':'GG','Free Talking Genius':'FTG','Writing Genius':'Writing','Puzzles':'Puzzles','내신':'내신' };
   function cmApp(r){return r.app==='Free Talking Genius'?(r.list_meta?.mission_mode==='conversation'?'FTG · Free talk':'FTG · Speaking'):(cmShort[r.app]||r.app)}
   function cmStatus(st){
    if(!st)return 'unknown';
    if(st.done)return 'done';
    if(st.stage&&st.stage!=='not_started'&&st.stage!=='completed')return 'working';
-   if(st.completionOnly)return 'pending';
+   if(st.completionOnly)return 'working';
    if(st.pct==null||!Number.isFinite(Number(st.pct)))return 'unknown';
    return Number(st.pct)===0?'zero':'working';
   }
@@ -681,7 +683,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
    if(cell.state==='done')return '✓';
    if(cell.state==='na')return '—';
    if(cell.state==='unknown')return '?';
-   if(cell.state==='pending')return 'Not done';
+   if(cell.st?.completionOnly)return 'In progress';
    if(cell.st?.pct==null)return 'Started';
    return cell.st.pct+'%';
   }
@@ -705,9 +707,11 @@ async function loadOverview(scopeName='my',force=false,options={}){
     const assigned=cells.filter(c=>c.state!=='na');
     const done=assigned.filter(c=>c.state==='done').length;
     const unknown=assigned.filter(c=>c.state==='unknown').length;
-    return {...person,cells,assigned:assigned.length,done,unknown,unfinished:assigned.length-done-unknown};
+    const scores=assigned.map(c=>c.state==='done'?100:c.state==='unknown'?null:c.st?.completionOnly?null:c.st?.pct!=null&&Number.isFinite(Number(c.st.pct))?Math.max(0,Math.min(100,Number(c.st.pct))):null).filter(v=>v!==null);
+    const average=scores.length?Math.round(scores.reduce((a,b)=>a+b,0)/scores.length):null;
+    return {...person,cells,assigned:assigned.length,done,unknown,unfinished:assigned.length-done-unknown,average,scored:scores.length};
    }).sort((a,b)=>b.unfinished-a.unfinished||b.unknown-a.unknown||a.name.localeCompare(b.name));
-   const totals={done:0,working:0,zero:0,pending:0,unknown:0};
+   const totals={done:0,working:0,zero:0,unknown:0};
    for(const p of roster)for(const c of p.cells)if(c.state!=='na')totals[c.state]++;
    return {missions,roster,totals};
   }
@@ -718,22 +722,26 @@ async function loadOverview(scopeName='my',force=false,options={}){
   }
   function cmStudentMarkup(snapshot){
    if(!snapshot.roster.length)return '<div class="cm-empty">No student roster available.</div>';
-   return '<div class="cm-students">'+snapshot.roster.map(p=>'<article class="cm-student"><div class="cm-student-head"><strong>'+esc(p.name)+'</strong><small>'+p.done+'/'+p.assigned+' complete'+(p.unknown?' · '+p.unknown+' unknown':'')+'</small></div><div class="cm-chips">'+(p.cells.filter(c=>c.state!=='na').map(c=>cmChip(c,cmApp(c.m.r)+' · '+(c.m.r.label||'Mission')+' · '+cmValue(c),p.name)).join('')||'<span class="cm-empty">No current missions assigned</span>')+'</div></article>').join('')+'</div>';
+   return '<div class="cm-students">'+snapshot.roster.map(p=>{
+    const key=classMission+'|'+p.id;
+    const coverage=p.scored<p.assigned&&p.assigned>0?'Average of '+p.scored+'/'+p.assigned+' missions with measurable progress.':'Average of all assigned missions.';
+    return '<details class="cm-student" data-cm-student="'+esc(p.id)+'"'+(cmExpandedStudents.has(key)?' open':'')+'><summary title="'+esc(coverage)+'"><strong class="cm-student-name">'+esc(p.name)+'</strong><span class="cm-student-meta"><b>'+(p.average===null?'—':p.average+'%')+'</b><small>'+p.done+'/'+p.assigned+' complete'+(p.scored<p.assigned?' · '+(p.assigned-p.scored)+' unscored':'')+'</small></span><span class="cm-student-chevron" aria-hidden="true">▾</span>'+(p.average===null?'':'<span class="cm-student-meter" role="progressbar" aria-label="Average mission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+p.average+'"><i style="width:'+p.average+'%"></i></span>')+'</summary><div class="cm-student-detail">'+(p.cells.filter(c=>c.state!=='na').map(c=>'<button type="button" class="cm-chip cm-'+c.state+'" data-cm-open="'+c.m.i+'" title="'+esc(cmLabels[c.state])+'"><span>'+esc(cmApp(c.m.r)+' · '+(c.m.r.label||'Mission'))+'</span><b>'+esc(c.state==='done'?'100% ✓':cmValue(c))+'</b></button>').join('')||'<span class="cm-empty">No current missions assigned</span>')+(p.scored<p.assigned?'<small class="cm-student-note">'+esc(coverage)+'</small>':'')+'</div></details>';
+   }).join('')+'</div>';
   }
   function cmMatrixMarkup(snapshot){
    if(!snapshot.roster.length)return '<div class="cm-empty">No student roster available.</div>';
    return '<div class="cm-matrix-scroll"><table class="cm-matrix"><thead><tr><th scope="col">Student</th>'+snapshot.missions.map(m=>'<th scope="col" title="'+esc(m.r.label||'Mission')+'">'+esc(cmApp(m.r))+'<small>'+esc(m.r.label||'Mission')+'</small><small>'+esc(dday(m.r.due_at))+'</small></th>').join('')+'<th scope="col">Done</th></tr></thead><tbody>'+snapshot.roster.map(p=>'<tr><th scope="row">'+esc(p.name)+'</th>'+p.cells.map(c=>'<td>'+cmChip(c,cmValue(c),p.name)+'</td>').join('')+'<td><b>'+p.done+'/'+p.assigned+'</b></td></tr>').join('')+'</tbody></table></div>';
   }
   function cmMissionSummary(snapshot,index){
-   const groups=['zero','working','pending','unknown','done'].map(state=>{
+   const groups=['zero','working','unknown','done'].map(state=>{
     const group=snapshot.roster.filter(p=>p.cells[index]?.state===state);
-    return group.length?'<div class="cm-mission-group"><strong>'+cmLabels[state]+' · '+group.length+'</strong>'+group.map(p=>cmChip(p.cells[index],p.name+(state==='working'?' '+cmValue(p.cells[index]):''),p.name,false)).join('')+'</div>':'';
+    return group.length?'<div class="cm-mission-group"><strong>'+cmLabels[state]+' · '+group.length+'</strong>'+group.map(p=>{const c=p.cells[index],value=state==='done'?'100%':cmValue(c);return '<button type="button" class="cm-chip cm-'+state+'" data-cm-show-student="'+esc(p.id)+'" title="'+esc(p.name+' · '+cmLabels[state])+'">'+esc(p.name+' · '+value)+'</button>'}).join('')+'</div>':'';
    }).join('');
    return '<div class="cm-mission-summary">'+(groups||'<span class="cm-empty">No verified recipients available.</span>')+'</div>';
   }
   function cmControls(snapshot){
    const t=snapshot.totals;
-   return '<div class="cm-view-tabs" role="group" aria-label="Mission display">'+[['student','By student'],['mission','By mission'],['matrix','Matrix']].map(([key,label])=>'<button type="button" data-cm-view="'+key+'" aria-pressed="'+(classMissionView===key)+'">'+label+'</button>').join('')+'</div><div class="cm-summary" aria-label="Student mission totals"><span><b>'+t.done+'</b> complete</span><span><b>'+t.working+'</b> in progress</span><span><b>'+t.zero+'</b> not started</span>'+(t.pending?'<span><b>'+t.pending+'</b> not complete</span>':'')+(t.unknown?'<span><b>'+t.unknown+'</b> unknown</span>':'')+'</div><div class="cm-legend">'+['done','working','zero','pending','unknown','na'].map(state=>'<span><i class="cm-dot cm-'+state+'"></i>'+cmLabels[state]+'</span>').join('')+'</div>';
+   return '<div class="cm-view-tabs" role="group" aria-label="Mission display">'+[['student','By student'],['mission','By mission'],['matrix','Matrix']].map(([key,label])=>'<button type="button" data-cm-view="'+key+'" aria-pressed="'+(classMissionView===key)+'">'+label+'</button>').join('')+'</div><div class="cm-summary" aria-label="Student mission totals and colour key">'+['done','working','zero'].map(state=>'<span><i class="cm-dot cm-'+state+'" aria-hidden="true"></i><b>'+t[state]+'</b> '+cmLabels[state].toLowerCase()+'</span>').join('')+(t.unknown?'<span><b>'+t.unknown+'</b> unknown (?)</span>':'<span>? Unknown</span>')+'<span>— Not assigned</span></div>';
   }
   function cmAttach(host){
    const setView=view=>{
@@ -749,6 +757,15 @@ async function loadOverview(scopeName='my',force=false,options={}){
     if(!card)return;
     const details=card.querySelector('details.ghc-details');if(details)details.open=true;
     card.scrollIntoView({block:'nearest',behavior:'smooth'});
+   });
+   host.querySelectorAll('[data-cm-student]').forEach(card=>card.addEventListener('toggle',()=>{
+    const key=classMission+'|'+card.dataset.cmStudent;
+    if(card.open)cmExpandedStudents.add(key);else cmExpandedStudents.delete(key);
+   }));
+   host.querySelectorAll('[data-cm-show-student]').forEach(b=>b.onclick=()=>{
+    setView('student');
+    const card=[...host.querySelectorAll('[data-cm-student]')].find(x=>x.dataset.cmStudent===b.dataset.cmShowStudent);
+    if(card){card.open=true;card.scrollIntoView({block:'nearest',behavior:'smooth'});}
    });
    setView(classMissionView);
   }
