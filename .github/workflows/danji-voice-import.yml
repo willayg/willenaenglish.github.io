@@ -1,0 +1,54 @@
+name: Import Danji prerecorded NPC clips
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/danji-voice-import.yml']
+permissions:
+  contents: write
+concurrency:
+  group: danji-voice-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Import exact generated MP3s
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p students/exam-trap-adventure/danji/voices
+          cd students/exam-trap-adventure/danji/voices
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/hqPL1CuyyMTvcgTIHnTW/R3eORMLB6NqGWW8iVI3I/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=ao3tiNg3RSDGckbfX7r19-g-9WE=' -o 'grandmaA.mp3.tmp'
+          test "$(wc -c < 'grandmaA.mp3.tmp')" -gt 500
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'grandmaA.mp3.tmp' | grep -qx mp3
+          mv 'grandmaA.mp3.tmp' 'grandmaA.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/QQdOEwf8emLI3c9Avz50/eAzLlosQhpQRS35nNkM5/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=l5HvSio7-YJf3jhxnOzoI7SXaZk=' -o 'grandmaB.mp3.tmp'
+          test "$(wc -c < 'grandmaB.mp3.tmp')" -gt 500
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'grandmaB.mp3.tmp' | grep -qx mp3
+          mv 'grandmaB.mp3.tmp' 'grandmaB.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/9Ad5kftZJjmtLVOpuoi8/srFv3hfCGp01XqANkuo4/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=QpHopBdaSWI6auS8wSpmHdo7uhg=' -o 'kid0.mp3.tmp'
+          test "$(wc -c < 'kid0.mp3.tmp')" -gt 500
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'kid0.mp3.tmp' | grep -qx mp3
+          mv 'kid0.mp3.tmp' 'kid0.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/68ebkj0h48jniKWnzAKq/snXRyPC3YcTzadRTjFOS/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=kh8XW7Po_hWfW25ONL1JUch8MdY=' -o 'kid1.mp3.tmp'
+          test "$(wc -c < 'kid1.mp3.tmp')" -gt 500
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'kid1.mp3.tmp' | grep -qx mp3
+          mv 'kid1.mp3.tmp' 'kid1.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/2zdnfSbRDxL1xpCGqiBz/eQq8Xm28AYn6GX4UMz60/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=U33gVDc8TTJ3ZhSYQbkVJXj1eaM=' -o 'cyclist.mp3.tmp'
+          test "$(wc -c < 'cyclist.mp3.tmp')" -gt 500
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'cyclist.mp3.tmp' | grep -qx mp3
+          mv 'cyclist.mp3.tmp' 'cyclist.mp3'
+      - name: Commit verified audio files
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add students/exam-trap-adventure/danji/voices/*.mp3
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Import five validated Danji NPC recordings'
+          git pull --rebase origin students
+          git push origin HEAD:students
