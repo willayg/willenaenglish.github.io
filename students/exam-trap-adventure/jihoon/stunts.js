@@ -4,7 +4,8 @@ window.EXAM_JIHOON_STUNTS={
  fps:{kipUp:10,somersault:12,wallRun:10,highKick:9,catchSoup:6,catchBag:8,shoeJump:9,heroLand:7},
  animations:{kipUp:[0,1,2,3,4,5,6],somersault:[6,7,8,9,10,11,12,6],wallRun:[13,14,15,14,13,14],highKick:[6,16,17,17,18,6],catchSoup:[19,20,21,20,19,22,6],catchBag:[6,23,24,25,6],shoeJump:[6,26,27,28,6],heroLand:[29,30,6]},
  build(base,pajama=false,bag=false){
- const C=pajama?{ink:'#403943',jacket:'#6c818e',light:'#a0afb4',shade:'#59636f',pants:'#788d99',pL:'#a0aeb0',shoe:'#ded0bd',trim:'#d8d3c4',tie:'#87969e'}:{ink:'#312a37',jacket:'#4c4858',light:'#6a6571',shade:'#393540',pants:'#5d5861',pL:'#79737a',shoe:'#e4d6c7',trim:'#d9be9b',tie:'#8b4449'};
+ const hd=base[0]?.width===96,px=hd?2:1;
+ const C=pajama?{ink:'#303746',jacket:'#5785a1',light:'#9bbfcf',shade:'#456478',pants:'#6b9aaf',pL:'#9bc3d1',shoe:'#ded0bd',trim:'#e4dfce',tie:'#87969e'}:{ink:'#292735',jacket:'#35445d',light:'#586c88',shade:'#283548',pants:'#5c5864',pL:'#827d89',shoe:'#eee4d0',trim:'#e3d5bd',tie:'#327bc0'};
  // joint coordinates: head, shoulders, hips, far elbow/hand, near elbow/hand,
  // far knee/foot, near knee/foot, head angle. Independent body poses.
  const P=[
@@ -41,18 +42,18 @@ window.EXAM_JIHOON_STUNTS={
  [[25,19],[24,26],[23,32],[18,29],[15,34],[30,28],[33,31],[17,37],[15,43],[29,37],[31,43],.1]
  ];
  function render(j){
- const [h,s,b,fe,fh,ne,nh,fk,ff,nk,nf,ang]=j,cv=document.createElement('canvas');cv.width=cv.height=48;const a=cv.getContext('2d');a.imageSmoothingEnabled=false;
+ const [h,s,b,fe,fh,ne,nh,fk,ff,nk,nf,ang]=j,cv=document.createElement('canvas');cv.width=cv.height=48*px;const a=cv.getContext('2d');a.imageSmoothingEnabled=false;a.scale(px,px);
  const R=(x,y,w,h,c)=>{a.fillStyle=c;a.fillRect(Math.round(x),Math.round(y),w,h)};
- function line(A,B,w,c){const n=Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1]),1);for(let i=0;i<=n;i++)R(A[0]+(B[0]-A[0])*i/n-Math.floor(w/2),A[1]+(B[1]-A[1])*i/n-Math.floor(w/2),w,w,c)}
+ function line(A,B,w,c){if(hd){a.strokeStyle=c;a.lineWidth=w;a.lineCap='round';a.beginPath();a.moveTo(A[0],A[1]);a.lineTo(B[0],B[1]);a.stroke();return}const n=Math.max(Math.abs(B[0]-A[0]),Math.abs(B[1]-A[1]),1);for(let i=0;i<=n;i++)R(A[0]+(B[0]-A[0])*i/n-Math.floor(w/2),A[1]+(B[1]-A[1])*i/n-Math.floor(w/2),w,w,c)}
  function leg(k,f,far){line(b,k,6,C.ink);line(k,f,5,C.ink);line(b,k,4,far?C.shade:C.pants);line(k,f,3,far?C.pants:C.pL);R(f[0]-2,f[1]-1,6,3,C.ink);R(f[0]-1,f[1]-1,5,2,C.shoe)}
  function arm(e,d,far){line(s,e,4,C.ink);line(e,d,3,C.ink);line(s,e,3,far?C.shade:C.light);line(e,d,2,far?C.shade:C.jacket);R(d[0]-1,d[1]-1,3,3,'#c69a86');R(d[0],d[1]-1,2,1,'#ead0b6')}
  leg(fk,ff,true);arm(fe,fh,true);
  const len=Math.hypot(b[0]-s[0],b[1]-s[1])||1,ux=(b[0]-s[0])/len,uy=(b[1]-s[1])/len,rx=uy,ry=-ux;
  if(bag){const u=[s[0]-rx*4+ux*2,s[1]-ry*4+uy*2],v=[u[0]+ux*8,u[1]+uy*8];line(u,v,7,C.ink);line(u,v,5,'#51546a');line([u[0]-rx,u[1]-ry],[v[0]-rx,v[1]-ry],2,'#777b89')}
  leg(nk,nf,false);line(s,b,8,C.ink);line(s,b,6,C.jacket);line([s[0]-rx*2,s[1]-ry*2],[b[0]-rx*2,b[1]-ry*2],2,C.shade);line([s[0]+rx*2,s[1]+ry*2],[b[0]+rx*2,b[1]+ry*2],1,C.trim);
- if(!pajama){line([s[0]+rx,s[1]+ry],[s[0]+rx+ux*5,s[1]+ry+uy*5],2,'#ddc9b8');line([s[0]+rx,s[1]+ry],[s[0]+rx+ux*5,s[1]+ry+uy*5],1,C.tie)}
+ if(!pajama){line([s[0]+rx,s[1]+ry],[s[0]+rx+ux*6,s[1]+ry+uy*6],2.5,'#eee0cd');line([s[0]+rx,s[1]+ry],[s[0]+rx+ux*6,s[1]+ry+uy*6],1.3,C.tie);if(hd){R(s[0]+ux*5-rx*.8,s[1]+uy*5-ry*.8,.8,.8,'#c8a16b');R(s[0]+ux*7-rx*.8,s[1]+uy*7-ry*.8,.8,.8,'#c8a16b')}}
  arm(ne,nh,false);
- a.save();a.translate(h[0],h[1]);a.rotate(ang);a.drawImage(base[0],16,7,16,13,-8,-6,16,13);a.restore();return cv
+ a.save();a.translate(h[0],h[1]);a.rotate(ang);if(hd&&!pajama)a.drawImage(base[0],32,13,32,30,-8,-7,16,15);else a.drawImage(base[0],16*px,7*px,16*px,13*px,-8,-6,16,13);a.restore();return cv
  }
  // Generate two articulated in-between poses per transition, preserving the original keyframes.
  const frames=P.map(render);
@@ -75,9 +76,13 @@ window.EXAM_JIHOON_STUNTS={
   const t=i/(flipFrames.length-1);
   const pose=t<.24?blend(stand,tuck,ease(t/.24)):t<.72?tuck:blend(tuck,land,ease((t-.72)/.28));
   const angle=2*Math.PI*ease((t-.07)/.86);
-  const body=render(pose),cv=document.createElement('canvas');cv.width=cv.height=48;
+  const body=render(pose),cv=document.createElement('canvas');cv.width=cv.height=48*px;
   const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
-  ctx.translate(24,26);ctx.rotate(angle);ctx.drawImage(body,-24,-26);
+  if(hd&&!pajama&&base.length>=20){
+   if(t<.12)ctx.drawImage(base[t<.06?10:11],0,0);
+   else if(t>.87)ctx.drawImage(base[t<.95?13:0],0,0);
+   else {const q=(t-.12)/.75;ctx.translate(48,55);ctx.rotate(2*Math.PI*q);ctx.drawImage(base[12],-48,-62)}
+  }else{ctx.translate(24*px,26*px);ctx.rotate(angle);ctx.drawImage(body,-24*px,-26*px)}
   frames[flipFrames[i]]=cv;
  }
  // Kip-up: rock onto the shoulders, tuck both knees, drive both feet
@@ -108,6 +113,7 @@ window.EXAM_JIHOON_STUNTS={
  ];
  const diveIds=window.EXAM_JIHOON_STUNTS.animations.bathDive;
  for(let i=0;i<diveIds.length;i++){const t=i/(diveIds.length-1);let j=1;while(j<diveKeys.length-1&&t>diveKeys[j][0])j++;const [lo,a]=diveKeys[j-1],[hi,b]=diveKeys[j];frames[diveIds[i]]=render(blend(a,b,ease((t-lo)/(hi-lo))))}
+ if(hd&&!pajama&&base.length>=20){const land=window.EXAM_JIHOON_STUNTS.animations.heroLand;for(let i=0;i<land.length;i++)frames[land[i]]=base[i<land.length*.35?4:i<land.length*.68?13:0];const hop=window.EXAM_JIHOON_STUNTS.animations.shoeJump;for(let i=0;i<hop.length;i++){const t=i/(hop.length-1);frames[hop[i]]=base[t<.18?10:t<.42?11:t<.72?12:t<.9?13:0]}}
  return frames
  }
 };
