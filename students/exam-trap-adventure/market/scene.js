@@ -80,32 +80,73 @@ window.EXAM_MARKET={
  const tray=(x,y,w,col)=>{R(c,x,y-11,w,11,'#a2a7a3');R(c,x+2,y-10,w-4,7,'#5e615e');for(let i=4;i<w-3;i+=5)R(c,x+i,y-9,4,5,col);R(c,x,y-2,w,2,'#d8d7c9');};
  const kick=(x,y,col,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);circle(-23,-5,5,'#353943');circle(22,-5,5,'#353943');R(c,-21,-9,41,5,col);L(c,20,-8,15,-45,'#565a62',3);L(c,8,-45,23,-45,col,4);c.restore()};
  const vendor=(k,x,y,f=0,dir=1)=>api.vendor(k,x,y,f,dir);
- // Roofline and background shops, then awnings and counters.
- R(c,0,0,5100,95,'#66676d');R(c,0,0,5100,5,'#b4a397');R(c,0,56,5100,2,'#8b8c87');
- for(let x=0;x<5100;x+=180)if(visible(x,180)){R(c,x+14,73,60,3,'#b8b1a0');R(c,x+125,10,22,2,'#85848a')}
+ // Layered market street, weathered brick, individual shopfronts and open air gaps.
+ R(c,0,0,5100,100,'#696a6d');R(c,0,0,5100,8,'#9e9387');R(c,0,8,5100,2,'#555661');
+ for(let x=0;x<5100;x+=90)if(visible(x,90)){R(c,x+7,10,72,2,'#b3a391');R(c,x+45,5,1,7,'#645f61');R(c,x+12,31+rand(x)*30,20+rand(x+1)*36,1,'#88837e');R(c,x+65,64,3,2,'#aaa29a')}
  const stalls=[
- [0,520,'한울시장','#a45d56','fruit'],[520,530,'싱싱 과일','#6b8b65','fruit'],[1050,490,'제일 수산','#527e94','fish'],[1540,460,'오늘의 생선','#648d8f','fish'],[2000,530,'엄마손 반찬','#a56b68','banchan'],[2530,530,'시장 배달','#a38b5d','parcel'],[3060,520,'분식 · 떡볶이','#a75e51','snack'],[3580,550,'우리 야채','#65815a','fruit'],[4130,790,'시장 출구','#587a78','parcel']];
- for(const [x,w,name,col,k] of stalls){if(!visible(x,w))continue;
- R(c,x,-286,w-6,286,'#c1ae9c');R(c,x+4,-285,w-14,91,'#ac9991');
- for(let a=x+22;a<x+w-35;a+=83){R(c,a,-269,61,53,'#716970');R(c,a+4,-265,53,45,'#879ca4');R(c,a+28,-265,3,45,'#d0bdb0');R(c,a+4,-245,53,2,'#d0bdb0')}
- R(c,x+6,-194,w-18,35,col);R(c,x+6,-193,w-18,3,'#e1c8a9');T(c,name,x+24,-170,'#fff0d7',20);
- R(c,x+8,-151,w-23,151,'#615861');R(c,x+14,-147,w-35,147,'#8d7a70');
- for(let a=x+22;a<x+w-45;a+=90){R(c,a,-125,68,69,'#554e53');R(c,a+2,-116,64,3,'#a6947d');R(c,a+2,-91,64,3,'#a6947d');for(let j=0;j<5;j++)R(c,a+5+j*12,-109,9,16,['#cfac7a','#80958b','#b87966'][j%3])}
- // Upper surfaces are metal-supported, continuous over the rooftop shortcut.
- const roofY=x>=3060&&x<4130?-122:-143;
- P(c,[[x+4,roofY-19],[x+w-10,roofY-19],[x+w-3,roofY],[x-3,roofY]],col);
- for(let a=x+8;a<x+w-8;a+=38)P(c,[[a,roofY-18],[a+17,roofY-18],[a+20,roofY],[a-2,roofY]],'#f0dbbd55');
- R(c,x-3,roofY,w,5,'#4c5157');R(c,x+12,roofY+5,5,-roofY-5,'#737477');R(c,x+w-25,roofY+5,5,-roofY-5,'#737477');
- for(let a=x+35;a<x+w-75;a+=144){
- const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k];vendor(vk,a+44,-8,Math.floor((p.sceneT||0)*4+(a%3))%4,a%2?1:-1);
- R(c,a,-51,116,51,'#6d5d56');R(c,a+3,-46,110,43,'#a48c75');R(c,a-3,-54,122,6,'#c9b7a2');
- if(k==='fruit'){fruit(a+3,-54,54,'#d99549');fruit(a+60,-54,50,'#a95b55')}
- else if(k==='fish'){foam(a+4,-54,108,13);for(let j=0;j<5;j++)fish(c,a+15+j*20,-67,j%2?1:-1,.7)}
- else if(k==='banchan'){['#ad6255','#70865d','#cba46c','#9b7b58'].forEach((cc,i)=>tray(a+3+i*28,-54,26,cc))}
- else if(k==='parcel'){crate(a+12,-54,49,26);crate(a+65,-54,40,19)}
- else {tray(a+4,-54,55,'#bd6b55');tray(a+64,-54,48,'#bf9b60')}
+ [0,350,'한울시장','#ad685a','entry',230,'#c5a491'],
+ [366,420,'한울 과일','#79926e','fruit',291,'#ba9d8d'],
+ [805,240,'청과','#ad8961','fruit',206,'#bcb3a1'],
+ [1067,470,'제일 수산','#4e7b93','fish',245,'#a2b0aa'],
+ [1556,425,'동해 수산','#6a9692','fish',305,'#b5a59b'],
+ [2000,515,'엄마손 반찬','#a3676b','banchan',270,'#d0b8a2'],
+ [2538,490,'시장 배달','#a28b62','parcel',211,'#c2ae94'],
+ [3052,485,'분식','#ae6656','snack',288,'#c0a294'],
+ [3556,570,'싱싱 야채','#6b8a64','fruit',258,'#a9aa91'],
+ [4145,330,'한울 슈퍼','#587b7b','parcel',220,'#b7b0a4'],
+ [4492,560,'','#8c7364','exit',196,'#b9a49b']
+ ];
+ const fabric=(x,w,y,col)=>{P(c,[[x+12,y-23],[x+w-17,y-23],[x+w+1,y],[x-8,y]],col);
+ for(let a=x+14;a<x+w-20;a+=46)P(c,[[a,y-22],[a+18,y-22],[a+21,y],[a-4,y]],'#fff1ce48');
+ R(c,x-8,y,w+9,5,'#544c54');for(let a=x-8;a<x+w-4;a+=21)P(c,[[a,y+5],[a+20,y+5],[a+18,y+13],[a+3,y+13]],col);
+ R(c,x+8,y+13,4,-y-13,'#69676a');R(c,x+w-17,y+13,4,-y-13,'#69676a');
+ };
+ function windowAt(x,y,w,h){R(c,x-3,y-3,w+6,h+6,'#77676a');R(c,x,y,w,h,'#7e98a1');P(c,[[x+2,y+2],[x+w*.6,y+2],[x+3,y+h*.7]],'#b6c6c7');R(c,x+w/2,y,3,h,'#c9bbaa');R(c,x,y+h*.56,w,2,'#c9bbaa');R(c,x-5,y+h,w+10,4,'#cbb29c')}
+ function boxAC(x,y){R(c,x,y,33,22,'#d0c9bc');R(c,x+3,y+3,19,16,'#8a9190');for(let i=0;i<5;i++)R(c,x+4,y+4+i*3,17,1,'#b3b9b3');R(c,x+25,y+4,4,9,'#a29b92');L(c,x+32,y+16,x+39,y+29,'#7a7777',2)}
+ for(const [x,w,name,col,k,h,wall] of stalls){if(!visible(x,w))continue;
+ // Each building has different height and shop proportions; gaps reveal the street beyond.
+ R(c,x,-h,w, h,wall);R(c,x,-h,w,5,'#79696d');R(c,x+2,-h+5,w-4,4,'#e2c7a9');
+ if(k==='fish'||k==='fruit'){for(let y=-h+13;y<-158;y+=12){R(c,x+2,y,w-4,1,'#866f6755');for(let j=x+((Math.round(y/12)%2)*18);j<x+w;j+=36)R(c,j,y-11,1,11,'#846f6655')}}
+ else{R(c,x+5,-h+11,6,h-19,'#f0d5b640');R(c,x+w-11,-h+12,6,h-12,'#796b6940')}
+ const winY=-h+21;for(let i=0;i<Math.floor(w/110);i++){let wx=x+26+i*103;windowAt(wx,winY,62,Math.min(53,h-172));if(i===0&&h>246)boxAC(wx+69,winY+17)}
+ if(k==='entry'||k==='exit'){
+  R(c,x+18,-143,w-36,143,'#777c80');for(let i=0;i<5;i++)R(c,x+25+i*(w-54)/5,-140,3,140,'#bdb4a6');
+  R(c,x+10,-158,w-20,29,'#604d53');if(name)T(c,name,x+22,-137,'#f5dfb9',19);
+  if(k==='entry'){R(c,x+35,-213,w-70,39,'#b37a58');R(c,x+39,-209,w-78,31,'#c28e65');T(c,'한울 전통시장',x+55,-186,'#f7e0ba',22)}
+  continue
+ }
+ const signY=k==='fish'?-180:k==='banchan'?-184:k==='parcel'?-158:-174,signW=Math.min(w-33,k==='fish'?235:k==='fruit'?215:w-32);
+ R(c,x+14,signY,signW,29,'#544b53');R(c,x+17,signY+3,signW-6,23,col);T(c,name,x+27,signY+20,'#fff0d7',18);
+ R(c,x+10,-134,w-20,134,'#534c50');R(c,x+17,-130,w-34,130,'#81736b');
+ R(c,x+17,-128,w-34,6,'#4e4850');
+ const bay=k==='fish'?155:k==='parcel'?144:135;
+ for(let j=0;j<Math.floor((w-30)/bay);j++){const a=x+24+j*bay;
+ R(c,a,-115,bay-17,58,'#554c4c');R(c,a+4,-112,bay-25,2,'#e2c69a');R(c,a+4,-89,bay-25,3,'#bda68c');
+ if(k==='parcel'){crate(a+12,-89,39,19);crate(a+55,-89,52,23)}else if(k==='fish'){for(let q=0;q<4;q++){R(c,a+6+q*29,-106,22,15,'#7a9598');R(c,a+7+q*29,-106,20,2,'#d2d8c9')}}else for(let q=0;q<6;q++){const hh=8+rand(a+q)*14;R(c,a+7+q*17,-91-hh,11,hh,['#d6af76','#92a58a','#a96d5e'][q%3]);R(c,a+8+q*17,-91-hh,9,2,'#d5c8ab')}
+ }
+ const roofY=x>=3052&&x<4145?-122:k==='fish'?-139:k==='fruit'?-132:-137;fabric(x+4,w-10,roofY,col);
+ // One vendor per shop, not a row of identical cloned people.
+ const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k];const vx=x+Math.min(w*.49,154),f=p.sceneT!=null&&Math.abs(p.x-vx)<180?Math.min(3,Math.floor((p.sceneT||0)*4)):0;
+ vendor(vk,vx,-3,f,1);
+ if(k==='fish'){
+  const a=x+33;R(c,a,-52,w-65,52,'#738c91');R(c,a+3,-47,w-71,43,'#a7b1ae');R(c,a-3,-58,w-59,8,'#d7d8c9');
+  for(let j=0;j<Math.floor((w-66)/78);j++){foam(a+3+j*78,-58,71,10);for(let q=0;q<3;q++)fish(c,a+13+j*78+q*21,-68,q%2?1:-1,.7)}
+  foam(x+w-76,0,58,26);R(c,x+w-48,-19,15,19,'#578c96');R(c,x+w-49,-21,17,3,'#b4d0c6');
+ }else if(k==='fruit'){
+  for(let j=0;j<Math.floor((w-34)/95);j++){const a=x+20+j*95;crate(a,0,87,22);crate(a,-22,87,24);fruit(a,-46,87,['#dc9851','#b76a5e','#84956a'][j%3]);R(c,a+14,-81,35,10,'#e8d9b8');T(c,j%2?'5,000':'3,000',a+17,-74,'#6b5754',7)}
+ }else if(k==='banchan'){
+  const a=x+28;R(c,a,-47,w-56,47,'#9b9690');R(c,a+4,-42,w-64,38,'#bab6a8');R(c,a-3,-53,w-50,6,'#d5d3c6');
+  for(let j=0;j<Math.floor((w-56)/42);j++)tray(a+4+j*42,-54,38,['#ae5b4c','#77916a','#cba46c','#9b7b58','#d29d5d'][j%5]);
+  R(c,a,-94,w-56,3,'#d9d6c5');R(c,a,-94,3,40,'#aaa99e');R(c,a+w-59,-94,3,40,'#aaa99e');
+ }else if(k==='snack'){
+  const a=x+29;R(c,a,-50,w-60,50,'#a97662');R(c,a+5,-45,w-70,40,'#c89b7d');R(c,a-4,-55,w-52,6,'#d5c6b0');for(let j=0;j<5;j++)tray(a+5+j*65,-56,60,j%2?'#c39a61':'#c47454');
+  for(let j=0;j<4;j++){let u=a+20+j*19;L(c,u,-66,u+7,-84,'#dfc69d',2)}
+ }else{
+  const a=x+30;for(let j=0;j<4;j++)crate(a+j*64,0,56,28+j%2*12);crate(a+64,-40,56,26);crate(a+128,-28,56,26)
  }
  }
+ // Cables and individual bulbs give the street a continuous roofline without closing the sky.
+ for(let x=340;x<4700;x+=420)if(visible(x,420)){L(c,x,-209,x+210,-192,'#5c535b',1);L(c,x+210,-192,x+420,-209,'#5c535b',1);for(let i=1;i<7;i++){const a=x+i*60,y=-209+17*(1-Math.abs(i-3.5)/3.5);R(c,a,y,1,5,'#554d56');circle(a,y+6,2.5,'#f3dcb0')}}
  // Readable, foreground obstacle silhouettes correspond to each checkpoint.
  const t=p.sceneT||0,active=p.sceneT!=null&&!p.wrong,n=p.scene;
  crate(245,0,75,35);crate(493,0,68,40);crate(561,0,73,75);fruit(625,0,52,'#d89948');
