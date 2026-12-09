@@ -64,9 +64,25 @@ window.EXAM_JIHOON_STUNTS={
    }
   }
  }
+ // A real forward tuck: pose in body-local space, then rotate the entire
+ // articulated figure around its centre of mass. Limbs and shoes rotate together.
+ const stand=P[6],land=P[12];
+ const tuck=[[24,17],[22,24],[18,30],[26,26],[29,29],[28,25],[31,27],[28,23],[28,32],[31,25],[31,34],.18];
+ const blend=(a,b,t)=>a.map((v,i)=>Array.isArray(v)?v.map((n,k)=>n+(b[i][k]-n)*t):v+(b[i]-v)*t);
+ const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>{t=clamp(t);return t*t*(3-2*t)};
+ const flipFrames=window.EXAM_JIHOON_STUNTS.animations.somersault;
+ for(let i=0;i<flipFrames.length;i++){
+  const t=i/(flipFrames.length-1);
+  const pose=t<.24?blend(stand,tuck,ease(t/.24)):t<.72?tuck:blend(tuck,land,ease((t-.72)/.28));
+  const angle=2*Math.PI*ease((t-.07)/.86);
+  const body=render(pose),cv=document.createElement('canvas');cv.width=cv.height=48;
+  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+  ctx.translate(24,26);ctx.rotate(angle);ctx.drawImage(body,-24,-26);
+  frames[flipFrames[i]]=cv;
+ }
  return frames
  }
 };
 
 // Expand the original sequences without changing their duration. Each new frame is a separately rendered pose.
-(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}})();
+(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];if(name==='somersault'){a.animations[name]=Array.from({length:32},()=>next++);a.fps[name]=32;continue;}for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}})();
