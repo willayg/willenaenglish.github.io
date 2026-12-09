@@ -66,8 +66,9 @@ window.EXAM_DANJI=(()=>{
  // Riders stay in a separate paved lane. The first rider crosses during checkpoint 2.
  // One-way journeys across the entire complex. Wrap only well outside the map, with a quiet gap.
  const journey=(speed,offset,dir)=>{const distance=((clock*speed+offset)%6400+6400)%6400;return dir>0?-700+distance:5500-distance};
- add('cyclist',journey(105,4760,-1),11,'ride',-1,null,false);
- add('elderCyclist',journey(74,3400,1),16,'ride',1,null,false);
+ const bikeX=journey(105,4760,-1),elderX=journey(74,3400,1);
+ add('cyclist',bikeX,11,'ride',-1,Math.abs(bikeX-p.x)<140&&p.y>-40?['지나갈게요!']:null,false);
+ add('elderCyclist',elderX,16,'ride',1,Math.abs(elderX-p.x)<140&&p.y>-40?['학생, 조심해!']:null,false);
  // Six individually dressed children with distinct trajectories and lane changes.
  for(let i=0;i<6;i++){
  const base=3600+i*105,active=n>=11&&n<=13,local=active&&on?t:0;
