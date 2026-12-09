@@ -6,26 +6,69 @@ window.EXAM_MARKET={
  surface:[0,0,0,0,0,0,0,0,0,0,0,0,-122,-122,0,0],
  questions:[['___ the crates!','Jump over','Jumps over','Jumping over'],['___ on the boxes.','Climb','Climbs','Climbing'],['___ touch the fruit!','Don’t','Doesn’t','Not'],['___ your balance.','Keep','Keeps','Keeping'],['___ over the cooler.','Leap','Leaps','Leaping'],['___ out for the fish!','Watch','Watches','Watching'],['___ run on the wet floor.','Don’t','Doesn’t','Not'],['___ your head!','Duck','Ducks','Ducking'],['___ carefully.','Step','Steps','Stepping'],['___ the motorcycle!','Avoid','Avoids','Avoiding'],['___ stand up yet.','Don’t','Doesn’t','Not'],['___ the rail.','Grab','Grabs','Grabbing'],['___ moving!','Keep','Keeps','Keeping'],['___ in front of the rider.','Don’t jump','Doesn’t jump','Not jump'],['___ to school!','Run','Runs','Running']],
  vendorKinds:['fruit','fish','banchan','parcel','snack'],
+ // Hand-pixeled 48px adult characters. Different heads, builds and work clothes,
+ // drawn in the same 3/4-side-view proportions as Jihoon's approved sprites.
  buildVendors(){
- const frames=[];const colors=[['#637d5b','#ba8356','#d4b89d'],['#677e89','#43858b','#c6a68c'],['#8c637b','#a95458','#e0b99c'],['#6b758b','#707f87','#b9957d'],['#a98755','#875c4d','#d8ad90']];
+ const frames=[],ink='#342c38',hair='#41343d',skin='#ca9579',hi='#ebba98',sh='#a66d63';
+ const specs=[
+ {shirt:'#777f63',light:'#a0a184',dark:'#555d50',apron:'#514a43',apronL:'#8b7760',pants:'#504b58',head:'cap',w:9,top:3,shoulder:17,hip:32},
+ {shirt:'#617e86',light:'#8da7aa',dark:'#465b65',apron:'#37696e',apronL:'#65a3a2',pants:'#3f4c56',head:'visor',w:8,top:4,shoulder:18,hip:33},
+ {shirt:'#986d78',light:'#c29b9a',dark:'#725363',apron:'#744349',apronL:'#b07069',pants:'#514651',head:'perm',w:10,top:7,shoulder:21,hip:36},
+ {shirt:'#626a80',light:'#929bad',dark:'#484c60',apron:null,pants:'#53565e',head:'crop',w:7,top:2,shoulder:16,hip:30},
+ {shirt:'#a28262',light:'#c5a583',dark:'#745a53',apron:'#755047',apronL:'#ac7a62',pants:'#59505c',head:'kerchief',w:8,top:5,shoulder:19,hip:33}
+ ];
  for(let k=0;k<5;k++)for(let f=0;f<4;f++){
- const c=document.createElement('canvas');c.width=c.height=64;const a=c.getContext('2d'),[shirt,apron,skin]=colors[k],ink='#413842';
- const r=(x,y,w,h,col)=>{a.fillStyle=col;a.fillRect(x,y,w,h)};
- const l=(x,y,X,Y,w,col)=>{a.strokeStyle=col;a.lineWidth=w;a.lineCap='round';a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()};
- const o=(x,y,z,col)=>{a.fillStyle=col;a.beginPath();a.arc(x,y,z,0,Math.PI*2);a.fill()};
- const wide=k===2?20:k===1?16:14,base=k===2?3:0,hy=16+base;
- l(28,43,27,57,8,ink);l(36,43,37,57,8,ink);r(22,56,10,4,'#5b555c');r(34,56,10,4,'#5b555c');
- r(32-wide/2-2,hy+11,wide+4,23,ink);r(32-wide/2,hy+12,wide,21,shirt);r(26,hy+15,12,20,apron);r(28,hy+24,8,5,'#e2c5a455');
- const reach=f===1?10:f===2?18:f===3?8:3,yy=f===2?hy+9:hy+23;
- l(25,hy+14,19,hy+24,7,ink);l(25,hy+14,19,hy+24,5,shirt);o(19,hy+25,3,skin);
- l(39,hy+14,44,hy+18,7,ink);l(39,hy+14,44,hy+18,5,shirt);l(44,hy+18,44+reach*.65,yy,5,k===1?'#e1bd69':skin);
- if(k===2){l(45+reach*.65,yy,53+reach*.4,yy-6,2,'#b8b8ad');l(45+reach*.65,yy,54+reach*.4,yy+4,2,'#b8b8ad')}
- o(32,hy,12,ink);o(32,hy+1,10,skin);r(22,hy-6,20,5,k===1?'#e6c5a1':'#40383e');
- if(k===0||k===3){r(21,hy-11,22,7,shirt);r(33,hy-6,13,3,shirt)}
- else if(k===2){o(22,hy-8,6,'#4c4248');o(41,hy-8,6,'#4c4248');r(24,hy-10,16,4,'#4c4248')}
- else if(k===1){r(19,hy-10,26,4,'#ad6d64');r(20,hy-5,5,12,'#54454a')}
- else {r(20,hy-12,24,5,'#eee1c8');r(24,hy-16,16,5,'#eee1c8')}
- r(27,hy+1,2,2,ink);r(36,hy+1,2,2,ink);r(30,hy+7,5,f===2?3:1,'#9e635c');frames.push(c)
+ const C=specs[k],cv=document.createElement('canvas');cv.width=cv.height=48;const g=cv.getContext('2d');
+ const r=(x,y,w,h,col)=>{if(w>0&&h>0){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}};
+ function poly(pts,col){for(let y=Math.floor(Math.min(...pts.map(p=>p[1])));y<Math.ceil(Math.max(...pts.map(p=>p[1])));y++){const xs=[];for(let i=0;i<pts.length;i++){const A=pts[i],B=pts[(i+1)%pts.length];if((A[1]<=y+.5&&B[1]>y+.5)||(B[1]<=y+.5&&A[1]>y+.5))xs.push(A[0]+(y+.5-A[1])*(B[0]-A[0])/(B[1]-A[1]))}xs.sort((a,b)=>a-b);for(let i=0;i+1<xs.length;i+=2){let x=Math.ceil(xs[i]-.5);r(x,y,Math.ceil(xs[i+1]-.5)-x,1,col)}}}
+ function line(A,B,w,col){const n=Math.max(Math.abs(A[0]-B[0]),Math.abs(A[1]-B[1]),1);for(let j=0;j<=n;j++)r(A[0]+(B[0]-A[0])*j/n-Math.floor(w/2),A[1]+(B[1]-A[1])*j/n-Math.floor(w/2),w,w,col)}
+ function arm(A,B,D,near){line(A,B,5,ink);line(A,B,3,near?C.shirt:C.dark);line(B,D,4,ink);line(B,D,2,k===1?'#d4ac58':C.shirt);r(D[0]-1,D[1]-1,4,3,k===1?'#d1ab56':skin);r(D[0],D[1]-1,2,1,k===1?'#e6c378':hi)}
+ const y=C.top,S=C.shoulder,H=C.hip,w=C.w;
+ // Pants, folds and shoes. All feet share the approved 46px baseline.
+ poly([[24-w,H-2],[25+w,H-2],[25+w,38],[28,44],[23,44],[22,38],[20,44],[13,44],[14,37]],ink);
+ poly([[16,H],[22,H+1],[21,37],[19,43],[15,43],[16,37]],C.pants);
+ poly([[24,H],[24+w,H],[29,38],[27,43],[24,43],[23,38]],C.pants);
+ r(16,38,3,1,C.light);r(25,39,3,1,C.dark);
+ poly([[14,42],[19,42],[22,44],[22,46],[11,46],[11,44]],ink);r(12,44,8,1,'#7d7374');
+ poly([[24,42],[28,42],[33,44],[33,46],[23,46],[23,44]],ink);r(25,44,7,1,'#7d7374');
+ arm([24-w,S+2],[24-w-2,S+9],[18,H-2],false);
+ poly([[21,S-2],[27,S-2],[24+w,S+1],[26+w,S+6],[25+w,H-1],[27,H+2],[18,H+2],[23-w,H],[22-w,S+6],[24-w,S+1]],ink);
+ poly([[21,S-1],[27,S-1],[23+w,S+2],[25+w,S+6],[24+w,H-2],[27,H+1],[18,H+1],[24-w,H-1],[23-w,S+6],[25-w,S+2]],C.shirt);
+ r(24-w,S+4,2,6,C.dark);r(25+w-3,S+4,2,6,C.light);r(19,S+1,4,1,C.light);
+ if(C.apron){
+ poly([[20,S],[22,S],[22,S+5],[27,S+5],[27,S],[29,S],[30,H-3],[32,H+3],[16,H+3],[18,H-4]],ink);
+ poly([[21,S+1],[22,S+1],[22,S+6],[27,S+6],[28,S+1],[29,S+1],[29,H-3],[31,H+2],[17,H+2],[19,H-4]],C.apron);
+ r(21,S+7,7,1,C.apronL);r(22,H-5,7,4,C.apronL);r(23,H-4,5,2,C.apron);r(18,H+1,10,1,C.apronL);
+ }else{r(23,S+1,1,H-S-2,ink);r(24,S+2,1,H-S-3,C.light);r(28,S+6,5,3,C.dark);r(28,S+6,4,1,C.light)}
+ // Hand-drawn angular faces; differentiated noses, hair, brows, ages.
+ r(22,y+12,6,5,sh);
+ const cheek=k===2?2:k===0?1:0;
+ poly([[17-cheek,y+4],[21,y+1],[28,y+1],[32,y+5],[32,y+8],[34,y+10],[31,y+12],[30,y+14],[25,y+15],[20-cheek,y+13],[17-cheek,y+10]],ink);
+ poly([[19-cheek,y+5],[22,y+2],[28,y+2],[31,y+5],[31,y+9],[33,y+10],[30,y+11],[30,y+13],[25,y+14],[20-cheek,y+12],[18-cheek,y+9]],skin);
+ poly([[24,y+3],[29,y+4],[30,y+8],[29,y+10],[31,y+10],[29,y+12],[25,y+13],[23,y+10]],hi);
+ r(20-cheek,y+9,2,3,sh);r(21,y+13,5,1,sh);r(29,y+10,2,1,'#f4cbaa');
+ if(C.head==='cap'){
+ poly([[15,y+4],[17,y+1],[22,y-1],[29,y],[32,y+3],[32,y+6],[16,y+7]],ink);
+ poly([[17,y+4],[19,y+1],[24,y],[28,y+1],[31,y+4],[17,y+6]],'#78816b');r(19,y+2,5,1,'#acb09a');r(28,y+5,9,2,ink);r(29,y+5,7,1,'#a8ae98');r(18,y+7,2,3,hair);r(23,y+13,5,1,'#72514b');
+ }else if(C.head==='visor'){
+ poly([[15,y+5],[16,y+1],[21,y],[28,y],[32,y+3],[31,y+6],[19,y+6],[19,y+12],[16,y+12]],hair);
+ r(17,y+2,11,2,'#65505a');r(15,y+4,18,2,'#d19b7d');r(28,y+6,8,1,'#e2bc9d');r(19,y+10,1,3,'#8a6670');
+ }else if(C.head==='perm'){
+ poly([[13,y+5],[15,y+1],[19,y-1],[22,y+1],[26,y-1],[30,y+1],[33,y+4],[31,y+7],[26,y+5],[22,y+6],[19,y+5],[18,y+12],[14,y+13],[13,y+9]],hair);
+ r(15,y+3,3,2,'#716169');r(20,y+1,3,2,'#84717a');r(26,y+2,3,2,'#716169');r(14,y+9,3,1,'#87717a');r(19,y+13,1,1,'#d4b76d');
+ }else if(C.head==='crop'){
+ poly([[16,y+7],[16,y+3],[20,y],[27,y],[30,y+2],[32,y+6],[27,y+4],[24,y+5],[20,y+4],[19,y+10],[17,y+11]],hair);r(20,y+2,6,1,'#78636b');r(28,y+3,2,1,'#8c7680');
+ }else{
+ poly([[15,y+6],[17,y+1],[21,y-1],[29,y],[32,y+3],[31,y+6],[21,y+5],[18,y+10]],'#b8aa95');r(19,y+1,9,2,'#e0cfac');r(16,y+5,4,9,'#897461');r(16,y+12,3,2,'#c7b79d');
+ }
+ r(26,y+7,4,1,k===2?'#72535a':hair);r(28,y+8,f===3?2:1,1,ink);if(k===0||k===2)r(25,y+10,2,1,sh);
+ r(28,y+12,f===2?3:2,f===2?2:1,'#68444b');if(f===2)r(29,y+12,1,1,hi);
+ const poses=[[[30,S+7],[31,H-3]],[[31,S+5],[35,S+7]],[[33,S+3],[39,S+1]],[[32,S+7],[35,S+10]]];
+ arm([24+w-2,S+2],...poses[f],true);
+ const D=poses[f][1];if(k===2){line([D[0]+2,D[1]],[D[0]+8,D[1]-3],1,'#d8d6c7');line([D[0]+2,D[1]],[D[0]+8,D[1]+1],1,'#9d9d99')}
+ if(k===1&&f===2){poly([[39,S-2],[46,S-4],[47,S],[43,S+2],[39,S+1]],'#839da5');r(44,S-2,1,1,ink)}
+ if(k===0&&f===1){r(D[0]+1,D[1]-4,5,5,'#d89b46');r(D[0]+3,D[1]-5,1,1,'#7e9462')}
+ frames.push(cv);
  }return frames
  },
  draw(c,api,p){
