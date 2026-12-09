@@ -13,14 +13,14 @@ window.EXAM_YERIN_ACTION_ART=(()=>{
   return out
  }
  function distance(a,b){let score=0;for(let i=0;i<a.length;i++){if(a[i]===b[i])continue;score+=!a[i]||!b[i]?2.4:(a[i]===2||b[i]===2?1.4:.6)}return score}
- function fit(im,target){
-  const c=canvas(),g=c.getContext('2d'),b=bounds(im);if(!b||!target)return c;
+ function fit(im,target,reference=im){
+  const c=canvas(),g=c.getContext('2d'),b=bounds(reference);if(!b||!target)return c;
   const scale=Math.min(target.w*2/b.w,target.h*2/b.h),w=b.w*scale,h=b.h*scale;
   // Original horizontal centre and lowest extent remain fixed; no independent limb stretching.
   const x=target.l*2+(target.w*2-w)/2,y=(target.t+target.h)*2-h;
-  g.imageSmoothingEnabled=false;g.drawImage(im,b.l,b.t,b.w,b.h,x,y,w,h);return c
+  g.imageSmoothingEnabled=false;g.drawImage(im,x-b.l*scale,y-b.t*scale,im.width*scale,im.height*scale);return c
  }
- function matchFlips(original,approved,targets){
+ function matchFlips(original,approved,targets,approvedBags){
   const candidates=[];
   // The approved crouch, jump and landing art contains the most useful acrobatic silhouettes.
   // Compare the corresponding OLD pose to the old flip atlas, then draw the NEW art.
@@ -30,7 +30,7 @@ window.EXAM_YERIN_ACTION_ART=(()=>{
     candidates.push({id,a,angle,d:descriptor(im,b)});
    }
   }
-  const chosen=[];
+  const chosen=[],bags=[];
   const frames=targets.map((target,i)=>{
    const b=bounds(target),d=descriptor(target,b);
    let best=null,cost=Infinity;
@@ -41,9 +41,9 @@ window.EXAM_YERIN_ACTION_ART=(()=>{
     if(n<cost){cost=n;best=c}
    }
    chosen.push({frame:i,source:best.id,angle:best.a*15,score:Math.round(cost)});
-   return fit(rotate(approved[best.id],best.angle),b)
+   const pose=rotate(approved[best.id],best.angle);if(approvedBags)bags.push(fit(rotate(approvedBags[best.id],best.angle),b,pose));return fit(pose,b)
   });
-  return {frames,chosen}
+  return {frames,bags,chosen}
  }
  return {matchFlips,bounds,fit,rotate};
 })();
