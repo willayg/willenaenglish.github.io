@@ -30,7 +30,7 @@ window.EXAM_DANJI=(()=>{
  [[0,420,0,'run'],[.18,475,0,'slide'],[.43,550,0,'backflip',94],[.80,665,0,'run'],[1,720,0]],
  [[0,720,0,'run'],[.20,785,0,'bow'],[.62,785,0,'run'],[1,1000,0]],
  [[0,1000,0,'run'],[.20,1065,0,'jump',75],[.90,1250,-58,'crouch'],[1,1250,-58]],
- [[0,1250,-58,'rideSwing'],[.32,1380,-94,'flyingFlip',116],[.87,1510,-128,'idle'],[1,1510,-128]],
+ [[0,1250,-58,'rideSwing'],[.32,1380,-109,'flyingFlip',116],[.87,1510,-128,'idle'],[1,1510,-128]],
  [[0,1510,-128,'jump',55],[.16,1565,-118,'monkeyHang'],[.90,1840,-118,'monkeyHang'],[1,1840,-118]],
  [[0,1840,-118,'monkeyHang'],[.19,1900,-118,'jump',38],[.43,1965,-158,'jump',31],[.68,2030,-185,'jump',28],[.90,2110,-205,'idle'],[1,2110,-205]],
  [[0,2110,-205,'run'],[.14,2160,-205,'slide'],[.33,2220,-190,'slide'],[.53,2290,-145,'slide'],[.73,2375,-75,'slide'],[.90,2455,0,'lowRoll'],[1,2490,0]],
@@ -48,7 +48,7 @@ window.EXAM_DANJI=(()=>{
  if(wrong){p.act='hit';p.x=a.x-7*Math.sin(Math.PI*t);p.y=a.y-6*Math.sin(Math.PI*t);return p}
  const path=paths[n];let j=0;while(j<path.length-2&&t>=path[j+1][0])j++;
  const [lo,x,y,act,h=0]=path[j],[hi,X,Y]=path[j+1],q=clamp((t-lo)/(hi-lo));
- const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);p.act=act;p.phase=q;p.stride=p.x-a.x;
+ const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);if(act==='rideSwing'){p.y=-249+Math.sqrt(Math.max(0,191*191-(p.x-1250)**2));p.groundY=p.y}p.act=act;p.phase=q;p.stride=p.x-a.x;
  if(n===2&&t>=.20&&t<.62)p.speech={x:p.x,y:p.y,speaker:'yerin',joke:['안녕하세요!']};
  if(n===12){p.depth= Math.sin(t*4*Math.PI)*12;p.scale=1+Math.sin(t*4*Math.PI)*.035}
  if(t===1){const b=at(n+1);p.x=b.x;p.y=b.y;p.groundY=b.y}
@@ -59,8 +59,8 @@ window.EXAM_DANJI=(()=>{
  const result=[];
  const add=(key,x,y,act,dir,joke,focus=false,depth=0)=>result.push({key,x,y,act,dir,joke,focus,depth,phase:act==='run'?undefined:on?t:undefined});
  const sayings=[['요즘 애들은 참 빠르네!'],['어머, 아침부터 운동하네!'],['우리 때는 걸어 다녔는데…'],['예쁘게 인사도 잘하네!']];
- add('grandmaA',865, -8,'talk',-1,n===2&&on&&t>.36?['그래, 학교 잘 다녀와!']:sayings[Math.floor(clock/3)%4],n===2);
- add('grandmaB',940,-18,'talk',-1,['아이고, 조심해라!']);
+ add('grandmaA',865, -35,'talk',-1,n===2&&on&&t>.36?['그래, 학교 잘 다녀와!']:sayings[Math.floor(clock/3)%4],n===2);
+ add('grandmaB',940,-45,'talk',-1,['아이고, 조심해라!']);
  // Riders stay in a separate paved lane. The first rider crosses during checkpoint 2.
  add('cyclist',n===1&&on?mix(685,440,t):600+Math.sin(clock*.8)*32,11,'ride',-1,null,n===1);
  add('exerciser',2685,-14,'exercise',1,['하나, 둘, 셋!'],false,-1);
@@ -69,9 +69,9 @@ window.EXAM_DANJI=(()=>{
  const base=3600+i*105,active=n>=11&&n<=13,local=active&&on?t:0;
  let x=base+Math.sin(clock*.9+i*1.7)*20;
  let y=[-17,8,-12,13,-22,4][i];
- if(n===12&&on){x=base+Math.sin(local*Math.PI+i*.7)*65;y+=Math.sin(local*Math.PI*2+i*1.2)*20}
+ if(n===12&&on){x=base+Math.sin(local*Math.PI+i*.7)*65;y+=Math.sin(local*Math.PI*2+i*1.2)*20;const near=clamp(1-Math.abs(x-p.x)/100);y=mix(y,p.y+(i%2?48:-48),ease(near));}
  const lines=[['언니가 예뻐!'],['언니! 같이 놀아요!'],['와! 진짜 빠르다!'],['언니 멋있어!'],['나도 할래!'],['안녕!']];
- add('kid'+(i%3),x,y,i%2?'wave':'run',i%2?-1:1,active&&Math.floor(clock/2)%6===i?lines[i]:null,n===12&&i===2,y);
+ add('kid'+(i%3),x,y,i%2?'wave':'run',i%2?-1:1,active&&(i===0&&(n===11||n===12&&local<.25)||i>0&&Math.floor(clock/2)%6===i)?lines[i]:null,n===12&&i===2,y);
  }
  return result;
  }
@@ -155,7 +155,7 @@ window.EXAM_DANJI=(()=>{
  if(vis(1050,490)){for(const [a,b] of [[1055,1090],[1430,1465]]){beam(a,0,b,-255,'#9f9e75',7);beam(a+60,0,b,-255,'#9f9e75',7)}beam(1085,-255,1465,-255,'#c6a060',11);
  const t=p.sceneT??0,n=p.scene;
  const swing=(pivot,x,y)=>{L(c,pivot-17,-249,x-21,y,'#68747d',3);L(c,pivot+17,-249,x+21,y,'#68747d',3);rect(x-25,y,50,8,'#c39b63')};
- const active=n===3||n===4;let x=1250,y=-58;if(n===4&&t<.32&&!p.wrong&&p.sceneT!=null){x=p.x;y=p.y}
+ const active=n===3||n===4;let x=1250,y=-58;if(n===4&&!p.wrong&&p.sceneT!=null){if(t<.32){x=p.x;y=p.y}else{const a=(t-.32)/.68;x=1250+130*Math.cos(a*Math.PI*1.5)*Math.exp(-a*1.3);y=-249+Math.sqrt(Math.max(0,191*191-(x-1250)**2))}}
  swing(1250,x,y);const u=Math.sin(clock*1.9)*25;swing(1380,1380+u,-44-Math.abs(u)*.25);
  }
  // Monkey bars: 340px hand-over-hand section, linked to the high tower.
