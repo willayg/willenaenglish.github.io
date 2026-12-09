@@ -16,7 +16,7 @@ window.EXAM_YERIN_BACKPACK={
  [18,27,26,23],[20,22,16,30],[20,22,16,30],[19,17,20,28]];
  // Compact, soft-edged school backpack, shaded to match her muted uniform.
  const pix=['...oo....','..oddo...','.odmmo...','odmhhmo..','odmhhmmo.','odmmhmmo.','odmmmmmo.','odmpppmo.','odmpqqmo.','odmpqqmo.','.odmmmmo.','..ooooo..'];
- const palette={o:'#382b37',d:'#604651',m:'#8d6379',h:'#ad8495',p:'#704f63',q:'#987287'};
+ const palette={o:'#342539',d:'#67405c',m:'#a45b80',h:'#d28fa9',p:'#83486d',q:'#b97598'};
  function compose(base,mount){
   const c=document.createElement('canvas');c.width=c.height=48;const a=c.getContext('2d');a.imageSmoothingEnabled=false;
   const [sx,sy,hx,hy]=mount,dx=hx-sx,dy=hy-sy,len=Math.hypot(dx,dy)||1;
@@ -32,7 +32,7 @@ window.EXAM_YERIN_BACKPACK={
   for(let j=0;j<8;j++){
    const x=Math.round(sx+rx*(1+j*.4)+ux*(j*.72)),y=Math.round(sy+ry*(1+j*.4)+uy*(j*.72));
    if(x<0||x>=48||y<0||y>=48||data[(y*48+x)*4+3]<110)continue;
-   a.fillStyle=j===0?'#aa8193':'#735267';a.fillRect(x,y,1,1);
+   a.fillStyle=j===0?'#d28fa9':'#83486d';a.fillRect(x,y,1,1);
   }
   return c
  }
