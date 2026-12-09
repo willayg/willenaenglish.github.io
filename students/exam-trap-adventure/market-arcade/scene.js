@@ -130,7 +130,14 @@ window.EXAM_MARKET={
  [4492,560,'시장 골목','#8c7364','exit',233,'#b19a85']
  ];
  for(const [x,w,name,col,k,h,wall] of stalls){if(!visible(x,w))continue;
- const gy=G(x+w/2),top=gy-h;
+ const gy=Math.min(G(x),G(x+w)),top=gy-h;
+ // Terraced foundations fill the wedge between the horizontal shop floor and sloping street.
+ if(G(x)>gy||G(x+w)>gy){
+ const profile=[[x,G(x)],...[4100,4650].filter(z=>z>x&&z<x+w).map(z=>[z,G(z)]),[x+w,G(x+w)]];
+ P(c,[[x,gy],[x+w,gy],...profile.slice().reverse().map(([a,b])=>[a,b])],'#92867d');
+ c.save();c.beginPath();c.moveTo(x,gy);c.lineTo(x+w,gy);for(const [a,b] of profile.slice().reverse())c.lineTo(a,b);c.closePath();c.clip();
+ for(let yy=gy+8;yy<Math.max(G(x),G(x+w));yy+=11){R(c,x,yy,w,1,'#655c60');for(let xx=x+(Math.floor(yy/11)%2)*18;xx<x+w;xx+=36)R(c,xx,yy-10,1,10,'#6c6265')}c.restore();
+ }
  c.save();c.translate(0,gy);
  // Side returns provide depth rather than flat slabs.
  P(c,[[x+w,-h],[x+w+15,-h+12],[x+w+15,0],[x+w,0]],'#6f6268');
@@ -161,7 +168,7 @@ window.EXAM_MARKET={
  const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=x+Math.min(w*.43,156);
  // Each merchant is independent and animated: no figures in the scenery itself.
  const near=Math.abs(p.x-vx)<235,react=near&&active,anim=react?Math.floor(t*4):Math.floor(clock*2.5+x/89)%4;
- if(!(k==='fruit'&&x===796)&&!(k==='fish'&&x===1556)&&!(k==='parcel'&&x===4145)&&k!=='snack')api.vendor(vk,vx,-3,anim,1,react?'reaction':'idle');
+ if(!(k==='fruit'&&x===796)&&!(k==='fish'&&x===1556)&&!(k==='parcel'&&x===4145)&&k!=='snack'&&k!=='banchan')api.vendor(vk,vx,-3,anim,1,react?'reaction':'idle');
  if(k==='fruit'){
   for(let j=0;j<Math.floor((w-40)/86);j++){const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
   pot(x+w-20,-2);
