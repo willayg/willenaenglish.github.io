@@ -51,7 +51,8 @@ function carriage(c,x,y,w,t){tile(c,x,y-204,w,204,'#c7cec4',55,32);grad(c,x,y-21
 function handle(c,x,y,angle){let a=x+Math.sin(angle)*17,b=y+Math.cos(angle)*17;L(c,x,y,a,b,'#828a8a',2);P(c,[[a-6,b],[a+6,b],[a+9,b+12],[a-9,b+12]],'#e8c274');P(c,[[a-4,b+3],[a+4,b+3],[a+5,b+8],[a-5,b+8]],'#7a827e')}
 function suit(c,x,y){wheel(c,x+4,y-4,5);wheel(c,x+34,y-4,5);rect(c,x,y-55,38,50,'#7d768c');R(c,x+7,y-51,3,40,'#aaa0ae');R(c,x+28,y-51,3,40,'#aaa0ae');L(c,x+12,y-55,x+12,y-77,'#8f999d',3);L(c,x+27,y-55,x+27,y-77,'#8f999d',3);R(c,x+9,y-78,21,4,'#50535e')}
 const npcs=await window.EXAM_SUBWAY_NPCS.build();Object.assign(art,npcs.art);Object.assign(seq,npcs.seq);
-function actor(c,key,x,y,t,dir=1,action='idle',size=112){let frames=art[key],ids=seq[key]?.[action]||seq[key]?.idle||[0];if(!frames?.length)return;const im=frames[ids[Math.floor(t*6)%ids.length]];c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*.90,size,size);c.restore()}
+const npcScale={businessman:.90,grandma:.80,commuter:.875};
+function actor(c,key,x,y,t,dir=1,action='idle',size=112){let frames=art[key],ids=seq[key]?.[action]||seq[key]?.idle||[0];if(!frames?.length)return;const im=frames[ids[Math.floor(t*6)%ids.length]];size*=npcScale[key]??1;c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot(im),size,size);c.restore()}
 function surface(p){const [a,y]=stops[p.n],[b,z]=stops[Math.min(15,p.n+1)];return a===b?y:mix(y,z,clamp((p.x-a)/(b-a)))}
 function pose(n,t,wrong){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smooth(t),x=mix(a,b,u),base=mix(y,z,u),p={x,y:base,act:'run',phase:t,rot:0,n,t,wrong,dir:b>=a?1:-1};
  if(wrong){p.x=a;p.y=y;p.act='idle';p.denied=true;return p}
@@ -109,7 +110,7 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
 }
 return {
  ready:true,
- metadata(){return {artRevision:'Subway Mayhem · illustrated NPCs / rail stunts V3',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
+ metadata(){return {artRevision:'Subway Mayhem · NPC scale polish V4',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
  getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t){let p=pose(n,t,false);return{x:p.x,y:p.y}},
  render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);scene(g,p,o.clock||0,o.actor,o.x,o.x+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl');return cv}
 };
