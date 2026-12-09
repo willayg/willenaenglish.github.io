@@ -148,8 +148,8 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Jihoon's hillside villa neighbourhood"></canvas><div class="hud" id="gameHud"><div><span>JIHOON</span><strong class="life" id="lives">♥ ♥ ♥</strong></div><div class="right"><strong id="floor">2F</strong><span id="score">00 / 15</span><span id="timer">00:00</span></div></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <section class="panel" id="menu"><div class="small">CHAPTER 2 · 7:10 AM</div><h1>Market Mayhem</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>07:10 AM — MARKET MAYHEM!</strong><br>Fifteen commands. One chaotic market.</div><p class="intro">Navigate the Korean market: climb fruit crates, dodge fish, kickboards and delivery mopeds, then escape across the stall roofs. Fifteen imperative questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Entrance crates</button><button data-n="5">Flopping fish</button><button data-n="6">Wet floor</button><button data-n="8">Delivery tubs</button><button data-n="10">Loading rack</button><button data-n="12">Roof run</button><button data-n="14">Market exit</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
-<section class="panel" id="finish" hidden><div class="small">MARKET ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p>Next stop: school.</p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">School Escape (separate level) →</a></section></main>
-<script src="../jihoon/uniform.js?v=1"></script><script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=6"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./scene.js?v=4"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
+<section class="panel" id="finish" hidden><div class="small">MARKET ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">School Escape →</a></section></main>
+<script src="../jihoon/uniform.js?v=1"></script><script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=6"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./scene.js?v=5"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap villa:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120)}};
 window.addEventListener('error',e=>report(e.message));window.addEventListener('unhandledrejection',e=>report(e.reason?.message||String(e.reason)));
@@ -393,7 +393,13 @@ function drawBuilding(p){
  for(let x=-450;x<5500;x+=135){if(x+140<camX*.52-100||x>camX*.52+VW+100)continue;const h=80+rand(x)*140,top=-240-h;R(g,x,top,121,h+65,['#a2a8ae','#b5aaa3','#a2b0b3'][Math.abs(Math.floor(x/135))%3]);R(g,x-2,top,125,5,'#8a858a');for(let j=0;j<3;j++)for(let y=top+13;y<-248;y+=31){R(g,x+12+j*36,y,22,19,'#7c909b');R(g,x+13+j*36,y+1,20,2,'#c3c4bc');R(g,x+22+j*36,y,1,19,'#b8b8b2')}}g.restore();
  g.save();g.translate(-Math.round(camX),-Math.round(camY));
  M.draw(g,{R,L,P,T,rand,fish,scooter,camX,VW,clock,vendor:(k,x,y,f,d,act='idle')=>{const key=['fruit_uncle','fish_auntie','banchan_auntie','parcel_uncle','banchan_auntie'][k],frames=seq[key]?.[act]||seq[key]?.idle||[0];worldArcadeSprite(g,key,frames[Math.min(frames.length-1,Math.floor(f)%frames.length)],x,y,k===3?168:153,d);}},p);
- g.restore()
+ g.restore();
+ const offers=[['귤 두 근에 6천 원!'],['사과 세 개에 5천 원!'],['달고 맛있는 귤!'],['오늘만 특별 할인!'],['한 봉지에 3천 원!']];
+ if(Math.abs(p.x-465)<430){
+ const tossing=p.scene===1&&p.sceneT!=null&&!p.wrong&&p.sceneT>=.23;
+ jokeBubble({x:465,y:-21,joke:tossing?['학생! 이건 서비스야!']:offers[Math.floor(clock/2.8)%offers.length]});
+ }
+ if(p.scene===7&&Math.abs(p.x-2295)<300)jokeBubble({x:2295,y:-15,joke:['학생, 반찬 좀 먹어 봐!']});
 }
 function dynamicProps(p){
  // Ambient deliveries occupy the deeper road lane; scripted encounters remain separate.
@@ -416,13 +422,13 @@ function footAnchor(frame){if(!frame)return .94;if(feet.has(frame))return feet.g
 
 function bagFrames(bases){const mounts=[[20,21],[19,21],[19,20],[18,21],[19,29],[17,24],[21,21],[21,35],[19,32]];return bases.map((im,i)=>{const c=document.createElement('canvas');c.width=c.height=48;const a=c.getContext('2d'),[x,y]=mounts[i]||mounts[0];a.imageSmoothingEnabled=false;R(a,x-4,y+1,6,10,'#302c3b');R(a,x-3,y+2,5,8,'#52596e');R(a,x-2,y+2,3,3,'#777d8d');a.drawImage(im,0,0);return c})}
 function player(p){
- const act=p.act==='rideBoard'?'rideBoard':p.act,custom=!!seq.jihoonStunts[act],poses=custom?seq.jihoonStunts:p.pajamas?seq.pajamas:seq.boy,list=poses[act]||poses.idle,frames=custom?(p.pajamas?art.jihoonPajamaStunts:p.bag?art.jihoonStuntBag:art.jihoonStunts):p.pajamas?art.pajamas:p.bag?art.boyBag:art.boy;
- if(!frames.length||!list?.length)return;const idx=act==='run'?list[Math.floor((p.stride??runDistance)/13)%list.length]:act==='idle'?list[Math.floor(clock*3)%list.length]:list[Math.min(list.length-1,Math.floor(clamp(p.phase||0,0,.999)*list.length))];
- const air=custom&&['somersault','wallRun','shoeJump','kipUp','bathDive'].includes(act);
+ const act=p.act==='marketBackflip'?'somersault':p.act==='catchOrange'||p.act==='eatOrange'||p.act==='feast'?'catchSoup':p.act==='powerKick'?'highKick':p.act,custom=!!seq.jihoonStunts[act],poses=custom?seq.jihoonStunts:p.pajamas?seq.pajamas:seq.boy,list=poses[act]||poses.idle,frames=custom?(p.pajamas?art.jihoonPajamaStunts:p.bag?art.jihoonStuntBag:art.jihoonStunts):p.pajamas?art.pajamas:p.bag?art.boyBag:art.boy;
+ if(!frames.length||!list?.length)return;const idx=act==='run'?list[Math.floor((p.stride??runDistance)/13)%list.length]:act==='idle'?list[Math.floor(clock*3)%list.length]:list[Math.min(list.length-1,Math.floor(clamp(p.act==='marketBackflip'?1-(p.phase||0):p.phase||0,0,.999)*list.length))];
+ const air=custom&&(['somersault','wallRun','shoeJump','kipUp','bathDive'].includes(act)||p.act==='powerKick'&&p.y<(p.groundY??0)-5);
  if(p.diveClip!=null){g.save();g.beginPath();g.rect(-5000,-5000,p.diveClip-camX+5000,10000);g.clip()}
  sprite(frames,idx,p.x,p.y,112,p.dir||1,1,air?.94:footAnchor(frames[idx]));if(p.diveClip!=null)g.restore()
 }
-function actors(n){return n===9?[deliveryRider(2960,0,'idle')]:n===13?[deliveryRider(4380,0,'idle')]:[]}
+function actors(n){return n===9?[deliveryRider(2960,0,'idle')]:[]}
 function deliveryRider(x,phase,act='ride'){return {type:'deliveryMoped',x,y:M.ground(x)+8,dir:-1,act,phase,focus:true}}
 function drawDeliveryRider(e){if(!art.delivery_rider?.length)return;const frames=art.delivery_rider,idx=e.act==='brake'?7+Math.min(2,Math.floor(clamp(e.phase||0,0,.999)*3)):e.act==='idle'?0:Math.floor((e.phase||0)*4)%4;const im=frames[idx];sprite(frames,idx,e.x,e.y,196,e.dir||-1,1,(im.height-5)/im.height)}
 function worker(e){if(e.type==='deliveryMoped'){drawDeliveryRider(e);return}if(e.x<camX-80||e.x>camX+VW+80||e.y<camY||e.y>camY+VH+120)return;const useMom=e.variant===1,frames=useMom?art.marketVendor:art.vendorMan,list=useMom?[15]:seq.vendorMan[e.act]||seq.vendorMan.talk,idx=list[Math.floor(clock*4)%list.length];sprite(frames,idx,e.x,e.y,114,e.dir,1,footAnchor(frames[idx]))}
@@ -439,29 +445,42 @@ const rr=7;g.beginPath();g.moveTo(left+rr,top);g.lineTo(left+w-rr,top);g.quadrat
 }
 
 function loc(n){const q=checkpoints[clamp(n,0,15)];return{x:q.x,y:q.y,f:q.f}}
-function idlePose(n){const a=loc(n);return{...a,dir:1,act:'idle',phase:0,scene:n,groundY:a.y,bag:true,enemies:actors(n)}}
+function idlePose(n){const a=loc(n),board=n===4||n===5;return{...a,dir:1,act:board?'rideBoard':'idle',phase:0,scene:n,groundY:board?0:a.y,board,bag:true,enemies:actors(n)}}
 function stepPose(n,t,wrong){
  const a=loc(n),b=loc(n+1),k=route[n].kind,d=b.x-a.x;
  const p={...a,dir:1,act:'run',phase:t,scene:n,sceneT:t,wrong,groundY:a.y,bag:true,enemies:actors(n)};
  const run=(x,y,q)=>{p.x=x;p.y=p.groundY=y;p.act='run';p.stride=Math.abs(x-a.x);p.phase=q;return p};
  const jump=(h,act='jump',lo=.12,hi=.85)=>{const x0=a.x+d*lo,x1=a.x+d*hi;if(t<lo){const x=mix(a.x,x0,t/lo);return run(x,k==='moped2'?-122:M.ground(x),t/lo)}if(t>hi){const x=mix(x1,b.x,(t-hi)/(1-hi));return run(x,M.ground(x),t)}const q=(t-lo)/(hi-lo);p.x=mix(x0,x1,q);p.groundY=k==='moped2'?mix(-122,M.ground(x1),q):M.ground(p.x);p.y=p.groundY-h*Math.sin(Math.PI*q);p.act=act;p.phase=q;return p};
  const path=(keys)=>{let j=1;while(j<keys.length-1&&t>keys[j][0])j++;const [lo,x,y,act]=keys[j-1],[hi,X,Y,next]=keys[j],q=clamp((t-lo)/(hi-lo));p.x=mix(x,X,q);p.y=mix(y,Y,q);p.groundY=p.y;p.act=next;p.phase=q;p.stride=p.x-a.x;return p};
- if(wrong){p.act='hit';if(k==='moped'||k==='moped2')p.enemies=[deliveryRider(mix(b.x+160,a.x+125,smooth(clamp(t))),t,'brake')];return p}
+ if(wrong){p.act='hit';p.board=n===4||n===5;if(k==='moped')p.enemies=[deliveryRider(mix(b.x+160,a.x+125,smooth(clamp(t))),t,'brake')];return p}
  switch(k){
  case 'vault':return jump(87,'jump');
- case 'climb':return path([[0,a.x,0,'run'],[.22,500,-40,'jump'],[.43,576,-75,'jump'],[.62,610,-75,'run'],[.84,675,0,'somersault'],[1,b.x,0,'run']]);
+ case 'climb':{
+ if(t<.58){const q=t/.58;return path([[0,a.x,0,'run'],[.14,465,-20,'jump'],[.28,540,-75,'jump'],[.43,594,-75,'run'],[.58,655,0,'jump'],[1,b.x,0,'run']])}
+ p.x=t<.70?mix(655,665,(t-.58)/.12):t<.92?665:mix(665,b.x,(t-.92)/.08);p.y=0;p.groundY=0;
+ p.act=t<.70?'catchOrange':t<.92?'eatOrange':'run';p.phase=t<.70?mix(0,.5,(t-.58)/.12):t<.92?mix(.5,.98,(t-.70)/.22):t;return p
+ }
  case 'fruit':return jump(87,'somersault',.14,.86);
- case 'kickboard':return path([[0,a.x,0,'run'],[.25,1110,-9,'jump'],[.63,1190,-9,'rideBoard'],[.86,1255,0,'jump'],[1,b.x,0,'run']]);
- case 'cooler':return jump(105,'somersault');
- case 'fish':return jump(78,'jump');
- case 'puddle':return jump(95,'somersault',.10,.92);
- case 'tray':if(t<.15||t>.85)return run(mix(a.x,b.x,t),0,t);p.x=mix(a.x,b.x,t);p.act='slide';p.phase=(t-.15)/.70;return p;
- case 'tubs':return path([[0,a.x,0,'run'],[.28,2620,-26,'jump'],[.5,2668,-38,'jump'],[.7,2720,-50,'jump'],[.88,2770,0,'jump'],[1,b.x,0,'run']]);
+ case 'kickboard':if(t<.25){p.x=mix(a.x,1110,t/.25);p.y=mix(0,-9,t/.25)-30*Math.sin(Math.PI*t/.25);p.act='jump';p.phase=t/.25;return p}p.x=mix(1110,b.x,(t-.25)/.75);p.y=-9;p.groundY=0;p.board=true;p.act='rideBoard';return p;
+ case 'cooler':p.x=mix(a.x,b.x,t);p.y=-9;p.groundY=0;p.board=true;p.act='rideBoard';p.phase=.35+.18*Math.sin(t*Math.PI);return p;
+ case 'fish':{
+ p.x=mix(a.x,b.x,t);p.groundY=0;
+ if(t<.22){p.board=true;p.y=-9;p.act='rideBoard';return p}
+ const q=(t-.22)/.78;p.y=-9*(1-q)-112*Math.sin(Math.PI*q);
+ p.act=q<.42?'somersault':q<.82?'powerKick':'heroLand';p.phase=q<.42?q/.42:q<.82?(q-.42)/.4:(q-.82)/.18;return p
+ }
+ case 'puddle':{if(t<.15||t>.88)return run(mix(a.x,b.x,t),0,t);
+ const q=(t-.15)/.73;p.x=mix(a.x,b.x,t);p.y=-112*Math.sin(Math.PI*q);p.groundY=0;p.act='powerKick';p.phase=q;return p}
+ case 'tray':if(t<.18||t>.86)return run(mix(a.x,b.x,t),0,t);p.x=mix(a.x,b.x,t);p.y=-66*Math.sin(Math.PI*(t-.18)/.68);p.groundY=0;p.act='jump';p.phase=(t-.18)/.68;return p;
+ case 'tubs':{
+ if(t>.90)return run(mix(2730,b.x,(t-.90)/.10),0,t);
+ p.x=mix(a.x,2730,t/.90);p.groundY=0;p.y=-62*Math.sin(Math.PI*t/.90);p.act='feast';p.phase=clamp(.15+.7*t/.90);return p
+ }
  case 'moped':p.enemies=[deliveryRider(mix(2960,2640,t),t*4,'ride')];return jump(164,'somersault',.08,.9);
  case 'rack':if(t<.16||t>.85)return run(mix(a.x,b.x,t),0,t);p.x=mix(a.x,b.x,t);p.act='slide';p.phase=(t-.16)/.69;return p;
  case 'roofUp':return path([[0,a.x,0,'run'],[.22,3480,-32,'jump'],[.43,3535,-64,'jump'],[.64,3590,-94,'jump'],[.84,3650,-122,'jump'],[1,b.x,-122,'run']]);
  case 'roofRun':return run(mix(a.x,b.x,t),-122,t);
- case 'moped2':p.enemies=[deliveryRider(mix(4380,3980,t),t*4,'ride')];return jump(158,'somersault',.1,.85);
+ case 'moped2':return jump(145,'marketBackflip',.05,.91);
  case 'exit':return jump(108,'somersault',.15,.87);
  default:return run(mix(a.x,b.x,t),b.y,t)
  }
@@ -573,7 +592,7 @@ function makeQuestions(){return originalQuestions.map(([prompt,correct,...wrong]
 function hud(){const f=loc(stage).f;$('floor').textContent=stage<4?'과일':stage<7?'수산':stage<9?'반찬':stage<11?'배달':stage<14?'지붕':'출구';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('progress').style.width=stage/15*100+'%';const zones=[['FRUIT',0,4],['FISH',4,7],['BANCHAN',7,9],['DELIVERY',9,11],['ROOFS',11,15]];$('route').replaceChildren();for(const [label,from,to] of zones){const s=document.createElement('span');s.textContent=label;s.className=stage>=to?'done':stage>=from?'active':'';$('route').append(s)}}
 function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('timer').textContent=timerText(elapsed);$('result').textContent=timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';sfx('end');$('call').hidden=true;return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 명령문';$('question').textContent=q.prompt;$('answers').replaceChildren();for(const v of q.options){const b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=''}
-function actionDuration(n,wrong){return wrong?850:({vault:1500,climb:2250,fruit:1700,kickboard:2000,cooler:1700,fish:1500,puddle:1700,tray:1550,tubs:2200,moped:2200,rack:1650,roofUp:2600,roofRun:1650,moped2:2400,exit:2000}[route[n]?.kind]||1500)}
+function actionDuration(n,wrong){return wrong?850:({vault:1500,climb:3100,fruit:1700,kickboard:2000,cooler:1800,fish:2450,puddle:2050,tray:2100,tubs:2600,moped:2200,rack:1650,roofUp:2600,roofRun:1650,moped2:2400,exit:2000}[route[n]?.kind]||1500)}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();for(const b of $('answers').children)b.disabled=true;const n=stage,q=questions[n],ok=v===q.correct;btn.classList.add(ok?'right':'wrong');sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
@@ -584,7 +603,24 @@ $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 
-function splitArcade(im,a){return Array.from({length:a.frames},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=a.cell;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(i%a.columns)*a.cell,Math.floor(i/a.columns)*a.cell,a.cell,a.cell,0,0,a.cell,a.cell);return cv})}
+// Repair only transparent enclosed defects in the upper rider body. Keep wheel gaps,
+ // external silhouettes, visor edges, and background transparency intact.
+ function repairRider(cv){
+ const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,img=ctx.getImageData(0,0,w,h),d=img.data,N=w*h,seen=new Uint8Array(N);
+ let top=h,bottom=0;for(let i=0;i<N;i++)if(d[i*4+3]>120){top=Math.min(top,Math.floor(i/w));bottom=Math.max(bottom,Math.floor(i/w))}
+ const maxY=top+(bottom-top)*.72;
+ const ns=i=>{const x=i%w,y=Math.floor(i/w),a=[];if(x>0)a.push(i-1);if(x<w-1)a.push(i+1);if(y>0)a.push(i-w);if(y<h-1)a.push(i+w);return a};
+ for(let i=0;i<N;i++){if(seen[i]||d[i*4+3]>=120)continue;const q=[i];seen[i]=1;let outside=false,lower=false;const edge=[];
+ for(let j=0;j<q.length;j++){const k=q[j],x=k%w,y=Math.floor(k/w);if(x===0||x===w-1||y===0||y===h-1)outside=true;if(y>maxY)lower=true;
+ for(const z of ns(k)){if(d[z*4+3]>=120)edge.push(z);else if(!seen[z]){seen[z]=1;q.push(z)}}}
+ if(outside||lower||q.length>160||!edge.length)continue;
+ for(const k of q){let best=edge[0],dist=Infinity;for(const z of edge){const v=(k%w-z%w)**2+(Math.floor(k/w)-Math.floor(z/w))**2;if(v<dist){dist=v;best=z}}d.set(d.slice(best*4,best*4+3),k*4);d[k*4+3]=255}
+ }
+ // Fill tiny cutout channels inside the head and torso, not between the limbs.
+ const old=new Uint8ClampedArray(d);for(let y=top+1;y<maxY;y++)for(let x=2;x<w-2;x++){const i=(y*w+x)*4;if(old[i+3]>=120)continue;const a=[i-4,i+4,i-w*4,i+w*4];if(a.every(j=>old[j+3]>=120)){for(let k=0;k<3;k++)d[i+k]=Math.round(a.reduce((n,j)=>n+old[j+k],0)/4);d[i+3]=255}}
+ ctx.putImageData(img,0,0);return cv
+ }
+ function splitArcade(im,a){return Array.from({length:a.frames},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=a.cell;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(i%a.columns)*a.cell,Math.floor(i/a.columns)*a.cell,a.cell,a.cell,0,0,a.cell,a.cell);return cv})}
 function loadAny(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Arcade image failed'));im.src=src})}
 const J=window.EXAM_JIHOON_REFRESH;
 async function loadJihoonRefresh(){const [uniform,pj]=await Promise.all([J.load(),load(window.EXAM_PAJAMA_ATLASES.jihoonPajamas.url,192,96)]);
@@ -592,8 +628,8 @@ async function loadJihoonRefresh(){const [uniform,pj]=await Promise.all([J.load(
  art.jihoonStunts=window.EXAM_JIHOON_STUNTS.build(art.boy);art.jihoonStuntBag=window.EXAM_JIHOON_STUNTS.build(art.boyBag,false,true);art.jihoonPajamaStunts=window.EXAM_JIHOON_STUNTS.build(art.pajamas,true);
 }
 function refreshedPortrait(){const c=$('portrait'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(art.boy[0],0,0,c.width,c.height);}
-const arcadeReady=Promise.all([loadJihoonRefresh(),...Object.entries(arcade.sprites).filter(([k])=>k!=='jihoon').map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);const r=a.row_counts;let off=0;seq[k]={};const names=k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}})]).then(()=>{
- art.deliveryMoped=art.delivery_rider;seq.deliveryMoped=seq.delivery_rider;refreshedPortrait();ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'
+const arcadeReady=Promise.all([loadJihoonRefresh(),...Object.entries(arcade.sprites).filter(([k])=>k!=='jihoon').map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);if(k==='delivery_rider')art[k]=art[k].map(repairRider);const r=a.row_counts;let off=0;seq[k]={};const names=k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}})]).then(()=>{
+ art.deliveryMoped=art.delivery_rider;seq.deliveryMoped=seq.delivery_rider;window.EXAM_YERIN_ART_REVISION='Market feedback V30';refreshedPortrait();ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'
  }).catch(e=>report(e.message));
 hud();requestAnimationFrame(loop);
 })();
