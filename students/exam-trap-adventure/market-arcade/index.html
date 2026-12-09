@@ -395,7 +395,20 @@ function drawBuilding(p){
  M.draw(g,{R,L,P,T,rand,fish,scooter,camX,VW,clock,vendor:(k,x,y,f,d,act='idle')=>{const key=['fruit_uncle','fish_auntie','banchan_auntie','parcel_uncle','banchan_auntie'][k],frames=seq[key]?.[act]||seq[key]?.idle||[0];worldArcadeSprite(g,key,frames[Math.min(frames.length-1,Math.floor(f)%frames.length)],x,y,k===3?168:153,d);}},p);
  g.restore()
 }
-function dynamicProps(p){}
+function dynamicProps(p){
+ // Ambient deliveries occupy the deeper road lane; scripted encounters remain separate.
+ // Re-enter beyond the edge of the level, never teleport within the market.
+ if(!ready||!art.delivery_rider?.length)return;
+ for(let i=0;i<2;i++){
+ const dir=i===0?1:-1,progress=((clock*(i===0?102:118)+i*2770)%5600+5600)%5600;
+ const x=dir===1?progress-250:5350-progress;
+ if(x<camX-150||x>camX+VW+150)continue;
+ if((p.enemies||[]).some(e=>Math.abs(e.x-x)<220))continue;
+ const y=M.ground(x)+48,frames=art.delivery_rider,idx=Math.floor(clock*12)%Math.min(4,frames.length);
+ g.save();g.fillStyle='#33333c55';g.beginPath();g.ellipse(x-camX,y-camY,42,3,0,0,Math.PI*2);g.fill();g.restore();
+ sprite(frames,idx,x,y,157,dir,1,(frames[idx].height-5)/frames[idx].height);
+ }
+}
 function foreground(){}
 function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);g.imageSmoothingEnabled=false;if(rot){const center=size*(.5-anchor);g.translate(0,center);g.rotate(rot);g.drawImage(frames[idx%frames.length],-size/2,-size/2,size,size)}else g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
 // Measure the visible foot baseline rather than using the same nominal anchor for every drawn pose.
