@@ -45,7 +45,7 @@ window.EXAM_LAB={
 };
 `;
 async function loadLevel(){const id=$('level').value,token=++loadToken;api=null;meta=null;playing=false;phase=0;stage=0;$('live').href='../'+id+'/';status('Loading '+id+' game renderer…');$('info').textContent='Loading…';try{
- const url=new URL('../'+id+'/index.html',location.href);url.searchParams.set('rendererRev','20261209-mum-v28');url.searchParams.set('fresh',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);let src=await response.text();if(token!==loadToken)return;
+ const url=new URL('../'+id+'/index.html',location.href);url.searchParams.set('rendererRev','20261209-maintenance-v29');url.searchParams.set('fresh',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);let src=await response.text();if(token!==loadToken)return;
  // Preserve the original source, all sprite scripts and renderers. Remove only student API scripts and rewards boot in this private preview copy.
  src=src.replace(/<script\b[^>]*src="[^"]*(?:api-gateway|api-config)\.js[^"]*"[^>]*><\/script>/gi,'');
  src=src.replace(/import\('\.\/rewards\.js[^\n]*\n/g,'');
