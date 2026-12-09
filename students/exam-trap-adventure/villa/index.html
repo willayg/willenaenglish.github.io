@@ -239,7 +239,8 @@ function scooter(c,x,y){for(const a of [x+7,x+62]){c.fillStyle='#343441';c.begin
 function umbrella(c,x,y,col){L(c,x,y,x,y-105,'#6b626a',4);P(c,[[x-58,y-72],[x-45,y-91],[x-20,y-103],[x,y-108],[x+26,y-101],[x+48,y-90],[x+58,y-72]],col);L(c,x-58,y-72,x+58,y-72,'#d4b7a3',3);P(c,[[x,y-108],[x-13,y-74],[x+13,y-74]],'#f1dfc4')}
 function boxes(c,x,y,n=3){for(let i=0;i<n;i++){const w=49-i*4,h=22;R(c,x+i*2,y-(i+1)*h,w,h,'#b88f69');R(c,x+i*2+2,y-(i+1)*h+2,w-4,h-4,'#c9a47d');R(c,x+i*2+w*.5-3,y-(i+1)*h,5,h,'#e2bf95');L(c,x+i*2,y-i*h-1,x+i*2+w,y-i*h-1,'#896b5d',2)}}
 function roof(c,x,y,w,h=34,col='#a65348'){P(c,[[x-12,y],[x+w*.24,y-h],[x+w*.77,y-h],[x+w+12,y]],col);P(c,[[x-12,y],[x+w*.24,y-h],[x+w*.29,y-h],[x+3,y]],'#c57b62');for(let i=1;i<5;i++){const t=i/5;L(c,mix(x-12,x+w*.24,t),y-h*t,mix(x+w+12,x+w*.77,t),y-h*t,'#783e3c',1.5)}R(c,x-12,y,w+24,5,'#713d41')}
-function drawExterior(){R(g,0,0,VW,VH,grad(g,0,0,0,VH,[[0,'#8da9bd'],[.42,'#d0c0bd'],[1,'#f5d6a9']]));g.save();g.translate(-camX*.48,-camY);P(g,[[-600,100],[-600,-220],[0,-330],[480,-270],[900,-370],[1500,-315],[2050,-410],[2500,-320],[3200,-365],[4700,-190],[4700,100]],'#a1a3ae');for(let i=-4;i<50;i++){const x=i*116,y=-85+streetY(Math.max(0,x))*.30+Math.sin(i*.7)*25,w=90+rand(i+16)*21,h=70+rand(i+7)*87;R(g,x,y-h,w,h,['#b69b99','#d0b1a4','#b3a4a7','#c1ac9e'][(i+4)%4]);roof(g,x,y-h,w,22,'#ae7567');for(let r=0;r<Math.floor(h/32);r++)for(let j=0;j<Math.floor(w/24);j++)R(g,x+8+j*24,y-h+12+r*32,12,15,'#847f92')}
+function drawExterior(){R(g,0,0,VW,VH,grad(g,0,0,0,VH,[[0,'#8da9bd'],[.42,'#d0c0bd'],[1,'#f5d6a9']]));g.save();g.translate(-camX*.48,-camY);P(g,[[-600,100],[-600,-220],[0,-330],[480,-270],[900,-370],[1500,-315],[2050,-410],[2500,-320],[3200,-365],[4700,-190],[4700,100]],'#a1a3ae');const distantGround=Array.from({length:55},(_,i)=>{const k=i-5,x=k*116;return [x,-85+streetY(Math.max(0,x))*.30+Math.sin(k*.7)*25]});P(g,[...distantGround,[6300,350],[-580,350]],'#92908c');
+for(let i=-4;i<50;i++){const x=i*116,y=-85+streetY(Math.max(0,x))*.30+Math.sin(i*.7)*25,w=90+rand(i+16)*21,h=70+rand(i+7)*87;R(g,x,y-h,w,h+16,['#b69b99','#d0b1a4','#b3a4a7','#c1ac9e'][(i+4)%4]);R(g,x,y+5,w,11,'#827d79');roof(g,x,y-h,w,22,'#ae7567');for(let r=0;r<Math.floor(h/32);r++)for(let j=0;j<Math.floor(w/24);j++)R(g,x+8+j*24,y-h+12+r*32,12,15,'#847f92')}
 g.restore();
 // The church is a single world-space landmark seen through the uphill alley, not a parallax roof that drifts behind another building.
 g.save();g.translate(-camX,-camY);
@@ -265,13 +266,61 @@ function villaFacade(c,x,y,w,h,i){
 function lowWall(c,x,y,w,h){R(c,x,y-h,w,h,'#a9988d');for(let j=12;j<h;j+=12){R(c,x,y-h+j,w,1,'#88786f');for(let k=(j%24===12?0:16);k<w;k+=32)R(c,x+k,y-h+j-11,1,11,'#88786f')}R(c,x-3,y-h-4,w+6,6,'#d1c1a9')}
 function plasticChair(c,x,y,col){R(c,x,y-38,20,19,col);R(c,x+3,y-35,14,2,'#ffffff55');P(c,[[x-3,y-19],[x+22,y-19],[x+27,y-14],[x,y-14]],col);L(c,x+1,y-14,x-3,y,col,3);L(c,x+22,y-14,x+25,y,col,3)}
 function convenience(c,x,y){villaFacade(c,x,y,306,222,3);R(c,x+2,y-130,302,130,'#c7c9bd');R(c,x+2,y-144,302,31,'#eae4d9');R(c,x+2,y-144,302,5,'#346b69');R(c,x+2,y-118,302,5,'#c49658');T(c,'우리동네 24',x+15,y-125,'#35645f',19);T(c,'편의점',x+215,y-125,'#4d6767',12);for(let j=0;j<4;j++){const a=x+7+j*73;R(c,a,y-109,68,104,'#43565e');R(c,a+4,y-105,60,96,'#9aaeb0');for(let r=0;r<4;r++){R(c,a+6,y-90+r*21,55,3,'#d1c4a6');for(let k=0;k<6;k++)R(c,a+8+k*8,y-101+r*21,5,10,['#d0a46e','#a37e86','#c8c8ab','#648e8d'][(j+r+k)%4])}P(c,[[a+7,y-103],[a+24,y-103],[a+7,y-72]],'#f6edcc55')}T(c,'OPEN',x+18,y-88,'#e8dfab',9)}
+// Every space between neighbouring lots has a back wall, a floor and a street entrance.
+// These are scenery behind the existing player path, not extra collision platforms.
+function villaGap(c,a,b,kind,seed){
+ const w=b-a;if(w<8)return;
+ const l=streetY(a),r=streetY(b),high=Math.min(l,r),back=high-(kind==='steps'?105:kind==='lane'?67:44);
+ const inset=Math.min(22,w*.27),al=a+inset,ar=b-inset;
+ // Dark side returns give the opening depth. A solid ground wedge extends all the way to the street.
+ P(c,[[a,l],[a,back-96],[al,back-55],[al,back],[ar,back],[b,back-80],[b,r]],'#887e79');
+ P(c,[[a,l],[b,r],[ar,back],[al,back]],'#a5a099');
+ P(c,[[a,l],[al,back],[al+Math.min(10,w*.1),back],[a+Math.min(13,w*.15),l]],'#6f6c68');
+ P(c,[[b,r],[ar,back],[ar-Math.min(8,w*.1),back],[b-Math.min(10,w*.13),r]],'#c1b2a0');
+ // A real rear boundary: masonry yard wall, recessed doorway, or a landing at the top of steps.
+ const wallH=kind==='yard'?54:kind==='steps'?44:62;
+ R(c,al,back-wallH,ar-al,wallH,'#a69b90');
+ R(c,al-2,back-wallH-4,ar-al+4,5,'#c8b9a5');
+ for(let j=9;j<wallH;j+=11){L(c,al,back-wallH+j,ar,back-wallH+j,'#7f746c',1);for(let k=al+(j%22===9?10:23);k<ar;k+=26)L(c,k,back-wallH+j-8,k,back-wallH+j,'#887c73',1)}
+ if(kind==='steps'){
+  const count=9;
+  for(let i=0;i<count;i++){const t=i/count,u=(i+1)/count;
+   const x1=mix(a,al,t),x2=mix(b,ar,t),y1=mix(l,back,t),y2=mix(r,back,t);
+   const nx1=mix(a,al,u),nx2=mix(b,ar,u),ny1=mix(l,back,u),ny2=mix(r,back,u);
+   P(c,[[x1,y1],[x2,y2],[nx2,ny2],[nx1,ny1]],i%2?'#aaa096':'#b3a99d');
+   L(c,x1,y1,x2,y2,'#776e67',3);L(c,nx1,ny1,nx2,ny2,'#d5c8b4',1.5)
+  }
+  L(c,a+5,l-40,al+3,back-37,'#565d60',3);
+  for(let j=0;j<5;j++){const u=j/4,x=mix(a+5,al+3,u),y=mix(l,back,u);L(c,x,y,x,y-39,'#697174',2)}
+  if(ar-al>27){R(c,al+5,back-31,ar-al-10,31,'#716e69');R(c,al+7,back-29,ar-al-14,27,'#82938b')}
+ }else{
+  for(let i=1;i<=3;i++){const u=i/4;L(c,mix(a,al,u),mix(l,back,u),mix(b,ar,u),mix(r,back,u),'#85817c',1)}
+  if(kind==='lane'){
+   const d=Math.min(37,Math.max(12,ar-al-8)),x=(al+ar-d)/2;
+   R(c,x,back-53,d,53,'#625e60');R(c,x+3,back-50,d-6,50,'#8a918b');
+   R(c,x+d-7,back-25,3,5,'#343d42');
+   L(c,a+4,l-110,a+4,l-5,'#5e676b',4);L(c,a+4,l-20,a+13,l-20,'#5e676b',4);
+   R(c,a+8,l-78,13,17,'#c6b9a7');R(c,a+11,l-75,7,5,'#8c908c')
+  }else{
+   const x=a+w*.28,y=mix(l,r,.28)-12;
+   R(c,x,y-22,18,22,'#658276');R(c,x-2,y-25,22,4,'#495e57');
+   if(w>60){plant(c,b-w*.25,mix(l,r,.75)-12);R(c,a+w*.46,y-10,14,10,'#b79a77')}
+   if(w>100){R(c,a+w*.52,back-29,24,29,'#737f78');R(c,a+w*.52-2,back-31,28,4,'#53655c')}
+  }
+ }
+ // Threshold is continuous with the pavement even where the main road is inclined.
+ L(c,a,l,b,r,'#c8b9a7',3)
+}
 function drawStreet(c){
  const vis=(x,w=200)=>x+w>camX&&x-w<camX+VW;
  // Continuous earth beneath the street. No transparent strip or background sky below the road.
  const bottom=Math.max(250,camY+VH+32);
  P(c,[...terrain.map(([x,y])=>[x,y]),[WIDTH,bottom],[0,bottom]],'#776e6a');
  // Terraced lots: bases are chosen from the higher end of each lot and joined to the road by stone retaining foundations.
- const houses=[[1310,202,191,0],[1570,194,225,1],[1805,200,245,2],[2340,138,157,3],[2680,306,222,3],[3020,183,205,5],[3295,260,224,0],[3600,198,182,1],[3945,280,158,2]];
+ const houses=[[1310,218,191,0],[1558,222,225,1],[1805,208,245,2],[2340,138,157,3],[2680,306,222,3],[3010,212,205,5],[3295,272,224,0],[3590,221,182,1],[3945,300,158,2]];
+ // First render all inter-lot space behind the villa facades, so their edges overlap the alley walls.
+ const gaps=[[1290,1310,'yard'],[1528,1558,'lane'],[1780,1805,'yard'],[2013,2340,'steps'],[2478,2680,'yard'],[2986,3010,'lane'],[3222,3295,'yard'],[3567,3590,'lane'],[3811,3945,'steps'],[4245,4350,'yard']];
+ gaps.forEach(([a,b,k],i)=>{if(vis((a+b)/2,(b-a)/2+40))villaGap(c,a,b,k,i)});
  for(const [x,w,h,i] of houses){if(!vis(x+w/2,w/2+45))continue;
   const left=streetY(x),right=streetY(x+w),y=Math.min(left,right);
   P(c,[[x,y],[x+w,y],[x+w,right+4],[x,left+4]],'#9b8b7f');
@@ -283,8 +332,6 @@ function drawStreet(c){
   const d=x+w-43,base=streetY(d),rise=base-y;
   if(rise>5){const n=Math.max(1,Math.ceil(rise/7));for(let j=0;j<n;j++){const yy=y+j*rise/n;R(c,d-3-j*1.4,yy,38+j*2.8,rise/n+1,'#b7aa99');R(c,d-3-j*1.4,yy,38+j*2.8,2,'#ded0b8')}}
  }
- // Alley recedes into the gap, with a stone wall and an upper stair lane.
- if(vis(2180,260)){const x=2040,y=streetY(x),z=streetY(2315);P(c,[[x,y],[2315,z],[2255,z-70],[2130,y-70]],'#a39c92');L(c,x,y,2130,y-70,'#e0ceaf',3);L(c,2315,z,2255,z-70,'#ded0b4',3);for(let i=1;i<8;i++){const u=i/8;L(c,mix(x,2130,u),mix(y,y-70,u),mix(2315,2255,u),mix(z,z-70,u),'#867e76',1)}lowWall(c,2050,y,73,51);plant(c,2110,y)}
  // Road is painted last so its edge always occludes building foundations on the uphill side.
  for(let i=1;i<terrain.length;i++){const [a,y]=terrain[i-1],[b,z]=terrain[i];if(b<camX||a>camX+VW)continue;
   P(c,[[a,y],[b,z],[b,z+106],[a,y+106]],'#777b7e');
