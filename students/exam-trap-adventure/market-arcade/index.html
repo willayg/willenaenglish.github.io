@@ -149,7 +149,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <section class="panel" id="menu"><div class="small">CHAPTER 2 · 7:10 AM</div><h1>Market Mayhem</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>07:10 AM — MARKET MAYHEM!</strong><br>Fifteen commands. One chaotic market.</div><p class="intro">Navigate the Korean market: climb fruit crates, dodge fish, kickboards and delivery mopeds, then escape across the stall roofs. Fifteen imperative questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Entrance crates</button><button data-n="5">Flopping fish</button><button data-n="6">Wet floor</button><button data-n="8">Delivery tubs</button><button data-n="10">Loading rack</button><button data-n="12">Roof run</button><button data-n="14">Market exit</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
 <section class="panel" id="finish" hidden><div class="small">MARKET ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p>Next stop: school.</p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">School Escape (separate level) →</a></section></main>
-<script src="../jihoon/uniform.js?v=1"></script><script src="../jihoon/stunts.js?v=5"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./scene.js?v=1"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
+<script src="../jihoon/uniform.js?v=1"></script><script src="../jihoon/stunts.js?v=5"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./scene.js?v=2"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap villa:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120)}};
 window.addEventListener('error',e=>report(e.message));window.addEventListener('unhandledrejection',e=>report(e.reason?.message||String(e.reason)));
@@ -171,7 +171,7 @@ function drawFoundation(c,a,b,top,col='#9b8b7f'){
  for(let y=top+10;y<bottom;y+=12){L(c,a,y,b,y,'#74685f',1);for(let x=a+((Math.round(y-top)%24===10)?0:17);x<b;x+=34)L(c,x,y-12,x,y,'#796c63',1)}
  c.restore()
 }
-const M=window.EXAM_MARKET,originalQuestions=M.questions,ARCADE=true;const arcade=window.EXAM_ARCADE_ASSETS;let arcadeBackground=new Image();
+const M=window.EXAM_MARKET,originalQuestions=M.questions,ARCADE=true;const arcade=window.EXAM_ARCADE_ASSETS;
 const route=M.kinds.map((kind,i)=>({kind,title:M.titles[i],f:0,x:M.stops[i+1]}));
 const checkpoints=M.stops.map((x,i)=>({f:0,x,y:M.surface[i]}));
 const art={boy:[],pajamas:[],boyBag:[],jihoonStunts:[],jihoonStuntBag:[],jihoonPajamaStunts:[],vendorMan:[],marketVendor:[],deliveryMoped:[],marketSellers:[]},seq={marketSellers:{fruit:[0,1,2,3],fish:[4,5,6,7],banchan:[8,9,10,11],parcel:[12,13,14,15],snack:[16,17,18,19]},deliveryMoped:window.EXAM_DELIVERY_MOPED.animations,boy:window.EXAM_JIHOON_UNIFORM.animations,pajamas:window.EXAM_PAJAMA_ATLASES.jihoonPajamas.animations,vendorMan:window.EXAM_MAINTENANCE.animations,marketVendor:{idle:[15]},jihoonStunts:window.EXAM_JIHOON_STUNTS.animations,jihoonStuntBag:window.EXAM_JIHOON_STUNTS.animations,jihoonPajamaStunts:window.EXAM_JIHOON_STUNTS.animations};
@@ -383,13 +383,16 @@ function homeExteriorStairs(c,y){
  slab(c,875,y,55);flight(930,y,1090,-122);slab(c,1090,-122,45);flight(1135,-122,1290,0);
  railing(c,875,y,930,y);railing(c,1090,-122,1135,-122)
 }
-function drawArcadeFruit(c,p){if(!arcadeBackground.complete||!arcadeBackground.naturalWidth)return;const w=1050,h=700;c.save();c.imageSmoothingEnabled=false;c.drawImage(arcadeBackground,0,-h*434/512,w,h);c.restore();const t=p.sceneT||0,idx=p.scene===2?7+Math.min(2,Math.floor(t*3)):p.scene===1?4+Math.min(2,Math.floor(t*3)):Math.floor((clock||0)*3)%4;worldArcadeSprite(c,'fruit_uncle',idx,568,-44,163,1);}
 function worldArcadeSprite(c,key,i,x,y,size,dir=1){const frames=art[key];if(!frames?.length)return;const im=frames[Math.max(0,Math.min(frames.length-1,Math.floor(i)))],anchor=(im.height-5)/im.height;c.save();c.translate(x,y);c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*anchor,size,size);c.restore()}
 function drawBuilding(p){
- R(g,0,0,VW,VH,grad(g,0,0,0,VH,[[0,'#9fb4c1'],[.60,'#e2cbb2'],[1,'#edd1ab']]));
- g.save();g.translate(-camX*.55,-camY);for(let x=-400;x<5500;x+=170){const h=100+rand(x)*130;R(g,x,-300-h,155,h+100,'#b2a7a5');R(g,x+8,-300-h+12,139,5,'#c4b7a9');for(let j=0;j<3;j++)R(g,x+18+j*43,-300-h+25,25,32,'#8e9da4')}g.restore();
+ R(g,0,0,VW,VH,grad(g,0,0,0,VH,[[0,'#80a8c5'],[.55,'#c3d2d0'],[1,'#ead4b4']]));
+ g.save();g.translate(-camX*.24,-camY);
+ for(let x=-700;x<5500;x+=440){const y=-510+rand(x)*55;g.fillStyle='#e8e1d7';g.beginPath();g.ellipse(x+100,y,86,18,0,0,Math.PI*2);g.ellipse(x+65,y-15,35,21,0,0,Math.PI*2);g.ellipse(x+116,y-20,42,25,0,0,Math.PI*2);g.fill()}
+ P(g,[[-900,-280],[-900,-340],[-400,-420],[0,-380],[350,-455],[680,-400],[1050,-480],[1550,-395],[2050,-460],[2650,-375],[3200,-455],[3900,-410],[4800,-470],[6000,-370],[6000,-220]],'#8aaba5');g.restore();
+ g.save();g.translate(-camX*.52,-camY);
+ for(let x=-450;x<5500;x+=135){if(x+140<camX*.52-100||x>camX*.52+VW+100)continue;const h=80+rand(x)*140,top=-240-h;R(g,x,top,121,h+65,['#a2a8ae','#b5aaa3','#a2b0b3'][Math.abs(Math.floor(x/135))%3]);R(g,x-2,top,125,5,'#8a858a');for(let j=0;j<3;j++)for(let y=top+13;y<-248;y+=31){R(g,x+12+j*36,y,22,19,'#7c909b');R(g,x+13+j*36,y+1,20,2,'#c3c4bc');R(g,x+22+j*36,y,1,19,'#b8b8b2')}}g.restore();
  g.save();g.translate(-Math.round(camX),-Math.round(camY));
- M.draw(g,{R,L,P,T,rand,fish,scooter,camX,VW,arcadeFruit:drawArcadeFruit,vendor:(k,x,y,f,d)=>{const key=['fruit_uncle','fish_auntie','banchan_auntie','parcel_uncle','banchan_auntie'][k];worldArcadeSprite(g,key,f,x,y,k===3?178:160,d);}},p);
+ M.draw(g,{R,L,P,T,rand,fish,scooter,camX,VW,clock,vendor:(k,x,y,f,d,act='idle')=>{const key=['fruit_uncle','fish_auntie','banchan_auntie','parcel_uncle','banchan_auntie'][k],frames=seq[key]?.[act]||seq[key]?.idle||[0];worldArcadeSprite(g,key,frames[Math.min(frames.length-1,Math.floor(f)%frames.length)],x,y,k===3?168:153,d);}},p);
  g.restore()
 }
 function dynamicProps(p){}
@@ -399,9 +402,9 @@ function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.l
 function footAnchor(frame){if(!frame)return .94;if(feet.has(frame))return feet.get(frame);let anchor=.94;try{const ctx=frame.getContext('2d'),data=ctx.getImageData(0,0,48,48).data;for(let y=47;y>=0;y--){let count=0;for(let x=4;x<44;x++)if(data[(y*48+x)*4+3]>110)count++;if(count>=3){anchor=(y+1)/48;break}}}catch(e){}feet.set(frame,anchor);return anchor}
 
 function bagFrames(bases){const mounts=[[20,21],[19,21],[19,20],[18,21],[19,29],[17,24],[21,21],[21,35],[19,32]];return bases.map((im,i)=>{const c=document.createElement('canvas');c.width=c.height=48;const a=c.getContext('2d'),[x,y]=mounts[i]||mounts[0];a.imageSmoothingEnabled=false;R(a,x-4,y+1,6,10,'#302c3b');R(a,x-3,y+2,5,8,'#52596e');R(a,x-2,y+2,3,3,'#777d8d');a.drawImage(im,0,0);return c})}
-function player(p){const t=clamp(p.phase||0,0,.999),frames=art.jihoon;if(!frames?.length)return;let index=3,rot=0;if(p.act==='run')index=Math.floor((p.stride??runDistance)/15)%5;else if(['jump','airkick','wallRun','shoeJump','kipUp','somersault','bathDive'].includes(p.act)){index=5+Math.min(2,Math.floor(t*3));if(p.act==='somersault')rot=Math.PI*2*t;}else if(p.act==='slide')index=11;else if(p.act==='hit')index=10;else if(p.act==='heroLand')index=8;const im=frames[index];sprite(frames,index,p.x,p.y,160,p.dir||1,1,(im.height-5)/im.height,rot)}
+function player(p){const t=clamp(p.phase||0,0,.999),frames=art.jihoon;if(!frames?.length)return;let index=3,rot=0;if(p.act==='run')index=Math.floor((p.stride??runDistance)/15)%5;else if(['jump','airkick','wallRun','shoeJump','kipUp','somersault','bathDive'].includes(p.act)){index=5+Math.min(2,Math.floor(t*3));if(p.act==='somersault')rot=Math.PI*2*t;}else if(p.act==='rideBoard')index=5;else if(p.act==='slide')index=11;else if(p.act==='hit')index=10;else if(p.act==='heroLand')index=8;const im=frames[index];sprite(frames,index,p.x,p.y,160,p.dir||1,1,(im.height-5)/im.height,rot)}
 function actors(n){return n===9?[deliveryRider(2960,0,'idle')]:n===13?[deliveryRider(4380,0,'idle')]:[]}
-function deliveryRider(x,phase,act='ride'){return {type:'deliveryMoped',x,y:streetY(x)+8,dir:-1,act,phase,focus:true}}
+function deliveryRider(x,phase,act='ride'){return {type:'deliveryMoped',x,y:M.ground(x)+8,dir:-1,act,phase,focus:true}}
 function drawDeliveryRider(e){if(!art.delivery_rider?.length)return;const frames=art.delivery_rider,idx=e.act==='brake'?7+Math.min(2,Math.floor(clamp(e.phase||0,0,.999)*3)):e.act==='idle'?0:Math.floor((e.phase||0)*4)%4;const im=frames[idx];sprite(frames,idx,e.x,e.y,196,e.dir||-1,1,(im.height-5)/im.height)}
 function worker(e){if(e.type==='deliveryMoped'){drawDeliveryRider(e);return}if(e.x<camX-80||e.x>camX+VW+80||e.y<camY||e.y>camY+VH+120)return;const useMom=e.variant===1,frames=useMom?art.marketVendor:art.vendorMan,list=useMom?[15]:seq.vendorMan[e.act]||seq.vendorMan.talk,idx=list[Math.floor(clock*4)%list.length];sprite(frames,idx,e.x,e.y,114,e.dir,1,footAnchor(frames[idx]))}
 function jokeBubble(e){
@@ -422,25 +425,25 @@ function stepPose(n,t,wrong){
  const a=loc(n),b=loc(n+1),k=route[n].kind,d=b.x-a.x;
  const p={...a,dir:1,act:'run',phase:t,scene:n,sceneT:t,wrong,groundY:a.y,bag:true,enemies:actors(n)};
  const run=(x,y,q)=>{p.x=x;p.y=p.groundY=y;p.act='run';p.stride=Math.abs(x-a.x);p.phase=q;return p};
- const jump=(h,act='jump',lo=.12,hi=.85)=>{const x0=a.x+d*lo,x1=a.x+d*hi;if(t<lo)return run(mix(a.x,x0,t/lo),a.y,t/lo);if(t>hi)return run(mix(x1,b.x,(t-hi)/(1-hi)),b.y,t);const q=(t-lo)/(hi-lo);p.x=mix(x0,x1,q);p.groundY=mix(a.y,b.y,q);p.y=p.groundY-h*Math.sin(Math.PI*q);p.act=act;p.phase=q;return p};
+ const jump=(h,act='jump',lo=.12,hi=.85)=>{const x0=a.x+d*lo,x1=a.x+d*hi;if(t<lo){const x=mix(a.x,x0,t/lo);return run(x,k==='moped2'?-122:M.ground(x),t/lo)}if(t>hi){const x=mix(x1,b.x,(t-hi)/(1-hi));return run(x,M.ground(x),t)}const q=(t-lo)/(hi-lo);p.x=mix(x0,x1,q);p.groundY=k==='moped2'?mix(-122,M.ground(x1),q):M.ground(p.x);p.y=p.groundY-h*Math.sin(Math.PI*q);p.act=act;p.phase=q;return p};
  const path=(keys)=>{let j=1;while(j<keys.length-1&&t>keys[j][0])j++;const [lo,x,y,act]=keys[j-1],[hi,X,Y,next]=keys[j],q=clamp((t-lo)/(hi-lo));p.x=mix(x,X,q);p.y=mix(y,Y,q);p.groundY=p.y;p.act=next;p.phase=q;p.stride=p.x-a.x;return p};
  if(wrong){p.act='hit';if(k==='moped'||k==='moped2')p.enemies=[deliveryRider(mix(b.x+160,a.x+125,smooth(clamp(t))),t,'brake')];return p}
  switch(k){
  case 'vault':return jump(87,'jump');
  case 'climb':return path([[0,a.x,0,'run'],[.22,500,-40,'jump'],[.43,576,-75,'jump'],[.62,610,-75,'run'],[.84,675,0,'somersault'],[1,b.x,0,'run']]);
  case 'fruit':return jump(87,'somersault',.14,.86);
- case 'kickboard':return path([[0,a.x,0,'run'],[.25,1110,-16,'jump'],[.63,1190,-16,'slide'],[.86,1255,0,'jump'],[1,b.x,0,'run']]);
+ case 'kickboard':return path([[0,a.x,0,'run'],[.25,1110,-9,'jump'],[.63,1190,-9,'rideBoard'],[.86,1255,0,'jump'],[1,b.x,0,'run']]);
  case 'cooler':return jump(105,'somersault');
  case 'fish':return jump(78,'jump');
  case 'puddle':return jump(95,'somersault',.10,.92);
  case 'tray':if(t<.15||t>.85)return run(mix(a.x,b.x,t),0,t);p.x=mix(a.x,b.x,t);p.act='slide';p.phase=(t-.15)/.70;return p;
  case 'tubs':return path([[0,a.x,0,'run'],[.28,2620,-26,'jump'],[.5,2668,-38,'jump'],[.7,2720,-50,'jump'],[.88,2770,0,'jump'],[1,b.x,0,'run']]);
- case 'moped':p.enemies=[deliveryRider(mix(2960,2640,t),t*4,'ride')];return jump(145,'somersault',.08,.9);
+ case 'moped':p.enemies=[deliveryRider(mix(2960,2640,t),t*4,'ride')];return jump(164,'somersault',.08,.9);
  case 'rack':if(t<.16||t>.85)return run(mix(a.x,b.x,t),0,t);p.x=mix(a.x,b.x,t);p.act='slide';p.phase=(t-.16)/.69;return p;
  case 'roofUp':return path([[0,a.x,0,'run'],[.22,3480,-32,'jump'],[.43,3535,-64,'jump'],[.64,3590,-94,'jump'],[.84,3650,-122,'jump'],[1,b.x,-122,'run']]);
  case 'roofRun':return run(mix(a.x,b.x,t),-122,t);
- case 'moped2':p.enemies=[deliveryRider(mix(4380,3980,t),t*4,'ride')];return jump(108,'somersault',.1,.85);
- case 'exit':return jump(108,'somersault',.15,.76);
+ case 'moped2':p.enemies=[deliveryRider(mix(4380,3980,t),t*4,'ride')];return jump(158,'somersault',.1,.85);
+ case 'exit':return jump(108,'somersault',.15,.87);
  default:return run(mix(a.x,b.x,t),b.y,t)
  }
 }
@@ -564,7 +567,7 @@ if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('fu
 
 function splitArcade(im,a){return Array.from({length:a.frames},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=a.cell;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(i%a.columns)*a.cell,Math.floor(i/a.columns)*a.cell,a.cell,a.cell,0,0,a.cell,a.cell);return cv})}
 function loadAny(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Arcade image failed'));im.src=src})}
-const arcadeReady=Promise.all([loadAny(arcade.background),...Object.entries(arcade.sprites).map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);const r=a.row_counts;let off=0;seq[k]={};const names=k==='jihoon'?['run','jump','reaction']:k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}if(k==='jihoon')seq[k].idle=[3];})]).then(([bg])=>{arcadeBackground=bg;art.boy=art.jihoon;art.deliveryMoped=art.delivery_rider;seq.boy=seq.jihoon;seq.deliveryMoped=seq.delivery_rider;const pc=$('portrait').getContext('2d');pc.imageSmoothingEnabled=false;pc.drawImage(art.jihoon[3],0,0,$('portrait').width,$('portrait').height);ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'}).catch(e=>report(e.message));
+const arcadeReady=Promise.all([...Object.entries(arcade.sprites).map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);const r=a.row_counts;let off=0;seq[k]={};const names=k==='jihoon'?['run','jump','reaction']:k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}if(k==='jihoon')seq[k].idle=[3];})]).then(()=>{art.boy=art.jihoon;art.deliveryMoped=art.delivery_rider;seq.boy=seq.jihoon;seq.deliveryMoped=seq.delivery_rider;const pc=$('portrait').getContext('2d');pc.imageSmoothingEnabled=false;pc.drawImage(art.jihoon[3],0,0,$('portrait').width,$('portrait').height);ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'}).catch(e=>report(e.message));
 hud();requestAnimationFrame(loop);
 })();
 </script></body></html>
