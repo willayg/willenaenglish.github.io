@@ -16,39 +16,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: students
-      - name: Import exact generated MP3s
+      - name: Import expressive MP3s
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p students/exam-trap-adventure/danji/voices
           cd students/exam-trap-adventure/danji/voices
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/hqPL1CuyyMTvcgTIHnTW/R3eORMLB6NqGWW8iVI3I/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=ao3tiNg3RSDGckbfX7r19-g-9WE=' -o 'grandmaA.mp3.tmp'
-          test "$(wc -c < 'grandmaA.mp3.tmp')" -gt 500
-          python3 -c "from pathlib import Path; b=Path('grandmaA.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'grandmaA.mp3.tmp' 'grandmaA.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/QQdOEwf8emLI3c9Avz50/eAzLlosQhpQRS35nNkM5/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=l5HvSio7-YJf3jhxnOzoI7SXaZk=' -o 'grandmaB.mp3.tmp'
-          test "$(wc -c < 'grandmaB.mp3.tmp')" -gt 500
-          python3 -c "from pathlib import Path; b=Path('grandmaB.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'grandmaB.mp3.tmp' 'grandmaB.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/9Ad5kftZJjmtLVOpuoi8/srFv3hfCGp01XqANkuo4/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=QpHopBdaSWI6auS8wSpmHdo7uhg=' -o 'kid0.mp3.tmp'
-          test "$(wc -c < 'kid0.mp3.tmp')" -gt 500
-          python3 -c "from pathlib import Path; b=Path('kid0.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'kid0.mp3.tmp' 'kid0.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/68ebkj0h48jniKWnzAKq/snXRyPC3YcTzadRTjFOS/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=kh8XW7Po_hWfW25ONL1JUch8MdY=' -o 'kid1.mp3.tmp'
-          test "$(wc -c < 'kid1.mp3.tmp')" -gt 500
-          python3 -c "from pathlib import Path; b=Path('kid1.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'kid1.mp3.tmp' 'kid1.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/2zdnfSbRDxL1xpCGqiBz/eQq8Xm28AYn6GX4UMz60/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=U33gVDc8TTJ3ZhSYQbkVJXj1eaM=' -o 'cyclist.mp3.tmp'
-          test "$(wc -c < 'cyclist.mp3.tmp')" -gt 500
-          python3 -c "from pathlib import Path; b=Path('cyclist.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'cyclist.mp3.tmp' 'cyclist.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/01co1puRsoeGyrTTUb5Q/jT0DxvE3S3z3hW7FIZC7/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=yEq5rAAUCVp3u2ImKiZE0PbrLes=' -o 'grandmaA-expressive.mp3.tmp'
+          python3 -c "from pathlib import Path; b=Path('grandmaA-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
+          mv 'grandmaA-expressive.mp3.tmp' 'grandmaA-expressive.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/j0VCD5b2aLCqaq7X5YHu/5uUHq9OWV3BsAB4B24xL/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=9LWNGRkmAkAlNfk3ovwZisfm9rw=' -o 'grandmaB-expressive.mp3.tmp'
+          python3 -c "from pathlib import Path; b=Path('grandmaB-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
+          mv 'grandmaB-expressive.mp3.tmp' 'grandmaB-expressive.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/bxygcxyfHMqWjImDgblu/3hAstViVgFI9qeFik1XC/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=CcIX-fojSAbCuvcIAPy1sqjeQ4c=' -o 'kid0-expressive.mp3.tmp'
+          python3 -c "from pathlib import Path; b=Path('kid0-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
+          mv 'kid0-expressive.mp3.tmp' 'kid0-expressive.mp3'
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/85z70oIRcca8idQLo4wV/bL2ZYmwxQC4EbzNGFOEF/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=ySnufQCcO1Xop9XV7bkdNube1w4=' -o 'kid1-expressive.mp3.tmp'
+          python3 -c "from pathlib import Path; b=Path('kid1-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
+          mv 'kid1-expressive.mp3.tmp' 'kid1-expressive.mp3'
       - name: Commit verified audio files
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add students/exam-trap-adventure/danji/voices/*.mp3
+          git add students/exam-trap-adventure/danji/voices/*-expressive.mp3
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Import five validated Danji NPC recordings'
+          git commit -m 'Import four expressive ElevenLabs Danji recordings'
           git pull --rebase origin students
           git push origin HEAD:students
