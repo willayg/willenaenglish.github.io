@@ -48,7 +48,7 @@ const voiceBuffers=new Map(),voiceLoads=new Map(),spoken=new Set();
 let voiceActive=null,priorityVoice=null,voiceRun=0;
 function loadVoice(key){
  if(!audio||!voiceKeys.includes(key)||voiceLoads.has(key))return;
- const task=fetch(new URL('./voices/'+key+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('MP3 '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{voiceBuffers.set(key,buf);if(priorityVoice===key)say(key)}).catch(()=>{});
+ const task=fetch(new URL('./voices/'+(key==='cleaner_warning'?'cleaner_warning_panicked':key)+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('MP3 '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{voiceBuffers.set(key,buf);if(priorityVoice===key)say(key)}).catch(()=>{});
  voiceLoads.set(key,task);
 }
 function unlockAndLoad(){unlockAudio();if(audio)for(const key of voiceKeys)loadVoice(key)}
