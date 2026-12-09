@@ -2,10 +2,10 @@
 window.createSubwayLab=async function(){
 const cv=document.createElement('canvas'),g=cv.getContext('2d'),WIDTH=5760;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),rand=n=>{const v=Math.sin(n*127.1+13.7)*43758.5453;return v-Math.floor(v)};
-const stops=[[100,0],[480,180],[120,370],[500,560],[910,560],[1350,560],[1850,560],[2210,790],[2480,790],[2880,790],[3600,790],[4250,790],[4680,560],[5070,560],[5460,280],[5100,0]];
+const stops=[[100,0],[480,180],[120,370],[500,560],[910,560],[1350,560],[1850,560],[2210,790],[2480,790],[3020,790],[3600,790],[4250,790],[4680,560],[5070,560],[5460,280],[5100,0]];
 const titles=['Surf down the entrance rail','Handstand down the second rail','Flip off the third escalator','Tap in with your phone','Buy a drink at CU','Drink and head for the platform','Descend to the platform','Wait for the train — it arrives','Board through the open doors','Ride the subway to the next station','Get off at the destination','Go upstairs to the concourse','Tap out with your phone','Handstand along the ascending rail','Flip off the final escalator'];
 const kinds=['stairs','down2','down3','tapIn','cu','drink','platformDown','arrival','board','travel','alight','platformUp','tapOut','up1','up2'];
-const times=[2100,2300,2300,2200,2300,1900,2400,3600,2200,7200,2400,2200,2200,2400,2400];
+const times=[2100,2300,2300,2200,2300,1900,2400,3600,3000,7200,2400,2200,2200,2400,2400];
 const checkpoints=stops.map(([x,y],i)=>({x,y,f:y>=750?4:y>=500?3:y>=350?2:y>=150?1:0,title:titles[i]||'Finish — back in daylight'}));
 const routes=kinds.map((kind,i)=>({kind,title:titles[i],x:stops[i+1][0],f:checkpoints[i+1].f,grammar:'Present progressive'}));
 const art={},seq={};
@@ -70,7 +70,15 @@ function pose(n,t,wrong){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smoo
  case 'drink':p.act=t<.52?'eat':'run';p.drink=t<.66;break;
  case 'platformDown':case 'platformUp':p.act=t<.15||t>.85?'run':'idle';break;
  case 'arrival':p.x=t<.22?mix(a,b,smooth(t/.22)):b;p.y=y;p.act=t<.22?'run':'idle';break;
- case 'board':p.act='run';p.x=mix(a,b,smooth(t));break;
+ case 'board':{
+  // The first doorway occupies x=2478..2569; walk to its centre, then step into depth.
+  const door=2523;
+  if(t<.33){p.x=mix(a,door,smooth(t/.33));p.act='run'}
+  else if(t<.53){p.x=door;p.y=y-7*smooth((t-.33)/.20);p.act='run';p.depth=1-.18*smooth((t-.33)/.20)}
+  else if(t<.62){p.x=door;p.y=y-7;p.act='idle';p.depth=.82}
+  else{p.x=mix(b+46,b,smooth(clamp((t-.72)/.28)));p.y=z;p.act=t>.9?'idle':'run';p.dir=-1}
+  break}
+
  case 'travel':p.act='idle';break;
  case 'alight':p.act='run';break;
  }return p}
@@ -78,7 +86,7 @@ const feet=new WeakMap();
 function foot(im){if(feet.has(im))return feet.get(im);let a=im.getContext('2d').getImageData(0,0,im.width,im.height).data,b=.94;for(let y=im.height-1;y>=0;y--){let n=0;for(let x=0;x<im.width;x++)if(a[(y*im.width+x)*4+3]>110)n++;if(n>=4){b=(y+1)/im.height;break}}feet.set(im,b);return b}
 const palmAnchors=new WeakMap();
 function palmAnchor(im){if(palmAnchors.has(im))return palmAnchors.get(im);const w=im.width,h=im.height,d=im.getContext('2d').getImageData(0,0,w,h).data;let bottom=-1,left=w,right=-1;for(let y=h-1;y>=0;y--){let xs=[];for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128)xs.push(x);if(xs.length>=2){bottom=y+1;break}}if(bottom<0)return {x:.5,y:.94};for(let y=Math.max(0,bottom-4);y<bottom;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){left=Math.min(left,x);right=Math.max(right,x)}const a={x:right>=left?(left+right+1)/(2*w):.5,y:bottom/h};palmAnchors.set(im,a);return a}
-function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale(p.dir||1,1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if(p.drink&&character==='boy'){rect(c,17,-47,10,15,'#dbcf8c','#716b57');R(c,19,-50,6,4,'#f3e4ba');R(c,19,-43,6,4,'#be86b4')}c.restore()}
+function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&!p.depth&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale((p.dir||1)*(p.depth||1),p.depth||1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if(p.drink&&character==='boy'){rect(c,17,-47,10,15,'#dbcf8c','#716b57');R(c,19,-50,6,4,'#f3e4ba');R(c,19,-43,6,4,'#be86b4')}c.restore()}
 function zig(c,a,y,b,z){if(b>a)stairs(c,a,y,b-a,z-y,true);else{c.save();c.translate(a,0);c.scale(-1,1);stairs(c,0,y,a-b,z-y,true);c.restore()}}
 function shaft(c,x,y,w,h){tile(c,x,y,w,h,'#aeb8b3',38,23);R(c,x,y,w,7,'#59636e');R(c,x,y+7,w,3,'#dce0c8');for(let yy=y+55;yy<y+h;yy+=180){R(c,x+12,yy,w-24,5,'#f5e6b7');R(c,x+8,yy-5,w-16,4,'#747e83')}for(let xx=x+14;xx<x+w;xx+=150){R(c,xx,y,8,h,'#74838a');R(c,xx+2,y,2,h,'#c1c9bd')}}
 function platform(c,x,y,w,label){station(c,x,y,w,label);for(let X=x;X<x+w;X+=15){R(c,X,y-6,12,5,'#d6b65c');R(c,X+3,y-5,2,2,'#a88c53')}R(c,x,y+51,w,11,'#555b65');R(c,x,y+66,w,5,'#aaa79c');R(c,x,y+81,w,4,'#7a7f88');for(let X=x+7;X<x+w;X+=45)R(c,X,y+60,14,27,'#4c4b54')}
@@ -92,7 +100,7 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  if(vis(500,1350)){station(c,500,560,1350,'B3  ·  개찰구 / 대합실');for(let i=0;i<2;i++)kiosk(c,520+i*57,560);reader(c,735,560,p.n===3&&p.gateOpen||p.n>=4);reader(c,803,560,0);cu(c,1000,560);advert(c,1410,385,107,104,'아침 한 잔');advert(c,1625,385,120,104,'학교 가는 길');sign(c,1650,355,165,'승강장  ↓','#4d777c')}
  if(vis(1850,360)){shaft(c,1850,561,360,229);zig(c,1850,560,2210,790);sign(c,1880,445,145,'B4 승강장','#4d777c')}
  if(vis(2210,670)){platform(c,2210,790,670,'2호선  ·  학교 방면');advert(c,2240,615,126,96,'안전하게 타세요');sign(c,2510,598,228,'열차 도착 안내','#426d79',p.n===7&&p.t>.42&&!p.wrong?'TRAIN ARRIVING':'열차를 기다려 주세요');c.save();c.beginPath();c.rect(2210,548,670,242);c.clip();let arrived=p.n===8||p.n===7&&p.t>.18&&!p.wrong;if(arrived){let tx=p.n===8?2359:mix(3200,2359,smooth(clamp((p.t-.18)/.67)));trainBody(c,tx,790,780,t,p.n===8||p.t>.88?1:0)}c.restore()}
- if(vis(2880,1070)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){actor(c,'businessman',3150,790,t,1,'sleep');actor(c,'grandma',3400,790,t,1,'hold');actor(c,'commuter',3720,790,t,-1,'phone')}}
+ if(vis(2880,1070)&&!(p.n===8&&p.t<.62)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){actor(c,'businessman',3150,790,t,1,'sleep');actor(c,'grandma',3400,790,t,1,'hold');actor(c,'commuter',3720,790,t,-1,'phone')}}
  if(vis(3950,300)){platform(c,3950,790,300,'학교앞 · 도착');sign(c,3980,602,218,'내리는 문  →','#527a72')}
  if(vis(4250,430)){shaft(c,4250,560,430,230);zig(c,4250,790,4680,560)}
  if(vis(4680,390)){station(c,4680,560,390,'나가는 곳 · EXIT');reader(c,4895,560,p.n===12&&p.gateOpen||p.n>=13);sign(c,4700,381,160,'교통카드 태그','#466e78')}
@@ -112,8 +120,20 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
 }
 return {
  ready:true,
- metadata(){return {artRevision:'Subway Mayhem · drink sprite cleanup V6',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
+ metadata(){return {artRevision:'Subway Mayhem · doorway transition V7',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
  getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t){let p=pose(n,t,false);return{x:p.x,y:p.y}},
- render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);scene(g,p,o.clock||0,o.actor,o.x,o.x+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl');return cv}
+ render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
+ // Board through the door in the exterior shot, then cut to the interior under full black.
+ if(n===8&&o.animate&&!o.wrong){
+  const t=o.phase,inside=t>=.62;
+  const bx=(inside?3020:2523)-o.width/o.scale*.5,by=790-o.height/o.scale*.76;
+  g.setTransform(o.scale,0,0,o.scale,-bx*o.scale,-by*o.scale);
+  if(!inside){scene(g,p,o.clock||0,o.actor,bx,bx+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl')}
+  else{scene(g,{...p,n:9},o.clock||0,o.actor,bx,bx+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl')}
+  const fade=t<.43?0:t<.58?smooth((t-.43)/.15):t<.69?1:t<.88?1-smooth((t-.69)/.19):0;
+  if(fade>0){g.setTransform(1,0,0,1,0,0);g.globalAlpha=fade;R(g,0,0,o.width,o.height,'#000');g.globalAlpha=1}
+  return cv
+ }
+ scene(g,p,o.clock||0,o.actor,o.x,o.x+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl');return cv}
 };
 };
