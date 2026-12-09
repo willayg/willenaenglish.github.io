@@ -53,6 +53,55 @@ function suit(c,x,y){wheel(c,x+4,y-4,5);wheel(c,x+34,y-4,5);rect(c,x,y-55,38,50,
 const npcs=await window.EXAM_SUBWAY_NPCS.build();Object.assign(art,npcs.art);Object.assign(seq,npcs.seq);
 const npcScale={businessman:.90,grandma:.80,commuter:.875};
 function actor(c,key,x,y,t,dir=1,action='idle',size=112){let frames=art[key],ids=seq[key]?.[action]||seq[key]?.idle||[0];if(!frames?.length)return;const im=frames[ids[Math.floor(t*6)%ids.length]];size*=npcScale[key]??1;c.save();c.translate(Math.round(x),Math.round(y));c.scale(dir,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot(im),size,size);c.restore()}
+// Ambient NPC choreography uses the illustrated atlas frames, never substitutes player art.
+const npcRoutines={
+ attendant:{period:15,range:48,walk:'walk',beats:[[0,2,'idle'],[2,5,'walk'],[5,7,'check'],[7,9,'point','Please tap your phone.'],[9,12,'walk'],[12,15,'idle']],lines:['Please tap your phone.','Have a nice day!','This way, please.']},
+ businessman:{period:17,range:0,beats:[[0,4,'idle'],[4,7,'coffee'],[7,11,'sleep'],[11,13,'reaction','Oh! My stop!'],[13,17,'idle']],lines:['I need more coffee.','Oh! My stop!','What a morning.']},
+ grandma:{period:19,range:52,walk:'walk',beats:[[0,3,'hold'],[3,6,'walk'],[6,9,'idle'],[9,11,'scold','Good morning!'],[11,14,'walk'],[14,19,'hold']],lines:['Good morning!','Take your time, dear.','Have a good day!']},
+ cleaner:{period:20,range:55,walk:'drive',beats:[[0,3,'idle'],[3,8,'drive'],[8,10,'brake','Mind the wet floor!'],[10,15,'drive'],[15,20,'idle']],lines:['Mind the wet floor!','All clean!','Coming through.']},
+ clerk:{period:16,range:20,walk:'walk',beats:[[0,3,'idle'],[3,5,'walk'],[5,8,'scan'],[8,10,'handOver','Enjoy your drink!'],[10,12,'walk'],[12,16,'idle']],lines:['Enjoy your drink!','Good morning!','Thank you!']},
+ commuter:{period:13,range:58,walk:'run',beats:[[0,3,'phone'],[3,5,'run'],[5,7,'idle'],[7,9,'surprise','Am I late?'],[9,11,'run'],[11,13,'phone']],lines:['Am I late?','Where is my phone?','I need to hurry!']}
+};
+function npcBubble(c,x,y,message,alpha=1){
+ c.save();c.globalAlpha=alpha;c.font='bold 11px system-ui,sans-serif';
+ const w=Math.ceil(c.measureText(message).width)+16,h=24;
+ R(c,x-w/2-1,y-h-1,w+2,h+2,'#4f4752');R(c,x-w/2,y-h,w,h,'#fff0d5');
+ P(c,[[x-5,y],[x+5,y],[x+1,y+6]],'#fff0d5');
+ c.textAlign='center';c.fillStyle='#3e3944';c.fillText(message,x,y-8);c.restore()
+}
+function ambientNPC(c,key,home,y,clock,dir,seed,p,options={}){
+ const r=npcRoutines[key];if(!r)return;
+ const time=clock+seed*2.719,cycle=Math.floor(time/r.period),local=((time%r.period)+r.period)%r.period;
+ const beats=r.beats,travel=options.stationary?0:r.range;
+ let offset=0,direction=dir,act='idle',say='',elapsed=0,span=1;
+ // Walk outward, perform the role action, then return to the same home point.
+ let moving=0;
+ for(const beat of beats){
+  const [start,end,action,line]=beat,walk=action===r.walk;
+  if(local>=end){if(walk){offset+=(moving%2===0?1:-1)*travel;moving++}continue}
+  if(local<start)break;
+  act=action;elapsed=local-start;span=end-start;say=line||'';
+  if(walk){const heading=moving%2===0?1:-1;offset+=heading*travel*smooth(clamp(elapsed/span));direction=dir*heading}
+  break;
+ }
+ let x=home+dir*offset;
+ // Do not wander into the card reader, counter, or boarding doorway during interactions.
+ if(options.stationary)x=home;
+ if(options.interaction){x=home;direction=dir;act=options.interaction;say=options.line||'';elapsed=clamp(options.phase||0)*2;span=2}
+ if(options.onTrain&&key==='commuter'&&act==='run'){act='phone';x=home;direction=dir}
+ if(options.onTrain&&key==='grandma'&&act==='walk'){act='hold';x=home;direction=dir}
+ const size=options.size||112;
+ if(options.stationary&&act===r.walk)act=key==='grandma'?'hold':'idle';
+ actor(c,key,x,y,act===r.walk?clock:elapsed*.75,direction,act,size);
+ // One nearby speaking character at a time, with deterministic staggered speech windows.
+ const px=options.playerX??p?.x;
+ const nearby=Number.isFinite(px)&&Math.abs(x-px)<(options.onTrain?205:150);
+ if(say&&nearby&&elapsed>.2&&elapsed<span-.12&&(!p?.wrong)){
+  const phrase=options.interaction?say:r.lines[((cycle+seed)%r.lines.length+r.lines.length)%r.lines.length];
+  const fade=Math.min(1,elapsed/.3,(span-elapsed)/.3);
+  npcBubble(c,x,y-size*(npcScale[key]??1)-13,phrase,fade)
+ }
+}
 function surface(p){const [a,y]=stops[p.n],[b,z]=stops[Math.min(15,p.n+1)];return a===b?y:mix(y,z,clamp((p.x-a)/(b-a)))}
 function pose(n,t,wrong){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smooth(t),x=mix(a,b,u),base=mix(y,z,u),p={x,y:base,act:'run',phase:t,rot:0,n,t,wrong,dir:b>=a?1:-1};
  if(wrong){p.x=a;p.y=y;p.act='idle';p.denied=true;return p}
@@ -100,12 +149,21 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  if(vis(500,1350)){station(c,500,560,1350,'B3  ·  개찰구 / 대합실');for(let i=0;i<2;i++)kiosk(c,520+i*57,560);reader(c,735,560,p.n===3&&p.gateOpen||p.n>=4);reader(c,803,560,0);cu(c,1000,560);advert(c,1410,385,107,104,'아침 한 잔');advert(c,1625,385,120,104,'학교 가는 길');sign(c,1650,355,165,'승강장  ↓','#4d777c')}
  if(vis(1850,360)){shaft(c,1850,561,360,229);zig(c,1850,560,2210,790);sign(c,1880,445,145,'B4 승강장','#4d777c')}
  if(vis(2210,670)){platform(c,2210,790,670,'2호선  ·  학교 방면');advert(c,2240,615,126,96,'안전하게 타세요');sign(c,2510,598,228,'열차 도착 안내','#426d79',p.n===7&&p.t>.42&&!p.wrong?'TRAIN ARRIVING':'열차를 기다려 주세요');c.save();c.beginPath();c.rect(2210,548,670,242);c.clip();let arrived=p.n===8||p.n===7&&p.t>.18&&!p.wrong;if(arrived){let tx=p.n===8?2359:mix(3200,2359,smooth(clamp((p.t-.18)/.67)));trainBody(c,tx,790,780,t,p.n===8||p.t>.88?1:0)}c.restore()}
- if(vis(2880,1070)&&!(p.n===8&&p.t<.62)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){actor(c,'businessman',3150,790,t,1,'sleep');actor(c,'grandma',3400,790,t,1,'hold');actor(c,'commuter',3720,790,t,-1,'phone')}}
+ if(vis(2880,1070)&&!(p.n===8&&p.t<.62)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){ambientNPC(c,'businessman',3150,790,t,1,7,p,{stationary:true,onTrain:true});ambientNPC(c,'grandma',3400,790,t,1,9,p,{stationary:true,onTrain:true});ambientNPC(c,'commuter',3720,790,t,-1,12,p,{stationary:true,onTrain:true})}}
  if(vis(3950,300)){platform(c,3950,790,300,'학교앞 · 도착');sign(c,3980,602,218,'내리는 문  →','#527a72')}
  if(vis(4250,430)){shaft(c,4250,560,430,230);zig(c,4250,790,4680,560)}
  if(vis(4680,390)){station(c,4680,560,390,'나가는 곳 · EXIT');reader(c,4895,560,p.n===12&&p.gateOpen||p.n>=13);sign(c,4700,381,160,'교통카드 태그','#466e78')}
  if(vis(5070,690)){shaft(c,5000,0,560,560);zig(c,5070,560,5460,280);zig(c,5460,280,5100,0);for(let j=0;j<4;j++)tower(c,5070+j*170,0,128,170+rand(j+8)*120,j+20);tile(c,5100,0,660,53,'#b6aa99');tree(c,5570,0,115);sign(c,5270,-130,174,'학교  →','#42766b','SCHOOL');sign(c,5320,125,160,'출구  ↑','#4e7675')}
- if(actors){const people=[['attendant',685,560,'check'],['clerk',1225,560,p.n===4&&p.t>.55?'handOver':'scan'],['businessman',1470,560,'coffee'],['commuter',1750,560,'phone'],['attendant',4800,560,'point'],['grandma',4200,790,'walk']];for(const [k,x,y,act] of people)if(vis(x-50,100))actor(c,k,x,y,t,k==='clerk'?-1:1,act,112);if(vis(1540,200)){actor(c,'cleaner',1590,560,t,1,'drive',124)}}
+ if(actors){
+ const people=[['attendant',660,560,1,1],['clerk',1225,560,-1,4],['businessman',1470,560,1,6],['commuter',1750,560,-1,8],['attendant',4800,560,1,10],['grandma',4110,790,1,11]];
+ for(const [k,x,y,dir,seed] of people)if(vis(x-80,160)){
+  let opt={};
+  if(k==='attendant'&&((seed===1&&p.n===3)||(seed===10&&p.n===12))&&p.phone)opt={interaction:p.gateOpen?'point':'check',line:p.gateOpen?'Thank you!':'Tap here, please.',phase:p.phase};
+  if(k==='clerk'&&p.n===4&&p.buying)opt={interaction:p.t>.55?'handOver':'scan',line:p.t>.55?'Enjoy your drink!':'That will be 1,500 won.',phase:p.phase};
+  ambientNPC(c,k,x,y,t,dir,seed,p,opt)
+ }
+ if(vis(1490,250))ambientNPC(c,'cleaner',1590,560,t,1,5,p,{size:124})
+}
  // Contact indicators stay at the actual card readers rather than jumping the gate.
  if(p.phone&&p.gateOpen){let x=p.n===3?740:4900;T(c,'삑!  ✓',x-8,p.y-104,'#d6efb3',14)}
  if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);
@@ -115,12 +173,12 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
  g.setTransform(sc,0,0,sc,(w-800*sc)/2,(h-450*sc)/2);R(g,0,0,800,450,'#242a38');
  const speed=Math.sin(Math.PI*t)*.9+.1,shift=t*4200;
  if(t<.50){grad(g,0,0,800,450,'#343b48','#232631');for(let i=-2;i<14;i++){let x=((i*105-shift)%1260+1260)%1260-140;R(g,x,35,12,335,'#565d68');R(g,x+12,45,3,310,'#737a79');R(g,x+22,82,60,5,'#f1d7a0');L(g,x,335,x+90,335,'#8c8b86',3)}for(let i=0;i<11;i++){let y=367+i*8;L(g,0,y,800,y,'#606674',i%3===0?3:1)}g.save();g.translate(30+Math.sin(t*9)*2,3*Math.sin(t*82)*speed);trainBody(g,0,340,900,clock,0);g.restore();for(let i=0;i<12;i++){let x=((i*97-shift*1.3)%900+900)%900;R(g,x,70+i%5*52,48+speed*92,1,'#e7d6ad56')}T(g,'2호선  ·  이동 중',28,34,'#f5e2c0',17)}
- else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,t>.86?'학교앞 · 도착':'다음 역 · 학교앞','#4b6671');if(o.actor){actor(g,'businessman',185,345,clock,1,'sleep');actor(g,'grandma',560,345,clock,1,'hold');player(g,{x:390,y:345,n:9,t,phase:t,act:'idle',dir:1},o.character||'girl')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
+ else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,t>.86?'학교앞 · 도착':'다음 역 · 학교앞','#4b6671');if(o.actor){ambientNPC(g,'businessman',185,345,clock,1,7,p,{stationary:true,onTrain:true,playerX:390});ambientNPC(g,'grandma',560,345,clock,1,9,p,{stationary:true,onTrain:true,playerX:390});player(g,{x:390,y:345,n:9,t,phase:t,act:'idle',dir:1},o.character||'girl')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
  const fade=t<.035?1-t/.035:t>.96?(t-.96)/.04:0;if(fade>0){g.globalAlpha=clamp(fade);R(g,0,0,800,450,'#202432');g.globalAlpha=1}return cv
 }
 return {
  ready:true,
- metadata(){return {artRevision:'Subway Mayhem · doorway transition V7',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
+ metadata(){return {artRevision:'Subway Mayhem · ambient NPC routines V8',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
  getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t){let p=pose(n,t,false);return{x:p.x,y:p.y}},
  render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
  // Board through the door in the exterior shot, then cut to the interior under full black.
