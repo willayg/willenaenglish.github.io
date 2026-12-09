@@ -457,7 +457,53 @@ function stepPose(n,f,wrong=false){
  p.x=mix(a.x,b.x,f);return p
 }
 // The cinematic has its own screen-space camera, not the school-level camera.
+// Dedicated 96px hanging poses: actual refreshed heads/uniforms, articulated limbs.
+// The gripping fist is at (48,10) in every frame, so the skid contact cannot drift.
+const hangFrames={girl:[],boy:[]};
+function buildHangPose(source,girl,phase){
+ const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+ const ink=girl?'#302331':'#242331',dark=girl?'#483044':'#263448',mid=girl?'#65485e':'#40546e',light=girl?'#866477':'#647b97',skin='#d59677',skinLight='#efbc96',skinDark='#9a6056';
+ const bend=[0,2,4,2][phase%4],shift=[0,-1,0,1][phase%4];
+ const poly=(a,col)=>{ctx.fillStyle=col;ctx.beginPath();a.forEach(([x,y],i)=>i?ctx.lineTo(Math.round(x),Math.round(y)):ctx.moveTo(Math.round(x),Math.round(y)));ctx.closePath();ctx.fill()};
+ const limb=(ax,ay,bx,by,w,col,hi)=>{const len=Math.hypot(bx-ax,by-ay)||1,dx=-(by-ay)/len,dy=(bx-ax)/len;const p=(x,y,k)=>[x+dx*k,y+dy*k];poly([p(ax,ay,w/2),p(bx,by,w/2),p(bx,by,-w/2),p(ax,ay,-w/2)],ink);poly([p(ax,ay,w/2-1),p(bx,by,w/2-1),p(bx,by,-w/2+1),p(ax,ay,-w/2+1)],col);if(hi)poly([p(ax,ay,-w/2+1),p(bx,by,-w/2+1),p(bx,by,-w/2+3),p(ax,ay,-w/2+3)],hi)};
+ const shoe=(x,y,back)=>{poly([[x-4,y-5],[x+2,y-6],[x+6,y-1],[x+9,y],[x+9,y+3],[x-4,y+3]],ink);poly([[x-3,y-4],[x+2,y-4],[x+6,y],[x+8,y+1],[x+8,y+2],[x-3,y+2]],girl?(back?'#73515d':'#9d6370'):(back?'#414250':'#55515a'));ctx.fillStyle=girl?'#e3bcae':'#d5c0b3';ctx.fillRect(x-3,y+1,11,2)};
+ // Far leg and near leg bend independently in the wind.
+ if(girl){
+  limb(38,63,44+bend,73,9,skinDark,skin);limb(44+bend,73,39+bend,82,7,'#664d61','#8a6578');shoe(39+bend,83,true);
+  limb(44,63,52+bend,74,10,skin,skinLight);limb(52+bend,74,48+bend,85,8,'#604659','#987083');shoe(48+bend,86,false);
+  poly([[32,53],[47,53],[52,65],[46,69],[32,65],[29,62]],ink);poly([[33,54],[46,55],[50,64],[45,67],[32,64]],dark);poly([[34,55],[37,56],[35,65],[32,64]],mid);poly([[42,56],[44,56],[46,66],[43,66]],mid);
+ }else{
+  limb(36,58,43+bend,73,12,'#333746','#545668');limb(43+bend,73,39+bend,83,10,'#333746','#56596c');shoe(39+bend,84,true);
+  limb(45,58,54+bend,72,13,'#484858','#696b7d');limb(54+bend,72,50+bend,86,10,'#484858','#76778a');shoe(50+bend,87,false);
+ }
+ // Free arm trails behind; narrow shoulder and elbow maintain natural proportions.
+ limb(32,40,25-shift,51,9,dark,mid);limb(25-shift,51,22-shift,59,7,mid,light);
+ poly([[19-shift,56],[24-shift,56],[26-shift,61],[23-shift,65],[19-shift,62]],skinDark);poly([[20-shift,57],[24-shift,58],[24-shift,61],[21-shift,63]],skinLight);
+ // Torso uses the refreshed standing artwork, clipped to the jacket silhouette.
+ poly([[34,34],[46,35],[50,45],[48,58],[34,60],[29,49]],ink);
+ ctx.save();ctx.beginPath();ctx.moveTo(34,35);ctx.lineTo(46,35);ctx.lineTo(49,45);ctx.lineTo(47,57);ctx.lineTo(34,59);ctx.lineTo(30,48);ctx.closePath();ctx.clip();
+ ctx.fillStyle=dark;ctx.fillRect(29,34,22,27);
+ if(girl)ctx.drawImage(source,35,41,24,25,28,34,25,27);else ctx.drawImage(source,36,37,24,29,29,34,24,28);
+ ctx.restore();
+ // Head from the real character atlas, with the ponytail/hair shape intact.
+ if(girl)ctx.drawImage(source,25,11,43,34,15,17,43,34);
+ else ctx.drawImage(source,32,12,34,29,21,18,34,29);
+ // Reaching arm is drawn in front of the jacket, with a bent elbow and a small gripping hand.
+ limb(46,39,52,27,10,dark,mid);limb(52,27,48,14,8,mid,light);
+ poly([[44,7],[50,6],[53,9],[52,15],[47,16],[44,13]],skinDark);
+ poly([[45,8],[50,7],[51,10],[50,14],[47,14],[45,12]],skin);
+ ctx.fillStyle=skinLight;ctx.fillRect(46,8,4,2);ctx.fillRect(46,10,2,3);
+ return c
+}
+async function loadHangRefresh(){
+ const yi=await load(window.EXAM_YERIN_PASS1.url,384,384);
+ const y=document.createElement('canvas');y.width=y.height=96;const yc=y.getContext('2d');yc.imageSmoothingEnabled=false;yc.drawImage(yi,0,96,96,96,0,0,96,96);
+ const j=art.boy[0];if(!j)return;
+ for(let i=0;i<4;i++){hangFrames.girl.push(buildHangPose(y,true,i));hangFrames.boy.push(buildHangPose(j,false,i))}
+}
 function hangingAt(x,y,size=100,wind=0){
+ const frames=hangFrames[selected],frame=frames?.[Math.floor(clock*5)%frames.length];
+ if(frame){const scale=size/96;g.save();g.translate(Math.round(x),Math.round(y));g.rotate(.23+wind);g.imageSmoothingEnabled=false;g.drawImage(frame,-48*scale,-10*scale,size,size);g.restore();return}
  if(!hangArt)return;const girl=selected==='girl',s=size/48;
  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(.23+wind);g.imageSmoothingEnabled=false;
  g.drawImage(hangArt,girl?0:48,0,48,48,-(girl?24:29)*s,-5*s,size,size);g.restore()
@@ -704,7 +750,7 @@ $('start').onclick=async()=>{
  finally{netBusy=false;enableStart()}
 };$('restart').onclick=reset;$('again').onclick=reset;
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
-Promise.all([load(window.YERIN_ATLAS,192,192),window.EXAM_JIHOON_REFRESH.load(),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48),load(enemyRunAtlas,288,48).catch(()=>null)]).then(async ([a,b,c,d,e])=>{art.girl=await window.EXAM_YERIN_PASS1.load(split(a));art.boy=b;art.enemy=split(c);art.heli=split(d);art.enemyRun=e?split(e):[];for(const k of ['girl','boy']){const portrait=$(k).querySelector('canvas');const ctx=portrait.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(art[k][seq[k].idle[0]],0,0,portrait.width,portrait.height)}ready=true;enableStart();hud()}).catch(e=>report(e.message));
+Promise.all([load(window.YERIN_ATLAS,192,192),window.EXAM_JIHOON_REFRESH.load(),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.enemy,192,48),load(window.EXAM_SHEETS&&window.EXAM_SHEETS.heli,192,48),load(enemyRunAtlas,288,48).catch(()=>null)]).then(async ([a,b,c,d,e])=>{art.girl=await window.EXAM_YERIN_PASS1.load(split(a));art.boy=b;art.enemy=split(c);art.heli=split(d);art.enemyRun=e?split(e):[];await loadHangRefresh().catch(e=>console.warn('Hanging sprite refresh',e));for(const k of ['girl','boy']){const portrait=$(k).querySelector('canvas');const ctx=portrait.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(art[k][seq[k].idle[0]],0,0,portrait.width,portrait.height)}ready=true;enableStart();hud()}).catch(e=>report(e.message));
 load(window.EXAM_HELI_HD,160,81).then(im=>{heliHD=rotorlessBody(im)}).catch(()=>{});
 load(window.EXAM_HANG_ATLAS,96,48).then(im=>{hangArt=im}).catch(e=>report(e.message));
 import('./rewards.js?v=1').then(async api=>{rewardApi=api;const access=await api.status();pilotAllowed=access.allowed===true;hasCompleted=access.completed===true;$('loading').textContent=pilotAllowed?'Ready to play':'Coming soon';refreshOffer();enableStart()}).catch(()=>{$('loading').textContent='Sign in to your student dashboard to play.';enableStart()});
