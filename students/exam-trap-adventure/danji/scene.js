@@ -22,6 +22,8 @@ window.EXAM_DANJI=(()=>{
  ['Where ___ you live?','do','does','are']
  ];
  const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>t*t*(3-2*t);
+ const SWING={pivotY:-190,radius:132,travel:110};
+ const swingY=x=>SWING.pivotY+Math.sqrt(Math.max(0,SWING.radius**2-(x-1250)**2));
  const at=n=>{const [x,y]=points[Math.max(0,Math.min(15,n))];return {x,y,f:0}};
  // Time segments: fixed action + linear/smoothed movement + optional arc.
  // Each segment starts at the previous segment's end, and the checkpoint state is persistent.
@@ -30,7 +32,7 @@ window.EXAM_DANJI=(()=>{
  [[0,420,0,'run'],[.18,475,0,'slide'],[.43,550,0,'backflip',94],[.80,665,0,'run'],[1,720,0]],
  [[0,720,0,'run'],[.20,785,0,'bow'],[.62,785,0,'run'],[1,1000,0]],
  [[0,1000,0,'run'],[.20,1065,0,'jump',75],[.90,1250,-58,'crouch'],[1,1250,-58]],
- [[0,1250,-58,'rideSwing'],[.32,1380,-109,'flyingFlip',116],[.87,1510,-128,'idle'],[1,1510,-128]],
+ [[0,1250,-58,'rideSwing'],[.32,1360,swingY(1360),'flyingFlip',116],[.87,1510,-128,'idle'],[1,1510,-128]],
  [[0,1510,-128,'jump',55],[.16,1565,-118,'monkeyHang'],[.90,1840,-118,'monkeyHang'],[1,1840,-118]],
  [[0,1840,-118,'monkeyHang'],[.19,1900,-118,'jump',38],[.43,1965,-158,'jump',31],[.68,2030,-185,'jump',28],[.90,2110,-205,'idle'],[1,2110,-205]],
  [[0,2110,-205,'run'],[.14,2160,-205,'slide'],[.33,2220,-190,'slide'],[.53,2290,-145,'slide'],[.73,2375,-75,'slide'],[.90,2455,0,'lowRoll'],[1,2490,0]],
@@ -48,7 +50,7 @@ window.EXAM_DANJI=(()=>{
  if(wrong){p.act='hit';p.x=a.x-7*Math.sin(Math.PI*t);p.y=a.y-6*Math.sin(Math.PI*t);return p}
  const path=paths[n];let j=0;while(j<path.length-2&&t>=path[j+1][0])j++;
  const [lo,x,y,act,h=0]=path[j],[hi,X,Y]=path[j+1],q=clamp((t-lo)/(hi-lo));
- const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);if(act==='rideSwing'){p.y=-249+Math.sqrt(Math.max(0,191*191-(p.x-1250)**2));p.groundY=p.y}p.act=act;p.phase=q;p.stride=p.x-a.x;
+ const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);if(act==='rideSwing'){p.y=swingY(p.x);p.groundY=p.y}p.act=act;p.phase=q;p.stride=p.x-a.x;
  if(n===2&&t>=.20&&t<.62)p.speech={x:p.x,y:p.y,speaker:'yerin',joke:['안녕하세요!']};
  if(n===12){p.depth= Math.sin(t*4*Math.PI)*12;p.scale=1+Math.sin(t*4*Math.PI)*.035}
  if(t===1){const b=at(n+1);p.x=b.x;p.y=b.y;p.groundY=b.y}
@@ -62,8 +64,10 @@ window.EXAM_DANJI=(()=>{
  add('grandmaA',850,-16,'talk',-1,n===2&&on&&t>.36?['그래, 학교 잘 다녀와!']:Math.floor(clock/3)%2===0?sayings[Math.floor(clock/6)%4]:null,n===2);
  add('grandmaB',950,-29,'talk',-1,Math.floor(clock/3)%2===1&&!(n===2&&on&&t>.36)?['아이고, 조심해라!']:null);
  // Riders stay in a separate paved lane. The first rider crosses during checkpoint 2.
- add('cyclist',n===1&&on?mix(685,440,t):600+Math.sin(clock*.8)*32,11,'ride',-1,null,n===1);
- add('elderCyclist',2710+Math.sin(clock*.35)*85,16,'ride',1,null,false);
+ // One-way journeys across the entire complex. Wrap only well outside the map, with a quiet gap.
+ const journey=(speed,offset,dir)=>{const distance=((clock*speed+offset)%6400+6400)%6400;return dir>0?-700+distance:5500-distance};
+ add('cyclist',journey(105,4760,-1),11,'ride',-1,null,false);
+ add('elderCyclist',journey(74,3400,1),16,'ride',1,null,false);
  // Six individually dressed children with distinct trajectories and lane changes.
  for(let i=0;i<6;i++){
  const base=3600+i*105,active=n>=11&&n<=13,local=active&&on?t:0;
@@ -160,11 +164,11 @@ window.EXAM_DANJI=(()=>{
  const beam=(x,y,X,Y,col='#759da4',w=8)=>{L(c,x,y,X,Y,'#555f6b',w+3);L(c,x,y,X,Y,col,w);L(c,x,y-2,X,Y-2,'#c4d5d1',2)};
  const platform=(x,y,w,col='#c5a478')=>{rect(x,y,w,12,col);R(c,x+3,y+1,w-6,2,'#edcfa1')};
  // A-frame swings. The active seat travels with Yerin until she releases.
- if(vis(1050,490)){for(const [a,b] of [[1055,1090],[1430,1465]]){beam(a,0,b,-255,'#9f9e75',7);beam(a+60,0,b,-255,'#9f9e75',7)}beam(1085,-255,1465,-255,'#c6a060',11);for(const x of [1090,1464]){R(c,x-7,-261,14,13,'#a7715b');R(c,x-5,-259,10,3,'#ead2a2')}
+ if(vis(1090,370)){for(const [a,b] of [[1095,1130],[1410,1445]]){beam(a,0,b,-196,'#9f9e75',7);beam(a+52,0,b,-196,'#9f9e75',7)}beam(1125,-196,1445,-196,'#c6a060',10);for(const x of [1130,1444]){R(c,x-7,-202,14,13,'#a7715b');R(c,x-5,-200,10,3,'#ead2a2')}
  const t=p.sceneT??0,n=p.scene;
- const swing=(pivot,x,y)=>{L(c,pivot-17,-249,x-21,y,'#68747d',3);L(c,pivot+17,-249,x+21,y,'#68747d',3);for(let u=.04;u<1;u+=.06){const yy=mix(-249,y,u);R(c,mix(pivot-17,x-21,u)-1,yy,3,2,'#c9cdca');R(c,mix(pivot+17,x+21,u)-1,yy,3,2,'#c9cdca')}rect(x-25,y,50,8,'#c39b63')};
- const active=n===3||n===4;let x=1250,y=-58;if(n===4&&!p.wrong&&p.sceneT!=null){if(t<.32){x=p.x;y=p.y}else{const a=(t-.32)/.68;x=1250+130*Math.cos(a*Math.PI*1.5)*Math.exp(-a*1.3);y=-249+Math.sqrt(Math.max(0,191*191-(x-1250)**2))}}
- swing(1250,x,y);const u=Math.sin(clock*1.9)*25;swing(1380,1380+u,-44-Math.abs(u)*.25);
+ const swing=(pivot,x,y)=>{const py=SWING.pivotY;L(c,pivot-17,py,x-21,y,'#68747d',3);L(c,pivot+17,py,x+21,y,'#68747d',3);for(let u=.04;u<1;u+=.08){const yy=mix(py,y,u);R(c,mix(pivot-17,x-21,u)-1,yy,3,2,'#c9cdca');R(c,mix(pivot+17,x+21,u)-1,yy,3,2,'#c9cdca')}rect(x-25,y,50,8,'#c39b63')};
+ const active=n===3||n===4;let x=1250,y=-58;if(n===4&&!p.wrong&&p.sceneT!=null){if(t<.32){x=p.x;y=p.y}else{const a=(t-.32)/.68;x=1250+SWING.travel*Math.cos(a*Math.PI*1.5)*Math.exp(-a*1.3);y=swingY(x)}}
+ swing(1250,x,y);const u=Math.sin(clock*1.9)*18;swing(1380,1380+u,SWING.pivotY+Math.sqrt(146**2-u**2));
  }
  // Monkey bars: 340px hand-over-hand section, linked to the high tower.
  if(vis(1490,690)){for(const x of [1490,1850]){post(x,0,222,'#7299a2');post(x+18,-14,222,'#8caeb2')}beam(1490,-222,1850,-222);beam(1508,-236,1868,-236);for(let x=1502;x<=1850;x+=24)beam(x,-222,x+18,-236,'#c0aa74',4);
