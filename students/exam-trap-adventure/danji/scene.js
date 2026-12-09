@@ -52,7 +52,7 @@ window.EXAM_DANJI=(()=>{
  const [lo,x,y,act,h=0]=path[j],[hi,X,Y]=path[j+1],q=clamp((t-lo)/(hi-lo));
  const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);if(act==='rideSwing'){p.y=swingY(p.x);p.groundY=p.y}p.act=act;p.phase=q;p.stride=p.x-a.x;
  if(n===2&&t>=.20&&t<.62)p.speech={x:p.x,y:p.y,speaker:'yerin',joke:['안녕하세요!']};
- if(n===12){p.depth= Math.sin(t*4*Math.PI)*12;p.scale=1+Math.sin(t*4*Math.PI)*.035}
+ if(n===12){p.y=p.groundY=9-9*Math.cos(t*4*Math.PI);p.depth=p.y;p.scale=1+p.y*.0015}
  if(t===1){const b=at(n+1);p.x=b.x;p.y=b.y;p.groundY=b.y}
  return p
  }
@@ -73,8 +73,8 @@ window.EXAM_DANJI=(()=>{
  for(let i=0;i<6;i++){
  const base=3600+i*105,active=n>=11&&n<=13,local=active&&on?t:0;
  let x=base+Math.sin(clock*.9+i*1.7)*20;
- let y=[-17,8,-12,13,-22,4][i];
- if(n===12&&on){x=base+Math.sin(local*Math.PI+i*.7)*65;y+=Math.sin(local*Math.PI*2+i*1.2)*20;const near=clamp(1-Math.abs(x-p.x)/100);y=mix(y,p.y+(i%2?48:-48),ease(near));}
+ let y=[3,14,5,15,2,11][i];
+ if(n===12&&on){x=base+Math.sin(local*Math.PI+i*.7)*65;y+=Math.sin(local*Math.PI*2+i*1.2)*20;const near=clamp(1-Math.abs(x-p.x)/100);y=mix(y,i%2?19:1,ease(near));}y=Math.max(1,Math.min(19,y));
  const lines=[['언니가 예뻐!'],['언니! 같이 놀아요!'],['와! 진짜 빠르다!'],['언니 멋있어!'],['나도 할래!'],['안녕!']];
  add('kid'+(i%3),x,y,i%2?'wave':'run',i%2?-1:1,active&&(i===0&&(n===11||n===12&&local<.25)||i>0&&Math.floor(clock/2)%6===i)?lines[i]:null,n===12&&i===2,y);
  }
@@ -187,8 +187,8 @@ window.EXAM_DANJI=(()=>{
  for(const [x,y] of [[2870,-24],[2970,-36],[3100,-48]]){post(x,0,-y,'#829fa1');platform(x-28,y,56,'#d0b181')}
  post(3140,0,48,'#77999a');post(3280,0,48,'#77999a');platform(3080,-48,242,'#b8a678');for(let x=3100;x<3310;x+=20)R(c,x,-47,2,8,'#dfc9a3')}
  // Kindergarten at the end of the central courtyard. Playful colors but architectural detail.
- if(vis(3430,900)){const x=3480;rect(x,-230,720,230,'#e2c6a9','#8c827f');R(c,x,-230,720,8,'#b58c7e');P(c,[[x-10,-230],[x+80,-273],[x+650,-273],[x+730,-230]],'#ab7775');for(let i=0;i<5;i++){const xx=x+35+i*134;rect(xx,-180,96,78,'#7397ac','#9b8276');R(c,xx+5,-175,38,68,'#b9cfce');R(c,xx+51,-175,40,68,'#8fadb9');R(c,xx-4,-100,104,5,'#bda89b')}rect(3720,-94,88,94,'#91a7a5');R(c,3764,-93,3,93,'#d7d1b9');rect(3690,-219,250,30,'#f0e1b8','#aa8f75');T(c,'햇살 어린이집',3720,-198,'#7e665d',20);
- for(let x=3450;x<4220;x+=70){if(x>=3700&&x<=3800)continue;R(c,x,-40,4,40,'#799296');R(c,x,-40,66,3,'#799296');for(let j=8;j<65;j+=13)R(c,x+j,-39,2,39,'#a2b3aa')}
+ if(vis(3430,900)){const x=3480;rect(x,-252,720,222,'#e2c6a9','#8c827f');R(c,x,-252,720,8,'#b58c7e');P(c,[[x-10,-252],[x+80,-295],[x+650,-295],[x+730,-252]],'#ab7775');for(let i=0;i<5;i++){const xx=x+35+i*134;rect(xx,-180,96,78,'#7397ac','#9b8276');R(c,xx+5,-175,38,68,'#b9cfce');R(c,xx+51,-175,40,68,'#8fadb9');R(c,xx-4,-100,104,5,'#bda89b')}rect(3720,-124,88,94,'#91a7a5');R(c,3764,-123,3,93,'#d7d1b9');R(c,x,-34,720,5,'#aaa69b');R(c,x,-29,720,3,'#d7cfbb');rect(3690,-219,250,30,'#f0e1b8','#aa8f75');T(c,'햇살 어린이집',3720,-198,'#7e665d',20);
+ for(let x=3450;x<4220;x+=70){if(x>=3700&&x<=3800)continue;R(c,x,-65,4,36,'#799296');R(c,x,-65,66,3,'#799296');for(let j=8;j<65;j+=13)R(c,x+j,-64,2,35,'#a2b3aa')}
  }
  if(vis(3980,410)){const n=p.scene,t=p.sceneT??0,x=n===13&&p.sceneT!=null&&!p.wrong?mix(4070,4340,t):4080+Math.sin(clock)*25,y=n===13&&p.sceneT!=null?-10-Math.abs(Math.sin(t*7))*36:-10;E(x,y,11,11,'#b86e5d');P(c,[[x-4,y-8],[x+6,y-5],[x+5,y+3],[x-4,y+5]],'#f4d9a5')}
  // Exit arch and path beyond the apartment complex, no school arrival implied.
