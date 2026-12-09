@@ -5,7 +5,7 @@ const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,smooth
 const stops=[[100,0],[480,180],[120,370],[500,560],[910,560],[1350,560],[1850,560],[2210,790],[2480,790],[3020,790],[3600,790],[4250,790],[4680,560],[5070,560],[5460,280],[5100,0]];
 const titles=['Surf down the entrance rail','Handstand down the second rail','Flip off the third escalator','Tap in with your phone','Buy a drink at CU','Drink and head for the platform','Descend to the platform','Wait for the train — it arrives','Board through the open doors','Ride the subway to the next station','Get off at the destination','Go upstairs to the concourse','Tap out with your phone','Handstand along the ascending rail','Flip off the final escalator'];
 const kinds=['stairs','down2','down3','tapIn','cu','drink','platformDown','arrival','board','travel','alight','platformUp','tapOut','up1','up2'];
-const times=[2100,2300,2300,2200,2300,1900,2400,3600,3000,7200,2400,2200,2200,2400,2400];
+const times=[2100,2300,2300,2200,2300,1900,2400,3600,3000,7200,3400,2200,2200,2400,2400];
 const checkpoints=stops.map(([x,y],i)=>({x,y,f:y>=750?4:y>=500?3:y>=350?2:y>=150?1:0,title:titles[i]||'Finish — back in daylight'}));
 const routes=kinds.map((kind,i)=>({kind,title:titles[i],x:stops[i+1][0],f:checkpoints[i+1].f,grammar:'Present progressive'}));
 const art={},seq={};
@@ -129,7 +129,12 @@ function pose(n,t,wrong){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smoo
   break}
 
  case 'travel':p.act='idle';break;
- case 'alight':p.act='run';break;
+ case 'alight':{
+ const innerDoor=3592.5,outerDoor=4079.5;
+ if(t<.36){p.x=mix(a,innerDoor,smooth(t/.36));p.act='idle';p.doorOpen=smooth(clamp((t-.08)/.24))}
+ else if(t<.60){let v=smooth(clamp((t-.36)/.16));p.x=innerDoor;p.y=y-7*v;p.act=t<.52?'run':'idle';p.depth=1-.18*v;p.doorOpen=1}
+ else{let v=smooth(clamp((t-.70)/.30));p.x=mix(outerDoor,b,v);p.y=z;p.act=t>.96?'idle':'run';p.depth=.82+.18*smooth(clamp((t-.70)/.12));p.doorOpen=1}
+ break}
  }return p}
 const feet=new WeakMap();
 function foot(im){if(feet.has(im))return feet.get(im);let a=im.getContext('2d').getImageData(0,0,im.width,im.height).data,b=.94;for(let y=im.height-1;y>=0;y--){let n=0;for(let x=0;x<im.width;x++)if(a[(y*im.width+x)*4+3]>110)n++;if(n>=4){b=(y+1)/im.height;break}}feet.set(im,b);return b}
@@ -149,8 +154,8 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  if(vis(500,1350)){station(c,500,560,1350,'B3  ·  개찰구 / 대합실');for(let i=0;i<2;i++)kiosk(c,520+i*57,560);reader(c,735,560,p.n===3&&p.gateOpen||p.n>=4);reader(c,803,560,0);cu(c,1000,560);advert(c,1410,385,107,104,'아침 한 잔');advert(c,1625,385,120,104,'학교 가는 길');sign(c,1650,355,165,'승강장  ↓','#4d777c')}
  if(vis(1850,360)){shaft(c,1850,561,360,229);zig(c,1850,560,2210,790);sign(c,1880,445,145,'B4 승강장','#4d777c')}
  if(vis(2210,670)){platform(c,2210,790,670,'2호선  ·  학교 방면');advert(c,2240,615,126,96,'안전하게 타세요');sign(c,2510,598,228,'열차 도착 안내','#426d79',p.n===7&&p.t>.42&&!p.wrong?'TRAIN ARRIVING':'열차를 기다려 주세요');c.save();c.beginPath();c.rect(2210,548,670,242);c.clip();let arrived=p.n===8||p.n===7&&p.t>.18&&!p.wrong;if(arrived){let tx=p.n===8?2359:mix(3200,2359,smooth(clamp((p.t-.18)/.67)));trainBody(c,tx,790,780,t,p.n===8||p.t>.88?1:0)}c.restore()}
- if(vis(2880,1070)&&!(p.n===8&&p.t<.62)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){ambientNPC(c,'businessman',3150,790,t,1,7,p,{stationary:true,onTrain:true});ambientNPC(c,'grandma',3400,790,t,1,9,p,{stationary:true,onTrain:true});ambientNPC(c,'commuter',3720,790,t,-1,12,p,{stationary:true,onTrain:true})}}
- if(vis(3950,300)){platform(c,3950,790,300,'학교앞 · 도착');sign(c,3980,602,218,'내리는 문  →','#527a72')}
+ if(vis(2880,1070)&&!(p.n===8&&p.t<.62)&&!(p.n>=11&&!p.overview)){carriage(c,2880,790,1070,t);for(let X=2900;X<3940;X+=41)handle(c,X,612,.12*Math.sin(t*3+X*.07));for(let X=3200;X<3910;X+=380){R(c,X,580,13,210,'#4c5b69');R(c,X+3,588,7,196,'#8d9e9f')}sign(c,3070,596,224,'다음 역 · 학교앞','#4b6671');if(actors){ambientNPC(c,'businessman',3150,790,t,1,7,p,{stationary:true,onTrain:true});ambientNPC(c,'grandma',3400,790,t,1,9,p,{stationary:true,onTrain:true});ambientNPC(c,'commuter',3720,790,t,-1,12,p,{stationary:true,onTrain:true})}}
+ if(p.n>=11&&!p.overview&&vis(3650,600)){destinationPlatform(c,p,t)}else if(vis(3950,300)){platform(c,3950,790,300,'학교앞 · 도착');sign(c,3980,602,218,'내리는 문  →','#527a72')}
  if(vis(4250,430)){shaft(c,4250,560,430,230);zig(c,4250,790,4680,560)}
  if(vis(4680,390)){station(c,4680,560,390,'나가는 곳 · EXIT');reader(c,4895,560,p.n===12&&p.gateOpen||p.n>=13);sign(c,4700,381,160,'교통카드 태그','#466e78')}
  if(vis(5070,690)){shaft(c,5000,0,560,560);zig(c,5070,560,5460,280);zig(c,5460,280,5100,0);for(let j=0;j<4;j++)tower(c,5070+j*170,0,128,170+rand(j+8)*120,j+20);tile(c,5100,0,660,53,'#b6aa99');tree(c,5570,0,115);sign(c,5270,-130,174,'학교  →','#42766b','SCHOOL');sign(c,5320,125,160,'출구  ↑','#4e7675')}
@@ -169,6 +174,67 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);
  if(p.denied&&(p.n===3||p.n===12))T(c,'다시 태그해 주세요',p.x+8,p.y-125,'#ffad9e',14);
 }
+// Separate shots: the carriage is never composited with the station during gameplay.
+function shotCamera(o,x,y){
+ const scale=Math.max(o.scale,o.width/1050,o.height/580);
+ const left=x-o.width/scale*.5,top=y-o.height/scale*.76;
+ g.setTransform(1,0,0,1,0,0);R(g,0,0,o.width,o.height,'#343744');
+ g.setTransform(scale,0,0,scale,-left*scale,-top*scale);g.imageSmoothingEnabled=false;
+ return {left,right:left+o.width/scale,top,scale}
+}
+function fadeBlack(o,alpha){
+ if(alpha<=0)return;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=clamp(alpha);R(g,0,0,o.width,o.height,'#000');g.restore()
+}
+function doorway(c,x,y,open){
+ const w=45;
+ // The actual door panels slide apart; only the opening shows the platform beyond.
+ rect(c,x,y-176,w,176,'#7d9296','#69777d');
+ R(c,x+3,y-172,w-6,169,'#9ba8a3');
+ R(c,x+3,y-155,w-6,4,'#f6e6bf');R(c,x+3,y-137,w-6,1,'#748b8c');
+ for(let j=0;j<6;j++)R(c,x+3,y-16+j*2,w-6,1,j%2?'#a9a097':'#c5bca8');
+ const panel=Math.round(21-17*clamp(open));
+ for(let j=0;j<2;j++){
+  const dx=j?x+w-2-panel:x+2;
+  rect(c,dx,y-173,panel,170,'#aabbb8','#677981');
+  if(panel>=11)windowBox(c,dx+3,y-165,panel-6,60);
+ }
+ R(c,x,y-2,w,2,'#d8d3c0')
+}
+function interiorView(o,p,centre=p.x,opening=0){
+ const cam=shotCamera(o,centre,790),t=o.clock||0;
+ // Extend the tiled carriage past both camera edges. Use the same 182px door pitch
+ // as the original map so the alighting doorway stays at its real coordinates.
+ const start=2880+Math.floor((cam.left-190-2880)/182)*182;
+ const width=Math.ceil((cam.right-start+190)/182)*182;
+ R(g,cam.left-2,cam.top-2,cam.right-cam.left+4,800,'#3d414e');
+ carriage(g,start,790,width,p.n===10?0:t);
+ for(let x=start+24;x<start+width;x+=41)handle(g,x,612,.08*Math.sin(t*3+x*.07));
+ for(let x=2820;x<4300;x+=380){R(g,x,580,13,210,'#4c5b69');R(g,x+3,588,7,196,'#8d9e9f')}
+ sign(g,Math.round(centre-105),596,224,p.n===10?'학교앞 · 도착':'다음 역 · 학교앞','#4b6671');
+ if(opening>0)doorway(g,3570,790,opening);
+ if(o.actor){
+  ambientNPC(g,'businessman',3150,790,t,1,7,p,{stationary:true,onTrain:true});
+  ambientNPC(g,'grandma',3400,790,t,1,9,p,{stationary:true,onTrain:true});
+  ambientNPC(g,'commuter',3720,790,t,-1,12,p,{stationary:true,onTrain:true});
+  player(g,p,o.character||'girl')
+ }
+ return cv
+}
+function destinationPlatform(c,p,t){
+ platform(c,3650,790,600,'학교앞 · 도착');
+ c.save();c.beginPath();c.rect(3650,548,600,242);c.clip();
+ trainBody(c,3713,790,740,t,1);
+ c.restore();
+ sign(c,3980,602,218,'내리는 문  →','#527a72')
+}
+function arrivalExterior(o,p){
+ const cam=shotCamera(o,4085,790),t=o.clock||0;
+ platform(g,Math.floor(cam.left)-20,790,Math.ceil(cam.right-cam.left)+40,'학교앞 · 도착');
+ // Identical 4079.5 door centre as the character's exit pose.
+ trainBody(g,3713,790,980,t,1);
+ if(o.actor){ambientNPC(g,'grandma',4210,790,t,1,11,p,{stationary:true});player(g,p,o.character||'girl')}
+ return cv
+}
 function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p.t,clock=o.clock||0;
  g.setTransform(sc,0,0,sc,(w-800*sc)/2,(h-450*sc)/2);R(g,0,0,800,450,'#242a38');
  const speed=Math.sin(Math.PI*t)*.9+.1,shift=t*4200;
@@ -178,18 +244,29 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
 }
 return {
  ready:true,
- metadata(){return {artRevision:'Subway Mayhem · ambient NPC routines V8',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
+ metadata(){return {artRevision:'Subway Mayhem · isolated carriage / alighting V9',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
  getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t){let p=pose(n,t,false);return{x:p.x,y:p.y}},
- render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
- // Board through the door in the exterior shot, then cut to the interior under full black.
+ render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};const overview=o.scale<.45&&!o.animate;p.overview=overview;
+ if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
  if(n===8&&o.animate&&!o.wrong){
   const t=o.phase,inside=t>=.62;
-  const bx=(inside?3020:2523)-o.width/o.scale*.5,by=790-o.height/o.scale*.76;
-  g.setTransform(o.scale,0,0,o.scale,-bx*o.scale,-by*o.scale);
-  if(!inside){scene(g,p,o.clock||0,o.actor,bx,bx+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl')}
-  else{scene(g,{...p,n:9},o.clock||0,o.actor,bx,bx+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl')}
-  const fade=t<.43?0:t<.58?smooth((t-.43)/.15):t<.69?1:t<.88?1-smooth((t-.69)/.19):0;
-  if(fade>0){g.setTransform(1,0,0,1,0,0);g.globalAlpha=fade;R(g,0,0,o.width,o.height,'#000');g.globalAlpha=1}
+  if(inside)interiorView(o,{...p,n:9},3020);
+  else{
+   const cam=shotCamera(o,2523,790);
+   scene(g,p,o.clock||0,o.actor,cam.left,cam.right);
+   if(o.actor)player(g,p,o.character||'girl');
+  }
+  fadeBlack(o,t<.43?0:t<.58?smooth((t-.43)/.15):t<.69?1:t<.88?1-smooth((t-.69)/.19):0);
+  return cv
+ }
+ // Stay in the isolated carriage while answering or retrying the travel/exit question.
+ if(n===9&&!overview)return interiorView(o,p,3020);
+ if(n===10&&!overview){
+  if(!o.animate||o.wrong)return interiorView(o,p,3600);
+  const t=o.phase;
+  if(t<.60)interiorView(o,p,3600,p.doorOpen||0);
+  else arrivalExterior(o,p);
+  fadeBlack(o,t<.44?0:t<.57?smooth((t-.44)/.13):t<.66?1:t<.84?1-smooth((t-.66)/.18):0);
   return cv
  }
  scene(g,p,o.clock||0,o.actor,o.x,o.x+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl');return cv}
