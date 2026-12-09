@@ -149,7 +149,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 <section class="panel" id="menu"><div class="small">CHAPTER 2 · 7:10 AM</div><h1>Market Mayhem</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>07:10 AM — MARKET MAYHEM!</strong><br>Fifteen commands. One chaotic market.</div><p class="intro">Navigate the Korean market: climb fruit crates, dodge fish, kickboards and delivery mopeds, then escape across the stall roofs. Fifteen imperative questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Entrance crates</button><button data-n="5">Flopping fish</button><button data-n="6">Wet floor</button><button data-n="8">Delivery tubs</button><button data-n="10">Loading rack</button><button data-n="12">Roof run</button><button data-n="14">Market exit</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
 <section class="panel" id="finish" hidden><div class="small">MARKET ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><button class="primary" id="again">PLAY AGAIN</button><a href="../v6/" style="color:#f5d2ad;display:block;padding:9px 0">School Escape →</a></section></main>
-<script src="../jihoon/uniform.js?v=1"></script><script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=6"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./scene.js?v=6"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
+<script src="../jihoon/uniform.js?v=1"></script><script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=6"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="./assets.js?v=1"></script><script src="./rider-v30.js?v=1"></script><script src="./scene.js?v=6"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap villa:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120)}};
 window.addEventListener('error',e=>report(e.message));window.addEventListener('unhandledrejection',e=>report(e.reason?.message||String(e.reason)));
@@ -171,7 +171,7 @@ function drawFoundation(c,a,b,top,col='#9b8b7f'){
  for(let y=top+10;y<bottom;y+=12){L(c,a,y,b,y,'#74685f',1);for(let x=a+((Math.round(y-top)%24===10)?0:17);x<b;x+=34)L(c,x,y-12,x,y,'#796c63',1)}
  c.restore()
 }
-const M=window.EXAM_MARKET,originalQuestions=M.questions,ARCADE=true;const arcade=window.EXAM_ARCADE_ASSETS;
+const M=window.EXAM_MARKET,originalQuestions=M.questions,ARCADE=true;const arcade={...window.EXAM_ARCADE_ASSETS,sprites:{...window.EXAM_ARCADE_ASSETS.sprites,delivery_rider:window.EXAM_MARKET_RIDER}};
 const route=M.kinds.map((kind,i)=>({kind,title:M.titles[i],f:0,x:M.stops[i+1]}));
 const checkpoints=M.stops.map((x,i)=>({f:0,x,y:M.surface[i]}));
 const art={boy:[],pajamas:[],boyBag:[],jihoonStunts:[],jihoonStuntBag:[],jihoonPajamaStunts:[],vendorMan:[],marketVendor:[],deliveryMoped:[],marketSellers:[]},seq={marketSellers:{fruit:[0,1,2,3],fish:[4,5,6,7],banchan:[8,9,10,11],parcel:[12,13,14,15],snack:[16,17,18,19]},deliveryMoped:window.EXAM_DELIVERY_MOPED.animations,boy:window.EXAM_JIHOON_REFRESH.animations,pajamas:window.EXAM_PAJAMA_ATLASES.jihoonPajamas.animations,vendorMan:window.EXAM_MAINTENANCE.animations,marketVendor:{idle:[15]},jihoonStunts:window.EXAM_JIHOON_STUNTS.animations,jihoonStuntBag:window.EXAM_JIHOON_STUNTS.animations,jihoonPajamaStunts:window.EXAM_JIHOON_STUNTS.animations};
@@ -603,24 +603,7 @@ $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
 if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){$('full').hidden=false;$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
 
-// Repair only transparent enclosed defects in the upper rider body. Keep wheel gaps,
- // external silhouettes, visor edges, and background transparency intact.
- function repairRider(cv){
- const ctx=cv.getContext('2d'),w=cv.width,h=cv.height,img=ctx.getImageData(0,0,w,h),d=img.data,N=w*h,seen=new Uint8Array(N);
- let top=h,bottom=0;for(let i=0;i<N;i++)if(d[i*4+3]>120){top=Math.min(top,Math.floor(i/w));bottom=Math.max(bottom,Math.floor(i/w))}
- const maxY=top+(bottom-top)*.72;
- const ns=i=>{const x=i%w,y=Math.floor(i/w),a=[];if(x>0)a.push(i-1);if(x<w-1)a.push(i+1);if(y>0)a.push(i-w);if(y<h-1)a.push(i+w);return a};
- for(let i=0;i<N;i++){if(seen[i]||d[i*4+3]>=120)continue;const q=[i];seen[i]=1;let outside=false,lower=false;const edge=[];
- for(let j=0;j<q.length;j++){const k=q[j],x=k%w,y=Math.floor(k/w);if(x===0||x===w-1||y===0||y===h-1)outside=true;if(y>maxY)lower=true;
- for(const z of ns(k)){if(d[z*4+3]>=120)edge.push(z);else if(!seen[z]){seen[z]=1;q.push(z)}}}
- if(outside||lower||q.length>160||!edge.length)continue;
- for(const k of q){let best=edge[0],dist=Infinity;for(const z of edge){const v=(k%w-z%w)**2+(Math.floor(k/w)-Math.floor(z/w))**2;if(v<dist){dist=v;best=z}}d.set(d.slice(best*4,best*4+3),k*4);d[k*4+3]=255}
- }
- // Fill tiny cutout channels inside the head and torso, not between the limbs.
- const old=new Uint8ClampedArray(d);for(let y=top+1;y<maxY;y++)for(let x=2;x<w-2;x++){const i=(y*w+x)*4;if(old[i+3]>=120)continue;const a=[i-4,i+4,i-w*4,i+w*4];if(a.every(j=>old[j+3]>=120)){for(let k=0;k<3;k++)d[i+k]=Math.round(a.reduce((n,j)=>n+old[j+k],0)/4);d[i+3]=255}}
- ctx.putImageData(img,0,0);return cv
- }
- function splitArcade(im,a){return Array.from({length:a.frames},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=a.cell;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(i%a.columns)*a.cell,Math.floor(i/a.columns)*a.cell,a.cell,a.cell,0,0,a.cell,a.cell);return cv})}
+function splitArcade(im,a){return Array.from({length:a.frames},(_,i)=>{const cv=document.createElement('canvas');cv.width=cv.height=a.cell;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,(i%a.columns)*a.cell,Math.floor(i/a.columns)*a.cell,a.cell,a.cell,0,0,a.cell,a.cell);return cv})}
 function loadAny(src){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error('Arcade image failed'));im.src=src})}
 const J=window.EXAM_JIHOON_REFRESH;
 async function loadJihoonRefresh(){const [uniform,pj]=await Promise.all([J.load(),load(window.EXAM_PAJAMA_ATLASES.jihoonPajamas.url,192,96)]);
@@ -628,7 +611,7 @@ async function loadJihoonRefresh(){const [uniform,pj]=await Promise.all([J.load(
  art.jihoonStunts=window.EXAM_JIHOON_STUNTS.build(art.boy);art.jihoonStuntBag=window.EXAM_JIHOON_STUNTS.build(art.boyBag,false,true);art.jihoonPajamaStunts=window.EXAM_JIHOON_STUNTS.build(art.pajamas,true);
 }
 function refreshedPortrait(){const c=$('portrait'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(art.boy[0],0,0,c.width,c.height);}
-const arcadeReady=Promise.all([loadJihoonRefresh(),...Object.entries(arcade.sprites).filter(([k])=>k!=='jihoon').map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);if(k==='delivery_rider')art[k]=art[k].map(repairRider);const r=a.row_counts;let off=0;seq[k]={};const names=k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}})]).then(()=>{
+const arcadeReady=Promise.all([loadJihoonRefresh(),...Object.entries(arcade.sprites).filter(([k])=>k!=='jihoon').map(async ([k,a])=>{const im=await loadAny(a.src);art[k]=splitArcade(im,a);const r=a.row_counts;let off=0;seq[k]={};const names=k==='delivery_rider'?['ride','work','brake']:['idle','work','reaction'];for(let i=0;i<r.length;i++){seq[k][names[i]]=Array.from({length:r[i]},(_,j)=>off+j);off+=r[i]}})]).then(()=>{
  art.deliveryMoped=art.delivery_rider;seq.deliveryMoped=seq.delivery_rider;window.EXAM_YERIN_ART_REVISION='Market feedback V30';refreshedPortrait();ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'
  }).catch(e=>report(e.message));
 hud();requestAnimationFrame(loop);
