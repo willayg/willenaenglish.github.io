@@ -18,7 +18,7 @@ window.EXAM_YERIN_BACKPACK={
  const pix=['...oo....','..oddo...','.odmmo...','odmhhmo..','odmhhmmo.','odmmhmmo.','odmmmmmo.','odmpppmo.','odmpqqmo.','odmpqqmo.','.odmmmmo.','..ooooo..'];
  const palette={o:'#342539',d:'#67405c',m:'#a45b80',h:'#d28fa9',p:'#83486d',q:'#b97598'};
  function compose(base,mount){
-  const c=document.createElement('canvas');c.width=c.height=48;const a=c.getContext('2d');a.imageSmoothingEnabled=false;
+  const c=document.createElement('canvas');c.width=c.height=base.width;const a=c.getContext('2d');a.imageSmoothingEnabled=false;const px=base.width/48;a.scale(px,px);
   const [sx,sy,hx,hy]=mount,dx=hx-sx,dy=hy-sy,len=Math.hypot(dx,dy)||1;
   const ux=dx/len,uy=dy/len,rx=uy,ry=-ux;
   // Map the backpack into the torso coordinate system without resampling body art.
@@ -26,12 +26,12 @@ window.EXAM_YERIN_BACKPACK={
    const X=x+.5-sx,Y=y+.5-sy,bx=Math.floor((X*rx+Y*ry+3)*1.08),by=Math.floor(X*ux+Y*uy+1);
    const k=pix[by]?.[bx];if(palette[k]){a.fillStyle=palette[k];a.fillRect(x,y,1,1)}
   }
-  a.drawImage(base,0,0);
+  a.drawImage(base,0,0,48,48);
   // The shoulder strap is visible over the uniform, never floating outside it.
-  const data=base.getContext('2d').getImageData(0,0,48,48).data;
+  const data=base.getContext('2d').getImageData(0,0,base.width,base.height).data;
   for(let j=0;j<8;j++){
    const x=Math.round(sx+rx*(1+j*.4)+ux*(j*.72)),y=Math.round(sy+ry*(1+j*.4)+uy*(j*.72));
-   if(x<0||x>=48||y<0||y>=48||data[(y*48+x)*4+3]<110)continue;
+   if(x<0||x>=48||y<0||y>=48||data[(Math.min(base.height-1,Math.floor(y*px))*base.width+Math.min(base.width-1,Math.floor(x*px)))*4+3]<110)continue;
    a.fillStyle=j===0?'#d28fa9':'#83486d';a.fillRect(x,y,1,1);
   }
   return c
