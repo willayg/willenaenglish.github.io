@@ -48,14 +48,44 @@ const voiceBuffers=new Map(),voiceLoads=new Map(),spoken=new Set();
 let voiceActive=null,priorityVoice=null,voiceRun=0;
 function loadVoice(key){
  if(!audio||!voiceKeys.includes(key)||voiceLoads.has(key))return;
- const task=fetch(new URL('./voices/'+(key==='cleaner_warning'?'cleaner_warning_panicked':key)+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('MP3 '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{voiceBuffers.set(key,buf);if(priorityVoice===key)say(key)}).catch(()=>{});
+ const task=fetch(new URL('./voices/'+(key==='cleaner_warning'?'cleaner_warning_panicked':key+'_v4')+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('MP3 '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{voiceBuffers.set(key,buf);if(priorityVoice===key)say(key)}).catch(()=>{});
  voiceLoads.set(key,task);
 }
-function unlockAndLoad(){unlockAudio();if(audio)for(const key of voiceKeys)loadVoice(key)}
+// Separate continuous background beds; spoken MP3s remain strictly one-shot.
+const ambientKeys=['concourse','platform','carriage'],ambientBuffers=new Map(),ambientLoads=new Map();
+let ambience=null,desiredAmbience=null;
+const ambientVolume=key=>key==='carriage'?.32:.26;
+function loadAmbience(key){
+ if(!audio||!ambientKeys.includes(key)||ambientLoads.has(key))return;
+ const task=fetch(new URL('./ambience/'+key+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('Ambience '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{ambientBuffers.set(key,buf);if(desiredAmbience===key)setAmbience(key)}).catch(()=>{ambientLoads.delete(key)});
+ ambientLoads.set(key,task)
+}
+function fadeOutAmbience(){
+ if(!ambience)return;const old=ambience;ambience=null;
+ try{const t=audio.currentTime;old.gain.gain.setTargetAtTime(.0001,t,.18);old.source.stop(t+.8)}catch(e){}
+}
+function stopAmbience(){desiredAmbience=null;fadeOutAmbience()}
+function duckAmbience(){
+ if(ambience&&audio)try{ambience.gain.gain.setTargetAtTime(ambientVolume(ambience.key)*(voiceActive ? .35:1),audio.currentTime,.12)}catch(e){}
+}
+function setAmbience(key){
+ if(!soundOn||!ambientKeys.includes(key)){stopAmbience();return}
+ desiredAmbience=key;
+ if(!audio||audio.state!=='running')return;
+ if(ambience?.key===key)return;
+ if(!ambientBuffers.has(key)){loadAmbience(key);return}
+ try{
+  const source=audio.createBufferSource(),gain=audio.createGain(),now=audio.currentTime;
+  source.buffer=ambientBuffers.get(key);source.loop=true;gain.gain.value=.0001;
+  source.connect(gain);gain.connect(master);fadeOutAmbience();ambience={key,source,gain};
+  gain.gain.setTargetAtTime(ambientVolume(key)*(voiceActive ? .35:1),now,.22);source.start()
+ }catch(e){ambience=null}
+}
+function unlockAndLoad(){unlockAudio();if(audio){for(const key of voiceKeys)loadVoice(key);for(const key of ambientKeys)loadAmbience(key)}}
 function stopVoice(reset=false){
  voiceRun++;priorityVoice=null;
  if(voiceActive){const v=voiceActive;voiceActive=null;try{v.source.stop()}catch(e){}}
- if(reset)spoken.clear()
+ if(reset)spoken.clear();duckAmbience()
 }
 function say(key){
  if(!soundOn||!audio||audio.state!=='running'||!voiceKeys.includes(key)||spoken.has(key))return false;
@@ -63,13 +93,13 @@ function say(key){
  try{
   const source=audio.createBufferSource(),gain=audio.createGain(),run=voiceRun;
   source.buffer=voiceBuffers.get(key);source.loop=false;gain.gain.value=1.9;source.connect(gain);gain.connect(master);
-  voiceActive={source,key};spoken.add(key);if(priorityVoice===key)priorityVoice=null;
-  source.onended=()=>{if(voiceRun!==run||voiceActive?.source!==source)return;voiceActive=null;const next=priorityVoice;priorityVoice=null;if(next)say(next)};
+  voiceActive={source,key};duckAmbience();spoken.add(key);if(priorityVoice===key)priorityVoice=null;
+  source.onended=()=>{if(voiceRun!==run||voiceActive?.source!==source)return;voiceActive=null;duckAmbience();const next=priorityVoice;priorityVoice=null;if(next)say(next)};
   source.start();return true
  }catch(e){voiceActive=null;spoken.delete(key);return false}
 }
 function toggle(){
- soundOn=!soundOn;if(!soundOn){stopTrain();stopVoice();if(master)master.gain.value=0}else{unlockAndLoad();if(master)master.gain.value=.30;sfx('select')}
+ soundOn=!soundOn;if(!soundOn){stopTrain();stopVoice();stopAmbience();if(master)master.gain.value=0}else{unlockAndLoad();if(master)master.gain.value=.30;sfx('select')}
  try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}return soundOn
 }
 function cues(kind,character){
@@ -98,5 +128,5 @@ function update(m,phase,kind,character){
  else if(kind==='miss')level=phase>.14&&phase<.83?Math.sin(Math.PI*(phase-.14)/.69)*.6:0;
  trainLevel(phase>=1?0:level)
 }
-return {unlock:unlockAndLoad,play:sfx,update,stop:stopTrain,toggle,enabled:()=>soundOn,say,stopVoice,resetVoice:()=>stopVoice(true)}
+return {unlock:unlockAndLoad,play:sfx,update,stop:stopTrain,toggle,enabled:()=>soundOn,say,stopVoice,resetVoice:()=>stopVoice(true),setAmbience,stopAmbience}
 };
