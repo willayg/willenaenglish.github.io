@@ -23,6 +23,7 @@ seq.girlBag={idle:[4],run:[0,1,2,3],jump:[5,6,7,8],slide:[5,10,10,8],rail:[5,9,9
 seq.gestureBag={run:[8,9,10,11,12,13,14,15],eat:[0,1,2,3,4,5,6,7],tap:[16,17,18,19,20,21,22,23]};
 seq.flipBag={flip:[0,1,2,3,4,5,6,7],roll:[16,17,18,19,20,21,22,23]};
 seq.boyBag=window.EXAM_JIHOON_REFRESH.animations;
+art.jihoonSubwayStunts=window.EXAM_JIHOON_STUNTS.build(art.boyBag,false,true);seq.jihoonSubwayStunts=window.EXAM_JIHOON_STUNTS.animations;
 const R=(c,x,y,w,h,k)=>{if(w<=0||h<=0)return;c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 const L=(c,x,y,X,Y,k,w=1)=>{c.strokeStyle=k;c.lineWidth=w;c.lineCap='square';c.beginPath();c.moveTo(Math.round(x),Math.round(y));c.lineTo(Math.round(X),Math.round(Y));c.stroke()};
 const P=(c,a,k)=>{c.fillStyle=k;c.beginPath();a.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill()};
@@ -103,20 +104,21 @@ function ambientNPC(c,key,home,y,clock,dir,seed,p,options={}){
  }
 }
 function surface(p){const [a,y]=stops[p.n],[b,z]=stops[Math.min(15,p.n+1)];return a===b?y:mix(y,z,clamp((p.x-a)/(b-a)))}
-function pose(n,t,wrong){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smooth(t),x=mix(a,b,u),base=mix(y,z,u),p={x,y:base,act:'run',phase:t,rot:0,n,t,wrong,dir:b>=a?1:-1};
+function pose(n,t,wrong,character='girl'){let [a,y]=stops[n],[b,z]=stops[Math.min(n+1,15)],u=smooth(t),x=mix(a,b,u),base=mix(y,z,u),p={x,y:base,act:'run',phase:t,rot:0,n,t,wrong,dir:b>=a?1:-1};
  if(wrong){p.x=a;p.y=y;p.act='idle';p.denied=true;return p}
  const arc=h=>Math.sin(Math.PI*t)*h;
  switch(kinds[n]){
  case 'stairs':case 'down2':case 'down3':case 'up1':case 'up2':{
+  if(character==='boy'){p.act=n===1||n===13?'wallRun':'somersault';p.y-=Math.sin(Math.PI*t)*(n===1||n===13?48:65);break}
   const stand=n===1||n===13,launch=n===2||n===14;
   if(t<.22){p.act='jump';p.phase=t/.22;p.y-=85*smooth(t/.22)+12*Math.sin(Math.PI*t/.22)}
   else if(t<.78){p.act=stand?'handstand':'rail';p.y-=85;p.phase=(t-.22)/.56;p.rail=true;p.rot=0}
   else{let v=(t-.78)/.22;p.act=launch||stand?'flip':'jump';p.phase=v;p.y-=85*(1-smooth(v))+Math.sin(Math.PI*v)*38}
   break}
 
- case 'tapIn':case 'tapOut':{const reader=n===3?735:4895,at=reader-35;if(t<.35){p.x=mix(a,at,smooth(t/.35));p.act='run'}else if(t<.68){p.x=at;p.act='tap';p.phase=(t-.35)/.33;p.phone=true;p.gateOpen=t>.54}else{p.x=mix(at,b,smooth((t-.68)/.32));p.act='run';p.gateOpen=true}break}
+ case 'tapIn':case 'tapOut':{const reader=n===3?735:4895,at=reader-35;if(character==='boy'&&n===3&&t>=.25&&t<.46){p.x=at;p.act='crouch';p.searching=true;break}if(t<.35){p.x=mix(a,at,smooth(t/.35));p.act='run'}else if(t<.68){p.x=at;p.act='tap';p.phase=(t-.35)/.33;p.phone=true;p.gateOpen=t>.54}else{p.x=mix(at,b,smooth((t-.68)/.32));p.act='run';p.gateOpen=true}break}
  case 'cu':{const at=1160;if(t<.32){p.x=mix(a,at,smooth(t/.32));p.act='run'}else if(t<.73){p.x=at;p.act='tap';p.phase=(t-.32)/.41;p.buying=true;p.phone=t<.54;p.drink=t>=.58}else{p.x=mix(at,b,smooth((t-.73)/.27));p.act='run';p.drink=true}break}
- case 'drink':p.act=t<.52?'eat':'run';p.drink=t<.66;break;
+ case 'drink':p.act=t<.52?'eat':'run';p.drink=t<.66;if(character==='boy'){p.act=t<.65?'catchSoup':'run';p.food=t<.55;p.drink=false}break;
  case 'platformDown':case 'platformUp':p.act=t<.15||t>.85?'run':'idle';break;
  case 'arrival':p.x=t<.22?mix(a,b,smooth(t/.22)):b;p.y=y;p.act=t<.22?'run':'idle';break;
  case 'board':{
@@ -140,7 +142,7 @@ const feet=new WeakMap();
 function foot(im){if(feet.has(im))return feet.get(im);let a=im.getContext('2d').getImageData(0,0,im.width,im.height).data,b=.94;for(let y=im.height-1;y>=0;y--){let n=0;for(let x=0;x<im.width;x++)if(a[(y*im.width+x)*4+3]>110)n++;if(n>=4){b=(y+1)/im.height;break}}feet.set(im,b);return b}
 const palmAnchors=new WeakMap();
 function palmAnchor(im){if(palmAnchors.has(im))return palmAnchors.get(im);const w=im.width,h=im.height,d=im.getContext('2d').getImageData(0,0,w,h).data;let bottom=-1,left=w,right=-1;for(let y=h-1;y>=0;y--){let xs=[];for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128)xs.push(x);if(xs.length>=2){bottom=y+1;break}}if(bottom<0)return {x:.5,y:.94};for(let y=Math.max(0,bottom-4);y<bottom;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){left=Math.min(left,x);right=Math.max(right,x)}const a={x:right>=left?(left+right+1)/(2*w):.5,y:bottom/h};palmAnchors.set(im,a);return a}
-function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&!p.depth&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale((p.dir||1)*(p.depth||1),p.depth||1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if(p.drink&&character==='boy'){rect(c,17,-47,10,15,'#dbcf8c','#716b57');R(c,19,-50,6,4,'#f3e4ba');R(c,19,-43,6,4,'#be86b4')}c.restore()}
+function player(c,p,character){let key=character==='boy'?'boyBag':'girlBag',act=p.act;if(character!=='boy'){if(act==='handstand')key='railHandstand';else if(act==='tap'){key='gestureBag';act=p.drink?'eat':'tap'}else if(act==='eat'||(act==='run'&&p.drink))key='gestureBag';if(act==='flip'||act==='roll')key='flipBag'}else{if(seq.jihoonSubwayStunts[act])key='jihoonSubwayStunts';else if(act==='flip'||act==='roll'||act==='handstand')act='jump';if(act==='eat'||act==='tap')act='idle'}let ids=seq[key]?.[act]||seq[key]?.idle||[0];let i=act==='run'?Math.floor(Math.abs(p.x-stops[p.n][0])/14)%ids.length:Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length)),im=art[key][ids[i]];if(!im)return;if(!p.rail&&!p.depth&&(p.n!==9||p.y!==345))E(c,p.x,surface(p)+2,16,3,'#34384455');c.save();c.translate(Math.round(p.x),Math.round(p.y));if(p.rot)c.rotate(p.rot);c.scale((p.dir||1)*(p.depth||1),p.depth||1);c.imageSmoothingEnabled=false;if(key==='railHandstand'){const a=palmAnchor(im);c.drawImage(im,-112*a.x,-112*a.y,112,112)}else c.drawImage(im,-56,-112*foot(im),112,112);if(p.phone){rect(c,20,-53,7,13,'#293744','#34303d');R(c,21,-52,5,8,'#92c9c1')}if((p.food||p.drink)&&character==='boy'){const y=p.act==='catchSoup'?-67:-47;P(c,[[17,y+9],[23,y-2],[30,y+9]],'#302f39');P(c,[[18,y+7],[23,y],[28,y+7]],'#eee1c1');R(c,20,y+5,7,5,'#34473e')}c.restore()}
 function zig(c,a,y,b,z){if(b>a)stairs(c,a,y,b-a,z-y,true);else{c.save();c.translate(a,0);c.scale(-1,1);stairs(c,0,y,a-b,z-y,true);c.restore()}}
 function shaft(c,x,y,w,h){tile(c,x,y,w,h,'#aeb8b3',38,23);R(c,x,y,w,7,'#59636e');R(c,x,y+7,w,3,'#dce0c8');for(let yy=y+55;yy<y+h;yy+=180){R(c,x+12,yy,w-24,5,'#f5e6b7');R(c,x+8,yy-5,w-16,4,'#747e83')}for(let xx=x+14;xx<x+w;xx+=150){R(c,xx,y,8,h,'#74838a');R(c,xx+2,y,2,h,'#c1c9bd')}}
 function platform(c,x,y,w,label){station(c,x,y,w,label);for(let X=x;X<x+w;X+=15){R(c,X,y-6,12,5,'#d6b65c');R(c,X+3,y-5,2,2,'#a88c53')}R(c,x,y+51,w,11,'#555b65');R(c,x,y+66,w,5,'#aaa79c');R(c,x,y+81,w,4,'#7a7f88');for(let X=x+7;X<x+w;X+=45)R(c,X,y+60,14,27,'#4c4b54')}
@@ -164,14 +166,14 @@ function scene(c,p,t,actors,x0,x1){const vis=(a,w)=>a+w>x0-220&&a<x1+220;
  for(const [k,x,y,dir,seed] of people)if(vis(x-80,160)){
   let opt={};
   if(k==='attendant'&&((seed===1&&p.n===3)||(seed===10&&p.n===12))&&p.phone)opt={interaction:p.gateOpen?'point':'check',line:p.gateOpen?'Thank you!':'Tap here, please.',phase:p.phase};
-  if(k==='clerk'&&p.n===4&&p.buying)opt={interaction:p.t>.55?'handOver':'scan',line:p.t>.55?'Enjoy your drink!':'That will be 1,500 won.',phase:p.phase};
+  if(k==='clerk'&&p.n===4&&p.buying)opt={interaction:p.t>.55?'handOver':'scan',line:p.t>.55?(p.boyRoute?'Enjoy your kimbap!':'Enjoy your drink!'):'That will be 1,500 won.',phase:p.phase};
   ambientNPC(c,k,x,y,t,dir,seed,p,opt)
  }
  if(vis(1490,250))ambientNPC(c,'cleaner',1590,560,t,1,5,p,{size:124})
 }
  // Contact indicators stay at the actual card readers rather than jumping the gate.
  if(p.phone&&p.gateOpen){let x=p.n===3?740:4900;T(c,'삑!  ✓',x-8,p.y-104,'#d6efb3',14)}
- if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);
+ if(p.buying&&p.t>.55)T(c,'결제 완료',1125,448,'#e8ecd1',13);if(p.searching)npcBubble(c,p.x,p.y-118,'Where is my card?');
  if(p.denied&&(p.n===3||p.n===12))T(c,'다시 태그해 주세요',p.x+8,p.y-125,'#ffad9e',14);
 }
 // Separate shots: the carriage is never composited with the station during gameplay.
@@ -210,7 +212,7 @@ function interiorView(o,p,centre=p.x,opening=0){
  carriage(g,start,790,width,p.n===10?0:t);
  for(let x=start+24;x<start+width;x+=41)handle(g,x,612,.08*Math.sin(t*3+x*.07));
  for(let x=2820;x<4300;x+=380){R(g,x,580,13,210,'#4c5b69');R(g,x+3,588,7,196,'#8d9e9f')}
- sign(g,Math.round(centre-105),596,224,p.n===10?'학교앞 · 도착':'다음 역 · 학교앞','#4b6671');
+ sign(g,Math.round(centre-105),596,224,p.wrongStop?(p.n===10?'다음역 · 도착':'학교앞 · 통과'):(p.n===10?'학교앞 · 도착':'다음 역 · 학교앞'),'#4b6671');
  if(opening>0)doorway(g,3570,790,opening);
  if(o.actor){
   ambientNPC(g,'businessman',3150,790,t,1,7,p,{stationary:true,onTrain:true});
@@ -229,7 +231,7 @@ function destinationPlatform(c,p,t){
 }
 function arrivalExterior(o,p){
  const cam=shotCamera(o,4085,790),t=o.clock||0;
- platform(g,Math.floor(cam.left)-20,790,Math.ceil(cam.right-cam.left)+40,'학교앞 · 도착');
+ platform(g,Math.floor(cam.left)-20,790,Math.ceil(cam.right-cam.left)+40,p.wrongStop?'다음역 · 도착':'학교앞 · 도착');
  // Identical 4079.5 door centre as the character's exit pose.
  trainBody(g,3713,790,980,t,1);
  if(o.actor){ambientNPC(g,'grandma',4210,790,t,1,11,p,{stationary:true});player(g,p,o.character||'girl')}
@@ -239,14 +241,14 @@ function travelShot(o,p){const w=o.width,h=o.height,sc=Math.min(w/800,h/450),t=p
  g.setTransform(sc,0,0,sc,(w-800*sc)/2,(h-450*sc)/2);R(g,0,0,800,450,'#242a38');
  const speed=Math.sin(Math.PI*t)*.9+.1,shift=t*4200;
  if(t<.50){grad(g,0,0,800,450,'#343b48','#232631');for(let i=-2;i<14;i++){let x=((i*105-shift)%1260+1260)%1260-140;R(g,x,35,12,335,'#565d68');R(g,x+12,45,3,310,'#737a79');R(g,x+22,82,60,5,'#f1d7a0');L(g,x,335,x+90,335,'#8c8b86',3)}for(let i=0;i<11;i++){let y=367+i*8;L(g,0,y,800,y,'#606674',i%3===0?3:1)}g.save();g.translate(30+Math.sin(t*9)*2,3*Math.sin(t*82)*speed);trainBody(g,0,340,900,clock,0);g.restore();for(let i=0;i<12;i++){let x=((i*97-shift*1.3)%900+900)%900;R(g,x,70+i%5*52,48+speed*92,1,'#e7d6ad56')}T(g,'2호선  ·  이동 중',28,34,'#f5e2c0',17)}
- else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,t>.86?'학교앞 · 도착':'다음 역 · 학교앞','#4b6671');if(o.actor){ambientNPC(g,'businessman',185,345,clock,1,7,p,{stationary:true,onTrain:true,playerX:390});ambientNPC(g,'grandma',560,345,clock,1,9,p,{stationary:true,onTrain:true,playerX:390});player(g,{x:390,y:345,n:9,t,phase:t,act:'idle',dir:1},o.character||'girl')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
+ else{g.save();g.translate(0,Math.sin(t*130)*2*speed);carriage(g,0,345,800,shift/40);for(let x=22;x<780;x+=41)handle(g,x,167,.25*Math.sin(t*34+x*.07)*speed);sign(g,290,132,204,p.wrongStop?(t>.86?'다음역 · 도착':'학교앞 · 통과'):(t>.86?'학교앞 · 도착':'다음 역 · 학교앞'),'#4b6671');if(o.actor){ambientNPC(g,'businessman',185,345,clock,1,7,p,{stationary:true,onTrain:true,playerX:390});ambientNPC(g,'grandma',560,345,clock,1,9,p,{stationary:true,onTrain:true,playerX:390});player(g,{x:390,y:345,n:9,t,phase:t,act:p.wrongStop&&t<.84?'sleep':'idle',dir:1},o.character||'girl');if(p.wrongStop&&t>.62&&t<.80)npcBubble(g,390,235,'Zzz…');if(p.wrongStop&&t>.86)npcBubble(g,390,235,'Oh no! My stop!')}g.restore();for(let i=0;i<4;i++)R(g,0,352+i*2,800,1,'#353e4b')}
  const fade=t<.035?1-t/.035:t>.96?(t-.96)/.04:0;if(fade>0){g.globalAlpha=clamp(fade);R(g,0,0,800,450,'#202432');g.globalAlpha=1}return cv
 }
-return {
+const normal={
  ready:true,
  metadata(){return {artRevision:'Subway Mayhem · isolated carriage / alighting V9',width:WIDTH,height:1260,top:-340,roomHeight:220,checkpoints,routes,floorLabels:[{y:0,label:'Street'},{y:180,label:'B1'},{y:370,label:'B2'},{y:560,label:'B3 Concourse'},{y:790,label:'B4 Platform / train'}],assets:Object.keys(art),sequences:seq,school:false,animationFPS:{}}},
- getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t){let p=pose(n,t,false);return{x:p.x,y:p.y}},
- render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};const overview=o.scale<.45&&!o.animate;p.overview=overview;
+ getFrames(k){return art[k]||[]},duration(n,wrong){return wrong?850:times[n]||1500},liftCamera(n,t,character){let p=pose(n,t,false,character);return{x:p.x,y:p.y}},
+ render(o){cv.width=o.width;cv.height=o.height;g.setTransform(o.scale,0,0,o.scale,-o.x*o.scale,-o.y*o.scale);g.imageSmoothingEnabled=false;const n=clamp(o.stage,0,15),p=o.animate&&n<15?pose(n,o.phase,o.wrong,o.character):{x:stops[n][0],y:stops[n][1],n,t:0,act:'idle',phase:0,rot:0};const overview=o.scale<.45&&!o.animate;p.overview=overview;p.boyRoute=o.character==='boy';p.wrongStop=!!o.wrongStop;
  if(n===9&&o.animate&&!o.wrong&&o.phase>0&&o.phase<.99)return travelShot(o,p);
  if(n===8&&o.animate&&!o.wrong){
   const t=o.phase,inside=t>=.62;
@@ -270,5 +272,70 @@ return {
   return cv
  }
  scene(g,p,o.clock||0,o.actor,o.x,o.x+o.width/o.scale);if(o.actor)player(g,p,o.character||'girl');return cv}
+};
+// Jihoon's route shares the map and approved art, but has its own 22-step story.
+// Extra shots deliberately reuse the station geometry as a different station after a fade.
+const boySteps=[
+ [0,'Somersault down the entrance stairs'],[1,'Wall-run down the switchback'],[2,'Flying somersault into the concourse'],
+ [3,'Forgot the card! Pay with the phone'],[4,'Buy triangle kimbap at CU'],[5,'Eat the kimbap in one bite'],[6,'Rush down to the platform'],
+ ['miss','Miss the first train'],['help','Help the cleaner'],[7,'Wait for the next train'],[8,'Board the train'],
+ [9,'Doze off — miss the school stop'],[10,'Get off one stop too far'],['transfer','Find the opposite platform'],['returnArrival','Wait for the return train'],
+ [8,'Board the return train'],[9,'Ride back to the school stop'],[10,'Get off at the correct station'],
+ [11,'Race upstairs'],[12,'Tap out with your phone'],[13,'Wall-run up the escalator'],[14,'Final somersault into daylight']
+];
+const extras={
+ miss:{x:2210,y:790,ms:3900},help:{x:2480,y:790,ms:3500},transfer:{x:4250,y:790,ms:4300},returnArrival:{x:2210,y:790,ms:3600}
+};
+const boyCheckpoints=boySteps.map(([id,title])=>{const q=typeof id==='number'?checkpoints[id]:extras[id];return{x:q.x,y:q.y,f:q.y>=750?4:q.y>=500?3:q.y>=350?2:q.y>=150?1:0,title}}).concat([{...checkpoints[15],title:'Finish — made it to school!'}]);
+const boyRoutes=boySteps.map(([id,title],i)=>({kind:typeof id==='number'?kinds[id]:id,title,x:boyCheckpoints[i+1].x,f:boyCheckpoints[i+1].f,grammar:'Present simple · negatives and questions'}));
+function boyExtraPose(id,t,wrong){
+ const q=extras[id],u=smooth(t),p={x:q.x,y:q.y,n:7,t,phase:t,act:'idle',dir:1,wrong,boyRoute:true};
+ if(wrong)return p;
+ if(id==='miss'){p.x=mix(2210,2480,smooth(clamp(t/.48)));p.act=t<.48?'run':t<.78?'hit':'idle'}
+ if(id==='help'){p.x=2480+Math.sin(Math.PI*t)*70;p.dir=t<.5?1:-1;p.act=t<.12||t>.9?'idle':'run'}
+ if(id==='transfer'){
+  if(t<.47){p.x=mix(4250,4450,smooth(t/.47));p.y=mix(790,665,smooth(t/.47));p.n=11;p.act='run'}
+  else {p.x=mix(2010,2210,smooth(clamp((t-.60)/.40)));p.y=mix(665,790,smooth(clamp((t-.60)/.40)));p.n=7;p.act='run'}
+ }
+ if(id==='returnArrival'){p.x=mix(2210,2480,smooth(clamp(t/.22)));p.act=t<.22?'run':'idle'}
+ return p
+}
+function boyExtra(o,id){
+ const t=o.animate?clamp(o.phase):0,wrong=o.wrong&&o.animate,p=boyExtraPose(id,t,wrong),clock=o.clock||0;
+ if(id==='transfer'){
+  const cam=shotCamera(o,p.x,p.y);
+  if(t<.47){
+   platform(g,3650,790,600,'다음역 · 도착');shaft(g,4250,560,430,230);zig(g,4250,790,4680,560);
+   sign(g,4260,570,170,'반대편 승강장 ↑','#4d777c');if(o.actor){ambientNPC(g,'grandma',4110,790,clock,1,11,p);player(g,p,'boy')}
+  }else{station(g,1850,560,360,'반대편 승강장');shaft(g,1850,561,360,229);zig(g,1850,560,2210,790);platform(g,2210,790,670,'2호선 · 학교앞 방면');if(o.actor)player(g,p,'boy')}
+  fadeBlack(o,t<.32?0:t<.44?smooth((t-.32)/.12):t<.60?1:t<.77?1-smooth((t-.60)/.17):0);return cv
+ }
+ const cam=shotCamera(o,id==='help'?2480:2480,790);
+ platform(g,Math.floor(cam.left)-20,790,Math.ceil(cam.right-cam.left)+40,id==='returnArrival'?'2호선 · 학교앞 방면':'2호선 · 승강장');
+ sign(g,2505,598,210,id==='miss'?'열차 출발':'열차 도착 안내','#426d79',id==='help'?'PLEASE WAIT':id==='returnArrival'?'RETURN TRAIN':'NEXT TRAIN');
+ if(id==='miss'&&(!o.animate||wrong||t<.83)){
+  const tx=wrong||!o.animate?2359:2359+smooth(clamp((t-.14)/.69))*1500;
+  trainBody(g,tx,790,1000,clock,wrong||!o.animate?1:0)
+ }
+ if(id==='returnArrival'&&!wrong&&t>.18){const tx=mix(3800,2359,smooth(clamp((t-.18)/.68)));trainBody(g,tx,790,1000,clock,t>.86?1:0)}
+ if(id==='help'){
+  const m=p.x+62;cleaner(g,m,790);if(o.actor)actor(g,'cleaner',m+18,790,clock,p.dir,'drive',100);
+  if(o.actor&&t>.28&&t<.76)npcBubble(g,m,665,'Thanks for your help!')
+ }
+ if(o.actor){player(g,p,'boy');if(id==='miss'&&t>.56&&!wrong)npcBubble(g,p.x,670,'Oh no! I missed it!');if(id==='returnArrival'&&t>.7&&!wrong)npcBubble(g,p.x,670,'This is the right train!')}
+ return cv
+}
+return {
+ ...normal,
+ metadata(character){const m=normal.metadata();return character==='boy'?{...m,artRevision:'Jihoon · Wrong Train! V10',checkpoints:boyCheckpoints,routes:boyRoutes}:m},
+ duration(n,wrong,character){if(character!=='boy')return normal.duration(n,wrong);const id=boySteps[n]?.[0];return wrong?850:typeof id==='number'?normal.duration(id,false):extras[id]?.ms||1500},
+ liftCamera(n,t,character){if(character!=='boy')return normal.liftCamera(n,t,character);const id=boySteps[n]?.[0];return typeof id==='number'?normal.liftCamera(id,t,'boy'):extras[id]?boyExtraPose(id,t,false):boyCheckpoints[n]},
+ render(o){if(o.character!=='boy')return normal.render(o);
+  const id=boySteps[o.stage]?.[0];if(id===undefined)return normal.render({...o,stage:15,animate:false});
+  if(typeof id==='number')return normal.render({...o,stage:id,wrongStop:o.stage===11||o.stage===12});
+  // Keep the editor's fit-map overview available for the reused station geometry.
+  if(o.scale<.45&&!o.animate)return normal.render({...o,stage:id==='transfer'?11:7});
+  cv.width=o.width;cv.height=o.height;return boyExtra(o,id)
+ }
 };
 };
