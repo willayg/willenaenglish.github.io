@@ -233,33 +233,34 @@ let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoo
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 // Korean NPC speech is driven by the same dialogue events as the subtitles.
 // No calls from draw/jokeBubble: the read-only scrub viewer remains silent.
-let spokenLines=new Set(),npcUtterance=null,npcSpeechUntil=0,nextNpcSpeech=0;
+// Fixed recorded lines. Unrecorded dialogue stays as a subtitle; never invoke
+// browser speech synthesis. Every local MP3 is played at most once per run.
+const npcClips={
+ 'grandmaA|요즘 애들은 참 빠르네!':'grandmaA',
+ 'grandmaB|아이고, 조심해라!':'grandmaB',
+ 'kid0|언니가 예뻐!':'kid0',
+ 'kid1|언니! 같이 놀아요!':'kid1',
+ 'cyclist|지나갈게요!':'cyclist'
+};
+let spokenLines=new Set(),npcAudio=null,nextNpcSpeech=0,npcSpeechUntil=0;
 function stopNpcSpeech(clear=false){
- const old=npcUtterance;npcUtterance=null;npcSpeechUntil=0;nextNpcSpeech=0;
- if(old)try{window.speechSynthesis?.cancel()}catch(e){}
+ const old=npcAudio;npcAudio=null;npcSpeechUntil=0;nextNpcSpeech=0;
+ if(old){old.pause();old.onended=old.onerror=null}
  if(clear)spokenLines.clear();
 }
 function speakNpc(p,now){
- if(!soundOn||!['play','preview'].includes(mode)||typeof window.SpeechSynthesisUtterance!=='function'||!window.speechSynthesis)return;
- if(npcUtterance&&now>npcSpeechUntil)stopNpcSpeech();
- if(npcUtterance||now<nextNpcSpeech)return;
+ if(!soundOn||!['play','preview'].includes(mode))return;
+ if(npcAudio&&now>npcSpeechUntil)stopNpcSpeech();
+ if(npcAudio||now<nextNpcSpeech)return;
  const choices=(p.enemies||[]).filter(e=>e.joke?.length&&Math.abs(e.x-p.x)<235&&Math.abs(e.y-p.y)<110&&e.x>=camX&&e.x<=camX+VW)
- .map(e=>({e,line:e.joke.join(' '),id:e.key+'|'+e.joke.join(' ')}))
- .filter(a=>/[가-힣]/.test(a.line)&&!spokenLines.has(a.id));
- // Give the intended kindergarten greeting and the grandma's reply priority.
- choices.sort((a,b)=>Number(b.line==='언니가 예뻐!'||b.line==='그래, 학교 잘 다녀와!')-Number(a.line==='언니가 예뻐!'||a.line==='그래, 학교 잘 다녀와!')||Math.abs(a.e.x-p.x)-Math.abs(b.e.x-p.x));
+ .map(e=>({e,id:e.key+'|'+e.joke.join(' ')})).filter(a=>npcClips[a.id]&&!spokenLines.has(a.id))
+ .sort((a,b)=>Math.abs(a.e.x-p.x)-Math.abs(b.e.x-p.x));
  const a=choices[0];if(!a)return;
- try{
-  const u=new window.SpeechSynthesisUtterance(a.line);u.lang='ko-KR';
-  const voices=window.speechSynthesis.getVoices().filter(v=>/^ko(?:[-_]|$)/i.test(v.lang||''));
-  const isKid=a.e.key.startsWith('kid'),isGrandma=a.e.key.startsWith('grandma'),isElder=a.e.key==='elderCyclist';
-  const preferred=voices.find(v=>/female|woman|여성|유나|yuna|선희|sunhi|heami/i.test(v.name));
-  if(voices.length)u.voice=(a.e.key==='cyclist'?voices.find(v=>/male|남성|injoon|인준/i.test(v.name)&&!/female/i.test(v.name)):preferred)||voices[0];
-  u.pitch=isKid?1.28:isGrandma||isElder?.86:1.0;u.rate=isKid?1.06:isGrandma||isElder?.87:.98;u.volume=.85;
-  const end=()=>{if(npcUtterance===u){npcUtterance=null;npcSpeechUntil=0;nextNpcSpeech=performance.now()+450}};
-  u.onend=end;u.onerror=end;spokenLines.add(a.id);npcUtterance=u;npcSpeechUntil=now+Math.max(3500,a.line.length*220);
-  window.speechSynthesis.speak(u);
- }catch(e){npcUtterance=null;nextNpcSpeech=now+1200}
+ spokenLines.add(a.id);
+ const audio=new Audio('./voices/'+npcClips[a.id]+'.mp3');audio.volume=.85;npcAudio=audio;npcSpeechUntil=now+7000;
+ const end=()=>{if(npcAudio===audio){npcAudio=null;npcSpeechUntil=0;nextNpcSpeech=performance.now()+450}};
+ audio.onended=end;audio.onerror=end;
+ audio.play().catch(end);
 }
 function soundUI(){const b=$('sound');b.textContent=soundOn?'♪':'♪̸';b.setAttribute('aria-pressed',String(soundOn));b.setAttribute('aria-label',soundOn?'Mute sound effects':'Enable sound effects')}
 function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;master.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
@@ -414,7 +415,7 @@ art.gestureBag=bagGestures;
 // Elevator is reached while wearing the backpack; use its actual fingertip and planted feet.
 buttonContact={x:bagAsset.contact[0]/2,y:bagAsset.contact[1]/2,anchor:footAnchor(bagGestures[21])};
 const matched=window.EXAM_YERIN_ACTION_ART.matchFlips(original,art.girl,split(flips),art.girlBag);art.yerinFlips=matched.frames;art.flipBag=matched.bags;
-window.EXAM_YERIN_ART_REVISION='Danji Dash V4.4 · Kindergarten pavement fix';
+window.EXAM_YERIN_ART_REVISION='Danji Dash V4.5 · Kindergarten pavement · Recorded NPC audio';
 const groupCounts={girl:16,pajamas:16,yerinFlips:24,girlActions:24,girlBag:16,flipBag:24,gestureBag:24};
 for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count||art[key].some(cv=>cv.width!==96||cv.height!==96))throw Error('Yerin sprite group '+key+' failed validation')}
 // A hip-hinged bow built from her own high-detail standing pose: shoes and legs
