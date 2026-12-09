@@ -739,8 +739,8 @@ try{
 .rs-map-ring[data-mission="true"]:not([data-state="gold"]){--ring:#e36aa2;--track:#f9e1ec;--ink:#cc508a}
 .rs-map-ring[data-mission="true"]:not([data-state="gold"]) .rs-map-depth{stroke:#edb1ce}
 .rs-map-ring:focus-visible{outline:2px solid #25a7b2;outline-offset:2px;border-radius:50%}
-.rs-map-legend{display:flex;gap:6px 9px;flex-wrap:wrap;color:#657d85;font-size:9px}
-.rs-map-legend span{display:flex;align-items:center;gap:3px}.rs-map-legend i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.rs-map-legend{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;color:#45656e;font-size:11px;font-weight:650;line-height:1.4;padding:4px 2px}
+.rs-map-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.rs-map-legend i{display:inline-block;box-sizing:border-box;width:12px;height:12px;flex:none;border:3px solid var(--legend-ring);border-radius:50%;background:#fff}.rs-map-legend .rs-map-legend-muted{color:#657d85;font-weight:500}
 #rsMapDetail{max-width:min(420px,90vw);border:1px solid #afd8dc;border-radius:16px;padding:20px;color:#21434b;background:white;font-family:Poppins,sans-serif}
 #rsMapDetail::backdrop{background:#16384166}
 #rsMapDetail h3{font-size:16px;margin:0 0 12px}#rsMapDetail p{font-size:13px;line-height:1.5}#rsMapDetail>div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
@@ -1783,9 +1783,8 @@ function rsBookCard(studentId,book){
  const lesson=String(book.current_unit||'').trim(),current=Number(lesson.match(/\d+/)?.[0]);
  const rows=rsBookRows(studentId,book);
  const gold=rows.reduce((n,{apps})=>n+apps.filter(({v})=>v.state==='gold').length,0);
- return '<div class="roster-book rs-map-book"><div class="rs-map-scroll"><div class="rs-map-grid"><div class="rs-map-row rs-map-heading"><strong>Unit</strong>'+rsApps.map(([key,name])=>'<strong title="'+esc(name)+'">'+esc(rsMapNames[key])+'</strong>').join('')+'</div>'+
+ return '<div class="roster-book rs-map-book"><div class="rs-map-legend" role="group" aria-label="Progress ring colour legend"><span><i aria-hidden="true" style="--legend-ring:#d9ad37"></i>Gold · Verified complete</span><span><i aria-hidden="true" style="--legend-ring:#e36aa2"></i>Pink · Active mission</span><span><i aria-hidden="true" style="--legend-ring:#2aa88a"></i>Green · Regular progress</span><span class="rs-map-legend-muted"><i aria-hidden="true" style="--legend-ring:#dcebea"></i>0% · Not started</span><span class="rs-map-legend-muted">× No content · ? Unknown</span></div><div class="rs-map-scroll"><div class="rs-map-grid"><div class="rs-map-row rs-map-heading"><strong>Unit</strong>'+rsApps.map(([key,name])=>'<strong title="'+esc(name)+'">'+esc(rsMapNames[key])+'</strong>').join('')+'</div>'+
  rows.map(({u,apps})=>'<div class="rs-map-row'+(Number(u.unit_number)===current?' rs-map-current':'')+'"><strong title="'+esc(u.title||'')+'">'+esc(u.unit_number)+'</strong>'+apps.map(({a,v})=>rsMapRing(studentId,book,u,a,v)).join('')+'</div>').join('')+'</div></div>'+
- '<div class="rs-map-legend"><span><i style="background:#d9e5e6"></i>Not started</span><span><i style="background:#2aa88a"></i>Progress</span><span><i style="background:#dfb747"></i>Gold</span><span><i style="background:#e56ba6"></i>Mission</span><span>× No content · ? Unknown</span></div>'+
  '<div class="roster-book-footer"><span>'+gold+' Gold activities'+(rosterCurriculum.gold.has(String(studentId))?'':' · Gold check unavailable')+'</span><span>Class unit: '+esc(lesson||'Not set')+'</span></div></div>';
 }
 function rsBookTabs(id,assigned){
