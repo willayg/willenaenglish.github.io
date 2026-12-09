@@ -153,12 +153,12 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap villa:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120)}};
 window.addEventListener('error',e=>report(e.message));window.addEventListener('unhandledrejection',e=>report(e.reason?.message||String(e.reason)));
-const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),WIDTH=4350,EXIT_WIDTH=4350,RH=244,ENV_SCALE=1.5,VILLA=true;
+const $=id=>document.getElementById(id),cv=$('world'),g=cv.getContext('2d'),WIDTH=4350,EXIT_WIDTH=4350,SCENERY_END=5550,RH=244,ENV_SCALE=1.5,VILLA=true;
 let VW=800,VH=450,viewState='menu',cameraHeight=450,viewRatio=800/450,viewKey='',cameraSnap=true;
 if(!g){report('Canvas unavailable');return}g.setTransform(ENV_SCALE,0,0,ENV_SCALE,0,0);g.imageSmoothingEnabled=false;
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),physicalY=f=>-RH*f;
-const terrain=[[0,0],[1290,0],[1550,0],[1810,-48],[2070,-125],[2350,-190],[2670,-190],[2980,-190],[3270,-120],[3700,-120],[4150,-205],[4350,-205]];
-function streetY(x){for(let i=1;i<terrain.length;i++){const [a,y]=terrain[i-1],[b,z]=terrain[i];if(x<=b)return mix(y,z,clamp((x-a)/(b-a)))}return -205}
+const terrain=[[0,0],[1290,0],[1550,0],[1810,-48],[2070,-125],[2350,-190],[2670,-190],[2980,-190],[3270,-120],[3700,-120],[4150,-205],[4350,-205],[4780,-205],[5150,-235],[5550,-235]];
+function streetY(x){for(let i=1;i<terrain.length;i++){const [a,y]=terrain[i-1],[b,z]=terrain[i];if(x<=b)return mix(y,z,clamp((x-a)/(b-a)))}return terrain[terrain.length-1][1]}
 const Y=(f,x=0)=>f===1?-RH:streetY(x);
 const originalQuestions=[["I ___ ready for school.","am"],["My shoes ___ by the door.","are"],["The hill ___ steep.","is"],["We ___ not late.","are"],["My bag ___ heavy.","is"],["I ___ hungry.","am"],["The rooftops ___ red.","are"],["The alley ___ narrow.","is"],["The chairs ___ outside.","are"],["I ___ not afraid.","am"],["___ you ready?","Are"],["___ he a delivery driver?","Is"],["___ I on the right road?","Am"],["___ the lights on?","Are"],["___ the church near here?","Is"]];
 const route=[["wake","KIP UP · SHOWER & CHANGE",1,325],["bag","KICK THE BAG INTO PLACE",1,400],["soup","FLYING SOUP BREAKFAST",1,570],["shoes","JUMP INTO YOUR SHOES",1,730],["door","SOMERSAULT OUT THE DOOR",1,930],["stairs","WALL RUN · SUPERHERO LANDING",0,1290],["cartjump","FLIP OVER THE RECYCLING CRATES",0,1550],["crates","VAULT THE VILLA WALL",0,1810],["fish","WALL RUN UP THE ALLEY",0,2070],["steam","UPHILL HANDRAIL SLIDE",0,2350],["scooter","LEAP OVER THE PARKED CAR",0,2670],["umbrella","DUCK UNDER THE STORE PARASOL",0,2980],["cabbage","FLIP PAST THE DELIVERY SCOOTER",0,3270],["truck","VAULT THE RETAINING WALL",0,3700],["gate","SPRINT TO THE HILLTOP",0,4150]].map(([kind,title,f,x])=>({kind,title,f,x}));
@@ -321,22 +321,22 @@ function drawStreet(c){
  const vis=(x,w=200)=>x+w>camX&&x-w<camX+VW;
  // Continuous earth beneath the street. No transparent strip or background sky below the road.
  const bottom=Math.max(250,camY+VH+32);
- P(c,[...terrain.map(([x,y])=>[x,y]),[WIDTH,bottom],[0,bottom]],'#776e6a');
+ P(c,[...terrain.map(([x,y])=>[x,y]),[SCENERY_END,bottom],[0,bottom]],'#776e6a');
  // Terraced lots: bases are chosen from the higher end of each lot and joined to the road by stone retaining foundations.
- const houses=[[1310,218,191,0],[1558,222,225,1],[1805,208,245,2],[2340,138,157,3],[2680,306,222,3],[3010,212,205,5],[3295,272,224,0],[3590,221,182,1],[3945,300,158,2]];
+ const houses=[[1310,218,191,0],[1558,222,225,1],[1805,208,245,2],[2340,138,157,3],[2680,306,222,3],[3010,212,205,5],[3295,272,224,0],[3590,221,182,1],[3945,300,158,2],[4390,244,215,1],[4700,290,193,0],[5060,255,218,5],[5360,190,179,2]];
  // First render all inter-lot space behind the villa facades, so their edges overlap the alley walls.
- const gaps=[[1290,1310,'yard'],[1528,1558,'lane'],[1780,1805,'yard'],[2013,2340,'steps'],[2478,2680,'yard'],[2986,3010,'lane'],[3222,3295,'yard'],[3567,3590,'lane'],[3811,3945,'steps'],[4245,4350,'yard']];
+ const gaps=[[1290,1310,'yard'],[1528,1558,'lane'],[1780,1805,'yard'],[2013,2340,'steps'],[2478,2680,'yard'],[2986,3010,'lane'],[3222,3295,'yard'],[3567,3590,'lane'],[3811,3945,'steps'],[4245,4390,'yard'],[4634,4700,'yard'],[4990,5060,'yard'],[5315,5360,'lane']];
  gaps.forEach(([a,b,k],i)=>{if(vis((a+b)/2,(b-a)/2+40))villaGap(c,a,b,k,i)});
  for(const [x,w,h,i] of houses){if(!vis(x+w/2,w/2+45))continue;
   const left=streetY(x),right=streetY(x+w),y=Math.min(left,right);
-  P(c,[[x,y],[x+w,y],[x+w,right+4],[x,left+4]],'#9b8b7f');
-  c.save();c.beginPath();c.moveTo(x,y);c.lineTo(x+w,y);c.lineTo(x+w,right+5);c.lineTo(x,left+5);c.closePath();c.clip();
+  P(c,[[x-1,y-14],[x+w+1,y-14],[x+w+1,right+4],[x-1,left+4]],'#9b8b7f');
+  c.save();c.beginPath();c.moveTo(x-1,y-14);c.lineTo(x+w+1,y-14);c.lineTo(x+w+1,right+5);c.lineTo(x-1,left+5);c.closePath();c.clip();
   for(let j=y+9;j<Math.max(left,right)+7;j+=10){L(c,x,j,x+w,j,'#6f625f',1);for(let k=x+((Math.round(j-y)%20===9)?0:17);k<x+w;k+=34)L(c,k,j-9,k,j,'#766860',1)}
   c.restore();
   if(x===2680)convenience(c,x,y);else villaFacade(c,x,y,w,h,i);
   // Entry stairs extend down the terrace wherever the door is above the pavement.
-  const d=x+w-43,base=streetY(d),rise=base-y;
-  if(rise>5){const n=Math.max(1,Math.ceil(rise/7));for(let j=0;j<n;j++){const yy=y+j*rise/n;R(c,d-3-j*1.4,yy,38+j*2.8,rise/n+1,'#b7aa99');R(c,d-3-j*1.4,yy,38+j*2.8,2,'#ded0b8')}}
+  const d=x+w-(18+i%3*5)-40,base=Math.max(streetY(d-5),streetY(d+40)),rise=base-y;
+  if(rise>3){const n=Math.max(1,Math.ceil(rise/7));for(let j=0;j<n;j++){const yy=y+j*rise/n,xx=d-4-j*1.1,ww=43+j*2.2;R(c,xx,yy,ww,base-yy+2,'#b7aa99');R(c,xx,yy,ww,2,'#ded0b8')}}
  }
  // Road is painted last so its edge always occludes building foundations on the uphill side.
  for(let i=1;i<terrain.length;i++){const [a,y]=terrain[i-1],[b,z]=terrain[i];if(b<camX||a>camX+VW)continue;
@@ -353,16 +353,16 @@ function drawStreet(c){
  P(c,[[a,y+106],[b,z+106],[b,bottom],[a,bottom]],'#8b7d73');L(c,a,y+108,b,z+108,'#b3a292',3);
  for(let x=a+16;x<b;x+=49){const yy=streetY(x);L(c,x,yy+112,x,yy+135,'#74665f',1);L(c,x-12,yy+135,x+25,streetY(Math.min(b,x+25))+135,'#74665f',1)}
  }
- const poles=[1365,1770,2480,3060,3530,4050];for(let i=0;i<poles.length;i++){const x=poles[i],y=streetY(x);if(!vis(x,750))continue;
+ const poles=[1365,1770,2480,3060,3530,4050,4560,5100];for(let i=0;i<poles.length;i++){const x=poles[i],y=streetY(x);if(!vis(x,750))continue;
  R(c,x-4,y-247,8,247,'#77757b');R(c,x-2,y-245,2,245,'#a69a93');R(c,x-24,y-222,48,5,'#645f68');R(c,x+4,y-180,17,28,'#a5a29b');if(i===poles.length-1)continue;const next=poles[i+1],yy=streetY(next);for(let k=0;k<2;k++){c.beginPath();c.moveTo(x-10+k*18,y-228);c.quadraticCurveTo((x+next)/2,(y+yy)/2-182+k*9,next-10+k*18,yy-228);c.strokeStyle='#535260';c.lineWidth=1.5;c.stroke()}}
- for(const x of [1470,1930,2500,3140,3750,4140])if(vis(x,65))plant(c,x,streetY(x));
+ for(const x of [1470,1930,2500,3750,4140])if(vis(x,65))plant(c,x,Math.max(streetY(x-12),streetY(x+12)));
  // Church yard has its own low fence.
- if(vis(3900,340))railing(c,3840,streetY(3840),4320,streetY(4320))
+ if(vis(4100,350)){railing(c,3840,streetY(3840),4150,streetY(4150));railing(c,4150,streetY(4150),4320,streetY(4320))}
 }
 
 function homeExteriorStairs(c,y){
  // Full masonry side elevation under the stairs, with a supported landing and continuous footing.
- const outline=[[875,y],[930,y],[1090,-122],[1135,-122],[1290,0],[875,0]];
+ const outline=[[873,y],[930,y],[1090,-122],[1135,-122],[1290,0],[1290,3],[873,3]];
  P(c,outline,'#a38b7e');
  c.save();c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
  masonry(c,875,y,415,-y,'#ab9384');R(c,875,-13,415,13,'#877970');c.restore();
@@ -394,12 +394,18 @@ function dynamicProps(p){const n=p.scene,t=p.sceneT||0,active=p.sceneT!=null&&!p
  if(n<1||(n===1&&(!active||t<.28)))bagProp(g,365,y-43);if(p.flyingBag){g.save();g.translate(p.flyingBag.x,p.flyingBag.y);g.rotate(p.flyingBag.rot);bagProp(g,0,13);g.restore()}if(n<2||(n===2&&(!active||t<.26)))soupBowl(g,518,y-62,0,true);else if(n>2||(n===2&&t>=.88))soupBowl(g,540,y-62,0,false);if(p.bowl)soupBowl(g,p.bowl.x,p.bowl.y,p.bowl.rot,p.bowl.full);if(p.soup){const q=p.soup;g.fillStyle='#d5a567';g.beginPath();g.ellipse(q.x,q.y,q.w,q.h,0,0,Math.PI*2);g.fill();R(g,q.x-3,q.y-2,4,2,'#879365');R(g,q.x+2,q.y,3,2,'#f3d7ad')}if(n<3||(n===3&&(!active||t<.64))){R(g,677,y-5,14,5,'#474450');R(g,695,y-5,13,5,'#474450')}if(p.shower){const d=clock%1;for(let i=0;i<3;i++)R(g,255+i*17,y-92-14*d,2,8,'#d5e2df88')}if(n===0&&active&&p.bathOpen){R(g,245,y-166,67,166,'#58545c');R(g,247,y-166,8,166,'#b3aaa0')}
  const visible=(x,w=200)=>x+w>camX&&x-w<camX+VW;
  if(visible(1415)){boxes(g,1395,streetY(1395),2);R(g,1450,streetY(1450)-36,26,36,'#638779')}
-if(visible(1650)){lowWall(g,1620,streetY(1620),70,55);boxes(g,1700,streetY(1700),1)}
+if(visible(1650)){lowWall(g,1620,Math.max(streetY(1620),streetY(1690)),70,55);boxes(g,1700,Math.max(streetY(1700),streetY(1749)),1)}
 if(visible(1940)){R(g,1930,streetY(1930)-34,25,34,'#7b9080');R(g,1927,streetY(1930)-36,31,4,'#596f64')}
-if(visible(2500))car(g,2470,streetY(2470),'#d7d6d0');
+if(visible(2500))car(g,2470,streetY(2470)+27,'#d7d6d0');
 if(visible(2800,300)){const y=streetY(2800);umbrella(g,2800,y,'#477b78');table(g,2773,y,55,31,1);plasticChair(g,2746,y,'#426b8a');plasticChair(g,2840,y,'#a65254');R(g,2790,y-40,7,8,'#e8dfce')}
-if(visible(3110))scooter(g,3075,streetY(3075));
-if(visible(3500,300)){boxes(g,3450,streetY(3450),3);boxes(g,3500,streetY(3500),2);lowWall(g,3565,streetY(3565),75,70)}g.restore()}
+if(visible(3110)){
+ // Both tyres are tangent to the actual asphalt surface (not the facade or kerb).
+ const x=3075,roadOffset=29,m=(streetY(x+75)-streetY(x))/75,angle=Math.atan(m);
+ g.save();g.translate(x,streetY(x)+roadOffset);g.rotate(angle);
+ g.fillStyle='#43454a44';g.beginPath();g.ellipse(35,0,38,3,0,0,Math.PI*2);g.fill();
+ scooter(g,0,0);g.restore()
+}
+if(visible(3500,300)){boxes(g,3450,streetY(3450),3);boxes(g,3500,streetY(3500),2);lowWall(g,3565,streetY(3565),25,46)}g.restore()}
 function foreground(){}
 function sprite(frames,idx,x,y,size,dir=1,alpha=1,anchor=.94,rot=0){if(!frames.length)return;g.save();g.globalAlpha=alpha;g.translate(Math.round(x-camX),Math.round(y-camY));g.scale(dir,1);g.imageSmoothingEnabled=false;if(rot){const center=size*(.5-anchor);g.translate(0,center);g.rotate(rot);g.drawImage(frames[idx%frames.length],-size/2,-size/2,size,size)}else g.drawImage(frames[idx%frames.length],-size/2,-size*anchor,size,size);g.restore()}
 // Measure the visible foot baseline rather than using the same nominal anchor for every drawn pose.
@@ -567,7 +573,7 @@ if(now>callUntil)$('call').hidden=true;if(mode==='play')$('timer').textContent=t
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeQuestions(){return shuffle(originalQuestions).map(([prompt,correct])=>({prompt,correct,options:shuffle(prompt.startsWith('___')?['Am','Is','Are']:['am','is','are'])}))}
-function hud(){const f=loc(stage).f;$('floor').textContent=f===1?'2F':stage<8?'골목':stage<10?'언덕':stage<12?'편의점':'한울길';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('progress').style.width=stage/15*100+'%';const zones=[['VILLA',0,5],['STAIRS',5,6],['MARKET',6,10],['STREET',10,14],['SCHOOL',14,15]];$('route').replaceChildren();for(const [label,from,to] of zones){const s=document.createElement('span');s.textContent=label;s.className=stage>=to?'done':stage>=from?'active':'';$('route').append(s)}}
+function hud(){const f=loc(stage).f;$('floor').textContent=f===1?'2F':stage<8?'골목':stage<10?'언덕':stage<12?'편의점':'한울길';$('score').textContent=String(stage).padStart(2,'0')+' / 15';$('lives').textContent='♥ '.repeat(lives)+'♡ '.repeat(3-lives);$('progress').style.width=stage/15*100+'%';const zones=[['VILLA',0,5],['STAIRS',5,6],['ALLEY',6,10],['STREET',10,14],['HILLTOP',14,15]];$('route').replaceChildren();for(const [label,from,to] of zones){const s=document.createElement('span');s.textContent=label;s.className=stage>=to?'done':stage>=from?'active':'';$('route').append(s)}}
 function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('timer').textContent=timerText(elapsed);$('result').textContent=timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';sfx('end');$('call').hidden=true;return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 현재형 be동사';$('question').textContent=q.prompt;$('answers').replaceChildren();for(const v of q.options){const b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);$('answers').append(b)}$('feedback').className='';$('feedback').textContent=''}
 function actionDuration(n,wrong){return wrong?850:({wake:4700,bag:2200,soup:3400,shoes:1500,door:1300,stairs:2500,cartjump:1600,crates:1500,fish:1700,steam:1500,scooter:1800,umbrella:1700,cabbage:1550,truck:2300,gate:2700}[route[n]?.kind]||1200)}
