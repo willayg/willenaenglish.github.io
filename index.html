@@ -291,7 +291,58 @@ body .frame.v1{--accent:#19aabb;--accent2:#ce5aa0;--surface:linear-gradient(115d
  .frame.v1 .hero-actions{gap:8px;flex-wrap:wrap}
  .frame.v1 .hero-actions .hero-contact{font-size:12px;padding:10px 13px}
 }
-</style><link rel="stylesheet" href="/admissions/march-2027/popup.css?v=5"></head>
+</style><link rel="stylesheet" href="/admissions/march-2027/popup.css?v=6">
+<style id="willena-popup-stack">
+/* Home announcements: one centered stack, admissions first. */
+body dialog#march-invitation[open],
+body dialog#willena-winter-popup[open] {
+  inset:0; margin:auto; height:fit-content;
+  width:min(520px,calc(100vw - 32px));
+  max-height:calc(100dvh - 32px);
+}
+body dialog#willena-winter-popup[open] {width:min(480px,calc(100vw - 32px));}
+body.willena-admission-popup-open.willena-winter-popup-open {
+  --popup-stack-top:clamp(16px,5dvh,48px);
+  --popup-stack-left:max(16px,calc(50vw - 276px));
+  --popup-stack-step:32px;
+}
+body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+  inset:var(--popup-stack-top) auto auto var(--popup-stack-left);
+  margin:0; z-index:1001;
+  max-height:calc(100dvh - var(--popup-stack-top) - 16px);
+}
+body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open] {
+  inset:calc(var(--popup-stack-top) + var(--popup-stack-step)) auto auto calc(var(--popup-stack-left) + var(--popup-stack-step));
+  margin:0; z-index:1002;
+  max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - 16px);
+}
+@media(max-width:760px) {
+  body dialog#march-invitation[open],body dialog#willena-winter-popup[open] {
+    width:min(440px,calc(100vw - 24px));
+    max-height:calc(100dvh - 24px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open {
+    --popup-stack-top:calc(env(safe-area-inset-top,0px) + 12px);
+    --popup-stack-left:max(12px,calc(50vw - 232px));
+    --popup-stack-step:24px;
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open],
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+    width:min(440px,calc(100vw - 48px));
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+    padding:18px 16px 14px;
+    max-height:calc(100dvh - var(--popup-stack-top) - env(safe-area-inset-bottom,0px) - 12px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open] {
+    max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - env(safe-area-inset-bottom,0px) - 12px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-logo {width:166px;height:64px;margin-bottom:6px;}
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] h2 {font-size:clamp(23px,6.5vw,29px);margin-bottom:9px;}
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-copy {margin-bottom:12px;}
+}
+</style>
+</head>
 <body>
 
 <div class="frame v1" id="frame">
@@ -413,4 +464,4 @@ function go(i){slide=(i+4)%4;renderSlide();restart()}
 el("prev").onclick=()=>go(slide-1);el("next").onclick=()=>go(slide+1);
 let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});el("swipeArea").addEventListener("touchend",e=>{if(touch!==null){let dx=e.changedTouches[0].clientX-touch;if(Math.abs(dx)>50)go(slide+(dx<0?1:-1));touch=null}},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else restart()});document.querySelector(".hero").addEventListener("mouseenter",()=>clearInterval(timer));document.querySelector(".hero").addEventListener("mouseleave",restart);
 renderJourney();renderSlide();restart();
-</script><script defer src="/admissions/march-2027/popup.js?v=4"></script><script defer src="/special-classes/popup.js?v=20261208-6"></script></body></html>
+</script><script defer src="/admissions/march-2027/popup.js?v=5"></script><script defer src="/special-classes/popup.js?v=20261208-7"></script></body></html>
