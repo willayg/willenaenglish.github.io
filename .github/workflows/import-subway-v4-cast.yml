@@ -1,0 +1,39 @@
+name: Import Subway V4 cast
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/import-subway-v4-cast.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Import verified MP3 files
+        run: |
+          python3 - <<'PY'
+          import pathlib, urllib.request
+          assets = [["attendant","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/rydgakrTaXqVlE7IyqIE/67HXeXX8Wdbv5Kopinjy/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bcalling%20out%5D%5Bf_2026-12-09T16%3A40%3A37.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bcalling%2520out%255D%255Bf_2026-12-09T16%253A40%253A37.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=1wQ2Jhz29SAvRAMDaVxQiWZtqBk="],["businessman","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/LtzmYXRRkElv7m05m0ND/pP3PpSHufLJAqwkYhX16/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bexhausted%5D%5Bsig_2026-12-09T16%3A40%3A39.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bexhausted%255D%255Bsig_2026-12-09T16%253A40%253A39.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=1_nfDXzEvATRUK_qHuUFgUYqDOc="],["grandma","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/DSc39VgRWuWtNOULggVO/wUTmzaBIcPSQ26TomzYP/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bdelighted%5D%5Blau_2026-12-09T16%3A40%3A41.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bdelighted%255D%255Blau_2026-12-09T16%253A40%253A41.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=OxVf_D-9cMpgTLaLTsQVs5Xezys="],["cleaner","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/R7vi7wQcXZ7l58FlNWpk/JaZKFHaeG28o1kCwRnUI/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bastonished%5D%5Bsh_2026-12-09T16%3A40%3A44.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bastonished%255D%255Bsh_2026-12-09T16%253A40%253A44.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=ZabC53IGdsWSxGGSTKXwJDxQ0Xs="],["clerk","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/5tfhbtYjImY7CnsD7Jg4/SaH8IGItviUHTJjQs1lZ/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bbrightly%5D%5Bexci_2026-12-09T16%3A41%3A02.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bbrightly%255D%255Bexci_2026-12-09T16%253A41%253A02.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=cRe4pPhZDfOM79t8tnrNkpChJL0="],["commuter","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/0D2V1fDOdYHYPCwbyVzI/aKQOgIUB3gBr3Ph0itRZ/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5BPanicked%5D%5Bshou_2026-12-09T16%3A41%3A04.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255BPanicked%255D%255Bshou_2026-12-09T16%253A41%253A04.mp3&Expires=1796842800&KeyName=assets-cdn-key-1&Signature=YeDBYg6ZAkSqE0OmGs3dWQ8sbOg="]]
+          root = pathlib.Path('students/exam-trap-adventure/subway/voices')
+          root.mkdir(parents=True, exist_ok=True)
+          for key, url in assets:
+              req = urllib.request.Request(url, headers={'User-Agent':'Willena game asset import'})
+              with urllib.request.urlopen(req, timeout=45) as response:
+                  data = response.read(2000000)
+              if len(data) < 500 or not (data[:3] == b'ID3' or (data[0] == 255 and data[1] & 224 == 224)):
+                  raise RuntimeError('Invalid MP3: ' + key)
+              (root / (key + '_v4.mp3')).write_bytes(data)
+              print(key, len(data))
+          PY
+      - name: Commit V4 assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add students/exam-trap-adventure/subway/voices/*_v4.mp3
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Store expressive V4 Korean subway cast"
+          git pull --rebase origin students
+          git push origin HEAD:students
