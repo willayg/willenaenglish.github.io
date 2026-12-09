@@ -254,7 +254,7 @@ const npcClips={
  'grandmaB|아이고, 조심해라!':'grandmaB-expressive',
  'kid0|언니가 예뻐!':'kid0-expressive',
  'kid1|언니! 같이 놀아요!':'kid1-expressive',
- 'cyclist|지나갈게요!':'cyclist'
+ 'cyclist|지나갈게요!':'cyclist-urgent'
 };
 let spokenLines=new Set(),npcAudio=null,nextNpcSpeech=0,npcSpeechUntil=0;
 function stopNpcSpeech(clear=false){
@@ -443,7 +443,7 @@ art.gestureBag=bagGestures;
 // Elevator is reached while wearing the backpack; use its actual fingertip and planted feet.
 buttonContact={x:bagAsset.contact[0]/2,y:bagAsset.contact[1]/2,anchor:footAnchor(bagGestures[21])};
 const matched=window.EXAM_YERIN_ACTION_ART.matchFlips(original,art.girl,split(flips),art.girlBag);art.yerinFlips=matched.frames;art.flipBag=matched.bags;
-window.EXAM_YERIN_ART_REVISION='Danji Dash V4.8 · Double barrel-roll descent';
+window.EXAM_YERIN_ART_REVISION='Danji Dash V4.9 · Double barrel-roll descent · Urgent cyclist';
 const groupCounts={girl:16,pajamas:16,yerinFlips:24,girlActions:24,girlBag:16,flipBag:24,gestureBag:24};
 for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count||art[key].some(cv=>cv.width!==96||cv.height!==96))throw Error('Yerin sprite group '+key+' failed validation')}
 // A hip-hinged bow built from her own high-detail standing pose: shoes and legs
