@@ -165,12 +165,12 @@ window.EXAM_MARKET={
  for(let j=0;j<Math.floor(w/118);j++)bulb(x+57+j*118,roofY+29);
  for(const xx of [x+9,x+w-14]){R(c,xx,roofY+8,5,-roofY-8,'#8a827d');R(c,xx+1,roofY+8,1,-roofY-8,'#d0b59b')}
  poster(x+w-23,-110,Math.floor(x));
- const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=k==='fruit'?x+110:k==='fish'?x+113:k==='parcel'?x+100:x+156;
+ const vk={fruit:0,fish:1,banchan:2,parcel:3,snack:4}[k],vx=k==='fruit'?x+66:k==='fish'?x+113:k==='parcel'?x+47:x+156;
  // Each merchant is independent and animated: no figures in the scenery itself.
  const near=Math.abs(p.x-vx)<235,react=near&&active,anim=react?Math.floor(t*4):Math.floor(clock*2.5+x/89)%4;
  const showVendor=(k==='fruit'&&x===355)||(k==='fish'&&x===1067)||(k==='parcel'&&x===2538);
  if(k==='fruit'){
-  for(let j=0;j<Math.floor((w-40)/86);j++){if(showVendor&&j===1)continue;const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
+  for(let j=0;j<Math.floor((w-40)/86);j++){if(showVendor&&j===0)continue;const xx=x+23+j*86;crate(xx,-1,79,24,j%2?'#557d71':'#ad874c');crate(xx,-25,79,24,j%2?'#a48a51':'#587b68');if(j%4===3){for(let q=0;q<3;q++)melon(xx+15+q*23,-59)}else fruit(xx,-49,79,['#dc923f','#bb534a','#d5b456'][j%3],j%2?'#a38848':'#608879');R(c,xx+18,-55,31,12,'#e8d5ac');T(c,j%2?'5,000':'3,000',xx+21,-47,'#7e4f43',8)}
   pot(x+w-20,-2);
  }else if(k==='fish'){
   const xx=x+(showVendor?170:27),ww=w-(showVendor?199:56);rect(xx,-52,ww,52,'#7e9da2','#4e6875');R(c,xx+2,-48,ww-4,4,'#d1d9d2');for(let j=0;j<Math.floor(ww/73);j++){const z=xx+3+j*73;foam(z,-52,69,11);for(let q=0;q<3;q++)fish(c,z+11+q*21,-65,q%2?1:-1,.72)}
@@ -185,7 +185,7 @@ window.EXAM_MARKET={
  // Vendor rendered after the displays, on an open working apron at street level.
  if(showVendor){
   const working=react&&((k==='fruit'&&(n===1||n===2))||(k==='fish'&&(n===4||n===5))||(k==='parcel'&&(n===8||n===9)));
-  const move=working?Math.sin(t*Math.PI)*12:0,px=vx+move;
+  const move=working?Math.sin(t*Math.PI)*8:0,px=vx+move;
   ellipse(px,-1,23,3,'#44333c55');
   api.vendor(vk,px,0,working?Math.min(2,Math.floor(t*3)):anim,1,working?'work':'idle');
  }
