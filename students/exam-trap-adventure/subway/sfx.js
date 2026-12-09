@@ -42,8 +42,34 @@ function trainLevel(level){
   const t=audio.currentTime;train.osc.frequency.setTargetAtTime(55+level*65,t,.13);train.filter.frequency.setTargetAtTime(280+level*900,t,.15);train.gain.gain.setTargetAtTime(level*.17,t,.13)
  }catch(e){}
 }
+// MP3 dialogue is independent of the animation loop. Each clip can start only once per playthrough.
+const voiceKeys=['attendant','businessman','grandma','cleaner','clerk','commuter','cleaner_warning'];
+const voiceBuffers=new Map(),voiceLoads=new Map(),spoken=new Set();
+let voiceActive=null,priorityVoice=null,voiceRun=0;
+function loadVoice(key){
+ if(!audio||!voiceKeys.includes(key)||voiceLoads.has(key))return;
+ const task=fetch(new URL('./voices/'+key+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('MP3 '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{voiceBuffers.set(key,buf);if(priorityVoice===key)say(key)}).catch(()=>{});
+ voiceLoads.set(key,task);
+}
+function unlockAndLoad(){unlockAudio();if(audio)for(const key of voiceKeys)loadVoice(key)}
+function stopVoice(reset=false){
+ voiceRun++;priorityVoice=null;
+ if(voiceActive){const v=voiceActive;voiceActive=null;try{v.source.stop()}catch(e){}}
+ if(reset)spoken.clear()
+}
+function say(key){
+ if(!soundOn||!audio||audio.state!=='running'||!voiceKeys.includes(key)||spoken.has(key))return false;
+ if(!voiceBuffers.has(key)||voiceActive){if(key==='cleaner')priorityVoice=key;return false}
+ try{
+  const source=audio.createBufferSource(),gain=audio.createGain(),run=voiceRun;
+  source.buffer=voiceBuffers.get(key);source.loop=false;gain.gain.value=1.9;source.connect(gain);gain.connect(master);
+  voiceActive={source,key};spoken.add(key);if(priorityVoice===key)priorityVoice=null;
+  source.onended=()=>{if(voiceRun!==run||voiceActive?.source!==source)return;voiceActive=null;const next=priorityVoice;priorityVoice=null;if(next)say(next)};
+  source.start();return true
+ }catch(e){voiceActive=null;spoken.delete(key);return false}
+}
 function toggle(){
- soundOn=!soundOn;if(!soundOn){stopTrain();if(master)master.gain.value=0}else{unlockAudio();if(master)master.gain.value=.30;sfx('select')}
+ soundOn=!soundOn;if(!soundOn){stopTrain();stopVoice();if(master)master.gain.value=0}else{unlockAndLoad();if(master)master.gain.value=.30;sfx('select')}
  try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}return soundOn
 }
 function cues(kind,character){
@@ -72,5 +98,5 @@ function update(m,phase,kind,character){
  else if(kind==='miss')level=phase>.14&&phase<.83?Math.sin(Math.PI*(phase-.14)/.69)*.6:0;
  trainLevel(phase>=1?0:level)
 }
-return {unlock:unlockAudio,play:sfx,update,stop:stopTrain,toggle,enabled:()=>soundOn}
+return {unlock:unlockAndLoad,play:sfx,update,stop:stopTrain,toggle,enabled:()=>soundOn,say,stopVoice,resetVoice:()=>stopVoice(true)}
 };
