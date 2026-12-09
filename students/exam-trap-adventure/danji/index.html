@@ -373,6 +373,18 @@ await Promise.all(Object.entries(window.EXAM_DANJI_ILLUSTRATED).map(async([key,a
  const monkey=window.EXAM_DANJI_MONKEY_V4;
  const monkeyImage=await load(monkey.url,monkey.cols*monkey.width,Math.ceil(monkey.count/monkey.cols)*monkey.height);
  art.monkeyHang=Array.from({length:monkey.count},(_,i)=>{const c=document.createElement('canvas');c.width=monkey.width;c.height=monkey.height;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(monkeyImage,(i%monkey.cols)*monkey.width,Math.floor(i/monkey.cols)*monkey.height,monkey.width,monkey.height,0,0,monkey.width,monkey.height);return c});
+ // V4.1: shorten the exaggerated overhead sleeve span without rescaling
+ // her face, torso, backpack or legs. Preserve the upper grip registration
+ // and the horizontal positions of both hands, including the crossing cycle.
+ art.monkeyHang=art.monkeyHang.map(frame=>{
+  const c=document.createElement('canvas');c.width=frame.width;c.height=frame.height;
+  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  const w=frame.width,h=frame.height;
+  ctx.drawImage(frame,0,0,w,15,0,0,w,15);
+  ctx.drawImage(frame,0,15,w,10,0,15,w,3);
+  ctx.drawImage(frame,0,25,w,h-25,0,18,w,h-25);
+  return c;
+ });
  seq.monkeyHang={traverse:Array.from({length:16},(_,i)=>i),hold:[0,8]};
  if(art.monkeyHang.length!==16||art.monkeyHang.some(c=>c.width!==128||c.height!==112))throw Error('Approved monkey bar atlas failed validation');
 // Generate the original gestures first: same shoulder/elbow/hand path and button contact.
@@ -384,7 +396,7 @@ art.gestureBag=bagGestures;
 // Elevator is reached while wearing the backpack; use its actual fingertip and planted feet.
 buttonContact={x:bagAsset.contact[0]/2,y:bagAsset.contact[1]/2,anchor:footAnchor(bagGestures[21])};
 const matched=window.EXAM_YERIN_ACTION_ART.matchFlips(original,art.girl,split(flips),art.girlBag);art.yerinFlips=matched.frames;art.flipBag=matched.bags;
-window.EXAM_YERIN_ART_REVISION='Danji Dash V4 · Approved 16-frame hand-over-hand traversal';
+window.EXAM_YERIN_ART_REVISION='Danji Dash V4.1 · Corrected arm proportions';
 const groupCounts={girl:16,pajamas:16,yerinFlips:24,girlActions:24,girlBag:16,flipBag:24,gestureBag:24};
 for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count||art[key].some(cv=>cv.width!==96||cv.height!==96))throw Error('Yerin sprite group '+key+' failed validation')}
 // A hip-hinged bow built from her own high-detail standing pose: shoes and legs
