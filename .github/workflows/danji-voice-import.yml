@@ -16,31 +16,22 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: students
-      - name: Import expressive MP3s
+      - name: Import urgent cyclist MP3
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p students/exam-trap-adventure/danji/voices
           cd students/exam-trap-adventure/danji/voices
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/01co1puRsoeGyrTTUb5Q/jT0DxvE3S3z3hW7FIZC7/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=yEq5rAAUCVp3u2ImKiZE0PbrLes=' -o 'grandmaA-expressive.mp3.tmp'
-          python3 -c "from pathlib import Path; b=Path('grandmaA-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'grandmaA-expressive.mp3.tmp' 'grandmaA-expressive.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/j0VCD5b2aLCqaq7X5YHu/5uUHq9OWV3BsAB4B24xL/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=9LWNGRkmAkAlNfk3ovwZisfm9rw=' -o 'grandmaB-expressive.mp3.tmp'
-          python3 -c "from pathlib import Path; b=Path('grandmaB-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'grandmaB-expressive.mp3.tmp' 'grandmaB-expressive.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/bxygcxyfHMqWjImDgblu/3hAstViVgFI9qeFik1XC/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=CcIX-fojSAbCuvcIAPy1sqjeQ4c=' -o 'kid0-expressive.mp3.tmp'
-          python3 -c "from pathlib import Path; b=Path('kid0-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'kid0-expressive.mp3.tmp' 'kid0-expressive.mp3'
-          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/85z70oIRcca8idQLo4wV/bL2ZYmwxQC4EbzNGFOEF/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=ySnufQCcO1Xop9XV7bkdNube1w4=' -o 'kid1-expressive.mp3.tmp'
-          python3 -c "from pathlib import Path; b=Path('kid1-expressive.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
-          mv 'kid1-expressive.mp3.tmp' 'kid1-expressive.mp3'
-      - name: Commit verified audio files
+          curl --fail --silent --show-error --location --retry 2 --max-time 45 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/b4qi5dAPxiS8BdU0cQHF/NLsEmF3TcsTGVPdrrbkh/content.mp3?Expires=1796842800&KeyName=assets-cdn-key-1&Signature=JurkkzekOsv5zco6GRf4dkC6x7I=' -o cyclist-urgent.mp3.tmp
+          python3 -c "from pathlib import Path; b=Path('cyclist-urgent.mp3.tmp').read_bytes(); assert len(b)>500 and (b.startswith(b'ID3') or (b[0]==255 and b[1]&224==224)), 'invalid MP3 header'"
+          mv cyclist-urgent.mp3.tmp cyclist-urgent.mp3
+      - name: Commit verified audio file
         shell: bash
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add students/exam-trap-adventure/danji/voices/*-expressive.mp3
+          git add students/exam-trap-adventure/danji/voices/cyclist-urgent.mp3
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Import four expressive ElevenLabs Danji recordings'
+          git commit -m 'Import urgent shouting cyclist recording'
           git pull --rebase origin students
           git push origin HEAD:students
