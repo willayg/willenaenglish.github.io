@@ -24,6 +24,18 @@ window.EXAM_DANJI=(()=>{
  const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>t*t*(3-2*t);
  const SWING={pivotY:-190,radius:132,travel:110};
  const swingY=x=>SWING.pivotY+Math.sqrt(Math.max(0,SWING.radius**2-(x-1250)**2));
+ // Smooth slide profile shared by artwork and player motion. Cubic Hermite
+ // segments maintain a continuous tangent at the former angular joints.
+ const slideKnots=[[2160,-205],[2220,-190],[2290,-145],[2375,-75],[2455,0]];
+ const slideSlopes=[0,.44,.75,.89,0];
+ function slideTrack(x){
+  x=Math.max(2160,Math.min(2455,x));
+  let j=0;while(j<slideKnots.length-2&&x>slideKnots[j+1][0])j++;
+  const [a,y]=slideKnots[j],[b,z]=slideKnots[j+1],d=b-a,u=(x-a)/d,m=slideSlopes[j],n=slideSlopes[j+1];
+  const u2=u*u,u3=u2*u;
+  return {y:(2*u3-3*u2+1)*y+(u3-2*u2+u)*d*m+(-2*u3+3*u2)*z+(u3-u2)*d*n,
+   slope:((6*u2-6*u)*y+(3*u2-4*u+1)*d*m+(-6*u2+6*u)*z+(3*u2-2*u)*d*n)/d};
+ }
  const at=n=>{const [x,y]=points[Math.max(0,Math.min(15,n))];return {x,y,f:0}};
  // Time segments: fixed action + linear/smoothed movement + optional arc.
  // Each segment starts at the previous segment's end, and the checkpoint state is persistent.
@@ -35,7 +47,7 @@ window.EXAM_DANJI=(()=>{
  [[0,1250,-58,'rideSwing'],[.32,1360,swingY(1360),'flyingFlip',116],[.87,1510,-128,'idle'],[1,1510,-128]],
  [[0,1510,-128,'jump',55],[.16,1565,-118,'monkeyHang'],[.90,1840,-118,'monkeyHang'],[1,1840,-118]],
  [[0,1840,-118,'monkeyHang'],[.05,1840,-118,'monkeyRelease',12],[.19,1900,-118,'jump',38],[.43,1965,-158,'jump',31],[.68,2030,-185,'jump',28],[.90,2110,-205,'idle'],[1,2110,-205]],
- [[0,2110,-205,'run'],[.14,2160,-205,'slide'],[.33,2220,-190,'slide'],[.53,2290,-145,'slide'],[.73,2375,-75,'slide'],[.90,2455,0,'lowRoll'],[1,2490,0]],
+ [[0,2110,-205,'run'],[.14,2160,-205,'slideBarrel'],[.90,2455,0,'slideBarrel'],[.94,2469,0,'run'],[1,2490,0]],
  [[0,2490,0,'run'],[.14,2535,0,'vault',98],[.61,2700,0,'run'],[1,2790,0]],
  [[0,2790,0,'jump',60],[.28,2870,-24,'jump',48],[.57,2970,-36,'jump',48],[.88,3100,-48,'idle'],[1,3100,-48]],
  [[0,3100,-48,'rail'],[.58,3300,-48,'somersault',65],[.93,3420,0,'idle'],[1,3420,0]],
@@ -51,6 +63,14 @@ window.EXAM_DANJI=(()=>{
  const path=paths[n];let j=0;while(j<path.length-2&&t>=path[j+1][0])j++;
  const [lo,x,y,act,h=0]=path[j],[hi,X,Y]=path[j+1],q=clamp((t-lo)/(hi-lo));
  const u=act==='rideSwing'?ease(q):q;p.x=mix(x,X,u);p.groundY=mix(y,Y,u);p.y=p.groundY-h*Math.sin(Math.PI*q);if(act==='rideSwing'){p.y=swingY(p.x);p.groundY=p.y}p.act=act;p.phase=q;p.stride=p.x-a.x;
+ if(n===7&&t>=.14&&t<.94){
+  const u=clamp((t-.14)/.76);
+  // Accelerate slightly downhill; ease out naturally as the chute flattens.
+  const v=u+.12*u*(1-u)*(2*u-1);
+  p.x=t<.90?mix(2160,2455,v):mix(2455,2469,(t-.90)/.04);
+  const track=slideTrack(p.x);p.y=p.groundY=track.y;p.slideSlope=track.slope;
+  p.act='slideBarrel';p.phase=clamp((t-.14)/.80);p.stride=p.x-a.x;
+ }
  if(n===2&&t>=.20&&t<.62)p.speech={x:p.x,y:p.y,speaker:'yerin',joke:['안녕하세요!']};
  if(n===12){p.y=p.groundY=9-9*Math.cos(t*4*Math.PI);p.depth=p.y;p.scale=1+p.y*.0015}
  if(t===1){const b=at(n+1);p.x=b.x;p.y=b.y;p.groundY=b.y}
@@ -181,7 +201,12 @@ window.EXAM_DANJI=(()=>{
  for(const [x,y,w] of [[1890,-118,62],[1940,-158,70],[2000,-185,65],[2070,-205,110]]){post(x+6,0,-y);post(x+w-6,0,-y);platform(x,y,w)}
  for(const x of [2080,2170])post(x,0,285,'#bd9161');P(c,[[2057,-284],[2124,-329],[2194,-284]],'#a86569');P(c,[[2124,-329],[2194,-284],[2183,-276],[2124,-312]],'#865965');R(c,2080,-271,90,5,'#dfc9a3');for(let x=2090;x<2170;x+=15)R(c,x,-269,4,64,'#d4b88a');platform(2070,-205,110,'#c7a06e');for(let x=2084;x<2168;x+=21){rect(x,-246,18,40,['#a9646d','#789da6','#d8ac61','#809b81'][Math.floor((x-2084)/21)]);R(c,x+3,-242,12,4,'#eed7a9')}for(let x=1900;x<2070;x+=17){const y=-118-(x-1900)*.51;L(c,x,y-31,x,y,'#b18b61',3)}L(c,1900,-149,2070,-236,'#8a7662',3);}
  // Long curved open slide follows the player's exact descent polyline.
- if(vis(2160,350)){const pts=[[2160,-205],[2220,-190],[2290,-145],[2375,-75],[2455,0]];for(let i=1;i<pts.length;i++){const [x,y]=pts[i-1],[X,Y]=pts[i];beam(x,y-5,X,Y-5,'#85a9b6',15);L(c,x,y-13,X,Y-13,'#d8e6e2',3);L(c,x,y+4,X,Y+4,'#5e8195',4)}for(const [x,y] of pts.slice(1,-1))post(x,0,-y,'#7298a1')}
+ if(vis(2160,350)){
+  for(const [x,y] of slideKnots.slice(1,-1))post(x,0,-y,'#7298a1');
+  const pts=Array.from({length:61},(_,i)=>{const x=2160+295*i/60;return [x,slideTrack(x).y]});
+  const chute=(offset,width,color)=>{c.save();c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y+offset):c.moveTo(x,y+offset));c.stroke();c.restore()};
+  chute(-5,19,'#555f6b');chute(-5,15,'#85a9b6');chute(-12,3,'#d8e6e2');chute(3,3,'#5e8195');
+ }
  // Korean outdoor exercise machines: rotating wheels, stepper plates and a balance beam.
  if(vis(2500,920)){T(c,'주민 운동시설',2580,-145,'#536c70',14);for(const x of [2580,2645]){post(x,0,112,'#78969e');E(x,-105,31,31,'#5c7f89');E(x,-105,25,25,'#a5bfb9');E(x,-105,20,20,'#87a9a7');for(let i=0;i<4;i++){let a=clock*1.4+i*Math.PI/2;L(c,x,-105,x+Math.cos(a)*26,-105+Math.sin(a)*26,'#d8d0ac',3)}E(x,-105,5,5,'#657e82')}
  for(const [x,y] of [[2870,-24],[2970,-36],[3100,-48]]){post(x,0,-y,'#829fa1');platform(x-28,y,56,'#d0b181')}
@@ -206,5 +231,5 @@ window.EXAM_DANJI=(()=>{
  }
  c.restore()
  }
- return {points,titles,kinds,durations,questions,at,pose,actors,draw,foreground};
+ return {points,titles,kinds,durations,questions,at,pose,actors,draw,foreground,slideTrack};
 })();
