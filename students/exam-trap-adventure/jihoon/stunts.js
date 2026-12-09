@@ -54,6 +54,19 @@ window.EXAM_JIHOON_STUNTS={
  arm(ne,nh,false);
  a.save();a.translate(h[0],h[1]);a.rotate(ang);a.drawImage(base[0],16,7,16,13,-8,-6,16,13);a.restore();return cv
  }
- return P.map(render)
+ // Generate two articulated in-between poses per transition, preserving the original keyframes.
+ const frames=P.map(render);
+ for(const pairs of Object.values(window.EXAM_JIHOON_STUNTS.transitions)){
+  for(const [from,to,idx] of pairs){
+   const a=P[from],b=P[to];for(let j=1;j<=2;j++){
+    const t=j/3,pose=a.map((v,k)=>{if(Array.isArray(v))return v.map((n,i)=>n+(b[k][i]-n)*t);let delta=b[k]-v;while(delta>Math.PI)delta-=2*Math.PI;while(delta<-Math.PI)delta+=2*Math.PI;return v+delta*t});
+    frames[idx+j-1]=render(pose);
+   }
+  }
+ }
+ return frames
  }
 };
+
+// Expand the original sequences without changing their duration. Each new frame is a separately rendered pose.
+(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}})();
