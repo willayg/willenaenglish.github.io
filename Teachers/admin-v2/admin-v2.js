@@ -68,7 +68,7 @@ function activateView(view){
     import('./special-classes.js?v=5').then(m=>m.openSpecialClasses()).catch(e=>{const target=$('#special-message');if(target)target.textContent='특강 관리 화면을 불러오지 못했습니다. 다시 열어 주세요.'});
   }
   if(view==='admissions'){
-    import('./admissions.js?v=20261204-global2').then(m=>m.openAdmissions()).catch(()=>{ $('#admission-message').textContent='입학 관리 화면을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' });
+    import('./admissions.js?v=20261210-adm-labels').then(m=>m.openAdmissions()).catch(()=>{ $('#admission-message').textContent='입학 관리 화면을 불러오지 못했습니다. 페이지를 다시 열어 주세요.' });
   }
   if(view==='enquiries'){
     if(!enquiriesModulePromise)enquiriesModulePromise=import('./admin-v2-enquiries.js?v=20261204-global2').then(m=>m.mountEnquiries());
@@ -187,7 +187,7 @@ async function bootAuth(){
  // Admin APIs continue to check permissions on the server.
  ensureAuthRefresh();
  adminPrefsKey='willena.admin.preferences.v1:'+session.user_id;
- if(!window.__adminStaticPrefetch){window.__adminStaticPrefetch=true;bindStaffStaticPrefetch($('#adminLayout'),button=>({classes:'/Teachers/admin-v2/admin-v2-classes.js?v=1.18-permissions','level-tests':'/Teachers/admin/admin-level-tests.js?v=20261204-global1',admissions:'/Teachers/admin-v2/admissions.js?v=20261204-global2'}[button.dataset.view]||((button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null)));}
+ if(!window.__adminStaticPrefetch){window.__adminStaticPrefetch=true;bindStaffStaticPrefetch($('#adminLayout'),button=>({classes:'/Teachers/admin-v2/admin-v2-classes.js?v=1.18-permissions','level-tests':'/Teachers/admin/admin-level-tests.js?v=20261204-global1',admissions:'/Teachers/admin-v2/admissions.js?v=20261210-adm-labels'}[button.dataset.view]||((button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null)));}
  import('/Teachers/shared/staff-permissions.js?v=4').then(async m=>{const p=await m.loadStaffPermissions();m.hideRestrictedNavigation(p);m.hideAdminClassSetup(p);document.querySelectorAll('[data-view="special-classes"]').forEach(b=>{b.hidden=(p.admissions||0)<1;b.style.display=b.hidden?'none':''});opsNav?.setAccess(p.scheduler||0);if(!new URLSearchParams(location.search).has('view')&&$('#view-students')?.classList.contains('active')&&readPrefs().view==='classes'&&(p.class_setup||0)>0)activateView('classes')}).catch(e=>console.warn('Permission navigation unavailable',e));
  loadStudents(false);
 }
