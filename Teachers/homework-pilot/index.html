@@ -11,7 +11,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kstDate=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 const labelApp=a=>a==='word'?'Word Genius':'Sentence Genius';
-let data=null,busy=false,booksPromise=null;
+let data=null,busy=false,booksPromise=null,requestFingerprint='',requestId='';
 const unitCache=new Map(),targetCache=new Map();
 async function getWordTargets(unit){if(!targetCache.has(unit))targetCache.set(unit,(async()=>{const rows=await catalog('unit_vocab_targets?select=lexical_entry_id&unit_id=eq.'+encodeURIComponent(unit)+'&active=eq.true&order=priority.desc&limit=1000');const ids=[...new Set(rows.map(r=>r.lexical_entry_id))];if(!ids.length)throw Error('This unit has no vocabulary targets');const entries=await catalog('lexical_entries?select=id,canonical_text,translation_ko&id=in.'+encodeURIComponent('('+ids.join(',')+')')+'&status=in.(review,published)&limit=1000');const by=new Map(entries.map(e=>[e.id,e]));const out=ids.map((id,position)=>{const e=by.get(id);return e?.canonical_text&&e?.translation_ko?{lexical_entry_id:id,english:e.canonical_text,korean:e.translation_ko,position}:null}).filter(Boolean);if(out.length<2||out.length>200)throw Error('Choose a unit with 2–200 translated words');return out})().catch(e=>{targetCache.delete(unit);throw e}));return targetCache.get(unit)}
 const tomorrowKst=()=>new Date(Date.now()+33*3600000).toISOString().slice(0,10);
@@ -19,10 +19,25 @@ $('#back').href=teacher?'/Teachers/?view=lesson-log':'/students/dashboard.html';
 $('#back').textContent=teacher?'← Lesson Log':'← 학생 홈';
 function status(message,error=false){const e=$('#status');e.textContent=message;e.className=error?'error':'muted'}
 function token(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch{return ''}}
+function subject(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}}
+let refreshTokenTask=null;
+async function recoverToken(old){
+ if(!refreshTokenTask)refreshTokenTask=(async()=>{
+  const url='/.netlify/functions/supabase_auth?action=refresh';
+  const r=await (window.WillenaAPI?.fetch?window.WillenaAPI.fetch(url,{cache:'no-store'}):fetch(url,{credentials:'include',cache:'no-store'}));
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j?.access_token)throw Error('Session expired. Please sign in again.');
+  if(old&&subject(old)!==subject(j.access_token))throw Error('Account changed. Reload the page.');
+  window.WillenaAPI?.setLocalTokens?.(j.access_token,j.refresh_token||'');return j.access_token;
+ })().finally(()=>{refreshTokenTask=null});
+ return refreshTokenTask;
+}
 async function rpc(action='summary',payload={}){
- let t=token();if(!t)throw Error('Please sign in to your normal Willena account first.');
- const r=await fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
- const j=await r.json().catch(()=>null);if(token()!==t)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
+ let t=token();if(!t)t=await recoverToken('');
+ const uid=subject(t);
+ const send=jwt=>fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
+ let r=await send(t);if(r.status===401){const current=token();if(current&&subject(current)!==uid)throw Error('Account changed. Reload the page.');t=await recoverToken(t);r=await send(t)}
+ const j=await r.json().catch(()=>null);if(subject(token())!==uid)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
 }
 async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
 function getBooks(){return booksPromise||(booksPromise=catalog('content_books?select=id,title&status=in.(review,published)&order=title.asc&limit=1000').catch(e=>{booksPromise=null;throw e}))}
@@ -32,11 +47,14 @@ const complete=a=>a.progress?.total>0&&a.progress.done>=a.progress.total;
 const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
 const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
 const allDone=r=>r.activities.length>0&&r.activities.every(complete);
+const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.due_at);
 function launch(a){const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 function activityHtml(a,p,student){
  const pct=percent(a),preview=p.state==='preview'||p.state==='draft',available=a.progress?.available;
  return '<div class="activity"><div class="row between"><b>'+esc(labelApp(a.app))+'</b><span class="chip">'+(a.start_mode==='fresh'?'Fresh start':'Continue classwork')+'</span></div><div>'+esc(a.title)+'</div>'+
  (a.required_modes?.length?'<div class="muted">'+esc(a.required_modes.join(' · '))+'</div>':'')+
+ (a.progress?.gold_award?'<div class="chip done">'+(a.progress.gold_award.kind==='repeat'?'Additional Golden Unit':'Golden Unit earned')+'</div>':'')+
+ (a.progress?.completed_at?'<div class="muted">Completed '+esc(fmtDate(a.progress.completed_at))+'</div>':'')+
  (preview?'<p class="muted">'+(a.start_mode==='fresh'?'0% · Fresh start':'Preview · no new assignment or reward')+'</p>':'<div class="bar" aria-label="'+pct+'%"><i style="width:'+pct+'%"></i></div><div class="row between"><span>'+pct+'% · '+esc(a.progress?.done||0)+'/'+esc(a.progress?.total||0)+'</span>'+
  (student&&p.state==='published'&&!complete(a)&&available?'<a class="button primary" href="'+esc(launch(a))+'">숙제 시작 →</a>':complete(a)?'<span class="chip done">Complete</span>':p.state==='published'&&!available?'<span class="chip late">Source unavailable</span>':'')+'</div>')+'</div>';
 }
@@ -44,14 +62,15 @@ function packageHtml(p,student){
  const overdue=p.state==='published'&&new Date(p.due_at)<new Date()&&p.recipients.some(r=>!r.excused_at&&!allDone(r));
  return '<article class="card'+(p.state==='archived'?' past':'')+'"><div class="row between"><h2>'+esc(p.title)+'</h2><span class="chip '+(p.state==='preview'?'preview':overdue?'late':'')+'">'+(overdue?'Overdue':esc(statusLabel(p)))+'</span></div><p class="muted">'+esc(student?'마감':'Due')+' · '+esc(fmtDate(p.due_at))+' · '+esc(p.lesson_date)+'</p>'+
  (p.state==='preview'?'<p class="notice">UI test only. No compulsory homework, grading or Gold awards are created.</p>':'')+
- p.recipients.map(r=>'<section class="recipient"><div class="row between"><h3>'+esc(r.name)+'</h3><span class="chip '+(allDone(r)?'done':'')+'">'+(r.excused_at?'Excused':p.state==='published'&&allDone(r)?'Complete':r.activities.filter(complete).length+'/'+r.activities.length+' complete')+'</span></div>'+
+ p.recipients.map(r=>'<section class="recipient"><div class="row between"><h3>'+esc(r.name)+'</h3><span class="chip '+(allDone(r)?'done':'')+'">'+(r.excused_at?'Excused':p.state==='published'&&allDone(r)?(finishedLate(r,p)?'Completed late':'Complete'):r.activities.filter(complete).length+'/'+r.activities.length+' complete')+'</span></div>'+
  (r.excused_at?'<p class="muted">Teacher excused this assignment.</p>':r.activities.map(a=>activityHtml(a,p,student)).join(''))+
  (!student&&p.state!=='archived'?'<div class="row"><button data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.reviewed_at?'disabled':'')+'>'+(r.reviewed_at?'✓ Reviewed':'Mark reviewed')+'</button><button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.excused_at?'disabled':'')+'>Excuse</button></div>':'')+'</section>').join('')+
  (!student&&p.state!=='archived'?'<div class="row">'+(p.state==='draft'?'<button data-action="preview" data-id="'+esc(p.id)+'">Show UI preview to selected students</button>':'')+(['draft','preview'].includes(p.state)&&p.recipients.every(r=>r.activities.every(a=>a.start_mode==='continue'||(a.start_mode==='fresh'&&a.app==='word')))?'<button class="primary" data-action="publish" data-id="'+esc(p.id)+'">Assign homework</button>':'')+'<button data-action="archive" data-id="'+esc(p.id)+'">Archive</button></div>':'')+'</article>';
 }
 function ownerView(){
  $('#title').textContent='Homework manager';
- $('#content').innerHTML='<div class="notice"><b>Private pilot · A and B only.</b> Fresh Word Genius homework is now assignable to A and B. Fresh Sentence Genius is still preview-only. Continuation uses eligible test missions without changing the original assignment. Repeat Gold awards are not enabled yet.</div><section class="card"><h2>Create a homework package</h2><form id="form"><div class="row"><label class="field">Package name<input name="title" required maxlength="150" value="Homework · '+kstDate()+'"></label><label class="field">Lesson date<input name="lesson_date" type="date" value="'+kstDate()+'" required></label></div><div class="row"><label class="field">Due date and time (KST)<input name="due" type="datetime-local" value="'+tomorrowKst()+'T18:00" required></label></div><p class="muted">The test class has no verified timetable. Tomorrow 18:00 KST is a suggested test deadline; change it to the next lesson if needed.</p><fieldset><legend>Recipients</legend><div class="row">'+data.students.map(s=>'<label class="check"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')+'</div></fieldset><div id="activityRows"></div><div class="row"><button type="button" id="add">+ Add activity</button><button type="submit" name="intent" value="publish" class="primary">Assign homework</button><button type="submit" name="intent" value="draft">Save draft</button><p id="formFeedback" role="alert" class="muted"></p></div></form></section><section><div class="row between"><h2>Homework check &amp; history</h2><button data-action="refresh">Refresh</button></div><div id="packages">'+(data.packages.length?data.packages.map(p=>packageHtml(p,false)).join(''):'<div class="empty">No pilot homework yet. Create a draft above.</div>')+'</div></section>';
+ const reviewDue=data.packages.filter(p=>p.state==='published'&&new Date(p.due_at)<=new Date()).flatMap(p=>p.recipients.filter(r=>!r.excused_at&&!r.reviewed_at).map(r=>({p,r})));
+ $('#content').innerHTML='<div class="notice"><b>Private pilot · A and B only.</b> Fresh Word Genius homework is now assignable to A and B. Fresh Sentence Genius is still preview-only. Continuation uses eligible test missions without changing the original assignment. Full-unit Gold awards are recorded separately in the private pilot. Global Gold totals and Jelly rewards are unchanged.</div>'+ (reviewDue.length?'<section class="card"><h2>숙제 확인 · '+reviewDue.length+' to review</h2>'+reviewDue.map(({p,r})=>'<div class="row between recipient"><div><b>'+esc(r.name)+'</b> · '+esc(p.title)+' <span class="chip '+(allDone(r)?'done':'late')+'">'+(allDone(r)?(finishedLate(r,p)?'Completed late':'Complete'):'Overdue / incomplete')+'</span></div><button data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Mark reviewed</button></div>').join('')+'</section>':'')+'<section class="card"><h2>Create a homework package</h2><form id="form"><div class="row"><label class="field">Package name<input name="title" required maxlength="150" value="Homework · '+kstDate()+'"></label><label class="field">Lesson date<input name="lesson_date" type="date" value="'+kstDate()+'" required></label></div><div class="row"><label class="field">Due date and time (KST)<input name="due" type="datetime-local" value="'+tomorrowKst()+'T18:00" required></label></div><p class="muted">The test class has no verified timetable. Tomorrow 18:00 KST is a suggested test deadline; change it to the next lesson if needed.</p><fieldset><legend>Recipients</legend><div class="row">'+data.students.map(s=>'<label class="check"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')+'</div></fieldset><div id="activityRows"></div><div class="row"><button type="button" id="add">+ Add activity</button><button type="submit" name="intent" value="publish" class="primary">Assign homework</button><button type="submit" name="intent" value="draft">Save draft</button><p id="formFeedback" role="alert" class="muted"></p></div></form></section><section><div class="row between"><h2>Homework check &amp; history</h2><button data-action="refresh">Refresh</button></div><div id="packages">'+(data.packages.length?data.packages.map(p=>packageHtml(p,false)).join(''):'<div class="empty">No pilot homework yet. Create a draft above.</div>')+'</div></section>';
  addActivity();
  $('#add').addEventListener('click',()=>{if(document.querySelectorAll('.activity-editor').length<10)addActivity()});
  $('#form').addEventListener('submit',saveDraft);
@@ -60,7 +79,7 @@ function ownerView(){
 function updateMissionOptions(select){
  const chosen=[...document.querySelectorAll('input[name=recipient]:checked')].map(e=>data.students.find(s=>s.id===e.value));
  const before=select.value;
- const available=data.missions.filter(m=>chosen.length&&chosen.every(s=>s?.class===m.class));
+ const available=data.missions.filter(m=>chosen.length&&chosen.every(s=>s?.class===m.class&&(!Array.isArray(m.target_student_ids)||!m.target_student_ids.length||m.target_student_ids.includes(s.id))));
  select.innerHTML='<option value="">Choose an existing test mission…</option>'+available.map(m=>'<option value="'+esc(m.id)+'">'+esc(labelApp(m.app)+' · '+m.title)+'</option>').join('');
  if(available.some(m=>m.id===before))select.value=before;
 }
@@ -78,19 +97,19 @@ function addActivity(){
  updateMissionOptions(box.querySelector('.mission-select'));void loadBooks();
 }
 async function saveDraft(e){
- e.preventDefault();if(busy)return;const f=e.currentTarget,publish=e.submitter?.value!=='draft',recipients=[...f.querySelectorAll('input[name=recipient]:checked')].map(x=>x.value);
- const activities=[];const feedback=$('#formFeedback');if(feedback)feedback.textContent='Checking homework…';try{for(const box of f.querySelectorAll('.activity-editor')){
+ e.preventDefault();if(busy)return;busy=true;const f=e.currentTarget,publish=e.submitter?.value!=='draft',recipients=[...f.querySelectorAll('input[name=recipient]:checked')].map(x=>x.value);
+ const activities=[];const buttons=[...f.querySelectorAll('button[type=submit]')];buttons.forEach(b=>b.disabled=true);const feedback=$('#formFeedback');if(feedback)feedback.textContent='Checking homework…';try{for(const box of f.querySelectorAll('.activity-editor')){
   const mode=box.querySelector('.mode').value;
   if(mode==='continue'){const id=box.querySelector('.mission-select').value;if(!id)throw Error('Choose a mission for each continuation activity.');activities.push({start_mode:'continue',native_assignment_id:id})}
   else{const book=box.querySelector('.book'),unit=box.querySelector('.unit'),app=box.querySelector('.app').value,modes=[...box.querySelectorAll('.mode-options input:checked')].map(x=>x.value);if(!book.value||!unit.value||!modes.length)throw Error('Choose the book, unit and at least one mode.');if(publish&&app==='sentence')throw Error('Fresh Sentence Genius is still preview-only. Choose Word Genius, or save a draft.');if(modes.includes('spelling_test')&&modes.includes('spelling_coach'))throw Error('Choose Spelling Test or Spelling Coach, not both.');const targets=app==='word'?await getWordTargets(unit.value):[];activities.push({start_mode:'fresh',app,title:book.selectedOptions[0].textContent+' · '+unit.selectedOptions[0].textContent,book_id:book.value,unit_id:unit.value,required_modes:modes,targets})}
  }
  if(!recipients.length)throw Error('Choose A or B.');if(!f.elements.due.value)throw Error('Choose a deadline.');const due=new Date(f.elements.due.value+':00+09:00');if(!Number.isFinite(due.getTime())||due<=new Date())throw Error('Choose a future deadline.');
- busy=true;try{const j=await rpc('create',{title:f.elements.title.value,lesson_date:f.elements.lesson_date.value,due_at:due.toISOString(),recipients,activities,publish_now:publish});await refresh();status(j.state==='published'?'Homework assigned to selected students.':'Draft saved.');$('#packages')?.scrollIntoView({behavior:'smooth',block:'start'});}finally{busy=false}
- }catch(err){status(err.message,true);if(feedback){feedback.textContent=err.message;feedback.className='error'}}
+ const payload={title:f.elements.title.value,lesson_date:f.elements.lesson_date.value,due_at:due.toISOString(),recipients,activities,publish_now:publish};const fingerprint=JSON.stringify(payload);if(requestFingerprint!==fingerprint||!requestId){requestFingerprint=fingerprint;requestId=crypto.randomUUID()}const j=await rpc('create',{...payload,request_id:requestId});await refresh();requestFingerprint='';requestId='';status(j.state==='published'?'Homework assigned to selected students.':'Draft saved.');$('#packages')?.scrollIntoView({behavior:'smooth',block:'start'});
+ }catch(err){status(err.message,true);if(feedback){feedback.textContent=err.message;feedback.className='error'}}finally{busy=false;buttons.forEach(b=>b.disabled=false)}
 }
 function studentView(){
  $('#title').textContent='숙제 바구니';
- const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r)));
+ const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
  const past=data.packages.filter(p=>p.state==='published'&&!active.includes(p));
  const previews=data.packages.filter(p=>p.state==='preview');
  $('#content').innerHTML='<div class="row between"><h2>해야 할 숙제 · '+active.length+'</h2><button data-action="refresh">새로고침</button></div>'+
