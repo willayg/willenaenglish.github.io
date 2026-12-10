@@ -1,0 +1,37 @@
+name: Import rendered isometric game map
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/import-examtrap-isometric-art.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Store rendered map
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import urllib.request, pathlib, io
+          from PIL import Image
+          url = "https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/nIHxqFNWEgVomqrEgvqR/P93V2AHdncWt63ShchNu/content.png?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_image_flux-2-pro_Raw%20environment_2026-12-10T13%3A17%3A13.png%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_image_flux-2-pro_Raw%2520environment_2026-12-10T13%253A17%253A13.png&Expires=1796918400&KeyName=assets-cdn-key-1&Signature=8TzkonBCRX376HdCw87FPmz82zg="
+          with urllib.request.urlopen(url, timeout=60) as response:
+              data = response.read()
+          im=Image.open(io.BytesIO(data)).convert('RGB')
+          assert im.width >= 1500 and im.height >= 900, im.size
+          dest=pathlib.Path('students/exam-trap-adventure/map/korean-isometric.webp')
+          im.save(dest,'WEBP',quality=91,method=6)
+          print(im.size,dest.stat().st_size)
+          PY
+      - name: Commit art
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add students/exam-trap-adventure/map/korean-isometric.webp
+          git diff --cached --quiet || git commit -m "Store orthographic Korean city map artwork"
+          git pull --rebase origin students
+          git push origin HEAD:students
