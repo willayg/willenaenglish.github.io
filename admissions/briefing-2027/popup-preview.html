@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>윌레나 · 오리엔테이션 팝업 시안</title>
+<link rel="stylesheet" href="/admissions/march-2027/popup.css?v=20261210">
+<style id="willena-popup-stack">
+/* Home announcements: one centered stack, admissions first. Shared popup dimensions. */
+body dialog#march-invitation[open],
+body dialog#willena-winter-popup[open] {
+  inset:0; margin:auto; box-sizing:border-box;
+  height:min(660px,calc(100dvh - 32px));
+  overflow-y:auto; overflow-x:hidden;
+  width:min(520px,calc(100vw - 32px));
+  max-height:calc(100dvh - 32px);
+}
+body dialog#march-invitation[open] .march-envelope {min-height:100%;display:flex;flex-direction:column;}
+body dialog#march-invitation[open] .march-card {flex:1;}
+body dialog#willena-winter-popup[open] .winter-copy span {white-space:normal;}
+body.willena-admission-popup-open.willena-winter-popup-open {
+  --popup-stack-top:clamp(16px,5dvh,48px);
+  --popup-stack-left:max(16px,calc(50vw - 276px));
+  --popup-stack-step:32px;
+}
+body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+  inset:var(--popup-stack-top) auto auto var(--popup-stack-left);
+  margin:0; z-index:1001;
+  max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - 16px);
+}
+body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open] {
+  inset:calc(var(--popup-stack-top) + var(--popup-stack-step)) auto auto calc(var(--popup-stack-left) + var(--popup-stack-step));
+  margin:0; z-index:1002;
+  max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - 16px);
+}
+@media(max-width:760px) {
+  body dialog#march-invitation[open],body dialog#willena-winter-popup[open] {
+    width:min(440px,calc(100vw - 24px));
+    height:min(540px,calc(100dvh - 24px));
+    max-height:calc(100dvh - 24px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open {
+    --popup-stack-top:calc(env(safe-area-inset-top,0px) + 12px);
+    --popup-stack-left:max(12px,calc(50vw - 232px));
+    --popup-stack-step:24px;
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open],
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+    width:min(440px,calc(100vw - 48px));
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] {
+    padding:18px 16px 14px;
+    max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - env(safe-area-inset-bottom,0px) - 12px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#march-invitation[open] {
+    max-height:calc(100dvh - var(--popup-stack-top) - var(--popup-stack-step) - env(safe-area-inset-bottom,0px) - 12px);
+  }
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-logo {width:166px;height:64px;margin-bottom:6px;}
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] h2 {font-size:clamp(23px,6.5vw,29px);margin-bottom:9px;}
+  body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-copy {margin-bottom:12px;}
+}
+
+/* Admission popup: readable typography within the shared announcement dimensions. */
+body dialog#march-invitation[open] .march-envelope {padding:24px 12px 54px;}
+body dialog#march-invitation[open] .march-card {padding:25px 20px 34px;}
+body dialog#march-invitation[open] .march-kicker {font-size:14px;line-height:1.4;margin-bottom:9px;letter-spacing:.09em;}
+body dialog#march-invitation[open] h2 {font-size:36px;line-height:1.22;margin-bottom:14px;letter-spacing:-.045em;}
+body dialog#march-invitation[open] p {font-size:18px;line-height:1.5;margin:8px 0;letter-spacing:-.025em;}
+body dialog#march-invitation[open] .march-deadline {font-size:18px;line-height:1.5;margin-top:14px;flex-wrap:wrap;gap:6px;}
+body dialog#march-invitation[open] .march-deadline span {font-size:16px;}
+body dialog#march-invitation[open] .march-apply {font-size:19px;line-height:1.4;padding:12px 10px;margin:10px auto;}
+body dialog#march-invitation[open] .march-note {font-size:16px;line-height:1.5;}
+body dialog#march-invitation[open] .march-waitlist-note {font-size:15px;line-height:1.5;color:#505050;margin:9px 0 0;}
+@media(max-width:760px) {
+  body dialog#march-invitation[open] .march-envelope {padding:18px 8px 38px;}
+  body dialog#march-invitation[open] .march-card {padding:23px 12px 24px;}
+  body dialog#march-invitation[open] .march-kicker {font-size:12px;margin-bottom:8px;letter-spacing:.07em;}
+  body dialog#march-invitation[open] h2 {font-size:clamp(25px,6.8vw,30px);line-height:1.25;margin-bottom:10px;}
+  body dialog#march-invitation[open] p {font-size:16px;line-height:1.5;margin:7px 0;}
+  body dialog#march-invitation[open] .march-deadline {font-size:17px;margin-top:10px;}
+  body dialog#march-invitation[open] .march-deadline span {font-size:15px;}
+  body dialog#march-invitation[open] .march-apply {font-size:17px;padding:10px 8px;margin:9px auto;}
+  body dialog#march-invitation[open] .march-note {font-size:15px;}
+  body dialog#march-invitation[open] .march-waitlist-note {font-size:14px;line-height:1.5;margin:8px 0 0;}
+}
+</style>
+<style>
+body{margin:0;background:#eceef2;font-family:WillenaAdmissionRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.preview-label{position:fixed;top:8px;left:50%;transform:translateX(-50%);color:#475569;font:12px sans-serif;white-space:nowrap}
+html body dialog#march-invitation[open]{inset:0;margin:auto;width:min(520px,calc(100vw - 32px));height:min(660px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto}
+html body dialog#march-invitation[open] .march-envelope{min-height:100%;display:flex;flex-direction:column;padding:24px 12px 54px}
+html body dialog#march-invitation[open] .march-envelope::before{background:linear-gradient(145deg,#f8e394,#f4d778 45%,#345398 45%)}
+html body dialog#march-invitation[open] .march-card{flex:1;padding:25px 20px 34px;background:#fffaf3}
+html body dialog#march-invitation[open] .march-kicker{color:#345398;font-size:14px;margin-bottom:9px;line-height:1.4;letter-spacing:.08em}
+html body dialog#march-invitation[open] h2{font-size:34px;line-height:1.22;margin-bottom:14px;color:#242122}
+html body dialog#march-invitation[open] p{font-size:17px;line-height:1.5;margin:8px 0;letter-spacing:-.025em}
+html body dialog#march-invitation[open] .march-deadline{font-size:19px;margin-top:12px;gap:6px;flex-wrap:wrap}
+html body dialog#march-invitation[open] .march-deadline span{background:#f8e394;color:#25334e;font-size:15px}
+html body dialog#march-invitation[open] .march-apply{background:#345398;font-size:19px;line-height:1.4;max-width:340px;padding:12px 10px;margin:10px auto;cursor:pointer;border:0;width:100%;font-family:inherit}
+html body dialog#march-invitation[open] .march-note{font-size:15px;line-height:1.5}
+html body dialog#march-invitation[open] .march-waitlist-note{font-size:14px;line-height:1.5;color:#505050;margin:8px 0 0}
+html body dialog#march-invitation[open] .march-fold{background:linear-gradient(155deg,#345398 0%,#496bb0 48%,#29447f 49%,#345398 100%)}
+html body dialog#march-invitation[open] .march-seal{background:#f8e394;border-color:#fff1bd;color:#345398}
+@media(max-width:760px){
+html body dialog#march-invitation[open]{width:min(440px,calc(100vw - 24px));height:min(540px,calc(100dvh - 24px));max-height:calc(100dvh - 24px)}
+html body dialog#march-invitation[open] .march-envelope{padding:18px 8px 38px}
+html body dialog#march-invitation[open] .march-card{padding:23px 12px 24px}
+html body dialog#march-invitation[open] .march-kicker{font-size:12px;margin-bottom:8px}
+html body dialog#march-invitation[open] h2{font-size:clamp(25px,6.8vw,30px);line-height:1.25;margin-bottom:10px}
+html body dialog#march-invitation[open] p{font-size:16px;line-height:1.5;margin:7px 0}
+html body dialog#march-invitation[open] .march-deadline{font-size:17px;margin-top:10px}
+html body dialog#march-invitation[open] .march-deadline span{font-size:14px}
+html body dialog#march-invitation[open] .march-apply{font-size:17px;padding:10px 8px;margin:9px auto}
+html body dialog#march-invitation[open] .march-note{font-size:15px}
+html body dialog#march-invitation[open] .march-waitlist-note{font-size:14px;margin:8px 0 0}
+}
+</style></head><body><div class="preview-label">디자인 미리보기 · 실제 참석 접수 미연결</div>
+<dialog id="march-invitation" aria-labelledby="march-title" open><div class="march-envelope"><div class="march-card">
+<button type="button" class="march-close" aria-label="팝업 닫기">×</button>
+<div class="march-kicker"><img class="wordmark" src="/admissions/march-2027/willena-wordmark.png" width="68" height="17" alt="Willena"> · 2027 ORIENTATION</div>
+<h2 id="march-title">2027년 3월 신규반<br>학부모 오리엔테이션</h2>
+<p>윌레나와 새로운 인연을 시작하는<br>학부모님을 초대합니다.</p>
+<p>교육철학 · 프로그램 · 수업 운영 방식<br>입학 원서 등록 안내</p>
+<p class="march-deadline"><span>일시</span> 1월 9일(토) 오전 11시</p>
+<p class="march-note">루비프라자 6층 윌레나원어민영어학원<br>대야동 대은로 83</p>
+<button type="button" class="march-apply" id="rsvp">오리엔테이션 참석 여부 남기기 <span aria-hidden="true">›</span></button>
+<p class="march-waitlist-note">대상: 2027년 3월 신규반 신청 완료 가정<br>불참 시에도 참석 여부를 남겨 주세요.<br>개별 상담 가능 일자는 메모란에 기재해 주세요.</p>
+<p class="march-waitlist-note">주차: 은행근린공원 공영주차장 이용 권장</p>
+</div><div class="march-fold" aria-hidden="true"></div><div class="march-seal" aria-hidden="true">W</div></div></dialog>
+<script>const d=document.querySelector('dialog');document.querySelector('.march-close').addEventListener('click',()=>d.close());document.querySelector('#rsvp').addEventListener('click',()=>alert('디자인 시안입니다. 참석 여부 접수 기능은 아직 연결하지 않았습니다.'));</script>
+</body></html>
