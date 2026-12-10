@@ -12,7 +12,7 @@ if (marchIsOpen() && new URLSearchParams(location.search).get('admission') !== '
 <p class="march-deadline"><span>추가 신청 기간</span> 12월 14일(월)까지</p>
 <a class="march-apply" href="/admissions/march-2027/">2027년 3월 입학 추가 신청 <span aria-hidden="true">›</span></a>
 <p class="march-note">입학 문의 031-8042-2203</p>
-<p class="march-waitlist-note">이번 추가 신청은 올해 2027학년도 대기 명단에<br>등록해 주신 가정에 한해 진행됩니다.<br>신규등록 기간 문의는 별도 문의 부탁드립니다.</p>
+<p class="march-waitlist-note">이번 추가 신청은 올해 2027학년도 대기 명단에<br>등록해 주신 가정에 한해 진행됩니다.<br>신규 등록 문의는 별도로 연락 부탁드립니다.</p>
 </div><div class="march-fold" aria-hidden="true"></div><div class="march-seal" aria-hidden="true">W</div></div>`;
   document.body.append(dialog);
   document.body.classList.add('willena-admission-popup-open');
