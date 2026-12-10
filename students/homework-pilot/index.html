@@ -17,10 +17,25 @@ $('#back').href=teacher?'/Teachers/?view=lesson-log':'/students/dashboard.html';
 $('#back').textContent=teacher?'← Lesson Log':'← 학생 홈';
 function status(message,error=false){const e=$('#status');e.textContent=message;e.className=error?'error':'muted'}
 function token(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch{return ''}}
+function subject(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}}
+let refreshTokenTask=null;
+async function recoverToken(old){
+ if(!refreshTokenTask)refreshTokenTask=(async()=>{
+  const url='/.netlify/functions/supabase_auth?action=refresh';
+  const r=await (window.WillenaAPI?.fetch?window.WillenaAPI.fetch(url,{cache:'no-store'}):fetch(url,{credentials:'include',cache:'no-store'}));
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j?.access_token)throw Error('Session expired. Please sign in again.');
+  if(old&&subject(old)!==subject(j.access_token))throw Error('Account changed. Reload the page.');
+  window.WillenaAPI?.setLocalTokens?.(j.access_token,j.refresh_token||'');return j.access_token;
+ })().finally(()=>{refreshTokenTask=null});
+ return refreshTokenTask;
+}
 async function rpc(action='summary',payload={}){
- let t=token();if(!t)throw Error('Please sign in to your normal Willena account first.');
- const r=await fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
- const j=await r.json().catch(()=>null);if(token()!==t)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
+ let t=token();if(!t)t=await recoverToken('');
+ const uid=subject(t);
+ const send=jwt=>fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
+ let r=await send(t);if(r.status===401){const current=token();if(current&&subject(current)!==uid)throw Error('Account changed. Reload the page.');t=await recoverToken(t);r=await send(t)}
+ const j=await r.json().catch(()=>null);if(subject(token())!==uid)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
 }
 async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
 function getBooks(){return booksPromise||(booksPromise=catalog('content_books?select=id,title&status=in.(review,published)&order=title.asc&limit=1000').catch(e=>{booksPromise=null;throw e}))}
@@ -30,11 +45,14 @@ const complete=a=>a.progress?.total>0&&a.progress.done>=a.progress.total;
 const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
 const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
 const allDone=r=>r.activities.length>0&&r.activities.every(complete);
+const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.due_at);
 function launch(a){if(a.start_mode==='fresh'&&a.app==='word')return '/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 function activityHtml(a,p,student){
  const pct=percent(a),preview=p.state==='preview'||p.state==='draft',available=a.progress?.available;
  return '<div class="activity"><div class="row between"><b>'+esc(labelApp(a.app))+'</b><span class="chip">'+(a.start_mode==='fresh'?'Fresh start':'Continue classwork')+'</span></div><div>'+esc(a.title)+'</div>'+
  (a.required_modes?.length?'<div class="muted">'+esc(a.required_modes.join(' · '))+'</div>':'')+
+ (a.progress?.gold_award?'<div class="chip done">'+(a.progress.gold_award.kind==='repeat'?'Additional Golden Unit':'Golden Unit earned')+'</div>':'')+
+ (a.progress?.completed_at?'<div class="muted">Completed '+esc(fmtDate(a.progress.completed_at))+'</div>':'')+
  (preview?'<p class="muted">'+(a.start_mode==='fresh'?'0% · Fresh start':'Preview · no new assignment or reward')+'</p>':'<div class="bar" aria-label="'+pct+'%"><i style="width:'+pct+'%"></i></div><div class="row between"><span>'+pct+'% · '+esc(a.progress?.done||0)+'/'+esc(a.progress?.total||0)+'</span>'+
  (student&&p.state==='published'&&!complete(a)&&available?'<a class="button primary" href="'+esc(launch(a))+'">숙제 시작 →</a>':complete(a)?'<span class="chip done">Complete</span>':p.state==='published'&&!available?'<span class="chip late">Source unavailable</span>':'')+'</div>')+'</div>';
 }
@@ -42,7 +60,7 @@ function packageHtml(p,student){
  const overdue=p.state==='published'&&new Date(p.due_at)<new Date()&&p.recipients.some(r=>!r.excused_at&&!allDone(r));
  return '<article class="card'+(p.state==='archived'?' past':'')+'"><div class="row between"><h2>'+esc(p.title)+'</h2><span class="chip '+(p.state==='preview'?'preview':overdue?'late':'')+'">'+(overdue?'Overdue':esc(statusLabel(p)))+'</span></div><p class="muted">'+esc(student?'마감':'Due')+' · '+esc(fmtDate(p.due_at))+' · '+esc(p.lesson_date)+'</p>'+
  (p.state==='preview'?'<p class="notice">UI test only. No compulsory homework, grading or Gold awards are created.</p>':'')+
- p.recipients.map(r=>'<section class="recipient"><div class="row between"><h3>'+esc(r.name)+'</h3><span class="chip '+(allDone(r)?'done':'')+'">'+(r.excused_at?'Excused':p.state==='published'&&allDone(r)?'Complete':r.activities.filter(complete).length+'/'+r.activities.length+' complete')+'</span></div>'+
+ p.recipients.map(r=>'<section class="recipient"><div class="row between"><h3>'+esc(r.name)+'</h3><span class="chip '+(allDone(r)?'done':'')+'">'+(r.excused_at?'Excused':p.state==='published'&&allDone(r)?(finishedLate(r,p)?'Completed late':'Complete'):r.activities.filter(complete).length+'/'+r.activities.length+' complete')+'</span></div>'+
  (r.excused_at?'<p class="muted">Teacher excused this assignment.</p>':r.activities.map(a=>activityHtml(a,p,student)).join(''))+
  (!student&&p.state!=='archived'?'<div class="row"><button data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.reviewed_at?'disabled':'')+'>'+(r.reviewed_at?'✓ Reviewed':'Mark reviewed')+'</button><button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.excused_at?'disabled':'')+'>Excuse</button></div>':'')+'</section>').join('')+
  (!student&&p.state!=='archived'?'<div class="row">'+(p.state==='draft'?'<button data-action="preview" data-id="'+esc(p.id)+'">Show UI preview to selected students</button>':'')+(['draft','preview'].includes(p.state)&&p.recipients.every(r=>r.activities.every(a=>a.start_mode==='continue'))?'<button class="primary" data-action="publish" data-id="'+esc(p.id)+'">Publish continuation homework</button>':'')+'<button data-action="archive" data-id="'+esc(p.id)+'">Archive</button></div>':'')+'</article>';
@@ -58,7 +76,7 @@ function ownerView(){
 function updateMissionOptions(select){
  const chosen=[...document.querySelectorAll('input[name=recipient]:checked')].map(e=>data.students.find(s=>s.id===e.value));
  const before=select.value;
- const available=data.missions.filter(m=>chosen.length&&chosen.every(s=>s?.class===m.class));
+ const available=data.missions.filter(m=>chosen.length&&chosen.every(s=>s?.class===m.class&&(!Array.isArray(m.target_student_ids)||!m.target_student_ids.length||m.target_student_ids.includes(s.id))));
  select.innerHTML='<option value="">Choose an existing test mission…</option>'+available.map(m=>'<option value="'+esc(m.id)+'">'+esc(labelApp(m.app)+' · '+m.title)+'</option>').join('');
  if(available.some(m=>m.id===before))select.value=before;
 }
@@ -88,7 +106,7 @@ async function saveDraft(e){
 }
 function studentView(){
  $('#title').textContent='숙제 바구니';
- const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r)));
+ const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
  const past=data.packages.filter(p=>p.state==='published'&&!active.includes(p));
  const previews=data.packages.filter(p=>p.state==='preview');
  $('#content').innerHTML='<div class="row between"><h2>해야 할 숙제 · '+active.length+'</h2><button data-action="refresh">새로고침</button></div>'+

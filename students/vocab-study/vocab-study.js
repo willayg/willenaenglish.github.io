@@ -612,6 +612,12 @@ async function checkTeacherGoldenUnit(teacher){
   if(totals.quiz<=0||totals.spelling<=0)return null;
   const result=await api('/.netlify/functions/progress_summary?section=vocab_golden_unit&_='+Date.now(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book_id:bookId,unit_id:unitId,quiz_total:totals.quiz,spelling_total:totals.spelling,speaking_total:totals.speaking})});
   if(result?.earned_now)state.pendingGoldenAward={unitId,unitNumber:'',earnedAt:result?.achievement?.earned_at||new Date().toISOString()};
+  if(teacher?._pilot&&result?.earned){
+   try{
+    const jwt=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
+    if(jwt){const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_finalize_gold_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_activity:a.id})});const award=await response.json().catch(()=>null);if(response.ok&&award?.earned_now&&award.kind==='repeat')state.pendingGoldenAward={unitId,unitNumber:'',earnedAt:new Date().toISOString(),repeat:true};}
+   }catch(error){console.warn('[Private homework] Gold ledger unavailable',error)}
+  }
   if(matching)await loadMotivation(bookId);
   return result;
  }catch(error){console.warn('[Vocab Study] homework Golden Unit check unavailable',error);return null}
@@ -620,7 +626,7 @@ function goldenAwardHtml(){
   const award=state.pendingGoldenAward;
   if(!award)return'';
   state.pendingGoldenAward=null;
-  return '<div class="vocab-golden-award"><img class="vocab-golden-award-icon" src="/shared/svgs/golden-unit.svg?v=20260927-icons1" alt=""><div><strong>Golden Unit earned!</strong><span>Unit '+escapeHtml(award.unitNumber||'')+' is mastered.</span></div></div>';
+  return '<div class="vocab-golden-award"><img class="vocab-golden-award-icon" src="/shared/svgs/golden-unit.svg?v=20260927-icons1" alt=""><div><strong>'+(award.repeat?'Additional Golden Unit earned!':'Golden Unit earned!')+'</strong><span>Unit '+escapeHtml(award.unitNumber||'')+' is mastered.</span></div></div>';
 }
 
 function wireShellNavigation(){
@@ -1102,7 +1108,7 @@ function renderTeacherAssignments(){
       const modeCount=teacherModeWordCount(row,mode);
       return '<button class="vocab-teacher-mode vocab-skill-card '+escapeHtml(modeClasses[mode]||'')+(complete?' is-complete':'')+'" type="button" data-teacher-assignment="'+index+'" data-teacher-mode="'+escapeHtml(mode)+'">'+
         '<span class="vocab-skill-ring" style="--progress:'+progress+'"><span>'+progress+'%</span></span>'+
-        '<span class="vocab-skill-copy"><small class="vocab-teacher-step">STEP '+(stepNumbers[mode]||'')+'</small><strong>'+escapeHtml(labels[mode]||mode)+'</strong><span class="vocab-teacher-mode-count">'+modeCount+' words</span><span class="vocab-teacher-stars" aria-label="'+stars+' out of 10 stars">★ '+stars+'/10</span></span>'+
+        '<span class="vocab-skill-copy"><small class="vocab-teacher-step">STEP '+(stepNumbers[mode]||'')+'</small><strong>'+escapeHtml(labels[mode]||mode)+'</strong><span class="vocab-teacher-mode-count">'+modeCount+' words</span>'+(row._pilot?'':'<span class="vocab-teacher-stars" aria-label="'+stars+' out of 10 stars">★ '+stars+'/10</span>')+'</span>'+
       '</button>';
     }).join('');
     const wordCount=teacherAssignmentWords(row).length;

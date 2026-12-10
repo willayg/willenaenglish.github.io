@@ -410,17 +410,17 @@ async function check(){
  if(current!==sub||!hashes.includes(hash))return;
  if(pending===sub||(last===sub&&Date.now()-lastAt<20000))return;
  requestSub=sub;pending=sub;
- const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'summary'})});
+ const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'badge'})});
  const data=await response.json();
  if(!response.ok||!data.allowed||data.kind!==(teacher?'owner':'student')){old?.remove();return}
  if((window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'')!==token)return;
  const anchor=teacher?document.getElementById('view-lesson-log'):document.querySelector('.header');
  if(!anchor||(!teacher&&document.documentElement.classList.contains('leaderboard-only')))return;
- const active=(data.packages||[]).filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&r.activities.some(a=>!(a.progress?.total>0&&a.progress.done>=a.progress.total))));
- const previews=(data.packages||[]).filter(p=>p.state==='preview').length;
+ const active=Number(data.active)||0,previews=Number(data.previews)||0,overdue=Number(data.overdue)||0,review=Number(data.needs_review)||0;
  const link=old||document.createElement('a');link.id='privateHomeworkPilotLink';link.href=teacher?'/Teachers/homework-pilot/':'/students/homework-pilot/';
  link.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:12px;margin:12px auto;padding:14px 16px;text-decoration:none;font:700 15px system-ui;max-width:760px;';
- link.textContent=teacher?'Homework pilot · Check / assign →':('숙제 바구니 · '+active.length+'개 남음'+(previews?' · 테스트 '+previews:'')+' →');
+ if(overdue||teacher&&review){link.style.background='#fff0f1';link.style.color='#9b3347';link.style.borderColor='#edb8c0'}
+ link.textContent=teacher?('Homework pilot · '+(review?review+' students to review · ':'')+(overdue?overdue+' overdue · ':'')+'Check / assign →'):('숙제 바구니 · '+active+'개 남음'+(overdue?' · 미완료 기한 초과 '+overdue+'개':'')+(previews?' · 테스트 '+previews:'')+' →');
  if(!old){if(teacher)anchor.prepend(link);else anchor.insertAdjacentElement('afterend',link)}
  last=sub;lastAt=Date.now();
  }catch(e){console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
