@@ -1,0 +1,43 @@
+name: Install revised Exam Trap portraits
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/install-examtrap-portraits-v2.yml']
+permissions:
+  contents: write
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Crop portraits and preserve interactive UI
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import io,pathlib,subprocess,shutil
+          from PIL import Image
+          stage=pathlib.Path('.github/examtrap-portrait-update/')
+          dest=pathlib.Path('students/exam-trap-adventure/story/')
+          assert subprocess.check_output(['git','hash-object',str(dest/'index.html')],text=True).strip()==(stage/'expected-sha').read_text().strip()
+          data=b''.join(p.read_bytes() for p in sorted((stage/'parts').iterdir()))
+          assert len(data)==2220741
+          im=Image.open(io.BytesIO(data)).convert('RGB')
+          w,h=im.size
+          # Trim the rendered mockup's logo, map icon and buttons; these are live HTML elements.
+          for name,left,right in [('yerin',0,w//2),('jihoon',w//2,w)]:
+              crop=im.crop((left,round(h*.202),right,round(h*.81)))
+              out=dest/'art'/(name+'-select-v2.webp')
+              crop.save(out,'WEBP',quality=92,method=6)
+              with Image.open(out) as check: check.verify()
+          shutil.copyfile(stage/'index.html',dest/'index.html')
+          shutil.rmtree(stage)
+          PY
+      - name: Commit artwork
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'students/exam-trap-adventure/story/' '.github/examtrap-portrait-update/'
+          git commit -m "Use revised natural-expression character portraits"
+          git push origin HEAD:students
