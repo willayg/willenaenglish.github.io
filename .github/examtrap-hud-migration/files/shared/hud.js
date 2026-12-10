@@ -1,0 +1,34 @@
+/* Shared HUD: markup, display state, controls and route rendering.
+   Level adapters own game state, timing, scoring, rewards and scene rules. */
+(function(global){
+'use strict';
+const byId=id=>document.getElementById(id);
+function put(id,value){const el=byId(id);if(el&&value!==undefined){const text=String(value);if(el.textContent!==text)el.textContent=text;}}
+function mount(config){
+ const subway=config.layout==='subway',school=config.layout==='school';
+ const header=byId('hud-header');
+ header.innerHTML='<div><div class="small"></div><div class="brand">EXAM<em>TRAP</em></div></div>'+
+ (subway?'<div class="hud" id="gameHud"><span id="lives">♥ ♥ ♥</span><span id="count">0/15</span><span id="time">0.0s</span>':'<div class="headerActions">')+
+ '<button id="sound" type="button"'+(subway?' class="tiny"':'')+' aria-label="Mute sound effects" aria-pressed="true">♪</button>'+
+ '<button id="full"'+(subway?' class="tiny"':' hidden')+' aria-label="Toggle fullscreen">⛶</button>'+
+ '<button id="'+(subway?'reset':'restart')+'"'+(subway?' class="tiny"':' hidden')+'>Restart</button></div>';
+ header.querySelector('.small').textContent=config.subtitle;
+ if(!subway){
+  const hud=byId('gameHud');
+  hud.innerHTML='<div><span id="playerName"></span><strong class="life" id="lives">♥ ♥ ♥</strong>'+(school?'<span id="streak">STREAK 0</span>':'')+'</div><div class="right">'+(school?'<span id="location">1F / ENTRANCE</span>':'')+'<strong id="floor"></strong><span id="score">00 / 15</span>'+(school?'':'<span id="timer">00:00</span>')+'</div>';
+  put('playerName',config.player);put('floor',config.floor);
+ }
+}
+function update(state){
+ const {stage,total=15,lives,maxLives=3,compact=false,zones,route,player,floor,location,streak}=state;
+ if(lives!==undefined){const n=Math.max(0,Math.min(maxLives,lives));put('lives','♥ '.repeat(n)+'♡ '.repeat(maxLives-n));}
+ if(stage!==undefined){put(compact?'count':'score',compact?stage+'/'+total:String(stage).padStart(2,'0')+' / '+total);const p=byId('progress');if(p)p.style.width=(stage/total*100)+'%';}
+ put('playerName',player);put('floor',floor);put('location',location);if(streak!==undefined)put('streak','STREAK '+streak);
+ const el=byId('route'),items=route||zones?.map(([label,from,to])=>[label,stage>=to?'done':stage>=from?'active':'']);
+ if(el&&items){el.replaceChildren();for(const [label,status] of items){const span=document.createElement('span');span.textContent=label;span.className=status;el.append(span);}}
+}
+function timer(value){put(byId('timer')?'timer':'time',value);}
+function sound(enabled){const b=byId('sound');if(!b)return;put('sound',enabled?'♪':'♪̸');b.setAttribute('aria-pressed',String(enabled));b.setAttribute('aria-label',enabled?'Mute sound effects':'Enable sound effects');}
+function fullscreen({hideUnsupported=true}={}){const b=byId('full');if(!b)return;if(hideUnsupported&&!(document.fullscreenEnabled&&document.documentElement.requestFullscreen))return;b.hidden=false;b.onclick=()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}catch(e){}};}
+global.ExamTrapHUD=Object.freeze({mount,update,timer,sound,fullscreen,put});
+})(window);

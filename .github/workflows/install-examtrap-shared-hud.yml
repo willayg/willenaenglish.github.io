@@ -1,0 +1,37 @@
+name: Install shared Exam Trap HUD
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/install-examtrap-shared-hud.yml']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Validate HUD and install
+        run: |
+          node '.github/examtrap-hud-migration/test.cjs' '.github/examtrap-hud-migration/files'
+          python3 - <<'PY'
+          import json,pathlib,shutil,subprocess
+          stage=pathlib.Path('.github/examtrap-hud-migration/')
+          dest=pathlib.Path('students/exam-trap-adventure/')
+          for f in json.loads((stage/'manifest.json').read_text()):
+              assert subprocess.check_output(['git','hash-object',str(dest/f['path'])],text=True).strip()==f['sha'],f['path']
+          for f in (stage/'files').rglob('*'):
+              if f.is_file():
+                  target=dest/f.relative_to(stage/'files')
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(f,target)
+          shutil.rmtree(stage)
+          PY
+      - name: Commit validated HUD
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'students/exam-trap-adventure/' '.github/examtrap-hud-migration/'
+          git commit -m "Centralise Exam Trap HUD and controls across all levels"
+          git push origin HEAD:students
