@@ -7,6 +7,17 @@ export function coachAttempt({correct,supportLevel=0}={}){
   };
 }
 
+export function uniqueCoachWords(words){
+  const seen=new Set();
+  return (Array.isArray(words)?words:[]).filter(word=>{
+    const id=String(word?.id||word?.lexicalEntryId||word?.spellingTarget||word?.word||'').trim().toLowerCase();
+    if(!id||seen.has(id))return false;
+    seen.add(id);return true;
+  });
+}
+export function shouldRepeatCoach(flow,word){
+  return !!flow?.repeat && Math.max(0,Number(word?.__vocabRetryCount)||0)<1;
+}
 export function repeatUntilCorrect(correct){
   return !correct;
 }

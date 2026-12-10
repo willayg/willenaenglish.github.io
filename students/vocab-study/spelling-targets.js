@@ -34,5 +34,7 @@ export function normalizeSpellingAnswer(value){
 
 export function matchesSpellingTarget(answer,target){
   const wanted=normalizeSpellingAnswer(target);
-  return !!wanted&&normalizeSpellingAnswer(answer)===wanted;
+  const actual=normalizeSpellingAnswer(answer);
+  const variant=value=>value.replace(/\bchilli(?= peppers?\b)/g,'chili');
+  return !!wanted&&variant(actual)===variant(wanted);
 }

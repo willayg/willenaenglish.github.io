@@ -4,13 +4,13 @@ import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=2026112
 import {attachSilentAISpeaking} from './vocab-ai-speech-ui.js?v=20261207-safari-fallback1';
 import {createSpeakingAudioCache} from './vocab-listening-cache.js?v=20261024-audio-prefetch2';
 import {capturePointOrigin,showPointAward} from '/students/components/student-point-feedback.js?v=20260927-startup2';
-import {getSpellingTarget,matchesSpellingTarget} from './spelling-targets.js?v=20261028-apostrophes1';
+import {getSpellingTarget,matchesSpellingTarget} from './spelling-targets.js?v=20261210-coach-repair1';
 import {isSpeakableTarget,matchSpeakingTarget,numericSpeakingMatch} from './speaking-match.js?v=20261124-numbers2';
 import {gradeSpeaking as gradeOrdinarySpeech,speakingStars} from '/students/shared/speaking-smart-grade.js?v=20261117-quantity-phrase3';
 import {summarizeSpeakingSession} from './speaking-finish-summary.js?v=20261111-simple-average4';
 import {getAssignment,setAssignment,getBookMeta,setBookMeta,getVocabulary,setVocabulary,background} from './vocab-startup-cache.js?v=20260927-startup2';
 import {snapshotPercent,snapshotStars,loadVocabSnapshot,nextSkillTargets} from './vocab-progress-snapshot.js?v=20260927-startup2';
-import {coachAttempt,repeatUntilCorrect,appendRetry,uniquePassedCount,wrongAttemptCount} from './vocab-pass-flow.js?v=20260927-startup2';
+import {coachAttempt,repeatUntilCorrect,appendRetry,uniquePassedCount,wrongAttemptCount,uniqueCoachWords,shouldRepeatCoach} from './vocab-pass-flow.js?v=20261210-coach-repair1';
 import {createVocabHistoryNavigation} from './navigation-history.js?v=20261024-home-depth1';
 import {installWillenaKeyboard} from '../shared/willena-keyboard.js?v=20260927-startup2';
 import {playStudentSfx,preloadStudentSfx} from '../shared/student-sfx.js?v=20260927-startup2';
@@ -2607,7 +2607,8 @@ async function playSpeakingModelAudio(word){
 }
 window.WillenaPlayWordAudio=playPreviewWord;
 function createSpellingPractice(words){
-  return{words,index:0,currentAttemptCount:0,attempts:[],results:[],initialTotal:words.length};
+  const unique=uniqueCoachWords(words);
+  return{words:unique,index:0,currentAttemptCount:0,attempts:[],results:[],initialTotal:unique.length};
 }
 function classifySpellingResult(attempt){
   if(attempt.attemptCount>1)return'retry';
@@ -2889,6 +2890,7 @@ async function openSpellingPreview({teacherWords=null,historyMode='replace'}={})
     await ensureProgressSnapshot();
     words=state.goldPracticeMode?spellingPreviewWords(state.items):nextSkillTargets(state.progressSnapshot,'spelling',spellingPreviewWords(state.items),item=>item?.id,'spelling_coach');
   }
+  words=uniqueCoachWords(words);
   if(!words.length)return;
   state.spellingPractice=createSpellingPractice(words);
   titleEl.textContent=state.optionalTeacherCoach?teacherTitle('spelling_coach'):(state.book.book_title+' · Unit '+state.unit.unit_number+' · Spelling');
@@ -3026,16 +3028,18 @@ function checkSpellingCoach(){
     actionBtn.disabled=true;
     return;
   }
-  if(flow.repeat)appendRetry(practice.words,word);
+  const repeat=shouldRepeatCoach(flow,word);
+  if(repeat)appendRetry(practice.words,word);
   playStudentSfx('correct');
   renderer.setDisabled(true);
   renderer.showFeedback({
     correct:true,
     correctAnswer:[target],
-    message:flow.repeat?'도움을 받았어요. 마지막에 한 번 더 해볼게요.':'정답입니다!'
+    message:repeat?'도움을 받았어요. 마지막에 한 번 더 해볼게요.':flow.assisted?'정답입니다! 다음 연습에서 다시 도전해 보세요.':'정답입니다!'
   });
   actionBtn.disabled=true;
-  setTimeout(()=>{practice.index++;renderSpellingCoach()},350);
+  const submittedIndex=practice.index;
+  setTimeout(()=>{if(state.spellingPractice!==practice||practice.index!==submittedIndex||state.renderer!==renderer||sessionEl.hidden)return;practice.index++;renderSpellingCoach()},350);
 }
 async function finishSpellingPractice(){
   playStudentSfx('complete');
@@ -3070,9 +3074,9 @@ async function finishSpellingPractice(){
     '<section class="vocab-finish">'+
       '<span class="eyebrow">SPELLING COACH COMPLETE</span>'+
       '<h2>'+passedIds.size+' / '+total+'</h2>'+
-      '<p>모든 단어를 도움 없이 한 번씩 완성했어요.</p>'+
+      '<p>'+(passedIds.size>=total?'모든 단어를 도움 없이 한 번씩 완성했어요.':'연습을 완료했어요. 도움이 필요했던 단어는 다음에 다시 도전해요.')+'</p>'+
       '<div class="vocab-finish-stats">'+
-        '<div><strong>'+total+'</strong><span>PASSED</span></div>'+
+        '<div><strong>'+passedIds.size+'</strong><span>PASSED</span></div>'+
         '<div><strong>'+supported+'</strong><span>HELPED</span></div>'+
         '<div><strong>'+wrongs+'</strong><span>RETRIES</span></div>'+
       '</div>'+
