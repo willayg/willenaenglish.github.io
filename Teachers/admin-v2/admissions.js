@@ -50,7 +50,7 @@ function draw() {
   const seminar = tab === 'seminar';
   for (const b of root.querySelectorAll('[data-admission-tab]')) b.setAttribute('aria-pressed',String(b.dataset.admissionTab === tab));
   for (const b of root.querySelectorAll('[data-cohort]')) b.setAttribute('aria-pressed',String(Number(b.dataset.cohort) === year));
-  byId('title').textContent = seminar ? tx(year+' new student admissions briefing',year+'년 신입생 입학설명회') : tx(year+' waitlist',year+'년 대기 명단');
+  byId('title').textContent = seminar ? tx(year+' new class applications & admissions briefing',year+'년 신규반 입학 신청 및 설명회') : tx(year+' waitlist',year+'년 대기 명단');
   const event = byId('event'); event.hidden = !seminar;
   event.textContent = year===2027 ? tx('9 January 2027 (Sat), 11am · 83 Daeun-ro, Ruby Plaza, 6F','2027년 1월 9일(토) 오전 11시 · 대은로 83 루비프라자 6층') : t('등록된 설명회 일정이 없습니다.');
   const confirmed = records.filter(row => row.confirmed_at);
