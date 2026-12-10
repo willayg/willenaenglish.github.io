@@ -20,7 +20,7 @@ function token(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localSto
 async function rpc(action='summary',payload={}){
  let t=token();if(!t)throw Error('Please sign in to your normal Willena account first.');
  const r=await fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
- const j=await r.json().catch(()=>null);if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
+ const j=await r.json().catch(()=>null);if(token()!==t)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
 }
 async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
 function getBooks(){return booksPromise||(booksPromise=catalog('content_books?select=id,title&status=in.(review,published)&order=title.asc&limit=1000').catch(e=>{booksPromise=null;throw e}))}
@@ -104,7 +104,10 @@ async function run(action,payload={}){
  if(busy)return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(action==='refresh'){void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Publish existing-mission continuation to selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
-window.addEventListener('pageshow',e=>{if(e.persisted)void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})});
+function recheck(){if(busy)return;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
+window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
+window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
+window.addEventListener('auth:changed',recheck);
 void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true)});
 })();
 </script></body></html>
