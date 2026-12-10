@@ -146,7 +146,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
 /* Minimal gameplay chrome; keep all game state elements mounted. */
 #hud-header > div:first-child:has(.brand),header > div:first-child:has(.brand){display:none!important}
 #hud-header,main > header{justify-content:flex-end;min-height:0;margin-bottom:4px}
-#app #playfield .route,.route,#quiz #topic,#quiz #action{display:none!important}
+#quiz #topic,#quiz #action{display:none!important}
 #app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(2.46 * var(--question-font, 20px)) auto 16px}
 @media(orientation:landscape) and (min-aspect-ratio:3/2) and (min-height:421px){#app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(3.69 * var(--question-font, 20px)) auto 16px}}
 </style></head><body><main id="app" data-view="menu"><header id="hud-header"></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><script>window.ExamTrapHUD.mount({"layout":"school","subtitle":"윌레나중학교 / V6.11 · STUDENT PILOT","player":"YERIN","floor":"01F"});</script>
