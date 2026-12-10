@@ -38,10 +38,10 @@ setTimeout(tryAutoStart,0);
 for(const a of finishPanel.querySelectorAll('a'))a.hidden=true;const again=document.getElementById('again');if(again)again.hidden=true;
 const restart=document.getElementById('restart')||document.getElementById('reset');
 if(restart){restart.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.reload();},true);}
-const next=document.createElement('a');next.className='primary';next.style.cssText='display:block;text-decoration:none;text-align:center;padding:14px;box-sizing:border-box';next.textContent='다음 이야기 →';next.href='../story/?continue=1';finishPanel.append(next);
-const map=document.createElement('a');map.href='../map/?story=1';map.textContent='← 지도';map.style.cssText='display:block;color:#bacbd3;padding:12px 0';finishPanel.append(map);
+const next=document.getElementById('result-continue');if(next){next.hidden=false;next.href='../map/?story=1';}
 let recorded=false;
-global.ExamTrapStoryComplete=function(){if(recorded)return;recorded=finish(id,p.get('run'));if(!recorded){next.href='../map/?story=1';next.textContent='지도에서 계속하기';return}const n=current();next.textContent=n?'다음: '+n.who+' · '+n.name+' →':'챕터 1 완료 →';};
+global.ExamTrapStoryComplete=function(){if(recorded)return;recorded=finish(id,p.get('run'));};
+
 }
 global.ExamTrapStory={stages,order,read,start,current,status,finish,gameURL,fromHref,installGame};
 })(window);
