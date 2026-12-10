@@ -3,8 +3,8 @@
 'use strict';
 const KEY='exam-trap-chapter-one-v1';
 const stages={
- y1:{id:'y1',who:'예린',character:'girl',name:'Apt',grammar:'Be Verb',path:'sunrise/',time:'06:10',art:'yerin.png'},
- j1:{id:'j1',who:'지훈',character:'boy',name:'빌라',grammar:'Be Verb',path:'villa/',time:'06:10',art:'jihoon.png'},
+ y1:{id:'y1',who:'예린',character:'girl',name:'Apt',grammar:'Be Verb',path:'sunrise/',time:'06:10',art:'yerin.webp'},
+ j1:{id:'j1',who:'지훈',character:'boy',name:'빌라',grammar:'Be Verb',path:'villa/',time:'06:10',art:'jihoon.webp'},
  y2:{id:'y2',who:'예린',character:'girl',name:'단지',grammar:'Present Simple',path:'danji/',time:'06:25'},
  j2:{id:'j2',who:'지훈',character:'boy',name:'시장',grammar:'Imperatives',path:'market-arcade/',time:'07:10'},
  y3:{id:'y3',who:'예린',character:'girl',name:'지하철역',grammar:'Present Progressive',path:'subway/?character=girl&v=14',time:'07:30'},
