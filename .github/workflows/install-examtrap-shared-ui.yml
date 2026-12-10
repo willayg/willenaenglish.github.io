@@ -1,0 +1,49 @@
+name: Install Exam Trap shared UI and character artwork
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/install-examtrap-shared-ui.yml']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Validate and install migration
+        run: |
+          node '.github/examtrap-ui-migration/test.cjs' '.github/examtrap-ui-migration/files'
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import hashlib, io, json, pathlib, shutil, subprocess
+          from PIL import Image
+          stage=pathlib.Path('.github/examtrap-ui-migration/')
+          dest=pathlib.Path('students/exam-trap-adventure/')
+          for f in json.loads((stage/'manifest.json').read_text()):
+              assert subprocess.check_output(['git','hash-object',str(dest/f['path'])],text=True).strip()==f['sha'], f['path']
+          parts=sorted((stage/'parts').glob('part-*'))
+          assert len(parts)==9
+          data=b''.join(p.read_bytes() for p in parts)
+          assert hashlib.sha256(data).hexdigest()=='44e6525cbbfc5abeb63b96d45a2fcf829ab5a1dae9f20ec9e8b7e64a219df005'
+          im=Image.open(io.BytesIO(data)).convert('RGB')
+          assert im.size==(1672,941), im.size
+          for name,box in [('yerin',(0,0,1100,465)),('jihoon',(0,476,1100,941))]:
+              out=dest/'story'/'art'/(name+'-select.webp')
+              im.crop(box).save(out,'WEBP',quality=88,method=6)
+              with Image.open(out) as check: check.verify()
+          for f in (stage/'files').rglob('*'):
+              if f.is_file():
+                  target=dest/f.relative_to(stage/'files')
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(f,target)
+          shutil.rmtree(stage)
+          PY
+      - name: Commit verified migration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'students/exam-trap-adventure/' '.github/examtrap-ui-migration/'
+          git commit -m "Install character selection artwork and shared Exam Trap UI foundation"
+          git push origin HEAD:students
