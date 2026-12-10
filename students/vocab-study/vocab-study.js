@@ -210,7 +210,21 @@ const state={
   optionalTeacherCoach:false,
   pendingTeacherRecords:new Set()
 };
-let focusedHomeworkId=(()=>{try{return new URLSearchParams(location.search).get('assignment_id')||new URLSearchParams(location.search).get('homework')||''}catch(_){return ''}})();
+const privatePilotId=(()=>{try{return new URLSearchParams(location.search).get('pilot_homework')||''}catch(_){return ''}})();
+let privatePilotBootstrap=null;
+let focusedHomeworkId=privatePilotId||(()=>{try{return new URLSearchParams(location.search).get('assignment_id')||new URLSearchParams(location.search).get('homework')||''}catch(_){return ''}})();
+async function loadPrivatePilotWord(){
+ if(!isUuid(privatePilotId))throw Error('Invalid private homework link');
+ const call=t=>fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_word_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_activity:privatePilotId})});
+ let t=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
+ if(!t)throw Error('Login required');
+ let r=await call(t);
+ if(r.status===401){const d=await api('/.netlify/functions/supabase_auth?action=refresh');t=d.access_token;if(!t)throw Error('Login required');window.WillenaAPI?.setLocalTokens?.(t,d.refresh_token||'');r=await call(t)}
+ const d=await r.json().catch(()=>null);
+ if(!r.ok||!d?.success||d.assignment?.id!==privatePilotId)throw Error(d?.error||'Private homework unavailable');
+ if((window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'')!==t)throw Error('Account changed');
+ return Object.assign(d,{_pilot:true});
+}
 let navController=null;
 let spellingKeyboard=null;
 
@@ -408,14 +422,15 @@ async function completeRewardSession(){
         points_earned:reward.points,
         book_id:teacher?(teacher?.assignment?.list_meta?.source_book_id||teacher?.assignment?.book_id||null):(state.book?.book_id||null),
         unit_id:teacher?(teacher?.assignment?.list_meta?.source_unit_id||teacher?.assignment?.list_meta?.unit_id||teacher?.assignment?.unit_id||null):(state.unit?.id||null),
-        assignment_id:teacher?.assignment?.id||null,
+        assignment_id:teacher?._pilot?null:(teacher?.assignment?.id||null),
+        ...(teacher?._pilot?{homework_pilot_activity_id:teacher.assignment.id}:{}),
         session_source:teacher?'teacher':'student',
         vocab_mode:reward.mode,
         reward_scheme:teacher?'word-test-study-v1':'vocab-study-v1',
         star_cap:reward.mode==='speaking'?5:teacher?10:5
       }
     };
-    payload.assignment_id=teacher?.assignment?.id||null;
+    payload.assignment_id=teacher?._pilot?null:(teacher?.assignment?.id||null);
     await api('/.netlify/functions/progress_summary?section=study_attempt&_='+Date.now(),{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -713,6 +728,7 @@ async function reopenActivityRoute(route){
       if(mode){startTeacherAssignment(row,mode,{historyMode:'none'});return}
     }
   }
+  if(privatePilotId){openWordTestScreen({historyMode:'none'});return}
   if(kind==='quiz'){await startSession(null,{historyMode:'none'});return}
   if(kind==='spelling_menu'){openSpellingMenu({historyMode:'none'});return}
   if(kind==='spelling_coach'){await openSpellingPreview({historyMode:'none'});return}
@@ -1013,6 +1029,7 @@ function teacherRemainingWords(row,mode){
 }
 
 function clearFocusedHomework(){
+ if(privatePilotId){location.href='/students/homework-pilot/';return}
  focusedHomeworkId='';
  try{const url=new URL(location.href);url.searchParams.delete('assignment_id');url.searchParams.delete('homework');url.searchParams.set('open','wordtest');history.replaceState(history.state,'',url.pathname+url.search+url.hash)}catch(_){}
  renderTeacherAssignments();
@@ -1023,6 +1040,7 @@ function renderTeacherAssignments(){
  if(focusToolbar){
    focusToolbar.hidden=!focusedHomeworkId;
    focusToolbar.innerHTML=focusedHomeworkId?'<span class="vocab-focused-label">선택한 숙제 · Your Homework</span><button type="button" class="vocab-view-all-homework">모든 숙제 보기 · View all</button>':'';
+   if(privatePilotId&&focusToolbar.querySelector('button'))focusToolbar.querySelector('button').textContent='숙제 바구니로 돌아가기';
    focusToolbar.querySelector('button')?.addEventListener('click',clearFocusedHomework);
  }
   if(!teacherPracticeEl||!teacherPracticeListEl)return;
@@ -1089,7 +1107,7 @@ function renderTeacherAssignments(){
     }).join('');
     const wordCount=teacherAssignmentWords(row).length;
     const coachCount=teacherCoachWords(row).length;
-    const coachHtml=coachCount&&!modes.includes('spelling_coach')
+    const coachHtml=!row._pilot&&coachCount&&!modes.includes('spelling_coach')
       ?'<button type="button" class="vocab-teacher-optional-coach" data-teacher-coach="'+index+'">'+
         '<span><strong>철자 코치 <small>선택 연습</small></strong><span>'+coachCount+' words · 힌트와 재도전 · 숙제 완료율에 미반영</span></span>'+
         '<span class="vocab-teacher-optional-arrow">연습하기 →</span>'+
@@ -1122,6 +1140,11 @@ async function loadTeacherAssignments({showLoader=false}={}){
   renderTeacherAssignments();
   if(showLoader)beginVocabLoading('워드 테스트를 불러오는 중...');
   try{
+    if(privatePilotId){
+      const row=privatePilotBootstrap||await loadPrivatePilotWord();privatePilotBootstrap=null;
+      state.teacherAssignments=[row];state.teacherAssignmentHistory=[];
+      return state.teacherAssignments;
+    }
     const list=await api('/.netlify/functions/homework_api?action=list_assignments&mode=student&include_history=1&_='+Date.now());
     const envelopes=await resolveAssignmentBookIds(arr(list.assignments).filter(a=>txt(a?.source_type)==='vocab_study'));
     // Fetch progress in bounded parallel batches rather than serially.
@@ -1332,7 +1355,8 @@ function recordVocabAttempt({skill,responseType,lexicalEntryId,activityId,prompt
     mastery_content_id:lexicalId,
     vocab_study:true,
     points_override:pointValue,
-    assignment_id:teacher?.assignment?.id||null,
+    assignment_id:teacher?._pilot?null:(teacher?.assignment?.id||null),
+    ...(teacher?._pilot?{homework_pilot_activity_id:teacher.assignment.id}:{}),
     optional_assigned_coach:optionalCoach
   },metadata||{});
 
@@ -3193,6 +3217,7 @@ async function boot(){
     }
     if(!window.WillenaStudyQuestionBank)throw new Error('Study question bank failed to load.');
     const params=await requireAdminMode();
+    if(privatePilotId&&state.adminMode)throw Error('Private homework requires the student account');
     if(state.adminMode){
       await loadAdminCatalog(params.bookId);
       if(!params.bookId){
@@ -3207,7 +3232,16 @@ async function boot(){
       setMainScreen('book');
       await startHistoryNavigation('book');
     }else{
-      const resolved=await resolveAssignedBooks(authData);
+      let resolved;
+      if(privatePilotId){
+        const row=await loadPrivatePilotWord();privatePilotBootstrap=row;
+        const meta=row.assignment.list_meta;
+        const assignment={book_id:meta.source_book_id,book_title:row.assignment.title};
+        const loaded=await loadAssignedBook(assignment,meta.source_unit_id);
+        if(!loaded||String(loaded.unit?.id)!==String(meta.source_unit_id))throw Error('Homework book or unit unavailable');
+        loaded.units=[loaded.unit];
+        resolved={books:[loaded],assignments:[assignment],activeIndex:0,deferredAssignments:[]};
+      }else resolved=await resolveAssignedBooks(authData);
       state.books=resolved.books;state.assignments=resolved.assignments;state.activeIndex=resolved.activeIndex;
       const active=state.books[state.activeIndex];
       state.book=active.book;state.unit=active.unit;state.units=arr(active.units);state.items=active.items;

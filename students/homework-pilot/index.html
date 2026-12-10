@@ -30,12 +30,12 @@ const complete=a=>a.progress?.total>0&&a.progress.done>=a.progress.total;
 const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
 const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
 const allDone=r=>r.activities.length>0&&r.activities.every(complete);
-function launch(a){const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
+function launch(a){if(a.start_mode==='fresh'&&a.app==='word')return '/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 function activityHtml(a,p,student){
  const pct=percent(a),preview=p.state==='preview'||p.state==='draft',available=a.progress?.available;
  return '<div class="activity"><div class="row between"><b>'+esc(labelApp(a.app))+'</b><span class="chip">'+(a.start_mode==='fresh'?'Fresh start':'Continue classwork')+'</span></div><div>'+esc(a.title)+'</div>'+
  (a.required_modes?.length?'<div class="muted">'+esc(a.required_modes.join(' · '))+'</div>':'')+
- (preview?'<p class="muted">'+(a.start_mode==='fresh'?'0% · Fresh-start adapter not connected yet':'Preview · no new assignment or reward')+'</p>':'<div class="bar" aria-label="'+pct+'%"><i style="width:'+pct+'%"></i></div><div class="row between"><span>'+pct+'% · '+esc(a.progress?.done||0)+'/'+esc(a.progress?.total||0)+'</span>'+
+ (preview?'<p class="muted">'+(a.start_mode==='fresh'?'0% · Fresh start':'Preview · no new assignment or reward')+'</p>':'<div class="bar" aria-label="'+pct+'%"><i style="width:'+pct+'%"></i></div><div class="row between"><span>'+pct+'% · '+esc(a.progress?.done||0)+'/'+esc(a.progress?.total||0)+'</span>'+
  (student&&p.state==='published'&&!complete(a)&&available?'<a class="button primary" href="'+esc(launch(a))+'">숙제 시작 →</a>':complete(a)?'<span class="chip done">Complete</span>':p.state==='published'&&!available?'<span class="chip late">Source unavailable</span>':'')+'</div>')+'</div>';
 }
 function packageHtml(p,student){
