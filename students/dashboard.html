@@ -397,17 +397,19 @@ updatePigfish();window.addEventListener('pageshow',e=>{if(e.persisted)updatePigf
 'use strict';
 const teacher=location.pathname.startsWith('/Teachers/');
 const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
-let last='',pending=false;
+let last='',pending='',current='',lastAt=0;
 async function check(){
+ let requestSub='';
  try{
  const token=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
  const sub=token?JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub:'';
  const old=document.getElementById('privateHomeworkPilotLink');
- if(!sub){old?.remove();last='';return}
+ if(sub!==current){old?.remove();last='';lastAt=0;current=sub}
+ if(!sub)return;
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub)))).map(x=>x.toString(16).padStart(2,'0')).join('');
- if(!hashes.includes(hash)){old?.remove();last='';return}
- if(pending||last===sub)return;
- pending=true;
+ if(current!==sub||!hashes.includes(hash))return;
+ if(pending===sub||(last===sub&&Date.now()-lastAt<20000))return;
+ requestSub=sub;pending=sub;
  const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'summary'})});
  const data=await response.json();
  if(!response.ok||!data.allowed||data.kind!==(teacher?'owner':'student')){old?.remove();return}
@@ -420,14 +422,16 @@ async function check(){
  link.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:12px;margin:12px auto;padding:14px 16px;text-decoration:none;font:700 15px system-ui;max-width:760px;';
  link.textContent=teacher?'Homework pilot · Check / assign →':('숙제 바구니 · '+active.length+'개 남음'+(previews?' · 테스트 '+previews:'')+' →');
  if(!old){if(teacher)anchor.prepend(link);else anchor.insertAdjacentElement('afterend',link)}
- last=sub;
- }catch(e){console.debug('[private homework pilot] unavailable')}finally{pending=false}
+ last=sub;lastAt=Date.now();
+ }catch(e){console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
 const boot=()=>{void check();setTimeout(check,1200)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
-window.addEventListener('auth:changed',()=>{last='';void check()});
+window.addEventListener('auth:changed',()=>{void check()});
 window.addEventListener('auth:refreshed',()=>{void check()});
-window.addEventListener('storage',e=>{if(e.key==='sb_access_token'){last='';void check()}});
+window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)void check()});
+window.addEventListener('pageshow',()=>{void check()});
+window.addEventListener('focus',()=>{void check()});
 })();
 </script>
 </body></html>
