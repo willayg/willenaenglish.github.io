@@ -83,32 +83,18 @@ body dialog#march-invitation[open] .march-waitlist-note {font-size:15px;line-hei
 <style>
 body{margin:0;background:#eceef2;font-family:WillenaAdmissionRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 .preview-label{position:fixed;top:8px;left:50%;transform:translateX(-50%);color:#475569;font:12px sans-serif;white-space:nowrap}
+/* Preserve preview dimensions; typography, spacing, alignment and responsive rules are inherited from the same styles as the homepage admission popup. */
 html body dialog#march-invitation[open]{inset:0;margin:auto;width:min(520px,calc(100vw - 32px));height:min(660px,calc(100dvh - 32px));max-height:calc(100dvh - 32px);overflow-x:hidden;overflow-y:auto}
-html body dialog#march-invitation[open] .march-envelope{min-height:100%;display:flex;flex-direction:column;padding:24px 12px 54px}
+html body dialog#march-invitation[open] .march-envelope{min-height:100%;display:flex;flex-direction:column}
 html body dialog#march-invitation[open] .march-envelope::before{background:linear-gradient(145deg,#f8e394,#f4d778 45%,#345398 45%)}
-html body dialog#march-invitation[open] .march-card{flex:1;padding:25px 20px 34px;background:#fffaf3}
-html body dialog#march-invitation[open] .march-kicker{color:#345398;font-size:14px;margin-bottom:9px;line-height:1.4;letter-spacing:.08em}
-html body dialog#march-invitation[open] h2{font-size:34px;line-height:1.22;margin-bottom:14px;color:#242122}
-html body dialog#march-invitation[open] p{font-size:17px;line-height:1.5;margin:8px 0;letter-spacing:-.025em}
-html body dialog#march-invitation[open] .march-deadline{font-size:19px;margin-top:12px;gap:6px;flex-wrap:wrap}
-html body dialog#march-invitation[open] .march-deadline span{background:#f8e394;color:#25334e;font-size:15px}
-html body dialog#march-invitation[open] .march-apply{background:#345398;font-size:19px;line-height:1.4;max-width:340px;padding:12px 10px;margin:10px auto;cursor:pointer;border:0;width:100%;font-family:inherit}
-html body dialog#march-invitation[open] .march-note{font-size:15px;line-height:1.5}
-html body dialog#march-invitation[open] .march-waitlist-note{font-size:14px;line-height:1.5;color:#505050;margin:8px 0 0}
+html body dialog#march-invitation[open] .march-card{flex:1;background:#fffaf3}
+html body dialog#march-invitation[open] .march-kicker{color:#345398}
+html body dialog#march-invitation[open] .march-deadline span{background:#f8e394;color:#25334e}
+html body dialog#march-invitation[open] .march-apply{background:#345398;cursor:pointer;border:0;width:100%;font-family:inherit}
 html body dialog#march-invitation[open] .march-fold{background:linear-gradient(155deg,#345398 0%,#496bb0 48%,#29447f 49%,#345398 100%)}
 html body dialog#march-invitation[open] .march-seal{background:#f8e394;border-color:#fff1bd;color:#345398}
 @media(max-width:760px){
 html body dialog#march-invitation[open]{width:min(440px,calc(100vw - 24px));height:min(540px,calc(100dvh - 24px));max-height:calc(100dvh - 24px)}
-html body dialog#march-invitation[open] .march-envelope{padding:18px 8px 38px}
-html body dialog#march-invitation[open] .march-card{padding:23px 12px 24px}
-html body dialog#march-invitation[open] .march-kicker{font-size:12px;margin-bottom:8px}
-html body dialog#march-invitation[open] h2{font-size:clamp(25px,6.8vw,30px);line-height:1.25;margin-bottom:10px}
-html body dialog#march-invitation[open] p{font-size:16px;line-height:1.5;margin:7px 0}
-html body dialog#march-invitation[open] .march-deadline{font-size:17px;margin-top:10px}
-html body dialog#march-invitation[open] .march-deadline span{font-size:14px}
-html body dialog#march-invitation[open] .march-apply{font-size:17px;padding:10px 8px;margin:9px auto}
-html body dialog#march-invitation[open] .march-note{font-size:15px}
-html body dialog#march-invitation[open] .march-waitlist-note{font-size:14px;margin:8px 0 0}
 }
 </style></head><body><div class="preview-label">디자인 미리보기 · 실제 참석 접수 미연결</div>
 <dialog id="march-invitation" aria-labelledby="march-title" open><div class="march-envelope"><div class="march-card">
