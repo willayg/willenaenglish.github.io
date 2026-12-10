@@ -372,6 +372,129 @@ body dialog#march-invitation[open] .march-waitlist-note {font-size:15px;line-hei
 }
 </style>
 <meta name="naver-site-verification" content="935ffd3ea5c715a87c6d190680f1e84781ef1b14" />
+<style id="willena-diagonal-stack">
+#orientation-invitation{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;color:#242122;width:min(590px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;filter:drop-shadow(0 16px 26px #17152755);font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+#orientation-invitation::backdrop{background:#24212b80;backdrop-filter:blur(3px)}
+#orientation-invitation *{box-sizing:border-box}
+#orientation-invitation .march-envelope{position:relative;isolation:isolate;padding:42px 14px 73px;background:transparent;border-radius:22px}
+#orientation-invitation .march-envelope::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(145deg,#c4e000,#b0d900 45%,#ec0876 45%);clip-path:polygon(0 19%,45% 0,55% 0,100% 19%,100% 100%,0 100%);border-radius:22px}
+#orientation-invitation .march-card{position:relative;z-index:1;text-align:center;background:#fffaf3;border-radius:18px 18px 5px 5px;padding:36px 28px 52px;box-shadow:0 0 18px #672b5329}
+#orientation-invitation .march-close{position:absolute;top:7px;right:10px;background:none;border:0;color:#555;font:30px/1 sans-serif;cursor:pointer;padding:6px 10px}
+#orientation-invitation .march-kicker{font-size:clamp(11px,2.5vw,16px);font-weight:800;letter-spacing:.12em;color:#df0875;margin-bottom:18px}
+#orientation-invitation h2{font-size:clamp(25px,5.5vw,37px);line-height:1.26;letter-spacing:-.055em;margin:0 0 20px;color:#242122}
+#orientation-invitation p{font-size:clamp(14px,3.5vw,17px);line-height:1.65;margin:12px 0;color:#464343;word-break:keep-all}
+#orientation-invitation .march-apply{display:block;margin:22px auto 14px;padding:15px 10px;border-radius:60px;color:#fff;background:#dc0875;font-size:clamp(13px,3.7vw,19px);font-weight:800;text-decoration:none;line-height:1.4;word-break:keep-all}
+#orientation-invitation .march-note{font-size:clamp(12px,3vw,14px);margin-bottom:0}
+#orientation-invitation .march-fold{position:absolute;inset:auto 0 0;height:113px;background:linear-gradient(155deg,#e70773 0%,#f1288c 48%,#cc0066 49%,#e50975 100%);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);z-index:2;pointer-events:none}
+#orientation-invitation .march-seal{position:absolute;left:50%;bottom:29px;transform:translateX(-50%);z-index:3;width:49px;height:49px;display:grid;place-items:center;border-radius:50%;background:#c6e000;color:#6c8c00;border:3px double #e0ef64;box-shadow:0 2px 5px #6666;font:800 25px Georgia,serif;pointer-events:none}
+#orientation-invitation :is(a,button):focus-visible{outline:3px solid #008650;outline-offset:3px}
+
+@media(max-width:420px){#orientation-invitation .march-envelope{padding:31px 9px 55px}#orientation-invitation .march-card{padding:31px 16px 46px}#orientation-invitation .march-fold{height:84px}#orientation-invitation .march-seal{bottom:18px;width:40px;height:40px;font-size:20px}}
+@media(max-height:600px){#orientation-invitation .march-envelope{padding-top:20px;padding-bottom:45px}#orientation-invitation .march-card{padding-top:27px;padding-bottom:30px}#orientation-invitation .march-fold{height:65px}#orientation-invitation .march-seal{bottom:7px;width:32px;height:32px;font-size:17px}}
+/* The heading receives initial dialog focus for screen readers, not a visible browser focus ring. Interactive controls retain keyboard focus outlines. */
+#orientation-invitation #march-title:focus{outline:none;}
+
+#orientation-invitation .march-waitlist-note{font-size:clamp(11px,2.8vw,13px);line-height:1.65;font-weight:600;color:#666;margin:12px 0 0;word-break:keep-all;}
+
+#orientation-invitation .march-deadline{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 0;font-size:clamp(14px,3.7vw,18px);font-weight:800;color:#242122;line-height:1.5}
+#orientation-invitation .march-deadline span{background:#d6ed5b;border-radius:5px;padding:3px 9px;font-size:.85em;white-space:nowrap}
+#orientation-invitation .march-apply{margin-top:12px}
+
+/* Non-modal announcements share the viewport without blocking one another. */
+#orientation-invitation{inset:clamp(10px,3vh,30px) auto auto clamp(10px,2vw,28px);margin:0;width:min(520px,calc(50vw - 32px));max-height:calc(100dvh - 40px);z-index:1001}
+#orientation-invitation .march-envelope{padding:32px 12px 58px}
+#orientation-invitation .march-card{padding:28px 20px 40px}
+#orientation-invitation .march-kicker{font-size:13px;margin-bottom:12px}
+#orientation-invitation h2{font-size:clamp(23px,2.6vw,32px);margin-bottom:12px}
+#orientation-invitation p{font-size:14px;margin:9px 0;line-height:1.55}
+#orientation-invitation .march-deadline{font-size:15px;margin-top:12px}
+#orientation-invitation .march-apply{font-size:15px;padding:12px 8px;margin:10px auto}
+#orientation-invitation .march-note,#orientation-invitation .march-waitlist-note{font-size:12px}
+#orientation-invitation .march-fold{height:88px}
+#orientation-invitation .march-seal{bottom:16px;width:42px;height:42px;font-size:21px}
+@media(max-width:760px){
+ #orientation-invitation{inset:calc(env(safe-area-inset-top,0px) + 8px) auto auto 10px;width:min(440px,calc(100vw - 20px));max-height:calc(100dvh - 20px);z-index:1001}
+ body.willena-admission-popup-open.willena-winter-popup-open #orientation-invitation{max-height:calc(48dvh - env(safe-area-inset-top,0px) - 10px);border-radius:14px}
+ #orientation-invitation .march-envelope{padding:20px 8px 38px}
+ #orientation-invitation .march-card{padding:22px 14px 24px}
+ #orientation-invitation .march-close{top:3px;right:4px;font-size:25px;padding:4px 8px}
+ #orientation-invitation .march-kicker{font-size:10px;margin-bottom:6px}
+ #orientation-invitation h2{font-size:21px;line-height:1.2;margin-bottom:8px}
+ #orientation-invitation p{font-size:12px;line-height:1.45;margin:6px 0}
+ #orientation-invitation .march-deadline{font-size:13px;margin-top:8px}
+ #orientation-invitation .march-apply{font-size:12px;padding:9px 6px;margin:8px auto}
+ #orientation-invitation .march-note,#orientation-invitation .march-waitlist-note{font-size:10px;line-height:1.45}
+ #orientation-invitation .march-fold{height:53px}
+ #orientation-invitation .march-seal{bottom:7px;width:28px;height:28px;font-size:15px}
+}
+
+/* 2027 March additional applications: use only the approved announcement style. */
+@font-face{font-family:WillenaAdmissionRound;src:url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:WillenaAdmissionRound;src:url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2") format("woff2");font-weight:800 900;font-display:swap}
+html body dialog#orientation-invitation[open]{height:fit-content;font-family:WillenaAdmissionRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+html body dialog#orientation-invitation[open] .march-envelope{min-height:0;padding:25px 10px 51px}
+html body dialog#orientation-invitation[open] .march-card{padding:27px 15px 32px}
+html body dialog#orientation-invitation[open] .march-kicker{font-size:12px;margin-bottom:12px;letter-spacing:.08em}
+#orientation-invitation .wordmark{display:inline-block;width:68px;height:auto;vertical-align:middle;margin-right:7px}
+html body dialog#orientation-invitation[open] h2{font-size:clamp(22px,6.4vw,33px);font-weight:900;line-height:1.22;margin:0 0 14px;letter-spacing:-.045em;word-break:keep-all}
+html body dialog#orientation-invitation[open] p{font-size:15px;margin:0;line-height:1.55}
+html body dialog#orientation-invitation[open] .march-deadline{margin:16px 0 0;font-size:15px;gap:7px}
+html body dialog#orientation-invitation[open] .march-deadline span{font-size:13px}
+html body dialog#orientation-invitation[open] .march-apply{max-width:315px;font-size:16px;margin:12px auto 9px;padding:11px 9px}
+html body dialog#orientation-invitation[open] .march-note{font-size:12.5px;color:#625b60}
+#orientation-invitation .march-note a{color:inherit;text-decoration:none}
+html body dialog#orientation-invitation[open] .march-waitlist-note{font-size:12.5px;line-height:1.4;color:#514b50;font-weight:800;margin-top:8px}
+html body dialog#orientation-invitation[open] .march-fold{height:73px}
+html body dialog#orientation-invitation[open] .march-seal{bottom:12px;width:38px;height:38px;font-size:19px}
+@media(max-width:360px){
+ html body dialog#orientation-invitation[open] .march-card{padding-left:10px;padding-right:10px}
+ html body dialog#orientation-invitation[open] .march-kicker{font-size:11px}
+}
+
+/* Admission popup: readable typography within the shared announcement dimensions. */
+body dialog#orientation-invitation[open] .march-envelope {padding:24px 12px 54px;}
+body dialog#orientation-invitation[open] .march-card {padding:25px 20px 34px;}
+body dialog#orientation-invitation[open] .march-kicker {font-size:14px;line-height:1.4;margin-bottom:9px;letter-spacing:.09em;}
+body dialog#orientation-invitation[open] h2 {font-size:36px;line-height:1.22;margin-bottom:14px;letter-spacing:-.045em;}
+body dialog#orientation-invitation[open] p {font-size:18px;line-height:1.5;margin:8px 0;letter-spacing:-.025em;}
+body dialog#orientation-invitation[open] .march-deadline {font-size:18px;line-height:1.5;margin-top:14px;flex-wrap:wrap;gap:6px;}
+body dialog#orientation-invitation[open] .march-deadline span {font-size:16px;}
+body dialog#orientation-invitation[open] .march-apply {font-size:19px;line-height:1.4;padding:12px 10px;margin:10px auto;}
+body dialog#orientation-invitation[open] .march-note {font-size:16px;line-height:1.5;}
+body dialog#orientation-invitation[open] .march-waitlist-note {font-size:15px;line-height:1.5;color:#505050;margin:9px 0 0;}
+@media(max-width:760px) {
+  body dialog#orientation-invitation[open] .march-envelope {padding:18px 8px 38px;}
+  body dialog#orientation-invitation[open] .march-card {padding:23px 12px 24px;}
+  body dialog#orientation-invitation[open] .march-kicker {font-size:12px;margin-bottom:8px;letter-spacing:.07em;}
+  body dialog#orientation-invitation[open] h2 {font-size:clamp(25px,6.8vw,30px);line-height:1.25;margin-bottom:10px;}
+  body dialog#orientation-invitation[open] p {font-size:16px;line-height:1.5;margin:7px 0;}
+  body dialog#orientation-invitation[open] .march-deadline {font-size:17px;margin-top:10px;}
+  body dialog#orientation-invitation[open] .march-deadline span {font-size:15px;}
+  body dialog#orientation-invitation[open] .march-apply {font-size:17px;padding:10px 8px;margin:9px auto;}
+  body dialog#orientation-invitation[open] .march-note {font-size:15px;}
+  body dialog#orientation-invitation[open] .march-waitlist-note {font-size:14px;line-height:1.5;margin:8px 0 0;}
+}
+
+html body dialog#orientation-invitation[open] .march-envelope::before{background:linear-gradient(145deg,#f8e394,#f4d778 45%,#345398 45%)}
+html body dialog#orientation-invitation[open] .march-card{flex:1;background:#fffaf3}
+html body dialog#orientation-invitation[open] .march-kicker{color:#345398}
+html body dialog#orientation-invitation[open] .march-deadline span{background:#f8e394;color:#25334e}
+html body dialog#orientation-invitation[open] .march-apply{background:#345398;cursor:pointer;border:0;width:100%;font-family:inherit}
+html body dialog#orientation-invitation[open] .march-fold{background:linear-gradient(155deg,#345398 0%,#496bb0 48%,#29447f 49%,#345398 100%)}
+html body dialog#orientation-invitation[open] .march-seal{background:#f8e394;border-color:#fff1bd;color:#345398}
+
+/* Position only managed open dialogs; their existing typography and content remain unchanged. */
+html body dialog[data-willena-stack][open]{
+ position:fixed;inset:var(--willena-y) auto auto var(--willena-x);margin:0;
+ box-sizing:border-box;width:var(--willena-w);max-width:none;
+ height:var(--willena-h);max-height:var(--willena-h);
+ overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+ z-index:var(--willena-z);
+}
+html body dialog#orientation-invitation[open] .march-envelope{min-height:100%;display:flex;flex-direction:column}
+html body dialog#orientation-invitation[open] .march-card{flex:1}
+html body dialog[data-willena-stack][open] .march-close,html body dialog[data-willena-stack][open] .winter-close{z-index:4}
+</style>
 </head>
 <body>
 
@@ -494,4 +617,41 @@ function go(i){slide=(i+4)%4;renderSlide();restart()}
 el("prev").onclick=()=>go(slide-1);el("next").onclick=()=>go(slide+1);
 let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});el("swipeArea").addEventListener("touchend",e=>{if(touch!==null){let dx=e.changedTouches[0].clientX-touch;if(Math.abs(dx)>50)go(slide+(dx<0?1:-1));touch=null}},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else restart()});document.querySelector(".hero").addEventListener("mouseenter",()=>clearInterval(timer));document.querySelector(".hero").addEventListener("mouseleave",restart);
 renderJourney();renderSlide();restart();
-</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261208-7"></script></body></html>
+</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261208-7"></script><script id="willena-diagonal-stack-script">
+(() => {
+ const ids=['willena-winter-popup','march-invitation','orientation-invitation'];
+ const preview=new URLSearchParams(location.search).get('popup-preview')==='orientation';
+ if(preview&&!document.getElementById('orientation-invitation')){
+  const d=document.createElement('dialog');d.id='orientation-invitation';d.setAttribute('aria-labelledby','orientation-title');
+  d.innerHTML="<div class=\"march-envelope\"><div class=\"march-card\">\n<button type=\"button\" class=\"march-close\" aria-label=\"팝업 닫기\">×</button>\n<div class=\"march-kicker\"><img class=\"wordmark\" src=\"/admissions/march-2027/willena-wordmark.png\" width=\"68\" height=\"17\" alt=\"Willena\"> · 2027 ORIENTATION</div>\n<h2 id=\"orientation-title\">2027년 3월 신규반<br>학부모 오리엔테이션</h2>\n<p>윌레나와 새로운 인연을 시작하는<br>학부모님을 초대합니다.</p>\n<p>교육철학 · 프로그램 · 수업 운영 방식<br>입학 원서 등록 안내</p>\n<p class=\"march-deadline\"><span>일시</span> 1월 9일(토) 오전 11시</p>\n<p class=\"march-note\">루비프라자 6층 윌레나원어민영어학원<br>대야동 대은로 83</p>\n<button type=\"button\" class=\"march-apply\" id=\"orientation-rsvp\">오리엔테이션 참석 여부 남기기 <span aria-hidden=\"true\">›</span></button>\n<p class=\"march-waitlist-note\">대상: 2027년 3월 신규반 신청 완료 가정<br>- 불참 시: 개별 상담 가능 일자는 메모란에 기재해 주세요.</p>\n<p class=\"march-waitlist-note\">- 주차: B1주차가 비좁아 은행근린공원 공영주차장을 이용해주세요.</p>\n</div><div class=\"march-fold\" aria-hidden=\"true\"></div><div class=\"march-seal\" aria-hidden=\"true\">W</div></div>";
+  document.body.append(d);
+  d.querySelector('.march-close').addEventListener('click',()=>d.close());
+  d.querySelector('#orientation-rsvp').addEventListener('click',()=>alert('디자인 미리보기입니다. 실제 참석 여부 접수는 아직 연결되지 않았습니다.'));
+  d.show();
+ }
+ const layout=()=>{
+  const dialogs=ids.map(id=>document.getElementById(id)).filter(d=>d&&d.open);
+  if(!dialogs.length)return;
+  const mobile=innerWidth<=760, n=dialogs.length, count=n-1;
+  const vw=document.documentElement.clientWidth, vh=window.visualViewport?.height||innerHeight;
+  const margin=mobile?12:24;
+  const dx=mobile?Math.min(20,Math.max(12,Math.floor((vw-260)/5))):44;
+  const dy=mobile?20:36;
+  const w=Math.max(1,Math.min(mobile?440:520,vw-2*margin-count*dx));
+  const h=Math.max(1,Math.min(mobile?540:660,vh-2*margin-count*dy));
+  const x=Math.max(margin,Math.round((vw-w-count*dx)/2));
+  const y=Math.max(margin,Math.round((vh-h-count*dy)/2));
+  dialogs.forEach((d,i)=>{
+   d.dataset.willenaStack='1';
+   for(const [k,v] of Object.entries({x:x+i*dx,y:y+i*dy,w,h,z:1100+i})){
+    d.style.setProperty('--willena-'+k,k==='z'?String(v):v+'px');
+   }
+  });
+ };
+ let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;layout()})};
+ new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+ addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);addEventListener('pageshow',schedule);
+ layout();
+})();
+</script>
+</body></html>
