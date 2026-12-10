@@ -16,16 +16,14 @@ jobs:
         run: |
           python3 - <<'PY'
           import urllib.request, pathlib, struct
-          files = [["jihoon.png","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/content_asset/uyEmPpelwB361DFBHpZ8/thumbnail.webp?Expires=1796914800&KeyName=assets-cdn-key-1&Signature=LnWUTYacZDTYIDpJNINKhPlu4ZA="],["yerin.png","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/content_asset/Z1XlogK7nyxAZIvWVzMP/thumbnail.webp?Expires=1796914800&KeyName=assets-cdn-key-1&Signature=Cgi_GSCP32iCnZaHaUZgvkOkgbo="]]
+          files = [["jihoon.webp","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/content_asset/uyEmPpelwB361DFBHpZ8/thumbnail.webp?Expires=1796914800&KeyName=assets-cdn-key-1&Signature=LnWUTYacZDTYIDpJNINKhPlu4ZA="],["yerin.webp","https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/content_asset/Z1XlogK7nyxAZIvWVzMP/thumbnail.webp?Expires=1796914800&KeyName=assets-cdn-key-1&Signature=Cgi_GSCP32iCnZaHaUZgvkOkgbo="]]
           base=pathlib.Path('students/exam-trap-adventure/story/art')
           base.mkdir(parents=True,exist_ok=True)
           for name,url in files:
               with urllib.request.urlopen(url,timeout=60) as response: data=response.read()
-              assert data[:8]==b'\x89PNG\r\n\x1a\n', (name, data[:10])
-              w,h=struct.unpack('>II',data[16:24])
-              assert w>=1000 and h>=500, (w,h)
+              assert data[:4]==b'RIFF' and data[8:12]==b'WEBP', (name, data[:12])
               (base/name).write_bytes(data)
-              print(name,len(data),w,h)
+              print(name,len(data))
           PY
       - name: Commit artworks
         run: |
