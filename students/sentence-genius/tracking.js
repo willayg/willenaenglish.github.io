@@ -16,7 +16,7 @@ export async function getSentenceMastery(bookId,unitId){
     .map(item=>({mode:Object.keys(SKILL_NAMES).find(mode=>SKILL_NAMES[mode]===item.skill),
       id:String(item.content_id),passed:Number(item.accuracy)>0,attempts:Number(item.attempts)||0}));
 }
-export function recordSentenceAttempt({book,unit,item,mode,response,correct,retryCount,points,assisted=false,almostRight=false,gradePoints=null,matchedBy='unmatched',source='browser',elapsedMs=0}){
+export function recordSentenceAttempt({book,unit,item,mode,response,correct,retryCount,points,assisted=false,almostRight=false,gradePoints=null,matchedBy='unmatched',source='browser',elapsedMs=0,homeworkPilotActivityId=null}){
   const recorder=window.WillenaStudyProgress;
   if(typeof recorder?.record!=='function')throw Error('Canonical study recorder did not load');
   const activity={
@@ -29,6 +29,7 @@ export function recordSentenceAttempt({book,unit,item,mode,response,correct,retr
     answer:item.en,
     metadata:{
       sentence_genius:true,sentence_genius_mode:mode,
+      ...(homeworkPilotActivityId?{homework_pilot_activity_id:homeworkPilotActivityId}:{}),
       book_id:book.id,unit_id:unit.id,
       occurrence_id:item.occurrenceId,
       mastery_content_type:'sentence',mastery_content_id:item.id,

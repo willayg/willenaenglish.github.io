@@ -12,7 +12,14 @@ async function token(refresh=false){
   window.WillenaAPI?.setLocalTokens?.(body.access_token,body.refresh_token||'');
   return body.access_token;
 }
+const privatePilotId=new URLSearchParams(location.search).get('pilot_homework')||'';
 export async function loadSentenceHomework(){
+ if(privatePilotId){
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(privatePilotId))throw Error('Invalid private homework link');
+  const call=jwt=>fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_sentence_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_activity:privatePilotId})});
+  let response=await call(await token());if(response.status===401)response=await call(await token(true));const body=await response.json().catch(()=>null);
+  if(!response.ok||!body?.success||body.assignment?.id!==privatePilotId||!body.assignment?._pilot)throw Error(body?.error||'Private homework unavailable');return [body.assignment];
+ }
   const call=jwt=>fetch(OP,{method:'POST',cache:'no-store',
     headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},
     body:'{}'});

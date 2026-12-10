@@ -46,7 +46,7 @@ const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
 const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
 const allDone=r=>r.activities.length>0&&r.activities.every(complete);
 const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.due_at);
-function launch(a){if(a.start_mode==='fresh'&&a.app==='word')return '/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
+function launch(a){if(a.start_mode==='fresh')return a.app==='word'?'/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id):'/students/sentence-genius/?homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 function activityHtml(a,p,student){
  const pct=percent(a),preview=p.state==='preview'||p.state==='draft',available=a.progress?.available;
  return '<div class="activity"><div class="row between"><b>'+esc(labelApp(a.app))+'</b><span class="chip">'+(a.start_mode==='fresh'?'Fresh start':'Continue classwork')+'</span></div><div>'+esc(a.title)+'</div>'+

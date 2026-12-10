@@ -1,7 +1,7 @@
 // One exercise session. QuestionRenderer, speech, stars and recording stay
 // in their existing Word Genius / student-platform canonical modules.
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261117-safari-mic2';
-import {recordSentenceAttempt} from './tracking.js?v=20261111-orange5';
+import {recordSentenceAttempt} from './tracking.js?v=20261210-homework-pilot1';
 import {recordSentenceHomeworkAnswer} from './homework.js?v=20261125-all-attempts1';
 import {connectSpeechSupport,playModel,prefetchAudio,stopAudio,matchSentence} from './speech.js?v=20261104-determiner2';
 import {rewardSession} from './rewards.js?v=20261111-simple-average2';
@@ -78,7 +78,7 @@ export function createSession({onFinish,onProgress,onHome,onBack,onMessage}){
     const item=current();
     if(!item){void finish();return}
     const token=epoch;since=Date.now();
-    $('sessionTitle').textContent=titles[mode];
+    $('sessionTitle').textContent=(ctx.homework?'숙제 · ':'')+titles[mode];
     $('sessionIndex').textContent=(index+1)+' / '+queue.length;
     $('sessionBar').style.width=Math.round(100*index/Math.max(1,queue.length))+'%';
     $('instruction').textContent=instructions[mode];
@@ -277,17 +277,18 @@ export function createSession({onFinish,onProgress,onHome,onBack,onMessage}){
     }
     $('action').textContent='Next →';$('action').disabled=false;$('action').classList.add('is-next');
     playStudentSfx(correct||almostRight?'correct':'wrong');
-    if(verdict.points>0&&!ctx.preview&&!ctx.homework){
+    if(verdict.points>0&&!ctx.preview&&(!ctx.homework||ctx.homework._pilot)){
       try{Promise.resolve(showPointAward({amount:verdict.points,origin:capturePointOrigin($('action'))})).catch(()=>{})}catch{}
     }
     onProgress(ctx);
     if(!ctx.preview){
-    const recorded=Promise.resolve().then(()=>ctx.homework?
+    const recorded=Promise.resolve().then(()=>ctx.homework&&!ctx.homework._pilot?
      recordSentenceHomeworkAnswer({assignmentId:ctx.homework.id,sentenceId:item.id,mode,
       sessionId:sessionRunId,correct:verdict.mastered,retryCount:item.retry,
       attemptId:window.crypto.randomUUID()}):
      recordSentenceAttempt({
       book:ctx.book,unit:ctx.unit,item,mode,response:finalResponse,correct:verdict.mastered,
+      homeworkPilotActivityId:ctx.homework?._pilot?ctx.homework.id:null,
       assisted,almostRight,gradePoints:mode==='unscramble'?null:result.points,retryCount:item.retry,points:verdict.points,
       matchedBy:result.matchedBy||'unmatched',
       source:'browser',
@@ -317,7 +318,7 @@ export function createSession({onFinish,onProgress,onHome,onBack,onMessage}){
       stats:[],
       rewardHtml:'<div id="sentenceFinishCelebration" aria-live="polite"></div>',
       actionsHtml:'<button id="sentenceFinishBack" class="vocab-done-btn" type="button">Back to unit</button>'+
-        '<button id="sentenceFinishAgain" class="vocab-review-btn" type="button">Practice again</button>'
+        '<button id="sentenceFinishAgain" class="vocab-review-btn" type="button">Practice again</button>'+(ctx.homework?._pilot?'<a class="vocab-done-btn" href="/students/homework-pilot/">숙제 바구니</a>':'')
     });
     const finishRoot=$('questionRoot');
     const emptyStats=finishRoot.querySelector('.vocab-finish-stats');

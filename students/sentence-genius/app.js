@@ -7,12 +7,13 @@ import {geniusSessionContext,geniusHomeworkFromUrl} from '/students/components/g
 import {getSentenceMastery} from './tracking.js';
 import {createNavigation} from './navigation.js';
 import {createScreens} from './screens.js?v=20261105-unit-hide3';
-import {createSession} from './session.js?v=20261125-all-attempts1';
-import {loadSentenceHomework} from './homework.js?v=20261104-separated-homework1';
+import {createSession} from './session.js?v=20261210-homework-pilot1';
+import {loadSentenceHomework} from './homework.js?v=20261210-homework-pilot1';
 
 const state={student:null,books:[],book:null,units:[],unit:null,items:[],store:null,
   loadToken:0,loading:null,teacher:false,homework:[],simMode:'class',simClasses:[],simCatalog:[],
   simClass:null,simToken:0,homeworkSession:null,homeworkStore:null};
+const privatePilotId=new URLSearchParams(location.search).get('pilot_homework')||'';
 let navigation;
 let homeworkRefresh=0;
 let goldBookRefresh=0;
@@ -167,7 +168,7 @@ async function openBook(id,{unitId=null,routeUpdate=true}={}){
     await selectUnit(found.id,{routeUpdate:false});
     if(token!==state.loadToken&&state.book?.id!==book.id)return;
     const goldToken=++goldBookRefresh;
-    void refreshGoldenUnitButtons(book,units,goldToken);
+    if(!privatePilotId)void refreshGoldenUnitButtons(book,units,goldToken);
     if(routeUpdate)navigation.push({screen:'book',bookId:book.id,unitId:found.id});
   }catch(error){
     if(token!==state.loadToken)return;
@@ -286,6 +287,7 @@ async function boot(){
       // Staff users must never fall through into a fake "Teacher" student class.
       throw Error('Staff login detected, but teacher/admin role verification failed. Please sign in again.');
     }
+    if(privatePilotId&&state.teacher)throw Error('Private homework requires a student account');
     if(state.teacher){
       // Load teacher-only class catalog. The class RPC checks the signed-in
       // JWT's role server-side; students cannot call it.
@@ -306,7 +308,7 @@ async function boot(){
     if(!state.student.className)throw Error('Student class is missing');
     const params=new URLSearchParams(location.search);
     const deep=!!(geniusHomeworkFromUrl()||(params.get('book')&&params.get('unit'))||history.state?.willenaSentenceGeniusNav?.screen==='book'||history.state?.route?.screen==='book'||history.state?.route?.screen==='activity');
-    const bookTask=assignedBooks(state.student.className),homeworkTask=Promise.allSettled([loadSentenceHomework()]).then(r=>r[0]);
+    const bookTask=privatePilotId?Promise.resolve([]):assignedBooks(state.student.className),homeworkTask=Promise.allSettled([loadSentenceHomework()]).then(r=>r[0]);
     // For a normal home launch, show the verified class books as soon as they arrive.
     // Homework and restored activity routes still wait for their full assignment data.
     const bookResult=await Promise.allSettled([bookTask]).then(r=>r[0]);
@@ -320,7 +322,7 @@ async function boot(){
     const base=bookResult.status==='fulfilled'?bookResult.value:[];
     state.homework=homeworkResult.status==='fulfilled'?homeworkResult.value:[];
     if(bookResult.status==='rejected')console.warn('[Sentence Genius] regular books unavailable',bookResult.reason);
-    if(homeworkResult.status==='rejected')console.warn('[Sentence Genius] homework list unavailable',homeworkResult.reason);
+    if(homeworkResult.status==='rejected'){if(privatePilotId)throw homeworkResult.reason;console.warn('[Sentence Genius] homework list unavailable',homeworkResult.reason)}
     const books=new Map(base.map(b=>[String(b.id),b]));
     for(const a of state.homework)if(!books.has(String(a.book_id))){
       books.set(String(a.book_id),{id:String(a.book_id),title:a.book_title||'Sentence Genius'});
@@ -333,7 +335,7 @@ async function boot(){
     await navigation.start();
     // A homework mission may deep-link to an assigned book and unit. Verify
     // the book belongs to this student's real assignment before opening.
-    const assigned=geniusHomeworkFromUrl();
+    const assigned=privatePilotId||geniusHomeworkFromUrl();
     const hw=assigned&&state.homework.find(row=>String(row.id)===assigned);
     if(hw)await openHomeworkSession(hw);
     else{
