@@ -1,9 +1,9 @@
-<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>EXAM TRAP · Jihoon — Market Run</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
+<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>EXAM TRAP · Jihoon — Market Run</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=1"></script><script src="../shared/core.js?v=1"></script><script src="../shared/audio.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Jihoon's hillside villa neighbourhood"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <script>window.ExamTrapHUD.mount({"layout":"platform","subtitle":"SEOUL · JIHOON ROUTE · 06:10 AM","player":"JIHOON","floor":"2F"});</script>
 <section class="panel" id="menu"><a href="../map/" style="color:#b8c4ca;font-size:12px;display:block;margin-bottom:12px;text-decoration:none">← World map</a><div class="small">CHAPTER 1B · 6:10 AM</div><h1>Jihoon's morning.</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>06:10 AM — GOOD MORNING!</strong><br>Fifteen questions. One chaotic morning.</div><p class="intro">Jihoon wakes on his floor bedding in a second-floor villa. Get ready, dash down the outside stairs and climb the neighbourhood hill. Fifteen be-verb questions. Three mistakes send you back to the beginning.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Floor bedding</button><button data-n="5">Outside stairs</button><button data-n="6">Villa lane</button><button data-n="8">Uphill alley</button><button data-n="10">Scooter</button><button data-n="12">Scooter lane</button><button data-n="14">Hilltop overlook</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
 <section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section>
-<section class="panel" id="finish" hidden><div class="small">NEIGHBOURHOOD ROUTE COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p>Next chapter: the market.</p><button class="primary" id="again">PLAY AGAIN</button><a href="../market-arcade/" style="color:#f5d2ad;display:block;padding:9px 0">Next: Market Mayhem →</a><a href="../map/" style="color:#b8c4ca;display:block;padding:9px 0">← World map</a></section></main>
+<section class="panel" id="finish" hidden></section><script>window.ExamTrapCore.mountFinish({"label":"NEIGHBOURHOOD ROUTE COMPLETE","title":"YOU ESCAPED!","message":"Next chapter: the market.","reward":false,"links":[{"href":"../market-arcade/","style":"color:#f5d2ad;display:block;padding:9px 0","text":"Next: Market Mayhem →"},{"href":"../map/","style":"color:#b8c4ca;display:block;padding:9px 0","text":"← World map"}]});</script></main>
 <script src="../jihoon/uniform.js?v=1"></script><script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=6"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="../lab/pajama-atlases.js?v=1"></script><script src="../yerin/maintenance.js?v=3"></script><script src="../yerin/mom.js?v=2"></script><script>
 (function(){'use strict';
 const report=e=>{console.error('Exam Trap villa:',e);const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · '+String(e).slice(0,120)}};
@@ -406,27 +406,12 @@ function spark(x,y,dir){for(let i=0;i<4;i++)particles.push({x,y,vx:-dir*(40+Math
 let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoot=0,flightCue=false;
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 function soundUI(){window.ExamTrapHUD.sound(soundOn)}
-function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;master.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
-function tone(type,start,end,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||audio.state!=='running')return;try{const t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
-function hiss(freq,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime+delay,s=audio.createBufferSource(),f=audio.createBiquadFilter(),a=audio.createGain();s.buffer=noiseBuffer;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
+const sharedAudio=window.ExamTrapAudio.create({get soundOn(){return soundOn},set soundOn(v){soundOn=v},get audio(){return audio},set audio(v){audio=v},get master(){return master},set master(v){master=v},get noiseBuffer(){return noiseBuffer},set noiseBuffer(v){noiseBuffer=v}});
+function unlockAudio(){return sharedAudio.unlockAudio()}
+function tone(...args){return sharedAudio.tone(...args)}
+function hiss(...args){return sharedAudio.hiss(...args)}
 function showerSound(){if(!audio||!soundOn||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime,s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();s.buffer=noiseBuffer;s.loop=true;f.type='bandpass';f.frequency.value=1850;f.Q.value=.55;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.18,t+.12);v.gain.setValueAtTime(.18,t+1.15);v.gain.linearRampToValueAtTime(.0001,t+1.4);s.connect(f);f.connect(v);v.connect(master);s.start(t);s.stop(t+1.42);if(motion)motion.showerSource=s}catch(e){}}
-function sfx(k){
- if(!soundOn)return;
- switch(k){
- case 'select':tone('square',420,680,.065,.055);break;
- case 'correct':tone('square',523,523,.085,.075);tone('triangle',784,1047,.13,.10,.075);break;
- case 'wrong':tone('square',180,105,.16,.08);tone('triangle',110,75,.12,.075,.09);break;
- case 'foot':hiss(680,.048,.055);tone('triangle',110,65,.045,.035);break;
- case 'jump':tone('square',190,610,.17,.065);break;
- case 'slide':hiss(2300,.24,.12);tone('triangle',150,65,.23,.05);break;
- case 'rail':hiss(4400,.22,.08);tone('square',330,220,.19,.035);break;
- case 'land':hiss(800,.095,.085);tone('triangle',145,55,.09,.09);break;
- case 'hit':hiss(1800,.12,.18);tone('square',160,58,.14,.12);break;
- case 'trip':tone('square',320,95,.18,.07);hiss(1100,.10,.12,.11);tone('triangle',165,58,.13,.11,.10);break;
- case 'grab':hiss(2600,.07,.07);tone('triangle',740,330,.14,.09);break;
- case 'end':tone('triangle',392,392,.18,.08);tone('triangle',523,523,.19,.08,.16);tone('triangle',659,659,.19,.08,.32);tone('triangle',784,784,.42,.085,.48);break;
- }
-}
+function sfx(...args){return sharedAudio.sfx(...args)}
 function rotorLevel(level){
  if(!soundOn||!audio||!master||audio.state!=='running')return;
  try{if(level>.001&&!rotorVoice){const t=audio.currentTime,o=audio.createOscillator(),lfo=audio.createOscillator(),pulse=audio.createGain(),depth=audio.createGain(),a=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=54;lfo.type='triangle';lfo.frequency.value=17;depth.gain.value=.38;pulse.gain.value=.55;a.gain.value=0;f.type='lowpass';f.frequency.value=300;o.connect(f);f.connect(pulse);lfo.connect(depth);depth.connect(pulse.gain);pulse.connect(a);a.connect(master);o.start(t);lfo.start(t);rotorVoice={o,lfo,a}}
@@ -456,33 +441,9 @@ function encounterFrame(p){
  const left=Math.min(...positions),right=Math.max(...positions);
  return {left,right,center:(left+right)/2,span:right-left};
 }
-function fitCamera(isCinematic,stair,dt,encounter=null){
- const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
- const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
- const tablet=typeof window.matchMedia==='function'&&window.matchMedia("(min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2)").matches;
- const portrait=tablet?ratio<1.12:typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
- // Pull back in portrait so the player can see approaching enemies and the next landing.
- const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
- const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
- const encounterHeight=encounter?Math.min(portrait?900:590,(encounter.span+145)/ratio):0;
- const targetHeight=isCinematic?450:Math.max(baseHeight,encounterHeight);
- const key=(isCinematic?'movie':'game')+':'+w+':'+h;
- const resized=key!==viewKey;
- if(resized){viewKey=key;viewRatio=ratio;cameraHeight=isCinematic?450:cameraHeight;
-  const dw=isCinematic?1200:Math.min(1500,Math.max(600,Math.round(w*1.5)));
-  const dh=isCinematic?675:Math.round(dw/ratio);
-  // Cap high-DPI backing pixels on tall phones, without changing aspect.
-  const shrink=Math.min(1,1440/Math.max(dw,dh));cv.width=Math.max(1,Math.round(dw*shrink));cv.height=Math.max(1,Math.round(dh*shrink));
- }
- const oldW=VW,oldH=VH;
- const zoomRate=targetHeight>cameraHeight?10:3.7;
- cameraHeight=isCinematic?450:cameraHeight+(targetHeight-cameraHeight)*Math.min(1,dt*zoomRate);
- VH=isCinematic?450:cameraHeight;VW=isCinematic?800:VH*viewRatio;
- // Keep the same screen anchor through changes of zoom and aspect.
- if(!isCinematic&&!cameraSnap){camX-=(VW-oldW)*.5;camY-=(VH-oldH)*.76;}
- g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);g.imageSmoothingEnabled=false;
-}
-function timerText(t){let s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const sharedCameraState={get cv(){return cv},set cv(v){cv=v},get g(){return g},set g(v){g=v},get viewKey(){return viewKey},set viewKey(v){viewKey=v},get viewRatio(){return viewRatio},set viewRatio(v){viewRatio=v},get cameraHeight(){return cameraHeight},set cameraHeight(v){cameraHeight=v},get VW(){return VW},set VW(v){VW=v},get VH(){return VH},set VH(v){VH=v},get cameraSnap(){return cameraSnap},set cameraSnap(v){cameraSnap=v},get camX(){return camX},set camX(v){camX=v},get camY(){return camY},set camY(v){camY=v}};
+function fitCamera(...args){return window.ExamTrapCore.fitCamera(sharedCameraState,...args)}
+function timerText(t){return window.ExamTrapCore.timerText(t)}
 function loop(now){try{let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;
 if(motion&&now>=motion.start+motion.ms){const m=motion;motion=null;if(!m.wrong){const a=loc(m.n+1);dust(a.x,a.y);sfx('land')}m.done()}
 if(mode==='menu'){requestAnimationFrame(loop);return}
@@ -502,16 +463,16 @@ for(const e of p.enemies||[])worker(e);foreground();for(const e of [...(p.enemie
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);if(p.fade){g.save();g.globalAlpha=mode==='finish'?1:p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}
 if(now>callUntil)$('call').hidden=true;if(mode==='play')window.ExamTrapHUD.timer(timerText(now-started));
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
-function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function makeQuestions(){return shuffle(originalQuestions).map(([prompt,correct])=>({prompt,correct,options:shuffle(prompt.startsWith('___')?['Am','Is','Are']:['am','is','are'])}))}
+function shuffle(items){return window.ExamTrapCore.shuffle(items)}
+function makeQuestions(){return window.ExamTrapCore.makeQuestions(originalQuestions,'be')}
 function hud(){const f=loc(stage).f;window.ExamTrapHUD.update({stage,lives,floor:f===1?'2F':stage<8?'골목':stage<10?'언덕':stage<12?'편의점':'한울길',zones:[['VILLA',0,5],['STAIRS',5,6],['ALLEY',6,10],['STREET',10,14],['HILLTOP',14,15]]})}
-function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';$('quiz').hidden=true;$('finish').hidden=false;window.ExamTrapHUD.timer(timerText(elapsed));$('result').textContent=timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
+function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy');sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 현재형 be동사';$('question').textContent=q.prompt;window.ExamTrapEnglish?.begin($('question'),q.prompt);window.ExamTrapUI.renderAnswers($('answers'),q.options,answer);$('feedback').className='';$('feedback').textContent=''}
 function actionDuration(n,wrong){return wrong?850:({wake:3400,bag:1550,soup:2500,shoes:1350,door:1550,stairs:2150,cartjump:1600,crates:1500,fish:1700,deliveryDodge:2100,scooter:1800,umbrella:1700,cabbage:1550,truck:2300,gate:2700}[route[n]?.kind]||1200)}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
-function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();for(const b of $('answers').children)b.disabled=true;const n=stage,q=questions[n],ok=v===q.correct;btn.classList.add(ok?'right':'wrong');sfx(ok?'correct':'wrong');
+function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
-else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;for(const b of $('answers').children){b.disabled=false;b.classList.remove('wrong')}}})}}
+else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
 function reset(){if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
 function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();started=performance.now();elapsed=0;mode='play';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;setView('play');show()}
 $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;

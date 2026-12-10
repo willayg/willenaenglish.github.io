@@ -142,8 +142,8 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
  #app:is([data-view="play"],[data-view="action"]) #quiz #answers{grid-template-columns:repeat(3,minmax(0,1fr))}
  #app:is([data-view="play"],[data-view="action"]) #quiz #answers button{font-size:clamp(17px,2.8vw,22px)}
 }
-</style><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><script>window.ExamTrapHUD.mount({"layout":"school","subtitle":"윌레나중학교 / V6.11 · STUDENT PILOT","player":"YERIN","floor":"01F"});</script>
-<section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Checking student access…</p><p id="rewardOffer" hidden style="color:#f5cc9b;font-weight:bold;font-size:14px"></p><a href="/students/dashboard.html" style="display:inline-block;color:#d5c2b4;font-size:12px;margin:6px 0">← Student dashboard</a><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details id="devLab" hidden><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden><div class="small">MISSION COMPLETE</div><h1>YOU ESCAPED!</h1><p id="result"></p><p id="rewardResult" style="color:#ffcf92;font-weight:800"></p><a href="/students/dashboard.html" style="color:#f5d2ad;display:block;padding:7px 0">← Student dashboard</a><button class="primary" id="again">PLAY AGAIN</button></section></main><script src="/students/api-gateway.js?v=20260326c"></script><script src="/js/api-config.js?v=20260324r"></script><script src="../sprite-polish.js?v=1"></script><script src="../yerin/atlas.js?v=6"></script><script src="../yerin/pass1.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
+</style><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=1"></script><script src="../shared/core.js?v=1"></script><script src="../shared/audio.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header><div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Five-floor Korean school action platformer"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div><p id="hint" hidden></p></div><script>window.ExamTrapHUD.mount({"layout":"school","subtitle":"윌레나중학교 / V6.11 · STUDENT PILOT","player":"YERIN","floor":"01F"});</script>
+<section class="panel" id="menu"><div class="small">CHARACTER SELECT · AFTER SCHOOL</div><h1>Escape the school.</h1><div class="characters"><button class="character" id="girl" aria-pressed="true"><canvas width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></button><button class="character" id="boy" aria-pressed="false"><canvas width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO</div></div></button></div><p id="loading">Checking student access…</p><p id="rewardOffer" hidden style="color:#f5cc9b;font-weight:bold;font-size:14px"></p><a href="/students/dashboard.html" style="display:inline-block;color:#d5c2b4;font-size:12px;margin:6px 0">← Student dashboard</a><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><details id="devLab" hidden><summary>Environment & encounter lab</summary><div class="previews" id="previews"><button data-n="0">1F Lobby</button><button data-n="3">2F Classroom</button><button data-n="6">3F Science</button><button data-n="9">4F Library</button><button data-n="12">5F Corridor</button><button data-n="14">Sunset ending</button><button data-n="5">West stairs</button><button data-n="2">East stairs</button><button data-n="10">Escape group</button></div></details></section><section class="panel" id="quiz" hidden><div class="small" id="topic"></div><h2 id="question"></h2><div class="answers" id="answers"></div><p id="feedback" aria-live="polite"></p></section><section class="panel" id="finish" hidden></section><script>window.ExamTrapCore.mountFinish({"label":"MISSION COMPLETE","title":"YOU ESCAPED!","reward":true,"links":[{"href":"/students/dashboard.html","style":"color:#f5d2ad;display:block;padding:7px 0","text":"← Student dashboard"}]});</script></main><script src="/students/api-gateway.js?v=20260326c"></script><script src="/js/api-config.js?v=20260324r"></script><script src="../sprite-polish.js?v=1"></script><script src="../yerin/atlas.js?v=6"></script><script src="../yerin/pass1.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../vertical/enemy-atlas.js?v=6"></script><script src="../vertical/heli-atlas.js?v=6"></script><script src="heli-hd.js?v=61"></script><script src="hang-atlas.js?v=63"></script><script>
 (function(){
 'use strict';
 const report=e=>{const s=document.getElementById('loading');if(s)s.textContent='Game error: '+e;const c=document.getElementById('call');if(c){c.hidden=false;c.setAttribute('data-error','true');c.textContent='GAME ERROR · REFRESH';}};
@@ -539,26 +539,11 @@ function makeCity(){
 let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoot=0,flightCue=false;
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 function soundUI(){window.ExamTrapHUD.sound(soundOn)}
-function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;master.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.5),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
-function tone(type,start,end,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||audio.state!=='running')return;try{const t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
-function hiss(freq,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime+delay,s=audio.createBufferSource(),f=audio.createBiquadFilter(),a=audio.createGain();s.buffer=noiseBuffer;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
-function sfx(k){
- if(!soundOn)return;
- switch(k){
- case 'select':tone('square',420,680,.065,.055);break;
- case 'correct':tone('square',523,523,.085,.075);tone('triangle',784,1047,.13,.10,.075);break;
- case 'wrong':tone('square',180,105,.16,.08);tone('triangle',110,75,.12,.075,.09);break;
- case 'foot':hiss(680,.048,.055);tone('triangle',110,65,.045,.035);break;
- case 'jump':tone('square',190,610,.17,.065);break;
- case 'slide':hiss(2300,.24,.12);tone('triangle',150,65,.23,.05);break;
- case 'rail':hiss(4400,.22,.08);tone('square',330,220,.19,.035);break;
- case 'land':hiss(800,.095,.085);tone('triangle',145,55,.09,.09);break;
- case 'hit':hiss(1800,.12,.18);tone('square',160,58,.14,.12);break;
- case 'trip':tone('square',320,95,.18,.07);hiss(1100,.10,.12,.11);tone('triangle',165,58,.13,.11,.10);break;
- case 'grab':hiss(2600,.07,.07);tone('triangle',740,330,.14,.09);break;
- case 'end':tone('triangle',392,392,.18,.08);tone('triangle',523,523,.19,.08,.16);tone('triangle',659,659,.19,.08,.32);tone('triangle',784,784,.42,.085,.48);break;
- }
-}
+const sharedAudio=window.ExamTrapAudio.create({get soundOn(){return soundOn},set soundOn(v){soundOn=v},get audio(){return audio},set audio(v){audio=v},get master(){return master},set master(v){master=v},get noiseBuffer(){return noiseBuffer},set noiseBuffer(v){noiseBuffer=v}});
+function unlockAudio(){return sharedAudio.unlockAudio()}
+function tone(...args){return sharedAudio.tone(...args)}
+function hiss(...args){return sharedAudio.hiss(...args)}
+function sfx(...args){return sharedAudio.sfx(...args)}
 function rotorLevel(level){
  if(!soundOn||!audio||!master||audio.state!=='running')return;
  try{if(level>.001&&!rotorVoice){const t=audio.currentTime,o=audio.createOscillator(),lfo=audio.createOscillator(),pulse=audio.createGain(),depth=audio.createGain(),a=audio.createGain(),f=audio.createBiquadFilter();o.type='sawtooth';o.frequency.value=54;lfo.type='triangle';lfo.frequency.value=17;depth.gain.value=.38;pulse.gain.value=.55;a.gain.value=0;f.type='lowpass';f.frequency.value=300;o.connect(f);f.connect(pulse);lfo.connect(depth);depth.connect(pulse.gain);pulse.connect(a);a.connect(master);o.start(t);lfo.start(t);rotorVoice={o,lfo,a}}
@@ -621,32 +606,8 @@ function encounterFrame(p){
  const left=Math.min(...positions),right=Math.max(...positions);
  return {left,right,center:(left+right)/2,span:right-left};
 }
-function fitCamera(isCinematic,stair,dt,encounter=null){
- const world=cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
- const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
- const tablet=typeof window.matchMedia==='function'&&window.matchMedia("(min-width: 600px) and (min-height: 460px) and (pointer: coarse), (min-width: 600px) and (min-height: 460px) and (max-aspect-ratio: 3/2)").matches;
- const portrait=tablet?ratio<1.12:typeof window.matchMedia==='function'?window.matchMedia('(orientation: portrait)').matches:ratio<1.12;
- // Pull back in portrait so the player can see approaching enemies and the next landing.
- const portraitHeight=Math.max(stair?580:520,Math.min(650,390/ratio));
- const baseHeight=isCinematic?450:portrait?portraitHeight:stair?455:395;
- const encounterHeight=encounter?Math.min(portrait?900:590,(encounter.span+145)/ratio):0;
- const targetHeight=isCinematic?450:Math.max(baseHeight,encounterHeight);
- const key=(isCinematic?'movie':'game')+':'+w+':'+h;
- const resized=key!==viewKey;
- if(resized){viewKey=key;viewRatio=ratio;cameraHeight=isCinematic?450:cameraHeight;
-  const dw=isCinematic?1200:Math.min(1500,Math.max(600,Math.round(w*1.5)));
-  const dh=isCinematic?675:Math.round(dw/ratio);
-  // Cap high-DPI backing pixels on tall phones, without changing aspect.
-  const shrink=Math.min(1,1440/Math.max(dw,dh));cv.width=Math.max(1,Math.round(dw*shrink));cv.height=Math.max(1,Math.round(dh*shrink));
- }
- const oldW=VW,oldH=VH;
- const zoomRate=targetHeight>cameraHeight?10:3.7;
- cameraHeight=isCinematic?450:cameraHeight+(targetHeight-cameraHeight)*Math.min(1,dt*zoomRate);
- VH=isCinematic?450:cameraHeight;VW=isCinematic?800:VH*viewRatio;
- // Keep the same screen anchor through changes of zoom and aspect.
- if(!isCinematic&&!cameraSnap){camX-=(VW-oldW)*.5;camY-=(VH-oldH)*.76;}
- g.setTransform(cv.width/VW,0,0,cv.height/VH,0,0);g.imageSmoothingEnabled=false;
-}
+const sharedCameraState={get cv(){return cv},set cv(v){cv=v},get g(){return g},set g(v){g=v},get viewKey(){return viewKey},set viewKey(v){viewKey=v},get viewRatio(){return viewRatio},set viewRatio(v){viewRatio=v},get cameraHeight(){return cameraHeight},set cameraHeight(v){cameraHeight=v},get VW(){return VW},set VW(v){VW=v},get VH(){return VH},set VH(v){VH=v},get cameraSnap(){return cameraSnap},set cameraSnap(v){cameraSnap=v},get camX(){return camX},set camX(v){camX=v},get camY(){return camY},set camY(v){camY=v}};
+function fitCamera(...args){return window.ExamTrapCore.fitCamera(sharedCameraState,...args)}
 function loop(now){
  try{
  let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
@@ -706,7 +667,7 @@ function refreshOffer(){const e=$('rewardOffer');e.hidden=!pilotAllowed;e.textCo
 function enableStart(){$('start').disabled=!(ready&&pilotAllowed)||netBusy}
 function abandonRun(){const old=runId;runId=null;pendingAnswer=null;pendingStart=null;if(old&&rewardApi&&!claimed)void rewardApi.rpc({p_action:'abandon',p_run:old}).catch(()=>{})}
 function hud(){let a=loc(stage),f=a.f;window.ExamTrapHUD.update({stage,lives,player:selected==='girl'?'YERIN':'JIHOON',streak,location:kr[f]+' / '+names[f],floor:f===5?'ROOF':String(f+1).padStart(2,'0')+'F',route:Array.from({length:6},(_,i)=>[i===5?'ROOF':(i+1)+'F',i<f||stage===15?'done':i===f?'active':''])});$('hint').textContent='';}
-function show(){entryStart=performance.now();hud();busy=false;if(stage===15){mode='finish';$('quiz').hidden=true;$('finish').hidden=false;$('result').textContent='15 checkpoints · '+errors+' mistakes · '+restarts+' restarts · '+Math.round(100*total/Math.max(1,total+errors))+'% accuracy';$('rewardResult').textContent=claimed?('+'+claimed.points_awarded+' points · +'+claimed.energy_awarded+' Jelly Energy'):'No rewards recorded';showLabel('MISSION COMPLETE',5000);return}
+function show(){entryStart=performance.now();hud();busy=false;if(stage===15){mode='finish';window.ExamTrapCore.finish('15 checkpoints · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',claimed?('+'+claimed.points_awarded+' points · +'+claimed.energy_awarded+' Jelly Energy'):'No rewards recorded');showLabel('MISSION COMPLETE',5000);return}
  let q=qs[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · '+q[0];$('question').textContent=q[1];window.ExamTrapEnglish?.begin($('question'),q[1]);window.ExamTrapUI.renderAnswers($('answers'),q.slice(2,5),answer);$('feedback').className='';$('feedback').textContent=''}
 // Actual movement speeds, in world pixels per second. Stairs use segment lengths
 // instead of a fixed percentage that made a long approach crawl.
