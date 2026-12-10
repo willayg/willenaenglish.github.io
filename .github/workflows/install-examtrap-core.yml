@@ -1,0 +1,37 @@
+name: Install shared Exam Trap core
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/install-examtrap-core.yml']
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Validate and install
+        run: |
+          node '.github/examtrap-core-migration/test.cjs' '.github/examtrap-core-migration/files'
+          python3 - <<'PY'
+          import json,pathlib,shutil,subprocess
+          stage=pathlib.Path('.github/examtrap-core-migration/')
+          dest=pathlib.Path('students/exam-trap-adventure/')
+          for f in json.loads((stage/'manifest.json').read_text()):
+              assert subprocess.check_output(['git','hash-object',str(dest/f['path'])],text=True).strip()==f['sha'],f['path']
+          for f in (stage/'files').rglob('*'):
+              if f.is_file():
+                  target=dest/f.relative_to(stage/'files')
+                  target.parent.mkdir(parents=True,exist_ok=True)
+                  shutil.copyfile(f,target)
+          shutil.rmtree(stage)
+          PY
+      - name: Commit tested migration
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'students/exam-trap-adventure/' '.github/examtrap-core-migration/'
+          git commit -m "Share Exam Trap completion UI, gameplay utilities, camera and audio synthesis"
+          git push origin HEAD:students
