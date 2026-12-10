@@ -491,8 +491,16 @@ html body dialog[data-willena-stack][open]{
  overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
  z-index:var(--willena-z)!important;
 }
-html body dialog#orientation-invitation[open] .march-envelope{min-height:100%;display:flex;flex-direction:column}
-html body dialog#orientation-invitation[open] .march-card{flex:1}
+/* Fill the entire common dialog box, including the visible envelope surface. */
+html body dialog#march-invitation[data-willena-stack][open],
+html body dialog#orientation-invitation[data-willena-stack][open]{padding:0!important;border:0!important;}
+html body dialog#march-invitation[data-willena-stack][open] .march-envelope,
+html body dialog#orientation-invitation[data-willena-stack][open] .march-envelope{
+ box-sizing:border-box;min-height:100%!important;display:flex;flex-direction:column;
+}
+html body dialog#march-invitation[data-willena-stack][open] .march-card,
+html body dialog#orientation-invitation[data-willena-stack][open] .march-card{flex:1 0 auto;}
+html body dialog#willena-winter-popup[data-willena-stack][open]{box-sizing:border-box;}
 html body dialog[data-willena-stack][open] .march-close,html body dialog[data-willena-stack][open] .winter-close{z-index:4}
 </style>
 </head>
@@ -647,6 +655,9 @@ renderJourney();renderSlide();restart();
    for(const [k,v] of Object.entries({x:x+i*dx,y:y+i*dy,w,h,z:1100+i})){
     d.style.setProperty('--willena-'+k,k==='z'?String(v):v+'px');
    }
+   // A single physical border-box size for every open popup, regardless of legacy responsive rules.
+   const geometry={position:'fixed',left:(x+i*dx)+'px',top:(y+i*dy)+'px',right:'auto',bottom:'auto',margin:'0',width:w+'px','min-width':w+'px','max-width':w+'px',height:h+'px','min-height':h+'px','max-height':h+'px','box-sizing':'border-box','z-index':String(1100+i)};
+   for(const [property,value] of Object.entries(geometry))d.style.setProperty(property,value,'important');
   });
  };
  let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;layout()})};
