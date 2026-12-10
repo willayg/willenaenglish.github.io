@@ -80,7 +80,7 @@
 </style></head>
 <body>
 <div id="teacher-header"></div>
-<script src="./admin-language.js?v=20261204-global3"></script>
+<script src="./admin-language.js?v=20261210-adm-labels"></script>
 <script type="module">
 import { mountTeacherHeader } from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
 mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admin' })
@@ -120,7 +120,7 @@ mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'admi
   <div class="page-head"><h1>입학 관리</h1><button type="button" class="control" id="admission-refresh">새로고침</button></div>
   <div class="adm-tabs" role="group" aria-label="관리 화면">
     <button type="button" data-admission-tab="wait" aria-pressed="true">대기 관리</button>
-    <button type="button" data-admission-tab="seminar" aria-pressed="false">설명회 관리</button>
+    <button type="button" data-admission-tab="seminar" aria-pressed="false">신규반 신청·설명회 관리</button>
   </div>
   <div class="adm-controls"><div class="adm-years" role="group" aria-label="입학 희망 연도">
     <strong>입학 희망 연도</strong><button type="button" data-cohort="2027" aria-pressed="true">2027년</button>
@@ -282,7 +282,7 @@ document.querySelector('[data-view="staff-calendar"]')?.addEventListener('click'
  if(frame && !frame.getAttribute('src'))frame.setAttribute('src',frame.getAttribute('data-src'));
 });
 </script>
-<script type="module" src="./admin-v2.js?v=20261208-special7"></script>
+<script type="module" src="./admin-v2.js?v=20261210-adm-labels"></script>
 <script type="module" src="./biweekly-report.js?v=20261204-global1"></script>
 <script>
 (function(){
