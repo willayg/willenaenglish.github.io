@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Willena · Homework pilot</title><script src="/js/api-config.js"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:#183e4a;font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:900px;margin:auto;padding:24px 14px 60px}h1{font-size:28px;margin:7px 0}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p{margin:6px 0 12px}a{color:#197a82}button,a.button{cursor:pointer;border:1px solid #b6d5d7;background:white;color:#215e65;padding:9px 13px;border-radius:9px;font:600 13px system-ui;text-decoration:none;display:inline-block}button.primary,a.primary{background:#16838d;border-color:#16838d;color:white}button:disabled{opacity:.45;cursor:not-allowed}.card{border:1px solid #d8e7e9;border-radius:16px;background:#fff;padding:18px;margin:14px 0;box-shadow:0 3px 12px #173d4a08}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.field{display:grid;gap:5px;margin:12px 0;flex:1;min-width:150px}input,select{font:inherit;color:inherit;border:1px solid #b9cdd0;border-radius:8px;padding:9px;background:white;max-width:100%;min-width:0}input[type=checkbox]{width:17px;height:17px;accent-color:#16838d}.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:#e3f2f3;color:#246970}.preview{background:#fff0d4;color:#805820}.late{background:#fde6e8;color:#a3394a}.done{background:#dff4e8;color:#236e43}.muted{color:#667e86;font-size:13px}.error{background:#fff0f1;border:1px solid #edb8c0;color:#8a3442;padding:12px;border-radius:9px}.notice{padding:11px;border-radius:10px;background:#fff4de;color:#795d28}.activity{border:1px solid #dce8e9;border-radius:11px;padding:13px;margin:10px 0}.recipient{padding:13px 0;border-top:1px solid #e3ecee}.bar{height:8px;background:#e4eef0;border-radius:8px;overflow:hidden;margin:7px 0}.bar i{height:100%;background:#23a2a8;display:block}.check{display:flex;gap:7px;align-items:center}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.kicker{font-weight:800;font-size:12px;letter-spacing:.13em;color:#2a8991}.empty{border:1px dashed #cbdfe1;border-radius:12px;padding:23px;text-align:center;color:#637b83}.hidden,[hidden]{display:none!important}#status{min-height:22px;margin:9px 0}#form{margin:0}fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:700;margin-bottom:7px}.past{opacity:.8}@media(max-width:600px){main{padding:15px 11px 40px}.card{padding:13px}.heading{flex-wrap:wrap}.field{min-width:120px}h1{font-size:24px}}
+</style></head><body><main><div class="heading"><div><div class="kicker">WILLENA · PRIVATE PILOT</div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
+(function(){
+'use strict';
+const BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+const CBASE='https://gxwfsqxyuufqtitspfqg.supabase.co/rest/v1/',CKEY='sb_publishable_G-FYhHfDL4OGdL892gY1Zg_epdbEeqO';
+const teacher=location.pathname.startsWith('/Teachers/');
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kstDate=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const labelApp=a=>a==='word'?'Word Genius':'Sentence Genius';
+let data=null,busy=false,booksPromise=null;
+const unitCache=new Map();
+$('#back').href=teacher?'/Teachers/?view=lesson-log':'/students/dashboard.html';
+$('#back').textContent=teacher?'← Lesson Log':'← 학생 홈';
+function status(message,error=false){const e=$('#status');e.textContent=message;e.className=error?'error':'muted'}
+function token(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch{return ''}}
+async function rpc(action='summary',payload={}){
+ let t=token();if(!t)throw Error('Please sign in to your normal Willena account first.');
+ const r=await fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
+ const j=await r.json().catch(()=>null);if(token()!==t)throw Error('Account changed. Reload the page.');if(!r.ok)throw Error(j?.message||'Homework connection failed ('+r.status+')');if(!j?.allowed)throw Error('This private pilot is not enabled for your account.');return j;
+}
+async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
+function getBooks(){return booksPromise||(booksPromise=catalog('content_books?select=id,title&status=in.(review,published)&order=title.asc&limit=1000').catch(e=>{booksPromise=null;throw e}))}
+function getUnits(book){if(!unitCache.has(book))unitCache.set(book,catalog('content_units?select=id,unit_number,title&status=in.(review,published)&book_id=eq.'+encodeURIComponent(book)+'&order=unit_number.asc&limit=500').catch(e=>{unitCache.delete(book);throw e}));return unitCache.get(book)}
+const fmtDate=d=>{try{return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(d))}catch{return '—'}};
+const complete=a=>a.progress?.total>0&&a.progress.done>=a.progress.total;
+const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
+const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
+const allDone=r=>r.activities.length>0&&r.activities.every(complete);
+function launch(a){const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
+function activityHtml(a,p,student){
+ const pct=percent(a),preview=p.state==='preview'||p.state==='draft',available=a.progress?.available;
+ return '<div class="activity"><div class="row between"><b>'+esc(labelApp(a.app))+'</b><span class="chip">'+(a.start_mode==='fresh'?'Fresh start':'Continue classwork')+'</span></div><div>'+esc(a.title)+'</div>'+
+ (a.required_modes?.length?'<div class="muted">'+esc(a.required_modes.join(' · '))+'</div>':'')+
+ (preview?'<p class="muted">'+(a.start_mode==='fresh'?'0% · Fresh-start adapter not connected yet':'Preview · no new assignment or reward')+'</p>':'<div class="bar" aria-label="'+pct+'%"><i style="width:'+pct+'%"></i></div><div class="row between"><span>'+pct+'% · '+esc(a.progress?.done||0)+'/'+esc(a.progress?.total||0)+'</span>'+
+ (student&&p.state==='published'&&!complete(a)&&available?'<a class="button primary" href="'+esc(launch(a))+'">숙제 시작 →</a>':complete(a)?'<span class="chip done">Complete</span>':p.state==='published'&&!available?'<span class="chip late">Source unavailable</span>':'')+'</div>')+'</div>';
+}
+function packageHtml(p,student){
+ const overdue=p.state==='published'&&new Date(p.due_at)<new Date()&&p.recipients.some(r=>!r.excused_at&&!allDone(r));
+ return '<article class="card'+(p.state==='archived'?' past':'')+'"><div class="row between"><h2>'+esc(p.title)+'</h2><span class="chip '+(p.state==='preview'?'preview':overdue?'late':'')+'">'+(overdue?'Overdue':esc(statusLabel(p)))+'</span></div><p class="muted">'+esc(student?'마감':'Due')+' · '+esc(fmtDate(p.due_at))+' · '+esc(p.lesson_date)+'</p>'+
+ (p.state==='preview'?'<p class="notice">UI test only. No compulsory homework, grading or Gold awards are created.</p>':'')+
+ p.recipients.map(r=>'<section class="recipient"><div class="row between"><h3>'+esc(r.name)+'</h3><span class="chip '+(allDone(r)?'done':'')+'">'+(r.excused_at?'Excused':p.state==='published'&&allDone(r)?'Complete':r.activities.filter(complete).length+'/'+r.activities.length+' complete')+'</span></div>'+
+ (r.excused_at?'<p class="muted">Teacher excused this assignment.</p>':r.activities.map(a=>activityHtml(a,p,student)).join(''))+
+ (!student&&p.state!=='archived'?'<div class="row"><button data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.reviewed_at?'disabled':'')+'>'+(r.reviewed_at?'✓ Reviewed':'Mark reviewed')+'</button><button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'" '+(r.excused_at?'disabled':'')+'>Excuse</button></div>':'')+'</section>').join('')+
+ (!student&&p.state!=='archived'?'<div class="row">'+(p.state==='draft'?'<button data-action="preview" data-id="'+esc(p.id)+'">Show UI preview to selected students</button>':'')+(['draft','preview'].includes(p.state)&&p.recipients.every(r=>r.activities.every(a=>a.start_mode==='continue'))?'<button class="primary" data-action="publish" data-id="'+esc(p.id)+'">Publish continuation homework</button>':'')+'<button data-action="archive" data-id="'+esc(p.id)+'">Archive</button></div>':'')+'</article>';
+}
+function ownerView(){
+ $('#title').textContent='Homework manager';
+ $('#content').innerHTML='<div class="notice"><b>Private pilot · A and B only.</b> Fresh homework is a UI preview for now. Continuation uses existing eligible test missions; it does not remove them from their original basket or change existing rewards.</div><section class="card"><h2>Create a homework package</h2><form id="form"><div class="row"><label class="field">Package name<input name="title" required maxlength="150" value="Homework · '+kstDate()+'"></label><label class="field">Lesson date<input name="lesson_date" type="date" value="'+kstDate()+'" required></label></div><div class="row"><label class="field">Due date and time (KST)<input name="due" type="datetime-local" required></label></div><p class="muted">The test class has no verified timetable. Choose the next lesson manually for this pilot.</p><fieldset><legend>Recipients</legend><div class="row">'+data.students.map(s=>'<label class="check"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')+'</div></fieldset><div id="activityRows"></div><div class="row"><button type="button" id="add">+ Add activity</button><button type="submit" class="primary">Save draft</button></div></form></section><section><div class="row between"><h2>Homework check &amp; history</h2><button data-action="refresh">Refresh</button></div><div id="packages">'+(data.packages.length?data.packages.map(p=>packageHtml(p,false)).join(''):'<div class="empty">No pilot homework yet. Create a draft above.</div>')+'</div></section>';
+ addActivity();
+ $('#add').addEventListener('click',()=>{if(document.querySelectorAll('.activity-editor').length<10)addActivity()});
+ $('#form').addEventListener('submit',saveDraft);
+ $('#form').addEventListener('change',e=>{if(e.target.name==='recipient')document.querySelectorAll('.mission-select').forEach(updateMissionOptions)});
+}
+function updateMissionOptions(select){
+ const chosen=[...document.querySelectorAll('input[name=recipient]:checked')].map(e=>data.students.find(s=>s.id===e.value));
+ const before=select.value;
+ const available=data.missions.filter(m=>chosen.length&&chosen.every(s=>s?.class===m.class));
+ select.innerHTML='<option value="">Choose an existing test mission…</option>'+available.map(m=>'<option value="'+esc(m.id)+'">'+esc(labelApp(m.app)+' · '+m.title)+'</option>').join('');
+ if(available.some(m=>m.id===before))select.value=before;
+}
+function addActivity(){
+ const box=document.createElement('div');box.className='activity activity-editor';
+ box.innerHTML='<div class="row between"><b>Activity</b><button type="button" class="remove">Remove</button></div><label class="field">Starting progress<select class="mode"><option value="fresh" selected>Fresh start · UI preview</option><option value="continue">Continue an existing test mission</option></select></label><div class="fresh-fields"><div class="row"><label class="field">Genius app<select class="app"><option value="word">Word Genius</option><option value="sentence">Sentence Genius</option></select></label><label class="field">Book<select class="book"><option value="">Loading books…</option></select></label><label class="field">Unit<select class="unit"><option value="">Select a book</option></select></label></div><div class="mode-options row"></div></div><div class="continue-fields" hidden><label class="field">Existing mission<select class="mission-select"></select></label><p class="muted">Only missions available to every selected student appear. Select A or B individually if needed.</p></div>';
+ $('#activityRows').append(box);
+ const mode=box.querySelector('.mode'),app=box.querySelector('.app'),book=box.querySelector('.book'),unit=box.querySelector('.unit');
+ const renderModes=()=>{const opts=app.value==='word'?[['quiz','Quiz'],['spelling_test','Spelling test'],['spelling_coach','Spelling coach'],['speaking','Speaking']]:[['coach','Coach'],['unscramble','Unscramble'],['speaking','Speaking']];box.querySelector('.mode-options').innerHTML=opts.map(([v,t])=>'<label class="check"><input type="checkbox" value="'+v+'" '+(v==='spelling_coach'?'':'checked')+'>'+t+'</label>').join('')};
+ renderModes();app.onchange=renderModes;
+ const loadBooks=()=>getBooks().then(rows=>{if(box.isConnected)book.innerHTML='<option value="">Choose a book…</option>'+rows.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('')}).catch(e=>{if(box.isConnected)book.innerHTML='<option value="">Catalogue unavailable — refresh</option>'});
+ mode.onchange=()=>{box.querySelector('.fresh-fields').hidden=mode.value!=='fresh';box.querySelector('.continue-fields').hidden=mode.value!=='continue';updateMissionOptions(box.querySelector('.mission-select'))};
+ book.onchange=async()=>{const id=book.value;unit.innerHTML='<option value="">Loading…</option>';try{const rows=id?await getUnits(id):[];if(id!==book.value)return;unit.innerHTML='<option value="">Choose unit…</option>'+rows.map(u=>'<option value="'+esc(u.id)+'">'+esc('Unit '+u.unit_number+' · '+(u.title||''))+'</option>').join('')}catch(e){unit.innerHTML='<option value="">Unable to load units</option>'}};
+ box.querySelector('.remove').onclick=()=>{if(document.querySelectorAll('.activity-editor').length>1)box.remove()};
+ updateMissionOptions(box.querySelector('.mission-select'));void loadBooks();
+}
+async function saveDraft(e){
+ e.preventDefault();if(busy)return;const f=e.currentTarget,recipients=[...f.querySelectorAll('input[name=recipient]:checked')].map(x=>x.value);
+ const activities=[];try{for(const box of f.querySelectorAll('.activity-editor')){
+  const mode=box.querySelector('.mode').value;
+  if(mode==='continue'){const id=box.querySelector('.mission-select').value;if(!id)throw Error('Choose a mission for each continuation activity.');activities.push({start_mode:'continue',native_assignment_id:id})}
+  else{const book=box.querySelector('.book'),unit=box.querySelector('.unit'),app=box.querySelector('.app').value,modes=[...box.querySelectorAll('.mode-options input:checked')].map(x=>x.value);if(!book.value||!unit.value||!modes.length)throw Error('Choose the book, unit and at least one mode.');activities.push({start_mode:'fresh',app,title:book.selectedOptions[0].textContent+' · '+unit.selectedOptions[0].textContent,book_id:book.value,unit_id:unit.value,required_modes:modes})}
+ }
+ if(!recipients.length)throw Error('Choose A or B.');if(!f.elements.due.value)throw Error('Choose a deadline.');const due=new Date(f.elements.due.value+':00+09:00');if(!Number.isFinite(due.getTime())||due<=new Date())throw Error('Choose a future deadline.');
+ await run('create',{title:f.elements.title.value,lesson_date:f.elements.lesson_date.value,due_at:due.toISOString(),recipients,activities});
+ }catch(err){status(err.message,true)}
+}
+function studentView(){
+ $('#title').textContent='숙제 바구니';
+ const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r)));
+ const past=data.packages.filter(p=>p.state==='published'&&!active.includes(p));
+ const previews=data.packages.filter(p=>p.state==='preview');
+ $('#content').innerHTML='<div class="row between"><h2>해야 할 숙제 · '+active.length+'</h2><button data-action="refresh">새로고침</button></div>'+
+ (active.length?active.map(p=>packageHtml(p,true)).join(''):'<div class="empty">지금 해야 할 숙제가 없어요.</div>')+
+ (previews.length?'<h2 style="margin-top:22px">테스트 미리보기</h2>'+previews.map(p=>packageHtml(p,true)).join(''):'')+
+ (past.length?'<h2 style="margin-top:22px">완료한 숙제</h2>'+past.map(p=>packageHtml(p,true)).join(''):'');
+}
+async function refresh(){
+ const j=await rpc();if((teacher&&j.kind!=='owner')||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
+ data=j;$('#content').hidden=false;teacher?ownerView():studentView();status(teacher?'Private access verified · Will only':'테스트 계정 전용 · 접근 확인 완료');
+}
+async function run(action,payload={}){
+ if(busy)return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(action==='refresh'){void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Publish existing-mission continuation to selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+function recheck(){if(busy)return;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
+window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
+window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
+window.addEventListener('auth:changed',recheck);
+void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true)});
+})();
+</script></body></html>
