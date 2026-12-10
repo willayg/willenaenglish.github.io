@@ -13,6 +13,13 @@ function mount(config){
  '<button id="full"'+(subway?' class="tiny"':' hidden')+' aria-label="Toggle fullscreen">⛶</button>'+
  '<button id="'+(subway?'reset':'restart')+'"'+(subway?' class="tiny"':' hidden')+'>Restart</button></div>';
  header.querySelector('.small').textContent=config.subtitle;
+ const map=document.createElement('button');
+ map.id='map-return';map.type='button';map.setAttribute('aria-label','Return to world map');map.title='World map';
+ if(subway)map.className='tiny';
+ map.style.cssText='display:inline-grid;place-items:center;flex-shrink:0;min-width:34px;padding:6px 10px;line-height:1';
+ map.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>';
+ byId('sound').before(map);
+ map.addEventListener('click',()=>{location.href='../map/'+(new URLSearchParams(location.search).get('story')==='1'?'?story=1':'');});
  if(!subway){
   const hud=byId('gameHud');
   hud.innerHTML='<div><span id="playerName"></span><strong class="life" id="lives">♥ ♥ ♥</strong>'+(school?'<span id="streak">STREAK 0</span>':'')+'</div><div class="right">'+(school?'<span id="location">1F / ENTRANCE</span>':'')+'<strong id="floor"></strong><span id="score">00 / 15</span>'+(school?'':'<span id="timer">00:00</span>')+'</div>';
