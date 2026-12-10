@@ -1,0 +1,44 @@
+name: Install stylised Exam Trap map
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/install-examtrap-stylised-map.yml']
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Assemble and verify approved artwork
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import hashlib, io, pathlib
+          from PIL import Image
+          stage=pathlib.Path('.github/examtrap-map-import/')
+          target=pathlib.Path('students/exam-trap-adventure/map/')
+          parts=sorted(stage.glob('part-*'))
+          assert len(parts)==13
+          data=b''.join(p.read_bytes() for p in parts)
+          assert hashlib.sha256(data).hexdigest()=='9ecfd295c34ac52020091bb70496056b175e1024c479bb7027e128cdbdc9cd1b'
+          im=Image.open(io.BytesIO(data)).convert('RGB')
+          assert im.size==(1672,941), im.size
+          im.save(target/'korean-isometric-stylised.webp','WEBP',quality=86,method=6)
+          with Image.open(target/'korean-isometric-stylised.webp') as check:
+              check.verify()
+          PY
+          test "$(git hash-object 'students/exam-trap-adventure/map/index.html')" = 'eae2c95a291a4ef497ee7a62bfc1fd60ce9da675'
+          cp '.github/examtrap-map-import/index.html' 'students/exam-trap-adventure/map/index.html'
+          grep -q 'korean-isometric-stylised.webp' 'students/exam-trap-adventure/map/index.html'
+          test "$(grep -o 'class="mission"' 'students/exam-trap-adventure/map/index.html' | wc -l)" -eq 6
+          rm -r '.github/examtrap-map-import/'
+      - name: Commit verified map
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add 'students/exam-trap-adventure/map/index.html' 'students/exam-trap-adventure/map/korean-isometric-stylised.webp' '.github/examtrap-map-import/'
+          git commit -m "Install approved stylised Korean Exam Trap map"
+          git push origin HEAD:students
