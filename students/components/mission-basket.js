@@ -39,12 +39,12 @@ async function writingDraftMissions(){
   return m;
  });
 }
-async function standardHomework(){
+async function standardHomework(appFilter=null){
  const r=await api('/.netlify/functions/homework_api?action=list_assignments&mode=student&_='+Date.now());
  if(!r.ok)throw Error('Shared homework unavailable');
  const d=await r.json();if(!d.success)throw Error('Shared homework unavailable');
  // One RLS-scoped read for all active Grammar Books assignments.
- const grammarRows=(d.assignments||[]).filter(a=>a.source_type==='grammar_books');
+ const grammarRows=(d.assignments||[]).filter(a=>a.source_type==='grammar_books'&&(!appFilter||appFilter==='Grammar Genius Books'));
  let grammarProof=[];
  if(grammarRows.length){
   try{
@@ -78,6 +78,8 @@ async function standardHomework(){
     console.warn('[mission basket] Unrecognised homework source, omitting unsafe link:',source,a.id);
     return null;
   }
+  // Do not query completion for homework this app will never display.
+  if(appFilter&&app!==appFilter)return null;
   const entry=item('standard:'+a.id,app,a.title||a.list_title||'숙제',url,a.created_at||a.assigned_at||a.due_at,false,a.due_at?'기한 '+new Date(a.due_at).toLocaleDateString('ko-KR'):'');
   entry.teacherId=a.created_by||null;
   const meta=a.list_meta||{};
@@ -363,7 +365,7 @@ async function mount(host,options={}){
  restoreLocalMedals();
  host.innerHTML=options.stableLoading?'<div class="dm-head" aria-busy="true"><button class="dm-toggle" type="button" disabled aria-expanded="false"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><path d="M8 19h32v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19Z" fill="#DBF6F3" stroke="#16848C" stroke-width="2.5"/><path d="M6 14h36v7H6v-7Z" fill="#8BDFD7" stroke="#16848C" stroke-width="2.5"/><path d="m24 25 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L24 25Z" fill="#EAB84B" stroke="#BA8D2D" stroke-width="1.2"/></svg><strong>미션 바구니</strong><span class="dm-count">…</span><span class="dm-arrow">▸</span></button></div>':'<div class="dm-loading">미션을 확인하고 있어요…</div>';
  try{
- const results=await Promise.allSettled([standardHomework().then(rows=>state.appFilter?rows.filter(row=>row.app===state.appFilter):rows),state.appFilter&&state.appFilter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),state.appFilter&&state.appFilter!=='Sentence Genius'?Promise.resolve([]):sentences(),state.appFilter&&state.appFilter!=='Grammar Genius'?Promise.resolve([]):grammar(),state.appFilter&&state.appFilter!=='내신 명중'?Promise.resolve([]):naesin(),state.appFilter&&state.appFilter!=='Writing Genius'?Promise.resolve([]):writingDraftMissions()]);
+ const results=await Promise.allSettled([standardHomework(state.appFilter),state.appFilter&&state.appFilter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),state.appFilter&&state.appFilter!=='Sentence Genius'?Promise.resolve([]):sentences(),state.appFilter&&state.appFilter!=='Grammar Genius'?Promise.resolve([]):grammar(),state.appFilter&&state.appFilter!=='내신 명중'?Promise.resolve([]):naesin(),state.appFilter&&state.appFilter!=='Writing Genius'?Promise.resolve([]):writingDraftMissions()]);
  for(const result of results){if(result.status==='fulfilled')state.items.push(...result.value);else state.errors.push(String(result.reason))}
  const unique=new Map(state.items.map(x=>[x.id,x]));
  state.items=[...unique.values()].sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
@@ -378,7 +380,7 @@ async function refresh(){
  refreshing=true;
  try{
   const tasks=[
-   standardHomework().then(rows=>state.appFilter?rows.filter(row=>row.app===state.appFilter):rows),
+   standardHomework(state.appFilter),
    state.appFilter&&state.appFilter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),
    state.appFilter&&state.appFilter!=='Sentence Genius'?Promise.resolve([]):sentences(),
    state.appFilter&&state.appFilter!=='Grammar Genius'?Promise.resolve([]):grammar(),
