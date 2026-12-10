@@ -10,13 +10,17 @@ const stages={
  y3:{id:'y3',who:'예린',character:'girl',name:'지하철역',grammar:'Present Progressive',path:'subway/?character=girl&v=14',time:'07:30'},
  j3:{id:'j3',who:'지훈',character:'boy',name:'잘못 탄 전철',grammar:'Do / Does',path:'subway/?character=boy&v=14',time:'07:30'}
 };
-function order(first){return first==='boy'?['j1','y1','j2','y2','j3','y3']:['y1','j1','y2','j2','y3','j3']}
-function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x||!['girl','boy'].includes(x.first)||!Number.isInteger(x.index)||x.index<0||x.index>6||typeof x.run!=='string')return null;return x}catch(_){return null}}
+function legacyOrder(first){return first==='boy'?['j1','y1','j2','y2','j3','y3']:['y1','j1','y2','j2','y3','j3']}
+function order(first){return first==='boy'?['j1','j2','j3','y1','y2','y3']:['y1','y2','y3','j1','j2','j3']}
+function completed(s){return Array.isArray(s.completed)?s.completed:legacyOrder(s.first).slice(0,s.index)}
+function nextId(s){return order(s.first).find(id=>!completed(s).includes(id))}
+
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x||!['girl','boy'].includes(x.first)||!Number.isInteger(x.index)||x.index<0||x.index>6||typeof x.run!=='string')return null;const done=completed(x);return {...x,completed:done,index:done.length}}catch(_){return null}}
 function write(x){try{localStorage.setItem(KEY,JSON.stringify(x));return true}catch(_){return false}}
-function start(first){if(!['girl','boy'].includes(first))return null;const s={first,index:0,run:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};return write(s)?s:null}
-function current(s=read()){return s&&stages[order(s.first)[s.index]]||null}
-function status(id,s=read()){if(!s)return 'locked';const i=order(s.first).indexOf(id);return i<0?'locked':i<s.index?'done':i===s.index?'next':'locked'}
-function finish(id,run){const s=read();if(!s||s.run!==run||current(s)?.id!==id)return false;return write({...s,index:s.index+1})}
+function start(first){if(!['girl','boy'].includes(first))return null;const s={first,index:0,completed:[],run:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};return write(s)?s:null}
+function current(s=read()){return s&&stages[nextId(s)]||null}
+function status(id,s=read()){if(!s)return 'locked';return completed(s).includes(id)?'done':nextId(s)===id?'next':'locked'}
+function finish(id,run){const s=read();if(!s||s.run!==run||current(s)?.id!==id)return false;return write({...s,completed:[...completed(s),id],index:completed(s).length+1})}
 function gameURL(id,from='../',story=true,s=read()){const q=stages[id];if(!q)return from+'story/';const u=new URL(from+q.path,location.href);if(story&&s){u.searchParams.set('story','1');u.searchParams.set('step',id);u.searchParams.set('run',s.run);u.searchParams.set('rev','chapter1-v1')}return u.href}
 function fromHref(h){const u=new URL(h,location.href),p=u.pathname;return p.endsWith('/sunrise/')?'y1':p.endsWith('/villa/')?'j1':p.endsWith('/danji/')?'y2':p.endsWith('/market-arcade/')?'j2':p.endsWith('/subway/')?(u.searchParams.get('character')==='boy'?'j3':'y3'):null}
 function installGame(id){const p=new URLSearchParams(location.search);if(p.get('story')!=='1')return;const s=read();if(!s||s.run!==p.get('run')||p.get('step')!==id||current(s)?.id!==id){location.replace('../map/?story=1');return}
