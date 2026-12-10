@@ -23,16 +23,21 @@ function installGame(id){const p=new URLSearchParams(location.search);if(p.get('
 const menu=document.getElementById('menu'),finishPanel=document.getElementById('finish'),startButton=document.getElementById('start');if(!menu||!finishPanel||!startButton)return;
 const q=stages[id],sel=document.getElementById('character');if(sel){sel.value=q.character;sel.dispatchEvent(new Event('change'));sel.disabled=true;sel.closest('label')?.setAttribute('hidden','')}
 for(const a of menu.querySelectorAll('a')){if(a.getAttribute('href')?.includes('../map/'))a.href='../map/?story=1';else a.hidden=true}for(const details of menu.querySelectorAll('details'))details.hidden=true;
-const banner=document.createElement('div');banner.style.cssText='color:#efc794;font-weight:800;letter-spacing:.05em;margin:8px 0';banner.textContent='기말 D-DAY · '+q.who+' · '+(s.index+1)+' / 6';menu.prepend(banner);
-startButton.textContent='시작 / START';
-/* Start the selected scene once its existing asset loader has enabled Start.
-   The game's answer handler unlocks audio again on the first real user gesture. */
+/* During story mode the old standalone menu is never visible, even while art loads. */
+const loading=global.ExamTrapLoading;loading?.mount();
 let autoPending=true;const readyObserver=new MutationObserver(tryAutoStart);
-function tryAutoStart(){if(!autoPending||document.hidden||startButton.disabled||menu.hidden)return;autoPending=false;readyObserver.disconnect();document.removeEventListener('visibilitychange',tryAutoStart);startButton.click()}
-readyObserver.observe(startButton,{attributes:true,attributeFilter:['disabled']});document.addEventListener('visibilitychange',tryAutoStart);
-startButton.addEventListener('click',()=>{autoPending=false;readyObserver.disconnect();document.removeEventListener('visibilitychange',tryAutoStart)},{once:true});
+function cleanup(){readyObserver.disconnect();document.removeEventListener('visibilitychange',tryAutoStart);}
+function tryAutoStart(){if(!autoPending||document.hidden||startButton.disabled||menu.hidden)return;
+autoPending=false;cleanup();
+try{startButton.click();if(menu.hidden){loading?.close();}else{loading?.fail('게임을 시작하지 못했습니다.');}}catch(e){loading?.fail(String(e.message||e));}}
+readyObserver.observe(startButton,{attributes:true,attributeFilter:['disabled']});
+document.addEventListener('visibilitychange',tryAutoStart);
+const statusNode=document.getElementById('loading')||document.getElementById('load');
+if(statusNode){const statusObserver=new MutationObserver(()=>{const msg=statusNode.textContent;if(/error|failed/i.test(msg)&&!menu.hidden)loading?.fail(msg)});statusObserver.observe(statusNode,{childList:true,characterData:true,subtree:true});if(/error|failed/i.test(statusNode.textContent))loading?.fail(statusNode.textContent);}
 setTimeout(tryAutoStart,0);
 for(const a of finishPanel.querySelectorAll('a'))a.hidden=true;const again=document.getElementById('again');if(again)again.hidden=true;
+const restart=document.getElementById('restart')||document.getElementById('reset');
+if(restart){restart.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.reload();},true);}
 const next=document.createElement('a');next.className='primary';next.style.cssText='display:block;text-decoration:none;text-align:center;padding:14px;box-sizing:border-box';next.textContent='다음 이야기 →';next.href='../story/?continue=1';finishPanel.append(next);
 const map=document.createElement('a');map.href='../map/?story=1';map.textContent='← 지도';map.style.cssText='display:block;color:#bacbd3;padding:12px 0';finishPanel.append(map);
 let recorded=false;
