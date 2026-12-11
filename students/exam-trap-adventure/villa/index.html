@@ -351,7 +351,7 @@ cv.addEventListener('pointerup',ev=>{
 cv.addEventListener('pointermove',ev=>{if(ev.pointerType==='mouse')cv.style.cursor=bonusHit(ev)?'pointer':''});
 cv.addEventListener('pointerleave',()=>{cv.style.cursor=''});
 function bonusActor(e,now){
- if(!e||bonusComment?.speaker!==e.speaker||bonusComment.started===null)return e;
+ if(!e||!bonusComment||bonusComment.speaker!==e.speaker||bonusComment.started===null)return e;
  return {...e,act:bonusComment.line.act,joke:bonusComment.line.joke,phaseAge:(now-bonusComment.started)/1000,bonus:true};
 }
 function updateBonusTargets(grandma,enemies,now){
