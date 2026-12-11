@@ -310,18 +310,24 @@ async function loadGrandma(){
  art.jihoonGrandma=G.extendFrames?G.extendFrames(frames):frames;
 }
 // The neighbour is an ambient NPC, not an obstacle or a question.
-const neighbourLines=Object.freeze({
- 6:{joke:['나 때는 학교까지','한 시간씩 걸어갔어!'],act:'talk'},
- 7:{joke:['그럴 힘 있으면','공부나 해라.'],act:'complain'}
-});
-let neighbourScene=-1,neighbourAt=0;
+const neighbourPools=Object.freeze({6:["나 때는 학교까지 한 시간씩 걸어갔어!","나 때는 학교까지 산을 두 개나 넘어갔어!","요즘 애들은 참 편하게 살아.","나 때는 연필 한 자루로 일 년을 버텼어!","계단은 걸어 내려가라고 있는 거야!","시험 보는 게 뭐가 그렇게 대단해?","아침부터 별짓을 다 하네.","나 때는 저런 거 할 시간도 없었어.","요즘 애들은 다리가 있는데 왜 뛰어다녀?","나 때는 시험 못 보면 집에 들어가지도 못했어."],7:["그럴 힘 있으면 공부나 해라.","저러다가 무릎 나가지.","에휴, 나중에 내 나이 돼 봐라.","가방은 등에 메는 거지, 날리는 게 아니야!","쯧쯧… 그래도 인사는 잘하네.","녀석… 그래도 시험 잘 봐라.","에휴… 세상 참 좋아졌어."]});
+let neighbourScene=-1,neighbourAt=0,neighbourChoices={};
+function chooseNeighbourLines(){
+ neighbourChoices=Object.fromEntries(Object.entries(neighbourPools).map(([stage,lines])=>[stage,lines[Math.floor(Math.random()*lines.length)]]));
+}
+function wrapNeighbour(text){
+ const words=text.split(' '),rows=[];let row='';
+ for(const word of words){if(row&&row.length+word.length+1>15){rows.push(row);row=word}else row+=(row?' ':'')+word}
+ if(row)rows.push(row);return rows;
+}
 function actors(n){
  if(n===9)return [deliveryRider(2490,0,'idle')];
  if(n<5||n>8||!art.jihoonNeighbour.length)return [];
+ if(!neighbourChoices[6])chooseNeighbourLines();
  if(neighbourScene!==n||clock<neighbourAt){neighbourScene=n;neighbourAt=clock}
- const line=neighbourLines[n],age=Math.max(0,clock-neighbourAt),speaking=!!line&&age<5;
+ const line=neighbourChoices[n],age=Math.max(0,clock-neighbourAt),speaking=!!line&&age<6;
  const x=1360;
- return [{type:'jihoonNeighbour',speaker:'jihoon-neighbour',x,y:Y(0,x),dir:n<=6?-1:1,act:speaking?line.act:n===8?'headShake':'idle',joke:speaking?line.joke:[],phaseAge:age,focus:false}];
+ return [{type:'jihoonNeighbour',speaker:'jihoon-neighbour',x,y:Y(0,x),dir:n<=6?-1:1,act:speaking?(n===6?'talk':'complain'):n===8?'headShake':'idle',joke:speaking?wrapNeighbour(line):[],phaseAge:age,focus:false}];
 }
 async function loadNeighbour(){
  const N=window.EXAM_JIHOON_NEIGHBOUR;if(!N)return;
@@ -529,7 +535,7 @@ function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;r
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
 else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
-function reset(){neighbourScene=-1;neighbourAt=0;grandmaScene=-1;grandmaAt=0;dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
+function reset(){neighbourScene=-1;neighbourAt=0;chooseNeighbourLines();grandmaScene=-1;grandmaAt=0;dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
 function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();started=performance.now();elapsed=0;mode='play';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;setView('play');show()}
 $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
