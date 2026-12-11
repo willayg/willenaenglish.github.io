@@ -380,6 +380,11 @@ function rewardPercent(reward=state.rewardSession){
 async function completeRewardSession(){
   const reward=state.rewardSession;
   if(!reward||reward.completed||state.adminMode)return reward;
+  // Pilot only: do not award completion before the answer batch is durable.
+  if(window.WillenaStudyProgress?.batchPilotActive?.()&&!(await window.WillenaStudyProgress.flush())){
+    setStatus('Answers queued. Progress will sync when the connection recovers.');
+    return reward;
+  }
   reward.completed=true;
   reward.percent=rewardPercent(reward);
   const teacherContext=state.activeTeacherAssignment;
