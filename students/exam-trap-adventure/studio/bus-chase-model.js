@@ -53,6 +53,7 @@ window.build_bus_chase=function(canvas){
   R(c,x+8,y-25,w-16,5,'#e8efed');T(c,'간선버스',x+79,y-33,'#fff',14);R(c,x+215,y-h+4,28,14,'#192c36');T(c,'340',x+218,y-h+15,'#f5d575',10);R(c,x+244,y-31,7,8,'#f2e4ae');R(c,x+2,y-31,6,7,'#ba594c')
  }
  function npc(c,x,y,seed,t=0){let h=62+rnd(seed)*15,skin=['#e0b49b','#c89881','#f0cbb0'][seed%3],coat=['#354957','#68737d','#b4ab94','#37485e','#8e796f'][seed%5];E(c,x,y+1,12,3,'#28394a42');let swing=Math.sin(t*12+seed)*5;L(c,x-4,y-h*.35,x-6+swing,y-2,'#35404a',7);L(c,x+4,y-h*.35,x+7-swing,y-2,'#35404a',7);R(c,x-12,y-h*.75,24,h*.43,coat);L(c,x-10,y-h*.67,x-16,y-h*.4,coat,6);L(c,x+10,y-h*.67,x+16,y-h*.47,coat,6);E(c,x,y-h+10,10,13,skin);P(c,[[x-11,y-h+10],[x-11,y-h],[x+6,y-h-3],[x+12,y-h+4],[x+8,y-h+9]],'#32343a');R(c,x+13,y-h*.45,12,17,'#6c523e');}
+ function cyclist(c,x,y,seed){const w=18;for(const dx of [-25,25]){E(c,x+dx,y-w,w,w,'#35414c');E(c,x+dx,y-w,w-3,w-3,'#b2c2c6');E(c,x+dx,y-w,w-5,w-5,'#6c8794')}L(c,x-25,y-w,x-6,y-41,'#d2a457',4);L(c,x-6,y-41,x+5,y-w,'#d2a457',4);L(c,x+5,y-w,x+25,y-w,'#d2a457',4);L(c,x+25,y-w,x+17,y-44,'#d2a457',4);L(c,x-25,y-w,x+5,y-w,'#d2a457',3);L(c,x-6,y-41,x+17,y-44,'#d2a457',3);L(c,x+17,y-44,x+28,y-47,'#31434c',4);R(c,x-14,y-45,15,4,'#36444b');L(c,x-4,y-49,x+7,y-28,'#354751',7);L(c,x+7,y-28,x+5,y-18,'#354751',6);L(c,x-4,y-49,x+7,y-69,'#597d6d',15);L(c,x+7,y-64,x+25,y-47,'#597d6d',6);E(c,x+14,y-78,9,11,'#d8b39c');E(c,x+12,y-84,11,6,'#536b8d');R(c,x-16,y-67,13,17,'#b39b71')}
  function trolley(c,x){R(c,x,-36,56,27,'#858d92');R(c,x+4,-31,48,18,'#cba37a');R(c,x+8,-54,32,22,'#b99067');L(c,x-2,-10,x-12,-52,'#657784',4);E(c,x+6,-5,5,5,'#35414a');E(c,x+48,-5,5,5,'#35414a')}
  function createBackdrop(){back=document.createElement('canvas');back.width=WIDTH;back.height=RH+115;const c=back.getContext('2d');c.translate(0,RH);let sky=c.createLinearGradient(0,-RH,0,0);sky.addColorStop(0,'#a0c6dc');sky.addColorStop(1,'#e3e6da');R(c,0,-RH,WIDTH,RH+115,sky);
   for(let i=0;i<45;i++){const x=i*118-35,w=90+rnd(i)*78,h=130+rnd(i+42)*190;R(c,x,-70-h,w,h,'#a4bac5');R(c,x+8,-70-h+8,w-16,h-8,'#b6c8ce');for(let j=0;j<6;j++)R(c,x+10+j*13,-70-h+12,6,h-14,'#9cb4c2')}
@@ -83,19 +84,19 @@ window.build_bus_chase=function(canvas){
   if(k==='ride'){p.hidden=true;p.x=b}
   return p
  }
- function busPosition(n,t){const a=checkpoints[n].x,k=route[n]?.kind;let next=stops.find(s=>s.x>=a-30)||stops[2],x=next.x-170,doors=true;
+ function busPosition(n,t){const a=checkpoints[n].x,k=route[n]?.kind;let next=stops[n<=2?0:n<=7?1:2],x=next.x-170,doors=true;
   if(k==='miss1'||k==='miss2'){const stop=k==='miss1'?stops[0]:stops[1];x=stop.x-170+sm(clamp((t-.36)/.64))*490;doors=t<.36}
   else if(k==='board'||k==='ride'){x=stops[2].x-170+(k==='ride'?sm(t)*290:0);doors=k==='board'&&t<.94}
-  else if(n>0&&(route[n-1]?.kind==='miss1'||route[n-1]?.kind==='miss2')){x=mix(a+320,next.x-170,sm(t));doors=false}
+  else if(n>0&&(route[n-1]?.kind==='miss1'||route[n-1]?.kind==='miss2')){x=mix(a+320,Math.min(next.x-170,a+720),sm(t));doors=false}
   return {x,doors}
  }
- function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||seq.idle||[0],index=Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length)))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
+ function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   const t=animate?phase:0;g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;g.drawImage(back,0,-RH);
   const bp=busPosition(n,t);bus(g,bp.x,bp.doors);
   // dense but separated sidewalk traffic; no moving vehicles on the walking path.
-  if(actors){const crowd=[420,760,1050,1180,1320,1370,1670,1760,2040,2310,2380,2500,2700,2860,2960,3150,3380,3500,3670,3820,4070,4190,4420,4750];crowd.forEach((xx,i)=>npc(g,xx+(animate?Math.sin(t*3+i)*8:0),-10,i+1,animate?t:0))}
+  if(actors){const crowd=[420,760,1050,1180,1320,1370,1670,1760,2040,2310,2380,2500,2700,2860,2960,3150,3380,3500,3670,3820,4070,4190,4420,4750];crowd.forEach((xx,i)=>npc(g,xx+(animate?Math.sin(t*3+i)*8:0),-10,i+1,animate?t:0));cyclist(g,3865+(n===11&&animate?t*90:0),-8,1)}
   const p=animate&&n<route.length?position(n,t,wrong):{x:checkpoints[n].x,y:0,act:'idle',phase:0,hidden:n===route.length};
   if(actors){if(!p.hidden)E(g,p.x,2,15,3,'#35444a65');player(p)}
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,4,q.x,33,i===n?'#ffce94':'#475c70',2);E(g,q.x,41,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),45,i===n?'#283747':'#fff',10)});for(const s of stops){R(g,s.x-48,-183,96,20,'#253d50');T(g,'STOP '+s.num,s.x-26,-169,'#f5e2bc',13)}}
