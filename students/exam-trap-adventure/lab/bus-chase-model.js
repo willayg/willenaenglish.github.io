@@ -160,7 +160,7 @@ window.build_bus_chase=function(canvas){
   // Parked traffic forms an intentionally comic, elevated shortcut.
   for(const [xx,col] of [[730,'#aeb8c4'],[858,'#d4d6d0'],[986,'#476677'],[1114,'#9d8a79'],[1242,'#718b9f'],[1370,'#dae0db']])car(c,xx,col,xx===1370);
   for(const [xx,ww] of [[1450,154],[1615,165],[1790,155],[1990,158],[2150,160]]){R(c,xx,-120,ww,5,'#8c9b9d');R(c,xx-2,-117,ww+4,3,'#d9ded7')}
-  R(c,3000,-255,110,48,'#667e8b');R(c,3004,-251,102,40,'#b9cbcd');
+  R(c,3000,-265,110,5,'#667e8b');R(c,3004,-260,5,15,'#879ca5');R(c,3100,-260,5,15,'#879ca5');
   // setback corporate plaza with wide steps and a low wall
   R(c,2810,-54,506,54,'#b5c2c3');for(let j=0;j<5;j++){R(c,2810+j*22,-10-j*9,118-j*8,9,'#d5dbd7');R(c,2810+j*22,-2-j*9,118-j*8,2,'#7f9298')}
   R(c,3070,-52,205,52,'#a6b3b7');R(c,3067,-56,212,7,'#d2d9d9');planter(c,3160,-54,108);bench(c,3528,-3);planter(c,3730,-4);R(c,4330,-5,120,5,'#e2c35c');R(c,4720,-5,160,5,'#e2c35c');
@@ -208,9 +208,9 @@ window.build_bus_chase=function(canvas){
   R(g,3932,-162,6,162,'#637987');R(g,3920,-168,30,62,'#25343d');E(g,3935,-154,9,9,n>=10?'#e95c52':'#884f4a');E(g,3935,-124,9,9,n<10?'#6acb83':'#4b6c5d');
   if(actors){
    const crowd=[610,1080,1300,1710,2060,2390,2690,2770,3350,3520,3990];const ids=['businessman','commuter','grandma','clerk'];crowd.forEach((xx,i)=>person(g,ids[i%4],xx,-9,0,i%2===0));
-   if(n===0){const u=clamp((t-.36)/.29);oldMan(g,mix(320,250,u),mix(0,-54,u),t);scooter(g,mix(525,122,t),0,t)}
+   if(n===0){const q=wrong?0:t,u=clamp((q-.36)/.29);oldMan(g,mix(320,250,u),mix(0,-54,u),q);scooter(g,mix(525,122,q),0,q)}
    else if(n===1)oldMan(g,250,-54,1);
-   if(n<=8){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else fallingSign(g,0)}
+   if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
   }
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false};if(n===15)p.x=4756;
   if(actors){if(!p.hidden&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}
