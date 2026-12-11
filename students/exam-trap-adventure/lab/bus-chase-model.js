@@ -312,7 +312,7 @@ window.build_bus_chase=function(canvas){
  }
  const dialogueLines=[
  {id:'jimin-study',speaker:'jimin',text:'야, 너 공부했어?',start:.25,end:.52},
- {id:'jihoon-reply',speaker:'jihoon',text:'아니… 지금 그게 중요하냐?',start:.56,end:.97}
+ {id:'jihoon-reply',speaker:'jihoon',text:'응, 조금 했어.',start:.56,end:.97}
  ];
  function dialogueAt(n,t,wrong=false){return n===14&&!wrong?dialogueLines.find(q=>t>=q.start&&t<q.end)||null:null}
  function speechBubble(c,x,y,msg){
