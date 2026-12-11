@@ -625,7 +625,7 @@ function go(i){slide=(i+4)%4;renderSlide();restart()}
 el("prev").onclick=()=>go(slide-1);el("next").onclick=()=>go(slide+1);
 let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});el("swipeArea").addEventListener("touchend",e=>{if(touch!==null){let dx=e.changedTouches[0].clientX-touch;if(Math.abs(dx)>50)go(slide+(dx<0?1:-1));touch=null}},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else restart()});document.querySelector(".hero").addEventListener("mouseenter",()=>clearInterval(timer));document.querySelector(".hero").addEventListener("mouseleave",restart);
 renderJourney();renderSlide();restart();
-</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261208-7"></script><script id="willena-diagonal-stack-script">
+</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261211-extra"></script><script id="willena-diagonal-stack-script">
 (() => {
  const ids=['willena-winter-popup','march-invitation','orientation-invitation'];
  const preview=new URLSearchParams(location.search).get('popup-preview')==='orientation';

@@ -77,7 +77,7 @@
   let skip=new URLSearchParams(location.search).get('special')==='complete';try{skip=skip||sessionStorage.getItem(dismissed)==='1';}catch{}
   if(skip)return;
   const dialog=document.createElement('dialog');dialog.id='willena-winter-popup';dialog.setAttribute('aria-labelledby','winter-title');
-  dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>추가 신청 안내</h2><p class="winter-copy"><span>겨울방학 특강 추가 신청을 받습니다.</span><span><strong>추가 신청 기한: 12월 18일(금)까지</strong></span></p>
+  dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>추가 신청 안내</h2><p class="winter-copy"><span>겨울방학 특강 추가 신청을 안내드립니다.</span><span>많은 관심과 신청 부탁드립니다.</span><span><strong>추가 신청 기한: 12월 18일(금)까지</strong></span></p>
   <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
   <div class="winter-dates">주 2회 · 8차시 &nbsp; | &nbsp; 1월 12일(화) 개강<br>주 3회 · 17차시 &nbsp; | &nbsp; 1월 11일(월) 개강</div>
   <a class="winter-apply" href="/special-classes/">특강 추가 신청하기</a>`;
