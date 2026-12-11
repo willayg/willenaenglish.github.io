@@ -14,10 +14,30 @@ async function request(url,accept){
  return r;
 }
 const safeId=/^[A-Za-z0-9_-]{8,100}$/;
+async function flowAudio(id){
+ if(!safeId.test(id))throw Error('Invalid approved generation ID');
+ const r=await fetch('https://api.elevenlabs.io/v1/flows/text-to-speech/'+encodeURIComponent(id),{headers:{...headers,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw Error('ElevenLabs Flows GET HTTP '+r.status+'; check Flows API permission and workspace');
+ const data=await r.json();
+ if(data.id!==id||data.status!=='completed')throw Error('Exact approved generation not completed or ID mismatch');
+ const urls=new Set();
+ function scan(v){if(typeof v==='string'&&v.startsWith('https://')){const u=new URL(v);if(u.hostname==='elevenlabsusercontent.com'&&u.pathname.endsWith('.mp3'))urls.add(v);}else if(v&&typeof v==='object')for(const x of Object.values(v))scan(x);}
+ scan(data);
+ if(urls.size!==1)throw Error('Unexpected Flows MP3 output schema: '+Object.keys(data).join(','));
+ const media=await fetch([...urls][0],{redirect:'error',signal:AbortSignal.timeout(30000)});
+ if(!media.ok)throw Error('Flows MP3 download HTTP '+media.status);
+ return Buffer.from(await media.arrayBuffer());
+}
 const names=new Set(), files=[];
 for(const item of manifest.clips){
  if(!/^[a-z0-9-]+\.mp3$/.test(item.file)||names.has(item.file)||!safeId.test(item.voice_id)||!Number.isInteger(item.created_unix)||typeof item.prompt!=='string'||item.model_id!=='eleven_v4')throw Error('Invalid manifest entry');
  names.add(item.file);
+ let bytes;
+ if(item.generation_id){
+  try{bytes=await flowAudio(item.generation_id);console.log(item.file+' retrieved by exact generation ID');}
+  catch(e){console.log(item.file+' direct Flows lookup: '+String(e.message));}
+ }
+ if(!bytes){
  let id=item.history_item_id;
  if(id){
   if(!safeId.test(id))throw Error('Invalid history ID');
@@ -44,7 +64,8 @@ for(const item of manifest.clips){
   if(!safeId.test(id))throw Error('Invalid history ID returned');
  }
  const r=await request(api+'/'+encodeURIComponent(id)+'/audio','audio/mpeg');
- const bytes=Buffer.from(await r.arrayBuffer());
+ bytes=Buffer.from(await r.arrayBuffer());
+ }
  const mp3=bytes.subarray(0,3).toString()==='ID3'||(bytes[0]===255&&(bytes[1]&224)===224);
  if(!mp3||bytes.length<500||bytes.length>2000000)throw Error('Invalid MP3 for '+item.file);
  files.push({path:resolve(root,item.file),bytes,name:item.file});
