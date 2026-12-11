@@ -121,7 +121,136 @@ function isPermanentIdentityError(error){
  var msg=String(error&&error.message||error||'').toLowerCase();
  return /session belongs to another student|cannot transfer a study session|study session is missing/.test(msg);
 }
+
+function batchPilotActive(){try{return sessionStorage.getItem('willena-study-batch-pilot-v1')==='1';}catch(_){return false;}}
+function createStudyBatchPilot(d) {
+ const prefix='willena-study-batch-pilot-v1:', max=5, interval=10000;
+ let active=null,timer=null,retryMs=1000,serial=0;
+ const setups=new Set(),waiters=new Map();
+ function key(item){return prefix+item.owner_id+':'+item.payload.client_attempt_id;}
+ function rows(owner){
+  const found=[];
+  for(let i=0;i<d.store.length;i++){
+   const k=d.store.key(i);
+   if(k&&k.startsWith(prefix+owner+':')){
+    try{const x=JSON.parse(d.store.getItem(k));if(x&&x.owner_id===owner&&x.payload?.client_attempt_id&&key(x)===k)found.push(x);}catch(_){}
+   }
+  }
+  return found.sort((a,b)=>a.queued_ms-b.queued_ms||a.order-b.order||a.payload.client_attempt_id.localeCompare(b.payload.client_attempt_id));
+ }
+ function schedule(ms){
+  if(timer!==null){d.clearTimer(timer);timer=null;}
+  timer=d.setTimer(()=>{timer=null;void flush();},ms);
+ }
+ function settle(item,result){
+  const id=item.payload.client_attempt_id,fn=waiters.get(id);
+  if(fn){waiters.delete(id);fn(result);}
+ }
+ function record(detail){
+  const before=d.currentOwner();
+  const prep=(async()=>{
+   let owner;
+   try{owner=await d.owner(false);}catch(e){if(before&&d.currentOwner()===before&&!/student changed/i.test(String(e)))owner=before;else throw e;}
+   const payload=d.payload(detail,owner);
+   if(!payload)throw Error('Missing activity data');
+   const item={owner_id:owner,payload,queued_ms:Date.now(),order:++serial};
+   // One storage key per answer: no queue snapshot can overwrite newly added answers.
+   d.store.setItem(key(item),JSON.stringify(item));
+   return item;
+  })();
+  setups.add(prep);
+  prep.then(()=>setups.delete(prep),()=>setups.delete(prep));
+  return prep.then(item=>new Promise(resolve=>{
+   waiters.set(item.payload.client_attempt_id,resolve);
+   d.status('queued',item);
+   if(rows(item.owner_id).length>=max){if(!active)schedule(0);}
+   else if(timer===null&&!active)schedule(interval);
+  })).catch(error=>{d.status('blocked',null,error);return {status:'blocked',error:String(error)};});
+ }
+ async function drain(owner){
+  const changed=new Map();
+  let ok=true;
+  for(;;){
+   const q=rows(owner);
+   if(!q.length)break;
+   const sid=q[0].payload.session_id;
+   const batch=[];
+   for(const x of q){if(x.payload.session_id!==sid||batch.length===max)break;batch.push(x);}
+   try{
+    for(const item of batch)await d.enrich(item.payload);
+    const result=await d.send(owner,batch.map(x=>x.payload));
+    if(result?.success!==true||!Array.isArray(result.results)||result.results.length!==batch.length)throw Error('Incomplete batch acknowledgment');
+    for(let i=0;i<batch.length;i++){
+     if(result.results[i]?.success!==true||String(result.results[i]?.client_attempt_id)!==String(batch[i].payload.client_attempt_id))throw Error('Mismatched batch acknowledgment');
+    }
+    for(let i=0;i<batch.length;i++){
+     const item=batch[i],r=result.results[i];
+     d.store.removeItem(key(item));
+     settle(item,r);d.status('recorded',item,null,r);
+     const p=item.payload;
+     changed.set(String(p.book_id)+':'+String(p.unit_id)+':'+String(p.metadata?.vocab_study===true),p);
+    }
+    retryMs=1000;
+   }catch(error){
+    ok=false;
+    for(const item of batch){settle(item,{status:'queued',error:String(error)});d.status('queued',item,error);}
+    break;
+   }
+  }
+  // One read refresh per affected unit after draining, not once per answer.
+  for(const p of changed.values()){try{await d.refresh(p);}catch(_){}}
+  return ok;
+ }
+ function flush(){
+  if(active)return active;
+  if(timer!==null){d.clearTimer(timer);timer=null;}
+  active=(async()=>{
+   let owner=null,ok=false;
+   try{
+    await Promise.allSettled([...setups]);
+    owner=await d.owner(true);
+    // Browser locks reduce cross-tab duplicate work; server still deduplicates.
+    ok=d.lock?await d.lock('willena-study-batch:'+owner,()=>drain(owner)):await drain(owner);
+    return ok;
+   }catch(error){d.status('blocked',null,error);return false;}
+   finally{
+    active=null;
+    const pendingOwner=owner||d.currentOwner();
+    if(pendingOwner&&rows(pendingOwner).length){
+     const delay=ok?interval:Math.min(30000,retryMs);
+     if(!ok)retryMs=Math.min(30000,retryMs*2);
+     schedule(delay);
+    }
+   }
+  })();
+  return active;
+ }
+ return {record,flush};
+}
+var pilotRecorder=null;
+function getPilotRecorder(){
+ if(pilotRecorder)return pilotRecorder;
+ pilotRecorder=createStudyBatchPilot({
+  store:localStorage,owner:verifiedOwner,currentOwner:function(){return currentOwner;},payload:payloadFrom,
+  enrich:async function(p){await attachConceptEvidence(p);attachDiagnosis(p);},
+  send:function(owner,payloads){return api('?section=study_attempt_batch_pilot&_='+Date.now(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({owner_id:owner,payloads:payloads})});},
+  refresh:async function(p){
+   if(p.metadata&&p.metadata.vocab_study===true){
+    var s=await getVocabSnapshot(p.book_id,p.unit_id);global.dispatchEvent(new CustomEvent('willena:vocab-snapshot-updated',{detail:{book_id:p.book_id,unit_id:p.unit_id,data:s}}));
+   }else{
+    var progress=await getProgress(p.book_id,p.unit_id);global.dispatchEvent(new CustomEvent('willena:study-progress-updated',{detail:progress}));
+    var mastery=await getContentMastery(p.book_id,p.unit_id);global.dispatchEvent(new CustomEvent('willena:content-mastery-updated',{detail:{book_id:p.book_id,unit_id:p.unit_id,data:mastery}}));
+   }
+  },
+  status:function(status,item,error,result){setStatus(status==='recorded'?'Saved ✓':status==='queued'?'Answer queued':'Recording paused',status==='recorded'?'#23704a':'#a66a15');global.dispatchEvent(new CustomEvent('willena:study-recording',{detail:{status:status,payload:item&&item.payload,result:result,error:error&&String(error)}}));},
+  setTimer:global.setTimeout.bind(global),clearTimer:global.clearTimeout.bind(global),
+  lock:global.navigator&&global.navigator.locks?function(name,fn){return global.navigator.locks.request(name,fn);}:null
+ });
+ return pilotRecorder;
+}
+
 async function flush(){
+ if(batchPilotActive())return getPilotRecorder().flush();
  if(flushing)return;
  flushing=true;
  try{
@@ -142,6 +271,7 @@ async function flush(){
  }finally{flushing=false;}
 }
 async function record(detail){
+ if(batchPilotActive())return getPilotRecorder().record(detail);
  var owner;
  try{owner=await verifiedOwner();}catch(error){
   // If connectivity fails after the page was authenticated, retain the answer
@@ -195,5 +325,5 @@ global.addEventListener('auth:changed',onAuthChange);
 global.addEventListener('focus',function(){verifiedOwner(true).catch(function(){});});
 global.addEventListener('storage',function(event){if(event.key&&/auth|token|sb_access|supabase/i.test(event.key)){ownerCheckedAt=0;verifiedOwner(true).catch(function(){});}});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){ensureStatus();flush();},{once:true});else{ensureStatus();setTimeout(flush,0);}
-global.WillenaStudyProgress={record:record,flush:flush,getProgress:getProgress,getAdaptiveState:getAdaptiveState,getContentMastery:getContentMastery,getVocabSnapshot:getVocabSnapshot,isPreview:previewActive,scoringVersion:SCORING_VERSION,progressVersion:PROGRESS_VERSION,schedulerVersion:SCHEDULER_VERSION,conceptEvidenceVersion:CONCEPT_EVIDENCE_VERSION};
+global.WillenaStudyProgress={record:record,flush:flush,batchPilotActive:batchPilotActive,getProgress:getProgress,getAdaptiveState:getAdaptiveState,getContentMastery:getContentMastery,getVocabSnapshot:getVocabSnapshot,isPreview:previewActive,scoringVersion:SCORING_VERSION,progressVersion:PROGRESS_VERSION,schedulerVersion:SCHEDULER_VERSION,conceptEvidenceVersion:CONCEPT_EVIDENCE_VERSION};
 })(window);
