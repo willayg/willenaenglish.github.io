@@ -154,12 +154,34 @@ window.EXAM_JIHOON_STUNTS={
  [1,-6.2831853,[3,14,0],[0,21,0],[-3,30,0],[-8,36,-3],[-11,42,-3],[4,35,3],[7,41,3],[-5,25,-5],[-8,29,-5],[7,19,5],[13,15,4]]
  ];
  function tornadoPose(t){let j=1;while(j<tornadoKeys.length-1&&t>tornadoKeys[j][0])j++;const [lo,...a]=tornadoKeys[j-1],[hi,...b]=tornadoKeys[j];const v=clamp((t-lo)/(hi-lo)),p=blend(a,b,ease(v));p[0]=a[0]+(b[0]-a[0])*v;return p}
+ // Use Jihoon's actual atlas pixels for every view of the spin. The head
+ // is never substituted with a separately drawn face or a different hair silhouette.
+ const headSource=document.createElement('canvas');headSource.width=32;headSource.height=30;
+ const hs=headSource.getContext('2d',{willReadFrequently:true});hs.imageSmoothingEnabled=false;
+ hs.drawImage(base[0],16*px,Math.round(6.5*px),16*px,15*px,0,0,32,30);
+ const headData=hs.getImageData(0,0,32,30),hairSamples=[];
+ for(let y=2;y<13;y++)for(let x=3;x<27;x++){const i=(y*32+x)*4,r=headData.data[i],g=headData.data[i+1],b=headData.data[i+2];if(headData.data[i+3]>220&&r<155&&r>g-8&&g>b-12)hairSamples.push([r,g,b])}
+ const rearHead=document.createElement('canvas');rearHead.width=32;rearHead.height=30;
+ const rearCtx=rearHead.getContext('2d'),rearData=rearCtx.createImageData(32,30);rearData.data.set(headData.data);
+ // Turn the same hair into the rear view by replacing only the visible
+ // facial region with actual hair pixels. Preserve the outline and neck.
+ if(hairSamples.length)for(let y=10;y<26;y++)for(let x=2;x<31;x++){
+  const i=(y*32+x)*4,rr=rearData.data[i],gg=rearData.data[i+1],bb=rearData.data[i+2];
+  if(rearData.data[i+3]>80&&rr>95&&rr>gg+7&&gg>bb+4&&x>10){const q=hairSamples[(x*11+y*17)%hairSamples.length];rearData.data[i]=q[0];rearData.data[i+1]=q[1];rearData.data[i+2]=q[2]}
+ }
+ rearCtx.putImageData(rearData,0,0);
  function renderTornado(p,t){
   const [yaw,h,s,b,fk,ff,nk,nf,fe,fh,ne,nh]=p,cv=document.createElement('canvas');cv.width=cv.height=48*px;const a=cv.getContext('2d');a.scale(px,px);a.imageSmoothingEnabled=false;
   const co=Math.cos(yaw),si=Math.sin(yaw),front=si>.20,backView=si<-.20;
   const project=([x,y,z])=>[24+x*co-z*si,y,x*si+z*co];
-  const limb=(A,B,D,w,col,tip,shoe=false)=>{const q=project(A),r=project(B),v=project(D);return {depth:(q[2]+r[2]+v[2])/3,draw(){stroke(q,r,w+2,C.ink);stroke(r,v,w+1,C.ink);stroke(q,r,w,col);stroke(r,v,w-1,col);a.fillStyle=tip;const x=Math.round(v[0]),y=Math.round(v[1]);if(shoe){stroke(r,v,Math.max(2,w-1),col);a.fillStyle=C.ink;a.fillRect(x-2,y-2,5,4);a.fillStyle=tip;a.fillRect(x-1,y-1,4,2)}else a.fillRect(x-1,y-1,3,3)}}};
+  const limb=(A,B,D,w,col,tip,shoe=false)=>{const q=project(A),r=project(B),v=project(D);return {depth:(q[2]+r[2]+v[2])/3,draw(){stroke(q,r,w+2,C.ink);stroke(r,v,w+1,C.ink);stroke(q,r,w,col);stroke(r,v,w-1,col);fabric(q,r,w,shoe?'pants':'jacket');fabric(r,v,w-1,shoe?'pants':'jacket');a.fillStyle=tip;const x=Math.round(v[0]),y=Math.round(v[1]);if(shoe){stroke(r,v,Math.max(2,w-1),col);a.fillStyle=C.ink;a.fillRect(x-2,y-2,5,4);a.fillStyle=tip;a.fillRect(x-1,y-1,4,2)}else a.fillRect(x-1,y-1,3,3)}}};
   function stroke(A,B,w,col){a.strokeStyle=col;a.lineWidth=w;a.lineCap='round';a.beginPath();a.moveTo(A[0],A[1]);a.lineTo(B[0],B[1]);a.stroke()}
+  function fabric(A,B,w,kind){
+   const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);if(len<.8)return;
+   const crop=kind==='pants'?[43,64,7,17]:[43,38,7,17];
+   a.save();a.translate(A[0],A[1]);a.rotate(Math.atan2(dy,dx)-Math.PI/2);a.beginPath();a.rect(-w/2,0,w,len);a.clip();
+   a.globalAlpha=.65;a.drawImage(base[0],crop[0]*px/2,crop[1]*px/2,crop[2]*px/2,crop[3]*px/2,-w/2,0,w,len);a.restore()
+  }
   const parts=[limb([b[0],b[1],-3],fk,ff,4,C.shade,C.shoe,true),limb([b[0],b[1],3],nk,nf,4,C.pants,C.shoe,true),limb([s[0],s[1],-5],fe,fh,3,C.shade,'#d9b39b'),limb([s[0],s[1],5],ne,nh,3,C.light,'#e6c5ac')].sort((x,y)=>x.depth-y.depth);
   const shoulder=project(s),hip=project(b),head=project(h),torsoDepth=(shoulder[2]+hip[2])/2;
   function poly(pts,color){a.fillStyle=color;a.beginPath();pts.forEach((p,i)=>i?a.lineTo(p[0],p[1]):a.moveTo(p[0],p[1]));a.closePath();a.fill()}
@@ -177,25 +199,25 @@ window.EXAM_JIHOON_STUNTS={
   // a narrow profile at 0 and 180 degrees. It is not a rotating flat sprite.
   const side=backView?-1:1,face=(offset,y,w)=>P(offset,y,w);
   const shell=[face(s[0]+side*2,s[1]-2,-5.8),face(s[0]+side*2,s[1]-2,5.8),face(b[0]+side*2,b[1]+2,3.7),face(b[0]+side*2,b[1]+2,-3.7)];
-  stroke(shoulder,hip,Math.abs(si)*4+8,C.ink);stroke(shoulder,hip,Math.abs(si)*4+6,C.jacket);
+  stroke(shoulder,hip,Math.abs(si)*4+8,C.ink);stroke(shoulder,hip,Math.abs(si)*4+6,C.jacket);fabric(shoulder,hip,Math.abs(si)*4+5,'jacket');
   if(Math.abs(si)>.25){poly(shell,C.ink);poly([face(s[0]+side*2,s[1]-1,-4.8),face(s[0]+side*2,s[1]-1,4.8),face(b[0]+side*2,b[1]+1,2.8),face(b[0]+side*2,b[1]+1,-2.8)],C.jacket)}
   if(!backView){
    if(front){const collar=face(s[0]+2,s[1],0);poly([face(s[0]+2,s[1]-1,-3),face(s[0]+2,s[1]+3,0),face(s[0]+2,s[1]-1,3)],C.trim);stroke(collar,face(b[0]+2,b[1]-2,0),1.5,C.tie);if(bag)for(const z of [-4,4])stroke(face(s[0]+2,s[1],z),face(b[0]+2,b[1]-1,z*.7),1.7,'#65748a')}
    else {const x=shoulder[0]+co*2;stroke([x,shoulder[1]],[hip[0]+co,hip[1]-2],2,C.trim);stroke([x,shoulder[1]+2],[hip[0]+co,hip[1]-4],1,C.tie)}
   }else pack();
   parts.filter(q=>q.depth>=torsoDepth).forEach(q=>q.draw());
-  // Preserve approved head artwork for the visible profile; show hair/back
-  // silhouette during the rear-facing part of the spin, with no floating face.
-  a.save();a.translate(head[0],head[1]);a.scale(co<0?-1:1,1);
-  const width=15+Math.abs(si)*2;
-  if(Math.abs(si)>.42){
-   // Explicit front and back views with distinct facial features, hair,
-   // ears and nape. Blend the shoulder width through the side profiles.
-   const q=(x,y,w,h,c)=>{a.fillStyle=c;a.fillRect(x,y,w,h)};
-   q(-7,-5,14,10,'#292735');q(-6,-7,12,2,'#292735');q(-8,-3,16,6,'#292735');
-   if(backView){q(-6,-5,12,9,'#35323c');q(-5,-6,8,2,'#4a4450');q(-5,-3,2,5,'#423b46');q(3,-3,2,5,'#252530');q(-7,1,1,3,'#bd947f');q(6,1,1,3,'#bd947f');q(-3,5,6,2,'#bd947f')}
-   else {q(-6,-3,12,8,'#d9b39b');q(-5,5,10,1,'#bd947f');q(-7,0,1,3,'#d9b39b');q(6,0,1,3,'#d9b39b');q(-6,-4,12,2,'#35323c');q(-6,-2,3,1,'#35323c');q(-4,-1,2,1,'#292735');q(2,-1,2,1,'#292735');q(0,1,1,2,'#bd947f');q(-2,4,4,1,'#976f62')}
-  }else if(hd&&!pajama)a.drawImage(base[0],32,13,32,30,-width/2,-7,width,15);else a.drawImage(base[0],16*px,7*px,16*px,13*px,-width/2,-6,width,13);
+  // Keep the exact approved hair, eyes, face and scale throughout the
+  // turn. The rear texture is derived from this same head, not drawn anew.
+  a.save();a.translate(head[0],head[1]);
+  const width=16+Math.abs(si)*.7,faceMix=clamp((-si-.15)/.55);
+  // A continuous horizontal projection avoids a hard left/right sprite swap
+  // at the quarter turn. At rear view the same hair silhouette hides the face.
+  const drawHead=(im,flip,alpha)=>{if(alpha<=.001)return;a.save();a.globalAlpha=alpha;a.scale(flip?-1:1,1);a.drawImage(im,-width/2,-7.5,width,15);a.restore()};
+  // Front/rear views retain the approved three-quarter artwork, with only a
+  // short blend through the turn rather than an invented frontal face.
+  const flip=co<0;
+  drawHead(headSource,flip,1-faceMix);
+  if(faceMix>.001)drawHead(rearHead,flip,faceMix);
   a.restore();return cv
  }
  const tornadoIds=window.EXAM_JIHOON_STUNTS.animations.tornadoKick;
