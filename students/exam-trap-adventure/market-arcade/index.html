@@ -256,7 +256,7 @@ function drawBuilding(p){
  g.save();g.translate(-Math.round(camX),-Math.round(camY));
  M.draw(g,{R,L,P,T,rand,fish,scooter,camX,VW,clock,vendor:(k,x,y,f,d,act='idle')=>{const key=['fruit_uncle','fish_auntie','banchan_auntie','parcel_uncle','banchan_auntie'][k],frames=seq[key]?.[act]||seq[key]?.idle||[0];worldArcadeSprite(g,key,frames[Math.min(frames.length-1,Math.floor(f)%frames.length)],x,y,k===3?168:153,d);}},p);
  g.restore();
- const offers=[['귤 두 근에 6천 원!'],['사과 세 개에 5천 원!'],['달고 맛있는 귤!'],['오늘만 특별 할인!'],['한 봉지에 3천 원!']];
+ const offers=[['귤 한 봉지에 오천 원!'],['사과 세 개에 5천 원!'],['달고 맛있는 귤!'],['오늘만 특별 할인!'],['한 봉지에 3천 원!']];
  if(Math.abs(p.x-465)<430){
  const tossing=p.scene===1&&p.sceneT!=null&&!p.wrong&&p.sceneT>=.23;
  jokeBubble({speaker:'fruit-seller',x:465,y:-21,joke:tossing?['학생! 이건 서비스야!']:offers[Math.floor(clock/2.8)%offers.length]});
