@@ -142,7 +142,7 @@ body.game-active{overflow:hidden;overscroll-behavior:none}
  #app:is([data-view="play"],[data-view="action"]) #quiz #answers{grid-template-columns:repeat(3,minmax(0,1fr))}
  #app:is([data-view="play"],[data-view="action"]) #quiz #answers button{font-size:clamp(17px,2.8vw,22px)}
 }
-</style><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=20261211-map1"></script><script src="../shared/core.js?v=2"></script><script src="../shared/audio.js?v=1"></script><style id="minimal-gameplay-chrome">
+</style><script src="../shared/ui.js?v=1"></script><script src="../shared/hud.js?v=20261211-map1"></script><script src="../shared/core.js?v=2"></script><script src="../shared/audio.js?v=2"></script><script src="../shared/voice.js?v=2"></script><style id="minimal-gameplay-chrome">
 /* Minimal gameplay chrome; keep all game state elements mounted. */
 #hud-header > div:first-child:has(.brand),header > div:first-child:has(.brand){display:none!important}
 #hud-header,main > header{justify-content:flex-end;min-height:0;margin-bottom:4px}
@@ -547,7 +547,8 @@ let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoo
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 function soundUI(){window.ExamTrapHUD.sound(soundOn)}
 const sharedAudio=window.ExamTrapAudio.create({get soundOn(){return soundOn},set soundOn(v){soundOn=v},get audio(){return audio},set audio(v){audio=v},get master(){return master},set master(v){master=v},get noiseBuffer(){return noiseBuffer},set noiseBuffer(v){noiseBuffer=v}});
-function unlockAudio(){return sharedAudio.unlockAudio()}
+const dialogue=window.ExamTrapVoice.create({level:'school',getContext:()=>audio,getOutput:()=>master,enabled:()=>soundOn&&mode==='play',getAmbience:()=>stage<14?'school':null});
+function unlockAudio(){sharedAudio.unlockAudio();dialogue.preloadAmbience(['school'])}
 function tone(...args){return sharedAudio.tone(...args)}
 function hiss(...args){return sharedAudio.hiss(...args)}
 function sfx(...args){return sharedAudio.sfx(...args)}
@@ -617,7 +618,7 @@ const sharedCameraState={get cv(){return cv},set cv(v){cv=v},get g(){return g},s
 function fitCamera(...args){return window.ExamTrapCore.fitCamera(sharedCameraState,...args)}
 function loop(now){
  try{
- let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
+ let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;dialogue.tick(now);let f=motion?clamp((now-motion.start)/motion.ms,0,1):0;
  if(motion&&f>=1){let m=motion;motion=null;if(!m.wrong){let a=loc(m.n+1);dust(a.x,a.y);if(route[m.n].kind!=='heli')sfx('land')}m.done();f=0}
  let n=motion?motion.n:stage;
  const fly=motion&&route[n].kind==='heli'&&!motion.wrong&&f>=.22,hold=!motion&&stage===15;
