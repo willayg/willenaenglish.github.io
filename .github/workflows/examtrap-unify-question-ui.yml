@@ -1,0 +1,73 @@
+name: Unify Exam Trap question interface
+on:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/examtrap-unify-question-ui.yml'
+permissions:
+  contents: write
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Migrate and validate all six level pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('students/exam-trap-adventure')
+          (base/'shared/ui.js').write_text("/* One question component for all Exam Trap levels. Level callbacks own gameplay. */\n(function(global){\n'use strict';\nconst byId=id=>document.getElementById(id);\nfunction mount(root=byId('quiz')){\n if(!root)throw new TypeError('Missing question panel');\n if(root.classList.contains('exam-question-panel'))return root;\n root.className='panel exam-question-panel';\n root.innerHTML='<h2 id=\"question\" class=\"exam-question-text\"></h2><div class=\"answers\" id=\"answers\"></div><p id=\"feedback\" aria-live=\"polite\"></p>';\n return root;\n}\nfunction renderAnswers(container,values,onAnswer){\n if(!container||typeof onAnswer!=='function')throw new TypeError('Invalid answer component');\n container.replaceChildren();\n for(const value of values){\n  const button=document.createElement('button');\n  button.type='button';button.textContent=value;\n  global.ExamTrapEnglish?.option(button,value);\n  button.onclick=()=>onAnswer(button,value);\n  container.append(button);\n }\n global.ExamTrapEnglish?.finish(container);\n}\nfunction renderQuestion(prompt,values,onAnswer){\n mount();\n const question=byId('question'),feedback=byId('feedback');\n question.textContent=prompt;\n global.ExamTrapEnglish?.begin(question,prompt);\n feedback.className='';feedback.textContent='';\n renderAnswers(byId('answers'),values,onAnswer);\n}\nglobal.ExamTrapUI=Object.freeze({mount,renderQuestion,renderAnswers});\n})(window);\n")
+          (base/'shared/question.css').write_text("/* Shared Willena question UI. Scene-specific CSS must not override this component. */\n@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');\n#app{\n --exam-ui-font:'Poppins',system-ui,sans-serif;\n --exam-q-size:clamp(23px,4.8vw,32px);\n --exam-a-size:clamp(19px,4.2vw,25px);\n --exam-q-lines:3;\n --exam-answer-height:82px;\n --exam-panel-gap:8px;\n}\n#app #quiz.exam-question-panel, #app #quiz.exam-question-panel button,\n#app #quiz.exam-question-panel h2,#app #quiz.exam-question-panel p{\n font-family:var(--exam-ui-font);\n}\n#app #route,#app #location,#app #floor,#app #streak,#app #playerName,\n#app #playfield>.progress,#app #stage>.bar{display:none!important}\n#app #hud-header,#app #gameHud{font-family:var(--exam-ui-font)}\n#app:is([data-view=\"play\"],[data-view=\"action\"]){\n height:100vh;height:100svh;max-width:1440px;\n padding:6px;gap:6px;overflow:hidden;display:grid;\n grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"])>header{grid-column:1/-1;grid-row:1;margin:0;min-height:0}\n#app:is([data-view=\"play\"],[data-view=\"action\"])>:is(#playfield,#stage){\n grid-column:1;grid-row:2;min-width:0;min-height:0;display:flex;flex-direction:column;gap:0\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"])>:is(#playfield,#stage)>.world{flex:1 1 0;min-height:0;min-width:0;position:relative}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #stage .world canvas{\n position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:contain\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel{\n grid-column:1;grid-row:3;display:grid!important;align-content:center;\n grid-template-columns:minmax(0,1fr);\n grid-template-rows:calc(var(--exam-q-lines) * var(--exam-q-size) * 1.24) auto 18px;\n gap:var(--exam-panel-gap);margin:0;padding:10px 12px;\n min-width:0;min-height:0;overflow:hidden;align-self:stretch;\n background:#24232f;color:#fff8ee;border:1px solid #514a59;border-radius:10px;\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel[hidden]{display:none!important}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #question{\n display:block;align-content:safe center;width:100%;height:100%;min-height:0;\n margin:0;padding:0 2px;font-size:var(--exam-q-size);font-weight:600;\n line-height:1.24;letter-spacing:-.025em;text-align:center;\n overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain;\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers{\n display:grid;grid-template-columns:repeat(3,minmax(0,1fr));\n grid-auto-rows:var(--exam-answer-height);gap:8px;margin:0;min-width:0;\n}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers button{\n display:flex;align-items:safe center;justify-content:center;\n width:100%;height:100%;min-width:0;min-height:0;max-height:none;\n margin:0;padding:6px 5px;border:1px solid #746879;border-radius:8px;\n background:#3d374a;color:#fff8ee;font-family:var(--exam-ui-font);\n font-size:var(--exam-a-size);font-weight:600;line-height:1.18;\n letter-spacing:-.02em;text-align:center;white-space:normal;\n overflow:auto;overflow-wrap:anywhere;touch-action:manipulation;\n}\n#app #quiz.exam-question-panel #answers button:focus-visible{outline:3px solid #ffcf8f;outline-offset:-3px}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers button.right{background:#365847;border-color:#abd5af}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers button.wrong{background:#713c48;border-color:#f0a496}\n#app #quiz.exam-question-panel #answers button:disabled{opacity:.65;cursor:default}\n#app #quiz.exam-question-panel #answers button.right:disabled,#app #quiz.exam-question-panel #answers button.wrong:disabled{opacity:1}\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #feedback,\n#app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #feedback:empty{\n display:block!important;height:18px;min-height:18px;max-height:18px;\n margin:0;padding:0;line-height:18px;font-size:13px;font-weight:500;\n text-align:center;color:#ffb2a5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;\n}\n#app #quiz.exam-question-panel #feedback:empty{visibility:hidden}\n@media(min-width:600px){\n #app{--exam-q-lines:2;--exam-answer-height:72px}\n}\n@media(orientation:landscape) and (min-aspect-ratio:3/2){\n #app{--exam-q-size:clamp(23px,2.8vw,32px);--exam-a-size:clamp(19px,2.25vw,25px);--exam-q-lines:3;--exam-answer-height:62px}\n #app:is([data-view=\"play\"],[data-view=\"action\"]){grid-template-columns:minmax(0,1fr) minmax(260px,36%);grid-template-rows:auto minmax(0,1fr)}\n #app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel{grid-column:2;grid-row:2}\n #app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers{grid-template-columns:1fr}\n}\n@media(orientation:landscape) and (min-aspect-ratio:3/2) and (max-height:450px){\n #app{--exam-q-size:clamp(21px,2.6vw,27px);--exam-a-size:clamp(18px,2.2vw,23px);--exam-q-lines:3;--exam-answer-height:45px;--exam-panel-gap:4px}\n #app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel{padding:5px 8px;overflow:auto}\n #app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel #answers{gap:4px}\n}\n@media(orientation:portrait) and (max-height:620px){\n #app{--exam-q-lines:2;--exam-answer-height:64px;--exam-panel-gap:4px}\n #app:is([data-view=\"play\"],[data-view=\"action\"]) #quiz.exam-question-panel{padding:5px 8px}\n}\n")
+          paths=['sunrise','villa','danji','market-arcade','subway','v6']
+          for level in paths:
+           p=base/level/'index.html'
+           s=p.read_text()
+           assert s.count('shared/ui.js?v=1')==1,level
+           s=s.replace('shared/ui.js?v=1','shared/ui.js?v=2')
+           s=s.replace('</head>','<link rel="stylesheet" href="../shared/question.css?v=1"></head>',1)
+           # Mount the identical DOM in every level, not six separate templates.
+           s,n=re.subn(r'<section\b(?=[^>]*\bid="quiz")[^>]*>.*?</section>', '<section id="quiz" class="panel" hidden></section><script>window.ExamTrapUI.mount();</script>',s,count=1,flags=re.S)
+           assert n==1,level
+           # Remove the duplicated local quiz grid rules. Keep unrelated header rules.
+           s=re.sub(r'^#quiz #topic,#quiz #action\{[^\n]*\}\n','',s,flags=re.M)
+           s=re.sub(r'^#app:is\(\[data-view="play"\],\[data-view="action"\]\) #quiz\{grid-template-rows:[^\n]*\}\n','',s,flags=re.M)
+           s=re.sub(r'^@media\(orientation:landscape\) and \(min-aspect-ratio:3/2\) and \(min-height:421px\)\{#app:is[^\n]*\}\n','',s,flags=re.M)
+           if level=='subway':
+            assert '<body><main><header' in s
+            s=s.replace('<body><main><header','<body><main id="app" data-view="menu"><header',1)
+            for old,new in [("mode='menu';stage=errors", "mode='menu';$('app').dataset.view='menu';stage=errors"),("mode='play';startTime=", "mode='play';$('app').dataset.view='play';startTime="),("mode='finish';sound.stopVoice()", "mode='finish';$('app').dataset.view='finish';sound.stopVoice()")]:
+             assert s.count(old)==1,(level,old)
+             s=s.replace(old,new)
+            old="\$('action')" # replaced by exact regex below
+            s,n=re.subn(r"\$\('action'\)\.textContent=.*?window\.ExamTrapUI\.renderAnswers\(\$\('answers'\),shuffle\(choices\),\(b,val\)=>answer\(b,val===key\)\);", "window.ExamTrapUI.renderQuestion(q,shuffle(choices),(b,val)=>answer(b,val===key));",s,count=1)
+           elif level=='v6':
+            s,n=re.subn(r"\$\('topic'\)\.textContent=.*?\$\('feedback'\)\.textContent=''", "window.ExamTrapUI.renderQuestion(q[1],q.slice(2,5),answer);",s,count=1)
+           else:
+            s,n=re.subn(r"\$\('topic'\)\.textContent=.*?\$\('feedback'\)\.textContent=''", "window.ExamTrapUI.renderQuestion(q.prompt,q.options,answer);",s,count=1)
+           assert n==1,level
+           assert s.count('ExamTrapUI.renderQuestion(')==1,level
+           assert not re.search(r"\$\('(?:topic|action)'\)",s),level
+           assert s.count('ExamTrapUI.mount()')==1,level
+           p.write_text(s)
+           # Parse each inline script to ensure no accidental JS damage.
+           import subprocess
+           for script in re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>',s,flags=re.S):
+            if script.strip():
+             subprocess.run(['node','--check','-'],input=script,text=True,check=True)
+          print('All six level pages share one question mount, renderer and stylesheet.')
+          
+          PY
+          node --check students/exam-trap-adventure/shared/ui.js
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add students/exam-trap-adventure/shared/ui.js students/exam-trap-adventure/shared/question.css students/exam-trap-adventure/{sunrise,villa,danji,market-arcade,subway,v6}/index.html
+          git commit -m 'Unify question component with large Poppins typography and clean gameplay HUD'
+          git pull --rebase origin students
+          git push origin HEAD:students
