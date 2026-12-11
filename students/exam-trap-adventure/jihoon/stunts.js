@@ -138,9 +138,48 @@ window.EXAM_JIHOON_STUNTS={
  ];
  const kickIds=window.EXAM_JIHOON_STUNTS.animations.roundhouse;
  for(let i=0;i<kickIds.length;i++){const t=i/(kickIds.length-1);let j=1;while(j<roundhouseKeys.length-1&&t>roundhouseKeys[j][0])j++;const [lo,a]=roundhouseKeys[j-1],[hi,b]=roundhouseKeys[j];frames[kickIds[i]]=render(blend(a,b,ease((t-lo)/(hi-lo))))}
+ // Flying tornado kick: articulated joints in body-local 3D, projected into
+ // the side-on sprite. This turns around the vertical axis, not a front flip.
+ const tornadoKeys=[
+ // t, yaw, head, shoulders, hips, far knee/foot, near knee/foot, far elbow/hand, near elbow/hand
+ [0,0, [1,15,0],[0,22,0],[-1,31,0],[-7,37,-3],[-10,43,-3],[4,37,3],[7,43,3],[-5,26,-5],[-9,29,-5],[5,25,5],[10,22,5]],
+ [.12,-.30,[-3,20,0],[-2,26,0],[0,33,0],[-5,38,-3],[-10,43,-3],[6,38,3],[9,43,3],[-8,25,-6],[-14,22,-5],[5,28,6],[8,31,4]],
+ [.25,-1.15,[0,14,0],[-1,22,0],[-2,30,0],[-7,35,-3],[-11,40,-3],[7,24,3],[4,30,3],[-5,22,-5],[-9,17,-5],[5,23,6],[9,17,5]],
+ [.40,-2.85,[0,13,0],[-1,21,0],[-2,29,0],[-5,34,-3],[-8,39,-3],[9,24,3],[5,28,3],[-4,24,-6],[-1,27,-5],[5,24,6],[8,20,3]],
+ [.54,-4.45,[0,14,0],[-1,22,0],[-1,29,0],[-6,34,-3],[-9,39,-3],[10,23,3],[8,29,3],[-4,23,-5],[-1,27,-4],[5,25,6],[9,23,5]],
+ [.63,-5.65,[-3,15,0],[-2,22,0],[0,29,0],[-6,35,-3],[-10,40,-3],[11,23,3],[12,25,3],[-6,25,-6],[-11,28,-5],[4,27,5],[8,29,4]],
+ [.70,-6.2831853,[-5,16,0],[-4,23,0],[-1,29,0],[-7,35,-3],[-12,41,-3],[9,24,3],[19,20,3],[-9,24,-6],[-14,29,-5],[3,28,5],[8,30,4]],
+ [.77,-6.38,[-4,16,0],[-3,23,0],[0,30,0],[-6,35,-3],[-10,41,-3],[9,25,3],[16,23,3],[-8,25,-6],[-13,29,-5],[4,26,5],[10,24,4]],
+ [.88,-6.44,[1,15,0],[0,23,0],[-3,30,0],[-9,36,-3],[-12,41,-3],[6,29,3],[4,35,3],[-6,25,-6],[-10,29,-5],[7,22,5],[12,17,4]],
+ [1,-6.2831853,[3,14,0],[0,21,0],[-3,30,0],[-8,36,-3],[-11,42,-3],[4,35,3],[7,41,3],[-5,25,-5],[-8,29,-5],[7,19,5],[13,15,4]]
+ ];
+ function tornadoPose(t){let j=1;while(j<tornadoKeys.length-1&&t>tornadoKeys[j][0])j++;const [lo,...a]=tornadoKeys[j-1],[hi,...b]=tornadoKeys[j];return blend(a,b,ease((t-lo)/(hi-lo)))}
+ function renderTornado(p){
+  const [yaw,h,s,b,fk,ff,nk,nf,fe,fh,ne,nh]=p,cv=document.createElement('canvas');cv.width=cv.height=48*px;const a=cv.getContext('2d');a.scale(px,px);a.imageSmoothingEnabled=false;
+  const co=Math.cos(yaw),si=Math.sin(yaw),front=si>.35,backView=si<-.35;
+  const project=([x,y,z])=>[24+x*co-z*si,y,x*si+z*co];
+  const limb=(A,B,D,w,col,tip,shoe=false)=>{const q=project(A),r=project(B),v=project(D);return {depth:(q[2]+r[2]+v[2])/3,draw(){stroke(q,r,w+2,C.ink);stroke(r,v,w+1,C.ink);stroke(q,r,w,col);stroke(r,v,w-1,col);a.fillStyle=tip;const x=Math.round(v[0]),y=Math.round(v[1]);if(shoe){stroke(r,v,Math.max(2,w-1),col);a.fillStyle=C.ink;a.fillRect(x-2,y-2,5,4);a.fillStyle=tip;a.fillRect(x-1,y-1,4,2)}else a.fillRect(x-1,y-1,3,3)}}};
+  function stroke(A,B,w,col){a.strokeStyle=col;a.lineWidth=w;a.lineCap='round';a.beginPath();a.moveTo(A[0],A[1]);a.lineTo(B[0],B[1]);a.stroke()}
+  const parts=[limb([b[0],b[1],-3],fk,ff,4,C.shade,C.shoe,true),limb([b[0],b[1],3],nk,nf,4,C.pants,C.shoe,true),limb([s[0],s[1],-5],fe,fh,3,C.shade,'#d9b39b'),limb([s[0],s[1],5],ne,nh,3,C.light,'#e6c5ac')].sort((x,y)=>x.depth-y.depth);
+  const shoulder=project(s),hip=project(b),head=project(h),torsoDepth=(shoulder[2]+hip[2])/2;
+  function pack(){if(!bag)return;const u=project([s[0]-4,s[1]+1,0]),v=project([b[0]-4,b[1]-1,0]);stroke(u,v,backView?12:7,C.ink);stroke(u,v,backView?10:5,'#3c526e');stroke([u[0]-1,u[1]],[v[0]-1,v[1]],2,'#647e98')}
+  parts.filter(q=>q.depth<torsoDepth).forEach(q=>q.draw());if(!backView)pack();
+  stroke(shoulder,hip,Math.abs(si)*4+8,C.ink);stroke(shoulder,hip,Math.abs(si)*4+6,C.jacket);
+  if(!backView){const x=shoulder[0]+co*2;stroke([x,shoulder[1]],[hip[0]+co,hip[1]-2],2,C.trim);stroke([x,shoulder[1]+2],[hip[0]+co,hip[1]-4],1,C.tie)}else pack();
+  parts.filter(q=>q.depth>=torsoDepth).forEach(q=>q.draw());
+  // Preserve approved head artwork for the visible profile; show hair/back
+  // silhouette during the rear-facing part of the spin, with no floating face.
+  a.save();a.translate(head[0],head[1]);a.scale(co<0?-1:1,1);
+  const width=15+Math.abs(si)*2;
+  if(backView){a.fillStyle='#292735';a.beginPath();a.ellipse(0,-1,width*.48,7,0,0,Math.PI*2);a.fill();a.fillStyle='#45414a';a.fillRect(-5,-6,8,2);a.fillStyle='#bd947f';a.fillRect(-3,5,6,2)}
+  else if(hd&&!pajama)a.drawImage(base[0],32,13,32,30,-width/2,-7,width,15);else a.drawImage(base[0],16*px,7*px,16*px,13*px,-width/2,-6,width,13);
+  a.restore();return cv
+ }
+ const tornadoIds=window.EXAM_JIHOON_STUNTS.animations.tornadoKick;
+ for(let i=0;i<tornadoIds.length;i++)frames[tornadoIds[i]]=renderTornado(tornadoPose(i/(tornadoIds.length-1)));
  return frames
  }
 };
 
 // Expand the original sequences without changing their duration. Each new frame is a separately rendered pose.
-(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];if(name==='somersault'||name==='kipUp'){const count=name==='somersault'?32:24;a.animations[name]=Array.from({length:count},()=>next++);a.fps[name]=count;continue;}for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}a.animations.bathDive=Array.from({length:24},()=>next++);a.fps.bathDive=36;a.animations.carBrace=Array.from({length:12},()=>next++);a.fps.carBrace=12;a.animations.roundhouse=Array.from({length:40},()=>next++);a.fps.roundhouse=20;})();
+(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];if(name==='somersault'||name==='kipUp'){const count=name==='somersault'?32:24;a.animations[name]=Array.from({length:count},()=>next++);a.fps[name]=count;continue;}for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}a.animations.bathDive=Array.from({length:24},()=>next++);a.fps.bathDive=36;a.animations.carBrace=Array.from({length:12},()=>next++);a.fps.carBrace=12;a.animations.roundhouse=Array.from({length:40},()=>next++);a.fps.roundhouse=20;a.animations.tornadoKick=Array.from({length:60},()=>next++);a.fps.tornadoKick=18;})();
