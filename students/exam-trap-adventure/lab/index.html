@@ -56,7 +56,7 @@ async function busChaseAPI(){
   if(!window.EXAM_JIHOON_STUNTS)await subwayScript('../jihoon/stunts.js?v=12');
   if(!window.EXAM_DELIVERY_MOPED)await subwayScript('../jihoon/delivery-moped.js?v=1');
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
-  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=14');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=15');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
   return {ready:true,
    metadata(){return {width:model.width,height:model.rh+115,top:-model.rh,school:false,assets:[],checkpoints:model.checkpoints.map((p,i)=>({...model.loc(i),title:model.route[i]?.title||'FINISH'})),routes:model.route}},
