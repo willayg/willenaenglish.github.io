@@ -114,9 +114,18 @@ window.EXAM_JIHOON_STUNTS={
  const diveIds=window.EXAM_JIHOON_STUNTS.animations.bathDive;
  for(let i=0;i<diveIds.length;i++){const t=i/(diveIds.length-1);let j=1;while(j<diveKeys.length-1&&t>diveKeys[j][0])j++;const [lo,a]=diveKeys[j-1],[hi,b]=diveKeys[j];frames[diveIds[i]]=render(blend(a,b,ease((t-lo)/(hi-lo))))}
  if(hd&&!pajama&&base.length>=20){const land=window.EXAM_JIHOON_STUNTS.animations.heroLand;for(let i=0;i<land.length;i++)frames[land[i]]=base[i<land.length*.35?4:i<land.length*.68?13:0];const hop=window.EXAM_JIHOON_STUNTS.animations.shoeJump;for(let i=0;i<hop.length;i++){const t=i/(hop.length-1);frames[hop[i]]=base[t<.18?10:t<.42?11:t<.72?12:t<.9?13:0]}}
+ // Moving-car balance: low centre of gravity, both feet planted, arms fighting the wind.
+ const braceKeys=[
+  [[26,20],[24,27],[22,34],[17,24],[10,21],[31,27],[39,23],[16,37],[12,43],[30,37],[35,43],.12],
+  [[29,22],[26,29],[23,35],[18,27],[10,30],[33,26],[40,19],[17,38],[12,43],[30,38],[35,43],.22],
+  [[24,18],[23,26],[22,33],[16,22],[8,18],[31,25],[39,27],[16,36],[12,43],[29,36],[35,43],-.05],
+  [[21,20],[22,27],[23,34],[14,27],[7,30],[30,22],[37,17],[17,37],[12,43],[30,37],[35,43],-.15]
+ ];
+ const braceIds=window.EXAM_JIHOON_STUNTS.animations.carBrace;
+ for(let i=0;i<braceIds.length;i++){const t=i/braceIds.length*braceKeys.length,j=Math.floor(t);frames[braceIds[i]]=render(blend(braceKeys[j],braceKeys[(j+1)%braceKeys.length],ease(t-j)))}
  return frames
  }
 };
 
 // Expand the original sequences without changing their duration. Each new frame is a separately rendered pose.
-(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];if(name==='somersault'||name==='kipUp'){const count=name==='somersault'?32:24;a.animations[name]=Array.from({length:count},()=>next++);a.fps[name]=count;continue;}for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}a.animations.bathDive=Array.from({length:24},()=>next++);a.fps.bathDive=36;})();
+(()=>{const a=window.EXAM_JIHOON_STUNTS;a.transitions={};let next=31;for(const [name,seq] of Object.entries(a.animations)){const expanded=[];a.transitions[name]=[];if(name==='somersault'||name==='kipUp'){const count=name==='somersault'?32:24;a.animations[name]=Array.from({length:count},()=>next++);a.fps[name]=count;continue;}for(let i=0;i<seq.length-1;i++){expanded.push(seq[i]);if(seq[i]!==seq[i+1]){a.transitions[name].push([seq[i],seq[i+1],next]);expanded.push(next,next+1);next+=2}else expanded.push(seq[i],seq[i]);}expanded.push(seq[seq.length-1]);a.animations[name]=expanded;a.fps[name]*=3;}a.animations.bathDive=Array.from({length:24},()=>next++);a.fps.bathDive=36;a.animations.carBrace=Array.from({length:12},()=>next++);a.fps.carBrace=12;})();
