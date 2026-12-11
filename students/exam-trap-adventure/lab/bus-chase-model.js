@@ -1,6 +1,17 @@
 /* Jihoon bus chase: Design Lab scene model, not a live student level. */
 window.build_bus_chase=function(canvas){
  const g=canvas.getContext('2d'),WIDTH=5100,RH=520,G=0;
+ // The world uses a side-on projection: sidewalk behind both traffic lanes.
+ // Keep each vehicle's drawing, contact surface and actor depth in the same coordinates.
+ const SIDEWALK=0,BUS_GROUND=28,CAR_GROUND=90,CAR_SCALE=1.12;
+ const BUS_ROOF=BUS_GROUND-134,BUS_HANG=BUS_GROUND-38;
+ const CAR_ROOF=CAR_GROUND-57*CAR_SCALE,VAN_ROOF=CAR_GROUND-88*CAR_SCALE;
+ const foregroundCars=[
+  {x:700,color:'#c0c7ca',kind:'sedan'},{x:860,color:'#e0ded2',kind:'taxi'},
+  {x:1020,color:'#5d788a',kind:'sedan'},{x:1180,color:'#a7b3bb',kind:'sedan'},
+  {x:1340,color:'#e0e2dd',kind:'van'}
+ ].map(v=>({...v,roofX:v.x+(v.kind==='van'?64:69)*CAR_SCALE,roofY:v.kind==='van'?VAN_ROOF:CAR_ROOF}));
+ const roofContact=(x)=>x>=132&&x<=231?BUS_GROUND-148:BUS_ROOF;
  const route=[
  {
   "kind": "rescue",
@@ -11,38 +22,38 @@ window.build_bus_chase=function(canvas){
  },
  {
   "kind": "shortcut",
-  "title": "MISS THE BUS · JUMP ONTO A CAR",
-  "x": 920,
-  "y": -55,
+  "title": "MISS THE BUS · LEAP INTO THE FOREGROUND LANE",
+  "x": 777.28,
+  "y": 26.16,
   "ms": 2200
  },
  {
   "kind": "cars",
-  "title": "SPRINT ACROSS THE CAR ROOFS",
-  "x": 1240,
-  "y": -55,
-  "ms": 2000
+  "title": "CHASE THE BUS ACROSS THREE CAR ROOFS",
+  "x": 1257.28,
+  "y": 26.16,
+  "ms": 2700
  },
  {
   "kind": "roofjump",
-  "title": "LEAP FROM A VAN TO THE CAFÉ ROOF",
+  "title": "FLIP FROM THE VAN ONTO THE CAFÉ ROOF",
   "x": 1540,
   "y": -116,
-  "ms": 2100
+  "ms": 2450
  },
  {
   "kind": "roofrun",
-  "title": "RUN ACROSS THE SHOP ROOFS",
+  "title": "SPRINT AND HOP ACROSS THE SHOP ROOFS",
   "x": 1840,
   "y": -116,
-  "ms": 1900
+  "ms": 2050
  },
  {
   "kind": "roofgap",
   "title": "SOMERSAULT OVER THE ROOFTOP GAP",
-  "x": 2150,
+  "x": 2220,
   "y": -116,
-  "ms": 2000
+  "ms": 2050
  },
  {
   "kind": "roofdrop",
@@ -61,29 +72,29 @@ window.build_bus_chase=function(canvas){
  {
   "kind": "savebaby",
   "title": "FLYING KICK · SAVE THE BABY · GRAB THE BUS",
-  "x": 3180,
-  "y": -38,
+  "x": 3300,
+  "y": -10,
   "ms": 3500
  },
  {
   "kind": "climb",
-  "title": "PULL YOURSELF ONTO THE BUS ROOF",
-  "x": 3460,
-  "y": -138,
-  "ms": 2100
+  "title": "SWING UP AND FLIP ONTO THE MOVING BUS ROOF",
+  "x": 3540,
+  "y": -106,
+  "ms": 2500
  },
  {
   "kind": "redlight",
   "title": "STAND ON THE ROOF AS THE BUS STOPS",
   "x": 3740,
-  "y": -138,
+  "y": -106,
   "ms": 2350
  },
  {
   "kind": "roofwalk",
   "title": "WALK TO THE FRONT OF THE BUS",
   "x": 3934,
-  "y": -138,
+  "y": -106,
   "ms": 1600
  },
  {
@@ -108,8 +119,8 @@ window.build_bus_chase=function(canvas){
   "ms": 3200
  }
 ];
- const checkpoints=[{x:100,y:0,f:0},...route.map(q=>({x:q.x,y:q.y,f:0}))],original=checkpoints.map(q=>({...q}));
- const stops=[{x:520,num:1}];
+ const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i===1||i===2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
+ const stops=[{x:650,num:1}];
  let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),rnd=n=>{let v=Math.sin(n*127.1+71.3)*43758.5453;return v-Math.floor(v)};
  const R=(c,x,y,w,h,col)=>{if(w<=0||h<=0)return;c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -188,8 +199,8 @@ window.build_bus_chase=function(canvas){
    // Pavement, tactile guidance, curb and multiple road lanes.
    R(c,0,-5,WIDTH,5,'#aaa99d');R(c,0,0,WIDTH,115,'#4b5d65');R(c,0,0,WIDTH,4,'#89949a');R(c,0,4,WIDTH,3,'#e0dcd1');
    for(let xx=0;xx<WIDTH;xx+=48){R(c,xx,-14,46,5,'#d2b865');for(let j=0;j<5;j++)R(c,xx+4+j*8,-13,4,2,'#a48f50')}
-   R(c,0,49,WIDTH,2,'#d3b674');R(c,0,53,WIDTH,2,'#d3b674');for(let xx=0;xx<WIDTH;xx+=140)R(c,xx,94,72,3,'#b9c6c7');
-   for(const xx of [830,1250,2550,3400]){R(c,xx,65,65,28,'#536975');T(c,'버스',xx+13,84,'#c1d0d0',17)}
+   R(c,0,42,WIDTH,3,'#52616a');R(c,0,58,WIDTH,57,'#41545e');for(let xx=0;xx<WIDTH;xx+=140)R(c,xx,55,72,3,'#c4c9bf');R(c,0,112,WIDTH,3,'#d4c08c');
+   for(const xx of [830,1250,2550,3400]){R(c,xx,11,65,23,'#56717e');T(c,'버스',xx+13,28,'#c1d0d0',14)}
    // Architectural variation: smaller retail blocks, narrow alleys and rooftop surfaces.
    const low=[[325,125,'커피',0,-104],[460,126,'약국',1,-91],[620,126,'편의점',1,-100],[1050,146,'베이커리',2,-104],[1450,156,'카페',0,-116],[1610,170,'편의점',1,-116],[1784,170,'식당',2,-116],[1990,150,'안경',3,-116],[2146,174,'서점',2,-116],[2370,135,'분식',0,-87],[2660,138,'커피',0,-101],[3325,145,'카페',1,-108],[3530,130,'편의점',1,-100],[4020,70,'약국',3,-96]];
    low.forEach(([xx,w,name,k,top])=>shop(c,xx,w,name,k,top,k));
@@ -201,12 +212,11 @@ window.build_bus_chase=function(canvas){
    for(let i=0;i<8;i++)R(c,34+i*7,-71+i*8,172-i*14,4,'#a9bdc3');
    P(c,[[12,-96],[224,-96],[245,-85],[20,-85]],'#d2e2e0');R(c,15,-85,7,85,'#6f8790');R(c,216,-85,7,85,'#6f8790');L(c,35,-69,64,-20,'#d7e1df',3);L(c,204,-69,177,-20,'#d7e1df',3);
    R(c,232,-150,7,150,'#596e78');R(c,213,-152,46,44,'#317bad');T(c,'지하철',217,-136,'#fff',11);T(c,'3',230,-116,'#fff',20);
-   shelter(c,520,1);
+   shelter(c,650,1);
    for(const xx of [710,1320,2420,2815,3510,3970])pole(c,xx);
    for(const xx of [280,675,1180,1340,2415,2740,3390,3590])tree(c,xx,-10,xx);
    for(const xx of [633,1290,2510,3380])planter(c,xx,-3,72);
-   // Vehicle roof anchors correspond to actual flat portions of each roof.
-   for(const a of [[700,'#c0c7ca','sedan'],[855,'#e0ded2','taxi'],[1015,'#5d788a','sedan'],[1175,'#a7b3bb','sedan'],[1333,'#e0e2dd','van']])car(c,...a);
+   // Vehicles are drawn dynamically in separate depth layers, never baked into the sidewalk.
    // Glass plaza and accessible frontage at the falling-sign sequence.
    R(c,2808,-170,448,112,'#d2d9d5');R(c,2816,-163,432,104,'#668a9b');for(let xx=2820;xx<3250;xx+=42){R(c,xx,-161,3,100,'#d3e0df');R(c,xx+5,-155,32,8,'#a9c7cf')}
    R(c,2803,-176,458,8,'#bacdd0');R(c,2824,-16,410,16,'#a4b3b3');for(let j=0;j<3;j++)R(c,2824+j*14,-5-j*4,410-j*28,4,'#e4e2d7');
@@ -235,7 +245,7 @@ window.build_bus_chase=function(canvas){
  function scooter(c,x,y,t){if(mopedFrames.length){const im=mopedFrames[Math.floor(t*16)%8];c.save();c.translate(x,y);c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-67,-114,134,134);c.restore()}else cyclist(c,x,y,1)}
  function baby(c,x,y){R(c,x-22,y-24,44,19,'#596d81');P(c,[[x-25,y-26],[x-20,y-44],[x+5,y-47],[x+17,y-26]],'#d7a1a6');R(c,x+15,y-31,5,21,'#6a7d8a');L(c,x+15,y-29,x+29,y-43,'#657885',3);E(c,x+8,y-29,9,8,'#ebc3a6');R(c,x+2,y-36,11,4,'#795a54');for(const dx of [-16,15]){E(c,x+dx,y-3,6,6,'#3c4852');E(c,x+dx,y-3,3,3,'#aab6b8')}}
  function fallingSign(c,t){const q=clamp(t/.47),hit=t>.47,x=hit?3105+420*clamp((t-.47)/.53):3050,y=hit?-102-105*Math.sin(Math.PI*clamp((t-.47)/.53))+100*clamp((t-.47)/.53):mix(-252,-105,q*q);c.save();c.translate(x,y);c.rotate(hit?-(t-.47)*12:q*.65);R(c,-52,-18,104,36,'#374e60');R(c,-48,-14,96,28,'#f0e1c8');T(c,'커피 전문점',-39,5,'#3d5360',12);c.restore()}
- const busX=[330,470,900,1250,1590,1910,2270,2620,2980,3180,3420,3650,3650,3650,3650,3650];
+ const busX=[440,560,710,1185,1490,1810,2200,2570,3110,3300,3500,3650,3650,3650,3650,3650];
  function interior(c,n,t){
   const x=4080,w=1020,top=-242;R(c,x-6,top-9,w+12,264,'#354b5b');R(c,x,top,w,252,'#e3e2d5');
   R(c,x,top,w,24,'#b7c5c4');R(c,x+12,top+6,w-24,6,'#f4f2dc');for(let xx=x+28;xx<x+w-70;xx+=164){R(c,xx,top+16,88,4,'#fbf3d1');R(c,xx,top+20,88,2,'#c7c4ad')}
@@ -257,28 +267,58 @@ window.build_bus_chase=function(canvas){
  }
  function jimin(c,x,y,t){const im=sprites[0];if(!im){npc(c,x,y,2);return}c.save();c.translate(x,y);c.scale(-1,1);c.filter='hue-rotate(22deg) saturate(.78)';drawAtlas(c,im,0,0,104);c.restore();R(c,x-10,y-56,20,11,'#64778d');}
  function loc(i){const q=checkpoints[i];return {x:q.x,y:q.y,f:0}}
- function position(n,t,wrong){const a=checkpoints[n],b=checkpoints[n+1]||a,k=route[n]?.kind,u=(l,h)=>clamp((t-l)/(h-l)),arc=(l,h,height)=>Math.sin(Math.PI*u(l,h))*height;let p={x:mix(a.x,b.x,sm(t)),y:mix(a.y,b.y,sm(t)),act:'run',phase:t,rot:0,hidden:false};
+ function position(n,t,wrong){
+  const a=checkpoints[n],b=checkpoints[n+1]||a,k=route[n]?.kind,u=(l,h)=>clamp((t-l)/(h-l)),arc=(l,h,height)=>Math.sin(Math.PI*u(l,h))*height;
+  let p={x:mix(a.x,b.x,sm(t)),y:mix(a.y,b.y,sm(t)),act:'run',phase:t,rot:0,hidden:false,depth:a.depth,scale:a.depth==='car'?1.08:1};
   if(wrong)return {...p,x:a.x+Math.sin(t*Math.PI)*18,y:a.y-Math.sin(t*Math.PI)*9,act:'hit'};
+  // Each hop starts and ends on a physical surface. No interpolation through car bodies.
+  function hops(nodes,heights,acts){
+   const q=Math.min(nodes.length-2,Math.floor(t*(nodes.length-1))),v=clamp(t*(nodes.length-1)-q),l=nodes[q],r=nodes[q+1],jump=heights[q]||0;
+   p.x=mix(l.x,r.x,v);p.y=mix(l.y,r.y,sm(v))-Math.sin(Math.PI*v)*jump;p.phase=v;p.act=acts[q]||'jump';
+   p.depth=v<.5?l.depth:r.depth;p.scale=mix(l.depth==='car'?1.08:1,r.depth==='car'?1.08:1,v);
+   if(v>.94)p.act='idle';
+  }
   if(k==='rescue'){if(t<.36){p.x=mix(a.x,309,u(0,.36));p.act='run'}else if(t<.65){p.x=mix(309,256,u(.36,.65));p.y=-arc(.36,.65,19);p.act='grab'}else{p.x=mix(256,b.x,u(.65,1));p.act='run'}}
-  if(k==='shortcut'||k==='roofjump'){p.y-=arc(.15,.85,65);p.act=t>.15&&t<.85?'jump':'run'}
-  if(k==='cars'){p.y-=Math.abs(Math.sin(Math.PI*t*3))*15;p.act='run'}
-  if(k==='roofgap'||k==='roofdrop'){p.y-=arc(.05,.95,83);p.act='somersault'}
-  if(k==='savebaby'){if(t<.47){p.x=mix(a.x,3008,u(0,.47));p.y=-arc(0,.58,91);p.act='highKick'}else{const bp=busPosition(n,t);p.x=mix(3008,bp.x,u(.47,.85));p.y=mix(-85,-38,u(.47,.85))-arc(.47,.85,24);p.act=t>.85?'hang':'jump';if(t>.85)p.x=bp.x}}
-  if(k==='climb'){const bp=busPosition(n,t);p.x=bp.x+mix(0,40,sm(t));p.y=mix(-38,-138,sm(t));p.act=t<.6?'hang':'wallRun'}
-  if(k==='redlight'||k==='roofwalk'){const bp=busPosition(n,t);p.x=bp.x+mix(k==='redlight'?40:90,k==='redlight'?90:284,sm(t));p.y=-138;p.act=k==='redlight'?'idle':'run'}
-  if(k==='swingin'){if(t<.64){p.x=3650+284+Math.sin(u(0,.64)*Math.PI/2)*16;p.y=mix(-138,0,sm(u(0,.64)));p.act='hang'}else{p.x=mix(3950,b.x,u(.64,1));p.y=0;p.act='run'}}
+  if(k==='shortcut'){
+   if(t<.26){p.x=mix(a.x,660,u(0,.26));p.y=SIDEWALK;p.act='run'}
+   else{const v=u(.26,1);p.x=mix(660,b.x,sm(v));p.y=mix(SIDEWALK,CAR_ROOF,sm(v))-Math.sin(Math.PI*v)*78;p.act='somersault';p.phase=v;p.depth=v<.2?'sidewalk':'car';p.scale=mix(1,1.08,v)}
+  }
+  if(k==='cars')hops([a,...foregroundCars.slice(1,3).map(v=>({x:v.roofX,y:v.roofY,depth:'car'})),b],[52,57,48],['jump','run','jump']);
+  if(k==='roofjump'){
+   hops([a,{x:foregroundCars[4].roofX,y:VAN_ROOF,depth:'car'},b],[56,104],['jump','somersault']);
+   // Keep the takeoff on the van in front of the bus, then move to the rear roof plane.
+  }
+  if(k==='roofrun')hops([a,{x:1690,y:-116,depth:'roof'},b],[22,19],['run','run']);
+  if(k==='roofgap')hops([a,{x:2065,y:-116,depth:'roof'},b],[77,28],['somersault','jump']);
+  if(k==='roofdrop'){p.y-=arc(.05,.95,83);p.act='somersault';p.depth=t<.85?'roof':'sidewalk'}
+  if(k==='savebaby'){
+   if(t<.47){p.x=mix(a.x,3008,u(0,.47));p.y=-arc(0,.58,91);p.act='highKick';p.depth='sidewalk'}
+   else{const bp=busPosition(n,t),v=u(.47,.85);p.x=mix(3008,bp.x,v);p.y=mix(-85,BUS_HANG,v)-arc(.47,.85,24);p.act=t>.85?'hang':'jump';p.depth=t>.68?'bus':'sidewalk';if(t>.85)p.x=bp.x}
+  }
+  if(k==='climb'){
+   const bp=busPosition(n,t);p.depth='bus';p.scale=1;
+   if(t<.32){p.x=bp.x;p.y=mix(BUS_HANG,BUS_ROOF+14,sm(u(0,.32)));p.act='hang'}
+   else{const v=u(.32,1);p.x=bp.x+mix(0,40,sm(v));p.y=mix(BUS_ROOF+14,BUS_ROOF,sm(v))-Math.sin(Math.PI*v)*58;p.act=v>.92?'idle':'somersault';p.phase=v}
+  }
+  if(k==='redlight'||k==='roofwalk'){
+   const bp=busPosition(n,t),offset=mix(k==='redlight'?40:90,k==='redlight'?90:284,sm(t));p.x=bp.x+offset;p.y=roofContact(offset);p.act=k==='redlight'?'idle':'run';p.depth='bus';
+   if(k==='roofwalk'){if(offset>113&&offset<135)p.y=mix(BUS_ROOF,BUS_GROUND-148,sm((offset-113)/22));if(offset>221&&offset<245)p.y=mix(BUS_GROUND-148,BUS_ROOF,sm((offset-221)/24))}
+  }
+  if(k==='swingin'){
+   if(t<.64){p.x=3650+284+Math.sin(u(0,.64)*Math.PI/2)*16;p.y=mix(BUS_ROOF,BUS_GROUND,sm(u(0,.64)));p.act='hang';p.depth='bus'}
+   else{p.x=mix(4110,b.x,u(.64,1));p.y=0;p.act='run';p.depth='interior'}
+  }
   if(k==='scan'){p.x=mix(a.x,b.x,sm(t));p.act=t>.48&&t<.76?'grab':'run'}
   if(k==='jimin'){p.x=mix(a.x,b.x-44,sm(u(0,.55)));p.act=t>.55?'idle':'run'}
   return p
  }
  function busPosition(n,t){const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.83)/.17)):sm(t);return {x:mix(a,b,v),doors:n===0?t<.83:n===12?t>.25:false}}
- function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
+ function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   const t=animate?phase:0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t);g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
-  // Interior is a separate cutaway at the end of the street in the overview.
+  // Interior remains the separate cutaway for the last three actions.
   interior(g,n,t);
-  bus(g,bp.x,bp.doors);
   // Red light stays red through the roof pause and swing.
   R(g,4032,-162,6,162,'#637987');R(g,4020,-168,30,62,'#25343d');E(g,4035,-154,9,9,n>=10?'#e95c52':'#884f4a');E(g,4035,-124,9,9,n<10?'#6acb83':'#4b6c5d');
   if(actors){
@@ -287,12 +327,18 @@ window.build_bus_chase=function(canvas){
    else if(n===1)oldMan(g,250,-54,1);
    if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
   }
-  let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false};if(n===15)p.x=4756;
-  if(actors){if(!p.hidden&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}
+  let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
+  const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
+  // Back-to-front compositing. Pavement and shop roofs, bus lane, near traffic, then foreground actor.
+  if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
+  g.save();g.translate(0,BUS_GROUND);bus(g,bp.x,bp.doors);g.restore();
+  if(p.depth==='bus')showPlayer();
+  for(const v of foregroundCars){g.save();g.translate(v.x,CAR_GROUND);g.scale(CAR_SCALE,CAR_SCALE);car(g,0,v.color,v.kind);g.restore()}
+  if(p.depth==='car')showPlayer();
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   let label='';if(animate&&!wrong){if(k==='rescue')label=t<.35?'저 버스다!':t<.67?'할아버지, 조심하세요!':t>.9?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';if(k==='jimin'&&t>.53)label='지민: 너 공부했어?'}
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-environment-v3',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-depth-v4',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition};
 };
