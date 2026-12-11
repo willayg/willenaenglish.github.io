@@ -296,21 +296,21 @@ window.build_bus_chase=function(canvas){
    const q=Math.min(nodes.length-2,Math.floor(t*(nodes.length-1))),v=clamp(t*(nodes.length-1)-q),l=nodes[q],r=nodes[q+1],jump=heights[q]||0;
    p.x=mix(l.x,r.x,v);p.y=mix(l.y,r.y,sm(v))-Math.sin(Math.PI*v)*jump;p.phase=v;p.act=acts[q]||'jump';
    p.depth=v<.5?l.depth:r.depth;p.scale=mix(l.depth==='car'?1.08:1,r.depth==='car'?1.08:1,v);
-   if(v>.94)p.act='idle';
+   if(v>.94){p.act=r.depth==='car'?'carBrace':'idle';p.phase=sceneTime(n,t)%1;}
   }
   if(k==='dodge'){
    // Run toward the departing bus, then vault the oncoming moped into the opposing lane.
    const launchX=250,launchT=.27,landT=.82;
    if(t<launchT){p.x=mix(a.x,launchX,u(0,launchT));p.y=SIDEWALK;p.act='run';p.phase=u(0,launchT)}
    else if(t<landT){const v=u(launchT,landT),target=roofNode(firstDodgeCar,n,landT);p.x=mix(launchX,target.x,sm(v));p.y=mix(SIDEWALK,target.y,sm(v))-Math.sin(Math.PI*v)*132;p.act='somersault';p.phase=v;p.depth=v<.18?'sidewalk':'car';p.scale=mix(1,1.08,v)}
-   else{const target=roofNode(firstDodgeCar,n,t);Object.assign(p,target,{act:'idle',phase:0,scale:1.08})}
+   else{const target=roofNode(firstDodgeCar,n,t);Object.assign(p,target,{act:'carBrace',phase:sceneTime(n,t)%1,scale:1.08})}
   }
   if(k==='shortcut'){
    // Ride the first roof briefly, then leap to the next car in the same moving stream.
    const start=.18,end=.82;
-   if(t<start){Object.assign(p,roofNode(firstDodgeCar,n,t),{act:'idle',phase:0,scale:1.08})}
+   if(t<start){Object.assign(p,roofNode(firstDodgeCar,n,t),{act:'carBrace',phase:sceneTime(n,t)%1,scale:1.08})}
    else if(t<end){const v=u(start,end),l=roofNode(firstDodgeCar,n,start),r=roofNode(foregroundCars[0],n,end);p.x=mix(l.x,r.x,sm(v));p.y=mix(l.y,r.y,sm(v))-Math.sin(Math.PI*v)*86;p.act='somersault';p.phase=v;p.depth='car';p.scale=1.08}
-   else{Object.assign(p,roofNode(foregroundCars[0],n,t),{act:'idle',phase:0,scale:1.08})}
+   else{Object.assign(p,roofNode(foregroundCars[0],n,t),{act:'carBrace',phase:sceneTime(n,t)%1,scale:1.08})}
   }
   if(k==='cars')hops(foregroundCars.slice(0,4).map(v=>roofNode(v,n,t)),[52,57,48],['jump','jump','jump']);
   if(k==='roofjump'){
@@ -370,7 +370,7 @@ window.build_bus_chase=function(canvas){
    if(n===0){const q=wrong?0:t;scooter(g,mix(525,122,q),0,q)}
    if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
   }
-  let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
+  let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:checkpoints[n].depth==='car'?'carBrace':'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
   // Back-to-front compositing. Pavement and shop roofs, bus lane, near traffic, then foreground actor.
   if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
@@ -388,5 +388,5 @@ window.build_bus_chase=function(canvas){
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-moped-dodge-v6',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-roof-brace-v7',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
