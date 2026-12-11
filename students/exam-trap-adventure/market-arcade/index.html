@@ -5,7 +5,7 @@
 #quiz #topic,#quiz #action{display:none!important}
 #app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(2.46 * var(--question-font, 20px)) auto 16px}
 @media(orientation:landscape) and (min-aspect-ratio:3/2) and (min-height:421px){#app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(3.69 * var(--question-font, 20px)) auto 16px}}
-</style></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
+</style><script src="../shared/voice.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Jihoon's hillside villa neighbourhood"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <script>window.ExamTrapHUD.mount({"layout":"platform","subtitle":"SEOUL · MARKET MAYHEM · 07:10 AM","player":"JIHOON","floor":"2F"});</script>
 <section class="panel" id="menu"><a href="../map/" style="color:#b8c4ca;font-size:12px;display:block;margin-bottom:12px;text-decoration:none">← World map</a><div class="small">CHAPTER 2 · 7:10 AM</div><h1>Market Mayhem</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>07:10 AM — MARKET MAYHEM!</strong><br>Fifteen commands. One chaotic market.</div><p class="intro">Navigate the Korean market: climb fruit crates, dodge fish, kickboards and delivery mopeds, then escape across the stall roofs. Fifteen imperative questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Entrance crates</button><button data-n="5">Flopping fish</button><button data-n="6">Wet floor</button><button data-n="8">Delivery tubs</button><button data-n="10">Loading rack</button><button data-n="12">Roof run</button><button data-n="14">Market exit</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
@@ -259,9 +259,9 @@ function drawBuilding(p){
  const offers=[['귤 두 근에 6천 원!'],['사과 세 개에 5천 원!'],['달고 맛있는 귤!'],['오늘만 특별 할인!'],['한 봉지에 3천 원!']];
  if(Math.abs(p.x-465)<430){
  const tossing=p.scene===1&&p.sceneT!=null&&!p.wrong&&p.sceneT>=.23;
- jokeBubble({x:465,y:-21,joke:tossing?['학생! 이건 서비스야!']:offers[Math.floor(clock/2.8)%offers.length]});
+ jokeBubble({speaker:'fruit-seller',x:465,y:-21,joke:tossing?['학생! 이건 서비스야!']:offers[Math.floor(clock/2.8)%offers.length]});
  }
- if(p.scene===7&&Math.abs(p.x-2295)<300)jokeBubble({x:2295,y:-15,joke:['학생, 반찬 좀 먹어 봐!']});
+ if(p.scene===7&&Math.abs(p.x-2295)<300)jokeBubble({speaker:'side-dish-seller',x:2295,y:-15,joke:['학생, 반찬 좀 먹어 봐!']});
 }
 function dynamicProps(p){
  // Ambient deliveries occupy the deeper road lane; scripted encounters remain separate.
@@ -296,6 +296,7 @@ function drawDeliveryRider(e){if(!art.delivery_rider?.length)return;const frames
 function worker(e){if(e.type==='deliveryMoped'){drawDeliveryRider(e);return}if(e.x<camX-80||e.x>camX+VW+80||e.y<camY||e.y>camY+VH+120)return;const useMom=e.variant===1,frames=useMom?art.marketVendor:art.vendorMan,list=useMom?[15]:seq.vendorMan[e.act]||seq.vendorMan.talk,idx=list[Math.floor(clock*4)%list.length];sprite(frames,idx,e.x,e.y,114,e.dir,1,footAnchor(frames[idx]))}
 function jokeBubble(e){
  if(!Array.isArray(e.joke)||!e.joke.length||e.x<camX-40||e.x>camX+VW+40||e.y<camY||e.y>camY+VH+100)return;
+ if(mode==='play'&&soundOn){dialogue.observe(e.speaker||e.key||"vendor",e.joke.join(' '));dialogue.tick();}
  const lines=e.joke,x=e.x-camX,y=e.y-camY-(e.speaker==='mom'?98:e.speaker==='yerin'?108:128);
  const w=Math.min(220,Math.max(116,...lines.map(s=>s.length*13+18))),h=lines.length*19+14;
  const left=clamp(x-w*.5,5,Math.max(5,VW-w-5)),top=clamp(y-h-7,5,Math.max(5,VH-h-5));
@@ -354,7 +355,9 @@ let audio=null,master=null,noiseBuffer=null,soundOn=true,rotorVoice=null,nextFoo
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 function soundUI(){window.ExamTrapHUD.sound(soundOn)}
 const sharedAudio=window.ExamTrapAudio.create({get soundOn(){return soundOn},set soundOn(v){soundOn=v},get audio(){return audio},set audio(v){audio=v},get master(){return master},set master(v){master=v},get noiseBuffer(){return noiseBuffer},set noiseBuffer(v){noiseBuffer=v}});
-function unlockAudio(){return sharedAudio.unlockAudio()}
+const dialogue=window.ExamTrapVoice.create({level:"market-arcade",getContext:()=>audio,getOutput:()=>master,enabled:()=>soundOn&&mode==='play'});
+window.ExamTrapDialogue=dialogue;
+function unlockAudio(){sharedAudio.unlockAudio();dialogue.preload()}
 function tone(...args){return sharedAudio.tone(...args)}
 function hiss(...args){return sharedAudio.hiss(...args)}
 function showerSound(){if(!audio||!soundOn||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime,s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();s.buffer=noiseBuffer;s.loop=true;f.type='bandpass';f.frequency.value=1850;f.Q.value=.55;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.18,t+.12);v.gain.setValueAtTime(.18,t+1.15);v.gain.linearRampToValueAtTime(.0001,t+1.4);s.connect(f);f.connect(v);v.connect(master);s.start(t);s.stop(t+1.42);if(motion)motion.showerSource=s}catch(e){}}
@@ -365,7 +368,7 @@ function rotorLevel(level){
  if(rotorVoice){const t=audio.currentTime;rotorVoice.a.gain.setTargetAtTime(Math.max(0,level)*.13,t,.12);if(level<=0){rotorVoice.o.stop(t+.5);rotorVoice.lfo.stop(t+.5);rotorVoice=null}}}catch(e){}
 }
 soundUI();
-$('sound').onclick=()=>{if(soundOn){rotorLevel(0);soundOn=false;if(master)master.gain.value=0}else{soundOn=true;unlockAudio();if(master)master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}soundUI()};
+$('sound').onclick=()=>{if(soundOn){rotorLevel(0);soundOn=false;dialogue.stop();if(master)master.gain.value=0}else{soundOn=true;unlockAudio();if(master)master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}soundUI()};
 function showLabel(t,ms=1400){$('call').textContent=t;$('call').hidden=false;callUntil=performance.now()+ms}
 function setView(next){
  if(next===viewState)return;viewState=next;$('app').setAttribute('data-view',next);
@@ -413,14 +416,14 @@ requestAnimationFrame(loop)}catch(e){report(e.message)}}
 function shuffle(items){return window.ExamTrapCore.shuffle(items)}
 function makeQuestions(){return window.ExamTrapCore.makeQuestions(originalQuestions,'bank')}
 function hud(){const f=loc(stage).f;window.ExamTrapHUD.update({stage,lives,floor:stage<4?'과일':stage<7?'수산':stage<9?'반찬':stage<11?'배달':stage<14?'지붕':'출구',zones:[['FRUIT',0,4],['FISH',4,7],['BANCHAN',7,9],['DELIVERY',9,11],['ROOFS',11,15]]})}
-function show(){hud();busy=false;if(stage===15){elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',undefined,{timeMs:elapsed,level:'j2'});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
+function show(){hud();busy=false;if(stage===15){dialogue.stop();elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',undefined,{timeMs:elapsed,level:'j2'});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 명령문';$('question').textContent=q.prompt;window.ExamTrapEnglish?.begin($('question'),q.prompt);window.ExamTrapUI.renderAnswers($('answers'),q.options,answer);$('feedback').className='';$('feedback').textContent=''}
 function actionDuration(n,wrong){return wrong?850:({vault:1500,climb:3100,fruit:1700,kickboard:2000,cooler:1800,fish:2450,puddle:2050,tray:2100,tubs:2600,moped:2200,rack:1650,roofUp:2600,roofRun:1650,moped2:2400,exit:2000}[route[n]?.kind]||1500)}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
 else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE MARKET ENTRANCE',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
-function reset(){if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
+function reset(){dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
 function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();started=performance.now();elapsed=0;mode='play';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;setView('play');show()}
 $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
