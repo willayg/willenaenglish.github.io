@@ -2,7 +2,7 @@
 /* Minimal gameplay chrome; keep all game state elements mounted. */
 #hud-header > div:first-child:has(.brand),header > div:first-child:has(.brand){display:none!important}
 #hud-header,main > header{justify-content:flex-end;min-height:0;margin-bottom:4px}
-</style><script src="../shared/voice.js?v=9-neighbour"></script><link rel="stylesheet" href="../shared/question.css?v=1"></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
+</style><script src="../shared/voice.js?v=10-neighbour"></script><link rel="stylesheet" href="../shared/question.css?v=1"></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Jihoon's hillside villa neighbourhood"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <script>window.ExamTrapHUD.mount({"layout":"platform","subtitle":"SEOUL · JIHOON ROUTE · 06:10 AM","player":"JIHOON","floor":"2F"});</script>
 <section class="panel" id="menu"><a href="../map/" style="color:#b8c4ca;font-size:12px;display:block;margin-bottom:12px;text-decoration:none">← World map</a><div class="small">CHAPTER 1B · 6:10 AM</div><h1>Jihoon's morning.</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Han Jihoon</b><div class="small">TAEKWONDO / STREET RUN</div></div></div><div class="skymsg"><strong>06:10 AM — GOOD MORNING!</strong><br>Fifteen questions. One chaotic morning.</div><p class="intro">Jihoon wakes on his floor bedding in a second-floor villa. Get ready, dash down the outside stairs and climb the neighbourhood hill. Fifteen be-verb questions. Three mistakes send you back to the beginning.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Floor bedding</button><button data-n="5">Outside stairs</button><button data-n="6">Villa lane</button><button data-n="8">Uphill alley</button><button data-n="10">Scooter</button><button data-n="12">Scooter lane</button><button data-n="14">Hilltop overlook</button></div></details><p><a href="../v6/" style="color:#f5d2ad">← School Escape</a> · <a href="../sunrise/" style="color:#f5d2ad">Yerin’s morning →</a></p></section>
@@ -313,8 +313,9 @@ async function loadGrandma(){
 const neighbourPools=Object.freeze({6:["나 때는 학교까지 한 시간씩 걸어갔어!","나 때는 학교까지 산을 두 개나 넘어갔어!","요즘 애들은 참 편하게 살아.","나 때는 연필 한 자루로 일 년을 버텼어!","계단은 걸어 내려가라고 있는 거야!","시험 보는 게 뭐가 그렇게 대단해?","아침부터 별짓을 다 하네.","나 때는 저런 거 할 시간도 없었어.","요즘 애들은 다리가 있는데 왜 뛰어다녀?","나 때는 시험 못 보면 집에 들어가지도 못했어."],7:["그럴 힘 있으면 공부나 해라.","저러다가 무릎 나가지.","에휴, 나중에 내 나이 돼 봐라.","가방은 등에 메는 거지, 날리는 게 아니야!","쯧쯧… 그래도 인사는 잘하네.","녀석… 그래도 시험 잘 봐라.","에휴… 세상 참 좋아졌어."]});
 let neighbourScene=-1,neighbourAt=0,neighbourChoices={};
 function chooseNeighbourLines(){
- // Always use the installed recording for the first encounter until the rest arrive.
- neighbourChoices={6:neighbourPools[6][0],7:neighbourPools[7][Math.floor(Math.random()*neighbourPools[7].length)]};
+ // Randomize among recorded lines; keep the two outstanding lines in the source pools.
+ const available={6:neighbourPools[6].filter((_,i)=>i!==1),7:neighbourPools[7].slice(0,-1)};
+ neighbourChoices=Object.fromEntries(Object.entries(available).map(([stage,lines])=>[stage,lines[Math.floor(Math.random()*lines.length)]]));
 }
 function wrapNeighbour(text){
  const words=text.split(' '),rows=[];let row='';

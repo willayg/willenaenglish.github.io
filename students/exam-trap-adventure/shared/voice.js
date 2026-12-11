@@ -54,7 +54,7 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
  let active=null,epoch=0,lastEnd=-Infinity,voiceBus=null,busContext=null,busOutput=null;
  const ambient=createAmbience({getContext,getOutput,enabled,desired:getAmbience,isSpeaking:()=>!!active});
  // Only request recordings currently installed; keep the remaining manifest keys for the full pack.
- const installedNeighbour=new Set(['voices/neighbour-01.mp3']);
+ const installedNeighbour=new Set([1,...Array.from({length:14},(_,i)=>i+3)].map(n=>'voices/neighbour-'+String(n).padStart(2,'0')+'.mp3'));
  function load(id){if(id.startsWith('jihoon-neighbour|')&&!installedNeighbour.has(manifest[id]))return;const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
  const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);}
  function preload(){if(!voiceEnabled)return;for(const id of Object.keys(manifest))load(id)}
