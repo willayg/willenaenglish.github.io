@@ -51,7 +51,7 @@
    const u=new URL(href,location.href);u.searchParams.set('map','1');
    overlay=document.createElement('div');overlay.setAttribute('aria-hidden','true');
    overlay.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000;overflow:hidden;touch-action:none';
-   const img=new Image();img.alt='';img.style.cssText='width:100%;height:100%;object-fit:cover;object-position:center;display:block;opacity:0;transition:opacity .45s ease';
+   const img=new Image();img.alt='';img.style.cssText='position:absolute;inset:0;width:100%;height:100%;max-height:100dvh;object-fit:contain;object-position:center;display:block;opacity:0;transition:opacity .45s ease';
    overlay.append(img);document.body.append(overlay);
    let settled=false,leaving=false;
    function go(){if(leaving)return;leaving=true;location.assign(u.href)}
