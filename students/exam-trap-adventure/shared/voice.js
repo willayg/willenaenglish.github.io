@@ -53,13 +53,9 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
  const buffers=new Map(),loads=new Map(),retry=new Map(),spoken=new Set(),pending=new Map(),missing=new Map();
  let active=null,epoch=0,lastEnd=-Infinity,voiceBus=null,busContext=null,busOutput=null;
  const ambient=createAmbience({getContext,getOutput,enabled,desired:getAmbience,isSpeaking:()=>!!active});
- // Neighbour recordings are an optional pack; avoid repeated requests during deployment.
- let neighbourPackReady=null,neighbourPackCheck=null;
- function checkNeighbourPack(){
-  if(neighbourPackReady!==null||neighbourPackCheck)return;
-  neighbourPackCheck=fetch(new URL('voices/neighbour-01.mp3',root),{method:'HEAD',cache:'no-store'}).then(r=>{neighbourPackReady=r.ok&&/audio\/|application\/octet-stream/i.test(r.headers.get('content-type')||'')}).catch(()=>{neighbourPackReady=false});
- }
- function load(id){if(id.startsWith('jihoon-neighbour|')&&neighbourPackReady!==true){checkNeighbourPack();return}const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
+ // Only request recordings currently installed; keep the remaining manifest keys for the full pack.
+ const installedNeighbour=new Set(['voices/neighbour-01.mp3']);
+ function load(id){if(id.startsWith('jihoon-neighbour|')&&!installedNeighbour.has(manifest[id]))return;const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
  const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);}
  function preload(){if(!voiceEnabled)return;for(const id of Object.keys(manifest))load(id)}
  function observe(speaker,line,priority=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!voiceEnabled||!enabled()||spoken.has(id)||active?.id===id)return false;
