@@ -56,7 +56,7 @@ async function busChaseAPI(){
   if(!window.EXAM_JIHOON_STUNTS)await subwayScript('../jihoon/stunts.js?v=6');
   if(!window.EXAM_DELIVERY_MOPED)await subwayScript('../jihoon/delivery-moped.js?v=1');
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
-  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=3');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=4');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
   return {ready:true,
    metadata(){return {width:model.width,height:model.rh+115,top:-model.rh,school:false,assets:[],checkpoints:model.checkpoints.map((p,i)=>({...model.loc(i),title:model.route[i]?.title||'FINISH'})),routes:model.route}},
@@ -67,7 +67,7 @@ async function busChaseAPI(){
  })().catch(e=>{busChaseLoad=null;throw e});return busChaseLoad;
 }
 async function loadLevel(){const id=$('level').value,token=++loadToken;api=null;meta=null;playing=false;phase=0;stage=0;$('live').href='../'+id+'/';$('live').hidden=id==='subway'||id==='bus-chase';$('subwayCharacterLabel').hidden=id!=='subway'||character;if(id==='subway'||id==='bus-chase')$('followLift').checked=true;status('Loading '+id+' game renderer…');$('info').textContent='Loading…';try{
- if(id==='bus-chase'){const draft=await busChaseAPI();if(token!==loadToken)return;api=draft;meta=api.metadata();buildCheckpoints();fitMap();status('Editor-only CBD bus chase layout · '+meta.routes.length+' action previews · Environment pass · updated city, roof surfaces and bus; action and NPC polish pending');dirty=true;return}
+ if(id==='bus-chase'){const draft=await busChaseAPI();if(token!==loadToken)return;api=draft;meta=api.metadata();buildCheckpoints();fitMap();status('Editor-only CBD bus chase layout · '+meta.routes.length+' action previews · Depth pass · separate sidewalk, bus lane and foreground car roofs; action and NPC polish pending');dirty=true;return}
  if(id==='subway'){const draft=await subwayAPI();if(token!==loadToken)return;api=draft;meta=api.metadata($('subwayCharacter').value);buildCheckpoints();fitMap();if(character){await costumeReady;if(token!==loadToken)return;setupAssets()}status('Editor-only subway concept · '+meta.checkpoints.length+' positions · '+meta.assets.length+' sprite groups');dirty=true;return}
  const url=new URL('../'+id+'/index.html',location.href);url.searchParams.set('rendererRev','20261210-danji-v4-8');url.searchParams.set('fresh',String(Date.now()));const response=await fetch(url,{cache:'no-store'});if(!response.ok)throw Error('HTTP '+response.status);let src=await response.text();if(token!==loadToken)return;
  // Preserve the original source, all sprite scripts and renderers. Remove only student API scripts and rewards boot in this private preview copy.
