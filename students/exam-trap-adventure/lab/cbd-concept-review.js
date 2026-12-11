@@ -1,4 +1,4 @@
-/* Exact generated concept sheet — review only. No gameplay assets are replaced. */
+/* Exact generated concept sheet and optional NPC animation atlas — review only. No gameplay assets are replaced. */
 window.EXAM_CBD_REVIEW={
  specs:[
  ['cbdReviewOld','Elderly man',[85,22,360,415]],
@@ -27,6 +27,27 @@ window.EXAM_CBD_REVIEW={
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
   art[id]=[out];sequences[id]={concept:[0]};animationFPS[id]={concept:1};
  }
- return {ready:true,metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:160,height:160,top:-160,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]}}
+ // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
+ const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];
+ let loaded=false,source='';
+ const atlasURL=new URL('cbd-npc-animation-atlas.png?v=1',location.href).href;
+ function openAtlas(src){return new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Animation atlas could not be opened'));a.src=src})}
+ function install(a,kind){
+  if(a.naturalWidth!==960||a.naturalHeight!==1280)throw Error('Expected the 960 × 1280 CBD NPC animation atlas.');
+  for(let n=0;n<defs.length;n++){
+   const [id,names,fps]=defs[n],frames=[art[id][0]],map={},speeds={};
+   for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=document.createElement('canvas');cv.width=cv.height=160;const ctx=cv.getContext('2d');ctx.drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(frames.length);frames.push(cv)}map[names[row]]=indices;speeds[names[row]]=fps[row]}
+   art[id]=frames;sequences[id]={...map,concept:[0]};animationFPS[id]={...speeds,concept:1};
+  }
+  loaded=true;source=kind;
+ }
+ function stored(mode,blob){return new Promise((ok,no)=>{
+  const req=indexedDB.open('examtrap-cbd-review-assets',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('atlases');
+  req.onerror=()=>no(req.error);req.onsuccess=()=>{const db=req.result;const tx=db.transaction('atlases',mode);const store=tx.objectStore('atlases');const request=mode==='readwrite'?store.put(blob,'npc-v1'):store.get('npc-v1');tx.oncomplete=()=>{db.close();ok(request.result)};tx.onerror=()=>{db.close();no(tx.error)};tx.onabort=()=>{db.close();no(tx.error)}};
+ })}
+ async function loadBlob(blob,kind){const url=URL.createObjectURL(blob);try{install(await openAtlas(url),kind)}finally{URL.revokeObjectURL(url)}}
+ try{install(await openAtlas(atlasURL),'published')}catch(e){try{const saved=await stored('readonly');if(saved)await loadBlob(saved,'local')}catch(err){console.warn('CBD saved atlas unavailable',err)}}
+ return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:160,height:160,top:-160,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]}}
  }
 };
