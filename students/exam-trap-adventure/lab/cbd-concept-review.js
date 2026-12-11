@@ -32,9 +32,59 @@ window.EXAM_CBD_REVIEW={
   g.putImageData(out,0,0);return c
  }
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // Walk cycles are articulated replacement legs, not a displacement of the standing bitmap.
+ // Coordinates refer to the original concept sheet, then use the exact crop transform.
+ const rigTransforms={};
+ const gaitRigs={
+  cbdReviewOld:{hip:[218,287],ground:405,stride:40,width:31,shoe:45,colors:['#5b493b','#806c57','#372a25','#78523a'],cut:[[158,278],[267,278],[285,405],[145,410],[148,365]],pace:7},
+  cbdReviewMother:{hip:[612,302],ground:405,stride:44,width:31,shoe:45,colors:['#52647b','#8495a8','#423c3d','#e1d6c8'],cut:[[553,298],[654,298],[686,407],[537,410]],pace:9},
+  cbdReviewJimin:{hip:[1519,278],ground:405,stride:58,width:30,shoe:49,colors:['#292b3b','#44495e','#252329','#ddd6cf'],cut:[[1492,273],[1566,273],[1603,407],[1455,407],[1462,354]],pace:10},
+  cbdReviewOfficeMan:{hip:[244,688],ground:845,stride:57,width:30,shoe:46,colors:['#33303b','#55505c','#302727','#89634b'],cut:[[226,681],[269,681],[281,746],[325,847],[146,850],[169,783],[218,777]],pace:9},
+  cbdReviewOfficeWoman:{hip:[641,793],ground:845,stride:34,width:22,shoe:45,colors:['#d6a58b','#efc4a6','#36282c','#49363a'],cut:[[579,797],[695,797],[730,850],[568,850]],pace:9,skirt:true},
+  cbdReviewCommuter:{hip:[1040,708],ground:845,stride:56,width:31,shoe:48,colors:['#4b4956','#686571','#302b32','#d5c9b9'],cut:[[1001,701],[1080,701],[1140,848],[950,850],[973,777]],pace:10}
+ };
+ const gaitOffsets=[1,.55,0,-.55,-1,-.42,.18,.76];
+ const gaitLift=[0,0,0,0,0,.12,.24,.13];
+ function articulatedWalk(base,id,i,n){
+  const rig=gaitRigs[id],tr=rigTransforms[id];if(!rig||!tr)return base;
+  const {point,scale}=tr,hip=point(...rig.hip),ground=point(rig.hip[0],rig.ground)[1];
+  const leg=Math.max(5,ground-hip[1]),stride=Math.max(3,Math.round(rig.stride*scale)),width=Math.max(2,Math.round(rig.width*scale)),shoe=Math.max(4,Math.round(rig.shoe*scale));
+  const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
+  const colors=palette([base.getContext('2d').getImageData(0,0,SIZE,SIZE)]);
+  function near(hex){const rgb=[1,3,5].map(p=>parseInt(hex.slice(p,p+2),16));let best=colors[0],dist=Infinity;for(const p of colors){const d=p.reduce((v,x,j)=>v+(x-rgb[j])**2,0);if(d<dist){dist=d;best=p}}return 'rgb('+best.join(',')+')'}
+  const [cloth,light,outline,shoeColor]=rig.colors.map(near);
+  const frame=Math.floor(i*8/n)%8,bob=[0,1,-1,-1,0,1,-1,-1][frame];
+  function poly(ctx,points,fill){ctx.beginPath();points.forEach((p,j)=>{const x=Math.round(p[0]),y=Math.round(p[1]);j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}}
+  // Retain the actual face, coat, bags, cane and stroller. Remove only original legs.
+  tg.drawImage(base,0,0);tg.globalCompositeOperation='destination-out';poly(tg,rig.cut.map(p=>point(...p)),'#000');tg.globalCompositeOperation='source-over';
+  function segment(a,b,w0,w1,fill,edge){
+   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
+   const shape=(u,v)=>[[a[0]+px*u,a[1]+py*u],[b[0]+px*v,b[1]+py*v],[b[0]-px*v,b[1]-py*v],[a[0]-px*u,a[1]-py*u]];
+   poly(g,shape(w0/2+.65,w1/2+.65),edge);poly(g,shape(Math.max(.8,w0/2-.2),Math.max(.7,w1/2-.2)),fill)
+  }
+  function limb(phase,far){
+   const k=(frame+phase)%8,off=gaitOffsets[k],lift=gaitLift[k]*leg;
+   const h=[hip[0]+(far?-.8:.8),hip[1]+bob],a=[hip[0]+off*stride,ground-2-lift];
+   // The swing knee bends forward and rises; the stance foot remains at the floor.
+   const knee=[h[0]+(a[0]-h[0])*.46+Math.max(.8,leg*.075)+lift*.6,h[1]+(a[1]-h[1])*.53-lift*.2];
+   const w=far?Math.max(2,width-.5):width,fill=far?cloth:light;
+   segment(h,knee,w,w*.82,fill,outline);segment(knee,a,w*.83,w*.64,fill,outline);
+   g.fillStyle=fill;g.fillRect(Math.round(knee[0]-w*.3),Math.round(knee[1]-w*.3),Math.max(1,Math.round(w*.6)),Math.max(1,Math.round(w*.6)));
+   const x=a[0],y=a[1],toe=k===0?-1:k===4?1:0;
+   poly(g,[[x-2,y-2],[x+1,y-2],[x+shoe*.68,y+toe],[x+shoe*.7,y+2+toe],[x-2,y+2]],outline);
+   poly(g,[[x-1,y-1],[x+1,y-1],[x+shoe*.52,y+toe],[x+shoe*.52,y+1+toe],[x-1,y+1]],far?cloth:shoeColor);
+  }
+  // Draw the far limb first, then the near limb. At frames 2 and 6 their
+  // silhouettes overlap at passing position; at frame 4 the lead foot reverses.
+  limb(4,true);limb(0,false);
+  g.drawImage(torso,0,rig.skirt||id==='cbdReviewMother'||id==='cbdReviewOld'?0:bob);
+  return pixelize(g.getImageData(0,0,SIZE,SIZE),colors)
+ }
+
  // The six concept-only actors get deliberately conservative, generated pixel-frame
  // motion studies. No AI re-draw or invented facial/wardrobe details.
  function motion(base,id,kind,i,n){
+  if((kind==='walk'||kind==='push')&&gaitRigs[id])return articulatedWalk(base,id,i,n);
   const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,SIZE,SIZE).data,d=g.createImageData(SIZE,SIZE),out=d.data;
   const phase=i/n*Math.PI*2,beat=Math.sin(phase),bounce=Math.cos(phase*2),pulse=Math.sin(Math.PI*i/(n-1)),mother=id==='cbdReviewMother',driver=id==='cbdReviewDriver',skirt=id==='cbdReviewOfficeWoman';
   for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
@@ -50,12 +100,13 @@ window.EXAM_CBD_REVIEW={
   }g.putImageData(d,0,0);return c
  }
  const studies={
-  cbdReviewMother:[['idle',4],['push',8],['startled',8]],
+  cbdReviewOld:[['idle',4],['walk',7]],
+  cbdReviewMother:[['idle',4],['push',9],['startled',8]],
   cbdReviewDriver:[['idle',4],['nod',6],['startled',8]],
-  cbdReviewJimin:[['idle',4],['walk',9],['startled',8]],
-  cbdReviewOfficeMan:[['idle',4],['walk',8],['startled',8]],
-  cbdReviewOfficeWoman:[['idle',4],['walk',8],['startled',8]],
-  cbdReviewCommuter:[['idle',4],['walk',8],['phoneCheck',6]]
+  cbdReviewJimin:[['idle',4],['walk',10],['startled',8]],
+  cbdReviewOfficeMan:[['idle',4],['walk',9],['startled',8]],
+  cbdReviewOfficeWoman:[['idle',4],['walk',9],['startled',8]],
+  cbdReviewCommuter:[['idle',4],['walk',10],['phoneCheck',6]]
  };
  function createStudies(id,base){const frames=[base],map={concept:[0]},fps={concept:1};for(const [kind,speed] of studies[id]||[['idle',4]]){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);frames.push(motion(base,id,kind,i,8))}map[kind]=seq;fps[kind]=speed}art[id]=frames;sequences[id]={...Object.fromEntries(Object.entries(map).filter(([k])=>k!=='concept')),concept:[0]};animationFPS[id]=fps}
 
@@ -70,6 +121,8 @@ window.EXAM_CBD_REVIEW={
   if(r<l||b<t)throw Error('Empty CBD concept crop '+id);g.putImageData(d,0,0);
   const bw=r-l+1,bh=b-t+1,size=160,k=Math.min((size-8)/bw,(size-8)/bh),dw=Math.round(bw*k),dh=Math.round(bh*k);
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
+  const ox=Math.round((size-dw)/2),oy=size-5-dh;
+  rigTransforms[id]={scale:dw/bw*SIZE/size,point:(x,y)=>[(ox+(x-x0-l)*dw/bw)*SIZE/size,(oy+(y-y0-t)*dh/bh)*SIZE/size]};
   original[id]=out;const d0=sample(out),base=pixelize(d0,palette([d0]));nativeArt[id]=base;createStudies(id,base);
  }
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
@@ -83,6 +136,7 @@ window.EXAM_CBD_REVIEW={
    const [id,names,fps]=defs[n],raw=[sample(original[id])],map={},speeds={};
    for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=canvas(160);cv.getContext('2d').drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(raw.length);raw.push(sample(cv))}map[names[row]]=indices;speeds[names[row]]=fps[row]}
    const colors=palette(raw),frames=raw.map(d=>pixelize(d,colors));
+   if(id==='cbdReviewOld'){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);frames.push(articulatedWalk(frames[0],id,i,8))}map.walk=seq;speeds.walk=7}
    art[id]=frames;sequences[id]={...map,concept:[0]};animationFPS[id]={...speeds,concept:1};
   }
   loaded=true;source=kind;
