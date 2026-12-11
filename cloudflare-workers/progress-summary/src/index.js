@@ -441,6 +441,21 @@ export default {
     
     try {
       // ===== STUDY V2: canonical write/read feedback loop =====
+      // Ghost-only batch pilot. The database also enforces the ghost roster.
+      if (section === 'study_attempt_batch_pilot') {
+        if (request.method !== 'POST') return jsonResponse({success:false,error:'Method Not Allowed'},405,origin);
+        const body = await request.json().catch(() => null);
+        if (!body || String(body.owner_id || '') !== String(userId))
+          return jsonResponse({success:false,error:'Batch owner does not match signed-in student'},403,origin);
+        if (!Array.isArray(body.payloads) || body.payloads.length < 1 || body.payloads.length > 5 ||
+            body.payloads.some(p => !p || typeof p !== 'object' || Array.isArray(p) || p.reward_only))
+          return jsonResponse({success:false,error:'Expected 1–5 answer attempts'},400,origin);
+        if (JSON.stringify(body.payloads).length > 256000)
+          return jsonResponse({success:false,error:'Batch too large'},413,origin);
+        const result = await supabaseRpc(env,'record_study_attempt_batch_pilot_v1',{p_student_id:userId,p_payloads:body.payloads});
+        return jsonResponse(result,200,origin);
+      }
+
       if (section === 'study_attempt') {
         if (request.method !== 'POST') return jsonResponse({ error: 'Method Not Allowed' }, 405, origin);
         const body = await request.json().catch(() => null);
