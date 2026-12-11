@@ -3,6 +3,10 @@
 (function(global){
 'use strict';
 const root=new URL('../',document.currentScript.src);
+const preferenceKey='examtrap-voices';
+let voiceEnabled=false;try{voiceEnabled=localStorage.getItem(preferenceKey)==='on'}catch(_){}
+function voicesEnabled(){return voiceEnabled}
+function setVoicesEnabled(value){voiceEnabled=!!value;try{localStorage.setItem(preferenceKey,voiceEnabled?'on':'off')}catch(_){}global.dispatchEvent(new CustomEvent('examtrap-voices-change',{detail:voiceEnabled}));}
 const normalize=t=>String(t||'').normalize('NFC').trim().replace(/\s+/g,' ');
 const key=(speaker,line)=>speaker+'|'+normalize(line);
 const danji={
@@ -12,7 +16,7 @@ const danji={
 'kid1|언니! 같이 놀아요!':'kid1-expressive',
 'cyclist|지나갈게요!':'cyclist-urgent'};
 const subway=['attendant','businessman','grandma','cleaner','clerk','commuter','cleaner_warning'];
-const manifests={sunrise:{"mom|우리 딸 최고야! 예린아, 파이팅!":"voices/mom-01.mp3","mom|김밥 먹어야지! 많이 먹고 가!":"voices/mom-02.mp3","mom|공부 좀 더 많이 했으면 좋았을 텐데…":"voices/mom-03.mp3","mom|아일랜드 식탁 위에 김밥 올려놨어!":"voices/mom-04.mp3","mom|오늘 기말고사인데… 준비물은 다 챙겼니?":"voices/mom-05.mp3","mom|천천히 꼭꼭 씹어! 체하면 어떡해!":"voices/mom-06.mp3","mom|괜찮아, 긴장하지 마! 넌 할 수 있어!":"voices/mom-07.mp3","mom|문제 끝까지 읽고! 답 다시 확인하고!":"voices/mom-08.mp3","mom|아휴, 벌써 이 시간이네. 늦지 않게 뛰어!":"voices/mom-late.mp3","mom|시험 잘 보고 와! 사랑해, 우리 딸!":"voices/mom-10.mp3","maintenance|왕이 넘어지면? 킹콩!":"voices/maintenance-kingkong.mp3","maintenance|소가 웃으면? 우하하!":"voices/maintenance-02.mp3","maintenance|오리가 얼면? 언덕!":"voices/maintenance-03.mp3","maintenance|자동차가 놀라면? 카놀라유!":"voices/maintenance-04.mp3","maintenance|세상에서 가장 뜨거운 바다는? 열바다!":"voices/maintenance-05.mp3","maintenance|사과가 웃으면? 풋사과!":"voices/maintenance-06.mp3"},villa:{},'market-arcade':{'fruit-seller|귤 한 봉지에 오천 원!':'voices/fruit-bag.mp3','side-dish-seller|학생, 반찬 좀 먹어 봐!':'voices/side-dish.mp3'},danji:Object.fromEntries(Object.entries(danji).map(([k,v])=>[k,'danji/voices/'+v+'.mp3'])),subway:Object.fromEntries(subway.map(k=>[k,'subway/voices/'+(k==='cleaner_warning'?'cleaner_warning_panicked':k+'_v4')+'.mp3']))};
+const manifests={sunrise:{"yerin|안녕하세요!":"voices/yerin-hello.mp3","mom|우리 딸 최고야! 예린아, 파이팅!":"voices/mom-01.mp3","mom|김밥 먹어야지! 많이 먹고 가!":"voices/mom-02.mp3","mom|공부 좀 더 많이 했으면 좋았을 텐데…":"voices/mom-03.mp3","mom|아일랜드 식탁 위에 김밥 올려놨어!":"voices/mom-04.mp3","mom|오늘 기말고사인데… 준비물은 다 챙겼니?":"voices/mom-05.mp3","mom|천천히 꼭꼭 씹어! 체하면 어떡해!":"voices/mom-06.mp3","mom|괜찮아, 긴장하지 마! 넌 할 수 있어!":"voices/mom-07.mp3","mom|문제 끝까지 읽고! 답 다시 확인하고!":"voices/mom-08.mp3","mom|아휴, 벌써 이 시간이네. 늦지 않게 뛰어!":"voices/mom-late.mp3","mom|시험 잘 보고 와! 사랑해, 우리 딸!":"voices/mom-10.mp3","maintenance|왕이 넘어지면? 킹콩!":"voices/maintenance-kingkong.mp3","maintenance|소가 웃으면? 우하하!":"voices/maintenance-02.mp3","maintenance|오리가 얼면? 언덕!":"voices/maintenance-03.mp3","maintenance|자동차가 놀라면? 카놀라유!":"voices/maintenance-04.mp3","maintenance|세상에서 가장 뜨거운 바다는? 열바다!":"voices/maintenance-05.mp3","maintenance|사과가 웃으면? 풋사과!":"voices/maintenance-06.mp3"},villa:{},'market-arcade':{'fruit-seller|귤 한 봉지에 오천 원!':'voices/fruit-bag.mp3','side-dish-seller|학생, 반찬 좀 먹어 봐!':'voices/side-dish.mp3'},danji:Object.fromEntries(Object.entries(danji).map(([k,v])=>[k,'danji/voices/'+v+'.mp3'])),subway:Object.fromEntries(subway.map(k=>[k,'subway/voices/'+(k==='cleaner_warning'?'cleaner_warning_panicked':k+'_v4')+'.mp3']))};
 
 // Gated RMS levels prevent quiet clips from disappearing without amplifying silence.
 function levelGain(buffer,target,max=4){
@@ -51,15 +55,17 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
  const ambient=createAmbience({getContext,getOutput,enabled,desired:getAmbience,isSpeaking:()=>!!active});
  function load(id){const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
  const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);}
- function preload(){for(const id of Object.keys(manifest))load(id)}
- function observe(speaker,line,priority=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!enabled()||spoken.has(id)||active?.id===id)return false;
+ function preload(){if(!voiceEnabled)return;for(const id of Object.keys(manifest))load(id)}
+ function observe(speaker,line,priority=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!voiceEnabled||!enabled()||spoken.has(id)||active?.id===id)return false;
  pending.set(id,{id,seen:performance.now(),priority});load(id);return true;}
- function tick(now=performance.now()){ambient.tick();for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(active||!ctx||!out||ctx.state!=='running'||now-lastEnd<250)return;
+ function tick(now=performance.now()){ambient.tick();for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(!voiceEnabled){stopVoice();return}if(active||!ctx||!out||ctx.state!=='running'||now-lastEnd<250)return;
  const p=[...pending.values()].filter(p=>buffers.has(p.id)&&!spoken.has(p.id)).sort((a,b)=>b.priority-a.priority)[0];if(!p)return;
  let source;try{source=ctx.createBufferSource();source.buffer=buffers.get(p.id);const gain=ctx.createGain();gain.gain.value=levelGain(source.buffer,.34,5)*1.35;if(!voiceBus||busContext!==ctx||busOutput!==out){voiceBus=compressor(ctx,out,-18,3);busContext=ctx;busOutput=out}source.connect(gain);gain.connect(voiceBus);const run=epoch;active={id:p.id,source};source.onended=()=>{source.disconnect();gain.disconnect();if(run!==epoch||active?.source!==source)return;active=null;lastEnd=performance.now();};source.start();spoken.add(p.id);pending.delete(p.id)}catch(e){active=null;console.warn('ExamTrap voice playback:',p.id,e.message)}}
- function stop(reset=false){ambient.stop(true);epoch++;if(active){const v=active;active=null;try{v.source.stop()}catch(_){}}pending.clear();lastEnd=-Infinity;if(reset)spoken.clear();}
+ function stopVoice(reset=false){epoch++;if(active){const v=active;active=null;try{v.source.stop()}catch(_){}}pending.clear();lastEnd=-Infinity;if(reset)spoken.clear();}
+ function stop(reset=false){ambient.stop(true);stopVoice(reset);}
+ global.addEventListener('examtrap-voices-change',()=>{if(voiceEnabled){preload()}else{stopVoice();ambient.tick()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});global.addEventListener('pagehide',()=>stop());
  return {preload,observe,tick,stop,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
 }
-global.ExamTrapVoice={create,manifests,key,levelGain,compressor};
+global.ExamTrapVoice={create,manifests,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);
