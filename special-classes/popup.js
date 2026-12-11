@@ -68,6 +68,41 @@
   body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup h2{font-size:21px;margin-bottom:5px}
   body.willena-admission-popup-open.willena-winter-popup-open #willena-winter-popup .winter-copy{margin-bottom:7px}
  }
+
+ /* Compact, readable announcement: dates side by side; no internal scroll at normal viewport sizes. */
+ body dialog#willena-winter-popup[open]{padding:16px 22px 16px;line-height:1.35}
+ body dialog#willena-winter-popup[open] .winter-logo{width:166px;height:54px;margin:0 auto 5px}
+ body dialog#willena-winter-popup[open] h2{font-size:clamp(25px,5.5vw,34px);line-height:1.16;margin:0 0 7px}
+ body dialog#willena-winter-popup[open] .winter-copy{font-size:16px;line-height:1.4;margin:0 0 10px}
+ body dialog#willena-winter-popup[open] .winter-copy span{line-height:1.4;white-space:normal}
+ body dialog#willena-winter-popup[open] .winter-list{padding:8px 0;gap:5px}
+ body dialog#willena-winter-popup[open] .winter-list li{line-height:1.35;align-items:center}
+ body dialog#willena-winter-popup[open] .winter-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:9px 0;line-height:1.35;text-align:center;font-size:14px}
+ body dialog#willena-winter-popup[open] .winter-dates div+div{border-left:1px solid #dcd3c5}
+ body dialog#willena-winter-popup[open] .winter-dates b,body dialog#willena-winter-popup[open] .winter-dates span{display:block}
+ body dialog#willena-winter-popup[open] .winter-apply{font-size:19px;line-height:1.3;padding:10px 12px}
+ @media(max-width:760px){
+  body dialog#willena-winter-popup[open],body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open]{padding:12px 12px 13px}
+  body dialog#willena-winter-popup[open] .winter-logo,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-logo{width:145px;height:46px;margin:0 auto 4px}
+  body dialog#willena-winter-popup[open] h2,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] h2{font-size:clamp(23px,6.5vw,29px);line-height:1.15;margin:0 0 6px}
+  body dialog#willena-winter-popup[open] .winter-copy,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-copy{font-size:clamp(12px,3.55vw,15px);margin:0 0 8px}
+  body dialog#willena-winter-popup[open] .winter-list{padding:7px 0;gap:4px}
+  body dialog#willena-winter-popup[open] .winter-list li{gap:6px;line-height:1.3}
+  body dialog#willena-winter-popup[open] .winter-list span{white-space:normal}
+  body dialog#willena-winter-popup[open] .winter-dates{font-size:clamp(11px,3.3vw,13px);gap:5px;margin:7px 0}
+  body dialog#willena-winter-popup[open] .winter-apply{font-size:17px;padding:9px 10px}
+ }
+ @media(max-height:540px){
+  body dialog#willena-winter-popup[open],body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open]{padding-top:9px;padding-bottom:9px}
+  body dialog#willena-winter-popup[open] .winter-logo,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-logo{height:36px;width:130px;margin-bottom:3px}
+  body dialog#willena-winter-popup[open] h2,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] h2{font-size:23px;line-height:1.12;margin-bottom:5px}
+  body dialog#willena-winter-popup[open] .winter-copy,body.willena-admission-popup-open.willena-winter-popup-open dialog#willena-winter-popup[open] .winter-copy{font-size:13px;margin-bottom:5px}
+  body dialog#willena-winter-popup[open] .winter-list{gap:3px;padding:5px 0}
+  body dialog#willena-winter-popup[open] .winter-list b{font-size:clamp(13px,3.7vw,16px)}
+  body dialog#willena-winter-popup[open] .winter-list span{font-size:12px}
+  body dialog#willena-winter-popup[open] .winter-dates{margin:5px 0}
+  body dialog#willena-winter-popup[open] .winter-apply{padding:8px 10px;font-size:17px}
+ }
  `;
  async function init(){
   let result;try{const r=await fetch(endpoint,{cache:'no-store',credentials:'omit'});result=await r.json();if(!r.ok||!result.success||!result.programs.some(x=>x.is_open))return;}catch{return;}
@@ -79,7 +114,7 @@
   const dialog=document.createElement('dialog');dialog.id='willena-winter-popup';dialog.setAttribute('aria-labelledby','winter-title');
   dialog.innerHTML=`<button type="button" class="winter-close" aria-label="팝업 닫기">×</button><img class="winter-logo" src="/Assets/Images/color-logo1.png" alt="Willena English"><h2 id="winter-title">2027 겨울방학 특강<br>추가 신청 안내</h2><p class="winter-copy"><span>겨울방학 특강 추가 신청을 안내드립니다.</span><span>많은 관심과 신청 부탁드립니다.</span><span><strong>추가 신청 기한: 12월 18일(금)까지</strong></span></p>
   <ul class="winter-list"><li><b>English Art Studio</b><span>영어 미술</span></li><li><b>Young Scientists</b><span>어린 과학자반</span></li><li><b>Cook &amp; Speak</b><span>요리하며 말해요</span></li><li><b>Grammar Boost</b><span>문법 부스터반</span></li><li><b>TOEFL Primary &amp; Junior</b><span>국제영어인증시험</span></li></ul>
-  <div class="winter-dates">주 2회 · 8차시 &nbsp; | &nbsp; 1월 12일(화) 개강<br>주 3회 · 17차시 &nbsp; | &nbsp; 1월 11일(월) 개강</div>
+  <div class="winter-dates"><div><b>주 2회 · 8차시</b><span>1월 12일(화) 개강</span></div><div><b>주 3회 · 17차시</b><span>1월 11일(월) 개강</span></div></div>
   <a class="winter-apply" href="/special-classes/">특강 추가 신청하기</a>`;
   document.body.append(dialog);
   dialog.querySelector('.winter-close').onclick=()=>dialog.close();
