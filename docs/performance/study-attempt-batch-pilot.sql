@@ -244,8 +244,7 @@ begin
 
   return jsonb_build_object('success',true,'duplicate',false,'attempt_id',v_attempt_id,'attempt_number',v_attempt_number,'study_context',case when v_assignment_id is null then v_study_context else 'independent' end,'assignment_id',v_assignment_id,'points_awarded',v_points,'mastery_target',jsonb_build_object('content_type',v_mastery_content_type,'content_id',v_mastery_content_id),'content_mastery',v_mastery,'review',jsonb_build_object('state',v_state,'interval_days',v_interval,'next_review_at',v_next_review,'successes',v_successes,'lapses',v_lapses),'unit_skill',jsonb_build_object('skill',v_skill,'attempts',v_unit_attempts,'correct_attempts',v_unit_correct,'accuracy',v_unit_accuracy,'mastery_score',v_unit_mastery,'attempted_content_count',coalesce(v_attempted_content,0),'mastered_content_count',coalesce(v_mastered_content,0)),'scoring_version',v_scoring_version,'progress_version',v_progress_version);
 end;
-$function$
-
+$function$;
 REVOKE ALL ON FUNCTION private.record_study_attempt_batch_item_pilot_v1(uuid,jsonb,timestamptz) FROM PUBLIC, anon, authenticated, service_role;
 CREATE OR REPLACE FUNCTION public.record_study_attempt_batch_pilot_v1(p_student_id uuid,p_payloads jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $batch$
