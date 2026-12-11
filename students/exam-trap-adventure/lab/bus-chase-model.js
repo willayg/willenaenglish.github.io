@@ -377,6 +377,14 @@ window.build_bus_chase=function(canvas){
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:checkpoints[n].depth==='car'?'carBrace':'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
   // Back-to-front compositing. Pavement and shop roofs, bus lane, near traffic, then foreground actor.
+  // Horizontal wind arcs communicate the vertical-axis spin in a side-on camera.
+  // They sit behind the sprite, fading before the extended foot hits the sign.
+  if(k==='savebaby'&&animate&&!wrong&&p.act==='tornadoKick'&&p.phase>.19&&p.phase<.70){
+   const v=p.phase,alpha=Math.min(1,(v-.19)*10,(.70-v)*12)*.6;
+   g.save();g.globalAlpha=alpha;g.lineCap='round';g.strokeStyle='#e9f5ed';g.lineWidth=2;
+   for(let j=0;j<3;j++){const a=-v*11+j*1.1;g.beginPath();g.ellipse(p.x,p.y-55+j*9,33+j*5,8+j*2,-.09,a,a+1.9);g.stroke()}
+   g.restore();
+  }
   if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
   // A brief hand-drawn impact burst, above the endangered stroller, not over it.
   if(k==='savebaby'&&animate&&!wrong&&t>=.57&&t<.67){const v=(t-.57)/.1;g.save();g.globalAlpha=(1-v)*.85;for(let j=0;j<7;j++){const a=j*Math.PI*2/7;L(g,3050+Math.cos(a)*(8+18*v),-105+Math.sin(a)*(8+18*v),3050+Math.cos(a)*(16+29*v),-105+Math.sin(a)*(16+29*v),'#ffedb1',3)}g.restore()}
@@ -394,5 +402,5 @@ window.build_bus_chase=function(canvas){
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-flying-tornado-v9',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-readable-tornado-v10',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
