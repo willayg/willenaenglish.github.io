@@ -56,7 +56,7 @@ async function busChaseAPI(){
   if(!window.EXAM_JIHOON_STUNTS)await subwayScript('../jihoon/stunts.js?v=12');
   if(!window.EXAM_DELIVERY_MOPED)await subwayScript('../jihoon/delivery-moped.js?v=1');
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
-  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=16');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=17');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
   const voiceFiles={'jimin-study':'./voices/jimin-study.mp3','jihoon-reply':'./voices/jihoon-reply.mp3'},clips={},played=new Set();let active=null;
   function prepareVoice(){for(const [id,url] of Object.entries(voiceFiles))if(!clips[id]){const a=new Audio(url);a.preload='auto';a.addEventListener('error',()=>console.warn('CBD voice file unavailable:',id));clips[id]=a}}
