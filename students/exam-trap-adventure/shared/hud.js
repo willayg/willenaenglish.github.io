@@ -19,6 +19,13 @@ function mount(config){
  map.style.cssText='display:inline-grid;place-items:center;flex-shrink:0;min-width:34px;padding:6px 10px;line-height:1';
  map.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>';
  byId('sound').before(map);
+ if(global.ExamTrapVoice){
+  const voice=document.createElement('button');voice.id='voice-toggle';voice.type='button';if(subway)voice.className='tiny';
+  voice.style.cssText='display:inline-grid;place-items:center;flex-shrink:0;min-width:34px;padding:6px 8px;line-height:1';
+  const renderVoice=()=>{const on=global.ExamTrapVoice.voicesEnabled();voice.setAttribute('aria-pressed',String(on));voice.setAttribute('aria-label',on?'Mute character voices':'Enable character voices');voice.title=on?'Voices on':'Voices off';voice.style.opacity=on?'1':'.55';voice.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H10l-5 4v-4H4Z"/><path d="M8 10h1m3 0h1m3 0h1"/>'+(on?'':'<path d="m3 3 18 18" stroke-width="2.3"/>')+'</svg>';};
+  voice.addEventListener('click',()=>{global.ExamTrapVoice.setVoicesEnabled(!global.ExamTrapVoice.voicesEnabled());renderVoice()});
+  byId('sound').before(voice);renderVoice();
+ }
  map.addEventListener('click',()=>{location.href='../map/'+(new URLSearchParams(location.search).get('story')==='1'?'?story=1':'');});
  if(!subway){
   const hud=byId('gameHud');
