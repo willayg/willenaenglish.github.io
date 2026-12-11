@@ -24,13 +24,17 @@ for(const item of manifest.clips){
   const row=await (await request(api+'/'+encodeURIComponent(id),'application/json')).json();
   if(row.voice_id!==item.voice_id||row.model_id!==item.model_id||row.text!==item.prompt)throw Error('History ID does not match approved prompt, model and voice for '+item.file);
  }else{
-  const params=new URLSearchParams({voice_id:item.voice_id,model_id:item.model_id,source:'Flows',date_after_unix:String(item.created_unix-120),date_before_unix:String(item.created_unix+121),page_size:'100'});
+  const params=new URLSearchParams({date_after_unix:String(item.created_unix-120),date_before_unix:String(item.created_unix+121),page_size:'100'});
   const rows=[];let cursor;const seen=new Set();
   do{
    if(cursor)params.set('start_after_history_item_id',cursor);
    const data=await (await request(api+'?'+params,'application/json')).json();
    if(!Array.isArray(data.history))throw Error('Unexpected history response');
-   rows.push(...data.history.filter(r=>r.voice_id===item.voice_id&&r.model_id===item.model_id&&r.text===item.prompt&&Math.abs(r.date_unix-item.created_unix)<=120));
+   const normalized=t=>String(t||'').normalize('NFC').trim();
+   const candidates=data.history.filter(r=>r.voice_id===item.voice_id&&Math.abs(r.date_unix-item.created_unix)<=120);
+   console.log(item.file+' history window: '+data.history.length+' records, '+candidates.length+' for approved voice, '+candidates.filter(r=>normalized(r.text)===normalized(item.prompt)).length+' exact prompt matches');
+   for(const r of candidates.filter(r=>normalized(r.text)===normalized(item.prompt)))console.log('Approved prompt candidate model='+r.model_id+' source='+r.source);
+   rows.push(...candidates.filter(r=>r.model_id===item.model_id&&normalized(r.text)===normalized(item.prompt)));
    cursor=data.has_more?data.last_history_item_id:null;
    if(data.has_more&&(!cursor||seen.has(cursor)||seen.size>=10))throw Error('Could not completely inspect history');
    if(cursor)seen.add(cursor);
