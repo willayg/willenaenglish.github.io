@@ -54,7 +54,7 @@ async function busChaseAPI(){
   // Reuse the layout already created in Studio, rather than maintaining a second renderer.
   if(!window.EXAM_JIHOON_REFRESH)await subwayScript('../jihoon/refresh.js?v=2');
   if(!window.EXAM_JIHOON_STUNTS)await subwayScript('../jihoon/stunts.js?v=6');
-  if(!window.build_bus_chase)await subwayScript('../studio/bus-chase-model.js?v=1');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=1');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
   return {ready:true,
    metadata(){return {width:model.width,height:model.rh+115,top:-model.rh,school:false,assets:[],checkpoints:model.checkpoints.map((p,i)=>({...model.loc(i),title:model.route[i]?.title||'FINISH'})),routes:model.route}},
