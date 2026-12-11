@@ -1,0 +1,50 @@
+name: Install Grandma voice lines
+on:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/install-examtrap-grandma-voice.yml'
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Install and validate audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd students/exam-trap-adventure
+          mkdir -p voices
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/0p2cdKpNnbMre5yZ3leD/es5jd8W2SicaL333l2bN/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Belderly%20Korean_2026-12-11T16%3A08%3A02.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Belderly%2520Korean_2026-12-11T16%253A08%253A02.mp3&Expires=1797015600&KeyName=assets-cdn-key-1&Signature=8rOTu0JOPgp8n5kOwP5BgL5PavA=' -o voices/grandma-01.mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/Conf80eVJdnciJERVjRI/AhXgbBABv1PpCYR8L1CI/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Bwarmly%2C%20elderl_2026-12-11T16%3A08%3A25.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Bwarmly%252C%2520elderl_2026-12-11T16%253A08%253A25.mp3&Expires=1797015600&KeyName=assets-cdn-key-1&Signature=VlOckov0RNPld3A9RVt9VFznVls=' -o voices/grandma-02.mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/MEqfzxNIenNizfCI3s3V/hASQM9yMvRetGnhfLi0r/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Belderly%2C%20delig_2026-12-11T16%3A08%3A27.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Belderly%252C%2520delig_2026-12-11T16%253A08%253A27.mp3&Expires=1797015600&KeyName=assets-cdn-key-1&Signature=RGwxCnHHpJ-K4hMs9EWtP8MQ04g=' -o voices/grandma-03.mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/eWDUgGuhBovj9MdJ5o3i/5UzdzsDvSsv5KCpOP4US/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-v4_%5Belderly%20Korean_2026-12-11T16%3A08%3A09.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-v4_%255Belderly%2520Korean_2026-12-11T16%253A08%253A09.mp3&Expires=1797015600&KeyName=assets-cdn-key-1&Signature=U4q4ueBDj4VD7Lu8aJzvb98d-4Q=' -o voices/grandma-04.mp3
+          python3 - <<'PY'
+          from pathlib import Path
+          for i in range(1,5):
+           p=Path(f'voices/grandma-{i:02}.mp3')
+           b=p.read_bytes()
+           assert len(b)>1024 and (b[:3]==b'ID3' or (b[0]==255 and b[1]&224==224)),str(p)
+          p=Path('shared/voice.js')
+          s=p.read_text()
+          assert s.count('villa:{}')==1
+          p.write_text(s.replace('villa:{}','villa:'+"{\"jihoon-grandma|아이고, 우리 강아지! 잘 잤어?\":\"voices/grandma-01.mp3\",\"jihoon-grandma|국 더 줄까? 많이 먹어야지!\":\"voices/grandma-02.mp3\",\"jihoon-grandma|아이고, 잘한다! 우리 지훈이 최고야!\":\"voices/grandma-03.mp3\",\"jihoon-grandma|시험은 그냥 보고 와. 우리 지훈이는 원래 최고야!\":\"voices/grandma-04.mp3\"}"))
+          p=Path('villa/index.html')
+          s=p.read_text()
+          assert s.count('shared/voice.js?v=4')==1
+          p.write_text(s.replace('shared/voice.js?v=4','shared/voice.js?v=7'))
+          
+          PY
+          node --check shared/voice.js
+          git diff --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add voices/grandma-*.mp3 shared/voice.js villa/index.html
+          git commit -m 'Install Grandma’s four prerecorded villa dialogue lines'
+          git pull --rebase origin students
+          git push origin HEAD:students
