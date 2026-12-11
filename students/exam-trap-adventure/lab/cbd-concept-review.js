@@ -14,6 +14,51 @@ window.EXAM_CBD_REVIEW={
  const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('CBD concept artwork failed to load'));a.src=new URL('cbd-concept-sheet.png?v=1',location.href).href});
  if(im.naturalWidth!==1774||im.naturalHeight!==887)throw Error('Unexpected CBD concept sheet dimensions');
  const art={},sequences={},animationFPS={};
+ // One fixed 64px pixel grid and one stable, character-specific 24-colour palette.
+ // The original full-resolution reference and the illustrated atlas remain unmodified.
+ const SIZE=64, PALETTE_SIZE=24, original={}, nativeArt={};
+ function canvas(size=SIZE){const c=document.createElement('canvas');c.width=c.height=size;return c}
+ function sample(im){const c=canvas(),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,SIZE,SIZE);return g.getImageData(0,0,SIZE,SIZE)}
+ function palette(images){
+  const counts=new Map();for(const d of images){const p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<144)continue;const k=((p[i]>>3)<<10)|((p[i+1]>>3)<<5)|(p[i+2]>>3);const v=counts.get(k)||[0,0,0,0];v[0]+=p[i];v[1]+=p[i+1];v[2]+=p[i+2];v[3]++;counts.set(k,v)}}
+  const entries=[...counts.values()].map(([r,g,b,n])=>({rgb:[r/n,g/n,b/n],n}));
+  if(!entries.length)return [[28,25,30]];
+  function info(a){const ranges=[0,1,2].map(i=>{let lo=255,hi=0;for(const v of a){lo=Math.min(lo,v.rgb[i]);hi=Math.max(hi,v.rgb[i])}return hi-lo});const axis=ranges.indexOf(Math.max(...ranges));return {a,axis,score:a.length>1?ranges[axis]*Math.sqrt(a.reduce((n,v)=>n+v.n,0)):0}}
+  const boxes=[info(entries)];while(boxes.length<PALETTE_SIZE){boxes.sort((a,b)=>b.score-a.score);const box=boxes.shift();if(!box.score){boxes.unshift(box);break}const a=box.a.sort((u,v)=>u.rgb[box.axis]-v.rgb[box.axis]);let cut=1,sum=0,total=a.reduce((n,v)=>n+v.n,0);while(cut<a.length-1&&sum+a[cut-1].n<total/2){sum+=a[cut-1].n;cut++}boxes.push(info(a.slice(0,cut)),info(a.slice(cut)))}
+  return boxes.map(({a})=>{let n=0,r=[0,0,0];for(const v of a){n+=v.n;for(let i=0;i<3;i++)r[i]+=v.rgb[i]*v.n}return r.map(x=>Math.round(x/n))})
+ }
+ function pixelize(d,colors){const c=canvas(),g=c.getContext('2d'),out=g.createImageData(SIZE,SIZE),p=d.data,q=out.data,cache=new Map();
+  for(let i=0;i<p.length;i+=4){if(p[i+3]<144)continue;const k=(p[i]<<16)|(p[i+1]<<8)|p[i+2];let rgb=cache.get(k);if(!rgb){let best=Infinity;for(const col of colors){const dr=p[i]-col[0],dg=p[i+1]-col[1],db=p[i+2]-col[2],dist=2*dr*dr+4*dg*dg+db*db;if(dist<best){best=dist;rgb=col}}cache.set(k,rgb)}q[i]=rgb[0];q[i+1]=rgb[1];q[i+2]=rgb[2];q[i+3]=255}
+  g.putImageData(out,0,0);return c
+ }
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ // The six concept-only actors get deliberately conservative, generated pixel-frame
+ // motion studies. No AI re-draw or invented facial/wardrobe details.
+ function motion(base,id,kind,i,n){
+  const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,SIZE,SIZE).data,d=g.createImageData(SIZE,SIZE),out=d.data;
+  const phase=i/n*Math.PI*2,beat=Math.sin(phase),bounce=Math.cos(phase*2),pulse=Math.sin(Math.PI*i/(n-1)),mother=id==='cbdReviewMother',driver=id==='cbdReviewDriver',skirt=id==='cbdReviewOfficeWoman';
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+   // Keep the ground anchor and props fixed; upper body movement fades at the hips.
+   const upper=clamp((43-y)/25,0,1),lower=clamp((y-39)/19,0,1);
+   const human=mother?clamp((38-x)/7,0,1):1;
+   let dx=0,dy=0;
+   if(kind==='idle'){dy=-Math.round((1+beat)*.5*upper*human);dx=Math.round(beat*.6*upper*human)}
+   else if(kind==='walk'||kind==='push'){const split=mother?20:32,side=x<split?-1:1;dx=Math.round(human*(beat*upper+(skirt?1.6:3)*beat*lower*side));dy=Math.round(human*(-(1+bounce)*.8*upper-Math.max(0,side*beat)*2*lower))}
+   else if(kind==='nod'||kind==='phoneCheck'){dx=Math.round(pulse*upper*human);dy=Math.round(pulse*(kind==='phoneCheck'?2:3)*upper*human)}
+   else if(kind==='startled'){dx=Math.round(-2*pulse*upper*human);dy=Math.round(-3*pulse*upper*human)}
+   const sx=x-dx,sy=y-dy;if(sx<0||sx>=SIZE||sy<0||sy>=SIZE)continue;const j=(sy*SIZE+sx)*4,k=(y*SIZE+x)*4;out[k]=src[j];out[k+1]=src[j+1];out[k+2]=src[j+2];out[k+3]=src[j+3];
+  }g.putImageData(d,0,0);return c
+ }
+ const studies={
+  cbdReviewMother:[['idle',4],['push',8],['startled',8]],
+  cbdReviewDriver:[['idle',4],['nod',6],['startled',8]],
+  cbdReviewJimin:[['idle',4],['walk',9],['startled',8]],
+  cbdReviewOfficeMan:[['idle',4],['walk',8],['startled',8]],
+  cbdReviewOfficeWoman:[['idle',4],['walk',8],['startled',8]],
+  cbdReviewCommuter:[['idle',4],['walk',8],['phoneCheck',6]]
+ };
+ function createStudies(id,base){const frames=[base],map={concept:[0]},fps={concept:1};for(const [kind,speed] of studies[id]||[['idle',4]]){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);frames.push(motion(base,id,kind,i,8))}map[kind]=seq;fps[kind]=speed}art[id]=frames;sequences[id]={...Object.fromEntries(Object.entries(map).filter(([k])=>k!=='concept')),concept:[0]};animationFPS[id]=fps}
+
  for(const [id,label,[x0,y0,x1,y1]] of this.specs){
   const w=x1-x0,h=y1-y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,w,h);
   // Remove only edge-connected charcoal backdrop; preserve dark outline and internal shading.
@@ -25,7 +70,7 @@ window.EXAM_CBD_REVIEW={
   if(r<l||b<t)throw Error('Empty CBD concept crop '+id);g.putImageData(d,0,0);
   const bw=r-l+1,bh=b-t+1,size=160,k=Math.min((size-8)/bw,(size-8)/bh),dw=Math.round(bw*k),dh=Math.round(bh*k);
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
-  art[id]=[out];sequences[id]={concept:[0]};animationFPS[id]={concept:1};
+  original[id]=out;const d0=sample(out),base=pixelize(d0,palette([d0]));nativeArt[id]=base;createStudies(id,base);
  }
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
  const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];
@@ -35,8 +80,9 @@ window.EXAM_CBD_REVIEW={
  function install(a,kind){
   if(a.naturalWidth!==960||a.naturalHeight!==1280)throw Error('Expected the 960 × 1280 CBD NPC animation atlas.');
   for(let n=0;n<defs.length;n++){
-   const [id,names,fps]=defs[n],frames=[art[id][0]],map={},speeds={};
-   for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=document.createElement('canvas');cv.width=cv.height=160;const ctx=cv.getContext('2d');ctx.drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(frames.length);frames.push(cv)}map[names[row]]=indices;speeds[names[row]]=fps[row]}
+   const [id,names,fps]=defs[n],raw=[sample(original[id])],map={},speeds={};
+   for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=canvas(160);cv.getContext('2d').drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(raw.length);raw.push(sample(cv))}map[names[row]]=indices;speeds[names[row]]=fps[row]}
+   const colors=palette(raw),frames=raw.map(d=>pixelize(d,colors));
    art[id]=frames;sequences[id]={...map,concept:[0]};animationFPS[id]={...speeds,concept:1};
   }
   loaded=true;source=kind;
@@ -48,6 +94,6 @@ window.EXAM_CBD_REVIEW={
  })}
  async function loadBlob(blob,kind){const url=URL.createObjectURL(blob);try{install(await openAtlas(url),kind)}finally{URL.revokeObjectURL(url)}}
  try{install(await openAtlas(atlasURL),'published')}catch(e){try{const saved=await stored('readonly');if(saved)await loadBlob(saved,'local')}catch(err){console.warn('CBD saved atlas unavailable',err)}}
- return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:160,height:160,top:-160,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]}}
+ return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]}}
  }
 };
