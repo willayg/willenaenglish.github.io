@@ -24,6 +24,10 @@ window.build_bus_chase=function(canvas){
   const x=wrap(v.x-displacement+drift);
   return {...v,x,roofX:x+leftRoofOffset(v),roofY:v.kind==='van'?VAN_ROOF:CAR_ROOF,depth:'car'};
  }
+ // The run atlas represents a complete left/right stride cycle, not four
+ // cycles per checkpoint. Drive its phase by travelled surface distance.
+ const RUN_CYCLE_PX=112;
+ const runPhase=(distance,scale=1)=>{const q=distance/(RUN_CYCLE_PX*scale);return ((q%1)+1)%1};
  const roofContact=(x)=>x>=132&&x<=231?BUS_GROUND-148:BUS_ROOF;
  const route=[
  {
@@ -374,11 +378,18 @@ window.build_bus_chase=function(canvas){
   }
   if(k==='swingin'){
    const bp=busPosition(n,t);
-   if(t<.60){const v=sm(u(0,.43));p.x=mix(a.x,bp.x+286,v);p.y=mix(a.y,BUS_GROUND-4,v);p.act=t<.20?'grab':'run';p.phase=u(0,.43);p.depth='bus';p.hidden=t>=.57}
-   else{const v=sm(u(.70,1));p.x=mix(4135,b.x,v);p.y=0;p.act='run';p.phase=u(.70,1);p.depth='interior';p.hidden=t<.70}
+   if(t<.60){const v=sm(u(0,.43));p.x=mix(a.x,bp.x+286,v);p.y=mix(a.y,BUS_GROUND-4,v);p.act='grab';p.phase=u(0,.43);p.depth='bus';p.hidden=t>=.57}
+   else{const v=sm(u(.70,1));p.x=mix(4135,b.x,v);p.y=0;p.act=t<.70?'idle':'run';p.phase=u(.70,1);p.depth='interior';p.hidden=t<.70}
   }
   if(k==='scan'){p.x=mix(a.x,b.x,sm(t));p.act=t>.48&&t<.76?'grab':'run'}
   if(k==='jimin'){p.x=mix(a.x,b.x-44,sm(u(0,.55)));p.act=t>.55?'idle':'run'}
+  // Distance is measured relative to the support. Running on a moving
+  // bus must not cycle faster merely because the bus itself is travelling.
+  if(p.act==='run'){
+   const relativeX=p.depth==='bus'?p.x-busPosition(n,t).x:p.x;
+   p.runDistance=relativeX;
+   p.phase=runPhase(relativeX,p.scale||1);
+  }
   return p
  }
  function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.24)/.76)):sm(actionClock(n,t));return {x:mix(a,b,v),doors:n===0?t<.24:n===11?t>.54:n===12?t<.60:false}}
@@ -396,7 +407,7 @@ window.build_bus_chase=function(canvas){
  function drawTrafficCar(c,v,y,scale,direction,seconds){
   c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,direction*v.x/(12*scale));c.restore();
  }
- function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=p.act==='tornadoKick'?Math.round(clamp(p.phase)*(ids.length-1)):Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);if(p.rot)g.rotate(p.rot);g.imageSmoothingEnabled=false;if(p.act==='busSwing'&&p.grip){const A=window.EXAM_JIHOON_STUNTS.busSwing.anchors[p.frameIndex];g.restore();g.save();g.translate(p.grip.x,p.grip.y);g.imageSmoothingEnabled=false;const frame=stunts[stuntSeq.busSwing[p.frameIndex]];g.drawImage(frame,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-112*(p.act==='tornadoKick'||p.act==='roundhouse'?45/48:foot),112,112);g.restore()}
+ function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=p.act==='tornadoKick'?Math.round(clamp(p.phase)*(ids.length-1)):Math.floor(clamp(p.phase,0,.999)*ids.length)%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);if(p.rot)g.rotate(p.rot);g.imageSmoothingEnabled=false;if(p.act==='busSwing'&&p.grip){const A=window.EXAM_JIHOON_STUNTS.busSwing.anchors[p.frameIndex];g.restore();g.save();g.translate(p.grip.x,p.grip.y);g.imageSmoothingEnabled=false;const frame=stunts[stuntSeq.busSwing[p.frameIndex]];g.drawImage(frame,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-112*(p.act==='tornadoKick'||p.act==='roundhouse'?45/48:foot),112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));const t=animate?clamp(Number.isFinite(phase)?phase:0):0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t),seconds=sceneTime(n,wrong?0:t),inside=n>=13||(n===12&&animate&&t>=.60&&!wrong);if(inside){const vw=canvas.width/zoom;x=vw>1020?4590-vw/2:clamp(x,4080,5100-vw)}g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;if(!inside)for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
@@ -437,5 +448,5 @@ window.build_bus_chase=function(canvas){
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-anchored-swing-v12',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-distance-gait-v13',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
