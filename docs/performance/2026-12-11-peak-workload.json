@@ -1,0 +1,6299 @@
+{
+  "schema_version": 1,
+  "source": "Supabase production edge logs, aggregated and anonymized",
+  "window_start": "2026-12-11T06:45:00Z",
+  "window_end_exclusive": "2026-12-11T07:05:00Z",
+  "bucket_seconds": 60,
+  "notes": [
+    "Historical request counts by minute, method and allowed endpoint. OTHER represents unmapped paths. No raw request bodies, credentials, personal IDs, query strings or exact event timings.",
+    "This is a workload target, not an executable request replay. Do not blindly replay POSTs or unknown paths. Ghost-owned fixtures and validated authorization required."
+  ],
+  "rows": [
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 162,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 9,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 8,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 113,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 13,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 27,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 12,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 6,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 22,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:45:00",
+      "n": 13,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 8,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 6,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 23,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 10,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 5,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:45:00",
+      "n": 17,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 15,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 15,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 22,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 11,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:45:00",
+      "n": 38,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 181,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 27,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 14,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 85,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 11,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 57,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 10,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 5,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 55,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:46:00",
+      "n": 12,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 17,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 5,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 37,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 4,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:46:00",
+      "n": 15,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 20,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 47,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 27,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 3,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:46:00",
+      "n": 27,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 141,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 19,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 136,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 7,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 11,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 7,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 6,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:47:00",
+      "n": 30,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 5,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 8,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 1,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 6,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:47:00",
+      "n": 44,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 16,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 9,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:47:00",
+      "n": 82,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 102,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 12,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 4,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 62,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 10,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 20,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 4,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 18,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:48:00",
+      "n": 10,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 10,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 6,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 14,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 1,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:48:00",
+      "n": 15,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 13,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 18,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 9,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:48:00",
+      "n": 22,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 107,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 10,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 9,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 74,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 10,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 22,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 1,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 20,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:49:00",
+      "n": 15,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 9,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 7,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 1,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 1,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:49:00",
+      "n": 14,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 11,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:49:00",
+      "n": 31,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 500,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 13,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 22,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 170,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 416,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 19,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 35,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 12,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 4,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 33,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 44,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 10,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:50:00",
+      "n": 42,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 9,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 7,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 6,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 1,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 23,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 10,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 3,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 44,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 9,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:50:00",
+      "n": 72,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 22,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 33,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 48,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 123,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 22,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 13,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 14,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:50:00",
+      "n": 75,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 908,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 19,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 42,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 294,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 736,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 27,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 60,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 18,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 8,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 53,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 84,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 20,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:51:00",
+      "n": 73,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 4,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 16,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 22,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 25,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 2,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 24,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 49,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 16,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 14,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 6,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 84,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 21,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:51:00",
+      "n": 157,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 55,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 53,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 54,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 222,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 28,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 23,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 49,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 24,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 15,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:51:00",
+      "n": 192,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 1112,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 37,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 30,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 356,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 889,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 17,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 80,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 47,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 22,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 80,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 53,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 16,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:52:00",
+      "n": 57,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 3,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 30,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 10,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 23,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 18,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 62,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 31,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 44,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 19,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 49,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 13,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:52:00",
+      "n": 101,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 68,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 50,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 83,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 280,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 49,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 79,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 37,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 16,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:52:00",
+      "n": 144,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 814,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 42,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 6,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 262,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 623,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 14,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 62,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 34,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 15,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 61,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 31,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 6,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:53:00",
+      "n": 23,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 36,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 7,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 9,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 65,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 37,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 30,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 12,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 32,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 6,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:53:00",
+      "n": 63,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 31,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 44,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 200,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 51,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 31,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 33,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 70,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 43,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 10,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:53:00",
+      "n": 88,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 562,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 27,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 29,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 110,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 401,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 11,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 44,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 22,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 9,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 39,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 24,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 7,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:54:00",
+      "n": 24,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 22,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 6,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 12,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 45,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 23,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 20,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 9,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 25,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 6,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:54:00",
+      "n": 61,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 54,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 38,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 25,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 6,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 79,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 37,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 36,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 39,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 59,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 28,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 5,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 36,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 4,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:54:00",
+      "n": 73,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 537,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 35,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 9,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 117,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 400,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 10,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 52,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 13,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 6,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 50,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 14,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 6,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:55:00",
+      "n": 30,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 34,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 5,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 10,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 2,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 72,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 34,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 13,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 6,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 15,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 5,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:55:00",
+      "n": 48,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 29,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 20,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 29,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 7,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 76,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 37,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 41,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 76,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 35,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 5,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 26,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:55:00",
+      "n": 53,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 869,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 29,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 11,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 208,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 736,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 14,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 42,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 28,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 15,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 41,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 21,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 5,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:56:00",
+      "n": 31,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 21,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 2,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 10,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 40,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 20,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 16,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 9,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 18,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:56:00",
+      "n": 41,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 63,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 184,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 33,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 22,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 23,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 49,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 28,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 26,
+      "path": "/rest/v1/rpc/teacher_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 7,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 7,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 9,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:56:00",
+      "n": 58,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 371,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 10,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 70,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 280,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 10,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 17,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 16,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 6,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 17,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 15,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:57:00",
+      "n": 27,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 10,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 10,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 9,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 1,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 41,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 16,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 5,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 15,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:57:00",
+      "n": 56,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 18,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 14,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 38,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 19,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 20,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 21,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 39,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 11,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 10,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 9,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 7,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T06:57:00",
+      "n": 56,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 551,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 30,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 17,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 123,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 375,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 12,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 34,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 36,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 19,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 35,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 10,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:58:00",
+      "n": 20,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 27,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 12,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 50,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 27,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 28,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 14,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 12,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 6,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:58:00",
+      "n": 28,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 42,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 24,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 22,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 15,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 92,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 62,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 39,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 40,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 54,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 30,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 6,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:58:00",
+      "n": 47,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 480,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 28,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 8,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 101,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 360,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 8,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 41,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 12,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 7,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 41,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 18,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 5,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T06:59:00",
+      "n": 22,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 1,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 25,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 5,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 9,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 44,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 25,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 11,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 7,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 15,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T06:59:00",
+      "n": 34,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 37,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 32,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 9,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 71,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 13,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 45,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 45,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 49,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 28,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 6,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 3,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T06:59:00",
+      "n": 50,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 439,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 33,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 5,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 2,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 78,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 280,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 16,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 43,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 24,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 12,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 42,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 3,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:00:00",
+      "n": 11,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 31,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 9,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 74,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 31,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 20,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 10,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:00:00",
+      "n": 10,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 42,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 8,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 63,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 35,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 61,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 64,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 77,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 33,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 9,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:00:00",
+      "n": 27,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 434,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 53,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 45,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 277,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 28,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 89,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 22,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 12,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 90,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 16,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 4,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:01:00",
+      "n": 15,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 50,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 3,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 9,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 91,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 50,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 22,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 12,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 16,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 3,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:01:00",
+      "n": 26,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 12,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 31,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 24,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 67,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 77,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 95,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 53,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 4,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 25,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:01:00",
+      "n": 34,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 555,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 44,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 3,
+      "path": "/rest/v1/free_talking_conversation_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 76,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 293,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 11,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 56,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 12,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 5,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 54,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 12,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:02:00",
+      "n": 10,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 40,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 1,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 5,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 86,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 40,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 10,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 4,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 12,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:02:00",
+      "n": 20,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 62,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 15,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 13,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 41,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 25,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 109,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 92,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 44,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 16,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:02:00",
+      "n": 38,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 488,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 47,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 52,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 258,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 21,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 74,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 32,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 17,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 75,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:03:00",
+      "n": 8,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 47,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 7,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 82,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 48,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 28,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 15,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 1,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:03:00",
+      "n": 15,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 66,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 17,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 6,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 50,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 35,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 6,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 74,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 82,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 48,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 17,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:03:00",
+      "n": 33,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 381,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 44,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 1,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 12,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 199,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 12,
+      "path": "/rest/v1/progress_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 65,
+      "path": "/rest/v1/progress_sessions"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 20,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 10,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 66,
+      "path": "/rest/v1/student_points_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 4,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "GET",
+      "minute": "2026-12-11T07:04:00",
+      "n": 10,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 3,
+      "path": "/auth/v1/user"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 43,
+      "path": "/rest/v1/free_talking_character_unlocks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/homework_assignments"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 6,
+      "path": "/rest/v1/profiles"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 76,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 41,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 17,
+      "path": "/rest/v1/student_achievement_snapshots"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 9,
+      "path": "/rest/v1/student_grammar_book_chapter_progress"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 4,
+      "path": "/rest/v1/study_attempts"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/test_prep_tasks"
+    },
+    {
+      "errors": 0,
+      "method": "OPTIONS",
+      "minute": "2026-12-11T07:04:00",
+      "n": 26,
+      "path": "OTHER"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 58,
+      "path": "/rest/v1/rpc/get_student_vocab_unit_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/get_study_assignment_for_class"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 22,
+      "path": "/rest/v1/rpc/get_study_content_mastery_v1"
+    },
+    {
+      "errors": 5,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 8,
+      "path": "/rest/v1/rpc/get_vocab_assignment_progress_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 20,
+      "path": "/rest/v1/rpc/get_vocab_motivation_snapshot_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/jelly_energy_summary_v3"
+    },
+    {
+      "errors": 3,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 47,
+      "path": "/rest/v1/rpc/record_study_attempt_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/sg_homework_student_v3"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 79,
+      "path": "/rest/v1/rpc/student_inbox_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 41,
+      "path": "/rest/v1/rpc/student_own_total_points"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/teacher_free_talking_mission_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_sentence_genius_homework_progress_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/teacher_word_homework_class_progress_v1"
+    },
+    {
+      "errors": 2,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 3,
+      "path": "/rest/v1/rpc/test_prep_assignment_results_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 1,
+      "path": "/rest/v1/rpc/test_prep_student_me_fast_payload_v1"
+    },
+    {
+      "errors": 1,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 2,
+      "path": "/rest/v1/rpc/writing_genius_teacher_submissions_v1"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 40,
+      "path": "/rest/v1/word_genius_speech_diagnostics"
+    },
+    {
+      "errors": 0,
+      "method": "POST",
+      "minute": "2026-12-11T07:04:00",
+      "n": 32,
+      "path": "OTHER"
+    }
+  ]
+}
