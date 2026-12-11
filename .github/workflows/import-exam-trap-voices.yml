@@ -1,0 +1,39 @@
+name: Import approved Exam Trap recordings
+on:
+  push:
+    branches: [students]
+    paths:
+      - scripts/exam-trap-approved-voices.json
+      - scripts/import-exam-trap-voices.mjs
+      - .github/workflows/import-exam-trap-voices.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exam-trap-voice-import-students
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/students'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Retrieve exact approved takes
+        env:
+          ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABS_HISTORY_KEY }}
+        run: node scripts/import-exam-trap-voices.mjs
+      - name: Commit permanent game audio
+        run: |
+          set -eu
+          git add -- students/exam-trap-adventure/lab/voices/*.mp3
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Install approved ElevenLabs recordings"
+          git push origin HEAD:students
