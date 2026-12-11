@@ -342,6 +342,10 @@ export function createSession({onFinish,onProgress,onHome,onBack,onMessage}){
     // Assignment progress uses the server's recorded attempts. Always wait
     // for this session's writes before refreshing homework completion, even
     // when the student is reviewing an already-golden unit (no reward write).
+    if(window.WillenaStudyProgress?.batchPilotActive?.()&&!(await window.WillenaStudyProgress.flush())){
+      onMessage('Answers queued. Progress will sync when the connection recovers.');
+      return;
+    }
     await Promise.allSettled([...saving]);
     const endedReward=reward;
     if(endedReward){
