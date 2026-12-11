@@ -12,21 +12,54 @@ const danji={
 'kid1|언니! 같이 놀아요!':'kid1-expressive',
 'cyclist|지나갈게요!':'cyclist-urgent'};
 const subway=['attendant','businessman','grandma','cleaner','clerk','commuter','cleaner_warning'];
-const manifests={sunrise:{},villa:{},'market-arcade':{},danji:Object.fromEntries(Object.entries(danji).map(([k,v])=>[k,'danji/voices/'+v+'.mp3'])),subway:Object.fromEntries(subway.map(k=>[k,'subway/voices/'+(k==='cleaner_warning'?'cleaner_warning_panicked':k+'_v4')+'.mp3']))};
-function create({level,getContext,getOutput,enabled=()=>true,manifest=manifests[level]||{}}){
+const manifests={sunrise:{'mom|아휴, 벌써 이 시간이네. 늦지 않게 뛰어!':'voices/mom-late.mp3','maintenance|왕이 넘어지면? 킹콩!':'voices/maintenance-kingkong.mp3'},villa:{},'market-arcade':{'fruit-seller|귤 한 봉지에 오천 원!':'voices/fruit-bag.mp3','side-dish-seller|학생, 반찬 좀 먹어 봐!':'voices/side-dish.mp3'},danji:Object.fromEntries(Object.entries(danji).map(([k,v])=>[k,'danji/voices/'+v+'.mp3'])),subway:Object.fromEntries(subway.map(k=>[k,'subway/voices/'+(k==='cleaner_warning'?'cleaner_warning_panicked':k+'_v4')+'.mp3']))};
+
+// Gated RMS levels prevent quiet clips from disappearing without amplifying silence.
+function levelGain(buffer,target,max=4){
+ let sum=0,count=0,peak=0;
+ for(let c=0;c<buffer.numberOfChannels;c++){
+  const data=buffer.getChannelData(c),block=Math.max(1,Math.round(buffer.sampleRate*.05));
+  for(let start=0;start<data.length;start+=block){
+   let energy=0,n=0;for(let i=start;i<Math.min(start+block,data.length);i+=4){const v=data[i];energy+=v*v;n++;peak=Math.max(peak,Math.abs(v))}
+   if(n&&energy/n>0.0001){sum+=energy;count+=n}
+  }
+ }
+ return Math.min(max,target/Math.max(.015,Math.sqrt(sum/Math.max(1,count))),.95/Math.max(.001,peak));
+}
+function compressor(ctx,out,threshold=-18,ratio=3){
+ const node=ctx.createDynamicsCompressor();node.threshold.value=threshold;node.knee.value=15;node.ratio.value=ratio;node.attack.value=.012;node.release.value=.18;node.connect(out);return node;
+}
+function createAmbience({getContext,getOutput,enabled,desired,isSpeaking}){
+ const cache=new Map(),loading=new Map(),retry=new Map();let current=null,context=null;
+ function load(name){const ctx=getContext();if(!ctx||!name||cache.has(name)||loading.has(name)||Date.now()<(retry.get(name)||0))return;
+ const p=fetch(new URL('ambience/'+name+'.mp3',root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{cache.set(name,{buffer,gain:levelGain(buffer,.17)});retry.delete(name)}).catch(e=>{retry.set(name,Date.now()+15000);console.warn('ExamTrap ambience:',name,e.message)}).finally(()=>loading.delete(name));loading.set(name,p);
+ }
+ function stop(immediate=false){if(!current)return;const old=current;current=null;try{const t=old.ctx.currentTime;old.gain.gain.cancelScheduledValues(t);if(immediate)old.gain.gain.setValueAtTime(0,t);else old.gain.gain.setTargetAtTime(.0001,t,.14);old.source.stop(t+(immediate?.01:.7))}catch(_){}}
+ function tick(){const ctx=getContext(),out=getOutput(),name=enabled()&&!document.hidden?desired():null;
+ if(!name||!ctx||!out||ctx.state!=='running'){stop(true);return}
+ if(context!==ctx){stop(true);context=ctx;}
+ load(name);const item=cache.get(name);if(!item)return;
+ const target=item.gain*(isSpeaking()?.24:.65);
+ if(current?.name!==name){try{const source=ctx.createBufferSource(),gain=ctx.createGain(),comp=compressor(ctx,out,-24,2.5);source.buffer=item.buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(comp);source.onended=()=>{source.disconnect();gain.disconnect();comp.disconnect()};stop();current={name,source,gain,ctx,target};gain.gain.setTargetAtTime(target,ctx.currentTime,.16);source.start()}catch(e){console.warn('ExamTrap ambience playback',e.message)}}
+ else if(Math.abs(current.target-target)>.001){current.target=target;current.gain.gain.setTargetAtTime(target,ctx.currentTime,isSpeaking()?.07:.25)}
+ }
+ return {tick,stop,preload:names=>names.forEach(load)};
+}
+function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>null,manifest=manifests[level]||{}}){
  const buffers=new Map(),loads=new Map(),retry=new Map(),spoken=new Set(),pending=new Map(),missing=new Map();
- let active=null,epoch=0,lastEnd=-Infinity;
+ let active=null,epoch=0,lastEnd=-Infinity,voiceBus=null,busContext=null,busOutput=null;
+ const ambient=createAmbience({getContext,getOutput,enabled,desired:getAmbience,isSpeaking:()=>!!active});
  function load(id){const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
  const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);}
  function preload(){for(const id of Object.keys(manifest))load(id)}
  function observe(speaker,line,priority=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!enabled()||spoken.has(id)||active?.id===id)return false;
  pending.set(id,{id,seen:performance.now(),priority});load(id);return true;}
- function tick(now=performance.now()){for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(active||!ctx||!out||ctx.state!=='running'||now-lastEnd<250)return;
+ function tick(now=performance.now()){ambient.tick();for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(active||!ctx||!out||ctx.state!=='running'||now-lastEnd<250)return;
  const p=[...pending.values()].filter(p=>buffers.has(p.id)&&!spoken.has(p.id)).sort((a,b)=>b.priority-a.priority)[0];if(!p)return;
- let source;try{source=ctx.createBufferSource();source.buffer=buffers.get(p.id);const gain=ctx.createGain();gain.gain.value=1.9;source.connect(gain);gain.connect(out);const run=epoch;active={id:p.id,source};source.onended=()=>{if(run!==epoch||active?.source!==source)return;active=null;lastEnd=performance.now();};source.start();spoken.add(p.id);pending.delete(p.id)}catch(e){active=null;console.warn('ExamTrap voice playback:',p.id,e.message)}}
- function stop(reset=false){epoch++;if(active){const v=active;active=null;try{v.source.stop()}catch(_){}}pending.clear();lastEnd=-Infinity;if(reset)spoken.clear();}
+ let source;try{source=ctx.createBufferSource();source.buffer=buffers.get(p.id);const gain=ctx.createGain();gain.gain.value=levelGain(source.buffer,.27,5);if(!voiceBus||busContext!==ctx||busOutput!==out){voiceBus=compressor(ctx,out,-18,3);busContext=ctx;busOutput=out}source.connect(gain);gain.connect(voiceBus);const run=epoch;active={id:p.id,source};source.onended=()=>{source.disconnect();gain.disconnect();if(run!==epoch||active?.source!==source)return;active=null;lastEnd=performance.now();};source.start();spoken.add(p.id);pending.delete(p.id)}catch(e){active=null;console.warn('ExamTrap voice playback:',p.id,e.message)}}
+ function stop(reset=false){ambient.stop(true);epoch++;if(active){const v=active;active=null;try{v.source.stop()}catch(_){}}pending.clear();lastEnd=-Infinity;if(reset)spoken.clear();}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});global.addEventListener('pagehide',()=>stop());
- return {preload,observe,tick,stop,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
+ return {preload,observe,tick,stop,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
 }
-global.ExamTrapVoice={create,manifests,key};
+global.ExamTrapVoice={create,manifests,key,levelGain,compressor};
 })(window);
