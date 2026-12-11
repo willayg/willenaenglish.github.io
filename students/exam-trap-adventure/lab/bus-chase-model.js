@@ -27,15 +27,15 @@ window.build_bus_chase=function(canvas){
  const roofContact=(x)=>x>=132&&x<=231?BUS_GROUND-148:BUS_ROOF;
  const route=[
  {
-  "kind": "rescue",
-  "title": "PULL THE OLD MAN AWAY FROM THE MOPED",
+  "kind": "dodge",
+  "title": "DODGE THE MOPED · LEAP ONTO THE OPPOSING CAR",
   "x": 520,
   "y": 0,
   "ms": 3200
  },
  {
   "kind": "shortcut",
-  "title": "MISS THE BUS · LEAP INTO THE FOREGROUND LANE",
+  "title": "MISS THE BUS · JUMP TO THE NEXT MOVING CAR",
   "x": 777.28,
   "y": 26.16,
   "ms": 2200
@@ -136,8 +136,9 @@ window.build_bus_chase=function(canvas){
  function sceneTime(n,t){const i=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));return stageTimes[i]+(route[i]?.ms||0)/1000*Math.max(0,Math.min(1,Number.isFinite(t)?t:0))}
  function roofNode(v,n,t){const c=carAt(v,sceneTime(n,t));return {x:c.roofX,y:c.roofY,depth:'car',carId:c.id}}
  // Checkpoint locations are the actual moving vehicle contacts at their stage boundaries.
- for(const [i,v] of [[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
- const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i===1||i===2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
+ const firstDodgeCar=traffic.find(v=>v.id===-1);
+ for(const [i,v] of [[0,firstDodgeCar],[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
+ const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i<=2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
  const stops=[{x:650,num:1}];
  let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),rnd=n=>{let v=Math.sin(n*127.1+71.3)*43758.5453;return v-Math.floor(v)};
@@ -259,7 +260,6 @@ window.build_bus_chase=function(canvas){
  }
  function drawAtlas(c,im,x,y,size=96,mirror=false){if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}c.save();c.translate(x,y);if(mirror)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot,size,size);c.restore()}
  function person(c,id,x,y,frame=0,mirror=false){const im=npcArt[id]?.[frame]||npcArt[id]?.[0];if(im)drawAtlas(c,im,x,y,104,mirror);else npc(c,x,y,3)}
- function oldMan(c,x,y,t){person(c,'cleaner',x,y,t>.42&&t<.7?2:0);if(!npcArt.cleaner?.length){E(c,x,y-66,10,8,'#d5d1c4')}}
  function scooter(c,x,y,t){if(mopedFrames.length){const im=mopedFrames[Math.floor(t*16)%8];c.save();c.translate(x,y);c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-67,-114,134,134);c.restore()}else cyclist(c,x,y,1)}
  function baby(c,x,y){R(c,x-22,y-24,44,19,'#596d81');P(c,[[x-25,y-26],[x-20,y-44],[x+5,y-47],[x+17,y-26]],'#d7a1a6');R(c,x+15,y-31,5,21,'#6a7d8a');L(c,x+15,y-29,x+29,y-43,'#657885',3);E(c,x+8,y-29,9,8,'#ebc3a6');R(c,x+2,y-36,11,4,'#795a54');for(const dx of [-16,15]){E(c,x+dx,y-3,6,6,'#3c4852');E(c,x+dx,y-3,3,3,'#aab6b8')}}
  function fallingSign(c,t){const q=clamp(t/.47),hit=t>.47,x=hit?3105+420*clamp((t-.47)/.53):3050,y=hit?-102-105*Math.sin(Math.PI*clamp((t-.47)/.53))+100*clamp((t-.47)/.53):mix(-252,-105,q*q);c.save();c.translate(x,y);c.rotate(hit?-(t-.47)*12:q*.65);R(c,-52,-18,104,36,'#374e60');R(c,-48,-14,96,28,'#f0e1c8');T(c,'커피 전문점',-39,5,'#3d5360',12);c.restore()}
@@ -298,10 +298,19 @@ window.build_bus_chase=function(canvas){
    p.depth=v<.5?l.depth:r.depth;p.scale=mix(l.depth==='car'?1.08:1,r.depth==='car'?1.08:1,v);
    if(v>.94)p.act='idle';
   }
-  if(k==='rescue'){if(t<.36){p.x=mix(a.x,309,u(0,.36));p.act='run'}else if(t<.65){p.x=mix(309,256,u(.36,.65));p.y=-arc(.36,.65,19);p.act='grab'}else{p.x=mix(256,b.x,u(.65,1));p.act='run'}}
+  if(k==='dodge'){
+   // Run toward the departing bus, then vault the oncoming moped into the opposing lane.
+   const launchX=250,launchT=.27,landT=.82;
+   if(t<launchT){p.x=mix(a.x,launchX,u(0,launchT));p.y=SIDEWALK;p.act='run';p.phase=u(0,launchT)}
+   else if(t<landT){const v=u(launchT,landT),target=roofNode(firstDodgeCar,n,landT);p.x=mix(launchX,target.x,sm(v));p.y=mix(SIDEWALK,target.y,sm(v))-Math.sin(Math.PI*v)*132;p.act='somersault';p.phase=v;p.depth=v<.18?'sidewalk':'car';p.scale=mix(1,1.08,v)}
+   else{const target=roofNode(firstDodgeCar,n,t);Object.assign(p,target,{act:'idle',phase:0,scale:1.08})}
+  }
   if(k==='shortcut'){
-   if(t<.26){p.x=mix(a.x,660,u(0,.26));p.y=SIDEWALK;p.act='run'}
-   else{const v=u(.26,1),target=roofNode(foregroundCars[0],n,t);p.x=mix(660,target.x,sm(v));p.y=mix(SIDEWALK,target.y,sm(v))-Math.sin(Math.PI*v)*78;p.act=v>.94?'idle':'somersault';p.phase=v;p.depth=v<.2?'sidewalk':'car';p.scale=mix(1,1.08,v)}
+   // Ride the first roof briefly, then leap to the next car in the same moving stream.
+   const start=.18,end=.82;
+   if(t<start){Object.assign(p,roofNode(firstDodgeCar,n,t),{act:'idle',phase:0,scale:1.08})}
+   else if(t<end){const v=u(start,end),l=roofNode(firstDodgeCar,n,start),r=roofNode(foregroundCars[0],n,end);p.x=mix(l.x,r.x,sm(v));p.y=mix(l.y,r.y,sm(v))-Math.sin(Math.PI*v)*86;p.act='somersault';p.phase=v;p.depth='car';p.scale=1.08}
+   else{Object.assign(p,roofNode(foregroundCars[0],n,t),{act:'idle',phase:0,scale:1.08})}
   }
   if(k==='cars')hops(foregroundCars.slice(0,4).map(v=>roofNode(v,n,t)),[52,57,48],['jump','jump','jump']);
   if(k==='roofjump'){
@@ -333,7 +342,7 @@ window.build_bus_chase=function(canvas){
   if(k==='jimin'){p.x=mix(a.x,b.x-44,sm(u(0,.55)));p.act=t>.55?'idle':'run'}
   return p
  }
- function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.83)/.17)):sm(t);return {x:mix(a,b,v),doors:n===0?t<.83:n===12?t>.25:false}}
+ function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.24)/.76)):sm(t);return {x:mix(a,b,v),doors:n===0?t<.24:n===12?t>.25:false}}
  // The bus-lane convoy holds a safe gap and brakes with the bus.
  function convoyAt(bp,n,t){
   const seconds=sceneTime(n,t),lead=bp.x+365;
@@ -358,8 +367,7 @@ window.build_bus_chase=function(canvas){
   R(g,4032,-162,6,162,'#637987');R(g,4020,-168,30,62,'#25343d');E(g,4035,-154,9,9,n>=10?'#e95c52':'#884f4a');E(g,4035,-124,9,9,n<10?'#6acb83':'#4b6c5d');
   if(actors){
    const crowd=[610,1080,1300,1710,2060,2390,2690,2770,3350,3520,3990];const ids=['businessman','commuter','grandma','clerk'];crowd.forEach((xx,i)=>person(g,ids[i%4],xx,-9,0,i%2===0));
-   if(n===0){const q=wrong?0:t,u=clamp((q-.36)/.29);oldMan(g,mix(320,250,u),mix(0,-54,u),q);scooter(g,mix(525,122,q),0,q)}
-   else if(n===1)oldMan(g,250,-54,1);
+   if(n===0){const q=wrong?0:t;scooter(g,mix(525,122,q),0,q)}
    if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
   }
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
@@ -376,9 +384,9 @@ window.build_bus_chase=function(canvas){
   if(p.depth==='car')showPlayer();
   g.restore();
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
-  let label='';if(animate&&!wrong){if(k==='rescue')label=t<.35?'저 버스다!':t<.67?'할아버지, 조심하세요!':t>.9?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';if(k==='jimin'&&t>.53)label='지민: 너 공부했어?'}
+  let label='';if(animate&&!wrong){if(k==='dodge')label=t<.23?'저 버스다!':t<.48?'으악!':t>.86?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';if(k==='jimin'&&t>.53)label='지민: 너 공부했어?'}
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-traffic-v5',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-moped-dodge-v6',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
