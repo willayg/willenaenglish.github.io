@@ -1,0 +1,49 @@
+name: Import approved Exam Trap audio (one-shot)
+on:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/import-examtrap-audio-20261211.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Fetch and validate approved game MP3s
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd students/exam-trap-adventure
+          mkdir -p ambience voices
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/W60MxFsfroYuPDE1cA08/kP3DoD3Jm0wGi8W3T39f/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=kxdcWgyjjg7EM81xsp5bnebSy1k=' -o 'ambience/apartment.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/apartment.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/OdIhrmKfyEngv7TkJppS/G0UgrYTjMZWOdy5pCqle/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=38GGsRm9tsiGfa7C9alGuf7aLDM=' -o 'ambience/parking.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/parking.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/dHLZkgsTB8FL94pd1Ha0/IiKv4YgQaOJxh8LTX50H/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=NtF-VkZW2uiOl-W693hivqJj9ik=' -o 'ambience/danji.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/danji.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/TzLzzMp9CS9EtCBsLvqv/4umjhCA3svMdqcz0cbFi/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=_Necr1ugL0rz7EQ6SuvauHPfeJg=' -o 'ambience/villa.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/villa.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/4VJF6skycKYwFN472GVW/DX7VTysfLzYOUK65XpyY/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=mPjSGpEkrq5dqJXQcachglsQYMU=' -o 'ambience/market.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/market.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/KFOKiXce1BV0vdSezjE1/g4kOIqa6CW2WBsbIQsb2/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=vO0pAMj5DMjw3Z9nNbckJVR2S6c=' -o 'ambience/school.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'ambience/school.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/OFIx3ORXc5QAScieUjW8/Y1VuRs3derLQMmBhK7Ml/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=tzcw1trv5sz4iXLwEWjG9w0MJjE=' -o 'voices/mom-late.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'voices/mom-late.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/ip27COmIyKZ9epLATUBa/Tp2v8cA0WGWZ6gOsjcGd/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=XoCj7SDtEYTuHjB2SFk8puL3IU0=' -o 'voices/maintenance-kingkong.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'voices/maintenance-kingkong.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/OsDQZcMykNUbW8pf9kXO/ilshL1Yda6n9GXhcNJOv/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=IGeGYUXBxJLYznvWjOx6ty_BOGA=' -o 'voices/fruit-bag.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'voices/fruit-bag.mp3' | grep -qx mp3
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/PylwFeZSOPb4JPRPNxhR/0S70CeC7sZpcj0IxeQmC/content.mp3?Expires=1796997600&KeyName=assets-cdn-key-1&Signature=rbi8uniOQn0MTvt8JUfwby_6nCc=' -o 'voices/side-dish.mp3'
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 'voices/side-dish.mp3' | grep -qx mp3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add ambience voices
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Install approved Exam Trap ambience and character MP3s'
+          git pull --rebase origin students
+          git push origin HEAD:students
