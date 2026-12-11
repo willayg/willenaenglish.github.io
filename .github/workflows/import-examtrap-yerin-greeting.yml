@@ -1,0 +1,31 @@
+name: Import Yerin greeting (one-shot)
+on:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/import-examtrap-yerin-greeting.yml'
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Import and validate greeting
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd students/exam-trap-adventure
+          mkdir -p voices
+          curl -fsSL --retry 2 --max-time 60 'https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/enKut91HtuS1Ar3QzqRU/yqYnSCrxJ5I4Ure8HGr9/content.mp3?Expires=1797004800&KeyName=assets-cdn-key-1&Signature=WWpxMRjnU731-iOQSpSFbLcmJLA=' -o voices/yerin-hello.mp3
+          python3 -c 'import sys; b=open(sys.argv[1],"rb").read(); assert len(b)>1024 and (b[:3]==b"ID3" or (b[0]==255 and b[1]&224==224)), "Invalid MP3"' voices/yerin-hello.mp3
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add voices/yerin-hello.mp3
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Install Yerin greeting MP3'
+          git pull --rebase origin students
+          git push origin HEAD:students
