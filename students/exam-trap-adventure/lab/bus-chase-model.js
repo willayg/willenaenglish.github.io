@@ -139,7 +139,7 @@ window.build_bus_chase=function(canvas){
  for(const [i,v] of [[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
  const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i===1||i===2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
  const stops=[{x:650,num:1}];
- let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[];
+ let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},castSeq={},castFPS={},mopedFrames=[];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),rnd=n=>{let v=Math.sin(n*127.1+71.3)*43758.5453;return v-Math.floor(v)};
  const R=(c,x,y,w,h,col)=>{if(w<=0||h<=0)return;c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const L=(c,x,y,X,Y,col,w=1)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()};
@@ -258,10 +258,14 @@ window.build_bus_chase=function(canvas){
   if(taxi){R(c,x+57,top-6,22,6,'#e7b860');T(c,'TAXI',x+58,top-1,'#394a50',6);R(c,x+38,-29,50,8,'#d7aa58');T(c,'택시',x+52,-22,'#46545a',8)}
  }
  function drawAtlas(c,im,x,y,size=96,mirror=false){if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}c.save();c.translate(x,y);if(mirror)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot,size,size);c.restore()}
- function person(c,id,x,y,frame=0,mirror=false){const im=npcArt[id]?.[frame]||npcArt[id]?.[0];if(im)drawAtlas(c,im,x,y,104,mirror);else npc(c,x,y,3)}
- function oldMan(c,x,y,t){person(c,'cleaner',x,y,t>.42&&t<.7?2:0);if(!npcArt.cleaner?.length){E(c,x,y-66,10,8,'#d5d1c4')}}
- function scooter(c,x,y,t){if(mopedFrames.length){const im=mopedFrames[Math.floor(t*16)%8];c.save();c.translate(x,y);c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-67,-114,134,134);c.restore()}else cyclist(c,x,y,1)}
- function baby(c,x,y){R(c,x-22,y-24,44,19,'#596d81');P(c,[[x-25,y-26],[x-20,y-44],[x+5,y-47],[x+17,y-26]],'#d7a1a6');R(c,x+15,y-31,5,21,'#6a7d8a');L(c,x+15,y-29,x+29,y-43,'#657885',3);E(c,x+8,y-29,9,8,'#ebc3a6');R(c,x+2,y-36,11,4,'#795a54');for(const dx of [-16,15]){E(c,x+dx,y-3,6,6,'#3c4852');E(c,x+dx,y-3,3,3,'#aab6b8')}}
+ function person(c,id,x,y,action='idle',t=0,mirror=false,size=112){
+  const ids=castSeq[id]?.[action]||castSeq[id]?.idle||[0],i=ids[Math.min(ids.length-1,Math.floor(clamp(t,0,.9999)*ids.length))],im=npcArt[id]?.[i];
+  if(im){drawAtlas(c,im,x,y,size,mirror);return}
+  npc(c,x,y,3);
+ }
+ function oldMan(c,x,y,t){person(c,'cbdOldMan',x,y,t>.42&&t<.7?'stumble':t>.28&&t<.42?'alert':t>=.7?'reach':'idle',t,false,116)}
+ function scooter(c,x,y,t){if(mopedFrames.length){const braking=t>.36&&t<.72,i=braking?8+Math.min(7,Math.floor((t-.36)/.36*8)):Math.floor(t*16)%8,im=mopedFrames[i];c.save();c.translate(x,y);c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-67,-114,134,134);c.restore()}else cyclist(c,x,y,1)}
+ function baby(c,x,y,t=0,alert=false){person(c,'cbdMother',x-48,y,alert?'alert':'push',t,false,116);person(c,'cbdBaby',x,y,'blink',t,false,88)}
  function fallingSign(c,t){const q=clamp(t/.47),hit=t>.47,x=hit?3105+420*clamp((t-.47)/.53):3050,y=hit?-102-105*Math.sin(Math.PI*clamp((t-.47)/.53))+100*clamp((t-.47)/.53):mix(-252,-105,q*q);c.save();c.translate(x,y);c.rotate(hit?-(t-.47)*12:q*.65);R(c,-52,-18,104,36,'#374e60');R(c,-48,-14,96,28,'#f0e1c8');T(c,'커피 전문점',-39,5,'#3d5360',12);c.restore()}
  const busX=[440,560,710,1185,1490,1810,2200,2570,3110,3300,3500,3650,3650,3650,3650,3650];
  function interior(c,n,t){
@@ -281,9 +285,9 @@ window.build_bus_chase=function(canvas){
   for(const [xx,col] of [[4605,'#426e90'],[4700,'#426e90'],[4850,'#9a7180'],[4940,'#426e90']]){R(c,xx,-58,80,39,'#355264');R(c,xx+3,-55,74,30,col);R(c,xx,-83,18,66,'#345568');R(c,xx+3,-79,13,47,col);R(c,xx+3,-19,8,19,'#647b83');R(c,xx+63,-19,8,19,'#647b83');R(c,xx+6,-52,69,2,'#a1bdc050')}
   // Card reader with screen, antenna graphic and green confirmation indicator.
   R(c,4385,-63,8,63,'#526d77');R(c,4370,-88,39,37,'#243d4d');R(c,4374,-84,31,17,n>=13&&t>.5?'#78cf90':'#89b1b8');R(c,4377,-62,25,6,'#3b5362');E(c,4401,-58,2,2,n>=13&&t>.5?'#7de99a':'#e8cb80');T(c,'교통카드',4366,-94,'#344e5c',11);
-  person(c,'attendant',4240,-9,0);person(c,'businessman',4665,-10,0);person(c,'grandma',4940,-10,0);jimin(c,4790,-2,n===14?t:0);
+  person(c,'cbdDriver',4258,-20,'drive',0,true,116);person(c,'cbdSuit',4665,-10,'idle',0,false,112);person(c,'cbdElderlyWoman',4940,-10,'seated',0,true,108);jimin(c,4790,-2,n===14?t:0);
  }
- function jimin(c,x,y,t){const im=sprites[0];if(!im){npc(c,x,y,2);return}c.save();c.translate(x,y);c.scale(-1,1);c.filter='hue-rotate(22deg) saturate(.78)';drawAtlas(c,im,0,0,104);c.restore();R(c,x-10,y-56,20,11,'#64778d');}
+ function jimin(c,x,y,t){person(c,'cbdJimin',x,y,t>.53?'talk':'idle',t,true,112)}
  function loc(i){const q=checkpoints[Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(i)?Math.trunc(i):0))];return {x:q.x,y:q.y,f:0}}
  function position(n,t,wrong){
   n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);
@@ -349,7 +353,7 @@ window.build_bus_chase=function(canvas){
   c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,direction*v.x/(12*scale));c.restore();
  }
  function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
- async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
+ async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(!window.EXAM_CBD_CAST)throw Error('CBD cast script missing');const cast=window.EXAM_CBD_CAST.build();npcArt=cast.art;castSeq=cast.sequences;castFPS=cast.fps;if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));const t=animate?clamp(Number.isFinite(phase)?phase:0):0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t),seconds=sceneTime(n,wrong?0:t);g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
   // Interior remains the separate cutaway for the last three actions.
@@ -357,10 +361,10 @@ window.build_bus_chase=function(canvas){
   // Red light stays red through the roof pause and swing.
   R(g,4032,-162,6,162,'#637987');R(g,4020,-168,30,62,'#25343d');E(g,4035,-154,9,9,n>=10?'#e95c52':'#884f4a');E(g,4035,-124,9,9,n<10?'#6acb83':'#4b6c5d');
   if(actors){
-   const crowd=[610,1080,1300,1710,2060,2390,2690,2770,3350,3520,3990];const ids=['businessman','commuter','grandma','clerk'];crowd.forEach((xx,i)=>person(g,ids[i%4],xx,-9,0,i%2===0));
+   const crowd=[{x:610,id:'cbdSuit',act:'phone'},{x:1080,id:'cbdOfficeWoman',act:'walk'},{x:1300,id:'cbdCoffee',act:'coffee'},{x:1710,id:'cbdCommuter',act:'phone'},{x:2060,id:'cbdSuit',act:'walk'},{x:2390,id:'cbdElderlyWoman',act:'walk'},{x:2690,id:'cbdOfficeWoman',act:'coffee'},{x:2770,id:'cbdCommuter',act:'walk'},{x:3350,id:'cbdCoffee',act:'walk'},{x:3520,id:'cbdSuit',act:'phone'},{x:3990,id:'cbdOfficeWoman',act:'walk'}];crowd.forEach((v,i)=>{const q=(seconds*.9+i*.37)%1;person(g,v.id,v.x+(v.act==='walk'?(i%2?-1:1)*q*24:0),-9,v.act,q,i%2===0,112)});
    if(n===0){const q=wrong?0:t,u=clamp((q-.36)/.29);oldMan(g,mix(320,250,u),mix(0,-54,u),q);scooter(g,mix(525,122,q),0,q)}
    else if(n===1)oldMan(g,250,-54,1);
-   if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
+   if(n<=9){baby(g,3050,-4,(seconds*.5)%1,n===8&&t>.15&&t<.65&&!wrong);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
   }
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=4756;
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
@@ -380,5 +384,5 @@ window.build_bus_chase=function(canvas){
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-traffic-v5',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cast-v6',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,getFrames(id){return id==='cbdMoped'?mopedFrames:id==='boyBag'?sprites:id==='jihoonStuntBag'?stunts:npcArt[id]||[]},getCast(){return {assets:[...Object.keys(npcArt),'cbdMoped','boyBag','jihoonStuntBag'],sequences:{...castSeq,cbdMoped:window.EXAM_DELIVERY_MOPED?.animations||{},boyBag:seq,jihoonStuntBag:stuntSeq},animationFPS:{...castFPS,cbdMoped:window.EXAM_DELIVERY_MOPED?.fps||{}}}},geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
