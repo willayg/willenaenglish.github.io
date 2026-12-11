@@ -6,11 +6,24 @@ window.build_bus_chase=function(canvas){
  const SIDEWALK=0,BUS_GROUND=28,CAR_GROUND=90,CAR_SCALE=1.12;
  const BUS_ROOF=BUS_GROUND-134,BUS_HANG=BUS_GROUND-38;
  const CAR_ROOF=CAR_GROUND-57*CAR_SCALE,VAN_ROOF=CAR_GROUND-88*CAR_SCALE;
- const foregroundCars=[
-  {x:700,color:'#c0c7ca',kind:'sedan'},{x:860,color:'#e0ded2',kind:'taxi'},
-  {x:1020,color:'#5d788a',kind:'sedan'},{x:1180,color:'#a7b3bb',kind:'sedan'},
-  {x:1340,color:'#e0e2dd',kind:'van'}
- ].map(v=>({...v,roofX:v.x+(v.kind==='van'?64:69)*CAR_SCALE,roofY:v.kind==='van'?VAN_ROOF:CAR_ROOF}));
+ // A single left-bound stream; cars 0–4 are the actual moving parkour targets.
+ const FLOW_SPEED=54,SPACING=190,ROAD_END=4080,ROAD_START=-500;
+ const colors=['#c0c7ca','#e0ded2','#5d788a','#a7b3bb','#e0e2dd','#9b6460','#e3e2d8','#354c5d','#bdc3b9','#8d9ba7'];
+ const carWidth=v=>v.kind==='van'?150:132;
+ const traffic=Array.from({length:29},(_,j)=>{
+  const id=j-4,kind=id===4||j%8===0?'van':id===1||j%5===0?'taxi':'sedan';
+  return {id,x:700+id*SPACING,color:colors[(j+6)%colors.length],kind,seed:j*.91};
+ });
+ // Use the same physical models for rendering and contact sampling.
+ const foregroundCars=traffic.filter(v=>v.id>=0&&v.id<=4);
+ const leftRoofOffset=v=>(carWidth(v)-(v.kind==='van'?64:v.kind==='taxi'?87:69))*CAR_SCALE;
+ const cycle=traffic.length*SPACING;
+ const wrap=x=>ROAD_START+((x-ROAD_START)%cycle+cycle)%cycle;
+ function carAt(v,seconds){
+  const displacement=FLOW_SPEED*(seconds-5.4),drift=5*(Math.sin(seconds*.8+v.seed)-Math.sin(5.4*.8+v.seed));
+  const x=wrap(v.x-displacement+drift);
+  return {...v,x,roofX:x+leftRoofOffset(v),roofY:v.kind==='van'?VAN_ROOF:CAR_ROOF,depth:'car'};
+ }
  const roofContact=(x)=>x>=132&&x<=231?BUS_GROUND-148:BUS_ROOF;
  const route=[
  {
@@ -119,6 +132,11 @@ window.build_bus_chase=function(canvas){
   "ms": 3200
  }
 ];
+ const stageTimes=[0];for(const r of route)stageTimes.push(stageTimes[stageTimes.length-1]+r.ms/1000);
+ function sceneTime(n,t){const i=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));return stageTimes[i]+(route[i]?.ms||0)/1000*Math.max(0,Math.min(1,Number.isFinite(t)?t:0))}
+ function roofNode(v,n,t){const c=carAt(v,sceneTime(n,t));return {x:c.roofX,y:c.roofY,depth:'car',carId:c.id}}
+ // Checkpoint locations are the actual moving vehicle contacts at their stage boundaries.
+ for(const [i,v] of [[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
  const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i===1||i===2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
  const stops=[{x:650,num:1}];
  let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[];
@@ -227,7 +245,7 @@ window.build_bus_chase=function(canvas){
   }
   for(let x=0;x<WIDTH;x+=tileSize){const im=document.createElement('canvas');im.width=Math.min(tileSize,WIDTH-x);im.height=RH+115;const c=im.getContext('2d');c.translate(-x,RH);scene(c);back.push({x,im})}
  }
- function car(c,x,col,kind='sedan'){
+ function car(c,x,col,kind='sedan',wheelPhase=0){
   const van=kind==='van',taxi=kind==='taxi',w=van?150:132,top=van?-86:-55;
   E(c,x+w/2,6,w*.47,6,'#34465055');
   const body=van?[[x,-14],[x+5,-63],[x+14,top],[x+112,top],[x+133,-51],[x+w,-27],[x+w,-10],[x+6,-10]]:[[x,-13],[x+8,-31],[x+24,-35],[x+42,top],[x+96,top],[x+115,-34],[x+w,-28],[x+w,-10],[x+4,-10]];
@@ -235,7 +253,7 @@ window.build_bus_chase=function(canvas){
   P(c,van?[[x+18,top+5],[x+108,top+5],[x+126,-39],[x+17,-39]]:[[x+43,top+4],[x+94,top+4],[x+110,-35],[x+29,-35]],'#5a7788');
   for(const dx of van?[44,80,108]:[64,94])L(c,x+dx,top+5,x+dx,-35,'#bdcdd0',2);
   R(c,x+12,-31,w-24,2,'#eef1e7');R(c,x+5,-20,w-10,4,'#586a71');R(c,x+2,-13,15,5,'#7a8e94');R(c,x+w-18,-13,16,5,'#7a8e94');
-  for(const dx of [25,w-25]){E(c,x+dx,-9,14,14,'#26343d');E(c,x+dx,-9,9,9,'#9caaad');E(c,x+dx,-9,5,5,'#52666f')}
+  for(const dx of [25,w-25]){E(c,x+dx,-9,14,14,'#26343d');E(c,x+dx,-9,9,9,'#9caaad');E(c,x+dx,-9,5,5,'#52666f');for(let j=0;j<4;j++){const a=wheelPhase+j*Math.PI/2;L(c,x+dx+Math.cos(a)*3,-9+Math.sin(a)*3,x+dx+Math.cos(a)*8,-9+Math.sin(a)*8,'#c5cece',1)}}
   R(c,x+w-8,-28,7,6,'#f8e9b8');R(c,x+1,-29,5,7,'#c45e58');R(c,x+w-22,-18,14,5,'#e5e8dc');
   if(taxi){R(c,x+57,top-6,22,6,'#e7b860');T(c,'TAXI',x+58,top-1,'#394a50',6);R(c,x+38,-29,50,8,'#d7aa58');T(c,'택시',x+52,-22,'#46545a',8)}
  }
@@ -266,12 +284,14 @@ window.build_bus_chase=function(canvas){
   person(c,'attendant',4240,-9,0);person(c,'businessman',4665,-10,0);person(c,'grandma',4940,-10,0);jimin(c,4790,-2,n===14?t:0);
  }
  function jimin(c,x,y,t){const im=sprites[0];if(!im){npc(c,x,y,2);return}c.save();c.translate(x,y);c.scale(-1,1);c.filter='hue-rotate(22deg) saturate(.78)';drawAtlas(c,im,0,0,104);c.restore();R(c,x-10,y-56,20,11,'#64778d');}
- function loc(i){const q=checkpoints[i];return {x:q.x,y:q.y,f:0}}
+ function loc(i){const q=checkpoints[Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(i)?Math.trunc(i):0))];return {x:q.x,y:q.y,f:0}}
  function position(n,t,wrong){
+  n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);
   const a=checkpoints[n],b=checkpoints[n+1]||a,k=route[n]?.kind,u=(l,h)=>clamp((t-l)/(h-l)),arc=(l,h,height)=>Math.sin(Math.PI*u(l,h))*height;
+  if(n===route.length)return {...a,x:a.x-44,act:'idle',phase:0,hidden:false,scale:1};
   let p={x:mix(a.x,b.x,sm(t)),y:mix(a.y,b.y,sm(t)),act:'run',phase:t,rot:0,hidden:false,depth:a.depth,scale:a.depth==='car'?1.08:1};
   if(wrong)return {...p,x:a.x+Math.sin(t*Math.PI)*18,y:a.y-Math.sin(t*Math.PI)*9,act:'hit'};
-  // Each hop starts and ends on a physical surface. No interpolation through car bodies.
+  // Each hop starts and ends on a physical surface. Moving targets are sampled at the exact contact time.
   function hops(nodes,heights,acts){
    const q=Math.min(nodes.length-2,Math.floor(t*(nodes.length-1))),v=clamp(t*(nodes.length-1)-q),l=nodes[q],r=nodes[q+1],jump=heights[q]||0;
    p.x=mix(l.x,r.x,v);p.y=mix(l.y,r.y,sm(v))-Math.sin(Math.PI*v)*jump;p.phase=v;p.act=acts[q]||'jump';
@@ -281,11 +301,11 @@ window.build_bus_chase=function(canvas){
   if(k==='rescue'){if(t<.36){p.x=mix(a.x,309,u(0,.36));p.act='run'}else if(t<.65){p.x=mix(309,256,u(.36,.65));p.y=-arc(.36,.65,19);p.act='grab'}else{p.x=mix(256,b.x,u(.65,1));p.act='run'}}
   if(k==='shortcut'){
    if(t<.26){p.x=mix(a.x,660,u(0,.26));p.y=SIDEWALK;p.act='run'}
-   else{const v=u(.26,1);p.x=mix(660,b.x,sm(v));p.y=mix(SIDEWALK,CAR_ROOF,sm(v))-Math.sin(Math.PI*v)*78;p.act='somersault';p.phase=v;p.depth=v<.2?'sidewalk':'car';p.scale=mix(1,1.08,v)}
+   else{const v=u(.26,1),target=roofNode(foregroundCars[0],n,t);p.x=mix(660,target.x,sm(v));p.y=mix(SIDEWALK,target.y,sm(v))-Math.sin(Math.PI*v)*78;p.act=v>.94?'idle':'somersault';p.phase=v;p.depth=v<.2?'sidewalk':'car';p.scale=mix(1,1.08,v)}
   }
-  if(k==='cars')hops([a,...foregroundCars.slice(1,3).map(v=>({x:v.roofX,y:v.roofY,depth:'car'})),b],[52,57,48],['jump','run','jump']);
+  if(k==='cars')hops(foregroundCars.slice(0,4).map(v=>roofNode(v,n,t)),[52,57,48],['jump','jump','jump']);
   if(k==='roofjump'){
-   hops([a,{x:foregroundCars[4].roofX,y:VAN_ROOF,depth:'car'},b],[56,104],['jump','somersault']);
+   hops([roofNode(foregroundCars[3],n,t),roofNode(foregroundCars[4],n,t),b],[56,104],['jump','somersault']);
    // Keep the takeoff on the van in front of the bus, then move to the rear roof plane.
   }
   if(k==='roofrun')hops([a,{x:1690,y:-116,depth:'roof'},b],[22,19],['run','run']);
@@ -305,18 +325,33 @@ window.build_bus_chase=function(canvas){
    if(k==='roofwalk'){if(offset>113&&offset<135)p.y=mix(BUS_ROOF,BUS_GROUND-148,sm((offset-113)/22));if(offset>221&&offset<245)p.y=mix(BUS_GROUND-148,BUS_ROOF,sm((offset-221)/24))}
   }
   if(k==='swingin'){
-   if(t<.64){p.x=3650+284+Math.sin(u(0,.64)*Math.PI/2)*16;p.y=mix(BUS_ROOF,BUS_GROUND,sm(u(0,.64)));p.act='hang';p.depth='bus'}
+   const bp=busPosition(n,t);
+   if(t<.64){p.x=bp.x+284+Math.sin(u(0,.64)*Math.PI/2)*16;p.y=mix(BUS_ROOF,BUS_GROUND,sm(u(0,.64)));p.act='hang';p.depth='bus'}
    else{p.x=mix(4110,b.x,u(.64,1));p.y=0;p.act='run';p.depth='interior'}
   }
   if(k==='scan'){p.x=mix(a.x,b.x,sm(t));p.act=t>.48&&t<.76?'grab':'run'}
   if(k==='jimin'){p.x=mix(a.x,b.x-44,sm(u(0,.55)));p.act=t>.55?'idle':'run'}
   return p
  }
- function busPosition(n,t){const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.83)/.17)):sm(t);return {x:mix(a,b,v),doors:n===0?t<.83:n===12?t>.25:false}}
+ function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.83)/.17)):sm(t);return {x:mix(a,b,v),doors:n===0?t<.83:n===12?t>.25:false}}
+ // The bus-lane convoy holds a safe gap and brakes with the bus.
+ function convoyAt(bp,n,t){
+  const seconds=sceneTime(n,t),lead=bp.x+365;
+  return [
+   {x:bp.x-190,color:'#d3d9d9',kind:'sedan'},
+   {x:bp.x-395,color:'#516f87',kind:'taxi'},
+   {x:bp.x-610,color:'#a5afb2',kind:'van'},
+   {x:lead+70+Math.max(0,seconds-stageTimes[10])*30,color:'#9eafb8',kind:'sedan'},
+   {x:lead+275+Math.max(0,seconds-stageTimes[10])*40,color:'#d7ddd9',kind:'van'}
+  ];
+ }
+ function drawTrafficCar(c,v,y,scale,direction,seconds){
+  c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,seconds*5);c.restore();
+ }
  function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
-  const t=animate?phase:0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t);g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
+  n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));const t=animate?clamp(Number.isFinite(phase)?phase:0):0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t),seconds=sceneTime(n,wrong?0:t);g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
   // Interior remains the separate cutaway for the last three actions.
   interior(g,n,t);
   // Red light stays red through the roof pause and swing.
@@ -331,14 +366,19 @@ window.build_bus_chase=function(canvas){
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
   // Back-to-front compositing. Pavement and shop roofs, bus lane, near traffic, then foreground actor.
   if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
+  // Clip traffic to the exterior; the bus interior is a separate cutaway, not another road lane.
+  g.save();g.beginPath();g.rect(ROAD_START,-RH,ROAD_END-ROAD_START,RH+125);g.clip();
+  const nearView=v=>v.x+190>=x&&v.x<=x+canvas.width/zoom;
+  for(const v of convoyAt(bp,n,t))if(nearView(v))drawTrafficCar(g,v,BUS_GROUND,.92,1,seconds);
   g.save();g.translate(0,BUS_GROUND);bus(g,bp.x,bp.doors);g.restore();
   if(p.depth==='bus')showPlayer();
-  for(const v of foregroundCars){g.save();g.translate(v.x,CAR_GROUND);g.scale(CAR_SCALE,CAR_SCALE);car(g,0,v.color,v.kind);g.restore()}
+  for(const v of traffic){const current=carAt(v,seconds);if(nearView(current))drawTrafficCar(g,current,CAR_GROUND,CAR_SCALE,-1,seconds)}
   if(p.depth==='car')showPlayer();
+  g.restore();
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   let label='';if(animate&&!wrong){if(k==='rescue')label=t<.35?'저 버스다!':t<.67?'할아버지, 조심하세요!':t>.9?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';if(k==='jimin'&&t>.53)label='지민: 너 공부했어?'}
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-depth-v4',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-traffic-v5',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
