@@ -69,7 +69,9 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
  function stop(reset=false){ambient.stop(true);stopVoice(reset);}
  global.addEventListener('examtrap-voices-change',()=>{if(voiceEnabled){preload()}else{stopVoice();ambient.tick()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});global.addEventListener('pagehide',()=>stop());
- return {preload,observe,tick,stop,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
+ // Explicit opt-in replay for interactive characters; ordinary automatic dialogue stays once per run.
+ function allowReplay(speaker,line){const id=key(speaker,line);if(active?.id===id)return false;spoken.delete(id);pending.delete(id);return true;}
+ return {preload,observe,tick,stop,allowReplay,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
 }
 global.ExamTrapVoice={create,manifests,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);
