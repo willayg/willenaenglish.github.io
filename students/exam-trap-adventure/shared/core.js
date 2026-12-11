@@ -33,17 +33,19 @@ function accuracy(correct,errors){return Math.round(100*correct/Math.max(1,corre
 function answerState(container,button,ok){for(const b of container.children)b.disabled=true;button.classList.add(ok?'right':'wrong');}
 function retry(container){for(const b of container.children){b.disabled=false;b.classList.remove('wrong')}}
 /* Completion UI: scoring policy and ranking provider are intentionally separate. */
+const grammarByLevel=Object.freeze({y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문'});
 let completionConfig=null,animation=0;
 function mountFinish(config){
  completionConfig=config;
  const root=document.getElementById('finish');
  root.className='panel exam-results';
- root.innerHTML='<div class="results-inner"><h1>MISSION CLEAR</h1><div class="results-stars" aria-label="별 점수 미정">☆ ☆ ☆</div><div class="results-metrics"><div><small>POINTS</small><strong id="result-points">—</strong></div><div><small>TIME</small><strong id="result-time">—</strong></div></div><p id="result"></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5</h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>PLAY AGAIN</button></div>';
+ root.innerHTML='<div class="results-inner"><div class="results-heading"><h1>MISSION CLEARED</h1><p id="result-grammar" class="results-grammar" hidden></p></div><div class="results-stars" aria-label="별 점수 미정">☆ ☆ ☆</div><div class="results-metrics"><div><small>POINTS</small><strong id="result-points">—</strong></div><div><small>TIME</small><strong id="result-time">—</strong></div></div><p id="result"></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5</h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>PLAY AGAIN</button></div>';
  if(!document.getElementById('exam-results-style')){const css=document.createElement('style');css.id='exam-results-style';css.textContent=`
 #finish.exam-results{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(16px,4vw,40px);border:0;border-radius:0;background:#000;color:#fff;overflow:auto;display:grid;place-items:center;box-sizing:border-box;animation:results-black .75s ease both}
 #finish.exam-results[hidden]{display:none!important}
 .results-inner{width:min(100%,500px);text-align:center;animation:results-reveal .65s .65s ease both;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
 #finish.exam-results h1{font:950 italic clamp(32px,7vw,58px)/1 system-ui;letter-spacing:-.055em;color:#ffe2aa;margin:0 0 10px}
+.results-heading{margin:0 0 8px}#finish.exam-results .results-heading h1{margin:0}#finish.exam-results .results-grammar{font:800 clamp(17px,4.2vw,26px)/1.35 system-ui,sans-serif;letter-spacing:-.035em;color:#ffe2aa;margin:8px 0 0;word-break:keep-all}.results-grammar[hidden]{display:none!important}
 .results-stars{font-size:clamp(38px,10vw,65px);line-height:1.25;color:#a89a7b;letter-spacing:.08em}
 .results-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
 .results-metrics small{display:block;font:800 11px system-ui;letter-spacing:.2em;color:#aeb6c1}
@@ -67,7 +69,7 @@ function countPoints(value){const el=document.getElementById('result-points');ca
 function renderRanking(rows){const list=document.getElementById('result-ranking'),status=document.getElementById('result-ranking-status');list.replaceChildren();const valid=Array.isArray(rows)?rows.filter(r=>r&&typeof r.name==='string'&&Number.isFinite(r.timeMs)&&r.timeMs>=0).slice(0,5):[];status.hidden=valid.length>0;for(const [i,r] of valid.entries()){const li=document.createElement('li');for(const value of [String(i+1),r.name,timerText(r.timeMs)]){const s=document.createElement('span');s.textContent=value;li.append(s)}list.append(li)}}
 function finish(result,reward,stats={}){
  document.getElementById('quiz').hidden=true;
- const root=document.getElementById('finish');root.hidden=false;
+ const root=document.getElementById('finish');const grammar=document.getElementById('result-grammar');const topic=grammarByLevel[stats.level]||'';grammar.textContent=topic;grammar.hidden=!topic;root.hidden=false;
  document.getElementById('result').textContent=result;
  const rewardEl=document.getElementById('rewardResult');rewardEl.hidden=!reward;rewardEl.textContent=reward||'';
  document.getElementById('result-time').textContent=Number.isFinite(stats.timeMs)?timerText(stats.timeMs):'—';
