@@ -327,7 +327,7 @@ window.build_bus_chase=function(canvas){
   if(k==='swingin'){
    const bp=busPosition(n,t);
    if(t<.64){p.x=bp.x+284+Math.sin(u(0,.64)*Math.PI/2)*16;p.y=mix(BUS_ROOF,BUS_GROUND,sm(u(0,.64)));p.act='hang';p.depth='bus'}
-   else{p.x=mix(4110,b.x,u(.64,1));p.y=0;p.act='run';p.depth='interior'}
+   else{const v=u(.64,1);p.x=mix(bp.x+300,b.x,sm(v));p.y=mix(BUS_GROUND,0,sm(v));p.act='run';p.depth=v<.55?'bus':'interior'}
   }
   if(k==='scan'){p.x=mix(a.x,b.x,sm(t));p.act=t>.48&&t<.76?'grab':'run'}
   if(k==='jimin'){p.x=mix(a.x,b.x-44,sm(u(0,.55)));p.act=t>.55?'idle':'run'}
@@ -346,7 +346,7 @@ window.build_bus_chase=function(canvas){
   ];
  }
  function drawTrafficCar(c,v,y,scale,direction,seconds){
-  c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,seconds*5);c.restore();
+  c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,direction*v.x/(12*scale));c.restore();
  }
  function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=Math.floor(clamp(p.phase,0,.999)*(p.act==='run'?ids.length*4:ids.length))%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.scale||1,p.scale||1);g.imageSmoothingEnabled=false;g.drawImage(im,-56,-112*foot,112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
