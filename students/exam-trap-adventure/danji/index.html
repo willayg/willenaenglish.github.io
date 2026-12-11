@@ -5,7 +5,7 @@
 #quiz #topic,#quiz #action{display:none!important}
 #app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(2.46 * var(--question-font, 20px)) auto 16px}
 @media(orientation:landscape) and (min-aspect-ratio:3/2) and (min-height:421px){#app:is([data-view="play"],[data-view="action"]) #quiz{grid-template-rows:calc(3.69 * var(--question-font, 20px)) auto 16px}}
-</style></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
+</style><script src="../shared/voice.js?v=1"></script></head><body><main id="app" data-view="menu"><header id="hud-header"></header>
 <div id="playfield" hidden><div class="world"><canvas id="world" width="1200" height="675" aria-label="Apartment complex playground escape"></canvas><div class="hud" id="gameHud"></div><div class="call" id="call" hidden></div></div><div class="progress"><i id="progress" style="width:0%"></i></div><div class="route" id="route"></div></div>
 <script>window.ExamTrapHUD.mount({"layout":"platform","subtitle":"SEOUL · YERIN ROUTE · 06:25 AM","player":"YERIN","floor":"단지"});</script>
 <section class="panel" id="menu"><a href="../map/" style="color:#b8c4ca;font-size:12px;display:block;margin-bottom:12px;text-decoration:none">← World map</a><div class="small">CHAPTER 2A · 6:25 AM</div><h1>Danji Dash</h1><div class="character"><canvas id="portrait" width="48" height="48"></canvas><div><b>Seo Yerin</b><div class="small">AGILE / PARKOUR</div></div></div><div class="skymsg"><strong>06:25 AM — PLAYGROUND CHAOS!</strong><br>Fifteen questions. One very long shortcut.</div><p class="intro">Cross the apartment complex through swings, monkey bars, slides, exercise machines and a crowd of kindergarten children. Answer 15 simple-present questions. Three mistakes send you back to the entrance.</p><p id="loading">Loading shared character assets…</p><button class="primary" id="start" disabled>START YOUR ESCAPE →</button><p class="prototype">Development prototype · no gold, jelly or ranked records are saved.</p><details><summary>Scene previews</summary><div id="previews"><button data-n="0">Planters</button><button data-n="1">Bicycles</button><button data-n="2">Grandmas</button><button data-n="3">Swing</button><button data-n="4">Swing launch</button><button data-n="5">Monkey bars</button><button data-n="6">Tower climb</button><button data-n="7">Long slide</button><button data-n="8">Exercise wheels</button><button data-n="12">Kindergarten crowd</button><button data-n="14">Exit</button></div></details><p><a href="../sunrise/" style="color:#f5d2ad">← Yerin’s apartment</a></p></section>
@@ -90,6 +90,7 @@ function worker(e){
 }
 function jokeBubble(e){
  if(!Array.isArray(e.joke)||!e.joke.length||e.x<camX-40||e.x>camX+VW+40||e.y<camY||e.y>camY+VH+100)return;
+ if(mode==='play'&&soundOn){dialogue.observe(e.speaker||e.key||"npc",e.joke.join(' '));dialogue.tick();}
  const lines=e.joke,x=e.x-camX,y=e.y-camY-(e.speaker==='yerin'?88:e.key?.startsWith('kid')?59:e.key?.startsWith('grandma')?85:92);
  const w=Math.min(220,Math.max(116,...lines.map(s=>s.length*13+18))),h=lines.length*19+14;
  const left=clamp(x-w*.5,5,Math.max(5,VW-w-5)),top=clamp(y-h-7,5,Math.max(5,VH-h-5));
@@ -111,36 +112,12 @@ try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
 // No calls from draw/jokeBubble: the read-only scrub viewer remains silent.
 // Fixed recorded lines. Unrecorded dialogue stays as a subtitle; never invoke
 // browser speech synthesis. Every local MP3 is played at most once per run.
-const npcClips={
- 'grandmaA|요즘 애들은 참 빠르네!':'grandmaA-expressive',
- 'grandmaB|아이고, 조심해라!':'grandmaB-expressive',
- 'kid0|언니가 예뻐!':'kid0-expressive',
- 'kid1|언니! 같이 놀아요!':'kid1-expressive',
- 'cyclist|지나갈게요!':'cyclist-urgent'
-};
-let spokenLines=new Set(),npcAudio=null,nextNpcSpeech=0,npcSpeechUntil=0;
-function stopNpcSpeech(clear=false){
- const old=npcAudio;npcAudio=null;npcSpeechUntil=0;nextNpcSpeech=0;
- if(old){old.pause();old.onended=old.onerror=null}
- if(clear)spokenLines.clear();
-}
-function speakNpc(p,now){
- if(!soundOn||!['play','preview'].includes(mode))return;
- if(npcAudio&&now>npcSpeechUntil)stopNpcSpeech();
- if(npcAudio||now<nextNpcSpeech)return;
- const choices=(p.enemies||[]).filter(e=>e.joke?.length&&Math.abs(e.x-p.x)<235&&Math.abs(e.y-p.y)<110&&e.x>=camX&&e.x<=camX+VW)
- .map(e=>({e,id:e.key+'|'+e.joke.join(' ')})).filter(a=>npcClips[a.id]&&!spokenLines.has(a.id))
- .sort((a,b)=>Math.abs(a.e.x-p.x)-Math.abs(b.e.x-p.x));
- const a=choices[0];if(!a)return;
- spokenLines.add(a.id);
- const audio=new Audio('./voices/'+npcClips[a.id]+'.mp3');audio.volume=.85;npcAudio=audio;npcSpeechUntil=now+7000;
- const end=()=>{if(npcAudio===audio){npcAudio=null;npcSpeechUntil=0;nextNpcSpeech=performance.now()+450}};
- audio.onended=end;audio.onerror=end;
- audio.play().catch(end);
-}
+function stopNpcSpeech(clear=false){dialogue.stop(clear)}
 function soundUI(){window.ExamTrapHUD.sound(soundOn)}
 const sharedAudio=window.ExamTrapAudio.create({get soundOn(){return soundOn},set soundOn(v){soundOn=v},get audio(){return audio},set audio(v){audio=v},get master(){return master},set master(v){master=v},get noiseBuffer(){return noiseBuffer},set noiseBuffer(v){noiseBuffer=v}});
-function unlockAudio(){return sharedAudio.unlockAudio()}
+const dialogue=window.ExamTrapVoice.create({level:"danji",getContext:()=>audio,getOutput:()=>master,enabled:()=>soundOn&&mode==='play'});
+window.ExamTrapDialogue=dialogue;
+function unlockAudio(){sharedAudio.unlockAudio();dialogue.preload()}
 function tone(...args){return sharedAudio.tone(...args)}
 function hiss(...args){return sharedAudio.hiss(...args)}
 function showerSound(){if(!audio||!soundOn||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime,s=audio.createBufferSource(),f=audio.createBiquadFilter(),v=audio.createGain();s.buffer=noiseBuffer;s.loop=true;f.type='bandpass';f.frequency.value=1850;f.Q.value=.55;v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.18,t+.12);v.gain.setValueAtTime(.18,t+1.15);v.gain.linearRampToValueAtTime(.0001,t+1.4);s.connect(f);f.connect(v);v.connect(master);s.start(t);s.stop(t+1.42);if(motion)motion.showerSource=s}catch(e){}}
@@ -151,7 +128,7 @@ function rotorLevel(level){
  if(rotorVoice){const t=audio.currentTime;rotorVoice.a.gain.setTargetAtTime(Math.max(0,level)*.13,t,.12);if(level<=0){rotorVoice.o.stop(t+.5);rotorVoice.lfo.stop(t+.5);rotorVoice=null}}}catch(e){}
 }
 soundUI();
-$('sound').onclick=()=>{if(soundOn){rotorLevel(0);soundOn=false;stopNpcSpeech();if(master)master.gain.value=0}else{soundOn=true;unlockAudio();if(master)master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}soundUI()};
+$('sound').onclick=()=>{if(soundOn){rotorLevel(0);soundOn=false;dialogue.stop();stopNpcSpeech();if(master)master.gain.value=0}else{soundOn=true;unlockAudio();if(master)master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',soundOn?'on':'off')}catch(e){}soundUI()};
 function showLabel(t,ms=1400){$('call').textContent=t;$('call').hidden=false;callUntil=performance.now()+ms}
 function setView(next){
  if(next===viewState)return;viewState=next;$('app').setAttribute('data-view',next);
@@ -190,7 +167,7 @@ if(motion&&p.act==='run'&&runDistance>=nextFoot){sfx('foot');nextFoot=runDistanc
 const dir=p.dir||1,moving=motion&&['run','slide','jump','vault','rail','flyingFlip','somersault','backflip'].includes(p.act);const lead=moving?dir*Math.min(85,VW*.15):dir*Math.min(32,VW*.07);let focus=p.x+lead;if(encounter){focus=encounter.center;const lo=encounter.right-VW*.5+65,hi=encounter.left+VW*.5-65;if(lo<=hi)focus=clamp(focus,lo,hi)}focus=clamp(focus,p.x-VW*.5+64,p.x+VW*.5-64);const targetX=clamp(focus-VW*.5,0,Math.max(0,WIDTH-VW)),targetY=Math.min(p.y-VH*.76,24-VH);
 if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*(encounter?10:7));if(p.lift)camY=targetY;else camY+=(targetY-camY)*Math.min(1,dt*9)}
 if(p.lift)$('floor').textContent=p.liftFloor+'F ↓';
-speakNpc(p,now);drawBuilding(p);dynamicProps(p);for(const e of (p.enemies||[]).filter(e=>e.y<=p.y))worker(e);
+drawBuilding(p);dynamicProps(p);for(const e of (p.enemies||[]).filter(e=>e.y<=p.y))worker(e);
 if(ready&&!p.hide){if(p.act!=='sleep'&&p.act!=='wakeUp'){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,(p.groundY??p.y)-camY+1,20,3,0,0,Math.PI*2);g.fill()}player(p)}
 for(const e of (p.enemies||[]).filter(e=>e.y>p.y))worker(e);foreground();for(const e of [...(p.enemies||[]).filter(e=>Math.abs(e.x-p.x)<330&&Math.abs(e.y-p.y)<180),...(p.speech?[p.speech]:[])]){try{jokeBubble(e)}catch(err){console.warn('Optional dialogue could not render',err);g.restore()}}
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);if(p.fade){g.save();g.globalAlpha=mode==='finish'?1:p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}
@@ -199,14 +176,14 @@ requestAnimationFrame(loop)}catch(e){report(e.message)}}
 function shuffle(items){return window.ExamTrapCore.shuffle(items)}
 function makeQuestions(){return window.ExamTrapCore.makeQuestions(originalQuestions,'bank')}
 function hud(){window.ExamTrapHUD.update({stage,lives,floor:stage<3?'단지':stage<8?'놀이터':stage<11?'운동시설':stage<14?'어린이집':'출구',zones:[['COURTYARD',0,3],['PLAYGROUND',3,8],['EXERCISE',8,11],['KINDERGARTEN',11,14],['EXIT',14,15]]})}
-function show(){hud();busy=false;if(stage===15){stopNpcSpeech();elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',undefined,{timeMs:elapsed,level:'y2'});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
+function show(){hud();busy=false;if(stage===15){dialogue.stop();stopNpcSpeech();elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',undefined,{timeMs:elapsed,level:'y2'});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
 const q=questions[stage];$('topic').textContent='CHECKPOINT '+(stage+1)+' / 15 · 일반동사 현재형';$('question').textContent=q.prompt;window.ExamTrapEnglish?.begin($('question'),q.prompt);window.ExamTrapUI.renderAnswers($('answers'),q.options,answer);$('feedback').className='';$('feedback').textContent=''}
 function actionDuration(n,wrong){return wrong?850:DANJI.durations[n]||1600}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
 else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE DANJI ENTRANCE',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
-function reset(){stopNpcSpeech(true);if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;momEpoch=clock;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
+function reset(){dialogue.reset();stopNpcSpeech(true);if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;momEpoch=clock;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
 function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();started=performance.now();elapsed=0;mode='play';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;setView('play');show()}
 $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
