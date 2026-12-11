@@ -5,14 +5,16 @@
       "voice_id": "IQt4I2Udet4gAwcFGAlU",
       "model_id": "eleven_v4",
       "prompt": "[casual, understated curiosity] 야, 너 공부했어?",
-      "created_unix": 1797012224
+      "created_unix": 1797012224,
+      "generation_id": "CAsCqbIuyC8d7kAlf4Se"
     },
     {
       "file": "jihoon-reply.mp3",
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "model_id": "eleven_v4",
       "prompt": "[relaxed, matter-of-fact] 응, 조금 했어.",
-      "created_unix": 1797012229
+      "created_unix": 1797012229,
+      "generation_id": "ujptQCKhKL61osir4h4B"
     }
   ]
 }
