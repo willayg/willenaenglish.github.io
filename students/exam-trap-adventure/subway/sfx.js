@@ -2,7 +2,7 @@
 window.createSubwaySFX=function(){
 let audio=null,master=null,noiseBuffer=null,soundOn=true,train=null;
 try{soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(e){}
-function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;master.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*2),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
+function unlockAudio(){if(!soundOn)return;try{if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=new AC();master=audio.createGain();master.gain.value=.30;const limiter=audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;master.connect(limiter);limiter.connect(audio.destination);noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*2),audio.sampleRate);const data=noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(audio.state==='suspended')audio.resume().catch(()=>{})}catch(e){audio=null;master=null}}
 function tone(type,start,end,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||audio.state!=='running')return;try{const t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
 function hiss(freq,dur,vol=.10,delay=0){if(!soundOn||!audio||!master||!noiseBuffer||audio.state!=='running')return;try{const t=audio.currentTime+delay,s=audio.createBufferSource(),f=audio.createBiquadFilter(),a=audio.createGain();s.buffer=noiseBuffer;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
 
@@ -47,10 +47,10 @@ const dialogue=window.ExamTrapVoice.create({level:'subway',getContext:()=>audio,
 // Separate continuous background beds; spoken MP3s remain strictly one-shot.
 const ambientKeys=['concourse','platform','carriage'],ambientBuffers=new Map(),ambientLoads=new Map();
 let ambience=null,desiredAmbience=null;
-const ambientVolume=key=>key==='carriage'?.32:.26;
+const ambientVolume=key=>(ambientBuffers.get(key)?.normal||1)*(key==='carriage'?.72:.65);
 function loadAmbience(key){
  if(!audio||!ambientKeys.includes(key)||ambientLoads.has(key))return;
- const task=fetch(new URL('./ambience/'+key+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('Ambience '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{ambientBuffers.set(key,buf);if(desiredAmbience===key)setAmbience(key)}).catch(()=>{ambientLoads.delete(key)});
+ const task=fetch(new URL('./ambience/'+key+'.mp3',location.href)).then(r=>{if(!r.ok)throw Error('Ambience '+r.status);return r.arrayBuffer()}).then(bytes=>audio.decodeAudioData(bytes)).then(buf=>{ambientBuffers.set(key,{buffer:buf,normal:window.ExamTrapVoice.levelGain(buf,.17)});if(desiredAmbience===key)setAmbience(key)}).catch(()=>{ambientLoads.delete(key)});
  ambientLoads.set(key,task)
 }
 function fadeOutAmbience(){
@@ -70,8 +70,8 @@ function setAmbience(key){
  if(!ambientBuffers.has(key)){loadAmbience(key);return}
  try{
   const source=audio.createBufferSource(),gain=audio.createGain(),now=audio.currentTime;
-  source.buffer=ambientBuffers.get(key);source.loop=true;gain.gain.value=.0001;
-  source.connect(gain);gain.connect(master);fadeOutAmbience();ambience={key,source,gain};
+  source.buffer=ambientBuffers.get(key).buffer;source.loop=true;gain.gain.value=.0001;
+  const comp=window.ExamTrapVoice.compressor(audio,master,-24,2.5);source.connect(gain);gain.connect(comp);source.onended=()=>{source.disconnect();gain.disconnect();comp.disconnect()};fadeOutAmbience();ambience={key,source,gain};
   gain.gain.setTargetAtTime(ambientVolume(key)*(dialogue.active() ? .35:1),now,.22);source.start()
  }catch(e){ambience=null}
 }
