@@ -1141,3 +1141,10 @@ window.ExamTrapReviewData=Object.freeze({
   ]
  ]
 });
+
+// Stable dialogue events consumed by the live game and designer.
+window.ExamTrapReviewEvent=function(id,stage,kind,index=0){
+ const row=window.ExamTrapReviewData[id]?.[stage];if(!row)return null;
+ const turn=kind==='hint'?[id==='y5'?'예린':row[9][0][0],'잠깐, 이 규칙을 다시 생각해 보자. '+row[6]]:row[kind==='after'?10:9]?.[index];
+ return turn?{id:id+'-'+String(stage+1).padStart(2,'0')+'-'+kind+'-'+String(index+1).padStart(2,'0'),speaker:turn[0],text:turn[1]}:null;
+};

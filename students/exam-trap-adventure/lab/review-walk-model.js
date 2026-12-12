@@ -193,8 +193,13 @@ window.createReviewWalkLab=async function(id,art){
   if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
   const q=loc(n,t);
   if(!girl&&n===0)actors.push({y:91,draw:()=>{g.save();g.translate(0,91);cbd.bus(g,nodes[0]-285+Math.max(0,t-.70)*900,t<.70,clock,{});g.restore()}});
-  if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong,-1,o.speaker));
+  if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong,-1,o.dialogue?.speaker||o.speaker));
   paintActors(actors);
+ }
+ if(o.actor!==false&&o.dialogue?.text&&!o.animate){
+  const event=o.dialogue,inside=inBus(n,t),x=inside?busExitX(t):loc(n,t).x,y=inside?0:girl?0:SIDEWALK.main;
+  const other=event.speaker===(girl?'수빈':'지민'),sx=x+(other?(girl||inside?-67:67):0);
+  window.ExamTrapUI.speechBubble(g,sx,y-105,event.text,{fontSize:15,maxWidth:325,bounds:{x:o.x,y:o.y,width:o.width/z,height:o.height/z}});
  }
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
