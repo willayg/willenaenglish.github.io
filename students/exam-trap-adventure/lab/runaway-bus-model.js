@@ -131,9 +131,12 @@ window.createRunawayBusLab=async function(girlArt){
  // Fictional round cartoon prop only; no functional details.
  function cartoonProp(x,y,r=12){E(x,y,r,r,'#31333d');E(x-r*.3,y-r*.35,r*.35,r*.25,'#83858a');R(x-r*.3,y-r-3,r*.6,5,'#4c5058')}
  function river(left,right,clock){
-  const x=Math.max(3250,left),end=Math.min(5500,right);if(end<=x)return;
+  const x=Math.max(3250,left),end=Math.min(5500,right);if(end<=x)return;g.save();g.beginPath();g.rect(3250,-520,2250,855);g.clip();
   const sky=g.createLinearGradient(0,-520,0,250);sky.addColorStop(0,'#a0c8e2');sky.addColorStop(1,'#e9e5cd');R(x,-520,end-x,740,sky);
-  for(let i=0;i<20;i++){const bx=3250+i*115,h=70+(i*79%135);R(bx,-30-h,85,h,'#adc4ce');for(let j=0;j<5;j++)R(bx+8+j*15,-20-h,4,h-15,'#c4d5d6')}
+  // Layered Korean riverside skyline and mountain ridges.
+  for(let j=0;j<2;j++){let a=[[3250,20]];for(let i=0;i<=24;i++){const xx=3250+i*100;const y=-120-j*40-60*Math.sin(i*.7+j)-32*Math.sin(i*1.7+j);a.push([xx,y])}a.push([5650,20]);P(a,j?'#a2bdbe':'#94b3bf')}
+  for(let i=0;i<20;i++){const bx=3250+i*115,h=95+(i*79%145),w=65+i%3*12;R(bx,-28-h,w,h,'#b7c4c3');R(bx+w-12,-28-h,12,h,'#8fa8af');R(bx+5,-33-h,w-10,5,'#cfd7d2');for(let row=0;row<h-16;row+=14)for(let col=0;col<4;col++)R(bx+7+col*13,-20-h+row,8,7,(row+col+i)%5===0?'#e5d9bb':'#8da8b3');if(i%4===0)T(String(101+i),bx+6,-6-h,'#8b9ea2',10)}
+  R(3250,18,2250,49,'#a3bcb1');for(let i=0;i<22;i++){const xx=3250+i*109;R(xx,31,8,35,'#788e82');E(xx+4,22,16,22,'#8fae92')}
   R(x,75,end-x,260,'#739fac');for(let i=0;i<50;i++){let xx=3250+(i*71+clock*13)%2250;R(xx,95+i%8*19,25+(i%5)*12,2,i%2?'#9ec4c9':'#5f8b9e')}
   // Distinct spans, broken gap, concrete piers. The bus jumps over the stylized gap.
   for(const [lo,hi] of [[3250,3920],[4120,5500]]){
@@ -142,8 +145,12 @@ window.createRunawayBusLab=async function(girlArt){
    for(let q=lo;q<hi;q+=60){R(q,-22,3,22,'#768c94');R(q,-23,Math.min(60,hi-q),3,'#a3b7b9')}
   }
   P([[3895,0],[3920,-10],[3920,65],[3895,65]],'#adaca0');P([[4120,-10],[4145,0],[4145,65],[4120,65]],'#adaca0');
+  for(const xx of [3370,3480,3590,4300,4410]){R(xx,-26,3,26,'#57666e');R(xx-16,-50,34,22,'#efbe63');for(let j=0;j<3;j++)P([[xx-16+j*11,-50],[xx-11+j*11,-50],[xx-16+j*11,-28],[xx-21+j*11,-28]],'#4f5658')}
+  for(const xx of [3500,4340]){R(xx-2,-120,4,100,'#677b83');R(xx-43,-149,86,29,'#476e80');R(xx-40,-146,80,23,'#d4e0d6');T('공사중',xx-21,-131,'#4b626a',12)}
+  // Water highlights, bridge crossbeams and distant riverbank rail.
+  for(let i=0;i<28;i++){const xx=3250+i*81;L(xx,70,xx+36,70,'#d1d6ce',2)}g.restore();
  }
- function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1)}
+ function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');for(let i=0;i<8;i++){const x=5500+i*137,h=190+(i*73%155);R(x,-55-h,85,h,'#a9bdc3');for(let row=0;row<h-20;row+=16)for(let j=0;j<4;j++)R(x+7+j*18,-45-h+row,10,8,'#bfd1d4')}R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1);for(let x=5500;x<6500;x+=42){R(x,-8,36,4,'#d4b86b');R(x+2,54,25,3,'#d6dbd0')}for(let x=6090;x<6400;x+=24){R(x,-51,3,39,'#6c7f81');R(x,-50,24,3,'#9facac')}R(6200,-14,62,6,'#d0ac5b');R(5560,-58,110,51,'#d7ded4');R(5560,-70,110,14,'#4c7f82');T('편의점',5591,-59,'#f0ede1',11)}
  function cabin(n,t,clock,bounce=0){
   g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true});
   // Each passenger retains the same seat and mundane activity through the jump.
@@ -161,6 +168,7 @@ window.createRunawayBusLab=async function(girlArt){
  function exterior(n,t,o,p){
   const left=o.x,right=o.x+o.width/o.scale,clock=worldTime(n,t),bus=busAt(n,t);
   g.save();g.beginPath();g.rect(0,-520,3250,635);g.clip();cbd.street(g,left,Math.min(3250,right));g.restore();river(left,right,clock);school(left,right);
+  if(n>=4&&n<=8){for(let i=0;i<5;i++){const xx=bus.x+50+i*98;const yy=-20-i%3*65;const len=20+bus.speed*.38;g.globalAlpha=.10;L(xx-len,yy,xx,yy,'#e5e8df',1);g.globalAlpha=1}}
   if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
   if(o.actor&&p.depth==='street')actor(p);
   g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel});g.restore();
@@ -172,8 +180,8 @@ window.createRunawayBusLab=async function(girlArt){
   if(n===10&&t<.78){const q=busContact(bus,242,-145);cartoonProp(q.x,q.y,12)}
   if(n===11&&t>=.33&&t<.86){const v=u(t,.33,.86),origin=busContact(busAt(n,.33),250,-180),xx=mix(origin.x,4650,v),yy=mix(origin.y,112,v)-arc(v,150);cartoonProp(xx,yy,12)}
   if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
-  if(n===0)cbd.person(g,'commuter',600,-5,0,false);
-  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false)}
+  if(n===0){cbd.person(g,'commuter',600,-5,0,false);cbd.person(g,'grandma',480,-5,0,false);cbd.person(g,'businessman',765,-5,0,false)}
+  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);for(const [x,frame] of [[6270,0],[6380,1]]){const im=girlArt.getFrames('boyBag')[frame];if(im)cbd.drawAtlas(g,im,x,-4,96,true)}}
  }
  function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
@@ -195,6 +203,25 @@ window.createRunawayBusLab=async function(girlArt){
   if(o.animate&&!o.wrong&&[0,4,12,14].includes(n)){const center={0:.70,4:.40,12:.58,14:.44}[n],a=clamp(1-Math.abs(t-center)/.095);if(a>0){g.globalAlpha=sm(a);R(0,0,canvas.width,canvas.height,'#080c13');g.globalAlpha=1}}
   return canvas
  }
- const cue=(n,t,wrong)=>wrong?null:n===1&&t>.26&&t<.41?'card-confirm':n===4&&t>.35&&t<.47?'rail':n===9&&t>.91&&t<.99?'land':n===11&&t>.86?'splash':n===14&&t>.40&&t<.50?'door':null;
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience:(n,t,wrong)=>isCab(n,wrong?0:t)?'bus-cabin':'cbd-street',effect:cue,position:pose,busAt,lines:line,targetCar,gripAt,roof}
+ const cues=[
+ [[.26,'brake'],[.35,'door'],[.45,'foot'],[.56,'foot'],[.65,'land'],[.94,'door']],
+ [[.20,'card-confirm'],[.38,'foot'],[.48,'foot'],[.58,'foot'],[.73,'foot'],[.82,'seat'],[.91,'depart']],
+ [[.04,'page'],[.36,'page'],[.83,'page']],
+ [[.79,'stop-bell'],[.94,'foot']],
+ [[.10,'jump'],[.23,'grab'],[.40,'wind-gust'],[.65,'rail'],[.96,'land']],
+ [[.10,'jump'],[.45,'wind-gust'],[.94,'land']],
+ [[.08,'jump'],[.32,'land'],[.64,'jump'],[.96,'land']],
+ [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
+ [[.25,'wind-gust'],[.54,'rattle'],[.90,'depart']],
+ [[.08,'jump'],[.40,'rattle'],[.94,'heavy-land']],
+ [[.28,'grab'],[.78,'cloth']],
+ [[.33,'throw'],[.86,'splash']],
+ [[.29,'grab'],[.58,'rail'],[.84,'land']],
+ [[.55,'foot'],[.70,'foot'],[.87,'brake']],
+ [[.36,'door'],[.52,'land'],[.59,'foot'],[.68,'foot']]
+ ];
+ const cue=(n,t,wrong)=>wrong?[]:(cues[n]||[]).flatMap(([at,name],i)=>t>=at&&t<at+.09?[{id:n+'-'+i,name}]:[]);
+ const ambience=(n,t,wrong)=>{if(wrong)t=0;if(isCab(n,t)||n===9&&t>=.38&&t<.57)return 'bus-cabin';return n>=4&&n<=12?'cbd-fast':'cbd-street'};
+ const sound=(n,t,wrong)=>({motor:wrong?0:busAt(n,t).speed/95*(isCab(n,t)?.42:.75),music:!wrong&&n>=7&&n<=11?'action-bridge':null,beat:worldTime(n,t)})
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof}
 };
