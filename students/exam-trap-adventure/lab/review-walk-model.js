@@ -20,9 +20,62 @@ window.createReviewWalkLab=async function(id,art){
  const routes=rows.map((r,i)=>({kind:r[7],label:r[0],title:r[0],x:nodes[i+1],y:girl?0:SIDEWALK.main,ms:girl?(r[7]==='bench'?1900:2500):i===0?8500:Math.max(2700,Math.round(Math.abs(nodes[i+1]-nodes[i])/49*1000+300))}));
  const checkpoints=nodes.map((x,i)=>({x:i===0&&!girl?4670:x,y:girl||i===0?0:SIDEWALK.main,title:rows[i]?.[0]||'Mission complete',f:0}));
  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}, L=(x,y,x2,y2,col,w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()}, E=(x,y,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}, T=(v,x,y,col,size=15)=>{g.fillStyle=col;g.font='bold '+size+'px system-ui';g.fillText(v,x,y)};
- function schoolBuilding(x,y,w){R(x,y,w,245,'#ceb69b');R(x,y-7,w,9,'#8f8e83');R(x+9,y+9,w-18,5,'#e1d0b0');for(let row=0;row<3;row++)for(let i=0;i<Math.floor(w/59);i++){const xx=x+12+i*59,yy=y+25+row*64;R(xx,yy,42,39,'#6c8997');R(xx+3,yy+3,36,4,'#b6cbd0');L(xx+21,yy+4,xx+21,yy+38,'#a5b9bc',2)}R(x+w*.68,y+163,85,82,'#5b7380');R(x+w*.68-12,y+152,109,13,'#e9d6b6');T('중학교',x+w*.68+8,y+145,'#526672',17)}
+ // One five-storey school facade, with distance controlled by its scale
+ // and ground plane. The exterior and schoolyard depict the same building.
+ const SCHOOL={floors:5,width:850,floorHeight:64,roofBand:22,groundBand:14};
+ function schoolBuilding(x,ground,w,depthScale=1){
+  const s=depthScale,h=(SCHOOL.floors*SCHOOL.floorHeight+SCHOOL.roofBand+SCHOOL.groundBand)*s;
+  g.save();g.translate(x,ground);g.scale(s,s);const W=w/s,y=-h/s;
+  const edge=W-16;
+  R(8,y+10,W,h/s,'#aa9b89');R(0,y,W-8,h/s,'#d2baa0');
+  R(0,y-8,W,10,'#898b85');R(5,y+3,W-16,6,'#eee0c6');
+  for(let row=0;row<SCHOOL.floors;row++){
+   const yy=y+SCHOOL.roofBand+row*SCHOOL.floorHeight;
+   R(7,yy+48,W-30,3,'#b7a18b');R(7,yy+51,W-30,2,'#e4cfb4');
+   for(let i=0;i<Math.floor((W-25)/59);i++){
+    const xx=12+i*59;R(xx-2,yy-2,46,43,'#b39e8c');R(xx,yy,42,39,'#708e9c');
+    R(xx+3,yy+3,36,4,'#bed0d1');R(xx+2,yy+7,17,29,'#91aab2');L(xx+21,yy+4,xx+21,yy+38,'#b2c2c4',2);
+    R(xx-2,yy+39,46,3,'#dcd0be');
+   }
+  }
+  const door=W*.68,base=-SCHOOL.groundBand;
+  R(door-7,base-65,99,65,'#ae9d8e');R(door,base-60,85,60,'#526e7c');
+  R(door+4,base-54,36,50,'#7a9ba7');R(door+45,base-54,36,50,'#7a9ba7');L(door+42,base-54,door+42,base,'#405763',3);
+  R(door-12,base-74,109,10,'#e7d7be');T('중학교',door+8,base-79,'#536773',17);
+  R(door-16,base,117,5,'#c2baaa');R(door-22,base+5,129,6,'#b4afa2');R(0,-3,edge,3,'#9e9c8f');
+  g.restore();
+ }
+ // Exterior view: the school's boundary, not the school building itself,
+ // meets the street. Entrance is aligned with the boys' final checkpoint.
+ const SCHOOL_GATE={left:425,right:660,center:530,wallBase:-14,wallTop:-78,buildingGround:-122};
+ function schoolFrontage(){
+  const q=SCHOOL_GATE,lo=-650,hi=870;
+  R(lo,-575,hi-lo,561,'#b8d7e0');
+  for(let i=0;i<9;i++){const x=lo+i*190,h=140+i*49%135;R(x,-h-90,145,h,'#a8bec5');for(let row=0;row<5;row++)for(let col=0;col<4;col++)R(x+12+col*31,-h-77+row*20,17,11,'#c2d2d6')}
+  R(lo,-150,hi-lo,136,'#a6b799');
+  // Recessed building behind a broad open yard and a paved entrance path.
+  schoolBuilding(70,q.buildingGround,690,.81);
+  const poly=(pts,k)=>{g.fillStyle=k;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
+  R(18,-112,790,89,'#b1bb91');
+  R(65,-104,300,60,'#b28e74');R(73,-98,284,48,'#91ad81');L(215,-98,215,-50,'#ece9d3',2);
+  poly([[q.left+60,-14],[q.right-30,-14],[605,-122],[535,-122]],'#cec7ad');
+  for(let i=0;i<5;i++){const v=i/5,yy=-14-v*108;L(mix(q.left+60,535,v),yy,mix(q.right-30,605,v),yy,'#b6b39e',1)}
+  for(const x of [-85,40,360,785])cbd.tree(g,x,-65,x+1000);
+  // Stone base, steel fence above, capped pillars, and an open sliding gate.
+  for(const [a,b] of [[lo,q.left],[q.right,hi]]){
+   R(a,q.wallTop,b-a,64,'#a5ada5');R(a,q.wallTop-4,b-a,6,'#d4d6c8');R(a,-20,b-a,6,'#929e96');
+   for(let y=q.wallTop+10,row=0;y<-20;y+=14,row++){L(a,y,b,y,'#8b9992');for(let x=a+(row%2)*24;x<b;x+=48)L(x,y,x,Math.min(-20,y+14),'#8b9992')}
+   for(let x=a+8;x<b-4;x+=16)R(x,q.wallTop-34,3,32,'#738b8e');
+   R(a,q.wallTop-36,b-a,4,'#859a9c');R(a,q.wallTop-12,b-a,3,'#859a9c');
+  }
+  for(const x of [q.left-13,q.right-2]){R(x,-122,15,108,'#8c9c97');R(x+2,-119,10,102,'#bbc3b6');R(x-3,-126,21,6,'#dce0cf')}
+  // Overhead school name and two open gate leaves parked against the walls.
+  R(q.left-13,-126,q.right-q.left+26,12,'#81938e');R(q.center-59,-140,118,23,'#d9dfd1');T('중학교 정문',q.center-45,-124,'#425d64',14);
+  for(const x of [q.left-95,q.right+15]){R(x,-78,80,4,'#566e76');R(x,-20,80,4,'#566e76');for(let i=0;i<=8;i++)R(x+i*10,-78,3,62,'#71888d')}
+  R(q.left+2,-17,q.right-q.left-4,3,'#c6c3af');L(q.left+2,-16,q.right-2,-16,'#879593',1);
+ }
  function bench(x){R(x,-24,102,7,'#ad8059');R(x,-49,102,9,'#c09768');for(const q of [8,88]){R(x+q,-19,6,19,'#546167');R(x+q,-40,5,16,'#546167')}}
- function campus(x0,w,clock){R(x0,-550,w,690,'#b8d7e0');for(let i=0;i<Math.ceil(w/155);i++){const x=x0+i*155,h=105+i*43%145;R(x,-h-70,115,h,'#aabdc4');for(let j=0;j<5;j++)for(let k=0;k<4;k++)R(x+9+k*23,-h-60+j*18,13,9,'#c7d8da')}R(x0,-65,w,65,'#b0bc98');schoolBuilding(x0+Math.max(28,w-970),-245,Math.min(850,w-55));R(x0,0,w,105,'#d4c7a7');R(x0,2,w,4,'#eee2c4');for(let x=x0;x<x0+w;x+=46)R(x+2,53,31,2,'#c4b594');
+ function campus(x0,w,clock){R(x0,-550,w,690,'#b8d7e0');for(let i=0;i<Math.ceil(w/155);i++){const x=x0+i*155,h=105+i*43%145;R(x,-h-70,115,h,'#aabdc4');for(let j=0;j<5;j++)for(let k=0;k<4;k++)R(x+9+k*23,-h-60+j*18,13,9,'#c7d8da')}R(x0,-65,w,65,'#b0bc98');schoolBuilding(x0+Math.max(28,w-970),0,Math.min(850,w-55));R(x0,0,w,105,'#d4c7a7');R(x0,2,w,4,'#eee2c4');for(let x=x0;x<x0+w;x+=46)R(x+2,53,31,2,'#c4b594');
   if(w>1000){R(x0+460,-56,490,52,'#b48a6e');R(x0+477,-48,456,38,'#789c72');L(x0+702,-48,x0+702,-10,'#f0edcf',2);E(x0+702,-29,27,12,'#91ae83');for(const a of [486,909]){L(x0+a,-60,x0+a,-18,'#e9e6d7',3);L(x0+a,-60,x0+a+22,-60,'#e9e6d7',3)}const q=x0+560+(clock*24)%270;cbd.person(g,'student',q,-13,0,false,'walk',clock,70);cbd.person(g,'student',x0+820-(clock*19)%190,-18,0,true,'walk',clock,66);E(q+18,-11,5,5,'#f2ead6');for(const a of [1000,1160,1340,1530])cbd.tree(g,x0+a,-13,a);bench(x0+1070);R(x0+860,-102,110,76,'#829694');R(x0+866,-95,98,62,'#eee1bf');T('학교 생활 수칙',x0+874,-78,'#586766',12);for(let a=0;a<4;a++)R(x0+876,-67+a*9,67,2,'#a4a395')}
   for(const a of [65,220,w-100])cbd.tree(g,x0+a,-8,a);for(let x=x0+10;x<x0+Math.min(w,350);x+=25){R(x,-48,3,42,'#7c9295');R(x,-49,25,3,'#aebfc1')}R(x0+95,-102,91,26,'#cfd8cc');T('정문',x0+122,-83,'#425b62',15);
   // School grounds are not a public pavement. Only the scene-specific football students above remain; no CBD pedestrian loop.
@@ -99,7 +152,7 @@ window.createReviewWalkLab=async function(id,art){
    cars.push({y:lane.y,draw:()=>cbd.drawTrafficCar(g,{x,color,kind},lane.y,lane.scale,lane.dir,clock)});
   }
   // Preserve the continuous sidewalk and road across the school frontage.
-  g.save();g.beginPath();g.rect(-650,-575,1520,561);g.clip();campus(0,870,clock);g.restore();
+  g.save();g.beginPath();g.rect(-650,-575,1520,561);g.clip();schoolFrontage();g.restore();
   for(const [x,k,offset] of [[1100,'grandma',0],[1890,'commuter',1.7],[2730,'officeWoman',3.4]]){
    const phase=clock*.18+offset,xx=x+Math.sin(phase)*34;
    resident(k,xx,Math.cos(phase)<0,'walk',83);
@@ -143,5 +196,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSomin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · forward gait and bus exit v5',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSomin:somin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:k==='reviewSomin'?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSomin:somin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:k==='reviewSomin'?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
