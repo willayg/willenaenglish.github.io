@@ -25,4 +25,4 @@
 .et-map-control{display:grid;place-items:center;min-width:46px;width:46px;height:46px;border:1px solid #e8f2dd88;border-radius:10px;background:#14232de0;color:#fff9df;font:700 23px system-ui;text-decoration:none;box-shadow:0 3px 12px #15202566;backdrop-filter:blur(8px);cursor:pointer}
 .et-map-progress{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:#14232dd9;border-radius:8px;padding:8px 12px;color:#fff6df;font:800 12px system-ui}
 .et-map-progress:empty{display:none}
-#viewport{cursor:grab;overscroll-behavior:contain;touch-action:pan-x pan-y}#viewport.dragging,#viewport.dragging .mission{cursor:grabbing}
+#viewport{cursor:grab;overscroll-behavior:contain;touch-action:none}#viewport.dragging,#viewport.dragging .mission{cursor:grabbing}

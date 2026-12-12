@@ -28,22 +28,54 @@ function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-sh
 function progress(node,done,total,suffix=''){if(node)node.textContent=done+' / '+total+' 완료'+suffix}
 function controls(parent){parent.replaceChildren();for(const [id,label,symbol] of [['minus','Zoom out','−'],['plus','Zoom in','+'],['fit','Fit map','⛶']]){const b=document.createElement('button');b.type='button';b.id=id;b.className='et-map-control';b.setAttribute('aria-label',label);b.textContent=symbol;parent.append(b)}}
 function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitially=false}){
- let width=0,fitMode=false,drag=null,suppressClick=0;
- const min=()=>Math.min(vp.clientWidth,vp.clientHeight*W/H);
- function setWidth(n){width=Math.round(n);svg.style.width=width+'px';svg.style.height='auto'}
- function center(x,y){vp.scrollLeft=x/W*width-vp.clientWidth/2;vp.scrollTop=y/W*width-vp.clientHeight/2}
+ let width=0,fitMode=false,gesture=null,suppressClick=0;
+ const pointers=new Map();
+ const min=()=>Math.max(1,Math.min(vp.clientWidth,vp.clientHeight*W/H));
+ const clamp=n=>Math.max(min(),Math.min(Math.max(maxWidth,min()),n));
+ function setWidth(n){width=Math.round(clamp(n));svg.style.width=width+'px';svg.style.height='auto'}
+ function worldAt(x,y){const r=svg.getBoundingClientRect();return [(x-r.left)*W/Math.max(1,r.width),(y-r.top)*H/Math.max(1,r.height)]}
+ function anchor(x,y,wx,wy){const r=svg.getBoundingClientRect();vp.scrollLeft+=r.left+wx*r.width/W-x;vp.scrollTop+=r.top+wy*r.height/H-y}
+ function midpoint(){const r=vp.getBoundingClientRect();return [r.left+vp.clientWidth/2,r.top+vp.clientHeight/2]}
+ function center(x,y){anchor(...midpoint(),x,y)}
  function fit(){fitMode=true;setWidth(min());vp.scrollLeft=0;vp.scrollTop=0}
- function zoom(f){const old=width||min(),cx=(vp.scrollLeft+vp.clientWidth/2)/old,cy=(vp.scrollTop+vp.clientHeight/2)/(old*H/W);fitMode=false;setWidth(Math.max(min(),Math.min(maxWidth,old*f)));center(cx*W,cy*H)}
- if(fitInitially)fit();else{setWidth(initialWidth?initialWidth(vp):min());if(initialCenter)center(...initialCenter)}
+ function zoom(f,x,y){if(x==null||y==null)[x,y]=midpoint();const w=worldAt(x,y);fitMode=false;setWidth(width*f);anchor(x,y,...w)}
+ function open(){if(fitInitially){fit();return}setWidth(initialWidth?initialWidth(vp):Math.max(vp.clientWidth,vp.clientHeight*W/H)*1.25);center(...(initialCenter||[W/2,H/2]))}
+ open();
  document.getElementById('plus').onclick=()=>zoom(1.22);document.getElementById('minus').onclick=()=>zoom(1/1.22);document.getElementById('fit').onclick=fit;
  g.addEventListener('resize',()=>{if(fitMode)fit()});
- vp.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop,moved:false}});
- g.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5&&!drag.moved){drag.moved=true;vp.classList.add('dragging');vp.setPointerCapture(e.pointerId)}if(drag.moved){vp.scrollLeft=drag.left-dx;vp.scrollTop=drag.top-dy;e.preventDefault()}},{passive:false});
- function release(e){if(!drag||e.pointerId!==drag.id)return;if(drag.moved)suppressClick=performance.now()+350;drag=null;vp.classList.remove('dragging')}
+ function pair(){const [a,b]=pointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
+ function capture(id){try{vp.setPointerCapture(id)}catch(_){}}
+ function beginPinch(){const q=pair();gesture={kind:'pinch',distance:q.d,width,world:worldAt(q.x,q.y)};fitMode=false;suppressClick=performance.now()+400;vp.classList.add('dragging');for(const id of pointers.keys())capture(id)}
+ vp.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(pointers.size>=2)return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pointers.size===2){beginPinch();return}
+  gesture={kind:'pan',id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop,moved:false};
+ });
+ g.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return;
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(gesture?.kind==='pinch'&&pointers.size===2){
+   const q=pair();setWidth(gesture.width*q.d/gesture.distance);anchor(q.x,q.y,...gesture.world);suppressClick=performance.now()+400;e.preventDefault();return
+  }
+  if(gesture?.kind!=='pan'||gesture.id!==e.pointerId)return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(Math.hypot(dx,dy)>5&&!gesture.moved){gesture.moved=true;fitMode=false;vp.classList.add('dragging');capture(e.pointerId)}
+  if(gesture.moved){vp.scrollLeft=gesture.left-dx;vp.scrollTop=gesture.top-dy;suppressClick=performance.now()+400;e.preventDefault()}
+ },{passive:false});
+ function release(e){
+  if(!pointers.has(e.pointerId))return;
+  const moved=gesture?.kind==='pinch'||gesture?.moved;
+  pointers.delete(e.pointerId);
+  if(moved)suppressClick=performance.now()+400;
+  if(pointers.size===1){const [id,q]=pointers.entries().next().value;gesture={kind:'pan',id,x:q.x,y:q.y,left:vp.scrollLeft,top:vp.scrollTop,moved:true};return}
+  gesture=null;vp.classList.remove('dragging')
+ }
  g.addEventListener('pointerup',release);g.addEventListener('pointercancel',release);
- vp.addEventListener('click',e=>{if(performance.now()<suppressClick){e.preventDefault();e.stopPropagation()}},true);
+ vp.addEventListener('click',e=>{if(performance.now()<suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
  vp.addEventListener('keydown',e=>{if(e.target!==vp)return;const delta={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(delta){e.preventDefault();vp.scrollBy(...delta)}});
- vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12)}},{passive:false});
+ vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}},{passive:false});
  return {center,fit,zoom}
 }
 g.ExamTrapMapUI=Object.freeze({colors,el,marker,setStatus,exit,route,progress,controls,camera});
