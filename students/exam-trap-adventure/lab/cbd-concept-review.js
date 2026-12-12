@@ -100,26 +100,36 @@ window.EXAM_CBD_REVIEW={
  }
  // The six concept-only actors get deliberately conservative, generated pixel-frame
  // motion studies. No AI re-draw or invented facial/wardrobe details.
- function motion(base,id,kind,i,n){
+ function motion(base,id,kind,i,n,profile=null){
   // Stroller is rigid, and the approved pose already has a stable ground
   // contact. Idle and surprise must never distort its thin wheel/frame pixels.
   if(id==='cbdReviewMother'&&kind!=='push')return base;
 
   if((kind==='walk'||kind==='push')&&gaitRigs[id])return articulatedWalk(base,id,i,n);
-  const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,SIZE,SIZE).data,d=g.createImageData(SIZE,SIZE),out=d.data;
+  const size=profile?base.width:SIZE,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,size,size).data,d=g.createImageData(size,size),out=d.data;
   const phase=i/n*Math.PI*2,beat=Math.sin(phase),bounce=Math.cos(phase*2),pulse=Math.sin(Math.PI*i/(n-1)),mother=id==='cbdReviewMother',driver=id==='cbdReviewDriver',skirt=id==='cbdReviewOfficeWoman';
-  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    // Keep the ground anchor and props fixed; upper body movement fades at the hips.
-   const upper=clamp((43-y)/25,0,1),lower=clamp((y-39)/19,0,1);
+   const upper=profile?clamp((profile.hip-y)/profile.fade,0,1):clamp((43-y)/25,0,1),lower=clamp((y-39)/19,0,1);
    const human=mother?clamp((38-x)/7,0,1):1;
    let dx=0,dy=0;
-   if(kind==='idle'){dy=-Math.round((1+beat)*.5*upper*human);dx=Math.round(beat*.6*upper*human)}
+   if(kind==='idle'){
+    if(profile){
+     // Preserve the approved pixels and the exact lower-body contact. A slow
+     // breathing wave and small weight shift, with a delayed hair-edge sway.
+     const hair=clamp((profile.hairEdge-x)/8,0,1)*clamp((profile.hairBottom-y)/8,0,1);
+     dy=-Math.round((1-Math.cos(phase))*.8*upper);
+     dx=Math.round((Math.sin(phase)*1.15+hair*Math.sin(phase-.6)*.65)*upper);
+    }else{dy=-Math.round((1+beat)*.5*upper*human);dx=Math.round(beat*.6*upper*human)}
+   }
    else if(kind==='walk'||kind==='push'){const split=mother?20:32,side=x<split?-1:1;dx=Math.round(human*(beat*upper+(skirt?1.6:3)*beat*lower*side));dy=Math.round(human*(-(1+bounce)*.8*upper-Math.max(0,side*beat)*2*lower))}
    else if(kind==='nod'||kind==='phoneCheck'){dx=Math.round(pulse*upper*human);dy=Math.round(pulse*(kind==='phoneCheck'?2:3)*upper*human)}
    else if(kind==='startled'){dx=Math.round(-2*pulse*upper*human);dy=Math.round(-3*pulse*upper*human)}
-   const sx=x-dx,sy=y-dy;if(sx<0||sx>=SIZE||sy<0||sy>=SIZE)continue;const j=(sy*SIZE+sx)*4,k=(y*SIZE+x)*4;out[k]=src[j];out[k+1]=src[j+1];out[k+2]=src[j+2];out[k+3]=src[j+3];
+   const sx=x-dx,sy=y-dy;if(sx<0||sx>=size||sy<0||sy>=size)continue;const j=(sy*size+sx)*4,k=(y*size+x)*4;out[k]=src[j];out[k+1]=src[j+1];out[k+2]=src[j+2];out[k+3]=src[j+3];
   }g.putImageData(d,0,0);return c
  }
+ // Generalized existing idle-motion study for a full-resolution approved sprite.
+ function idleStudy(base,profile,count=12){return Array.from({length:count},(_,i)=>i===0?base:motion(base,'approvedPlayer','idle',i,count,profile))}
  const studies={
   cbdReviewOld:[['idle',4],['walk',7]],
   cbdReviewMother:[['idle',4],['push',9],['startled',8]],
@@ -183,6 +193,6 @@ window.EXAM_CBD_REVIEW={
  })}
  async function loadBlob(blob,kind){const url=URL.createObjectURL(blob);try{install(await openAtlas(url),kind)}finally{URL.revokeObjectURL(url)}}
  try{install(await openAtlas(atlasURL),'published')}catch(e){try{const saved=await stored('readonly');if(saved)await loadBlob(saved,'local')}catch(err){console.warn('CBD saved atlas unavailable',err)}}
- return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]},jihoonWalk}
+ return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]},jihoonWalk,idleStudy}
  }
 };

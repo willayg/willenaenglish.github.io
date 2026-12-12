@@ -48,7 +48,9 @@ window.createReviewWalkLab=async function(id,art){
    if(!bounds(cv))throw Error('Empty composed walk frame');
    frames.push(cv);
   }
-  return {frames,sequences:{idle:[0],walk:[1,2,3,4,5,6]}};
+  const idle=cbd.idleStudy(base,{hip:Math.round(b.t+b.h*.60),fade:b.h*.38,hairEdge:mid-4,hairBottom:b.t+b.h*.38},12);
+  const idleIds=[0];for(const im of idle.slice(1)){idleIds.push(frames.length);frames.push(im)}
+  return {frames,sequences:{idle:idleIds,walk:[1,2,3,4,5,6]},fps:{idle:5,walk:8}};
  }
  const subin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,6,3,{walk:[0,1,2,3,4,5],idle:[6,6,11],talk:[6,7,8,9,10,11],worry:[12,13,14,15,16,17],listen:[6,11]}):{frames:[],sequences:{}},friendFrames=subin.frames;
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
@@ -211,7 +213,7 @@ window.createReviewWalkLab=async function(id,art){
    // seated study pose unless the scene explicitly supplies a seat anchor.
    const act=moving?'walk':'idle';
    const friendAct=moving?'walk':speaker==='예린'?'listen':wrong||n<2?'worry':speaker==='수빈'?'talk':'idle';
-   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,Math.max(0,x-nodes[0])/48),x,y,112,false)},
+   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/48:clock*rig.fps.idle/rig.sequences.idle.length),x,y,112,false)},
     {y:y+6,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,clock*(moving?1.3:.5)+.45),x-68,y+6,106,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
@@ -242,5 +244,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · apartment uniform / grounded walk v4':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · apartment uniform / living idle v5':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps}:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
