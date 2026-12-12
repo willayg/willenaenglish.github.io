@@ -58,7 +58,7 @@ async function busChaseAPI(){
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
   if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=17');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
-  const voiceFiles={'jimin-study':'./voices/jimin-study.mp3','jihoon-reply':'./voices/jihoon-reply.mp3'},clips={},played=new Set();let active=null;
+  const voiceFiles={'jimin-study':'./voices/jimin-study.mp3?v=1','jihoon-reply':'./voices/jihoon-reply.mp3?v=1'},clips={},played=new Set();let active=null;
   function prepareVoice(){for(const [id,url] of Object.entries(voiceFiles))if(!clips[id]){const a=new Audio(url);a.preload='auto';a.addEventListener('error',()=>console.warn('CBD voice file unavailable:',id));clips[id]=a}}
   function stopVoice(reset=false){if(active){active.pause();active=null}if(reset){played.clear();for(const a of Object.values(clips)){a.pause();try{a.currentTime=0}catch(_){}}}}
   function tickVoice(n,t,wrong,enabled){const line=enabled?model.dialogueAt(n,t,wrong):null;if(!line){stopVoice();return}const a=clips[line.id];if(!a)return;if(active===a||played.has(line.id))return;stopVoice();try{a.currentTime=Math.max(0,(t-line.start)*model.duration(n)/1000);active=a;a.play().then(()=>played.add(line.id)).catch(err=>{if(active===a)active=null;console.warn('CBD dialogue playback:',err.message)})}catch(e){console.warn('CBD dialogue:',e.message)}}
