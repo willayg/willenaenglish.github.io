@@ -25,8 +25,8 @@ window.createRunawayBusLab=async function(girlArt){
   ['crane','Swing past the construction crane',3210,ROOF,3600],
   ['bridge','The bus approaches the broken bridge',3760,ROOF,3200],
   ['jump','Impossible bridge jump · cinematic slow motion',4460,ROOF,5600],
-  ['discover','Spot the cartoon bomb on the roof',4745,ROOF,3100],
-  ['throw','Throw it into the river · enormous splash',5020,ROOF,5300],
+  ['discover','Search roof · uncover the TNT · pick it up',4745,ROOF,6400],
+  ['throw','Wind up · throw the TNT into the river',5020,ROOF,5900],
   ['return','Flip back inside the bus',4550+CAB,0,3200],
   ['arrival','Next stop: middle school',4920+CAB,0,7000],
   ['exit','Step off · still on time',6200,0,6200]
@@ -61,6 +61,7 @@ window.createRunawayBusLab=async function(girlArt){
  };
  function busContact(bus,dx,dy){const a=bus.tilt,x=dx-182.5,y=dy+10+bus.bob;return {x:bus.x+182.5+x*Math.cos(a)-y*Math.sin(a),y:bus.y-10+x*Math.sin(a)+y*Math.cos(a)}}
  const roof=(bus,dx=210)=>busContact(bus,dx,-134);
+ const TNT_X=288,TNT_LIFT=.65,TNT_RELEASE=.32,SPLASH_X=5220;
  const CAR_Y=90,CAR_SCALE=1.12;
  function targetCar(n,t){const bus=busAt(n,t),offset=n===5?mix(335,280,t):n===6?mix(280,245,t):n===7?mix(245,195,t):n<5?335:195;return {x:bus.x+offset,y:CAR_Y,color:'#a9c1cc',kind:'sedan',roofX:bus.x+offset+67*CAR_SCALE,roofY:CAR_Y-57*CAR_SCALE}}
  function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-.78,.48,sm(v)),len=280;return {x:3050+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
@@ -106,8 +107,19 @@ window.createRunawayBusLab=async function(girlArt){
   }
   if(k==='bridge'){p.act=t>.22&&t<.60?'duck':'balance';p.phase=t>.22&&t<.60?u(t,.22,.60):t}
   if(k==='jump'){p.y-=arc(t,48);p.act=t>.16&&t<.85?'flip':'balance';p.phase=t}
-  if(k==='discover'){p.act=t<.25?'balance':t<.80?'pickup':'carry';p.phase=u(t,.25,.80);p.carry=t>.78}
-  if(k==='throw'){p.act=t<.60?'throw':'balance';p.phase=u(t,0,.60);p.carry=t<.33}
+  if(k==='discover'){
+   const dx=t<.24?210:t<.40?mix(210,262,sm(u(t,.24,.40))):t<.85?262:mix(262,210,sm(u(t,.85,1)));
+   Object.assign(p,roof(bus,dx));
+   if(t<.24){p.act='search';p.phase=u(t,0,.24);p.face=t>.07&&t<.13?-1:1}
+   else if(t<.40){p.act='walk';p.phase=u(t,.24,.40)}
+   else if(t<.54){p.act='reveal';p.phase=u(t,.40,.54)}
+   else if(t<.85){p.act='pickup';p.phase=u(t,.54,.85)}
+   else{p.act='carry';p.phase=u(t,.85,1)}
+   p.carry=t>=TNT_LIFT;
+  }
+  if(k==='throw'){
+   p.act=t<.64?'throw':'balance';p.phase=u(t,0,.64);p.carry=t<TNT_RELEASE;
+  }
   if(k==='return'){
    if(t<.28){p.act='duck';p.phase=u(t,0,.28)}
    else if(t<.58){const w=busContact(bus,205,-94);handPose(p,w,1-u(t,.28,.58),'climb')}
@@ -132,10 +144,47 @@ window.createRunawayBusLab=async function(girlArt){
   if(!im)return;let f=foot.get(im);if(f===undefined){const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;f=.94;outer:for(let y=im.height-1;y>=0;y--){let count=0;for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>110&&++count>=4){f=(y+1)/im.height;break outer}}foot.set(im,f)}
   g.save();g.translate(p.x,p.y);g.scale(p.face||1,1);g.imageSmoothingEnabled=false;if(key==='yerinBus'){const A=rig.anchors[id];if(p.grip){g.restore();g.save();g.translate(p.grip.x,p.grip.y);g.imageSmoothingEnabled=false;g.drawImage(im,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-105,112,112)}else g.drawImage(im,-56,-112*f,112,112);
   if(p.study){R(10,-56,24,15,'#4d5360');R(11,-55,22,12,'#e9e2cd');L(21,-54,21,-43,'#9c9f99',1);for(let i=0;i<3;i++)L(13,-52+i*3,19,-52+i*3,'#929fa4',1)}
-  if(p.carry){const A=key==='yerinBus'?rig.anchors[id]:null;cartoonProp(A?(A.near[0]-24)*112/48:26,A?(A.near[1]-45)*112/48:-58,10)}g.restore()
+  g.restore()
  }
- // Fictional round cartoon prop only; no functional details.
- function cartoonProp(x,y,r=12){E(x,y,r,r,'#31333d');E(x-r*.3,y-r*.35,r*.35,r*.25,'#83858a');R(x-r*.3,y-r-3,r*.6,5,'#4c5058')}
+ // A deliberately nonfunctional, bright arcade-style TNT crate. Its appearance
+ // is the same on the roof, in her hands and in flight.
+ function tntSprite(x,y,angle=0){
+  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(angle);
+  R(-17,-13,34,26,'#492f36');R(-15,-11,30,22,'#b94445');
+  R(-15,-11,30,4,'#e67a61');R(-15,7,30,4,'#77333b');R(10,-10,5,20,'#983a41');
+  R(-13,-4,26,12,'#eee0bd');R(-13,6,26,2,'#c7b695');T('TNT',-11,5,'#713a3a',10);
+  g.restore();
+ }
+ function tntGround(bus){return busContact(bus,TNT_X,-147)}
+ function tntHand(p){
+  const id=rigFrame(p.act,p.phase),a=id==null?null:rig.anchors[id];
+  return {x:p.x+(a?(a.near[0]-24)*112/48:25)*(p.face||1),y:p.y+(a?(a.near[1]-45)*112/48:-56)};
+ }
+ // One deterministic prop state, reconstructed on scrub or replay.
+ function tntAt(n,t){
+  const bus=busAt(n,t),ground=tntGround(bus);
+  if(n<10)return {...ground,mode:'ground'};
+  if(n===10){
+   if(t<TNT_LIFT)return {...ground,mode:'ground'};
+   const hand=tntHand(pose(n,t,false)),v=sm(u(t,TNT_LIFT,.79));
+   return {x:mix(ground.x,hand.x,v),y:mix(ground.y,hand.y,v),mode:'held'};
+  }
+  if(n===11&&t<TNT_RELEASE)return {...tntHand(pose(n,t,false)),mode:'held'};
+  if(n===11&&t<.86){
+   const v=u(t,TNT_RELEASE,.86),origin=tntHand(pose(11,TNT_RELEASE,false));
+   return {x:mix(origin.x,SPLASH_X,v),y:mix(origin.y,112,v)-arc(v,125),angle:v*Math.PI*2,mode:'flight'};
+  }
+  return null;
+ }
+ function roofCover(bus,n,t){
+  // The box was already on the roof before she boards. A loose cartoon
+  // equipment cover hides it until she looks behind the equipment.
+  const v=n<10?0:n>10?1:sm(u(t,.43,.54)),q=busContact(bus,TNT_X+39*v,-147);
+  g.save();g.translate(q.x,q.y);g.rotate(.30*v);
+  R(-19,-15,38,30,'#455966');R(-17,-13,34,26,'#8a9da4');
+  R(-17,-13,34,5,'#b9c5c7');R(-15,-5,27,2,'#71868e');R(-15,0,27,2,'#71868e');R(-15,5,27,2,'#71868e');
+  R(-5,-19,10,4,'#5f737b');g.restore()
+ }
  function river(left,right,clock){
   const x=Math.max(3250,left),end=Math.min(5500,right);if(end<=x)return;g.save();g.beginPath();g.rect(3250,-520,2250,855);g.clip();
   const sky=g.createLinearGradient(0,-520,0,250);sky.addColorStop(0,'#a0c8e2');sky.addColorStop(1,'#e9e5cd');R(x,-520,end-x,740,sky);
@@ -188,16 +237,20 @@ window.createRunawayBusLab=async function(girlArt){
   }
   g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel});g.restore();
   if(n===7){const grip=gripAt(n,t);L(3050,-476,grip.x,grip.y,'#536976',3);E(grip.x,grip.y,5,5,'#bba16a')}
+  const prop=tntAt(n,o.wrong?0:t);
+  if(prop?.mode==='ground')tntSprite(prop.x,prop.y);
+  roofCover(bus,n,o.wrong?0:t);
   if(o.actor&&p.depth==='bus')actor(p);
+  if(o.actor&&prop?.mode==='held')tntSprite(prop.x,prop.y);
+  if(prop?.mode==='flight')tntSprite(prop.x,prop.y,prop.angle);
   if(n<9){for(const v of cbd.traffic){const car=cbd.carAt(v,clock);if(car.x+160>=left&&car.x<=right&&car.x<3250)cbd.drawTrafficCar(g,car,90,1.12,-1,clock)}}
   if(n>=5&&n<=7){const car=targetCar(n,t);cbd.drawTrafficCar(g,car,car.y,CAR_SCALE,1,clock)}
   if(o.actor&&p.depth==='front')actor(p);
-  if(n===10&&t<.78){const q=busContact(bus,242,-145);cartoonProp(q.x,q.y,12)}
-  if(n===11&&t>=.33&&t<.86){const v=u(t,.33,.86),origin=busContact(busAt(n,.33),250,-180),xx=mix(origin.x,4650,v),yy=mix(origin.y,112,v)-arc(v,150);cartoonProp(xx,yy,12)}
-  if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
+
+  if(n===11&&!o.wrong&&t>=.86){const v=u(t,.86,1),xx=SPLASH_X;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
 
  }
- function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
+ function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===10)return {x:bus.x+248,y:roof(bus).y};if(n===11)return {x:mix(p.x,SPLASH_X,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
   if(canvas.width!==o.width)canvas.width=o.width;if(canvas.height!==o.height)canvas.height=o.height;
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
@@ -228,8 +281,8 @@ window.createRunawayBusLab=async function(girlArt){
  [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
  [[.25,'wind-gust'],[.54,'rattle'],[.90,'depart']],
  [[.08,'jump'],[.40,'rattle'],[.94,'heavy-land']],
- [[.28,'grab'],[.78,'cloth']],
- [[.33,'throw'],[.86,'splash']],
+ [[.25,'foot'],[.36,'foot'],[.43,'cloth'],[.54,'page'],[.65,'grab'],[.85,'foot']],
+ [[.32,'throw'],[.86,'splash']],
  [[.29,'grab'],[.58,'rail'],[.84,'land']],
  [[.55,'foot'],[.70,'foot'],[.87,'brake']],
  [[.36,'door'],[.52,'land'],[.59,'foot'],[.68,'foot']]
@@ -237,5 +290,5 @@ window.createRunawayBusLab=async function(girlArt){
  const cue=(n,t,wrong)=>wrong?[]:(cues[n]||[]).flatMap(([at,name],i)=>t>=at&&t<at+.09?[{id:n+'-'+i,name}]:[]);
  const ambience=(n,t,wrong)=>{if(wrong)t=0;if(isCab(n,t)||n===9&&t>=.38&&t<.57)return 'bus-cabin';return n>=4&&n<=12?'cbd-fast':'cbd-street'};
  const sound=(n,t,wrong)=>({motor:wrong?0:busAt(n,t).speed/95*(isCab(n,t)?.42:.75),music:!wrong&&n>=7&&n<=11?'action-bridge':null,beat:worldTime(n,t)})
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof}
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof}
 };
