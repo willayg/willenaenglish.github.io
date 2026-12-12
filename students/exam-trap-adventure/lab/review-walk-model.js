@@ -321,7 +321,7 @@ window.createReviewWalkLab=async function(id,art){
    // seated study pose unless the scene explicitly supplies a seat anchor.
    const act=moving?'walk':speaker==='예린'?(dialogue?.text?.length>25?'explain':'talk'):'idle';
    const friendAct=moving?'walk':speaker==='예린'?'listen':speaker==='수빈'?(wrong||n<2?'worry':'talk'):'idle';
-   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/48:clock*rig.fps[act]/rig.sequences[act].length),x,y,112,!moving&&!!speaker)},
+   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/96:clock*rig.fps[act]/rig.sequences[act].length),x,y,112,!moving&&!!speaker)},
     {y,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,moving?Math.max(0,x-nodes[0])/48:clock*(friendAct==='idle'?5/subin.sequences.idle.length:.5)+.45),x-SCHOOL_PATH.friendGap,y,112,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
