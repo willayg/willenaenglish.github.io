@@ -3,7 +3,7 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const ns='http://www.w3.org/2000/svg',W=1200,H=1380;
  const make=(t,a,p=svg)=>{const n=document.createElementNS(ns,t);for(const [k,v] of Object.entries(a))n.setAttribute(k,v);p.append(n);return n};
  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('aria-label','중앙동 미션 지도');
- make('image',{href:'./jungangdong.svg?v=3',width:W,height:H,'pointer-events':'none'});
+ const artLayer=make('g',{'pointer-events':'none'});window.ExamTrapMapArt.load(artLayer,'./jungangdong.svg?v=4',{commercial:true}).catch(err=>{console.error(err);const t=make('text',{x:600,y:500,'text-anchor':'middle',fill:'#fff'},artLayer);t.textContent='지도 로딩 실패 · 새로고침'});
  const U=window.ExamTrapMapUI,routes=make('g',{'pointer-events':'none'});U.route(routes,{who:'지훈',d:'M586 866 C548 887 493 867 452 829'});U.route(routes,{who:'예린',d:'M586 866 C639 889 707 865 745 829'});
  const school=make('text',{x:909,y:233,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':5,'paint-order':'stroke','font-size':24,'font-weight':900,'pointer-events':'none'});school.textContent='중학교';
  const station=make('text',{x:607,y:752,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':4,'paint-order':'stroke','font-size':22,'font-weight':900,'pointer-events':'none'});station.textContent='중앙동역';
