@@ -115,9 +115,9 @@ window.createReviewWalkLab=async function(id,art){
   R(q.left+2,-17,q.right-q.left-4,3,'#c6c3af');L(q.left+2,-16,q.right-2,-16,'#879593',1);
  }
  function bench(x){R(x,-24,102,7,'#ad8059');R(x,-49,102,9,'#c09768');for(const q of [8,88]){R(x+q,-19,6,19,'#546167');R(x+q,-40,5,16,'#546167')}}
- function campus(x0,w,clock){R(x0,-550,w,690,'#b8d7e0');for(let i=0;i<Math.ceil(w/155);i++){const x=x0+i*155,h=105+i*43%145;R(x,-h-70,115,h,'#aabdc4');for(let j=0;j<5;j++)for(let k=0;k<4;k++)R(x+9+k*23,-h-60+j*18,13,9,'#c7d8da')}R(x0,-65,w,65,'#b0bc98');schoolBuilding(x0+Math.max(28,w-970),0,Math.min(850,w-55));R(x0,0,w,105,'#d4c7a7');R(x0,2,w,4,'#eee2c4');for(let x=x0;x<x0+w;x+=46)R(x+2,53,31,2,'#c4b594');
+ function campus(x0,w,clock,left=x0,right=x0+w){const lo=Math.min(x0,Math.floor(left/155)*155-155),hi=Math.max(x0+w,right+155);R(lo,-900,hi-lo,1040,'#b8d7e0');for(let i=Math.floor((lo-x0)/155);i<Math.ceil((hi-x0)/155);i++){const x=x0+i*155,h=105+((i*43%145)+145)%145;R(x,-h-70,115,h,'#aabdc4');for(let j=0;j<5;j++)for(let k=0;k<4;k++)R(x+9+k*23,-h-60+j*18,13,9,'#c7d8da')}R(lo,-65,hi-lo,65,'#b0bc98');schoolBuilding(x0+Math.max(28,w-970),0,Math.min(850,w-55));R(lo,0,hi-lo,105,'#d4c7a7');R(lo,2,hi-lo,4,'#eee2c4');for(let x=x0+Math.floor((lo-x0)/46)*46;x<hi;x+=46)R(x+2,53,31,2,'#c4b594');
   if(w>1000){R(x0+460,-56,490,52,'#b48a6e');R(x0+477,-48,456,38,'#789c72');L(x0+702,-48,x0+702,-10,'#f0edcf',2);E(x0+702,-29,27,12,'#91ae83');for(const a of [486,909]){L(x0+a,-60,x0+a,-18,'#e9e6d7',3);L(x0+a,-60,x0+a+22,-60,'#e9e6d7',3)}const q=x0+560+(clock*24)%270;cbd.person(g,'student',q,-13,0,false,'walk',clock,70);cbd.person(g,'student',x0+820-(clock*19)%190,-18,0,true,'walk',clock,66);E(q+18,-11,5,5,'#f2ead6');for(const a of [1000,1160,1340,1530])cbd.tree(g,x0+a,-13,a);bench(x0+1070);R(x0+860,-102,110,76,'#829694');R(x0+866,-95,98,62,'#eee1bf');T('학교 생활 수칙',x0+874,-78,'#586766',12);for(let a=0;a<4;a++)R(x0+876,-67+a*9,67,2,'#a4a395')}
-  for(const a of [65,220,w-100])cbd.tree(g,x0+a,-8,a);for(let x=x0+10;x<x0+Math.min(w,350);x+=25){R(x,-48,3,42,'#7c9295');R(x,-49,25,3,'#aebfc1')}R(x0+95,-102,91,26,'#cfd8cc');T('정문',x0+122,-83,'#425b62',15);
+  for(let x=x0-155;x>=lo-60;x-=180)cbd.tree(g,x,-8,Math.abs(x));for(const a of [65,220,w-100])cbd.tree(g,x0+a,-8,a);for(let x=x0+10+Math.floor((lo-x0)/25)*25;x<x0+Math.min(w,350);x+=25){R(x,-48,3,42,'#7c9295');R(x,-49,25,3,'#aebfc1')}R(x0+95,-102,91,26,'#cfd8cc');T('정문',x0+122,-83,'#425b62',15);
   // School grounds are not a public pavement. Only the scene-specific football students above remain; no CBD pedestrian loop.
  }
  // A different neighbourhood, not a modified CBD tile. Cache static artwork
@@ -228,7 +228,7 @@ window.createReviewWalkLab=async function(id,art){
  function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);if(!inBus(n,t)){R(o.x,o.y,o.width/z,o.height/z,morningSky(g));if(girl){R(o.x,0,o.width/z,Math.max(105,o.y+o.height/z),'#d4c7a7');R(o.x,-65,o.width/z,65,'#b0bc98')}}
  if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
  else{const left=o.x,right=left+o.width/z;let actors=[];
-  if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
+  if(girl)campus(0,2250,clock,left,right);else actors=street(left,right,clock,n,t);
   const q=loc(n,t);
   if(!girl&&n===0)actors.push({y:91,draw:()=>{g.save();g.translate(0,91);cbd.bus(g,nodes[0]-285+Math.max(0,t-.70)*900,t<.70,clock,{});g.restore()}});
   if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong,-1,o.dialogue?.speaker||o.speaker));

@@ -115,8 +115,10 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});global.addEventListener('pagehide',()=>stop());
  // Explicit opt-in replay for interactive characters; ordinary automatic dialogue stays once per run.
  function allowReplay(speaker,line){const id=key(speaker,line);if(active?.id===id)return false;spoken.delete(id);pending.delete(id);return true;}
+ function cueState(id){return active?.id===id?'playing':spoken.has(id)?'ended':!manifest[id]||retry.has(id)?'unavailable':loads.has(id)?'loading':buffers.has(id)?'ready':'idle'}
+ function replayCue(id){if(active?.id===id)stopVoice();spoken.delete(id);pending.delete(id)}
  function sync(id,offset=0){if(active&&active.id!==id)stopVoice();for(const k of pending.keys())if(k!==id)pending.delete(k);if(id)observe(id,undefined,3,offset);tick()}
- return {preload,observe,tick,stop,stopVoice,stopAmbience:()=>ambient.stop(true),sync,allowReplay,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
+ return {preload,observe,tick,stop,stopVoice,stopAmbience:()=>ambient.stop(true),sync,allowReplay,cueState,replayCue,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
 }
 // Shared designer / cutscene timeline adapter. Callers supply only cue IDs,
 // current environment, and elapsed clip offset; no local audio graphs.
@@ -137,7 +139,7 @@ function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=v
   effects.motorLevel(motor);effects.score?.(music,beat);
   for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name)}}
  }
- return {prepare,stop,tick,report:player.report,active:player.active}
+ return {prepare,stop,tick,report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
 }
 global.ExamTrapVoice={create,createTimeline,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);
