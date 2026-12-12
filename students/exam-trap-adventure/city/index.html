@@ -39,11 +39,43 @@ for(const d of data){make('polygon',{points:pts(d.poly),fill:d.color},terrain);c
 for(let k=-800;k<1900;k+=d.id==='hills'?182:91){make('path',{d:'M '+k+' 0 l 820 820',stroke:'#ddd9c4','stroke-width':12,fill:'none'},roads);make('path',{d:'M '+k+' 0 l 820 820',stroke:'#8d9b92','stroke-width':8,fill:'none'},roads)}
 for(let k=-600;k<2000;k+=d.id==='hills'?216:108){make('path',{d:'M '+k+' 0 l -820 820',stroke:'#dcdac3','stroke-width':10,fill:'none'},roads);make('path',{d:'M '+k+' 0 l -820 820',stroke:'#919c91','stroke-width':6,fill:'none'},roads)}
 }
-for(let y=24;y<820;y+=25)for(let x=18;x<1200;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly));if(!d)continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44||Math.abs(((px-py)%91+91)%91-19)<10||Math.abs(((px+py)%108+108)%108-48)<9)continue;const r=rand(),kind=d.kind==='tree'?(r<.75?'tree':'villa'):r<.24?'tree':r<.4?'villa':d.kind;const scale=.55+rand()*.4;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
+// Five individually routed river crossings, tied into the existing diagonal street grid.
+const bridges=[
+ {id:'west',points:[[192,355],[174,386],[125,456],[107,481]],width:15,kind:'road'},
+ {id:'market',points:[[333,405],[380,440],[440,523],[491,563]],width:23,kind:'avenue'},
+ {id:'central',points:[[664,372],[680,416],[680,496],[697,539]],width:17,kind:'road'},
+ {id:'east',points:[[993,428],[965,470],[895,551],[879,587]],width:19,kind:'road'},
+ {id:'terminal',points:[[1022,430],[1080,480],[1120,560],[1165,600]],width:26,kind:'avenue'}
+];
+function segmentDistance(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+function bridgeClearance(x,y){return bridges.some(b=>b.points.some((p,i)=>i>0&&segmentDistance(x,y,b.points[i-1],p)<b.width/2+17))}
+for(let y=24;y<820;y+=25)for(let x=18;x<1200;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly));if(!d||bridgeClearance(px,py))continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44||Math.abs(((px-py)%91+91)%91-19)<10||Math.abs(((px+py)%108+108)%108-48)<9)continue;const r=rand(),kind=d.kind==='tree'?(r<.75?'tree':'villa'):r<.24?'tree':r<.4?'villa':d.kind;const scale=.55+rand()*.4;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
 
 const waterPath='M-30 425 C165 388 260 468 405 482 S650 430 790 468 S1000 565 1230 490';
 make('path',{d:waterPath,fill:'none',stroke:'#c2c9a7','stroke-width':67},river);make('path',{d:waterPath,fill:'none',stroke:'url(#water)','stroke-width':54},river);make('path',{d:waterPath,fill:'none',stroke:'#afd4d8','stroke-width':1.5,'stroke-dasharray':'21 25',opacity:.7},river);
-for(const x of [160,433,690,935,1110]){const y=x===160?427:x===433?480:x===690?452:x===935?514:522;make('path',{d:'M'+(x-25)+' '+(y-44)+' l50 88',stroke:'#dcd4ba','stroke-width':22},river);make('path',{d:'M'+(x-25)+' '+(y-44)+' l50 88',stroke:'#697b79','stroke-width':15},river)}
+// Render road approaches, deck thickness, bridge abutments and kerbs in map coordinates.
+for(const b of bridges){
+ const [n,a,z,south]=b.points,w=b.width,wide=b.kind==='avenue';
+ const g=make('g',{'data-bridge':b.id,'pointer-events':'none'},river);
+ const road='M'+n.join(' ')+' L'+a.join(' ')+' L'+z.join(' ')+' L'+south.join(' ');
+ const deck='M'+a.join(' ')+' L'+z.join(' ');
+ const dx=z[0]-a[0],dy=z[1]-a[1],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;
+ const p=(d,k=0)=>[a[0]+ux*d-uy*k,a[1]+uy*d+ux*k];
+ const stroke=(d,color,width,more={})=>make('path',{d,fill:'none',stroke:color,'stroke-width':width,'stroke-linejoin':'round','stroke-linecap':'round',...more},g);
+ // Approach pavement uses the same colours as the city roads; curved junctions are not floating ramps.
+ stroke(road,'#d5d3bd',w+4);
+ stroke(road,'#87948c',w);
+ // Soft cast shadow and structural edge beneath the deck.
+ stroke(deck,'#284e5c',w+6,{transform:'translate(4 5)',opacity:'.32','stroke-linecap':'butt'});
+ for(const frac of [.32,.68]){const q=p(len*frac,0);make('ellipse',{cx:q[0]+3,cy:q[1]+4,rx:5,ry:3,fill:'#537481',opacity:.65},g)}
+ // Landings perpendicular to the deck, flush with the bank.
+ for(const d of [2,len-2]){const l=p(d,-w/2-3),r=p(d,w/2+3);stroke('M'+l.join(' ')+' L'+r.join(' '),'#b5b3a2',4,{'stroke-linecap':'butt'})}
+ stroke(deck,'#697d7b',w+2,{'stroke-linecap':'butt'});
+ stroke(deck,'#7b8985',w-4,{'stroke-linecap':'butt'});
+ for(const k of [-w/2+1,w/2-1]){const l=p(0,k),r=p(len,k);stroke('M'+l.join(' ')+' L'+r.join(' '),'#e6dfc7',1.6,{'stroke-linecap':'butt'})}
+ stroke(deck,'#e5d5a8',wide?1.5:1.1,{'stroke-dasharray':wide?'7 5':'5 5','stroke-linecap':'butt'});
+ if(wide){for(const k of [-w/4,w/4]){const l=p(5,k),r=p(len-5,k);stroke('M'+l.join(' ')+' L'+r.join(' '),'#e3dfca',.8,{'stroke-dasharray':'4 6','stroke-linecap':'butt',opacity:'.8'})}}
+}
 const line='M218 205 Q390 220 594 185 T1010 200 Q1090 390 1021 622 L688 604 253 618';
 make('path',{d:line,fill:'none',stroke:'#f8edcf','stroke-width':7,opacity:.8,'stroke-linecap':'round','stroke-linejoin':'round'},transit);make('path',{d:line,fill:'none',stroke:'#4e8e9b','stroke-width':3,'stroke-dasharray':'9 7','stroke-linecap':'round'},transit);
 
