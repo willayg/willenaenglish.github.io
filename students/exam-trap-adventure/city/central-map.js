@@ -7,7 +7,7 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const defs=make('defs',{}),filter=make('filter',{id:'badge-shadow',x:'-30%',y:'-30%',width:'160%',height:'170%'},defs);make('feDropShadow',{dx:0,dy:5,stdDeviation:4,'flood-color':'#26343d','flood-opacity':.46},filter);
  const routes=make('g',{'pointer-events':'none'});
  // All three journeys branch from the shared subway exit.
- const paths=[['#227bd4','M586 866 C548 887 493 867 452 829'],['#cf477e','M586 866 C639 889 707 865 745 829'],['#d8ad52','M586 866 C587 905 600 922 600 954']];
+ const paths=[['#227bd4','M586 866 C548 887 493 867 452 829'],['#cf477e','M586 866 C639 889 707 865 745 829']];
  for(const [color,d] of paths){make('path',{d,fill:'none',stroke:'#344a50','stroke-width':12,'stroke-linecap':'round',opacity:.8},routes);make('path',{d,fill:'none',stroke:color,'stroke-width':7,'stroke-linecap':'round'},routes)}
  const school=make('text',{x:909,y:233,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':5,'paint-order':'stroke','font-size':24,'font-weight':900,'pointer-events':'none'});school.textContent='중학교';
  const station=make('text',{x:607,y:752,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':4,'paint-order':'stroke','font-size':22,'font-weight':900,'pointer-events':'none'});station.textContent='중앙동역';
