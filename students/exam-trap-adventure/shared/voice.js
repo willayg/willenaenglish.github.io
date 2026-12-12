@@ -23,7 +23,10 @@ manifests['bus-chase']={
  'jihoon-missed-bus':'lab/voices/jihoon-missed-bus.mp3',
  'jihoon-greet-jimin':'lab/voices/jihoon-greet-jimin.mp3',
  'jimin-study':'lab/voices/jimin-study.mp3',
- 'jihoon-reply':'lab/voices/jihoon-reply.mp3'
+ 'jihoon-reply':'lab/voices/jihoon-reply.mp3',
+ 'mother-panic':'lab/voices/mother-panic.mp3',
+ 'mother-thanks':'lab/voices/mother-thanks.mp3',
+ 'jihoon-no-problem':'lab/voices/jihoon-no-problem.mp3'
 };
 const ambienceProfiles={
  'subway-concourse':{file:'subway/ambience/concourse.mp3'},
