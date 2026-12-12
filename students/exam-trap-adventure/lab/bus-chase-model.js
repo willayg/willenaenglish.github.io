@@ -291,11 +291,17 @@ window.build_bus_chase=function(canvas){
   for(const dx of van?[44,80,108]:[64,94])L(c,x+dx,top+5,x+dx,-35,'#bdcdd0',2);
   P(c,van?[[x+19,top+7],[x+39,top+7],[x+68,-40],[x+49,-40]]:[[x+44,top+5],[x+59,top+5],[x+82,-36],[x+65,-36]],'#c7dce02e');
   R(c,x+12,-31,w-24,2,'#eff2ea80');R(c,x+9,-28,w-18,6,'#f3f3ed16');R(c,x+6,-19,w-12,5,'#273c4960');
-  for(const dx of van?[49,96,122]:[46,84,108]){R(c,x+dx,-29,1,16,'#344b5a80');R(c,x+dx+3,-27,8,2,'#324b5a');R(c,x+dx+4,-27,6,1,'#d5dfdc')}
+  // Each visible door gets one handle; seams do not imply extra handles.
+  const seams=van?[44,108,130]:[30,64,105];
+  for(const dx of seams)R(c,x+dx,-34,1,17,'#344b5a80');
+  if(taxi){R(c,x+38,-29,50,8,'#d7aa58');T(c,'택시',x+52,-22,'#46545a',8)}
+  for(const dx of van?[49,112]:[36,69]){
+   R(c,x+dx,-28,7,2,'#324b5a');R(c,x+dx+1,-28,5,1,'#d5dfdc');
+  }
   R(c,x+w-18,-40,8,4,'#304653');R(c,x+w-16,-39,5,2,'#b8c8cb');R(c,x+w-6,-27,6,9,'#eff0d4');R(c,x+w-6,-26,5,3,'#fff8d7');R(c,x+w-10,-18,10,4,'#2d414e');R(c,x+1,-29,6,9,'#a74f50');R(c,x+2,-27,4,3,'#e89080');R(c,x+5,-20,w-10,3,'#586a7170');R(c,x+2,-13,15,5,'#7a8e94');R(c,x+w-18,-13,16,5,'#7a8e94');
   for(const dx of [25,w-25]){E(c,x+dx,-9,16,15,'#334650');E(c,x+dx,-9,14,14,'#232c35');E(c,x+dx,-9,11,11,'#43535d');E(c,x+dx,-9,9,9,'#a4b1b5');E(c,x+dx,-9,5,5,'#52666f');for(let j=0;j<4;j++){const a=wheelPhase+j*Math.PI/2;L(c,x+dx+Math.cos(a)*3,-9+Math.sin(a)*3,x+dx+Math.cos(a)*8,-9+Math.sin(a)*8,'#c5cece',1)}}
   R(c,x+w-22,-18,12,4,'#e5e8dc');R(c,x+w-21,-17,7,1,'#658076');
-  if(taxi){R(c,x+57,top-6,22,6,'#e7b860');T(c,'TAXI',x+58,top-1,'#394a50',6);R(c,x+38,-29,50,8,'#d7aa58');T(c,'택시',x+52,-22,'#46545a',8)}
+  if(taxi){R(c,x+57,top-6,22,6,'#e7b860');T(c,'TAXI',x+58,top-1,'#394a50',6);}
  }
  function drawAtlas(c,im,x,y,size=96,mirror=false){if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}c.save();c.translate(x,y);if(mirror)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot,size,size);c.restore()}
  const cbdNames={businessman:'cbdReviewOfficeMan',commuter:'cbdReviewCommuter',grandma:'cbdReviewOld',cleaner:'cbdReviewOld',student:'cbdReviewJimin',officeWoman:'cbdReviewOfficeWoman',clerk:'cbdReviewOfficeWoman'};
