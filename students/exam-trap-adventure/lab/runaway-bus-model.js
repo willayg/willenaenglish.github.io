@@ -19,7 +19,7 @@ window.createRunawayBusLab=async function(girlArt){
   ['tap','Tap her card and walk to a seat',4380+CAB,0,4200],
   ['study','Study quietly · the driver makes an announcement',4380+CAB,0,14000],
   ['complaint','The passengers barely react',4550+CAB,0,10000],
-  ['window','Climb through the far-side window · emerge onto the roof',1645,ROOF,3700],
+  ['window','Jump from cabin · match cut to the roof',1645,ROOF,3700],
   ['roof','Leap across the roof equipment',2050,ROOF,2600],
   ['car','Somersault across a car roof and back',2470,ROOF,3600],
   ['crane','Swing past the construction crane',3210,ROOF,3600],
@@ -43,7 +43,7 @@ window.createRunawayBusLab=async function(girlArt){
   {id:'runaway-time',n:14,speaker:'yerin',text:'아직 시간 있네.',start:.70,end:.98}
  ];
  const dialogueAt=(n,t,wrong=false)=>{if(wrong)return null;const q=line.find(q=>q.n===n&&t>=q.start&&t<q.end);return q?.id==='runaway-announcement'?{...q,text:t<.53?'승객 여러분, 버스에 폭탄이 있어서 정류장에 정차할 수 없습니다.':'시속 40km 이상으로 계속 운행하겠습니다.'}:q||null};
- const isCab=(n,t)=>n===0?t>=.70:n<=3?true:n===4?t<.40:n===12?t>=.58:n===13?true:n===14?t<.44:false;
+ const isCab=(n,t)=>n===0?t>=.70:n<=3?true:n===4?t<.50:n===12?t>=.58:n===13?true:n===14?t<.44:false;
  const times=[0];routes.forEach(q=>times.push(times.at(-1)+q.ms/1000));
  function worldTime(n,t){return (times[n]||0)+(routes[n]?.ms||0)*t/1000}
  // Bus translations are deliberately cartoon physics. No real device mechanics.
@@ -80,16 +80,15 @@ window.createRunawayBusLab=async function(girlArt){
   if(k==='study'){p.x=4380+CAB;p.y=0;p.act='study';p.phase=(t*4)%1;p.depth='cabin'}
   if(k==='complaint'){p.x=4380+CAB;p.y=0;p.depth='cabin';p.act='study';p.phase=(t*3)%1;if(t>.88&&t<=.93){p.act='stand';p.phase=u(t,.88,.93)}else if(t>.93){p.x=mix(4380+CAB,4550+CAB,sm(u(t,.93,1)));p.act='walk'}}
   if(k==='window'){
-   // Leave through the unseen window. The cut hides the transfer between
-   // cabin and street coordinates; the bus masks her lower body outside.
-   if(t<.40){
-    p.x=mix(4550+CAB,4660+CAB,sm(u(t,0,.26)));p.y=0;p.act=t<.26?'walk':'duck';p.phase=t<.26?u(t,0,.26):.5;p.depth='cabin';
+   // Video-game match cut: one jump animation, two locations, no visible climb.
+   // The location changes only while the frame is completely black.
+   const q=u(t,.16,.86),height=82*Math.sin(Math.PI*q);
+   p.act=t<.16?'idle':t<.86?'jump':t<.94?'duck':'balance';
+   p.phase=t<.16?0:t<.86?q:t<.94?mix(.5,1,u(t,.86,.94)):u(t,.94,1);
+   if(t<.50){
+    p.x=4550+CAB+35*sm(u(t,.16,.50));p.y=-height;p.depth='cabin';
    }else{
-    const q=roof(bus,210);
-    p.x=q.x;p.y=q.y+112*(1-sm(u(t,.46,.86)));
-    p.depth=t<.86?'far-roof':'bus';
-    p.act=t<.86?'duck':'balance';
-    p.phase=t<.86?.5:u(t,.86,1);
+    const r=roof(bus,210);p.x=r.x;p.y=r.y-height;p.depth='bus';
    }
   }
   if(k==='roof'){const q=roof(bus,210+35*Math.sin(Math.PI*t));Object.assign(p,q);p.y-=arc(t,84);p.act=t<.09||t>.91?'balance':'flip';p.phase=t}
@@ -198,7 +197,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
 
  }
- function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4&&t>=.40)return {x:bus.x+182.5,y:roof(bus).y};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
+ function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
   if(canvas.width!==o.width)canvas.width=o.width;if(canvas.height!==o.height)canvas.height=o.height;
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
@@ -215,7 +214,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y,scale:zoom},p);
   if(o.actor){if(inside)actor(p);const q=o.animate?dialogueAt(n,t,o.wrong):null;if(q){let X=p.x,Y=p.y-105;if(q.speaker==='driver'){X=inside?5010+CAB:busAt(n,t).x+328;Y=inside?-140:busAt(n,t).y-145}else if(q.speaker==='office'){X=4470+CAB;Y=-112}else if(q.speaker==='student'){X=4315+CAB;Y=-106}cbd.speechBubble(g,X,Y,q.text)}}
   g.setTransform(1,0,0,1,0,0);
-  if(o.animate&&!o.wrong&&[0,4,12,14].includes(n)){const center={0:.70,4:.40,12:.58,14:.44}[n],a=clamp(1-Math.abs(t-center)/.095);if(a>0){g.globalAlpha=sm(a);R(0,0,canvas.width,canvas.height,'#080c13');g.globalAlpha=1}}
+  if(o.animate&&!o.wrong&&[0,4,12,14].includes(n)){const center={0:.70,4:.50,12:.58,14:.44}[n],a=n===4?(t<.47?sm(u(t,.37,.47)):t<=.53?1:1-sm(u(t,.53,.64))):sm(clamp(1-Math.abs(t-center)/.095));if(a>0){g.globalAlpha=a;R(0,0,canvas.width,canvas.height,n===4?'#000000':'#080c13');g.globalAlpha=1}}
   return canvas
  }
  const cues=[
@@ -223,7 +222,7 @@ window.createRunawayBusLab=async function(girlArt){
  [[.20,'card-confirm'],[.38,'foot'],[.48,'foot'],[.58,'foot'],[.73,'foot'],[.82,'seat'],[.91,'depart']],
  [[.04,'page'],[.36,'page'],[.83,'page']],
  [[.79,'stop-bell'],[.94,'foot']],
- [[.12,'foot'],[.29,'grab'],[.43,'wind-gust'],[.68,'cloth'],[.86,'land']],
+ [[.16,'jump'],[.53,'wind-gust'],[.86,'land']],
  [[.10,'jump'],[.45,'wind-gust'],[.94,'land']],
  [[.08,'jump'],[.32,'land'],[.64,'jump'],[.96,'land']],
  [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
