@@ -1,0 +1,185 @@
+<!doctype html><html lang="en" translate="no" class="notranslate"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="google" content="notranslate"><meta name="robots" content="noindex"><title>Exam Trap · Runaway Bus</title><script src="../english-guard.js?v=20261210-english-lock1"></script><script src="../shared/audio.js?v=5"></script><script src="../shared/voice.js?v=16"></script><script src="../shared/ui.js?v=2"></script><script src="../shared/hud.js?v=20261211-voice1"></script><script src="../shared/core.js?v=4"></script><link rel="stylesheet" href="../shared/question.css?v=1"><style>
+*{box-sizing:border-box}html,body{margin:0;background:#111b21;color:#f5ebd9;font:16px system-ui;overflow:hidden}#app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:5px;padding:5px}header{display:flex;justify-content:flex-end;align-items:center}header>div:first-child{display:none}.hud{display:flex;gap:9px;align-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}button{font:inherit;color:inherit;background:#29373d;border:1px solid #687a79;border-radius:6px;padding:9px 12px;cursor:pointer}button:disabled{opacity:.55}.tiny{font-size:12px;padding:6px 8px}#lives{color:#ffa7a8}.world{position:relative;min-height:0;overflow:hidden;background:#111b21}canvas{width:100%;height:100%;display:block;image-rendering:pixelated}.panel{margin:0;padding:10px;background:#233037;border:1px solid #435457;border-radius:8px;min-width:0}#menu{text-align:center}#menu h1{margin:0 0 8px;color:#f4d4a2}#menu p{margin:5px 0 10px;font-size:13px}#start{background:#efca85;color:#17242a;font-weight:900;width:min(100%,320px)}#quiz h2{margin:3px 0 9px;font-size:clamp(17px,3.8vw,25px)}#answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#answers button{font-size:clamp(16px,3vw,23px);min-height:43px;font-weight:800}#answers .right{background:#386b51}#answers .wrong{background:#8d4750}#feedback{min-height:16px;margin:5px 0 0;font-size:12px;color:#ffd0b8}#call{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#19252ae8;color:#fff4d9;padding:6px 12px;border-radius:6px;white-space:nowrap;pointer-events:none;font-size:12px;font-weight:800}.intro{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(14px,4vw,42px);pointer-events:none;background:linear-gradient(0deg,#111a21aa,transparent 40%)}.intro strong{display:block;font-size:clamp(25px,6vw,50px);font-weight:950;letter-spacing:-.06em;color:#fff5d9}.intro small{font-weight:800;letter-spacing:.15em;color:#f3d9a1}.intro button{align-self:flex-end;pointer-events:auto;background:#17242caa;font-size:13px;border:0}.bar{height:3px;background:#33464a}.bar i{display:block;height:100%;background:#ebc98c;width:0}[hidden]{display:none!important}#app[data-view="intro"]{grid-template-rows:minmax(0,1fr);padding:0}#app[data-view="intro"] header,#app[data-view="intro"] .bar{display:none}#stage{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:3px}#app[data-view="intro"] #stage{grid-template-rows:minmax(0,1fr)}@media(orientation:landscape) and (max-height:520px){#app[data-view="play"]{grid-template-columns:minmax(0,1fr) minmax(210px,30%);grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1}#quiz{grid-column:2;grid-row:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center}#answers{grid-template-columns:1fr}#answers button{min-height:34px;padding:5px}#app[data-view="intro"] #stage{grid-column:1/-1}}
+</style></head><body><main id="app" data-view="menu"><header id="hud-header"></header><div id="stage"><div class="world"><canvas id="screen" width="800" height="450"></canvas><div id="call" hidden></div><div id="intro" class="intro" hidden><div><small>07:40 AM</small><strong>중앙동</strong></div><button id="skip">Skip</button></div></div><div class="bar"><i id="progress"></i></div></div><section id="menu" class="panel"><h1>Runaway Bus</h1><p>예린 · 중앙동 · must / have to</p><button id="start" disabled>START</button><p id="load" role="status">Loading artwork…</p><a href="../city/?district=school" style="color:#d9dfd5;font-size:12px">Back to 중앙동</a></section><section id="quiz" class="panel" hidden></section><section id="finish" hidden></section></main>
+<script src="../sprite-polish.js?v=1"></script><script src="../jihoon/refresh.js?v=2"></script><script src="../jihoon/stunts.js?v=13"></script><script src="../jihoon/delivery-moped.js?v=1"></script><script src="../lab/subway-illustrated-a.js?v=1"></script><script src="../lab/subway-illustrated-b.js?v=1"></script><script src="../lab/subway-npcs.js?v=3"></script><script src="../lab/cbd-concept-review.js?v=6"></script><script src="../yerin/atlas.js?v=6"></script><script src="../yerin/pass1.js?v=1"></script><script src="../yerin/flips.js?v=1"></script><script src="../yerin/action-art.js?v=1"></script><script src="../yerin/backpack.js?v=4"></script><script src="../yerin/gestures-bag-v27.js?v=1"></script><script src="../yerin/pass2.js?v=1"></script><script src="../yerin/rail-handstand.js?v=1"></script><script src="../lab/subway-model.js?v=12"></script><script src="../lab/bus-chase-model.js?v=29"></script><script src="../yerin/bus-daily-atlas.js?v=1"></script><script src="../yerin/bus-poses.js?v=3"></script><script src="../shared/passenger-poses.js?v=1"></script><script src="../lab/runaway-bus-model.js?v=9"></script><script src="../story/state.js?v=9"></script><script src="../story/chapter-two.js?v=2"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('screen'),C=window.ExamTrapCore,H=window.ExamTrapHUD,U=window.ExamTrapUI,A=window.ExamTrapCentral;
+H.mount({layout:'subway',subtitle:'중앙동 · Runaway Bus'});U.mount();C.mountFinish({reward:false});H.fullscreen({hideUnsupported:false});
+const bank=[
+ [
+  "Yerin ___ catch the bus before school.",
+  [
+   "must",
+   "musts",
+   "must to"
+  ],
+  "must"
+ ],
+ [
+  "She has to ___ her travel card.",
+  [
+   "tap",
+   "taps",
+   "tapping"
+  ],
+  "tap"
+ ],
+ [
+  "Students ___ study for the exam.",
+  [
+   "have to",
+   "has to",
+   "having to"
+  ],
+  "have to"
+ ],
+ [
+  "You ___ shout on the bus. It is rude.",
+  [
+   "mustn't",
+   "must to",
+   "has to"
+  ],
+  "mustn't"
+ ],
+ [
+  "Yerin must ___ careful.",
+  [
+   "be",
+   "is",
+   "being"
+  ],
+  "be"
+ ],
+ [
+  "She ___ keep her balance.",
+  [
+   "has to",
+   "have to",
+   "haves to"
+  ],
+  "has to"
+ ],
+ [
+  "We have to ___ the traffic rules.",
+  [
+   "follow",
+   "follows",
+   "following"
+  ],
+  "follow"
+ ],
+ [
+  "Does she ___ go to school today?",
+  [
+   "have to",
+   "has to",
+   "must to"
+  ],
+  "have to"
+ ],
+ [
+  "Passengers ___ stay seated.",
+  [
+   "must",
+   "musts",
+   "must to"
+  ],
+  "must"
+ ],
+ [
+  "The students have to ___ their books.",
+  [
+   "hold",
+   "holds",
+   "holding"
+  ],
+  "hold"
+ ],
+ [
+  "Yerin ___ look around carefully.",
+  [
+   "has to",
+   "have to",
+   "having to"
+  ],
+  "has to"
+ ],
+ [
+  "You mustn't ___ rubbish into the river.",
+  [
+   "throw",
+   "throws",
+   "throwing"
+  ],
+  "throw"
+ ],
+ [
+  "She doesn't ___ stand all the way to school.",
+  [
+   "have to",
+   "has to",
+   "must to"
+  ],
+  "have to"
+ ],
+ [
+  "Do we ___ get off at the next stop?",
+  [
+   "have to",
+   "has to",
+   "must to"
+  ],
+  "have to"
+ ],
+ [
+  "Yerin is early. She ___ hurry.",
+  [
+   "doesn't have to",
+   "don't have to",
+   "mustn't to"
+  ],
+  "doesn't have to"
+ ]
+];
+let model,auth,mode='loading',stage=0,errors=0,restarts=0,lives=3,started=0,introAt=0,motion=null,camera=null,last=0,soundOn=true,attempt=0,frameError=false;
+const audio=window.ExamTrapVoice.createTimeline({level:'runaway-bus',ambience:['cbd-street','bus-cabin','cbd-fast'],getEnabled:()=>soundOn});
+const prepare=()=>audio.prepare().catch(e=>console.warn('Shared audio:',e.message));
+function map(){audio.stop(true);location.assign('../city/?district=school')}
+$('map-return').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();map()},true);
+$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)prepare();else audio.stop()};
+$('reset').onclick=()=>location.reload();
+function hud(){H.update({stage,total:bank.length,lives,compact:true})}
+function show(){hud();if(stage===bank.length){mode='finish';const elapsed=performance.now()-started+errors*5000;audio.stop(true);A.finish(auth,'y4');C.finish('',undefined,{timeMs:elapsed,level:'y4',accuracy:C.accuracy(bank.length,errors),mistakes:errors,restarts});$('result-grammar').textContent='must / have to';$('result-grammar').hidden=false;$('result-continue').href='../city/?district=school';return}const [q,choices,answer]=bank[stage];U.renderQuestion(q,C.shuffle(choices),(b,v)=>respond(b,v===answer))}
+function begin(){if(!model||!auth?.allowed)return;audio.stop(true);prepare();stage=errors=restarts=attempt=0;lives=3;motion=null;camera=null;mode='intro';introAt=performance.now();$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;$('finish').hidden=true;$('intro').hidden=false;hud()}
+function play(){if(mode!=='intro')return;mode='play';started=performance.now();camera=null;$('app').dataset.view='play';$('intro').hidden=true;$('quiz').hidden=false;show()}
+$('skip').onclick=play;$('start').onclick=begin;
+function respond(b,ok){if(mode!=='play'||motion)return;attempt++;C.answerState($('answers'),b,ok);if(!ok){errors++;lives--;hud();$('feedback').textContent='Try again! +5 seconds'}motion={at:performance.now(),duration:model.duration(stage,!ok),wrong:!ok,id:attempt};audio.tick({playing:true,ambience:model.ambience(stage,0,false),effect:{id:'answer-'+attempt,name:ok?'correct':'wrong'}})}
+function render(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(!model||frameError||mode==='finish')return;const box=canvas.parentElement,w=Math.max(1,box.clientWidth),h=Math.max(1,box.clientHeight),ratio=w/h;
+const cw=Math.min(1200,Math.round(w*1.35)),ch=Math.min(1100,Math.round(h*1.35));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;camera=null}
+let phase=motion?Math.min(1,(now-motion.at)/motion.duration):0,wrong=!!motion?.wrong,animate=!!motion,n=stage;
+let zoom,x,y;
+if(mode==='intro'){
+ const t=Math.min(1,(now-introAt)/3800),s=t*t*(3-2*t),viewHeight=620-170*s;
+ zoom=Math.min(cw/(ratio<1?480:650),ch/viewHeight);x=Math.max(0,620*(1-s)-cw/zoom*.12);y=Math.max(-520,95-ch/zoom);
+ const pic=model.render({width:cw,height:ch,scale:zoom,x,y,stage:0,phase:0,animate:false,wrong:false,actor:true,clock:now/1000});
+ canvas.getContext('2d').drawImage(pic,0,0);audio.tick({playing:!document.hidden,ambience:'cbd-street'});if(t>=1)play();return
+}
+const q=model.liftCamera(n,wrong?0:phase),inside=model.ambience(n,wrong?0:phase,wrong)==='bus-cabin',meta=model.metadata();
+const viewH=inside?355:ratio<1?510:395;zoom=Math.min(ch/viewH,cw/(inside?350:300));
+const tx=Math.max(0,Math.min(meta.width-cw/zoom,q.x-cw/zoom*.43)),ty=q.y-ch/zoom*.76;
+if(!camera||inside!==camera.inside)camera={x:tx,y:ty,inside};else{const k=Math.min(1,dt*10);camera.x+=(tx-camera.x)*k;camera.y+=(ty-camera.y)*k}
+const pic=model.render({width:cw,height:ch,scale:zoom,x:camera.x,y:camera.y,stage:n,phase,animate,wrong,actor:true,clock:now/1000});canvas.getContext('2d').drawImage(pic,0,0);
+if(mode==='play'){
+ const line=animate?model.dialogueAt(n,phase,wrong):null;
+ const cue=animate?model.effect(n,phase,wrong).map(c=>({...c,id:attempt+'-'+c.id})):null;
+ audio.tick({playing:!document.hidden,ambience:model.ambience(n,phase,wrong),voice:line?.id||null,offset:line?Math.max(0,(phase-line.start)*model.duration(n,false)/1000):0,effect:cue,...model.sound(n,phase,wrong)});
+ H.timer(C.timerText(now-started+errors*5000));
+}
+if(motion&&phase>=1){motion=null;if(!wrong){stage++}else if(lives===0){lives=3;stage=0;restarts++;camera=null}show()}}
+function loop(now){try{render(now)}catch(e){frameError=true;audio.stop();console.error(e);$('call').textContent='Rendering error — reload the level';$('call').hidden=false;$('load').textContent=e.message}requestAnimationFrame(loop)}
+document.addEventListener('keydown',e=>{if(mode==='play'&&!motion&&['1','2','3'].includes(e.key))$('answers').children[Number(e.key)-1]?.click()});document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()});window.addEventListener('pagehide',()=>audio.stop(true));
+(async()=>{auth=await A.verifyLaunch('y4');if(!auth.allowed){location.replace('../city/');return}try{const art=await window.createSubwayLab();model=await window.createRunawayBusLab(art);if(model.metadata().routes.length!==bank.length)throw Error('Question / scene count mismatch');mode='menu';$('start').disabled=false;$('load').textContent=auth.test?'Admin playtest · no rewards':'Ready';hud();requestAnimationFrame(loop)}catch(e){$('load').textContent='Artwork failed to load: '+e.message;console.error(e)}})();
+})();
+</script></body></html>
