@@ -1,0 +1,27 @@
+/* The single district map design system, based on Garam-dong. */
+.et-map-marker{cursor:pointer;outline:none;text-decoration:none;--badge:#e87b32;--symbol:#a84a13;--character-route:#cf477e}
+.et-map-marker[data-route="지훈"]{--badge:#248ee0;--symbol:#1764a6;--character-route:#227bd4}
+.et-map-marker.story-next{--badge:#f5a500;--symbol:#a25b00}
+.et-map-marker.story-done{--badge:#20a65b;--symbol:#187e44}
+.et-map-marker.story-locked{--badge:#949da8;--symbol:#697482;cursor:not-allowed;opacity:1}
+.et-map-marker .badge-outer{fill:#fff;stroke:var(--character-route);stroke-width:4;pointer-events:all;filter:drop-shadow(0 3px 4px #10182055)}
+.et-map-marker .label .sign{fill:#fff;stroke:var(--badge);stroke-width:6;pointer-events:all;filter:none}
+.et-map-marker.story-locked .badge-outer{fill:#777e82;filter:none}
+.et-map-marker.story-locked .label .sign{fill:#626a70;stroke:#858d93}
+.et-map-marker .mission-title{fill:#182635;stroke:none;font:900 21px system-ui,sans-serif;letter-spacing:-.6px;pointer-events:none}
+.et-map-marker.story-locked .mission-title{fill:#e0e3e5;font-size:18px}
+.et-map-marker .badge-lock{display:none;pointer-events:none;color:#dfe2e4}
+.et-map-marker.story-locked .badge-lock{display:block}
+.et-map-marker .status-mark{display:none;fill:var(--symbol);font:900 20px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3;pointer-events:none}
+.et-map-marker.story-done .status-mark{display:block}
+.et-map-marker .route-name-tag{pointer-events:none}
+.et-map-marker .route-name-tag rect{fill:var(--character-route);stroke:#fff;stroke-width:2;filter:drop-shadow(0 2px 2px #17212b55)}
+.et-map-marker .route-name-tag text{fill:#fff;font:900 15px system-ui,sans-serif;letter-spacing:.4px;stroke:none}
+.et-map-marker:focus-visible .badge-outer,.et-map-marker:hover:not(.story-locked) .badge-outer{stroke:#fff5df}
+.et-map-marker.test-open .sign{fill:#f3d18b!important;stroke:#fff0c4!important}.et-map-marker.test-open .badge-lock{display:none!important}.et-map-marker.test-open .mission-title{fill:#263b40!important}.et-map-marker.test-open{opacity:1!important;cursor:pointer!important}.et-map-marker.test-closed{opacity:.53!important;cursor:not-allowed!important}
+.et-map-exit{cursor:pointer;outline:none;--exit:#89939c}.et-map-exit.is-open{--exit:#f3c45e}.et-map-exit .exit-ring{fill:#36414c;stroke:var(--exit);stroke-width:5;filter:drop-shadow(0 3px 4px #10182088)}.et-map-exit.is-open .exit-ring{fill:#fff9df;filter:drop-shadow(0 0 9px #f5c964aa)}.et-map-exit .exit-icon{fill:none;stroke:#dce3e6;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.et-map-exit.is-open .exit-icon{stroke:#80551b}.et-map-exit .exit-title{fill:#e6eaee;font:900 20px system-ui,sans-serif;text-anchor:middle;pointer-events:none}.et-map-exit.is-open .exit-title{fill:#22303a}.et-map-exit .exit-caption{fill:#fff6df;font:900 16px system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#28343e;stroke-width:4;pointer-events:none}.et-map-exit:focus-visible .exit-ring,.et-map-exit:hover .exit-ring{stroke:#fff}
+.journey-link{fill:none;stroke:#8c969d;stroke-width:5;stroke-linecap:round;stroke-dasharray:9 10;opacity:.8;pointer-events:none}.journey-link.is-cleared{stroke:var(--link);opacity:1;stroke-dasharray:none}.journey-link-shadow{fill:none;stroke:#26333a;stroke-width:9;stroke-linecap:round;opacity:.65;pointer-events:none}
+.et-map-control{display:grid;place-items:center;min-width:46px;width:46px;height:46px;border:1px solid #e8f2dd88;border-radius:10px;background:#14232de0;color:#fff9df;font:700 23px system-ui;text-decoration:none;box-shadow:0 3px 12px #15202566;backdrop-filter:blur(8px);cursor:pointer}
+.et-map-progress{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:#14232dd9;border-radius:8px;padding:8px 12px;color:#fff6df;font:800 12px system-ui}
+.et-map-progress:empty{display:none}
+#viewport{cursor:grab;overscroll-behavior:contain;touch-action:pan-x pan-y}#viewport.dragging,#viewport.dragging .mission{cursor:grabbing}
