@@ -51,7 +51,7 @@ window.EXAM_YERIN_BUS_POSES={
    return add(im,null,[(b.r-xInset)/2,(b.t+b.h*yFraction)/2])
   }
   const hold=row(4).map(id=>contact(id,.52,8));
-  seq('carry',hold,6);
+  seq('carry',[hold[2],hold[3],hold[4],hold[5],hold[4],hold[3],hold[2]],6);
   seq('search',[original[4],original[4],original[5],original[13],original[5],original[4]],8);
   seq('reveal',[original[4],original[5],original[13],original[13],original[5],original[4]],9);
   const liftLow=contact(original[13],.86,5),liftMid=contact(original[5],.72,5);
