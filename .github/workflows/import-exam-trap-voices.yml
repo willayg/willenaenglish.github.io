@@ -36,4 +36,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Install approved ElevenLabs recordings"
-          git push origin HEAD:students
+          for attempt in 1 2 3; do
+            git pull --rebase origin students
+            if git push origin HEAD:students; then exit 0; fi
+          done
+          exit 1
