@@ -246,10 +246,31 @@ window.createReviewWalkLab=async function(id,art){
   for(let x=start;x<end;x+=850){const tile=document.createElement('canvas');tile.width=Math.min(850,end-x);tile.height=bottom-top;const a=tile.getContext('2d');a.translate(-x,-top);draw(a);residentialTiles.push({x,tile,top})}
  }
  if(!girl)residentialBackdrop();
+ // Fixed-direction residential pedestrian routes. Wrap only beyond the
+ // complete street, never around a checkpoint or the protagonists.
+ const PED_START=-1150,PED_END=4350,PED_LENGTH=PED_END-PED_START;
+ const mod=(x,n)=>((x%n)+n)%n;
+ const pedestrianRoutes=[
+  ['grandma',1,34,200,83],['officeWoman',-1,49,850,83],
+  ['commuter',1,49,1250,83],['businessman',-1,48,1950,87],
+  ['officeWoman',1,49,2400,83],['commuter',-1,49,3000,83],
+  ['businessman',1,48,3500,87],['grandma',-1,34,4100,83],
+  ['commuter',1,49,4600,83],['officeWoman',-1,49,5200,83]
+ ];
+ function residentialPedestrian(route,clock){
+  const [id,dir,speed,offset,size]=route,d=mod(clock*speed+offset,PED_LENGTH);
+  return {id,x:dir>0?PED_START+d:PED_END-d,y:21,mirror:dir<0,size,phase:(clock*speed+offset)/48};
+ }
+ // Crossers approach on the pavement, cross the full road, and keep
+ // walking along the opposite pavement. They never snap back mid-crossing.
+ function crossingPedestrian(i,clock){
+  const x=2435+i*43,start=PED_END,end=PED_START,approach=start-x,cross=166,exit=x-end;
+  const d=mod(clock*45+i*1700+approach+30,approach+cross+exit);
+  return {id:i?'commuter':'officeWoman',x:d<approach?start-d:d<approach+cross?x:x-(d-approach-cross),y:d<approach?21:d<approach+cross?21+d-approach:187,mirror:true,size:83,phase:d/48};
+ }
  function street(left,right,clock,n,t){
   const people=[],cars=[];
-  const pedestrian=(id,x,y,mirror,act='walk',size=86,offset=0)=>people.push({y,draw:()=>{E(x,y+1,11,2,'#43514c40');cbd.person(g,id,x,y,0,mirror,act,clock+offset,size)}});
-  const resident=(id,x,mirror,act='walk',size=83)=>pedestrian(id,x,SIDEWALK.resident,mirror,act,size);
+  const pedestrian=(id,x,y,mirror,act='walk',size=86,phase=clock)=>{if(x<left-100||x>right+100)return;people.push({y,draw:()=>{E(x,y+1,11,2,'#43514c40');cbd.person(g,id,x,y,0,mirror,act,phase,size)}})};
   const poly=(pts,color)=>{g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
 
   for(const {x,tile,top} of residentialTiles)if(x+tile.width>=left&&x<=right)g.drawImage(tile,x,top);
@@ -262,10 +283,10 @@ window.createReviewWalkLab=async function(id,art){
    R(2371,31,6,63,'#e8e9dc');R(2570,96,6,63,'#e8e9dc');
    R(2400,16,148,10,'#d7bb77');R(2396,163,156,12,'#d7bb77');
    for(const x of [2388,2556]){R(x,-124,5,110,'#657780');R(x-7,-131,20,42,'#32454e');E(x+3,-121,6,6,n<=3?'#e08c77':'#6b7e7c');E(x+3,-100,6,6,n>=4?'#83c699':'#667975')}
-   if(n>=4&&n<=5){for(let i=0;i<2;i++)pedestrian(i?'commuter':'officeWoman',2435+i*43,32+((clock*13+i*30)%112),false,'walk',83,i)}}
+  }
+  if(n>=4){for(let i=0;i<2;i++){const a=crossingPedestrian(i,clock);pedestrian(a.id,a.x,a.y,a.mirror,'walk',a.size,a.phase)}}
   
   if(left<2010&&right>1820){R(1910,-126,5,112,'#829298');R(1848,-151,130,25,'#658d98');T('← 중학교',1860,-133,'#fff2d3',15)}
-  if(left<1800&&right>1490){resident('businessman',1630,false,'idle',87)}
   // Continuous opposing traffic lanes, realistically proportioned cars. No
   // vehicles through the crosswalk during the pedestrian phase.
   const lanes=[{y:90,dir:1,scale:1.36,speed:42,offset:0},{y:153,dir:-1,scale:1.57,speed:37,offset:560}];
@@ -276,10 +297,7 @@ window.createReviewWalkLab=async function(id,art){
   }
   // Preserve the continuous sidewalk and road across the school frontage.
   g.save();g.beginPath();g.rect(-650,-690,1520,676);g.clip();schoolFrontage();g.restore();
-  for(const [x,k,offset] of [[1100,'grandma',0],[1890,'commuter',1.7],[2730,'officeWoman',3.4]]){
-   const phase=clock*.18+offset,xx=x+Math.sin(phase)*34;
-   resident(k,xx,Math.cos(phase)<0,'walk',83);
-  }
+  for(const route of pedestrianRoutes){const a=residentialPedestrian(route,clock);pedestrian(a.id,a.x,a.y,a.mirror,'walk',a.size,a.phase)}
   return [...people,...cars];
  }
  const EXIT_CUT=.52,EXIT_START=4670,EXIT_END=4950;
