@@ -37,12 +37,9 @@ html,body{background:#8b938b}
 <g id="home"><path d="M-15 0 0-14 15 0M-11-2v16h22V-2M-3 14V4h6v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
 
 <filter id="atlas-grey" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".12"/></filter>
-<clipPath id="atlas-surrounding-clip"><path d="M-150 -110H1350V930H-150Z M0 0V820H1200V0Z" clip-rule="evenodd" fill-rule="evenodd"/></clipPath>
 <clipPath id="atlas-open-clip"></clipPath>
-<clipPath id="atlas-core-clip"><rect width="1200" height="820"/></clipPath>
 </defs>
-<g id="atlas-surrounding" clip-path="url(#atlas-surrounding-clip)" filter="url(#atlas-grey)" pointer-events="none"></g>
-<g clip-path="url(#atlas-core-clip)" filter="url(#atlas-grey)"><g id="city-art"><rect width="1200" height="820" fill="url(#ground)"/><rect width="1200" height="820" fill="url(#grain)"/><g id="terrain"></g><g id="buildings"></g><g id="river"></g><g id="landmarks" class="atlas-art"></g></g></g>
+<g filter="url(#atlas-grey)"><g id="city-art"><rect x="-430" y="-950" width="2060" height="2720" fill="#b6c09f"/><rect x="-430" y="-950" width="2060" height="2720" fill="url(#grain)"/><g id="terrain"></g><g id="buildings"></g><g id="river"></g><g id="landmarks" class="atlas-art"></g></g></g>
 <use href="#city-art" clip-path="url(#atlas-open-clip)" pointer-events="none"/>
 <g id="transit"></g><g id="life" class="atlas-art"></g><g id="districts"></g></svg></div><div class="overlay"><a class="control back" href="../map/?district=1" title="동네 지도" aria-label="동네 지도">↶</a><span class="progress" id="progress"></span><div class="controls"><button class="control" id="minus" aria-label="Zoom out">−</button><button class="control" id="plus" aria-label="Zoom in">+</button><button class="control" id="fit" aria-label="Fit map">⛶</button></div></div><div id="notice" class="notice" role="status" aria-live="polite"></div></main>
 <script>
@@ -65,7 +62,7 @@ const terrain=document.getElementById('terrain'),buildings=document.getElementBy
 const riverCurves=[[[-30,425],[165,388],[260,468],[405,482]],[[405,482],[550,496],[650,430],[790,468]],[[790,468],[930,506],[1000,565],[1230,490]]];
 const riverSamples=[];
 for(const c of riverCurves)for(let i=0;i<=150;i++){const t=i/150,u=1-t;riverSamples.push([0,1].map(k=>u*u*u*c[0][k]+3*u*u*t*c[1][k]+3*u*t*t*c[2][k]+t*t*t*c[3][k]))}
-function riverY(x){let lo=0,hi=riverSamples.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(riverSamples[m][0]<x)lo=m;else hi=m}const a=riverSamples[lo],b=riverSamples[hi];return a[1]+(b[1]-a[1])*(x-a[0])/Math.max(.001,b[0]-a[0])}
+function riverY(x){if(x<-30)return 425+(x+30)*(-37/195);if(x>1230)return 490+(x-1230)*(-75/230);let lo=0,hi=riverSamples.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(riverSamples[m][0]<x)lo=m;else hi=m}const a=riverSamples[lo],b=riverSamples[hi];return a[1]+(b[1]-a[1])*(x-a[0])/Math.max(.001,b[0]-a[0])}
 // District boundaries follow diagonal street blocks, with a shared winding river boundary.
 // Each shared edge is reused in reverse by its neighbour, so there are no gaps.
 const riverEdge=(a,b)=>{const n=Math.ceil(Math.abs(b-a)/14);return Array.from({length:n+1},(_,i)=>{const x=a+(b-a)*i/n;return [x,riverY(x)]})};
@@ -97,7 +94,7 @@ data[3].poly=join(riverEdge(28,510),mr,reverse(bottomMarket),reverse(westSouth))
 data[4].poly=join(riverEdge(510,850),rt,reverse(bottomRiver),reverse(mr));
 data[5].poly=join(riverEdge(850,1175),eastSouth,reverse(bottomTerminal),reverse(rt));
 const bank=(x,side)=>[x,riverY(x)+side*53];
-const bankPoints=side=>Array.from({length:123},(_,i)=>bank(-10+i*10,side));
+const bankPoints=side=>Array.from({length:209},(_,i)=>bank(-440+i*10,side));
 const northBank=bankPoints(-1),southBank=bankPoints(1);
 const pathOf=points=>'M'+points.map(p=>p.map(v=>v.toFixed(1)).join(' ')).join(' L');
 const roads=[];
@@ -108,13 +105,13 @@ for(const d of data)make('polygon',{points:pts(d.poly),fill:d.color},terrain);
 // The diagonal streets continue across district boundaries, but stop at the waterfront avenues.
 const defs=svg.querySelector('defs');
 const clip=make('clipPath',{id:'street-land'},defs);
-make('polygon',{points:pts([[-20,-20],[1220,-20],...northBank.slice().reverse(),[-20,northBank[0][1]]])},clip);
-make('polygon',{points:pts([...southBank,[1220,840],[-20,840]])},clip);
+make('polygon',{points:pts([[-440,-960],[1640,-960],...northBank.slice().reverse()])},clip);
+make('polygon',{points:pts([...southBank,[1640,1780],[-440,1780]])},clip);
 const grid=make('g',{'clip-path':'url(#street-land)'},terrain);
 const streets=[];
 // Main arterials use a modest width, with narrower residential blocks between them.
-for(let k=-800,i=0;k<1900;k+=91,i++)streets.push({points:[[k,0],[k+820,820]],width:i%3===1?12:6,major:i%3===1});
-for(let k=-600,i=0;k<2000;k+=108,i++)streets.push({points:[[k,0],[k-820,820]],width:i%3===2?12:6,major:i%3===2});
+for(let k=-800-91*24,i=-24;k<3200;k+=91,i++)streets.push({points:[[k-960,-960],[k+1780,1780]],width:((i%3)+3)%3===1?12:6,major:((i%3)+3)%3===1});
+for(let k=-600-108*21,i=-21;k<3600;k+=108,i++)streets.push({points:[[k+960,-960],[k-1780,1780]],width:((i%3)+3)%3===2?12:6,major:((i%3)+3)%3===2});
 function renderRoads(items,parent){for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:'#dcd8c2','stroke-width':road.width+3,'stroke-linejoin':'round'},parent);for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:road.major?'#84918a':'#9ba59a','stroke-width':road.width,'stroke-linejoin':'round'},parent)}
 renderRoads(streets,grid);
 roads.push(...streets);
@@ -129,9 +126,9 @@ const bridges=[
  {id:'terminal',xs:[1078,1150],width:22,kind:'avenue'}
 ].map(b=>{const n=bank(b.xs[0],-1),south=bank(b.xs[1],1),lerp=t=>n.map((v,i)=>v+(south[i]-v)*t);return {...b,points:[n,lerp(.12),lerp(.88),south]}})
 function bridgeClearance(x,y){return Math.abs(y-riverY(x))<67||roadClearance(x,y)||bridges.some(b=>segmentDistance(x,y,b.points[0],b.points[3])<b.width/2+12)}
-for(let y=24;y<820;y+=25)for(let x=18;x<1200;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly))||{center:[-1000,-1000],kind:py<riverY(px)?'apt':'villa'};if(bridgeClearance(px,py))continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44)continue;const r=rand(),kind=d.kind==='tree'?(r<.82?'tree':'villa'):r<.19?'tree':r<.38?'villa':d.kind;const scale=.55+rand()*.4;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
+for(let y=-951;y<1785;y+=25)for(let x=-430;x<1648;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly))||{center:[-1000,-1000],kind:px>850&&py>riverY(px)?'tower':px>800&&py<riverY(px)?'tree':py<riverY(px)?'apt':'villa'};if(bridgeClearance(px,py))continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44)continue;const r=rand(),kind=d.kind==='tree'?(r<.82?'tree':'villa'):r<.19?'tree':r<.38?'villa':d.kind;const scale=.55+rand()*.4;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
 
-const waterPath='M-30 425 C165 388 260 468 405 482 S650 430 790 468 S1000 565 1230 490';
+const waterPath='M-450 '+riverY(-450)+' L-30 425 C165 388 260 468 405 482 S650 430 790 468 S1000 565 1230 490 L1650 '+riverY(1650);
 make('path',{d:waterPath,fill:'none',stroke:'#b8c3a1','stroke-width':67},river);make('path',{d:waterPath,fill:'none',stroke:'url(#water)','stroke-width':54},river);make('path',{d:waterPath,fill:'none',stroke:'#afd4d8','stroke-width':1.5,'stroke-dasharray':'21 25',opacity:.7},river);
 // Render road approaches, deck thickness, bridge abutments and kerbs in map coordinates.
 for(const b of bridges){
@@ -186,32 +183,6 @@ const riverName=make('text',{x:827,y:490,transform:'rotate(13 827 490)',class:'a
 {const train=make('g',{class:'atlas-train'},life);make('animateMotion',{path:line,dur:'42s',repeatCount:'indefinite',rotate:'auto'},train);for(let i=0;i<3;i++){rect(train,-i*17-7,-4,15,8,'#f5ead2',3);rect(train,-i*17-5,-3,7,3,'#528b9f',1);rect(train,-i*17-5,1,11,2,'#d98b56',1)}}
 {const birds=make('g',{class:'atlas-bird',opacity:'.75'},life);for(let i=0;i<4;i++)shape(birds,'M'+(i*17)+' '+(i%2*8)+'q4-5 8 0 4-5 8 0','none','#f6f1d5',1.8);make('animateTransform',{attributeName:'transform',type:'translate',values:'-80 345;1280 370',dur:'58s',repeatCount:'indefinite'},birds)}
 
-// Draw a continuous, non-interactive city outside the six currently planned districts.
-const surround=document.getElementById('atlas-surrounding');
-make('rect',{x:-150,y:-110,width:1500,height:1040,fill:'#b7c1a6'},surround);
-const outsideRoads=[];
-for(let k=-800,i=0;k<1900;k+=91,i++)outsideRoads.push({points:[[k-120,-120],[k+950,950]],width:i%3===1?12:6,major:i%3===1});
-for(let k=-600,i=0;k<2200;k+=108,i++)outsideRoads.push({points:[[k+120,-120],[k-950,950]],width:i%3===2?12:6,major:i%3===2});
-renderRoads(outsideRoads,surround);
-const outerRiverY=x=>x<0?riverY(0)+(x)*(-.17):x>1200?riverY(1200)+(x-1200)*(-.30):riverY(x);
-const outerRoads=[-1,1].map(side=>({points:[[-160,outerRiverY(-160)+side*53],[0,riverY(0)+side*53],[1200,riverY(1200)+side*53],[1360,outerRiverY(1360)+side*53]],width:14,major:true}));
-renderRoads(outerRoads,surround);
-let exteriorSeed=8211;
-function exteriorRand(){return ((exteriorSeed=(Math.imul(exteriorSeed,1664525)+1013904223)>>>0)/4294967296)}
-for(let y=-104;y<950;y+=25)for(let x=-145;x<1370;x+=32){
- const px=x+(exteriorRand()-.5)*9,py=y+(exteriorRand()-.5)*7;
- if(px>18&&px<1182&&py>18&&py<802)continue;
- if(Math.abs(py-outerRiverY(px))<67)continue;
- if(outsideRoads.some(o=>segmentDistance(px,py,o.points[0],o.points[1])<o.width/2+9))continue;
- const q=exteriorRand(),kind=q<.23?'tree':q<.55?'villa':q<.88?'apt':'tower';
- use(surround,kind,px,py,.55+exteriorRand()*.33);
-}
-for(const [x1,x2] of [[-160,0],[1200,1360]]){
- const pth='M'+x1+' '+outerRiverY(x1)+' L'+x2+' '+outerRiverY(x2);
- make('path',{d:pth,fill:'none',stroke:'#b8c3a1','stroke-width':67},surround);
- make('path',{d:pth,fill:'none',stroke:'url(#water)','stroke-width':54},surround);
-}
-make('rect',{x:-150,y:-110,width:1500,height:1040,fill:'#c4cbc3',opacity:.18},surround);
 // True desaturation of locked district artwork; live marker labels and route remain separate.
 const openClip=document.getElementById('atlas-open-clip');
 for(const d of data)if(d.id==='home')make('polygon',{points:pts(d.poly)},openClip);
@@ -221,8 +192,10 @@ function show(d){notice.replaceChildren();const title=document.createElement('st
 for(const d of data){const open=d.id==='home',next=d.id==='school'&&ready,[x,y]=d.center;const g=make('g',{class:'district'+(open?' open':next?' next':' locked'),tabindex:0,role:open?'link':'button','aria-label':d.name+' '+(open?'열기':'잠긴 지역')},districts);make('polygon',{points:pts(d.poly),class:'wash'},g);make('polygon',{points:pts(d.poly),class:'border'},g);make('polygon',{points:pts(d.poly),class:'hit'},g);const pin=make('g',{class:'pin',transform:'translate('+x+' '+y+')'},g);make('circle',{r:35,class:'halo'},pin);make('circle',{r:30,class:'pin-bg'},pin);make('use',{href:open?'#home':'#lock',class:'symbol'},pin);const t=make('text',{y:58,'text-anchor':'middle',class:'name'},pin);t.textContent=d.name;const c=make('text',{y:78,'text-anchor':'middle',class:'count'},pin);c.textContent=open?done+' / 6':d.capacity+'개 미션';const activate=()=>open?location.assign('../map/?district=1'+(state?'&story=1':'')):show(d);g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}})}
 document.getElementById('progress').textContent=(ready?'1':'0')+' / 6 지역 완료';
 const vp=document.getElementById('viewport');let zoom=1;
-function fitWidth(){return Math.min(vp.clientWidth,vp.clientHeight*1500/1040)}
+let viewW=1500,viewH=1040;
+function updateView(){const a=Math.max(.01,vp.clientWidth/Math.max(1,vp.clientHeight));viewW=Math.min(2060,Math.max(1500,1040*a));viewH=Math.min(2720,Math.max(1040,viewW/a));svg.setAttribute('viewBox',[600-viewW/2,410-viewH/2,viewW,viewH].join(' '))}
+function fitWidth(){return Math.min(vp.clientWidth,vp.clientHeight*viewW/viewH)}
 function size(z,center=true){const old=svg.getBoundingClientRect(),cx=(vp.clientWidth/2-old.left)/old.width,cy=(vp.clientHeight/2-old.top)/old.height;zoom=Math.min(3,Math.max(1,z));svg.style.width=Math.round(fitWidth()*zoom)+'px';if(center&&old.width){vp.scrollLeft+=svg.getBoundingClientRect().left+cx*svg.getBoundingClientRect().width-vp.clientWidth/2;vp.scrollTop+=svg.getBoundingClientRect().top+cy*svg.getBoundingClientRect().height-vp.clientHeight/2}}
-document.getElementById('plus').onclick=()=>size(zoom+.35);document.getElementById('minus').onclick=()=>size(zoom-.35);document.getElementById('fit').onclick=()=>size(1,false);window.addEventListener('resize',()=>size(zoom,false));size(1,false);
+document.getElementById('plus').onclick=()=>size(zoom+.35);document.getElementById('minus').onclick=()=>size(zoom-.35);document.getElementById('fit').onclick=()=>size(1,false);window.addEventListener('resize',()=>{updateView();size(zoom,false)});updateView();size(1,false);
 })();
 </script></body></html>
