@@ -38,6 +38,13 @@ window.EXAM_YERIN_BUS_POSES={
    return cv
   }
   function add(name,keys,count,prop,rate=12){sequences[name]=[];fps[name]=rate;for(let i=0;i<count;i++){const t=i/(count-1);let j=1;while(j<keys.length-1&&t>keys[j][0])j++;const [lo,a]=keys[j-1],[hi,b]=keys[j],q=(t-lo)/(hi-lo),p=blend(a,b,q*q*(3-2*q));sequences[name].push(frames.length);frames.push(render(p,prop));anchors.push({hand:[(p[4][0]+p[6][0])/2,(p[4][1]+p[6][1])/2],near:p[6],foot:[24,45]})}}
+  // An actual crossing-leg walk cycle rather than a slowed run sprite.
+  const stepA=[[25,14],[24,22],[24,30],[22,26],[25,31],[28,27],[25,31],[18,36],[15,43],[31,36],[34,43],0];
+  const passA=[[25,13],[24,21],[24,29],[22,26],[23,30],[28,25],[29,30],[24,35],[28,42],[24,36],[23,43],0];
+  const stepB=[[25,14],[24,22],[24,30],[20,26],[17,31],[30,26],[33,31],[31,36],[34,43],[18,36],[15,43],0];
+  const passB=[[25,13],[24,21],[24,29],[22,26],[23,30],[28,25],[29,30],[24,36],[23,43],[24,35],[28,42],0];
+  add('walk',[[0,stepA],[.25,passA],[.5,stepB],[.75,passB],[1,stepA]],16,undefined,12);
+  add('stand',[[0,sit],[1,idle]],12);
   add('sit',[[0,idle],[1,sit]],12);add('study',[[0,read],[.5,sit],[1,read]],18,'book',8);
   add('climb',[[0,crouch],[.38,up],[.72,swing],[1,brace]],24);add('swing',[[0,up],[.5,swing],[1,up]],24);
   add('balance',[[0,brace],[.5,blend(brace,idle,.22)],[1,brace]],16);add('duck',[[0,brace],[.5,crouch],[1,brace]],16);
