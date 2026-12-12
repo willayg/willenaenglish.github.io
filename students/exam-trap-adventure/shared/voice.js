@@ -37,6 +37,7 @@ const ambienceProfiles={
  'subway-platform':{file:'subway/ambience/platform.mp3'},
  'subway-carriage':{file:'subway/ambience/carriage.mp3',volume:.72},
  'cbd-street':{layers:[{file:'ambience/market.mp3',gain:.38,filter:.32},{file:'ambience/parking.mp3',gain:.66,filter:.32}],motor:{hz:54,variation:11,noise:.28,highNoise:.18,tone:.018},target:.15},
+ 'cbd-fast':{layers:[{file:'ambience/parking.mp3',gain:.7,filter:.20}],motor:{hz:58,variation:8,noise:.60,highNoise:.22,tone:.032,harmonic:.012},target:.16},
  'bus-cabin':{layers:[{file:'ambience/parking.mp3',gain:.62,filter:.045}],motor:{hz:43,variation:2,noise:.45,highNoise:.012,tone:.045,harmonic:.012},target:.12}
 };
 async function decodeFile(ctx,path){const r=await fetch(new URL(path,root));if(!r.ok)throw Error('HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer())}
@@ -126,12 +127,13 @@ function createTimeline({level,ambience=[],getEnabled=()=>true}){
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
   await Promise.all([player.preload(),player.preloadAmbience(ambience)]);return player.report()
  }
- function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopMotor();if(reset)fired.clear()}
- function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null}){
+ function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
+ function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null,motor=0,music=null,beat=0}){
   enabled=!!playing&&getEnabled();state.soundOn=!!getEnabled();environment=enabled?bed:null;
-  if(!enabled){player.stop();effects.stopMotor();return}
+  if(!enabled){player.stop();effects.stopMotor();effects.score?.(null,0);return}
   player.sync(voice,offset);
-  if(effect&&!fired.has(effect)){fired.add(effect);effects.sfx(effect)}
+  effects.motorLevel(motor);effects.score?.(music,beat);
+  for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name)}}
  }
  return {prepare,stop,tick,report:player.report}
 }
