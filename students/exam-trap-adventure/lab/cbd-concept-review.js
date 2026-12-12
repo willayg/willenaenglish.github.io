@@ -15,9 +15,9 @@ window.EXAM_CBD_REVIEW={
  const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('CBD concept artwork failed to load'));a.src=new URL('cbd-concept-sheet.png?v=1',EXAM_CBD_ASSET_ROOT).href});
  if(im.naturalWidth!==1774||im.naturalHeight!==887)throw Error('Unexpected CBD concept sheet dimensions');
  const art={},sequences={},animationFPS={};
- // One fixed 64px pixel grid and one stable, character-specific 24-colour palette.
- // The original full-resolution reference and the illustrated atlas remain unmodified.
- const SIZE=64, PALETTE_SIZE=24, original={}, nativeArt={};
+ // Sample NPCs directly from original concept and illustrated atlases at 96px.
+ // Keep the 64px reference grid for gait math and the separate Jihoon walk.
+ const SIZE=64, PALETTE_SIZE=24, NPC_GRID=96, NPC_PALETTE=48, original={}, nativeArt={};
  function canvas(size=SIZE){const c=document.createElement('canvas');c.width=c.height=size;return c}
  function sample(im,size=SIZE){const c=canvas(size),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,size,size);return g.getImageData(0,0,size,size)}
  function palette(images,maxColors=PALETTE_SIZE){
@@ -51,10 +51,10 @@ window.EXAM_CBD_REVIEW={
   const {point,scale}=tr,hip=point(...rig.hip),ground=point(rig.hip[0],rig.ground)[1];
   const leg=Math.max(5,ground-hip[1]),stride=Math.max(3,Math.round(rig.stride*scale)),width=Math.max(2,Math.round(rig.width*scale)),shoe=Math.max(4,Math.round(rig.shoe*scale));
   const size=base.width,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(size),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
-  const colors=palette([base.getContext('2d').getImageData(0,0,size,size)],id==='cbdReviewJimin'?48:PALETTE_SIZE);
+  const colors=palette([base.getContext('2d').getImageData(0,0,size,size)],id==='jihoonDaily'?PALETTE_SIZE:NPC_PALETTE);
   function near(hex){const rgb=[1,3,5].map(p=>parseInt(hex.slice(p,p+2),16));let best=colors[0],dist=Infinity;for(const p of colors){const d=p.reduce((v,x,j)=>v+(x-rgb[j])**2,0);if(d<dist){dist=d;best=p}}return 'rgb('+best.join(',')+')'}
   const [cloth,light,outline,shoeColor]=rig.colors.map(near);
-  const frame=Math.floor(i*8/n)%8,bob=[0,1,-1,-1,0,1,-1,-1][frame];
+  const unit=size/SIZE,frame=Math.floor(i*8/n)%8,bob=[0,1,-1,-1,0,1,-1,-1][frame]*unit;
   function poly(ctx,points,fill){ctx.beginPath();points.forEach((p,j)=>{const x=Math.round(p[0]),y=Math.round(p[1]);j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}}
   // Retain the actual face, coat, bags, cane and stroller. Remove only original legs.
   tg.drawImage(base,0,0);tg.globalCompositeOperation='destination-out';poly(tg,rig.cut.map(p=>point(...p)),'#000');tg.globalCompositeOperation='source-over';
@@ -65,21 +65,21 @@ window.EXAM_CBD_REVIEW={
   }
   function limb(phase,far){
    const k=(frame+phase)%8,off=gaitOffsets[k],lift=gaitLift[k]*leg;
-   const h=[hip[0]+(far?-.8:.8),hip[1]+bob],a=[hip[0]+off*stride,ground-2-lift];
+   const h=[hip[0]+(far?-.8:.8)*unit,hip[1]+bob],a=[hip[0]+off*stride,ground-2*unit-lift];
    // The swing knee bends forward and rises; the stance foot remains at the floor.
    const knee=[h[0]+(a[0]-h[0])*.46+Math.max(.8,leg*.075)+lift*.6,h[1]+(a[1]-h[1])*.53-lift*.2];
    const w=far?Math.max(2,width-.5):width,fill=far?cloth:light;
    segment(h,knee,w,w*.82,fill,outline);segment(knee,a,w*.83,w*.64,fill,outline);
    g.fillStyle=fill;g.fillRect(Math.round(knee[0]-w*.3),Math.round(knee[1]-w*.3),Math.max(1,Math.round(w*.6)),Math.max(1,Math.round(w*.6)));
-   const x=a[0],y=a[1],toe=k===0?-1:k===4?1:0;
-   poly(g,[[x-2,y-2],[x+1,y-2],[x+shoe*.68,y+toe],[x+shoe*.7,y+2+toe],[x-2,y+2]],outline);
-   poly(g,[[x-1,y-1],[x+1,y-1],[x+shoe*.52,y+toe],[x+shoe*.52,y+1+toe],[x-1,y+1]],far?cloth:shoeColor);
+   const x=a[0],y=a[1],toe=(k===0?-1:k===4?1:0)*unit;
+   poly(g,[[x-2*unit,y-2*unit],[x+unit,y-2*unit],[x+shoe*.68,y+toe],[x+shoe*.7,y+2*unit+toe],[x-2*unit,y+2*unit]],outline);
+   poly(g,[[x-unit,y-unit],[x+unit,y-unit],[x+shoe*.52,y+toe],[x+shoe*.52,y+unit+toe],[x-unit,y+unit]],far?cloth:shoeColor);
   }
   // Draw the far limb first, then the near limb. At frames 2 and 6 their
   // silhouettes overlap at passing position; at frame 4 the lead foot reverses.
   limb(4,true);limb(0,false);
   g.drawImage(torso,0,rig.skirt||id==='cbdReviewMother'||id==='cbdReviewOld'?0:bob);
-  return pixelize(g.getImageData(0,0,SIZE,SIZE),colors)
+  return pixelize(g.getImageData(0,0,size,size),colors)
  }
 
  // Adapt the existing grounded gait to an approved Jihoon standing sprite.
@@ -111,7 +111,7 @@ window.EXAM_CBD_REVIEW={
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    // Keep the ground anchor and props fixed; upper body movement fades at the hips.
    const upper=profile?clamp((profile.hip-y)/profile.fade,0,1):clamp((43-y*SIZE/size)/25,0,1),lower=clamp((y*SIZE/size-39)/19,0,1);
-   const human=mother?clamp((38-x)/7,0,1):1;
+   const human=mother?clamp((38-x*SIZE/size)/7,0,1):1;
    let dx=0,dy=0;
    if(kind==='idle'){
     if(profile){
@@ -122,7 +122,7 @@ window.EXAM_CBD_REVIEW={
      dx=Math.round((Math.sin(phase)*1.15+hair*Math.sin(phase-.6)*.65)*upper);
     }else{dy=-Math.round((1+beat)*.5*upper*human);dx=Math.round(beat*.6*upper*human)}
    }
-   else if(kind==='walk'||kind==='push'){const split=mother?20:32,side=x<split?-1:1;dx=Math.round(human*(beat*upper+(skirt?1.6:3)*beat*lower*side));dy=Math.round(human*(-(1+bounce)*.8*upper-Math.max(0,side*beat)*2*lower))}
+   else if(kind==='walk'||kind==='push'){const split=mother?20:32,side=x*SIZE/size<split?-1:1;dx=Math.round(human*(beat*upper+(skirt?1.6:3)*beat*lower*side));dy=Math.round(human*(-(1+bounce)*.8*upper-Math.max(0,side*beat)*2*lower))}
    else if(kind==='nod'||kind==='phoneCheck'){dx=Math.round(pulse*upper*human);dy=Math.round(pulse*(kind==='phoneCheck'?2:3)*upper*human)}
    else if(kind==='startled'){dx=Math.round(-2*pulse*upper*human);dy=Math.round(-3*pulse*upper*human)}
    const sx=x-dx,sy=y-dy;if(sx<0||sx>=size||sy<0||sy>=size)continue;const j=(sy*size+sx)*4,k=(y*size+x)*4;out[k]=src[j];out[k+1]=src[j+1];out[k+2]=src[j+2];out[k+3]=src[j+3];
@@ -165,13 +165,12 @@ window.EXAM_CBD_REVIEW={
   const bw=r-l+1,bh=b-t+1,size=160,k=Math.min((size-8)/bw,(size-8)/bh),dw=Math.round(bw*k),dh=Math.round(bh*k);
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
   const ox=Math.round((size-dw)/2),oy=size-5-dh;
-  // Named companion uses the same 96px grid as the main cast; preserve
-  // the existing crop and palette identity, not a scaled-up 64px bitmap.
-  const grid=id==='cbdReviewJimin'?96:SIZE;
+  // All shared NPCs use the same grid as Jimin, without enlarging old sprites.
+  const grid=NPC_GRID;
   rigTransforms[id]={scale:dw/bw*grid/size,point:(x,y)=>[(ox+(x-x0-l)*dw/bw)*grid/size,(oy+(y-y0-t)*dh/bh)*grid/size]};
   original[id]=out;const d0=sample(out,grid);
   if(id==='cbdReviewMother'){for(let i=3;i<d0.data.length;i+=4)d0.data[i]=d0.data[i]>=76?255:0}
-  const base=pixelize(d0,palette([d0],id==='cbdReviewJimin'?48:PALETTE_SIZE));nativeArt[id]=base;createStudies(id,base);
+  const base=pixelize(d0,palette([d0],NPC_PALETTE));nativeArt[id]=base;createStudies(id,base);
  }
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
  const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];
@@ -181,9 +180,9 @@ window.EXAM_CBD_REVIEW={
  function install(a,kind){
   if(a.naturalWidth!==960||a.naturalHeight!==1280)throw Error('Expected the 960 × 1280 CBD NPC animation atlas.');
   for(let n=0;n<defs.length;n++){
-   const [id,names,fps]=defs[n],raw=[sample(original[id])],map={},speeds={};
-   for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=canvas(160);cv.getContext('2d').drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(raw.length);raw.push(sample(cv))}map[names[row]]=indices;speeds[names[row]]=fps[row]}
-   const colors=palette(raw),frames=raw.map(d=>pixelize(d,colors));
+   const [id,names,fps]=defs[n],raw=[sample(original[id],NPC_GRID)],map={},speeds={};
+   for(let row=0;row<4;row++){const indices=[];for(let col=0;col<6;col++){const cv=canvas(160);cv.getContext('2d').drawImage(a,col*160,(n*4+row)*160,160,160,0,0,160,160);indices.push(raw.length);raw.push(sample(cv,NPC_GRID))}map[names[row]]=indices;speeds[names[row]]=fps[row]}
+   const colors=palette(raw,NPC_PALETTE),frames=raw.map(d=>pixelize(d,colors));
    if(id==='cbdReviewOld'){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);frames.push(articulatedWalk(frames[0],id,i,8))}map.walk=seq;speeds.walk=7}
    art[id]=frames;sequences[id]={...map,concept:[0]};animationFPS[id]={...speeds,concept:1};
   }
@@ -196,6 +195,6 @@ window.EXAM_CBD_REVIEW={
  })}
  async function loadBlob(blob,kind){const url=URL.createObjectURL(blob);try{install(await openAtlas(url),kind)}finally{URL.revokeObjectURL(url)}}
  try{install(await openAtlas(atlasURL),'published')}catch(e){try{const saved=await stored('readonly');if(saved)await loadBlob(saved,'local')}catch(err){console.warn('CBD saved atlas unavailable',err)}}
- return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]},jihoonWalk,idleStudy}
+ return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:NPC_GRID,height:NPC_GRID,top:-NPC_GRID,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]},jihoonWalk,idleStudy}
  }
 };
