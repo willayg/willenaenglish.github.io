@@ -22,7 +22,8 @@ html,body{background:#8b938b}
 /* A clean district outline, following blocks and waterfront. */
 .district.open .border{stroke:#f6d77f;stroke-width:2.3;stroke-linejoin:round;stroke-opacity:.94}
 .district.locked .border{stroke:#68736c;stroke-width:1.7;stroke-linejoin:round;stroke-dasharray:4 4}
-</style><script src="../story/state.js?v=9"></script></head>
+.central-bus{cursor:pointer;outline:none}.central-bus:focus-visible circle,.central-bus:hover circle{stroke:#ffe0a1;stroke-width:6}
+</style><script src="../story/state.js?v=9"></script><script src="../story/chapter-two.js?v=1"></script></head>
 <body><main><div id="viewport" tabindex="0" aria-label="도시 지도"><svg id="city" viewBox="-150 -110 1500 1040" role="group" aria-label="여섯 개의 동" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#a7b78b"/><stop offset="1" stop-color="#728f75"/></linearGradient>
 <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#84bdc9"/><stop offset="1" stop-color="#477f97"/></linearGradient>
@@ -44,7 +45,7 @@ html,body{background:#8b938b}
 <use href="#city-art" clip-path="url(#atlas-open-clip)" filter="url(#atlas-color)" pointer-events="none"/>
 <g id="transit"></g><g id="life" class="atlas-art"></g><g id="districts"></g></svg></div><div class="overlay"><a class="control back" href="../map/?district=1" title="동네 지도" aria-label="동네 지도">↶</a><span class="progress" id="progress"></span><div class="controls"><button class="control" id="minus" aria-label="Zoom out">−</button><button class="control" id="plus" aria-label="Zoom in">+</button><button class="control" id="fit" aria-label="Fit map">⛶</button></div></div><div id="notice" class="notice" role="status" aria-live="polite"></div></main>
 <script>
-(()=>{'use strict';
+(async()=>{'use strict';
 const data=[
 {id:'home',name:'가람동',theme:'주거 지역',capacity:6,poly:[[0,0],[430,0],[405,174],[475,330],[350,425],[0,390]],center:[218,205],kind:'apt',color:'#c3c9a2'},
 {id:'school',name:'중앙동',theme:'학교 · 상가',capacity:8,poly:[[430,0],[800,0],[775,193],[660,350],[475,330],[405,174]],center:[594,185],kind:'shop',color:'#d4bc98'},
@@ -52,7 +53,8 @@ const data=[
 {id:'market',name:'신흥동',theme:'시장 · 골목',capacity:8,poly:[[0,390],[350,425],[475,330],[660,350],[595,525],[490,820],[0,820]],center:[253,618],kind:'villa',color:'#c7a98e'},
 {id:'river',name:'한강동',theme:'강변 · 교통',capacity:8,poly:[[660,350],[775,193],[910,410],[850,580],[790,820],[490,820],[595,525]],center:[688,604],kind:'apt',color:'#a6c5a2'},
 {id:'terminal',name:'미래동',theme:'신도시 · 터미널',capacity:8,poly:[[1200,350],[1200,820],[790,820],[850,580],[910,410]],center:[1021,622],kind:'tower',color:'#aebfc9'}];
-const S=window.ExamTrapStory,state=S?.read(),done=state?.everCompleted?.length||0,ready=done===6;
+const S=window.ExamTrapStory,state=S?.read(),done=state?.everCompleted?.length||0,ready=done===6,C=window.ExamTrapCentral,access=await C.access(),centralView=access.allowed&&new URLSearchParams(location.search).get('district')==='school',busDone=C.completed();
+if(centralView){const back=document.querySelector('.back');back.href='./';back.title='도시 지도';back.setAttribute('aria-label','도시 지도')}
 const svg=document.getElementById('city'),ns='http://www.w3.org/2000/svg';
 const make=(tag,attrs={},parent)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n};
 const pts=p=>p.map(v=>v.join(',')).join(' ');
@@ -186,15 +188,26 @@ const riverName=make('text',{x:827,y:490,transform:'rotate(13 827 490)',class:'a
 
 // True desaturation of locked district artwork; live marker labels and route remain separate.
 const openClip=document.getElementById('atlas-open-clip');
-for(const d of data)if(d.id==='home')make('polygon',{points:pts(d.poly)},openClip);
+for(const d of data)if(d.id==='home'||d.id==='school'&&access.allowed)make('polygon',{points:pts(d.poly)},openClip);
 
 const notice=document.getElementById('notice');let timer;
 function show(d){notice.replaceChildren();const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.name+' · '+d.theme;copy.textContent=d.id==='school'&&ready?'다음 지역 준비 중 · '+d.capacity+'개 미션 예정':'잠긴 지역 · '+d.capacity+'개 미션 예정';notice.append(title,copy);notice.classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('visible'),2700)}
-for(const d of data){const open=d.id==='home',next=d.id==='school'&&ready,[x,y]=d.center;const g=make('g',{class:'district'+(open?' open':next?' next':' locked'),tabindex:0,role:open?'link':'button','aria-label':d.name+' '+(open?'열기':'잠긴 지역')},districts);make('polygon',{points:pts(d.poly),class:'wash'},g);make('polygon',{points:pts(d.poly),class:'border'},g);make('polygon',{points:pts(d.poly),class:'hit'},g);const pin=make('g',{class:'pin',transform:'translate('+x+' '+y+')'},g);make('circle',{r:35,class:'halo'},pin);make('circle',{r:30,class:'pin-bg'},pin);make('use',{href:open?'#home':'#lock',class:'symbol'},pin);const t=make('text',{y:58,'text-anchor':'middle',class:'name'},pin);t.textContent=d.name;const c=make('text',{y:78,'text-anchor':'middle',class:'count'},pin);c.textContent=open?done+' / 6':d.capacity+'개 미션';const activate=()=>open?location.assign('../map/?district=1'+(state?'&story=1':'')):show(d);g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}})}
-document.getElementById('progress').textContent=(ready?'1':'0')+' / 6 지역 완료';
+for(const d of data){const open=d.id==='home'||d.id==='school'&&access.allowed,next=d.id==='school'&&ready,[x,y]=d.center;const g=make('g',{class:'district'+(open?' open':next?' next':' locked'),tabindex:0,role:open?'link':'button','aria-label':d.name+' '+(open?'열기':'잠긴 지역')},districts);make('polygon',{points:pts(d.poly),class:'wash'},g);make('polygon',{points:pts(d.poly),class:'border'},g);make('polygon',{points:pts(d.poly),class:'hit'},g);const pin=make('g',{class:'pin',transform:'translate('+x+' '+y+')'},g);make('circle',{r:35,class:'halo'},pin);make('circle',{r:30,class:'pin-bg'},pin);make('use',{href:open?'#home':'#lock',class:'symbol'},pin);const t=make('text',{y:58,'text-anchor':'middle',class:'name'},pin);t.textContent=d.name;const c=make('text',{y:78,'text-anchor':'middle',class:'count'},pin);c.textContent=d.id==='home'?done+' / 6':d.id==='school'&&open?(busDone?'1':'0')+' / 8':d.capacity+'개 미션';if(centralView)g.style.display='none';const activate=()=>open?location.assign(d.id==='school'?'?district=school':'../map/?district=1'+(state?'&story=1':'')):show(d);g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}})}
+if(centralView){
+ const school=data.find(d=>d.id==='school');
+ make('polygon',{points:pts(school.poly),fill:'none',stroke:'#f6d77f','stroke-width':2,'stroke-dasharray':'4 3','stroke-linejoin':'round','pointer-events':'none'},districts);
+ const marker=make('g',{transform:'translate(552 247)',role:'link',tabindex:0,'aria-label':'지훈 버스 추격','class':'central-bus'},districts);
+ make('circle',{r:25,fill:'#fffaf0',stroke:busDone?'#4ca46f':'#247eb8','stroke-width':4},marker);
+ const icon=make('g',{fill:'none',stroke:'#246899','stroke-width':2.3,'stroke-linejoin':'round'},marker);make('rect',{x:-11,y:-13,width:22,height:24,rx:4},icon);make('path',{d:'M-11 2H11 M-7-8H7 M-7 11v4 M7 11v4 M-6 7h1 M5 7h1'},icon);
+ const textLabel=make('text',{y:42,'text-anchor':'middle',fill:'#fff8e1','font-size':19,'font-weight':900,stroke:'#293b42','stroke-width':4,'paint-order':'stroke'},marker);textLabel.textContent='버스 추격';
+ const sub=make('text',{y:58,'text-anchor':'middle',fill:'#fff8e1','font-size':11,'font-weight':800,stroke:'#293b42','stroke-width':3,'paint-order':'stroke'},marker);sub.textContent='지훈 · '+(busDone?'완료':'MISSION 1');
+ const go=()=>location.assign(C.gameURL(access.test));marker.addEventListener('click',go);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+ const tag=make('text',{x:605,y:48,'text-anchor':'middle',fill:'#fff8e1','font-size':17,'font-weight':900,stroke:'#293b42','stroke-width':3,'paint-order':'stroke','pointer-events':'none'},districts);tag.textContent='중앙동';
+}
+document.getElementById('progress').textContent=centralView?(busDone?'1':'0')+' / 8 미션 완료'+(access.test?' · PLAYTEST':''):(ready?'1':'0')+' / 6 지역 완료';
 const vp=document.getElementById('viewport');let zoom=1;
 let viewW=1500,viewH=1040;
-function updateView(){const a=Math.max(.01,vp.clientWidth/Math.max(1,vp.clientHeight));viewW=Math.min(2060,Math.max(1500,1040*a));viewH=Math.min(2720,Math.max(1040,viewW/a));svg.setAttribute('viewBox',[600-viewW/2,410-viewH/2,viewW,viewH].join(' '))}
+function updateView(){const a=Math.max(.01,vp.clientWidth/Math.max(1,vp.clientHeight));if(centralView){viewW=Math.max(530,550*a);viewH=Math.max(550,viewW/a);svg.setAttribute('viewBox',[600-viewW/2,232-viewH/2,viewW,viewH].join(' '));return}viewW=Math.min(2060,Math.max(1500,1040*a));viewH=Math.min(2720,Math.max(1040,viewW/a));svg.setAttribute('viewBox',[600-viewW/2,410-viewH/2,viewW,viewH].join(' '))}
 function fitWidth(){return Math.min(vp.clientWidth,vp.clientHeight*viewW/viewH)}
 function size(z,center=true){const old=svg.getBoundingClientRect(),cx=(vp.clientWidth/2-old.left)/old.width,cy=(vp.clientHeight/2-old.top)/old.height;zoom=Math.min(3,Math.max(1,z));svg.style.width=Math.round(fitWidth()*zoom)+'px';if(center&&old.width){vp.scrollLeft+=svg.getBoundingClientRect().left+cx*svg.getBoundingClientRect().width-vp.clientWidth/2;vp.scrollTop+=svg.getBoundingClientRect().top+cy*svg.getBoundingClientRect().height-vp.clientHeight/2}}
 document.getElementById('plus').onclick=()=>size(zoom+.35);document.getElementById('minus').onclick=()=>size(zoom-.35);document.getElementById('fit').onclick=()=>size(1,false);window.addEventListener('resize',()=>{updateView();size(zoom,false)});updateView();size(1,false);
