@@ -46,8 +46,8 @@ window.EXAM_CBD_REVIEW={
  };
  const gaitOffsets=[1,.55,0,-.55,-1,-.42,.18,.76];
  const gaitLift=[0,0,0,0,0,.12,.24,.13];
- function articulatedWalk(base,id,i,n){
-  const rig=gaitRigs[id],tr=rigTransforms[id];if(!rig||!tr)return base;
+ function articulatedWalk(base,id,i,n,customRig=null,customTransform=null){
+  const rig=customRig||gaitRigs[id],tr=customTransform||rigTransforms[id];if(!rig||!tr)return base;
   const {point,scale}=tr,hip=point(...rig.hip),ground=point(rig.hip[0],rig.ground)[1];
   const leg=Math.max(5,ground-hip[1]),stride=Math.max(3,Math.round(rig.stride*scale)),width=Math.max(2,Math.round(rig.width*scale)),shoe=Math.max(4,Math.round(rig.shoe*scale));
   const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
@@ -82,6 +82,22 @@ window.EXAM_CBD_REVIEW={
   return pixelize(g.getImageData(0,0,SIZE,SIZE),colors)
  }
 
+ // Adapt the existing grounded gait to an approved Jihoon standing sprite.
+ // Original head, torso, uniform and backpack are preserved; only the legs
+ // are articulated. This is an interim motion study, not a newly drawn atlas.
+ function jihoonWalk(source){
+  const base=canvas(),g=base.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(source,0,0,SIZE,SIZE);
+  const pix=g.getImageData(0,0,SIZE,SIZE).data;
+  let top=SIZE,bottom=-1,left=SIZE,right=-1;
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++)if(pix[(y*SIZE+x)*4+3]>128){top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x)}
+  if(bottom<top)throw Error('Jihoon standing sprite is empty');
+  // Feet determine the centre of the legs, not the backpack silhouette.
+  let footL=SIZE,footR=-1;for(let y=Math.max(top,bottom-5);y<=bottom;y++)for(let x=0;x<SIZE;x++)if(pix[(y*SIZE+x)*4+3]>128){footL=Math.min(footL,x);footR=Math.max(footR,x)}
+  const x=(footL+footR)/2,y=top+(bottom-top)*.56,h=bottom-y;
+  const rig={hip:[x,y],ground:bottom,stride:h*.46,width:Math.max(3,h*.24),shoe:Math.max(5,h*.34),colors:['#47424d','#655e66','#302b35','#e0d9cc'],cut:[[x-7,y],[x+8,y],[right+1,bottom+1],[Math.min(left,x-10),bottom+1],[x-8,y+7]]};
+  const tr={scale:1,point:(x,y)=>[x,y]};
+  return Array.from({length:8},(_,i)=>articulatedWalk(base,'jihoonDaily',i,8,rig,tr));
+ }
  // The six concept-only actors get deliberately conservative, generated pixel-frame
  // motion studies. No AI re-draw or invented facial/wardrobe details.
  function motion(base,id,kind,i,n){
@@ -167,6 +183,6 @@ window.EXAM_CBD_REVIEW={
  })}
  async function loadBlob(blob,kind){const url=URL.createObjectURL(blob);try{install(await openAtlas(url),kind)}finally{URL.revokeObjectURL(url)}}
  try{install(await openAtlas(atlasURL),'published')}catch(e){try{const saved=await stored('readonly');if(saved)await loadBlob(saved,'local')}catch(err){console.warn('CBD saved atlas unavailable',err)}}
- return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]}}
+ return {ready:true,hasAnimations:()=>loaded,atlasSource:()=>source,frameCount:()=>Object.values(art).reduce((n,a)=>n+a.length-1,0),async importAtlas(file){if(!file||file.type!=='image/png')throw Error('Choose the CBD NPC atlas PNG.');await loadBlob(file,'local');try{await stored('readwrite',file)}catch(e){console.warn('CBD atlas could not be saved locally',e);return false}return true},metadata(){return {assets:Object.keys(art),sequences,animationFPS,width:64,height:64,top:-64,checkpoints:[],routes:[]}},getFrames(id){return art[id]||[]},jihoonWalk}
  }
 };
