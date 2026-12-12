@@ -124,9 +124,9 @@ window.build_bus_chase=function(canvas){
  {
   "kind": "scan",
   "title": "TAP THE TRANSIT CARD",
-  "x": 4795,
+  "x": 4837,
   "y": 0,
-  "ms": 2200
+  "ms": 2600
  },
  {
   "kind": "jimin",
@@ -331,6 +331,7 @@ window.build_bus_chase=function(canvas){
  }
  function driver(c,x,y,seconds,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);c.imageSmoothingEnabled=false;c.drawImage(driverSprite(Math.floor(seconds*3)%4),-32,-78,104,96);c.restore()}
  const CABIN_LEFT=4080,CABIN_RIGHT=5100,ENTRY_X=4920,READER_X=4795,JIMIN_X=4380,MEET_X=4450,RAIL_X=4660,RAIL_Y=-153;
+ const SCAN_START=.36,SCAN_END=.92,SCAN_ACCEPT=SCAN_START+(SCAN_END-SCAN_START)*.48;
  function interior(c,n,t){
   const x=CABIN_LEFT,w=CABIN_RIGHT-x,top=-242;R(c,x-6,top-9,w+12,264,'#354b5b');R(c,x,top,w,252,'#e3e2d5');R(c,x,top,w,24,'#b7c5c4');R(c,x+12,top+6,w-24,6,'#f4f2dc');
   for(let xx=x+28;xx<x+w-70;xx+=164){R(c,xx,top+16,88,4,'#fbf3d1');R(c,xx,top+20,88,2,'#c7c4ad')}
@@ -344,7 +345,11 @@ window.build_bus_chase=function(canvas){
   R(c,x+25,-215,785,4,'#dfbd73');for(const xx of [4160,4300,4510,4815]){R(c,xx,-212,5,212,'#bc9549');R(c,xx+1,-210,2,208,'#e8cd87');R(c,xx-5,-217,16,7,'#e5c67f')}
   for(let xx=4210;xx<4800;xx+=90){L(c,xx,-211,xx,-190,'#8f9c97',3);P(c,[[xx-8,-190],[xx+8,-190],[xx+4,-178],[xx-4,-178]],'#d7b46a');P(c,[[xx-4,-187],[xx+4,-187],[xx+2,-182],[xx-2,-182]],'#829d9e')}
   L(c,RAIL_X-22,-211,RAIL_X-22,RAIL_Y,'#ad8f52',4);L(c,RAIL_X+22,-211,RAIL_X+22,RAIL_Y,'#ad8f52',4);R(c,RAIL_X-26,RAIL_Y-3,52,6,'#b68f47');R(c,RAIL_X-24,RAIL_Y-3,48,2,'#f1d793');
-  R(c,READER_X-9,-63,8,63,'#526d77');R(c,READER_X-24,-88,39,37,'#243d4d');R(c,READER_X-20,-84,31,17,n>=13&&t>.5?'#78cf90':'#89b1b8');R(c,READER_X-17,-62,25,6,'#3b5362');E(c,READER_X+7,-58,2,2,n>=13&&t>.5?'#7de99a':'#e8cb80');T(c,'교통카드',READER_X-28,-94,'#344e5c',11);
+  const accepted=n>13||n===13&&t>=SCAN_ACCEPT;
+  R(c,READER_X-9,-63,8,63,'#526d77');R(c,READER_X-24,-88,39,37,'#243d4d');R(c,READER_X-20,-84,31,17,accepted?'#78cf90':'#89b1b8');
+  R(c,READER_X-17,-62,25,9,'#3b5362');R(c,READER_X-9,-61,14,7,accepted?'#65ad86':'#7c929d');E(c,READER_X+10,-58,2,2,accepted?'#7de99a':'#e8cb80');
+  if(accepted){L(c,READER_X-10,-76,READER_X-5,-71,'#285d4c',2);L(c,READER_X-5,-71,READER_X+4,-80,'#285d4c',2);}
+  else{R(c,READER_X-10,-77,13,7,'#d3e1df');R(c,READER_X-8,-75,5,2,'#617d83');}
   person(c,'businessman',4540,-10,0,true);person(c,'grandma',4200,-10,0,true);jimin(c,JIMIN_X,-2,n===14?t:0,false);
  }
  const dialogueLines=[
@@ -431,7 +436,7 @@ window.build_bus_chase=function(canvas){
    if(t<.60){const v=sm(u(0,.43));p.x=mix(a.x,bp.x+286,v);p.y=mix(a.y,BUS_GROUND-4,v);p.act='grab';p.phase=u(0,.43);p.depth='bus';p.hidden=t>=.57}
    else{const v=sm(u(.70,1));p.x=ENTRY_X;p.y=0;p.act='idle';p.face=-1;p.depth='interior';p.hidden=t<.70}
   }
-  if(k==='scan'){p.x=mix(a.x,b.x,sm(u(0,.60)));p.act=t>.6&&t<.84?'grab':t>=.84?'idle':'run';p.face=-1;p.depth='interior'}
+  if(k==='scan'){p.x=mix(a.x,b.x,sm(u(0,SCAN_START)));p.act=t<SCAN_START?'run':t<SCAN_END?'cardTap':'idle';p.phase=t<SCAN_START?0:t<SCAN_END?u(SCAN_START,SCAN_END):0;p.face=-1;p.depth='interior'}
   if(k==='jimin'){
    p.depth='interior';p.face=-1;p.scale=1;
    const anchors=window.EXAM_JIHOON_STUNTS?.busSwing?.anchors,i=anchors?anchors.length-1:0,A=anchors?.[i]||{hand:[21,5],foot:[26,44]};
@@ -467,7 +472,7 @@ window.build_bus_chase=function(canvas){
  function drawTrafficCar(c,v,y,scale,direction,seconds){
   c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,direction*v.x/(12*scale));c.restore();
  }
- function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=p.act==='tornadoKick'?Math.round(clamp(p.phase)*(ids.length-1)):Math.floor(clamp(p.phase,0,.999)*ids.length)%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale((p.scale||1)*(p.face||1),p.scale||1);if(p.rot)g.rotate(p.rot);g.imageSmoothingEnabled=false;if(p.act==='busSwing'&&p.grip){const A=window.EXAM_JIHOON_STUNTS.busSwing.anchors[p.frameIndex];g.restore();g.save();g.translate(p.grip.x,p.grip.y);if(p.gripAngle)g.rotate(p.gripAngle);g.imageSmoothingEnabled=false;const frame=stunts[stuntSeq.busSwing[p.frameIndex]];g.drawImage(frame,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-112*(p.act==='tornadoKick'||p.act==='roundhouse'?45/48:foot),112,112);g.restore()}
+ function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=p.act==='tornadoKick'?Math.round(clamp(p.phase)*(ids.length-1)):Math.floor(clamp(p.phase,0,.999)*ids.length)%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale((p.scale||1)*(p.face||1),p.scale||1);if(p.rot)g.rotate(p.rot);g.imageSmoothingEnabled=false;if(p.act==='busSwing'&&p.grip){const A=window.EXAM_JIHOON_STUNTS.busSwing.anchors[p.frameIndex];g.restore();g.save();g.translate(p.grip.x,p.grip.y);if(p.gripAngle)g.rotate(p.gripAngle);g.imageSmoothingEnabled=false;const frame=stunts[stuntSeq.busSwing[p.frameIndex]];g.drawImage(frame,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-112*(p.act==='tornadoKick'||p.act==='roundhouse'||p.act==='cardTap'?45/48:foot),112,112);g.restore()}
  async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_CBD_REVIEW){const review=await window.EXAM_CBD_REVIEW.build();motherFrames=review.getFrames('cbdReviewMother');motherSeq=review.metadata().sequences.cbdReviewMother||{};if(!motherFrames.length)throw Error('Mother and stroller atlas missing')}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));const t=animate?clamp(Number.isFinite(phase)?phase:0):0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t),seconds=sceneTime(n,wrong?0:t),inside=n>=13||(n===12&&animate&&t>=.60&&!wrong);if(inside){const vw=canvas.width/zoom;x=vw>1020?4590-vw/2:clamp(x,4080,5100-vw)}g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;if(!inside)for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
@@ -505,9 +510,7 @@ window.build_bus_chase=function(canvas){
   g.restore();}
   if(actors&&animate&&!wrong){const line=dialogueAt(n,t);if(line)speechBubble(g,line.speaker==='jimin'?JIMIN_X:p.x,line.speaker==='jimin'?-106:p.y-104,line.text)}
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
-  let label='';if(animate&&!wrong){if(k==='dodge')label=t<.23?'저 버스다!':t<.48?'으악!':t>.86?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';}
-  if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-crane-stroller-v20',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-card-tap-v21',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
