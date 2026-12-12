@@ -1169,5 +1169,5 @@ window.ExamTrapReviewConversation=function({eventAt,count,onLine,onDone,cueState
   const threshold=state==='muted'||state==='unavailable'?reading:Math.max(reading,9000);
   if(elapsed>=threshold)advance(t);
  }
- return {start,tick,stop(){running=false;event=null},active:()=>running,current:()=>event};
+ return {start,tick,skip(){if(!running)return false;running=false;event=null;onDone();return true},stop(){running=false;event=null},active:()=>running,current:()=>event};
 };
