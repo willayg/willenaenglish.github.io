@@ -225,6 +225,24 @@ window.EXAM_JIHOON_STUNTS={
  for(let i=0;i<tornadoIds.length;i++){const t=i/(tornadoIds.length-1);frames[tornadoIds[i]]=renderTornado(tornadoPose(t),t)}
  // A two-handed roof-edge vault. Both hands share a fixed pivot in world
  // space. Each pose keeps the original head and textured school uniform.
+ // Transit card: feet stay planted, near hand brings a visible card up from
+ // his waist, holds it against the reader, then withdraws. No striking pose.
+ const tapKeys=[
+ [0,[[24,13],[24,21],[24,31],[20,26],[19,30],[28,25],[28,30],[21,37],[20,43],[27,37],[28,43],0]],
+ [.18,[[24,13],[24,21],[24,31],[20,26],[19,30],[28,28],[25,30],[21,37],[20,43],[27,37],[28,43],0]],
+ [.32,[[25,13],[24,21],[24,31],[20,26],[19,30],[29,28],[34,24],[21,37],[20,43],[27,37],[28,43],.04]],
+ [.45,[[25,13],[24,21],[24,31],[20,26],[19,30],[31,25],[40,19],[21,37],[20,43],[27,37],[28,43],.04]],
+ [.66,[[25,13],[24,21],[24,31],[20,26],[19,30],[31,25],[40,19],[21,37],[20,43],[27,37],[28,43],.04]],
+ [.82,[[24,13],[24,21],[24,31],[20,26],[19,30],[29,27],[33,25],[21,37],[20,43],[27,37],[28,43],0]],
+ [1,[[24,13],[24,21],[24,31],[20,26],[19,30],[28,25],[28,30],[21,37],[20,43],[27,37],[28,43],0]]
+ ];
+ const tapIds=window.EXAM_JIHOON_STUNTS.animations.cardTap;
+ for(let i=0;i<tapIds.length;i++){
+  const t=i/(tapIds.length-1);let j=1;while(j<tapKeys.length-1&&t>tapKeys[j][0])j++;
+  const [lo,A]=tapKeys[j-1],[hi,B]=tapKeys[j],pose=blend(A,B,ease((t-lo)/(hi-lo))),cv=render(pose,true);
+  if(t>=.12&&t<=.88){const c=cv.getContext('2d'),hand=pose[6];c.save();c.scale(px,px);c.translate(Math.round(hand[0]+2),Math.round(hand[1]));c.fillStyle='#263b46';c.fillRect(-2,-2,5,4);c.fillStyle='#b8dce0';c.fillRect(-1,-1,3,2);c.fillStyle='#d4b15f';c.fillRect(0,-1,1,1);c.restore()}
+  frames[tapIds[i]]=cv;
+ }
  const swing=window.EXAM_JIHOON_STUNTS.busSwing;
  for(let i=0;i<swing.poses.length;i++)frames[window.EXAM_JIHOON_STUNTS.animations.busSwing[i]]=render(swing.poses[i],true);
  return frames
@@ -249,4 +267,5 @@ window.EXAM_JIHOON_STUNTS={
   poses.push(p);anchors.push({hand:[(p[4][0]+p[6][0])/2,(p[4][1]+p[6][1])/2],foot:[(p[8][0]+p[10][0])/2,Math.max(p[8][1],p[10][1])+2]});
  }
  a.animations.busSwing=Array.from({length:count},()=>next++);a.fps.busSwing=24;a.busSwing={poses,anchors};
+ a.animations.cardTap=Array.from({length:24},()=>next++);a.fps.cardTap=20;
 })();
