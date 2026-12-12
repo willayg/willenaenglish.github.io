@@ -32,7 +32,8 @@ html,body{background:#8b938b}
 .central-bus .central-check{fill:#238c55;font:900 13px system-ui,sans-serif;pointer-events:none}
 .central-bus .central-halo{fill:none;stroke:var(--route);stroke-width:2;opacity:.45}
 .central-bus:hover .central-inner,.central-bus:focus-visible .central-inner{stroke:#f2c05e;stroke-width:5}
-</style><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=10"></script><script src="../story/chapter-two.js?v=3"></script><script src="../story/map-splash.js?v=4"></script></head>
+.central-detail-node{cursor:pointer;outline:none}.central-detail-node:focus-visible circle:first-child,.central-detail-node:hover circle:first-child{stroke:#ffe0a1;stroke-width:8}.back[hidden]{display:none!important}
+</style><script src="./central-map.js?v=1"></script><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=10"></script><script src="../story/chapter-two.js?v=3"></script><script src="../story/map-splash.js?v=4"></script></head>
 <body><main><div id="viewport" tabindex="0" aria-label="도시 지도"><svg id="city" viewBox="-150 -110 1500 1040" role="group" aria-label="여섯 개의 동" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#a7b78b"/><stop offset="1" stop-color="#728f75"/></linearGradient>
 <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#84bdc9"/><stop offset="1" stop-color="#477f97"/></linearGradient>
@@ -65,6 +66,7 @@ const data=[
 const S=window.ExamTrapStory,state=S?.read(),done=state?.everCompleted?.length||0,ready=done===6,C=window.ExamTrapCentral,access=await C.access(),centralView=access.allowed&&new URLSearchParams(location.search).get('district')==='school',busDone=C.completed('j4'),yerinDone=C.completed('y4'),centralDone=C.completedIds().length;
 if(centralView){const back=document.querySelector('.back');back.href='./';back.title='도시 지도';back.setAttribute('aria-label','도시 지도')}
 const svg=document.getElementById('city'),ns='http://www.w3.org/2000/svg';
+if(centralView){window.ExamTrapCentralMap.mount({svg,vp:document.getElementById('viewport'),access,C,state});return}
 const make=(tag,attrs={},parent)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n};
 const pts=p=>p.map(v=>v.join(',')).join(' ');
 const inside=(x,y,p)=>{let yes=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)yes=!yes}return yes};
