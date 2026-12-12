@@ -120,14 +120,14 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
 }
 // Shared designer / cutscene timeline adapter. Callers supply only cue IDs,
 // current environment, and elapsed clip offset; no local audio graphs.
-function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled}){
+function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled,manifest=manifests[level]||{},preloadVoices=true}){
  const state={soundOn:true,audio:null,master:null,noiseBuffer:null};const effects=global.ExamTrapAudio.create(state);
  let enabled=false,environment=null;const fired=new Set();
- const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled,getAmbience:()=>environment});
+ const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled,manifest,getAmbience:()=>environment});
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
-  await Promise.all([player.preload(),player.preloadAmbience(ambience)]);return player.report()
+  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience)]);return player.report()
  }
  function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
  function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null,motor=0,music=null,beat=0}){
@@ -137,7 +137,7 @@ function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=v
   effects.motorLevel(motor);effects.score?.(music,beat);
   for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name)}}
  }
- return {prepare,stop,tick,report:player.report}
+ return {prepare,stop,tick,report:player.report,active:player.active}
 }
 global.ExamTrapVoice={create,createTimeline,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);

@@ -1148,3 +1148,5 @@ window.ExamTrapReviewEvent=function(id,stage,kind,index=0){
  const turn=kind==='hint'?[id==='y5'?'예린':row[9][0][0],'잠깐, 이 규칙을 다시 생각해 보자. '+row[6]]:row[kind==='after'?10:9]?.[index];
  return turn?{id:id+'-'+String(stage+1).padStart(2,'0')+'-'+kind+'-'+String(index+1).padStart(2,'0'),speaker:turn[0],text:turn[1]}:null;
 };
+
+window.ExamTrapReviewManifest=function(mission){const entries=[];for(let n=0;n<(window.ExamTrapReviewData[mission]?.length||0);n++){const row=window.ExamTrapReviewData[mission][n];for(const [kind,count] of [['before',row[9].length],['after',row[10].length],['hint',1]])for(let i=0;i<count;i++){const e=window.ExamTrapReviewEvent(mission,n,kind,i);entries.push([e.id,'lab/voices/'+e.id+'.mp3'])}}return Object.fromEntries(entries)};
