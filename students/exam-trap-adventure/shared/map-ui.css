@@ -2,7 +2,7 @@
 .et-map-marker{cursor:pointer;outline:none;text-decoration:none;--badge:#e87b32;--symbol:#a84a13;--character-route:#cf477e}
 .et-map-marker[data-route="지훈"]{--badge:#248ee0;--symbol:#1764a6;--character-route:#227bd4}
 .et-map-marker.story-next{--badge:#f5a500;--symbol:#a25b00}
-.et-map-marker.story-done{--badge:#20a65b;--symbol:#187e44}
+.et-map-marker.story-done{--badge:#ffc52c;--symbol:#a66b00}
 .et-map-marker.story-locked{--badge:#949da8;--symbol:#697482;cursor:not-allowed;opacity:1}
 .et-map-marker .badge-outer{fill:#fff;stroke:var(--character-route);stroke-width:4;pointer-events:all;filter:drop-shadow(0 3px 4px #10182055)}
 .et-map-marker .label .sign{fill:#fff;stroke:var(--badge);stroke-width:6;pointer-events:all;filter:none}
@@ -13,7 +13,8 @@
 .et-map-marker .badge-lock{display:none;pointer-events:none;color:#dfe2e4}
 .et-map-marker.story-locked .badge-lock{display:block}
 .et-map-marker .status-mark{display:none;fill:var(--symbol);font:900 20px system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:3;pointer-events:none}
-.et-map-marker.story-done .status-mark{display:block}
+.et-map-marker.story-done .badge-outer{stroke:#fff3b2;filter:drop-shadow(0 0 7px #ffc52c) drop-shadow(0 0 13px #ffbd3880)}
+.et-map-marker.story-done .label .sign{fill:#fff;stroke:#ffc52c}
 .et-map-marker .route-name-tag{pointer-events:none}
 .et-map-marker .route-name-tag rect{fill:var(--character-route);stroke:#fff;stroke-width:2;filter:drop-shadow(0 2px 2px #17212b55)}
 .et-map-marker .route-name-tag text{fill:#fff;font:900 15px system-ui,sans-serif;letter-spacing:.4px;stroke:none}

@@ -15,11 +15,10 @@ function marker(root,{x,y,name,who,scale=1,status='open',lines,ariaLabel}){
  el('path',{d:'M0 3v5',stroke:'#626a70','stroke-width':2.5,'stroke-linecap':'round'},lock);
  const title=txt(b,{x:0,y:0,'text-anchor':'middle','dominant-baseline':'central',class:'mission-title'},'');
  const arr=lines||[name];if(arr.length>1){for(let i=0;i<arr.length;i++){const t=el('tspan',{x:0,dy:i===0?-9:18},title);t.textContent=arr[i]}}else title.textContent=name;
- txt(b,{x:0,y:-24,'text-anchor':'middle',class:'status-mark'},'✓');
  const tag=el('g',{class:'route-name-tag','aria-hidden':'true'},b);el('rect',{x:-32,y:-65,width:64,height:23,rx:11.5},tag);txt(tag,{x:0,y:-53.5,'text-anchor':'middle','dominant-baseline':'central'},who);
  root.dataset.mapX=x;root.dataset.mapY=y;setStatus(root,status);return root
 }
-function setStatus(root,status){for(const v of ['open','next','done','locked'])root.classList.toggle('story-'+v,v===status);const title=root.querySelector('.mission-title');if(title)title.setAttribute('y',status==='locked'?13:status==='done'?9:0);}
+function setStatus(root,status){for(const v of ['open','next','done','locked'])root.classList.toggle('story-'+v,v===status);const title=root.querySelector('.mission-title');if(title)title.setAttribute('y',status==='locked'?13:0);}
 function exit(root,{x,y,name,caption='',direction='right',scale=1,open=true}){
  root.classList.add('journey-exit','et-map-exit');root.classList.toggle('is-open',open);root.querySelector('g')?.remove();
  const b=el('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},root);el('circle',{r:57,fill:'#26343e',opacity:.6},b);el('circle',{class:'exit-ring',r:51},b);
