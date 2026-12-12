@@ -147,7 +147,7 @@ window.build_bus_chase=function(canvas){
  for(const [i,v] of [[0,firstDodgeCar],[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
  const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i<=2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
  const stops=[{x:650,num:1}];
- let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[];
+ let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},mopedFrames=[],motherFrames=[],motherSeq={};
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),rnd=n=>{let v=Math.sin(n*127.1+71.3)*43758.5453;return v-Math.floor(v)};
  const R=(c,x,y,w,h,col)=>{if(w<=0||h<=0)return;c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  const L=(c,x,y,X,Y,col,w=1)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()};
@@ -257,7 +257,14 @@ window.build_bus_chase=function(canvas){
    // Glass plaza and accessible frontage at the falling-sign sequence.
    R(c,2808,-170,448,112,'#d2d9d5');R(c,2816,-163,432,104,'#668a9b');for(let xx=2820;xx<3250;xx+=42){R(c,xx,-161,3,100,'#d3e0df');R(c,xx+5,-155,32,8,'#a9c7cf')}
    R(c,2803,-176,458,8,'#bacdd0');R(c,2824,-16,410,16,'#a4b3b3');for(let j=0;j<3;j++)R(c,2824+j*14,-5-j*4,410-j*28,4,'#e4e2d7');
-   R(c,2994,-269,117,6,'#526f80');R(c,3004,-263,5,17,'#879ca5');R(c,3100,-263,5,17,'#879ca5');L(c,3050,-266,3050,-244,'#586c77',2);
+   // Tower crane on the construction roof. Its jib extends over the plaza.
+   const mast=3240,mastTop=-496,mastBase=-176;
+   R(c,mast-15,mastBase-9,46,9,'#63747a');R(c,mast-7,mastTop,6,mastBase-mastTop,'#a78c52');R(c,mast+17,mastTop,6,mastBase-mastTop,'#a78c52');
+   for(let yy=mastTop+8;yy<mastBase-18;yy+=24){L(c,mast-4,yy,mast+20,yy,'#d4b76b',3);L(c,mast-4,yy,mast+20,yy+23,'#b09a63',3);L(c,mast+20,yy,mast-4,yy+23,'#b09a63',2)}
+   R(c,2880,-493,485,5,'#b7a05f');R(c,2880,-475,485,5,'#8f7a4f');
+   for(let xx=2880;xx<3347;xx+=24){L(c,xx,-490,xx+12,-476,'#c9af6c',3);L(c,xx+12,-476,xx+24,-490,'#c9af6c',3)}
+   R(c,mast-12,-500,40,10,'#c8a762');R(c,mast-5,-475,27,20,'#6f8289');R(c,mast, -471,18,10,'#a9c5cf');R(c,3320,-471,44,18,'#747e7c');R(c,3322,-469,40,3,'#9ea4a0');
+   R(c,3036,-479,28,12,'#475b65');R(c,3040,-479,5,4,'#d1b46e');R(c,3055,-479,5,4,'#d1b46e');
    bench(c,3460,-3);planter(c,3640,-3,80);crosswalk(c,3880);
    // A terminal cutaway vestibule visually separates the expanded bus interior from the street.
    R(c,4040,-8,44,8,'#d8ba72');
@@ -282,8 +289,28 @@ window.build_bus_chase=function(canvas){
  function drawAtlas(c,im,x,y,size=96,mirror=false){if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}c.save();c.translate(x,y);if(mirror)c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*foot,size,size);c.restore()}
  function person(c,id,x,y,frame=0,mirror=false){const im=npcArt[id]?.[frame]||npcArt[id]?.[0];if(im)drawAtlas(c,im,x,y,104,mirror);else npc(c,x,y,3)}
  function scooter(c,x,y,t){if(mopedFrames.length){const im=mopedFrames[Math.floor(t*16)%8];c.save();c.translate(x,y);c.scale(-1,1);c.imageSmoothingEnabled=false;c.drawImage(im,-67,-114,134,134);c.restore()}else cyclist(c,x,y,1)}
- function baby(c,x,y){R(c,x-22,y-24,44,19,'#596d81');P(c,[[x-25,y-26],[x-20,y-44],[x+5,y-47],[x+17,y-26]],'#d7a1a6');R(c,x+15,y-31,5,21,'#6a7d8a');L(c,x+15,y-29,x+29,y-43,'#657885',3);E(c,x+8,y-29,9,8,'#ebc3a6');R(c,x+2,y-36,11,4,'#795a54');for(const dx of [-16,15]){E(c,x+dx,y-3,6,6,'#3c4852');E(c,x+dx,y-3,3,3,'#aab6b8')}}
- function fallingSign(c,t){const q=clamp(t/.57),hit=t>.57,v=hit?clamp((actionClock(8,t)-actionClock(8,.57))/(1-actionClock(8,.57))):0,x=3050+420*v,y=hit?-105-115*Math.sin(Math.PI*v)+100*v:mix(-252,-105,q*q);c.save();c.translate(x,y);c.rotate(hit?.65-v*8:q*.65);R(c,-52,-18,104,36,'#374e60');R(c,-48,-14,96,28,'#f0e1c8');T(c,'커피 전문점',-39,5,'#3d5360',12);c.restore()}
+ // Use the same reduced-palette mother/stroller atlas reviewed in the Character Designer.
+ function motherAndStroller(c,n,t){
+  if(!motherFrames.length)return;
+  const startled=n===8&&t>=.53&&t<.85,kind=startled?'startled':'idle',ids=motherSeq[kind]||[0];
+  const frame=ids[Math.min(ids.length-1,startled?Math.floor((t-.53)/.32*ids.length):Math.floor(sceneTime(n,t)*4)%ids.length)]||0;
+  const im=motherFrames[frame]||motherFrames[0];
+  // Mother is on the left, the stroller at the right under the sign.
+  drawAtlas(c,im,3018,-4,116,false);
+ }
+ function fallingSign(c,t){
+  const q=clamp(t/.57),hit=t>.57,v=hit?clamp((actionClock(8,t)-actionClock(8,.57))/(1-actionClock(8,.57))):0;
+  const x=3050+420*v,y=hit?-105-115*Math.sin(Math.PI*v)+100*v:mix(-252,-105,q*q),angle=hit?.65-v*8:q*.65;
+  // Before the sling fails, the sign is suspended below the crane trolley by two slings.
+  // At .10 the sling breaks; the hook remains overhead while the sign falls independently.
+  const hookY=-292,fail=.10;
+  L(c,3046,-467,3046,hookY-8,'#4b5960',2);L(c,3053,-467,3053,hookY-8,'#7a8889',1);
+  R(c,3043,hookY-9,12,9,'#40535e');R(c,3045,hookY-8,8,2,'#b9a36b');
+  c.strokeStyle='#4b5960';c.lineWidth=3;c.beginPath();c.moveTo(3050,hookY);c.lineTo(3050,hookY+5);c.arc(3054,hookY+5,4,Math.PI,Math.PI*2,true);c.stroke();
+  if(t<fail){const end=(dx)=>[x+dx*Math.cos(angle)+18*Math.sin(angle),y+dx*Math.sin(angle)-18*Math.cos(angle)];for(const dx of [-42,42]){const pt=end(dx);L(c,3054,hookY+7,pt[0],pt[1],'#606b6d',2)}}
+  else{L(c,3054,hookY+7,3039,hookY+23,'#657278',2);L(c,3054,hookY+7,3071,hookY+20,'#657278',2)}
+  c.save();c.translate(x,y);c.rotate(angle);R(c,-52,-18,104,36,'#374e60');R(c,-48,-14,96,28,'#f0e1c8');R(c,-45,-12,90,2,'#fcf2dc');T(c,'커피 전문점',-39,5,'#3d5360',12);R(c,-44,-20,5,4,'#6d7f81');R(c,39,-20,5,4,'#6d7f81');c.restore();
+ }
  const busX=[440,560,710,1185,1490,1810,2200,2570,3110,3300,3500,3650,3650,3650,3650,3650];
  // Dedicated low-resolution right-facing driver sprite, four steering frames.
  const driverFrames=new Map();
@@ -441,7 +468,7 @@ window.build_bus_chase=function(canvas){
   c.save();c.translate(v.x+(direction<0?carWidth(v)*scale:0),y);c.scale(direction*scale,scale);car(c,0,v.color,v.kind,direction*v.x/(12*scale));c.restore();
  }
  function player(p){if(p.hidden||!sprites.length)return;const custom=stuntSeq[p.act],frames=custom?stunts:sprites,ids=custom||seq[p.act]||(p.act==='grab'?seq.kick||seq.jump:p.act==='hang'?seq.hang||seq.jump:null)||seq.idle||[0],index=p.act==='tornadoKick'?Math.round(clamp(p.phase)*(ids.length-1)):Math.floor(clamp(p.phase,0,.999)*ids.length)%ids.length,im=frames[ids[index]]||sprites[0];if(!im)return;let foot=anchors.get(im);if(!foot){foot=window.EXAM_JIHOON_REFRESH.anchor(im);anchors.set(im,foot)}g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale((p.scale||1)*(p.face||1),p.scale||1);if(p.rot)g.rotate(p.rot);g.imageSmoothingEnabled=false;if(p.act==='busSwing'&&p.grip){const A=window.EXAM_JIHOON_STUNTS.busSwing.anchors[p.frameIndex];g.restore();g.save();g.translate(p.grip.x,p.grip.y);if(p.gripAngle)g.rotate(p.gripAngle);g.imageSmoothingEnabled=false;const frame=stunts[stuntSeq.busSwing[p.frameIndex]];g.drawImage(frame,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-112*(p.act==='tornadoKick'||p.act==='roundhouse'?45/48:foot),112,112);g.restore()}
- async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
+ async function init(){createBackdrop();const J=window.EXAM_JIHOON_REFRESH,S=window.EXAM_JIHOON_STUNTS;const uniform=await J.load();if(window.EXAM_SUBWAY_NPCS){const n=await window.EXAM_SUBWAY_NPCS.build();npcArt=n.art}if(window.EXAM_CBD_REVIEW){const review=await window.EXAM_CBD_REVIEW.build();motherFrames=review.getFrames('cbdReviewMother');motherSeq=review.metadata().sequences.cbdReviewMother||{};if(!motherFrames.length)throw Error('Mother and stroller atlas missing')}if(window.EXAM_DELIVERY_MOPED)mopedFrames=window.EXAM_DELIVERY_MOPED.build().frames;sprites=J.bagFrames(uniform);seq=J.animations;stunts=S.build(sprites,false,true);stuntSeq=S.animations;if(!sprites.length)throw Error('Jihoon sprite load failed')}
  function render({n,x,y,zoom,phase,animate,wrong,actors,markers,time}){
   n=Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(n)?Math.trunc(n):0));const t=animate?clamp(Number.isFinite(phase)?phase:0):0,k=route[n]?.kind,bp=busPosition(n,wrong?0:t),seconds=sceneTime(n,wrong?0:t),inside=n>=13||(n===12&&animate&&t>=.60&&!wrong);if(inside){const vw=canvas.width/zoom;x=vw>1020?4590-vw/2:clamp(x,4080,5100-vw)}g.setTransform(1,0,0,1,0,0);g.fillStyle='#202b36';g.fillRect(0,0,canvas.width,canvas.height);g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;if(!inside)for(const tile of back)if(tile.x+tile.im.width>=x&&tile.x<=x+canvas.width/zoom)g.drawImage(tile.im,tile.x,-RH);
   // Only reveal the interior after the hidden camera cut.
@@ -451,7 +478,7 @@ window.build_bus_chase=function(canvas){
   if(actors&&!inside){
    const crowd=[610,1080,1300,1710,2060,2390,2690,2770,3350,3520,3990];const ids=['businessman','commuter','grandma','clerk'];crowd.forEach((xx,i)=>person(g,ids[i%4],xx,-9,0,i%2===0));
    if(n===0){const q=wrong?0:t;scooter(g,mix(525,122,q),0,q)}
-   if(n<=9){baby(g,3050,-4);if(n===8&&!wrong)fallingSign(g,t);else if(n===9)fallingSign(g,1);else fallingSign(g,0)}
+   if(n<=10){motherAndStroller(g,n,t);if(n===8&&!wrong)fallingSign(g,t);else if(n>=9)fallingSign(g,1);else fallingSign(g,0)}
   }
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:checkpoints[n].depth==='car'||n===10||n===11?'carBrace':n===12?'grab':'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=MEET_X;if(n>=13&&!animate)p.face=-1;
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
@@ -482,5 +509,5 @@ window.build_bus_chase=function(canvas){
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-interior-rail-v19',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-crane-stroller-v20',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
