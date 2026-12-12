@@ -21,8 +21,8 @@ window.createRunawayBusLab=async function(girlArt){
   ['complaint','The passengers barely react',4550+CAB,0,10000],
   ['window','Jump from cabin · match cut to the roof',1645,ROOF,3700],
   ['roof','Flip over the low-flying pigeons',2050,ROOF,2600],
-  ['car','Escape the overhanging sign via a car roof',2470,ROOF,3600],
-  ['crane','Grab the crane hook and swing around the load',3210,ROOF,3600],
+  ['car','Avoid the sign · car brakes · jump back',2470,ROOF,3600],
+  ['crane','Escape the suspended steel beam by swinging on the hook',3210,ROOF,3600],
   ['bridge','Duck under the low road gantry',3760,ROOF,3200],
   ['jump','Impossible bridge jump · cinematic slow motion',4460,ROOF,5600],
   ['discover','Search roof · uncover the TNT · pick it up',4745,ROOF,6400],
@@ -63,7 +63,7 @@ window.createRunawayBusLab=async function(girlArt){
  const roof=(bus,dx=210)=>busContact(bus,dx,-134);
  const TNT_X=288,TNT_LIFT=.65,TNT_RELEASE=.32,SPLASH_X=5220;
  const CAR_Y=90,CAR_SCALE=1.12;
- function targetCar(n,t){const bus=busAt(n,t),offset=n===5?mix(335,280,t):n===6?mix(280,245,t):n===7?mix(245,195,t):n<5?335:195;return {x:bus.x+offset,y:CAR_Y,color:'#a9c1cc',kind:'sedan',roofX:bus.x+offset+67*CAR_SCALE,roofY:CAR_Y-57*CAR_SCALE}}
+ function targetCar(n,t){const bus=busAt(n,t),offset=n===5?mix(335,280,t):n===6?(t<.55?mix(280,245,u(t,0,.55)):mix(245,10,sm(u(t,.55,1)))):n===7?mix(10,-310,sm(t)):n<5?335:-310;return {x:bus.x+offset,y:CAR_Y,color:'#a9c1cc',kind:'sedan',braking:n===6&&t>=.55||n===7&&t<.35,roofX:bus.x+offset+67*CAR_SCALE,roofY:CAR_Y-57*CAR_SCALE}}
  function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-.78,.48,sm(v)),len=280;return {x:3050+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
  const rigFrame=(act,phase)=>{const ids=rig.sequences[act];return ids?ids[Math.min(ids.length-1,Math.floor(clamp(phase,0,.999)*ids.length))]:null};
  function handPose(p,grip,phase,act='swing'){const id=rigFrame(act,phase),A=rig.anchors[id];p.act=act;p.phase=phase;p.grip=grip;p.x=grip.x+(A.foot[0]-A.hand[0])*112/48;p.y=grip.y+(A.foot[1]-A.hand[1])*112/48;return p}
@@ -96,8 +96,8 @@ window.createRunawayBusLab=async function(girlArt){
   if(k==='car'){
    const car=targetCar(n,t),from=roof(bus),to={x:car.roofX,y:car.roofY};
    if(t<.32){blend(from,to,u(t,0,.32),70);p.act='flip';p.phase=u(t,0,.32);p.depth='front'}
-   else if(t<.62){p.x=to.x+mix(0,20,u(t,.32,.62));p.y=to.y;p.act='balance';p.depth='front'}
-   else{blend({x:to.x+20,y:to.y},from,u(t,.62,1),94);p.act=t>.96?'balance':'flip';p.phase=u(t,.62,1);p.depth=t>.94?'bus':'front'}
+   else if(t<.68){p.x=to.x+mix(0,20,u(t,.32,.68));p.y=to.y;p.act='balance';p.depth='front'}
+   else{blend({x:to.x+20,y:to.y},from,u(t,.68,1),94);p.act=t>.96?'balance':'flip';p.phase=u(t,.68,1);p.depth=t>.94?'bus':'front'}
   }
   if(k==='crane'){
    const q=gripAt(n,t),A=rig.anchors[rigFrame('swing',u(t,.23,.72))],target={x:q.x+(A.foot[0]-A.hand[0])*112/48,y:q.y+(A.foot[1]-A.hand[1])*112/48};
@@ -209,7 +209,7 @@ window.createRunawayBusLab=async function(girlArt){
  }
  function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');for(let i=0;i<8;i++){const x=5500+i*137,h=190+(i*73%155);R(x,-55-h,85,h,'#a9bdc3');for(let row=0;row<h-20;row+=16)for(let j=0;j<4;j++)R(x+7+j*18,-45-h+row,10,8,'#bfd1d4')}R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1);for(let x=5500;x<6500;x+=42){R(x,-8,36,4,'#d4b86b');R(x+2,54,25,3,'#d6dbd0')}for(let x=6090;x<6400;x+=24){R(x,-51,3,39,'#6c7f81');R(x,-50,24,3,'#9facac')}R(6200,-14,62,6,'#d0ac5b');R(5560,-58,110,51,'#d7ded4');R(5560,-70,110,14,'#4c7f82');T('편의점',5591,-59,'#f0ede1',11)}
  function cabin(n,t,clock,bounce=0){
-  g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true,extraSeats:passengers.flatMap(q=>q.seat?[q.seat]:[])});
+  g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:Math.max(0,busAt(n,t).x-busNodes[1])*.84,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true,extraSeats:passengers.flatMap(q=>q.seat?[q.seat]:[])});
   // Each passenger retains the same seat and mundane activity through the jump.
   for(const q of passengers){const frames=passengerArt['bus-'+q.id];if(!frames.length){cbd.person(g,q.id,q.x,-10-bounce,0,true);continue}
    const phase=q.kind==='stop'?(n===3?u(t,.72,.92):0):((clock*(q.kind==='music'?.5:q.kind==='watch'?.20:.35)+q.x*.01)%1);
@@ -241,16 +241,20 @@ window.createRunawayBusLab=async function(girlArt){
   if(!front&&n>=5&&n<=7){
    // Low projecting shop sign: fixed in world space, so the bus travels under it.
    const x=2250;R(x-10,-315,9,111,'#53636e');R(x-5,-210,65,9,'#647680');
-   R(x-33,-204,72,93,'#3c4e5d');R(x-29,-200,64,85,'#edd8ae');R(x-29,-200,64,7,'#c98965');
+   R(x-33,-204,72,77,'#3c4e5d');R(x-29,-200,64,69,'#edd8ae');R(x-29,-200,64,7,'#c98965');
    T('안경',x-17,-168,'#344d5e',20);T('SALE',x-18,-141,'#8a6352',13);
-   R(x-33,-116,72,5,'#b38b66');
+   R(x-33,-132,72,5,'#b38b66');
   }
-  if(!front&&n===7){
+  if(!front&&n>=6&&n<=7){
    // Hanging construction load on a separate cable; the existing hook is her escape route.
-   const x=2768;L(x,-476,x,-228,'#52616a',3);L(x,-228,x-33,-212,'#9c8453',3);L(x,-228,x+33,-212,'#9c8453',3);
-   R(x-38,-212,76,68,'#566b75');R(x-34,-208,68,60,'#d0a55d');
-   for(let i=0;i<5;i++)R(x-28+i*14,-207,3,56,'#9a7d4d');
-   R(x-38,-150,76,6,'#485762');
+   // A wide, low steel load blocks the standing roof path, but not the bus.
+   // The swing uses the existing foreground hook and takes her above/around it.
+   const x=2820+(n===7?Math.sin(t*Math.PI*2)*12:0),top=-162;
+   L(2820,-476,x,-196,'#52616a',3);L(x,-196,x-58,top,'#9c8453',3);L(x,-196,x+58,top,'#9c8453',3);
+   R(x-68,top,136,36,'#455762');R(x-64,top+3,128,8,'#a4b2b3');R(x-64,top+26,128,6,'#8d9b9d');
+   for(let i=0;i<7;i++)R(x-60+i*18,top+12,5,13,'#75878d');
+   for(const dx of [-55,52]){R(x+dx,top-2,8,40,'#c29a54');R(x+dx+2,top,2,36,'#e0bd73')}
+   R(x-68,top+31,136,5,'#374850');
   }
   if(!front&&n>=7&&n<=9){
    // Side-view overhead gantry. The low edge is at head height, not the bus roof.
@@ -291,7 +295,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(n===11&&!o.wrong&&t>=.86){const v=u(t,.86,1),xx=SPLASH_X;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
 
  }
- function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===12)return t<.50?{x:bus.x+182.5,y:roof(bus).y}:{x:4550+CAB,y:0};if(n>=5&&n<=7)return {x:mix(bus.x+235,p.x,.40)+45,y:Math.min(-45,mix(roof(bus).y,p.y,.24))};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===10)return {x:bus.x+248,y:roof(bus).y};if(n===11)return {x:mix(p.x,SPLASH_X,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
+ function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===12)return t<.50?{x:bus.x+182.5,y:roof(bus).y}:{x:4550+CAB,y:0};if(n>=5&&n<=7){const ahead=n===7?Math.max(0,Math.min(185,2820-(bus.x+210))):n===6?Math.max(0,Math.min(120,2250-(bus.x+210))):60;return {x:mix(bus.x+235,p.x,.40)+ahead,y:Math.min(-45,mix(roof(bus).y,p.y,.24))}};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===10)return {x:bus.x+248,y:roof(bus).y};if(n===11)return {x:mix(p.x,SPLASH_X,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
   if(canvas.width!==o.width)canvas.width=o.width;if(canvas.height!==o.height)canvas.height=o.height;
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
@@ -304,7 +308,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(inside){const vw=o.width/o.scale;x=vw>1020?4590+CAB-vw/2:clamp(x,4080+CAB,5100+CAB-vw)}
   let zoom=o.scale;
   // Keep the moving bus, jump destination and approaching hazard in frame.
-  if(n>=5&&n<=7){const cam=camera(n,t);zoom*=n===7?.69:.78;x=cam.x-o.width/zoom*.50;y=cam.y-o.height/zoom*.58;}
+  if(n>=5&&n<=7){const cam=camera(n,t);zoom*=n===7?.63:n===6?.70:.78;x=cam.x-o.width/zoom*.50;y=cam.y-o.height/zoom*.58;}
   if(o.animate&&!o.wrong&&[8,9,11].includes(n)){const factor=n===8?mix(1,.76,sm(t)):n===9?.76+.10*arc(t,1):mix(1,.82,sm(u(t,.38,.80)));const cam=camera(n,t);zoom*=factor;x=cam.x-o.width/zoom*.48;y=cam.y-o.height/zoom*.66;if(n===9&&t>.92)y+=Math.sin(u(t,.92,1)*Math.PI*4)*4*(1-u(t,.92,1));}
   g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;
   if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y,scale:zoom},p);
@@ -320,7 +324,7 @@ window.createRunawayBusLab=async function(girlArt){
  [[.79,'stop-bell'],[.94,'foot']],
  [[.16,'jump'],[.53,'wind-gust'],[.86,'land']],
  [[.10,'jump'],[.45,'wind-gust'],[.94,'land']],
- [[.08,'jump'],[.32,'land'],[.64,'jump'],[.96,'land']],
+ [[.08,'jump'],[.32,'land'],[.55,'brake'],[.68,'jump'],[.96,'land']],
  [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
  [[.25,'wind-gust'],[.54,'rattle'],[.90,'depart']],
  [[.08,'jump'],[.40,'rattle'],[.94,'heavy-land']],
