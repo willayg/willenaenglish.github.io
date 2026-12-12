@@ -17,8 +17,8 @@ window.createReviewWalkLab=async function(id,art){
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
  const nodes=girl?[160,260,425,570,720,880,1040,1080,1120,1170,1350,1520,1660,1750,1800,1860]:[2980,2820,2680,2520,2380,2220,2080,1930,1790,1640,1490,1320,1160,930,720,530];
  const SIDEWALK={back:-14,front:25,main:5,companion:12,resident:8,propBase:-15};
- const routes=rows.map((r,i)=>({kind:r[7],label:r[0],title:r[0],x:nodes[i+1],y:girl?0:SIDEWALK.main,ms:girl?(r[7]==='bench'?1900:2500):i===0?5200:Math.max(2700,Math.round(Math.abs(nodes[i+1]-nodes[i])/49*1000+300))}));
- const checkpoints=nodes.map((x,i)=>({x:i===0&&!girl?4550:x,y:girl||i===0?0:SIDEWALK.main,title:rows[i]?.[0]||'Mission complete',f:0}));
+ const routes=rows.map((r,i)=>({kind:r[7],label:r[0],title:r[0],x:nodes[i+1],y:girl?0:SIDEWALK.main,ms:girl?(r[7]==='bench'?1900:2500):i===0?8500:Math.max(2700,Math.round(Math.abs(nodes[i+1]-nodes[i])/49*1000+300))}));
+ const checkpoints=nodes.map((x,i)=>({x:i===0&&!girl?4670:x,y:girl||i===0?0:SIDEWALK.main,title:rows[i]?.[0]||'Mission complete',f:0}));
  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}, L=(x,y,x2,y2,col,w=1)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(x2,y2);g.stroke()}, E=(x,y,rx,ry,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}, T=(v,x,y,col,size=15)=>{g.fillStyle=col;g.font='bold '+size+'px system-ui';g.fillText(v,x,y)};
  function schoolBuilding(x,y,w){R(x,y,w,245,'#ceb69b');R(x,y-7,w,9,'#8f8e83');R(x+9,y+9,w-18,5,'#e1d0b0');for(let row=0;row<3;row++)for(let i=0;i<Math.floor(w/59);i++){const xx=x+12+i*59,yy=y+25+row*64;R(xx,yy,42,39,'#6c8997');R(xx+3,yy+3,36,4,'#b6cbd0');L(xx+21,yy+4,xx+21,yy+38,'#a5b9bc',2)}R(x+w*.68,y+163,85,82,'#5b7380');R(x+w*.68-12,y+152,109,13,'#e9d6b6');T('중학교',x+w*.68+8,y+145,'#526672',17)}
  function bench(x){R(x,-24,102,7,'#ad8059');R(x,-49,102,9,'#c09768');for(const q of [8,88]){R(x+q,-19,6,19,'#546167');R(x+q,-40,5,16,'#546167')}}
@@ -106,9 +106,12 @@ window.createReviewWalkLab=async function(id,art){
   }
   return [...people,...cars];
  }
- function loc(n,t){n=clamp(n,0,15);const q=nodes[n],next=nodes[Math.min(15,n+1)];return {x:mix(q,next,sm(t)),y:0}}
+ const EXIT_CUT=.52,EXIT_START=4670,EXIT_END=4950;
+ function loc(n,t){n=clamp(n,0,15);const q=nodes[n],next=nodes[Math.min(15,n+1)],v=!girl&&n===0?clamp((t-EXIT_CUT)/ (1-EXIT_CUT)):t;return {x:mix(q,next,sm(v)),y:0}}
+ function busExitX(t){return mix(EXIT_START,EXIT_END,sm(clamp((t-.04)/(EXIT_CUT-.04))))}
+ function walkDistance(n,x,heading){return heading>0?Math.max(0,x-EXIT_START):Math.max(0,nodes[0]-x)}
  function frame(set,seq,act,t){const ids=seq?.[act]||seq?.idle||[0];return set[ids[Math.floor(t*ids.length)%ids.length]]||set[0]}
- function pairActors(x,y,moving,clock,n=0,wrong=false){
+ function pairActors(x,y,moving,clock,n=0,wrong=false,heading=-1){
   const k=moving?'walk':'idle';
   if(girl){
    const bench=n>=7&&n<=8&&!moving;
@@ -117,26 +120,28 @@ window.createReviewWalkLab=async function(id,art){
    return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,clock*(moving?1.3:.4)),x,y,110,false)},
     {y:y+6,draw:()=>cbd.drawAtlas(g,frame(friendFrames,somin.sequences,friendAct,clock*(moving?1.3:.5)+.45),x-68,y+6,106,false)}]
   }
-  const travelPhase=Math.abs(x)/48; // one full cycle per 48 world pixels
-  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,true)}},
-   {y:y+7,draw:()=>{E(x+67,y+8,12,2,'#43514c40');cbd.person(g,'student',x+67,y+7,0,true,k,clock*.8+.32,93)}}];
+  // Both source sprites face right. Keep the gait cycle forward even when
+  // the world coordinate decreases, and keep Jimin behind Jihoon.
+  const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/48;
+  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,mirror)}},
+   {y:y+7,draw:()=>{E(friendX,y+8,12,2,'#43514c40');cbd.person(g,'student',friendX,y+7,0,mirror,k,moving?(travelPhase+.45)*.8:clock*.3,93)}}];
  }
  function paintActors(actors){actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw())}
- function drawPair(x,y,moving,clock,n=0,wrong=false){paintActors(pairActors(x,y,moving,clock,n,wrong))}
+ function drawPair(x,y,moving,clock,n=0,wrong=false,heading=-1){paintActors(pairActors(x,y,moving,clock,n,wrong,heading))}
 
- function inBus(n,t){return !girl&&n===0&&t<.46}
- function liftCamera(n,t){if(inBus(n,t))return {x:4680,y:0};const q=loc(n,t);return {x:q.x+(girl?12:-12),y:0}}
+ function inBus(n,t){return !girl&&n===0&&t<EXIT_CUT}
+ function liftCamera(n,t){if(inBus(n,t))return {x:busExitX(t)-32,y:0};const q=loc(n,t);return {x:q.x+(girl?12:-12),y:0}}
  function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);
- if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.30)*120,open:t>.26,customPassengers:true,accepted:true});const xx=mix(4550,4810,sm(clamp(t/.46)));if(o.actor!==false)drawPair(xx,0,t>.05,clock);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
+ if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
  else{const left=o.x,right=left+o.width/z;let actors=[];
   if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
   const q=loc(n,t);
-  if(!girl&&n===0)actors.push({y:91,draw:()=>{g.save();g.translate(0,91);cbd.bus(g,3020+Math.max(0,t-.65)*500,t<.75,clock,{});g.restore()}});
+  if(!girl&&n===0)actors.push({y:91,draw:()=>{g.save();g.translate(0,91);cbd.bus(g,nodes[0]-285+Math.max(0,t-.70)*900,t<.70,clock,{});g.restore()}});
   if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong));
   paintActors(actors);
  }
- if(!girl&&n===0&&o.animate&&Math.abs(t-.46)<.10){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-.46)/.10;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
+ if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSomin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · clear pavement & Jihoon walk v4',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSomin:somin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:k==='reviewSomin'?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · forward gait and bus exit v5',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSomin:somin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:k==='reviewSomin'?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
