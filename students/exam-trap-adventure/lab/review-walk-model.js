@@ -48,10 +48,13 @@ window.createReviewWalkLab=async function(id,art){
  // Exterior view: the school's boundary, not the school building itself,
  // meets the street. Entrance is aligned with the boys' final checkpoint.
  const SCHOOL_GATE={left:425,right:660,center:530,wallBase:-14,wallTop:-78,buildingGround:-122};
+ // Shared world-space sky. Paint the entire viewport before any scenery;
+ // tiled scenery uses this exact gradient, independent of zoom or pan.
+ function morningSky(ctx){const sky=ctx.createLinearGradient(0,-575,0,0);sky.addColorStop(0,'#a3c9df');sky.addColorStop(1,'#e9e6d3');return sky}
  function schoolFrontage(){
   const q=SCHOOL_GATE,lo=-650,hi=870;
-  R(lo,-575,hi-lo,561,'#b8d7e0');
-  for(let i=0;i<9;i++){const x=lo+i*190,h=140+i*49%135;R(x,-h-90,145,h,'#a8bec5');for(let row=0;row<5;row++)for(let col=0;col<4;col++)R(x+12+col*31,-h-77+row*20,17,11,'#c2d2d6')}
+  R(lo,-690,hi-lo,676,morningSky(g));
+  // Open sky behind the school: no placeholder rectangle skyline.
   R(lo,-150,hi-lo,136,'#a6b799');
   // Recessed building behind a broad open yard and a paved entrance path.
   schoolBuilding(70,q.buildingGround,690,.81);
@@ -70,7 +73,7 @@ window.createReviewWalkLab=async function(id,art){
   }
   for(const x of [q.left-13,q.right-2]){R(x,-122,15,108,'#8c9c97');R(x+2,-119,10,102,'#bbc3b6');R(x-3,-126,21,6,'#dce0cf')}
   // Overhead school name and two open gate leaves parked against the walls.
-  R(q.left-13,-126,q.right-q.left+26,12,'#81938e');R(q.center-59,-140,118,23,'#d9dfd1');T('중학교 정문',q.center-45,-124,'#425d64',14);
+  // Open gate: no overhead beam or school entrance sign.
   for(const x of [q.left-95,q.right+15]){R(x,-78,80,4,'#566e76');R(x,-20,80,4,'#566e76');for(let i=0;i<=8;i++)R(x+i*10,-78,3,62,'#71888d')}
   R(q.left+2,-17,q.right-q.left-4,3,'#c6c3af');L(q.left+2,-16,q.right-2,-16,'#879593',1);
  }
@@ -84,11 +87,11 @@ window.createReviewWalkLab=async function(id,art){
  // in small tiles, while using existing shared trees, shops, vehicles and NPCs.
  const residentialTiles=[];
  function residentialBackdrop(){
-  const start=-650,end=3820,top=-575,bottom=320;
+  const start=-650,end=3820,top=-690,bottom=320;
   function draw(a){
    const r=(x,y,w,h,k)=>{a.fillStyle=k;a.fillRect(x,y,w,h)},l=(x,y,X,Y,k,w=1)=>{a.strokeStyle=k;a.lineWidth=w;a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()},e=(x,y,rx,ry,k)=>{a.fillStyle=k;a.beginPath();a.ellipse(x,y,rx,ry,0,0,Math.PI*2);a.fill()},txt=(v,x,y,k,size=15)=>{a.fillStyle=k;a.font='bold '+size+'px system-ui';a.fillText(v,x,y)};
-   const sky=a.createLinearGradient(0,top,0,0);sky.addColorStop(0,'#a3c9df');sky.addColorStop(1,'#e9e6d3');r(start,top,end-start,bottom-top,sky);
-   for(let i=0;i<16;i++){const x=-700+i*300,h=170+i*71%165;r(x,-h-65,210,h,'#b8cbd0');r(x+188,-h-65,22,h,'#a3bac2');for(let y=-h-48;y<-90;y+=28)for(let k=0;k<5;k++)r(x+13+k*36,y,23,13,'#a3b9c0')}
+   const sky=morningSky(a);r(start,top,end-start,bottom-top,sky);
+   // Keep only the actual residential towers, not floating distant blocks.
    for(let i=0;i<22;i++)e(-550+i*215,-79,150,57+i*23%32,'#a2b9a3');
    // Korean slab towers with painted central bands, stacked balconies and 동 numbers.
    for(let i=0;i<8;i++){const x=870+i*348,w=225+i%3*13,h=415+i*67%120,y=-h-50,tone=['#e0d7c7','#d6d3c8','#e0d7ca'][i%3];
@@ -152,7 +155,7 @@ window.createReviewWalkLab=async function(id,art){
    cars.push({y:lane.y,draw:()=>cbd.drawTrafficCar(g,{x,color,kind},lane.y,lane.scale,lane.dir,clock)});
   }
   // Preserve the continuous sidewalk and road across the school frontage.
-  g.save();g.beginPath();g.rect(-650,-575,1520,561);g.clip();schoolFrontage();g.restore();
+  g.save();g.beginPath();g.rect(-650,-690,1520,676);g.clip();schoolFrontage();g.restore();
   for(const [x,k,offset] of [[1100,'grandma',0],[1890,'commuter',1.7],[2730,'officeWoman',3.4]]){
    const phase=clock*.18+offset,xx=x+Math.sin(phase)*34;
    resident(k,xx,Math.cos(phase)<0,'walk',83);
@@ -184,7 +187,7 @@ window.createReviewWalkLab=async function(id,art){
 
  function inBus(n,t){return !girl&&n===0&&t<EXIT_CUT}
  function liftCamera(n,t){if(inBus(n,t))return {x:busExitX(t)-32,y:0};const q=loc(n,t);return {x:q.x+(girl?12:-12),y:0}}
- function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);
+ function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);if(!girl&&!inBus(n,t))R(o.x,o.y,o.width/z,o.height/z,morningSky(g));
  if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
  else{const left=o.x,right=left+o.width/z;let actors=[];
   if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
