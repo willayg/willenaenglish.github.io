@@ -19,11 +19,12 @@ window.createReviewWalkLab=async function(id,art){
   if(!b)throw Error('Missing walk reference '+name);
   return atlas.frames.map((src,i)=>{
    const d=bounds(src);if(!d)throw Error('Empty illustrated walk '+name+' '+i);
-   const anchor=name==='yerin'?bounds(atlas.frames[0]):d;
+   // Lock scale to one full-body reference; never resize individual poses to their own bounding boxes.
+   const anchor=bounds(atlas.frames[0]);
    const ratio=b.h/anchor.h;
    const cv=document.createElement('canvas');cv.width=cv.height=96;
    const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
-   const dx=Math.round(b.l+b.w/2-(anchor.l+anchor.w/2)*ratio),dy=Math.round(b.t+b.h-(anchor.t+anchor.h)*ratio);
+   const dx=Math.round(b.l+b.w/2-(anchor.l+anchor.w/2)*ratio),dy=Math.round(b.t+b.h-(d.t+d.h)*ratio);
    c.drawImage(src,dx,dy,Math.round(96*ratio),Math.round(96*ratio));
    return cv;
   });
@@ -74,8 +75,8 @@ window.createReviewWalkLab=async function(id,art){
   // The extended index-finger poses (20/21) belong to pointing, not explaining.
   // Hold the relaxed gesture and return to rest; no repeated arm thrusts.
   const talk=[16,16,17,18,19,19,18,17,23,23].map(i=>ids[i]);
-  const explain=[16,17,18,19,19,19,18,18,19,19,22,18,17,23,23,23].map(i=>ids[i]);
-  return {frames,sequences:{idle:idleIds,walk:Array.from({length:16},(_,i)=>i+1),talk,explain},fps:{idle:5,walk:12,talk:3,explain:3.5}};
+  const explain=[16,17,18,19,19,19,18,18,19,19,18,18,17,16,16,16].map(i=>ids[i]);
+  return {frames,sequences:{idle:idleIds,walk:[1,2,3,4,6,7,8,9,10,11,13,14,15,16],talk,explain},fps:{idle:5,walk:12,talk:3,explain:3.5}};
  }
  const subin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,4,2,{walk:[0,1,2,3],idle:[4],talk:[4,6,6,4],worry:[4,7,7,4],listen:[4,5,5,4]},96):{frames:[],sequences:{}},friendFrames=subin.frames;
  if(girl){
@@ -259,17 +260,6 @@ window.createReviewWalkLab=async function(id,art){
  // complete street, never around a checkpoint or the protagonists.
  const PED_START=-1150,PED_END=4350,PED_LENGTH=PED_END-PED_START;
  const mod=(x,n)=>((x%n)+n)%n;
- const pedestrianRoutes=[
-  ['grandma',1,34,200,83],['officeWoman',-1,49,850,83],
-  ['commuter',1,49,1250,83],['businessman',-1,48,1950,87],
-  ['officeWoman',1,49,2400,83],['commuter',-1,49,3000,83],
-  ['businessman',1,48,3500,87],['grandma',-1,34,4100,83],
-  ['commuter',1,49,4600,83],['officeWoman',-1,49,5200,83]
- ];
- function residentialPedestrian(route,clock){
-  const [id,dir,speed,offset,size]=route,d=mod(clock*speed+offset,PED_LENGTH);
-  return {id,x:dir>0?PED_START+d:PED_END-d,y:21,mirror:dir<0,size,phase:(clock*speed+offset)/48};
- }
  // Crossers approach on the pavement, cross the full road, and keep
  // walking along the opposite pavement. They never snap back mid-crossing.
  function crossingPedestrian(i,clock){
@@ -278,7 +268,7 @@ window.createReviewWalkLab=async function(id,art){
   return {id:i?'commuter':'officeWoman',x:d<approach?start-d:d<approach+cross?x:x-(d-approach-cross),y:d<approach?21:d<approach+cross?21+d-approach:187,mirror:true,size:83,phase:d/48};
  }
  function street(left,right,clock,n,t){
-  const people=[],cars=[];
+  const people=[];
   const pedestrian=(id,x,y,mirror,act='walk',size=86,phase=clock)=>{if(x<left-100||x>right+100)return;people.push({y,draw:()=>{E(x,y+1,11,2,'#43514c40');cbd.person(g,id,x,y,0,mirror,act,phase,size)}})};
   const poly=(pts,color)=>{g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()};
 
@@ -296,18 +286,10 @@ window.createReviewWalkLab=async function(id,art){
   if(n>=4){for(let i=0;i<2;i++){const a=crossingPedestrian(i,clock);pedestrian(a.id,a.x,a.y,a.mirror,'walk',a.size,a.phase)}}
   
   if(left<2010&&right>1820){R(1910,-126,5,112,'#829298');R(1848,-151,130,25,'#658d98');T('← 중학교',1860,-133,'#fff2d3',15)}
-  // Continuous opposing traffic lanes, realistically proportioned cars. No
-  // vehicles through the crosswalk during the pedestrian phase.
-  const lanes=[{y:90,dir:1,scale:1.36,speed:42,offset:0},{y:153,dir:-1,scale:1.57,speed:37,offset:560}];
-  for(const lane of lanes)for(let i=0;i<5;i++){const x=-500+((lane.dir*clock*lane.speed+i*1050+lane.offset)%5250+5250)%5250;
-   if(x<870||x>right+250||x+250<left||(x+235>=2350&&x<=2600))continue;
-   const kind=i%4===2?'van':'sedan',color=['#e1dfd4','#687f91','#a7b5b7','#b09b8c','#465764'][i];
-   cars.push({y:lane.y,draw:()=>cbd.drawTrafficCar(g,{x,color,kind},lane.y,lane.scale,lane.dir,clock)});
-  }
   // Preserve the continuous sidewalk and road across the school frontage.
   g.save();g.beginPath();g.rect(-650,-690,1520,676);g.clip();schoolFrontage();g.restore();
-  for(const route of pedestrianRoutes){const a=residentialPedestrian(route,clock);pedestrian(a.id,a.x,a.y,a.mirror,'walk',a.size,a.phase)}
-  return [...people,...cars];
+  // Only the two scripted zebra-crossing pedestrians remain.
+  return people;
  }
  const EXIT_CUT=.52,EXIT_START=4670,EXIT_END=4950;
  function loc(n,t){n=clamp(n,0,15);const q=nodes[n],next=nodes[Math.min(15,n+1)],v=!girl&&n===0?clamp((t-EXIT_CUT)/ (1-EXIT_CUT)):t;return {x:mix(q,next,sm(v)),y:0}}
@@ -326,7 +308,7 @@ window.createReviewWalkLab=async function(id,art){
   }
   // Both source sprites face right. Keep the gait cycle forward even when
   // the world coordinate decreases, and keep Jimin behind Jihoon.
-  const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/48;
+  const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/80;
   const chatting=!moving&&!!speaker,jFace=chatting?!mirror:mirror,kFace=mirror;
   const friendPhase=moving?travelPhase+.5:clock*(jiminFPS.idle||4)/jiminSeq.idle.length;
   return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,jFace)}},
@@ -354,5 +336,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon','reviewJimin'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · full-body illustrated walk v9':'Residential neighbourhood · full-body illustrated walk v9',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJimin:jiminFPS}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · grounded walk v10':'Residential neighbourhood · quiet street v10',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJimin:jiminFPS}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
