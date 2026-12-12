@@ -91,7 +91,7 @@ window.build_bus_chase=function(canvas){
   "title": "FLYING TORNADO KICK · SAVE THE BABY · GRAB THE BUS",
   "x": 3300,
   "y": -10,
-  "ms": 5800
+  "ms": 10000
  },
  {
   "kind": "climb",
@@ -140,7 +140,11 @@ window.build_bus_chase=function(canvas){
  const stageTimes=[0];for(const r of route)stageTimes.push(stageTimes[stageTimes.length-1]+worldDuration(r)/1000);
  // Cinematic time dilation affects the entire street, not only Jihoon.
  function actionClock(n,t){if(n!==8)return t;return t<.2?t*1.5:t<.72?.3+(t-.2)*(.24/.52):.54+(t-.72)*(.46/.28)}
- function sceneTime(n,t){const i=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));return stageTimes[i]+(route[i]?worldDuration(route[i]):0)/1000*actionClock(i,Math.max(0,Math.min(1,Number.isFinite(t)?t:0)))}
+ // Keep the original kick timing while inserting a landing and conversational beat.
+ function rescuePhase(t){return t<=.44?t/.44*.76:t<=.82?.76:.76+(t-.82)/.18*.24}
+ function rescueWorldPhase(t){return t<=.44?t/.44*.76:t<=.82?.76+(t-.44)/.38*.11:.87+(t-.82)/.18*.13}
+ function rescueSignPhase(t){return t<=.44?rescuePhase(t):Math.min(1,.76+(t-.44)/.12*.24)}
+ function sceneTime(n,t){const i=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));return stageTimes[i]+(route[i]?worldDuration(route[i]):0)/1000*actionClock(i,i===8?rescueWorldPhase(Math.max(0,Math.min(1,Number.isFinite(t)?t:0))):Math.max(0,Math.min(1,Number.isFinite(t)?t:0)))}
  function roofNode(v,n,t){const c=carAt(v,sceneTime(n,t));return {x:c.roofX,y:c.roofY,depth:'car',carId:c.id}}
  // Checkpoint locations are the actual moving vehicle contacts at their stage boundaries.
  const firstDodgeCar=traffic.find(v=>v.id===-1);
@@ -292,8 +296,8 @@ window.build_bus_chase=function(canvas){
  // Use the same reduced-palette mother/stroller atlas reviewed in the Character Designer.
  function motherAndStroller(c,n,t){
   if(!motherFrames.length)return;
-  const startled=n===8&&t>=.53&&t<.85,kind=startled?'startled':'idle',ids=motherSeq[kind]||[0];
-  const frame=ids[Math.min(ids.length-1,startled?Math.floor((t-.53)/.32*ids.length):Math.floor(sceneTime(n,t)*4)%ids.length)]||0;
+  const startled=n===8&&t>=.058&&t<.38,kind=startled?'startled':'idle',ids=motherSeq[kind]||[0];
+  const frame=ids[Math.min(ids.length-1,startled?Math.floor((t-.058)/.322*ids.length):Math.floor(sceneTime(n,t)*4)%ids.length)]||0;
   const im=motherFrames[frame]||motherFrames[0];
   // Mother is on the left, the stroller at the right under the sign.
   drawAtlas(c,im,3018,-4,116,false);
@@ -353,6 +357,9 @@ window.build_bus_chase=function(canvas){
   person(c,'businessman',4540,-10,0,true);person(c,'grandma',4200,-10,0,true);jimin(c,JIMIN_X,-2,n===14?t:0,false);
  }
  const dialogueLines=[
+ {id:'mother-panic',stage:8,speaker:'mother',text:'어떡해!!!!',start:.058,end:.245},
+ {id:'mother-thanks',stage:8,speaker:'mother',text:'학생아, 고마워요!',start:.505,end:.695},
+ {id:'jihoon-no-problem',stage:8,speaker:'jihoon',text:'아니에요.',start:.705,end:.825},
  {id:'jihoon-missed-bus',stage:0,speaker:'jihoon',text:'앗! 버스 놓쳤다!',start:.26,end:.96},
  {id:'jihoon-greet-jimin',speaker:'jihoon',text:'어, 지민아!',start:.39,end:.55},
  {id:'jimin-study',speaker:'jimin',text:'야, 너 공부했어?',start:.59,end:.77},
@@ -403,9 +410,13 @@ window.build_bus_chase=function(canvas){
   if(k==='roofgap')hops([a,{x:2065,y:-116,depth:'roof'},b],[77,28],['somersault','jump']);
   if(k==='roofdrop'){p.y-=arc(.05,.95,83);p.act='somersault';p.depth=t<.85?'roof':'sidewalk'}
   if(k==='savebaby'){
-   if(t<.18){p.x=mix(a.x,2944,sm(u(0,.18)));p.y=0;p.act='run';p.phase=u(0,.18);p.depth='sidewalk'}
-   else if(t<.76){const v=u(.18,.76);p.x=t<.57?mix(2944,3006,sm(u(.18,.57))):mix(3006,3050,sm(u(.57,.76)));p.y=t<.57?mix(0,-48,sm(u(.18,.57))):mix(-48,-68,sm(u(.57,.76)));p.act='tornadoKick';p.phase=t<.57?u(.18,.57)*.70:.70+u(.57,.76)*.30;p.depth='sidewalk'}
-   else{const bp=busPosition(n,t),v=sm(u(.76,.94));p.x=mix(3050,bp.x,v);p.y=mix(-68,BUS_HANG,v)-arc(.76,.94,24);p.act=t>=.94?'hang':'jump';p.phase=u(.76,.94);p.depth=t>.86?'bus':'sidewalk';if(t>=.94)p.x=bp.x}
+   const q=rescuePhase(t),r=(l,h)=>clamp((q-l)/(h-l));
+   if(t<=.44){
+    if(q<.18){p.x=mix(a.x,2944,sm(r(0,.18)));p.y=0;p.act='run';p.phase=r(0,.18);p.depth='sidewalk'}
+    else{p.x=q<.57?mix(2944,3006,sm(r(.18,.57))):mix(3006,3050,sm(r(.57,.76)));p.y=q<.57?mix(0,-48,sm(r(.18,.57))):mix(-48,-68,sm(r(.57,.76)));p.act='tornadoKick';p.phase=q<.57?r(.18,.57)*.70:.70+r(.57,.76)*.30;p.depth='sidewalk'}
+   }else if(t<.50){const v=sm(u(.44,.50));p.x=mix(3050,3090,v);p.y=mix(-68,0,v);p.act='crouch';p.phase=v;p.depth='sidewalk'}
+   else if(t<.825){p.x=3090;p.y=0;p.act='idle';p.phase=0;p.face=-1;p.depth='sidewalk'}
+   else{const bp=busPosition(n,t),v=sm(u(.825,.96));p.x=mix(3090,bp.x,v);p.y=mix(0,BUS_HANG,v)-arc(.825,.96,42);p.act=t>=.96?'hang':'jump';p.phase=u(.825,.96);p.depth=t>.91?'bus':'sidewalk';if(t>=.96)p.x=bp.x}
   }
   if(k==='climb'){
    const bp=busPosition(n,t);p.depth='bus';p.scale=1;
@@ -457,7 +468,7 @@ window.build_bus_chase=function(canvas){
   }
   return p
  }
- function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.24)/.76)):sm(actionClock(n,t));return {x:mix(a,b,v),doors:n===0?t<.24:n===11?t>.54:n===12?t<.60:false}}
+ function busPosition(n,t){n=Math.max(0,Math.min(route.length,Number.isFinite(n)?Math.trunc(n):0));t=clamp(Number.isFinite(t)?t:0);const a=busX[Math.min(n,busX.length-1)],b=busX[Math.min(n+1,busX.length-1)];const v=n===0?sm(clamp((t-.24)/.76)):sm(actionClock(n,n===8?rescueWorldPhase(t):t));return {x:mix(a,b,v),doors:n===0?t<.24:n===11?t>.54:n===12?t<.60:false}}
  // The bus-lane convoy holds a safe gap and brakes with the bus.
  function convoyAt(bp,n,t){
   const seconds=sceneTime(n,t),lead=bp.x+365;
@@ -483,7 +494,7 @@ window.build_bus_chase=function(canvas){
   if(actors&&!inside){
    const crowd=[610,1080,1300,1710,2060,2390,2690,2770,3350,3520,3990];const ids=['businessman','commuter','grandma','clerk'];crowd.forEach((xx,i)=>person(g,ids[i%4],xx,-9,0,i%2===0));
    if(n===0){const q=wrong?0:t;scooter(g,mix(525,122,q),0,q)}
-   if(n<=10){motherAndStroller(g,n,t);if(n===8&&!wrong)fallingSign(g,t);else if(n>=9)fallingSign(g,1);else fallingSign(g,0)}
+   if(n<=10){motherAndStroller(g,n,t);if(n===8&&!wrong)fallingSign(g,rescueSignPhase(t));else if(n>=9)fallingSign(g,1);else fallingSign(g,0)}
   }
   let p=animate&&n<route.length?position(n,t,wrong):{...checkpoints[n],act:checkpoints[n].depth==='car'||n===10||n===11?'carBrace':n===12?'grab':'idle',phase:0,hidden:false,scale:checkpoints[n].depth==='car'?1.08:1};if(n===15)p.x=MEET_X;if(n>=13&&!animate)p.face=-1;
   const showPlayer=()=>{if(actors&&!p.hidden){if(p.depth==='sidewalk'&&p.y===0)E(g,p.x,2,15,3,'#35444a65');player(p)}};
@@ -498,7 +509,7 @@ window.build_bus_chase=function(canvas){
   }
   if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
   // A brief hand-drawn impact burst, above the endangered stroller, not over it.
-  if(k==='savebaby'&&animate&&!wrong&&t>=.57&&t<.67){const v=(t-.57)/.1;g.save();g.globalAlpha=(1-v)*.85;for(let j=0;j<7;j++){const a=j*Math.PI*2/7;L(g,3050+Math.cos(a)*(8+18*v),-105+Math.sin(a)*(8+18*v),3050+Math.cos(a)*(16+29*v),-105+Math.sin(a)*(16+29*v),'#ffedb1',3)}g.restore()}
+  if(k==='savebaby'&&animate&&!wrong&&rescuePhase(t)>=.57&&rescuePhase(t)<.67){const v=(rescuePhase(t)-.57)/.1;g.save();g.globalAlpha=(1-v)*.85;for(let j=0;j<7;j++){const a=j*Math.PI*2/7;L(g,3050+Math.cos(a)*(8+18*v),-105+Math.sin(a)*(8+18*v),3050+Math.cos(a)*(16+29*v),-105+Math.sin(a)*(16+29*v),'#ffedb1',3)}g.restore()}
   // Clip traffic to the exterior; the bus interior is a separate cutaway, not another road lane.
   if(!inside){g.save();g.beginPath();g.rect(ROAD_START,-RH,ROAD_END-ROAD_START,RH+125);g.clip();
   const nearView=v=>v.x+190>=x&&v.x<=x+canvas.width/zoom;
@@ -508,9 +519,9 @@ window.build_bus_chase=function(canvas){
   for(const v of traffic){const current=carAt(v,seconds);if(nearView(current))drawTrafficCar(g,current,CAR_GROUND,CAR_SCALE,-1,seconds)}
   if(p.depth==='car')showPlayer();
   g.restore();}
-  if(actors&&animate&&!wrong){const line=dialogueAt(n,t);if(line)speechBubble(g,line.speaker==='jimin'?JIMIN_X:p.x,line.speaker==='jimin'?-106:p.y-104,line.text)}
+  if(actors&&animate&&!wrong){const line=dialogueAt(n,t);if(line)speechBubble(g,line.speaker==='mother'?2995:line.speaker==='jimin'?JIMIN_X:p.x,line.speaker==='mother'?-120:line.speaker==='jimin'?-106:p.y-104,line.text)}
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-card-tap-v21',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-rescue-dialogue-v22',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
