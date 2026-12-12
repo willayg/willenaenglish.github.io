@@ -27,6 +27,24 @@
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "model_id": "eleven_v4",
       "prompt": "[casual, friendly recognition] 어, 지민아!"
+    },
+    {
+      "file": "mother-panic.mp3",
+      "voice_id": "5jojB5CKi8NRVDTBYUFc",
+      "model_id": "eleven_v4",
+      "prompt": "[panicked, screaming in alarm] 어떡해!!!!"
+    },
+    {
+      "file": "mother-thanks.mp3",
+      "voice_id": "5jojB5CKi8NRVDTBYUFc",
+      "model_id": "eleven_v4",
+      "prompt": "[relieved, sincerely grateful] 학생아, 고마워요!"
+    },
+    {
+      "file": "jihoon-no-problem.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, polite, completely unfazed] 아니에요."
     }
   ]
 }
