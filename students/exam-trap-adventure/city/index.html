@@ -23,7 +23,16 @@ html,body{background:#8b938b}
 .district.open .border{stroke:#f6d77f;stroke-width:2.3;stroke-linejoin:round;stroke-opacity:.94}
 .district.locked .border{stroke:#68736c;stroke-width:1.7;stroke-linejoin:round;stroke-dasharray:4 4}
 .central-bus{cursor:pointer;outline:none}.central-bus:focus-visible circle,.central-bus:hover circle{stroke:#ffe0a1;stroke-width:6}
-</style><script src="../story/state.js?v=9"></script><script src="../story/chapter-two.js?v=2"></script></head>
+/* Detailed district badges match the home neighbourhood map. */
+.central-bus .central-ring{fill:#fff;stroke:var(--route);stroke-width:2.5;filter:drop-shadow(0 2px 2px #14232c66)}
+.central-bus .central-inner{fill:#fff;stroke:var(--status);stroke-width:3.5}
+.central-bus .central-name{font:950 12px system-ui,sans-serif;fill:#182635;pointer-events:none}
+.central-bus .central-character{fill:var(--route);stroke:white;stroke-width:1.2}
+.central-bus .central-who{fill:white;font:900 9px system-ui,sans-serif;pointer-events:none}
+.central-bus .central-check{fill:#238c55;font:900 13px system-ui,sans-serif;pointer-events:none}
+.central-bus .central-halo{fill:none;stroke:var(--route);stroke-width:2;opacity:.45}
+.central-bus:hover .central-inner,.central-bus:focus-visible .central-inner{stroke:#f2c05e;stroke-width:5}
+</style><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=9"></script><script src="../story/chapter-two.js?v=2"></script></head>
 <body><main><div id="viewport" tabindex="0" aria-label="도시 지도"><svg id="city" viewBox="-150 -110 1500 1040" role="group" aria-label="여섯 개의 동" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#a7b78b"/><stop offset="1" stop-color="#728f75"/></linearGradient>
 <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#84bdc9"/><stop offset="1" stop-color="#477f97"/></linearGradient>
@@ -48,7 +57,7 @@ html,body{background:#8b938b}
 (async()=>{'use strict';
 const data=[
 {id:'home',name:'가람동',theme:'주거 지역',capacity:6,poly:[[0,0],[430,0],[405,174],[475,330],[350,425],[0,390]],center:[218,205],kind:'apt',color:'#c3c9a2'},
-{id:'school',name:'중앙동',theme:'학교 · 상가',capacity:8,poly:[[430,0],[800,0],[775,193],[660,350],[475,330],[405,174]],center:[594,185],kind:'shop',color:'#d4bc98'},
+{id:'school',name:'중앙동',theme:'학교 · 상가',capacity:8,poly:[[430,0],[800,0],[775,193],[660,350],[475,330],[405,174]],center:[594,185],kind:'shop',color: '#bdc398'},
 {id:'hills',name:'솔빛동',theme:'공원 · 언덕',capacity:8,poly:[[800,0],[1200,0],[1200,350],[910,410],[775,193]],center:[1010,200],kind:'tree',color:'#82a376'},
 {id:'market',name:'신흥동',theme:'시장 · 골목',capacity:8,poly:[[0,390],[350,425],[475,330],[660,350],[595,525],[490,820],[0,820]],center:[253,618],kind:'villa',color:'#c7a98e'},
 {id:'river',name:'한강동',theme:'강변 · 교통',capacity:8,poly:[[660,350],[775,193],[910,410],[850,580],[790,820],[490,820],[595,525]],center:[688,604],kind:'apt',color:'#a6c5a2'},
@@ -107,6 +116,7 @@ function roadClearance(x,y){return roads.some(b=>b.points.some((p,i)=>i>0&&segme
 for(const d of data)make('polygon',{points:pts(d.poly),fill:d.color},terrain);
 // The diagonal streets continue across district boundaries, but stop at the waterfront avenues.
 const defs=svg.querySelector('defs');
+if(centralView&&window.ExamTrapNeighbourhoodArt)defs.insertAdjacentHTML('beforeend',window.ExamTrapNeighbourhoodArt);
 const clip=make('clipPath',{id:'street-land'},defs);
 make('polygon',{points:pts([[-440,-960],[1640,-960],...northBank.slice().reverse()])},clip);
 make('polygon',{points:pts([...southBank,[1640,1780],[-440,1780]])},clip);
@@ -115,7 +125,11 @@ const streets=[];
 // Main arterials use a modest width, with narrower residential blocks between them.
 for(let k=-800-91*24,i=-24;k<3200;k+=91,i++)streets.push({points:[[k-960,-960],[k+1780,1780]],width:((i%3)+3)%3===1?12:6,major:((i%3)+3)%3===1});
 for(let k=-600-108*21,i=-21;k<3600;k+=108,i++)streets.push({points:[[k+960,-960],[k-1780,1780]],width:((i%3)+3)%3===2?12:6,major:((i%3)+3)%3===2});
-function renderRoads(items,parent){for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:'#dcd8c2','stroke-width':road.width+3,'stroke-linejoin':'round'},parent);for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:road.major?'#84918a':'#9ba59a','stroke-width':road.width,'stroke-linejoin':'round'},parent)}
+function renderRoads(items,parent){
+ for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:centralView?'#bcc5ae':'#dcd8c2','stroke-width':road.width+(centralView?5:3),'stroke-linejoin':'round'},parent);
+ for(const road of items)make('path',{d:pathOf(road.points),fill:'none',stroke:centralView?(road.major?'#596976':'#78848a'):(road.major?'#84918a':'#9ba59a'),'stroke-width':road.width,'stroke-linejoin':'round'},parent);
+ if(centralView)for(const road of items)if(road.major)make('path',{d:pathOf(road.points),fill:'none',stroke:'#f1ead6','stroke-width':.9,'stroke-dasharray':'5 5',opacity:.8},parent)
+}
 renderRoads(streets,grid);
 roads.push(...streets);
 addRoad(northBank,14,true);addRoad(southBank,14,true);
@@ -129,7 +143,33 @@ const bridges=[
  {id:'terminal',xs:[1078,1150],width:22,kind:'avenue'}
 ].map(b=>{const n=bank(b.xs[0],-1),south=bank(b.xs[1],1),lerp=t=>n.map((v,i)=>v+(south[i]-v)*t);return {...b,points:[n,lerp(.12),lerp(.88),south]}})
 function bridgeClearance(x,y){return Math.abs(y-riverY(x))<67||roadClearance(x,y)||bridges.some(b=>segmentDistance(x,y,b.points[0],b.points[3])<b.width/2+12)}
-for(let y=-951;y<1785;y+=25)for(let x=-430;x<1648;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly))||{center:[-1000,-1000],kind:px>850&&py>riverY(px)?'tower':px>800&&py<riverY(px)?'tree':py<riverY(px)?'apt':'villa'};if(bridgeClearance(px,py))continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44)continue;const r=rand(),kind=d.kind==='tree'?(r<.82?'tree':'villa'):r<.19?'tree':r<.38?'villa':d.kind;const scale=.55+rand()*.4;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
+// Keep the broad atlas lightweight; use the exact neighbourhood symbols
+// in the close-up and its visible surroundings, with ground-position sorting.
+for(let y=-951;y<1785;y+=25)for(let x=-430;x<1648;x+=32){const px=x+(rand()-.5)*12,py=y+(rand()-.5)*9,d=data.find(v=>inside(px,py,v.poly))||{center:[-1000,-1000],kind:px>850&&py>riverY(px)?'tower':px>800&&py<riverY(px)?'tree':py<riverY(px)?'apt':'villa'};if(bridgeClearance(px,py))continue;const reserves=[[115,111,83,54],[652,105,90,52],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];if(reserves.some(([a,b,w,h])=>((px-a)/w)**2+((py-b)/h)**2<1))continue;if(Math.hypot(px-d.center[0],py-d.center[1])<44)continue;const r=rand(),kind=d.kind==='tree'?(r<.82?'tree':'villa'):r<.19?'tree':r<.38?'villa':d.kind;const scale=.55+rand()*.4;if(centralView&&px>260&&px<980&&py>-160&&py<670)continue;make('use',{href:'#'+kind,transform:'translate('+px+' '+py+') scale('+scale+')'},buildings)}
+if(centralView){
+ const details=[],plots=make('g',{},terrain);
+ const pick=(prefix,r)=>prefix+['A','B','C'][Math.floor(r*3)];
+ const reserves=[[115,111,83,54],[652,105,106,68],[1015,100,143,81],[133,680,104,69],[650,725,109,68],[1050,705,112,80]];
+ const clear=(x,y,r=0)=>!bridgeClearance(x,y)&&!reserves.some(([a,b,w,h])=>((x-a)/(w+r))**2+((y-b)/(h+r))**2<1);
+ // Place buildings at staggered block centres; each detail uses actual
+ // home-map art rather than a new flat geometric approximation.
+ for(let y=-145;y<660;y+=30)for(let x=270;x<980;x+=39){
+  const px=x+(Math.round(y/30)%2)*17+(rand()-.5)*5,py=y+(rand()-.5)*5;
+  if(!clear(px,py,3))continue;
+  const d=data.find(v=>inside(px,py,v.poly)),r=rand(),central=d?.id==='school';
+  let id,k;
+  if(central){id=r<.12?'kr-tree':r<.57?pick('kr-shop',rand()):r<.82?pick('kr-apt',rand()):pick('kr-villa',rand());k=id.startsWith('kr-apt')?.43+rand()*.15:id==='kr-tree'?.65:.51+rand()*.10}
+  else{id=r<.24?'kr-tree':d?.kind==='apt'||d?.kind==='tower'?pick('kr-apt',rand()):pick('kr-villa',rand());k=id==='kr-tree'?.58:.40+rand()*.16}
+  const near=details.some(q=>Math.hypot(q.x-px,(q.y-py)*1.3)<25);
+  if(near)continue;
+  if(id!=='kr-tree'){const w=15,h=9;make('polygon',{points:pts([[px-w,py],[px,py-h],[px+w,py],[px,py+h]]),fill:central?'#a7b18b':'#a9b498',stroke:'#cbd0b7','stroke-width':.8},plots)}
+  details.push({id,x:px,y:py,k})
+ }
+ // Street trees and small parking areas add detail without crowding the roads.
+ for(const [x,y] of [[480,155],[510,338],[730,235],[728,385],[585,372],[478,372],[755,155]])if(clear(x,y))details.push({id:'kr-tree',x,y,k:.68});
+ for(const q of details.sort((a,b)=>a.y-b.y||a.x-b.x))make('use',{href:'#'+q.id,transform:'translate('+q.x+' '+q.y+') scale('+q.k+')'},buildings);
+}
+
 
 const waterPath='M-450 '+riverY(-450)+' L-30 425 C165 388 260 468 405 482 S650 430 790 468 S1000 565 1230 490 L1650 '+riverY(1650);
 make('path',{d:waterPath,fill:'none',stroke:'#b8c3a1','stroke-width':67},river);make('path',{d:waterPath,fill:'none',stroke:'url(#water)','stroke-width':54},river);make('path',{d:waterPath,fill:'none',stroke:'#afd4d8','stroke-width':1.5,'stroke-dasharray':'21 25',opacity:.7},river);
@@ -170,7 +210,7 @@ const patch=(g,w,h,fill)=>shape(g,'M'+(-w/2)+' 0 L0 '+(-h/2)+' '+(w/2)+' 0 0 '+(
 // Apartment estate: grouped towers, numbered buildings, playground.
 {const g=artGroup(115,111);patch(g,190,115,'#a8b58c');for(const [x,y,k] of [[-45,-5,1.25],[1,-20,1.45],[44,2,1.2]])use(g,'apt',x,y,k);ellipse(g,0,32,28,12,'#d5ad78');shape(g,'M-13 35v-15h12v15m-12-15 6-7 6 7M6 32l8-15 12 12','none','#bc7654',3);label(g,0,56,'아파트 단지');}
 // School campus and playing field.
-{const g=artGroup(652,105);patch(g,184,112,'#b3be8b');use(g,'school',-25,-13,1.3);shape(g,'M-8 21 39-6 85 20 38 47Z','#b98a6b','#f5e2b6',2);shape(g,'M10 21 39 5 65 20 38 35Z','none','#f5dfbd',1.4);ellipse(g,38,20,10,5,'none').setAttribute('stroke','#f5dfbd');shape(g,'M-6 15v-22m0 0 14 4-14 5','none','#f8eed0',2);label(g,25,63,'중학교');}
+{const g=artGroup(652,105);patch(g,184,112,'#a7b78a');use(g,'school',-25,-13,1.3);if(centralView){for(let i=0;i<5;i++)for(let j=0;j<2;j++)shape(g,'M'+(-66+i*13)+' '+(-30+i*7+j*9)+'l8 4.5v5l-8 -4.5Z','#587d97','#a9c2cb',.45);shape(g,'M-65-36 -25-59 25-31 15-25 -25-48 -56-30Z','#d8b59a');for(const [x,y] of [[-72,15],[-54,27],[81,-10],[65,-22]])use(g,'kr-tree',x,y,.72)}shape(g,'M-8 21 39-6 85 20 38 47Z','#b98a6b','#f5e2b6',2);shape(g,'M10 21 39 5 65 20 38 35Z','none','#f5dfbd',1.4);ellipse(g,38,20,10,5,'none').setAttribute('stroke','#f5dfbd');shape(g,'M-6 15v-22m0 0 14 4-14 5','none','#f8eed0',2);label(g,25,63,'중학교');}
 // Hills: terraced greenery, hiking trails and a Seoul-inspired observation tower.
 {const g=artGroup(1015,77);ellipse(g,0,45,143,65,'#789b70');ellipse(g,-20,33,110,55,'#91af78');ellipse(g,-11,14,77,42,'#a7be85');shape(g,'M-110 63Q-45 70-28 40T-6 6Q25-14 55 22','none','#e0cba2',7);for(let i=0;i<11;i++)use(g,'tree',-95+i*19,48+Math.sin(i*2)*19,1.1);ellipse(g,4,3,25,10,'#c8c5a8');shape(g,'M-7 0 0-77 7 0Z','#ebe5d1','#647a75',1);ellipse(g,0,-53,17,6,'#456b79');rect(g,-14,-61,28,8,'#e5d0a7',3);ellipse(g,0,-61,14,5,'#dce3d4');shape(g,'M0-65v-20','none','#e4e8d3',2);label(g,3,82,'전망대');}
 // Traditional market: tiled entrance and rows of colourful striped awnings.
@@ -196,13 +236,20 @@ for(const d of data){const open=d.id==='home'||d.id==='school'&&access.allowed,n
 if(centralView){
  const school=data.find(d=>d.id==='school');
  make('polygon',{points:pts(school.poly),fill:'none',stroke:'#f6d77f','stroke-width':2,'stroke-dasharray':'4 3','stroke-linejoin':'round','pointer-events':'none'},districts);
- // Both character missions share the district and maintain separate completion.
- for(const m of [{id:'j4',x:552,y:247,name:'버스 추격',who:'지훈',color:'#247eb8',done:busDone,num:1},{id:'y4',x:688,y:306,name:'폭주 버스',who:'예린',color:'#cf477e',done:yerinDone,num:2}]){
- const marker=make('g',{transform:'translate('+m.x+' '+m.y+')',role:'link',tabindex:0,'aria-label':m.who+' '+m.name,'class':'central-bus'},districts);
- make('circle',{r:25,fill:'#fffaf0',stroke:m.done?'#4ca46f':m.color,'stroke-width':4},marker);
- const icon=make('g',{fill:'none',stroke:m.color,'stroke-width':2.3,'stroke-linejoin':'round'},marker);make('rect',{x:-11,y:-13,width:22,height:24,rx:4},icon);make('path',{d:'M-11 2H11 M-7-8H7 M-7 11v4 M7 11v4 M-6 7h1 M5 7h1'},icon);
- const title=make('text',{y:42,'text-anchor':'middle',fill:'#fff8e1','font-size':19,'font-weight':900,stroke:'#293b42','stroke-width':4,'paint-order':'stroke'},marker);title.textContent=m.name;
- const sub=make('text',{y:58,'text-anchor':'middle',fill:'#fff8e1','font-size':11,'font-weight':800,stroke:'#293b42','stroke-width':3,'paint-order':'stroke'},marker);sub.textContent=m.who+' · '+(m.done?'완료':'MISSION '+m.num);
+ // Match the home neighbourhood's white circular badges, character tabs,
+ // green completion rings and coloured routes. No new mission is unlocked here.
+ const missions=[{id:'j4',x:552,y:247,name:'버스 추격',who:'지훈',color:'#227bd4',done:busDone,path:'M447 205 C470 220 485 247 520 247'},{id:'y4',x:688,y:306,name:'폭주 버스',who:'예린',color:'#cf477e',done:yerinDone,path:'M447 205 C498 221 534 300 600 306 L655 306'}];
+ for(const m of missions){
+  make('path',{d:m.path,fill:'none',stroke:'#28343d','stroke-width':5,'stroke-linecap':'round',opacity:.65,'pointer-events':'none'},districts);
+  make('path',{d:m.path,fill:'none',stroke:m.color,'stroke-width':3,'stroke-linecap':'round','pointer-events':'none'},districts);
+ }
+ for(const m of missions){
+ const marker=make('g',{transform:'translate('+m.x+' '+m.y+')',role:'link',tabindex:0,'aria-label':m.who+' '+m.name,'class':'central-bus',style:'--route:'+m.color+';--status:'+(m.done?'#20a65b':'#f5a500')},districts);
+ make('circle',{r:34,class:'central-ring'},marker);make('circle',{r:29,class:'central-inner'},marker);
+ make('rect',{x:-21,y:-39,width:42,height:15,rx:7.5,class:'central-character'},marker);
+ const who=make('text',{x:0,y:-29,'text-anchor':'middle',class:'central-who'},marker);who.textContent=m.who;
+ if(m.done){const check=make('text',{x:0,y:-9,'text-anchor':'middle',class:'central-check'},marker);check.textContent='✓'}
+ const title=make('text',{x:0,y:m.done?9:4,'text-anchor':'middle',class:'central-name'},marker);title.textContent=m.name;
  const go=()=>location.assign(C.gameURL(access.test,m.id));marker.addEventListener('click',go);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
  }
  const tag=make('text',{x:605,y:48,'text-anchor':'middle',fill:'#fff8e1','font-size':17,'font-weight':900,stroke:'#293b42','stroke-width':3,'paint-order':'stroke','pointer-events':'none'},districts);tag.textContent='중앙동';
