@@ -36,11 +36,12 @@ html,body{background:#8b938b}
 <g id="lock"><path d="M-8-3v-6a8 8 0 0 1 16 0v6" fill="none" stroke="currentColor" stroke-width="4"/><rect x="-13" y="-4" width="26" height="20" rx="4" fill="currentColor"/><path d="M0 3v6" stroke="#34454d" stroke-width="3" stroke-linecap="round"/></g>
 <g id="home"><path d="M-15 0 0-14 15 0M-11-2v16h22V-2M-3 14V4h6v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
 
-<filter id="atlas-grey" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".12"/></filter>
+<filter id="atlas-grey" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".19"/></filter>
+<filter id="atlas-color" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.22"/></filter>
 <clipPath id="atlas-open-clip"></clipPath>
 </defs>
 <g filter="url(#atlas-grey)"><g id="city-art"><rect x="-430" y="-950" width="2060" height="2720" fill="#b6c09f"/><rect x="-430" y="-950" width="2060" height="2720" fill="url(#grain)"/><g id="terrain"></g><g id="buildings"></g><g id="river"></g><g id="landmarks" class="atlas-art"></g></g></g>
-<use href="#city-art" clip-path="url(#atlas-open-clip)" pointer-events="none"/>
+<use href="#city-art" clip-path="url(#atlas-open-clip)" filter="url(#atlas-color)" pointer-events="none"/>
 <g id="transit"></g><g id="life" class="atlas-art"></g><g id="districts"></g></svg></div><div class="overlay"><a class="control back" href="../map/?district=1" title="동네 지도" aria-label="동네 지도">↶</a><span class="progress" id="progress"></span><div class="controls"><button class="control" id="minus" aria-label="Zoom out">−</button><button class="control" id="plus" aria-label="Zoom in">+</button><button class="control" id="fit" aria-label="Fit map">⛶</button></div></div><div id="notice" class="notice" role="status" aria-live="polite"></div></main>
 <script>
 (()=>{'use strict';
