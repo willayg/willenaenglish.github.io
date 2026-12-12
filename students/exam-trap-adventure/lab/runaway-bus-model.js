@@ -4,7 +4,7 @@ window.createRunawayBusLab=async function(girlArt){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  const cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const art=girlArt.metadata('girl').sequences;
- const W=7900,H=720,CAB=2800,BASE=28,ROOF=-106;
+ const W=7900,H=855,CAB=2800,BASE=28,ROOF=-106;
  const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),u=(t,a,b)=>clamp((t-a)/(b-a)),arc=(t,h)=>Math.sin(Math.PI*clamp(t))*h;
  const R=(x,y,w,h,k)=>{if(w>0&&h>0){g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}};
  const L=(x,y,X,Y,k,w=2)=>{g.strokeStyle=k;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()};
@@ -15,7 +15,7 @@ window.createRunawayBusLab=async function(girlArt){
  const routes=[
   ['board','Board on time · greet the driver',4800+CAB,0,4200],
   ['tap','Tap her card and walk to a seat',4380+CAB,0,3400],
-  ['study','Study quietly · the driver makes an announcement',4380+CAB,0,7600],
+  ['study','Study quietly · the driver makes an announcement',4380+CAB,0,14000],
   ['complaint','The passengers barely react',4550+CAB,0,6500],
   ['window','Swing through the window · flip onto the roof',1645,ROOF,3700],
   ['roof','Leap across the roof equipment',2050,ROOF,2600],
@@ -32,7 +32,7 @@ window.createRunawayBusLab=async function(girlArt){
  const checkpoints=[{x:550,y:0,f:0},...routes.map(r=>({x:r.x,y:r.y,f:0}))], original=checkpoints.map(q=>({...q}));
  const line=[
   {id:'yerin-bus-hello',n:0,speaker:'yerin',text:'안녕하세요!',start:.16,end:.48},
-  {id:'runaway-announcement',n:2,speaker:'driver',text:'승객 여러분, 버스에 폭탄이 있어서 정류장에 정차할 수 없습니다.',start:.12,end:.78},
+  {id:'runaway-announcement',n:2,speaker:'driver',text:'승객 여러분, 버스에 폭탄이 있어서 정류장에 정차할 수 없습니다. 시속 40km 이상으로 계속 운행하겠습니다.',start:.08,end:.94},
   {id:'runaway-late',n:3,speaker:'office',text:'아, 지각하겠네.',start:.04,end:.28},
   {id:'runaway-exam',n:3,speaker:'student',text:'야, 현재진행형 시험에 나온대?',start:.32,end:.63},
   {id:'runaway-exam-answer',n:3,speaker:'yerin',text:'응, 나온대.',start:.68,end:.92},
@@ -40,7 +40,7 @@ window.createRunawayBusLab=async function(girlArt){
   {id:'runaway-goodluck',n:14,speaker:'driver',text:'학생! 시험 잘 봐요!',start:.08,end:.44},
   {id:'runaway-time',n:14,speaker:'yerin',text:'아직 시간 있네.',start:.55,end:.92}
  ];
- const dialogueAt=(n,t,wrong=false)=>wrong?null:line.find(q=>q.n===n&&t>=q.start&&t<q.end)||null;
+ const dialogueAt=(n,t,wrong=false)=>{if(wrong)return null;const q=line.find(q=>q.n===n&&t>=q.start&&t<q.end);return q?.id==='runaway-announcement'?{...q,text:t<.53?'승객 여러분, 버스에 폭탄이 있어서 정류장에 정차할 수 없습니다.':'시속 40km 이상으로 계속 운행하겠습니다.'}:q||null};
  const isCab=(n,t)=>n===0?t>=.65:n<=3?true:n===4?t<.35:n===12?t>=.58:n===13?true:n===14?t<.40:false;
  const times=[0];routes.forEach(q=>times.push(times.at(-1)+q.ms/1000));
  function worldTime(n,t){return (times[n]||0)+(routes[n]?.ms||0)*t/1000}
@@ -96,13 +96,13 @@ window.createRunawayBusLab=async function(girlArt){
   P([[3895,0],[3920,-10],[3920,65],[3895,65]],'#adaca0');P([[4120,-10],[4145,0],[4145,65],[4120,65]],'#adaca0');
  }
  function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1)}
- function cabin(n,t,clock){
+ function cabin(n,t,clock,bounce=0){
   g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true});
   // Passengers keep reading, scrolling and sitting normally.
-  for(const [id,x,y] of [['grandma',4200,-10],['businessman',4470,-10],['commuter',4720,-10]])cbd.person(g,id,x,y,0,true);
-  const student=girlArt.getFrames('boyBag')[0];if(student)cbd.drawAtlas(g,student,4280,-2,100,false);
-  R(4293,-57,22,13,'#e8e3ca');L(4304,-56,4304,-45,'#9a9c91',1);
-  R(4480,-62,8,14,'#28353d');R(4482,-60,4,9,'#b4c9c8');
+  for(const [id,x,y] of [['grandma',4200,-10],['businessman',4470,-10],['commuter',4720,-10]])cbd.person(g,id,x,y-bounce,0,true);
+  const student=girlArt.getFrames('boyBag')[0];if(student)cbd.drawAtlas(g,student,4280,-2-bounce,100,false);
+  R(4293,-57-bounce,22,13,'#e8e3ca');L(4304,-56-bounce,4304,-45-bounce,'#9a9c91',1);
+  R(4480,-62-bounce,8,14,'#28353d');R(4482,-60-bounce,4,9,'#b4c9c8');
   // Diegetic dashboard prop, not a floating HUD label.
   R(5053,-75,36,20,'#293c47');T(n<2?'0':n>=13?'0':'48',5061,-61,'#d9e6bf',14);
   g.restore()
@@ -126,6 +126,8 @@ window.createRunawayBusLab=async function(girlArt){
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
   g.setTransform(1,0,0,1,0,0);R(0,0,canvas.width,canvas.height,'#344956');
   let x=o.x,y=o.y;
+  const passengerCut=n===9&&o.animate&&!o.wrong&&t>=.36&&t<.57;
+  if(passengerCut){const vw=o.width/o.scale;x=4430+CAB-vw/2;y=-250;g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);cabin(n,t,worldTime(n,t),arc(u(t,.36,.57),24));return canvas}
   // Cuts always switch framing together with the actor; no cross-world camera fly-through.
   if(o.animate&&[0,4,12,14].includes(n)&&!o.wrong){const cam=camera(n,t);x=cam.x-o.width/o.scale*.5;y=cam.y-o.height/o.scale*.76}
   if(inside){const vw=o.width/o.scale;x=vw>1020?4590+CAB-vw/2:clamp(x,4080+CAB,5100+CAB-vw)}
