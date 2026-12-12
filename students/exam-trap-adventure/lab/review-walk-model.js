@@ -58,7 +58,7 @@ window.createReviewWalkLab=async function(id,art){
  function residentialBackdrop(){
   const start=-650,end=3820,top=-575,bottom=160;
   function draw(a){
-   const r=(x,y,w,h,k)=>{a.fillStyle=k;a.fillRect(x,y,w,h)},l=(x,y,X,Y,k,w=1)=>{a.strokeStyle=k;a.lineWidth=w;a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()},e=(x,y,rx,ry,k)=>{a.fillStyle=k;a.beginPath();a.ellipse(x,y,rx,ry,0,Math.PI*2);a.fill()},txt=(v,x,y,k,size=15)=>{a.fillStyle=k;a.font='bold '+size+'px system-ui';a.fillText(v,x,y)};
+   const r=(x,y,w,h,k)=>{a.fillStyle=k;a.fillRect(x,y,w,h)},l=(x,y,X,Y,k,w=1)=>{a.strokeStyle=k;a.lineWidth=w;a.beginPath();a.moveTo(x,y);a.lineTo(X,Y);a.stroke()},e=(x,y,rx,ry,k)=>{a.fillStyle=k;a.beginPath();a.ellipse(x,y,rx,ry,0,0,Math.PI*2);a.fill()},txt=(v,x,y,k,size=15)=>{a.fillStyle=k;a.font='bold '+size+'px system-ui';a.fillText(v,x,y)};
    const sky=a.createLinearGradient(0,top,0,0);sky.addColorStop(0,'#a3c9df');sky.addColorStop(1,'#e9e6d3');r(start,top,end-start,bottom-top,sky);
    for(let i=0;i<16;i++){const x=-700+i*300,h=170+i*71%165;r(x,-h-65,210,h,'#b8cbd0');r(x+188,-h-65,22,h,'#a3bac2');for(let y=-h-48;y<-90;y+=28)for(let k=0;k<5;k++)r(x+13+k*36,y,23,13,'#a3b9c0')}
    for(let i=0;i<22;i++)e(-550+i*215,-79,150,57+i*23%32,'#a2b9a3');
