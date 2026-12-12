@@ -161,3 +161,8 @@ If reuse genuinely cannot work, document in the change description and beside th
 ### Exam Trap opening cinematic standard
 
 All playable story missions MUST begin with the same actual-world camera pan and time/location overlay after the shared animal splash and D-0 loading. Use `ExamTrapUI.createOpening(missionId, onDone)`, `introPan`, and the common 3.8-second eased timeline; the mission metadata owns the in-story time and district, not hard-coded HTML. The level supplies camera targets/scene rendering only. Hide HUD/questions during the opening, use the common text-only Skip, and start the gameplay timer when the opening ends. Do not create another local opening overlay or timeline.
+
+
+### Exam Trap mission completion standard
+
+Every story mission must call the shared `ExamTrapCore.finishMission({level,rawMs,questions,mistakes,restarts})` in `shared/core.js` once after its last action; freeze the scene during the shared fade. Use `adjustedTime` in the gameplay HUD; always pass unadjusted milliseconds at completion. Five seconds per wrong answer is added exactly once. Opening and results animations are outside gameplay time. Provisional arcade mission score = rounded 100 × questions / (questions + mistakes), 3 stars for zero mistakes, 2 for at least 80% unrounded accuracy, otherwise 1. Repeated correct answers after a restart must not inflate the score. The shared results panel owns the fade, score animation and stars. Scores are display-only, including admin previews; no account points, jelly, new ranking or backend writes are authorized by this rule.

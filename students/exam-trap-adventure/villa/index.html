@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../shared/story-loading.js?v=2"></script><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>EXAM TRAP · Jihoon — Market Run</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=4"></script><script src="../shared/hud.js?v=20261211-voice1"></script><script src="../shared/core.js?v=4"></script><script src="../shared/audio.js?v=3"></script><style id="minimal-gameplay-chrome">
+<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../shared/story-loading.js?v=2"></script><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>EXAM TRAP · Jihoon — Market Run</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=4"></script><script src="../shared/hud.js?v=20261211-voice1"></script><script src="../shared/core.js?v=5"></script><script src="../shared/audio.js?v=3"></script><style id="minimal-gameplay-chrome">
 /* Minimal gameplay chrome; keep all game state elements mounted. */
 #hud-header > div:first-child:has(.brand),header > div:first-child:has(.brand){display:none!important}
 #hud-header,main > header{justify-content:flex-end;min-height:0;margin-bottom:4px}
@@ -562,7 +562,7 @@ function fitCamera(...args){return window.ExamTrapCore.fitCamera(sharedCameraSta
 function timerText(t){return window.ExamTrapCore.timerText(t)}
 function loop(now){try{let dt=Math.min(.05,(now-(last||now))/1000);last=now;clock+=dt;dialogue.tick(now);
 if(motion&&now>=motion.start+motion.ms){const m=motion;motion=null;if(!m.wrong){const a=loc(m.n+1);dust(a.x,a.y);sfx('land')}m.done()}
-if(mode==='menu'){requestAnimationFrame(loop);return}
+if(mode==='menu'||mode==='finish'){requestAnimationFrame(loop);return}
 const n=motion?motion.n:stage,t=motion?clamp((now-motion.start)/motion.ms,0,1):0;
 const p=motion?stepPose(n,t,motion.wrong):idlePose(stage);
 const openingFrame=mode==='intro'&&opening?opening.frame(now):null;
@@ -579,18 +579,18 @@ if(ready&&!p.hide){if(p.act!=='sleep'&&p.act!=='wakeUp'&&(p.diveClip==null||p.x<
 for(const e of visibleEnemies)worker(e);foreground();for(const e of [...(grandma?[grandma]:[]),...visibleEnemies.filter(e=>e.bonus||(Math.abs(e.x-p.x)<240&&p.f===0)).sort((a,b)=>Number(!!b.bonus)-Number(!!a.bonus)).slice(0,1),...(p.speech?[p.speech]:[])]){try{jokeBubble(e)}catch(err){console.warn('Optional dialogue could not render',err);g.restore()}}
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);if(p.fade){g.save();g.globalAlpha=mode==='finish'?1:p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}
 if(openingFrame?.t>=1)opening?.finish();
-if(now>callUntil)$('call').hidden=true;if(mode==='play')window.ExamTrapHUD.timer(timerText(now-started));
+if(now>callUntil)$('call').hidden=true;if(mode==='play')window.ExamTrapHUD.timer(timerText(window.ExamTrapCore.adjustedTime(now-started,errors)));
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
 function shuffle(items){return window.ExamTrapCore.shuffle(items)}
 function makeQuestions(){return window.ExamTrapCore.makeQuestions(originalQuestions,'be')}
 function hud(){const f=loc(stage).f;window.ExamTrapHUD.update({stage,lives,floor:f===1?'2F':stage<8?'골목':stage<10?'언덕':stage<12?'편의점':'한울길',zones:[['VILLA',0,5],['STAIRS',5,6],['ALLEY',6,10],['STREET',10,14],['HILLTOP',14,15]]})}
-function show(){hud();busy=false;if(stage===15){dialogue.stop();elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(elapsed));window.ExamTrapCore.finish(timerText(elapsed)+' · '+errors+' mistakes · '+restarts+' restarts · '+window.ExamTrapCore.accuracy(total,errors)+'% accuracy',undefined,{timeMs:elapsed,level:'j1'});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
+function show(){hud();busy=false;if(stage===15){dialogue.stop();elapsed=performance.now()-started;mode='finish';window.ExamTrapHUD.timer(timerText(window.ExamTrapCore.adjustedTime(elapsed,errors)));window.ExamTrapCore.finishMission({level:'j1',rawMs:elapsed,questions:questions.length,mistakes:errors,restarts});sfx('end');$('call').hidden=true;window.ExamTrapStoryComplete?.();return}
 const q=questions[stage];window.ExamTrapUI.renderQuestion(q.prompt,q.options,answer);}
 function actionDuration(n,wrong){return wrong?850:({wake:3400,bag:1550,soup:2500,shoes:1350,door:1550,stairs:2150,cartjump:1600,crates:1500,fish:1700,deliveryDodge:2100,scooter:1800,umbrella:1700,cabbage:1550,truck:2300,gate:2700}[route[n]?.kind]||1200)}
 function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;runDistance=0;nextFoot=0;motion={n,wrong,done,start:performance.now(),ms};showLabel(wrong?'TRY AGAIN':route[n].title,ms)}
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
-else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
+else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again! +5 seconds';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
 let opening=null;
 function reset(){opening?.cancel();opening=null;bonusComment=null;bonusTargets=[];seenComments.clear();cv.style.cursor='';neighbourScene=-1;neighbourAt=0;chooseNeighbourLines();grandmaScene=-1;grandmaAt=0;dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
 function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();elapsed=0;mode='intro';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=true;$('restart').hidden=false;setView('cinematic');opening=window.ExamTrapUI.createOpening('j1',()=>{opening=null;mode='play';started=performance.now();cameraSnap=true;$('quiz').hidden=false;setView('play');show()})}
