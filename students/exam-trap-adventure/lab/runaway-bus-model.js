@@ -21,7 +21,7 @@ window.createRunawayBusLab=async function(girlArt){
   ['complaint','The passengers barely react',4550+CAB,0,10000],
   ['window','Jump from cabin · match cut to the roof',1645,ROOF,3700],
   ['roof','Flip over the low-flying pigeons',2050,ROOF,2600],
-  ['car','Avoid the sign · car brakes · jump back',2470,ROOF,3600],
+  ['car','Avoid the overhead roadwork barrier · car brakes · jump back',2470,ROOF,3600],
   ['crane','Escape the suspended steel beam by swinging on the hook',3210,ROOF,3600],
   ['bridge','Duck under the low road gantry',3760,ROOF,3200],
   ['jump','Impossible bridge jump · cinematic slow motion',4460,ROOF,5600],
@@ -83,6 +83,9 @@ window.createRunawayBusLab=async function(girlArt){
  const CAR_Y=90,CAR_SCALE=1.12;
  function targetCar(n,t){const bus=busAt(n,t),offset=n===5?mix(335,280,t):n===6?(t<.55?mix(280,245,u(t,0,.55)):mix(245,10,sm(u(t,.55,1)))):n===7?mix(10,-310,sm(t)):n<5?335:-310;return {x:bus.x+offset,y:CAR_Y,color:'#a9c1cc',kind:'sedan',braking:n===6&&t>=.55||n===7&&t<.35,roofX:bus.x+offset+67*CAR_SCALE,roofY:CAR_Y-57*CAR_SCALE}}
  const ROOF_SIGN_X=2250,CRANE_PIVOT=3050,CRANE_LOAD_X=2885;
+ // Lane-specific overhead obstruction: bottom clears the roof cover (top ≈ -138),
+ // but intersects a standing rider. The adjacent foreground lane is clear.
+ const ROOF_GATE={x:ROOF_SIGN_X,left:ROOF_SIGN_X-30,right:ROOF_SIGN_X+30,bottom:-152,top:-214,depart:.10,carLand:.32,returnAt:.72};
  function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-1.04,.13,sm(v)),len=mix(310,270,v)-arc(v,85);return {x:CRANE_PIVOT+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
  // The obstruction descends into her path as she approaches, then rises clear.
  function craneLoad(n,t){const v=n<7?0:t,drop=sm(u(v,0,.25))*(1-sm(u(v,.72,1)));return {x:CRANE_LOAD_X-65*drop,top:mix(-260,-168,drop)}}
@@ -133,10 +136,11 @@ window.createRunawayBusLab=async function(girlArt){
   if(k==='roof'){const q=roof(bus,210+35*Math.sin(Math.PI*t));Object.assign(p,q);p.y-=arc(t,84);p.act=t<.09||t>.91?'balance':'flip';p.phase=t}
   if(k==='car'){
    const car=targetCar(n,t),from=roof(bus),to={x:car.roofX,y:car.roofY};
-   if(t<.10){p.act='balance';p.phase=0}
-   else if(t<.32){blend(from,to,u(t,.10,.32),70);p.act='flip';p.phase=u(t,.10,.32);p.depth='front'}
-   else if(t<.68){p.x=to.x+mix(0,20,u(t,.32,.68));p.y=to.y;p.act='balance';p.depth='front'}
-   else{blend({x:to.x+20,y:to.y},from,u(t,.68,1),94);p.act=t>.96?'balance':'flip';p.phase=u(t,.68,1);p.depth=t>.94?'bus':'front'}
+   const gate=ROOF_GATE;
+   if(t<gate.depart){p.act='balance';p.phase=0}
+   else if(t<gate.carLand){const v=u(t,gate.depart,gate.carLand);blend(from,to,v,70);p.act='flip';p.phase=v;p.depth='front'}
+   else if(t<gate.returnAt){p.x=to.x+mix(0,20,u(t,gate.carLand,gate.returnAt));p.y=to.y;p.act='balance';p.depth='front'}
+   else{const v=u(t,gate.returnAt,1);blend({x:to.x+20,y:to.y},from,v,94);p.act=t>.96?'balance':'flip';p.phase=v;p.depth=t>.94?'bus':'front'}
   }
   if(k==='crane'){
    const q=gripAt(n,t),A=rig.anchors[rigFrame('swing',u(t,.23,.72))],target={x:q.x+(A.foot[0]-A.hand[0])*112/48,y:q.y+(A.foot[1]-A.hand[1])*112/48};
@@ -287,13 +291,6 @@ window.createRunawayBusLab=async function(girlArt){
    // The flock crosses at roof height while Yerin is at the apex of her flip.
    for(let i=0;i<5;i++){const r=roof(bus,210),x=r.x+mix(270,-260,t)+i*25,y=r.y-22-i%3*13-arc(t,9);pigeon(x,y,clock,i)}
   }
-  if(!front&&n>=5&&n<=7){
-   // Low projecting shop sign: fixed in world space, so the bus travels under it.
-   const x=ROOF_SIGN_X;R(x-10,-315,9,111,'#53636e');R(x-5,-210,65,9,'#647680');
-   R(x-33,-204,72,77,'#3c4e5d');R(x-29,-200,64,69,'#edd8ae');R(x-29,-200,64,7,'#c98965');
-   T('안경',x-17,-168,'#344d5e',20);T('SALE',x-18,-141,'#8a6352',13);
-   R(x-33,-132,72,5,'#b38b66');
-  }
   if(!front&&n>=6&&n<=7){
    // Hanging construction load on a separate cable; the existing hook is her escape route.
    // A wide, low steel load blocks the standing roof path, but not the bus.
@@ -312,6 +309,25 @@ window.createRunawayBusLab=async function(girlArt){
    R(x-25,b-6,57,6,'#cba96d');for(let i=0;i<5;i++)P([[x-23+i*11,b-6],[x-18+i*11,b-6],[x-22+i*11,b],[x-25+i*11,b]],'#45525a');
   }
  }
+ // Separate far-side support and near-side overhang draw passes establish
+ // that the obstruction crosses the bus lane, not the foreground car lane.
+ function roofGate(n,near){
+  if(n<5||n>7)return;
+  const q=ROOF_GATE,x=q.x,y=q.top,b=q.bottom;
+  if(!near){
+   R(x-44,y-40,9,-y+40,'#536873');R(x-41,y-40,3,-y+40,'#a0b1b4');
+   P([[x-44,y-40],[x-35,y-40],[x+34,y-15],[x+30,y-6]],'#73868d');
+   P([[x-44,y-40],[x-35,y-40],[x+34,y-15],[x+26,y-15]],'#b8c6c6');
+   return;
+  }
+  // Thick side and underside give the suspended board real depth.
+  P([[q.left,y],[q.left-9,y-8],[q.right-9,y-8],[q.right,y]],'#8c9da3');
+  P([[q.right,y],[q.right-9,y-8],[q.right-9,b-8],[q.right,b]],'#43555e');
+  R(q.left,y,60,b-y,'#344952');R(q.left+3,y+3,54,b-y-6,'#e9b956');
+  for(let i=0;i<5;i++){const xx=q.left+3+i*11;P([[xx,y+3],[xx+5,y+3],[xx-1,y+12],[Math.max(q.left+3,xx-6),y+12]],'#45505a')}
+  R(q.left+5,y+14,50,29,'#f7e4b1');T('공사중',x-20,y+32,'#3e4d55',13);
+  R(q.left,b-7,60,7,'#3e4a50');R(q.left+3,b-6,54,4,'#f7d27d');
+ }
  function exterior(n,t,o,p){
   const left=o.x,right=o.x+o.width/o.scale,clock=worldTime(n,t),bus=busAt(n,t);
   g.save();g.beginPath();g.rect(0,-520,3250,635);g.clip();cbd.street(g,left,Math.min(3250,right));g.restore();river(left,right,clock);school(left,right);
@@ -324,6 +340,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
   // Gantry support is behind the vehicle; only the sign face is overhead.
   if(n>=7&&n<=9){R(GANTRY_X-28,gantryTop-8,6,8-gantryTop,'#6c7e87');R(GANTRY_X-23,gantryTop-8,53,9,'#7b8c91')}
+  roofGate(n,false);
   // Far-side climb is occluded by the whole bus, including its roof equipment.
   if(o.actor&&p.depth==='far-roof'){
    const edge=busContact(bus,210,-134);
@@ -336,6 +353,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(prop?.mode==='ground')tntSprite(prop.x,prop.y);
   roofCover(bus,n,o.wrong?0:t);
   if(o.actor&&p.depth==='bus')actor(p);
+  roofGate(n,true);
   if(o.actor&&prop?.mode==='held')tntSprite(prop.x,prop.y);
   if(prop?.mode==='flight')tntSprite(prop.x,prop.y,prop.angle);
   if(n<9){for(const v of cbd.traffic){const car=cbd.carAt(v,clock);if(car.x+160>=left&&car.x<=right&&car.x<3250)cbd.drawTrafficCar(g,car,90,1.12,-1,clock)}}
@@ -379,7 +397,7 @@ window.createRunawayBusLab=async function(girlArt){
  [[.79,'stop-bell'],[.94,'foot']],
  [[.16,'jump'],[.53,'wind-gust'],[.86,'land']],
  [[.10,'jump'],[.45,'wind-gust'],[.94,'land']],
- [[.10,'jump'],[.32,'land'],[.55,'brake'],[.68,'jump'],[.96,'land']],
+ [[ROOF_GATE.depart,'jump'],[ROOF_GATE.carLand,'land'],[.55,'brake'],[ROOF_GATE.returnAt,'jump'],[.96,'land']],
  [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
  [[.25,'wind-gust'],[.54,'rattle'],[.90,'depart']],
  [[.08,'jump'],[.40,'rattle'],[.94,'heavy-land']],
@@ -392,5 +410,5 @@ window.createRunawayBusLab=async function(girlArt){
  const cue=(n,t,wrong)=>wrong?[]:(cues[n]||[]).flatMap(([at,name],i)=>t>=at&&t<at+.09?[{id:n+'-'+i,name}]:[]);
  const ambience=(n,t,wrong)=>{if(wrong)t=0;if(isCab(n,t)||n===9&&t>=.38&&t<.57)return 'bus-cabin';return n>=4&&n<=12?'cbd-fast':'cbd-street'};
  const sound=(n,t,wrong)=>({motor:wrong?0:busAt(n,t).speed/95*(isCab(n,t)?.42:.75),music:!wrong&&n>=7&&n<=11?'action-bridge':null,beat:worldTime(n,t)})
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof,gantry:{left:GANTRY_LEFT,right:GANTRY_RIGHT,bottom:gantryBottom,duckTop,hold:duckHold},bridge:BRIDGE,bridgeMotion}
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof,gantry:{left:GANTRY_LEFT,right:GANTRY_RIGHT,bottom:gantryBottom,duckTop,hold:duckHold},bridge:BRIDGE,bridgeMotion,roofGate:ROOF_GATE}
 };

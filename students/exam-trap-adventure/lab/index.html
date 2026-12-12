@@ -82,7 +82,7 @@ async function runawayAPI(){if(!runawayLoad)runawayLoad=(async()=>{
  if(!window.EXAM_YERIN_BUS_DAILY)await subwayScript('../yerin/bus-daily-atlas.js?v=1');
  if(!window.EXAM_YERIN_BUS_POSES)await subwayScript('../yerin/bus-poses.js?v=4');
  if(!window.ExamTrapPassengerPoses)await subwayScript('../shared/passenger-poses.js?v=1');
- if(!window.createRunawayBusLab)await subwayScript('./runaway-bus-model.js?v=16');
+ if(!window.createRunawayBusLab)await subwayScript('./runaway-bus-model.js?v=17');
  const model=await window.createRunawayBusLab(girlArt);
  const audio=window.ExamTrapVoice.createTimeline({level:'runaway-bus',ambience:['cbd-street','bus-cabin','cbd-fast'],getEnabled:()=>$('labAudio').checked});
  return {...model,async prepareVoice(){const report=await audio.prepare();if($('level').value==='runaway-bus')$('labAudioStatus').textContent='Shared audio ready · '+report.recorded.length+' lines'+(report.failed.length?' · '+report.failed.length+' unavailable':'')},stopVoice(reset=false){audio.stop(reset)},tickVoice(n,t,wrong,enabled){const q=model.dialogueAt(n,t,wrong);audio.tick({playing:enabled,ambience:model.ambience(n,t,wrong),voice:q?.id||null,offset:q?Math.max(0,(t-q.start)*model.duration(n,false)/1000):0,effect:model.effect(n,t,wrong),...model.sound(n,t,wrong)})}};
