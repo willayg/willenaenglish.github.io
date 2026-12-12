@@ -4,7 +4,7 @@ window.build_bus_chase=function(canvas){
  // The world uses a side-on projection: sidewalk behind both traffic lanes.
  // Keep each vehicle's drawing, contact surface and actor depth in the same coordinates.
  const SIDEWALK=0,BUS_GROUND=28,CAR_GROUND=90,CAR_SCALE=1.12;
- const BUS_ROOF=BUS_GROUND-134,BUS_HANG=BUS_GROUND-38;
+ const BUS_ROOF=BUS_GROUND-134,BUS_HANG=BUS_GROUND-38,BUS_REAR_GRIP=64;
  const CAR_ROOF=CAR_GROUND-57*CAR_SCALE,VAN_ROOF=CAR_GROUND-88*CAR_SCALE;
  // A single left-bound stream; cars 0–4 are the actual moving parkour targets.
  const FLOW_SPEED=54,SPACING=190,ROAD_END=4080,ROAD_START=-500;
@@ -89,14 +89,14 @@ window.build_bus_chase=function(canvas){
  {
   "kind": "savebaby",
   "title": "FLYING TORNADO KICK · SAVE THE BABY · GRAB THE BUS",
-  "x": 3340,
+  "x": 3364,
   "y": -10,
   "ms": 12000
  },
  {
   "kind": "climb",
   "title": "SWING UP AND FLIP ONTO THE MOVING BUS ROOF",
-  "x": 3540,
+  "x": 3564,
   "y": -106,
   "ms": 2500
  },
@@ -421,15 +421,15 @@ window.build_bus_chase=function(canvas){
     else{p.x=q<.57?mix(2944,3006,sm(r(.18,.57))):mix(3006,3050,sm(r(.57,.76)));p.y=q<.57?mix(0,-48,sm(r(.18,.57))):mix(-48,-68,sm(r(.57,.76)));p.act='tornadoKick';p.phase=q<.57?r(.18,.57)*.70:.70+r(.57,.76)*.30;p.depth='sidewalk'}
    }else if(t<.50){const v=sm(u(.44,.50));p.x=mix(3050,3090,v);p.y=mix(-68,0,v);p.act='crouch';p.phase=v;p.depth='sidewalk'}
    else if(t<.825){p.x=3090;p.y=0;p.act='idle';p.phase=0;p.face=-1;p.depth='sidewalk'}
-   else{const bp=busPosition(n,raw),v=sm(u(.825,.96));p.x=mix(3090,bp.x+40,v);p.y=mix(0,BUS_HANG,v)-arc(.825,.96,42);p.act=t>=.96?'hang':'jump';p.phase=u(.825,.96);p.depth='farBus';if(t>=.96)p.x=bp.x+40}
+   else{const bp=busPosition(n,raw),v=sm(u(.825,.96));p.x=mix(3090,bp.x+BUS_REAR_GRIP,v);p.y=mix(0,BUS_HANG,v)-arc(.825,.96,42);p.act=t>=.96?'hang':'jump';p.phase=u(.825,.96);p.depth='farBus';p.roofOcclusion=t>=.96;if(t>=.96)p.x=bp.x+BUS_REAR_GRIP}
   }
   if(k==='climb'){
    const bp=busPosition(n,t);p.depth='bus';p.scale=1;
-   if(t<.32){p.x=bp.x+40;p.y=mix(BUS_HANG,BUS_ROOF+14,sm(u(0,.32)));p.act='hang';p.depth='farBus'}
-   else{const v=u(.32,1);p.x=bp.x+40;p.y=mix(BUS_ROOF+14,BUS_ROOF,sm(v))-Math.sin(Math.PI*v)*58;p.act=v>.92?'idle':'somersault';p.phase=v;p.depth=p.y<=BUS_ROOF?'bus':'farBus'}
+   if(t<.32){p.x=bp.x+BUS_REAR_GRIP;p.y=mix(BUS_HANG,BUS_ROOF+14,sm(u(0,.32)));p.act='hang';p.depth='farBus';p.roofOcclusion=true}
+   else{const v=u(.32,1);p.x=bp.x+BUS_REAR_GRIP;p.y=mix(BUS_ROOF+14,BUS_ROOF,sm(v))-Math.sin(Math.PI*v)*58;p.act=v>.92?'idle':'somersault';p.phase=v;p.depth=p.y<=BUS_ROOF?'bus':'farBus';p.roofOcclusion=p.depth==='farBus'}
   }
   if(k==='redlight'){
-   const bp=busPosition(n,t),offset=mix(40,90,sm(t));p.x=bp.x+offset;p.y=roofContact(offset);p.act='carBrace';p.phase=sceneTime(n,t)%1;p.depth='bus';
+   const bp=busPosition(n,t),offset=mix(BUS_REAR_GRIP,90,sm(t));p.x=bp.x+offset;p.y=roofContact(offset);p.act='carBrace';p.phase=sceneTime(n,t)%1;p.depth='bus';
   }
   if(k==='roofwalk'){
    const bp=busPosition(n,t);p.depth='bus';
@@ -525,7 +525,14 @@ window.build_bus_chase=function(canvas){
    for(let j=0;j<3;j++){const a=-v*11+j*1.1;g.beginPath();g.ellipse(p.x,p.y-55+j*9,33+j*5,8+j*2,-.09,a,a+1.9);g.stroke()}
    g.restore();
   }
-  if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior'||p.depth==='farBus')showPlayer();
+  if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
+  // Once attached on the unseen side, only pixels above the roof can be visible.
+  // The approach still uses natural vehicle occlusion; the latch must not leak
+  // through the rear window, bodywork, or wheel openings.
+  if(p.depth==='farBus'){
+   if(p.roofOcclusion||(!animate&&n===9)){g.save();g.beginPath();g.rect(bp.x,-RH,365,RH+BUS_ROOF);g.clip();showPlayer();g.restore()}
+   else showPlayer();
+  }
   // A brief hand-drawn impact burst, above the endangered stroller, not over it.
   if(k==='savebaby'&&animate&&!wrong&&rescuePhase(rescueTimeline(t))>=.57&&rescuePhase(rescueTimeline(t))<.67){const v=(rescuePhase(rescueTimeline(t))-.57)/.1;g.save();g.globalAlpha=(1-v)*.85;for(let j=0;j<7;j++){const a=j*Math.PI*2/7;L(g,3050+Math.cos(a)*(8+18*v),-105+Math.sin(a)*(8+18*v),3050+Math.cos(a)*(16+29*v),-105+Math.sin(a)*(16+29*v),'#ffedb1',3)}g.restore()}
   // Clip traffic to the exterior; the bus interior is a separate cutaway, not another road lane.
@@ -541,5 +548,5 @@ window.build_bus_chase=function(canvas){
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v28',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[]},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v29',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[]},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
