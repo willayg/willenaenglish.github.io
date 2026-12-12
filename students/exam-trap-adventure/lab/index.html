@@ -78,21 +78,28 @@ async function busChaseAPI(){
   const ambientPaths={street:'./voices/ambience-cbd-street.mp3?v=1',cabin:'./voices/ambience-bus-cabin.mp3?v=1'};
   async function loadAmbience(kind){
    if(buffers.has('ambient-'+kind))return;
-   try{const r=await fetch(ambientPaths[kind]);if(!r.ok)throw Error('HTTP '+r.status);buffers.set('ambient-'+kind,await ctx.decodeAudioData(await r.arrayBuffer()));}
-   catch(e){
-    // Deterministic, offline fallback: road wash and a restrained low motor rumble.
-    // Never request synthesis at game runtime.
-    const rate=ctx.sampleRate,len=Math.round(rate*12),b=ctx.createBuffer(1,len,rate),d=b.getChannelData(0);
-    let seed=91289,slow=0,fast=0,phase=0;for(let i=0;i<len;i++){
-     seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/4294967296*2-1,t=i/rate;
-     slow+=((kind==='street'?.015:.006)*(noise-slow));fast+=.16*(noise-fast);
-     const pass=kind==='street'?.20+.52*Math.pow(.5+.5*Math.cos(2*Math.PI*t/6),5):.25;
-     const rpm=kind==='street'?54+11*Math.cos(2*Math.PI*t/6):43+2*Math.sin(2*Math.PI*t/4);phase+=rpm*2*Math.PI/rate;
-     d[i]=kind==='street'?.38*slow+pass*.22*fast+.023*Math.sin(phase):.65*slow+.018*fast+.035*Math.sin(phase)+.012*Math.sin(phase*2);
-    }
-    const edge=Math.floor(rate*.12);for(let i=0;i<edge;i++){const w=i/edge;d[i]*=w;d[len-1-i]*=w}
-    buffers.set('ambient-'+kind,b);console.info('CBD ambience uses local fallback:',kind);
+   try{const r=await fetch(ambientPaths[kind]);if(!r.ok)throw Error('HTTP '+r.status);buffers.set('ambient-'+kind,await ctx.decodeAudioData(await r.arrayBuffer()));return;}
+   catch(e){console.info('CBD bespoke ambience unavailable:',kind);}
+   // Use the installed, recorded game ambience rather than requiring another API key.
+   // City: outdoor market/crowd and parking traffic; cabin: muffled parking bed plus engine vibration.
+   async function recorded(name){const r=await fetch('../ambience/'+name+'.mp3');if(!r.ok)throw Error('HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer())}
+   const recordings=await Promise.allSettled((kind==='street'?['market','parking']:['parking']).map(recorded));
+   const audio=recordings.map(r=>r.status==='fulfilled'?r.value:null);
+   const rate=ctx.sampleRate,len=Math.round(rate*12),b=ctx.createBuffer(1,len,rate),d=b.getChannelData(0);
+   const layers=audio.map((buf,j)=>{if(!buf)return null;const ch=Array.from({length:buf.numberOfChannels},(_,c)=>buf.getChannelData(c));let sum=0,n=0;for(const a of ch)for(let i=0;i<a.length;i+=16){sum+=a[i]*a[i];n++}return {ch,rate:buf.sampleRate,len:buf.length,scale:Math.min(3,.12/Math.max(.012,Math.sqrt(sum/Math.max(1,n)))),j,lp:0}});
+   let seed=91289,slow=0,fast=0,phase=0;
+   for(let i=0;i<len;i++){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/4294967296*2-1,t=i/rate;
+    slow+=((kind==='street'?.015:.006)*(noise-slow));fast+=.16*(noise-fast);
+    const pass=kind==='street'?.20+.52*Math.pow(.5+.5*Math.cos(2*Math.PI*t/6),5):.25;
+    const rpm=kind==='street'?54+11*Math.cos(2*Math.PI*t/6):43+2*Math.sin(2*Math.PI*t/4);phase+=rpm*2*Math.PI/rate;
+    let v=kind==='street'?.28*slow+pass*.18*fast+.018*Math.sin(phase):.45*slow+.012*fast+.045*Math.sin(phase)+.012*Math.sin(phase*2);
+    for(const l of layers){if(!l)continue;const pos=Math.floor(t*l.rate)%l.len;let x=0;for(const ch of l.ch)x+=ch[pos];x=x/l.ch.length*l.scale;l.lp+=(kind==='cabin'?.045:.32)*(x-l.lp);v+=l.lp*(kind==='cabin'?.62:l.j===0?.38:.66)}
+    d[i]=v;
    }
+   // Soften the loop seam while preserving the bed's natural variation.
+   const edge=Math.floor(rate*.12);for(let i=0;i<edge;i++){const w=i/edge;d[i]*=w;d[len-1-i]*=w}
+   buffers.set('ambient-'+kind,b);console.info('CBD ambience mix:',kind,layers.filter(Boolean).length,'recorded layers');
   }
   function ambientLevel(buffer,kind){let total=0,peak=0,count=0;for(let c=0;c<buffer.numberOfChannels;c++){const d=buffer.getChannelData(c);for(let i=0;i<d.length;i+=8){const x=d[i];total+=x*x;peak=Math.max(peak,Math.abs(x));count++}}return Math.min(2.4,(kind==='street'?.062:.043)/Math.max(.012,Math.sqrt(total/Math.max(1,count))),.30/Math.max(.001,peak))}
   function retireAmbient(a,immediate){if(!a)return;ambientRetiring.add(a);try{const t=ctx.currentTime;a.gain.gain.cancelScheduledValues(t);if(immediate)a.gain.gain.setValueAtTime(0,t);else a.gain.gain.setTargetAtTime(.0001,t,.13);a.source.stop(t+(immediate?0:.55))}catch(_){ambientRetiring.delete(a);try{a.source.disconnect();a.gain.disconnect()}catch(_){}}}
@@ -100,7 +107,7 @@ async function busChaseAPI(){
   function tickAmbient(n,t,wrong,enabled){
    if(!enabled||!ctx||ctx.state!=='running'){stopAmbient();return}
    const kind=n>=13||(n===12&&t>=.60&&!wrong)?'cabin':'street',buffer=buffers.get('ambient-'+kind);if(!buffer)return;
-   const line=model.dialogueAt(n,t,wrong),target=ambientLevelCache(kind,buffer)*(active||line?.id?.startsWith('jihoon')||line?.id?.startsWith('jimin')?.30:1);
+   const line=model.dialogueAt(n,t,wrong),target=ambientLevelCache(kind,buffer)*((active||line)?.30:1);
    if(ambient?.kind!==kind){const previous=ambient;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(ctx.destination);const a={kind,source,gain,target};source.onended=()=>{ambientRetiring.delete(a);try{source.disconnect();gain.disconnect()}catch(_){}};ambient=a;source.start(0,Math.max(0,model.sceneTime(n,t))%buffer.duration);gain.gain.setTargetAtTime(target,ctx.currentTime,.15);retireAmbient(previous,false)}
    else if(Math.abs(ambient.target-target)>.001){ambient.target=target;ambient.gain.gain.setTargetAtTime(target,ctx.currentTime,target<ambient.gain.gain.value?.06:.25)}
   }
