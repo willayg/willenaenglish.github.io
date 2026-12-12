@@ -26,3 +26,7 @@
 .et-map-progress{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));background:#14232dd9;border-radius:8px;padding:8px 12px;color:#fff6df;font:800 12px system-ui}
 .et-map-progress:empty{display:none}
 #viewport{cursor:grab;overscroll-behavior:contain;touch-action:none}#viewport.dragging,#viewport.dragging .mission{cursor:grabbing}
+
+/* Keep costly marker effects and animated decorations quiet during a pinch preview. */
+#viewport.et-map-pinching .et-map-marker .badge-outer,#viewport.et-map-pinching .et-map-marker .route-name-tag rect,#viewport.et-map-pinching .et-map-exit .exit-ring{filter:none}
+#viewport.et-map-pinching .dawn-motion,#viewport.et-map-pinching .district .halo{animation-play-state:paused!important}

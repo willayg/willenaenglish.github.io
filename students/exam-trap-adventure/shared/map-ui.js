@@ -28,7 +28,7 @@ function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-sh
 function progress(node,done,total,suffix=''){if(node)node.textContent=done+' / '+total+' 완료'+suffix}
 function controls(parent){parent.replaceChildren();for(const [id,label,symbol] of [['minus','Zoom out','−'],['plus','Zoom in','+'],['fit','Fit map','⛶']]){const b=document.createElement('button');b.type='button';b.id=id;b.className='et-map-control';b.setAttribute('aria-label',label);b.textContent=symbol;parent.append(b)}}
 function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitially=false}){
- let width=0,fitMode=false,gesture=null,suppressClick=0;
+ let width=0,fitMode=false,gesture=null,suppressClick=0,pinchFrame=0;
  const pointers=new Map();
  const min=()=>Math.max(1,Math.min(vp.clientWidth,vp.clientHeight*W/H));
  const clamp=n=>Math.max(min(),Math.min(Math.max(maxWidth,min()),n));
@@ -45,7 +45,30 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
  g.addEventListener('resize',()=>{if(fitMode)fit()});
  function pair(){const [a,b]=pointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}}
  function capture(id){try{vp.setPointerCapture(id)}catch(_){}}
- function beginPinch(){const q=pair();gesture={kind:'pinch',distance:q.d,width,world:worldAt(q.x,q.y)};fitMode=false;suppressClick=performance.now()+400;vp.classList.add('dragging');for(const id of pointers.keys())capture(id)}
+ // Pinch previews use one compositor transform per animation frame, with no SVG layout resize.
+ function beginPinch(){
+  const q=pair(),r=svg.getBoundingClientRect();
+  gesture={kind:'pinch',distance:q.d,width,world:worldAt(q.x,q.y),left:r.left,top:r.top,rectWidth:r.width,rectHeight:r.height,minWidth:min(),latest:q};
+  fitMode=false;suppressClick=performance.now()+400;vp.classList.add('dragging','et-map-pinching');
+  svg.style.transformOrigin='0 0';svg.style.willChange='transform';
+  try{if(svg.pauseAnimations){gesture.wasPaused=svg.animationsPaused?.()===true;if(!gesture.wasPaused)svg.pauseAnimations()}}catch(_){}
+  for(const id of pointers.keys())capture(id)
+ }
+ function targetWidth(p){return Math.max(p.minWidth,Math.min(Math.max(maxWidth,p.minWidth),p.width*p.latest.d/p.distance))}
+ function drawPinch(){
+  pinchFrame=0;const p=gesture;if(p?.kind!=='pinch')return;
+  const q=p.latest,k=targetWidth(p)/p.width;
+  const dx=q.x-p.left-p.world[0]*p.rectWidth/W*k,dy=q.y-p.top-p.world[1]*p.rectHeight/H*k;
+  svg.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+k+')';
+ }
+ function finishPinch(p){
+  if(pinchFrame){g.cancelAnimationFrame(pinchFrame);pinchFrame=0}
+  const q=p.latest,n=targetWidth(p);
+  svg.style.transform='';svg.style.transformOrigin='';svg.style.willChange='';
+  setWidth(n);anchor(q.x,q.y,...p.world);
+  vp.classList.remove('et-map-pinching');
+  try{if(svg.unpauseAnimations&&!p.wasPaused)svg.unpauseAnimations()}catch(_){}
+ }
  vp.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(pointers.size>=2)return;
@@ -57,7 +80,7 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
   if(!pointers.has(e.pointerId))return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(gesture?.kind==='pinch'&&pointers.size===2){
-   const q=pair();setWidth(gesture.width*q.d/gesture.distance);anchor(q.x,q.y,...gesture.world);suppressClick=performance.now()+400;e.preventDefault();return
+   gesture.latest=pair();if(!pinchFrame)pinchFrame=g.requestAnimationFrame(drawPinch);suppressClick=performance.now()+400;e.preventDefault();return
   }
   if(gesture?.kind!=='pan'||gesture.id!==e.pointerId)return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
@@ -67,6 +90,7 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
  function release(e){
   if(!pointers.has(e.pointerId))return;
   const moved=gesture?.kind==='pinch'||gesture?.moved;
+  if(gesture?.kind==='pinch')finishPinch(gesture);
   pointers.delete(e.pointerId);
   if(moved)suppressClick=performance.now()+400;
   if(pointers.size===1){const [id,q]=pointers.entries().next().value;gesture={kind:'pan',id,x:q.x,y:q.y,left:vp.scrollLeft,top:vp.scrollTop,moved:true};return}
