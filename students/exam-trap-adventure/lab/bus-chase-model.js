@@ -206,7 +206,12 @@ window.build_bus_chase=function(canvas){
  function shelter(c,x,n){R(c,x-85,-102,171,5,'#526b78');R(c,x-92,-110,188,9,'#b8d7de');R(c,x-83,-101,5,101,'#617b88');R(c,x+80,-101,5,101,'#617b88');R(c,x-79,-98,158,84,'#a9d2d54a');for(let j=0;j<3;j++)R(c,x-78+j*54,-98,2,84,'#a9bec5');R(c,x-57,-25,108,6,'#8195a0');R(c,x-49,-19,4,19,'#637784');R(c,x+44,-19,4,19,'#637784');R(c,x+101,-113,5,113,'#627d8d');R(c,x+84,-143,39,31,'#e8f1eb');R(c,x+87,-140,33,24,'#246ba6');T(c,'BUS',x+91,-124,'#fff',11);R(c,x-72,-91,115,18,'#243944');T(c,'정류장 '+n,x-64,-78,'#e1ebed',12);R(c,x-18,-62,75,17,'#213743');T(c,n===3?'도착':'곧 출발',x-11,-50,'#f0d38e',11)}
  function crosswalk(c,x){for(let i=0;i<9;i++)R(c,x+i*18,20,11,87,'#e5e8e6');R(c,x-5,-7,170,8,'#e8bf55');for(const off of [0,160]){R(c,x+off,-130,5,130,'#6b7b82');R(c,x+off-10,-134,24,48,'#25353c');E(c,x+off+2,-122,6,6,'#61716e');E(c,x+off+2,-98,6,6,'#50c584')}}
  function bus(c,x,doors=false,seconds=0,motion={}){
-  const y=0,w=365,h=138,top=-138;E(c,x+w/2,7,177,9,'#344b5550');c.save();c.translate(x+w/2,-10);c.rotate(motion.tilt||0);c.translate(-x-w/2,10+(motion.bob||0));
+  const y=0,w=365,h=138,top=-138;
+  // Project onto the road plane, never onto the translated airborne bus.
+  const lift=Math.max(0,motion.lift||0),shadowY=7+lift,spread=lift/155;
+  c.save();if(motion.shadowSpans?.length){c.beginPath();for(const [lo,hi] of motion.shadowSpans)c.rect(lo,shadowY-30,hi-lo,60);c.clip();}
+  c.globalAlpha*=Math.max(.18,1-spread*.72);E(c,x+w/2,shadowY,177+spread*20,9+spread*4,'#344b5550');c.restore();
+  c.save();c.translate(x+w/2,-10);c.rotate(motion.tilt||0);c.translate(-x-w/2,10+(motion.bob||0));
   // Blue Korean low-floor bus: real wheel wells, two doors, route LED, mirrors and rooftop AC.
   P(c,[[x+6,top+18],[x+21,top+4],[x+w-28,top+4],[x+w-9,top+17],[x+w,top+36],[x+w,-17],[x+w-11,-5],[x+10,-5],[x,-19],[x,top+33]],'#203c53');
   R(c,x+5,top+22,w-10,106,'#276fb0');R(c,x+6,top+11,w-17,13,'#d8e2df');R(c,x+16,top+4,w-42,7,'#eef0e9');R(c,x+125,top-7,106,10,'#d9e1dc');R(c,x+134,top-10,88,5,'#b7c7c8');

@@ -57,7 +57,7 @@ window.createRunawayBusLab=async function(girlArt){
   const jump=n===9?arc(t,155):0,land=n===9&&t>.91?Math.sin(u(t,.91,1)*Math.PI*2)*5:0;
   const speed=mix(speedNodes[n],speedNodes[n+1]??0,v);
   const bob=speed>0?Math.sin(worldTime(n,t)*13)*1.1+land:0,tilt=n===9?-.105*Math.cos(Math.PI*t)*Math.sin(Math.PI*t):n===8?.015*Math.sin(t*Math.PI*2):0;
-  return {x,y:BASE-jump,bob,tilt,speed,open:n===0?t>.35&&t<.92:n===1?t<.12:n>=14,wheel:x/20}
+  return {x,y:BASE-jump,lift:jump,bob,tilt,speed,open:n===0?t>.35&&t<.92:n===1?t<.12:n>=14,wheel:x/20}
  };
  function busContact(bus,dx,dy){const a=bus.tilt,x=dx-182.5,y=dy+10+bus.bob;return {x:bus.x+182.5+x*Math.cos(a)-y*Math.sin(a),y:bus.y-10+x*Math.sin(a)+y*Math.cos(a)}}
  const roof=(bus,dx=210)=>busContact(bus,dx,-134);
@@ -274,7 +274,7 @@ window.createRunawayBusLab=async function(girlArt){
    const edge=busContact(bus,210,-134);
    g.save();g.beginPath();g.rect(bus.x-20,-1000,405,1000+edge.y);g.clip();actor(p);g.restore();
   }
-  g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel});g.restore();
+  g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel,lift:bus.lift,shadowSpans:n===9?[[3250,3920],[4120,5500]]:null});g.restore();
   roofHazards(n,t,bus,clock);
   if(n===7){const grip=gripAt(n,t);L(3050,-476,grip.x,grip.y,'#536976',3);E(grip.x,grip.y,5,5,'#bba16a')}
   const prop=tntAt(n,o.wrong?0:t);
