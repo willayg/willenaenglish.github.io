@@ -51,6 +51,48 @@
       "voice_id": "5jojB5CKi8NRVDTBYUFc",
       "model_id": "eleven_v4",
       "prompt": "[overwhelmed with relief, breathless, deeply grateful, emotional, almost crying with joy] 학생아, 고마워요!"
+    },
+    {
+      "file": "runaway-announcement.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[calm, routine public address announcement, completely matter-of-fact] 승객 여러분, 버스에 폭탄이 있어서 정류장에 정차할 수 없습니다. 시속 사십 킬로미터 이상으로 계속 운행하겠습니다."
+    },
+    {
+      "file": "runaway-late.mp3",
+      "voice_id": "2Lqdr3NogQ7cw7DRXpv2",
+      "model_id": "eleven_v4",
+      "prompt": "[mildly annoyed, dry, muttering to himself] 아, 지각하겠네."
+    },
+    {
+      "file": "runaway-exam.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casually asking a classmate, focused on exam preparation] 야, 현재진행형 시험에 나온대?"
+    },
+    {
+      "file": "runaway-exam-answer.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, matter-of-fact] 응, 나온대."
+    },
+    {
+      "file": "runaway-arrival.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[routine bus announcement, neutral] 다음 정류장은 중학교입니다."
+    },
+    {
+      "file": "runaway-goodluck.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[friendly, everyday farewell] 학생! 시험 잘 봐요!"
+    },
+    {
+      "file": "runaway-time.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[calm, quietly pleased, understated] 아직 시간 있네."
     }
   ]
 }
