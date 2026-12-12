@@ -18,6 +18,38 @@ const danji={
 const subway=['attendant','businessman','grandma','cleaner','clerk','commuter','cleaner_warning'];
 const manifests={sunrise:{"yerin|안녕하세요!":"voices/yerin-hello-v2.mp3","mom|우리 딸 최고야! 예린아, 파이팅!":"voices/mom-01.mp3","mom|김밥 먹어야지! 많이 먹고 가!":"voices/mom-02.mp3","mom|공부 좀 더 많이 했으면 좋았을 텐데…":"voices/mom-03.mp3","mom|아일랜드 식탁 위에 김밥 올려놨어!":"voices/mom-04.mp3","mom|오늘 기말고사인데… 준비물은 다 챙겼니?":"voices/mom-05.mp3","mom|천천히 꼭꼭 씹어! 체하면 어떡해!":"voices/mom-06.mp3","mom|괜찮아, 긴장하지 마! 넌 할 수 있어!":"voices/mom-07.mp3","mom|문제 끝까지 읽고! 답 다시 확인하고!":"voices/mom-08.mp3","mom|아휴, 벌써 이 시간이네. 늦지 않게 뛰어!":"voices/mom-late.mp3","mom|시험 잘 보고 와! 사랑해, 우리 딸!":"voices/mom-10.mp3","maintenance|왕이 넘어지면? 킹콩!":"voices/maintenance-kingkong.mp3","maintenance|소가 웃으면? 우하하!":"voices/maintenance-02.mp3","maintenance|오리가 얼면? 언덕!":"voices/maintenance-03.mp3","maintenance|자동차가 놀라면? 카놀라유!":"voices/maintenance-04.mp3","maintenance|세상에서 가장 뜨거운 바다는? 열바다!":"voices/maintenance-05.mp3","maintenance|사과가 웃으면? 풋사과!":"voices/maintenance-06.mp3"},villa:{"jihoon-grandma|아이고, 우리 강아지! 잘 잤어?":"voices/grandma-01.mp3","jihoon-grandma|국 더 줄까? 많이 먹어야지!":"voices/grandma-02.mp3","jihoon-grandma|아이고, 잘한다! 우리 지훈이 최고야!":"voices/grandma-03.mp3","jihoon-grandma|시험은 그냥 보고 와. 우리 지훈이는 원래 최고야!":"voices/grandma-04.mp3","jihoon-neighbour|나 때는 학교까지 한 시간씩 걸어갔어!":"voices/neighbour-01.mp3","jihoon-neighbour|나 때는 학교까지 산을 두 개나 넘어갔어!":"voices/neighbour-02.mp3","jihoon-neighbour|요즘 애들은 참 편하게 살아.":"voices/neighbour-03.mp3","jihoon-neighbour|그럴 힘 있으면 공부나 해라.":"voices/neighbour-04.mp3","jihoon-neighbour|나 때는 연필 한 자루로 일 년을 버텼어!":"voices/neighbour-05.mp3","jihoon-neighbour|계단은 걸어 내려가라고 있는 거야!":"voices/neighbour-06.mp3","jihoon-neighbour|저러다가 무릎 나가지.":"voices/neighbour-07.mp3","jihoon-neighbour|에휴, 나중에 내 나이 돼 봐라.":"voices/neighbour-08.mp3","jihoon-neighbour|시험 보는 게 뭐가 그렇게 대단해?":"voices/neighbour-09.mp3","jihoon-neighbour|가방은 등에 메는 거지, 날리는 게 아니야!":"voices/neighbour-10.mp3","jihoon-neighbour|아침부터 별짓을 다 하네.":"voices/neighbour-11.mp3","jihoon-neighbour|나 때는 저런 거 할 시간도 없었어.":"voices/neighbour-12.mp3","jihoon-neighbour|쯧쯧… 그래도 인사는 잘하네.":"voices/neighbour-13.mp3","jihoon-neighbour|녀석… 그래도 시험 잘 봐라.":"voices/neighbour-14.mp3","jihoon-neighbour|요즘 애들은 다리가 있는데 왜 뛰어다녀?":"voices/neighbour-15.mp3","jihoon-neighbour|나 때는 시험 못 보면 집에 들어가지도 못했어.":"voices/neighbour-16.mp3","jihoon-neighbour|에휴… 세상 참 좋아졌어.":"voices/neighbour-17.mp3"},'market-arcade':{'fruit-seller|귤 한 봉지에 오천 원!':'voices/fruit-bag.mp3','side-dish-seller|학생, 반찬 좀 먹어 봐!':'voices/side-dish.mp3'},danji:Object.fromEntries(Object.entries(danji).map(([k,v])=>[k,'danji/voices/'+v+'.mp3'])),subway:Object.fromEntries(subway.map(k=>[k,'subway/voices/'+(k==='cleaner_warning'?'cleaner_warning_panicked':k+'_v4')+'.mp3']))};
 
+// Level data only. Paths are always relative to the game root.
+manifests['bus-chase']={
+ 'jihoon-missed-bus':'lab/voices/jihoon-missed-bus.mp3',
+ 'jihoon-greet-jimin':'lab/voices/jihoon-greet-jimin.mp3',
+ 'jimin-study':'lab/voices/jimin-study.mp3',
+ 'jihoon-reply':'lab/voices/jihoon-reply.mp3'
+};
+const ambienceProfiles={
+ 'subway-concourse':{file:'subway/ambience/concourse.mp3'},
+ 'subway-platform':{file:'subway/ambience/platform.mp3'},
+ 'subway-carriage':{file:'subway/ambience/carriage.mp3',volume:.72},
+ 'cbd-street':{layers:[{file:'ambience/market.mp3',gain:.38,filter:.32},{file:'ambience/parking.mp3',gain:.66,filter:.32}],motor:{hz:54,variation:11,noise:.28,highNoise:.18,tone:.018},target:.15},
+ 'bus-cabin':{layers:[{file:'ambience/parking.mp3',gain:.62,filter:.045}],motor:{hz:43,variation:2,noise:.45,highNoise:.012,tone:.045,harmonic:.012},target:.12}
+};
+async function decodeFile(ctx,path){const r=await fetch(new URL(path,root));if(!r.ok)throw Error('HTTP '+r.status);return ctx.decodeAudioData(await r.arrayBuffer())}
+// Reusable layered ambience profile renderer. Used for any recorded bed plus
+// filtered mechanical rumble; it contains no checkpoint/scene knowledge.
+async function mixProfile(ctx,profile){
+ const layers=await Promise.allSettled(profile.layers.map(async l=>({config:l,buffer:await decodeFile(ctx,l.file)})));
+ const inputs=layers.filter(x=>x.status==='fulfilled').map(x=>{const {config,buffer}=x.value;return {config,buffer,channels:Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i)),normal:levelGain(buffer,.12,3),low:0}});
+ const rate=ctx.sampleRate,length=Math.round(rate*12),out=ctx.createBuffer(1,length,rate),data=out.getChannelData(0),m=profile.motor||{};
+ let seed=91289,low=0,high=0,phase=0;
+ for(let i=0;i<length;i++){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/4294967296*2-1,t=i/rate;
+  low+=.009*(noise-low);high+=.16*(noise-high);phase+=2*Math.PI*((m.hz||45)+(m.variation||0)*Math.cos(2*Math.PI*t/6))/rate;
+  let value=low*(m.noise||0)+high*(m.highNoise||0)*(.3+.4*Math.pow(.5+.5*Math.cos(2*Math.PI*t/6),5))+Math.sin(phase)*(m.tone||0)+Math.sin(phase*2)*(m.harmonic||0);
+  for(const l of inputs){const pos=Math.floor(t*l.buffer.sampleRate)%l.buffer.length;let x=0;for(const c of l.channels)x+=c[pos];l.low+=(l.config.filter||1)*(x/l.channels.length*l.normal-l.low);value+=l.low*l.config.gain}
+  data[i]=value;
+ }
+ const edge=Math.floor(rate*.12);for(let i=0;i<edge;i++){const w=i/edge;data[i]*=w;data[length-1-i]*=w}
+ return out;
+}
 // Gated RMS levels prevent quiet clips from disappearing without amplifying silence.
 function levelGain(buffer,target,max=4){
  let sum=0,count=0,peak=0;
@@ -34,44 +66,67 @@ function compressor(ctx,out,threshold=-18,ratio=3){
  const node=ctx.createDynamicsCompressor();node.threshold.value=threshold;node.knee.value=15;node.ratio.value=ratio;node.attack.value=.012;node.release.value=.18;node.connect(out);return node;
 }
 function createAmbience({getContext,getOutput,enabled,desired,isSpeaking}){
- const cache=new Map(),loading=new Map(),retry=new Map();let current=null,context=null;
- function load(name){const ctx=getContext();if(!ctx||!name||cache.has(name)||loading.has(name)||Date.now()<(retry.get(name)||0))return;
- const p=fetch(new URL('ambience/'+name+'.mp3',root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{cache.set(name,{buffer,gain:levelGain(buffer,.17)});retry.delete(name)}).catch(e=>{retry.set(name,Date.now()+15000);console.warn('ExamTrap ambience:',name,e.message)}).finally(()=>loading.delete(name));loading.set(name,p);
+ const cache=new Map(),loading=new Map(),retry=new Map(),retiring=new Set();let current=null,context=null;
+ function load(name){const ctx=getContext();if(!ctx||!name||cache.has(name)||Date.now()<(retry.get(name)||0))return;if(loading.has(name))return loading.get(name);
+ const profile=ambienceProfiles[name]||{file:'ambience/'+name+'.mp3'};
+ const p=(profile.layers?mixProfile(ctx,profile):decodeFile(ctx,profile.file)).then(buffer=>{cache.set(name,{buffer,gain:levelGain(buffer,profile.target||.17),volume:profile.volume??.65});retry.delete(name)}).catch(e=>{retry.set(name,Date.now()+15000);console.warn('ExamTrap ambience:',name,e.message)}).finally(()=>loading.delete(name));loading.set(name,p);return p;
  }
- function stop(immediate=false){if(!current)return;const old=current;current=null;try{const t=old.ctx.currentTime;old.gain.gain.cancelScheduledValues(t);if(immediate)old.gain.gain.setValueAtTime(0,t);else old.gain.gain.setTargetAtTime(.0001,t,.14);old.source.stop(t+(immediate?.01:.7))}catch(_){}}
+ function retire(old,immediate){retiring.add(old);try{const t=old.ctx.currentTime;old.gain.gain.cancelScheduledValues(t);if(immediate)old.gain.gain.setValueAtTime(0,t);else old.gain.gain.setTargetAtTime(.0001,t,.14);old.source.stop(t+(immediate?.01:.7))}catch(_){}}
+ function stop(immediate=false){if(current){const old=current;current=null;retire(old,immediate)}if(immediate)for(const old of retiring)retire(old,true)}
  function tick(){const ctx=getContext(),out=getOutput(),name=enabled()&&!document.hidden?desired():null;
  if(!name||!ctx||!out||ctx.state!=='running'){stop(true);return}
  if(context!==ctx){stop(true);context=ctx;}
  load(name);const item=cache.get(name);if(!item)return;
- const target=item.gain*(isSpeaking()?.24:.65);
- if(current?.name!==name){try{const source=ctx.createBufferSource(),gain=ctx.createGain(),comp=compressor(ctx,out,-24,2.5);source.buffer=item.buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(comp);source.onended=()=>{source.disconnect();gain.disconnect();comp.disconnect()};stop();current={name,source,gain,ctx,target};gain.gain.setTargetAtTime(target,ctx.currentTime,.16);source.start()}catch(e){console.warn('ExamTrap ambience playback',e.message)}}
+ const target=item.gain*(isSpeaking()?.24:item.volume);
+ if(current?.name!==name){try{const source=ctx.createBufferSource(),gain=ctx.createGain(),comp=compressor(ctx,out,-24,2.5);source.buffer=item.buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(comp);source.onended=()=>{for(const a of retiring)if(a.source===source)retiring.delete(a);source.disconnect();gain.disconnect();comp.disconnect()};stop();current={name,source,gain,ctx,target};gain.gain.setTargetAtTime(target,ctx.currentTime,.16);source.start()}catch(e){console.warn('ExamTrap ambience playback',e.message)}}
  else if(Math.abs(current.target-target)>.001){current.target=target;current.gain.gain.setTargetAtTime(target,ctx.currentTime,isSpeaking()?.07:.25)}
  }
- return {tick,stop,preload:names=>names.forEach(load)};
+ return {tick,stop,preload:names=>Promise.all(names.map(load))};
 }
-function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>null,manifest=manifests[level]||{}}){
+function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>null,manifest=manifests[level]||{},getVoiceEnabled=()=>voiceEnabled}){
  const buffers=new Map(),loads=new Map(),retry=new Map(),spoken=new Set(),pending=new Map(),missing=new Map();
  let active=null,epoch=0,lastEnd=-Infinity,voiceBus=null,busContext=null,busOutput=null;
  const ambient=createAmbience({getContext,getOutput,enabled,desired:getAmbience,isSpeaking:()=>!!active});
  // Only request recordings currently installed; keep the remaining manifest keys for the full pack.
  const installedNeighbour=new Set([1,...Array.from({length:14},(_,i)=>i+3)].map(n=>'voices/neighbour-'+String(n).padStart(2,'0')+'.mp3'));
- function load(id){if(id.startsWith('jihoon-neighbour|')&&!installedNeighbour.has(manifest[id]))return;const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||loads.has(id)||Date.now()<(retry.get(id)||0))return;
- const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);}
- function preload(){if(!voiceEnabled)return;for(const id of Object.keys(manifest))load(id)}
- function observe(speaker,line,priority=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!voiceEnabled||!enabled()||spoken.has(id)||active?.id===id)return false;
- pending.set(id,{id,seen:performance.now(),priority});load(id);return true;}
- function tick(now=performance.now()){ambient.tick();for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(!voiceEnabled){stopVoice();return}if(!ctx||!out||ctx.state!=='running')return;
+ function load(id){if(id.startsWith('jihoon-neighbour|')&&!installedNeighbour.has(manifest[id]))return;const ctx=getContext();if(!ctx||!manifest[id]||buffers.has(id)||Date.now()<(retry.get(id)||0))return;if(loads.has(id))return loads.get(id);
+ const job=fetch(new URL(manifest[id],root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(b=>{buffers.set(id,b);retry.delete(id)}).catch(e=>{retry.set(id,Date.now()+10000);console.warn('ExamTrap voice asset:',id,e.message)}).finally(()=>loads.delete(id));loads.set(id,job);return job;}
+ function preload(){if(!getVoiceEnabled())return Promise.resolve();return Promise.all(Object.keys(manifest).map(load))}
+ function observe(speaker,line,priority=0,offset=0){const id=line===undefined?speaker:key(speaker,line);if(!manifest[id]){if(missing.size<500)missing.set(id,{speaker,line:normalize(line),level});return false}if(!getVoiceEnabled()||!enabled()||spoken.has(id)||active?.id===id)return false;
+ pending.set(id,{id,seen:performance.now(),priority,offset});load(id);return true;}
+ function tick(now=performance.now()){ambient.tick();for(const [id,p] of pending)if(now-p.seen>350)pending.delete(id);const ctx=getContext(),out=getOutput();if(!enabled()||document.hidden){stop();return}if(!getVoiceEnabled()){stopVoice();return}if(!ctx||!out||ctx.state!=='running')return;
  const p=[...pending.values()].filter(p=>buffers.has(p.id)&&!spoken.has(p.id)).sort((a,b)=>b.priority-a.priority)[0];if(!p)return;
  if(active){if(p.priority<3||p.priority<=active.priority)return;const old=active;active=null;epoch++;try{old.source.stop()}catch(_){}lastEnd=-Infinity;}
  if(p.priority<3&&now-lastEnd<250)return;
- let source;try{source=ctx.createBufferSource();source.buffer=buffers.get(p.id);const gain=ctx.createGain();gain.gain.value=levelGain(source.buffer,.34,5)*1.35;if(!voiceBus||busContext!==ctx||busOutput!==out){voiceBus=compressor(ctx,out,-18,3);busContext=ctx;busOutput=out}source.connect(gain);gain.connect(voiceBus);const run=epoch;active={id:p.id,source,priority:p.priority};source.onended=()=>{source.disconnect();gain.disconnect();if(run!==epoch||active?.source!==source)return;active=null;lastEnd=performance.now();};source.start();spoken.add(p.id);pending.delete(p.id)}catch(e){active=null;console.warn('ExamTrap voice playback:',p.id,e.message)}}
+ let source;try{const buffer=buffers.get(p.id),offset=Math.max(0,p.offset||0);if(offset>=buffer.duration){spoken.add(p.id);pending.delete(p.id);return}source=ctx.createBufferSource();source.buffer=buffer;const gain=ctx.createGain();gain.gain.value=levelGain(source.buffer,.34,5)*1.35;if(!voiceBus||busContext!==ctx||busOutput!==out){voiceBus=compressor(ctx,out,-18,3);busContext=ctx;busOutput=out}source.connect(gain);gain.connect(voiceBus);const run=epoch;active={id:p.id,source,priority:p.priority};source.onended=()=>{source.disconnect();gain.disconnect();if(run!==epoch||active?.source!==source)return;active=null;lastEnd=performance.now();};source.start(0,offset);spoken.add(p.id);pending.delete(p.id)}catch(e){active=null;console.warn('ExamTrap voice playback:',p.id,e.message)}}
  function stopVoice(reset=false){epoch++;if(active){const v=active;active=null;try{v.source.stop()}catch(_){}}pending.clear();lastEnd=-Infinity;if(reset)spoken.clear();}
  function stop(reset=false){ambient.stop(true);stopVoice(reset);}
- global.addEventListener('examtrap-voices-change',()=>{if(voiceEnabled){preload()}else{stopVoice();ambient.tick()}});
+ global.addEventListener('examtrap-voices-change',()=>{if(getVoiceEnabled()){preload()}else{stopVoice();ambient.tick()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});global.addEventListener('pagehide',()=>stop());
  // Explicit opt-in replay for interactive characters; ordinary automatic dialogue stays once per run.
  function allowReplay(speaker,line){const id=key(speaker,line);if(active?.id===id)return false;spoken.delete(id);pending.delete(id);return true;}
- return {preload,observe,tick,stop,allowReplay,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
+ function sync(id,offset=0){if(active&&active.id!==id)stopVoice();for(const k of pending.keys())if(k!==id)pending.delete(k);if(id)observe(id,undefined,3,offset);tick()}
+ return {preload,observe,tick,stop,stopVoice,stopAmbience:()=>ambient.stop(true),sync,allowReplay,preloadAmbience:ambient.preload,reset:()=>stop(true),active:()=>!!active,report:()=>({level,recorded:Object.keys(manifest),played:[...spoken],missing:[...missing.values()],failed:[...retry.keys()]})};
 }
-global.ExamTrapVoice={create,manifests,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
+// Shared designer / cutscene timeline adapter. Callers supply only cue IDs,
+// current environment, and elapsed clip offset; no local audio graphs.
+function createTimeline({level,ambience=[],getEnabled=()=>true}){
+ const state={soundOn:true,audio:null,master:null,noiseBuffer:null};const effects=global.ExamTrapAudio.create(state);
+ let enabled=false,environment=null;const fired=new Set();
+ const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled:getEnabled,getAmbience:()=>environment});
+ async function prepare(){
+  state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
+  await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
+  await Promise.all([player.preload(),player.preloadAmbience(ambience)]);return player.report()
+ }
+ function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopMotor();if(reset)fired.clear()}
+ function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null}){
+  enabled=!!playing&&getEnabled();state.soundOn=!!getEnabled();environment=enabled?bed:null;
+  if(!enabled){player.stop();effects.stopMotor();return}
+  player.sync(voice,offset);
+  if(effect&&!fired.has(effect)){fired.add(effect);effects.sfx(effect)}
+ }
+ return {prepare,stop,tick,report:player.report}
+}
+global.ExamTrapVoice={create,createTimeline,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);
