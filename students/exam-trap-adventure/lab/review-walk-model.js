@@ -5,7 +5,8 @@ window.createReviewWalkLab=async function(id,art){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const rig=girl?await schoolUniform():null;
  const girlFrames=rig?.frames||[],boyIdle=art.getFrames('boyBag')[0],boyFrames=girl?[]:[boyIdle,...cbd.jihoonWalk(boyIdle)],boySeq={idle:[0],walk:[1,2,3,4,5,6,7,8]};
- const jiminFrames=girl?[]:cbd.npcFrames('student'),jiminSeq=girl?{}:cbd.npcSequences('student'),jiminFPS=girl?{}:cbd.npcFPS('student'),jiminSize=girl?0:cbd.jiminSize(boyIdle,96);
+ const jiminFrames=girl?[]:cbd.npcFrames('cbdReviewJimin'),jiminSeq=girl?{}:cbd.npcSequences('cbdReviewJimin'),jiminFPS=girl?{}:cbd.npcFPS('cbdReviewJimin'),jiminSize=girl?0:cbd.jiminSize(boyIdle,96);
+ if(!girl&&(!jiminFrames.length||!jiminSeq.idle?.length||!jiminSeq.walk?.length||jiminFrames.some(im=>im.width!==96||im.height!==96)))throw Error('Jimin 96px character atlas unavailable; reload the game');
  // Full-body illustrated 48px atlas, no procedural limbs or fight poses.
  async function loadDaily(url,cols,rows,sequences,cell=48){
   const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Daily sprite atlas could not load'));a.src=url});
@@ -318,16 +319,18 @@ window.createReviewWalkLab=async function(id,art){
   // Both source sprites face right. Keep the gait cycle forward even when
   // the world coordinate decreases, and keep Jimin behind Jihoon.
   const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/48;
-  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,mirror)}},
-   {y,draw:()=>{E(friendX,y+1,12,2,'#43514c40');cbd.person(g,'student',friendX,y,0,mirror,k,moving?(travelPhase+.45)*.8:clock*.3,jiminSize)}}];
+  const chatting=!moving&&!!speaker,jFace=chatting?!mirror:mirror,kFace=mirror;
+  const friendPhase=moving?travelPhase+.5:clock*(jiminFPS.idle||4)/jiminSeq.idle.length;
+  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,jFace)}},
+   {y,draw:()=>{E(friendX,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(jiminFrames,jiminSeq,k,friendPhase),friendX,y,jiminSize,kFace)}}];
  }
  function paintActors(actors){actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw())}
- function drawPair(x,y,moving,clock,n=0,wrong=false,heading=-1){paintActors(pairActors(x,y,moving,clock,n,wrong,heading))}
+ function drawPair(x,y,moving,clock,n=0,wrong=false,heading=-1,dialogue=null){paintActors(pairActors(x,y,moving,clock,n,wrong,heading,dialogue?.speaker||'',dialogue))}
 
  function inBus(n,t){return !girl&&n===0&&t<EXIT_CUT}
- function liftCamera(n,t){if(inBus(n,t))return {x:busExitX(t)-32,y:0};const q=loc(n,t);return {x:q.x+(girl?-SCHOOL_PATH.friendGap/2:-12),y:girl?SCHOOL_PATH.y:0}}
+ function liftCamera(n,t){if(inBus(n,t))return {x:busExitX(t)-32,y:0};const q=loc(n,t);return {x:q.x+(girl?-SCHOOL_PATH.friendGap/2:33.5),y:girl?SCHOOL_PATH.y:SIDEWALK.main}}
  function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);if(!inBus(n,t)){R(o.x,o.y,o.width/z,o.height/z,morningSky(g));if(girl){R(o.x,0,o.width/z,Math.max(105,o.y+o.height/z),'#d4c7a7');R(o.x,-65,o.width/z,65,'#b0bc98')}}
- if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
+ if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1,o.dialogue);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
  else{const left=o.x,right=left+o.width/z;let actors=[];
   if(girl)campus(0,2250,clock,left,right,o.y+o.height/z);else actors=street(left,right,clock,n,t);
   const q=loc(n,t);
@@ -343,5 +346,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon','reviewJimin'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated speaking gestures / projected pitch v7':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJimin:jiminFPS}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated speaking gestures / projected pitch v7':'Residential neighbourhood · 96px Jimin companion v7',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJimin:jiminFPS}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
