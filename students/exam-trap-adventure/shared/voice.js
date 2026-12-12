@@ -28,6 +28,10 @@ manifests['bus-chase']={
  'mother-thanks':'lab/voices/mother-thanks-v2.mp3',
  'jihoon-no-problem':'lab/voices/jihoon-no-problem.mp3'
 };
+manifests['runaway-bus']={
+ 'yerin-bus-hello':'voices/yerin-hello-v2.mp3',
+ ...Object.fromEntries(['runaway-announcement','runaway-late','runaway-exam','runaway-exam-answer','runaway-arrival','runaway-goodluck','runaway-time'].map(id=>[id,'lab/voices/'+id+'.mp3']))
+};
 const ambienceProfiles={
  'subway-concourse':{file:'subway/ambience/concourse.mp3'},
  'subway-platform':{file:'subway/ambience/platform.mp3'},
