@@ -1,12 +1,13 @@
 /* Shared Chapter 2 access and lifetime progress. Chapter 1 save format stays intact. */
 (function(g){'use strict';
-const ID='j4',KEY='exam-trap-central-v1';
+const IDS=['j4','y4'],KEY='exam-trap-central-v1';
 function ready(){const s=g.ExamTrapStory?.read();return ['y1','y2','y3','j1','j2','j3'].every(id=>s?.everCompleted?.includes(id))}
-function completed(){try{return JSON.parse(localStorage.getItem(KEY)||'{}').completed?.includes(ID)===true}catch(_){return false}}
+function completedIds(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}').completed;return Array.isArray(v)?IDS.filter(id=>v.includes(id)):[]}catch(_){return []}}
+function completed(id='j4'){return completedIds().includes(id)}
 async function admin(){try{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),3500);let r;try{r=await fetch('https://api.willenaenglish.com/.netlify/functions/supabase_auth?action=whoami',{credentials:'include',cache:'no-store',signal:controller.signal})}finally{clearTimeout(timeout)}if(!r.ok)return null;const u=await r.json();return u.success===true&&u.approved===true&&String(u.role).toLowerCase()==='admin'&&u.user_id?u:null}catch(_){return null}}
 async function access(){const normal=ready(),u=await admin();let testing=false;if(u){try{testing=JSON.parse(sessionStorage.getItem('exam-trap-playtest-v1:'+u.user_id)||'{}').enabled===true}catch(_){}}return {ready:normal,admin:!!u,test:!!u&&(testing||!normal),allowed:normal||!!u}}
 async function verifyLaunch(){const p=new URLSearchParams(location.search);if(p.get('playtest')==='1'){return (await admin())?{allowed:true,test:true}:{allowed:false,test:false}}return {allowed:ready(),test:false}}
-function finish(auth){if(!auth?.allowed||auth.test||!ready())return false;try{localStorage.setItem(KEY,JSON.stringify({completed:[ID]}));return true}catch(_){return false}}
-function gameURL(test=false){return '../bus-chase/?'+(test?'playtest=1':'story=1')}
-g.ExamTrapCentral=Object.freeze({ready,completed,access,verifyLaunch,finish,gameURL});
+function finish(auth,id='j4'){if(!IDS.includes(id)||!auth?.allowed||auth.test||!ready())return false;try{localStorage.setItem(KEY,JSON.stringify({completed:[...new Set([...completedIds(),id])]}));return true}catch(_){return false}}
+function gameURL(test=false,id='j4'){return '../'+(id==='y4'?'runaway-bus':'bus-chase')+'/?'+(test?'playtest=1':'story=1')}
+g.ExamTrapCentral=Object.freeze({ready,completed,completedIds,access,verifyLaunch,finish,gameURL});
 })(window);
