@@ -311,10 +311,11 @@ window.build_bus_chase=function(canvas){
   person(c,'businessman',4665,-10,0);person(c,'grandma',4940,-10,0);jimin(c,4790,-2,n===14?t:0);
  }
  const dialogueLines=[
+ {id:'jihoon-missed-bus',stage:0,speaker:'jihoon',text:'앗! 버스 놓쳤다!',start:.26,end:.96},
  {id:'jimin-study',speaker:'jimin',text:'야, 너 공부했어?',start:.25,end:.52},
  {id:'jihoon-reply',speaker:'jihoon',text:'응, 조금 했어.',start:.56,end:.97}
  ];
- function dialogueAt(n,t,wrong=false){return n===14&&!wrong?dialogueLines.find(q=>t>=q.start&&t<q.end)||null:null}
+ function dialogueAt(n,t,wrong=false){return !wrong?dialogueLines.find(q=>(q.stage??14)===n&&t>=q.start&&t<q.end)||null:null}
  function speechBubble(c,x,y,msg){
   c.save();c.font='bold 14px system-ui,sans-serif';const w=Math.ceil(c.measureText(msg).width)+20,h=30;
   R(c,x-w/2-1,y-h-1,w+2,h+2,'#4f4752');R(c,x-w/2,y-h,w,h,'#fff0d5');
@@ -454,11 +455,11 @@ window.build_bus_chase=function(canvas){
   for(const v of traffic){const current=carAt(v,seconds);if(nearView(current))drawTrafficCar(g,current,CAR_GROUND,CAR_SCALE,-1,seconds)}
   if(p.depth==='car')showPlayer();
   g.restore();}
-  if(inside&&actors&&animate&&!wrong){const line=dialogueAt(n,t);if(line)speechBubble(g,line.speaker==='jimin'?4790:p.x,-104,line.text)}
+  if(actors&&animate&&!wrong){const line=dialogueAt(n,t);if(line)speechBubble(g,line.speaker==='jimin'?4790:p.x,p.y-104,line.text)}
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   let label='';if(animate&&!wrong){if(k==='dodge')label=t<.23?'저 버스다!':t<.48?'으악!':t>.86?'아… 놓쳤다!':'';if(k==='savebaby')label=t<.25?'위험해!': '';if(k==='redlight'&&t>.6)label='';if(k==='scan'&&t>.58&&t<.83)label='삑!';}
   if(label){g.setTransform(1,0,0,1,0,0);g.font='bold 16px system-ui';const w=g.measureText(label).width+30;R(g,(canvas.width-w)/2,12,w,33,'#243647e8');T(g,label,(canvas.width-w)/2+15,34,'#fff3dc',16)}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-jimin-dialogue-v14',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-opening-dialogue-v18',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,position,dialogueAt,dialogueLines,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
