@@ -3,7 +3,7 @@
 window.createRunawayBusLab=async function(girlArt){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  const cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
- const art={...girlArt.metadata('girl').sequences},rig=window.EXAM_YERIN_BUS_POSES.build(girlArt.getFrames('girlBag'));art.yerinBus=rig.sequences;
+ const art={...girlArt.metadata('girl').sequences},rig=await window.EXAM_YERIN_BUS_POSES.build(girlArt.getFrames('girlBag'),girlArt);art.yerinBus=rig.sequences;
  const passengers=[{id:'grandma',kind:'phone',x:4165},{id:'cleaner',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'commuter',kind:'stop',x:4720}];
  const passengerArt={};for(const q of passengers){const source=q.id==='student'?girlArt.getFrames('boyBag')[0]:cbd.npcFrames(q.id)[0];const p=window.ExamTrapPassengerPoses.build(source,q.kind);passengerArt['bus-'+q.id]=p.frames;art['bus-'+q.id]={[q.kind]:p.seq};}
  const W=7900,H=855,CAB=2800,BASE=28,ROOF=-106;
