@@ -3,7 +3,7 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const ns='http://www.w3.org/2000/svg',W=1200,H=1380;
  const make=(t,a,p=svg)=>{const n=document.createElementNS(ns,t);for(const [k,v] of Object.entries(a))n.setAttribute(k,v);p.append(n);return n};
  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('aria-label','중앙동 미션 지도');
- make('image',{href:'./jungangdong.svg?v=2',width:W,height:H,'pointer-events':'none'});
+ make('image',{href:'./jungangdong.svg?v=3',width:W,height:H,'pointer-events':'none'});
  const defs=make('defs',{}),filter=make('filter',{id:'badge-shadow',x:'-30%',y:'-30%',width:'160%',height:'170%'},defs);make('feDropShadow',{dx:0,dy:5,stdDeviation:4,'flood-color':'#26343d','flood-opacity':.46},filter);
  const routes=make('g',{'pointer-events':'none'});
  // All three journeys branch from the shared subway exit.
