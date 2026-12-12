@@ -53,16 +53,19 @@ window.createReviewWalkLab=async function(id,art){
   // Reuse the illustrated standing gesture row from Yerin's approved backpack
   // atlas. Match the standing frame's height and foot contact without warping.
   const gestures=art.getFrames('gestureBag'),ids={};
-  for(const i of [16,17,18,19,20,21,22,23]){
+  for(const i of [16,17,18,19,22,23]){
    const src=gestures[i],box=src&&bounds(src);if(!box)throw Error('Missing standing gesture '+i);
    const s=b.h/box.h,foot=centre(src,box.t+box.h-4,box),targetFoot=centre(base,b.t+b.h-4,b);
    const cv=document.createElement('canvas');cv.width=cv.height=96;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
    ctx.drawImage(src,Math.round(targetFoot-foot*s),Math.round(bottom-(box.t+box.h)*s),Math.round(96*s),Math.round(96*s));
    if(!bounds(cv))throw Error('Empty speaking frame '+i);ids[i]=frames.length;frames.push(cv);
   }
-  const talk=[16,17,18,19,18,17,18,23].map(i=>ids[i]);
-  const explain=[16,17,18,19,20,20,21,21,22,19,18,23].map(i=>ids[i]);
-  return {frames,sequences:{idle:idleIds,walk:[1,2,3,4,5,6],talk,explain},fps:{idle:5,walk:8,talk:4,explain:4}};
+  // Conversational emphasis uses the bent-elbow, raised-hand artwork.
+  // The extended index-finger poses (20/21) belong to pointing, not explaining.
+  // Hold the relaxed gesture and return to rest; no repeated arm thrusts.
+  const talk=[16,16,17,18,19,19,18,17,23,23].map(i=>ids[i]);
+  const explain=[16,17,18,19,19,19,18,18,19,19,22,18,17,23,23,23].map(i=>ids[i]);
+  return {frames,sequences:{idle:idleIds,walk:[1,2,3,4,5,6],talk,explain},fps:{idle:5,walk:8,talk:3,explain:3.5}};
  }
  const subin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,4,2,{walk:[0,1,2,3],idle:[4],talk:[4,6,6,4],worry:[4,7,7,4],listen:[4,5,5,4]},96):{frames:[],sequences:{}},friendFrames=subin.frames;
  if(girl){
