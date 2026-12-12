@@ -4,8 +4,8 @@ window.createRunawayBusLab=async function(girlArt){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  const cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const art={...girlArt.metadata('girl').sequences},rig=await window.EXAM_YERIN_BUS_POSES.build(girlArt.getFrames('girlBag'),girlArt);art.yerinBus=rig.sequences;
- const passengers=[{id:'grandma',kind:'phone',x:4165},{id:'cleaner',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'commuter',kind:'stop',x:4720}];
- const passengerArt={};for(const q of passengers){const source=q.id==='student'?girlArt.getFrames('boyBag')[0]:cbd.npcFrames(q.id)[0];const p=window.ExamTrapPassengerPoses.build(source,q.kind);passengerArt['bus-'+q.id]=p.frames;art['bus-'+q.id]={[q.kind]:p.seq};}
+ const passengers=[{id:'officeWoman',kind:'phone',x:4165},{id:'commuter',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'cleaner',kind:'stop',x:4720}];
+ const passengerArt={};for(const q of passengers){const source=cbd.npcFrames(q.id)[0];const p=window.ExamTrapPassengerPoses.build(source,q.kind);passengerArt['bus-'+q.id]=p.frames;art['bus-'+q.id]={[q.kind]:p.seq};}
  const W=7900,H=855,CAB=2800,BASE=28,ROOF=-106;
  const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),u=(t,a,b)=>clamp((t-a)/(b-a)),arc=(t,h)=>Math.sin(Math.PI*clamp(t))*h;
  const R=(x,y,w,h,k)=>{if(w>0&&h>0){g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}};
@@ -229,7 +229,7 @@ window.createRunawayBusLab=async function(girlArt){
   // SIDEWALK plane: pedestrians and the waiting player stand on the far curb.
   // Draw them before *all* road traffic, so the opaque bus naturally covers them.
   if(n===0){cbd.person(g,'commuter',600,-5,0,false);cbd.person(g,'grandma',480,-5,0,false);cbd.person(g,'businessman',875,-5,0,false)}
-  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);for(const [x,frame] of [[6270,0],[6380,1]]){const im=girlArt.getFrames('boyBag')[frame];if(im)cbd.drawAtlas(g,im,x,-4,96,true)}}
+  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);cbd.person(g,'student',6270,-4,0,true,'walk',clock);cbd.person(g,'officeWoman',6380,-4,0,true,'walk',clock)}
   if(o.actor&&p.depth==='street')actor(p);
   if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
   // Far-side climb is occluded by the whole bus, including its roof equipment.
