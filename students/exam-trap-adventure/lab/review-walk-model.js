@@ -21,7 +21,9 @@ window.createReviewWalkLab=async function(id,art){
    const d=bounds(src);if(!d)throw Error('Empty illustrated walk '+name+' '+i);
    // Lock scale to one full-body reference; never resize individual poses to their own bounding boxes.
    const anchor=bounds(atlas.frames[0]);
-   const ratio=b.h/anchor.h;
+   // The new boys' artwork has a fuller silhouette than their standing poses.
+   // Apply one small optical size correction to the entire walk cycle, anchored at the feet.
+   const ratio=b.h/anchor.h*(name==='yerin'?1:0.95);
    const cv=document.createElement('canvas');cv.width=cv.height=96;
    const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
    const dx=Math.round(b.l+b.w/2-(anchor.l+anchor.w/2)*ratio),dy=Math.round(b.t+b.h-(d.t+d.h)*ratio);
