@@ -1,0 +1,53 @@
+name: Import approved Exam Trap sparrow
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/import-examtrap-sparrow.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Import and validate sparrow
+        run: |
+          python3 -m pip install --quiet Pillow
+          python3 - <<'PY'
+          import io, pathlib, re, urllib.request
+          from PIL import Image
+          root=pathlib.Path('students/exam-trap-adventure')
+          url='https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/content_asset/E3dOam5f8ShCXcjAkgIu/thumbnail.webp?Expires=1797091200&KeyName=assets-cdn-key-1&Signature=ZozcH8ROYnarxQSMAU3r3JKOgIU='
+          with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'Willena game artwork import'}),timeout=45) as response:
+              data=response.read(10000000)
+          im=Image.open(io.BytesIO(data)).convert('RGB')
+          print('Sparrow source dimensions',im.size,flush=True)
+          assert im.width>=960 and im.height>=540 and 1.74<=im.width/im.height<=1.81
+          im=im.resize((1024,576),Image.Resampling.LANCZOS)
+          dest=root/'story/art/bus-sparrow.webp'
+          im.save(dest,'WEBP',quality=90,method=6)
+          with Image.open(dest) as check:
+              assert check.size==(1024,576)
+              check.verify()
+          p=root/'story/chapter-two.js'
+          source=p.read_text(encoding='utf-8')
+          source,count=re.subn(r"(j4:\{[^}]*?art:')market-cat\.webp(')",r"\1bus-sparrow.webp\2",source)
+          assert count==1
+          p.write_text(source,encoding='utf-8')
+          for rel in ('city/index.html','map/index.html','review-walk/index.html','runaway-bus/index.html','bus-chase/index.html'):
+              p=root/rel
+              source,count=re.subn(r'chapter-two\.js\?v=[^"\x27\s]+','chapter-two.js?v=20261212-sparrow',p.read_text(encoding='utf-8'))
+              assert count==1,rel
+              p.write_text(source,encoding='utf-8')
+          PY
+      - name: Commit verified artwork and references
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add students/exam-trap-adventure/story/art/bus-sparrow.webp students/exam-trap-adventure/story/chapter-two.js students/exam-trap-adventure/{city,map,review-walk,runaway-bus,bus-chase}/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Install approved sparrow intro for Jihoon bus chase"
+          git pull --rebase origin students
+          git push origin HEAD:students
