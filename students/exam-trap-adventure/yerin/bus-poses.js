@@ -44,8 +44,20 @@ window.EXAM_YERIN_BUS_POSES={
   const gestures=artSource.getFrames('gestureBag').map(im=>add(normalize(im)));
   seq('balance',[original[14],original[8],original[14],original[5],original[14]],8);
   seq('duck',[original[14],original[5],original[13],original[13],original[5],original[14]],10);
-  seq('pickup',[original[14],original[5],original[13],original[5],row(4)[0],row(4)[1]],10);
-  seq('throw',[row(4)[0],row(4)[2],gestures[18],gestures[19],gestures[20],gestures[21],original[14]],12);
+  // Dedicated full-body prop interaction strips. Keep the original illustrated
+  // silhouettes; frame-level hand contacts are separate metadata, never glued limbs.
+  function contact(id,yFraction,xInset=4){
+   const im=frames[id],b=bounds(im);
+   return add(im,null,[(b.r-xInset)/2,(b.t+b.h*yFraction)/2])
+  }
+  const hold=row(4).map(id=>contact(id,.52,8));
+  seq('carry',hold,6);
+  seq('search',[original[4],original[4],original[5],original[13],original[5],original[4]],8);
+  seq('reveal',[original[4],original[5],original[13],original[13],original[5],original[4]],9);
+  const liftLow=contact(original[13],.86,5),liftMid=contact(original[5],.72,5);
+  seq('pickup',[original[4],liftMid,liftLow,liftLow,liftMid,hold[0],hold[1],hold[2]],10);
+  const windup=contact(gestures[17],.51,8),extend=contact(gestures[19],.44,2),release=contact(gestures[20],.44,2),follow=contact(gestures[21],.45,2);
+  seq('throw',[hold[2],hold[3],windup,extend,release,follow,original[14],original[4]],12);
   // Approved full-body handstand sprites have both hands visibly planted.
   // Turning the whole drawing over gives overhead grip poses without rebuilding
   // a single limb. Rotate each whole pose about its actual grip midpoint.
