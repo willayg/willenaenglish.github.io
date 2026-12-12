@@ -1,4 +1,5 @@
 /* Exact generated concept sheet and optional NPC animation atlas — review only. No gameplay assets are replaced. */
+const EXAM_CBD_ASSET_ROOT=new URL('./',document.currentScript.src);
 window.EXAM_CBD_REVIEW={
  specs:[
  ['cbdReviewOld','Elderly man',[85,22,360,415]],
@@ -11,7 +12,7 @@ window.EXAM_CBD_REVIEW={
  ['cbdReviewRider','Delivery rider and moped',[1270,445,1715,860]]
  ],
  async build(){
- const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('CBD concept artwork failed to load'));a.src=new URL('cbd-concept-sheet.png?v=1',location.href).href});
+ const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('CBD concept artwork failed to load'));a.src=new URL('cbd-concept-sheet.png?v=1',EXAM_CBD_ASSET_ROOT).href});
  if(im.naturalWidth!==1774||im.naturalHeight!==887)throw Error('Unexpected CBD concept sheet dimensions');
  const art={},sequences={},animationFPS={};
  // One fixed 64px pixel grid and one stable, character-specific 24-colour palette.
@@ -128,7 +129,7 @@ window.EXAM_CBD_REVIEW={
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
  const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];
  let loaded=false,source='';
- const atlasURL=new URL('cbd-npc-animation-atlas.png?v=1',location.href).href;
+ const atlasURL=new URL('cbd-npc-animation-atlas.png?v=1',EXAM_CBD_ASSET_ROOT).href;
  function openAtlas(src){return new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Animation atlas could not be opened'));a.src=src})}
  function install(a,kind){
   if(a.naturalWidth!==960||a.naturalHeight!==1280)throw Error('Expected the 960 × 1280 CBD NPC animation atlas.');
