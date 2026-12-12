@@ -21,6 +21,12 @@
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "model_id": "eleven_v4",
       "prompt": "[briefly startled, matter-of-fact] 앗! 버스 놓쳤다!"
+    },
+    {
+      "file": "jihoon-greet-jimin.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, friendly recognition] 어, 지민아!"
     }
   ]
 }
