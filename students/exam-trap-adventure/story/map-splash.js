@@ -47,7 +47,7 @@
  }
  window.ExamTrapMapLaunch=Object.freeze({launch});
  for(const a of document.querySelectorAll('.mission')){
-  routeLabel(a,S.fromHref(a.getAttribute('href')));
+  if(!a.classList.contains('et-map-marker'))routeLabel(a,S.fromHref(a.getAttribute('href')));
   a.addEventListener('click',e=>{
    if(e.defaultPrevented||a.classList.contains('story-locked')||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button>0)return;
    const href=a.getAttribute('href'),id=S.fromHref(href);if(!artwork(id))return;
