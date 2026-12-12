@@ -96,6 +96,22 @@ window.createReviewWalkLab=async function(id,art){
   const idle=cbd.idleStudy(base,{hip:Math.round(b.t+b.h*.60),fade:b.h*.38,hairEdge:b.l+b.w*.36,hairBottom:b.t+b.h*.38},12);
   subin.sequences.idle=[4];for(const im of idle.slice(1)){subin.sequences.idle.push(friendFrames.length);friendFrames.push(im)}
  }
+ // Shared live settings: immutable shipped defaults, mutable published overrides.
+ const boyFPS={idle:5,walk:12},friendFPS={idle:5,walk:8,talk:4,worry:4,listen:4};
+ const animationGroups=girl?{reviewYerin:{frames:girlFrames,seq:rig.sequences,fps:rig.fps},reviewSubin:{frames:friendFrames,seq:subin.sequences,fps:friendFPS}}:{reviewJihoon:{frames:boyFrames,seq:boySeq,fps:boyFPS},reviewJimin:{frames:jiminFrames,seq:jiminSeq,fps:{...jiminFPS,walk:12}}};
+ const shipped=Object.fromEntries(Object.entries(animationGroups).map(([k,v])=>[k,{seq:Object.fromEntries(Object.entries(v.seq).map(([a,q])=>[a,q.slice()])),fps:{...v.fps}}]));
+ function applyPublishedAnimation(row){
+  if(!row||row.mission!==id||!Object.hasOwn(animationGroups,row.asset))return false;
+  const group=animationGroups[row.asset],defaults=shipped[row.asset],a=row.animation;
+  if(!Object.hasOwn(defaults.seq,a))return false;
+  if(row.sequence===null){group.seq[a]=defaults.seq[a].slice();group.fps[a]=defaults.fps[a];return true}
+  if(!Array.isArray(row.sequence)||row.sequence.length<1||row.sequence.length>64||row.sequence.some(i=>!Number.isInteger(i)||i<0||i>=group.frames.length)||!Number.isFinite(Number(row.fps))||Number(row.fps)<1||Number(row.fps)>30)return false;
+  group.seq[a]=row.sequence.slice();group.fps[a]=Number(row.fps);return true;
+ }
+ try{
+  const response=await fetch('/api/exam-trap-animations?mission='+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(3500)});
+  if(response.ok){const data=await response.json();if(Array.isArray(data.rows))data.rows.forEach(applyPublishedAnimation)}
+ }catch(e){console.warn('Published animation settings unavailable; using built-in defaults',e)}
  // Background players reuse the approved no-backpack uniform artwork and
  // its running frames. The ball travels independently between measured foot
  // contacts; no combat poses or duplicate backpack commuters.
@@ -315,15 +331,15 @@ window.createReviewWalkLab=async function(id,art){
    // seated study pose unless the scene explicitly supplies a seat anchor.
    const act=moving?'walk':speaker==='예린'?(dialogue?.text?.length>25?'explain':'talk'):'idle';
    const friendAct=moving?'walk':speaker==='예린'?'listen':speaker==='수빈'?(wrong||n<2?'worry':'talk'):'idle';
-   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/96:clock*rig.fps[act]/rig.sequences[act].length),x,y,112,!moving&&!!speaker)},
-    {y,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,moving?Math.max(0,x-nodes[0])/48:clock*(friendAct==='idle'?5/subin.sequences.idle.length:.5)+.45),x-SCHOOL_PATH.friendGap,y,112,false)}]
+   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/96*(rig.fps.walk/12):clock*rig.fps[act]/rig.sequences[act].length),x,y,112,!moving&&!!speaker)},
+    {y,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,moving?Math.max(0,x-nodes[0])/48*(friendFPS.walk/8):clock*friendFPS[friendAct]/subin.sequences[friendAct].length+.45),x-SCHOOL_PATH.friendGap,y,112,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
   // the world coordinate decreases, and keep Jimin behind Jihoon.
   const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/96;
   const chatting=!moving&&!!speaker,jFace=chatting?!mirror:mirror,kFace=mirror;
-  const friendPhase=moving?travelPhase+.5:clock*(jiminFPS.idle||4)/jiminSeq.idle.length;
-  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,jFace)}},
+  const jf=animationGroups.reviewJimin.fps,friendPhase=moving?travelPhase*(jf.walk/12)+.5:clock*(jf.idle||4)/jiminSeq.idle.length;
+  return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,moving?travelPhase*(boyFPS.walk/12):clock*boyFPS.idle/boySeq.idle.length),x,y,96,jFace)}},
    {y,draw:()=>{E(friendX,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(jiminFrames,jiminSeq,k,friendPhase),friendX,y,jiminSize,kFace)}}];
  }
  function paintActors(actors){actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw())}
@@ -348,5 +364,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon','reviewJimin'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · grounded walk v10':'Residential neighbourhood · illustrated 16-frame walks v11',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJihoon:{idle:5,walk:12},reviewJimin:{...jiminFPS,walk:12}}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · grounded walk v10':'Residential neighbourhood · illustrated 16-frame walks v11',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:Object.fromEntries(Object.entries(animationGroups).map(([key,value])=>[key,value.fps]))}),applyPublishedAnimation,getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
