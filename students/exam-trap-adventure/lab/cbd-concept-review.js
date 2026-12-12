@@ -85,6 +85,10 @@ window.EXAM_CBD_REVIEW={
  // The six concept-only actors get deliberately conservative, generated pixel-frame
  // motion studies. No AI re-draw or invented facial/wardrobe details.
  function motion(base,id,kind,i,n){
+  // Stroller is rigid, and the approved pose already has a stable ground
+  // contact. Idle and surprise must never distort its thin wheel/frame pixels.
+  if(id==='cbdReviewMother'&&kind!=='push')return base;
+
   if((kind==='walk'||kind==='push')&&gaitRigs[id])return articulatedWalk(base,id,i,n);
   const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,SIZE,SIZE).data,d=g.createImageData(SIZE,SIZE),out=d.data;
   const phase=i/n*Math.PI*2,beat=Math.sin(phase),bounce=Math.cos(phase*2),pulse=Math.sin(Math.PI*i/(n-1)),mother=id==='cbdReviewMother',driver=id==='cbdReviewDriver',skirt=id==='cbdReviewOfficeWoman';
@@ -113,18 +117,32 @@ window.EXAM_CBD_REVIEW={
 
  for(const [id,label,[x0,y0,x1,y1]] of this.specs){
   const w=x1-x0,h=y1-y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,w,h);
-  // Remove only edge-connected charcoal backdrop; preserve dark outline and internal shading.
-  const d=g.getImageData(0,0,w,h),p=d.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);let start=0,end=0;
-  function push(i){if(i<0||i>=seen.length||seen[i])return;seen[i]=1;const j=i*4,r=p[j],b=p[j+1],v=p[j+2],hi=Math.max(r,b,v),lo=Math.min(r,b,v);if(hi<58&&hi-lo<16){queue[end++]=i;p[j+3]=0}}
-  for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
-  while(start<end){const i=queue[start++];if(i%w)push(i-1);if(i%w<w-1)push(i+1);push(i-w);push(i+w)}
+  // Match the actual charcoal backdrop, not every dark colour. Dark hair,
+  // outlines, stroller tyres and the frame must stay opaque.
+  const d=g.getImageData(0,0,w,h),p=d.data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+  const median=a=>{a.sort((x,y)=>x-y);return a[a.length>>1]};
+  const backdrop=Array.from({length:h},(_,y)=>[0,1,2].map(k=>{
+   const samples=[];for(let yy=Math.max(0,y-3);yy<=Math.min(h-1,y+3);yy++)for(let x=0;x<7;x++){samples.push(p[(yy*w+x)*4+k],p[(yy*w+w-1-x)*4+k])}
+   return median(samples)
+  }));
+  function distance(i){const j=i*4,bg=backdrop[Math.floor(i/w)];return Math.max(...bg.map((v,k)=>Math.abs(p[j+k]-v)))}
+  function collect(seed,tol){let start=0,end=0;function push(i){if(i<0||i>=seen.length||seen[i])return;seen[i]=1;if(distance(i)<=tol)queue[end++]=i}
+   push(seed);while(start<end){const i=queue[start++];if(i%w)push(i-1);if(i%w<w-1)push(i+1);push(i-w);push(i+w)}return end
+  }
+  const boundary=[];for(let x=0;x<w;x++)boundary.push(x,(h-1)*w+x);for(let y=0;y<h;y++)boundary.push(y*w,y*w+w-1);
+  for(const i of boundary){if(seen[i]||distance(i)>8)continue;const n=collect(i,8);for(let j=0;j<n;j++)p[queue[j]*4+3]=0}
+  // Remove enclosed areas of genuinely flat backdrop, e.g. the gap between
+  // stroller wheels and its frame. Do not delete dark shaded interior details.
+  seen.fill(0);for(let i=0;i<w*h;i++){if(seen[i]||!p[i*4+3]||distance(i)>3)continue;const n=collect(i,3);if(n>=32){let solid=0;for(let j=0;j<n;j++)if(p[queue[j]*4+3])solid++;if(solid===n)for(let j=0;j<n;j++)p[queue[j]*4+3]=0}}
   let l=w,r=-1,t=h,b=-1;for(let i=0;i<w*h;i++)if(p[i*4+3]){const x=i%w,y=Math.floor(i/w);l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
   if(r<l||b<t)throw Error('Empty CBD concept crop '+id);g.putImageData(d,0,0);
   const bw=r-l+1,bh=b-t+1,size=160,k=Math.min((size-8)/bw,(size-8)/bh),dw=Math.round(bw*k),dh=Math.round(bh*k);
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
   const ox=Math.round((size-dw)/2),oy=size-5-dh;
   rigTransforms[id]={scale:dw/bw*SIZE/size,point:(x,y)=>[(ox+(x-x0-l)*dw/bw)*SIZE/size,(oy+(y-y0-t)*dh/bh)*SIZE/size]};
-  original[id]=out;const d0=sample(out),base=pixelize(d0,palette([d0]));nativeArt[id]=base;createStudies(id,base);
+  original[id]=out;const d0=sample(out);
+  if(id==='cbdReviewMother'){for(let i=3;i<d0.data.length;i+=4)d0.data[i]=d0.data[i]>=76?255:0}
+  const base=pixelize(d0,palette([d0]));nativeArt[id]=base;createStudies(id,base);
  }
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
  const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];
