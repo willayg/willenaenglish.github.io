@@ -45,6 +45,12 @@
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "model_id": "eleven_v4",
       "prompt": "[casual, polite, completely unfazed] 아니에요."
+    },
+    {
+      "file": "mother-thanks-v2.mp3",
+      "voice_id": "5jojB5CKi8NRVDTBYUFc",
+      "model_id": "eleven_v4",
+      "prompt": "[overwhelmed with relief, breathless, deeply grateful, emotional, almost crying with joy] 학생아, 고마워요!"
     }
   ]
 }
