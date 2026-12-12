@@ -57,7 +57,7 @@ async function busChaseAPI(){
   if(!window.EXAM_DELIVERY_MOPED)await subwayScript('../jihoon/delivery-moped.js?v=1');
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
   if(!window.EXAM_CBD_REVIEW)await subwayScript('./cbd-concept-review.js?v=6');
-  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=26');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=27');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
   const audio=window.ExamTrapVoice.createTimeline({level:'bus-chase',ambience:['cbd-street','bus-cabin'],getEnabled:()=>$('labAudio').checked});
   async function prepareVoice(){const report=await audio.prepare();if($('level').value==='bus-chase'&&!character)$('labAudioStatus').textContent='Shared audio ready · '+report.recorded.length+' lines'+(report.failed.length?' · '+report.failed.length+' unavailable':'')}
@@ -77,11 +77,12 @@ async function busChaseAPI(){
 let runawayLoad=null;
 async function runawayAPI(){if(!runawayLoad)runawayLoad=(async()=>{
  const girlArt=await subwayAPI();
- if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=26');
+ if(!window.EXAM_CBD_REVIEW)await subwayScript('./cbd-concept-review.js?v=6');
+ if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=27');
  if(!window.EXAM_YERIN_BUS_DAILY)await subwayScript('../yerin/bus-daily-atlas.js?v=1');
  if(!window.EXAM_YERIN_BUS_POSES)await subwayScript('../yerin/bus-poses.js?v=3');
  if(!window.ExamTrapPassengerPoses)await subwayScript('../shared/passenger-poses.js?v=1');
- if(!window.createRunawayBusLab)await subwayScript('./runaway-bus-model.js?v=8');
+ if(!window.createRunawayBusLab)await subwayScript('./runaway-bus-model.js?v=9');
  const model=await window.createRunawayBusLab(girlArt);
  const audio=window.ExamTrapVoice.createTimeline({level:'runaway-bus',ambience:['cbd-street','bus-cabin','cbd-fast'],getEnabled:()=>$('labAudio').checked});
  return {...model,async prepareVoice(){const report=await audio.prepare();if($('level').value==='runaway-bus')$('labAudioStatus').textContent='Shared audio ready · '+report.recorded.length+' lines'+(report.failed.length?' · '+report.failed.length+' unavailable':'')},stopVoice(reset=false){audio.stop(reset)},tickVoice(n,t,wrong,enabled){const q=model.dialogueAt(n,t,wrong);audio.tick({playing:enabled,ambience:model.ambience(n,t,wrong),voice:q?.id||null,offset:q?Math.max(0,(t-q.start)*model.duration(n,false)/1000):0,effect:model.effect(n,t,wrong),...model.sound(n,t,wrong)})}};
