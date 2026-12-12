@@ -139,7 +139,23 @@ window.EXAM_CBD_REVIEW={
   cbdReviewOfficeWoman:[['idle',4],['walk',9],['startled',8]],
   cbdReviewCommuter:[['idle',4],['walk',10],['phoneCheck',6]]
  };
- function createStudies(id,base){const frames=[base],map={concept:[0]},fps={concept:1};for(const [kind,speed] of studies[id]||[['idle',4]]){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);frames.push(motion(base,id,kind,i,8))}map[kind]=seq;fps[kind]=speed}art[id]=frames;sequences[id]={...Object.fromEntries(Object.entries(map).filter(([k])=>k!=='concept')),concept:[0]};animationFPS[id]=fps}
+ function bodyExtent(im){
+  const w=im.width,h=im.height,p=im.getContext('2d').getImageData(0,0,w,h).data;
+  let top=h,bottom=-1,left=w,right=-1;const rows=new Uint16Array(h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>128){rows[y]++;top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x)}
+  return {top,bottom,left,right,rows,height:Math.max(0,bottom-top+1)};
+ }
+ function completeJiminFrame(candidate,base,reference){
+  if(candidate.width!==base.width||candidate.height!==base.height)return base;
+  const b=bodyExtent(candidate),h=reference.height;
+  if(!h||b.height<h*.90||b.height>h*1.06||b.bottom<reference.bottom-4||b.top>reference.top+4)return base;
+  // Require an actual continuous leg region, not just isolated shoe pixels
+  // at the bottom of an otherwise truncated sprite.
+  const start=Math.round(reference.top+h*.70),end=Math.round(reference.top+h*.91);
+  for(let y=start;y<=end;y++)if(b.rows[y]<2)return base;
+  return candidate;
+ }
+ function createStudies(id,base){const frames=[base],map={concept:[0]},fps={concept:1};for(const [kind,speed] of studies[id]||[['idle',4]]){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);const candidate=motion(base,id,kind,i,8);frames.push(id==='cbdReviewJimin'?completeJiminFrame(candidate,base,bodyExtent(base)):candidate)}map[kind]=seq;fps[kind]=speed}art[id]=frames;sequences[id]={...Object.fromEntries(Object.entries(map).filter(([k])=>k!=='concept')),concept:[0]};animationFPS[id]=fps}
 
  for(const [id,label,[x0,y0,x1,y1]] of this.specs){
   const w=x1-x0,h=y1-y0,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x0,y0,w,h,0,0,w,h);

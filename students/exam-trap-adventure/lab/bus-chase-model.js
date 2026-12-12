@@ -401,7 +401,7 @@ window.build_bus_chase=function(canvas){
  // Match visible standing height, rather than comparing padded atlas dimensions.
  const heightCache=new WeakMap();
  function visibleHeight(im){if(!im)return .78;if(heightCache.has(im))return heightCache.get(im);const w=im.width,h=im.height,d=im.getContext('2d').getImageData(0,0,w,h).data;let top=h,bottom=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){top=Math.min(top,y);bottom=Math.max(bottom,y)}const value=bottom>=top?(bottom-top+1)/h:.78;heightCache.set(im,value);return value}
- function jiminSize(reference,size=96){return size*.94*visibleHeight(reference)/visibleHeight(cbdArt.cbdReviewJimin?.[0])}
+ function jiminSize(reference,size=96){return size*.88*visibleHeight(reference)/visibleHeight(cbdArt.cbdReviewJimin?.[0])}
  function jimin(c,x,y,t,mirror=true){const approved=cbdFrame('cbdReviewJimin','idle',t*11);if(approved){drawAtlas(c,approved,x,y,jiminSize(sprites[0],112),mirror);return}const im=sprites[0];if(!im){npc(c,x,y,2);return}c.save();c.translate(x,y);c.scale(mirror?-1:1,1);c.filter='hue-rotate(22deg) saturate(.78)';drawAtlas(c,im,0,0,104);c.restore();R(c,x-10,y-56,20,11,'#64778d');}
  function loc(i){const q=checkpoints[Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(i)?Math.trunc(i):0))];return {x:q.x,y:q.y,f:0}}
  function position(n,t,wrong){
