@@ -4,6 +4,8 @@ window.createRunawayBusLab=async function(girlArt){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  const cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const art={...girlArt.metadata('girl').sequences},rig=window.EXAM_YERIN_BUS_POSES.build(girlArt.getFrames('girlBag'));art.yerinBus=rig.sequences;
+ const passengers=[{id:'grandma',kind:'phone',x:4165},{id:'cleaner',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'commuter',kind:'stop',x:4720}];
+ const passengerArt={};for(const q of passengers){const source=q.id==='student'?girlArt.getFrames('boyBag')[0]:cbd.npcFrames(q.id)[0];const p=window.ExamTrapPassengerPoses.build(source,q.kind);passengerArt['bus-'+q.id]=p.frames;art['bus-'+q.id]={[q.kind]:p.seq};}
  const W=7900,H=855,CAB=2800,BASE=28,ROOF=-106;
  const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),u=(t,a,b)=>clamp((t-a)/(b-a)),arc=(t,h)=>Math.sin(Math.PI*clamp(t))*h;
  const R=(x,y,w,h,k)=>{if(w>0&&h>0){g.fillStyle=k;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}};
@@ -144,13 +146,16 @@ window.createRunawayBusLab=async function(girlArt){
  function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1)}
  function cabin(n,t,clock,bounce=0){
   g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true});
-  // Passengers keep reading, scrolling and sitting normally.
-  for(const [id,x,y] of [['grandma',4200,-10],['businessman',4470,-10],['commuter',4720,-10]])cbd.person(g,id,x,y-bounce,0,true);
-  const student=girlArt.getFrames('boyBag')[0];if(student)cbd.drawAtlas(g,student,4280,-2-bounce,100,false);
-  R(4293,-57-bounce,22,13,'#e8e3ca');L(4304,-56-bounce,4304,-45-bounce,'#9a9c91',1);
-  R(4480,-62-bounce,8,14,'#28353d');R(4482,-60-bounce,4,9,'#b4c9c8');
-  // Diegetic dashboard prop, not a floating HUD label.
-  R(5053,-75,36,20,'#293c47');T(n<2?'0':n>=13?'0':'48',5061,-61,'#d9e6bf',14);
+  // Each passenger retains the same seat and mundane activity through the jump.
+  for(const q of passengers){const frames=passengerArt['bus-'+q.id];if(!frames.length){cbd.person(g,q.id,q.x,-10-bounce,0,true);continue}
+   const phase=q.kind==='stop'?(n===3?u(t,.72,.92):0):((clock*(q.kind==='music'?.5:q.kind==='watch'?.20:.35)+q.x*.01)%1);
+   const im=frames[Math.min(frames.length-1,Math.floor(phase*frames.length))];
+   g.drawImage(im,q.x-48,-94-bounce,96,96);
+  }
+  R(4750,-108,9,12,'#b1a76d');R(4752,-105,5,6,n===3&&t>.82?'#e75b53':'#7b655b');
+  // Diegetic dashboard, actual scene speed value.
+  const speed=busAt(n,t).speed;
+  R(5045,-76,44,22,'#293c47');T(String(Math.round(speed)),5052,-62,speed>=40?'#d9e6bf':'#b6c3cb',15);T('km/h',5070,-57,'#bac9ca',6);
   g.restore()
  }
  function exterior(n,t,o,p){
@@ -166,28 +171,30 @@ window.createRunawayBusLab=async function(girlArt){
   if(o.actor&&p.depth==='front')actor(p);
   if(n===10&&t<.78){const q=busContact(bus,242,-145);cartoonProp(q.x,q.y,12)}
   if(n===11&&t>=.33&&t<.86){const v=u(t,.33,.86),origin=busContact(busAt(n,.33),250,-180),xx=mix(origin.x,4650,v),yy=mix(origin.y,112,v)-arc(v,150);cartoonProp(xx,yy,12)}
-  if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;for(let i=0;i<15;i++){const a=i*2*Math.PI/15,rx=20+v*110;E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(28+arc(v,95)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0')}
+  if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
   if(n===0)cbd.person(g,'commuter',600,-5,0,false);
   if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false)}
  }
- function camera(n,t){const p=pose(n,t,false);return n===9||n===11?{x:p.x,y:-55}:p}
+ function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
   if(canvas.width!==o.width)canvas.width=o.width;if(canvas.height!==o.height)canvas.height=o.height;
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
   g.setTransform(1,0,0,1,0,0);R(0,0,canvas.width,canvas.height,'#344956');
   let x=o.x,y=o.y;
-  const passengerCut=n===9&&o.animate&&!o.wrong&&t>=.36&&t<.57;
-  if(passengerCut){const vw=o.width/o.scale;x=4430+CAB-vw/2;y=-250;g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);cabin(n,t,worldTime(n,t),arc(u(t,.36,.57),24));return canvas}
+  const passengerCut=n===9&&o.animate&&!o.wrong&&t>=.38&&t<.57;
+  if(passengerCut){const vw=o.width/o.scale;x=4430+CAB-vw/2;y=-250;g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);cabin(n,t,worldTime(n,t),arc(u(t,.38,.57),26));return canvas}
   // Cuts always switch framing together with the actor; no cross-world camera fly-through.
   if(o.animate&&[0,4,12,14].includes(n)&&!o.wrong){const cam=camera(n,t);x=cam.x-o.width/o.scale*.5;y=cam.y-o.height/o.scale*.76}
   if(inside){const vw=o.width/o.scale;x=vw>1020?4590+CAB-vw/2:clamp(x,4080+CAB,5100+CAB-vw)}
-  g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);g.imageSmoothingEnabled=false;
-  if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y},p);
+  let zoom=o.scale;
+  if(o.animate&&!o.wrong&&[8,9,11].includes(n)){const factor=n===8?mix(1,.76,sm(t)):n===9?.76+.10*arc(t,1):mix(1,.82,sm(u(t,.38,.80)));const cam=camera(n,t);zoom*=factor;x=cam.x-o.width/zoom*.48;y=cam.y-o.height/zoom*.66;if(n===9&&t>.92)y+=Math.sin(u(t,.92,1)*Math.PI*4)*4*(1-u(t,.92,1));}
+  g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;
+  if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y,scale:zoom},p);
   if(o.actor){if(inside)actor(p);const q=o.animate?dialogueAt(n,t,o.wrong):null;if(q){let X=p.x,Y=p.y-105;if(q.speaker==='driver'){X=inside?5010+CAB:busAt(n,t).x+328;Y=inside?-140:busAt(n,t).y-145}else if(q.speaker==='office'){X=4470+CAB;Y=-112}else if(q.speaker==='student'){X=4280+CAB;Y=-106}cbd.speechBubble(g,X,Y,q.text)}}
   g.setTransform(1,0,0,1,0,0);
   if(o.animate&&!o.wrong&&[0,4,12,14].includes(n)){const center={0:.70,4:.40,12:.58,14:.44}[n],a=clamp(1-Math.abs(t-center)/.095);if(a>0){g.globalAlpha=sm(a);R(0,0,canvas.width,canvas.height,'#080c13');g.globalAlpha=1}}
   return canvas
  }
  const cue=(n,t,wrong)=>wrong?null:n===1&&t>.26&&t<.41?'card-confirm':n===4&&t>.35&&t<.47?'rail':n===9&&t>.91&&t<.99?'land':n===11&&t>.86?'splash':n===14&&t>.40&&t<.50?'door':null;
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag'],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},getFrames:k=>k==='yerinBus'?rig.frames:girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience:(n,t,wrong)=>isCab(n,wrong?0:t)?'bus-cabin':'cbd-street',effect:cue,position:pose,busAt,lines:line,targetCar,gripAt,roof}
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience:(n,t,wrong)=>isCab(n,wrong?0:t)?'bus-cabin':'cbd-street',effect:cue,position:pose,busAt,lines:line,targetCar,gripAt,roof}
 };
