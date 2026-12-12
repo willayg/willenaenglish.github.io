@@ -139,3 +139,20 @@ A module may call another owner. It may not reimplement that owner's job.
 ## RULE FOR FUTURE AGENTS
 
 If a requested fix seems easiest by adding one more patch file, that is a warning sign. Investigate the owning module and fix the root cause there.
+
+
+---
+
+# Reuse-first architecture rule — all Willena apps
+
+**Do not create new logic without a documented technical reason.** Before implementation, locate the existing owner of the behavior (including shared modules, utilities, state, UI, API routes and engines). Reuse it or extend its configuration/interface. Different chapters, apps, characters, layouts, data or assets do not by themselves justify another implementation.
+
+If reuse genuinely cannot work, document in the change description and beside the new implementation: (1) the existing owner inspected, (2) the concrete incompatibility, (3) why extending/refactoring the owner is worse, and (4) how duplicate behavior will be prevented or retired. Do not bypass an existing owner with a copied function, parallel engine, local patch, or alternate lifecycle merely because it is faster to implement. Verify existing callers and new callers after changing shared logic. If the reason is unclear, do not add the duplicate.
+
+## Exam Trap: canonical shared launch
+
+- Map launch, character confirmation, animal establishing shot and fade: `students/exam-trap-adventure/story/map-splash.js` (all district maps call `ExamTrapMapLaunch.launch`).
+- Loading screen: `shared/story-loading.js` within Exam Trap.
+- Automatic launch/fullscreen/return navigation: `story/state.js` within Exam Trap (`installLaunch`); chapter-specific progress/access remains separate and must call the same lifecycle.
+- Shared cinematic timing/skip presentation: Exam Trap `shared/ui.js`. Level code owns only its camera path, animation/assets, question data and game-specific interactions. New districts register mission metadata and call these owners, not a new launch flow.
+- Preserve admin playtest authorization, no-reward semantics, and student completion history. A new level is not a reason to duplicate the launch engine.

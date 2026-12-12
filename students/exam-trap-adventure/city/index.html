@@ -32,7 +32,7 @@ html,body{background:#8b938b}
 .central-bus .central-check{fill:#238c55;font:900 13px system-ui,sans-serif;pointer-events:none}
 .central-bus .central-halo{fill:none;stroke:var(--route);stroke-width:2;opacity:.45}
 .central-bus:hover .central-inner,.central-bus:focus-visible .central-inner{stroke:#f2c05e;stroke-width:5}
-</style><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=9"></script><script src="../story/chapter-two.js?v=2"></script></head>
+</style><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=10"></script><script src="../story/chapter-two.js?v=3"></script><script src="../story/map-splash.js?v=4"></script></head>
 <body><main><div id="viewport" tabindex="0" aria-label="도시 지도"><svg id="city" viewBox="-150 -110 1500 1040" role="group" aria-label="여섯 개의 동" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#a7b78b"/><stop offset="1" stop-color="#728f75"/></linearGradient>
 <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#84bdc9"/><stop offset="1" stop-color="#477f97"/></linearGradient>
@@ -250,7 +250,7 @@ if(centralView){
  const who=make('text',{x:0,y:-29,'text-anchor':'middle',class:'central-who'},marker);who.textContent=m.who;
  if(m.done){const check=make('text',{x:0,y:-9,'text-anchor':'middle',class:'central-check'},marker);check.textContent='✓'}
  const title=make('text',{x:0,y:m.done?9:4,'text-anchor':'middle',class:'central-name'},marker);title.textContent=m.name;
- const go=()=>location.assign(C.gameURL(access.test,m.id));marker.addEventListener('click',go);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+ const go=()=>window.ExamTrapMapLaunch.launch(C.gameURL(access.test,m.id),m.id,marker,{confirm:!access.test});marker.addEventListener('click',go);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
  }
  const tag=make('text',{x:605,y:48,'text-anchor':'middle',fill:'#fff8e1','font-size':17,'font-weight':900,stroke:'#293b42','stroke-width':3,'paint-order':'stroke','pointer-events':'none'},districts);tag.textContent='중앙동';
 }

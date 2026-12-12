@@ -1,6 +1,6 @@
 /* Shared story transition, loaded before first paint. No audio changes. */
 (function(){
-if(new URLSearchParams(location.search).get('story')!=='1')return;
+const params=new URLSearchParams(location.search);if(!['story','map','playtest'].some(key=>params.get(key)==='1'))return;
 document.documentElement.classList.add('story-loading');
 const style=document.createElement('style');style.textContent=`
 html.story-loading,html.story-loading body{background:#000!important;color:#fff}
@@ -21,5 +21,5 @@ function close(){closed=true;clearTimeout(timeout);document.documentElement.clas
 const timeout=setTimeout(()=>fail('게임을 불러오는 데 시간이 걸리고 있습니다.'),25000);
 document.addEventListener('DOMContentLoaded',()=>{if(!closed)mount()},{once:true});
 window.addEventListener('error',e=>{if(e.message&&!closed)fail('게임을 불러오지 못했습니다. '+String(e.message).slice(0,120))});
-window.ExamTrapLoading={mount,fail,close};
+window.ExamTrapLoading={mount,fail,close,setReturnHref(href){const el=mount();if(el)el.querySelector('a').href=href}};
 })();

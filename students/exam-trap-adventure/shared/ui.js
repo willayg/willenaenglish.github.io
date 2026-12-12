@@ -29,5 +29,8 @@ function renderQuestion(prompt,values,onAnswer){
  feedback.className='';feedback.textContent='';
  renderAnswers(byId('answers'),values,onAnswer);
 }
-global.ExamTrapUI=Object.freeze({mount,renderQuestion,renderAnswers});
+/* Shared cinematic duration and easing; camera framing belongs to the level. */
+function introProgress(now,start){const t=Math.max(0,Math.min(1,(now-start)/3800));return {t,s:t*t*(3-2*t)}}
+function setupIntroSkip(button){if(!button)return;button.style.cssText+=';background:transparent;border:0;box-shadow:none;font-size:13px;pointer-events:auto;align-self:flex-end;color:#fff';}
+global.ExamTrapUI=Object.freeze({mount,renderQuestion,renderAnswers,introProgress,setupIntroSkip});
 })(window);

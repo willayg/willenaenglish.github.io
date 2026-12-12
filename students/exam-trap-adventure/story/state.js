@@ -56,16 +56,17 @@ function offerFullscreen(onDone){
  dialog.addEventListener('cancel',e=>{e.preventDefault();complete('no')});
  try{dialog.showModal();dialog.querySelector('#exam-full-yes').focus();return true}catch(_){dialog.remove();css.remove();return false}
 }
-function installGame(id){const p=new URLSearchParams(location.search);const isStory=p.get('story')==='1',fromMap=p.get('map')==='1';if(!isStory&&!fromMap)return;const s=read();if(isStory&&(!s||s.run!==p.get('run')||p.get('step')!==id||current(s)?.id!==id)){location.replace('../map/?story=1');return}
-const menu=document.getElementById('menu'),finishPanel=document.getElementById('finish'),startButton=document.getElementById('start');if(!menu||!finishPanel||!startButton)return;
-const q=stages[id],sel=document.getElementById('character');if(sel){sel.value=q.character;sel.dispatchEvent(new Event('change'));sel.disabled=true;sel.closest('label')?.setAttribute('hidden','')}
-for(const a of menu.querySelectorAll('a')){if(a.getAttribute('href')?.includes('../map/'))a.href=isStory?'../map/?story=1':'../map/';else a.hidden=true}for(const details of menu.querySelectorAll('details'))details.hidden=true;
+/* One automatic launch lifecycle; chapter adapters own access and completion. */
+function installLaunch({returnHref='../map/'}={}){
+const p=new URLSearchParams(location.search);if(!['story','map','playtest'].some(key=>p.get(key)==='1'))return false;
+const menu=document.getElementById('menu'),finishPanel=document.getElementById('finish'),startButton=document.getElementById('start');if(!menu||!finishPanel||!startButton)return false;
+for(const a of menu.querySelectorAll('a')){if(a.getAttribute('href')?.includes('../map/')||a.getAttribute('href')?.includes('../city/'))a.href=returnHref;else a.hidden=true}for(const details of menu.querySelectorAll('details'))details.hidden=true;
 /* During story mode the old standalone menu is never visible, even while art loads. */
-const loading=global.ExamTrapLoading;loading?.mount();
+const loading=global.ExamTrapLoading;loading?.mount();loading?.setReturnHref(returnHref);
 let autoPending=true,fullscreenHandled=false,awaitingFullscreen=false;const readyObserver=new MutationObserver(tryAutoStart);
 function cleanup(){readyObserver.disconnect();document.removeEventListener('visibilitychange',tryAutoStart);}
 function tryAutoStart(){if(!autoPending||awaitingFullscreen||document.hidden||startButton.disabled||menu.hidden)return;
-if(!fullscreenHandled){fullscreenHandled=true;awaitingFullscreen=true;const shown=offerFullscreen(()=>{awaitingFullscreen=false;tryAutoStart()});if(shown){loading?.close();return}awaitingFullscreen=false;}
+if(!fullscreenHandled){fullscreenHandled=true;awaitingFullscreen=true;const shown=offerFullscreen(()=>{awaitingFullscreen=false;tryAutoStart()});if(shown)return;awaitingFullscreen=false;}
 autoPending=false;cleanup();
 try{startButton.click();if(menu.hidden){loading?.close();}else{loading?.fail('게임을 시작하지 못했습니다.');}}catch(e){loading?.fail(String(e.message||e));}}
 readyObserver.observe(startButton,{attributes:true,attributeFilter:['disabled']});
@@ -76,10 +77,15 @@ setTimeout(tryAutoStart,0);
 for(const a of finishPanel.querySelectorAll('a'))a.hidden=true;const again=document.getElementById('again');if(again)again.hidden=true;
 const restart=document.getElementById('restart')||document.getElementById('reset');
 if(restart){restart.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();location.reload();},true);}
-const next=document.getElementById('result-continue');if(next){next.hidden=false;next.href=isStory?'../map/?story=1':'../map/';}
+const next=document.getElementById('result-continue');if(next){next.hidden=false;next.href=returnHref;}
+return true;
+}
+function installGame(id){const p=new URLSearchParams(location.search);const isStory=p.get('story')==='1',fromMap=p.get('map')==='1';if(!isStory&&!fromMap)return;const s=read();if(isStory&&(!s||s.run!==p.get('run')||p.get('step')!==id||current(s)?.id!==id)){location.replace('../map/?story=1');return}
+const q=stages[id],sel=document.getElementById('character');if(sel){sel.value=q.character;sel.dispatchEvent(new Event('change'));sel.disabled=true;sel.closest('label')?.setAttribute('hidden','')}
+if(!installLaunch({returnHref:isStory?'../map/?story=1':'../map/'}))return;
 let recorded=false;
 global.ExamTrapStoryComplete=function(){if(recorded||!isStory)return;recorded=finish(id,p.get('run'));};
 
 }
-global.ExamTrapStory={stages,order,read,start,current,status,finish,gameURL,fromHref,installGame};
+global.ExamTrapStory={stages,order,read,start,current,status,finish,gameURL,fromHref,installGame,installLaunch};
 })(window);
