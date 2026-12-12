@@ -18,6 +18,22 @@ window.createReviewWalkLab=async function(id,art){
   const bounds=window.EXAM_YERIN_PASS1.bounds,b=bounds(reference);
   if(!b)throw Error('Missing walk reference '+name);
   return atlas.frames.map((src,i)=>{
+   if(name==='jihoon'){
+    // Several source frames contain an opaque charcoal rectangle behind the hair.
+    // Remove its edge-connected flat matte, not interior hair/shading pixels.
+    const ctx=src.getContext('2d'),im=ctx.getImageData(0,0,96,96),a=im.data;
+    const matte=j=>a[j*4+3]>=128&&a[j*4]===41&&a[j*4+1]===34&&a[j*4+2]===45;
+    let top=96;for(let j=0;j<96*96;j++)if(a[j*4+3]>=128){top=Math.floor(j/96);break}
+    let rectangular=false;
+    for(let y=top;y<Math.min(top+3,96);y++){let run=0;for(let x=0;x<96;x++){run=matte(y*96+x)?run+1:0;if(run>=12)rectangular=true}}
+    if(rectangular){
+     const limit=Math.min(96,top+25),seen=new Uint8Array(96*limit),queue=[];
+     function add(j){if(j<0||j>=seen.length||seen[j]||!matte(j))return;seen[j]=1;queue.push(j)}
+     for(let y=top;y<limit;y++)for(let x=0;x<96;x++){const j=y*96+x;if(matte(j)&&((y===top)||x===0||x===95||!a[(j-1)*4+3]||!a[(j+1)*4+3]||!a[(j-96)*4+3]))add(j)}
+     for(let k=0;k<queue.length;k++){const j=queue[k];if(j%96)add(j-1);if(j%96!==95)add(j+1);add(j-96);add(j+96)}
+     for(const j of queue)a[j*4+3]=0;ctx.putImageData(im,0,0);
+    }
+   }
    const d=bounds(src);if(!d)throw Error('Empty illustrated walk '+name+' '+i);
    // Lock scale to one full-body reference; never resize individual poses to their own bounding boxes.
    const anchor=bounds(atlas.frames[0]);
@@ -69,6 +85,18 @@ window.createReviewWalkLab=async function(id,art){
    const s=b.h/box.h,foot=centre(src,box.t+box.h-4,box),targetFoot=centre(base,b.t+b.h-4,b);
    const cv=document.createElement('canvas');cv.width=cv.height=96;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
    ctx.drawImage(src,Math.round(targetFoot-foot*s),Math.round(bottom-(box.t+box.h)*s),Math.round(96*s),Math.round(96*s));
+   // Keep the visible rear backpack silhouette from the canonical standing
+   // sprite in every static gesture. Front arm and hand artwork stays intact.
+   const stand=base.getContext('2d').getImageData(0,0,96,96).data;
+   const unbagged=approved[4].getContext('2d').getImageData(0,0,96,96).data;
+   const gesture=ctx.getImageData(0,0,96,96),ga=gesture.data;
+   for(let y=0;y<96;y++){
+    let edge=-1;
+    for(let x=0;x<48;x++){const j=(y*96+x)*4;if(stand[j+3]>=128&&unbagged[j+3]<128)edge=x}
+    if(edge<0)continue;
+    for(let x=0;x<=edge;x++){const j=(y*96+x)*4;for(let k=0;k<4;k++)ga[j+k]=stand[j+k]}
+   }
+   ctx.putImageData(gesture,0,0);
    if(!bounds(cv))throw Error('Empty speaking frame '+i);ids[i]=frames.length;frames.push(cv);
   }
   // Conversational emphasis uses the bent-elbow, raised-hand artwork.
