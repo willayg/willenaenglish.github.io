@@ -14,10 +14,10 @@ for(const item of manifest.clips){
  names.add(item.file);
 }
 await mkdir(root,{recursive:true});
-for(const item of manifest.clips){
+async function install(item){
  const path=resolve(root,item.file);
  const existing=await readFile(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
- if(existing&&valid(existing)){console.log(item.file+' already present; no paid request');continue;}
+ if(existing&&valid(existing)){console.log(item.file+' already present; no paid request');return;}
  const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(item.voice_id)+'?output_format=mp3_44100_128',{
  method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},
  body:JSON.stringify({text:item.prompt,model_id:item.model_id}),
@@ -32,13 +32,16 @@ for(const item of manifest.clips){
  await writeFile(path,bytes);
  console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
 }
+const failures=[];let next=0,halt=false;
+await Promise.all(Array.from({length:3},async()=>{while(!halt&&next<manifest.clips.length){const item=manifest.clips[next++];try{await install(item)}catch(e){failures.push(item.file+': '+e.message);console.error(failures.at(-1));if(/HTTP (401|402|403|429)/.test(e.message))halt=true}}}));
+if(failures.length){console.error('Import incomplete: '+failures.length+' failed; successful files preserved');process.exitCode=1;}
 
  // Looping sound beds, generated once through the direct Sound Effects API.
  const ambience=[
   {file:'ambience-cbd-street.mp3',text:'Seamless background ambience from a busy modern South Korean city sidewalk in the morning. Steady distant road traffic, occasional closer passing cars with tire hiss, gentle urban air, indistinct pedestrians far away. Natural everyday sound, no distinct speech, no music, no sirens, no loud horns.'},
   {file:'ambience-bus-cabin.mp3',text:'Seamless quiet interior ambience of a moving Korean city bus. Muffled low diesel engine and tire rumble, subtle chassis vibration and occasional soft suspension rattle, distant road wash filtered through closed windows. Calm everyday commute. No clear voices, no announcements, no music, no abrupt stops.'}
  ];
- for(const item of ambience){
+ for(const item of failures.length?[]:ambience){
   const path=resolve(root,item.file),existing=await readFile(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
   if(existing&&valid(existing)){console.log(item.file+' already present; no paid request');continue;}
   try{

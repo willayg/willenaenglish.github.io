@@ -93,6 +93,918 @@
       "voice_id": "DGDjWy2CQ8Ishu0meQte",
       "model_id": "eleven_v4",
       "prompt": "[calm, quietly pleased, understated] 아직 시간 있네."
+    },
+    {
+      "file": "y5-01-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 야, 나 진짜 헷갈려. be동사가 대체 뭐야?"
+    },
+    {
+      "file": "y5-01-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] am, is, are가 be동사의 현재형이야. 누구인지, 어떤 상태인지, 어디에 있는지 말할 때 많이 써."
+    },
+    {
+      "file": "y5-01-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 그럼 '나는 긴장돼'라고 할 땐?"
+    },
+    {
+      "file": "y5-01-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] I에는 am을 써. I am nervous."
+    },
+    {
+      "file": "y5-01-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 아, be동사가 그런 거였구나."
+    },
+    {
+      "file": "y5-01-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. I는 am, he/she/it은 is, you/we/they는 are."
+    },
+    {
+      "file": "y5-02-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 근데 주어가 뭐야? 단수, 복수도 헷갈려."
+    },
+    {
+      "file": "y5-02-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 문장에서 누구나 무엇에 대해 말하는지 알려 주는 부분이 주어야. 단수는 하나, 복수는 둘 이상이지."
+    },
+    {
+      "file": "y5-02-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] My friends는 여러 명이니까?"
+    },
+    {
+      "file": "y5-02-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] friends는 복수니까 are."
+    },
+    {
+      "file": "y5-02-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 주어부터 보면 되겠네."
+    },
+    {
+      "file": "y5-02-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. friends는 복수야. 복수 주어에는 are."
+    },
+    {
+      "file": "y5-03-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 의문문은 질문하는 문장이지? be동사로는 어떻게 만들어?"
+    },
+    {
+      "file": "y5-03-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] am, is, are를 주어 앞으로 보내면 돼. 부정문은 be동사 뒤에 not을 붙이고."
+    },
+    {
+      "file": "y5-03-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly nervous, curious, conversational] 그럼 '너 준비됐어?'라고 물어보면?"
+    },
+    {
+      "file": "y5-03-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] Are you ready? 평서문 You are ready에서 are를 앞으로 보낸 거야."
+    },
+    {
+      "file": "y5-03-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. You are ready. → Are you ready?"
+    },
+    {
+      "file": "y5-04-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 현재진행형이 뭐야? 현재형이랑 같은 거 아니야?"
+    },
+    {
+      "file": "y5-04-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 지금 하고 있는 행동을 말할 땐 be동사 + 동사-ing를 써. 저기 축구하는 애들 봐."
+    },
+    {
+      "file": "y5-04-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 쟤네 지금 축구하고 있어. 어떻게 말하지?"
+    },
+    {
+      "file": "y5-04-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] They는 are, play는 playing. 둘 다 있어야 해."
+    },
+    {
+      "file": "y5-04-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 아, 지금 하고 있는 중!"
+    },
+    {
+      "file": "y5-04-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 현재진행형: 주어 + am/is/are + 동사-ing."
+    },
+    {
+      "file": "y5-05-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] running은 왜 n이 두 개야? 그냥 ing만 붙이는 거 아니야?"
+    },
+    {
+      "file": "y5-05-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] run처럼 짧은 모음 뒤에 자음 하나로 끝나는 한 음절 동사는 마지막 자음을 한 번 더 쓰는 경우가 있어."
+    },
+    {
+      "file": "y5-05-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 저 애가 뛰고 있다고 하면?"
+    },
+    {
+      "file": "y5-05-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] run → running. run에는 n을 한 번 더 써."
+    },
+    {
+      "file": "y5-05-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. run → running. sit → sitting."
+    },
+    {
+      "file": "y5-06-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 일반동사는 뭐야? be동사랑 어떻게 달라?"
+    },
+    {
+      "file": "y5-06-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] play, study, like처럼 행동이나 생각 등을 나타내는 동사야. 현재형으로 습관이나 사실을 말할 수 있어."
+    },
+    {
+      "file": "y5-06-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 우리 선생님은 매일 일찍 오셔. come이야 comes야?"
+    },
+    {
+      "file": "y5-06-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 선생님 한 분은 he나 she에 해당하니까 comes."
+    },
+    {
+      "file": "y5-06-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 현재형에서 3인칭 단수 주어에는 보통 동사에 -s/-es."
+    },
+    {
+      "file": "y5-07-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 3인칭 단수라는 말이 너무 어려워."
+    },
+    {
+      "file": "y5-07-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] I나 you가 아니라 다른 사람이나 사물 하나를 말하는 거야. He, she, it이나 이름 한 개가 대표적이지."
+    },
+    {
+      "file": "y5-07-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] study는 y를 어떻게 하지?"
+    },
+    {
+      "file": "y5-07-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 자음 뒤의 y는 i로 바꾸고 es. study → studies."
+    },
+    {
+      "file": "y5-07-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 오, 이제 기억난다."
+    },
+    {
+      "file": "y5-07-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. study처럼 자음+y로 끝나면 y를 ies로 바꿔."
+    },
+    {
+      "file": "y5-08-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 그럼 일반동사 의문문도 동사를 앞으로 보내?"
+    },
+    {
+      "file": "y5-08-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 아니. 일반동사의 현재형 의문문은 Do나 Does를 주어 앞에 넣어. Does 뒤의 본동사는 원형이야."
+    },
+    {
+      "file": "y5-08-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 원형은 s 안 붙인 기본 모양이라는 거지?"
+    },
+    {
+      "file": "y5-08-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 맞아. Does he study English? does가 이미 3인칭 단수를 표시해."
+    },
+    {
+      "file": "y5-08-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Does + 주어 + 동사원형?"
+    },
+    {
+      "file": "y5-09-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 부정문은 아니라고 하는 문장이지? 일반동사는 어떻게 부정해?"
+    },
+    {
+      "file": "y5-09-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] I, you, we, they에는 don't, he, she, it에는 doesn't. 그리고 뒤에는 원형."
+    },
+    {
+      "file": "y5-09-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 그럼 '그녀는 축구를 안 해'는?"
+    },
+    {
+      "file": "y5-09-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] She doesn't play football. doesn't 뒤에는 plays가 아니야."
+    },
+    {
+      "file": "y5-09-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. doesn't + 동사원형."
+    },
+    {
+      "file": "y5-10-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 명령문은 꼭 화내면서 명령하는 거야?"
+    },
+    {
+      "file": "y5-10-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 아니, 부탁이나 안내도 할 수 있어. 보통 주어 you를 생략하고 동사원형으로 시작해."
+    },
+    {
+      "file": "y5-10-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 그럼 '여기서 기다려'를 영어로 하면?"
+    },
+    {
+      "file": "y5-10-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] Wait here. 명령문은 동사원형으로 시작해."
+    },
+    {
+      "file": "y5-10-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 명령문: 동사원형 + 나머지."
+    },
+    {
+      "file": "y5-11-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 하지 말라는 명령문은? Doesn't로 시작해?"
+    },
+    {
+      "file": "y5-11-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] Don't + 동사원형으로 시작해. 예를 들어 Don't run."
+    },
+    {
+      "file": "y5-11-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 잔디에 들어가지 말라고 하려면?"
+    },
+    {
+      "file": "y5-11-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] Don't walk on the grass."
+    },
+    {
+      "file": "y5-11-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 명령문은 Don't만 쓰는구나."
+    },
+    {
+      "file": "y5-11-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 부정 명령문: Don't + 동사원형."
+    },
+    {
+      "file": "y5-12-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] must는 조동사라는데 조동사가 뭐야?"
+    },
+    {
+      "file": "y5-12-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 다른 동사에 뜻을 더해 주는 말이야. must는 꼭 해야 한다는 뜻이고, 뒤에는 동사원형을 써."
+    },
+    {
+      "file": "y5-12-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 꼭 조용히 해야 한다고 말하면?"
+    },
+    {
+      "file": "y5-12-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] must be quiet. must 뒤에는 is나 are가 아니라 be야."
+    },
+    {
+      "file": "y5-12-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. must + 동사원형. be도 동사원형이야."
+    },
+    {
+      "file": "y5-13-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] have to도 꼭 해야 한다는 말이지? must처럼 그대로 써?"
+    },
+    {
+      "file": "y5-13-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 뜻은 비슷하지만 현재형에서 he, she, it에는 has to를 써. 뒤의 동사는 원형이고."
+    },
+    {
+      "file": "y5-13-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 그녀는 공부해야 해. 영어로?"
+    },
+    {
+      "file": "y5-13-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] She has to study. have가 has로 바뀌었지."
+    },
+    {
+      "file": "y5-13-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 3인칭 단수 + has to + 동사원형."
+    },
+    {
+      "file": "y5-14-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] mustn't랑 don't have to는 둘 다 안 해야 한다는 거 아니야?"
+    },
+    {
+      "file": "y5-14-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] mustn't는 하면 안 돼, don't have to는 안 해도 돼. 완전히 다른 뜻이야."
+    },
+    {
+      "file": "y5-14-before-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 아직 시간 있으니까 서두를 필요 없다는 말은?"
+    },
+    {
+      "file": "y5-14-after-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] We don't have to hurry. 서둘러도 되지만 꼭 그럴 필요는 없는 거야."
+    },
+    {
+      "file": "y5-14-after-02.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 아, 금지랑 선택의 차이!"
+    },
+    {
+      "file": "y5-14-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 필요 없음: don't have to. 금지: mustn't."
+    },
+    {
+      "file": "y5-15-before-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 이번엔 내가 문제 낼게. Does she 다음에 has to가 오면 틀린 거지?"
+    },
+    {
+      "file": "y5-15-before-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 응. Does가 들어가면 have to로 돌아가야 해. 한번 확인해 보자."
+    },
+    {
+      "file": "y5-15-after-01.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 정답! Does 뒤에는 원형, have to 뒤에도 원형!"
+    },
+    {
+      "file": "y5-15-after-02.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, casual, clear explanation] 이제 다 기억났네. 시험 잘 보자."
+    },
+    {
+      "file": "y5-15-after-03.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[curious, relaxed, conversational] 고마워, 예린아. 아까보단 훨씬 낫다."
+    },
+    {
+      "file": "y5-15-hint-01.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Does + 주어 + have to + 동사원형?"
+    },
+    {
+      "file": "j5-01-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 야, 우리 학교 지나쳤어! 다음 정류장에서 내려야 돼."
+    },
+    {
+      "file": "j5-01-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 또? 그럼 바로 복습 문제. '우리 내려야 해'에서 have to야 has to야?"
+    },
+    {
+      "file": "j5-01-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] have to! 주어가 we잖아. 자, 내리자."
+    },
+    {
+      "file": "j5-01-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. We + have to + 동사원형."
+    },
+    {
+      "file": "j5-02-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 됐다. 학교로 돌아가자. 나부터 문제 낸다. be동사가 뭐뭐 있지?"
+    },
+    {
+      "file": "j5-02-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] am, is, are. 주어에 따라 다르지. 쉬운데?"
+    },
+    {
+      "file": "j5-02-before-03.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그럼 '우리 늦은 거 아니야'는?"
+    },
+    {
+      "file": "j5-02-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] We are not late. 근데 진짜 안 늦었냐?"
+    },
+    {
+      "file": "j5-02-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. we에는 are. be동사 부정문은 뒤에 not."
+    },
+    {
+      "file": "j5-03-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 이번엔 내 차례. 명령문은 어떻게 시작하더라?"
+    },
+    {
+      "file": "j5-03-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 동사원형. 주어 you는 보통 안 쓰지."
+    },
+    {
+      "file": "j5-03-before-03.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그럼 저 모퉁이에서 왼쪽으로 돌아."
+    },
+    {
+      "file": "j5-03-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] Turn left. 이제 길 안내도 영어로 하냐?"
+    },
+    {
+      "file": "j5-03-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 명령문은 동사원형으로 시작해."
+    },
+    {
+      "file": "j5-04-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 빨간불이네. 부정 명령문은 뭐로 시작해?"
+    },
+    {
+      "file": "j5-04-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] Don't 아니냐? 하지 말라는 거."
+    },
+    {
+      "file": "j5-04-before-03.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 맞는 문장 골라 봐."
+    },
+    {
+      "file": "j5-04-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] Don't cross the road yet. 알았어, 기다릴게."
+    },
+    {
+      "file": "j5-04-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Don't + 동사원형."
+    },
+    {
+      "file": "j5-05-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 저 사람들은 지금 건너가고 있네. 현재진행형 공식은?"
+    },
+    {
+      "file": "j5-05-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] be동사 + ing. 지금 하는 행동 말할 때 쓰지."
+    },
+    {
+      "file": "j5-05-before-03.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그럼 이 문장은?"
+    },
+    {
+      "file": "j5-05-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] They are crossing. 둘 이상이라 are."
+    },
+    {
+      "file": "j5-05-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 현재진행형: am/is/are + 동사-ing."
+    },
+    {
+      "file": "j5-06-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 편의점 문 열었네. Does 뒤에 opens라고 쓰면 맞을까?"
+    },
+    {
+      "file": "j5-06-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 아니, Does 뒤에 동사원형이지. 문제 내 봐."
+    },
+    {
+      "file": "j5-06-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] open. does가 있으니까 s를 또 붙이지 않아."
+    },
+    {
+      "file": "j5-06-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Does + 주어 + 동사원형?"
+    },
+    {
+      "file": "j5-07-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 물 살래? 난 이미 있어. mustn't랑 don't have to 차이 알아?"
+    },
+    {
+      "file": "j5-07-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] mustn't는 금지. don't have to는 굳이 안 해도 된다는 뜻."
+    },
+    {
+      "file": "j5-07-before-03.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그럼 물을 살 필요 없다는 말은?"
+    },
+    {
+      "file": "j5-07-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] don't have to. 사도 되는데 필요는 없다는 거야."
+    },
+    {
+      "file": "j5-07-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. don't have to는 필요 없음, mustn't는 금지."
+    },
+    {
+      "file": "j5-08-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 3인칭 단수 설명해 봐."
+    },
+    {
+      "file": "j5-08-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 나랑 너 말고 다른 사람이나 물건 하나. he, she, it 같은 거."
+    },
+    {
+      "file": "j5-08-before-03.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그럼 '버스는 매일 여기서 서'라고 하면?"
+    },
+    {
+      "file": "j5-08-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] stops. 버스 한 대니까 s!"
+    },
+    {
+      "file": "j5-08-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 3인칭 단수의 일반동사 현재형에는 보통 -s/-es."
+    },
+    {
+      "file": "j5-09-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 매일 하는 거랑 지금 하는 거랑 구분할 줄 알아?"
+    },
+    {
+      "file": "j5-09-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 매일 하는 건 현재형, 지금 하는 건 현재진행형."
+    },
+    {
+      "file": "j5-09-before-03.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 그 아저씨가 매일 커피를 마신다면?"
+    },
+    {
+      "file": "j5-09-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] drinks. every morning이 힌트지."
+    },
+    {
+      "file": "j5-09-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. 반복되는 습관: 일반동사의 현재형."
+    },
+    {
+      "file": "j5-10-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 아, 가방 무겁다. be동사 의문문 만드는 방법은?"
+    },
+    {
+      "file": "j5-10-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] be동사를 주어 앞으로 보내. Your bag is heavy면?"
+    },
+    {
+      "file": "j5-10-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] Is your bag heavy? 야, 책을 몇 권 가져온 거야?"
+    },
+    {
+      "file": "j5-10-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Your bag is heavy. → Is your bag heavy?"
+    },
+    {
+      "file": "j5-11-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 지훈아, 너 영어 좋아해? 영어로 질문해 봐."
+    },
+    {
+      "file": "j5-11-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 주어가 you니까 do를 쓰는 거 맞지?"
+    },
+    {
+      "file": "j5-11-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 맞아. Do you like English? 시험만 아니면 좋아하지."
+    },
+    {
+      "file": "j5-11-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. I/you/we/they에는 do."
+    },
+    {
+      "file": "j5-12-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 야, 틀린 거 골라내는 문제 진짜 많이 나오잖아. doesn't 뒤에 뭐가 와?"
+    },
+    {
+      "file": "j5-12-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 동사원형. 이번엔 맞는 문장 하나 골라 보자."
+    },
+    {
+      "file": "j5-12-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] He doesn't run. 앞에서 doesn't 썼으니 run은 그대로."
+    },
+    {
+      "file": "j5-12-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. he + doesn't + 동사원형."
+    },
+    {
+      "file": "j5-13-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 학교 다 왔다! 저 애 뛰고 있어. run에 ing 붙이면 runing이야?"
+    },
+    {
+      "file": "j5-13-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] n 하나 더 써야 돼. run처럼 끝나는 단어는 조심해야 해."
+    },
+    {
+      "file": "j5-13-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] running. 시험에서 자주 틀리는 거다."
+    },
+    {
+      "file": "j5-13-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. run → running. be동사 + 동사-ing."
+    },
+    {
+      "file": "j5-14-before-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 마지막 두 문제. 조동사 must 뒤에 to를 붙일까?"
+    },
+    {
+      "file": "j5-14-before-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 안 붙여. must 바로 뒤에 동사원형."
+    },
+    {
+      "file": "j5-14-before-03.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 학교에선 조용히 해야 한다는 말은?"
+    },
+    {
+      "file": "j5-14-after-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] must be. 조동사 뒤에는 원형."
+    },
+    {
+      "file": "j5-14-hint-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. must + 동사원형. must to는 틀린 형태."
+    },
+    {
+      "file": "j5-15-before-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 마지막! Does he 다음에 has to야 have to야?"
+    },
+    {
+      "file": "j5-15-before-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] Does가 이미 3인칭 단수를 표시하니까 원형으로 돌아가."
+    },
+    {
+      "file": "j5-15-before-03.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 좋아, 이 문장 맞히면 끝!"
+    },
+    {
+      "file": "j5-15-after-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] have to. 이제 시험 보러 가자."
+    },
+    {
+      "file": "j5-15-after-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, playful, conversational] 야, 우리 복습 꽤 많이 했다. 다음엔 정류장부터 챙기자."
+    },
+    {
+      "file": "j5-15-hint-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[patient, friendly, clear] 잠깐, 이 규칙을 다시 생각해 보자. Does + 주어 + have to + 동사원형?"
     }
   ]
 }

@@ -16,7 +16,7 @@ jobs:
   import:
     if: github.ref == 'refs/heads/students'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,6 +29,7 @@ jobs:
           ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABS_HISTORY_KEY }}
         run: node scripts/import-exam-trap-voices.mjs
       - name: Commit permanent game audio
+        if: always()
         run: |
           set -eu
           git add -- students/exam-trap-adventure/lab/voices/*.mp3
