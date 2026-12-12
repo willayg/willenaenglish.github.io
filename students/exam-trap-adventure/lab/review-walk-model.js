@@ -3,7 +3,7 @@ not a new quiz, opening, scoring, launch or map engine. Both live and designer u
 window.createReviewWalkLab=async function(id,art){
  const rows=window.ExamTrapReviewData[id],girl=id==='y5';if(!rows)throw Error('Unknown review route');
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
- const rig=girl?await loadDaily(window.EXAM_YERIN_BUS_DAILY.url,6,6,{walk:[0,1,2,3,4,5],sit:[6,7,8,9,10,11],study:[12,13,14,15,16,17],stand:[18,19,20,21,22,23],watch:[30,31,32,33,34,35],idle:[18,18,23]}):null;
+ const rig=girl?await schoolUniform():null;
  const girlFrames=rig?.frames||[],boyIdle=art.getFrames('boyBag')[0],boyFrames=girl?[]:[boyIdle,...cbd.jihoonWalk(boyIdle)],boySeq={idle:[0],walk:[1,2,3,4,5,6,7,8]};
  // Full-body illustrated 48px atlas, no procedural limbs or fight poses.
  async function loadDaily(url,cols,rows,sequences){
@@ -12,6 +12,43 @@ window.createReviewWalkLab=async function(id,art){
   const frames=[];
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cv=document.createElement('canvas');cv.width=cv.height=96;const a=cv.getContext('2d');a.imageSmoothingEnabled=false;a.drawImage(im,x*48,y*48,48,48,0,0,96,96);frames.push(cv)}
   return {frames,sequences}
+ }
+ // Apartment identity is canonical. Use the exact Pass 1 normalized
+ // standing frame and the same backpack compositor used at 06:10.
+ // The apartment atlas has running, but no walking cycle. For this quiet
+ // scene, the existing illustrated walk row supplies ONLY lower-leg poses;
+ // preserve original head, ponytail, blazer, skirt, arms and backpack.
+ // No articulated/synthetic limbs and no seated, crouching or combat frames.
+ async function schoolUniform(){
+  const original=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Apartment uniform atlas failed'));im.src=window.YERIN_ATLAS});
+  const cells=[];
+  for(let i=0;i<16;i++){const cv=document.createElement('canvas');cv.width=cv.height=48;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(original,i%4*48,Math.floor(i/4)*48,48,48,0,0,48,48);cells.push(cv)}
+  const approved=await window.EXAM_YERIN_PASS1.load(cells);
+  const base=window.EXAM_YERIN_BACKPACK.build({girl:approved,yerinFlips:[],girlActions:[]}).girlBag[4];
+  const daily=await loadDaily(window.EXAM_YERIN_BUS_DAILY.url,6,6,{walk:[0,1,2,3,4,5]});
+  const bounds=window.EXAM_YERIN_PASS1.bounds, b=bounds(base);
+  if(!b)throw Error('Missing apartment standing pose');
+  // Find the centre of the actual leg at the skirt hem, not the backpack.
+  function centre(im,y,box){
+   const data=im.getContext('2d').getImageData(0,0,96,96).data;let l=96,r=-1;
+   for(let j=Math.max(box.t,y-1);j<=Math.min(box.t+box.h-1,y+1);j++)for(let x=box.l;x<box.l+box.w;x++)if(data[(j*96+x)*4+3]>=128){l=Math.min(l,x);r=Math.max(r,x)}
+   return r>=l?(l+r+1)/2:box.l+box.w/2;
+  }
+  const hem=Math.round(b.t+b.h*.72),bottom=b.t+b.h,mid=centre(base,hem,b);
+  const frames=[base];
+  for(const i of daily.sequences.walk){
+   const source=daily.frames[i],d=bounds(source);if(!d)throw Error('Empty walk pose '+i);
+   const cut=Math.round(d.t+d.h*.70),h=d.t+d.h-cut;
+   const factor=(bottom-hem)/h,dx=mid-centre(source,cut,d)*factor;
+   const cv=document.createElement('canvas');cv.width=cv.height=96;const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;
+   // Match ankle/ground height and retain each illustrated crossing-leg pose.
+   // Original body is painted last and overlaps by two pixels at the hem.
+   ctx.drawImage(source,0,cut,96,h,Math.round(dx),hem,Math.round(96*factor),bottom-hem);
+   ctx.drawImage(base,0,0,96,hem+2,0,0,96,hem+2);
+   if(!bounds(cv))throw Error('Empty composed walk frame');
+   frames.push(cv);
+  }
+  return {frames,sequences:{idle:[0],walk:[1,2,3,4,5,6]}};
  }
  const subin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,6,3,{walk:[0,1,2,3,4,5],idle:[6,6,11],talk:[6,7,8,9,10,11],worry:[12,13,14,15,16,17],listen:[6,11]}):{frames:[],sequences:{}},friendFrames=subin.frames;
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
@@ -170,10 +207,11 @@ window.createReviewWalkLab=async function(id,art){
  function pairActors(x,y,moving,clock,n=0,wrong=false,heading=-1,speaker=''){
   const k=moving?'walk':'idle';
   if(girl){
-   const bench=n>=7&&n<=8&&!moving;
-   const act=moving?'walk':bench?'study':wrong?'watch':'idle';
+   // Review conversations take place standing on the path. Never use a
+   // seated study pose unless the scene explicitly supplies a seat anchor.
+   const act=moving?'walk':'idle';
    const friendAct=moving?'walk':speaker==='예린'?'listen':wrong||n<2?'worry':speaker==='수빈'?'talk':'idle';
-   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,clock*(moving?1.3:.4)),x,y,110,false)},
+   return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,Math.max(0,x-nodes[0])/48),x,y,112,false)},
     {y:y+6,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,clock*(moving?1.3:.5)+.45),x-68,y+6,106,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
@@ -187,7 +225,7 @@ window.createReviewWalkLab=async function(id,art){
 
  function inBus(n,t){return !girl&&n===0&&t<EXIT_CUT}
  function liftCamera(n,t){if(inBus(n,t))return {x:busExitX(t)-32,y:0};const q=loc(n,t);return {x:q.x+(girl?12:-12),y:0}}
- function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);if(!girl&&!inBus(n,t))R(o.x,o.y,o.width/z,o.height/z,morningSky(g));
+ function render(o){const n=clamp(o.stage||0,0,15),t=o.animate&&!o.wrong?clamp(o.phase||0):0,clock=o.clock||0;canvas.width=Math.max(1,Math.round(o.width));canvas.height=Math.max(1,Math.round(o.height));g.imageSmoothingEnabled=false;R(0,0,canvas.width,canvas.height,'#b8d7e0');const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);if(!inBus(n,t)){R(o.x,o.y,o.width/z,o.height/z,morningSky(g));if(girl){R(o.x,0,o.width/z,Math.max(105,o.y+o.height/z),'#d4c7a7');R(o.x,-65,o.width/z,65,'#b0bc98')}}
  if(inBus(n,t)){cbd.interior(g,13,t,{travel:40+Math.min(t,.12)*120,open:t>.12,customPassengers:true,accepted:true});const xx=busExitX(t);if(o.actor!==false)drawPair(xx,0,o.animate&&!o.wrong&&t>.04,clock,n,o.wrong,1);R(4600,-231,155,22,'#334d5b');T('다음 정류장입니다',4610,-215,'#f2ce7d',13)}
  else{const left=o.x,right=left+o.width/z;let actors=[];
   if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
@@ -204,5 +242,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · apartment uniform / grounded walk v4':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
