@@ -19,10 +19,11 @@ window.createReviewWalkLab=async function(id,art){
   if(!b)throw Error('Missing walk reference '+name);
   return atlas.frames.map((src,i)=>{
    const d=bounds(src);if(!d)throw Error('Empty illustrated walk '+name+' '+i);
-   const ratio=b.h/d.h;
+   const anchor=name==='yerin'?bounds(atlas.frames[0]):d;
+   const ratio=b.h/anchor.h;
    const cv=document.createElement('canvas');cv.width=cv.height=96;
    const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
-   const dx=Math.round(b.l+b.w/2-(d.l+d.w/2)*ratio),dy=Math.round(b.t+b.h-(d.t+d.h)*ratio);
+   const dx=Math.round(b.l+b.w/2-(anchor.l+anchor.w/2)*ratio),dy=Math.round(b.t+b.h-(anchor.t+anchor.h)*ratio);
    c.drawImage(src,dx,dy,Math.round(96*ratio),Math.round(96*ratio));
    return cv;
   });
