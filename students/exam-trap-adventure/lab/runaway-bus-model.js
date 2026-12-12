@@ -72,8 +72,8 @@ window.createRunawayBusLab=async function(girlArt){
   const k=routes[n].kind,bus=busAt(n,t),r=roof(bus),p={...r,act:'balance',phase:t,face:1,depth:'bus'};
   const blend=(a,b,v,h=0)=>{p.x=mix(a.x,b.x,sm(v));p.y=mix(a.y,b.y,sm(v))-arc(v,h)};
   if(k==='board'){
-   p.depth='street';p.x=550;p.y=0;p.act='idle';
-   if(t>=.34&&t<.70){p.x=mix(550,670,sm(u(t,.34,.67)));p.y=-arc(u(t,.55,.70),12);p.act=t<.55?'walk':'jump';p.phase=u(t,.34,.70)}
+   p.depth='street';p.x=805;p.y=0;p.act='idle';p.face=-1;
+   if(t>=.34&&t<.70){p.x=mix(805,670,sm(u(t,.34,.67)));p.y=-arc(u(t,.55,.70),12);p.act=t<.55?'walk':'jump';p.phase=u(t,.34,.70)}
    if(t>=.70){p.x=mix(4920+CAB,4800+CAB,sm(u(t,.80,1)));p.y=0;p.act=t<.80?'idle':'walk';p.face=-1;p.depth='cabin'}
   }
   if(k==='tap'){p.x=4800+CAB;p.y=0;p.face=-1;p.depth='cabin';if(t<.32){p.act='tap';p.phase=u(t,0,.32)}else if(t<.80){p.x=mix(4800+CAB,4380+CAB,sm(u(t,.32,.80)));p.act='walk'}else{p.x=4380+CAB;p.act='sit';p.phase=u(t,.80,1)}}
@@ -176,8 +176,12 @@ window.createRunawayBusLab=async function(girlArt){
   const left=o.x,right=o.x+o.width/o.scale,clock=worldTime(n,t),bus=busAt(n,t);
   g.save();g.beginPath();g.rect(0,-520,3250,635);g.clip();cbd.street(g,left,Math.min(3250,right));g.restore();river(left,right,clock);school(left,right);
   if(n>=4&&n<=8){for(let i=0;i<5;i++){const xx=bus.x+50+i*98;const yy=-20-i%3*65;const len=20+bus.speed*.38;g.globalAlpha=.10;L(xx-len,yy,xx,yy,'#e5e8df',1);g.globalAlpha=1}}
-  if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
+  // SIDEWALK plane: pedestrians and the waiting player stand on the far curb.
+  // Draw them before *all* road traffic, so the opaque bus naturally covers them.
+  if(n===0){cbd.person(g,'commuter',600,-5,0,false);cbd.person(g,'grandma',480,-5,0,false);cbd.person(g,'businessman',875,-5,0,false)}
+  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);for(const [x,frame] of [[6270,0],[6380,1]]){const im=girlArt.getFrames('boyBag')[frame];if(im)cbd.drawAtlas(g,im,x,-4,96,true)}}
   if(o.actor&&p.depth==='street')actor(p);
+  if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
   // Far-side climb is occluded by the whole bus, including its roof equipment.
   if(o.actor&&p.depth==='far-roof'){
    const edge=busContact(bus,210,-134);
@@ -192,8 +196,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(n===10&&t<.78){const q=busContact(bus,242,-145);cartoonProp(q.x,q.y,12)}
   if(n===11&&t>=.33&&t<.86){const v=u(t,.33,.86),origin=busContact(busAt(n,.33),250,-180),xx=mix(origin.x,4650,v),yy=mix(origin.y,112,v)-arc(v,150);cartoonProp(xx,yy,12)}
   if(n===11&&t>=.86){const v=u(t,.86,1),xx=4650;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
-  if(n===0){cbd.person(g,'commuter',600,-5,0,false);cbd.person(g,'grandma',480,-5,0,false);cbd.person(g,'businessman',765,-5,0,false)}
-  if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);for(const [x,frame] of [[6270,0],[6380,1]]){const im=girlArt.getFrames('boyBag')[frame];if(im)cbd.drawAtlas(g,im,x,-4,96,true)}}
+
  }
  function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4&&t>=.40)return {x:bus.x+182.5,y:roof(bus).y};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===11)return {x:mix(p.x,4650,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
