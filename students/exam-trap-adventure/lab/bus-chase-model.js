@@ -89,7 +89,7 @@ window.build_bus_chase=function(canvas){
  {
   "kind": "savebaby",
   "title": "FLYING TORNADO KICK · SAVE THE BABY · GRAB THE BUS",
-  "x": 3300,
+  "x": 3340,
   "y": -10,
   "ms": 12000
  },
@@ -151,7 +151,7 @@ window.build_bus_chase=function(canvas){
  // Checkpoint locations are the actual moving vehicle contacts at their stage boundaries.
  const firstDodgeCar=traffic.find(v=>v.id===-1);
  for(const [i,v] of [[0,firstDodgeCar],[1,foregroundCars[0]],[2,foregroundCars[3]]]){const q=roofNode(v,i,1);route[i].x=q.x;route[i].y=q.y}
- const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i<=2?'car':i>=3&&i<=5?'roof':i>=8&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
+ const checkpoints=[{x:100,y:0,f:0,depth:'sidewalk'},...route.map((q,i)=>({x:q.x,y:q.y,f:0,depth:i<=2?'car':i>=3&&i<=5?'roof':i===8?'farBus':i>=9&&i<=11?'bus':i>=12?'interior':'sidewalk'}))],original=checkpoints.map(q=>({...q}));
  const stops=[{x:650,num:1}];
  let sprites=[],stunts=[],back=[],seq={},stuntSeq={},anchors=new WeakMap(),npcArt={},cbdArt={},cbdSeq={},cbdFPS={},mopedFrames=[],motherFrames=[],motherSeq={};
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),rnd=n=>{let v=Math.sin(n*127.1+71.3)*43758.5453;return v-Math.floor(v)};
@@ -421,12 +421,12 @@ window.build_bus_chase=function(canvas){
     else{p.x=q<.57?mix(2944,3006,sm(r(.18,.57))):mix(3006,3050,sm(r(.57,.76)));p.y=q<.57?mix(0,-48,sm(r(.18,.57))):mix(-48,-68,sm(r(.57,.76)));p.act='tornadoKick';p.phase=q<.57?r(.18,.57)*.70:.70+r(.57,.76)*.30;p.depth='sidewalk'}
    }else if(t<.50){const v=sm(u(.44,.50));p.x=mix(3050,3090,v);p.y=mix(-68,0,v);p.act='crouch';p.phase=v;p.depth='sidewalk'}
    else if(t<.825){p.x=3090;p.y=0;p.act='idle';p.phase=0;p.face=-1;p.depth='sidewalk'}
-   else{const bp=busPosition(n,raw),v=sm(u(.825,.96));p.x=mix(3090,bp.x,v);p.y=mix(0,BUS_HANG,v)-arc(.825,.96,42);p.act=t>=.96?'hang':'jump';p.phase=u(.825,.96);p.depth=t>.91?'bus':'sidewalk';if(t>=.96)p.x=bp.x}
+   else{const bp=busPosition(n,raw),v=sm(u(.825,.96));p.x=mix(3090,bp.x+40,v);p.y=mix(0,BUS_HANG,v)-arc(.825,.96,42);p.act=t>=.96?'hang':'jump';p.phase=u(.825,.96);p.depth='farBus';if(t>=.96)p.x=bp.x+40}
   }
   if(k==='climb'){
    const bp=busPosition(n,t);p.depth='bus';p.scale=1;
-   if(t<.32){p.x=bp.x;p.y=mix(BUS_HANG,BUS_ROOF+14,sm(u(0,.32)));p.act='hang'}
-   else{const v=u(.32,1);p.x=bp.x+mix(0,40,sm(v));p.y=mix(BUS_ROOF+14,BUS_ROOF,sm(v))-Math.sin(Math.PI*v)*58;p.act=v>.92?'idle':'somersault';p.phase=v}
+   if(t<.32){p.x=bp.x+40;p.y=mix(BUS_HANG,BUS_ROOF+14,sm(u(0,.32)));p.act='hang';p.depth='farBus'}
+   else{const v=u(.32,1);p.x=bp.x+40;p.y=mix(BUS_ROOF+14,BUS_ROOF,sm(v))-Math.sin(Math.PI*v)*58;p.act=v>.92?'idle':'somersault';p.phase=v;p.depth=p.y<=BUS_ROOF?'bus':'farBus'}
   }
   if(k==='redlight'){
    const bp=busPosition(n,t),offset=mix(40,90,sm(t));p.x=bp.x+offset;p.y=roofContact(offset);p.act='carBrace';p.phase=sceneTime(n,t)%1;p.depth='bus';
@@ -525,7 +525,7 @@ window.build_bus_chase=function(canvas){
    for(let j=0;j<3;j++){const a=-v*11+j*1.1;g.beginPath();g.ellipse(p.x,p.y-55+j*9,33+j*5,8+j*2,-.09,a,a+1.9);g.stroke()}
    g.restore();
   }
-  if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior')showPlayer();
+  if(p.depth==='sidewalk'||p.depth==='roof'||p.depth==='interior'||p.depth==='farBus')showPlayer();
   // A brief hand-drawn impact burst, above the endangered stroller, not over it.
   if(k==='savebaby'&&animate&&!wrong&&rescuePhase(rescueTimeline(t))>=.57&&rescuePhase(rescueTimeline(t))<.67){const v=(rescuePhase(rescueTimeline(t))-.57)/.1;g.save();g.globalAlpha=(1-v)*.85;for(let j=0;j<7;j++){const a=j*Math.PI*2/7;L(g,3050+Math.cos(a)*(8+18*v),-105+Math.sin(a)*(8+18*v),3050+Math.cos(a)*(16+29*v),-105+Math.sin(a)*(16+29*v),'#ffedb1',3)}g.restore()}
   // Clip traffic to the exterior; the bus interior is a separate cutaway, not another road lane.
@@ -541,5 +541,5 @@ window.build_bus_chase=function(canvas){
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v27',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[]},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v28',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[]},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
