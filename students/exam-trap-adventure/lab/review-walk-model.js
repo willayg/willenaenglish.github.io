@@ -13,7 +13,7 @@ window.createReviewWalkLab=async function(id,art){
   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){const cv=document.createElement('canvas');cv.width=cv.height=96;const a=cv.getContext('2d');a.imageSmoothingEnabled=false;a.drawImage(im,x*48,y*48,48,48,0,0,96,96);frames.push(cv)}
   return {frames,sequences}
  }
- const somin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,6,3,{walk:[0,1,2,3,4,5],idle:[6,6,11],talk:[6,7,8,9,10,11],worry:[12,13,14,15,16,17],listen:[6,11]}):{frames:[],sequences:{}},friendFrames=somin.frames;
+ const subin=girl?await loadDaily(window.EXAM_SOMIN_DAILY.url,6,3,{walk:[0,1,2,3,4,5],idle:[6,6,11],talk:[6,7,8,9,10,11],worry:[12,13,14,15,16,17],listen:[6,11]}):{frames:[],sequences:{}},friendFrames=subin.frames;
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t);
  const nodes=girl?[160,260,425,570,720,880,1040,1080,1120,1170,1350,1520,1660,1750,1800,1860]:[2980,2820,2680,2520,2380,2220,2080,1930,1790,1640,1490,1320,1160,930,720,530];
  const SIDEWALK={back:-14,front:25,main:5,companion:12,resident:8,propBase:-15};
@@ -164,14 +164,14 @@ window.createReviewWalkLab=async function(id,art){
  function busExitX(t){return mix(EXIT_START,EXIT_END,sm(clamp((t-.04)/(EXIT_CUT-.04))))}
  function walkDistance(n,x,heading){return heading>0?Math.max(0,x-EXIT_START):Math.max(0,nodes[0]-x)}
  function frame(set,seq,act,t){const ids=seq?.[act]||seq?.idle||[0];return set[ids[Math.floor(t*ids.length)%ids.length]]||set[0]}
- function pairActors(x,y,moving,clock,n=0,wrong=false,heading=-1){
+ function pairActors(x,y,moving,clock,n=0,wrong=false,heading=-1,speaker=''){
   const k=moving?'walk':'idle';
   if(girl){
    const bench=n>=7&&n<=8&&!moving;
    const act=moving?'walk':bench?'study':wrong?'watch':'idle';
-   const friendAct=moving?'walk':wrong||n<2?'worry':Math.floor(clock*1.1)%3===0?'listen':'talk';
+   const friendAct=moving?'walk':speaker==='예린'?'listen':wrong||n<2?'worry':speaker==='수빈'?'talk':'idle';
    return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,clock*(moving?1.3:.4)),x,y,110,false)},
-    {y:y+6,draw:()=>cbd.drawAtlas(g,frame(friendFrames,somin.sequences,friendAct,clock*(moving?1.3:.5)+.45),x-68,y+6,106,false)}]
+    {y:y+6,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,clock*(moving?1.3:.5)+.45),x-68,y+6,106,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
   // the world coordinate decreases, and keep Jimin behind Jihoon.
@@ -190,11 +190,11 @@ window.createReviewWalkLab=async function(id,art){
   if(girl)campus(0,2250,clock);else actors=street(left,right,clock,n,t);
   const q=loc(n,t);
   if(!girl&&n===0)actors.push({y:91,draw:()=>{g.save();g.translate(0,91);cbd.bus(g,nodes[0]-285+Math.max(0,t-.70)*900,t<.70,clock,{});g.restore()}});
-  if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong));
+  if(o.actor!==false)actors.push(...pairActors(q.x,q.y+(girl?0:SIDEWALK.main),o.animate&&!o.wrong&&n<15&&t<.94,clock,n,o.wrong,-1,o.speaker));
   paintActors(actors);
  }
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
- const assets=girl?['reviewYerin','reviewSomin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSomin:somin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:k==='reviewSomin'?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon'];
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated daily sprites v3':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
