@@ -1,56 +1,71 @@
-/* Yerin's shared 16-bit character poses. Original head/hair pixels and
-   uniform palette; each frame is articulated, with fixed contact anchors. */
+/* Full-body illustrated sprites only. No synthetic limbs, skirts or heads.
+ * Daily actions: newly drawn 36-cell atlas.
+ * Stunt actions: approved Yerin uniform, gesture and handstand artwork,
+ * sequenced as whole bodies with a measured grip/ground anchor.
+ */
 window.EXAM_YERIN_BUS_POSES={
- build(base){
-  const source=base[4]||base[0],frames=[],sequences={},anchors=[],fps={};
-  if(!source)throw Error('Yerin source sprite missing');
-  // head, shoulder, hip, far elbow/hand, near elbow/hand, far knee/foot, near knee/foot, head tilt
-  const idle=[[25,14],[24,22],[24,30],[20,26],[19,31],[29,26],[29,31],[22,36],[21,43],[27,36],[28,43],0];
-  const sit=[[23,16],[22,24],[22,26],[24,27],[31,29],[28,26],[34,27],[32,31],[35,43],[34,32],[39,43],.12];
-  const read=[[23,17],[22,24],[22,26],[26,27],[31,29],[29,25],[34,28],[32,31],[35,43],[34,32],[39,43],.22];
-  const up=[[25,18],[24,25],[23,33],[18,17],[19,5],[30,17],[23,5],[18,38],[15,43],[30,36],[33,41],-.1];
-  const swing=[[25,17],[25,24],[29,31],[19,16],[20,5],[30,15],[23,5],[36,34],[39,38],[34,39],[38,43],.13];
-  const brace=[[25,19],[24,26],[23,32],[15,24],[8,20],[32,24],[40,19],[16,36],[12,43],[30,36],[35,43],.05];
-  const crouch=[[24,24],[24,30],[22,35],[18,34],[15,41],[29,34],[35,40],[16,39],[12,43],[30,39],[36,43],.10];
-  const reach=[[27,24],[24,30],[22,35],[18,34],[15,40],[32,34],[38,42],[16,39],[12,43],[30,39],[36,43],.13];
-  const carry=[[25,14],[24,22],[24,30],[28,25],[33,27],[29,25],[35,27],[22,36],[21,43],[27,36],[28,43],0];
-  const windup=[[23,17],[23,24],[23,31],[17,25],[12,29],[20,20],[12,18],[18,37],[14,43],[28,37],[33,43],-.2];
-  const release=[[28,15],[25,23],[23,31],[20,27],[17,32],[33,19],[43,15],[20,37],[15,43],[30,36],[34,43],.25];
-  const watch=[[25,16],[24,22],[24,30],[20,24],[30,24],[29,23],[31,23],[22,36],[21,43],[27,36],[28,43],.22];
-  const blend=(a,b,t)=>a.map((v,i)=>Array.isArray(v)?v.map((n,k)=>n+(b[i][k]-n)*t):v+(b[i]-v)*t);
-  function render(p,prop){
-   const [h,s,b,fe,fh,ne,nh,fk,ff,nk,nf,angle]=p,cv=document.createElement('canvas');cv.width=cv.height=96;const c=cv.getContext('2d');c.imageSmoothingEnabled=false;c.scale(2,2);
-   const R=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))};
-   function line(A,B,w,k){const dx=B[0]-A[0],dy=B[1]-A[1],n=Math.max(1,Math.ceil(Math.hypot(dx,dy)*2));for(let i=0;i<=n;i++)R(A[0]+dx*i/n-w/2,A[1]+dy*i/n-w/2,w,w,k)}
-   function leg(k,f,far){line(b,k,5,'#342b39');line(b,k,3,far?'#a87775':'#dab19e');line(k,f,4,'#382d40');line(k,f,2,far?'#8f6667':'#bd8f83');R(f[0]-2,f[1]-2,5,3,'#eee0d2');R(f[0]-2,f[1],6,2,'#5b3949')}
-   function arm(e,d,far){line(s,e,5,'#38293a');line(s,e,3,far?'#49334c':'#66506b');line(e,d,3,'#4b374f');R(d[0]-1,d[1]-1,3,3,'#dba993');R(d[0],d[1]-1,2,1,'#f0cdb1')}
-   leg(fk,ff,true);arm(fe,fh,true);leg(nk,nf,false);
-   // Dark skirt with original jacket's muted plum palette.
-   c.fillStyle='#392b3e';c.beginPath();c.moveTo(b[0]-4,b[1]-2);c.lineTo(b[0]+4,b[1]-2);c.lineTo(b[0]+7,b[1]+7);c.lineTo(b[0]-7,b[1]+7);c.closePath();c.fill();
-   for(let i=-4;i<=4;i+=3)line([b[0]+i,b[1]],[b[0]+i*1.25,b[1]+5],1,'#615066');
-   line([s[0]-5,s[1]+2],[b[0]-5,b[1]-3],7,'#342539');line([s[0]-5,s[1]+2],[b[0]-5,b[1]-3],5,'#925979');
-   line(s,b,8,'#302638');line(s,b,6,'#51405c');line([s[0]+2,s[1]],[b[0]+2,b[1]-1],2,'#877080');line([s[0]+2,s[1]],[s[0]+3,s[1]+4],1,'#edc9b7');
-   arm(ne,nh,false);
-   // Preserve the exact source face and hair, including its original shading.
-   c.save();c.translate(h[0],h[1]);c.rotate(angle);c.drawImage(source,24,10,44,34,-11,-8.5,22,17);c.restore();
-   if(prop==='book'){R(nh[0]-5,nh[1]-3,10,5,'#8a5263');R(nh[0]-4,nh[1]-3,8,4,'#efe3c5');R(nh[0],nh[1]-3,1,4,'#a9a293')}
-   if(prop==='watch'){R(fh[0]-1,fh[1]-1,3,3,'#403a4c');R(fh[0],fh[1],1,1,'#c4e3d8')}
-   return cv
+ async build(base,artSource){
+  const atlas=window.EXAM_YERIN_BUS_DAILY;
+  const sheet=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('Yerin illustrated atlas load failed'));i.src=atlas.url});
+  if(sheet.naturalWidth!==288||sheet.naturalHeight!==288)throw Error('Invalid Yerin daily atlas dimensions');
+  const frames=[],sequences={},anchors=[],fps={};
+  function canvas(){const c=document.createElement('canvas');c.width=c.height=96;return c}
+  function bounds(im){
+   const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;
+   let l=im.width,r=-1,t=im.height,b=-1;
+   for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>128){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+   return r<l?null:{l,r,t,b,w:r-l+1,h:b-t+1,d}
   }
-  function add(name,keys,count,prop,rate=12){sequences[name]=[];fps[name]=rate;for(let i=0;i<count;i++){const t=i/(count-1);let j=1;while(j<keys.length-1&&t>keys[j][0])j++;const [lo,a]=keys[j-1],[hi,b]=keys[j],q=(t-lo)/(hi-lo),p=blend(a,b,q*q*(3-2*q));sequences[name].push(frames.length);frames.push(render(p,prop));anchors.push({hand:[(p[4][0]+p[6][0])/2,(p[4][1]+p[6][1])/2],near:p[6],foot:[24,45]})}}
-  // An actual crossing-leg walk cycle rather than a slowed run sprite.
-  const stepA=[[25,14],[24,22],[24,30],[22,26],[25,31],[28,27],[25,31],[18,36],[15,43],[31,36],[34,43],0];
-  const passA=[[25,13],[24,21],[24,29],[22,26],[23,30],[28,25],[29,30],[24,35],[28,42],[24,36],[23,43],0];
-  const stepB=[[25,14],[24,22],[24,30],[20,26],[17,31],[30,26],[33,31],[31,36],[34,43],[18,36],[15,43],0];
-  const passB=[[25,13],[24,21],[24,29],[22,26],[23,30],[28,25],[29,30],[24,36],[23,43],[24,35],[28,42],0];
-  add('walk',[[0,stepA],[.25,passA],[.5,stepB],[.75,passB],[1,stepA]],16,undefined,12);
-  add('stand',[[0,sit],[1,idle]],12);
-  add('sit',[[0,idle],[1,sit]],12);add('study',[[0,read],[.5,sit],[1,read]],18,'book',8);
-  add('climb',[[0,crouch],[.38,up],[.72,swing],[1,brace]],24);add('swing',[[0,up],[.5,swing],[1,up]],24);
-  add('balance',[[0,brace],[.5,blend(brace,idle,.22)],[1,brace]],16);add('duck',[[0,brace],[.5,crouch],[1,brace]],16);
-  add('pickup',[[0,brace],[.5,reach],[1,carry]],20);add('carry',[[0,carry],[1,carry]],2);
-  add('throw',[[0,carry],[.35,windup],[.55,release],[1,brace]],24);
-  add('watch',[[0,idle],[.3,watch],[.75,watch],[1,idle]],18,'watch',12);
-  return {frames,sequences,anchors,fps}
+  function add(im,hand=null,near=null){
+   const b=bounds(im);if(!b)throw Error('Empty Yerin frame');
+   let id=frames.length;frames.push(im);
+   anchors.push({foot:[24,(b.b+1)/2],hand:hand||[24,b.t/2],near:near||[Math.min(43,(b.r-4)/2),Math.max(8,(b.t+b.h*.48)/2)]});
+   return id
+  }
+  const daily=[];
+  for(let y=0;y<6;y++)for(let x=0;x<6;x++){
+   const c=canvas(),g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(sheet,x*48,y*48,48,48,0,0,96,96);
+   daily.push(add(c));
+  }
+  function seq(name,ids,rate=10){sequences[name]=ids;fps[name]=rate}
+  const row=r=>daily.slice(r*6,r*6+6);
+  // The row is a series of actual drawings, not interpolated limbs.
+  seq('walk',row(0),10);seq('sit',row(1),9);seq('study',row(2),5);
+  seq('stand',row(3),9);seq('carry',row(4),6);seq('watch',row(5),7);
+  // Normalize the existing original poses as whole sprites, retaining every
+  // face, clothing, hair and shoe pixel. Ground contact is common to all poses.
+  function normalize(source){
+   const c=canvas(),g=c.getContext('2d'),b=bounds(source);if(!b)throw Error('Empty source Yerin pose');
+   const scale=Math.min(1.0,86/b.w,74/b.h),w=Math.round(b.w*scale),h=Math.round(b.h*scale);
+   g.imageSmoothingEnabled=false;g.drawImage(source,b.l,b.t,b.w,b.h,Math.round((96-w)/2),90-h,w,h);
+   return c
+  }
+  const original=base.map(im=>add(normalize(im)));
+  const gestures=artSource.getFrames('gestureBag').map(im=>add(normalize(im)));
+  seq('balance',[original[14],original[8],original[14],original[5],original[14]],8);
+  seq('duck',[original[14],original[5],original[13],original[13],original[5],original[14]],10);
+  seq('pickup',[original[14],original[5],original[13],original[5],row(4)[0],row(4)[1]],10);
+  seq('throw',[row(4)[0],row(4)[2],gestures[18],gestures[19],gestures[20],gestures[21],original[14]],12);
+  // Approved full-body handstand sprites have both hands visibly planted.
+  // Turning the whole drawing over gives overhead grip poses without rebuilding
+  // a single limb. Rotate each whole pose about its actual grip midpoint.
+  const handstand=artSource.getFrames('railHandstand');
+  if(!handstand.length)throw Error('Yerin hand-contact atlas missing');
+  const hanging=handstand.map(im=>{
+   const flipped=canvas(),ctx=flipped.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.translate(48,48);ctx.rotate(Math.PI);ctx.drawImage(im,-48,-48,96,96);
+   const b=bounds(flipped);let sx=0,n=0;for(let y=b.t;y<=Math.min(b.t+5,b.b);y++)for(let x=b.l;x<=b.r;x++)if(b.d[(y*96+x)*4+3]>128){sx+=x;n++}
+   const x=n?sx/n:(b.l+b.r)/2,y=b.t+2;
+   return {im:flipped,grip:[x,y]}
+  });
+  function hang(index,angle=0){
+   const src=hanging[index%hanging.length],c=canvas(),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+   // Place the grip at the same pixel in every frame, then rotate the complete sprite.
+   g.translate(48,9);g.rotate(angle);g.drawImage(src.im,-src.grip[0],-src.grip[1]);
+   return add(c,[24,4.5],[24,4.5])
+  }
+  const swings=[hang(0,-.20),hang(1,-.12),hang(2,0),hang(1,.12),hang(0,.22),hang(3,.12),hang(2,0),hang(3,-.12)];
+  seq('swing',swings,12);
+  seq('climb',[hang(0),hang(1,.14),hang(2,.22),hang(1,.12),hang(3),hang(2,-.10)],12);
+  return {frames,sequences,anchors,fps,source:'36 individually illustrated daily poses + complete approved stunt sprites'}
  }
 };
