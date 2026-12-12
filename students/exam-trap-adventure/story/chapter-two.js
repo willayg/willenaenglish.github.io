@@ -1,6 +1,6 @@
 /* Shared Chapter 2 access and lifetime progress. Chapter 1 save format stays intact. */
 (function(g){'use strict';
-const stages=Object.freeze({j4:{id:'j4',who:'지훈',character:'boy',name:'버스 추격',art:'market-cat.webp',path:'bus-chase/'},y4:{id:'y4',who:'예린',character:'girl',name:'폭주 버스',art:'station-pigeon.webp',path:'runaway-bus/'}});
+const stages=Object.freeze({j4:{id:'j4',who:'지훈',character:'boy',name:'버스 추격',time:'07:45',location:'중앙동',art:'market-cat.webp',path:'bus-chase/'},y4:{id:'y4',who:'예린',character:'girl',name:'폭주 버스',time:'07:40',location:'중앙동',art:'station-pigeon.webp',path:'runaway-bus/'}});
 const IDS=Object.keys(stages),KEY='exam-trap-central-v1';
 function ready(){const s=g.ExamTrapStory?.read();return ['y1','y2','y3','j1','j2','j3'].every(id=>s?.everCompleted?.includes(id))}
 function completedIds(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}').completed;return Array.isArray(v)?IDS.filter(id=>v.includes(id)):[]}catch(_){return []}}

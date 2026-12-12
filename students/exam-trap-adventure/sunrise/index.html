@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../shared/story-loading.js?v=2"></script><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Exam Trap — Yerin's Apartment</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=2"></script><script src="../shared/hud.js?v=20261211-voice1"></script><script src="../shared/core.js?v=4"></script><script src="../shared/audio.js?v=3"></script><style id="minimal-gameplay-chrome">
+<!doctype html><html lang="en" class="notranslate" translate="no"><head><script src="../shared/story-loading.js?v=2"></script><script src="../english-guard.js?v=20261210-english-lock1"></script><meta name="google" content="notranslate"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Exam Trap — Yerin's Apartment</title><link rel="stylesheet" href="../shared/ui.css?v=1"><script src="../shared/ui.js?v=4"></script><script src="../shared/hud.js?v=20261211-voice1"></script><script src="../shared/core.js?v=4"></script><script src="../shared/audio.js?v=3"></script><style id="minimal-gameplay-chrome">
 /* Minimal gameplay chrome; keep all game state elements mounted. */
 #hud-header > div:first-child:has(.brand),header > div:first-child:has(.brand){display:none!important}
 #hud-header,main > header{justify-content:flex-end;min-height:0;margin-bottom:4px}
@@ -434,18 +434,20 @@ if(motion&&now>=motion.start+motion.ms){const m=motion;motion=null;if(!m.wrong){
 if(mode==='menu'){requestAnimationFrame(loop);return}
 const n=motion?motion.n:stage,t=motion?clamp((now-motion.start)/motion.ms,0,1):0;
 const p=motion?stepPose(n,t,motion.wrong):idlePose(stage);
-const view=mode==='finish'?'finish':mode==='preview'?'preview':motion&&!motion.wrong?'action':'play';setView(view);const encounter=encounterFrame(p);fitCamera(false,!!(motion&&['stairs','rail','lift','ramp'].includes(route[n].kind)),dt,encounter);
+const openingFrame=mode==='intro'&&opening?opening.frame(now):null;
+const view=mode==='intro'?'cinematic':mode==='finish'?'finish':mode==='preview'?'preview':motion&&!motion.wrong?'action':'play';setView(view);const encounter=encounterFrame(p);fitCamera(false,!!(motion&&['stairs','rail','lift','ramp'].includes(route[n].kind)),dt,encounter);
 const old=previousPose;if(old&&p.act==='run'&&motion){const dx=p.x-old.x,dy=p.y-old.y;if(Math.abs(dx)<160)runDistance+=Math.hypot(dx,dy)}
 if(motion&&p.act!==old?.act){if(['vault','jump','flip','flyingFlip','somersault','backflip'].includes(p.act))sfx('jump');if(p.act==='slide')sfx('slide');if(p.act==='rail')sfx('rail')}
 if(motion&&!motion.wrong&&['sofa','breakfast','cartjump','carpark','gate'].includes(route[n].kind)&&p.act!=='eat'&&t>.28&&t<.85&&Math.floor(clock*28)!==motion.trailTick){motion.trailTick=Math.floor(clock*28);particles.push({x:p.x-p.dir*18,y:p.y-44,vx:-p.dir*85,vy:-12,life:.16,color:'#f8e6c7'})}
 if(motion&&p.act==='run'&&runDistance>=nextFoot){sfx('foot');nextFoot=runDistance+56}previousPose=p;
 const dir=p.dir||1,moving=motion&&['run','slide','jump','vault','rail','flyingFlip','somersault','backflip'].includes(p.act);const lead=moving?dir*Math.min(85,VW*.15):dir*Math.min(32,VW*.07);let focus=p.x+lead;if(encounter){focus=encounter.center;const lo=encounter.right-VW*.5+65,hi=encounter.left+VW*.5-65;if(lo<=hi)focus=clamp(focus,lo,hi)}focus=clamp(focus,p.x-VW*.5+64,p.x+VW*.5-64);const targetX=clamp(focus-VW*.5,0,Math.max(0,(n>=14?EXIT_WIDTH:WIDTH)-VW)),targetY=Math.min(p.y-VH*.76,24-VH);
-if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*(encounter?10:7));if(p.lift)camY=targetY;else camY+=(targetY-camY)*Math.min(1,dt*9)}
+if(openingFrame){const pan=window.ExamTrapUI.introPan;camX=clamp(pan(targetX,openingFrame.s,Math.min(VW*.55,340)),0,Math.max(0,WIDTH-VW));camY=pan(targetY,openingFrame.s,-Math.min(VH*.22,120));cameraSnap=false}else if(cameraSnap){camX=targetX;camY=targetY;cameraSnap=false}else{camX+=(targetX-camX)*Math.min(1,dt*(encounter?10:7));if(p.lift)camY=targetY;else camY+=(targetY-camY)*Math.min(1,dt*9)}
 if(p.lift)$('floor').textContent=p.liftFloor+'F ↓';
 drawBuilding(p);dynamicProps(p);const mom=momAt(p);drawMom(mom);
 if(ready&&!p.hide){if(p.act!=='sleep'&&p.act!=='wakeUp'){g.fillStyle='#392b3944';g.beginPath();g.ellipse(p.x-camX,(p.groundY??p.y)-camY+1,20,3,0,0,Math.PI*2);g.fill()}player(p)}
 for(const e of p.enemies||[])worker(e);foreground();for(const e of [mom,...(p.enemies||[]),...(p.speech?[p.speech]:[])]){try{jokeBubble(e)}catch(err){console.warn('Optional dialogue could not render',err);g.restore()}}
 for(const v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=120*dt;v.life-=dt;g.globalAlpha=clamp(v.life*3,0,1);R(g,v.x-camX,v.y-camY,2,2,v.color)}g.globalAlpha=1;particles=particles.filter(v=>v.life>0);if(p.fade||mode==='finish'){g.save();g.globalAlpha=mode==='finish'?1:p.fade;g.fillStyle='#000';g.fillRect(0,0,VW,VH);g.restore()}
+if(openingFrame?.t>=1)opening?.finish();
 if(now>callUntil)$('call').hidden=true;if(mode==='play')window.ExamTrapHUD.timer(timerText(now-started));
 requestAnimationFrame(loop)}catch(e){report(e.message)}}
 function shuffle(items){return window.ExamTrapCore.shuffle(items)}
@@ -458,8 +460,9 @@ function launch(n,wrong,done){let ms=actionDuration(n,wrong);previousPose=null;r
 function answer(btn,v){if(busy||mode!=='play')return;busy=true;unlockAudio();const n=stage,q=questions[n],ok=v===q.correct;window.ExamTrapCore.answerState($('answers'),btn,ok);sfx(ok?'correct':'wrong');
 if(ok){total++;$('feedback').textContent='';launch(n,false,()=>{stage++;show()})}
 else{errors++;lives--;hud();$('feedback').className='bad';$('feedback').textContent='Try again.';launch(n,true,()=>{if(lives===0){restarts++;stage=0;lives=3;particles=[];cameraSnap=true;show();showLabel('BACK TO THE BEDROOM',1600)}else{busy=false;window.ExamTrapCore.retry($('answers'));}})}}
-function reset(){dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;momEpoch=clock;workerEpoch=null;momVisibleEpoch=null;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
-function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();started=performance.now();elapsed=0;mode='play';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=false;$('restart').hidden=false;setView('play');show()}
+let opening=null;
+function reset(){opening?.cancel();opening=null;dialogue.reset();if(motion?.showerSource)try{motion.showerSource.stop()}catch(e){}mode='menu';motion=null;stage=0;momEpoch=clock;workerEpoch=null;momVisibleEpoch=null;lives=3;errors=restarts=total=0;busy=false;previousPose=null;particles=[];cameraSnap=true;setView('menu');$('playfield').hidden=true;$('menu').hidden=false;$('quiz').hidden=true;$('finish').hidden=true;$('restart').hidden=true;$('call').hidden=true;hud()}
+function begin(){if(!ready)return;reset();unlockAudio();questions=makeQuestions();elapsed=0;mode='intro';window.ExamTrapHUD.timer('00:00');$('playfield').hidden=false;$('menu').hidden=true;$('quiz').hidden=true;$('restart').hidden=false;setView('cinematic');opening=window.ExamTrapUI.createOpening('y1',()=>{opening=null;mode='play';started=performance.now();cameraSnap=true;$('quiz').hidden=false;setView('play');show()})}
 $('start').onclick=begin;$('again').onclick=begin;$('restart').onclick=reset;
 for(const b of $('previews').querySelectorAll('button'))b.onclick=()=>{if(!ready)return;reset();unlockAudio();stage=Number(b.dataset.n);mode='preview';$('playfield').hidden=false;$('menu').hidden=true;$('restart').hidden=false;setView('preview');hud();launch(stage,false,()=>{stage++;hud();showLabel('PREVIEW COMPLETE',1600)})};
 window.ExamTrapHUD.fullscreen();
@@ -509,4 +512,4 @@ for(const [key,count] of Object.entries(groupCounts)){if(art[key].length!==count
  art.girlActions.push(...bowPlain);art.gestureBag.push(...bowBag);seq.girlActions.bow=bowPlain.map((_,i)=>firstBow+i);
  seq.girlBag=seq.girl;seq.flipBag=seq.yerinFlips;seq.gestureBag=seq.girlActions;seq.yerinFlips.lowRoll=[17,19,20,21,22];const portrait=$('portrait');portrait.getContext('2d').drawImage(art.girl[4],0,0,portrait.width,portrait.height);ready=true;$('start').disabled=false;$('loading').textContent='Ready to play'}).catch(e=>report(e.message));
 hud();requestAnimationFrame(loop);
-})();</script><script src="../story/state.js?v=10"></script><script>window.ExamTrapStory?.installGame("y1");</script></body></html>
+})();</script><script src="../story/state.js?v=11"></script><script>window.ExamTrapStory?.installGame("y1");</script></body></html>

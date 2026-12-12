@@ -3,12 +3,12 @@
 'use strict';
 const KEY='exam-trap-chapter-one-v1';
 const stages={
- y1:{id:'y1',who:'예린',character:'girl',name:'Apt',grammar:'Be Verb',path:'sunrise/',time:'06:10',art:'yerin.webp'},
- j1:{id:'j1',who:'지훈',character:'boy',name:'빌라',grammar:'Be Verb',path:'villa/',time:'06:10',art:'jihoon.webp'},
- y2:{id:'y2',who:'예린',character:'girl',name:'단지',grammar:'Present Simple',path:'danji/',time:'06:25'},
- j2:{id:'j2',who:'지훈',character:'boy',name:'시장',grammar:'Imperatives',path:'market-arcade/',time:'07:10'},
- y3:{id:'y3',who:'예린',character:'girl',name:'지하철역',grammar:'Present Progressive',path:'subway/?character=girl&v=14',time:'07:30'},
- j3:{id:'j3',who:'지훈',character:'boy',name:'잘못 탄 전철',grammar:'Do / Does',path:'subway/?character=boy&v=14',time:'07:30'}
+ y1:{id:'y1',who:'예린',character:'girl',name:'Apt',grammar:'Be Verb',path:'sunrise/',time:'06:10',location:'가람동',art:'yerin.webp'},
+ j1:{id:'j1',who:'지훈',character:'boy',name:'빌라',grammar:'Be Verb',path:'villa/',time:'06:10',location:'가람동',art:'jihoon.webp'},
+ y2:{id:'y2',who:'예린',character:'girl',name:'단지',grammar:'Present Simple',path:'danji/',time:'06:25',location:'가람동'},
+ j2:{id:'j2',who:'지훈',character:'boy',name:'시장',grammar:'Imperatives',path:'market-arcade/',time:'07:10',location:'가람동'},
+ y3:{id:'y3',who:'예린',character:'girl',name:'지하철역',grammar:'Present Progressive',path:'subway/?character=girl&v=14',time:'07:30',location:'가람동'},
+ j3:{id:'j3',who:'지훈',character:'boy',name:'잘못 탄 전철',grammar:'Do / Does',path:'subway/?character=boy&v=14',time:'07:30',location:'가람동'}
 };
 function legacyOrder(first){return first==='boy'?['j1','y1','j2','y2','j3','y3']:['y1','j1','y2','j2','y3','j3']}
 function order(first){return first==='boy'?['j1','j2','j3','y1','y2','y3']:['y1','y2','y3','j1','j2','j3']}

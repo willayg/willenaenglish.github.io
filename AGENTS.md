@@ -156,3 +156,8 @@ If reuse genuinely cannot work, document in the change description and beside th
 - Automatic launch/fullscreen/return navigation: `story/state.js` within Exam Trap (`installLaunch`); chapter-specific progress/access remains separate and must call the same lifecycle.
 - Shared cinematic timing/skip presentation: Exam Trap `shared/ui.js`. Level code owns only its camera path, animation/assets, question data and game-specific interactions. New districts register mission metadata and call these owners, not a new launch flow.
 - Preserve admin playtest authorization, no-reward semantics, and student completion history. A new level is not a reason to duplicate the launch engine.
+
+
+### Exam Trap opening cinematic standard
+
+All playable story missions MUST begin with the same actual-world camera pan and time/location overlay after the shared animal splash and D-0 loading. Use `ExamTrapUI.createOpening(missionId, onDone)`, `introPan`, and the common 3.8-second eased timeline; the mission metadata owns the in-story time and district, not hard-coded HTML. The level supplies camera targets/scene rendering only. Hide HUD/questions during the opening, use the common text-only Skip, and start the gameplay timer when the opening ends. Do not create another local opening overlay or timeline.
