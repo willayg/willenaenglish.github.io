@@ -49,15 +49,33 @@ window.EXAM_CBD_REVIEW={
  function articulatedWalk(base,id,i,n,customRig=null,customTransform=null){
   const rig=customRig||gaitRigs[id],tr=customTransform||rigTransforms[id];if(!rig||!tr)return base;
   const {point,scale}=tr,hip=point(...rig.hip),ground=point(rig.hip[0],rig.ground)[1];
+  const joined=id==='cbdReviewJimin';
+  // Find the opaque waist in the actual quantized sprite.
+  if(joined){
+   const w=base.width,p=base.getContext('2d').getImageData(0,0,w,w).data;let best=null;
+   for(let y=Math.max(1,Math.round(hip[1])-4);y<=Math.min(w-2,Math.round(hip[1])+4);y++){
+    for(let x=0;x<w;){if(p[(y*w+x)*4+3]<128){x++;continue}const start=x;while(x<w&&p[(y*w+x)*4+3]>=128)x++;
+     const end=x-1,len=x-start,dist=Math.max(start-hip[0],hip[0]-end,0);
+     if(len<3||dist>4)continue;
+     const score=len-2*dist-Math.abs(y-hip[1])*.7;
+     if(!best||score>best.score)best={x:Math.max(start+1,Math.min(end-1,hip[0])),y,score};
+    }
+   }
+   if(best){hip[0]=best.x;hip[1]=best.y;}
+  }
   const leg=Math.max(5,ground-hip[1]),stride=Math.max(3,Math.round(rig.stride*scale)),width=Math.max(2,Math.round(rig.width*scale)),shoe=Math.max(4,Math.round(rig.shoe*scale));
   const size=base.width,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(size),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
   const colors=palette([base.getContext('2d').getImageData(0,0,size,size)],id==='jihoonDaily'?PALETTE_SIZE:NPC_PALETTE);
   function near(hex){const rgb=[1,3,5].map(p=>parseInt(hex.slice(p,p+2),16));let best=colors[0],dist=Infinity;for(const p of colors){const d=p.reduce((v,x,j)=>v+(x-rgb[j])**2,0);if(d<dist){dist=d;best=p}}return 'rgb('+best.join(',')+')'}
   const [cloth,light,outline,shoeColor]=rig.colors.map(near);
-  const unit=size/SIZE,frame=Math.floor(i*8/n)%8,bob=[0,1,-1,-1,0,1,-1,-1][frame]*unit;
+  const unit=size/SIZE,frame=Math.floor(i*8/n)%8,bob=joined?0:[0,1,-1,-1,0,1,-1,-1][frame]*unit;
   function poly(ctx,points,fill){ctx.beginPath();points.forEach((p,j)=>{const x=Math.round(p[0]),y=Math.round(p[1]);j?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}}
   // Retain the actual face, coat, bags, cane and stroller. Remove only original legs.
-  tg.drawImage(base,0,0);tg.globalCompositeOperation='destination-out';poly(tg,rig.cut.map(p=>point(...p)),'#000');tg.globalCompositeOperation='source-over';
+  tg.drawImage(base,0,0);
+  if(joined){
+   // Retain the pelvis; remove every old leg pixel below it.
+   const cut=Math.min(size,Math.round(hip[1]+3*unit));tg.clearRect(0,cut,size,size-cut);
+  }else{tg.globalCompositeOperation='destination-out';poly(tg,rig.cut.map(p=>point(...p)),'#000');tg.globalCompositeOperation='source-over';}
   function segment(a,b,w0,w1,fill,edge){
    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
    const shape=(u,v)=>[[a[0]+px*u,a[1]+py*u],[b[0]+px*v,b[1]+py*v],[b[0]-px*v,b[1]-py*v],[a[0]-px*u,a[1]-py*u]];
@@ -65,7 +83,7 @@ window.EXAM_CBD_REVIEW={
   }
   function limb(phase,far){
    const k=(frame+phase)%8,off=gaitOffsets[k],lift=gaitLift[k]*leg;
-   const h=[hip[0]+(far?-.8:.8)*unit,hip[1]+bob],a=[hip[0]+off*stride,ground-2*unit-lift];
+   const h=[hip[0]+(far?-.8:.8)*unit,hip[1]+bob-(joined?3*unit:0)],a=[hip[0]+off*stride,ground-2*unit-lift];
    // The swing knee bends forward and rises; the stance foot remains at the floor.
    const knee=[h[0]+(a[0]-h[0])*.46+Math.max(.8,leg*.075)+lift*.6,h[1]+(a[1]-h[1])*.53-lift*.2];
    const w=far?Math.max(2,width-.5):width,fill=far?cloth:light;
@@ -145,6 +163,17 @@ window.EXAM_CBD_REVIEW={
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(p[(y*w+x)*4+3]>128){rows[y]++;top=Math.min(top,y);bottom=Math.max(bottom,y);left=Math.min(left,x);right=Math.max(right,x)}
   return {top,bottom,left,right,rows,height:Math.max(0,bottom-top+1)};
  }
+ function connectedJimin(im,reference){
+  const w=im.width,h=im.height,p=im.getContext('2d').getImageData(0,0,w,h).data,seen=new Uint8Array(w*h),queue=new Int32Array(w*h);
+  let seed=-1,all=0;for(let j=0;j<w*h;j++)if(p[j*4+3]>128){all++;if(seed<0)seed=j}
+  if(seed<0)return false;
+  let head=0,tail=0,bottom=0;queue[tail++]=seed;seen[seed]=1;
+  while(head<tail){const j=queue[head++],x=j%w,y=Math.floor(j/w);bottom=Math.max(bottom,y);
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=x+dx,ny=y+dy;if(nx<0||nx>=w||ny<0||ny>=h)continue;const k=ny*w+nx;if(!seen[k]&&p[k*4+3]>128){seen[k]=1;queue[tail++]=k}}
+  }
+  // Allow isolated outline pixels, never detached limbs.
+  return bottom>=reference.bottom-4&&all-tail<=Math.max(4,Math.floor(all*.015));
+ }
  function completeJiminFrame(candidate,base,reference){
   if(candidate.width!==base.width||candidate.height!==base.height)return base;
   const b=bodyExtent(candidate),h=reference.height;
@@ -153,7 +182,7 @@ window.EXAM_CBD_REVIEW={
   // at the bottom of an otherwise truncated sprite.
   const start=Math.round(reference.top+h*.70),end=Math.round(reference.top+h*.91);
   for(let y=start;y<=end;y++)if(b.rows[y]<2)return base;
-  return candidate;
+  return connectedJimin(candidate,reference)?candidate:base;
  }
  function createStudies(id,base){const frames=[base],map={concept:[0]},fps={concept:1};for(const [kind,speed] of studies[id]||[['idle',4]]){const seq=[];for(let i=0;i<8;i++){seq.push(frames.length);const candidate=motion(base,id,kind,i,8);frames.push(id==='cbdReviewJimin'?completeJiminFrame(candidate,base,bodyExtent(base)):candidate)}map[kind]=seq;fps[kind]=speed}art[id]=frames;sequences[id]={...Object.fromEntries(Object.entries(map).filter(([k])=>k!=='concept')),concept:[0]};animationFPS[id]=fps}
 
