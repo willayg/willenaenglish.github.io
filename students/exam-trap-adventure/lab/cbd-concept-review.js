@@ -19,16 +19,16 @@ window.EXAM_CBD_REVIEW={
  // The original full-resolution reference and the illustrated atlas remain unmodified.
  const SIZE=64, PALETTE_SIZE=24, original={}, nativeArt={};
  function canvas(size=SIZE){const c=document.createElement('canvas');c.width=c.height=size;return c}
- function sample(im){const c=canvas(),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,SIZE,SIZE);return g.getImageData(0,0,SIZE,SIZE)}
- function palette(images){
+ function sample(im,size=SIZE){const c=canvas(size),g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,size,size);return g.getImageData(0,0,size,size)}
+ function palette(images,maxColors=PALETTE_SIZE){
   const counts=new Map();for(const d of images){const p=d.data;for(let i=0;i<p.length;i+=4){if(p[i+3]<144)continue;const k=((p[i]>>3)<<10)|((p[i+1]>>3)<<5)|(p[i+2]>>3);const v=counts.get(k)||[0,0,0,0];v[0]+=p[i];v[1]+=p[i+1];v[2]+=p[i+2];v[3]++;counts.set(k,v)}}
   const entries=[...counts.values()].map(([r,g,b,n])=>({rgb:[r/n,g/n,b/n],n}));
   if(!entries.length)return [[28,25,30]];
   function info(a){const ranges=[0,1,2].map(i=>{let lo=255,hi=0;for(const v of a){lo=Math.min(lo,v.rgb[i]);hi=Math.max(hi,v.rgb[i])}return hi-lo});const axis=ranges.indexOf(Math.max(...ranges));return {a,axis,score:a.length>1?ranges[axis]*Math.sqrt(a.reduce((n,v)=>n+v.n,0)):0}}
-  const boxes=[info(entries)];while(boxes.length<PALETTE_SIZE){boxes.sort((a,b)=>b.score-a.score);const box=boxes.shift();if(!box.score){boxes.unshift(box);break}const a=box.a.sort((u,v)=>u.rgb[box.axis]-v.rgb[box.axis]);let cut=1,sum=0,total=a.reduce((n,v)=>n+v.n,0);while(cut<a.length-1&&sum+a[cut-1].n<total/2){sum+=a[cut-1].n;cut++}boxes.push(info(a.slice(0,cut)),info(a.slice(cut)))}
+  const boxes=[info(entries)];while(boxes.length<maxColors){boxes.sort((a,b)=>b.score-a.score);const box=boxes.shift();if(!box.score){boxes.unshift(box);break}const a=box.a.sort((u,v)=>u.rgb[box.axis]-v.rgb[box.axis]);let cut=1,sum=0,total=a.reduce((n,v)=>n+v.n,0);while(cut<a.length-1&&sum+a[cut-1].n<total/2){sum+=a[cut-1].n;cut++}boxes.push(info(a.slice(0,cut)),info(a.slice(cut)))}
   return boxes.map(({a})=>{let n=0,r=[0,0,0];for(const v of a){n+=v.n;for(let i=0;i<3;i++)r[i]+=v.rgb[i]*v.n}return r.map(x=>Math.round(x/n))})
  }
- function pixelize(d,colors){const c=canvas(),g=c.getContext('2d'),out=g.createImageData(SIZE,SIZE),p=d.data,q=out.data,cache=new Map();
+ function pixelize(d,colors){const size=d.width,c=canvas(size),g=c.getContext('2d'),out=g.createImageData(size,size),p=d.data,q=out.data,cache=new Map();
   for(let i=0;i<p.length;i+=4){if(p[i+3]<144)continue;const k=(p[i]<<16)|(p[i+1]<<8)|p[i+2];let rgb=cache.get(k);if(!rgb){let best=Infinity;for(const col of colors){const dr=p[i]-col[0],dg=p[i+1]-col[1],db=p[i+2]-col[2],dist=2*dr*dr+4*dg*dg+db*db;if(dist<best){best=dist;rgb=col}}cache.set(k,rgb)}q[i]=rgb[0];q[i+1]=rgb[1];q[i+2]=rgb[2];q[i+3]=255}
   g.putImageData(out,0,0);return c
  }
@@ -50,8 +50,8 @@ window.EXAM_CBD_REVIEW={
   const rig=customRig||gaitRigs[id],tr=customTransform||rigTransforms[id];if(!rig||!tr)return base;
   const {point,scale}=tr,hip=point(...rig.hip),ground=point(rig.hip[0],rig.ground)[1];
   const leg=Math.max(5,ground-hip[1]),stride=Math.max(3,Math.round(rig.stride*scale)),width=Math.max(2,Math.round(rig.width*scale)),shoe=Math.max(4,Math.round(rig.shoe*scale));
-  const c=canvas(),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
-  const colors=palette([base.getContext('2d').getImageData(0,0,SIZE,SIZE)]);
+  const size=base.width,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),torso=canvas(size),tg=torso.getContext('2d');g.imageSmoothingEnabled=false;tg.imageSmoothingEnabled=false;
+  const colors=palette([base.getContext('2d').getImageData(0,0,size,size)],id==='cbdReviewJimin'?48:PALETTE_SIZE);
   function near(hex){const rgb=[1,3,5].map(p=>parseInt(hex.slice(p,p+2),16));let best=colors[0],dist=Infinity;for(const p of colors){const d=p.reduce((v,x,j)=>v+(x-rgb[j])**2,0);if(d<dist){dist=d;best=p}}return 'rgb('+best.join(',')+')'}
   const [cloth,light,outline,shoeColor]=rig.colors.map(near);
   const frame=Math.floor(i*8/n)%8,bob=[0,1,-1,-1,0,1,-1,-1][frame];
@@ -106,11 +106,11 @@ window.EXAM_CBD_REVIEW={
   if(id==='cbdReviewMother'&&kind!=='push')return base;
 
   if((kind==='walk'||kind==='push')&&gaitRigs[id])return articulatedWalk(base,id,i,n);
-  const size=profile?base.width:SIZE,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,size,size).data,d=g.createImageData(size,size),out=d.data;
+  const size=base.width,c=canvas(size),g=c.getContext('2d',{willReadFrequently:true}),src=base.getContext('2d').getImageData(0,0,size,size).data,d=g.createImageData(size,size),out=d.data;
   const phase=i/n*Math.PI*2,beat=Math.sin(phase),bounce=Math.cos(phase*2),pulse=Math.sin(Math.PI*i/(n-1)),mother=id==='cbdReviewMother',driver=id==='cbdReviewDriver',skirt=id==='cbdReviewOfficeWoman';
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
    // Keep the ground anchor and props fixed; upper body movement fades at the hips.
-   const upper=profile?clamp((profile.hip-y)/profile.fade,0,1):clamp((43-y)/25,0,1),lower=clamp((y-39)/19,0,1);
+   const upper=profile?clamp((profile.hip-y)/profile.fade,0,1):clamp((43-y*SIZE/size)/25,0,1),lower=clamp((y*SIZE/size-39)/19,0,1);
    const human=mother?clamp((38-x)/7,0,1):1;
    let dx=0,dy=0;
    if(kind==='idle'){
@@ -165,10 +165,13 @@ window.EXAM_CBD_REVIEW={
   const bw=r-l+1,bh=b-t+1,size=160,k=Math.min((size-8)/bw,(size-8)/bh),dw=Math.round(bw*k),dh=Math.round(bh*k);
   const out=document.createElement('canvas');out.width=out.height=size;const q=out.getContext('2d');q.imageSmoothingEnabled=true;q.imageSmoothingQuality='high';q.drawImage(c,l,t,bw,bh,Math.round((size-dw)/2),size-5-dh,dw,dh);
   const ox=Math.round((size-dw)/2),oy=size-5-dh;
-  rigTransforms[id]={scale:dw/bw*SIZE/size,point:(x,y)=>[(ox+(x-x0-l)*dw/bw)*SIZE/size,(oy+(y-y0-t)*dh/bh)*SIZE/size]};
-  original[id]=out;const d0=sample(out);
+  // Named companion uses the same 96px grid as the main cast; preserve
+  // the existing crop and palette identity, not a scaled-up 64px bitmap.
+  const grid=id==='cbdReviewJimin'?96:SIZE;
+  rigTransforms[id]={scale:dw/bw*grid/size,point:(x,y)=>[(ox+(x-x0-l)*dw/bw)*grid/size,(oy+(y-y0-t)*dh/bh)*grid/size]};
+  original[id]=out;const d0=sample(out,grid);
   if(id==='cbdReviewMother'){for(let i=3;i<d0.data.length;i+=4)d0.data[i]=d0.data[i]>=76?255:0}
-  const base=pixelize(d0,palette([d0]));nativeArt[id]=base;createStudies(id,base);
+  const base=pixelize(d0,palette([d0],id==='cbdReviewJimin'?48:PALETTE_SIZE));nativeArt[id]=base;createStudies(id,base);
  }
  // The two generated animation grids share a normalized 6-column, 8-row transparent atlas.
  const defs=[['cbdReviewOld',['idle','walk','startled','talk'],[4,6,8,7]],['cbdReviewRider',['idle','ride','brake','startled'],[5,10,8,8]]];

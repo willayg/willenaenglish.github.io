@@ -5,6 +5,7 @@ window.createReviewWalkLab=async function(id,art){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const rig=girl?await schoolUniform():null;
  const girlFrames=rig?.frames||[],boyIdle=art.getFrames('boyBag')[0],boyFrames=girl?[]:[boyIdle,...cbd.jihoonWalk(boyIdle)],boySeq={idle:[0],walk:[1,2,3,4,5,6,7,8]};
+ const jiminFrames=girl?[]:cbd.npcFrames('student'),jiminSeq=girl?{}:cbd.npcSequences('student'),jiminFPS=girl?{}:cbd.npcFPS('student'),jiminSize=girl?0:cbd.jiminSize(boyIdle,96);
  // Full-body illustrated 48px atlas, no procedural limbs or fight poses.
  async function loadDaily(url,cols,rows,sequences,cell=48){
   const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Daily sprite atlas could not load'));a.src=url});
@@ -300,7 +301,7 @@ window.createReviewWalkLab=async function(id,art){
   // the world coordinate decreases, and keep Jimin behind Jihoon.
   const mirror=heading<0,friendX=x-heading*67,travelPhase=walkDistance(n,x,heading)/48;
   return [{y,draw:()=>{E(x,y+1,12,2,'#43514c40');cbd.drawAtlas(g,frame(boyFrames,boySeq,k,travelPhase),x,y,96,mirror)}},
-   {y:y+7,draw:()=>{E(friendX,y+8,12,2,'#43514c40');cbd.person(g,'student',friendX,y+7,0,mirror,k,moving?(travelPhase+.45)*.8:clock*.3,93)}}];
+   {y,draw:()=>{E(friendX,y+1,12,2,'#43514c40');cbd.person(g,'student',friendX,y,0,mirror,k,moving?(travelPhase+.45)*.8:clock*.3,jiminSize)}}];
  }
  function paintActors(actors){actors.sort((a,b)=>a.y-b.y).forEach(a=>a.draw())}
  function drawPair(x,y,moving,clock,n=0,wrong=false,heading=-1){paintActors(pairActors(x,y,moving,clock,n,wrong,heading))}
@@ -323,6 +324,6 @@ window.createReviewWalkLab=async function(id,art){
  }
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
- const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated speaking gestures / projected pitch v7':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon','reviewJimin'];
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · illustrated speaking gestures / projected pitch v7':'Residential neighbourhood · recessed five-storey school v6',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:girl?{reviewYerin:rig.fps,reviewSubin:{idle:5,walk:8,talk:4,worry:4,listen:4}}:{reviewJimin:jiminFPS}}),getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
