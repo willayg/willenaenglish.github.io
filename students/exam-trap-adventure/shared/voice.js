@@ -25,7 +25,7 @@ manifests['bus-chase']={
  'jimin-study':'lab/voices/jimin-study.mp3',
  'jihoon-reply':'lab/voices/jihoon-reply.mp3',
  'mother-panic':'lab/voices/mother-panic.mp3',
- 'mother-thanks':'lab/voices/mother-thanks.mp3',
+ 'mother-thanks':'lab/voices/mother-thanks-v2.mp3',
  'jihoon-no-problem':'lab/voices/jihoon-no-problem.mp3'
 };
 const ambienceProfiles={
