@@ -340,13 +340,21 @@ window.build_bus_chase=function(canvas){
  function driver(c,x,y,seconds,scale=1){c.save();c.translate(x,y);c.scale(scale,scale);c.imageSmoothingEnabled=false;c.drawImage(driverSprite(Math.floor(seconds*3)%4),-32,-78,104,96);c.restore()}
  const CABIN_LEFT=4080,CABIN_RIGHT=5100,ENTRY_X=4920,READER_X=4795,JIMIN_X=4380,MEET_X=4450,RAIL_X=4660,RAIL_Y=-153;
  const SCAN_START=.36,SCAN_END=.92,SCAN_ACCEPT=SCAN_START+(SCAN_END-SCAN_START)*.48;
+ // Cabin seats share one renderer; coordinates and facing are cabin layout data.
+ function cabinSeat(c,x,col,{width=80,top=-58,back='right'}={}){
+  const bx=back==='left'?x:x+width-18,base=top+39;
+  R(c,x,top,width,39,'#355264');R(c,x+3,top+3,width-6,30,col);
+  R(c,bx,top-25,18,66,'#345568');R(c,bx+2,top-21,13,47,col);
+  R(c,x+3,base,8,Math.max(0,-base),'#647b83');R(c,x+width-17,base,8,Math.max(0,-base),'#647b83');R(c,x+6,top+6,width-11,2,'#a1bdc050');
+ }
  function interior(c,n,t,options={}){
   const x=CABIN_LEFT,w=CABIN_RIGHT-x,top=-242;R(c,x-6,top-9,w+12,264,'#354b5b');R(c,x,top,w,252,'#e3e2d5');R(c,x,top,w,24,'#b7c5c4');R(c,x+12,top+6,w-24,6,'#f4f2dc');
   for(let xx=x+28;xx<x+w-70;xx+=164){R(c,xx,top+16,88,4,'#fbf3d1');R(c,xx,top+20,88,2,'#c7c4ad')}
   R(c,x+10,-208,w-20,117,'#486573');
   for(let i=0;i<5;i++){const xx=x+15+i*199;R(c,xx,-200,187,101,'#b2d1db');R(c,xx+3,-146,181,36,'#90adb7');for(let j=0;j<4;j++){const travel=options.travel??(n>=13?Math.max(0,sceneTime(n,t)-stageTimes[13])*42:0),k=xx+7+(((j*44-travel)%176+176)%176);c.save();c.beginPath();c.rect(xx,-200,187,101);c.clip();R(c,k,-174+(j%2)*8,30,48-(j%2)*8,'#9abac6');R(c,k+5,-169+(j%2)*8,4,22,'#c4d8db');c.restore()}P(c,[[xx+8,-196],[xx+25,-196],[xx+118,-101],[xx+100,-101]],'#e7f3ec44');R(c,xx+184,-200,4,101,'#576e78');R(c,xx,-101,187,3,'#d4e0dc')}
   R(c,x,-96,w,96,'#b6c0ba');R(c,x,-90,w,6,'#d3d7ca');R(c,x,-14,w,14,'#9daaa8');R(c,x,0,w,35,'#647983');R(c,x,1,w,3,'#cfd2c2');for(let xx=x+4;xx<x+w;xx+=34)R(c,xx,7,1,25,'#84979a');
-  for(const [xx,col] of [[4100,'#426e90'],[4190,'#9a7180'],[4320,'#426e90'],[4430,'#426e90']]){R(c,xx,-58,80,39,'#355264');R(c,xx+3,-55,74,30,col);R(c,xx+62,-83,18,66,'#345568');R(c,xx+64,-79,13,47,col);R(c,xx+3,-19,8,19,'#647b83');R(c,xx+63,-19,8,19,'#647b83');R(c,xx+6,-52,69,2,'#a1bdc050')}
+  for(const [xx,col] of [[4100,'#426e90'],[4190,'#9a7180'],[4320,'#426e90'],[4430,'#426e90']])cabinSeat(c,xx,col);
+  for(const seat of options.extraSeats||[])cabinSeat(c,seat.x,seat.color,seat);
   // Front entrance is on the right, adjacent to forward-facing driver.
   const door=4880,open=options.open??(n===12&&t<.9);R(c,door,-178,92,178,'#354e5e');if(open){R(c,door+6,-172,80,159,'#344b57');R(c,door+8,-164,76,130,'#71929b')}else{R(c,door+7,-172,78,134,'#a7cbd4');R(c,door+45,-172,5,134,'#587785');R(c,door+8,-38,76,25,'#526d7a')}R(c,door,-13,92,13,'#e0bc64');R(c,door,-5,92,5,'#f4da8e');L(c,door+11,-160,door+11,-60,'#d5bb72',3);
   R(c,5068,-204,24,108,'#587c8b');P(c,[[5070,-198],[5092,-190],[5092,-103],[5070,-103]],'#bedce0');R(c,4981,-170,5,170,'#526d79');R(c,4986,-170,13,99,'#c6d8d62e');driver(c,5010,-50,sceneTime(n,t),.90);P(c,[[5055,-49],[5094,-65],[5094,0],[5055,0]],'#425b69');R(c,5064,-54,22,4,'#263b49');R(c,5072,-53,8,2,'#82a7a8');

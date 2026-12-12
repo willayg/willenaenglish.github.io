@@ -4,7 +4,7 @@ window.createRunawayBusLab=async function(girlArt){
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
  const cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const art={...girlArt.metadata('girl').sequences},rig=await window.EXAM_YERIN_BUS_POSES.build(girlArt.getFrames('girlBag'),girlArt);art.yerinBus=rig.sequences;
- const passengers=[{id:'officeWoman',kind:'phone',x:4165},{id:'commuter',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'cleaner',kind:'stop',x:4720}];
+ const passengers=[{id:'officeWoman',kind:'phone',x:4165},{id:'commuter',kind:'music',x:4265},{id:'student',kind:'book',x:4315},{id:'businessman',kind:'watch',x:4470},{id:'cleaner',kind:'stop',x:4720,seat:{x:4681,color:'#9a7180',width:61,top:-45,back:'left'}}];
  const passengerArt={};for(const q of passengers){const source=cbd.npcFrames(q.id)[0];const p=window.ExamTrapPassengerPoses.build(source,q.kind);passengerArt['bus-'+q.id]=p.frames;art['bus-'+q.id]={[q.kind]:p.seq};}
  const W=7900,H=855,CAB=2800,BASE=28,ROOF=-106;
  const clamp=(t,a=0,b=1)=>Math.max(a,Math.min(b,t)),mix=(a,b,t)=>a+(b-a)*t,sm=t=>t*t*(3-2*t),u=(t,a,b)=>clamp((t-a)/(b-a)),arc=(t,h)=>Math.sin(Math.PI*clamp(t))*h;
@@ -209,7 +209,7 @@ window.createRunawayBusLab=async function(girlArt){
  }
  function school(left,right){if(right<5500)return;R(5500,-520,1000,635,'#b5d5df');for(let i=0;i<8;i++){const x=5500+i*137,h=190+(i*73%155);R(x,-55-h,85,h,'#a9bdc3');for(let row=0;row<h-20;row+=16)for(let j=0;j<4;j++)R(x+7+j*18,-45-h+row,10,8,'#bfd1d4')}R(5500,-58,1000,58,'#c6cdc8');R(5500,0,1000,115,'#4b5d65');R(5500,0,1000,4,'#89949a');R(5670,-290,760,235,'#cfb59a');R(5670,-294,760,8,'#8c8880');for(let row=0;row<3;row++)for(let i=0;i<12;i++){R(5688+i*60,-270+row*62,45,43,'#728b99');R(5691+i*60,-267+row*62,39,4,'#b6ced4')}R(6110,-90,110,90,'#8c9997');R(6118,-81,93,81,'#435b69');R(6100,-112,132,22,'#e2d7bc');T('중학교',6137,-96,'#4a5960',14);for(const x of [5580,5820,6350])cbd.tree(g,x,-10,x);cbd.shelter(g,6030,1);for(let x=5500;x<6500;x+=42){R(x,-8,36,4,'#d4b86b');R(x+2,54,25,3,'#d6dbd0')}for(let x=6090;x<6400;x+=24){R(x,-51,3,39,'#6c7f81');R(x,-50,24,3,'#9facac')}R(6200,-14,62,6,'#d0ac5b');R(5560,-58,110,51,'#d7ded4');R(5560,-70,110,14,'#4c7f82');T('편의점',5591,-59,'#f0ede1',11)}
  function cabin(n,t,clock,bounce=0){
-  g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true});
+  g.save();g.translate(CAB,0);cbd.interior(g,13,t,{travel:n<2?0:clock*52,open:n===14||n===0,accepted:n>1||n===1&&t>.26,customPassengers:true,extraSeats:passengers.flatMap(q=>q.seat?[q.seat]:[])});
   // Each passenger retains the same seat and mundane activity through the jump.
   for(const q of passengers){const frames=passengerArt['bus-'+q.id];if(!frames.length){cbd.person(g,q.id,q.x,-10-bounce,0,true);continue}
    const phase=q.kind==='stop'?(n===3?u(t,.72,.92):0):((clock*(q.kind==='music'?.5:q.kind==='watch'?.20:.35)+q.x*.01)%1);
