@@ -3,7 +3,7 @@ window.build_bus_chase=function(canvas){
  const g=canvas.getContext('2d'),WIDTH=5100,RH=520,G=0;
  // The world uses a side-on projection: sidewalk behind both traffic lanes.
  // Keep each vehicle's drawing, contact surface and actor depth in the same coordinates.
- const SIDEWALK=0,BUS_GROUND=28,CAR_GROUND=90,CAR_SCALE=1.12;
+ const SIDEWALK=0,SHOP_ROOF=-154,BUS_GROUND=28,CAR_GROUND=90,CAR_SCALE=1.12;
  const BUS_ROOF=BUS_GROUND-134,BUS_HANG=BUS_GROUND-38,BUS_REAR_GRIP=64;
  const CAR_ROOF=CAR_GROUND-57*CAR_SCALE,VAN_ROOF=CAR_GROUND-88*CAR_SCALE;
  // A single left-bound stream; cars 0–4 are the actual moving parkour targets.
@@ -55,21 +55,21 @@ window.build_bus_chase=function(canvas){
   "kind": "roofjump",
   "title": "FLIP FROM THE VAN ONTO THE CAFÉ ROOF",
   "x": 1540,
-  "y": -116,
+  "y": SHOP_ROOF,
   "ms": 2450
  },
  {
   "kind": "roofrun",
   "title": "SPRINT AND HOP ACROSS THE SHOP ROOFS",
   "x": 1840,
-  "y": -116,
+  "y": SHOP_ROOF,
   "ms": 2050
  },
  {
   "kind": "roofgap",
   "title": "SOMERSAULT OVER THE ROOFTOP GAP",
   "x": 2220,
-  "y": -116,
+  "y": SHOP_ROOF,
   "ms": 2050
  },
  {
@@ -185,12 +185,12 @@ window.build_bus_chase=function(canvas){
   T(c,name,x+11,top+25,'#f5efe5',Math.min(15,Math.max(11,Math.floor(w/(name.length+3)))));
   const wt=top+36,wh=Math.max(26,-wt-11);R(c,x+5,wt,w-10,wh,glass);
   for(let xx=x+9;xx<x+w-12;xx+=34){const ww=Math.min(30,x+w-9-xx);R(c,xx,wt+3,ww,wh-7,'#7e9da4');R(c,xx+2,wt+5,ww-4,Math.max(5,wh*.35),'#a4bfc2');P(c,[[xx,wt+wh-11],[xx+ww,wt+10],[xx+ww,wt+17],[xx,wt+wh-4]],'#d0dfd93b');R(c,xx+2,wt+wh-14,ww-4,9,style===0?'#a48664':'#687c80')}
-  const dx=x+w*.58;R(c,dx,wt,29,-wt-4,'#263e4a');R(c,dx+3,wt+4,23,-wt-13,'#82a1a9');R(c,dx+23,-29,3,13,'#e0d6b7');
+  const doorW=Math.min(40,Math.max(27,w*.29)),dx=Math.min(x+w*.58,x+w-doorW-7);R(c,dx,wt,doorW,-wt-4,'#263e4a');R(c,dx+3,wt+4,doorW-6,-wt-13,'#82a1a9');R(c,dx+doorW-6,-42,3,14,'#e0d6b7');
   R(c,x,top+30,w,3,accent);R(c,x,-7,w,7,'#8c9692');
   const displayX=x+11,displayW=Math.max(12,Math.floor(w*.48));
   if(name==='편의점'||name==='약국'||name==='서점'){for(let row=0;row<3;row++){const yy=-23-row*11;if(yy<=wt+6)break;R(c,displayX,yy,displayW,2,'#d4ded4');for(let j=0;j<displayW-5;j+=8){const pal=['#d0c196','#91ada1','#e1ddd1','#b77d72','#88a5b5'];R(c,displayX+j+2,yy-6,5,6,pal[(j/8+row+style)%pal.length]);R(c,displayX+j+3,yy-5,2,2,'#e4e4d7')}}}
   else{for(let j=0;j<2;j++){const xx=displayX+j*25;R(c,xx,-26,20,3,'#aa8867');R(c,xx+8,-23,3,10,'#53636b');R(c,xx+2,-31,4,5,'#e1d2b3');R(c,xx+13,-29,4,3,'#c09e75')}R(c,displayX,wt+5,displayW,3,'#d7c8a4')}
-  R(c,dx+3,-16,23,8,'#41606a');R(c,dx+7,-47,10,8,'#e6dfb9');R(c,dx+8,-46,8,1,'#718583');
+  R(c,dx+3,-16,doorW-6,8,'#41606a');R(c,dx+doorW/2-5,-78,10,8,'#e6dfb9');R(c,dx+doorW/2-4,-77,8,1,'#718583');
   if(name==='약국'){R(c,x+w-23,top+13,12,12,'#e1e7d5');R(c,x+w-18,top+14,3,10,'#3c9573');R(c,x+w-22,top+18,10,3,'#3c9573')}
   if(name==='편의점'){R(c,x+4,top+9,w-8,3,'#e0a64c');R(c,x+4,top+29,w-8,3,'#438b79')}
   if(name==='카페'||name==='커피'){R(c,x+w-23,top+14,9,9,'#e8d9ba');R(c,x+w-14,top+16,4,5,'#e8d9ba');R(c,x+w-25,top+24,15,2,'#d8c5a4')}
@@ -250,11 +250,11 @@ window.build_bus_chase=function(canvas){
    R(c,0,42,WIDTH,3,'#52616a');R(c,0,58,WIDTH,57,'#41545e');for(let xx=0;xx<WIDTH;xx+=140)R(c,xx,55,72,3,'#c4c9bf');R(c,0,112,WIDTH,3,'#d4c08c');
    for(const xx of [830,1250,2550,3400]){R(c,xx,11,65,23,'#56717e');T(c,'버스',xx+13,28,'#c1d0d0',14)}
    // Architectural variation: smaller retail blocks, narrow alleys and rooftop surfaces.
-   const low=[[325,125,'커피',0,-104],[460,126,'약국',1,-91],[620,126,'편의점',1,-100],[1050,146,'베이커리',2,-104],[1450,156,'카페',0,-116],[1610,170,'편의점',1,-116],[1784,170,'식당',2,-116],[1990,150,'안경',3,-116],[2146,174,'서점',2,-116],[2370,135,'분식',0,-87],[2660,138,'커피',0,-101],[3325,145,'카페',1,-108],[3530,130,'편의점',1,-100],[4020,70,'약국',3,-96]];
+   const low=[[315,135,'커피',0,-150],[460,140,'약국',1,-142],[620,145,'편의점',1,-150],[1035,168,'베이커리',2,-154],[1450,156,'카페',0,SHOP_ROOF],[1610,170,'편의점',1,SHOP_ROOF],[1784,170,'식당',2,SHOP_ROOF],[1990,150,'안경',3,SHOP_ROOF],[2146,174,'서점',2,SHOP_ROOF],[2370,150,'분식',0,-143],[2660,138,'커피',0,-148],[3325,165,'카페',1,-154],[3530,155,'편의점',1,-150],[4010,80,'약국',3,-142]];
    low.forEach(([xx,w,name,k,top])=>shop(c,xx,w,name,k,top,k));
    // Visible side alleys and stair/landing surfaces between the roofs.
    for(const xx of [1425,1957,2324]){R(c,xx,-54,20,54,'#667c82');R(c,xx+4,-46,12,37,'#526d78');R(c,xx,-3,24,3,'#d8dcd0')}
-   for(const xx of [1510,1680,1850,2030,2240]){R(c,xx-23,-128,23,12,'#b3c0bb');R(c,xx-19,-132,14,4,'#d3d9d1');for(let k=0;k<3;k++)R(c,xx-20+k*6,-124,3,4,'#778d90')}
+   for(const xx of [1510,1680,1850,2030,2240]){R(c,xx-23,SHOP_ROOF-12,23,12,'#b3c0bb');R(c,xx-19,SHOP_ROOF-16,14,4,'#d3d9d1');for(let k=0;k<3;k++)R(c,xx-20+k*6,SHOP_ROOF-8,3,4,'#778d90')}
    // Station entrance: broad canopy, descending steps, exit number, stainless handrails.
    R(c,22,-89,200,89,'#8fa8b1');R(c,30,-77,180,77,'#283e4c');P(c,[[30,-77],[210,-77],[178,-24],[59,-24]],'#526875');
    for(let i=0;i<8;i++)R(c,34+i*7,-71+i*8,172-i*14,4,'#a9bdc3');
@@ -436,8 +436,8 @@ window.build_bus_chase=function(canvas){
    hops([roofNode(foregroundCars[3],n,t),roofNode(foregroundCars[4],n,t),b],[56,104],['jump','somersault']);
    // Keep the takeoff on the van in front of the bus, then move to the rear roof plane.
   }
-  if(k==='roofrun')hops([a,{x:1690,y:-116,depth:'roof'},b],[22,19],['run','run']);
-  if(k==='roofgap')hops([a,{x:2065,y:-116,depth:'roof'},b],[77,28],['somersault','jump']);
+  if(k==='roofrun')hops([a,{x:1690,y:SHOP_ROOF,depth:'roof'},b],[22,19],['run','run']);
+  if(k==='roofgap')hops([a,{x:2065,y:SHOP_ROOF,depth:'roof'},b],[77,28],['somersault','jump']);
   if(k==='roofdrop'){p.y-=arc(.05,.95,83);p.act='somersault';p.depth=t<.85?'roof':'sidewalk'}
   if(k==='savebaby'){
    const raw=t;t=rescueTimeline(t);
@@ -535,7 +535,7 @@ window.build_bus_chase=function(canvas){
    for(const [i,[xx,id,mirror,kind]] of crowd.entries()){
     if(xx<x-100||xx>x+canvas.width/zoom+100)continue;
     const walking=kind==='walk',walkOffset=walking?(mirror?-1:1)*Math.sin(seconds*.24+i)*22:0;
-    person(g,id,xx+walkOffset,-9,0,mirror,kind,npcClock+i*.37,100+(i%3)*4);
+    person(g,id,xx+walkOffset,SIDEWALK-1,0,mirror,kind,npcClock+i*.37,100+(i%3)*4);
    }
    if(n===0){const q=wrong?0:t;scooter(g,mix(525,122,q),0,q)}
    if(n<=10){motherAndStroller(g,n,t);if(n===8&&!wrong)fallingSign(g,rescueSignPhase(rescueTimeline(t)));else if(n>=9)fallingSign(g,1);else fallingSign(g,0)}
@@ -574,5 +574,5 @@ window.build_bus_chase=function(canvas){
   if(markers){checkpoints.forEach((q,i)=>{L(g,q.x,q.y+4,q.x,q.y+24,i===n?'#ffce94':'#475c70',2);E(g,q.x,q.y+32,11,11,i===n?'#ffce94':'#354e63');T(g,String(i+1),q.x-(i>=9?7:4),q.y+36,i===n?'#283747':'#fff',10)})}
   g.setTransform(1,0,0,1,0,0);if(n===12&&animate&&!wrong){const fade=t<.43?0:t<.57?sm((t-.43)/.14):t<.70?1:t<.88?1-sm((t-.70)/.18):0;if(fade>0){g.save();g.globalAlpha=fade;R(g,0,0,canvas.width,canvas.height,'#000');g.restore()}}return p;
  }
- return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v29',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[],npcSequences:id=>cbdSeq[cbdNames[id]||id]||{},npcFPS:id=>cbdFPS[cbdNames[id]||id]||{},jiminSize,jihoonWalk:source=>{if(!cbdReview?.jihoonWalk)throw Error('Shared walking rig unavailable');return cbdReview.jihoonWalk(source)},idleStudy:(source,profile,count)=>{if(!cbdReview?.idleStudy)throw Error('Shared idle motion unavailable');return cbdReview.idleStudy(source,profile,count)}},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
+ return {id:'bus-chase',title:'Jihoon — CBD bus chase',sha:'bus-chase-cbd-npcs-v30-grounded-street',width:WIDTH,rh:RH,floors:1,route,checkpoints,loc,init,render,move(i,x){checkpoints[i].x=clamp(Math.round(x),0,WIDTH)},reset(){original.forEach((q,i)=>Object.assign(checkpoints[i],q))},duration:n=>route[n]?.ms||1200,scenery:{init:initScenery,street(c,left,right){for(const tile of back)if(tile.x+tile.im.width>=left&&tile.x<=right)c.drawImage(tile.im,tile.x,-RH)},bus,interior,person,driver,drawAtlas,drawTrafficCar,traffic,carAt,speechBubble,tree,shelter,shop,npcFrames:id=>cbdArt[cbdNames[id]||id]||npcArt[id]||[],npcSequences:id=>cbdSeq[cbdNames[id]||id]||{},npcFPS:id=>cbdFPS[cbdNames[id]||id]||{},jiminSize,jihoonWalk:source=>{if(!cbdReview?.jihoonWalk)throw Error('Shared walking rig unavailable');return cbdReview.jihoonWalk(source)},idleStudy:(source,profile,count)=>{if(!cbdReview?.idleStudy)throw Error('Shared idle motion unavailable');return cbdReview.idleStudy(source,profile,count)}},position,dialogueAt,dialogueLines,scanAccept:SCAN_ACCEPT,geometry:{foregroundCars,traffic,BUS_GROUND,CAR_GROUND,BUS_ROOF,BUS_HANG,CAR_ROOF,VAN_ROOF},busPosition,carAt,sceneTime,roofNode,convoyAt};
 };
