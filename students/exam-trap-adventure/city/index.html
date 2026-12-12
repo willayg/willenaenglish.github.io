@@ -33,7 +33,7 @@ html,body{background:#8b938b}
 .central-bus .central-halo{fill:none;stroke:var(--route);stroke-width:2;opacity:.45}
 .central-bus:hover .central-inner,.central-bus:focus-visible .central-inner{stroke:#f2c05e;stroke-width:5}
 .central-detail-node{cursor:pointer;outline:none}.central-detail-node:focus-visible circle:first-child,.central-detail-node:hover circle:first-child{stroke:#ffe0a1;stroke-width:8}.back[hidden]{display:none!important}
-</style><script src="./central-map.js?v=4"></script><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=10"></script><script src="../story/chapter-two.js?v=3"></script><script src="../story/map-splash.js?v=4"></script></head>
+</style><link rel="stylesheet" href="../shared/map-ui.css?v=1"><script src="../shared/map-ui.js?v=1"></script><script src="./central-map.js?v=5"></script><script src="../shared/neighbourhood-art.js?v=1"></script><script src="../story/state.js?v=11"></script><script src="../story/chapter-two.js?v=4"></script><script src="../story/map-splash.js?v=5"></script></head>
 <body><main><div id="viewport" tabindex="0" aria-label="도시 지도"><svg id="city" viewBox="-150 -110 1500 1040" role="group" aria-label="여섯 개의 동" xmlns="http://www.w3.org/2000/svg"><defs>
 <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#a7b78b"/><stop offset="1" stop-color="#728f75"/></linearGradient>
 <linearGradient id="water" x2=".3" y2="1"><stop stop-color="#84bdc9"/><stop offset="1" stop-color="#477f97"/></linearGradient>
@@ -235,27 +235,6 @@ for(const d of data)if(d.id==='home'||d.id==='school'&&access.allowed)make('poly
 const notice=document.getElementById('notice');let timer;
 function show(d){notice.replaceChildren();const title=document.createElement('strong'),copy=document.createElement('small');title.textContent=d.name+' · '+d.theme;copy.textContent=d.id==='school'&&ready?'다음 지역 준비 중 · '+d.capacity+'개 미션 예정':'잠긴 지역 · '+d.capacity+'개 미션 예정';notice.append(title,copy);notice.classList.add('visible');clearTimeout(timer);timer=setTimeout(()=>notice.classList.remove('visible'),2700)}
 for(const d of data){const open=d.id==='home'||d.id==='school'&&access.allowed,next=d.id==='school'&&ready,[x,y]=d.center;const g=make('g',{class:'district'+(open?' open':next?' next':' locked'),tabindex:0,role:open?'link':'button','aria-label':d.name+' '+(open?'열기':'잠긴 지역')},districts);make('polygon',{points:pts(d.poly),class:'wash'},g);make('polygon',{points:pts(d.poly),class:'border'},g);make('polygon',{points:pts(d.poly),class:'hit'},g);const pin=make('g',{class:'pin',transform:'translate('+x+' '+y+')'},g);make('circle',{r:35,class:'halo'},pin);make('circle',{r:30,class:'pin-bg'},pin);make('use',{href:open?'#home':'#lock',class:'symbol'},pin);const t=make('text',{y:58,'text-anchor':'middle',class:'name'},pin);t.textContent=d.name;const c=make('text',{y:78,'text-anchor':'middle',class:'count'},pin);c.textContent=d.id==='home'?done+' / 6':d.id==='school'&&open?centralDone+' / 8':d.capacity+'개 미션';if(centralView)g.style.display='none';const activate=()=>open?location.assign(d.id==='school'?'?district=school':'../map/?district=1'+(state?'&story=1':'')):show(d);g.addEventListener('click',activate);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}})}
-if(centralView){
- const school=data.find(d=>d.id==='school');
- make('polygon',{points:pts(school.poly),fill:'none',stroke:'#f6d77f','stroke-width':2,'stroke-dasharray':'4 3','stroke-linejoin':'round','pointer-events':'none'},districts);
- // Match the home neighbourhood's white circular badges, character tabs,
- // green completion rings and coloured routes. No new mission is unlocked here.
- const missions=[{id:'j4',x:552,y:247,name:'버스 추격',who:'지훈',color:'#227bd4',done:busDone,path:'M447 205 C470 220 485 247 520 247'},{id:'y4',x:688,y:306,name:'폭주 버스',who:'예린',color:'#cf477e',done:yerinDone,path:'M447 205 C498 221 534 300 600 306 L655 306'}];
- for(const m of missions){
-  make('path',{d:m.path,fill:'none',stroke:'#28343d','stroke-width':5,'stroke-linecap':'round',opacity:.65,'pointer-events':'none'},districts);
-  make('path',{d:m.path,fill:'none',stroke:m.color,'stroke-width':3,'stroke-linecap':'round','pointer-events':'none'},districts);
- }
- for(const m of missions){
- const marker=make('g',{transform:'translate('+m.x+' '+m.y+')',role:'link',tabindex:0,'aria-label':m.who+' '+m.name,'class':'central-bus',style:'--route:'+m.color+';--status:'+(m.done?'#20a65b':'#f5a500')},districts);
- make('circle',{r:34,class:'central-ring'},marker);make('circle',{r:29,class:'central-inner'},marker);
- make('rect',{x:-21,y:-39,width:42,height:15,rx:7.5,class:'central-character'},marker);
- const who=make('text',{x:0,y:-29,'text-anchor':'middle',class:'central-who'},marker);who.textContent=m.who;
- if(m.done){const check=make('text',{x:0,y:-9,'text-anchor':'middle',class:'central-check'},marker);check.textContent='✓'}
- const title=make('text',{x:0,y:m.done?9:4,'text-anchor':'middle',class:'central-name'},marker);title.textContent=m.name;
- const go=()=>window.ExamTrapMapLaunch.launch(C.gameURL(access.test,m.id),m.id,marker,{confirm:!access.test});marker.addEventListener('click',go);marker.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
- }
- const tag=make('text',{x:605,y:48,'text-anchor':'middle',fill:'#fff8e1','font-size':17,'font-weight':900,stroke:'#293b42','stroke-width':3,'paint-order':'stroke','pointer-events':'none'},districts);tag.textContent='중앙동';
-}
 document.getElementById('progress').textContent=centralView?centralDone+' / 8 미션 완료'+(access.test?' · PLAYTEST':''):(ready?'1':'0')+' / 6 지역 완료';
 const vp=document.getElementById('viewport');let zoom=1;
 let viewW=1500,viewH=1040;
