@@ -64,7 +64,10 @@ window.createRunawayBusLab=async function(girlArt){
  const TNT_X=288,TNT_LIFT=.65,TNT_RELEASE=.32,SPLASH_X=5220;
  const CAR_Y=90,CAR_SCALE=1.12;
  function targetCar(n,t){const bus=busAt(n,t),offset=n===5?mix(335,280,t):n===6?(t<.55?mix(280,245,u(t,0,.55)):mix(245,10,sm(u(t,.55,1)))):n===7?mix(10,-310,sm(t)):n<5?335:-310;return {x:bus.x+offset,y:CAR_Y,color:'#a9c1cc',kind:'sedan',braking:n===6&&t>=.55||n===7&&t<.35,roofX:bus.x+offset+67*CAR_SCALE,roofY:CAR_Y-57*CAR_SCALE}}
- function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-.78,.48,sm(v)),len=280;return {x:3050+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
+ const ROOF_SIGN_X=2250,CRANE_PIVOT=3050,CRANE_LOAD_X=2885;
+ function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-1.04,.13,sm(v)),len=mix(310,270,v)-arc(v,85);return {x:CRANE_PIVOT+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
+ // The obstruction descends into her path as she approaches, then rises clear.
+ function craneLoad(n,t){const v=n<7?0:t,drop=sm(u(v,0,.25))*(1-sm(u(v,.72,1)));return {x:CRANE_LOAD_X-65*drop,top:mix(-260,-168,drop)}}
  const rigFrame=(act,phase)=>{const ids=rig.sequences[act];return ids?ids[Math.min(ids.length-1,Math.floor(clamp(phase,0,.999)*ids.length))]:null};
  function handPose(p,grip,phase,act='swing'){const id=rigFrame(act,phase),A=rig.anchors[id];p.act=act;p.phase=phase;p.grip=grip;p.x=grip.x+(A.foot[0]-A.hand[0])*112/48;p.y=grip.y+(A.foot[1]-A.hand[1])*112/48;return p}
  function pose(n,t,wrong=false){
@@ -95,13 +98,15 @@ window.createRunawayBusLab=async function(girlArt){
   if(k==='roof'){const q=roof(bus,210+35*Math.sin(Math.PI*t));Object.assign(p,q);p.y-=arc(t,84);p.act=t<.09||t>.91?'balance':'flip';p.phase=t}
   if(k==='car'){
    const car=targetCar(n,t),from=roof(bus),to={x:car.roofX,y:car.roofY};
-   if(t<.32){blend(from,to,u(t,0,.32),70);p.act='flip';p.phase=u(t,0,.32);p.depth='front'}
+   if(t<.10){p.act='balance';p.phase=0}
+   else if(t<.32){blend(from,to,u(t,.10,.32),70);p.act='flip';p.phase=u(t,.10,.32);p.depth='front'}
    else if(t<.68){p.x=to.x+mix(0,20,u(t,.32,.68));p.y=to.y;p.act='balance';p.depth='front'}
    else{blend({x:to.x+20,y:to.y},from,u(t,.68,1),94);p.act=t>.96?'balance':'flip';p.phase=u(t,.68,1);p.depth=t>.94?'bus':'front'}
   }
   if(k==='crane'){
    const q=gripAt(n,t),A=rig.anchors[rigFrame('swing',u(t,.23,.72))],target={x:q.x+(A.foot[0]-A.hand[0])*112/48,y:q.y+(A.foot[1]-A.hand[1])*112/48};
-   if(t<.23){blend(r,target,u(t,0,.23),95);p.act='flip';p.phase=u(t,0,.23)}
+   if(t<.07){p.act='balance';p.phase=0}
+   else if(t<.23){blend(r,target,u(t,.07,.23),95);p.act='flip';p.phase=u(t,.07,.23)}
    else if(t<.72){handPose(p,q,u(t,.23,.72));p.depth='front'}
    else{blend(target,r,u(t,.72,1),60);p.act=t>.96?'balance':'flip';p.phase=u(t,.72,1)}
   }
@@ -240,7 +245,7 @@ window.createRunawayBusLab=async function(girlArt){
   }
   if(!front&&n>=5&&n<=7){
    // Low projecting shop sign: fixed in world space, so the bus travels under it.
-   const x=2250;R(x-10,-315,9,111,'#53636e');R(x-5,-210,65,9,'#647680');
+   const x=ROOF_SIGN_X;R(x-10,-315,9,111,'#53636e');R(x-5,-210,65,9,'#647680');
    R(x-33,-204,72,77,'#3c4e5d');R(x-29,-200,64,69,'#edd8ae');R(x-29,-200,64,7,'#c98965');
    T('안경',x-17,-168,'#344d5e',20);T('SALE',x-18,-141,'#8a6352',13);
    R(x-33,-132,72,5,'#b38b66');
@@ -249,8 +254,8 @@ window.createRunawayBusLab=async function(girlArt){
    // Hanging construction load on a separate cable; the existing hook is her escape route.
    // A wide, low steel load blocks the standing roof path, but not the bus.
    // The swing uses the existing foreground hook and takes her above/around it.
-   const x=2820+(n===7?Math.sin(t*Math.PI*2)*12:0),top=-162;
-   L(2820,-476,x,-196,'#52616a',3);L(x,-196,x-58,top,'#9c8453',3);L(x,-196,x+58,top,'#9c8453',3);
+   const {x,top}=craneLoad(n,t);
+   L(CRANE_LOAD_X,-476,x,top-34,'#52616a',3);L(x,top-34,x-58,top,'#9c8453',3);L(x,top-34,x+58,top,'#9c8453',3);
    R(x-68,top,136,36,'#455762');R(x-64,top+3,128,8,'#a4b2b3');R(x-64,top+26,128,6,'#8d9b9d');
    for(let i=0;i<7;i++)R(x-60+i*18,top+12,5,13,'#75878d');
    for(const dx of [-55,52]){R(x+dx,top-2,8,40,'#c29a54');R(x+dx+2,top,2,36,'#e0bd73')}
@@ -280,7 +285,7 @@ window.createRunawayBusLab=async function(girlArt){
   }
   g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel,lift:bus.lift,shadowSpans:n===9?[[3250,3920],[4120,5500]]:null});g.restore();
   roofHazards(n,t,bus,clock);
-  if(n===7){const grip=gripAt(n,t);L(3050,-476,grip.x,grip.y,'#536976',3);E(grip.x,grip.y,5,5,'#bba16a')}
+  if(n===7){const grip=gripAt(n,t);L(CRANE_PIVOT,-476,grip.x,grip.y,'#536976',3);E(grip.x,grip.y,6,6,'#bba16a')}
   const prop=tntAt(n,o.wrong?0:t);
   if(prop?.mode==='ground')tntSprite(prop.x,prop.y);
   roofCover(bus,n,o.wrong?0:t);
@@ -288,14 +293,18 @@ window.createRunawayBusLab=async function(girlArt){
   if(o.actor&&prop?.mode==='held')tntSprite(prop.x,prop.y);
   if(prop?.mode==='flight')tntSprite(prop.x,prop.y,prop.angle);
   if(n<9){for(const v of cbd.traffic){const car=cbd.carAt(v,clock);if(car.x+160>=left&&car.x<=right&&car.x<3250)cbd.drawTrafficCar(g,car,90,1.12,-1,clock)}}
-  if(n>=5&&n<=7){const car=targetCar(n,t);cbd.drawTrafficCar(g,car,car.y,CAR_SCALE,1,clock)}
+  if(n>=5&&n<=7){const car=targetCar(n,t);
+   // A slower vehicle ahead motivates the adjacent car braking. It is on
+   // the foreground lane, so it does not block the runaway bus itself.
+   if(n===6||n===7){const v=n===6?t:1,x=bus.x+mix(620,190,sm(v));cbd.drawTrafficCar(g,{x,color:'#8b9e9f',kind:'van',braking:v>.50},CAR_Y,CAR_SCALE,1,clock)}
+   cbd.drawTrafficCar(g,car,car.y,CAR_SCALE,1,clock)}
   if(o.actor&&p.depth==='front')actor(p);
   roofHazards(n,t,bus,clock,true);
 
   if(n===11&&!o.wrong&&t>=.86){const v=u(t,.86,1),xx=SPLASH_X;g.save();g.globalAlpha=1-v*.8;for(let ring=0;ring<3;ring++){g.strokeStyle='#e3f4ee';g.lineWidth=2;g.beginPath();g.ellipse(xx,112,12+v*(110+ring*25),5+v*(16+ring*7),0,0,Math.PI*2);g.stroke()}for(let i=0;i<28;i++){const a=i*2*Math.PI/28,rx=20+v*(115+(i%4)*22);E(xx+Math.cos(a)*rx,110-Math.abs(Math.sin(a))*(18+arc(v,145+(i%4)*20)),3+v*4,4+v*5,'#e0f0ee')}E(xx,112,20+v*100,7+v*8,'#cee5e5a0');g.restore()}
 
  }
- function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===12)return t<.50?{x:bus.x+182.5,y:roof(bus).y}:{x:4550+CAB,y:0};if(n>=5&&n<=7){const ahead=n===7?Math.max(0,Math.min(185,2820-(bus.x+210))):n===6?Math.max(0,Math.min(120,2250-(bus.x+210))):60;return {x:mix(bus.x+235,p.x,.40)+ahead,y:Math.min(-45,mix(roof(bus).y,p.y,.24))}};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===10)return {x:bus.x+248,y:roof(bus).y};if(n===11)return {x:mix(p.x,SPLASH_X,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
+ function camera(n,t){const p=pose(n,t,false),bus=busAt(n,t);if(n===4)return t<.50?{x:4550+CAB+35*sm(u(t,.16,.50)),y:0}:{x:bus.x+182.5,y:roof(bus).y};if(n===12)return t<.50?{x:bus.x+182.5,y:roof(bus).y}:{x:4550+CAB,y:0};if(n>=5&&n<=7){const ahead=n===7?Math.max(0,Math.min(210,CRANE_LOAD_X-(bus.x+210))):n===6?Math.max(0,Math.min(160,ROOF_SIGN_X-(bus.x+210))):60;return {x:mix(bus.x+235,p.x,.40)+ahead,y:Math.min(-45,mix(roof(bus).y,p.y,.24))}};if(n===8||n===9)return {x:bus.x+240+90*Math.sin(Math.PI*t),y:-42};if(n===10)return {x:bus.x+248,y:roof(bus).y};if(n===11)return {x:mix(p.x,SPLASH_X,sm(u(t,.35,.80))),y:mix(-50,70,sm(u(t,.45,.85)))};if(n===2)return {x:mix(4380,4850,sm(u(t,.03,.22)))+CAB,y:0};return p}
  function render(o){
   if(canvas.width!==o.width)canvas.width=o.width;if(canvas.height!==o.height)canvas.height=o.height;
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
@@ -324,7 +333,7 @@ window.createRunawayBusLab=async function(girlArt){
  [[.79,'stop-bell'],[.94,'foot']],
  [[.16,'jump'],[.53,'wind-gust'],[.86,'land']],
  [[.10,'jump'],[.45,'wind-gust'],[.94,'land']],
- [[.08,'jump'],[.32,'land'],[.55,'brake'],[.68,'jump'],[.96,'land']],
+ [[.10,'jump'],[.32,'land'],[.55,'brake'],[.68,'jump'],[.96,'land']],
  [[.08,'jump'],[.23,'grab'],[.42,'cable'],[.72,'wind-gust'],[.96,'land']],
  [[.25,'wind-gust'],[.54,'rattle'],[.90,'depart']],
  [[.08,'jump'],[.40,'rattle'],[.94,'heavy-land']],
