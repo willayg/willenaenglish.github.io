@@ -15,6 +15,7 @@ function sfx(k){
  case 'chime':tone('sine',659,659,.17,.11);tone('sine',784,784,.22,.095,.19);break;
  case 'brake':hiss(3900,.48,.11);tone('triangle',190,42,.48,.08);break;
  case 'depart':tone('triangle',72,220,.45,.08);hiss(850,.48,.08);break;
+ case 'splash':hiss(3100,.46,.19);hiss(950,.72,.13,.13);tone('triangle',115,45,.35,.085);break;
  case 'card-confirm':tone('sine',1040,1040,.065,.16);tone('sine',1560,1560,.085,.15,.065);break;
  case 'select':tone('square',420,680,.065,.055);break;
  case 'correct':tone('square',523,523,.085,.075);tone('triangle',784,1047,.13,.10,.075);break;
