@@ -78,7 +78,7 @@ window.createRunawayBusLab=async function(girlArt){
   }
   if(k==='tap'){p.x=4800+CAB;p.y=0;p.face=-1;p.depth='cabin';if(t<.32){p.act='tap';p.phase=u(t,0,.32)}else if(t<.80){p.x=mix(4800+CAB,4380+CAB,sm(u(t,.32,.80)));p.act='walk'}else{p.x=4380+CAB;p.act='sit';p.phase=u(t,.80,1)}}
   if(k==='study'){p.x=4380+CAB;p.y=0;p.act='study';p.phase=(t*4)%1;p.depth='cabin'}
-  if(k==='complaint'){p.x=4380+CAB;p.y=0;p.depth='cabin';p.act='study';p.phase=(t*3)%1;if(t>.92){p.x=mix(4380+CAB,4550+CAB,sm(u(t,.92,1)));p.act='walk'}}
+  if(k==='complaint'){p.x=4380+CAB;p.y=0;p.depth='cabin';p.act='study';p.phase=(t*3)%1;if(t>.88&&t<=.93){p.act='stand';p.phase=u(t,.88,.93)}else if(t>.93){p.x=mix(4380+CAB,4550+CAB,sm(u(t,.93,1)));p.act='walk'}}
   if(k==='window'){
    if(t<.22){p.x=mix(4550+CAB,4660+CAB,sm(u(t,0,.22)));p.y=-arc(u(t,0,.22),35);p.act='jump';p.depth='cabin'}
    else if(t<.40){handPose(p,{x:4660+CAB,y:-153},u(t,.22,.40),'swing');p.depth='cabin'}
@@ -122,7 +122,7 @@ window.createRunawayBusLab=async function(girlArt){
  // Existing approved Yerin sprite atlases, not a redesigned character.
  const foot=new WeakMap();
  function actor(p){
-  let key=rig.sequences[p.act]?'yerinBus':p.act==='tap'?'gestureBag':['flip','roll'].includes(p.act)?'flipBag':'girlBag',act=p.act==='walk'?'run':p.act,ids=art[key]?.[act]||art[key]?.idle||[0],id=ids[Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length))],im=key==='yerinBus'?rig.frames[id]:girlArt.getFrames(key)[id];
+  let key=rig.sequences[p.act]?'yerinBus':p.act==='tap'?'gestureBag':['flip','roll'].includes(p.act)?'flipBag':'girlBag',act=p.act==='walk'&&key!=='yerinBus'?'run':p.act,ids=art[key]?.[act]||art[key]?.idle||[0],id=ids[Math.min(ids.length-1,Math.floor(clamp(p.phase,0,.999)*ids.length))],im=key==='yerinBus'?rig.frames[id]:girlArt.getFrames(key)[id];
   if(!im)return;let f=foot.get(im);if(f===undefined){const d=im.getContext('2d').getImageData(0,0,im.width,im.height).data;f=.94;outer:for(let y=im.height-1;y>=0;y--){let count=0;for(let x=0;x<im.width;x++)if(d[(y*im.width+x)*4+3]>110&&++count>=4){f=(y+1)/im.height;break outer}}foot.set(im,f)}
   g.save();g.translate(p.x,p.y);g.scale(p.face||1,1);g.imageSmoothingEnabled=false;if(key==='yerinBus'){const A=rig.anchors[id];if(p.grip){g.restore();g.save();g.translate(p.grip.x,p.grip.y);g.imageSmoothingEnabled=false;g.drawImage(im,-A.hand[0]*112/48,-A.hand[1]*112/48,112,112)}else g.drawImage(im,-56,-105,112,112)}else g.drawImage(im,-56,-112*f,112,112);
   if(p.study){R(10,-56,24,15,'#4d5360');R(11,-55,22,12,'#e9e2cd');L(21,-54,21,-43,'#9c9f99',1);for(let i=0;i<3;i++)L(13,-52+i*3,19,-52+i*3,'#929fa4',1)}
@@ -198,7 +198,7 @@ window.createRunawayBusLab=async function(girlArt){
   if(o.animate&&!o.wrong&&[8,9,11].includes(n)){const factor=n===8?mix(1,.76,sm(t)):n===9?.76+.10*arc(t,1):mix(1,.82,sm(u(t,.38,.80)));const cam=camera(n,t);zoom*=factor;x=cam.x-o.width/zoom*.48;y=cam.y-o.height/zoom*.66;if(n===9&&t>.92)y+=Math.sin(u(t,.92,1)*Math.PI*4)*4*(1-u(t,.92,1));}
   g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;
   if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y,scale:zoom},p);
-  if(o.actor){if(inside)actor(p);const q=o.animate?dialogueAt(n,t,o.wrong):null;if(q){let X=p.x,Y=p.y-105;if(q.speaker==='driver'){X=inside?5010+CAB:busAt(n,t).x+328;Y=inside?-140:busAt(n,t).y-145}else if(q.speaker==='office'){X=4470+CAB;Y=-112}else if(q.speaker==='student'){X=4280+CAB;Y=-106}cbd.speechBubble(g,X,Y,q.text)}}
+  if(o.actor){if(inside)actor(p);const q=o.animate?dialogueAt(n,t,o.wrong):null;if(q){let X=p.x,Y=p.y-105;if(q.speaker==='driver'){X=inside?5010+CAB:busAt(n,t).x+328;Y=inside?-140:busAt(n,t).y-145}else if(q.speaker==='office'){X=4470+CAB;Y=-112}else if(q.speaker==='student'){X=4315+CAB;Y=-106}cbd.speechBubble(g,X,Y,q.text)}}
   g.setTransform(1,0,0,1,0,0);
   if(o.animate&&!o.wrong&&[0,4,12,14].includes(n)){const center={0:.70,4:.40,12:.58,14:.44}[n],a=clamp(1-Math.abs(t-center)/.095);if(a>0){g.globalAlpha=sm(a);R(0,0,canvas.width,canvas.height,'#080c13');g.globalAlpha=1}}
   return canvas
