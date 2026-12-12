@@ -259,7 +259,7 @@ const villaPaint={ready:false,images:new Map(),cache:new Map(),original:new URLS
 const villaLayerDefs=["world-0.svg","world-1110.svg","world-2220.svg","world-3330.svg","world-4440.svg","distant--600.svg","distant-600.svg","distant-1800.svg","distant-3000.svg","sky.svg"];
 async function loadVillaPaint(){
  if(villaPaint.original)return;
- try{await Promise.all(villaLayerDefs.map(name=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{villaPaint.images.set(name,im);resolve()};im.onerror=()=>reject(Error('Background layer '+name));im.src='./art/'+name})));villaPaint.ready=true}catch(e){console.warn('Painted background unavailable; using original',e);villaPaint.images.clear()}
+ try{await Promise.all(villaLayerDefs.map(name=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>{villaPaint.images.set(name,im);resolve()};im.onerror=()=>reject(Error('Background layer '+name));im.src='./art/'+name+'?v=2-technicolor'})));villaPaint.ready=true}catch(e){console.warn('Painted background unavailable; using original',e);villaPaint.images.clear()}
 }
 function villaTile(name){
  let entry=villaPaint.cache.get(name);if(entry){villaPaint.cache.delete(name);villaPaint.cache.set(name,entry);return entry}
