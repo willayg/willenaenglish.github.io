@@ -68,6 +68,23 @@ window.createRunawayBusLab=async function(girlArt){
  function gripAt(n,t){const v=u(t,.23,.72),angle=mix(-1.04,.13,sm(v)),len=mix(310,270,v)-arc(v,85);return {x:CRANE_PIVOT+Math.sin(angle)*len,y:-476+Math.cos(angle)*len,angle}}
  // The obstruction descends into her path as she approaches, then rises clear.
  function craneLoad(n,t){const v=n<7?0:t,drop=sm(u(v,0,.25))*(1-sm(u(v,.72,1)));return {x:CRANE_LOAD_X-65*drop,top:mix(-260,-168,drop)}}
+ // Keep the existing full-body duck frames. Measure the lowest silhouette
+ // so the gantry clearance is based on the rendered sprite, not guesswork.
+ const GANTRY_X=3430,GANTRY_LEFT=GANTRY_X-25,GANTRY_RIGHT=GANTRY_X+32;
+ const duckIds=rig.sequences.duck;
+ const lowDuck=duckIds.reduce((best,id,i)=>rig.anchors[id].bounds.top>rig.anchors[duckIds[best]].bounds.top?i:best,0);
+ const duckHold=(lowDuck+.5)/duckIds.length;
+ const duckTop=BASE-134-105+rig.anchors[duckIds[lowDuck]].bounds.top*112/48;
+ const gantryBottom=Math.round(duckTop-10),gantryTop=gantryBottom-62;
+ // Conservative horizontal clearance for the entire 112px sprite. Start
+ // lowering 65 world pixels earlier, and rise only after the trailing edge.
+ function gantryDuck(x){
+  const enter=GANTRY_LEFT-56,exit=GANTRY_RIGHT+56;
+  if(x<enter-65||x>exit+65)return null;
+  if(x<enter)return mix(0,duckHold,sm(u(x,enter-65,enter)));
+  if(x<=exit)return duckHold;
+  return mix(duckHold,.999,sm(u(x,exit,exit+65)));
+ }
  const rigFrame=(act,phase)=>{const ids=rig.sequences[act];return ids?ids[Math.min(ids.length-1,Math.floor(clamp(phase,0,.999)*ids.length))]:null};
  function handPose(p,grip,phase,act='swing'){const id=rigFrame(act,phase),A=rig.anchors[id];p.act=act;p.phase=phase;p.grip=grip;p.x=grip.x+(A.foot[0]-A.hand[0])*112/48;p.y=grip.y+(A.foot[1]-A.hand[1])*112/48;return p}
  function pose(n,t,wrong=false){
@@ -110,7 +127,7 @@ window.createRunawayBusLab=async function(girlArt){
    else if(t<.72){handPose(p,q,u(t,.23,.72));p.depth='front'}
    else{blend(target,r,u(t,.72,1),60);p.act=t>.96?'balance':'flip';p.phase=u(t,.72,1)}
   }
-  if(k==='bridge'){p.act=t>.22&&t<.60?'duck':'balance';p.phase=t>.22&&t<.60?u(t,.22,.60):t}
+  if(k==='bridge'){const d=gantryDuck(r.x);if(d!==null){p.act='duck';p.phase=d}else{p.act='balance';p.phase=t}}
   if(k==='jump'){p.y-=arc(t,48);p.act=t>.16&&t<.85?'flip':'balance';p.phase=t}
   if(k==='discover'){
    const dx=t<.24?210:t<.40?mix(210,262,sm(u(t,.24,.40))):t<.85?262:mix(262,210,sm(u(t,.85,1)));
@@ -263,9 +280,9 @@ window.createRunawayBusLab=async function(girlArt){
   }
   if(!front&&n>=7&&n<=9){
    // Side-view overhead gantry. The low edge is at head height, not the bus roof.
-   const x=3430;R(x-28,-222,6,222,'#6c7e87');R(x-23,-222,53,9,'#7b8c91');
-   R(x-25,-214,57,62,'#354e5b');R(x-22,-211,51,51,'#4e788a');T('공사중',x-16,-186,'#f2e4bc',12);
-   R(x-25,-158,57,6,'#cba96d');for(let i=0;i<5;i++)P([[x-23+i*11,-158],[x-18+i*11,-158],[x-22+i*11,-152],[x-27+i*11,-152]],'#45525a');
+   const x=GANTRY_X,y=gantryTop,b=gantryBottom;
+   R(x-25,y,57,62,'#354e5b');R(x-22,y+3,51,51,'#4e788a');T('공사중',x-16,y+28,'#f2e4bc',12);
+   R(x-25,b-6,57,6,'#cba96d');for(let i=0;i<5;i++)P([[x-23+i*11,b-6],[x-18+i*11,b-6],[x-22+i*11,b],[x-25+i*11,b]],'#45525a');
   }
  }
  function exterior(n,t,o,p){
@@ -278,6 +295,8 @@ window.createRunawayBusLab=async function(girlArt){
   if(n>=14){cbd.person(g,'businessman',6080,-5,0,false);cbd.person(g,'grandma',6320,-5,0,false);cbd.person(g,'student',6270,-4,0,true,'walk',clock);cbd.person(g,'officeWoman',6380,-4,0,true,'walk',clock)}
   if(o.actor&&p.depth==='street')actor(p);
   if(n<9){for(let i=0;i<4;i++){const x=bus.x-200-i*200;if(x>=0&&x<3250)cbd.drawTrafficCar(g,{x,color:['#a8b7b6','#879bac','#b3a9a1','#d5d9d3'][i],kind:i===2?'van':'sedan'},BASE,.9,1,clock)}}
+  // Gantry support is behind the vehicle; only the sign face is overhead.
+  if(n>=7&&n<=9){R(GANTRY_X-28,gantryTop-8,6,8-gantryTop,'#6c7e87');R(GANTRY_X-23,gantryTop-8,53,9,'#7b8c91')}
   // Far-side climb is occluded by the whole bus, including its roof equipment.
   if(o.actor&&p.depth==='far-roof'){
    const edge=busContact(bus,210,-134);
@@ -346,5 +365,5 @@ window.createRunawayBusLab=async function(girlArt){
  const cue=(n,t,wrong)=>wrong?[]:(cues[n]||[]).flatMap(([at,name],i)=>t>=at&&t<at+.09?[{id:n+'-'+i,name}]:[]);
  const ambience=(n,t,wrong)=>{if(wrong)t=0;if(isCab(n,t)||n===9&&t>=.38&&t<.57)return 'bus-cabin';return n>=4&&n<=12?'cbd-fast':'cbd-street'};
  const sound=(n,t,wrong)=>({motor:wrong?0:busAt(n,t).speed/95*(isCab(n,t)?.42:.75),music:!wrong&&n>=7&&n<=11?'action-bridge':null,beat:worldTime(n,t)})
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof}
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof,gantry:{left:GANTRY_LEFT,right:GANTRY_RIGHT,bottom:gantryBottom,duckTop,hold:duckHold}}
 };

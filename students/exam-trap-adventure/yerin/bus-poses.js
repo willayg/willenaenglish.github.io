@@ -19,7 +19,7 @@ window.EXAM_YERIN_BUS_POSES={
   function add(im,hand=null,near=null){
    const b=bounds(im);if(!b)throw Error('Empty Yerin frame');
    let id=frames.length;frames.push(im);
-   anchors.push({foot:[24,(b.b+1)/2],hand:hand||[24,b.t/2],near:near||[Math.min(43,(b.r-4)/2),Math.max(8,(b.t+b.h*.48)/2)]});
+   anchors.push({bounds:{left:b.l/2,right:(b.r+1)/2,top:b.t/2,bottom:(b.b+1)/2},foot:[24,(b.b+1)/2],hand:hand||[24,b.t/2],near:near||[Math.min(43,(b.r-4)/2),Math.max(8,(b.t+b.h*.48)/2)]});
    return id
   }
   const daily=[];
