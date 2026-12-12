@@ -332,7 +332,7 @@ window.createReviewWalkLab=async function(id,art){
    const act=moving?'walk':speaker==='예린'?(dialogue?.text?.length>25?'explain':'talk'):'idle';
    const friendAct=moving?'walk':speaker==='예린'?'listen':speaker==='수빈'?(wrong||n<2?'worry':'talk'):'idle';
    return [{y,draw:()=>cbd.drawAtlas(g,frame(girlFrames,rig.sequences,act,moving?Math.max(0,x-nodes[0])/96*(rig.fps.walk/12):clock*rig.fps[act]/rig.sequences[act].length),x,y,112,!moving&&!!speaker)},
-    {y,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,moving?Math.max(0,x-nodes[0])/48*(friendFPS.walk/8):clock*friendFPS[friendAct]/subin.sequences[friendAct].length+.45),x-SCHOOL_PATH.friendGap,y,112,false)}]
+    {y,draw:()=>cbd.drawAtlas(g,frame(friendFrames,subin.sequences,friendAct,moving?Math.max(0,x-nodes[0])/48*(friendFPS.walk/8):clock*(friendAct==='idle'?friendFPS.idle/subin.sequences.idle.length:.5*friendFPS[friendAct]/4)+.45),x-SCHOOL_PATH.friendGap,y,112,false)}]
   }
   // Both source sprites face right. Keep the gait cycle forward even when
   // the world coordinate decreases, and keep Jimin behind Jihoon.
