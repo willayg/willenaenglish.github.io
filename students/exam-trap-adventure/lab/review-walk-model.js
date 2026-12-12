@@ -5,7 +5,7 @@ window.createReviewWalkLab=async function(id,art){
  const rows=window.ExamTrapReviewData[id],girl=id==='y5';if(!rows)throw Error('Unknown review route');
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d'),cbd=window.build_bus_chase(canvas).scenery;await cbd.init();
  const rig=girl?await schoolUniform():null;
- const girlFrames=rig?.frames||[],boyIdle=art.getFrames('boyBag')[0],boyFrames=girl?[]:[boyIdle,...await illustratedWalk('jihoon',boyIdle)],boySeq={idle:[0],walk:Array.from({length:16},(_,i)=>i+1)};
+ const girlFrames=rig?.frames||[],boyIdle=art.getFrames('boyBag')[0],boyFrames=girl?[]:[boyIdle,...await illustratedWalk('jihoon',boyIdle)],boySeq={idle:[0],walk:[3,4,5,6,7,11,12,13,14]};
  const jiminFrames=girl?[]:[...cbd.npcFrames('cbdReviewJimin')],jiminSeq=girl?{}:{...cbd.npcSequences('cbdReviewJimin')},jiminFPS=girl?{}:cbd.npcFPS('cbdReviewJimin'),jiminSize=girl?0:cbd.jiminSize(boyIdle,96);
  if(!girl&&(!jiminFrames.length||!jiminSeq.idle?.length||!jiminSeq.walk?.length||jiminFrames.some(im=>im.width!==96||im.height!==96)))throw Error('Jimin 96px character atlas unavailable; reload the game');
  if(!girl){
