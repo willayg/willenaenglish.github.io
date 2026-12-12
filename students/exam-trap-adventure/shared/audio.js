@@ -1,11 +1,21 @@
 /* Existing synthesis functions, extracted verbatim. State remains owned by level. */
 (function(global){'use strict';function create(state){
-function unlockAudio(){if(!state.soundOn)return;try{if(!state.audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;state.audio=new AC();state.master=state.audio.createGain();state.master.gain.value=.30;const limiter=state.audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;state.master.connect(limiter);limiter.connect(state.audio.destination);state.noiseBuffer=state.audio.createBuffer(1,Math.floor(state.audio.sampleRate*.5),state.audio.sampleRate);const data=state.noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(state.audio.state==='suspended')state.audio.resume().catch(()=>{})}catch(e){state.audio=null;state.master=null}}
+let motor=null;
+function unlockAudio(){if(!state.soundOn)return;try{if(!state.audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;state.audio=new AC();state.master=state.audio.createGain();state.master.gain.value=.30;const limiter=state.audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;state.master.connect(limiter);limiter.connect(state.audio.destination);state.noiseBuffer=state.audio.createBuffer(1,Math.floor(state.audio.sampleRate*.5),state.audio.sampleRate);const data=state.noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(state.audio.state==='suspended'||state.audio.state==='interrupted')return state.audio.resume().catch(()=>{})}catch(e){state.audio=null;state.master=null}}
 function tone(type,start,end,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,o=state.audio.createOscillator(),a=state.audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(state.master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
 function hiss(freq,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||!state.noiseBuffer||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,s=state.audio.createBufferSource(),f=state.audio.createBiquadFilter(),a=state.audio.createGain();s.buffer=state.noiseBuffer;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(state.master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
 function sfx(k){
  if(!state.soundOn)return;
  switch(k){
+ case 'tap':tone('sine',880,1320,.09,.11);tone('triangle',1320,1320,.10,.08,.09);break;
+ case 'scan':tone('square',1050,1450,.065,.045);break;
+ case 'bite':hiss(1750,.10,.10);hiss(950,.08,.07,.14);break;
+ case 'sip':hiss(3300,.18,.075);tone('sine',270,410,.10,.045,.06);break;
+ case 'door':hiss(1550,.43,.075);tone('triangle',130,70,.34,.045);break;
+ case 'chime':tone('sine',659,659,.17,.11);tone('sine',784,784,.22,.095,.19);break;
+ case 'brake':hiss(3900,.48,.11);tone('triangle',190,42,.48,.08);break;
+ case 'depart':tone('triangle',72,220,.45,.08);hiss(850,.48,.08);break;
+ case 'card-confirm':tone('sine',1040,1040,.065,.16);tone('sine',1560,1560,.085,.15,.065);break;
  case 'select':tone('square',420,680,.065,.055);break;
  case 'correct':tone('square',523,523,.085,.075);tone('triangle',784,1047,.13,.10,.075);break;
  case 'wrong':tone('square',180,105,.16,.08);tone('triangle',110,75,.12,.075,.09);break;
@@ -20,4 +30,13 @@ function sfx(k){
  case 'end':tone('triangle',392,392,.18,.08);tone('triangle',523,523,.19,.08,.16);tone('triangle',659,659,.19,.08,.32);tone('triangle',784,784,.42,.085,.48);break;
  }
 }
-return {unlockAudio,tone,hiss,sfx};}global.ExamTrapAudio=Object.freeze({create});})(window);
+function stopMotor(){if(!motor)return;const v=motor;motor=null;try{const t=v.ctx.currentTime;v.gain.gain.setTargetAtTime(.0001,t,.07);v.osc.stop(t+.3);v.noise.stop(t+.3)}catch(_){}}
+function motorLevel(level){
+ const a=state.audio;if(!state.soundOn||!a||a.state!=='running'||!state.noiseBuffer||level<=0){stopMotor();return}
+ try{
+  if(motor&&motor.ctx!==a)stopMotor();
+  if(!motor){const osc=a.createOscillator(),noise=a.createBufferSource(),filter=a.createBiquadFilter(),g=a.createGain(),ng=a.createGain();osc.type='triangle';osc.frequency.value=78;noise.buffer=state.noiseBuffer;noise.loop=true;filter.type='lowpass';filter.frequency.value=600;ng.gain.value=.35;g.gain.value=.0001;osc.connect(g);noise.connect(filter);filter.connect(ng);ng.connect(g);g.connect(state.master);osc.start();noise.start();noise.onended=()=>{try{osc.disconnect();noise.disconnect();filter.disconnect();ng.disconnect();g.disconnect()}catch(_){}};motor={ctx:a,osc,noise,gain:g,filter}}
+  const t=a.currentTime;motor.osc.frequency.setTargetAtTime(55+level*65,t,.13);motor.filter.frequency.setTargetAtTime(280+level*900,t,.15);motor.gain.gain.setTargetAtTime(level*.17,t,.13)
+ }catch(_){}
+}
+return {unlockAudio,tone,hiss,sfx,motorLevel,stopMotor};}global.ExamTrapAudio=Object.freeze({create});})(window);
