@@ -3,12 +3,12 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const ns='http://www.w3.org/2000/svg',W=1200,H=1380;
  const make=(t,a,p=svg)=>{const n=document.createElementNS(ns,t);for(const [k,v] of Object.entries(a))n.setAttribute(k,v);p.append(n);return n};
  svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.setAttribute('aria-label','중앙동 미션 지도');
- const artLayer=make('g',{'pointer-events':'none'});window.ExamTrapMapArt.load(artLayer,'./jungangdong.svg?v=4',{commercial:true}).catch(err=>{console.error(err);const t=make('text',{x:600,y:500,'text-anchor':'middle',fill:'#fff'},artLayer);t.textContent='지도 로딩 실패 · 새로고침'});
+ const artLayer=make('g',{'pointer-events':'none'});window.ExamTrapMapArt.load(artLayer,'./jungangdong.svg?v=5-river',{commercial:true}).catch(err=>{console.error(err);const t=make('text',{x:600,y:500,'text-anchor':'middle',fill:'#fff'},artLayer);t.textContent='지도 로딩 실패 · 새로고침'});
  // Route vertices follow the isometric road centre lines in jungangdong.svg.
  const U=window.ExamTrapMapUI,routes=make('g',{'pointer-events':'none'});U.route(routes,{who:'지훈',d:'M600 760 L444.1 850'});U.route(routes,{who:'예린',d:'M600 760 L755.9 850'});
  const school=make('text',{x:909,y:233,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':5,'paint-order':'stroke','font-size':24,'font-weight':900,'pointer-events':'none'});school.textContent='중학교';
  const station=make('text',{x:607,y:752,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':4,'paint-order':'stroke','font-size':22,'font-weight':900,'pointer-events':'none'});station.textContent='중앙동역';
- U.route(routes,{who:'지훈',d:'M444.1 850 L288.2 760 L600 580 L444.1 490 L740 319'});U.route(routes,{who:'예린',d:'M755.9 850 L1067.7 670 L755.9 490 L972 365.2'});
+ U.route(routes,{who:'지훈',d:'M444.1 850 L288.2 760 L600 580 L444.1 490 L740 319'});U.route(routes,{who:'예린',d:'M755.9 850 L303 1111.5 L151.4 1199 L307.3 1289 L458.9 1201.5 L1067.7 850 L911.8 760 L1067.7 670 L755.9 490 L972 365.2'});
  const missions=[{id:'j4',x:405,y:795,name:'버스 추격',who:'지훈',color:'#227bd4'},{id:'y4',x:795,y:795,name:'폭주 버스',who:'예린',color:'#cf477e'},{id:'j5',x:721,y:372,name:'한 정거장 더',lines:['한 정거장','더'],who:'지훈'},{id:'y5',x:972,y:347,name:'시험 직전',who:'예린'}];
  for(const m of missions){const root=make('g',{role:'link',tabindex:0,'data-mission':m.id});U.marker(root,{...m,scale:1.35,status:C.completed(m.id)?'done':C.unlocked(m.id)?'next':'locked',ariaLabel:m.who+' '+m.name});const go=()=>{if(C.unlocked(m.id))window.ExamTrapMapLaunch.launch(C.gameURL(false,m.id),m.id,root,{confirm:true})};root.addEventListener('click',go);root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
  const home=make('g',{role:'link',tabindex:0,'aria-label':'가람동으로 돌아가기','data-return':'home'});U.exit(home,{x:600,y:1010,name:'가람동',direction:'left',scale:1.35});

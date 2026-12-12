@@ -609,6 +609,18 @@
 <path d="M147.1 1021.5 L-4.5 1109" stroke="#e6e5d5" stroke-width="1.4" fill="none" stroke-dasharray="8 6"/>
 <path d="M132.3 1005 L-23.5 1095" stroke="#c7cfca" stroke-width="2" fill="none" />
 <path d="M167 1025 L11.1 1115" stroke="#c7cfca" stroke-width="2" fill="none" />
+<g transform="translate(155.9 90)"><polygon points="130.6,1009 168.7,1031 12.8,1121 -25.3,1099" fill="#9dafa9" />
+<polygon points="134.9,1011.5 164.4,1028.5 8.5,1118.5 -20.9,1101.5" fill="#5e6c78" />
+<path d="M147.1 1021.5 L-4.5 1109" stroke="#e6e5d5" stroke-width="1.4" fill="none" stroke-dasharray="8 6"/>
+<path d="M132.3 1005 L-23.5 1095" stroke="#c7cfca" stroke-width="2" fill="none" />
+<path d="M167 1025 L11.1 1115" stroke="#c7cfca" stroke-width="2" fill="none" />
+</g>
+<g transform="translate(311.8 180)"><polygon points="130.6,1009 168.7,1031 12.8,1121 -25.3,1099" fill="#9dafa9" />
+<polygon points="134.9,1011.5 164.4,1028.5 8.5,1118.5 -20.9,1101.5" fill="#5e6c78" />
+<path d="M147.1 1021.5 L-4.5 1109" stroke="#e6e5d5" stroke-width="1.4" fill="none" stroke-dasharray="8 6"/>
+<path d="M132.3 1005 L-23.5 1095" stroke="#c7cfca" stroke-width="2" fill="none" />
+<path d="M167 1025 L11.1 1115" stroke="#c7cfca" stroke-width="2" fill="none" />
+</g>
 <polygon points="754.2,1369 792.3,1391 636.4,1481 598.3,1459" fill="#9dafa9" />
 <polygon points="758.5,1371.5 787.9,1388.5 632,1478.5 602.6,1461.5" fill="#5e6c78" />
 <path d="M770.6 1381.5 L619.1 1469" stroke="#e6e5d5" stroke-width="1.4" fill="none" stroke-dasharray="8 6"/>
