@@ -39,30 +39,32 @@ function mountFinish(config){
  completionConfig=config;
  const root=document.getElementById('finish');
  root.className='panel exam-results';
- root.innerHTML='<div class="results-inner"><div class="results-heading"><h1>MISSION CLEARED</h1><p id="result-grammar" class="results-grammar" hidden></p></div><div class="results-stars" aria-label="별 점수 미정">☆ ☆ ☆</div><div class="results-metrics"><div><small>POINTS</small><strong id="result-points">—</strong></div><div><small>TIME</small><strong id="result-time">—</strong></div></div><p id="result"></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5</h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>PLAY AGAIN</button></div>';
+ root.innerHTML='<div class="results-inner"><div class="results-heading"><div class="results-check" aria-hidden="true">✓</div><h1>MISSION CLEARED</h1><p id="result-grammar" class="results-grammar" hidden></p><p id="result-test" class="results-test" hidden>PLAYTEST · NO REWARDS</p></div><div class="results-stars" hidden aria-label="별 점수 미정"></div><div class="results-metrics"><div class="results-primary"><small>TIME</small><strong id="result-time">—</strong></div><div class="results-primary"><small>ACCURACY</small><strong id="result-accuracy">—</strong><div class="results-bar"><i></i></div></div><div><small>MISTAKES</small><strong id="result-mistakes">—</strong></div><div><small>RESTARTS</small><strong id="result-restarts">—</strong></div><div id="result-points-box" hidden><small>POINTS</small><strong id="result-points">—</strong></div></div><p id="result" hidden></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5 <span>BEST TIMES</span></h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>PLAY AGAIN</button></div>';
  if(!document.getElementById('exam-results-style')){const css=document.createElement('style');css.id='exam-results-style';css.textContent=`
-#finish.exam-results{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(16px,4vw,40px);border:0;border-radius:0;background:#000;color:#fff;overflow:auto;display:grid;place-items:center;box-sizing:border-box;animation:results-black .75s ease both}
-#finish.exam-results[hidden]{display:none!important}
-.results-inner{width:min(100%,500px);text-align:center;animation:results-reveal .65s .65s ease both;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
-#finish.exam-results h1{font:950 italic clamp(32px,7vw,58px)/1 system-ui;letter-spacing:-.055em;color:#ffe2aa;margin:0 0 10px}
-.results-heading{margin:0 0 8px}#finish.exam-results .results-heading h1{margin:0}#finish.exam-results .results-grammar{font:800 clamp(17px,4.2vw,26px)/1.35 system-ui,sans-serif;letter-spacing:-.035em;color:#ffe2aa;margin:8px 0 0;word-break:keep-all}.results-grammar[hidden]{display:none!important}
-.results-stars{font-size:clamp(38px,10vw,65px);line-height:1.25;color:#a89a7b;letter-spacing:.08em}
-.results-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
-.results-metrics small{display:block;font:800 11px system-ui;letter-spacing:.2em;color:#aeb6c1}
-.results-metrics strong{display:block;font:950 clamp(32px,7vw,52px)/1.2 system-ui;color:#ffe2aa;font-variant-numeric:tabular-nums}
-#finish.exam-results #result,#finish.exam-results #rewardResult{font-size:13px;color:#aeb6c1;margin:8px 0;line-height:1.4}
-.results-ranking{border-top:1px solid #34343b;margin:20px auto 12px;padding:14px 0;max-width:390px}
-.results-ranking h2{font-size:13px;letter-spacing:.22em;color:#f5d9a0;margin:0 0 9px}
-.results-ranking ol{padding:0;list-style:none;margin:0}
-.results-ranking li{display:grid;grid-template-columns:35px 1fr auto;text-align:left;padding:6px 12px;border-bottom:1px solid #24242b;font-variant-numeric:tabular-nums;font-size:14px;color:#f2eee6}
-.results-ranking li span:last-child{text-align:right}
-#result-ranking-status{font-size:13px;color:#9699a1;margin:8px 0}
-#finish .results-continue{display:block;color:#ffe2aa!important;background:none!important;font:900 21px system-ui;letter-spacing:.1em;text-decoration:none;padding:14px 12px!important;margin:10px auto 0;border:1px solid #eac98d;border-radius:5px;width:min(100%,300px)}
-#finish .results-continue:hover,#finish .results-continue:focus-visible{background:#30291a!important}
-.results-continue span{margin-left:12px}
-@keyframes results-black{from{background:transparent}to{background:#000}}
-@keyframes results-reveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){#finish.exam-results,.results-inner{animation:none}}
+
+#finish.exam-results{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(14px,3vw,30px);border:0;border-radius:0;background:#10171b;color:#f4f0e7;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;box-sizing:border-box;animation:results-black .45s ease both}
+#finish.exam-results[hidden],#finish.exam-results [hidden]{display:none!important}
+.results-inner{width:min(100%,520px);text-align:center;padding:12px 0 max(12px,env(safe-area-inset-bottom));animation:results-reveal .35s .25s ease both}
+.results-check{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 12px;border:1px solid #81b39c;border-radius:50%;color:#9cdbb4;background:#22382e;font-size:25px;font-weight:900}
+#finish.exam-results h1{font:950 italic clamp(29px,6vw,46px)/1.05 system-ui;letter-spacing:-.045em;color:#ffe0a1;margin:0}
+#finish.exam-results .results-grammar{font:800 clamp(17px,3.6vw,24px)/1.35 system-ui;color:#dce2da;margin:7px 0 0;word-break:keep-all}
+.results-test{font-size:10px;letter-spacing:.12em;color:#a9bcb4;margin:9px 0 0}.results-stars{font-size:34px;color:#ffd16c;letter-spacing:.1em;margin-top:12px}
+.results-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:22px 0 14px;text-align:left}
+.results-metrics>div{background:#202c31;border:1px solid #36474c;border-radius:8px;padding:12px 15px;min-width:0}
+.results-metrics small{display:block;font:800 10px system-ui;letter-spacing:.14em;color:#b6c6c3}
+.results-metrics strong{display:block;font:900 clamp(22px,5vw,34px)/1.2 system-ui;color:#f1eee5;font-variant-numeric:tabular-nums;margin-top:4px}
+.results-metrics .results-primary strong{font-size:clamp(32px,7vw,48px);color:#ffe0a1}
+.results-metrics #result-accuracy{color:#a7d8b9}.results-bar{height:4px;border-radius:3px;background:#42534f;margin-top:6px;overflow:hidden}.results-bar i{display:block;height:100%;width:0;background:#9bd5ae;transition:width .65s ease}
+#finish.exam-results #result,#finish.exam-results #rewardResult{font-size:13px;color:#b6c6c3;margin:8px 0;line-height:1.4}
+.results-ranking{text-align:left;border-top:1px solid #39464a;padding:13px 0 8px;margin:0}
+.results-ranking h2{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.13em;color:#f1dfb9;margin:0 0 8px}.results-ranking h2 span{font-size:10px;color:#9eaea9}
+.results-ranking ol{padding:0;list-style:none;margin:0}.results-ranking li{display:grid;grid-template-columns:30px 1fr auto;gap:8px;padding:7px 2px;border-bottom:1px solid #293b40;font-variant-numeric:tabular-nums;font-size:13px;color:#f1eee5}
+#result-ranking-status{font-size:12px;color:#abb8b5;margin:5px 0}
+#finish .results-continue{display:flex;align-items:center;justify-content:space-between;color:#172824!important;background:#efcc8a!important;font:900 17px system-ui;letter-spacing:.06em;text-decoration:none;padding:14px 18px!important;margin:14px 0 0;border:0;border-radius:7px;width:100%;box-sizing:border-box}
+#finish .results-continue:hover,#finish .results-continue:focus-visible{background:#ffe0a1!important}
+@keyframes results-black{from{background:#000}to{background:#10171b}}@keyframes results-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(orientation:landscape) and (max-height:520px){.results-inner{width:min(100%,720px);display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center}.results-heading{grid-column:1}.results-stars{grid-column:1}.results-metrics{grid-column:2;grid-row:1/span 2;margin:0}.results-ranking{grid-column:1}.results-continue{grid-column:2}.results-check{display:none}}
+@media(prefers-reduced-motion:reduce){#finish.exam-results,.results-inner{animation:none}.results-bar i{transition:none}}
 `;document.head.append(css);}
 }
 function countPoints(value){const el=document.getElementById('result-points');cancelAnimationFrame(animation);if(!Number.isFinite(value)){el.textContent='—';return}const start=performance.now();function frame(now){const p=Math.min(1,(now-start)/850);el.textContent=String(Math.round(value*(1-Math.pow(1-p,3))));if(p<1)animation=requestAnimationFrame(frame)}if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)el.textContent=String(value);else animation=requestAnimationFrame(frame);}
@@ -70,12 +72,22 @@ function renderRanking(rows){const list=document.getElementById('result-ranking'
 function finish(result,reward,stats={}){
  document.getElementById('quiz').hidden=true;
  const root=document.getElementById('finish');const grammar=document.getElementById('result-grammar');const topic=grammarByLevel[stats.level]||'';grammar.textContent=topic;grammar.hidden=!topic;root.hidden=false;
- document.getElementById('result').textContent=result;
- const rewardEl=document.getElementById('rewardResult');rewardEl.hidden=!reward;rewardEl.textContent=reward||'';
+ const params=new URLSearchParams(location.search),test=params.get('playtest')==='1';
+ const rewardEl=document.getElementById('rewardResult');rewardEl.hidden=!reward||test;rewardEl.textContent=test?'':reward||'';
+ const resultEl=document.getElementById('result');resultEl.textContent=result;resultEl.hidden=true;
+ const numeric=(v,pattern)=>Number.isFinite(v)?v:(()=>{const m=String(result||'').match(pattern);return m?Number(m[1]):null})();
+ const acc=numeric(stats.accuracy,/(\d+)\s*% accuracy/),errors=numeric(stats.mistakes,/(\d+)\s*mistakes/),restarts=numeric(stats.restarts,/(\d+)\s*restarts/);
  document.getElementById('result-time').textContent=Number.isFinite(stats.timeMs)?timerText(stats.timeMs):'—';
- countPoints(Number.isFinite(stats.points)?stats.points:null);
- const stars=root.querySelector('.results-stars');const n=Number.isInteger(stats.stars)?Math.max(0,Math.min(3,stats.stars)):null;stars.textContent=n===null?'☆ ☆ ☆':Array.from({length:3},(_,i)=>i<n?'★':'☆').join(' ');stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / 3');if(n!==null)stars.style.color='#ffd16c';
- const story=new URLSearchParams(location.search).get('story')==='1';document.getElementById('result-continue').href=story?'../map/?story=1':'../map/';
- renderRanking([]);if(typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden)renderRanking(rows)}).catch(()=>{document.getElementById('result-ranking-status').textContent='랭킹을 불러올 수 없습니다.'});}
+ document.getElementById('result-accuracy').textContent=acc===null?'—':Math.max(0,Math.min(100,acc))+'%';
+ root.querySelector('.results-bar i').style.width=(acc===null?0:Math.max(0,Math.min(100,acc)))+'%';
+ document.getElementById('result-mistakes').textContent=errors===null?'—':String(errors);
+ document.getElementById('result-restarts').textContent=restarts===null?'—':String(restarts);
+ document.getElementById('result-test').hidden=!test;
+ document.getElementById('result-points-box').hidden=test||!Number.isFinite(stats.points);if(!test&&Number.isFinite(stats.points))countPoints(stats.points);
+ const stars=root.querySelector('.results-stars'),n=Number.isInteger(stats.stars)?Math.max(0,Math.min(3,stats.stars)):null;stars.hidden=test||n===null;stars.textContent=n===null?'':Array.from({length:3},(_,i)=>i<n?'★':'☆').join(' ');stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / 3');
+ const story=params.get('story')==='1';document.getElementById('result-continue').href=test?'../map/?district=1':story?'../map/?story=1':'../map/';
+ renderRanking([]);const rank=document.getElementById('result-ranking-status');rank.textContent=test?'테스트 플레이는 랭킹에 기록되지 않습니다.':typeof global.ExamTrapRanking==='function'?'랭킹 불러오는 중…':'랭킹 준비 중';
+ if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
+
 }
 global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish});})(window);
