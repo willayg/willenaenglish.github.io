@@ -50,14 +50,32 @@ window.createRunawayBusLab=async function(girlArt){
  // One continuous bus coordinate per checkpoint, even during cabin-only shots.
  const busNodes=[70,385,650,1100,1240,1460,1840,2260,3000,3550,4250,4535,4810,5090,5650,5650];
  const speedNodes=[0,0,44,48,48,50,54,58,64,76,61,54,50,48,0,0];
+ // Shared scene geometry for the drawn construction ramp and the cartoon bus
+ // motion. The bus follows the ramp before entering the airborne phase.
+ const BRIDGE={rampStart:3800,lip:3920,farEdge:4120,rise:30,roadY:BASE+10,rearWheel:63,frontWheel:236};
+ const bridgeSpans=[[3250,BRIDGE.lip],[BRIDGE.farEdge,5500]];
+ function bridgeMotion(x){
+  const b=BRIDGE,launch=b.lip-b.rearWheel,landing=b.farEdge-b.rearWheel+35;
+  const rampHeight=at=>Math.max(0,(at-b.rampStart)*b.rise/(b.lip-b.rampStart));
+  function climb(at){
+   const rear=rampHeight(at+b.rearWheel),front=rampHeight(at+b.frontWheel);
+   const tilt=Math.asin(clamp((rear-front)/(b.frontWheel-b.rearWheel),-.7,.7));
+   const lift=rear+(b.rearWheel-182.5)*Math.sin(tilt)-20*(1-Math.cos(tilt));
+   return {lift,tilt,flight:0,airborne:false};
+  }
+  if(x<=launch)return climb(x);
+  if(x>=landing)return {lift:0,tilt:0,flight:1,airborne:false};
+  const start=climb(launch),v=u(x,launch,landing);
+  return {lift:mix(start.lift,0,v)+arc(v,112),tilt:mix(start.tilt,0,v)+.20*Math.sin(Math.PI*v),flight:v,airborne:true};
+ }
  const busAt=(n,t)=>{
   n=clamp(n,0,routes.length);t=clamp(t);let v=t;
   if(n===0)v=sm(u(t,0,.33));if(n===1)v=sm(u(t,.42,1));if(n===13)v=1-(1-t)*(1-t);
   const x=mix(busNodes[n],busNodes[n+1]??busNodes[n],v);
-  const jump=n===9?arc(t,155):0,land=n===9&&t>.91?Math.sin(u(t,.91,1)*Math.PI*2)*5:0;
+  const bridge=n===9?bridgeMotion(x):{lift:0,tilt:0,flight:0,airborne:false},jump=bridge.lift,land=n===9&&x>BRIDGE.farEdge-BRIDGE.rearWheel+35?Math.sin(u(x,BRIDGE.farEdge-BRIDGE.rearWheel+35,busNodes[10])*Math.PI*2)*3:0;
   const speed=mix(speedNodes[n],speedNodes[n+1]??0,v);
-  const bob=speed>0?Math.sin(worldTime(n,t)*13)*1.1+land:0,tilt=n===9?-.105*Math.cos(Math.PI*t)*Math.sin(Math.PI*t):n===8?.015*Math.sin(t*Math.PI*2):0;
-  return {x,y:BASE-jump,lift:jump,bob,tilt,speed,open:n===0?t>.35&&t<.92:n===1?t<.12:n>=14,wheel:x/20}
+  const bob=n===9?land:speed>0?Math.sin(worldTime(n,t)*13)*1.1:0,tilt=n===9?bridge.tilt:n===8?.015*Math.sin(t*Math.PI*2):0;
+  return {x,y:BASE-jump,lift:jump,flight:bridge.flight,airborne:bridge.airborne,bob,tilt,speed,open:n===0?t>.35&&t<.92:n===1?t<.12:n>=14,wheel:x/20}
  };
  function busContact(bus,dx,dy){const a=bus.tilt,x=dx-182.5,y=dy+10+bus.bob;return {x:bus.x+182.5+x*Math.cos(a)-y*Math.sin(a),y:bus.y-10+x*Math.sin(a)+y*Math.cos(a)}}
  const roof=(bus,dx=210)=>busContact(bus,dx,-134);
@@ -128,7 +146,7 @@ window.createRunawayBusLab=async function(girlArt){
    else{blend(target,r,u(t,.72,1),60);p.act=t>.96?'balance':'flip';p.phase=u(t,.72,1)}
   }
   if(k==='bridge'){const d=gantryDuck(r.x);if(d!==null){p.act='duck';p.phase=d}else{p.act='balance';p.phase=t}}
-  if(k==='jump'){p.y-=arc(t,48);p.act=t>.16&&t<.85?'flip':'balance';p.phase=t}
+  if(k==='jump'){const v=bus.flight;p.y-=bus.airborne?arc(v,48):0;p.act=bus.airborne?'flip':'balance';p.phase=bus.airborne?v:t}
   if(k==='discover'){
    const dx=t<.24?210:t<.40?mix(210,262,sm(u(t,.24,.40))):t<.85?262:mix(262,210,sm(u(t,.85,1)));
    Object.assign(p,roof(bus,dx));
@@ -218,12 +236,21 @@ window.createRunawayBusLab=async function(girlArt){
   R(3250,18,2250,49,'#a3bcb1');for(let i=0;i<22;i++){const xx=3250+i*109;R(xx,31,8,35,'#788e82');E(xx+4,22,16,22,'#8fae92')}
   R(x,75,end-x,260,'#739fac');for(let i=0;i<50;i++){let xx=3250+(i*71+clock*13)%2250;R(xx,95+i%8*19,25+(i%5)*12,2,i%2?'#9ec4c9':'#5f8b9e')}
   // Distinct spans, broken gap, concrete piers. The bus jumps over the stylized gap.
-  for(const [lo,hi] of [[3250,3920],[4120,5500]]){
+  for(const [lo,hi] of bridgeSpans){
    R(lo,0,hi-lo,66,'#586770');R(lo,0,hi-lo,4,'#c6c8b7');R(lo,50,hi-lo,3,'#c4c9bf');R(lo,65,hi-lo,10,'#a1a6a5');R(lo,75,hi-lo,7,'#7d898f');
    for(let q=lo+95;q<hi;q+=255){R(q,80,36,165,'#8b9ca0');R(q-10,80,56,13,'#a4b3b4')}
    for(let q=lo;q<hi;q+=60){R(q,-22,3,22,'#768c94');R(q,-23,Math.min(60,hi-q),3,'#a3b7b9')}
   }
   P([[3895,0],[3920,-10],[3920,65],[3895,65]],'#adaca0');P([[4120,-10],[4145,0],[4145,65],[4120,65]],'#adaca0');
+  // Broad yellow temporary construction ramp, attached to the near span.
+  // Its near-edge surface matches the same ramp height used by busAt.
+  const {rampStart:a,lip:b,rise:h,roadY:y}=BRIDGE;
+  P([[a,y],[b,y-h],[b,y+13],[a,y+4]],'#344952');
+  P([[a,y-28],[b,y-h-28],[b,y-h],[a,y]],'#c4a05b');
+  L(a,y,b,y-h,'#f0d38a',4);L(a,y-28,b,y-h-28,'#f1e1b6',3);
+  for(let i=1;i<8;i++){const v=i/8,xx=mix(a,b,v),yy=mix(y,y-h,v);L(xx,yy-26,xx,yy-2,'#806b4e',2)}
+  for(let i=0;i<5;i++){const xx=b-12-i*20,yy=mix(y,y-h,u(xx,a,b));P([[xx-8,yy+3],[xx,yy+1],[xx-8,yy+10],[xx-16,yy+10]],'#d6b15c')}
+  R(b-5,y-h-27,5,27,'#ead7a6');
   for(const xx of [3370,3480,3590,4300,4410]){R(xx,-26,3,26,'#57666e');R(xx-16,-50,34,22,'#efbe63');for(let j=0;j<3;j++)P([[xx-16+j*11,-50],[xx-11+j*11,-50],[xx-16+j*11,-28],[xx-21+j*11,-28]],'#4f5658')}
   for(const xx of [3500,4340]){R(xx-2,-120,4,100,'#677b83');R(xx-43,-149,86,29,'#476e80');R(xx-40,-146,80,23,'#d4e0d6');T('공사중',xx-21,-131,'#4b626a',12)}
   // Water highlights, bridge crossbeams and distant riverbank rail.
@@ -302,7 +329,7 @@ window.createRunawayBusLab=async function(girlArt){
    const edge=busContact(bus,210,-134);
    g.save();g.beginPath();g.rect(bus.x-20,-1000,405,1000+edge.y);g.clip();actor(p);g.restore();
   }
-  g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel,lift:bus.lift,shadowSpans:n===9?[[3250,3920],[4120,5500]]:null});g.restore();
+  g.save();g.translate(0,bus.y);cbd.bus(g,bus.x,bus.open,clock,{bob:bus.bob,tilt:bus.tilt,wheel:bus.wheel,lift:bus.lift,shadowSpans:n===9?bridgeSpans:null});g.restore();
   roofHazards(n,t,bus,clock);
   if(n===7){const grip=gripAt(n,t);L(CRANE_PIVOT,-476,grip.x,grip.y,'#536976',3);E(grip.x,grip.y,6,6,'#bba16a')}
   const prop=tntAt(n,o.wrong?0:t);
@@ -329,15 +356,15 @@ window.createRunawayBusLab=async function(girlArt){
   let n=clamp(o.stage,0,routes.length),t=o.animate?clamp(o.phase):0,p=pose(n,t,o.wrong&&o.animate),inside=isCab(n,o.wrong?0:t);
   g.setTransform(1,0,0,1,0,0);R(0,0,canvas.width,canvas.height,'#344956');
   let x=o.x,y=o.y;
-  const passengerCut=n===9&&o.animate&&!o.wrong&&t>=.38&&t<.57;
-  if(passengerCut){const vw=o.width/o.scale;x=4430+CAB-vw/2;y=-250;g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);cabin(n,t,worldTime(n,t),arc(u(t,.38,.57),26));return canvas}
+  const passengerCut=n===9&&o.animate&&!o.wrong&&busAt(n,t).airborne&&busAt(n,t).flight>=.35&&busAt(n,t).flight<.53;
+  if(passengerCut){const vw=o.width/o.scale;x=4430+CAB-vw/2;y=-250;g.setTransform(o.scale,0,0,o.scale,-x*o.scale,-y*o.scale);cabin(n,t,worldTime(n,t),arc(u(busAt(n,t).flight,.35,.53),26));return canvas}
   // Cuts always switch framing together with the actor; no cross-world camera fly-through.
   if(o.animate&&[0,4,12,14].includes(n)&&!o.wrong){const cam=camera(n,t);x=cam.x-o.width/o.scale*.5;y=cam.y-o.height/o.scale*.76}
   if(inside){const vw=o.width/o.scale;x=vw>1020?4590+CAB-vw/2:clamp(x,4080+CAB,5100+CAB-vw)}
   let zoom=o.scale;
   // Keep the moving bus, jump destination and approaching hazard in frame.
   if(n>=5&&n<=7){const cam=camera(n,t);zoom*=n===7?.63:n===6?.70:.78;x=cam.x-o.width/zoom*.50;y=cam.y-o.height/zoom*.58;}
-  if(o.animate&&!o.wrong&&[8,9,11].includes(n)){const factor=n===8?mix(1,.76,sm(t)):n===9?.76+.10*arc(t,1):mix(1,.82,sm(u(t,.38,.80)));const cam=camera(n,t);zoom*=factor;x=cam.x-o.width/zoom*.48;y=cam.y-o.height/zoom*.66;if(n===9&&t>.92)y+=Math.sin(u(t,.92,1)*Math.PI*4)*4*(1-u(t,.92,1));}
+  if(o.animate&&!o.wrong&&[8,9,11].includes(n)){const factor=n===8?mix(1,.76,sm(t)):n===9?.76+.10*arc(t,1):mix(1,.82,sm(u(t,.38,.80)));const cam=camera(n,t);zoom*=factor;x=cam.x-o.width/zoom*.48;y=cam.y-o.height/zoom*.66;if(n===9&&busAt(n,t).flight===1)y+=busAt(n,t).bob;}
   g.setTransform(zoom,0,0,zoom,-x*zoom,-y*zoom);g.imageSmoothingEnabled=false;
   if(inside)cabin(n,t,worldTime(n,t));else exterior(n,t,{...o,x,y,scale:zoom},p);
   if(o.actor){if(inside)actor(p);const q=o.animate?dialogueAt(n,t,o.wrong):null;if(q){let X=p.x,Y=p.y-105;if(q.speaker==='driver'){X=inside?5010+CAB:busAt(n,t).x+328;Y=inside?-140:busAt(n,t).y-145}else if(q.speaker==='office'){X=4470+CAB;Y=-112}else if(q.speaker==='student'){X=4315+CAB;Y=-106}cbd.speechBubble(g,X,Y,q.text)}}
@@ -365,5 +392,5 @@ window.createRunawayBusLab=async function(girlArt){
  const cue=(n,t,wrong)=>wrong?[]:(cues[n]||[]).flatMap(([at,name],i)=>t>=at&&t<at+.09?[{id:n+'-'+i,name}]:[]);
  const ambience=(n,t,wrong)=>{if(wrong)t=0;if(isCab(n,t)||n===9&&t>=.38&&t<.57)return 'bus-cabin';return n>=4&&n<=12?'cbd-fast':'cbd-street'};
  const sound=(n,t,wrong)=>({motor:wrong?0:busAt(n,t).speed/95*(isCab(n,t)?.42:.75),music:!wrong&&n>=7&&n<=11?'action-bridge':null,beat:worldTime(n,t)})
- return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof,gantry:{left:GANTRY_LEFT,right:GANTRY_RIGHT,bottom:gantryBottom,duckTop,hold:duckHold}}
+ return {ready:true,metadata(){return {width:W,height:H,top:-520,assets:['yerinBus','girlBag','flipBag','gestureBag',...Object.keys(passengerArt)],sequences:art,animationFPS:{yerinBus:rig.fps},checkpoints:checkpoints.map((p,i)=>({...p,title:routes[i]?.title||'FINISH — STILL ON TIME'})),routes,school:false}},tntAt,getFrames:k=>k==='yerinBus'?rig.frames:passengerArt[k]||girlArt.getFrames(k),duration:(n,wrong)=>wrong?850:routes[n]?.ms||1000,liftCamera:camera,render,dialogueAt,ambience,effect:cue,sound,position:pose,busAt,lines:line,targetCar,gripAt,roof,gantry:{left:GANTRY_LEFT,right:GANTRY_RIGHT,bottom:gantryBottom,duckTop,hold:duckHold},bridge:BRIDGE,bridgeMotion}
 };
