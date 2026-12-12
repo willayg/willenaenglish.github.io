@@ -120,10 +120,10 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
 }
 // Shared designer / cutscene timeline adapter. Callers supply only cue IDs,
 // current environment, and elapsed clip offset; no local audio graphs.
-function createTimeline({level,ambience=[],getEnabled=()=>true}){
+function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled}){
  const state={soundOn:true,audio:null,master:null,noiseBuffer:null};const effects=global.ExamTrapAudio.create(state);
  let enabled=false,environment=null;const fired=new Set();
- const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled:getEnabled,getAmbience:()=>environment});
+ const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled,getAmbience:()=>environment});
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');

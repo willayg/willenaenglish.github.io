@@ -55,5 +55,23 @@ function createOpening(id,onDone){
  overlay.querySelector('button').onclick=finish;
  return {frame:now=>introProgress(now,start),finish,cancel};
 }
-global.ExamTrapUI=Object.freeze({mount,renderQuestion,renderAnswers,introProgress,introPan,busOpeningCamera,createOpening,openingTime});
+// Canonical canvas bubble. Scene owns speaker position; UI owns wrapping and drawing.
+function speechBubble(c,x,y,message,opts={}){
+ const size=opts.fontSize||14,pad=10,gap=size+5,bounds=opts.bounds,limit=Math.max(30,Math.min(opts.maxWidth||320,bounds?bounds.width-10:Infinity));
+ const clamp=(n,a,b)=>Math.max(a,Math.min(Math.max(a,b),n));
+ c.save();try{c.globalAlpha*=opts.alpha??1;c.font='bold '+size+'px system-ui,sans-serif';
+ const lines=[];for(const source of Array.isArray(message)?message:[String(message||'')]){
+ let line='';for(const word of String(source).split(/\s+/)){const next=line?line+' '+word:word;if(c.measureText(next).width<=limit-2*pad){line=next;continue}if(line)lines.push(line);line='';for(const ch of Array.from(word)){if(line&&c.measureText(line+ch).width>limit-2*pad){lines.push(line);line=''}line+=ch}}if(line)lines.push(line)}
+ if(!lines.length)return;
+ const w=Math.min(limit,Math.max(60,...lines.map(s=>c.measureText(s).width+2*pad))),h=lines.length*gap+2*pad-4;
+ let left=x-w/2,top=y-h-8;
+ if(bounds){left=clamp(left,bounds.x+5,bounds.x+bounds.width-w-5);top=clamp(top,bounds.y+5,bounds.y+bounds.height-h-12)}
+ const tail=clamp(x,left+10,left+w-10),rr=5;
+ c.fillStyle='#fff0d6';c.strokeStyle='#51404b';c.lineWidth=1.5;
+ c.beginPath();c.moveTo(left+rr,top);c.lineTo(left+w-rr,top);c.quadraticCurveTo(left+w,top,left+w,top+rr);c.lineTo(left+w,top+h-rr);c.quadraticCurveTo(left+w,top+h,left+w-rr,top+h);c.lineTo(tail+6,top+h);c.lineTo(tail,top+h+8);c.lineTo(tail-6,top+h);c.lineTo(left+rr,top+h);c.quadraticCurveTo(left,top+h,left,top+h-rr);c.lineTo(left,top+rr);c.quadraticCurveTo(left,top,left+rr,top);c.closePath();c.fill();c.stroke();
+ c.fillStyle='#3e3944';c.textAlign='center';c.textBaseline='middle';lines.forEach((s,i)=>c.fillText(s,left+w/2,top+pad+size/2-2+i*gap,w-2*pad));
+ return {left,top,width:w,height:h,lines};
+ }finally{c.restore()}
+}
+global.ExamTrapUI=Object.freeze({speechBubble,mount,renderQuestion,renderAnswers,introProgress,introPan,busOpeningCamera,createOpening,openingTime});
 })(window);

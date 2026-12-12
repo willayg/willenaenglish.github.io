@@ -67,11 +67,7 @@ const koreanClips={"학생, 여기에 태그하면 돼요.":"attendant","아, �
 let speechSink=null;
 function npcBubble(c,x,y,message,alpha=1){
  if(alpha>.35&&koreanClips[message]&&speechSink)speechSink(koreanClips[message]);
- c.save();c.globalAlpha=alpha;c.font='bold 11px system-ui,sans-serif';
- const w=Math.ceil(c.measureText(message).width)+16,h=24;
- R(c,x-w/2-1,y-h-1,w+2,h+2,'#4f4752');R(c,x-w/2,y-h,w,h,'#fff0d5');
- P(c,[[x-5,y],[x+5,y],[x+1,y+6]],'#fff0d5');
- c.textAlign='center';c.fillStyle='#3e3944';c.fillText(message,x,y-8);c.restore()
+ window.ExamTrapUI.speechBubble(c,x,y,message,{fontSize:11,maxWidth:260,alpha});
 }
 function ambientNPC(c,key,home,y,clock,dir,seed,p,options={}){
  const r=npcRoutines[key];if(!r)return;

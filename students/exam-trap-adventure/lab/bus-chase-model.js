@@ -397,12 +397,7 @@ window.build_bus_chase=function(canvas){
  {id:'jihoon-reply',speaker:'jihoon',text:'응, 조금 했어.',start:.80,end:.99}
  ];
  function dialogueAt(n,t,wrong=false){return !wrong?dialogueLines.find(q=>(q.stage??14)===n&&t>=q.start&&t<q.end)||null:null}
- function speechBubble(c,x,y,msg){
-  c.save();c.font='bold 14px system-ui,sans-serif';const w=Math.ceil(c.measureText(msg).width)+20,h=30;
-  R(c,x-w/2-1,y-h-1,w+2,h+2,'#4f4752');R(c,x-w/2,y-h,w,h,'#fff0d5');
-  P(c,[[x-6,y],[x+6,y],[x,y+8]],'#fff0d5');
-  c.textAlign='center';c.fillStyle='#3e3944';c.fillText(msg,x,y-9);c.restore();
- }
+ function speechBubble(c,x,y,msg,opts){return window.ExamTrapUI.speechBubble(c,x,y,msg,opts)}
  function jimin(c,x,y,t,mirror=true){const approved=cbdFrame('cbdReviewJimin','idle',t*11);if(approved){drawAtlas(c,approved,x,y,108,mirror);return}const im=sprites[0];if(!im){npc(c,x,y,2);return}c.save();c.translate(x,y);c.scale(mirror?-1:1,1);c.filter='hue-rotate(22deg) saturate(.78)';drawAtlas(c,im,0,0,104);c.restore();R(c,x-10,y-56,20,11,'#64778d');}
  function loc(i){const q=checkpoints[Math.max(0,Math.min(checkpoints.length-1,Number.isFinite(i)?Math.trunc(i):0))];return {x:q.x,y:q.y,f:0}}
  function position(n,t,wrong){
