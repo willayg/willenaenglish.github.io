@@ -32,3 +32,19 @@ for(const item of manifest.clips){
  await writeFile(path,bytes);
  console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
 }
+
+ // Looping sound beds, generated once through the direct Sound Effects API.
+ const ambience=[
+  {file:'ambience-cbd-street.mp3',text:'Seamless background ambience from a busy modern South Korean city sidewalk in the morning. Steady distant road traffic, occasional closer passing cars with tire hiss, gentle urban air, indistinct pedestrians far away. Natural everyday sound, no distinct speech, no music, no sirens, no loud horns.'},
+  {file:'ambience-bus-cabin.mp3',text:'Seamless quiet interior ambience of a moving Korean city bus. Muffled low diesel engine and tire rumble, subtle chassis vibration and occasional soft suspension rattle, distant road wash filtered through closed windows. Calm everyday commute. No clear voices, no announcements, no music, no abrupt stops.'}
+ ];
+ for(const item of ambience){
+  const path=resolve(root,item.file),existing=await readFile(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
+  if(existing&&valid(existing)){console.log(item.file+' already present; no paid request');continue;}
+  try{
+   const r=await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:item.text,model_id:'eleven_text_to_sound_v3',loop:true,duration_seconds:12,prompt_influence:.5}),redirect:'error',signal:AbortSignal.timeout(90000)});
+   if(!r.ok){const data=await r.json().catch(()=>null);const code=String(data?.detail?.status||data?.detail?.code||'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,70);console.log('Optional ambience '+item.file+' HTTP '+r.status+' ('+code+'); using local fallback');if(r.status===401||r.status===403||r.status===402)break;continue}
+   const bytes=Buffer.from(await r.arrayBuffer());if(!valid(bytes))throw Error('Invalid MP3');
+   await writeFile(path,bytes);console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
+  }catch(e){console.log('Optional ambience unavailable: '+e.message)}
+ }
