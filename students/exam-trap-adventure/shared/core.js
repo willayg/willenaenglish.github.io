@@ -33,7 +33,7 @@ function accuracy(correct,errors){return Math.round(100*correct/Math.max(1,corre
 function answerState(container,button,ok){for(const b of container.children)b.disabled=true;button.classList.add(ok?'right':'wrong');}
 function retry(container){for(const b of container.children){b.disabled=false;b.classList.remove('wrong')}}
 /* Completion UI: scoring policy and ranking provider are intentionally separate. */
-const grammarByLevel=Object.freeze({y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문',j4:'must / have to',y4:'must / have to'});
+const grammarByLevel=Object.freeze({y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문',j4:'must / have to',y4:'must / have to',y5:'기말고사 · 종합 복습',j5:'기말고사 · 종합 복습'});
 // One provisional mission score policy. These are arcade scores, not account rewards.
 const MISTAKE_PENALTY_MS=5000,RESULT_FADE_MS=650;
 function adjustedTime(rawMs,mistakes=0){return Math.max(0,Number(rawMs)||0)+Math.max(0,Math.floor(Number(mistakes)||0))*MISTAKE_PENALTY_MS}
@@ -109,7 +109,7 @@ function finish(result,reward,stats={}){
  document.getElementById('result-points-label').textContent=mission?'MISSION SCORE / 100':'POINTS';
  document.getElementById('result-points-box').hidden=(!mission&&test)||!Number.isFinite(stats.points);if((mission||!test)&&Number.isFinite(stats.points))countPoints(stats.points,mission&&!reduce?RESULT_FADE_MS:0);
  const stars=root.querySelector('.results-stars'),n=Number.isInteger(stats.stars)?Math.max(0,Math.min(3,stats.stars)):null;stars.hidden=(!mission&&test)||n===null;stars.replaceChildren();if(n!==null)for(let i=0;i<3;i++){const star=document.createElement('span');star.textContent=i<n?'★':'☆';star.style.setProperty('--star-index',i);stars.append(star)}stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / 3');
- const story=params.get('story')==='1';document.getElementById('result-continue').href=mission&&['j4','y4'].includes(stats.level)?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/';
+ const story=params.get('story')==='1';document.getElementById('result-continue').href=mission&&!!global.ExamTrapCentral?.stages?.[stats.level]?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/';
  renderRanking([]);const rank=document.getElementById('result-ranking-status');rank.textContent=test?'테스트 플레이는 랭킹에 기록되지 않습니다.':typeof global.ExamTrapRanking==='function'?'랭킹 불러오는 중…':'랭킹 준비 중';
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 

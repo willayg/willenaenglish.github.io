@@ -33,6 +33,8 @@ manifests['runaway-bus']={
  ...Object.fromEntries(['runaway-announcement','runaway-late','runaway-exam','runaway-exam-answer','runaway-arrival','runaway-goodluck','runaway-time'].map(id=>[id,'lab/voices/'+id+'.mp3']))
 };
 const ambienceProfiles={
+ 'review-street':{layers:[{file:'ambience/market.mp3',gain:.42,filter:.27},{file:'ambience/parking.mp3',gain:.10,filter:.18}],target:.075,volume:.40},
+ 'review-yard':{layers:[{file:'ambience/market.mp3',gain:.22,filter:.12}],target:.045,volume:.30},
  'subway-concourse':{file:'subway/ambience/concourse.mp3'},
  'subway-platform':{file:'subway/ambience/platform.mp3'},
  'subway-carriage':{file:'subway/ambience/carriage.mp3',volume:.72},
