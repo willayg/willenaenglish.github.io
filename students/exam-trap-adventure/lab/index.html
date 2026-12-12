@@ -56,9 +56,9 @@ async function busChaseAPI(){
   if(!window.EXAM_JIHOON_STUNTS)await subwayScript('../jihoon/stunts.js?v=12');
   if(!window.EXAM_DELIVERY_MOPED)await subwayScript('../jihoon/delivery-moped.js?v=1');
   if(!window.EXAM_SUBWAY_NPCS){await Promise.all([subwayScript('./subway-illustrated-a.js?v=1'),subwayScript('./subway-illustrated-b.js?v=1')]);await subwayScript('./subway-npcs.js?v=3');}
-  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=18');
+  if(!window.build_bus_chase)await subwayScript('./bus-chase-model.js?v=19');
   const canvas=document.createElement('canvas'),model=window.build_bus_chase(canvas);await model.init();
-  const voiceFiles={'jihoon-missed-bus':'./voices/jihoon-missed-bus.mp3?v=1','jimin-study':'./voices/jimin-study.mp3?v=1','jihoon-reply':'./voices/jihoon-reply.mp3?v=1'};
+  const voiceFiles={'jihoon-greet-jimin':'./voices/jihoon-greet-jimin.mp3?v=1','jihoon-missed-bus':'./voices/jihoon-missed-bus.mp3?v=1','jimin-study':'./voices/jimin-study.mp3?v=1','jihoon-reply':'./voices/jihoon-reply.mp3?v=1'};
   const raw=new Map(),buffers=new Map(),played=new Set();let ctx=null,active=null,readyJob=null;
   const audioStatus=msg=>{if($('level').value==='bus-chase'&&!character)$('labAudioStatus').textContent=msg};
   function fetchClip(id){if(!raw.has(id)){const job=fetch(voiceFiles[id],{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(id+' HTTP '+r.status);return r.arrayBuffer()}).catch(e=>{raw.delete(id);throw e});raw.set(id,job)}return raw.get(id)}
