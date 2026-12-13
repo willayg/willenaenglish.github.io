@@ -40,8 +40,8 @@ const ambienceProfiles={
  'school':{file:'ambience/school.mp3',target:.075,volume:.45},
  // Sparse, uneasy exterior sound through school walls. No school crowd
  // recording, no sustained siren, and no short repeating alarm cue.
- 'school-invasion':{recording:'lab/voices/school12-ambience-invasion.mp3',layers:[],environment:{threat:1,air:.11},loopSeconds:48,target:.045,volume:.60},
- 'school-rescue-roof':{recording:'lab/voices/school12-ambience-roof.mp3',layers:[],environment:{threat:.40,rotor:.65,air:.28},loopSeconds:48,target:.085,volume:.60},
+ 'school-invasion':{recording:'lab/voices/school12-ambience-invasion.mp3',layers:[],environment:{threat:1,air:.11},loopSeconds:48,target:.075,volume:.82},
+ 'school-rescue-roof':{recording:'lab/voices/school12-ambience-roof.mp3',layers:[],environment:{threat:.65,rotor:.65,air:.28},loopSeconds:48,target:.105,volume:.72},
  'school-rescue-flight':{recording:'lab/voices/school12-ambience-flight.mp3',layers:[],environment:{rotor:1,air:.65},loopSeconds:24,target:.10,volume:.62},
  'review-street':{layers:[{file:'ambience/market.mp3',gain:.42,filter:.27},{file:'ambience/parking.mp3',gain:.10,filter:.18}],target:.075,volume:.40},
  'review-yard':{layers:[{file:'ambience/market.mp3',gain:.22,filter:.12}],target:.045,volume:.30},
@@ -60,7 +60,7 @@ async function mixProfile(ctx,profile){
  const inputs=layers.filter(x=>x.status==='fulfilled').map(x=>{const {config,buffer}=x.value;return {config,buffer,channels:Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i)),normal:levelGain(buffer,.12,3),low:0}});
  const rate=ctx.sampleRate,length=Math.round(rate*(profile.loopSeconds||12)),out=ctx.createBuffer(1,length,rate),data=out.getChannelData(0),m=profile.motor||{},e=profile.environment||{};
  let seed=91289,low=0,high=0,phase=0,rumble=0,air=0,band=0,distantLow=0,distantMid=0;
- const distantShots=[2.7,3.02,11.8,12.04,12.48,23.1,34.6,34.82,35.15,43.3],distantAlarms=[[7.4,1.25,295],[28.9,1.65,245]],distantGroans=[17.8,38.1];
+ const distantShots=[2.7,3.02,5.4,11.8,12.04,12.48,19.2,19.48,23.1,31.4,34.6,34.82,35.15,43.3,43.61],distantAlarms=[[7.4,2.4,365],[26.5,2.8,295],[40.1,1.7,325]],distantGroans=[17.8,38.1];
  for(let i=0;i<length;i++){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/4294967296*2-1,t=i/rate;
   low+=.009*(noise-low);high+=.16*(noise-high);phase+=2*Math.PI*((m.hz||45)+(m.variation||0)*Math.cos(2*Math.PI*t/6))/rate;
@@ -79,12 +79,12 @@ async function mixProfile(ctx,profile){
     const atk=Math.min(1,d/.009),env=atk*Math.exp(-d*15);
     const echo=d>.19?.22*Math.exp(-(d-.19)*14):0;
     const tail=d>.42?.10*Math.exp(-(d-.42)*9):0;
-    value+=e.threat*((.17*distantMid+.08*distantLow)*(env+echo+tail)+.048*Math.sin(2*Math.PI*(81*d-18*d*d))*env);
+    value+=e.threat*((.27*distantMid+.12*distantLow)*(env+echo+tail)+.048*Math.sin(2*Math.PI*(81*d-18*d*d))*env);
    }
    for(const [begin,len,pitch] of distantAlarms){
     const d=gt-begin;if(d<0||d>len)continue;
     const fade=Math.min(1,d/.24,(len-d)/.36),pulse=.35+.65*Math.pow(.5+.5*Math.sin(2*Math.PI*1.4*d),3);
-    value+=e.threat*.013*fade*pulse*(Math.sin(2*Math.PI*pitch*d+2.4*Math.sin(d*3))+.22*Math.sin(4*Math.PI*pitch*d));
+    value+=e.threat*.032*fade*pulse*(Math.sin(2*Math.PI*pitch*d+2.4*Math.sin(d*3))+.22*Math.sin(4*Math.PI*pitch*d));
    }
    // A very faint distant, unidentifiable creature / wind resonance.
    for(const begin of distantGroans){
