@@ -34,7 +34,7 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(!inside&&!air&&n<=7){
   // Close facade extension for the descent: aligned to the shared school floor spacing.
   R(c,300,-map.RH*5,1500,map.RH*5,'#aa9581');for(let f=0;f<5;f++){let yy=Y(f)-map.RH;R(c,300,yy,1500,12,'#d4c5af');for(let x=350;x<1750;x+=180){R(c,x,yy+48,128,104,'#536f80');R(c,x+5,yy+53,118,8,'#8ea6ae');L(c,x+64,yy+48,x+64,yy+152,'#b4b9b1',4);R(c,x-5,yy+151,138,10,'#c7b8a4')}}
-  R(c,425,-390,105,78,'#202b35');P(c,[[425,-390],[445,-370],[433,-350],[458,-312],[425,-312]],'#a1bac6');R(c,300,0,1500,7,'#9e8e7d');
+  R(c,635,-440,181,104,'#202b35');P(c,[[635,-440],[655,-440],[646,-402],[661,-336],[635,-336]],'#a1bac6');P(c,[[816,-440],[801,-440],[811,-399],[795,-336],[816,-336]],'#a1bac6');R(c,630,-336,191,9,'#c7b8a4');R(c,300,0,1500,7,'#9e8e7d');
  }
  // Local cutaway for the washroom, visible only during the bathroom stop.
  if(inside&&((n===0&&t>.72)||(n===1&&t<.55))){
