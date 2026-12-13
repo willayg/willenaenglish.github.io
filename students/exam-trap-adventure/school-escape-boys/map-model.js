@@ -80,21 +80,12 @@ g.createBoysEscapeModel=function(chars,review,action){
  return a});
  function roomBounds(n,t=0){return locate(n,t).s.scene==='hub'?{x:0,y:-1420,w:1800,h:1456}:{x:0,y:-330,w:W,h:H}}
  function camera(n,t){return sample(n,t)}
- function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,loc=locate(n,t),{s,u}=loc,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1,inside=s.scene==='hub',roomID=s.room,cr=s.cross?g.ExamTrapSchoolCrossover(u):null;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n,t),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),damage=state(clock);
+ function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,loc=locate(n,t),{s,u}=loc,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1,inside=s.scene==='hub',roomID=s.room,cr=s.cross?g.ExamTrapSchoolCrossover(u):null;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n,t),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),damage={...state(clock),openPortal:inside&&s.door&&(s.reveal?u>.35:u>.80||s.ms<=500)?({0:'bath2',2:'class3',3:'science',4:'computer',5:'music',6:'library',7:'gym',8:'cafeteria',9:'office',10:'storage',11:'bath3'}[n]||null):null};
  c.imageSmoothingEnabled=false;c.scale(z,z);R(c,0,0,VW,VH,'#17212c');
  if(roomID!==undefined)c.drawImage(backgrounds[roomID],-x,-330-y);
  else if(inside){map.drawBuilding(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'fixtures'})}
  else{map.drawExterior(c,x,y,VW,VH);R(c,-x,-y,W,30,'#69736c');R(c,-x,-y,W,3,'#b0b6a4');for(let k=0;k<10;k++)R(c,k*105-x,8-y,87,3,'#8a9287');R(c,30-x,-160-y,55,160,'#9b948b');R(c,25-x,-165-y,65,7,'#bfb2a0');R(c,90-x,-128-y,160,4,'#747d79');for(let k=0;k<9;k++)R(c,92+k*18-x,-128-y,3,128,'#747d79')}
  c.save();c.translate(-x,-y);
- // Corridor doors are tied to real floor coordinates; only added room entrances
- // are overlaid, with the base building and all stair damage unchanged.
- if(inside){
-  for(const [f,xx,label] of [[1,1088,'화장실'],[2,672,'과학실'],[2,1276,'음악실'],[2,521,'화장실'],[3,856,'체육관'],[3,1196,'급식실']]){
-   const open=!!s.door&&Math.abs(q.x-(xx+44))<100&&Math.abs(q.y-Y(f))<1;
-   door(c,xx,Y(f)-130,88,label,open);
-  }
-  if(s.door&&u>.80&&!s.reveal&&Math.abs(q.y/Y(1)-Math.round(q.y/Y(1)))<.01){const labels={2:'1학년 3반',4:'컴퓨터실',6:'도서관',9:'교무실',10:'자료실'};if(labels[n])door(c,q.x-44,q.y-130,88,labels[n],true)}
- }
  if(roomID===3)for(let i=0;i<6;i++)E(c,220+i*12,-92-(clock*25+i*11)%45,2,2,'#b4d4ad');
  if(roomID===6&&u>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((u-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
  if(roomID===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},'idle',clock,110);

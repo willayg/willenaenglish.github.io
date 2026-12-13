@@ -3,6 +3,7 @@
    only the shared architectural variant and environmental states. */
 (function(g){'use strict';
 const WIDTH=1800,RH=244,ENV_SCALE=1.5,WSTAIR=345,ESTAIR=1455,Y=f=>-RH*f,mix=(a,b,t)=>a+(b-a)*t;
+const PORTALS=Object.freeze({bath2:{f:1,x:1088,w:88,label:'화장실'},class3:{f:1,x:1222,w:88,label:'1학년 3반'},bath3:{f:2,x:521,w:88,label:'화장실'},science:{f:2,x:671,w:88,label:'과학실'},computer:{f:2,x:1017,w:86,label:'영어실 · 컴퓨터'},music:{f:2,x:1276,w:88,label:'음악실'},library:{f:3,x:400,w:79,label:'도서관'},gym:{f:3,x:856,w:88,label:'체육관'},cafeteria:{f:3,x:1196,w:88,label:'급식실'},office:{f:4,x:1030,w:92,label:'교무실'},storage:{f:4,x:434,w:94,label:'자료실'}});
 function create({invasion=false}={}){
 const R=(c,x,y,w,h,k)=>{if(w<=0||h<=0)return;c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 function L(c,x,y,X,Z,k,w=1){c.strokeStyle=k;c.lineWidth=w;c.lineCap='square';c.beginPath();c.moveTo(Math.round(x),Math.round(y));c.lineTo(Math.round(X),Math.round(Z));c.stroke()}
@@ -88,18 +89,20 @@ function makeFloor(f,breached=false){
  }else if(f===1){
   // Left classroom, central doorway, right classroom corridor; glass only shows the adjacent room.
   R(b,400,43,448,194,'#d4c6ad');R(b,400,43,448,5,'#b3957e');R(b,432,64,178,70,'#4b7161');R(b,429,61,184,5,'#9a7e66');R(b,429,134,184,5,'#b39475');T(b,invasion?'기말고사 종료':'중간고사 D-7',449,88,'#f0e0bc',16);T(b,'English · am / is / are',446,108,'#e5dbbc',10);
-  windowExterior(b,635,53,181,87,48);door(b,850,y-130,88,'1학년 2반',true);notice(b,968,81,74);classroomWindow(b,1067,69,106,83);door(b,1222,y-130,86,'1학년 3반',false);R(b,1357,y-108,42,108,'#8f968a');sign(b,'청소 도구',1356,y-124,47);
+  windowExterior(b,635,53,181,87,48);door(b,850,y-130,88,'1학년 2반',true);notice(b,968,81,74);if(!invasion)classroomWindow(b,1067,69,106,83);door(b,1222,y-130,86,'1학년 3반',false);R(b,1357,y-108,42,108,'#8f968a');sign(b,'청소 도구',1356,y-124,47);
   for(let i=0;i<3;i++){table(m,468+i*108,y,59,43);chair(m,445+i*108,y)}table(m,771,y,60,45);
  }else if(f===2){
-  sign(b,'과학실',410,44,70);windowExterior(b,453,60,201,103,67);R(b,683,69,152,70,'#517165');R(b,682,139,156,4,'#b99c7e');T(b,'SCIENCE LAB',695,88,'#e5d7bf',12);for(let i=0;i<6;i++){R(b,702+i*18,112,12,17,'#a0b6aa');R(b,706+i*18,107,4,6,'#7e938c')}
+  sign(b,'과학실',410,44,70);if(invasion){windowExterior(b,433,60,70,103,67);R(b,779,62,176,53,'#517165');T(b,'SCIENCE LAB',791,82,'#e5d7bf',12);for(let i=0;i<5;i++)R(b,789+i*26,94,10,16,'#a0b6aa')}else{windowExterior(b,453,60,201,103,67);R(b,683,69,152,70,'#517165');R(b,682,139,156,4,'#b99c7e');T(b,'SCIENCE LAB',695,88,'#e5d7bf',12);for(let i=0;i<6;i++){R(b,702+i*18,112,12,17,'#a0b6aa');R(b,706+i*18,107,4,6,'#7e938c')}}
   R(b,853,y-92,114,92,'#7e9189');for(let i=0;i<3;i++){R(b,856+i*37,y-89,33,86,'#aab4a6');R(b,880+i*37,y-47,3,9,'#636964')}
-  door(b,1017,y-130,86,'영어실',true);classroomWindow(b,1152,68,132,87);notice(b,1310,86,70);table(a,500,y,131,56,1);table(m,713,y,105,48,1);R(m,725,y-58,28,8,'#71978e');R(m,730,y-68,3,10,'#657b77');L(m,732,y-68,743,y-68,'#bbc3b4',2);
+  door(b,1017,y-130,86,'영어실',true);if(invasion){classroomWindow(b,1152,68,105,87);table(m,780,y,65,48,1);R(m,793,y-58,22,8,'#71978e');}else{classroomWindow(b,1152,68,132,87);notice(b,1310,86,70);table(a,500,y,131,56,1);table(m,713,y,105,48,1);R(m,725,y-58,28,8,'#71978e');R(m,730,y-68,3,10,'#657b77');L(m,732,y-68,743,y-68,'#bbc3b4',2);}
  }else if(f===3){
-  sign(b,'도서관 · LIBRARY',430,44,122);door(b,400,y-130,79,'입구',true);shelf(b,495,y,112,146);shelf(b,620,y,105,146);windowExterior(b,775,48,228,127,80);shelf(b,1050,y,115,139);shelf(b,1182,y,105,139);plant(b,1370,y);notice(b,1300,65,72);
-  table(m,820,y,130,47,2);table(m,990,y,120,47,2);table(m,1200,y,104,42,2);chair(m,794,y);chair(m,963,y);table(m,528,y,100,45,2);
+  sign(b,'도서관 · LIBRARY',430,44,122);door(b,400,y-130,79,'입구',true);shelf(b,495,y,112,146);shelf(b,620,y,105,146);windowExterior(b,775,48,invasion?61:228,127,80);shelf(b,1050,y,115,139);if(!invasion)shelf(b,1182,y,105,139);plant(b,1370,y);notice(b,1300,65,72);
+  if(!invasion){table(m,820,y,130,47,2);table(m,1200,y,104,42,2);chair(m,794,y);}table(m,990,y,120,47,2);chair(m,963,y);table(m,528,y,100,45,2);
  }else{
   door(b,434,y-130,94,'자료실',false);notice(b,565,83,90);windowExterior(b,698,61,190,105,132);R(b,923,y-95,56,95,'#a6a098');R(b,928,y-91,46,88,'#b4aca0');R(b,962,y-53,4,11,'#635e60');sign(b,'기자재',919,y-111,64);door(b,1030,y-130,92,'교무실',false);classroomWindow(b,1185,71,122,88);sign(b,'옥상 →',1325,61,76);plant(b,1368,y);
  }
+ // Permanent door frames are baked into the architectural back layer.
+ if(invasion)for(const p of Object.values(PORTALS))if(p.f===f)door(b,p.x,y-130,p.w,p.label,false);
  // Continuous structural slab only; no raised strip across furniture or doorways.
  slab(m,0,y,WIDTH);
  // Stairwell landings; rear rails only by default. At the stair opening a short near rail is separate.
@@ -150,6 +153,7 @@ function drawBuilding(c,camX,camY,VW,VH,state={}){
  for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.back,0,y-RH,WIDTH,RH+36)}
  for(let f=0;f<5;f++){let y=Y(f);if(y-camY< -30||Y(f+1)-camY>VH+30)continue;for(const s of ['west','east']){let x=s==='west'?WSTAIR:ESTAIR,o=s==='west'?145:1655;let h=y-RH/2;const damage=invasion&&state.damagedStairs?.[f]===s;if(damage){damagedFlight(c,x,y,o,h,f%2===1);slab(c,Math.min(o,o-35),h,70);stairSegment(c,o,h,x,Y(f+1));}else{stairSegment(c,x,y,o,h);slab(c,Math.min(o,o-35),h,70);stairSegment(c,o,h,x,Y(f+1));}}}
  for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.mid,0,y-RH,WIDTH,RH+36)}
+ if(invasion&&state.openPortal&&PORTALS[state.openPortal]){const p=PORTALS[state.openPortal];door(c,p.x,Y(p.f)-130,p.w,p.label,true)}
  c.restore();
 }
 function foreground(c,camX,camY,VW,VH,state={}){c.save();c.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.front,0,y-RH,WIDTH,RH+36)}c.restore()}
@@ -171,7 +175,7 @@ function emergencyLight(c,camX,camY,VW,VH,{time=0,reduced=false,lightingPass='al
  }
  c.restore();
 }
-return Object.freeze({WIDTH,RH,Y,WSTAIR,ESTAIR,R,L,P,T,grad,rand,texture,frame,scenery,windowExterior,classroomWindow,sign,notice,door,lamp,slab,table,chair,shoe,shelf,trophy,plant,railing,stairSegment,blocked,barrier,layers,hdContext,makeFloor,EXTERIOR,exteriorCanvas,drawExterior,drawBuilding,foreground,emergencyLight});
+return Object.freeze({WIDTH,RH,Y,WSTAIR,ESTAIR,PORTALS,R,L,P,T,grad,rand,texture,frame,scenery,windowExterior,classroomWindow,sign,notice,door,lamp,slab,table,chair,shoe,shelf,trophy,plant,railing,stairSegment,blocked,barrier,layers,hdContext,makeFloor,EXTERIOR,exteriorCanvas,drawExterior,drawBuilding,foreground,emergencyLight});
 
 }
 g.ExamTrapSchoolMap=Object.freeze({create,WIDTH,RH,WSTAIR,ESTAIR,Y});
