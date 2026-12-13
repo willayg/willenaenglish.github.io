@@ -6,8 +6,15 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const artLayer=make('g',{'pointer-events':'none'});window.ExamTrapMapArt.load(artLayer,'./jungangdong.svg?v=5-river',{commercial:true}).catch(err=>{console.error(err);const t=make('text',{x:600,y:500,'text-anchor':'middle',fill:'#fff'},artLayer);t.textContent='지도 로딩 실패 · 새로고침'});
  // Route vertices follow the isometric road centre lines in jungangdong.svg.
  const U=window.ExamTrapMapUI,routes=make('g',{'pointer-events':'none'});U.route(routes,{who:'지훈',d:'M600 760 L444.1 850'});U.route(routes,{who:'예린',d:'M600 760 L755.9 850'});
- const school=make('g',{role:'link',tabindex:0,'data-enter':'school'});const schoolReady=()=>['j5','y5'].every(id=>C.completed(id))||access.admin;
- U.exit(school,{x:866,y:216,name:'중학교',caption:'학교 입장',scale:1.15,open:schoolReady()});
+ const schoolReady=()=>['j5','y5'].every(id=>C.completed(id))||access.admin;
+ // Link both approach missions to the existing campus gate, then to its building.
+ U.route(routes,{who:'지훈',d:'M740 319 L755.9 310 L911.8 400 L911.8 380',cleared:C.completed('j5')});
+ U.route(routes,{who:'예린',d:'M972 365.2 L911.8 400 L911.8 380',cleared:C.completed('y5')});
+ const school=make('g',{role:'link',tabindex:0,'data-enter':'school',style:'cursor:pointer'});
+ U.exit(school,{x:910,y:153,name:'중학교',caption:'학교 입장',scale:1.05,open:schoolReady()});
+ // The illustrated building itself is a second, large touch target; no new art or obstruction.
+ const campusHit=make('polygon',{points:'868.5,210 912.6,184.5 1022.6,248 1022.6,307 978.5,332.5 868.5,269',fill:'transparent','pointer-events':'all'},school);
+ school.insertBefore(campusHit,school.firstChild);
  school.setAttribute('aria-label','중학교 입장 · '+(schoolReady()?'열림':'잠김'));school.setAttribute('aria-disabled',String(!schoolReady()));
  let schoolTimer;const enterSchool=()=>{if(schoolReady()){location.assign('../school-map/');return}const n=document.getElementById('notice');n.textContent='예린과 지훈의 학교 앞 미션을 모두 완료하세요.';n.classList.add('visible');clearTimeout(schoolTimer);schoolTimer=setTimeout(()=>n.classList.remove('visible'),2700)};
  school.addEventListener('click',enterSchool);school.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterSchool()}});
@@ -19,5 +26,5 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const goHome=()=>location.assign('../map/?district=1'+(state?'&story=1':''));
  home.addEventListener('click',goHome);home.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});
  document.querySelector('.back').hidden=true;
- const progress=document.getElementById('progress');progress.classList.add('et-map-progress');window.ExamTrapMapProgress.render(progress,'central',access.test?' · PLAYTEST':'');window.ExamTrapMapAdmin.mount({district:'central',identity:access.identity,forceTest:access.admin&&!access.ready,onRender:enabled=>window.ExamTrapMapProgress.render(progress,'central',enabled?' · PLAYTEST':'')});U.controls(document.querySelector('.controls'));U.camera({svg,vp,W,H,initialWidth:vp=>Math.min(3600,Math.max(1000,vp.clientWidth*1.65,vp.clientHeight*W/H*1.3)),initialCenter:[680,650],maxWidth:3600});
+ const progress=document.getElementById('progress');progress.classList.add('et-map-progress');window.ExamTrapMapProgress.render(progress,'central',access.test?' · PLAYTEST':'');window.ExamTrapMapAdmin.mount({district:'central',identity:access.identity,forceTest:access.admin&&!access.ready,onRender:enabled=>window.ExamTrapMapProgress.render(progress,'central',enabled?' · PLAYTEST':'')});U.controls(document.querySelector('.controls'));U.camera({svg,vp,W,H,initialWidth:vp=>Math.min(3600,Math.max(1000,vp.clientWidth*1.65,vp.clientHeight*W/H*1.3)),initialCenter:['j5','y5'].every(id=>C.completed(id))?[900,300]:[680,650],maxWidth:3600});
 }};
