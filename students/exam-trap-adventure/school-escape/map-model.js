@@ -44,12 +44,12 @@ function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direct
   // Subin is on the safe side of Yerin at the first rear attack,
   // then gives Yerin the lead before the science/library encounters.
   const swap=n===5?ease((t-.08)/.72):n>=6?1:0;
-  const roofPass=n===10?ease((t-.12)/.25):n===11?1:0;
+  const roofPass=n===10?ease(t/.45):n===11?1:0;
   let offset=n<3?-FRIEND_GAP:FRIEND_GAP*(1-2*swap);
   if(n>=10)offset=mix(-FRIEND_GAP,225,roofPass);
   const s=alongRoute(lead+offset);
-  if(n===5&&t>.08&&t<.80)s.y-=28*Math.sin(Math.PI*clamp((t-.08)/.72));
-  if(n===10&&t>.12&&t<.37)s.y-=28*Math.sin(Math.PI*clamp((t-.12)/.25));
+  if(n===5&&t>.08&&t<.80)s.y-=10*Math.sin(Math.PI*clamp((t-.08)/.72));
+  if(n===10&&t>0&&t<.45)s.y-=10*Math.sin(Math.PI*clamp(t/.45));
   if(n===3&&t<.045)s.direction=-1;
   return s;
  }
@@ -59,7 +59,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  const map=g.ExamTrapSchoolMap.create({invasion:true}),out=document.createElement('canvas'),meta=characters.metadata();
  const draw=(c,id,x,y,o)=>{if(meta.assets.includes(id))characters.draw(c,id,x,y,o)};
  const has=(id,act)=>!!meta.sequences[id]?.[act];
- const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:105)*(meta.sequences[id][act]?.length||1)/(meta.animationFPS[id][act]||8):clock;
+ const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:105)*(meta.sequences[id]?.[act]?.length||1)/(meta.animationFPS[id]?.[act]||8):clock;
  const oneShot=(id,act,p)=>clamp(p,0,.999)*(meta.sequences[id][act]?.length||1)/(meta.animationFPS[id][act]||8);
  function camera(n,t){return position(n,t)}
  return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
@@ -94,7 +94,7 @@ if(n===4)prop(c,1410,Y(0),'papers');
  if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  // Subin briefly waits at the science table, then passes behind its scenery out of view.
- if(n===7&&Math.abs(s.y-Y(2))<1&&s.x>=458&&s.x<680){const sx=s.x;if(sx<495){s.x=458;sa='idle';st=clock}else{showS=false;subOpacity=0;}if(sx>=655){showS=true;subOpacity=clamp((sx-655)/25);}}
+ if(n===7&&Math.abs(s.y-Y(2))<1&&s.x>=458&&s.x<680){const sx=s.x;if(sx<495){s.x=458;sa='idle';st=clock;subOpacity=1-clamp((sx-480)/15)}else{showS=false;subOpacity=0;}if(sx>=655){showS=true;subOpacity=clamp((sx-655)/25);}}
  if(n===10&&t>.66&&t<.74&&!base.vertical){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.66)/.08);q.y-=bump(t,.66,.74,30)}
  // Defeated enemies remain in their final non-graphic pose, rather than looping or respawning.
  for(const [stage,events] of Object.entries(fights)){
