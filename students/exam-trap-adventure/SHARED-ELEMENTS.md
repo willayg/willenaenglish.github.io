@@ -19,7 +19,7 @@ Audit baseline: classroom killer-exam, review-walk (both routes), bus chase, run
 | SFX synthesis | shared/audio.js | Reused; new named exam sounds added to owner, not level audio graph. |
 | Ambience, voice lifecycle, cue deduplication, mute, ducking | shared/voice.js — createTimeline | Reused; school ambience profile centralized. Voice manifest/recordings still absent. No TTS fallback. |
 | Results, score, stars, fade, ranking display | shared/core.js — finishMission | Reused with fixed-attempt scoring mode, shared return/replay configuration and sole scene-to-black fade; existing retry missions unchanged. Standalone no rewards/rank writes. |
-| Character source, sprite quality | existing approved Yerin/Jihoon/Jimin/Subin art and sprite-polish.js; lab Character Designer | New seated sprites are classroom-only poses of those identities, no copies of named characters. Dedicated new classmates pending. |
+| Character source, sprite quality | existing approved Yerin/Jihoon/Jimin/Subin art and sprite-polish.js; lab Character Designer | New seated sprites are classroom-only poses of those identities, no copies of named characters. Eight dedicated classmates, each with an eight-frame writing cycle; all 12 students appear exactly once. |
 | Shared scenery/assets | shared/neighbourhood-art.js, lab/bus-chase-model.js scenery and existing vehicle/character atlases | Reuse helicopter art; genuinely new classroom/alien art is local. No separate global scene engine. |
 | Pose animations | existing per-character atlases and lab model APIs | Whole-frame seated/teacher poses are local assets; no procedural body parts. Character Designer reads the actual game frames and sequences. |
 | Level designer / character designer | lab/index.html and scene model adapters | Both designers now use the actual classroom renderer / atlas through a read-only adapter. |
@@ -31,6 +31,6 @@ Audit baseline: classroom killer-exam, review-walk (both routes), bus chase, run
 2. Reuse existing component or extend its interface; do not reproduce visuals or behavior locally.
 3. Document any genuine incompatible requirement and scope; do not use a similar-looking implementation.
 4. Test both the new caller and any affected existing callers.
-5. Do not integrate the classroom into the campaign until launch, metadata, explicit progression authorization, new classmates and asset/voice checks are complete.
+5. Do not integrate the classroom into the campaign until launch, metadata, explicit progression authorization and asset/voice checks are complete.
 
 The fixed exam's accuracy is correct / total (one attempt, no time penalty), unlike retry-based story missions. The shared result engine supports this as an explicit mode; story mission defaults remain unchanged. The introduction is outside the exam timer. The level owns only its story timing/events and scene positions, not shared UI/audio implementations.

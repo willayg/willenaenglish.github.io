@@ -28,15 +28,15 @@ P(o,[[335,227],[432,214],[516,229],[627,220],[722,231],[827,217],[978,223],[978,
 R(o,341,240,635,44,'#c5a382');P(o,[[407,248],[708,248],[776,282],[368,282]],'#789f78');L(o,407,249,708,249,'#e4e4cd',1.4);L(o,407,249,369,282,'#e4e4cd',1.4);L(o,708,249,776,282,'#e4e4cd',1.4);L(o,559,249,571,282,'#dce8cb',1.2);E(o,565,267,20,6,'#dce8cb');E(o,565,267,18,5,'#789f78');R(o,800,235,150,9,'#9f9290');R(o,797,233,156,2,'#e1c5a1');for(let x=800;x<950;x+=18){R(o,x,225,2,16,'#a09c90');L(o,x,227,x+18,227,'#b3b1a7')}for(let i=0;i<15;i++){let x=350+i*44;R(o,x,228,3,13,'#6b836d');E(o,x+1,226,11,9,'#8aaf82')}
 const load=url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Shared art load failed'));im.src=url});
 function split(im,cell,cols){return Array.from({length:Math.floor(im.naturalHeight/cell)*cols},(_,i)=>{let a=document.createElement('canvas');a.width=a.height=cell;const k=a.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,i%cols*cell,Math.floor(i/cols)*cell,cell,cell,0,0,cell,cell);return a})}
-let art={},heli=null,examFrames=[],teacherPos={x:174,dir:1,step:0,last:null,pause:0,target:236};
+let art={},heli=null,examFrames=[],teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};
 const silhouette=new WeakMap();
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
-const strips=Object.freeze({girl:range(0,7),boy:range(8,15),jimin:range(16,23),subin:range(24,31),think:range(32,35),look:range(36,41),talk:range(42,49),idle:range(50,53),walk:range(54,69)});
+const strips=Object.freeze({girl:range(0,7),boy:range(8,15),jimin:range(16,23),subin:range(24,31),think:range(32,35),look:range(36,41),talk:range(42,49),idle:range(50,53),walk:range(54,69),...Object.fromEntries(Array.from({length:8},(_,i)=>['classmate'+(i+1),range(70+i*8,77+i*8)]))});
 async function prepare(){
- const [sheet,girl,boy,h]=await Promise.all([load(new URL('exam-classroom-atlas.png?v=1',ASSET_ROOT).href),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
- if(sheet.naturalWidth!==768||sheet.naturalHeight!==864)throw Error('Classroom atlas dimensions do not match 8 x 9 cells');
- examFrames=split(sheet,96,8).slice(0,70);
- if(examFrames.length!==70)throw Error('Classroom atlas is incomplete');
+ const [sheet,girl,boy,h]=await Promise.all([load(new URL('exam-classroom-atlas.png?v=2',ASSET_ROOT).href),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
+ if(sheet.naturalWidth!==768||sheet.naturalHeight!==1632)throw Error('Classroom atlas dimensions do not match 8 x 17 cells');
+ examFrames=split(sheet,96,8).slice(0,134);
+ if(examFrames.length!==134)throw Error('Classroom atlas is incomplete');
  art={girl:{idle:[girl[4]]},boy:{idle:[boy[0]]}};
  if(h){heli=document.createElement('canvas');heli.width=160;heli.height=81;const k=heli.getContext('2d');k.drawImage(h,0,0);k.clearRect(25,0,135,27);R(k,96,18,5,12,'#59434b');R(k,96,18,2,11,'#ad897a')}
  return true
@@ -58,7 +58,20 @@ function explosion(c,x,y,t,s=1){const p=t*.55;if(p<0||p>.42)return;let r=(5+p*96
 // The generated writing sheets include hands, pencil, paper and tabletop. Draw only
 // chair and lower desk structure here, then overlay the complete illustrated frame.
 // Each named character appears exactly once, regardless of player selection.
-const seats=[{x:224,y:352,s:69,k:'empty'},{x:378,y:352,s:69,k:'jimin',role:'genius'},{x:537,y:352,s:69,k:'empty'},{x:697,y:352,s:69,k:'subin',role:'watcher'},{x:859,y:352,s:69,k:'empty'},{x:148,y:464,s:91,k:'empty'},{x:340,y:464,s:91,k:'other',role:'nervous'},{x:530,y:464,s:91,k:'player',role:'player'},{x:720,y:464,s:91,k:'empty'},{x:906,y:464,s:91,k:'empty'}];
+const seats=[
+ {x:165,y:352,s:69,k:'classmate1',role:'genius'},
+ {x:303,y:352,s:69,k:'jimin',role:'genius'},
+ {x:441,y:352,s:69,k:'classmate2',role:'nervous'},
+ {x:579,y:352,s:69,k:'classmate3',role:'watcher'},
+ {x:717,y:352,s:69,k:'subin',role:'watcher'},
+ {x:855,y:352,s:69,k:'classmate4',role:'nervous'},
+ {x:95,y:464,s:91,k:'classmate5',role:'sleeper'},
+ {x:240,y:464,s:91,k:'other',role:'nervous'},
+ {x:385,y:464,s:91,k:'classmate6',role:'genius'},
+ {x:530,y:464,s:91,k:'player',role:'player'},
+ {x:715,y:464,s:91,k:'classmate7',role:'watcher'},
+ {x:900,y:464,s:91,k:'classmate8',role:'nervous'}
+];
 function seatIdentity(q,selected){return q.k==='player'?selected:q.k==='other'?(selected==='girl'?'boy':'girl'):q.k}
 function emptyDesk(c,q){const scale=q.s/68,w=64*scale,x=q.x,y=q.y;deskBase(c,x,y,scale);P(c,[[x-w*.48,y-3],[x-w*.39,y-13*scale],[x+w*.39,y-13*scale],[x+w*.48,y-3]],'#d2ad81');L(c,x-w*.45,y-3,x+w*.45,y-3,'#efd0a2',1.4*scale);R(c,x-w*.48,y-2,w*.96,4*scale,'#a47e60')}
 function deskBase(c,x,y,scale){
@@ -79,7 +92,7 @@ function student(c,q,i,n,t,selected,ending){
  let idx=frameAt(seq,t,r==='nervous'?6:4.2,phase);
  if(k==='boy'&&react)idx=strips.look[Math.min(5,Math.floor((ending?3:Math.max(0,age(n,t)))*3))];
  else if(k==='boy'&&pause)idx=frameAt(strips.think,t,2,phase);
- else if(react||pause||asleep)idx=seq[0];
+ else if(asleep)idx=seq[3];else if(react||pause)idx=seq[0];
  deskBase(c,q.x,q.y,scale);paintFrame(c,idx,q.x,q.y,scale);
  if(asleep)T(c,'z',q.x+20*scale,q.y-48*scale,'#e3e1cc',12);
  if(r==='nervous'&&n>=10&&!ending&&Math.sin(t*2+i)>.4)R(c,q.x+18*scale,q.y-43*scale,2,4,'#94d8e9');
@@ -90,30 +103,28 @@ function lectern(c,x,y){
 }
 function teacher(c,t,ending,speaking){
  const p=teacherPos,dt=p.last===null?0:clamp(t-p.last,0,.10);p.last=t;
- const home=174,y=298,scale=1.45;
- // When a line starts, walk back to the lectern, then use the front-facing
- // talk strip. Between lines, pace at a constant speed with a full-body gait.
- if(speaking||ending){p.target=home;p.pause=0;}
- else if(Math.abs(p.x-p.target)<.6&&p.pause<=0){
-  if(p.target===home){p.target=236;}else{p.target=p.target===236?112:236;}p.pause=.65;
- }
+ const home=174,y=298,side=260,walkingScale=1.45,deskScale=1.25;
+ // One physical lectern, fixed in world space. Talk and desk-idle sprites
+ // are aligned to its top and contain no baked-in furniture.
+ if(speaking||ending){p.target=home;p.pause=2.4;}
+ else if(Math.abs(p.x-p.target)<.6&&p.pause<=0){p.target=p.target===home?side:home;p.pause=p.target===home?.45:2.4;}
  let moving=false;
- if(p.pause>0&&!speaking&&!ending)p.pause=Math.max(0,p.pause-dt);
- else {const dx=p.target-p.x;if(Math.abs(dx)>.5){const step=Math.min(Math.abs(dx),55*dt);p.dir=Math.sign(dx);p.x+=step*p.dir;p.step+=step;moving=step>.01;}}
- lectern(c,home,y);
- if(Math.abs(p.x-home)<1&&(speaking||ending||!moving&&p.target===home)){
-  // The talk strip is upper body with its own tiny tabletop; the actual
-  // classroom lectern hides the missing lower body. Idle uses the four
-  // front-facing drawings at the same anchor.
-  const strip=speaking?strips.talk:strips.idle,idx=frameAt(strip,t,speaking?6:2);
-  paintFrame(c,idx,home,y-38,scale);
+ if(!speaking&&!ending&&p.pause>0)p.pause=Math.max(0,p.pause-dt);
+ else {const dx=p.target-p.x;if(Math.abs(dx)>.5){const step=Math.min(Math.abs(dx),40*dt);p.dir=Math.sign(dx);p.x+=step*p.dir;p.step+=step;moving=step>.01;}else p.x=p.target;}
+ if(Math.abs(p.x-home)<.6){
+  p.x=home;
+  const strip=speaking?strips.talk:strips.idle;
+  paintFrame(c,frameAt(strip,t,speaking?6:2),home,y-39,deskScale);
  }else{
-  const idx=moving?strips.walk[Math.floor(p.step/7)%strips.walk.length]:strips.walk[0];
-  E(c,p.x,y+1,15,3,'#5d554d55');paintFrame(c,idx,p.x,y,scale,p.dir<0);
+  const idx=moving?strips.walk[Math.floor(p.step/5)%strips.walk.length]:strips.walk[0];
+  E(c,p.x,y+1,15,3,'#5d554d55');paintFrame(c,idx,p.x,y,walkingScale,p.dir<0);
  }
+ // Foreground furniture always occludes the teacher's lower body when he
+ // walks behind it. It cannot move or be mirrored with the actor.
+ lectern(c,home,y);
 }
 let eventAt={},previous=0,previousTime=-1;
-function reset(){eventAt={};previous=0;previousTime=-1;teacherPos={x:174,dir:1,step:0,last:null,pause:0,target:236};}
+function reset(){eventAt={};previous=0;previousTime=-1;teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};}
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
 function render(c,n,t,selected,ending=false,dialogue=null){const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
@@ -154,12 +165,12 @@ P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],
 // Read-only designer adapter exposes the exact frames and scene renderer used live.
 // No duplicated art or simulation, no student progress or reward calls.
 function designer(){
- const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk}};
+ const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk},...Object.fromEntries(Array.from({length:8},(_,i)=>['examClassmate'+(i+1),{write:strips['classmate'+(i+1)]}]))};
  const frames={},sequences={},animationFPS={};
  for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
  const labels=['Normal exam','Question 2','Question 3','Shadow','UFO landing','Students flee','Helicopter','Aliens emerge','Fire','Sirens','Impact','Helicopter rescue','Giant alien','Destruction','Final question','Ending'];
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
- return {metadata:()=>({artRevision:'Classroom · actual game atlas and fixed-camera scene',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
+ return {metadata:()=>({artRevision:'Classroom · 12 unique students and fixed lectern',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
 g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
