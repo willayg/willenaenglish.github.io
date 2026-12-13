@@ -1,6 +1,18 @@
 /* Shared story transition, loaded before first paint. No audio changes. */
 (function(){
 const params=new URLSearchParams(location.search);if(!['story','map','playtest'].some(key=>params.get(key)==='1'))return;
+// D-0 is a story-run title, not a recurring loading label.
+let showDayTitle=false;
+try{
+ const state=JSON.parse(localStorage.getItem('exam-trap-chapter-one-v1')||'null');
+ const path=location.pathname;
+ const firstPath=state?.first==='boy'?'/villa/':'/sunrise/';
+ if(state?.run && path.endsWith(firstPath) && params.get('playtest')!=='1' && (state.completed?.length??state.index??0)===0){
+  const key='exam-trap-day-title:'+state.run;
+  showDayTitle=!sessionStorage.getItem(key);
+  if(showDayTitle)sessionStorage.setItem(key,'1');
+ }
+}catch(_){}
 document.documentElement.classList.add('story-loading');
 const style=document.createElement('style');style.textContent=`
 html.story-loading,html.story-loading body{background:#000!important;color:#fff}
@@ -15,7 +27,7 @@ html.story-loading #story-loading-screen{display:grid}
 @keyframes story-pulse{0%,100%{opacity:.25;transform:scaleX(.6)}50%{opacity:1;transform:scaleX(1.6)}}
 @media(prefers-reduced-motion:reduce){#story-loading-screen .loading-dot{animation:none}}
 `;document.head.append(style);
-let screen=null,failed=false,closed=false;function mount(){if(screen)return screen;if(!document.body)return null;screen=document.createElement('div');screen.id='story-loading-screen';screen.setAttribute('role','status');screen.innerHTML='<strong>D-0</strong><div class="loading-dot" aria-hidden="true"></div><p id="story-loading-message" hidden></p><div id="story-loading-actions" hidden><button type="button">다시 시도</button><a href="../story/">돌아가기</a></div>';document.body.append(screen);screen.querySelector('button').onclick=()=>location.reload();return screen}
+let screen=null,failed=false,closed=false;function mount(){if(screen)return screen;if(!document.body)return null;screen=document.createElement('div');screen.id='story-loading-screen';screen.setAttribute('role','status');screen.innerHTML=(showDayTitle?'<strong>D-0</strong>':'')+'<div class="loading-dot" aria-hidden="true"></div><p id="story-loading-message" hidden></p><div id="story-loading-actions" hidden><button type="button">다시 시도</button><a href="../story/">돌아가기</a></div>';document.body.append(screen);screen.querySelector('button').onclick=()=>location.reload();return screen}
 function fail(reason){if(closed||failed)return;failed=true;const el=mount();if(!el)return;const message=el.querySelector('#story-loading-message');message.textContent=reason||'게임을 불러오지 못했습니다.';message.hidden=false;el.querySelector('#story-loading-actions').hidden=false;el.querySelector('.loading-dot').hidden=true}
 function close(){closed=true;clearTimeout(timeout);document.documentElement.classList.remove('story-loading');screen?.remove()}
 const timeout=setTimeout(()=>fail('게임을 불러오는 데 시간이 걸리고 있습니다.'),25000);
