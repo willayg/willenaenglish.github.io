@@ -10,7 +10,7 @@ const routes=[
  [[820,3],[345,3],[145,3.5],[345,4]],[[345,4],[1076,4],[1455,4],[1655,4.5],[1455,5]],
  [[1455,5],[1580,5]]
 ].map(r=>r.map(([x,f])=>[x,Y(f)]));
-const ms=[3400,3500,2900,3600,5100,4400,3300,5100,7200,6500,8000,11800];
+const ms=[3400,3500,2900,2150,5100,4400,3300,5100,7200,6500,8000,11800];
 const lengths=routes.map(r=>r.slice(1).map((b,i)=>Math.hypot(b[0]-r[i][0],b[1]-r[i][1])));
 const totals=lengths.map(a=>a.reduce((s,x)=>s+x,0));
 const checkpoints=routes.map((r,i)=>({title:'Y'+String(i+1).padStart(2,'0')+' · '+titles[i],x:r[0][0],y:r[0][1],f:-r[0][1]/244}));
@@ -24,8 +24,13 @@ const fights={
  9:[{start:.15,hit:.23,end:.32,dir:-1,act:'flyingSpinKick',floor:3,arc:44},{start:.36,hit:.44,end:.53,dir:-1,act:'backflipKick',floor:3,arc:66}]
 };
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
-function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
-function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;if(n===11&&t>=.48){const h=flight(t),u=clamp((t-.48)/.12);return{x:mix(1580,h.x+45,u),y:mix(Y(5),h.y+105,u)-bump(t,.48,.60,45),direction:1,distance:q.distance,vertical:false}}return q}
+// Helicopter origin is the actual skid bottom. Subin boards while parked;
+// only after her boarding completes does the helicopter lift.
+function flight(t){const lift=clamp((t-.46)/.22),away=clamp((t-.68)/.32);return{x:1608+away*560,y:Y(5)-lift*145-away*65}}
+function skid(t){const h=flight(t);return {x:h.x+93,y:h.y-12}}
+function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;
+ if(n===11&&t>=.46){const g=skid(t),u=clamp((t-.46)/.16);return{x:mix(1580,g.x,u),y:mix(Y(5),g.y+66,u)-bump(t,.46,.62,38),direction:1,distance:q.distance,vertical:false}}
+ return q}
 // One continuous arc-length path over the canonical corridors and stair flights.
  // Subin trails on the way to the entrance and leads after the turnaround.
  // Her position is never projected sideways off a stair or reset by a question.
@@ -65,21 +70,12 @@ g.createSchoolEscapeMapPreview=function(characters){
  return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
  render(o){const n=clamp(o.stage|0,0,11),t=clamp(o.phase||0),clock=o.clock??n*4+t*4.2;
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
- const state={breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+ const state={damagedStairs:['west','east','west','east','west'],breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
  const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.045)q.direction=-1;
  c.imageSmoothingEnabled=false;c.scale(scale,scale);map.drawBuilding(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'fixtures'});c.save();c.translate(-o.x,-o.y);
  for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:140,time:clock+x*.013});
  if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
  if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
-  // Blocked alternate stair flights explain the zigzag route. These are
- // stage props in the shared school coordinates, not a duplicate map.
- for(const [floor,side,kind] of [[0,'west','rubble'],[1,'east','fire'],[2,'west','rubble'],[3,'east','fire'],[4,'west','fire']]){
-  const x=side==='east'?1655:145,y=Y(floor)-122;
-  c.save();c.translate(x,y);
-  if(kind==='rubble'){for(let j=0;j<7;j++){const px=(j-3)*17;map.P(c,[[px-15,0],[px-12,-12-j%3*7],[px+4,-23-j%2*9],[px+17,-6],[px+12,4]],j%2?'#756c70':'#95847f');}}
-  else{for(let j=0;j<7;j++){const px=(j-3)*13,h=30+14*Math.sin(clock*5+j*2);map.P(c,[[px-12,5],[px-10,-h*.55],[px+Math.sin(clock*6+j)*7,-h-13],[px+10,-h*.35],[px+15,5]],j%2?'#e97b36':'#f7b45b');}if(!state.reduced){c.fillStyle='#50444d88';for(let j=0;j<5;j++){let u=(clock*.38+j/5)%1;c.beginPath();c.arc((j-2)*9+u*12,-42-u*54,9+u*14,0,Math.PI*2);c.fill();}}}
-  c.fillStyle='#4b3940';c.fillRect(-42,-64,84,17);c.fillStyle='#ffcf9f';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('통행 금지',0,-52);c.restore();
- }
 if(n===4)prop(c,1410,Y(0),'papers');
  const bx=mix(410,1450,t);if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJihoon','run',bx-410,clock),size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJimin','run',bx-410,clock)+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
@@ -117,24 +113,25 @@ if(n===4)prop(c,1410,Y(0),'papers');
  }
  if(n===4&&t<.25&&!strike){ya='combatReady';yt=clock;sa='brace';st=clock}
  if(n===11){heli=flight(t);q.direction=s.direction=1;
-  if(t<.25){s.x=companion(11,0,sample(11,0)).x;s.y=roof;sa=o.dialogue?.speaker==='subin'?'talk':'idle';st=clock}
-  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(companion(11,0,sample(11,0)).x,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
-  else showS=false;
-  if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
-  if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
-  if(t>=.60&&t<.78){q.x=heli.x+45;q.y=heli.y+68;ya='skidHang';yt=(t-.60)*11.8;yg='grip'}
-  if(t>=.78&&t<.89){const u=clamp((t-.78)/.11);q.x=heli.x+45;q.y=heli.y+68-u*85;ya='skidHang';yt=(t-.60)*11.8;yg='grip'}
-  if(t>=.89)showY=false;
-  if(o.dialogue&&t>=.89){q.x=heli.x+35;q.y=heli.y+60;s.x=heli.x+62;s.y=heli.y+60}
+  // Subin starts at the cabin entrance. A small step onto the sill, not
+  // a jump at the rotor. Inside, the helicopter renderer owns her seated pose.
+  const entryX=heli.x+72,entryY=heli.y-42;
+  if(t<.12){s.x=companion(11,0,sample(11,0)).x;s.y=roof;sa='idle';st=0}
+  else if(t<.29){const u=clamp((t-.12)/.17);s.x=mix(companion(11,0,sample(11,0)).x,entryX,u);s.y=mix(roof,entryY,u);sa='run';st=poseTime('schoolSubin',sa,u*42,clock);subOpacity=1-clamp((u-.72)/.28)}
+  else{showS=false;s.x=entryX;s.y=entryY}
+  if(t>=.25&&t<.46){ya='idle';q.x=1580;q.y=roof}
+  const g=skid(t);
+  if(t>=.46&&t<.62){const u=clamp((t-.46)/.16);q.x=mix(1580,g.x,u);q.y=mix(roof,g.y+88,u)-bump(t,.46,.62,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
+  if(t>=.62){q.x=g.x;q.y=g.y;ya='skidHang';yt=(t-.62)*11.8;yg='grip';showY=true}
  }
- if(heli)characters.drawHelicopter?.(c,heli.x,heli.y,clock);
+ if(heli)characters.drawHelicopter?.(c,heli.x,heli.y,clock,{open:true,passenger:t>=.29});
  if(o.actor!==false){
   if(showS){c.save();c.globalAlpha=subOpacity;draw(c,'schoolSubin',s.x,s.y,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});c.restore();}
   if(showY)draw(c,'schoolYerin',q.x,q.y,{act:has('schoolYerin',ya)?ya:'idle',direction:q.direction,time:yt,attachment:yg});
  }
  if(heli){if(!state.reduced&&t<.78){for(let i=0;i<14;i++){const u=(clock*.6+i/14)%1;c.fillStyle='rgba(206,211,206,'+(.2*(1-u))+')';c.fillRect(heli.x+(i%2?1:-1)*(28+u*145),roof-u*18,10+u*12,2)}}}
  c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'tint'});
- if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?s:o.dialogue.speaker==='jihoon'&&n===5?{x:bx,y:Y(1)}:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-(n===11&&t>=.78?55:110),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?s:o.dialogue.speaker==='jihoon'&&n===5?{x:bx,y:Y(1)}:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-(n===11&&t>=.62?(o.dialogue.speaker==='yerin'?8:65):110),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(o.routeOverlay!==false){c.save();c.translate(-o.x,-o.y);c.strokeStyle='#ffb6d7bb';c.lineWidth=3/scale;c.setLineDash([7/scale,5/scale]);c.beginPath();routes.flat().forEach(([x,y],i)=>i?c.lineTo(x,y-13):c.moveTo(x,y-13));c.stroke();c.restore()}
  return out}
  };
