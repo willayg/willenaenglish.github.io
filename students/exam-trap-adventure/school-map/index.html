@@ -15,9 +15,15 @@ function message(s){notice.textContent=s;clearTimeout(timer);timer=setTimeout(()
 function activate(root,fn){root.addEventListener('click',fn);root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fn()}})}
 const defs=el('defs',{});defs.innerHTML='<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#7497a1"/><stop offset="1" stop-color="#c0c9a0"/></linearGradient><linearGradient id="wall" x2="0" y2="1"><stop stop-color="#f1e2c7"/><stop offset="1" stop-color="#d2c4a7"/></linearGradient><pattern id="court" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 0H34V34" fill="none" stroke="#d8d1b8" stroke-width=".65"/></pattern>';
 rect(svg,0,0,1080,1240,'url(#sky)');const ground=el('g',{'pointer-events':'none'});
-poly(ground,'24,1218 895,1218 1065,956 194,956','#a9bb87','#d9d8b9',3);poly(ground,'43,1198 884,1198 1038,976 197,976','#8c9f75');poly(ground,'145,1170 670,1170 800,970 275,970','#b88f70','#e8d4b6',3);poly(ground,'174,1149 651,1149 754,991 277,991','#719c70','#f2ebce',3);path(ground,'M412.5 1149L515.5 991','#f3eed9',2);el('ellipse',{cx:464,cy:1070,rx:36,ry:16,fill:'none',stroke:'#f3eed9','stroke-width':2},ground);path(ground,'M208.3 1096.3H254.3L288.6 1043.7H242.6 M685.3 1096.3H639.3L673.6 1043.7H719.6','#f3eed9',2);
+// Campus shares the building's ground plane: horizontal frontage, receding edges to the upper right.
+poly(ground,'32,1220 900,1220 1060,884 192,884','#a9bb87','#d9d8b9',3);
+poly(ground,'52,1202 888,1202 1038,902 202,902','#8c9f75');
+poly(ground,'148,936 848,936 957,876 257,876','#b8bba0');
+poly(ground,'145,936 848,936 831,962 128,962','#d4ccb0');
+const pitch=el('g',{transform:'translate(22 8)'},ground);
+poly(pitch,'145,1170 670,1170 800,970 275,970','#b88f70','#e8d4b6',3);poly(pitch,'174,1149 651,1149 754,991 277,991','#719c70','#f2ebce',3);path(pitch,'M412.5 1149L515.5 991','#f3eed9',2);el('ellipse',{cx:464,cy:1070,rx:36,ry:16,fill:'none',stroke:'#f3eed9','stroke-width':2},pitch);path(pitch,'M208.3 1096.3H254.3L288.6 1043.7H242.6 M685.3 1096.3H639.3L673.6 1043.7H719.6','#f3eed9',2);
 function tree(p,x,y){el('ellipse',{cx:x+12,cy:y+6,rx:23,ry:9,fill:'#3b504b',opacity:.2},p);rect(p,x-3,y-22,6,24,'#846f53');for(const [dx,dy,r,c] of [[-10,-31,17,'#71965f'],[8,-35,20,'#5a865e'],[0,-45,17,'#8eb278']])el('circle',{cx:x+dx,cy:y+dy,r,fill:c},p)}
-for(const [x,y] of [[166,984],[133,1035],[100,1086],[67,1137],[859,1190],[895,1135],[931,1080],[967,1025],[810,1190]])tree(ground,x,y);
+for(const [x,y] of [[1000,942]])tree(ground,x,y);
 const b=el('g',{'pointer-events':'none'});const X=148,Y=932,W=700,D=83,H=135;
 poly(b,'148,932 848,932 957,872 257,872','#d2c4a4','#7a8882',2);poly(b,'848,932 957,872 957,179 848,239','#a8ae9b','#677c7e',2);
 function windowAt(p,x,y){rect(p,x,y,58,33,'#587e93',{stroke:'#a4b9b7','stroke-width':2});path(p,'M'+(x+29)+' '+y+'v33 M'+x+' '+(y+17)+'h58','#c9d8cf',1.5)}
@@ -39,7 +45,9 @@ poly(b,'148,'+roofY+' 848,'+roofY+' 957,'+(roofY-60)+' 257,'+(roofY-60),'#9dac8e
 poly(b,'848,'+roofY+' 957,'+(roofY-60)+' 957,'+(roofY-48)+' 848,'+(roofY+12),'#657c7b');path(b,'M148 '+roofY+'V'+(roofY-12)+'L257 '+(roofY-72)+'H957V'+(roofY-60),'#e1d7bc',5);path(b,'M148 '+(roofY-12)+'H848L957 '+(roofY-72),'#e1d7bc',5);
 poly(b,'198,'+(roofY-14)+' 282,'+(roofY-14)+' 325,'+(roofY-38)+' 241,'+(roofY-38),'#bfc9b2','#e3dcc3',2);rect(b,198,roofY-46,84,32,'#d0c0a6');poly(b,'282,'+(roofY-14)+' 325,'+(roofY-38)+' 325,'+(roofY-70)+' 282,'+(roofY-46),'#9ba9a0');poly(b,'198,'+(roofY-46)+' 282,'+(roofY-46)+' 325,'+(roofY-70)+' 241,'+(roofY-70),'#ebd7b5');
 el('ellipse',{cx:647,cy:roofY-30,rx:73,ry:25,fill:'#a0ac9a',stroke:'#e9e7d4','stroke-width':3},b);txt(b,647,roofY-24,'H','floor-label');txt(b,103,roofY-13,'옥상','floor-label');
-const exit=el('g',{role:'link',tabindex:0,'aria-label':'중앙동으로 돌아가기'});U.exit(exit,{x:849,y:1062,name:'중앙동',direction:'left',scale:1});activate(exit,()=>location.assign('../city/?district=school'));
+// Foreground trees must paint after the building, sorted by ground contact.
+const foreground=el('g',{'pointer-events':'none'});for(const [x,y] of [[174,982],[148,1036],[122,1090],[96,1144],[950,1050],[924,1104],[898,1158],[850,1200]].sort((a,b)=>a[1]-b[1]))tree(foreground,x,y);
+const exit=el('g',{role:'link',tabindex:0,'aria-label':'중앙동으로 돌아가기'});U.exit(exit,{x:855,y:1040,name:'중앙동',direction:'left',scale:1});activate(exit,()=>location.assign('../city/?district=school'));
 const exam=el('g',{role:access.admin?'link':'button',tabindex:0,'aria-label':'킬러문항 · '+(access.admin?'개발 테스트':'준비 중'),class:'school-preview'});U.marker(exam,{x:497,y:Y-2*H-64,name:'킬러문항',who:'',scale:1.03,status:access.admin?'next':'locked'});activate(exam,()=>access.admin?location.assign('../killer-exam/?playtest=1'):message('킬러문항 미션은 준비 중입니다.'));
 const roof=el('g',{role:'button',tabindex:0,'aria-label':'옥상 탈출 · 준비 중',class:'school-preview'});U.marker(roof,{x:644,y:roofY-80,name:'옥상 탈출',who:'',scale:.9,status:'locked'});activate(roof,()=>message('옥상 탈출 미션은 준비 중입니다.'));
 U.controls(document.querySelector('.controls'));U.camera({svg,vp,W:1080,H:1240,initialWidth:vp=>Math.min(1800,Math.max(740,vp.clientWidth,vp.clientHeight*1080/1240)),initialCenter:[540,650],maxWidth:2400});
