@@ -21,6 +21,9 @@ Use one MP3 per line, names school12a-<cue>.mp3 in lab/voices/. These are propos
 | reply | Y06 .49 | Jihoon | 응. | matter-of-fact, very short |
 | stairs | Y07 action start | Subin | 야, 같이 가! | running, slightly annoyed |
 | roof | Y10 action start | Yerin | 옥상으로 가자! | decisive |
+| teacher-check | Y11 stop at teachers' office | Teacher | 답이랑 오엠알 카드, 다시 다 확인했니? | routine, completely unfazed |
+| girls-check-yerin | Y11 response | Yerin | 네, 확인했습니다, 선생님! | polite, brisk |
+| girls-check-subin | Y11 response | Subin | 네, 확인했습니다, 선생님! | polite, brisk; combine with Yerin response |
 | helicopter | Y12 action start | Subin | 예린아! 헬리콥터다! | sudden relief |
 | board | Y12 .25 | Subin | 예린아! 빨리 타! | urgent |
 | jump | Y12 .48 | Yerin | 먼저 타! 나 괜찮아! | confident, breathless |
@@ -29,7 +32,7 @@ Use one MP3 per line, names school12a-<cue>.mp3 in lab/voices/. These are propos
 | ending-03 | seated inside open cabin | Subin | 교실에 있잖아. | completely matter-of-fact |
 | ending-04 | cabin | Yerin | 나 이번에 진짜 백 점인데… | devastated about exam, not aliens |
 
-Optional second pass: teacher (Y11) “답안지 밟지 마세요!” using established teacher voice; rooftop soldier “빨리 타세요!” requires a separate voice approval. No extra blocking dialogues. Jimin does not need a new spoken line for the existing crossover.
+The Y11 teacher check is an intentional comic conversation pause; the rest of the action remains nonblocking. rooftop soldier “빨리 타세요!” requires a separate voice approval. No extra blocking dialogues. Jimin does not need a new spoken line for the existing crossover.
 Optional exertion: 2 short Yerin kick grunts and 2 Subin breaths. Never loop or trigger every footstep.
 
 ## Effects and music
@@ -56,7 +59,7 @@ Triggers: Y02 banister / landing; Y03 rattle and distant roar; Y04 warning then 
 Use existing exam-tension before breach, proposed action-bridge from breach through escape, exam-proud on safe extraction; stop music exactly on OMR realization, preserve rotor/ambient bed. Keep greeting deliberately casual and clear against all effects.
 
 ## Implementation / acceptance
-1. Produce 16 dialogue MP3s using established approved voice IDs. Match existing script and exact cue IDs. Use direct TTS import path; validate MP3 headers/durations; do not modify earlier voices.
+1. Produce 19 dialogue MP3s using established approved voice IDs. Match existing script and exact cue IDs. Use direct TTS import path; validate MP3 headers/durations; do not modify earlier voices.
 2. Reuse installed assets and approved generations where possible. Generate only missing effects; separate looping beds from one-shot effects. Register school-escape in shared effectAssets and manifest; do not use browser TTS.
 3. Extend shared timeline for timed motion cues and retain dialogue skip for opening/ending. No forced pauses after Y01 except questions. Feed voice IDs to audio.tick every frame while cue active; do not clear the audio cue prematurely. Very short greetings must fit within the roughly .8-second passing window or play over continuing movement.
 4. Sync footsteps by actual travel and grounded run frames (stop on questions, jumps, rail, pause), stagger Subin's steps. Trigger kick effects exactly once per contact, not every frame. Keep rotor as an ambient loop, not repeated one-shots. Use shared mute/voice-toggle controls and existing music ducking while dialogue plays.
