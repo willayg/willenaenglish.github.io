@@ -255,11 +255,21 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
   for(let y=h-1;y>=0&&bottom<0;y--)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=128){bottom=y+1;break}
   const value=bottom>0?bottom/h:.94;anchors.set(im,value);return value;
  }
+ function drawBow(c,id,x,y,{direction=1,size=112,progress=0}={}){
+  const a=groups[id],im=a.frames[a.seq.idle[0]],w=im.width,h=im.height;
+  const foot=size*(a.anchor??anchor(im)),top=-foot;
+  // Split at the hips; preserve the original standing legs and ground contact.
+  const split=Math.round(h*((a.anchor??anchor(im))-.32)),hip=top+split/h*size;
+  const angle=Math.sin(Math.PI*Math.max(0,Math.min(1,progress)))*.57;
+  c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;
+  c.drawImage(im,0,split,w,h-split,-size/2,hip,size,size*(h-split)/h);
+  c.save();c.translate(0,hip);c.rotate(angle);c.drawImage(im,0,0,w,split,-size/2,-split/h*size,size,split/h*size);c.restore();c.restore();
+ }
  function draw(c,id,x,y,{act='idle',time=0,direction=1,size=112,attachment='feet'}={}){
   const a=groups[id],seq=a.seq[act]||a.seq.idle,index=seq[Math.floor(Math.max(0,time)*(a.fps[act]||a.fps.idle||5))%seq.length],im=a.frames[index];
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
   c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
  }
- return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawHelicopter,heliGeometry};
+ return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawBow,drawHelicopter,heliGeometry};
 };
 })(window);
