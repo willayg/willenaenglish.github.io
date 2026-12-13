@@ -20,7 +20,16 @@ const alienLocomotionURL=new URL('alien-a-locomotion.json?v=1',document.currentS
 async function loadAlienLocomotion(){
  const response=await fetch(alienLocomotionURL);if(!response.ok)throw Error('Alien A movement atlas HTTP '+response.status);
  const a=await response.json();if(a.cols!==8||a.rows!==2||a.cell!==128||!a.png.startsWith('data:image/png;base64,'))throw Error('Invalid Alien A movement atlas');
- return loadAtlas(a.png,8,2,'Alien A walk and gallop',128);
+ // Preserve the approved walk/gallop pixels and timing; use one enlargement
+ // about the common floor anchor for every pose, not individual frame fitting.
+ const frames=await loadAtlas(a.png,8,2,'Alien A walk and gallop',128);
+ const scale=1.35,center=64,floor=120;
+ return frames.map(im=>{
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;
+  ctx.translate(center,floor);ctx.scale(scale,scale);ctx.drawImage(im,-center,-floor);
+  return c;
+ });
 }
 const alienEncounterURL=new URL('alien-a-encounter-source.png?v=1',document.currentScript.src).href;
 async function loadAlienSheet(url,baselines,scale){
