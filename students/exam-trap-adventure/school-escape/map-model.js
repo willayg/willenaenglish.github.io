@@ -39,7 +39,12 @@ function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direct
   return {...sample(stage,(distance-starts[stage])/totals[stage]),distance};
  }
  function companion(n,t,q){
-  const d=starts[n]+q.distance+(n<3?-FRIEND_GAP:FRIEND_GAP);
+  const lead=starts[n]+q.distance;
+  // Give Subin an early start on the final two flights: she reaches the
+  // boarding spot first rather than crossing Yerin at the rooftop turn.
+  const roofArrival=starts[11],u=clamp((lead-(roofArrival-470))/470);
+  const gap=FRIEND_GAP+80*u*u*(3-2*u);
+  const d=lead+(n<3?-gap:gap);
   const s=alongRoute(d);
   // At the entrance reversal the two path branches have the same physical location.
   // Keep the turn in the authored pause; the companion does not cross Yerin.
@@ -99,8 +104,8 @@ g.createSchoolEscapeMapPreview=function(characters){
  }
  if(n===4&&t<.25&&!strike){ya='combatReady';yt=clock;sa='brace';st=clock}
  if(n===11){heli=flight(t);q.direction=s.direction=1;
-  if(t<.25){s.x=mix(1455+FRIEND_GAP,1662,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,starts[11]+s.x-1455,clock)}
-  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1662,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
+  if(t<.25){s.x=companion(11,0,sample(11,0)).x;s.y=roof;sa=o.dialogue?.speaker==='subin'?'talk':'idle';st=clock}
+  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(companion(11,0,sample(11,0)).x,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
   else showS=false;
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
   if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
