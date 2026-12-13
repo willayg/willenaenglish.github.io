@@ -35,6 +35,12 @@ Use one MP3 per line, names school12a-<cue>.mp3 in lab/voices/. These are propos
 The Y11 teacher check is an intentional comic conversation pause; the rest of the action remains nonblocking. rooftop soldier “빨리 타세요!” requires a separate voice approval. No extra blocking dialogues. Jimin does not need a new spoken line for the existing crossover.
 Optional exertion: 2 short Yerin kick grunts and 2 Subin breaths. Never loop or trigger every footstep.
 
+## Ambient soundscape implemented (v29)
+- School invasion: existing recorded school bed, two continuously modulated distant emergency sirens and low air noise.
+- Rooftop: crossfade to close rotor wash, distant sirens and stronger wind.
+- Airborne (Y12 .46 onward and all ending dialogue): continuous rotor pulses and wind, no school ambience or sirens. OMR music cut leaves rotor/wind playing.
+- Each synthesized environment uses a 24-second loop with matched boundary samples. Shared audio timeline handles crossfades, mute, page visibility and one-shot effects without resetting the bed. No new ElevenLabs recordings installed yet; recorded siren and rotor replacements remain optional production tasks.
+
 ## Effects and music
 Verified in students branch: ambience/school.mp3; existing shared synthesized foot, slide, rail, land, hit, grab, exam-impact, exam-roar, exam-siren, exam-rotor, correct, wrong, page, cloth, rattle and wind-gust. Existing score names exam-tension, action-bridge, exam-proud. School 11 recorded siren/roar/rotor/impact/electric/bell are in manifest but not in current lab/voices listing; do not claim installed. Keep existing synth fallbacks until recorded MP3s are available. Check original approved history before paying to regenerate.
 
