@@ -62,12 +62,32 @@ function loop(now){try{
   }
  }
  const endingSeconds=mode==='ending'?Math.max(0,(now-finishAt)/1000):0;
- const intro=opening?.frame(now),q=model.liftCamera(stage,phase,endingSeconds),zoom=Math.min(h/500,w/550)*(1+.08*Math.max(0,Math.min(1,(600-box.clientWidth)/240)))*(intro?.s===undefined?1:.72+.28*intro.s);
- const lead=model.cameraLead?.(stage,phase)||0,viewW=w/zoom;
- const x=q.x-viewW*.5+lead*Math.max(0,viewW*.5-54)+(intro?U.introPan(0,intro.s,-120):0),y=q.y-h/zoom*.77;
- if(!cam||intro)cam={x,y};else{const k=Math.min(1,dt*12);cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k}
- // Keep the bypass outside the left edge even when the normal camera easing lags.
+ const intro=opening?.frame(now),q=model.liftCamera(stage,phase,endingSeconds);
+ const shot=model.cameraShot?.(stage,phase)||{zoom:1,focusX:q.x,weight:0,inside:stage<11},lead=model.cameraLead?.(stage,phase)||0;
+ const bounds={left:0,right:1800,top:-1420,bottom:36};
+ const baseZoom=Math.min(h/500,w/550)*(1+.08*Math.max(0,Math.min(1,(600-box.clientWidth)/240)))*(intro?.s===undefined?1:.72+.28*intro.s);
+ const minZoom=shot.inside?Math.max(w/(bounds.right-bounds.left),h/(bounds.bottom-bounds.top)):0;
+ const targetZoom=Math.max(minZoom,baseZoom*shot.zoom);
+ const k=1-Math.exp(-Math.max(0,dt)*12);
+ let zoom=cam&&!intro?Math.max(minZoom,cam.zoom+(targetZoom-cam.zoom)*k):targetZoom;
+ const viewW=w/zoom,viewH=h/zoom;
+ // Track the action centre during a stunt, but the table's offscreen
+ // bypass takes priority. Framing returns to the normal hero follow.
+ const focusX=q.x+(shot.focusX-q.x)*(shot.weight>0?1-lead:0);
+ const x=focusX-viewW*.5+lead*Math.max(0,viewW*.5-54)+(intro?U.introPan(0,intro.s,-120):0),y=q.y-viewH*.77;
+ if(!cam||intro)cam={x,y,zoom};else{
+  // Keep the previous camera's centre and vertical framing stable as it zooms.
+  cam.x+=(w/cam.zoom-viewW)*.5;cam.y+=(h/cam.zoom-viewH)*.77;
+  cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k;cam.zoom=zoom;
+ }
  if(lead>=.999)cam.x=Math.max(cam.x,q.x-54);
+ // Clamp the final interpolated viewport, not just its target: even during
+ // fast staircase turns and zoom transitions, no off-building edges appear.
+ // Rooftop extraction and the airborne finale intentionally remain free.
+ if(shot.inside){
+  cam.x=Math.max(bounds.left,Math.min(bounds.right-viewW,cam.x));
+  cam.y=Math.max(bounds.top,Math.min(bounds.bottom-viewH,cam.y));
+ }
  ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,routeOverlay:false}),0,0);
  if(mode!=='menu')audio.tick({playing:soundOn&&!document.hidden,ambience:'school',music:mode==='ending'?(endingMusic?'exam-proud':null):stage>=3?'action-bridge':'exam-tension',beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:stage===11?.07:0,effect:mode!=='ending'&&!(stage===11&&phase>=.65)?{id:'distant-siren-'+Math.floor(now/3000),name:'exam-distant-siren'}:null});
  conversation?.tick(now,!document.hidden);
