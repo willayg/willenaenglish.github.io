@@ -1,9 +1,8 @@
 # Level 12A — pacing, voices and sound effects
 December 13, 2026 · Production plan, not generated audio
 
-## Pacing implemented (v19)
-Y01–Y03 remain 3.4 / 3.5 / 2.9 s. Y04–Y12 now run 3.6 / 3.4 / 3.0 / 2.3 / 3.5 / 4.7 / 4.5 / 5.5 / 8.2 s.
-Forced action: 66.5 → 48.5 s (post-entrance 56.7 → 38.7 s). Grammar-answer time, opening dialogue and ending not included.
+## Pacing implemented (v20)
+Only Y04 (glass-door escape) is accelerated, from 5.3 to 3.6 s. All other checkpoints retain their original durations. Forced action total: 64.8 s; grammar answers, opening dialogue and ending are excluded. A recurring distant synthetic siren is now active through the escape, with action-bridge music from Y04. Recorded dialogue and additional SFX remain production tasks.
 After the opening, play brief spoken lines during action or the question, never as an additional blocking conversation. Keep the OMR ending as a separate comic payoff. No changes to grammar, geometry, reward or save behavior.
 
 ## Voice production queue
