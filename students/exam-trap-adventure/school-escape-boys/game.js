@@ -27,6 +27,7 @@ let model,ready=false,mode='menu',stage=0,phase=0,motion=null,gate=false,errors=
 const audio=window.ExamTrapVoice.createTimeline({level:'school-escape-boys',ambience:[],effectLevel:'school-escape',getEnabled:()=>soundOn,preloadVoices:true});
 H.mount({layout:'subway',subtitle:'중학교 · 지민을 찾아서',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
 const voiceEnabled=()=>soundOn&&window.ExamTrapVoice.voicesEnabled();
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let lineSince=0,lastEvent=null;
 const battle=window.ExamTrapVoice.createSchoolBattleCues();let firedHits=new Set(),firedInteractions=new Set(),lastScene=null;
 function audioFrame(now=performance.now(),effect=null){const active=mode==='play'&&stage>0&&stage<15;const cues=effect?[effect]:[];cues.push(...battle(now,active&&soundOn&&!document.hidden));audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,music:active&&!(stage===11&&phase>=1)&&!(stage===5&&model?.sceneKey(stage,phase)==='room5')?'school12-action-score':null,musicGain:.65,voice:voiceEnabled()?event?.id||null:null,beat:now/1000,effect:cues})}
 function sound(name){audioFrame(performance.now(),{id:'boys-'+(++serial),name})}
@@ -34,7 +35,7 @@ function hud(now=performance.now()){H.update({stage:Math.min(stage+1,Q.length),t
 function talk(events,done){if(!events?.length){done();return}gate=false;$('quiz').hidden=true;conversation=window.ExamTrapReviewConversation({eventAt:i=>events[i],count:events.length,onLine:e=>{event=e;$('line').textContent=e?.text||'';if(e?.blast)sound('exam-heavy-blast')},onDone:()=>{conversation=null;event=null;releaseSkip();releaseSkip=()=>{};$('line').textContent='';done()},cueState:audio.cueState,replayCue:audio.replayCue,voiceEnabled});releaseSkip=U.claimSkip(()=>conversation?.skip(),{label:'Skip conversation'});conversation.start()}
 function question(){if(mode!=='play')return;const [prompt,correct,...wrong]=Q[stage];$('quiz').hidden=false;gate=true;U.renderQuestion(prompt,C.shuffle([correct,...wrong]),(button,value)=>answer(button,value===correct));hud()}
 function show(){phase=0;firedHits.clear();firedInteractions.clear();gate=false;talk(lines[stage],question)}
-function answer(button,ok){if(!gate||motion||mode!=='play')return;gate=false;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;$('feedback').textContent='Try again.';motion={at:performance.now(),duration:650,wrong:true};return}$('quiz').hidden=true;$('feedback').textContent='';motion={at:performance.now(),duration:model.duration(stage,false),wrong:false,hit:false,blast:false}}
+function answer(button,ok){if(!gate||motion||mode!=='play')return;gate=false;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;$('feedback').textContent='Try again.';motion={at:performance.now(),duration:650,wrong:true};return}$('quiz').hidden=true;$('feedback').textContent='';motion={at:performance.now(),duration:reducedMotion?model.duration(stage,false):model.playDuration(stage),wrong:false,hit:false,blast:false}}
 function begin(){if(!ready||mode!=='menu')return;audio.prepare().catch(console.warn);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12b',()=>{opening=null;mode='play';$('app').dataset.view='play';start=performance.now();show()})}
 function end(now){mode='ending';finishMs=now-start;stage=15;phase=1;talk([{id:'school12b-ending-01',speaker:'jimin',text:'나 분명히 말했어.'},{id:'school12b-ending-02',speaker:'jihoon',text:'안 했다니까.'}],()=>{mode='finish';audio.stop(true);C.finishMission({level:'school12b',rawMs:finishMs,questions:Q.length,mistakes:errors,restarts:0})})}
 function nextRoom(now){const cut=stage===14; if(cut){transition={at:now,swapped:false};gate=false;return}stage++;show()}
@@ -42,16 +43,22 @@ function transitionFrame(now){if(!transition)return 0;const elapsed=now-transiti
 $('start').onclick=begin;$('reset').onclick=()=>location.reload();$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)audio.prepare().catch(console.warn);else audio.stop()};window.ExamTrapStory.installLaunch({returnHref,manual:true});
 document.addEventListener('keydown',e=>{if(gate&&['1','2','3'].includes(e.key))$('answers').children[+e.key-1]?.click()});document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()});window.addEventListener('pagehide',()=>audio.stop(true));
 function loop(now){try{if(mode==='finish')return;const dt=Math.min(.08,(now-last)/1000||0);last=now;const box=canvas.parentElement,w=Math.min(1200,Math.max(1,Math.round(box.clientWidth*1.25))),h=Math.min(900,Math.max(1,Math.round(box.clientHeight*1.25)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cam=null}
-if(motion&&!motion.wrong&&!motion.paused){phase=Math.min(1,(now-motion.at)/motion.duration);for(const point of model.interactionPoints(stage)){if(phase>=point.at&&!firedInteractions.has(point.kind)){firedInteractions.add(point.kind);phase=point.at;const running=motion;running.paused=true;talk(roomDialogue[point.kind],()=>{if(motion!==running)return;running.at=performance.now()-running.duration*point.at;running.paused=false});break}}}
+if(motion&&!motion.wrong&&!motion.paused){phase=reducedMotion?Math.min(1,(now-motion.at)/motion.duration):model.playPhase(stage,now-motion.at);for(const point of model.interactionPoints(stage)){if(phase>=point.at&&!firedInteractions.has(point.kind)){firedInteractions.add(point.kind);phase=point.at;const running=motion;running.paused=true;talk(roomDialogue[point.kind],()=>{if(motion!==running)return;running.at=performance.now()-(reducedMotion?running.duration*point.at:model.playTime(stage,point.at));running.paused=false});break}}}
 if(mode==='play'&&motion&&!motion.wrong&&stage===12){const cross=model.crossPhase(stage,phase),who=cross===null?null:window.ExamTrapSchoolCrossover(cross).greeting;event=who?{id:who==='yerin'?'school12a-hello':'school12a-reply',speaker:who,text:who==='yerin'?'안녕.':'어, 예린아… 안녕!'}:null;$('line').textContent=event?.text||''}if(mode==='play'&&motion&&!motion.wrong&&stage===0&&!motion.blast&&phase>=.65){motion.blast=true;sound('exam-heavy-blast')}
 const opacity=transitionFrame(now),intro=opening?.frame(now),bounds=model.roomBounds(stage,phase),scene=model.sceneKey(stage,phase);if(scene!==lastScene){cam=null;lastScene=scene;}
-const shot=model.cameraShot(stage,phase,{dialogue:event,moving:!!motion&&!motion.wrong&&!motion.paused});
-const base=Math.min(h/340,w/560),minZoom=Math.max(w/bounds.w,h/bounds.h);
-const desired=Math.max(minZoom,Math.min(base*shot.zoom*(intro?.s===undefined?1:.86+.14*intro.s),shot.span?w/(shot.span+165):Infinity));
-const zoomK=1-Math.exp(-dt*5.8),panK=1-Math.exp(-dt*(shot.kind==='conversation'?8:12));
-const zoom=cam&&!intro?cam.zoom+(desired-cam.zoom)*zoomK:desired,vw=w/zoom,vh=h/zoom;
+if(event?.id!==lastEvent){lastEvent=event?.id;lineSince=now}
+const shot=model.cameraShot(stage,phase,{dialogue:event,moving:!!motion&&!motion.wrong&&!motion.paused,lineAge:Math.max(0,(now-lineSince)/1000),reduced:reducedMotion});
+// Height-based framing rather than the old width-dominated zoom, so close-ups
+// actually occur on landscape phones. Retain a minimum horizontal safety area.
+const minZoom=Math.max(w/bounds.w,h/bounds.h);
+const desired=Math.max(minZoom,Math.min(h/shot.height,w/(shot.span+180))*(intro?.s===undefined?1:.86+.14*intro.s));
+const zoomK=1-Math.exp(-dt*(shot.kind==='stunt'?12:shot.kind==='conversation'?5:7.5)),panK=1-Math.exp(-dt*(shot.kind==='stunt'?16:shot.kind==='conversation'?7:11));
+const zoom=cam&&!intro?Math.max(minZoom,cam.zoom+(desired-cam.zoom)*zoomK):desired,vw=w/zoom,vh=h/zoom;
 const targetX=shot.x+(intro?U.introPan(0,intro.s,-65):0),targetY=shot.y+(0.5-shot.foot)*vh;
 if(!cam||intro)cam={cx:targetX,cy:targetY,zoom};else{cam.cx+=(targetX-cam.cx)*panK;cam.cy+=(targetY-cam.cy)*panK;cam.zoom=zoom}
+// Keep Jihoon in the shot even on very narrow viewports or after a sharp turn.
+const actor=model.liftCamera(stage,phase),safe=Math.min(64,vw*.19);
+if(shot.kind!=='conversation'){cam.cx=Math.max(actor.x-vw/2+safe,Math.min(actor.x+vw/2-safe,cam.cx))}
 cam.x=Math.max(bounds.x,Math.min(bounds.x+bounds.w-vw,cam.cx-vw/2));cam.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-vh,cam.cy-vh/2));
 ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.paused,clock:now/1000,actor:true,dialogue:event}),0,0);if(opacity>0){ctx.fillStyle='rgba(0,0,0,'+opacity+')';ctx.fillRect(0,0,w,h)}
 if(mode!=='menu')audioFrame(now);conversation?.tick(now,!document.hidden);if(mode==='intro'&&intro?.t>=1)opening?.finish();

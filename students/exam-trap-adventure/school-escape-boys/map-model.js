@@ -39,6 +39,18 @@ const beats=[
  [{scene:'outside',ms:2200,pts:[[150,0],[650,0]],together:true}]
 ];
 const durations=beats.map(a=>a.reduce((s,k)=>s+k.ms,0));
+// Three short authored time-dilation windows. All motion, combat cue and
+// interaction points continue to use the original scene phase.
+const slowStunts=Object.freeze({3:{part:0,at:.19},7:{part:1,at:.63},10:{part:1,at:.60}});
+const timing=beats.map((parts,n)=>{
+ const chosen=slowStunts[n],total=durations[n];if(!chosen)return {total,start:0,end:0,rate:1,extra:0};
+ const part=parts[chosen.part],offset=parts.slice(0,chosen.part).reduce((a,p)=>a+p.ms,0),center=offset+part.ms*chosen.at;
+ const start=Math.max(offset,center-180),end=Math.min(offset+part.ms,center+150),rate=.42;
+ return {total,start,end,rate,extra:(end-start)*(1/rate-1)};
+});
+function playTime(n,phase){const z=timing[n],a=clamp(phase)*z.total;return a<=z.start?a:a<=z.end?z.start+(a-z.start)/z.rate:a+z.extra}
+function playPhase(n,elapsed){const z=timing[n],a=Math.max(0,elapsed),stop=z.start+(z.end-z.start)/z.rate;return clamp((a<=z.start?a:a<=stop?z.start+(a-z.start)*z.rate:a-z.extra)/z.total)}
+function slowRate(n,phase){const z=timing[n],a=phase*z.total;return a>=z.start&&a<z.end?z.rate:1}
 function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i=0;while(i<a.length-1&&d>=a[i].ms)d-=a[i++].ms;const s=a[i],u=clamp(d/s.ms);const before=a[i-1],after=a[i+1],fadeIn=before&&before.scene!==s.scene?Math.max(0,1-d/190):0,fadeOut=after&&after.scene!==s.scene?Math.max(0,1-(s.ms-d)/190):0;return {s,u,i,fade:s.toiletCut?Math.min(1,d/220,(s.ms-d)/220):Math.max(fadeIn,fadeOut),key:s.scene};}
 function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}const p=path(s.pts,s.exit?clamp(u/.86):u);if(s.interaction&&Math.abs(u-.5)<.002)p.direction=1;return p}
 function companion(n,t,q){const {s,u}=locate(n,t);if(s.cross)return g.ExamTrapSchoolCrossover(u).jimin;if(s.friend)return{x:914,y:Y(1),direction:1};if(s.reveal)return{x:mix(525,635,clamp((u-.40)/.42)),y:Y(2),direction:-1};if(n===13)return path([[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,0]],u);if(n===14)return path([[1455,0],[1064,0]],u);if(s.together){if(n===12){const a=path(s.pts,clamp(u-.065));return u>.93?{x:mix(a.x,206,clamp((u-.93)/.07)),y:Y(1),direction:1}:u<.065?{x:635,y:Y(2),direction:-1}:a}return{x:q.x-64,y:q.y,direction:q.direction,distance:q.distance}}return{x:q.x-64,y:q.y,direction:1}}
@@ -82,23 +94,54 @@ g.createBoysEscapeModel=function(chars,review,action){
  function roomBounds(n,t=0){return locate(n,t).s.scene==='hub'?{x:0,y:-1420,w:1800,h:1456}:{x:0,y:-330,w:W,h:H}}
  function camera(n,t){return sample(n,t)}
  // Authored framing targets: preserve the exact routes and animation timing.
- function cameraShot(n,t,{dialogue=null,moving=false}={}){
+ // Shot choreography is independent of the actor routes. It supplies a moving
+ // world-space center, framing height and optional two-person composition.
+ function cameraShot(n,t,{dialogue=null,moving=false,lineAge=0,reduced=false}={}){
   const {s,u}=locate(n,t),q=sample(n,t),j=companion(n,t,q),fight=moving&&fightAt(s,u);
-  let x=q.x,y=q.y,zoom=1,foot=.81,span=0,kind='travel';
-  if(q.vertical){zoom=.91;foot=.68;kind='stairs';x+=q.direction*24}
-  else if(moving){zoom=.98;x+=q.direction*45}
-  if(s.cross){zoom=.93;kind='crossover';foot=.79}
+  const ease=v=>{v=clamp(v);return v*v*(3-2*v)},wave=(a,b)=>Math.sin(Math.PI*clamp((u-a)/(b-a)));
+  let x=q.x,y=q.y,height=295,foot=.82,span=0,kind='travel';
+  if(moving){
+   const look=q.direction*(55+28*Math.sin(Math.PI*u));x+=look;
+   height=290+28*Math.sin(Math.PI*u);
+   if(s.room!==undefined){
+    // Enter wide to establish the room, glide in towards the character,
+    // then widen as he heads for the exit.
+    height=mix(345,244,ease(u/.28))* (1+.30*ease((u-.68)/.32));
+    x=q.x+q.direction*mix(115,38,ease(u/.32));
+    kind='room-pan';
+   }
+  }
+  if(q.vertical){height=385;foot=.66;x=q.x+q.direction*32;kind='stairs'}
   if(s.friend||s.reveal||s.together||n===15){
    x=(q.x+j.x)/2;span=Math.abs(q.x-j.x);y=(q.y+j.y)/2;
-   if(dialogue){zoom=1.34;foot=.88;kind='conversation'}
+   if(s.reveal){const reveal=ease((u-.30)/.48);x=mix(q.x+18,(q.x+j.x)/2,reveal);height=mix(290,212,reveal);kind='reveal'}
+   else height=310;
   }
-  if(fight){const contact=path(s.pts,fight.at),enemy=contact.x+contact.direction*77;x=(q.x+enemy)/2;y=q.y;span=Math.abs(enemy-q.x);zoom=1.33;foot=.84;kind='stunt'}
+  if(s.cross){height=360;foot=.79;kind='crossover'}
+  if(fight){
+   const contact=path(s.pts,fight.at),enemy=contact.x+contact.direction*77;
+   const punch=wave(fight.at-.12,fight.at+.12);
+   x=mix(q.x+q.direction*24,(q.x+enemy)/2,punch);y=q.y;span=fight.hit?Math.abs(enemy-q.x):0;
+   height=mix(292,190,punch);foot=fight.arc>40?.86:.83;kind='stunt';
+  }
   if(dialogue){
-   if(s.room===5||s.room===9){const tx=s.room===5?716:610;x=(q.x+tx)/2;span=Math.abs(q.x-tx);y=q.y;zoom=1.43;foot=.89;kind='conversation'}
-   else if(s.cross){const cr=g.ExamTrapSchoolCrossover(u);x=(q.x+cr.yerin.x)/2;span=Math.abs(q.x-cr.yerin.x);zoom=1.17;foot=.85;kind='crossover'}
-   else if(kind!=='conversation'){zoom=1.24;foot=.86;kind='conversation'}
+   const speaker=dialogue.speaker,drift=ease(lineAge/1.1);
+   let other=null;
+   if(s.room===5||s.room===9)other={x:s.room===5?716:610,y:0};
+   else if(s.cross){const cr=g.ExamTrapSchoolCrossover(u);other=speaker==='yerin'?cr.yerin:j}
+   else if(s.friend||s.reveal||s.together||n===15)other=j;
+   if(other){
+    const center=(q.x+other.x)/2,active=speaker==='teacher'||speaker==='jimin'||speaker==='yerin'?other:q;
+    // Alternate speaker-biased close-ups with a readable two-shot.
+    const reaction=dialogue.id==='school12b-reunion-04'||dialogue.id==='school12b-music-03';
+    const focal=reaction&&lineAge>1.0?(active===q?other:q):active;
+    x=mix(center,focal.x,.42+.28*drift);y=(q.y+other.y)/2;
+    span=Math.abs(q.x-other.x)*(.76-.16*drift);
+    height=mix(245,reaction?175:195,drift);foot=.87;kind='conversation';
+   }else{height=mix(250,220,drift);x=q.x+q.direction*18;foot=.86;kind='conversation'}
   }
-  return {x,y,zoom,foot,span,kind};
+  if(reduced){x=q.x;y=q.y;height=340;foot=.81;span=0;kind='travel'}
+  return {x,y,height,foot,span,kind};
  }
  function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,loc=locate(n,t),{s,u}=loc,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1,inside=s.scene==='hub',roomID=s.room,cr=s.cross?g.ExamTrapSchoolCrossover(u):null;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n,t),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),damage={...state(clock),openPortal:inside&&s.door&&(s.reveal?u>.35:u>.80||s.ms<=500)?({0:'bath2',2:'class3',3:'science',4:'computer',5:'music',6:'library',7:'gym',8:'cafeteria',9:'office',10:'storage',11:'bath3'}[n]||null):null};
  c.imageSmoothingEnabled=false;c.scale(z,z);R(c,0,0,VW,VH,'#17212c');
@@ -128,6 +171,6 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?716:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-(roomID===5&&o.dialogue.speaker==='teacher'?87:113),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
- return {render,liftCamera:camera,cameraShot,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
+ return {render,liftCamera:camera,cameraShot,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,playTime,playPhase,slowRate,playDuration:n=>timing[n].total+timing[n].extra,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
 };
 })(window);
