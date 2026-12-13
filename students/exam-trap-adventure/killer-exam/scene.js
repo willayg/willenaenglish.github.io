@@ -128,7 +128,7 @@ function reset(){eventAt={};previous=0;previousTime=-1;collectionAt=null;teacher
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
 // Minimum duration matches the authored one-shot motions. Ambient cycles are not gates.
-const beatSeconds=Object.freeze([0,1.5,1.6,4,4,7,8.8,8,2.2,4,10,3,7,1.9,4,2.4]);
+const beatSeconds=Object.freeze([0,1.5,1.6,4,4,7,8.8,8,4.5,4,10,3,7,5,4,4.5]);
 const phoneSeconds=1.9;
 function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
  // Story stages are question-driven; only ambience and idle animations repeat.
@@ -142,17 +142,17 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  if(n>=5){for(const [x,y0,y1,scale,delay] of [[420,62,155,.36,0],[859,55,146,.48,.8],[679,82,232,.86,1.5]]){const drop=smooth(clamp((age(5,t)-delay)/5.5));const y=y0+drop*(y1-y0);ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}}
  // Anonymous distant runners: complete bitmap poses, not protagonists.
  if(n>=6){const runners=[['..##..','..##..','..#...','.###..','..##..','..#.#.','.#...#'],['..##..','..##..','..#...','.###..','..##..','.#.#..','##..#.']];for(let i=0;i<6;i++){const a=clamp((age(6,t)-i*.35)/7),x=679+(i%2?1:-1)*a*(340+i*13),y=276-i%2*8;if(x<win.x-12||x>win.x+win.w+12)continue;const pose=runners[Math.floor(t*8+i)%2];pose.forEach((row,yy)=>[...row].forEach((p,xx)=>{if(p==='#')R(c,Math.round(x+(i%2?xx:5-xx)*1.5-4),Math.round(y-11+yy*1.5),1.5,1.5,yy<2?'#5e4b43':'#414e60')}))}}
- if(n>=7&&age(7,t)<8)aircraft(c,280+progress(7,t,8)*800,91,.57,t);
- if(n>=8)for(let i=0;i<4;i++)alien(c,679+(i-1.5)*smooth(progress(8,t,10))*55,271-i%2*5,.65,t+i,age(8,t)<10);
+ if(n>=7&&age(7,t)<8){aircraft(c,220+progress(7,t,8)*900,91,.57,t);const p=clamp((age(7,t)-.7)/7.3);aircraft(c,200+p*920,65,.37,t+.4)}
+ if(n>=8)for(let i=0;i<4;i++)alien(c,679+(i-1.5)*smooth(progress(8,t,4.5))*55,271-i%2*5,.65,t+i,age(8,t)<4.5);
  if(n>=8){P(c,[[431,165],[449,160],[465,170],[462,191],[435,190]],'#4f4144');R(c,444,171,12,12,'#2d3039');fire(c,440,187,t,.8);smoke(c,456,188,t,1.15);explosion(c,445,180,age(8,t),.85)}
  if(n>=9){const p=smooth(progress(9,t,4));c.save();c.beginPath();c.rect(490,48,280,110);c.clip();alien(c,618,320-p*100,4.0,t,false);c.restore()}
  if(n>=10){if(age(10,t)<10)aircraft(c,1100-progress(10,t,10)*850,125,.78,t,-1);smoke(c,865,206,t+1,1.2)}
  if(n>=11){P(c,[[847,179],[867,168],[887,184],[879,204],[851,212]],'#48404a');R(c,858,184,17,18,'#302e35');fire(c,857,211,t,1.3);explosion(c,870,202,age(11,t),.8);alien(c,922,249,.85,t)}
  if(n>=12){if(age(12,t)<7)aircraft(c,250+progress(12,t,7)*890,86,1.03,t);smoke(c,588,221,t+2,1.1)}
- if(n>=13){const p=smooth(progress(13,t,9));alien(c,1040-p*220,288,2.4,t,age(13,t)<9);}
+ if(n>=13){const p=smooth(progress(13,t,5));alien(c,1040-p*220,288,2.4,t,age(13,t)<5);}
  if(n>=14){P(c,[[500,157],[515,152],[533,166],[544,181],[532,219],[502,219]],'#51464a');explosion(c,519,176,age(14,t),1.3);fire(c,511,219,t,1.3);smoke(c,528,216,t+2,1.4)}
  if(n>=14){const p=smooth(progress(14,t,4)),a=g.ExamTrapKillerArt;const im=a.alien[0];c.save();c.imageSmoothingEnabled=false;c.drawImage(im,0,0,im.width,13,745,238-170*p,225,160);c.restore()}
- if(n>=15){smoke(c,780,211,t+4,1.4);explosion(c,794,191,age(15,t),.8)}
+ if(n>=15){smoke(c,780,211,t+4,1.4);explosion(c,794,191,age(15,t),.8);explosion(c,559,190,age(15,t)-1.2,.7);explosion(c,880,215,age(15,t)-2.4,.65);if(age(15,t)<4.5)aircraft(c,1120-progress(15,t,4.5)*900,110,.62,t,-1)}
  // A small illuminated hagwon sign survives the school blackout.
  R(c,355,209,168,16,'#e6d8a8');R(c,356,210,166,14,'#273d48');T(c,n>=5?'외계인 침공에도 정상 수업합니다':'영어학원 · 기말고사 대비',361,220,'#fff0bb',9);
  c.restore();c.drawImage(room,0,0);
