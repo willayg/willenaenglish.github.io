@@ -1,6 +1,12 @@
 {
   "clips": [
     {
+      "file": "school12-voice-reply-v2.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[pleasantly surprised] [shy, friendly, slightly breathless, quick natural greeting] 어, 예린아… 안녕!"
+    },
+    {
       "file": "school12-voice-leave-01-v3.mp3",
       "voice_id": "oGV8pbtfEm7fbDPdSfrx",
       "model_id": "eleven_v4",
