@@ -57,7 +57,10 @@ function explosion(c,x,y,t,s=1){const p=t*.55;if(p<0||p>.42)return;let r=(5+p*96
 // Fixed seated composition: use the approved standing upper-body crops; desk occludes the legs.
 // The generated writing sheets include hands, pencil, paper and tabletop. Draw only
 // chair and lower desk structure here, then overlay the complete illustrated frame.
-const seats=[{x:224,y:352,s:69,k:'jimin',role:'genius'},{x:378,y:352,s:69,k:'girl',role:'nervous'},{x:537,y:352,s:69,k:'subin',role:'watcher'},{x:697,y:352,s:69,k:'boy',role:'sleeper'},{x:859,y:352,s:69,k:'boy',role:'watcher'},{x:148,y:464,s:91,k:'subin',role:'genius'},{x:340,y:464,s:91,k:'boy',role:'nervous'},{x:530,y:464,s:91,k:'player',role:'player'},{x:720,y:464,s:91,k:'jimin',role:'genius'},{x:906,y:464,s:91,k:'girl',role:'watcher'}];
+// Each named character appears exactly once, regardless of player selection.
+const seats=[{x:224,y:352,s:69,k:'empty'},{x:378,y:352,s:69,k:'jimin',role:'genius'},{x:537,y:352,s:69,k:'empty'},{x:697,y:352,s:69,k:'subin',role:'watcher'},{x:859,y:352,s:69,k:'empty'},{x:148,y:464,s:91,k:'empty'},{x:340,y:464,s:91,k:'other',role:'nervous'},{x:530,y:464,s:91,k:'player',role:'player'},{x:720,y:464,s:91,k:'empty'},{x:906,y:464,s:91,k:'empty'}];
+function seatIdentity(q,selected){return q.k==='player'?selected:q.k==='other'?(selected==='girl'?'boy':'girl'):q.k}
+function emptyDesk(c,q){const scale=q.s/68,w=64*scale,x=q.x,y=q.y;deskBase(c,x,y,scale);P(c,[[x-w*.48,y-3],[x-w*.39,y-13*scale],[x+w*.39,y-13*scale],[x+w*.48,y-3]],'#d2ad81');L(c,x-w*.45,y-3,x+w*.45,y-3,'#efd0a2',1.4*scale);R(c,x-w*.48,y-2,w*.96,4*scale,'#a47e60')}
 function deskBase(c,x,y,scale){
  const w=64*scale,foot=y+31*scale;
  E(c,x,foot,w*.52,4*scale,'#6a5b5440');
@@ -67,7 +70,7 @@ function deskBase(c,x,y,scale){
  R(c,x-w*.43,y-1,w*.86,8*scale,'#a47e60');R(c,x-w*.43,y-1,w*.86,2*scale,'#d2ad81');
 }
 function student(c,q,i,n,t,selected,ending){
- const k=q.k==='player'?selected:q.k,r=q.role,seq=strips[k],scale=q.s/68,phase=i*2.73;
+ const k=seatIdentity(q,selected);if(k==='empty'){emptyDesk(c,q);return}const r=q.role,seq=strips[k],scale=q.s/68,phase=i*2.73;
  // Only Jihoon has a matching dedicated think/look strip in this artwork.
  // Other characters pause on their own complete frames rather than swap faces.
  const react=ending||r==='watcher'&&n>=5&&age(n,t)<2.4+i*.13||r==='nervous'&&n>=11&&age(n,t)<1.5;
@@ -118,7 +121,8 @@ function render(c,n,t,selected,ending=false,speaking=false){advance(n,t);c.clear
  if(n>=9)R(c,341,48,635,236,'rgba(66,72,91,.12)');
  if(n>=4&&age(4,t)<7){let x=300+progress(4,t,7)*760;E(c,x,113,58,13,'#526e8b35')}
  if(n>=5){let drop=smooth(progress(5,t,6));const y=102+drop*126;E(c,679,259,42+drop*39,6+drop*5,'#263b5048');if(drop<.99){P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.14)')}ufo(c,679,y,.86,t);if(drop>.90&&age(5,t)<8){for(let i=0;i<12;i++){const a=clamp((age(5,t)-5.4)/2.6),x=679+(rnd(i*7)-.5)*180*a;E(c,x,257-rnd(i)*8,8+a*11,3+a*3,'rgba(207,187,157,'+(.28*(1-a))+')')}}}
- if(n>=6){for(let i=0;i<6;i++){let a=clamp((age(6,t)-i*.35)/7),x=679+(i%2?1:-1)*a*(340+i*13),y=276-i%2*8;if(x<win.x-12||x>win.x+win.w+12)continue;const src=(i%2?art.boy:art.girl)?.idle?.[0];if(src){let z=silhouette.get(src)||g.EXAM_YERIN_PASS1.bounds(src);if(z){silhouette.set(src,z);c.save();c.imageSmoothingEnabled=false;const hh=16;c.drawImage(src,z.l,z.t,z.w,z.h,x-4,y-hh+Math.abs(Math.sin(t*13+i))*2,z.w*hh/z.h,hh);c.restore()}}}}
+ // Anonymous distant runners: complete bitmap poses, not protagonists.
+ if(n>=6){const runners=[['..##..','..##..','..#...','.###..','..##..','..#.#.','.#...#'],['..##..','..##..','..#...','.###..','..##..','.#.#..','##..#.']];for(let i=0;i<6;i++){const a=clamp((age(6,t)-i*.35)/7),x=679+(i%2?1:-1)*a*(340+i*13),y=276-i%2*8;if(x<win.x-12||x>win.x+win.w+12)continue;const pose=runners[Math.floor(t*8+i)%2];pose.forEach((row,yy)=>[...row].forEach((p,xx)=>{if(p==='#')R(c,Math.round(x+(i%2?xx:5-xx)*1.5-4),Math.round(y-11+yy*1.5),1.5,1.5,yy<2?'#5e4b43':'#414e60')}))}}
  if(n>=7&&age(7,t)<8)aircraft(c,280+progress(7,t,8)*800,91,.57,t);
  if(n>=8)for(let i=0;i<4;i++)alien(c,679+(i-1.5)*smooth(progress(8,t,10))*55,271-i%2*5,.65,t+i,age(8,t)<10);
  if(n>=9){P(c,[[431,165],[449,160],[465,170],[462,191],[435,190]],'#4f4144');R(c,444,171,12,12,'#2d3039');fire(c,440,187,t,.8);smoke(c,456,188,t,1.15)}
@@ -144,5 +148,5 @@ P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],
  if(n>=11){R(c,0,0,W,H,'#23304935');R(c,957,17,19,5,'#e4b678');if(n>=14)R(c,0,0,W,H,'rgba(232,151,89,'+(0.07+Math.max(0,Math.sin(t*1.4))*.05)+')')}
  c.restore();
 }
-g.ExamTrapKillerScene=Object.freeze({prepare,render,reset});
+g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
