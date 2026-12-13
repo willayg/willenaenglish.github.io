@@ -33,7 +33,7 @@ function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),tot
 function ambientBed(){
  return mode==='ending'||(stage===11&&phase>=.46)?'school-rescue-flight':stage===11?'school-rescue-roof':'school-invasion';
 }
-const voiceIds={"subin|예린아, 우리 빨리 집에 가자.":"school12a-leave-01","yerin|응. 일단 여기서 나가자.":"school12a-leave-02","subin|어? 문이 왜 저래?":"school12a-door","yerin|수빈아, 뒤로!":"school12a-warning","yerin|이쪽으로 와! 빨리!":"school12a-retreat","yerin|안녕.":"school12a-hello","jihoon|어, 예린아… 안녕!":"school12a-reply","subin|야, 같이 가!":"school12a-stairs","yerin|옥상으로 가자!":"school12a-roof","teacher|답이랑 OMR 카드, 다시 다 확인했니?":"school12a-teacher-check","girls|네, 확인했습니다, 선생님!":"school12a-girls-check","subin|예린아! 헬리콥터다!":"school12a-helicopter","subin|예린아! 빨리 타!":"school12a-board","yerin|먼저 타! 나 괜찮아!":"school12a-jump","yerin|휴… 이제 살았다.":"school12a-ending-01","yerin|잠깐만… 우리 OMR 카드 어디 있어?":"school12a-ending-02","subin|교실에 있잖아.":"school12a-ending-03","yerin|나 이번에 진짜 100점인데…":"school12a-ending-04","teacher|거기 둘! 잠깐만 멈춰 봐!":"school12a-teacher-stop","girls|네? 선생님?":"school12a-teacher-huh","teacher|시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?":"school12a-teacher-check-v2","girls|네! 다 풀고 확인까지 했습니다!":"school12a-teacher-yes","teacher|알았어. 잘 가.":"school12a-teacher-dismiss","girls|네! 가겠습니다!":"school12a-teacher-bye"};
+const voiceIds={"subin|예린아, 우리 빨리 집에 가자.":"school12a-leave-01","yerin|응. 일단 여기서 나가자.":"school12a-leave-02","subin|어? 문이 왜 저래?":"school12a-door","yerin|수빈아, 뒤로!":"school12a-warning","yerin|이쪽으로 와! 빨리!":"school12a-retreat","yerin|안녕.":"school12a-hello","jihoon|어, 예린아… 안녕!":"school12a-reply","subin|야, 같이 가!":"school12a-stairs","yerin|옥상으로 가자!":"school12a-roof","teacher|답이랑 OMR 카드, 다시 다 확인했니?":"school12a-teacher-check","girls|네, 확인했습니다, 선생님!":"school12a-girls-check","subin|예린아! 헬리콥터다!":"school12a-helicopter","subin|예린아! 빨리 타!":"school12a-board","yerin|휴… 이제 살았다.":"school12a-ending-01","yerin|잠깐만… 우리 OMR 카드 어디 있어?":"school12a-ending-02","subin|교실에 있잖아.":"school12a-ending-03","yerin|나 이번에 진짜 100점인데…":"school12a-ending-04","teacher|거기 둘! 잠깐만 멈춰 봐!":"school12a-teacher-stop","teacher|시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?":"school12a-teacher-check-v2","teacher|알았어. 잘 가.":"school12a-teacher-dismiss","yerin|네? 선생님?":"school12a-teacher-huh-yerin","subin|네! 다 풀고 확인까지 했습니다!":"school12a-teacher-yes-subin","yerin|네! 가겠습니다!":"school12a-teacher-bye-yerin"};
 const voiceEnabled=()=>soundOn&&window.ExamTrapVoice.voicesEnabled();
 const voiceId=e=>e?.id||voiceIds[e?.speaker+'|'+e?.text]||null;
 let voiceQueue=[],voiceSeen=new Set();
@@ -52,7 +52,7 @@ function audioFrame(now=performance.now(),effect=null){
  const cues=effect?[effect]:[];
  if(mode==='play'&&(stage>2||stage===2&&phase>=.78))actionStarted=true;
  if(mode==='play'&&soundOn&&!document.hidden&&stage<11){
-  if(!nextBattle)nextBattle=now+2400;
+  if(!nextBattle)nextBattle=now+900;
   if(now>=nextBattle){const sequence=['escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers','escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers'];cues.push({id:'distant-battle-'+(++serial),name:sequence[battleIndex++%sequence.length]});nextBattle=now+5000+Math.random()*4500;}
  }else nextBattle=0;
  effect=cues;
@@ -99,7 +99,7 @@ function loop(now){try{
   phase=Math.min(1,(now-motion.at)/motion.duration);
   if(stage===10&&phase>=.45&&!motion.teacherChecked){
    motion.teacherChecked=true;motion.teacherHold=true;phase=.45;
-   talk([{"speaker":"teacher","text":"거기 둘! 잠깐만 멈춰 봐!"},{"speaker":"girls","text":"네? 선생님?"},{"speaker":"teacher","text":"시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?"},{"speaker":"girls","text":"네! 다 풀고 확인까지 했습니다!"},{"speaker":"teacher","text":"알았어. 잘 가."},{"speaker":"girls","text":"네! 가겠습니다!"}],()=>{if(motion){motion.at=performance.now()-.45*motion.duration;motion.teacherHold=false}});
+   talk([{"speaker":"teacher","text":"거기 둘! 잠깐만 멈춰 봐!"},{"speaker":"yerin","text":"네? 선생님?"},{"speaker":"teacher","text":"시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?"},{"speaker":"subin","text":"네! 다 풀고 확인까지 했습니다!"},{"speaker":"teacher","text":"알았어. 잘 가."},{"speaker":"yerin","text":"네! 가겠습니다!"}],()=>{if(motion){motion.at=performance.now()-.45*motion.duration;motion.teacherHold=false}});
   }
  }
  const endingSeconds=mode==='ending'?Math.max(0,(now-finishAt)/1000):0;
@@ -141,7 +141,7 @@ function loop(now){try{
    cues.push([Math.max(0,at-.075),'escape-alien-lunge'],[at,'escape-alien-hit'],[Math.min(.98,at+.07),'escape-alien-fall']);
   }
   for(const [i,[at,name]] of cues.entries()){const key=stage+':'+i+':'+name;if(phase>=at&&!firedHits.has(key)){firedHits.add(key);sound(name)}}
- }if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
+ }if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
  if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
