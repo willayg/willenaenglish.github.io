@@ -16,7 +16,12 @@ async function loadAtlas(url,cols,rows,name,cell=96){
 // guide haze and disconnected specks from the generated source at extraction.
 const alienBaseURL=new URL('../killer-exam/alien-a-atlas.png?v=2',document.currentScript.src).href;
 const alienActionURL=new URL('alien-a-action-source.png?v=1',document.currentScript.src).href;
-const alienRunURL=new URL('alien-a-quadruped-run.png?v=1',document.currentScript.src).href;
+const alienLocomotionURL=new URL('alien-a-locomotion.json?v=1',document.currentScript.src).href;
+async function loadAlienLocomotion(){
+ const response=await fetch(alienLocomotionURL);if(!response.ok)throw Error('Alien A movement atlas HTTP '+response.status);
+ const a=await response.json();if(a.cols!==8||a.rows!==2||a.cell!==128||!a.png.startsWith('data:image/png;base64,'))throw Error('Invalid Alien A movement atlas');
+ return loadAtlas(a.png,8,2,'Alien A walk and gallop',128);
+}
 const alienEncounterURL=new URL('alien-a-encounter-source.png?v=1',document.currentScript.src).href;
 async function loadAlienSheet(url,baselines,scale){
  const im=await loadImage(url,'Alien A extension');
@@ -42,11 +47,11 @@ async function loadAlienSheet(url,baselines,scale){
  })
 }
 async function addAlien(groups){
- const [base,action,encounter,run]=await Promise.all([loadAtlas(alienBaseURL,8,11,'Alien A',128),loadAlienSheet(alienActionURL,[226,465,706],.41),loadAlienSheet(alienEncounterURL,[230,465,701],.40),loadAtlas(alienRunURL,4,2,'Alien A quadruped run',128)]);
+ const [base,action,encounter,locomotion]=await Promise.all([loadAtlas(alienBaseURL,8,11,'Alien A',128),loadAlienSheet(alienActionURL,[226,465,706],.41),loadAlienSheet(alienEncounterURL,[230,465,701],.40),loadAlienLocomotion()]);
  const frames=[],seq={},fps={};
  const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
  function add(name,source,ids,rate){const start=frames.length;frames.push(...ids.map(i=>source[i]));seq[name]=ids.map((_,i)=>start+i);fps[name]=rate}
- add('idle',base,range(0,6),3);add('walk',base,range(8,14),7);add('run',run,range(0,7),14);add('alert',base,range(56,62),5);add('swipe',base,range(65,70),7);add('beam',base,range(72,76),6);add('hit',base,range(24,26),6);add('defeat',base,range(32,39),7);
+ add('idle',base,range(0,6),3);add('walk',locomotion,range(0,7),9);add('run',locomotion,range(8,15),14);add('alert',base,range(56,62),5);add('swipe',base,range(65,70),7);add('beam',base,range(72,76),6);add('hit',base,range(24,26),6);add('defeat',base,range(32,39),7);
  add('doorBreach',action,range(0,7),8);add('knockback',action,range(8,15),8);add('recover',action,range(16,23),8);
  add('inspect',encounter,range(0,7),6);add('lunge',encounter,range(8,15),9);add('retreat',encounter,range(16,23),8);
  groups.schoolAlienA={frames,seq,fps,anchor:120/128};
