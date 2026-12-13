@@ -15,14 +15,15 @@ const rooms=[
 ];
 const N=rooms.length, W=1040, H=360;
 function path(points,t){const d=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1])),total=d.reduce((a,b)=>a+b,0);let k=clamp(t)*total,i=0;while(i<d.length-1&&k>d[i])k-=d[i++];const a=points[i],b=points[i+1],u=d[i]?k/d[i]:0;return{x:mix(a[0],b[0],u),y:mix(a[1],b[1],u),direction:b[0]>=a[0]?1:-1,distance:total*clamp(t)}}
-const stairPoints=[[1600,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,Y(0)]];
+const stairPoints=[[1600,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,Y(0)],[1391,Y(0)]];
+const jiminStairPoints=[[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,Y(0)]];
 function sample(n,t){n=clamp(n|0,0,N-1);t=clamp(t);
  if(n===12){const c=g.ExamTrapSchoolCrossover(t);return {...c.jihoon,distance:c.jihoon.x-270}}
  if(n===13)return path(stairPoints,t);
- if(n===14)return path([[1455,0],[1064,0]],t);
+ if(n===14)return path([[1391,0],[1064,0]],clamp(t/.86));
  const r=rooms[n],u=n===11?clamp(t/.82):t;return{x:mix(r[2],r[3],u),y:0,direction:1,distance:(r[3]-r[2])*u};
 }
-function companion(n,t,q){if(n===12)return g.ExamTrapSchoolCrossover(t).jimin;if(n===11)return {x:mix(790,710,clamp((t-.66)/.26)),y:0,direction:-1};if(n===13){const p=path(stairPoints,clamp(t-.09));return t<.09?{x:1536+t*700,y:Y(1),direction:-1}:p}if(n===14)return{x:q.x+64,y:0,direction:-1};return{x:q.x-64,y:0,direction:1}}
+function companion(n,t,q){if(n===12)return g.ExamTrapSchoolCrossover(t).jimin;if(n===11)return {x:mix(790,710,clamp((t-.66)/.26)),y:0,direction:-1};if(n===13)return path(jiminStairPoints,t);if(n===14)return path([[1455,0],[1064,0]],t);return{x:q.x-64,y:0,direction:1}}
 const state=(clock)=>({...g.ExamTrapSchoolDamage,breached:true,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
 g.createBoysEscapeModel=function(chars,review,action){
  const map=g.ExamTrapSchoolMap.create({invasion:true}),out=document.createElement('canvas'),meta=chars.metadata();
@@ -70,10 +71,11 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(n===6&&t>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((t-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
  if(n===7||n===10){const hit=.56,enemyX=n===7?630:660;draw(c,'schoolAlienA',{x:enemyX+Math.max(0,t-hit)*160,y:0,direction:-1},t>=hit?'defeat':moving?'alert':'idle',t>=hit?clamp((t-hit)*3):clock,190)}
  if(n===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},o.dialogue?.speaker==='teacher'?'talk':'idle',clock,110);
+ if(n<11&&t>.86)door(c,920,-130,90,'출구',true);
  if(n===11&&t>.58){const k=clamp((t-.58)/.16);R(c,690,-192,84,172,'#495e60');P(c,[[690,-192],[690+82*(1-k),-184],[690+82*(1-k),-20],[690,-14]],'#a1b2aa');if(t>.66&&o.actor!==false)draw(c,'schoolJimin',j,t<.92?'walk':'idle',clock,106)}
  if(n===12){const cr=g.ExamTrapSchoolCrossover(t);draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
- if(n>=12&&o.actor!==false)draw(c,'schoolJimin',j,n===12&&t>.12&&t<.87?'run':moving&&n!==12?'walk':'idle',clock,106);
- if(o.actor!==false){const run=moving&&n<11&&!(n===2&&t>.5&&t<.7)||n===12&&moving&&t>.12&&t<.87;if((n===7||n===10)&&moving&&t>.42&&t<.68)stunt(c,q,(t-.42)/.26);else draw(c,'schoolJihoon',q,run?'run':moving&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
+ if(n>=12&&o.actor!==false&&!(n===14&&t>.98))draw(c,'schoolJimin',j,n===12&&t>.12&&t<.87?'run':moving&&n!==12?'walk':'idle',clock,106);
+ if(o.actor!==false&&!(n===14&&t>.86)){const run=moving&&n<11&&!(n===2&&t>.5&&t<.7)||n===12&&moving&&t>.12&&t<.87;if((n===7||n===10)&&moving&&t>.42&&t<.68)stunt(c,q,(t-.42)/.26);else draw(c,'schoolJihoon',q,run?'run':moving&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
  if(o.dialogue?.text){const cr=n===12?g.ExamTrapSchoolCrossover(t):null,p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  return out}
