@@ -42,7 +42,7 @@
  function launch(href,id,trigger,{confirm=true}={}){
    const q=mission(id);if(!q||!artwork(id)||busy)return false;busy=true;
    const state=S.read(),proceed=()=>showSplash(href,id);
-   if(confirm&&state&&state.first!==q.character)confirmRoute(q,proceed,trigger);else proceed();
+   if(confirm&&q.character&&state&&state.first!==q.character)confirmRoute(q,proceed,trigger);else proceed();
    return true;
  }
  window.ExamTrapMapLaunch=Object.freeze({launch});

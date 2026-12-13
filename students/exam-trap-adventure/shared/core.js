@@ -33,7 +33,7 @@ function accuracy(correct,errors){return Math.round(100*correct/Math.max(1,corre
 function answerState(container,button,ok){for(const b of container.children)b.disabled=true;button.classList.add(ok?'right':'wrong');}
 function retry(container){for(const b of container.children){b.disabled=false;b.classList.remove('wrong')}}
 /* Completion UI: scoring policy and ranking provider are intentionally separate. */
-const grammarByLevel=Object.freeze({school11:'기말고사 · 킬러문항 15개',y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문',j4:'must / have to',y4:'must / have to',y5:'기말고사 · 종합 복습',j5:'기말고사 · 종합 복습'});
+const grammarByLevel=Object.freeze({school11:'기말고사 · 킬러문항 15개',school12a:'There Is / There Are · 존재 구문',school12b:'Can / Could / Be Able To',y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문',j4:'must / have to',y4:'must / have to',y5:'기말고사 · 종합 복습',j5:'기말고사 · 종합 복습'});
 // One provisional mission score policy. These are arcade scores, not account rewards.
 const MISTAKE_PENALTY_MS=5000,RESULT_FADE_MS=650;
 function adjustedTime(rawMs,mistakes=0){return Math.max(0,Number(rawMs)||0)+Math.max(0,Math.floor(Number(mistakes)||0))*MISTAKE_PENALTY_MS}
