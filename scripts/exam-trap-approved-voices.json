@@ -1,6 +1,78 @@
 {
   "clips": [
     {
+      "file": "school12-soldier-evacuate.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[urgent, shouting across a large courtyard] 학생들 먼저 대피시켜! 이쪽입니다!"
+    },
+    {
+      "file": "school12-soldier-anyone.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[calling loudly, breathless] 안에 누구 있습니까? 계시면 대답하세요!"
+    },
+    {
+      "file": "school12-soldier-clear.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting from a distance] 여기 비었습니다! 다른 쪽 확인하겠습니다!"
+    },
+    {
+      "file": "school12-soldier-safe.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[reassuring but loud, commanding] 괜찮습니다! 침착하게 이동하세요!"
+    },
+    {
+      "file": "school12-soldier-medic.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[strained, calling urgently] 여기 부상자 있습니다! 의무병!"
+    },
+    {
+      "file": "school12-soldier-wait.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[alarmed, shouting] 잠깐! 잠깐만! 모두 멈춰!"
+    },
+    {
+      "file": "school12-soldier-radio.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[hurried radio report, tense] 본부, 여기는 학교입니다. 지원 부탁합니다!"
+    },
+    {
+      "file": "school12-soldier-students.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[calling to another soldier, urgent] 학생들 아직 안에 있어!"
+    },
+    {
+      "file": "school12-soldier-surprise.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[startled, incredulous shout] 뭐야, 저게?! 저거 봤어?!"
+    },
+    {
+      "file": "school12-soldier-rescue.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[firm, shouting reassuringly] 구조대입니다! 천천히 나오세요!"
+    },
+    {
+      "file": "school12-soldier-chopper.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[projecting voice above helicopter noise] 헬기 도착했습니다! 모두 이쪽으로!"
+    },
+    {
+      "file": "school12-soldier-count.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[tired but urgent, calling across a distance] 다 나왔어? 인원 확인해!"
+    },
+    {
       "file": "school12b-reunion-04-test.mp3",
       "voice_id": "IQt4I2Udet4gAwcFGAlU",
       "model_id": "eleven_v4",

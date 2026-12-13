@@ -51,7 +51,7 @@ const schoolBattle=window.ExamTrapVoice.createSchoolBattleCues();let actionStart
 function audioFrame(now=performance.now(),effect=null){
  const cues=effect?[effect]:[];
  if(mode==='play'&&(stage>2||stage===2&&phase>=.78))actionStarted=true;
- cues.push(...schoolBattle(now,mode==='play'&&soundOn&&!document.hidden&&stage<11));
+ cues.push(...schoolBattle(now,mode==='play'&&soundOn&&!document.hidden&&stage<11,!!currentEvent||audio.active()));
  effect=cues;
 
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,
