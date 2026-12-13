@@ -1,6 +1,108 @@
 {
   "clips": [
     {
+      "file": "school12-voice-leave-01-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[hurried, nervous, speaking quickly to her friend] 예린아, 우리 빨리 집에 가자!"
+    },
+    {
+      "file": "school12-voice-leave-02-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[alert, decisive, brisk] 응! 일단 여기서 나가자."
+    },
+    {
+      "file": "school12-voice-door-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[startled gasp, suddenly frightened] 어? 문이 왜 저래?"
+    },
+    {
+      "file": "school12-voice-warning-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting sharply, immediate danger] 수빈아, 뒤로!"
+    },
+    {
+      "file": "school12-voice-retreat-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting urgently, breathless from running] 이쪽으로 와! 빨리!"
+    },
+    {
+      "file": "school12-voice-hello-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, cheerful, quick passing greeting] 안녕!"
+    },
+    {
+      "file": "school12-voice-stairs-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[breathless, calling out loudly, annoyed at being left behind] 야! 같이 가!"
+    },
+    {
+      "file": "school12-voice-roof-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[urgent, projecting her voice while running] 옥상으로 가자!"
+    },
+    {
+      "file": "school12-voice-girls-check-yerin-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[bright, brisk, politely enthusiastic] 네! 확인했습니다, 선생님!"
+    },
+    {
+      "file": "school12-voice-girls-check-subin-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[bright, slightly out of breath, polite] 네! 확인했습니다, 선생님!"
+    },
+    {
+      "file": "school12-voice-helicopter-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[gasps, ecstatic shout of relief] 예린아! 헬리콥터다!"
+    },
+    {
+      "file": "school12-voice-board-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[panicked, shouting over helicopter noise] 예린아! 빨리 타!"
+    },
+    {
+      "file": "school12-voice-jump-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting confidently, breathless, reassuring her friend] 먼저 타! 나 괜찮아!"
+    },
+    {
+      "file": "school12-voice-ending-01-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[heavy relieved sigh, exhausted, then delighted] 휴… 이제 살았다."
+    },
+    {
+      "file": "school12-voice-ending-02-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[sudden gasp, dawning horror, rising panic] 잠깐만… 우리 오엠알 카드 어디 있어?"
+    },
+    {
+      "file": "school12-voice-ending-03-v2.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, matter-of-fact, slightly puzzled] 교실에 있잖아."
+    },
+    {
+      "file": "school12-voice-ending-04-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[devastated, voice cracking, almost crying in disbelief] 나 이번에 진짜 백 점인데…"
+    },
+    {
       "file": "school12-soldier-shouts.mp3",
       "voice_id": "8G6jifm9f1BhHXadvwOt",
       "model_id": "eleven_v4",
@@ -1206,6 +1308,11 @@
     }
   ],
   "effects": [
+    {
+      "file": "school12-distant-gunfire-v2.mp3",
+      "text": "Realistic cinematic distant gunfire in a fictional city battle heard several streets away, sharp recognizable rifle cracks in two irregular short bursts, each crack followed by spacious long outdoor reflections and rolling reverberation between concrete buildings, tails decay for two to three seconds. Far away but clearly gunfire, not doors, not footsteps, no close impacts, no music, no voices, no siren.",
+      "duration_seconds": 10
+    },
     {
       "file": "school11-sfx-birds.mp3",
       "text": "Small birds chirping briefly then a startled flock of sparrows flapping away in the distance, outdoors heard through classroom windows. No music, no human voices.",
