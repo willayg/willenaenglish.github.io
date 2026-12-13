@@ -1,6 +1,60 @@
 {
   "clips": [
     {
+      "file": "school12-voice-teacher-stop.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting] [stern, commanding] 거기 둘! 잠깐만 멈춰 봐!"
+    },
+    {
+      "file": "school12-voice-teacher-huh-yerin.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[startled] [polite, confused] 네? 선생님?"
+    },
+    {
+      "file": "school12-voice-teacher-huh-subin.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[breathless] [startled] 네? 선생님?"
+    },
+    {
+      "file": "school12-voice-teacher-check-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[very serious] [stern, deliberate, stressing every question] 시험 문제는 다 풀었니? 오엠알 카드도 다시 한번 확인했고?"
+    },
+    {
+      "file": "school12-voice-teacher-yes-yerin.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[confident] [polite] 네! 다 풀고 확인까지 했습니다!"
+    },
+    {
+      "file": "school12-voice-teacher-yes-subin.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[breathless] [polite, emphatic] 네! 다 풀고 확인까지 했습니다!"
+    },
+    {
+      "file": "school12-voice-teacher-dismiss.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[satisfied] [casual, matter-of-fact] 알았어. 잘 가."
+    },
+    {
+      "file": "school12-voice-teacher-bye-yerin.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[bright] [polite, brisk] 네! 가겠습니다!"
+    },
+    {
+      "file": "school12-voice-teacher-bye-subin.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[hurried] [polite] 네! 가겠습니다!"
+    },
+    {
       "file": "school12-voice-reply-v2.mp3",
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "model_id": "eleven_v4",
