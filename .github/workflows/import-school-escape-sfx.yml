@@ -1,0 +1,43 @@
+name: Import Level 12A ElevenLabs sound effects
+on:
+  push:
+    branches: [students]
+    paths:
+      - scripts/import-school-escape-sfx.mjs
+      - .github/workflows/import-school-escape-sfx.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: school-escape-sfx-students
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/students'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate approved ElevenLabs SFX
+        env:
+          ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABS_HISTORY_KEY }}
+        run: node scripts/import-school-escape-sfx.mjs
+      - name: Commit verified audio files
+        if: always()
+        run: |
+          set -eu
+          git add -- 'students/exam-trap-adventure/lab/voices/school12-*.mp3'
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Install ElevenLabs Level 12A sound effects"
+          for attempt in 1 2 3; do
+            git pull --rebase origin students
+            if git push origin HEAD:students; then exit 0; fi
+          done
+          exit 1
