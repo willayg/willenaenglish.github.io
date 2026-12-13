@@ -25,12 +25,13 @@ jobs:
           node-version: '22'
       - name: Generate approved ElevenLabs SFX
         env:
-          ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABS_HISTORY_KEY }}
+          ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABS_SFX_KEY || secrets.ELEVENLABS_HISTORY_KEY }}
         run: node scripts/import-school-escape-sfx.mjs
       - name: Commit verified audio files
         if: always()
         run: |
           set -eu
+          if ! compgen -G 'students/exam-trap-adventure/lab/voices/school12-*.mp3' > /dev/null; then exit 0; fi
           git add -- 'students/exam-trap-adventure/lab/voices/school12-*.mp3'
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
