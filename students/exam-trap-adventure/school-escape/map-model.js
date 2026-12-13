@@ -94,8 +94,8 @@ function drawFlightSky(c,w,h,travel,alpha){
  }
 // Canonical crossover coordinates, shared with the boys' route.
 g.ExamTrapSchoolCrossover=function(t){
- t=clamp(t);const yerin=position(5,t),subin=companion(5,t,yerin),x=mix(410,1450,t);
- return {yerin,subin,jihoon:{x,y:Y(1),direction:1},jimin:{x:x-64,y:Y(1),direction:1},greeting:t>=.38&&t<.49?'yerin':t>=.49&&t<.65?'jihoon':null};
+ t=clamp(t);const yerin=position(5,t),subin=companion(5,t,yerin),x=mix(270,1600,clamp((t-.12)/.75));
+ return {yerin,subin,jihoon:{x,y:Y(1),direction:1},jimin:{x:x-64,y:Y(1),direction:1},greeting:t>=.38&&t<.49?'yerin':t>=.49&&t<.94?'jihoon':null};
 };
 function bump(t,start,end,height){const v=(t-start)/(end-start);return v>0&&v<1?Math.sin(Math.PI*v)*height:0}
 function prop(c,x,y,type){c.save();c.translate(x,y);if(type==='papers'){c.fillStyle='#e7dfd2';for(let i=0;i<7;i++){c.save();c.translate((i-3)*13,-2);c.rotate(Math.sin(i*1.7)*.6);c.fillRect(-6,-2,12,5);c.restore()}}else{c.fillStyle='#796772';c.fillRect(-24,-14,48,8);c.fillStyle='#4b4650';c.fillRect(-19,-6,4,6);c.fillRect(17,-6,4,6)}c.restore()}
@@ -133,7 +133,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
  if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
 if(n===4)prop(c,1410,Y(0),'papers');
- const bx=mix(410,1450,t);if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJihoon','run',bx-410,clock),size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJimin','run',bx-410,clock)+.2,size:106})}
+ const bx=mix(270,1600,clamp((t-.12)/.75));if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:t>.12&&t<.87?'run':'idle',direction:1,time:poseTime('schoolJihoon','run',bx-270,clock)*1.25,size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:t>.12&&t<.87?'run':'idle',direction:1,time:poseTime('schoolJimin','run',bx-270,clock)*1.25+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
  
  if(n===10||n===11){draw(c,'schoolTeacher',1155,Y(4),{act:o.dialogue?.speaker==='teacher'?'talk':'idle',direction:-1,time:clock,size:110});}
