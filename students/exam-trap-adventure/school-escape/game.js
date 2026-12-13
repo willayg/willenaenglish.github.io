@@ -49,8 +49,8 @@ function currentVoice(now){
 }
 function audioFrame(now=performance.now(),effect=null){
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:ambientBed(),
-  music:mode==='ending'&&endingMusic?'exam-proud':null,
-  voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:0,effect});
+  music:mode==='ending'?(endingMusic?'exam-proud':null):mode==='play'?'action-bridge':null,
+  voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:mode==='play'?.42:.30,motor:0,effect});
 }
 function sound(name){audioFrame(performance.now(),{id:'escape-'+(++serial),name})}
 function say(e){
