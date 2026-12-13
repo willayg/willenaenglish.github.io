@@ -26,11 +26,11 @@ const beats=[
  [hub(500,[[1266,1],[1266,1]],{door:true}),...search(2,1,1266,3000,{fights:[kick(.35,'roundhouse',12)]})],
  [hub(4800,[[1266,1],[345,1],[145,1.5],[345,2],[715,2]],{fights:[kick(.19,'tornadoKick'),jump(.64,'somersault',52)],door:true}),...search(3,2,715,3300,{fights:[kick(.36,'highKick',20)]})],
  [hub(1500,[[715,2],[1060,2]],{fights:[jump(.47,'somersault',52)],door:true}),...search(4,2,1060,3200,{fights:[kick(.36,'roundhouse',15)]})],
- [hub(1100,[[1060,2],[1320,2]],{door:true}),...search(5,2,1320,3000,{fights:[jump(.36,'somersault',55)]})],
+ [hub(1100,[[1060,2],[1320,2]],{door:true}),...search(5,2,1320,3500,{pts:[[140,0],[450,0],[450,0],[140,0]],interaction:'music'})],
  [hub(3300,[[1320,2],[1455,2],[1655,2.5],[1455,3],[440,3]],{fights:[kick(.76,'tornadoKick',42)],door:true}),...search(6,3,440,3400,{fights:[jump(.31,'somersault',58),kick(.61,'highKick',25)]})],
  [hub(1350,[[440,3],[900,3]],{door:true}),...search(7,3,900,4300,{fights:[kick(.22,'roundhouse',14),kick(.63,'tornadoKick',48)]})],
  [hub(1250,[[900,3],[1240,3]],{door:true}),...search(8,3,1240,3400,{fights:[jump(.32,'somersault',65),kick(.61,'highKick',25)]})],
- [hub(3800,[[1240,3],[345,3],[145,3.5],[345,4],[1076,4]],{fights:[kick(.18,'roundhouse',20),jump(.63,'somersault',48)],door:true}),...search(9,4,1076,2300,{pts:[[140,0],[500,0],[500,0],[140,0]],teacher:true})],
+ [hub(3800,[[1240,3],[345,3],[145,3.5],[345,4],[1076,4]],{fights:[kick(.18,'roundhouse',20),jump(.63,'somersault',48)],door:true}),...search(9,4,1076,2300,{pts:[[140,0],[500,0],[500,0],[140,0]],teacher:true,interaction:'office'})],
  [hub(1600,[[1076,4],[481,4]],{door:true}),...search(10,4,481,3300,{fights:[kick(.27,'highKick',24),kick(.60,'tornadoKick',42)]})],
  [hub(4600,[[481,4],[345,4],[145,3.5],[345,3],[1455,3],[1655,2.5],[1455,2],[565,2]],{fights:[kick(.48,'roundhouse',12),jump(.82,'somersault',55)]}),hub(1400,[[565,2],[565,2]],{reveal:true,door:true})],
  [hub(2200,[[565,2],[345,2],[145,1.5],[345,1],[270,1]],{together:true}),{scene:'hub',ms:4400,cross:true}],
@@ -43,7 +43,8 @@ function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i
 function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}return path(s.pts,s.exit?clamp(u/.86):u)}
 function companion(n,t,q){const {s,u}=locate(n,t);if(s.cross)return g.ExamTrapSchoolCrossover(u).jimin;if(s.friend)return{x:914,y:Y(1),direction:1};if(s.reveal)return{x:mix(525,635,clamp((u-.40)/.42)),y:Y(2),direction:-1};if(n===13)return path([[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,0]],u);if(n===14)return path([[1455,0],[1064,0]],u);if(s.together){if(n===12){const a=path(s.pts,clamp(u-.065));return u>.93?{x:mix(a.x,206,clamp((u-.93)/.07)),y:Y(1),direction:1}:u<.065?{x:635,y:Y(2),direction:-1}:a}return{x:q.x-64,y:q.y,direction:q.direction,distance:q.distance}}return{x:q.x-64,y:q.y,direction:1}}
 function fightAt(s,u){return (s.fights||[]).find(e=>Math.abs(u-e.at)<.12)}
-function cuePoints(n){let at=0,out=[];for(const s of beats[n]){for(const e of s.fights||[]){if(e.hit){for(const [d,name] of [[-.10,'escape-alien-lunge'],[0,'escape-alien-hit'],[.08,'escape-alien-fall']])out.push([(at+clamp(e.at+d)*s.ms)/durations[n],name])}}at+=s.ms}return out}
+function interactionPoints(n){let at=0,out=[];for(const s of beats[n]){if(s.interaction)out.push({at:(at+s.ms*.5)/durations[n],kind:s.interaction});at+=s.ms}return out}
+function cuePoints(n){let at=0,out=[];for(const s of beats[n]){if(s.interaction==='music'){out.push([(at+s.ms*.10)/durations[n],'school-piano-practice'],[(at+s.ms*.80)/durations[n],'school-piano-practice'])}for(const e of s.fights||[]){if(e.hit){for(const [d,name] of [[-.10,'escape-alien-lunge'],[0,'escape-alien-hit'],[.08,'escape-alien-fall']])out.push([(at+clamp(e.at+d)*s.ms)/durations[n],name])}}at+=s.ms}return out}
 const state=(clock)=>({...g.ExamTrapSchoolDamage,breached:true,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
 g.createBoysEscapeModel=function(chars,review,action){
  const map=g.ExamTrapSchoolMap.create({invasion:true}),out=document.createElement('canvas'),meta=chars.metadata();
@@ -88,16 +89,16 @@ g.createBoysEscapeModel=function(chars,review,action){
  c.save();c.translate(-x,-y);
  if(roomID===3)for(let i=0;i<6;i++)E(c,220+i*12,-92-(clock*25+i*11)%45,2,2,'#b4d4ad');
  if(roomID===6&&u>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((u-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
- if(roomID===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},'idle',clock,110);
+ if(roomID===9||roomID===5){const teacherX=roomID===5?735:610;draw(c,'schoolTeacher',{x:teacherX,y:0,direction:-1},o.dialogue?.speaker==='teacher'?'talk':'idle',clock,110);if(roomID===5&&moving&&(u<.35||u>.75)){const key=Math.floor(clock*6)%7;R(c,533+key*12,-46,8,13,'#b9a48d')}}
  if(roomID!==undefined){door(c,28,-130,90,'복도',u<.08||u>.88);if(s.wash&&u>.30&&u<.67){L(c,350,-112,350,-99,'#d3e9e6',2);E(c,350,-98,7,2,'#c4e7de')}}
  for(const e of s.fights||[]){if(!e.hit)continue;const at=path(s.pts,e.at),dir=at.direction,age=u-e.at,ax=at.x+dir*(77+Math.max(0,age)*120);const approach=age<0&&age>-.23;draw(c,'schoolAlienA',{x:ax+(!approach&&age<0?dir*34:0),y:at.y,direction:-dir},age>=0?'defeat':approach?'run':'alert',age>=0?clamp(age*4):clock,190)}
  if(cr){draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
  if(o.actor!==false&&(s.friend&&(!s.toiletCut||u<.5)||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
  if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.toiletCut||s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
- if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?735:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
- return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
+ return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
 };
 })(window);

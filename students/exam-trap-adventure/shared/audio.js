@@ -88,6 +88,7 @@ function sfx(k){
  case 'exam-poweroff':tone('triangle',150,35,.35,.055);hiss(1200,.13,.045);break;
  case 'exam-clock':tone('triangle',720,500,.025,.018);break;
  case 'exam-bell':for(let i=0;i<3;i++){tone('sine',880,880,.44,.065,i*.45);tone('sine',1320,1320,.31,.024,i*.45)}break;
+ case 'school-piano-practice':for(const [i,hz] of [261.63,329.63,392,523.25].entries()){tone('sine',hz,hz,.31,.055,i*.17);tone('triangle',hz*2,hz*2,.14,.019,i*.17)}break;
  case 'exam-pencil':hiss(1900,.12,.023);break;
  case 'exam-siren':tone('sine',520,820,1,.10);tone('sine',820,520,1,.10,1);break;
  case 'exam-distant-siren':tone('sine',400,620,1.15,.026);tone('sine',620,400,1.15,.026,1.15);break;
