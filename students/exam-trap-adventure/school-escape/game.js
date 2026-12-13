@@ -26,11 +26,19 @@ const lines=[
  [{speaker:'subin',text:'예린아! 헬리콥터다!'}]
 ];
 H.mount({layout:'subway',subtitle:'중학교 · 학교 탈출',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
-const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:['school'],getEnabled:()=>soundOn,preloadVoices:false});
+const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:['school-invasion','school-rescue-roof','school-rescue-flight'],getEnabled:()=>soundOn,preloadVoices:false});
 const firedHits=new Set();
 let model,mode='menu',stage=0,errors=0,attempts=0,start=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
 function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,compact:true});H.timer(C.timerText(start?C.adjustedTime((mode==='ending'?finishAt:now)-start,errors):0))}
-function sound(name){audio.tick({playing:soundOn&&!document.hidden,ambience:'school',effect:{id:'escape-'+(++serial),name}})}
+function ambientBed(){
+ return mode==='ending'||(stage===11&&phase>=.46)?'school-rescue-flight':stage===11?'school-rescue-roof':'school-invasion';
+}
+function audioFrame(now=performance.now(),effect=null){
+ audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:ambientBed(),
+  music:mode==='ending'?(endingMusic?'exam-proud':null):stage>=3?'action-bridge':'exam-tension',
+  beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:0,effect});
+}
+function sound(name){audioFrame(performance.now(),{id:'escape-'+(++serial),name})}
 function say(e){if(e?.cutMusic)endingMusic=false;currentEvent=e;$('line').textContent=e?e.text:''}
 function talk(events,done){
  if(!events.length){done();return}
@@ -43,7 +51,7 @@ function show(){phase=0;impact=false;firedHits.clear();gate=false;say(null);if(s
 function answer(button,ok){if(mode!=='play'||!gate||motion||conversation)return;gate=false;attempts++;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;$('feedback').textContent='Try again.';motion={at:performance.now(),duration:650,wrong:true};return}
  $('feedback').textContent='';$('quiz').hidden=true;if(stage>3&&lines[stage][0])say(lines[stage][0]);motion={at:performance.now(),duration:model.duration(stage,false),wrong:false}
 }
-function begin(){if(!ready||mode!=='menu')return;audio.prepare().catch(console.warn);audio.stop(true);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12a',()=>{opening=null;mode='play';$('app').dataset.view='play';start=performance.now();sound('exam-siren');show()})}
+function begin(){if(!ready||mode!=='menu')return;audio.prepare().catch(console.warn);audio.stop(true);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12a',()=>{opening=null;mode='play';$('app').dataset.view='play';start=performance.now();show()})}
 let endingMusic=true;
 function end(now){
  mode='ending';gate=false;finishAt=now;finishMs=now-start;stage=Q.length-1;phase=1;endingMusic=true;
@@ -89,10 +97,10 @@ function loop(now){try{
   cam.y=Math.max(bounds.top,Math.min(bounds.bottom-viewH,cam.y));
  }
  ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,routeOverlay:false}),0,0);
- if(mode!=='menu')audio.tick({playing:soundOn&&!document.hidden,ambience:'school',music:mode==='ending'?(endingMusic?'exam-proud':null):stage>=3?'action-bridge':'exam-tension',beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:stage===11?.07:0,effect:mode!=='ending'&&!(stage===11&&phase>=.65)?{id:'distant-siren-'+Math.floor(now/3000),name:'exam-distant-siren'}:null});
+ if(mode!=='menu')audioFrame(now);
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
- if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){for(const [i,at] of (model.impactPhases?.(stage)||[]).entries()){if(phase>=at&&!firedHits.has(i)){firedHits.add(i);sound('hit')}}}if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>=.29&&!impact){impact=true;sound('exam-impact')}if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;sound('exam-rotor');say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
+ if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){for(const [i,at] of (model.impactPhases?.(stage)||[]).entries()){if(phase>=at&&!firedHits.has(i)){firedHits.add(i);sound('hit')}}}if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>=.29&&!impact){impact=true;sound('exam-impact')}if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
  if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
