@@ -29,6 +29,7 @@ function renderQuestion(prompt,values,onAnswer){
  feedback.className='';feedback.textContent='';
  renderAnswers(byId('answers'),values,onAnswer);
 }
+function setAnswersEnabled(enabled,container=byId('answers')){if(!container)return;for(const button of container.querySelectorAll('button'))button.disabled=!enabled;container.setAttribute('aria-disabled',String(!enabled))}
 /* One persistent Skip button per mission world. Phases lease the callback. */
 const skipControls=new WeakMap();
 function claimSkip(onSkip,{label='Skip'}={}){
@@ -88,5 +89,5 @@ function speechBubble(c,x,y,message,opts={}){
  return {left,top,width:w,height:h,lines};
  }finally{c.restore()}
 }
-global.ExamTrapUI=Object.freeze({speechBubble,mount,renderQuestion,renderAnswers,introProgress,introPan,busOpeningCamera,createOpening,openingTime,claimSkip});
+global.ExamTrapUI=Object.freeze({speechBubble,mount,renderQuestion,renderAnswers,setAnswersEnabled,introProgress,introPan,busOpeningCamera,createOpening,openingTime,claimSkip});
 })(window);

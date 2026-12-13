@@ -35,3 +35,5 @@ Audit baseline: classroom killer-exam, review-walk (both routes), bus chase, run
 5. Do not integrate the classroom into the campaign until launch, metadata, explicit progression authorization and asset/voice checks are complete.
 
 The fixed exam's accuracy is correct / total (one attempt, no time penalty), unlike retry-based story missions. The shared result engine supports this as an explicit mode; story mission defaults remain unchanged. The introduction is outside the exam timer. The level owns only its story timing/events and scene positions, not shared UI/audio implementations.
+
+The classroom's mandatory question-driven beats use scene-owned durations and the shared `ExamTrapUI.setAnswersEnabled` control. Question 13 holds the blackout until the teacher's shared recorded dialogue ends, then reveals the twelve phone lights sequentially. No local answer renderer or skip control; ambient effects do not hold the gate indefinitely.

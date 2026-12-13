@@ -127,7 +127,10 @@ let eventAt={},previous=0,previousTime=-1,collectionAt=null;
 function reset(){eventAt={};previous=0;previousTime=-1;collectionAt=null;teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};}
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
-function render(c,n,t,selected,ending=false,dialogue=null){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
+// Minimum duration matches the authored one-shot motions. Ambient cycles are not gates.
+const beatSeconds=Object.freeze([0,1.5,1.6,4,4,7,8.8,8,2.2,4,10,3,7,1.9,4,2.4]);
+const phoneSeconds=1.9;
+function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
  // Story stages are question-driven; only ambience and idle animations repeat.
  const dark=n>=1?.60*smooth(progress(1,t,1.5)):0;
  if(dark)R(c,341,48,635,236,'rgba(18,30,53,'+dark+')');
@@ -167,7 +170,7 @@ if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],
  for(let i=0;i<seats.length;i++)student(c,seats[i],i,n,t,selected,ending);
  const interior=n>=12?.77:n>=1?.24*smooth(progress(1,t,1.5)):0;const flicker=n===11?(reduced?.06:.07*(.5+.5*Math.cos(Math.min(age(11,t),3)*Math.PI*1.1))):0;const shade=interior+flicker;if(shade){const k='rgba(12,19,37,'+shade+')';R(c,0,0,W,win.y,k);R(c,0,win.y,win.x,win.h,k);R(c,win.x+win.w,win.y,W-win.x-win.w,win.h,k);R(c,0,win.y+win.h,W,H-win.y-win.h,k)}
  if(n>=12)R(c,957,17,19,5,'#5a7557');
- if(n>=13){for(const q of seats){const z=q.s/68,x=q.x+17*z,y=q.y-8*z;E(c,x-9*z,y-6*z,26*z,17*z,'#e1efff12');E(c,x-8*z,y-5*z,17*z,10*z,'#e1efff28');R(c,x,y,7*z,12*z,'#111924');R(c,x+1*z,y+1*z,5*z,8*z,'#d2edff');R(c,x+1*z,y+1*z,2*z,2*z,'#fff7e2')}}
+ if(n>=13&&phoneStart!==null){const elapsed=phoneStart===undefined?age(13,t):t-phoneStart;for(const [i,q] of seats.entries()){const delay=i*.135;if(elapsed<delay)continue;const z=q.s/68,x=q.x+17*z,y=q.y-8*z;c.save();c.globalAlpha=clamp((elapsed-delay)/.25);E(c,x-9*z,y-6*z,26*z,17*z,'#e1efff12');E(c,x-8*z,y-5*z,17*z,10*z,'#e1efff28');R(c,x,y,7*z,12*z,'#111924');R(c,x+1*z,y+1*z,5*z,8*z,'#d2edff');R(c,x+1*z,y+1*z,2*z,2*z,'#fff7e2');c.restore()}}
  if(ending&&!dialogue){if(collectionAt===null)collectionAt=t;const count=Math.min(12,Math.floor((t-collectionAt)*6)+1);for(let i=0;i<count;i++){R(c,157+i%3*6,255-i*.55,19,8,'#e6e3d3');for(let j=0;j<3;j++)R(c,160+i%3*6+j*4,257-i*.55,2,2,'#6c8395')}}
  c.restore();
  // Same bubble renderer as the bus, subway and review-walk levels. Only the
@@ -184,5 +187,5 @@ function designer(){
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
  return {metadata:()=>({artRevision:'Classroom · 12 unique students and fixed lectern',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
-g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
+g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,beatSeconds:n=>beatSeconds[n]||0,phoneSeconds,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
