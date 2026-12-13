@@ -66,7 +66,7 @@ async function addAlien(groups){
  groups.schoolAlienA={frames,seq,fps,anchor:120/128};
 }
 
-g.createSchoolEscapeCharacters=async function(review,action){
+g.createSchoolEscapeCharacters=async function(review,action,boys){
  const meta=review.metadata(),groups={};
  for(const [id,source] of [['schoolYerin','reviewYerin'],['schoolSubin','reviewSubin']]){
   const frames=review.getFrames(source).slice(),seq=Object.fromEntries(Object.entries(meta.sequences[source]).map(([key,ids])=>[key,ids.slice()])),fps={...meta.animationFPS[source]};
@@ -123,6 +123,15 @@ g.createSchoolEscapeCharacters=async function(review,action){
  // Grip anchors are approximate contact metadata for future helicopter staging.
  for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
  await addAlien(groups);
+ // Reuse the boys' actual schoolward frames and the existing teacher atlas.
+ if(boys){const bm=boys.metadata();for(const [id,source] of [['schoolJihoon','reviewJihoon'],['schoolJimin','reviewJimin']])groups[id]={frames:boys.getFrames(source),seq:bm.sequences[source],fps:bm.animationFPS[source]};}
+ const teacherURL=new URL('../killer-exam/exam-classroom-atlas.png?v=2',alienBaseURL.replace('/killer-exam/','/school-escape/')).href;
+ const teacherFrames=await loadAtlas(teacherURL,8,17,'Classroom teacher',96);
+ groups.schoolTeacher={frames:teacherFrames.slice(42,70),seq:{idle:[8,9,10,11],talk:[0,1,2,3,4,5,6,7],walk:Array.from({length:16},(_,i)=>12+i)},fps:{idle:3,talk:6,walk:12},anchor:92/96};
+ // Same approved helicopter artwork as the original school and classroom.
+ const heliImage=await loadImage(g.EXAM_HELI_HD,'School rescue helicopter'),heli=document.createElement('canvas');heli.width=160;heli.height=81;const hc=heli.getContext('2d');hc.imageSmoothingEnabled=false;hc.drawImage(heliImage,0,0);hc.clearRect(25,0,135,27);hc.fillStyle='#59434b';hc.fillRect(96,18,5,12);hc.fillStyle='#ad897a';hc.fillRect(96,18,2,11);
+ function drawHelicopter(c,x,y,time,size=290){c.save();c.translate(x,y);c.scale(size/290,size/290);c.imageSmoothingEnabled=false;const angle=time*42;c.strokeStyle='#dbc6b4bb';c.lineWidth=3;c.beginPath();c.ellipse(33,-42,104,9,0,0,Math.PI*2);c.stroke();for(let i=0;i<4;i++){const a=angle+i*Math.PI/2;c.beginPath();c.moveTo(33,-42);c.lineTo(33+Math.cos(a)*104,-42+Math.sin(a)*9);c.stroke()}c.drawImage(heli,-145,-74,290,147);c.strokeStyle='#dac2a9';c.lineWidth=2;c.beginPath();c.moveTo(-125-Math.cos(time*71)*9,-13-Math.sin(time*71)*9);c.lineTo(-125+Math.cos(time*71)*9,-13+Math.sin(time*71)*9);c.stroke();c.restore()}
+
  // Full-body animation poses extracted from the approved taller soldier sheet.
  // Actual source has seven movement poses per row; no procedural limb motion.
  const guardURL=new URL('soldier-animation-atlas.json?v=1',rescueURL.replace('/yerin/','/school-escape/')).href;
@@ -154,6 +163,6 @@ g.createSchoolEscapeCharacters=async function(review,action){
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
   c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
  }
- return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw};
+ return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawHelicopter};
 };
 })(window);
