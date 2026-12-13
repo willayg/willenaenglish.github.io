@@ -218,7 +218,7 @@ if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],
  c.restore();
  // Same bubble renderer as the bus, subway and review-walk levels. Only the
  // world-space anchor and the dialogue data are classroom-specific.
- if(dialogue?.text){const student=dialogue.speaker==='student',q=seats.find(q=>q.k==='player');g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
+ if(dialogue?.text){const student=dialogue.speaker!=='teacher',q=seats.find(q=>q.k===(dialogue.speaker==='jimin'?'jimin':'player'));g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
 }
 // Read-only designer adapter exposes the exact frames and scene renderer used live.
 // No duplicated art or simulation, no student progress or reward calls.

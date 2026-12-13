@@ -1173,6 +1173,12 @@
       "voice_id": "sqVhTFppANMZhAtdJ0qs",
       "model_id": "eleven_v4",
       "prompt": "[exasperated, tired but commanding, raised voice] 시험지와 오엠알 카드는 앞으로 제출하세요."
+    },
+    {
+      "file": "school11-question-4-student.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[genuinely startled, looking out the window, confused, Korean middle school boy, naturally blurts out to the teacher] 어? 쌤, 밖이 왜 이렇게 갑자기 어두워졌어요?"
     }
   ],
   "effects": [
