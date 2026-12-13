@@ -2,11 +2,11 @@
    approximations. No synthetic limbs, palette changes or per-frame resizing.
    Input owners: schoolyard review and the existing action library. */
 (function(g){'use strict';
-const rescueURL=new URL('../yerin/school-rescue-atlas.png?v=1',document.currentScript.src).href;
+const rescueURL=new URL('../yerin/school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
 async function loadRescue(){
  const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Yerin rescue atlas could not load'));a.src=rescueURL});
- if(im.naturalWidth!==480||im.naturalHeight!==192)throw Error('Yerin rescue atlas dimensions');
- return Array.from({length:10},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%5*96,Math.floor(i/5)*96,96,96,0,0,96,96);return c})
+ if(im.naturalWidth!==768||im.naturalHeight!==288)throw Error('Yerin rescue atlas dimensions');
+ return Array.from({length:24},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%8*96,Math.floor(i/8)*96,96,96,0,0,96,96);return c})
 }
 g.createSchoolEscapeCharacters=async function(review,action){
  const meta=review.metadata(),groups={};
@@ -30,14 +30,23 @@ g.createSchoolEscapeCharacters=async function(review,action){
  append('flyingFlip','flipBag',[0,1,2,3,4,5,6,7],12);
  append('backflip','flipBag',[8,9,10,11,12,13,14,15],12);
  append('somersault','flipBag',[16,17,18,19,20,21,22,23],12);
- // Static pixel-art rescue sheet: original 96px gesture cells 16/20 and
- // eight new manually edited full-body frames. No generated replacements.
+ // User-approved chat artwork, extracted to a transparent 8x3 atlas at
+ // the original 96px cell size. The rejected hand-edited rescue draft
+ // is deliberately not loaded. Original movement sequences stay intact.
  const rescue=await loadRescue(),base=Y.frames.length;
  Y.frames.push(...rescue);
- Y.seq.rescueReach=[0,2,3,4].map(i=>base+i);Y.fps.rescueReach=8;
- Y.seq.skidGrab=[2,3,4,5,6].map(i=>base+i);Y.fps.skidGrab=10;
- Y.seq.skidHang=[6,7,8,9,8,7].map(i=>base+i);Y.fps.skidHang=6;
- const grips=new Map([5,6,7,8,9].map(i=>[rescue[i],Object.freeze([51.5,10])]));
+ const add=(name,ids,fps)=>{Y.seq[name]=ids.map(i=>base+i);Y.fps[name]=fps};
+ add('rescueReach',[0,1,2,3],8);
+ add('skidGrab',[1,2,3,4],10);
+ add('skidHang',[4,5,6,7,6,5],6);
+ add('escapeSprintBurst',[8,9],10);
+ add('suddenStop',[8,9,10,0],9);
+ add('duckCover',[0,11,11,0],7);
+ add('longLeap',[8,9,12,10,11,0],10);
+ add('beckon',[0,13,13,14,0],5);
+ add('combatReady',[14,15,15,14],6);
+ add('flyingSpinKick',[16,17,18,19,20,21,22,23],10);
+ const grips=new Map([[3,54.9,16.3],[4,54,16.2],[5,55.5,19.1],[6,52.4,21.1],[7,54.6,14.1]].map(([i,x,y])=>[rescue[i],Object.freeze([x,y])]));
  // Subin has no approved airborne/action drawings yet. Keep her genuine
  // walk/idle/worry/talk poses, never borrow Yerin's body or mislabel a walk.
  const anchors=new WeakMap();
