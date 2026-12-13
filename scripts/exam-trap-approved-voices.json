@@ -1083,6 +1083,96 @@
       "voice_id": "sqVhTFppANMZhAtdJ0qs",
       "model_id": "eleven_v4",
       "prompt": "[reluctant sigh, begrudging, dry classroom authority] 하아… 알겠습니다. 휴대폰 플래시만 켜세요. 검색하면 부정행위입니다."
+    },
+    {
+      "file": "school11-intro-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[booming, delighted, loud classroom announcement, exuberant and proud] 자, 이번 시험에는 킬러문항이 열다섯 개나 있습니다."
+    },
+    {
+      "file": "school11-intro-1-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[excited, emphatic, proudly emphasizing 아주 어렵게, almost gloating] 선생님이 정말 열심히 만들었어요. 아주 어렵게!"
+    },
+    {
+      "file": "school11-intro-2-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[boastful, animated, genuinely amused, laughs loudly] 문제를 만들어 놓고 보니 저도 감탄했습니다. 정말 잘 만들었더라고요. 하하!"
+    },
+    {
+      "file": "school11-intro-3-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[loud, upbeat, commanding classroom voice] 자, 시험 시작하세요."
+    },
+    {
+      "file": "school11-question-4-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[confident, slightly annoyed, assertive classroom voice] 시험지에 집중하세요. 밖에 뭐가 있는지는 시험 범위가 아닙니다."
+    },
+    {
+      "file": "school11-question-6-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[under his breath, irritated muttering, audible sigh, conversational Korean] 아, 진짜… 기말고사인데 무슨 외계인이야…"
+    },
+    {
+      "file": "school11-question-7-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[loud, sharp, impatient, admonishing the class] 시험에 집중하세요!"
+    },
+    {
+      "file": "school11-question-10-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[increasingly frustrated, raised voice, trying to motivate students over noise] 아직 다섯 문제 남았습니다. 포기하지 마세요!"
+    },
+    {
+      "file": "school11-question-11-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[muttering under his breath, exasperated, fed up, natural Korean] 아니, 시험 좀 봅시다, 제발…"
+    },
+    {
+      "file": "school11-question-12-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[clipped, irritated, stern, louder than usual] 시간이 추가되지는 않습니다."
+    },
+    {
+      "file": "school11-question-13-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[heavy reluctant sigh, defeated and annoyed, stern warning] 하아… 알겠습니다. 휴대폰 플래시만 켜세요. 검색하면 부정행위입니다."
+    },
+    {
+      "file": "school11-question-14-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[shouts sharply in exasperation, scolding the alien as a student] 거기, 조용히 하세요!"
+    },
+    {
+      "file": "school11-question-15-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[urgent, loud, strained teacher voice, emphatic] 마지막 문제입니다! 답안지 마킹 확인하세요."
+    },
+    {
+      "file": "school11-ending-teacher-0-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[loud urgent countdown, exhausted triumphant shout] 삼, 이, 일. 시험 끝! 펜 놓으세요."
+    },
+    {
+      "file": "school11-ending-teacher-1-v2.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[exasperated, tired but commanding, raised voice] 시험지와 오엠알 카드는 앞으로 제출하세요."
     }
   ],
   "effects": [
