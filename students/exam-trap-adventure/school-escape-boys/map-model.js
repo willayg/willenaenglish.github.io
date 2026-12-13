@@ -21,7 +21,7 @@ const kick=(at,act='tornadoKick',arc=35)=>({at,act,arc,hit:true});
 const jump=(at,act='somersault',arc=65)=>({at,act,arc,hit:false});
 const search=(id,f,x,ms,opts={})=>[room(id,ms,opts),hub(420,[[x,f],[x,f]],{door:true})];
 const beats=[
- [hub(1550,[[850,1],[1132,1]],{friend:true,door:true}),room(11,2450,{pts:[[140,0],[340,0],[340,0],[140,0]],wash:true}),hub(500,[[1132,1],[1132,1]],{door:true})],
+ [hub(1550,[[850,1],[1132,1]],{friend:true,door:true}),hub(1100,[[1132,1],[1132,1]],{toiletCut:true,friend:true,door:true}),hub(500,[[1132,1],[1132,1]],{door:true})],
  [hub(2200,[[1132,1],[1266,1]],{fights:[kick(.48,'highKick',24)]})],
  [hub(500,[[1266,1],[1266,1]],{door:true}),...search(2,1,1266,3000,{fights:[kick(.35,'roundhouse',12)]})],
  [hub(4800,[[1266,1],[345,1],[145,1.5],[345,2],[715,2]],{fights:[kick(.19,'tornadoKick'),jump(.64,'somersault',52)],door:true}),...search(3,2,715,3300,{fights:[kick(.36,'highKick',20)]})],
@@ -39,7 +39,7 @@ const beats=[
  [{scene:'outside',ms:2200,pts:[[150,0],[650,0]],together:true}]
 ];
 const durations=beats.map(a=>a.reduce((s,k)=>s+k.ms,0));
-function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i=0;while(i<a.length-1&&d>=a[i].ms)d-=a[i++].ms;const s=a[i],u=clamp(d/s.ms);const before=a[i-1],after=a[i+1],fadeIn=before&&before.scene!==s.scene?Math.max(0,1-d/190):0,fadeOut=after&&after.scene!==s.scene?Math.max(0,1-(s.ms-d)/190):0;return {s,u,i,fade:Math.max(fadeIn,fadeOut),key:s.scene};}
+function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i=0;while(i<a.length-1&&d>=a[i].ms)d-=a[i++].ms;const s=a[i],u=clamp(d/s.ms);const before=a[i-1],after=a[i+1],fadeIn=before&&before.scene!==s.scene?Math.max(0,1-d/190):0,fadeOut=after&&after.scene!==s.scene?Math.max(0,1-(s.ms-d)/190):0;return {s,u,i,fade:s.toiletCut?Math.min(1,d/220,(s.ms-d)/220):Math.max(fadeIn,fadeOut),key:s.scene};}
 function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}return path(s.pts,s.exit?clamp(u/.86):u)}
 function companion(n,t,q){const {s,u}=locate(n,t);if(s.cross)return g.ExamTrapSchoolCrossover(u).jimin;if(s.friend)return{x:914,y:Y(1),direction:1};if(s.reveal)return{x:mix(525,635,clamp((u-.40)/.42)),y:Y(2),direction:-1};if(n===13)return path([[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,0]],u);if(n===14)return path([[1455,0],[1064,0]],u);if(s.together){if(n===12){const a=path(s.pts,clamp(u-.065));return u>.93?{x:mix(a.x,206,clamp((u-.93)/.07)),y:Y(1),direction:1}:u<.065?{x:635,y:Y(2),direction:-1}:a}return{x:q.x-64,y:q.y,direction:q.direction,distance:q.distance}}return{x:q.x-64,y:q.y,direction:1}}
 function fightAt(s,u){return (s.fights||[]).find(e=>Math.abs(u-e.at)<.12)}
@@ -92,8 +92,8 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(roomID!==undefined){door(c,28,-130,90,'복도',u<.08||u>.88);if(s.wash&&u>.30&&u<.67){L(c,350,-112,350,-99,'#d3e9e6',2);E(c,350,-98,7,2,'#c4e7de')}}
  for(const e of s.fights||[]){if(!e.hit)continue;const at=path(s.pts,e.at),dir=at.direction,age=u-e.at,ax=at.x+dir*(77+Math.max(0,age)*120);const approach=age<0&&age>-.23;draw(c,'schoolAlienA',{x:ax+(!approach&&age<0?dir*34:0),y:at.y,direction:-dir},age>=0?'defeat':approach?'run':'alert',age>=0?clamp(age*4):clock,190)}
  if(cr){draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
- if(o.actor!==false&&(s.friend||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
- if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
+ if(o.actor!==false&&(s.friend&&(!s.toiletCut||u<.5)||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
+ if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.toiletCut||s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
  if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
