@@ -57,7 +57,7 @@ function escapeSample(id){
 function sfx(k){
  if(!state.soundOn)return;if(playRecorded(k)||escapeSample(k))return;
  if(k==='escape-distant-siren'){tone('sine',390,620,.9,.045);tone('sine',620,390,1.1,.035,.9);return}
- if(k==='escape-distant-gunfire'){for(const d of [0,.24,.58]){hiss(1850,.075,.22,d);for(const [t,v] of [[.24,.065],[.53,.04],[.92,.025],[1.45,.012],[2,.006]])hiss(850,.13,v,d+t)}return}
+ if(k==='escape-distant-gunfire'){const ctx=state.audio;if(!ctx||ctx.state!=='running'||!state.master)return;const rate=ctx.sampleRate,b=ctx.createBuffer(1,Math.ceil(rate*3.4),rate),data=b.getChannelData(0);let seed=123456789;const crack=new Float32Array(Math.ceil(rate*.17));let low=0;for(let i=0;i<crack.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const t=i/rate,n=seed/2147483648-1;low+=.19*(n-low);crack[i]=(low*.9+n*.24)*Math.exp(-t*37)+Math.sin(2*Math.PI*115*t)*Math.exp(-t*24)*.23;}for(const start of [0,.26,.62])for(const [delay,gain] of [[0,1],[.21,.38],[.43,.26],[.72,.17],[1.05,.11],[1.43,.07],[1.95,.035]]){const at=Math.round((start+delay)*rate);for(let i=0;i<crack.length&&at+i<data.length;i++)data[at+i]+=crack[i]*gain;}const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();source.buffer=b;filter.type='lowpass';filter.frequency.value=1800;gain.gain.value=1.8;source.connect(filter);filter.connect(gain);gain.connect(state.master);playingRecordings.add(source);source.onended=()=>{playingRecordings.delete(source);source.disconnect();filter.disconnect();gain.disconnect()};source.start();return}
  switch(k){
  case 'tap':tone('sine',880,1320,.09,.11);tone('triangle',1320,1320,.10,.08,.09);break;
  case 'scan':tone('square',1050,1450,.065,.045);break;
@@ -128,9 +128,10 @@ function motorLevel(level){
 function score(name,seconds,volume=1){
  if(recordedScore&&(name!=='school12-action-score'||!state.soundOn)){try{recordedScore.source.stop();recordedScore.gain.disconnect()}catch(_){}recordedScore=null}
  if(name==='school12-action-score'){
-  const ctx=state.audio,item=recorded.get(name);if(!state.soundOn||!ctx||ctx.state!=='running'||!item)return;
-  if(!recordedScore){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=item.buffer;source.loop=true;source.connect(gain);gain.connect(state.master);gain.gain.value=0;source.start();recordedScore={source,gain}}
-  recordedScore.gain.gain.setTargetAtTime((global.ExamTrapVoice?.levelGain(item.buffer,.18,3)||.5)*volume,ctx.currentTime,.12);return;
+  const ctx=state.audio,item=recorded.get(name);if(!state.soundOn||!ctx||ctx.state!=='running')return;
+  if(!item){score('action-bridge',seconds,volume*.85);return;}
+  if(!recordedScore){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=item.buffer;source.loop=true;source.connect(gain);gain.connect(state.master);gain.gain.value=0;source.start();recordedScore={source,gain,normal:global.ExamTrapVoice?.levelGain(item.buffer,.28,3)||.7}}
+  recordedScore.gain.gain.setTargetAtTime(recordedScore.normal*volume,ctx.currentTime,.12);return;
  }
  if(!name||!state.soundOn){scoreId=null;lastBeat=-1;return}
  const songs={'action-bridge':{bpm:132,notes:[55,55,58,55,62,60,58,53,55,55,58,62,60,58,53,55]},'exam-proud':{bpm:98,notes:[60,64,67,72,67,64,62,65,69,74,69,65,67,64,62,55]},'exam-tension':{bpm:112,notes:[43,43,46,43,42,42,48,46,43,43,46,43,41,41,42,46]},'exam-blackout':{bpm:76,notes:[36,36,36,39,36,36,34,34,36,36,39,37,36,36,34,31]}};
