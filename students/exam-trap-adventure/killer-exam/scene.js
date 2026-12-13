@@ -30,12 +30,15 @@ R(o,341,240,635,44,'#c5a382');P(o,[[407,248],[708,248],[776,282],[368,282]],'#78
 // Preserve opaque building/ground silhouettes as a separate depth layer.
 const load=url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Shared art load failed'));im.src=url});
 function split(im,cell,cols){return Array.from({length:Math.floor(im.naturalHeight/cell)*cols},(_,i)=>{let a=document.createElement('canvas');a.width=a.height=cell;const k=a.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,i%cols*cell,Math.floor(i/cols)*cell,cell,cell,0,0,cell,cell);return a})}
-let art={},heli=null,examFrames=[],teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};
+let art={},heli=null,examFrames=[],alienFrames=[],teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};
 const silhouette=new WeakMap();
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const strips=Object.freeze({girl:range(0,7),boy:range(8,15),jimin:range(16,23),subin:range(24,31),think:range(32,35),look:range(36,41),talk:range(42,49),idle:range(50,53),walk:range(54,69),...Object.fromEntries(Array.from({length:8},(_,i)=>['classmate'+(i+1),range(70+i*8,77+i*8)]))});
+const alienStrips=Object.freeze({idle:range(0,6),walk:range(8,14),run:range(16,22),hit:range(24,26),death:range(32,39),approach:range(40,43),hover:[48]});
 async function prepare(){
- const [sheet,girl,boy,h]=await Promise.all([load(new URL('exam-classroom-atlas.png?v=2',ASSET_ROOT).href),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
+ const [sheet,girl,boy,h,invaderAtlas]=await Promise.all([load(new URL('exam-classroom-atlas.png?v=2',ASSET_ROOT).href),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null),load(new URL('alien-a-atlas.png?v=1',ASSET_ROOT).href)]);
+ if(invaderAtlas.naturalWidth!==1024||invaderAtlas.naturalHeight!==896)throw Error('Alien A atlas dimensions do not match 8 x 7 cells');
+ alienFrames=split(invaderAtlas,128,8);
  if(sheet.naturalWidth!==768||sheet.naturalHeight!==1632)throw Error('Classroom atlas dimensions do not match 8 x 17 cells');
  examFrames=split(sheet,96,8).slice(0,134);
  if(examFrames.length!==134)throw Error('Classroom atlas is incomplete');
@@ -51,8 +54,11 @@ function paintFrame(c,index,x,y,scale,mirror=false){
  const w=Math.round(96*scale);c.drawImage(im,-Math.round(w/2),-Math.round(92*scale),w,w);c.restore()
 }
 function aircraft(c,x,y,s,t,dir=1){c.save();c.translate(x,y);c.scale(s*dir,s);if(heli)c.drawImage(heli,-80,-40,160,81);else{E(c,11,0,37,17,'#64716d');R(c,-70,-4,58,6,'#64716d');R(c,-71,-18,5,22,'#64716d');E(c,30,-4,19,12,'#b3cbd0');L(c,-16,22,43,22,'#4b565d',3)}const a=t*31;L(c,18-Math.cos(a)*61,-27,18+Math.cos(a)*61,-27,'#4a545b',2);L(c,18-Math.sin(a)*48,-25,18+Math.sin(a)*48,-25,'#e3dfd1a0',1.6);c.restore()}
-function alien(c,x,y,s,t,walk=false){const a=g.ExamTrapKillerArt;const idx=walk?[2,0,3,0][Math.floor(t*6)%4]:Math.floor(t*2)%13===8?1:0;E(c,x,y,12*s,2*s,'#243b4960');a.draw(c,a.alien[idx],x,y,29*s,43*s)}
-function ufo(c,x,y,s,t){const a=g.ExamTrapKillerArt;E(c,x,y+8*s,76*s,12*s,'#31475455');a.draw(c,a.saucer,x,y+9*s,174*s,55*s);for(let i=0;i<8;i++){let x2=x+(-60+i*17)*s;if(Math.sin(t*3+i)>.1)R(c,x2,y-4*s,3*s,2*s,'#c8f9d2')}}
+// Approved illustrated A-faction sprites. One immutable bottom-contact
+// anchor per atlas cell; only the complete sprite may be mirrored or scaled.
+function paintAlien(c,index,x,y,scale,mirror=false){const im=alienFrames[index];if(!im)return;c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(mirror)c.scale(-1,1);const size=Math.round(128*scale);c.drawImage(im,-Math.round(size/2),-Math.round(120*scale),size,size);c.restore()}
+function alien(c,x,y,s,t,walk=false,dir=1,phase=''){const seq=alienStrips[phase]||alienStrips[walk?'walk':'idle'],i=frameAt(seq,t,walk?7:3);E(c,x,y,9*s,2*s,'#243b4960');paintAlien(c,i,x,y,s,dir<0)}
+function ufo(c,x,y,s,t){const float=Math.sin(t*2.1+x*.03)*1.8*s;E(c,x,y+8*s,76*s,12*s,'#31475455');paintAlien(c,alienStrips.hover[0],x,y+9*s+float,1.47*s);const glow=.11+.06*Math.sin(t*3);E(c,x,y+5*s+float,31*s,4*s,'rgba(89,255,210,'+glow+')')}
 function smoke(c,x,y,t,s=1){for(let i=0;i<14;i++){let age=(t*.16+i/14)%1;let xx=x+age*48+Math.sin(i*2+age*6)*7,yy=y-age*109*s;E(c,xx,yy,(7+age*24)*s,(8+age*17)*s,'rgba(81,85,93,'+(.33*(1-age)+.05)+')')}}
 function fire(c,x,y,t,s=1){for(let i=0;i<7;i++){let f=5+Math.sin(t*7+i*2)*3+i%3*3;P(c,[[x+i*4*s,y],[x+i*4*s+3*s,y-f*s],[x+i*4*s+7*s,y]],i%2?'#e7874f':'#f2c36f')}}
 function explosion(c,x,y,t,s=1){const p=t*.55;if(p<0||p>.42)return;let r=(5+p*96)*s;let a=1-p/.42;c.save();c.globalAlpha=a*.85;E(c,x,y,r,r*.65,'#efb166');E(c,x,y,r*.55,r*.36,'#ffe0a2');c.restore();}
@@ -147,7 +153,7 @@ function battle(c,n,t,reduced){
  // Invaders emerge in waves. A defeated alien disappears only during its
  // designated field impact, never snaps back when the next question appears.
  const invaders=Array.from({length:15},(_,i)=>({i,x:469+(i*73)%395,y:248+(i%4)*9,enter:i<8?6:i<12?8:10,exit:i<4?8:i<8?9:i<11?10:i<14?11:15,delay:.55+(i%4)*.65}));
- for(const q of invaders){if(n<q.enter||n>q.exit||n===q.exit&&age(q.exit,t)>q.delay+.22)continue;const p=smooth(clamp((age(q.enter,t)-q.i%4*.22)/2.7)),x=679+(q.x-679)*p+Math.sin(t*1.1+q.i)*7,y=272+(q.y-272)*p;actors.push({y,draw:()=>alien(c,x,y,.39+(y-248)*.008,t+q.i,true)})}
+ for(const q of invaders){if(n<q.enter||n>q.exit)continue;const dying=n===q.exit?age(q.exit,t)-q.delay:-1;if(dying>=1.22)continue;const p=smooth(clamp((age(q.enter,t)-q.i%4*.22)/2.7)),x=679+(q.x-679)*p+(dying>=0?0:Math.sin(t*1.1+q.i)*7),y=272+(q.y-272)*p,scale=.34+(y-248)*.004,dir=q.x<679?-1:1;actors.push({y,draw:()=>{if(dying>=0){const strip=alienStrips.death;paintAlien(c,strip[Math.min(strip.length-1,Math.floor(dying*7))],x,y,scale,dir<0)}else alien(c,x,y,scale,t+q.i,p<.99,dir,p<.99?'run':'idle')}})}
  // Ground reinforcements stream in from the edges and continue moving.
  if(n>=7){for(let i=0;i<11;i++){const elapsed=age(7,t)-i*.19;if(elapsed<0)continue;const dir=i%2?1:-1,p=clamp(elapsed/4.1),x=(dir>0?345:976)+dir*p*(80+(i*27)%170)+Math.sin(t*1.3+i)*9,y=249+i%4*9;move(a.soldier,x,y,12,19,dir,elapsed+i)}}
  if(n>=9){for(let i=0;i<2;i++){const dir=i===0?1:-1,p=smooth(clamp((age(9,t)-i*.65)/4.7)),x=(dir>0?320:990)+dir*p*(140+i*32);still(a.tank,x,279-i*12,65-i*10,23-i*3,dir);if(n>=9&&Math.floor(t*1.1+i*2)%4===0){const pulse=.5+.5*Math.cos(t*6+i);E(c,x+dir*28,263-i*12,3+pulse*4,2,'#ffdd9a60')}}}
@@ -179,8 +185,8 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  if(n>=11){for(let i=0;i<3;i++){const x=[505,664,805][i],e=age(11,t)-(1.95+i*.7);if(e<0)continue;E(c,x,273-i%2*9,24,5,'#3c403baf');if(e<1.2){const p=e/1.2,r=12+p*68;E(c,x,258,r,r*.62,'rgba(255,144,65,'+(.88*(1-p))+')');E(c,x,258,r*.53,r*.37,'rgba(255,230,153,'+(.95*(1-p))+')');if(!reduced)E(c,x,258,r*.25,r*.19,'rgba(255,251,224,'+(1-p)+')')}smoke(c,x,274,t+i,.65)}}
  // Only the last two beats bring a larger invader near the school. Draw the
  // entire sprite, anchored to the ground; never crop the torso to a rectangle.
- if(n>=14){const p=smooth(progress(14,t,5));g.ExamTrapKillerArt.draw(c,g.ExamTrapKillerArt.hunter,965-p*100,280,26+p*65,44+p*100)}
- if(n>=15){const p=smooth(progress(15,t,4.8)),im=g.ExamTrapKillerArt.giant;g.ExamTrapKillerArt.draw(c,im,1045-p*168,305,92+p*140,136+p*132)}
+ if(n===14){const p=smooth(progress(14,t,5)),x=965-p*100,y=280+p*12,scale=.43+p*.86;paintAlien(c,frameAt(alienStrips.walk,t,7),x,y,scale,true)}
+ if(n>=15){const p=smooth(progress(15,t,4.8)),x=865-p*18,y=292+p*30,scale=1.0+p*1.95;const sequence=alienStrips.approach;const frame=p<.32?sequence[2]:p<.68?sequence[1]:sequence[0];paintAlien(c,frame,x,y,scale,p<.32);}
  // One consistent blast-light envelope illuminates exterior and interior.
  const blasts=n===11?[1.95,2.65,3.35]:n===8||n===9||n===10?[.55,1.2,1.85]:n>=12?[.8,3.2]:[];
  const burst=Math.max(0,...blasts.map(at=>{const e=age(n,t)-at;return e<0?0:Math.exp(-e*2.8)}));
@@ -226,9 +232,11 @@ function designer(){
  const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk},...Object.fromEntries(Array.from({length:8},(_,i)=>['examClassmate'+(i+1),{write:strips['classmate'+(i+1)]}]))};
  const frames={},sequences={},animationFPS={};
  for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
+ const alienGroups={alienATrooper:{idle:alienStrips.idle,walk:alienStrips.walk,run:alienStrips.run,hit:alienStrips.hit,death:alienStrips.death},alienAWindow:{approach:alienStrips.approach},alienAUFO:{hover:alienStrips.hover}};
+ for(const [id,animations] of Object.entries(alienGroups)){groups[id]=animations;frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>alienFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({idle:3,walk:7,run:8,hit:6,death:7,approach:2,hover:1})[name]}}
  const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Evacuation and invaders','07 · Helicopters and soldiers','08 · Field explosions','09 · Tanks arrive','10 · Jet flyby','11 · Airstrike','12 · Blackout','13 · Phone flashlights','14 · Invader approaches','15 · Alien at window','OMR collection'];
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
- return {metadata:()=>({artRevision:'Classroom · 12 unique students and fixed lectern',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
+ return {metadata:()=>({artRevision:'Classroom · 12 unique students · illustrated Alien A atlas',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
 g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,beatSeconds:n=>beatSeconds[n]||0,phoneSeconds,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
