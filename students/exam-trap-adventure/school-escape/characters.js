@@ -112,6 +112,8 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  S.frames.push(...subinActions);
  const sub=(name,ids,rate)=>{S.seq[name]=ids.map(i=>sbase+i);S.fps[name]=rate};
  sub('sprintBurst',[0,1,2,3],10);
+ // Same approved complete running poses, exposed under the common locomotion key.
+ S.seq.run=S.seq.sprintBurst.slice();S.fps.run=S.fps.sprintBurst;
  sub('brace',[0,4,4,0],7);
  sub('duckCover',[0,4,5,5,0],8);
  sub('startled',[0,6,6,4],6);
