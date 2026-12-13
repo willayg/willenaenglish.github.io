@@ -49,7 +49,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  const sa=o.stage===3&&phase<.44?'startled':moving&&!waiting?(o.stage===3?'run':'walk'):o.dialogue?.speaker==='subin'?'talk':subinAct;
  if(o.actor!==false){characters.draw(c,'schoolSubin',pairNow.s.x,pairNow.s.y,{act:sa,direction:pairNow.s.direction,time:clock});characters.draw(c,'schoolYerin',q.x,q.y,{act:ya,direction:dir,time:clock});}
  c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,state);
- if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?pairNow.s:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-110,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{width:VW,height:VH}})}
+ if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?pairNow.s:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-110,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(o.routeOverlay===false)return out;
  // Dev-only physical route overlay, drawn in actual world coordinates.
  c.save();c.translate(-o.x,-o.y);c.strokeStyle='#ffb6d7bb';c.lineWidth=3/scale;c.setLineDash([7/scale,5/scale]);c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y-13):c.moveTo(x,y-13));c.stroke();c.setLineDash([]);c.fillStyle='#ffe3ab';c.beginPath();c.arc(q.x,q.y-13,5/scale,0,Math.PI*2);c.fill();c.restore();return out}
