@@ -4,11 +4,53 @@
 (function(g){'use strict';
 const rescueURL=new URL('../yerin/school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
 const subinURL=new URL('../yerin/subin-school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
-async function loadAtlas(url,cols,rows,name){
- const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error(name+' atlas could not load'));a.src=url});
- if(im.naturalWidth!==cols*96||im.naturalHeight!==rows*96)throw Error(name+' atlas dimensions');
- return Array.from({length:cols*rows},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%cols*96,Math.floor(i/cols)*96,96,96,0,0,96,96);return c})
+async function loadImage(url,name){return new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error(name+' atlas could not load'));a.src=url})}
+async function loadAtlas(url,cols,rows,name,cell=96){
+ const im=await loadImage(url,name);
+ if(im.naturalWidth!==cols*cell||im.naturalHeight!==rows*cell)throw Error(name+' atlas dimensions');
+ return Array.from({length:cols*rows},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=cell;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%cols*cell,Math.floor(i/cols)*cell,cell,cell,0,0,cell,cell);return c})
 }
+
+// Approved full-frame source sheets; one fixed scale per sheet and fixed floor
+// anchor, never individual pose scaling or constructed limbs. Remove low-alpha
+// guide haze and disconnected specks from the generated source at extraction.
+const alienBaseURL=new URL('../killer-exam/alien-a-atlas.png?v=2',document.currentScript.src).href;
+const alienActionURL=new URL('alien-a-action-source.png?v=1',document.currentScript.src).href;
+const alienEncounterURL=new URL('alien-a-encounter-source.png?v=1',document.currentScript.src).href;
+async function loadAlienSheet(url,baselines,scale){
+ const im=await loadImage(url,'Alien A extension');
+ if(im.naturalWidth!==2172||im.naturalHeight!==724)throw Error('Alien A extension dimensions');
+ return Array.from({length:24},(_,i)=>{
+  const row=Math.floor(i/8),col=i%8,x0=Math.round(col*2172/8),x1=Math.round((col+1)*2172/8),y0=Math.round(row*724/3),y1=Math.round((row+1)*724/3);
+  const c=document.createElement('canvas');c.width=c.height=128;
+  const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(im,x0,y0,x1-x0,y1-y0,Math.round(64-(x1-x0)*scale/2),Math.round(120+(y0-baselines[row])*scale),Math.round((x1-x0)*scale),Math.round((y1-y0)*scale));
+  const pixels=ctx.getImageData(0,0,128,128),d=pixels.data,seen=new Uint8Array(128*128);let largest=[];
+  for(let p=0;p<seen.length;p++){
+   if(seen[p]||d[p*4+3]<160)continue;
+   const q=[p];seen[p]=1;
+   for(let k=0;k<q.length;k++){const j=q[k],x=j%128,y=j>>7;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||xx>=128||yy<0||yy>=128)continue;const n=yy*128+xx;if(!seen[n]&&d[n*4+3]>=160){seen[n]=1;q.push(n)}}
+   }
+   if(q.length>largest.length)largest=q;
+  }
+  if(largest.length<100)throw Error('Alien A empty frame '+i);
+  const keep=new Uint8Array(seen.length);for(const p of largest)keep[p]=1;
+  for(let p=0;p<keep.length;p++)if(!keep[p])d[p*4+3]=0;
+  ctx.putImageData(pixels,0,0);return c;
+ })
+}
+async function addAlien(groups){
+ const [base,action,encounter]=await Promise.all([loadAtlas(alienBaseURL,8,11,'Alien A',128),loadAlienSheet(alienActionURL,[226,465,706],.41),loadAlienSheet(alienEncounterURL,[230,465,701],.40)]);
+ const frames=[],seq={},fps={};
+ const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+ function add(name,source,ids,rate){const start=frames.length;frames.push(...ids.map(i=>source[i]));seq[name]=ids.map((_,i)=>start+i);fps[name]=rate}
+ add('idle',base,range(0,6),3);add('walk',base,range(8,14),7);add('run',base,range(16,22),8);add('alert',base,range(56,62),5);add('swipe',base,range(65,70),7);add('beam',base,range(72,76),6);add('hit',base,range(24,26),6);add('defeat',base,range(32,39),7);
+ add('doorBreach',action,range(0,7),8);add('knockback',action,range(8,15),8);add('recover',action,range(16,23),8);
+ add('inspect',encounter,range(0,7),6);add('lunge',encounter,range(8,15),9);add('retreat',encounter,range(16,23),8);
+ groups.schoolAlienA={frames,seq,fps,anchor:120/128};
+}
+
 g.createSchoolEscapeCharacters=async function(review,action){
  const meta=review.metadata(),groups={};
  for(const [id,source] of [['schoolYerin','reviewYerin'],['schoolSubin','reviewSubin']]){
@@ -65,6 +107,7 @@ g.createSchoolEscapeCharacters=async function(review,action){
  sub('climbUp',[9,10,11,11],7);
  // Grip anchors are approximate contact metadata for future helicopter staging.
  for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
+ await addAlien(groups);
  const anchors=new WeakMap();
  function anchor(im){
   if(anchors.has(im))return anchors.get(im);
@@ -75,7 +118,7 @@ g.createSchoolEscapeCharacters=async function(review,action){
  function draw(c,id,x,y,{act='idle',time=0,direction=1,size=112,attachment='feet'}={}){
   const a=groups[id],seq=a.seq[act]||a.seq.idle,index=seq[Math.floor(Math.max(0,time)*(a.fps[act]||a.fps.idle||5))%seq.length],im=a.frames[index];
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
-  c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*anchor(im),size,size);c.restore()
+  c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
  }
  return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw};
 };
