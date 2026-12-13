@@ -1,6 +1,12 @@
 {
   "clips": [
     {
+      "file": "school12-soldier-shouts.mp3",
+      "voice_id": "8G6jifm9f1BhHXadvwOt",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting urgently] 빨리 이동해! 이쪽으로! [calling out loudly] 모두 대피하세요! 서둘러!"
+    },
+    {
       "file": "jimin-study.mp3",
       "voice_id": "IQt4I2Udet4gAwcFGAlU",
       "model_id": "eleven_v4",
