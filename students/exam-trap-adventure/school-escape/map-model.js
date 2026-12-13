@@ -101,7 +101,24 @@ g.createSchoolEscapeMapPreview=function(characters){
  const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:105)*(meta.sequences[id]?.[act]?.length||1)/(meta.animationFPS[id]?.[act]||8):clock;
  const oneShot=(id,act,p)=>clamp(p,0,.999)*(meta.sequences[id][act]?.length||1)/(meta.animationFPS[id][act]||8);
  function camera(n,t,elapsed=0){return position(n,t,elapsed)}
- return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,cameraLead:(n,t)=>{if(n!==7)return 0;const q=sample(n,progress(n,t)),s=companion(n,t,q);const ease=u=>{u=clamp(u);return u*u*(3-2*u)};return Math.min(ease((s.x-375)/70),ease((755-s.x)/65))},impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
+ // Cinematic framing follows authored beats; it never changes gameplay timing.
+ function cameraShot(n,t){
+  const q=sample(n,progress(n,t)),ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+  let weight=0,focusX=q.x,zoom=1;
+  for(const e of fights[n]||[]){
+   const a=Math.min(ease((t-e.start+.085)/.085),ease((e.end+.075-t)/.075));
+   if(a>weight){weight=a;focusX=mix(q.x,(q.x+e.x)*.5,a);zoom=1+.33*a;}
+  }
+  if(n===10){
+   const a=Math.min(ease((t-.34)/.11),ease((.75-t)/.13));
+   if(a>0){
+    const s=companion(n,t,q),left=Math.min(q.x,s.x,1155),right=Math.max(q.x,s.x,1155);
+    focusX=mix(q.x,(left+right)*.5,a);zoom=1+.28*a;weight=a;
+   }
+  }
+  return {zoom,focusX,weight,inside:n<11};
+ }
+ return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,cameraShot,cameraLead:(n,t)=>{if(n!==7)return 0;const q=sample(n,progress(n,t)),s=companion(n,t,q);const ease=u=>{u=clamp(u);return u*u*(3-2*u)};return Math.min(ease((s.x-375)/70),ease((755-s.x)/65))},impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
  render(o){const n=clamp(o.stage|0,0,11),t=clamp(o.phase||0),clock=o.clock??n*4+t*4.2,air=n===11?Math.max(0,o.endingSeconds||0):0,skyMix=n===11?clamp((t-.79)/.16):0;
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
  const state={damagedStairs:['west','east','west','east','west'],breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
