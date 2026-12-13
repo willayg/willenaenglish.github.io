@@ -2,7 +2,13 @@
    approximations. No synthetic limbs, palette changes or per-frame resizing.
    Input owners: schoolyard review and the existing action library. */
 (function(g){'use strict';
-g.createSchoolEscapeCharacters=function(review,action){
+const rescueURL=new URL('../yerin/school-rescue-atlas.png?v=1',document.currentScript.src).href;
+async function loadRescue(){
+ const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Yerin rescue atlas could not load'));a.src=rescueURL});
+ if(im.naturalWidth!==480||im.naturalHeight!==192)throw Error('Yerin rescue atlas dimensions');
+ return Array.from({length:10},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%5*96,Math.floor(i/5)*96,96,96,0,0,96,96);return c})
+}
+g.createSchoolEscapeCharacters=async function(review,action){
  const meta=review.metadata(),groups={};
  for(const [id,source] of [['schoolYerin','reviewYerin'],['schoolSubin','reviewSubin']]){
   const frames=review.getFrames(source).slice(),seq=Object.fromEntries(Object.entries(meta.sequences[source]).map(([key,ids])=>[key,ids.slice()])),fps={...meta.animationFPS[source]};
@@ -24,6 +30,14 @@ g.createSchoolEscapeCharacters=function(review,action){
  append('flyingFlip','flipBag',[0,1,2,3,4,5,6,7],12);
  append('backflip','flipBag',[8,9,10,11,12,13,14,15],12);
  append('somersault','flipBag',[16,17,18,19,20,21,22,23],12);
+ // Static pixel-art rescue sheet: original 96px gesture cells 16/20 and
+ // eight new manually edited full-body frames. No generated replacements.
+ const rescue=await loadRescue(),base=Y.frames.length;
+ Y.frames.push(...rescue);
+ Y.seq.rescueReach=[0,2,3,4].map(i=>base+i);Y.fps.rescueReach=8;
+ Y.seq.skidGrab=[2,3,4,5,6].map(i=>base+i);Y.fps.skidGrab=10;
+ Y.seq.skidHang=[6,7,8,9,8,7].map(i=>base+i);Y.fps.skidHang=6;
+ const grips=new Map([5,6,7,8,9].map(i=>[rescue[i],Object.freeze([51.5,10])]));
  // Subin has no approved airborne/action drawings yet. Keep her genuine
  // walk/idle/worry/talk poses, never borrow Yerin's body or mislabel a walk.
  const anchors=new WeakMap();
@@ -33,10 +47,11 @@ g.createSchoolEscapeCharacters=function(review,action){
   for(let y=h-1;y>=0&&bottom<0;y--)for(let x=0;x<w;x++)if(data[(y*w+x)*4+3]>=128){bottom=y+1;break}
   const value=bottom>0?bottom/h:.94;anchors.set(im,value);return value;
  }
- function draw(c,id,x,y,{act='idle',time=0,direction=1,size=112}={}){
+ function draw(c,id,x,y,{act='idle',time=0,direction=1,size=112,attachment='feet'}={}){
   const a=groups[id],seq=a.seq[act]||a.seq.idle,index=seq[Math.floor(Math.max(0,time)*(a.fps[act]||a.fps.idle||5))%seq.length],im=a.frames[index];
-  c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;c.drawImage(im,-size/2,-size*anchor(im),size,size);c.restore()
+  c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
+  c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*anchor(im),size,size);c.restore()
  }
- return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],draw};
+ return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw};
 };
 })(window);
