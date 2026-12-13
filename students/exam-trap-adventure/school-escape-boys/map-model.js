@@ -26,7 +26,7 @@ const beats=[
  [hub(500,[[1266,1],[1266,1]],{door:true}),...search(2,1,1266,3000,{fights:[kick(.35,'roundhouse',12)]})],
  [hub(4800,[[1266,1],[345,1],[145,1.5],[345,2],[715,2]],{fights:[kick(.19,'tornadoKick'),jump(.64,'somersault',52)],door:true}),...search(3,2,715,3300,{fights:[kick(.36,'highKick',20)]})],
  [hub(1500,[[715,2],[1060,2]],{fights:[jump(.47,'somersault',52)],door:true}),...search(4,2,1060,3200,{fights:[kick(.36,'roundhouse',15)]})],
- [hub(1100,[[1060,2],[1320,2]],{door:true}),...search(5,2,1320,3500,{pts:[[140,0],[450,0],[450,0],[140,0]],interaction:'music'})],
+ [hub(1100,[[1060,2],[1320,2]],{door:true}),...search(5,2,1320,3500,{pts:[[140,0],[600,0],[600,0],[140,0]],interaction:'music'})],
  [hub(3300,[[1320,2],[1455,2],[1655,2.5],[1455,3],[440,3]],{fights:[kick(.76,'tornadoKick',42)],door:true}),...search(6,3,440,3400,{fights:[jump(.31,'somersault',58),kick(.61,'highKick',25)]})],
  [hub(1350,[[440,3],[900,3]],{door:true}),...search(7,3,900,4300,{fights:[kick(.22,'roundhouse',14),kick(.63,'tornadoKick',48)]})],
  [hub(1250,[[900,3],[1240,3]],{door:true}),...search(8,3,1240,3400,{fights:[jump(.32,'somersault',65),kick(.61,'highKick',25)]})],
@@ -40,7 +40,7 @@ const beats=[
 ];
 const durations=beats.map(a=>a.reduce((s,k)=>s+k.ms,0));
 function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i=0;while(i<a.length-1&&d>=a[i].ms)d-=a[i++].ms;const s=a[i],u=clamp(d/s.ms);const before=a[i-1],after=a[i+1],fadeIn=before&&before.scene!==s.scene?Math.max(0,1-d/190):0,fadeOut=after&&after.scene!==s.scene?Math.max(0,1-(s.ms-d)/190):0;return {s,u,i,fade:s.toiletCut?Math.min(1,d/220,(s.ms-d)/220):Math.max(fadeIn,fadeOut),key:s.scene};}
-function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}return path(s.pts,s.exit?clamp(u/.86):u)}
+function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}const p=path(s.pts,s.exit?clamp(u/.86):u);if(s.interaction&&Math.abs(u-.5)<.002)p.direction=1;return p}
 function companion(n,t,q){const {s,u}=locate(n,t);if(s.cross)return g.ExamTrapSchoolCrossover(u).jimin;if(s.friend)return{x:914,y:Y(1),direction:1};if(s.reveal)return{x:mix(525,635,clamp((u-.40)/.42)),y:Y(2),direction:-1};if(n===13)return path([[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,0]],u);if(n===14)return path([[1455,0],[1064,0]],u);if(s.together){if(n===12){const a=path(s.pts,clamp(u-.065));return u>.93?{x:mix(a.x,206,clamp((u-.93)/.07)),y:Y(1),direction:1}:u<.065?{x:635,y:Y(2),direction:-1}:a}return{x:q.x-64,y:q.y,direction:q.direction,distance:q.distance}}return{x:q.x-64,y:q.y,direction:1}}
 function fightAt(s,u){return (s.fights||[]).find(e=>Math.abs(u-e.at)<.12)}
 function interactionPoints(n){let at=0,out=[];for(const s of beats[n]){if(s.interaction)out.push({at:(at+s.ms*.5)/durations[n],kind:s.interaction});at+=s.ms}return out}
