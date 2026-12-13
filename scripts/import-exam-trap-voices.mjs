@@ -32,6 +32,20 @@ async function install(item){
  await writeFile(path,bytes);
  console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
 }
+
+ // Prioritize the escape soundtrack and individual effects independently of old import failures.
+ for(const item of [
+ {file:'school12-distant-gunfire-v2.mp3',text:'Distant outdoor rifle crack bursts several streets away, spacious long urban echoes, clear sharp reports, no doors or clatter, no continuous noise',duration_seconds:6},
+ {file:'school12-distant-siren.mp3',text:'A distant emergency vehicle siren briefly rising and fading away across a city, muffled through a building, no other sounds',duration_seconds:5}
+ ]){
+ const path=resolve(root,item.file);if(valid(await readFile(path).catch(()=>Buffer.alloc(0))))continue;
+ try{const r=await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json'},body:JSON.stringify({text:item.text,duration_seconds:item.duration_seconds,model_id:'eleven_text_to_sound_v3',loop:false}),signal:AbortSignal.timeout(90000)});if(!r.ok)throw Error('HTTP '+r.status);const b=Buffer.from(await r.arrayBuffer());if(!valid(b))throw Error('Invalid MP3');await writeFile(path,b)}catch(e){console.log(item.file+': '+e.message)}
+ }
+ const musicPath=resolve(root,'school12-action-score.mp3');
+ if(!valid(await readFile(musicPath).catch(()=>Buffer.alloc(0))))try{
+ const r=await fetch('https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({prompt:'Instrumental cinematic arcade chase score, 145 BPM, bold heroic brass, energetic bass, driving drums and rapid strings, playful over-the-top 1990s action film, catchy hook, no horror, no vocals, no sound effects, loop-friendly ending.',music_length_ms:32000,force_instrumental:true}),signal:AbortSignal.timeout(180000)});if(!r.ok)throw Error('Music HTTP '+r.status);const b=Buffer.from(await r.arrayBuffer());if(!valid(b))throw Error('Invalid MP3');await writeFile(musicPath,b)
+ }catch(e){console.log('Action score: '+e.message)}
+
 const failures=[];let next=0,halt=false;
 await Promise.all(Array.from({length:1},async()=>{while(!halt&&next<manifest.clips.length){const item=manifest.clips[next++];try{await install(item)}catch(e){failures.push(item.file+': '+e.message);console.error(failures.at(-1));if(/HTTP (401|402|403|429)/.test(e.message))halt=true}}}));
 if(failures.length){console.error('Import incomplete: '+failures.length+' failed; successful files preserved');process.exitCode=1;}
