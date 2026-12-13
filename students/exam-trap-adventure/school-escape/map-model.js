@@ -29,7 +29,7 @@ function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direct
 // One continuous arc-length path over the canonical corridors and stair flights.
  // Subin trails on the way to the entrance and leads after the turnaround.
  // Her position is never projected sideways off a stair or reset by a question.
- const FRIEND_GAP=100;
+ const FRIEND_GAP=145;
  const starts=totals.map((_,i)=>totals.slice(0,i).reduce((sum,d)=>sum+d,0));
  const routeEnd=starts[starts.length-1]+totals[totals.length-1];
  function alongRoute(distance){
@@ -77,7 +77,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  if(n===1&&t>.05&&t<.95){ya='rail';yt=stunt('schoolYerin',ya,(t-.05)/.9);q.y-=bump(t,.05,.95,12);sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
  if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
- if(n===10&&t>.89&&t<.99){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.89)/.10);q.y-=bump(t,.89,.99,30)}
+ if(n===10&&t>.66&&t<.74&&!base.vertical){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.66)/.08);q.y-=bump(t,.66,.74,30)}
  // Defeated enemies remain in their final non-graphic pose, rather than looping or respawning.
  for(const [stage,events] of Object.entries(fights)){
   const prior=+stage<n;if(+stage>n)continue;
@@ -99,8 +99,8 @@ g.createSchoolEscapeMapPreview=function(characters){
  }
  if(n===4&&t<.25&&!strike){ya='combatReady';yt=clock;sa='brace';st=clock}
  if(n===11){heli=flight(t);q.direction=s.direction=1;
-  if(t<.25){s.x=mix(1455+FRIEND_GAP,1580+FRIEND_GAP,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,starts[11]+s.x-1455,clock)}
-  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1580+FRIEND_GAP,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
+  if(t<.25){s.x=mix(1455+FRIEND_GAP,1662,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,starts[11]+s.x-1455,clock)}
+  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1662,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
   else showS=false;
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
   if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
