@@ -6,7 +6,11 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const artLayer=make('g',{'pointer-events':'none'});window.ExamTrapMapArt.load(artLayer,'./jungangdong.svg?v=5-river',{commercial:true}).catch(err=>{console.error(err);const t=make('text',{x:600,y:500,'text-anchor':'middle',fill:'#fff'},artLayer);t.textContent='지도 로딩 실패 · 새로고침'});
  // Route vertices follow the isometric road centre lines in jungangdong.svg.
  const U=window.ExamTrapMapUI,routes=make('g',{'pointer-events':'none'});U.route(routes,{who:'지훈',d:'M600 760 L444.1 850'});U.route(routes,{who:'예린',d:'M600 760 L755.9 850'});
- const school=make('text',{x:909,y:233,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':5,'paint-order':'stroke','font-size':24,'font-weight':900,'pointer-events':'none'});school.textContent='중학교';
+ const school=make('g',{role:'link',tabindex:0,'data-enter':'school'});const schoolReady=()=>['j5','y5'].every(id=>C.completed(id))||access.admin;
+ U.exit(school,{x:866,y:216,name:'중학교',caption:'학교 입장',scale:1.15,open:schoolReady()});
+ school.setAttribute('aria-label','중학교 입장 · '+(schoolReady()?'열림':'잠김'));school.setAttribute('aria-disabled',String(!schoolReady()));
+ let schoolTimer;const enterSchool=()=>{if(schoolReady()){location.assign('../school-map/');return}const n=document.getElementById('notice');n.textContent='예린과 지훈의 학교 앞 미션을 모두 완료하세요.';n.classList.add('visible');clearTimeout(schoolTimer);schoolTimer=setTimeout(()=>n.classList.remove('visible'),2700)};
+ school.addEventListener('click',enterSchool);school.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterSchool()}});
  const station=make('text',{x:607,y:752,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':4,'paint-order':'stroke','font-size':22,'font-weight':900,'pointer-events':'none'});station.textContent='중앙동역';
  U.route(routes,{who:'지훈',d:'M444.1 850 L288.2 760 L600 580 L444.1 490 L740 319'});U.route(routes,{who:'예린',d:'M755.9 850 L303 1111.5 L151.4 1199 L307.3 1289 L458.9 1201.5 L1067.7 850 L911.8 760 L1067.7 670 L755.9 490 L972 365.2'});
  const missions=[{id:'j4',x:405,y:795,name:'버스 추격',who:'지훈',color:'#227bd4'},{id:'y4',x:795,y:795,name:'폭주 버스',who:'예린',color:'#cf477e'},{id:'j5',x:721,y:372,name:'한 정거장 더',lines:['한 정거장','더'],who:'지훈'},{id:'y5',x:972,y:347,name:'시험 직전',who:'예린'}];
