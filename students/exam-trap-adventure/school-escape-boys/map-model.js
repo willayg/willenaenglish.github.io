@@ -140,6 +140,20 @@ g.createBoysEscapeModel=function(chars,review,action){
     height=mix(245,reaction?175:195,drift);foot=.87;kind='conversation';
    }else{height=mix(250,220,drift);x=q.x+q.direction*18;foot=.86;kind='conversation'}
   }
+  // Jimin's presence is the emotional switch. Keep the pre-search
+  // corridor and the entire reunion/escape in gentle shared framing.
+  // During the reveal, ease from the anxious search into the calm two-shot.
+  const calm=n===0||n>=12?1:s.reveal?ease((u-.40)/.45):0;
+  if(calm>0){
+   const together=n>=12||s.reveal||s.friend&&!s.toiletCut;
+   const pair=together?j:q;
+   let cx=(q.x+pair.x)/2,cy=(q.y+pair.y)/2,wide=Math.abs(q.x-pair.x);
+   if(s.cross){const cr=g.ExamTrapSchoolCrossover(u);if(dialogue?.speaker==='yerin'){cx=(q.x+cr.yerin.x)/2;wide=Math.abs(q.x-cr.yerin.x)}}
+   const h=q.vertical?365:dialogue?280:310;
+   x=mix(x,cx,calm);y=mix(y,cy,calm);height=mix(height,h,calm);
+   span=mix(span,wide,calm);foot=mix(foot,q.vertical?.69:.80,calm);
+   if(calm>.45)kind='calm';
+  }
   if(reduced){x=q.x;y=q.y;height=340;foot=.81;span=0;kind='travel'}
   return {x,y,height,foot,span,kind};
  }

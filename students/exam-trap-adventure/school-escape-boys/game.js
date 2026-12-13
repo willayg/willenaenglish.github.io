@@ -52,7 +52,7 @@ const shot=model.cameraShot(stage,phase,{dialogue:event,moving:!!motion&&!motion
 // actually occur on landscape phones. Retain a minimum horizontal safety area.
 const minZoom=Math.max(w/bounds.w,h/bounds.h);
 const desired=Math.max(minZoom,Math.min(h/shot.height,w/(shot.span+180))*(intro?.s===undefined?1:.86+.14*intro.s));
-const zoomK=1-Math.exp(-dt*(shot.kind==='stunt'?12:shot.kind==='conversation'?5:7.5)),panK=1-Math.exp(-dt*(shot.kind==='stunt'?16:shot.kind==='conversation'?7:11));
+const zoomK=1-Math.exp(-dt*(shot.kind==='calm'?2.6:shot.kind==='stunt'?12:shot.kind==='conversation'?5:7.5)),panK=1-Math.exp(-dt*(shot.kind==='calm'?5:shot.kind==='stunt'?16:shot.kind==='conversation'?7:11));
 const zoom=cam&&!intro?Math.max(minZoom,cam.zoom+(desired-cam.zoom)*zoomK):desired,vw=w/zoom,vh=h/zoom;
 const targetX=shot.x+(intro?U.introPan(0,intro.s,-65):0),targetY=shot.y+(0.5-shot.foot)*vh;
 if(!cam||intro)cam={cx:targetX,cy:targetY,zoom};else{cam.cx+=(targetX-cam.cx)*panK;cam.cy+=(targetY-cam.cy)*panK;cam.zoom=zoom}
