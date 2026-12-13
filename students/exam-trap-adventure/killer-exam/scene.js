@@ -167,7 +167,8 @@ function battle(c,n,t,reduced){
  if(n>=10){const q=n>=15?15:n>=11?11:10,e=age(q,t);for(let i=0;i<3;i++){const p=clamp((e-.3-i*.6)/.85);if(p>0&&p<1){const x=410+p*(220+i*45),y=256-Math.sin(p*Math.PI)*32+i*4;L(c,x-10,y+2,x,y,'#d8d4c8a0',1.5);E(c,x,y,2.4,1.3,'#ffe3a2')}}}
 }
 
-function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0).concat(n===11?[1.95,2.65,3.35].map(at=>{const e=age(11,t)-at;return e>=0?Math.max(0,1-e*2.2):0}):[]));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();c.drawImage(skyline,0,0);
+const perfectCrashSeconds=3.6;
+function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined,perfectElapsed=null){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0).concat(n===11?[1.95,2.65,3.35].map(at=>{const e=age(11,t)-at;return e>=0?Math.max(0,1-e*2.2):0}):[]));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();c.drawImage(skyline,0,0);
  // Story stages are question-driven; only ambience and idle animations repeat.
  const dark=n>=2?.60*smooth(progress(2,t,1.5)):0;
  if(dark)R(c,341,48,635,236,'rgba(18,30,53,'+dark+')');
@@ -179,7 +180,8 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  if(n>=5){for(const [x,y0,y1,scale,delay] of [[420,62,155,.36,0],[859,55,146,.48,.8],[679,82,232,.86,1.5]]){const drop=smooth(clamp((age(5,t)-delay)/5.5));const y=y0+drop*(y1-y0);
  // The two airborne craft are lost in separate authored spectacle beats.
  const loss=x===420?10:x===859?11:99,trigger=x===420?2.1:4.6,e=n>=loss?age(loss,t)-trigger:-1;
- if(e<0){ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}
+ if(x===679&&ending&&Number.isFinite(perfectElapsed)&&perfectElapsed>=0){const p=smooth(clamp(perfectElapsed/2.1)),xx=x+20*p,yy=y+(277-y)*p;E(c,xx,279,63*p,6*p,'#171b22a0');c.save();c.translate(xx,yy);c.rotate(-.20*p);if(p<1){ufo(c,0,0,scale,t);smoke(c,-24,-15,t,.34)}else{c.globalAlpha=.86;paintAlien(c,alienStrips.ufo[0],0,0,1.47*scale);c.globalAlpha=1}c.restore();if(perfectElapsed>=2.1){const elapsed=perfectElapsed-2.1;explosion(c,699,250,elapsed,1.25);fire(c,657,277,t,1.05);smoke(c,690,269,t,.73);smoke(c,725,271,t+.6,.42)} }
+ else if(e<0){ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}
  else if(x===420){const p=clamp(e/1.9),xx=x+p*72,yy=y+p*(268-y);if(e<1.9){c.save();c.translate(xx,yy);c.rotate(p*.85);ufo(c,0,0,scale,t);c.restore();smoke(c,xx,yy,t,.25)}else{c.save();c.translate(492,269);c.rotate(.17);paintAlien(c,alienStrips.ufo[0],0,0,.44);c.restore();fire(c,480,269,t,.75);smoke(c,492,269,t,.5);explosion(c,492,258,e-1.9,1.15)}}
  else {explosion(c,x,y,e,.95);const p=clamp(e/1.5);if(e<1.5){for(let j=0;j<7;j++){const xx=x+(rnd(j+44)-.5)*104*p,yy=y+p*(90+rnd(j)*32);R(c,xx,yy,3,2,'#c0c7b6')}}else{E(c,858,271,15,3,'#44443da0');smoke(c,858,271,t,.35)}}}}
  // The field is the stage for the battle. Apartment facades remain unchanged.
@@ -197,7 +199,8 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  paintAlien(c,alienStrips.approach[0],855,base,scale,false)}
  // One consistent blast-light envelope illuminates exterior and interior.
  const blasts=n===11?[1.95,2.65,3.35,4.6,5.4]:n===10?[2.1,4.0]:n===8||n===9?[.55,1.2,1.85]:n===12?[2.1]:n>=13?[.8,3.2]:[];
- const burst=Math.max(0,...blasts.map(at=>{const e=age(n,t)-at;return e<0?0:Math.exp(-e*2.8)}));
+ const crashGlow=ending&&Number.isFinite(perfectElapsed)&&perfectElapsed>=2.1?Math.exp(-(perfectElapsed-2.1)*2.8):0;
+ const burst=Math.max(crashGlow,...blasts.map(at=>{const e=age(n,t)-at;return e<0?0:Math.exp(-e*2.8)}));
  if(n>=12)R(c,win.x,win.y,win.w,win.h,'#101a38aa');
  if(burst){const glow=c.createRadialGradient(665,252,8,665,252,320);glow.addColorStop(0,'rgba(255,206,145,'+burst*(reduced?.13:.52)+')');glow.addColorStop(1,'#ffaf5300');R(c,win.x,win.y,win.w,win.h,glow)}
  c.restore();c.drawImage(room,0,0);
@@ -246,5 +249,5 @@ function designer(){
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
  return {metadata:()=>({artRevision:'Classroom · 12 unique students · illustrated Alien A atlas',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
-g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,beatSeconds:n=>beatSeconds[n]||0,phoneSeconds,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
+g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,beatSeconds:n=>beatSeconds[n]||0,phoneSeconds,perfectCrashSeconds,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
