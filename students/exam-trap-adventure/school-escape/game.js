@@ -28,8 +28,9 @@ const lines=[
 H.mount({layout:'subway',subtitle:'중학교 · 학교 탈출',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
 const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:[],getEnabled:()=>soundOn,preloadVoices:true});
 const firedHits=new Set();
-let model,mode='menu',stage=0,errors=0,attempts=0,start=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
-function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,compact:true});H.timer(C.timerText(start?C.adjustedTime((mode==='ending'?finishAt:now)-start,errors):0))}
+let model,mode='menu',stage=0,lives=3,restarts=0,errors=0,attempts=0,start=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
+let lastView=null;
+function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,lives,compact:true});H.timer(C.timerText(start?C.adjustedTime((mode==='ending'?finishAt:now)-start,errors):0))}
 function ambientBed(){
  return mode==='ending'||(stage===11&&phase>=.46)?'school-rescue-flight':stage===11?'school-rescue-roof':'school-invasion';
 }
@@ -78,14 +79,14 @@ function talk(events,done){
 }
 function question(){if(mode!=='play')return;const [prompt,correct,...wrong]=Q[stage];$('quiz').hidden=false;gate=true;U.renderQuestion(prompt,C.shuffle([correct,...wrong]),(button,value)=>answer(button,value===correct));hud()}
 function show(){phase=0;impact=false;firedHits.clear();gate=false;say(null);if(stage===0){talk(lines[stage],question);return}if(stage===3){if(lines[stage][0])say(lines[stage][0]);sound('escape-glass-rattle');}question()}
-function answer(button,ok){if(mode!=='play'||!gate||motion||conversation)return;gate=false;attempts++;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;$('feedback').textContent='Try again.';motion={at:performance.now(),duration:650,wrong:true};return}
+function answer(button,ok){if(mode!=='play'||!gate||motion||conversation)return;gate=false;attempts++;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;lives=Math.max(0,lives-1);hud();const threat=model.failureThreat(stage,phase,lastView);$('feedback').textContent=lives?'−1 LIFE · +5 seconds':'K.O. · Back to the start';say(null);voiceQueue=[];motion={at:performance.now(),duration:threat?1700:1050,wrong:true,threat,attackCue:false,hitCue:false};return}
  $('feedback').textContent='';$('quiz').hidden=true;if(stage>3&&lines[stage][0])say(lines[stage][0]);motion={at:performance.now(),duration:model.duration(stage,false),wrong:false}
 }
 function begin(){if(!ready||mode!=='menu')return;voiceSeen.clear();voiceQueue=[];audio.prepare().catch(console.warn);audio.stop(true);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12a',()=>{opening=null;mode='play';$('app').dataset.view='play';start=performance.now();show()})}
 let endingMusic=true;
 function end(now){
  mode='ending';gate=false;finishAt=now;finishMs=now-start;stage=Q.length-1;phase=1;endingMusic=true;
- talk([{speaker:'yerin',text:'이제 살았다.'},{speaker:'yerin',text:'잠깐만… 우리 OMR 카드 어디 있어?',cutMusic:true},{speaker:'subin',text:'교실에 있잖아.'},{speaker:'subin',text:'잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?'},{speaker:'yerin',text:'나 이번에 진짜 100점인데…'}],()=>{mode='finish';audio.stop(true);C.finishMission({level:'school12a',rawMs:finishMs,questions:Q.length,mistakes:errors,restarts:0})})
+ talk([{speaker:'yerin',text:'이제 살았다.'},{speaker:'yerin',text:'잠깐만… 우리 OMR 카드 어디 있어?',cutMusic:true},{speaker:'subin',text:'교실에 있잖아.'},{speaker:'subin',text:'잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?'},{speaker:'yerin',text:'나 이번에 진짜 100점인데…'}],()=>{mode='finish';audio.stop(true);C.finishMission({level:'school12a',rawMs:finishMs,questions:Q.length,mistakes:errors,restarts})})
 }
 $('start').onclick=begin;$('reset').onclick=()=>location.reload();$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)audio.prepare().catch(console.warn);else audio.stop()};window.ExamTrapStory.installLaunch({returnHref,manual:true});
 document.addEventListener('keydown',e=>{if(gate&&['1','2','3'].includes(e.key))$('answers').children[+e.key-1]?.click()});document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()});window.addEventListener('pagehide',()=>audio.stop(true));
@@ -134,7 +135,10 @@ function loop(now){try{
   cam.x=Math.max(bounds.left,Math.min(bounds.right-viewW,cam.x));
   cam.y=Math.max(bounds.top,Math.min(bounds.bottom-viewH,cam.y));
  }
- ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,teacherHold:!!motion?.teacherHold,bowProgress:motion?.bowAt?Math.max(0,Math.min(1,(now-motion.bowAt)/750)):null,routeOverlay:false}),0,0);
+ lastView={x:cam.x,y:cam.y,w:viewW,h:viewH};
+ const failure=motion?.wrong?{progress:Math.max(0,Math.min(1,(now-motion.at)/motion.duration)),threat:motion.threat}:null;
+ if(failure){if(failure.threat&&failure.progress>=.12&&!motion.attackCue){motion.attackCue=true;sound('escape-alien-lunge')}if(failure.progress>=.46&&!motion.hitCue){motion.hitCue=true;sound('heavy-land')}}
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({failure,width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,teacherHold:!!motion?.teacherHold,bowProgress:motion?.bowAt?Math.max(0,Math.min(1,(now-motion.bowAt)/750)):null,routeOverlay:false}),0,0);if(failure&&lives===0&&failure.progress>.73){ctx.fillStyle='rgba(0,0,0,'+Math.min(1,(failure.progress-.73)/.23)+')';ctx.fillRect(0,0,w,h)}
  if(mode!=='menu')audioFrame(now);
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
@@ -147,7 +151,7 @@ function loop(now){try{
   }
   for(const [i,[at,name]] of cues.entries()){const key=stage+':'+i+':'+name;if(phase>=at&&!firedHits.has(key)){firedHits.add(key);sound(name)}}
  }if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
- if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
+ if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){if(lives===0){lives=3;restarts++;stage=0;phase=0;cam=null;lastView=null;actionStarted=false;voiceQueue=[];voiceSeen.clear();show();}else{C.retry($('answers'));$('feedback').textContent='';gate=true}}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
 }

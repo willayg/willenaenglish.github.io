@@ -106,6 +106,21 @@ g.createSchoolEscapeMapPreview=function(characters){
  const has=(id,act)=>!!meta.sequences[id]?.[act];
  const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:id==='schoolJihoon'?205:105)*(meta.sequences[id]?.[act]?.length||1)/(meta.animationFPS[id]?.[act]||8):clock;
  const oneShot=(id,act,p)=>clamp(p,0,.999)*(meta.sequences[id][act]?.length||1)/(meta.animationFPS[id][act]||8);
+ function livingThreats(n,t){
+  const q=sample(n,progress(n,t)),s=companion(n,t,q),out=[];
+  if(n===2&&t>.75||n===3&&t<.29)out.push({key:'glass',x:1064,y:Y(0),size:190});
+  if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;out.push({key:'glass',x:running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064,y:Y(0),size:running?204:232})}
+  for(const [i,e] of (fights[n]||[]).entries()){
+   if(t<e.start-.10||t>=e.hit)continue;
+   const u=clamp((t-(e.start-.10))/(e.hit-(e.start-.10)));let x=e.x+e.dir*(1-u)*160;
+   if(q.y===e.y&&t<e.start){const near=e.dir>0?Math.max(q.x,s.x):Math.min(q.x,s.x);x=e.dir>0?Math.max(x,near+170):Math.min(x,near-170)}
+   out.push({key:'fight-'+i,x,y:e.y,size:220});
+  }return out;
+ }
+ function failureThreat(n,t,view){
+  const q=position(n,t);if(!view)return null;
+  return livingThreats(n,t).filter(e=>Math.abs(e.y-q.y)<4&&e.x+45>=view.x&&e.x-45<=view.x+view.w&&e.y>=view.y&&e.y-145<=view.y+view.h).sort((a,b)=>Math.abs(a.x-q.x)-Math.abs(b.x-q.x))[0]||null;
+ }
  function camera(n,t,elapsed=0){return position(n,t,elapsed)}
  // Cinematic framing follows authored beats; it never changes gameplay timing.
  function cameraShot(n,t){
@@ -124,15 +139,15 @@ g.createSchoolEscapeMapPreview=function(characters){
   }
   return {zoom,focusX,weight,inside:n<11};
  }
- return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,cameraShot,cameraLead:(n,t)=>{if(n!==7)return 0;const q=sample(n,progress(n,t)),s=companion(n,t,q);const ease=u=>{u=clamp(u);return u*u*(3-2*u)};return Math.min(ease((s.x-375)/70),ease((755-s.x)/65))},impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
+ return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,cameraShot,failureThreat,cameraLead:(n,t)=>{if(n!==7)return 0;const q=sample(n,progress(n,t)),s=companion(n,t,q);const ease=u=>{u=clamp(u);return u*u*(3-2*u)};return Math.min(ease((s.x-375)/70),ease((755-s.x)/65))},impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
  render(o){const n=clamp(o.stage|0,0,11),t=clamp(o.phase||0),clock=o.clock??n*4+t*4.2,air=n===11?Math.max(0,o.endingSeconds||0):0,skyMix=n===11?clamp((t-.79)/.16):0;
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
- const state={...g.ExamTrapSchoolDamage,breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+ const state={...g.ExamTrapSchoolDamage,breached:n>3||n===3&&t>=.29||o.failure?.threat?.key==='glass'&&o.failure.progress>.25,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
  const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.045)q.direction=-1;
  c.imageSmoothingEnabled=false;c.scale(scale,scale);if(skyMix<1){map.drawBuilding(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'fixtures'});}if(skyMix>0)drawFlightSky(c,VW,VH,flight(t,air).x-1608,skyMix);c.save();c.translate(-o.x,-o.y);
  for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:140,time:clock+x*.013});
- if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
- if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
+ if((n===2&&t>.75||n===3&&t<.29)&&o.failure?.threat?.key!=='glass'){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
+ if(n===3&&t>=.29&&o.failure?.threat?.key!=='glass'){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
 if(n===4)prop(c,1410,Y(0),'papers');
  const bx=mix(270,1600,clamp((t-.12)/.75));if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:t>.12&&t<.87?'run':'idle',direction:1,time:poseTime('schoolJihoon','run',bx-270,clock),size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:t>.12&&t<.87?'run':'idle',direction:1,time:poseTime('schoolJimin','run',bx-270,clock)*1.25+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
@@ -152,7 +167,8 @@ if(n===4)prop(c,1410,Y(0),'papers');
  // Defeated enemies remain in their final non-graphic pose, rather than looping or respawning.
  for(const [stage,events] of Object.entries(fights)){
   const prior=+stage<n;if(+stage>n)continue;
-  for(const e of events){
+  for(const [i,e] of events.entries()){
+   if(!prior&&o.failure?.threat?.key==='fight-'+i)continue;
    const age=prior?1:t-e.hit;
    if(!prior&&t<e.start-.10)continue;
    let ax=e.x,act='lunge',at=clock;
@@ -189,7 +205,8 @@ if(n===4)prop(c,1410,Y(0),'papers');
  if(o.actor!==false){
   const bowDraw=(id,p,options)=>{if(n!==10||o.bowProgress==null){draw(c,id,p.x,p.y,options);return}if(has(id,'bow')){draw(c,id,p.x,p.y,{...options,act:'bow',time:oneShot(id,'bow',o.bowProgress)});return}characters.drawBow(c,id,p.x,p.y,{...options,progress:o.bowProgress})};
   if(showS){c.save();c.globalAlpha=subOpacity;bowDraw('schoolSubin',s,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});c.restore();}
-  if(showY)bowDraw('schoolYerin',q,{act:has('schoolYerin',ya)?ya:'idle',direction:q.direction,time:yt,attachment:yg});
+  if(showY&&o.failure)characters.drawFailure(c,'schoolYerin',q,o.failure.threat,o.failure.progress,clock);
+  else if(showY)bowDraw('schoolYerin',q,{act:has('schoolYerin',ya)?ya:'idle',direction:q.direction,time:yt,attachment:yg});
  }
  if(heli){if(!state.reduced&&t<.78){for(let i=0;i<14;i++){const u=(clock*.6+i/14)%1;c.fillStyle='rgba(206,211,206,'+(.2*(1-u))+')';c.fillRect(heli.x+(i%2?1:-1)*(28+u*145),roof-u*18,10+u*12,2)}}}
  c.restore();if(skyMix<1){c.save();c.globalAlpha=1-skyMix;map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'tint'});c.restore();}

@@ -271,6 +271,23 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
   c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
  }
- return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawBow,drawHelicopter,heliGeometry};
+ // Shared, non-graphic failure choreography: actual alien animation followed
+ // by a short grounded knockback. A clear path uses a stumble, never a spawned enemy.
+ function drawFailure(c,id,q,threat,progress,clock,size=112){
+  const t=Math.max(0,Math.min(1,progress)),lerp=(a,b,u)=>a+(b-a)*u,clamp=u=>Math.max(0,Math.min(1,u)),dir=threat?(threat.x>=q.x?1:-1):q.direction||1;
+  const hit=threat?.46:.25,impact=clamp((t-hit)/(1-hit)),fall=Math.sin(Math.PI*clamp(impact*1.8)),settle=clamp(impact*2.8);
+  if(threat){
+   const approach=clamp(t/.36),ax=lerp(threat.x,q.x+dir*62,approach);
+   const act=t<.36?'run':t<.64?'swipe':'alert',a=groups.schoolAlienA;
+   const time=act==='swipe'?clamp((t-.36)/.28)*.999*a.seq.swipe.length/a.fps.swipe:clock;
+   draw(c,'schoolAlienA',ax,threat.y,{act,time,direction:-dir,size:threat.size||195});
+  }
+  const shift=threat?52*settle:15*settle,angle=-(threat?.99:.36)*settle;
+  const act=groups[id].seq.hit&&t>=hit?'hit':groups[id].seq.startled&&t<hit?'startled':'idle';
+  c.save();c.translate(q.x-dir*shift,q.y-(threat?17:5)*fall);c.scale(dir,1);
+  // Fall about the feet, not the sprite center, so the defeated character stays on the floor.
+  c.rotate(angle);draw(c,id,0,0,{act,time:act==='hit'?0:clock,direction:1,size});c.restore();
+ }
+ return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawBow,drawFailure,drawHelicopter,heliGeometry};
 };
 })(window);
