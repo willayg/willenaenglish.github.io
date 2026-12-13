@@ -22,6 +22,13 @@ function sfx(k){
  case 'seat':hiss(700,.12,.05);break;
  case 'exam-groan':hiss(650,.35,.045);tone('triangle',210,130,.4,.025);break;
  case 'exam-morning-birds':tone('sine',2100,2700,.12,.012);tone('sine',2450,1800,.1,.012,.3);break;
+ case 'exam-jet':hiss(1600,2.3,.22);hiss(3300,1.3,.15,.3);tone('sawtooth',270,64,2.4,.072);break;
+ case 'exam-bomb-drop':tone('sine',1650,390,.85,.075);hiss(2000,.8,.07);break;
+ case 'exam-heavy-blast':hiss(1700,.26,.24);hiss(430,2.2,.32);tone('triangle',92,25,1.8,.30);tone('sine',58,25,2.0,.20);hiss(3700,.7,.12,.12);break;
+ case 'exam-combat':for(let i=0;i<3;i++){hiss(1800,.065,.09,i*.16);tone('triangle',90,45,.1,.06,i*.16)}break;
+ case 'exam-tank':hiss(390,1.8,.14);tone('triangle',55,42,1.8,.12);break;
+ case 'exam-phone':tone('triangle',1250,800,.045,.04);break;
+ case 'exam-power-cut':tone('triangle',95,25,.4,.12);hiss(1800,.18,.12);break;
  case 'exam-dark':hiss(280,.9,.038);tone('sine',65,42,.8,.023);break;
  case 'exam-thunder':hiss(450,1.8,.12);tone('triangle',74,29,1.4,.095);hiss(950,.45,.07,.16);break;
  case 'exam-birds':for(let i=0;i<4;i++)tone('sine',1650+i*110,2350-i*140,.10,.022,i*.14);break;
@@ -70,5 +77,9 @@ function motorLevel(level){
   const t=a.currentTime;motor.osc.frequency.setTargetAtTime(55+level*65,t,.13);motor.filter.frequency.setTargetAtTime(280+level*900,t,.15);motor.gain.gain.setTargetAtTime(level*.17,t,.13)
  }catch(_){}
 }
-function score(name,seconds){if(!name||!state.soundOn){scoreId=null;lastBeat=-1;return}const songs={'action-bridge':{bpm:132,notes:[55,55,58,55,62,60,58,53,55,55,58,62,60,58,53,55]}};const song=songs[name];if(!song)return;const beat=Math.floor(seconds*song.bpm/60*2);if(scoreId!==name){scoreId=name;lastBeat=beat-1}if(beat===lastBeat)return;lastBeat=beat;const n=song.notes[((beat%song.notes.length)+song.notes.length)%song.notes.length],hz=440*2**((n-69)/12);tone('triangle',hz/2,hz/2,.13,.042);if(beat%2===0)tone('triangle',hz*2,hz*2,.10,.024);if(beat%4===0){tone('sine',80,42,.10,.06);hiss(1200,.045,.025)}else if(beat%4===2)hiss(2900,.045,.024)}
+function score(name,seconds,volume=1){
+ if(!name||!state.soundOn){scoreId=null;lastBeat=-1;return}
+ const songs={'action-bridge':{bpm:132,notes:[55,55,58,55,62,60,58,53,55,55,58,62,60,58,53,55]},'exam-proud':{bpm:98,notes:[60,64,67,72,67,64,62,65,69,74,69,65,67,64,62,55]},'exam-tension':{bpm:112,notes:[43,43,46,43,42,42,48,46,43,43,46,43,41,41,42,46]},'exam-blackout':{bpm:76,notes:[36,36,36,39,36,36,34,34,36,36,39,37,36,36,34,31]}};
+ const song=songs[name];if(!song)return;const beat=Math.floor(seconds*song.bpm/60*2);if(scoreId!==name){scoreId=name;lastBeat=beat-1}if(beat===lastBeat)return;lastBeat=beat;if(volume<=.001)return;const n=song.notes[((beat%song.notes.length)+song.notes.length)%song.notes.length],hz=440*2**((n-69)/12),m=Math.min(1,Math.max(0,volume));if(name==='exam-proud'){tone('triangle',hz,hz,.19,.065*m);if(beat%4===0)tone('sine',hz/2,hz/2,.24,.045*m);return}if(name==='exam-blackout'){if(beat%4===0)tone('sine',hz,hz*.998,.95,.065*m);if(beat%2===0)tone('triangle',hz*4,hz*4,.08,.025*m);return}tone('triangle',hz/2,hz/2,.13,.042*m);if(beat%2===0)tone('triangle',hz*2,hz*2,.10,.024*m);if(beat%4===0){tone('sine',80,42,.10,.06*m);hiss(1200,.045,.025*m)}else if(beat%4===2)hiss(2900,.045,.024*m)
+}
 return {unlockAudio,tone,hiss,sfx,motorLevel,stopMotor,score,preloadRecordings,stopRecorded};}global.ExamTrapAudio=Object.freeze({create});})(window);

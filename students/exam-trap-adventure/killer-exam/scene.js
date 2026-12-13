@@ -130,7 +130,7 @@ function reset(){eventAt={};previous=0;previousTime=-1;collectionAt=null;teacher
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
 // Minimum duration matches the authored one-shot motions. Ambient cycles are not gates.
-const beatSeconds=Object.freeze([0,1.5,1.6,4,4,7,6,7,5,5.5,5,5,4,3,5,6]);
+const beatSeconds=Object.freeze([0,1.1,1.8,2.4,4,7,6,7,5,5.5,5,7,3.5,3,5,6]);
 const phoneSeconds=1.9;
 
 // Deterministic stage-relative choreography: civilians flee, reinforcements
@@ -159,11 +159,11 @@ function battle(c,n,t,reduced){
  if(n>=10){const q=n>=15?15:n>=11?11:10,e=age(q,t);for(let i=0;i<3;i++){const p=clamp((e-.3-i*.6)/.85);if(p>0&&p<1){const x=410+p*(220+i*45),y=256-Math.sin(p*Math.PI)*32+i*4;L(c,x-10,y+2,x,y,'#d8d4c8a0',1.5);E(c,x,y,2.4,1.3,'#ffe3a2')}}}
 }
 
-function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();c.drawImage(skyline,0,0);
+function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0).concat(n===11?[1.95,2.65,3.35].map(at=>{const e=age(11,t)-at;return e>=0?Math.max(0,1-e*2.2):0}):[]));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();c.drawImage(skyline,0,0);
  // Story stages are question-driven; only ambience and idle animations repeat.
- const dark=n>=1?.60*smooth(progress(1,t,1.5)):0;
+ const dark=n>=2?.60*smooth(progress(2,t,1.5)):0;
  if(dark)R(c,341,48,635,236,'rgba(18,30,53,'+dark+')');
- if(n<3||n>=3&&age(3,t)<4){for(let i=0;i<6;i++){const x=n<3?355+(t*17+i*91)%580:470+age(3,t)*155+i*42,y=72+i*9-(n>=3?age(3,t)*13:0),f=reduced?2:2+Math.sin(t*8+i)*3;L(c,x-5,y-f,x,y,'#343c4f',1.5);L(c,x,y,x+5,y-f,'#343c4f',1.5)}}
+ if(n<3||n>=3&&age(3,t)<2.4){for(let i=0;i<6;i++){const x=n<3?355+(t*17+i*91)%580:470+age(3,t)*155+i*42,y=72+i*9-(n>=3?age(3,t)*13:0),f=reduced?2:2+Math.sin(t*8+i)*3;L(c,x-5,y-f,x,y,'#343c4f',1.5);L(c,x,y,x+5,y-f,'#343c4f',1.5)}}
  // Restrained, one-shot lightning. Reduced motion substitutes a steady faint bolt.
  const flash=Math.max(0,...[2,3].map(q=>n>=q?1-age(q,t)/.7:0));
  if(flash>0){const x=n===2?450:845;const alpha=reduced?.14:.22*flash;R(c,341,48,635,236,'rgba(211,224,255,'+alpha+')');if(!reduced){P(c,[[x,48],[x+17,48],[x-7,94],[x+8,94],[x-22,143],[x-11,105],[x-25,105]],'rgba(227,234,255,'+flash*.76+')')}}
@@ -172,11 +172,20 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  // The field is the stage for the battle. Apartment facades remain unchanged.
  battle(c,n,t,reduced);
  if(n>=7&&age(7,t)<7){aircraft(c,205+progress(7,t,7)*940,91,.49,t);const p=clamp((age(7,t)-.7)/6.3);aircraft(c,190+p*950,65,.33,t+.4)}
- if(n>=11&&age(11,t)<5)aircraft(c,1100-progress(11,t,5)*900,114,.5,t,-1);
+ // Fictional airstrike spectacle; fixed stage animation, not simulated ballistics.
+ if(n>=10){const e=age(10,t);for(let i=0;i<2;i++){const p=(e-i*.5)/3.5;if(p>=0&&p<=1){const x=190+p*930,y=88-i*21;g.ExamTrapKillerArt.draw(c,g.ExamTrapKillerArt.jet,x,y,105-i*15,36-i*5);L(c,x-110,y-13,x-48,y-13,'#d3dbe26a',2)}}}
+ if(n===11){const e=age(11,t);for(let i=0;i<2;i++){const p=(e-i*.6)/3.4;if(p>=0&&p<=1)g.ExamTrapKillerArt.draw(c,g.ExamTrapKillerArt.jet,180+p*950,78-i*20,115,39)}
+ for(let i=0;i<3;i++){const p=clamp((e-1.05-i*.7)/.9);if(p>0&&p<1){const x=[505,664,805][i],y=105+p*154;E(c,x,y,2.6,5,'#303b42');L(c,x,y-11,x,y-5,'#d9dfdf76',1)}}}
+ if(n>=11){for(let i=0;i<3;i++){const x=[505,664,805][i],e=age(11,t)-(1.95+i*.7);if(e<0)continue;E(c,x,273-i%2*9,24,5,'#3c403baf');if(e<1.2){const p=e/1.2,r=12+p*68;E(c,x,258,r,r*.62,'rgba(255,144,65,'+(.88*(1-p))+')');E(c,x,258,r*.53,r*.37,'rgba(255,230,153,'+(.95*(1-p))+')');if(!reduced)E(c,x,258,r*.25,r*.19,'rgba(255,251,224,'+(1-p)+')')}smoke(c,x,274,t+i,.65)}}
  // Only the last two beats bring a larger invader near the school. Draw the
  // entire sprite, anchored to the ground; never crop the torso to a rectangle.
- if(n>=14){const p=smooth(progress(14,t,5));alien(c,965-p*100,280,1.05+p*2.55,t,age(14,t)<5)}
- if(n>=15){const p=smooth(progress(15,t,4.8)),im=g.ExamTrapKillerArt.alien[0];g.ExamTrapKillerArt.draw(c,im,1045-p*168,310,92+p*78,136+p*112)}
+ if(n>=14){const p=smooth(progress(14,t,5));g.ExamTrapKillerArt.draw(c,g.ExamTrapKillerArt.hunter,965-p*100,280,26+p*65,44+p*100)}
+ if(n>=15){const p=smooth(progress(15,t,4.8)),im=g.ExamTrapKillerArt.giant;g.ExamTrapKillerArt.draw(c,im,1045-p*168,305,92+p*140,136+p*132)}
+ // One consistent blast-light envelope illuminates exterior and interior.
+ const blasts=n===11?[1.95,2.65,3.35]:n===8||n===9||n===10?[.55,1.2,1.85]:n>=12?[.8,3.2]:[];
+ const burst=Math.max(0,...blasts.map(at=>{const e=age(n,t)-at;return e<0?0:Math.exp(-e*2.8)}));
+ if(n>=12)R(c,win.x,win.y,win.w,win.h,'#101a38aa');
+ if(burst){const glow=c.createRadialGradient(665,252,8,665,252,320);glow.addColorStop(0,'rgba(255,206,145,'+burst*(reduced?.13:.52)+')');glow.addColorStop(1,'#ffaf5300');R(c,win.x,win.y,win.w,win.h,glow)}
  c.restore();c.drawImage(room,0,0);
  for(let x=win.x+win.w/4;x<win.x+win.w-1;x+=win.w/4){R(c,x-3,win.y,6,win.h,'#d7d5c4');R(c,x-3,win.y,1,win.h,'#f8f0da')}
  R(c,win.x,win.y+win.h*.63,win.w,4,'#d3d4c5');
@@ -192,7 +201,7 @@ if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],
  for(let i=0;i<seats.length;i++)student(c,seats[i],i,n,t,selected,ending);
  // Same exterior colour temperature reflected on interior surfaces. Retain
  // window detail and use a graded room light, not a uniform grey veil.
- const interior=n>=12?.79:n>=1?.29*smooth(progress(1,t,1.5)):0;
+ const interior=n>=12?.79:n>=2?.29*smooth(progress(2,t,1.5)):0;
  const flicker=n===11?(reduced?.04:.12*(.5+.5*Math.cos(Math.min(age(11,t),3)*Math.PI*1.1))):0;
  const shade=interior+flicker;
  if(shade){const k=grad(c,0,0,W,H,[[0,'rgba(15,22,43,'+shade+')'],[.52,'rgba(22,36,58,'+shade*.88+')'],[1,'rgba(12,23,43,'+shade*.98+')']]);R(c,0,0,W,win.y,k);R(c,0,win.y,win.x,win.h,k);R(c,win.x+win.w,win.y,W-win.x-win.w,win.h,k);R(c,0,win.y+win.h,W,H-win.y-win.h,k);
@@ -200,7 +209,8 @@ if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],
  c.save();c.beginPath();c.rect(0,win.y+win.h,W,H-win.y-win.h);c.clip();
  const spill=c.createRadialGradient(700,280,5,700,280,320);spill.addColorStop(0,n>=12?'#a9c9ef42':'#b3d2f02d');spill.addColorStop(.5,'#83b7e119');spill.addColorStop(1,'#83b7e100');R(c,0,285,W,235,spill);c.restore();
  const lightning=Math.max(0,...[2,3].map(q=>n===q?1-age(q,t)/.7:0));if(lightning>0)R(c,0,0,W,H,'rgba(213,229,255,'+(reduced?.035:.13*lightning)+')');
- if(n>=8){const burst=Math.max(0,...[8,9,10,11,15].map(q=>n===q?Math.max(0,1-Math.abs(age(q,t)-.8)/.55):0));if(burst){const glow=c.createRadialGradient(680,280,5,680,280,340);glow.addColorStop(0,'rgba(255,182,113,'+burst*.21+')');glow.addColorStop(1,'#ffc08400');c.save();c.beginPath();c.rect(0,285,W,235);c.clip();R(c,0,285,W,235,glow);c.restore()}}
+ if(burst){const glow=c.createRadialGradient(665,280,5,665,280,540);glow.addColorStop(0,'rgba(255,192,129,'+burst*(reduced?.10:.46)+')');glow.addColorStop(.5,'rgba(255,192,129,'+burst*(reduced?.035:.19)+')');glow.addColorStop(1,'#ffc08400');R(c,0,0,W,H,glow)}
+
  }
  if(n>=12)R(c,957,17,19,5,'#243c35');
  if(n>=13&&phoneStart!==null){const elapsed=phoneStart===undefined?age(13,t):t-phoneStart;for(const [i,q] of seats.entries()){const delay=i*.135;if(elapsed<delay)continue;const z=q.s/68,x=q.x+17*z,y=q.y-8*z;c.save();c.globalAlpha=clamp((elapsed-delay)/.25);E(c,x-9*z,y-6*z,26*z,17*z,'#e1efff12');E(c,x-8*z,y-5*z,17*z,10*z,'#e1efff28');R(c,x,y,7*z,12*z,'#111924');R(c,x+1*z,y+1*z,5*z,8*z,'#d2edff');R(c,x+1*z,y+1*z,2*z,2*z,'#fff7e2');c.restore()}}
@@ -216,7 +226,7 @@ function designer(){
  const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk},...Object.fromEntries(Array.from({length:8},(_,i)=>['examClassmate'+(i+1),{write:strips['classmate'+(i+1)]}]))};
  const frames={},sequences={},animationFPS={};
  for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
- const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Evacuation and invaders','07 · Helicopters and soldiers','08 · Field explosions','09 · Tanks arrive','10 · Reinforcements','11 · Field battle and flicker','12 · Blackout','13 · Phone flashlights','14 · Invader approaches','15 · Alien at window','OMR collection'];
+ const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Evacuation and invaders','07 · Helicopters and soldiers','08 · Field explosions','09 · Tanks arrive','10 · Jet flyby','11 · Airstrike','12 · Blackout','13 · Phone flashlights','14 · Invader approaches','15 · Alien at window','OMR collection'];
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
  return {metadata:()=>({artRevision:'Classroom · 12 unique students and fixed lectern',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
