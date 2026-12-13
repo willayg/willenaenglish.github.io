@@ -4,10 +4,10 @@
 (function(){'use strict';
 const $=id=>document.getElementById(id),U=window.ExamTrapUI,C=window.ExamTrapCore,H=window.ExamTrapHUD,canvas=$('world'),ctx=canvas.getContext('2d'),returnHref='../city/?district=school';
 const Q=[
- ['We ___ ready to leave.','are','is','am'],
- ['Subin ___ down the stairs now.','is walking','walk','are walking'],
- ['The glass doors ___ open.','are not','does not','is not'],
- ['We ___ get away from the door!','must','are','does']
+ ['There ___ a bag on the floor.','is','are','am'],
+ ['There ___ two staircases in the school.','are','is','be'],
+ ['___ there an exit on the first floor?','Is','Are','Do'],
+ ['There ___ any safe exits here.','aren’t','isn’t','not are']
 ];
 const lines=[
  [{speaker:'subin',text:'예린아, 우리 빨리 집에 가자.'},{speaker:'yerin',text:'응. 일단 여기서 나가자.'}],
