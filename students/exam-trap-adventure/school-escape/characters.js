@@ -135,7 +135,52 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  const teacherFrames=await loadAtlas(teacherURL,8,17,'Classroom teacher',96);
  groups.schoolTeacher={frames:teacherFrames.slice(42,70),seq:{idle:[12],talk:[12],walk:Array.from({length:16},(_,i)=>12+i)},fps:{idle:1,talk:1,walk:12},anchor:92/96};
  // Same approved helicopter artwork as the original school and classroom.
- const heliImage=await loadImage(g.EXAM_HELI_HD,'School rescue helicopter'),heli=document.createElement('canvas');heli.width=160;heli.height=81;const hc=heli.getContext('2d');hc.imageSmoothingEnabled=false;hc.drawImage(heliImage,0,0);hc.clearRect(25,0,135,27);hc.fillStyle='#59434b';hc.fillRect(96,18,5,12);hc.fillStyle='#ad897a';hc.fillRect(96,18,2,11);
+ // Hand-authored 160×81 pixel-art body, ROK utility-helicopter inspired.
+ // Preserve original rotor, door and skid geometry; rasterize once, nearest-neighbour.
+ const heli=document.createElement('canvas');heli.width=160;heli.height=81;
+ const hc=heli.getContext('2d');hc.imageSmoothingEnabled=false;
+ const rect=(x,y,w,h,col)=>{hc.fillStyle=col;hc.fillRect(x,y,w,h)};
+ const poly=(pts,col)=>{hc.fillStyle=col;hc.beginPath();pts.forEach(([x,y],i)=>i?hc.lineTo(x,y):hc.moveTo(x,y));hc.closePath();hc.fill()};
+ // Tail boom and vertical stabilizer.
+ poly([[7,18],[15,19],[22,38],[76,44],[91,53],[79,60],[17,47],[8,48],[3,42]],'#182420');
+ poly([[8,20],[14,21],[20,40],[75,46],[83,53],[76,56],[15,44],[8,45],[5,41]],'#465546');
+ poly([[15,40],[75,46],[79,49],[21,43]],'#71806a');
+ poly([[15,46],[75,56],[79,60],[18,49]],'#25372d');
+ poly([[9,25],[13,26],[17,40],[10,41]],'#71806a');
+ poly([[24,41],[46,41],[54,44],[32,45]],'#849079');
+ rect(7,32,4,11,'#25322d');
+ // Tail rotor remains centered on the original tail assembly.
+ rect(6,31,2,13,'#242b29');rect(1,36,13,2,'#64716a');rect(6,36,3,3,'#b2b9a8');
+ // Engine housing and original main rotor mast.
+ poly([[65,35],[70,27],[78,23],[103,23],[113,31],[124,37],[118,43],[64,43]],'#1a2822');
+ poly([[70,34],[75,28],[83,26],[102,26],[110,32],[116,37],[69,39]],'#596953');
+ poly([[78,27],[103,27],[107,30],[76,30]],'#81917a');
+ rect(94,14,5,12,'#29372e');rect(95,14,2,12,'#8a9881');rect(91,13,10,2,'#424e43');
+ for(let k=0;k<7;k++)rect(77+k*3,32,2,4,'#283a31');
+ // Broad angular transport fuselage.
+ poly([[63,40],[72,34],[112,34],[130,37],[142,45],[155,54],[157,62],[149,70],[75,70],[64,65],[59,55]],'#17251f');
+ poly([[65,42],[75,37],[112,37],[128,40],[140,47],[152,55],[154,61],[146,67],[76,67],[66,62],[63,54]],'#4b604a');
+ poly([[65,44],[75,38],[112,38],[128,41],[140,48],[132,48],[113,42],[76,42]],'#819078');
+ poly([[65,58],[75,63],[145,63],[153,58],[153,63],[146,68],[76,68],[66,63]],'#293b30');
+ poly([[70,45],[82,45],[82,57],[67,55]],'#283d35');rect(72,46,8,8,'#354b47');
+ // Cockpit glass with strong framing and restrained reflections.
+ poly([[122,42],[130,42],[140,49],[145,55],[122,55]],'#172b34');
+ poly([[124,44],[129,44],[136,49],[139,53],[124,53]],'#43606a');
+ poly([[140,49],[150,55],[152,59],[146,59]],'#253c43');
+ poly([[125,44],[129,44],[136,50],[131,49]],'#789096');
+ rect(120,42,2,15,'#83917b');rect(122,56,22,2,'#29382f');
+ // Cabin opening is overlaid by existing door renderer, same coordinates.
+ rect(89,39,32,28,'#324638');rect(90,40,30,25,'#5b7056');
+ // Panel seams, military stencil and small ROK roundel.
+ rect(67,59,16,1,'#9aa48b');rect(67,60,16,1,'#35453a');
+ rect(75,48,11,5,'#a4ad94');hc.font='bold 4px monospace';hc.fillStyle='#26372c';hc.fillText('ROK',76,52);
+ rect(80,56,6,4,'#c2c7b1');rect(81,56,4,2,'#a04e4b');rect(81,58,4,2,'#436e82');
+ rect(144,59,6,2,'#a3ae95');rect(147,62,3,2,'#d3bc82');rect(63,51,2,3,'#b94a3b');
+ // Rugged skid runners, exact existing grip at local (111,75).
+ poly([[83,67],[87,67],[94,77],[90,77]],'#23312b');
+ poly([[125,67],[129,67],[121,77],[117,77]],'#23312b');
+ rect(86,76,42,4,'#17251f');rect(88,75,39,2,'#758477');
+ rect(109,75,7,2,'#a1ab94');rect(128,73,4,3,'#35453a');
  // Helicopter coordinates: original 160 x 81 art at 3x, origin at
  // the skids on the ground. Door, seat and hand grip share this geometry.
  const heliGeometry=Object.freeze({width:480,doorX:72,doorFloor:-42,skidX:93,skidY:-12});
@@ -152,7 +197,7 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
    c.fillStyle='#131923';c.fillRect(93,41,25,23);
    c.fillStyle='#54505b';c.fillRect(94,43,5,18);
    c.fillStyle='#746c70';c.fillRect(94,59,12,3);
-   c.fillStyle='#8d7770';c.fillRect(79,39,12,27);c.fillStyle='#594b52';c.fillRect(80,42,9,13);c.fillStyle='#a78a7a';c.fillRect(79,39,12,2);c.fillStyle='#c2a38c';c.fillRect(86,58,3,2);
+   c.fillStyle='#4c614c';c.fillRect(79,39,12,27);c.fillStyle='#293e38';c.fillRect(80,42,9,13);c.fillStyle='#85937b';c.fillRect(79,39,12,2);c.fillStyle='#a7b29a';c.fillRect(86,58,3,2);
    c.restore();
    if(passenger){
     c.save();c.beginPath();c.rect(39,-114,75,72);c.clip();
@@ -160,7 +205,7 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
     c.restore();
    }
    // Sill, seat front and jamb cover the lower part of the seated sprite.
-   c.save();c.translate(-240,-237);c.scale(3,3);c.fillStyle='#796660';c.fillRect(91,65,29,2);c.fillStyle='#a28a78';c.fillRect(91,39,2,27);c.fillRect(118,39,2,27);c.fillStyle='#bda18b';c.fillRect(91,39,29,2);c.restore();
+   c.save();c.translate(-240,-237);c.scale(3,3);c.fillStyle='#4a5e4c';c.fillRect(91,65,29,2);c.fillStyle='#84947c';c.fillRect(91,39,2,27);c.fillRect(118,39,2,27);c.fillStyle='#9ba88d';c.fillRect(91,39,29,2);c.restore();
   }
   c.restore();
  }
