@@ -108,6 +108,12 @@ g.createSchoolEscapeCharacters=async function(review,action){
  // Grip anchors are approximate contact metadata for future helicopter staging.
  for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
  await addAlien(groups);
+ // Full 16-frame illustrated run; append after all approved escape frames.
+ const runURL=new URL('subin-run-16.png?v=1',rescueURL).href;
+ const runFrames=await loadAtlas(runURL,4,4,'Subin run'),runBase=S.frames.length;
+ S.frames.push(...runFrames);
+ S.seq.run=Array.from({length:16},(_,i)=>runBase+i);
+ S.fps.run=16;
  const anchors=new WeakMap();
  function anchor(im){
   if(anchors.has(im))return anchors.get(im);
