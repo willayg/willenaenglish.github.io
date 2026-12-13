@@ -26,7 +26,7 @@ const lines=[
  [{speaker:'subin',text:'예린아! 헬리콥터다!'}]
 ];
 H.mount({layout:'subway',subtitle:'중학교 · 학교 탈출',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
-const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:['school-invasion','school-rescue-roof','school-rescue-flight'],getEnabled:()=>soundOn,preloadVoices:true});
+const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:[],getEnabled:()=>soundOn,preloadVoices:true});
 const firedHits=new Set();
 let model,mode='menu',stage=0,errors=0,attempts=0,start=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
 function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,compact:true});H.timer(C.timerText(start?C.adjustedTime((mode==='ending'?finishAt:now)-start,errors):0))}
@@ -48,8 +48,8 @@ function currentVoice(now){
  return null;
 }
 function audioFrame(now=performance.now(),effect=null){
- audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:ambientBed(),
-  music:mode==='ending'?(endingMusic?'exam-proud':null):mode==='play'?'action-bridge':null,
+ audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,
+  music:mode==='ending'&&endingMusic?'exam-proud':null,
   voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:mode==='play'?.42:.30,motor:0,effect});
 }
 function sound(name){audioFrame(performance.now(),{id:'escape-'+(++serial),name})}
