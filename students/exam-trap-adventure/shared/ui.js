@@ -29,6 +29,22 @@ function renderQuestion(prompt,values,onAnswer){
  feedback.className='';feedback.textContent='';
  renderAnswers(byId('answers'),values,onAnswer);
 }
+/* One persistent Skip button per mission world. Phases lease the callback. */
+const skipControls=new WeakMap();
+function claimSkip(onSkip,{label='Skip'}={}){
+ const app=byId('app'),world=app?.querySelector('.world');if(!world)throw Error('Missing skip world');
+ if(typeof onSkip!=='function')throw TypeError('Missing skip action');
+ if(!byId('exam-skip-style')){const style=document.createElement('style');style.id='exam-skip-style';style.textContent=`
+ .world>.exam-text-skip{position:absolute!important;z-index:21!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;min-height:44px;min-width:44px;padding:10px 16px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;font:600 14px system-ui,sans-serif!important;text-shadow:0 1px 4px #111,0 1px 8px #111;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+ .world>.exam-text-skip[hidden]{display:none!important}
+ .world>.exam-text-skip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ `;document.head.append(style)}
+ let control=skipControls.get(world);
+ if(!control){const button=document.createElement('button');button.type='button';button.id='exam-skip';button.className='exam-text-skip';button.hidden=true;world.append(button);control={button,owner:null};skipControls.set(world,control)}
+ const owner={};control.owner=owner;const button=control.button;button.textContent='Skip';button.setAttribute('aria-label',label);button.hidden=false;
+ const release=()=>{if(control.owner!==owner)return false;control.owner=null;button.hidden=true;button.onclick=null;return true};
+ button.onclick=()=>{if(release())onSkip()};return release;
+}
 /* Canonical mission opening: one overlay, clock, skip and eased camera progress. */
 const OPENING_MS=3800;
 function introProgress(now,start){const t=Math.max(0,Math.min(1,(now-start)/OPENING_MS));return {t,s:t*t*(3-2*t)}}
@@ -47,12 +63,11 @@ function createOpening(id,onDone){
  .exam-opening-title{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:space-between;padding:clamp(14px,4vw,42px);pointer-events:none;background:linear-gradient(0deg,#111a21aa,transparent 40%)}
  .exam-opening-title strong{display:block;font:950 clamp(25px,6vw,50px)/1.12 system-ui,sans-serif;letter-spacing:-.06em;color:#fff5d9}
  .exam-opening-title small{font:800 clamp(11px,1.8vw,16px)/1.4 system-ui,sans-serif;letter-spacing:.15em;color:#f3d9a1}
- .exam-opening-title button{align-self:flex-end;pointer-events:auto;background:transparent!important;box-shadow:none!important;border:0!important;color:#fff;font:500 13px system-ui,sans-serif;min-height:44px;padding:10px;cursor:pointer}
  `;document.head.append(style)}
- const overlay=document.createElement('div');overlay.className='exam-opening-title';overlay.innerHTML='<div><small></small><strong></strong></div><button type="button" class="exam-text-skip">Skip</button>';overlay.querySelector('small').textContent=openingTime(q.time);overlay.querySelector('strong').textContent=q.location;world.append(overlay);app.classList.add('exam-opening');const start=performance.now();let active=true;
- function cancel(){if(!active)return false;active=false;overlay.remove();app.classList.remove('exam-opening');return true}
+ const overlay=document.createElement('div');overlay.className='exam-opening-title';overlay.innerHTML='<div><small></small><strong></strong></div>';overlay.querySelector('small').textContent=openingTime(q.time);overlay.querySelector('strong').textContent=q.location;world.append(overlay);app.classList.add('exam-opening');const start=performance.now();let active=true,releaseSkip=()=>{};
+ function cancel(){if(!active)return false;active=false;releaseSkip();overlay.remove();app.classList.remove('exam-opening');return true}
  function finish(){if(cancel())onDone()}
- overlay.querySelector('button').onclick=finish;
+ releaseSkip=claimSkip(finish,{label:'Skip opening'});
  return {frame:now=>introProgress(now,start),finish,cancel};
 }
 // Canonical canvas bubble. Scene owns speaker position; UI owns wrapping and drawing.
@@ -73,5 +88,5 @@ function speechBubble(c,x,y,message,opts={}){
  return {left,top,width:w,height:h,lines};
  }finally{c.restore()}
 }
-global.ExamTrapUI=Object.freeze({speechBubble,mount,renderQuestion,renderAnswers,introProgress,introPan,busOpeningCamera,createOpening,openingTime});
+global.ExamTrapUI=Object.freeze({speechBubble,mount,renderQuestion,renderAnswers,introProgress,introPan,busOpeningCamera,createOpening,openingTime,claimSkip});
 })(window);

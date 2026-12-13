@@ -174,3 +174,5 @@ Both schoolward walking missions use one `review-walk/index.html` lifecycle and 
 ### Exam Trap shared component audit gate
 
 Before any further Exam Trap level work, consult `students/exam-trap-adventure/SHARED-ELEMENTS.md`. All in-scene dialogue MUST use `ExamTrapUI.speechBubble`; no custom visible subtitle boxes or duplicate drawing functions. Use the existing shared conversation lifecycle and `ExamTrapVoice.createTimeline`. Update the inventory when adding a shared owner or documenting a concrete standalone exception. The classroom fixed-attempt exam remains a standalone preview until campaign integration is explicitly authorized; static camera is valid. Shared intro and result transitions are mandatory; scene-level duplicate fades are forbidden.
+
+All in-mission Skip controls must use `ExamTrapUI.claimSkip(action,{label})` (including openings, conversations and endings). One shared DOM button and style, one active callback lease; no local Skip markup, CSS, or handlers. Map launch is a separate screen.

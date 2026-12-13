@@ -11,6 +11,7 @@ Audit baseline: classroom killer-exam, review-walk (both routes), bus chase, run
 | Shuffle, answer state, grading presentation | shared/core.js | Reused; question bank and one-attempt policy stay local. |
 | HUD, sound/voice/fullscreen/map controls, timer formatting | shared/hud.js + shared/core.js | Reused; no separate controls renderer. |
 | Loading and failure/retry screen | shared/story-loading.js | Reused with playtest flag. |
+| In-mission skip control (opening, dialogue, outro) | shared/ui.js — claimSkip | One actual persistent button per mission world; phases lease/release its callback. No local skip markup, styling, or event bindings. Review Walk and classroom use the same control. |
 | Opening overlay, time/location, ease, skip | shared/ui.js — createOpening | Reused; camera path is scene-specific. Static classroom shot is explicitly valid; the shared overlay/timing/skip are identical. |
 | Map launch, animal splash, fade, character confirmation | story/map-splash.js | Campaign only; standalone preview deliberately bypasses it. Must use when registered. |
 | Launch authorization, automatic launch, return | story/state.js — installLaunch | Shared installLaunch manual mode keeps explicit standalone start and city return; automatic map launch remains for campaign. |
@@ -23,7 +24,7 @@ Audit baseline: classroom killer-exam, review-walk (both routes), bus chase, run
 | Shared scenery/assets | shared/neighbourhood-art.js, lab/bus-chase-model.js scenery and existing vehicle/character atlases | Reuse helicopter art; genuinely new classroom/alien art is local. No separate global scene engine. |
 | Pose animations | existing per-character atlases and lab model APIs | Whole-frame seated/teacher poses are local assets; no procedural body parts. Character Designer reads the actual game frames and sequences. |
 | Level designer / character designer | lab/index.html and scene model adapters | Both designers now use the actual classroom renderer / atlas through a read-only adapter. |
-| General UI CSS and map CSS | shared/ui.css, shared/question.css, shared/map-ui.css | Question/map styling canonical. Shared long-question layout preset, cinematic shell, live region and text-only skip; local fixed-world and menu styling only. |
+| General UI CSS and map CSS | shared/ui.css, shared/question.css, shared/map-ui.css | Question/map styling canonical. Shared long-question layout preset, cinematic shell, live region; skip button and its styling are owned solely by shared/ui.js; local fixed-world and menu styling only. |
 | Results / return / persistence | shared/core.js + story owners | Standalone only. No account writes; no new leaderboard or reward path. |
 
 ## Mandatory gate before any new level work
