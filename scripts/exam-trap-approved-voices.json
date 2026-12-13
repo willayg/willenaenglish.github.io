@@ -1,6 +1,168 @@
 {
   "clips": [
     {
+      "file": "school12b-0-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, friendly, matter-of-fact] 나 화장실 좀 갔다 올게."
+    },
+    {
+      "file": "school12b-0-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, brief acknowledgment] 응."
+    },
+    {
+      "file": "school12b-1-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[confused, calling out] 지민아? 어디 갔어?"
+    },
+    {
+      "file": "school12b-2-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[calling loudly, concerned] 지민아!"
+    },
+    {
+      "file": "school12b-3-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[calling out, searching] 지민아, 여기 있어?"
+    },
+    {
+      "file": "school12b-4-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting across the room] 지민아!"
+    },
+    {
+      "file": "school12b-5-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[slightly puzzled, muttering] 여기도 없네."
+    },
+    {
+      "file": "school12b-6-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting, slightly breathless] 지민아!"
+    },
+    {
+      "file": "school12b-7-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting, impatient] 야, 지민아!"
+    },
+    {
+      "file": "school12b-8-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[calling questioningly] 지민아?"
+    },
+    {
+      "file": "school12b-9-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[calling loudly, frustrated] 지민아!"
+    },
+    {
+      "file": "school12b-10-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[exasperated, confused] 도대체 어디 간 거야?"
+    },
+    {
+      "file": "school12b-11-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting, breathless] 지민아!"
+    },
+    {
+      "file": "school12b-reunion-01.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[confused, slightly annoyed] 야, 너 어디 있었어?"
+    },
+    {
+      "file": "school12b-reunion-02.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[deadpan, completely casual] 똥 싸고 있었지."
+    },
+    {
+      "file": "school12b-reunion-03.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[incredulous] 지금까지?"
+    },
+    {
+      "file": "school12b-reunion-04.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[matter-of-fact, understated] 응. 엄청 큰 거."
+    },
+    {
+      "file": "school12b-reunion-05.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[puzzled, conversational] 근데 왜 2층 화장실 안 갔어?"
+    },
+    {
+      "file": "school12b-reunion-06.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[deadpan, explaining a perfectly obvious fact] 2층은 비데 없잖아. 3층은 있어."
+    },
+    {
+      "file": "school12b-reunion-07.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[dry, slightly annoyed] 아. 그래도 말을 하고 가지."
+    },
+    {
+      "file": "school12b-reunion-08.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[casual, insistent] 말했잖아."
+    },
+    {
+      "file": "school12b-reunion-09.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[confused, disagreeing] 안 했는데?"
+    },
+    {
+      "file": "school12b-reunion-10.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[matter-of-fact, insistent] 했는데?"
+    },
+    {
+      "file": "school12b-reunion-11.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[firm, irritated] 안 했어."
+    },
+    {
+      "file": "school12b-reunion-12.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[flat, unwavering] 했어."
+    },
+    {
+      "file": "school12b-ending-01.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[insistent, casual] 나 분명히 말했어."
+    },
+    {
+      "file": "school12b-ending-02.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[exasperated, matter-of-fact] 안 했다니까."
+    },
+    {
       "file": "school12-voice-ending-01-v3.mp3",
       "voice_id": "DGDjWy2CQ8Ishu0meQte",
       "prompt": "[relieved, softly] 이제 살았다.",
