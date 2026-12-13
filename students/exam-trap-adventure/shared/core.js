@@ -136,6 +136,7 @@ function finish(result,reward,stats={}){
  if(mission&&!reduce){setTimeout(()=>{if(!root.hidden)quiz.hidden=true},RESULT_FADE_MS)}else quiz.hidden=true;
  const grammar=document.getElementById('result-grammar');const topic=grammarByLevel[stats.level]||'';grammar.textContent=topic;grammar.hidden=!topic;root.hidden=false;
  const params=new URLSearchParams(location.search),test=params.get('playtest')==='1';
+ const chapterCleared=!test&&params.get('story')==='1'&&['school12a','school12b'].includes(stats.level)&&global.ExamTrapCentral?.chapterClear();const brand=root.querySelector('.report-brand');if(brand)brand.textContent=chapterCleared?'CHAPTER 1 CLEAR · 13 / 13':'EXAM TRAP ADVENTURE';
  const rewardEl=document.getElementById('rewardResult');rewardEl.hidden=!reward||test;rewardEl.textContent=test?'':reward||'';
  const resultEl=document.getElementById('result');resultEl.textContent=result;resultEl.hidden=true;
  const numeric=(v,pattern)=>Number.isFinite(v)?v:(()=>{const m=String(result||'').match(pattern);return m?Number(m[1]):null})();

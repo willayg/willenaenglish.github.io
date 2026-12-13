@@ -82,7 +82,7 @@ If an owner has changed, verify the current source and update the inventory. Nev
 - [ ] Register production mission metadata only when authorized: unique ID, character, path, time, location, name, grammar, dependencies, artwork and correct destination.
 - [ ] Use shared district map pin and unlock components. Complete only the correct route, preserve replay access and existing lifetime progress, and verify locked missions stay locked.
 - [ ] Admin playtest must rely on existing verified admin access; a URL parameter alone never grants privilege. Test mode does not write completion, rewards or ranking records.
-- [ ] Preview IDs stay in preview metadata and excluded from campaign counts until explicit approval. Killer Exam school11 is currently preview-only.
+- [ ] Preview IDs stay in preview metadata and excluded from campaign counts until explicit approval. School finale IDs school11, school12a and school12b are authorized campaign missions as of 2026-12-14; verify prerequisites and shared launch.
 - [ ] Keep Cloudflare/Supabase architecture; no Netlify infrastructure, new service, duplicated auth, direct account updates or uncontrolled persistence.
 
 ## 8. Technical and device acceptance

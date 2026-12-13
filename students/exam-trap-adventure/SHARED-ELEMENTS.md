@@ -70,3 +70,7 @@ Level 12 school Jihoon sprint: `jihoon/school-sprint-approved-atlas.png` is the 
 
 
 12B hub revision: each search beat travels the canonical school floor/stair graph, enters a cached side room via a brief black cut and exits the same door. Initial 2F bathroom visit separates the boys; 3F reunion is outside the bathroom. Existing approved whole-frame run and brief legacy stunt sequences are reused (no new character art). Shared distant battle cue scheduler and school-escape recording bank replace 12B ambience profile entirely; 12A keeps equivalent cue cadence. Crossover exact normalized choreography, questions/rewards remain unchanged. Browser visual and audio review outstanding.
+
+
+## Chapter 1 school finale integration (2026-12-14)
+Authorized campaign missions school11, school12a, school12b are registered in story/chapter-two.js; existing home and central save keys remain unchanged. Both school approach routes unlock the fixed exam, which unlocks both escape routes. All thirteen missions are required for Chapter 1 clear. Three approved WebP openings under story/art are used by canonical map-splash; school map uses shared map markers, progress, admin and launcher. Standalone previews and admin tests do not save progress or rewards. Shared report cards retain existing score policies and display Chapter 1 clear after the last escape. Verified: asset signatures, changed JavaScript syntax, progression and playtest no-save logic in isolated tests. NOT TESTED: browser full-run, mobile, audio and live deployment. No new reward/ranking backend.
