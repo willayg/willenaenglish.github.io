@@ -21,7 +21,7 @@ const fights={
  4:[{start:.025,hit:.13,end:.25,dir:-1,act:'flyingSpinKick',floor:0,arc:42}],
  7:[{start:.43,hit:.55,end:.69,dir:1,act:'flyingSpinKick',floor:2,arc:50}],
  8:[{start:.64,hit:.73,end:.81,dir:-1,act:'flyingSpinKick',floor:3,arc:48}],
- 9:[{start:.03,hit:.12,end:.23,dir:1,act:'flyingSpinKick',floor:3,arc:44},{start:.28,hit:.38,end:.48,dir:1,act:'flyingSpinKick',floor:3,arc:56}]
+ 9:[{start:.15,hit:.23,end:.32,dir:-1,act:'flyingSpinKick',floor:3,arc:44},{start:.36,hit:.44,end:.53,dir:-1,act:'flyingSpinKick',floor:3,arc:56}]
 };
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
 function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
@@ -57,7 +57,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
  if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
  if(n===4)prop(c,1410,Y(0),'papers');
- if(n===5){const bx=mix(410,1450,t);draw(c,'schoolJihoon',bx,Y(1),{act:'walk',direction:1,time:clock,size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:'walk',direction:1,time:clock+.2,size:106})}
+ const bx=mix(410,1450,t);if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:'walk',direction:1,time:clock,size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:'walk',direction:1,time:clock+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
  
  if(n===10||n===11){draw(c,'schoolTeacher',1100,Y(4),{act:'idle',direction:-1,time:clock,size:145});if(n===10){c.fillStyle='#eee6d1';c.fillRect(1078,Y(4)-83,19,23);c.strokeStyle='#aca097';c.strokeRect(1078,Y(4)-83,19,23)}}
@@ -77,7 +77,7 @@ g.createSchoolEscapeMapPreview=function(characters){
    const age=prior?1:t-e.hit;
    if(!prior&&t<e.start-.10)continue;
    let ax=e.x,act='lunge',at=clock;
-   if(age<0){const u=clamp((t-(e.start-.10))/(e.hit-(e.start-.10)));ax+=e.dir*(1-u)*70;act=u<.55?'run':'lunge'}
+   if(age<0){const u=clamp((t-(e.start-.10))/(e.hit-(e.start-.10)));ax+=e.dir*(1-u)*160;act=u<.55?'run':'lunge';if(q.y===e.y&&t<e.start){const near=e.dir>0?Math.max(q.x,s.x):Math.min(q.x,s.x);ax=e.dir>0?Math.max(ax,near+170):Math.min(ax,near-170)}}
    else{ax+=e.dir*42*clamp(age/.13);if(age<.045){act='knockback';at=oneShot('schoolAlienA',act,age/.045)}else{act='defeat';at=oneShot('schoolAlienA',act,clamp((age-.045)/.13))}}
    draw(c,'schoolAlienA',ax,e.y,{act,direction:-e.dir,time:at,size:act==='run'?194:220});
    if(!prior&&age>=0&&age<.045&&!state.reduced){c.save();c.globalAlpha=1-age/.045;c.strokeStyle='#ffe5a5';c.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(e.x+Math.cos(a)*6,e.y-70+Math.sin(a)*6);c.lineTo(e.x+Math.cos(a)*19,e.y-70+Math.sin(a)*19);c.stroke()}c.restore()}
@@ -107,7 +107,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  }
  if(heli){characters.drawHelicopter?.(c,heli.x,heli.y,clock);if(!state.reduced&&t<.78){for(let i=0;i<14;i++){const u=(clock*.6+i/14)%1;c.fillStyle='rgba(206,211,206,'+(.2*(1-u))+')';c.fillRect(heli.x+(i%2?1:-1)*(28+u*145),roof-u*18,10+u*12,2)}}}
  c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,state);
- if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?s:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-(n===11&&t>=.78?55:110),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?s:o.dialogue.speaker==='jihoon'&&n===5?{x:bx,y:Y(1)}:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-(n===11&&t>=.78?55:110),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(o.routeOverlay!==false){c.save();c.translate(-o.x,-o.y);c.strokeStyle='#ffb6d7bb';c.lineWidth=3/scale;c.setLineDash([7/scale,5/scale]);c.beginPath();routes.flat().forEach(([x,y],i)=>i?c.lineTo(x,y-13):c.moveTo(x,y-13));c.stroke();c.restore()}
  return out}
  };
