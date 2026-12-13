@@ -16,7 +16,7 @@ function position(n,t){
 }
 function pair(n,t){
  const q=position(n,t);if(n>3)return {y:q,s:{x:q.x-q.direction*63,y:q.y,direction:q.direction}};
- const s=position(n,clamp(t-.065));if(t<=.065||n===3&&t<.44){s.x=q.x-q.direction*63;s.y=q.y}else if(Math.abs(s.x-q.x)<60&&Math.abs(s.y-q.y)<16)s.x=q.x-q.direction*63;
+ if(n===3){const retreat=clamp((t-.44)/.56);return {y:q,s:{x:mix(1223,1307,retreat),y:q.y,direction:t<.44?-1:1}}} const s=position(n,clamp(t-.065));if(t<=.065||n===3&&t<.44){s.x=q.x-q.direction*63;s.y=q.y}else if(Math.abs(s.x-q.x)<60&&Math.abs(s.y-q.y)<16)s.x=q.x-q.direction*63;
  return {y:q,s};
 }
 
