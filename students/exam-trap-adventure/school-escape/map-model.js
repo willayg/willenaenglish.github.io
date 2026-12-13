@@ -92,6 +92,11 @@ function drawFlightSky(c,w,h,travel,alpha){
   if(n===3&&t<.045)s.direction=-1;
   return s;
  }
+// Canonical crossover coordinates, shared with the boys' route.
+g.ExamTrapSchoolCrossover=function(t){
+ t=clamp(t);const yerin=position(5,t),subin=companion(5,t,yerin),x=mix(410,1450,t);
+ return {yerin,subin,jihoon:{x,y:Y(1),direction:1},jimin:{x:x-64,y:Y(1),direction:1},greeting:t>=.38&&t<.49?'yerin':t>=.49&&t<.65?'jihoon':null};
+};
 function bump(t,start,end,height){const v=(t-start)/(end-start);return v>0&&v<1?Math.sin(Math.PI*v)*height:0}
 function prop(c,x,y,type){c.save();c.translate(x,y);if(type==='papers'){c.fillStyle='#e7dfd2';for(let i=0;i<7;i++){c.save();c.translate((i-3)*13,-2);c.rotate(Math.sin(i*1.7)*.6);c.fillRect(-6,-2,12,5);c.restore()}}else{c.fillStyle='#796772';c.fillRect(-24,-14,48,8);c.fillStyle='#4b4650';c.fillRect(-19,-6,4,6);c.fillRect(17,-6,4,6)}c.restore()}
 g.createSchoolEscapeMapPreview=function(characters){
