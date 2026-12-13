@@ -33,7 +33,7 @@ function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),tot
 function ambientBed(){
  return mode==='ending'||(stage===11&&phase>=.46)?'school-rescue-flight':stage===11?'school-rescue-roof':'school-invasion';
 }
-const voiceIds={"subin|예린아, 우리 빨리 집에 가자.":"school12a-leave-01","yerin|응. 일단 여기서 나가자.":"school12a-leave-02","subin|어? 문이 왜 저래?":"school12a-door","yerin|수빈아, 뒤로!":"school12a-warning","yerin|이쪽으로 와! 빨리!":"school12a-retreat","yerin|안녕.":"school12a-hello","jihoon|응.":"school12a-reply","subin|야, 같이 가!":"school12a-stairs","yerin|옥상으로 가자!":"school12a-roof","teacher|답이랑 OMR 카드, 다시 다 확인했니?":"school12a-teacher-check","girls|네, 확인했습니다, 선생님!":"school12a-girls-check","subin|예린아! 헬리콥터다!":"school12a-helicopter","subin|예린아! 빨리 타!":"school12a-board","yerin|먼저 타! 나 괜찮아!":"school12a-jump","yerin|휴… 이제 살았다.":"school12a-ending-01","yerin|잠깐만… 우리 OMR 카드 어디 있어?":"school12a-ending-02","subin|교실에 있잖아.":"school12a-ending-03","yerin|나 이번에 진짜 100점인데…":"school12a-ending-04"};
+const voiceIds={"subin|예린아, 우리 빨리 집에 가자.":"school12a-leave-01","yerin|응. 일단 여기서 나가자.":"school12a-leave-02","subin|어? 문이 왜 저래?":"school12a-door","yerin|수빈아, 뒤로!":"school12a-warning","yerin|이쪽으로 와! 빨리!":"school12a-retreat","yerin|안녕.":"school12a-hello","jihoon|어, 예린아… 안녕!":"school12a-reply","subin|야, 같이 가!":"school12a-stairs","yerin|옥상으로 가자!":"school12a-roof","teacher|답이랑 OMR 카드, 다시 다 확인했니?":"school12a-teacher-check","girls|네, 확인했습니다, 선생님!":"school12a-girls-check","subin|예린아! 헬리콥터다!":"school12a-helicopter","subin|예린아! 빨리 타!":"school12a-board","yerin|먼저 타! 나 괜찮아!":"school12a-jump","yerin|휴… 이제 살았다.":"school12a-ending-01","yerin|잠깐만… 우리 OMR 카드 어디 있어?":"school12a-ending-02","subin|교실에 있잖아.":"school12a-ending-03","yerin|나 이번에 진짜 100점인데…":"school12a-ending-04"};
 const voiceEnabled=()=>soundOn&&window.ExamTrapVoice.voicesEnabled();
 const voiceId=e=>e?.id||voiceIds[e?.speaker+'|'+e?.text]||null;
 let voiceQueue=[],voiceSeen=new Set();
@@ -132,7 +132,7 @@ function loop(now){try{
  if(mode!=='menu')audioFrame(now);
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
- if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){
+ if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.94?{speaker:'jihoon',text:'어, 예린아… 안녕!'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){
   const cues=[];
   if(stage===2)cues.push([.78,'escape-alien-growl']);
   if(stage===3)cues.push([.29,'escape-glass-break'],[.42,'escape-alien-lunge'],[.57,'escape-alien-gallop']);
