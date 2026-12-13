@@ -43,11 +43,16 @@ g.createSchoolEscapeMapPreview=function(characters){
   const act=o.stage===4?'run':o.wrong?'knockback':'lunge';
   characters.draw(c,'schoolAlienA',q.x+(o.stage===7?165:-145),q.y,{act,direction:o.stage===7?-1:1,time:clock,size:232});
  }
+ // Drive the approved full-frame walk by actual travel, not global clock.
+ const walkRoute=openingRoutes[o.stage];let travelled=0;
+ if(walkRoute&&o.stage<3){const p=o.stage===2?clamp(phase/.72):phase,segments=walkRoute.length-1,step=Math.min(segments-1,Math.floor(p*segments));for(let i=0;i<segments;i++){const a=walkRoute[i],b=walkRoute[i+1];travelled+=Math.hypot(b[0]-a[0],b[1]-a[1])*(i<step?1:i===step?p*segments-step:0)}}
+ const walkFrames=characters.metadata().sequences.schoolYerin.walk.length,walkFPS=characters.metadata().animationFPS.schoolYerin.walk;
+ const walkTime=travelled/128*walkFrames/walkFPS;
  const moving=o.animate&&phase>0&&phase<1;
  const waiting=o.stage===2&&phase>=.72||o.stage===3&&phase<.44;
  const ya=o.stage===3&&phase<.44?'combatReady':moving&&!waiting?(o.stage===3?'run':'walk'):o.dialogue?.speaker==='yerin'?'talk':'idle';
  const sa=o.stage===3&&phase<.44?'startled':moving&&!waiting?(o.stage===3?'run':'walk'):o.dialogue?.speaker==='subin'?'talk':subinAct;
- if(o.actor!==false){characters.draw(c,'schoolSubin',pairNow.s.x,pairNow.s.y,{act:sa,direction:pairNow.s.direction,time:clock});characters.draw(c,'schoolYerin',q.x,q.y,{act:ya,direction:dir,time:clock});}
+ if(o.actor!==false){characters.draw(c,'schoolSubin',pairNow.s.x,pairNow.s.y,{act:sa,direction:pairNow.s.direction,time:clock});characters.draw(c,'schoolYerin',q.x,q.y,{act:ya,direction:dir,time:ya==='walk'&&walkRoute?walkTime:clock});}
  c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,state);
  if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?pairNow.s:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-110,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(o.routeOverlay===false)return out;
