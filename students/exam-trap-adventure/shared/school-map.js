@@ -40,8 +40,22 @@ function shelf(c,x,y,w=100,h=118){R(c,x,y-h,w,h,'#776156');R(c,x+4,y-h+4,w-8,h-5
 function trophy(c,x,y){frame(c,x,y,92,111);R(c,x,y,92,111,'#796970');for(let j=0;j<3;j++){R(c,x+3,y+35+j*35,86,3,'#b18f77');for(let i=0;i<3;i++){let a=x+10+i*26,b=y+12+j*35;R(c,a+4,b,11,11,'#e2bb71');R(c,a,b+2,4,8,'#c49d67');R(c,a+15,b+2,4,8,'#c49d67');R(c,a+8,b+11,3,7,'#d9ad64');R(c,a+4,b+17,12,3,'#a6855d')}}P(c,[[x+2,y+2],[x+31,y+2],[x+6,y+110],[x+2,y+110]],'#fff1c41a')}
 function plant(c,x,y){R(c,x-11,y-21,22,21,'#ae8a78');R(c,x-14,y-23,28,5,'#c5a38a');for(let i=0;i<18;i++){let a=rand(x+i)*35-17,b=rand(i+7)*32+20;L(c,x,y-22,x+a,y-b,'#546a56');R(c,x+a-2,y-b-2,6,4,i%2?'#8b9871':'#5f7b64')}}
 function railing(c,x,y,X,Z){const n=Math.max(1,Math.round(Math.abs(X-x)/27));for(let i=0;i<=n;i++){let a=mix(x,X,i/n),b=mix(y,Z,i/n);R(c,a-2,b-44,4,44,'#62545f');R(c,a-2,b-44,1,44,'#dab8a1')}L(c,x,y-46,X,Z-46,'#493e4c',6);L(c,x,y-47,X,Z-47,'#ecd0b2',2);L(c,x,y-22,X,Z-22,'#84717a',2)}
-function stairSegment(c,x,y,X,Z){railing(c,x+10,y-8,X+10,Z-8);P(c,[[x,y],[X,Z],[X,Z+18],[x,y+18]],'#675765');let n=15;for(let j=0;j<n;j++){let a=mix(x,X,j/n),b=mix(x,X,(j+1)/n),v=mix(y,Z,j/n);let left=Math.min(a,b),right=Math.max(a,b);P(c,[[left,v],[left+13,v-7],[right+13,v-7],[right,v]],'#c9b5a2');R(c,left,v,right-left+1,11,'#8d7e80');R(c,left,v,right-left+1,2,'#f0caa2')}L(c,x,y+18,X,Z+18,'#4d424f',3)}
+function stairSegment(c,x,y,X,Z){railing(c,x+10,y-8,X+10,Z-8);P(c,[[x,y],[X,Z],[X,Z+18],[x,y+18]],'#675765');let n=Math.max(1,Math.round(Math.abs(X-x)*15/200));for(let j=0;j<n;j++){let a=mix(x,X,j/n),b=mix(x,X,(j+1)/n),v=mix(y,Z,j/n);let left=Math.min(a,b),right=Math.max(a,b);P(c,[[left,v],[left+13,v-7],[right+13,v-7],[right,v]],'#c9b5a2');R(c,left,v,right-left+1,11,'#8d7e80');R(c,left,v,right-left+1,2,'#f0caa2')}L(c,x,y+18,X,Z+18,'#4d424f',3)}
 const blocked=f=>f%2===0?'west':'east';
+// Damage is cut into the stair flight itself. Neither the rail nor the
+// concrete stringer spans the void. Use the same concrete palette and tread art.
+function damagedFlight(c,x,y,X,Z,scorched=false){
+ const a=.24,b=.76,ax=mix(x,X,a),ay=mix(y,Z,a),bx=mix(x,X,b),by=mix(y,Z,b),dir=Math.sign(X-x);
+ stairSegment(c,x,y,ax,ay);stairSegment(c,bx,by,X,Z);
+ for(const [px,py,d] of [[ax,ay,dir],[bx,by,-dir]]){
+  P(c,[[px,py],[px+d*9,py+2],[px+d*3,py+7],[px+d*11,py+12],[px,py+18],[px-d*5,py+13]],scorched?'#544b50':'#80737b');
+  L(c,px,py+4,px+d*7,py+8,'#c3b1a1',1);
+  L(c,px,py+12,px+d*14,py+17,'#54444a',2);
+  L(c,px,py+15,px+d*10,py+20,'#8f7b70',1);
+  if(scorched)for(let j=0;j<9;j++)R(c,px-d*(j*2),py+j%4,2,3,'#38323c');
+ }
+ // Broken stairwell shadow is architectural, not floating debris or flame.
+}
 function barrier(c,x,y){R(c,x-21,y-45,42,45,'#5b565c');R(c,x-22,y-45,44,5,'#cbb4a1');for(let i=0;i<4;i++)P(c,[[x-21+i*11,y-40],[x-14+i*11,y-40],[x-21+i*11,y-29],[x-21+i*11,y-35]],'#e3b66a');R(c,x-17,y-30,34,20,'#713e49');T(c,'통행금지',x-15,y-17,'#ffdbad',8)}
 // Each level is an architectural cross-section. Only the inset exterior windows contain skyline art.
 const layers=[];
@@ -134,7 +148,7 @@ function floorLayer(f,state){return invasion&&f===0&&state.breached?brokenLobby:
 function drawBuilding(c,camX,camY,VW,VH,state={}){
  drawExterior(c,camX,camY,VW,VH);c.save();c.translate(-Math.round(camX),-Math.round(camY));
  for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.back,0,y-RH,WIDTH,RH+36)}
- for(let f=0;f<5;f++){let y=Y(f);if(y-camY< -30||Y(f+1)-camY>VH+30)continue;for(const s of ['west','east']){let x=s==='west'?WSTAIR:ESTAIR,o=s==='west'?145:1655;let h=y-RH/2;stairSegment(c,x,y,o,h);slab(c,Math.min(o,o-35),h,70);stairSegment(c,o,h,x,Y(f+1));}}
+ for(let f=0;f<5;f++){let y=Y(f);if(y-camY< -30||Y(f+1)-camY>VH+30)continue;for(const s of ['west','east']){let x=s==='west'?WSTAIR:ESTAIR,o=s==='west'?145:1655;let h=y-RH/2;const damage=invasion&&state.damagedStairs?.[f]===s;if(damage){damagedFlight(c,x,y,o,h,f%2===1);slab(c,Math.min(o,o-35),h,70);stairSegment(c,o,h,x,Y(f+1));}else{stairSegment(c,x,y,o,h);slab(c,Math.min(o,o-35),h,70);stairSegment(c,o,h,x,Y(f+1));}}}
  for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.mid,0,y-RH,WIDTH,RH+36)}
  c.restore();
 }
