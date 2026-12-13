@@ -266,7 +266,9 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
   c.save();c.translate(0,hip);c.rotate(angle);c.drawImage(im,0,0,w,split,-size/2,-split/h*size,size,split/h*size);c.restore();c.restore();
  }
  function draw(c,id,x,y,{act='idle',time=0,direction=1,size=112,attachment='feet'}={}){
-  if(id==='schoolJimin'&&(act==='walk'||act==='run'))size*=.91;
+  // Use the same standing atlas reference as the bus and schoolward walk.
+ // Keep a fixed scale for every animation pose; natural crouches/strides remain intact.
+ if(id==='schoolJimin')size=g.ExamTrapBoyScale.jiminSize(groups.schoolJihoon.frames[0],groups.schoolJimin.frames[0],size);
   const a=groups[id],seq=a.seq[act]||a.seq.idle,index=seq[Math.floor(Math.max(0,time)*(a.fps[act]||a.fps.idle||5))%seq.length],im=a.frames[index];
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
   c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
