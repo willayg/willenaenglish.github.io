@@ -4,33 +4,53 @@
 (function(g){'use strict';
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),mix=(a,b,t)=>a+(b-a)*t,Y=g.ExamTrapSchoolMap.Y;
 const rooms=[
- ['시험 교실','classroom',850,1010,1800],['복도','corridor',140,920,1700],
+ ['시험 교실','classroom',850,1010,1800],['2층 화장실 앞','corridor',140,920,1700],
  ['빈 교실','empty',140,920,1800],['과학실','science',140,920,2100],
  ['컴퓨터실','computer',140,920,2000],['음악실','music',140,920,2000],
  ['도서관','library',140,920,2100],['체육관','gym',140,920,2300],
  ['급식실','cafeteria',140,920,2000],['교무실','office',140,920,1800],
- ['창고','storage',140,920,2000],['화장실','bathroom',140,640,1800],
+ ['창고','storage',140,920,2000],['3층 화장실 앞','bathroom',140,640,1800],
  ['2층 복도 · 만남','crossover',270,1600,4400],['동쪽 계단','stairs',1600,1455,3000],
  ['현관','entrance',1455,1064,1900],['학교 밖','outside',150,650,2200]
 ];
-const N=rooms.length, W=1040, H=360;
-function path(points,t){const d=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1])),total=d.reduce((a,b)=>a+b,0);let k=clamp(t)*total,i=0;while(i<d.length-1&&k>d[i])k-=d[i++];const a=points[i],b=points[i+1],u=d[i]?k/d[i]:0;return{x:mix(a[0],b[0],u),y:mix(a[1],b[1],u),direction:b[0]>=a[0]?1:-1,distance:total*clamp(t)}}
-const stairPoints=[[1600,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,Y(0)],[1391,Y(0)]];
-const jiminStairPoints=[[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,Y(0)]];
-function sample(n,t){n=clamp(n|0,0,N-1);t=clamp(t);
- if(n===12){const c=g.ExamTrapSchoolCrossover(t);return {...c.jihoon,distance:c.jihoon.x-270}}
- if(n===13)return path(stairPoints,t);
- if(n===14)return path([[1391,0],[1064,0]],clamp(t/.86));
- const r=rooms[n],u=n===11?clamp(t/.82):t;return{x:mix(r[2],r[3],u),y:0,direction:1,distance:(r[3]-r[2])*u};
-}
-function companion(n,t,q){if(n===12)return g.ExamTrapSchoolCrossover(t).jimin;if(n===11)return {x:mix(790,710,clamp((t-.66)/.26)),y:0,direction:-1};if(n===13)return path(jiminStairPoints,t);if(n===14)return path([[1455,0],[1064,0]],t);return{x:q.x-64,y:0,direction:1}}
+const N=rooms.length,W=1040,H=360;
+function path(points,t){const d=points.slice(1).map((p,i)=>Math.hypot(p[0]-points[i][0],p[1]-points[i][1])),total=d.reduce((a,b)=>a+b,0);let k=clamp(t)*total,i=0;while(i<d.length-1&&k>d[i])k-=d[i++];const a=points[i],b=points[i+1]||a,u=d[i]?k/d[i]:0;return{x:mix(a[0],b[0],u),y:mix(a[1],b[1],u),direction:b[0]>=a[0]?1:-1,distance:total*clamp(t),vertical:a[1]!==b[1]}}
+const hub=(ms,pts,opts={})=>({scene:'hub',ms,pts:pts.map(([x,f])=>[x,Y(f)]),...opts});
+const room=(id,ms,opts={})=>({scene:'room'+id,room:id,ms,pts:[[140,0],[460,0],[760,0],[140,0]],...opts});
+const kick=(at,act='tornadoKick',arc=35)=>({at,act,arc,hit:true});
+const jump=(at,act='somersault',arc=65)=>({at,act,arc,hit:false});
+const search=(id,f,x,ms,opts={})=>[room(id,ms,opts),hub(420,[[x,f],[x,f]],{door:true})];
+const beats=[
+ [hub(1550,[[850,1],[1132,1]],{friend:true,door:true}),room(11,2450,{pts:[[140,0],[340,0],[340,0],[140,0]],wash:true}),hub(500,[[1132,1],[1132,1]],{door:true})],
+ [hub(2200,[[1132,1],[1266,1]],{fights:[kick(.48,'highKick',24)]})],
+ [hub(500,[[1266,1],[1266,1]],{door:true}),...search(2,1,1266,3000,{fights:[kick(.35,'roundhouse',12)]})],
+ [hub(4800,[[1266,1],[345,1],[145,1.5],[345,2],[715,2]],{fights:[kick(.19,'tornadoKick'),jump(.64,'somersault',52)],door:true}),...search(3,2,715,3300,{fights:[kick(.36,'highKick',20)]})],
+ [hub(1500,[[715,2],[1060,2]],{fights:[jump(.47,'somersault',52)],door:true}),...search(4,2,1060,3200,{fights:[kick(.36,'roundhouse',15)]})],
+ [hub(1100,[[1060,2],[1320,2]],{door:true}),...search(5,2,1320,3000,{fights:[jump(.36,'somersault',55)]})],
+ [hub(3300,[[1320,2],[1455,2],[1655,2.5],[1455,3],[440,3]],{fights:[kick(.76,'tornadoKick',42)],door:true}),...search(6,3,440,3400,{fights:[jump(.31,'somersault',58),kick(.61,'highKick',25)]})],
+ [hub(1350,[[440,3],[900,3]],{door:true}),...search(7,3,900,4300,{fights:[kick(.22,'roundhouse',14),kick(.63,'tornadoKick',48)]})],
+ [hub(1250,[[900,3],[1240,3]],{door:true}),...search(8,3,1240,3400,{fights:[jump(.32,'somersault',65),kick(.61,'highKick',25)]})],
+ [hub(3800,[[1240,3],[345,3],[145,3.5],[345,4],[1076,4]],{fights:[kick(.18,'roundhouse',20),jump(.63,'somersault',48)],door:true}),...search(9,4,1076,2300,{pts:[[140,0],[500,0],[500,0],[140,0]],teacher:true})],
+ [hub(1600,[[1076,4],[481,4]],{door:true}),...search(10,4,481,3300,{fights:[kick(.27,'highKick',24),kick(.60,'tornadoKick',42)]})],
+ [hub(4600,[[481,4],[345,4],[145,3.5],[345,3],[1455,3],[1655,2.5],[1455,2],[565,2]],{fights:[kick(.48,'roundhouse',12),jump(.82,'somersault',55)]}),hub(1400,[[565,2],[565,2]],{reveal:true,door:true})],
+ [hub(2200,[[565,2],[345,2],[145,1.5],[345,1],[270,1]],{together:true}),{scene:'hub',ms:4400,cross:true}],
+ [hub(3000,[[1600,1],[1455,1],[1655,.5],[1455,0],[1391,0]],{together:true})],
+ [hub(1900,[[1391,0],[1064,0]],{together:true,exit:true})],
+ [{scene:'outside',ms:2200,pts:[[150,0],[650,0]],together:true}]
+];
+const durations=beats.map(a=>a.reduce((s,k)=>s+k.ms,0));
+function locate(n,t){n=clamp(n|0,0,N-1);let d=clamp(t)*durations[n],a=beats[n],i=0;while(i<a.length-1&&d>=a[i].ms)d-=a[i++].ms;const s=a[i],u=clamp(d/s.ms);const before=a[i-1],after=a[i+1],fadeIn=before&&before.scene!==s.scene?Math.max(0,1-d/190):0,fadeOut=after&&after.scene!==s.scene?Math.max(0,1-(s.ms-d)/190):0;return {s,u,i,fade:Math.max(fadeIn,fadeOut),key:s.scene};}
+function sample(n,t){const {s,u}=locate(n,t);if(s.cross){const c=g.ExamTrapSchoolCrossover(u);return {...c.jihoon,distance:c.jihoon.x-270}}return path(s.pts,s.exit?clamp(u/.86):u)}
+function companion(n,t,q){const {s,u}=locate(n,t);if(s.cross)return g.ExamTrapSchoolCrossover(u).jimin;if(s.friend)return{x:914,y:Y(1),direction:1};if(s.reveal)return{x:mix(525,635,clamp((u-.40)/.42)),y:Y(2),direction:-1};if(n===13)return path([[1536,Y(1)],[1455,Y(1)],[1655,Y(.5)],[1455,0]],u);if(n===14)return path([[1455,0],[1064,0]],u);if(s.together){if(n===12){const a=path(s.pts,clamp(u-.065));return u>.93?{x:mix(a.x,206,clamp((u-.93)/.07)),y:Y(1),direction:1}:u<.065?{x:635,y:Y(2),direction:-1}:a}return{x:q.x-64,y:q.y,direction:q.direction,distance:q.distance}}return{x:q.x-64,y:q.y,direction:1}}
+function fightAt(s,u){return (s.fights||[]).find(e=>Math.abs(u-e.at)<.12)}
+function cuePoints(n){let at=0,out=[];for(const s of beats[n]){for(const e of s.fights||[]){if(e.hit){for(const [d,name] of [[-.10,'escape-alien-lunge'],[0,'escape-alien-hit'],[.08,'escape-alien-fall']])out.push([(at+clamp(e.at+d)*s.ms)/durations[n],name])}}at+=s.ms}return out}
 const state=(clock)=>({...g.ExamTrapSchoolDamage,breached:true,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches});
 g.createBoysEscapeModel=function(chars,review,action){
  const map=g.ExamTrapSchoolMap.create({invasion:true}),out=document.createElement('canvas'),meta=chars.metadata();
  const {R,L,P,T,texture,table,chair,shelf,door,sign,notice,plant,frame,windowExterior,grad}=map;
  const stunts=action.metadata().sequences.jihoonSubwayStunts,stuntFrames=action.getFrames('jihoonSubwayStunts');
  const draw=(c,id,p,act,clock,size=112)=>{if(!meta.assets.includes(id))return;const seq=meta.sequences[id],fps=meta.animationFPS[id];const a=seq[act]?act:'idle';const time=a==='run'?(p.distance??Math.abs(p.x))/(id==='schoolJihoon'?205:160)*(seq[a]?.length||1)/(fps[a]||12):a==='walk'?(p.distance??Math.abs(p.x))/125*(seq[a]?.length||1)/(fps[a]||12):clock;chars.draw(c,id,p.x,p.y,{act:a,time,direction:p.direction,size})};
- function stunt(c,p,u){const ids=stunts.tornadoKick||stunts.highKick||stunts.somersault,im=ids&&stuntFrames[ids[Math.min(ids.length-1,Math.floor(clamp(u)*ids.length))]];if(!im){draw(c,'schoolJihoon',p,'run',u);return}c.save();c.translate(p.x,p.y-32*Math.sin(Math.PI*u));c.scale(p.direction,1);c.drawImage(im,-56,-105,112,112);c.restore()}
+ function stunt(c,p,u,act,arc=32){const ids=stunts[act]||stunts.tornadoKick||stunts.highKick||stunts.somersault,im=ids&&stuntFrames[ids[Math.min(ids.length-1,Math.floor(clamp(u)*ids.length))]];if(!im){draw(c,'schoolJihoon',p,'run',u);return}c.save();c.translate(p.x,p.y-arc*Math.sin(Math.PI*u));c.scale(p.direction,1);c.drawImage(im,-56,-105,112,112);c.restore()}
  function E(c,x,y,rx,ry,col){c.fillStyle=col;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}
  function screen(c,x,y,w=80,h=47,active=true){R(c,x-4,y-4,w+8,h+8,'#323941');R(c,x,y,w,h,active?'#476c75':'#343c43');if(active){for(let i=0;i<6;i++)R(c,x+6,y+5+i*6,(i%3+2)*11,2,'#8dc6a2');R(c,x+w-13,y+6,7,7,'#c9716a')}R(c,x+w/2-3,y+h,6,13,'#475258');R(c,x+w/2-15,y+h+12,30,3,'#475258')}
  function papers(c,x,y){for(let i=0;i<6;i++){let a=x+i*19;P(c,[[a,y],[a+13,y-5],[a+23,y+1],[a+7,y+4]],i%2?'#cecab6':'#e7d5bc')}}
@@ -58,27 +78,35 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(key==='bathroom'){for(let x=130;x<920;x+=34)L(c,x,-330,x,0,'#a1b4af',1);for(let y=-300;y<0;y+=27)L(c,130,y,920,y,'#a1b4af',1);for(let i=0;i<3;i++){let x=185+i*125;R(c,x,-219,89,67,'#7c969b');R(c,x+3,-216,83,61,'#a8c3c4');R(c,x-8,-100,105,13,'#d9e2d6');E(c,x+42,-97,32,7,'#f0eee0');R(c,x+40,-124,5,24,'#718b91');R(c,x+36,-125,14,4,'#718b91');R(c,x+17,-87,51,82,'#b4c5be')}for(let i=0;i<2;i++){let x=685+i*104;R(c,x,-198,94,184,'#768d8b');R(c,x+5,-192,84,172,'#a1b2aa');R(c,x+72,-94,6,9,'#596f6f');R(c,x+7,-14,5,14,'#667e7b');R(c,x+80,-14,5,14,'#667e7b')}}
  if(key!=='bathroom'){R(c,0,-330,W,330,'#17243642');const glow=c.createRadialGradient(865,-283,3,865,-283,150);glow.addColorStop(0,'#df555540');glow.addColorStop(1,'#df555500');R(c,715,-330,300,197,glow);R(c,850,-287,28,7,'#984c4e')}
  return a});
- function roomBounds(n){return n<12||n===15?{x:0,y:-330,w:W,h:H}:{x:0,y:-1420,w:1800,h:1456}}
+ function roomBounds(n,t=0){return locate(n,t).s.scene==='hub'?{x:0,y:-1420,w:1800,h:1456}:{x:0,y:-330,w:W,h:H}}
  function camera(n,t){return sample(n,t)}
- function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),inside=n>=12&&n<=14,damage=state(clock);
+ function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,loc=locate(n,t),{s,u}=loc,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1,inside=s.scene==='hub',roomID=s.room,cr=s.cross?g.ExamTrapSchoolCrossover(u):null;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n,t),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),damage=state(clock);
  c.imageSmoothingEnabled=false;c.scale(z,z);R(c,0,0,VW,VH,'#17212c');
- if(n<12)c.drawImage(backgrounds[n],-x,-330-y);
+ if(roomID!==undefined)c.drawImage(backgrounds[roomID],-x,-330-y);
  else if(inside){map.drawBuilding(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'fixtures'})}
  else{map.drawExterior(c,x,y,VW,VH);R(c,-x,-y,W,30,'#69736c');R(c,-x,-y,W,3,'#b0b6a4');for(let k=0;k<10;k++)R(c,k*105-x,8-y,87,3,'#8a9287');R(c,30-x,-160-y,55,160,'#9b948b');R(c,25-x,-165-y,65,7,'#bfb2a0');R(c,90-x,-128-y,160,4,'#747d79');for(let k=0;k<9;k++)R(c,92+k*18-x,-128-y,3,128,'#747d79')}
  c.save();c.translate(-x,-y);
- if(n===2)draw(c,'schoolAlienA',{x:620,y:0,direction:-1},'idle',clock,152);
- if(n===3){for(let i=0;i<6;i++)E(c,220+i*12,-92-(clock*25+i*11)%45,2,2,'#b4d4ad')}
- if(n===6&&t>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((t-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
- if(n===7||n===10){const hit=.56,enemyX=n===7?630:660;draw(c,'schoolAlienA',{x:enemyX+Math.max(0,t-hit)*160,y:0,direction:-1},t>=hit?'defeat':moving?'alert':'idle',t>=hit?clamp((t-hit)*3):clock,190)}
- if(n===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},o.dialogue?.speaker==='teacher'?'talk':'idle',clock,110);
- if(n<11&&t>.86)door(c,920,-130,90,'출구',true);
- if(n===11&&t>.58){const k=clamp((t-.58)/.16);R(c,690,-192,84,172,'#495e60');P(c,[[690,-192],[690+82*(1-k),-184],[690+82*(1-k),-20],[690,-14]],'#a1b2aa');if(t>.66&&o.actor!==false)draw(c,'schoolJimin',j,t<.92?'walk':'idle',clock,106)}
- if(n===12){const cr=g.ExamTrapSchoolCrossover(t);draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
- if(n>=12&&o.actor!==false&&!(n===14&&t>.98))draw(c,'schoolJimin',j,n===12&&t>.12&&t<.87?'run':moving&&n!==12?'walk':'idle',clock,106);
- if(o.actor!==false&&!(n===14&&t>.86)){const run=moving&&n<11&&!(n===2&&t>.5&&t<.7)||n===12&&moving&&t>.12&&t<.87;if((n===7||n===10)&&moving&&t>.42&&t<.68)stunt(c,q,(t-.42)/.26);else draw(c,'schoolJihoon',q,run?'run':moving&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
+ // Corridor doors are tied to real floor coordinates; only added room entrances
+ // are overlaid, with the base building and all stair damage unchanged.
+ if(inside){
+  for(const [f,xx,label] of [[1,1088,'화장실'],[2,672,'과학실'],[2,1276,'음악실'],[2,521,'화장실'],[3,856,'체육관'],[3,1196,'급식실']]){
+   const open=!!s.door&&Math.abs(q.x-(xx+44))<100&&Math.abs(q.y-Y(f))<1;
+   door(c,xx,Y(f)-130,88,label,open);
+  }
+  if(s.door&&u>.80&&!s.reveal&&Math.abs(q.y/Y(1)-Math.round(q.y/Y(1)))<.01){const labels={2:'1학년 3반',4:'컴퓨터실',6:'도서관',9:'교무실',10:'자료실'};if(labels[n])door(c,q.x-44,q.y-130,88,labels[n],true)}
+ }
+ if(roomID===3)for(let i=0;i<6;i++)E(c,220+i*12,-92-(clock*25+i*11)%45,2,2,'#b4d4ad');
+ if(roomID===6&&u>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((u-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
+ if(roomID===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},'idle',clock,110);
+ if(roomID!==undefined){door(c,28,-130,90,'복도',u<.08||u>.88);if(s.wash&&u>.30&&u<.67){L(c,350,-112,350,-99,'#d3e9e6',2);E(c,350,-98,7,2,'#c4e7de')}}
+ for(const e of s.fights||[]){if(!e.hit)continue;const at=path(s.pts,e.at),dir=at.direction,age=u-e.at,ax=at.x+dir*(77+Math.max(0,age)*120);const approach=age<0&&age>-.23;draw(c,'schoolAlienA',{x:ax+(!approach&&age<0?dir*34:0),y:at.y,direction:-dir},age>=0?'defeat':approach?'run':'alert',age>=0?clamp(age*4):clock,190)}
+ if(cr){draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
+ if(o.actor!==false&&(s.friend||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
+ if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
- if(o.dialogue?.text){const cr=n===12?g.ExamTrapSchoolCrossover(t):null,p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
- return {render,liftCamera:camera,roomBounds,duration:(n,wrong)=>wrong?650:rooms[clamp(n|0,0,N-1)][4],metadata:()=>({artRevision:'12B · 지민을 찾아서 · room search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
+ return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
 };
 })(window);

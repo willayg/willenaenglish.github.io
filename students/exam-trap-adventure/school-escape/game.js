@@ -47,14 +47,11 @@ function currentVoice(now){
  }
  return null;
 }
-let nextBattle=0,battleIndex=0,actionStarted=false;
+const schoolBattle=window.ExamTrapVoice.createSchoolBattleCues();let actionStarted=false;
 function audioFrame(now=performance.now(),effect=null){
  const cues=effect?[effect]:[];
  if(mode==='play'&&(stage>2||stage===2&&phase>=.78))actionStarted=true;
- if(mode==='play'&&soundOn&&!document.hidden&&stage<11){
-  if(!nextBattle)nextBattle=now+900;
-  if(now>=nextBattle){const sequence=['escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers','escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers'];cues.push({id:'distant-battle-'+(++serial),name:sequence[battleIndex++%sequence.length]});nextBattle=now+5000+Math.random()*4500;}
- }else nextBattle=0;
+ cues.push(...schoolBattle(now,mode==='play'&&soundOn&&!document.hidden&&stage<11));
  effect=cues;
 
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,

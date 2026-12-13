@@ -181,14 +181,16 @@ function create({level,getContext,getOutput,enabled=()=>true,getAmbience=()=>nul
 }
 // Shared designer / cutscene timeline adapter. Callers supply only cue IDs,
 // current environment, and elapsed clip offset; no local audio graphs.
-function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled,manifest=manifests[level]||{},preloadVoices=true}){
+// Shared school invasion: intermittent recorded distant sounds, no looping bed.
+function createSchoolBattleCues(){let next=0,index=0,serial=0;const sequence=['escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers','escape-distant-gunfire','escape-distant-siren','escape-distant-soldiers'];return (now,active)=>{if(!active){next=0;return []}if(!next)next=now+900;if(now<next)return [];next=now+5000+Math.random()*4500;return [{id:'distant-battle-'+(++serial),name:sequence[index++%sequence.length]}]}}
+function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled,manifest=manifests[level]||{},preloadVoices=true}){
  const state={soundOn:true,audio:null,master:null,noiseBuffer:null};const effects=global.ExamTrapAudio.create(state);
  let enabled=false,environment=null;const fired=new Set();
  const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled,manifest,getAmbience:()=>environment});
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
-  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[level]||{},root)]);return player.report()
+  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root)]);return player.report()
  }
  function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopRecorded?.();effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
  function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null,motor=0,music=null,beat=0,musicGain=1}){
@@ -200,5 +202,5 @@ function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=v
  }
  return {prepare,stop,tick,report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
 }
-global.ExamTrapVoice={create,createTimeline,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
+global.ExamTrapVoice={create,createTimeline,createSchoolBattleCues,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);
