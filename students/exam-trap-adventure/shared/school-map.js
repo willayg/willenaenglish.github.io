@@ -139,12 +139,13 @@ function drawBuilding(c,camX,camY,VW,VH,state={}){
  c.restore();
 }
 function foreground(c,camX,camY,VW,VH,state={}){c.save();c.translate(-Math.round(camX),-Math.round(camY));for(let f=0;f<6;f++){let y=Y(f),a=floorLayer(f,state);if(y-camY< -45||y-RH-camY>VH+35)continue;c.drawImage(a.front,0,y-RH,WIDTH,RH+36)}c.restore()}
-function emergencyLight(c,camX,camY,VW,VH,{time=0,reduced=false}={}){
+function emergencyLight(c,camX,camY,VW,VH,{time=0,reduced=false,lightingPass='all'}={}){
  if(!invasion)return;
  c.save();c.translate(-camX,-camY);
  for(let f=0;f<5;f++){const y=Y(f);if(y-camY< -45||y-RH-camY>VH+35)continue;
  c.save();c.beginPath();c.rect(0,y-RH,WIDTH,RH);c.clip();
- R(c,0,y-RH,WIDTH,RH,'rgba(15,22,38,.46)');
+ if(lightingPass!=='fixtures')R(c,0,y-RH,WIDTH,RH,'rgba(15,22,38,.46)');
+ if(lightingPass==='tint'){c.restore();continue;}
  const pulse=reduced?.64:.60+.13*Math.sin(time*2.4+f*.8);
  for(const x of [275,810,1324,1576]){
  const yy=y-RH+31,glow=c.createRadialGradient(x,yy,3,x,yy,94);
