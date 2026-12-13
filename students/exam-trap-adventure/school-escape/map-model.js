@@ -10,7 +10,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  // Stationary adult guards, rooftop only. No collisions or combat.
  const roofY=map.Y(5);
  for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]]){
-  characters.draw(c,id,x,roofY,{act:'idle',direction,size:145});
+  characters.draw(c,id,x,roofY,{act:'idle',direction,size:184,time:(o.clock??state.time)+x*.013});
  }
  if(o.stage===3||o.stage===4||o.stage===7){
   const p=Math.max(0,Math.min(.999,o.phase||0)),act=o.stage===3?'doorBreach':o.stage===4?'run':o.wrong?'knockback':'lunge';
