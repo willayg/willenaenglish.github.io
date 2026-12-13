@@ -54,5 +54,5 @@ function loop(now){try{
  if(mode==='ending'&&now>=endAt&&!conversation?.active()&&(!perfectEnding||perfectSkipReady))results()
  }requestAnimationFrame(loop)
  }catch(e){console.error(e);$('load').textContent='Rendering error: '+e.message;$('line').textContent='Rendering error: '+e.message;window.ExamTrapLoading?.fail('Rendering error: '+e.message);sound(false)}}
- Promise.all([S.prepare(),campaignReady]).then(([,auth])=>{campaignAuth=auth;if(!auth.allowed)return;ready=true;$('start').disabled=false;$('load').textContent='Ready · 15 randomized killer questions';hud();window.ExamTrapLoading?.close();requestAnimationFrame(loop)}).catch(e=>{$('load').textContent='Artwork failed: '+e.message;window.ExamTrapLoading?.fail('Artwork failed: '+e.message);console.error(e)});
+ Promise.all([S.prepare(),campaignReady]).then(([,auth])=>{campaignAuth=auth;if(!auth.allowed)return;ready=true;$('start').disabled=false;$('load').textContent='Ready · 15 randomized killer questions';hud();if(campaignAuth.standalone)window.ExamTrapLoading?.close();requestAnimationFrame(loop)}).catch(e=>{$('load').textContent='Artwork failed: '+e.message;window.ExamTrapLoading?.fail('Artwork failed: '+e.message);console.error(e)});
 })();
