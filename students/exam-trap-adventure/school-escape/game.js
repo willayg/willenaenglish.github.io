@@ -55,7 +55,7 @@ function loop(now){try{
  if(mode==='finish')return;
  const dt=Math.min(.08,(now-last)/1000||0);last=now;const box=canvas.parentElement,w=Math.min(1200,Math.max(1,Math.round(box.clientWidth*1.25))),h=Math.min(900,Math.max(1,Math.round(box.clientHeight*1.25)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cam=null}
  if(motion&&!motion.wrong)phase=Math.min(1,(now-motion.at)/motion.duration);
- const intro=opening?.frame(now),q=model.liftCamera(stage,phase),zoom=Math.min(h/370,w/410)*(intro?.s===undefined?1:.72+.28*intro.s);
+ const intro=opening?.frame(now),q=model.liftCamera(stage,phase),zoom=Math.min(h/425,w/470)*(intro?.s===undefined?1:.72+.28*intro.s);
  const x=q.x-w/zoom*.5+(intro?U.introPan(0,intro.s,-120):0),y=q.y-h/zoom*.77;
  if(!cam||intro)cam={x,y};else{const k=Math.min(1,dt*12);cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k}
  ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong,actor:true,wrong:false,clock:now/1000,dialogue:currentEvent,routeOverlay:false}),0,0);
