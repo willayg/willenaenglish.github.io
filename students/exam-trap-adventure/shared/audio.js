@@ -8,8 +8,54 @@ function stopRecorded(){for(const source of playingRecordings)try{source.stop()}
 function unlockAudio(){if(!state.soundOn)return;try{if(!state.audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;state.audio=new AC();state.master=state.audio.createGain();state.master.gain.value=.30;const limiter=state.audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;state.master.connect(limiter);limiter.connect(state.audio.destination);state.noiseBuffer=state.audio.createBuffer(1,Math.floor(state.audio.sampleRate*.5),state.audio.sampleRate);const data=state.noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(state.audio.state==='suspended'||state.audio.state==='interrupted')return state.audio.resume().catch(()=>{})}catch(e){state.audio=null;state.master=null}}
 function tone(type,start,end,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,o=state.audio.createOscillator(),a=state.audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(state.master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
 function hiss(freq,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||!state.noiseBuffer||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,s=state.audio.createBufferSource(),f=state.audio.createBiquadFilter(),a=state.audio.createGain();s.buffer=state.noiseBuffer;s.loop=dur>state.noiseBuffer.duration;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(state.master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
+// Short textured samples for the escape: filtered noise, irregular glass
+// fragments, organic modulation. No cartoon oscillator chirps.
+const escapeSamples=new Map();
+function escapeSample(id){
+ const ctx=state.audio;
+ if(!ctx||ctx.state!=='running'||!state.master)return false;
+ const lengths={'escape-glass-rattle':.65,'escape-glass-break':1.25,'escape-alien-growl':1.35,'escape-alien-lunge':.72,'escape-alien-gallop':.54,'escape-alien-hit':.52,'escape-alien-fall':.76};
+ if(!lengths[id])return false;
+ try{
+  let buffer=escapeSamples.get(id);
+  if(!buffer){
+   const rate=ctx.sampleRate,n=Math.round(rate*lengths[id]);buffer=ctx.createBuffer(1,n,rate);
+   const data=buffer.getChannelData(0);
+   let seed=982451653,low=0,mid=0,phase=0;
+   const glassPieces=Array.from({length:29},(_,k)=>({t:.018+k*.021+Math.sin(k*7.13)*.009,hz:1100+((k*887)%4200),decay:22+(k%7)*8,amp:.018+(k%5)*.008}));
+   for(let i=0;i<n;i++){
+    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/2147483648-1;low+=.026*(noise-low);mid+=.27*(noise-mid);
+    const crisp=noise-mid,body=mid-low;let s=0;
+    if(id==='escape-glass-break'){
+     s=(.56*crisp+.30*body+.15*low)*Math.exp(-t*22)*Math.min(1,t/.001);
+     for(const f of glassPieces){const d=t-f.t;if(d>=0&&d<.3)s+=f.amp*(Math.sin(2*Math.PI*f.hz*d)*.56+crisp*.44)*Math.exp(-d*f.decay)*Math.min(1,d/.0015);}
+     s+=.055*crisp*Math.exp(-t*4.9);
+    }else if(id==='escape-glass-rattle'){
+     for(const d0 of [.025,.14,.29,.42]){const d=t-d0;if(d>=0&&d<.18)s+=(.16*body+.10*crisp+.06*Math.sin(2*Math.PI*680*d))*Math.exp(-d*35)*Math.min(1,d/.003);}
+    }else if(id==='escape-alien-gallop'){
+     for(const d0 of [0,.12,.25,.40]){const d=t-d0;if(d>=0&&d<.14)s+=(.27*low+.11*body+.045*Math.sin(2*Math.PI*95*d))*Math.exp(-d*34)*Math.min(1,d/.003);}
+    }else{
+     const dur=lengths[id],u=t/dur,env=Math.min(1,t/.035,(dur-t)/.12);
+     const pitch=id==='escape-alien-lunge'?98-38*u:id==='escape-alien-hit'?108-73*u:id==='escape-alien-fall'?71-40*u:53+15*Math.sin(u*Math.PI);
+     phase+=2*Math.PI*(pitch+5*Math.sin(2*Math.PI*12*t)+noise*4)/rate;
+     const rasp=Math.tanh(2.6*(Math.sin(phase)+.32*Math.sin(phase*2.17)+.20*body));
+     const pulse=.52+.48*Math.pow(.5+.5*Math.sin(2*Math.PI*(8+3*u)*t),2);
+     s=env*pulse*(.10*rasp+.24*low+.17*body)*(id==='escape-alien-hit'?.65:1);
+     if(id==='escape-alien-hit'||id==='escape-alien-fall')s+=Math.min(1,t/.002)*Math.exp(-t*22)*(.25*body+.29*low+.09*Math.sin(2*Math.PI*65*t));
+    }
+    data[i]=Math.max(-.95,Math.min(.95,s*Math.min(1,(lengths[id]-t)/.035)));
+   }
+   escapeSamples.set(id,buffer);
+  }
+  const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;
+  gain.gain.value=id==='escape-glass-break'?1.05:id==='escape-alien-growl'?.60:id==='escape-alien-gallop'?.68:.80;
+  source.connect(gain);gain.connect(state.master);playingRecordings.add(source);
+  source.onended=()=>{playingRecordings.delete(source);source.disconnect();gain.disconnect()};source.start();return true;
+ }catch(_){return false}
+}
 function sfx(k){
- if(!state.soundOn)return;if(playRecorded(k))return;
+ if(!state.soundOn)return;if(playRecorded(k)||escapeSample(k))return;
  switch(k){
  case 'tap':tone('sine',880,1320,.09,.11);tone('triangle',1320,1320,.10,.08,.09);break;
  case 'scan':tone('square',1050,1450,.065,.045);break;
