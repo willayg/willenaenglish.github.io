@@ -50,7 +50,7 @@ function mountFinish(config){
  completionConfig=config;
  const root=document.getElementById('finish');
  root.className='panel exam-results';
- root.innerHTML='<div class="results-inner"><div class="results-heading"><div class="results-check" aria-hidden="true">✓</div><h1>MISSION CLEARED</h1><p id="result-grammar" class="results-grammar" hidden></p><p id="result-test" class="results-test" hidden>PLAYTEST · NO REWARDS</p></div><div class="results-stars" hidden aria-label="별 점수 미정"></div><div class="results-metrics"><div class="results-primary"><small>TIME</small><strong id="result-time">—</strong><p id="result-penalty" class="results-penalty" hidden></p></div><div class="results-primary"><small>ACCURACY</small><strong id="result-accuracy">—</strong><div class="results-bar"><i></i></div></div><div><small>MISTAKES</small><strong id="result-mistakes">—</strong></div><div><small>RESTARTS</small><strong id="result-restarts">—</strong></div><div id="result-points-box" hidden><small id="result-points-label">POINTS</small><strong id="result-points">—</strong></div></div><p id="result" hidden></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5 <span>BEST TIMES</span></h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>PLAY AGAIN</button></div>';
+ root.innerHTML='<div class="results-inner"><div class="results-heading"><div class="report-brand">EXAM TRAP ADVENTURE</div><div class="results-check" aria-hidden="true">✓</div><h1>MISSION CLEARED</h1><p id="result-grammar" class="results-grammar" hidden></p><p id="result-test" class="results-test" hidden>PLAYTEST · NO REWARDS</p></div><div class="report-grade" hidden><strong id="result-grade">—</strong><div><small>등급 / GRADE</small><b id="report-score">—</b><span> / 100</span></div></div><div class="results-stars" hidden aria-label="별 점수 미정"></div><div class="results-metrics"><div class="results-primary"><small>기록 · TIME</small><strong id="result-time">—</strong><p id="result-penalty" class="results-penalty" hidden></p></div><div class="results-primary"><small>ACCURACY</small><strong id="result-accuracy">—</strong><div class="results-bar"><i></i></div></div><div><small>오답 · MISTAKES</small><strong id="result-mistakes">—</strong></div><div><small>재시도 · RESTARTS</small><strong id="result-restarts">—</strong></div><div id="result-points-box" hidden><small id="result-points-label">POINTS</small><strong id="result-points">—</strong></div></div><p id="result" hidden></p><p id="rewardResult" hidden></p><section class="results-ranking"><h2>TOP 5 <span>BEST TIMES</span></h2><ol id="result-ranking"></ol><p id="result-ranking-status">아직 랭킹 기록이 없습니다.</p></section><a id="result-continue" class="results-continue" href="../map/">계속하기 · CONTINUE <span>→</span></a><button id="again" type="button" class="results-replay" hidden>↻ 다시 하기</button></div>';
  if(!document.getElementById('exam-results-style')){const css=document.createElement('style');css.id='exam-results-style';css.textContent=`
 
 #finish.exam-results{position:fixed;inset:0;z-index:10000;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(14px,3vw,30px);border:0;border-radius:0;background:#10171b;color:#f4f0e7;overflow:auto;display:flex;align-items:safe center;justify-content:safe center;box-sizing:border-box;animation:results-black .45s ease both}
@@ -86,6 +86,45 @@ function mountFinish(config){
 @keyframes results-black{from{background:#000}to{background:#10171b}}@keyframes results-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(orientation:landscape) and (max-height:520px){.results-inner{width:min(100%,720px);display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;align-items:center}.results-heading{grid-column:1}.results-stars{grid-column:1}.results-metrics{grid-column:2;grid-row:1/span 2;margin:0}.results-ranking{grid-column:1}.results-continue{grid-column:2}.results-check{display:none}}
 @media(prefers-reduced-motion:reduce){#finish.exam-results,#finish.exam-results.mission-result,#finish.exam-results.mission-result .results-inner,#finish.exam-results.mission-result .results-continue,#finish.exam-results.mission-result .results-stars span,.results-inner{animation:none}.results-bar i{transition:none}}
+
+/* Retro paper report card, scoped to mission results. Legacy non-mission results stay compatible. */
+#finish.exam-results .report-brand,#finish.exam-results .report-grade{display:none}
+#finish.exam-results.mission-result{background:#29383e}
+#finish.exam-results.mission-result .results-inner{box-sizing:border-box;width:min(100%,480px);padding:18px;background:#eee7d0;border:4px solid #b5aa8e;box-shadow:inset 0 0 0 2px #fff7e1;color:#293b42;font-family:ui-monospace,monospace;display:block;text-align:center}
+#finish.exam-results.mission-result .report-brand{display:block;font-size:10px;letter-spacing:.17em;color:#4d5c60;margin-bottom:7px}
+#finish.exam-results.mission-result h1{font:900 clamp(23px,5vw,30px)/1.15 system-ui;letter-spacing:.2em;color:#293b42}
+#finish.exam-results.mission-result .results-check,#finish.exam-results.mission-result .results-stars,#finish.exam-results.mission-result .results-metrics>div:nth-child(2),#finish.exam-results.mission-result #result-points-box{display:none!important}
+#finish.exam-results.mission-result .results-grammar{color:#52605d;font:700 13px/1.4 system-ui;margin:5px 0 0}
+#finish.exam-results.mission-result .results-test{color:#65716b;font-size:10px}
+#finish.exam-results.mission-result .report-grade{display:flex;align-items:center;justify-content:center;gap:24px;padding:13px 0;margin:13px 0;border-block:2px solid #777d71;text-align:left}
+#finish.exam-results.mission-result #result-grade{display:block;border:4px double #a43f37;color:#a43f37;font:900 72px/.95 ui-monospace,monospace;padding:5px 18px;transform:rotate(-5deg)}
+#finish.exam-results.mission-result .report-grade small{display:block;font-size:11px;letter-spacing:.12em;margin-bottom:4px}
+#finish.exam-results.mission-result #report-score{font:900 32px/1.1 ui-monospace,monospace}
+#finish.exam-results.mission-result .report-grade span{font-size:14px}
+#finish.exam-results.mission-result .results-metrics{display:flex;flex-direction:column;gap:0;margin:0 0 14px;border:1px solid #9b9c8b;border-bottom:0}
+#finish.exam-results.mission-result .results-metrics>div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;background:#e5dfc9;border:0;border-bottom:1px solid #9b9c8b;border-radius:0;padding:8px 10px}
+#finish.exam-results.mission-result .results-metrics small{font:800 12px system-ui;color:#45544e;letter-spacing:.04em}
+#finish.exam-results.mission-result .results-metrics strong{font:900 18px/1.2 ui-monospace,monospace;color:#293b42;margin:0}
+#finish.exam-results.mission-result .results-penalty{grid-column:1/-1;text-align:right;color:#9b4a3d;margin:0;font-size:10px}
+#finish.exam-results.mission-result .results-ranking{border:1px solid #9b9c8b;padding:0;margin:0}
+#finish.exam-results.mission-result .results-ranking h2{background:#384e55;color:#fff4da;padding:8px;margin:0}
+#finish.exam-results.mission-result .results-ranking h2 span{color:#e2dfcf}
+#finish.exam-results.mission-result .results-ranking li{color:#293b42;border-color:#b5aa8e;padding:7px 8px}
+#finish.exam-results.mission-result #result-ranking-status{color:#65716b;padding:10px;margin:0}
+#finish.exam-results.mission-result .results-continue{border:2px solid #293b42;border-radius:0;background:#e6c375!important;box-shadow:0 3px #9b824b;color:#293b42!important;font:900 15px system-ui;padding:11px 12px!important;margin-top:14px}
+#finish.exam-results.mission-result .results-replay{width:100%;margin-top:10px;border:2px solid #293b42;border-radius:0;background:#ddd8c4;color:#293b42;font:800 14px system-ui;padding:9px;min-height:40px}
+#finish.exam-results.mission-result #result,#finish.exam-results.mission-result #rewardResult{color:#45544e}
+@keyframes mission-black{0%{background:transparent}68.421%{background:#000}100%{background:#29383e}}
+@media(orientation:landscape) and (max-height:520px){
+#finish.exam-results.mission-result .results-inner{width:min(100%,700px);display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;padding:12px;align-items:center}
+#finish.exam-results.mission-result .results-heading{grid-column:1;grid-row:1}
+#finish.exam-results.mission-result .report-grade{grid-column:1;grid-row:2;margin:0;padding:8px 0}
+#finish.exam-results.mission-result #result-grade{font-size:55px}
+#finish.exam-results.mission-result .results-metrics{grid-column:2;grid-row:1/span 2;margin:0}
+#finish.exam-results.mission-result .results-ranking{grid-column:1;grid-row:3/span 2}
+#finish.exam-results.mission-result .results-continue{grid-column:2;grid-row:3;margin:0}
+#finish.exam-results.mission-result .results-replay{grid-column:2;grid-row:4;margin:0}
+}
 `;document.head.append(css);}
 }
 function countPoints(value,delay=0){const el=document.getElementById('result-points');cancelAnimationFrame(animation);if(!Number.isFinite(value)){el.textContent='—';return}el.textContent='0';const start=performance.now()+delay;function frame(now){const p=Math.max(0,Math.min(1,(now-start)/850));el.textContent=String(Math.round(value*(1-Math.pow(1-p,3))));if(p<1)animation=requestAnimationFrame(frame)}if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)el.textContent=String(value);else animation=requestAnimationFrame(frame);}
@@ -111,7 +150,7 @@ function finish(result,reward,stats={}){
  document.getElementById('result-points-label').textContent=mission?'MISSION SCORE / 100':'POINTS';
  document.getElementById('result-points-box').hidden=(!mission&&test)||!Number.isFinite(stats.points);if((mission||!test)&&Number.isFinite(stats.points))countPoints(stats.points,mission&&!reduce?RESULT_FADE_MS:0);
  const stars=root.querySelector('.results-stars'),n=Number.isInteger(stats.stars)?Math.max(0,Math.min(3,stats.stars)):null;stars.hidden=(!mission&&test)||n===null;stars.replaceChildren();if(n!==null)for(let i=0;i<3;i++){const star=document.createElement('span');star.textContent=i<n?'★':'☆';star.style.setProperty('--star-index',i);stars.append(star)}stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / 3');
- const heading=root.querySelector('h1');if(heading)heading.textContent=completionConfig?.heading||'MISSION CLEARED';const again=document.getElementById('again');if(completionConfig?.replay){again.hidden=false;again.onclick=()=>location.reload()}const story=params.get('story')==='1';document.getElementById('result-continue').href=completionConfig?.returnHref||(mission&&!!global.ExamTrapCentral?.stages?.[stats.level]?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/');
+ const heading=root.querySelector('h1');if(heading)heading.textContent=mission?'성 적 표':completionConfig?.heading||'MISSION CLEARED';const report=root.querySelector('.report-grade');report.hidden=!mission;const score=Number.isFinite(stats.points)?Math.max(0,Math.min(100,stats.points)):acc;document.getElementById('result-grade').textContent=score===null?'—':score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'E';document.getElementById('report-score').textContent=score===null?'—':String(Math.round(score));const again=document.getElementById('again');if(completionConfig?.replay){again.hidden=false;again.onclick=()=>location.reload()}const story=params.get('story')==='1';document.getElementById('result-continue').href=completionConfig?.returnHref||(mission&&!!global.ExamTrapCentral?.stages?.[stats.level]?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/');
  renderRanking([]);const rank=document.getElementById('result-ranking-status');rank.textContent=test?'테스트 플레이는 랭킹에 기록되지 않습니다.':typeof global.ExamTrapRanking==='function'?'랭킹 불러오는 중…':'랭킹 준비 중';
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 
