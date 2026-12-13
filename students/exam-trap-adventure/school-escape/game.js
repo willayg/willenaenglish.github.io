@@ -47,7 +47,15 @@ function currentVoice(now){
  }
  return null;
 }
+let nextBattle=0,battleIndex=0;
 function audioFrame(now=performance.now(),effect=null){
+ const cues=effect?[effect]:[];
+ if(mode==='play'&&soundOn&&!document.hidden&&stage<11){
+  if(!nextBattle)nextBattle=now+2400;
+  if(now>=nextBattle){const sequence=['escape-distant-gunfire','escape-distant-soldiers','escape-distant-gunfire','escape-distant-gunfire','escape-distant-soldiers'];cues.push({id:'distant-battle-'+(++serial),name:sequence[battleIndex++%sequence.length]});nextBattle=now+6500+Math.random()*6500;}
+ }else nextBattle=0;
+ effect=cues;
+
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,
   music:mode==='ending'&&endingMusic?'exam-proud':null,
   voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:mode==='play'?.42:.30,motor:0,effect});
