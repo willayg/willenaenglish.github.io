@@ -94,19 +94,19 @@ g.createBoysEscapeModel=function(chars,review,action){
   const playing=moving&&(u<.48||u>.52),id=meta.assets.includes('schoolPianoTeacher')?'schoolPianoTeacher':'schoolTeacher';
   // Adult seated beside a side-view upright. The bench is behind the actor;
   // the near edge of the keyboard is drawn after the actor's feet and hands.
-  R(c,690,-44,57,8,'#57484a');R(c,695,-36,5,36,'#433b40');R(c,736,-36,5,36,'#433b40');
-  draw(c,id,{x:716,y:0,direction:playing?1:-1},playing?'play':o.dialogue?.speaker==='teacher'?'talk':'idle',clock,146);
-  R(c,765,-123,72,123,'#3d353c');R(c,768,-126,72,6,'#76636a');R(c,776,-116,54,58,'#59474c');R(c,756,-59,79,11,'#d9cdbb');R(c,756,-48,79,7,'#493b40');R(c,766,-41,6,41,'#40353b');R(c,827,-41,6,41,'#40353b');
-  for(let k=0;k<12;k++)R(c,759+k*6,-59,1,10,'#83736b');
-  if(playing)R(c,759+(Math.floor(clock*6)%10)*6,-58,5,9,'#a89986');
+  R(c,695,-34,43,6,'#57484a');R(c,699,-28,4,28,'#433b40');R(c,730,-28,4,28,'#433b40');
+  draw(c,id,{x:716,y:0,direction:playing?1:-1},playing?'play':o.dialogue?.speaker==='teacher'?'talk':'annoyed',clock,110);
+  R(c,750,-102,72,102,'#3d353c');R(c,753,-105,72,6,'#76636a');R(c,761,-95,54,49,'#59474c');R(c,741,-46,79,9,'#d9cdbb');R(c,741,-37,79,7,'#493b40');R(c,751,-30,6,30,'#40353b');R(c,812,-30,6,30,'#40353b');
+  for(let k=0;k<12;k++)R(c,744+k*6,-46,1,8,'#83736b');
+  if(playing)R(c,744+(Math.floor(clock*6)%10)*6,-45,5,7,'#a89986');
  }
  if(roomID!==undefined){door(c,28,-130,90,'복도',u<.08||u>.88);if(s.wash&&u>.30&&u<.67){L(c,350,-112,350,-99,'#d3e9e6',2);E(c,350,-98,7,2,'#c4e7de')}}
  for(const e of s.fights||[]){if(!e.hit)continue;const at=path(s.pts,e.at),dir=at.direction,age=u-e.at,ax=at.x+dir*(77+Math.max(0,age)*120);const approach=age<0&&age>-.23;draw(c,'schoolAlienA',{x:ax+(!approach&&age<0?dir*34:0),y:at.y,direction:-dir},age>=0?'defeat':approach?'run':'alert',age>=0?clamp(age*4):clock,190)}
  if(cr){draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
  if(o.actor!==false&&(s.friend&&(!s.toiletCut||u<.5)||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
- if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.toiletCut||s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
+ if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.toiletCut||s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else if(roomID===5&&o.dialogue?.id==='school12b-music-03'){c.save();c.translate(q.x,q.y);c.rotate(.14);draw(c,'schoolJihoon',{...q,x:0,y:0,direction:1},'talk',clock);c.restore()}else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
- if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?716:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?716:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-(roomID===5&&o.dialogue.speaker==='teacher'?87:113),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
  return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};

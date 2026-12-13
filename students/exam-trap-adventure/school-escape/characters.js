@@ -151,7 +151,7 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
    }
    cx.putImageData(im,0,0);return cv;
   });
-  groups.schoolPianoTeacher={frames,seq:{idle:[0,0,1,0],play:[5,6,7,6,8,7,6,5],talk:[5,6,5,7,6,0],stand:[15]},fps:{idle:3,play:5,talk:5,stand:1}};
+  groups.schoolPianoTeacher={frames,seq:{idle:[0,0,1,0],play:[5,6,7,6,8,7,6,5],talk:[2,3,4,5,9,10,9,5,6,2],annoyed:[2,3,4,3,2],stand:[15]},fps:{idle:3,play:5,talk:6,annoyed:3,stand:1}};
  }
  // Same approved helicopter artwork as the original school and classroom.
  // Hand-authored 160×81 pixel-art body, ROK utility-helicopter inspired; matte midnight navy / charcoal finish.
