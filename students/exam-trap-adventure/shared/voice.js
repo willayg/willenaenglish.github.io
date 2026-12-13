@@ -36,6 +36,11 @@ manifests['killer-exam']={"intro-0":"lab/voices/school11-intro-0-v2.mp3","intro-
 const effectAssets={'killer-exam':{"exam-birds":{"path":"lab/voices/school11-sfx-birds.mp3","target":0.09},"exam-thunder":{"path":"lab/voices/school11-sfx-thunder.mp3","target":0.16},"exam-ufo":{"path":"lab/voices/school11-sfx-ufo.mp3","target":0.11},"exam-rotor":{"path":"lab/voices/school11-sfx-rotor.mp3","target":0.12},"exam-impact":{"path":"lab/voices/school11-sfx-impact.mp3","target":0.15},"exam-roar":{"path":"lab/voices/school11-sfx-roar.mp3","target":0.13},"exam-siren":{"path":"lab/voices/school11-sfx-siren.mp3","target":0.1},"exam-electric":{"path":"lab/voices/school11-sfx-electric.mp3","target":0.08},"exam-bell":{"path":"lab/voices/school11-sfx-bell.mp3","target":0.12},"exam-groan":{"path":"lab/voices/school11-sfx-groan.mp3","target":0.1},"exam-morning-birds":{"path":"lab/voices/school11-sfx-morning-birds.mp3","target":0.07},"exam-distant-siren":{"path":"lab/voices/school11-sfx-siren.mp3","target":0.045}}};
 const ambienceProfiles={
  'school':{file:'ambience/school.mp3',target:.075,volume:.45},
+ // Escape environments crossfade through the same shared ambience player.
+ // The school source is recorded; emergency/rotor layers are synthesized.
+ 'school-invasion':{layers:[{file:'ambience/school.mp3',gain:.30,filter:.24}],environment:{siren:.80,air:.14},loopSeconds:24,target:.115,volume:.65},
+ 'school-rescue-roof':{layers:[{file:'ambience/school.mp3',gain:.07,filter:.10}],environment:{siren:.20,rotor:.85,air:.32},loopSeconds:24,target:.15,volume:.68},
+ 'school-rescue-flight':{layers:[],environment:{rotor:1,air:.72},loopSeconds:24,target:.15,volume:.70},
  'review-street':{layers:[{file:'ambience/market.mp3',gain:.42,filter:.27},{file:'ambience/parking.mp3',gain:.10,filter:.18}],target:.075,volume:.40},
  'review-yard':{layers:[{file:'ambience/market.mp3',gain:.22,filter:.12}],target:.045,volume:.30},
  'subway-concourse':{file:'subway/ambience/concourse.mp3'},
@@ -51,16 +56,39 @@ async function decodeFile(ctx,path){const r=await fetch(new URL(path,root));if(!
 async function mixProfile(ctx,profile){
  const layers=await Promise.allSettled(profile.layers.map(async l=>({config:l,buffer:await decodeFile(ctx,l.file)})));
  const inputs=layers.filter(x=>x.status==='fulfilled').map(x=>{const {config,buffer}=x.value;return {config,buffer,channels:Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i)),normal:levelGain(buffer,.12,3),low:0}});
- const rate=ctx.sampleRate,length=Math.round(rate*12),out=ctx.createBuffer(1,length,rate),data=out.getChannelData(0),m=profile.motor||{};
- let seed=91289,low=0,high=0,phase=0;
+ const rate=ctx.sampleRate,length=Math.round(rate*(profile.loopSeconds||12)),out=ctx.createBuffer(1,length,rate),data=out.getChannelData(0),m=profile.motor||{},e=profile.environment||{};
+ let seed=91289,low=0,high=0,phase=0,rumble=0,air=0,band=0;
  for(let i=0;i<length;i++){
   seed=(Math.imul(seed,1664525)+1013904223)>>>0;const noise=seed/4294967296*2-1,t=i/rate;
   low+=.009*(noise-low);high+=.16*(noise-high);phase+=2*Math.PI*((m.hz||45)+(m.variation||0)*Math.cos(2*Math.PI*t/6))/rate;
   let value=low*(m.noise||0)+high*(m.highNoise||0)*(.3+.4*Math.pow(.5+.5*Math.cos(2*Math.PI*t/6),5))+Math.sin(phase)*(m.tone||0)+Math.sin(phase*2)*(m.harmonic||0);
   for(const l of inputs){const pos=Math.floor(t*l.buffer.sampleRate)%l.buffer.length;let x=0;for(const c of l.channels)x+=c[pos];l.low+=(l.config.filter||1)*(x/l.channels.length*l.normal-l.low);value+=l.low*l.config.gain}
+  // Smooth distant two-tone emergency wails: independent pitches, slow
+  // modulation and a little harmonic colour, not repeated arcade beeps.
+  if(e.siren){
+   const p1=2*Math.PI*545*t-145*6*Math.cos(2*Math.PI*t/6);
+   const p2=2*Math.PI*472*t-108*8*Math.cos(2*Math.PI*t/8+.8);
+   const swell=.48+.24*Math.sin(2*Math.PI*t/12+.4);
+   value+=e.siren*(swell*(.078*Math.sin(p1)+.010*Math.sin(2*p1))+
+    (.28+.13*Math.cos(2*Math.PI*t/8))*(.064*Math.sin(p2)+.009*Math.sin(2*p2)));
+  }
+  // Engine rumble and air pressure pulses. The rotor rhythm is continuous,
+  // with a low blade beat and filtered broadband wash, not a motor beep.
+  if(e.rotor||e.air){
+   rumble+=.0019*(noise-rumble);air+=.027*(noise-air);band+=.18*(noise-band);
+   const chop=Math.pow(.5+.5*Math.cos(2*Math.PI*6*t),3);
+   const gust=.72+.18*Math.sin(2*Math.PI*t/6)+.10*Math.sin(2*Math.PI*t/8+.6);
+   value+=(e.rotor||0)*(.32*rumble+.041*Math.sin(2*Math.PI*48*t)*(.62+.38*chop)+.020*Math.sin(2*Math.PI*72*t)*chop+.16*air*chop+.085*(band-air)*chop);
+   value+=(e.air||0)*gust*(.31*air+.065*(band-air));
+  }
   data[i]=value;
  }
- const edge=Math.floor(rate*.12);for(let i=0;i<edge;i++){const w=i/edge;data[i]*=w;data[length-1-i]*=w}
+ const edge=Math.floor(rate*.12);
+ if(profile.environment){
+  // Blend the recorded/noise boundary without a silence dip each loop.
+  const first=data[0],last=data[length-1];
+  for(let i=0;i<edge;i++){const u=1-i/edge,w=u*u*(3-2*u);data[i]+=(last-first)*.5*w;data[length-1-i]+=(first-last)*.5*w;}
+ }else for(let i=0;i<edge;i++){const w=i/edge;data[i]*=w;data[length-1-i]*=w}
  return out;
 }
 // Gated RMS levels prevent quiet clips from disappearing without amplifying silence.
