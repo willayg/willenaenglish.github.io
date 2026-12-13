@@ -1,8 +1,8 @@
 # Level 12A — pacing, voices and sound effects
 December 13, 2026 · Production plan, not generated audio
 
-## Pacing implemented (v20)
-Only Y04 (glass-door escape) is accelerated, from 5.3 to 3.6 s. All other checkpoints retain their original durations. Forced action total: 64.8 s; grammar answers, opening dialogue and ending are excluded. A recurring distant synthetic siren is now active through the escape, with action-bridge music from Y04. Recorded dialogue and additional SFX remain production tasks.
+## Pacing implemented (v21)
+Only Y04 (glass-door escape) is accelerated, from 5.3 to 2.15 s. All other checkpoints retain their original durations. Forced action total: 63.35 s; grammar answers, opening dialogue and ending are excluded. A recurring distant synthetic siren is now active through the escape, with action-bridge music from Y04. Recorded dialogue and additional SFX remain production tasks.
 After the opening, play brief spoken lines during action or the question, never as an additional blocking conversation. Keep the OMR ending as a separate comic payoff. No changes to grammar, geometry, reward or save behavior.
 
 ## Voice production queue
@@ -24,9 +24,9 @@ Use one MP3 per line, names school12a-<cue>.mp3 in lab/voices/. These are propos
 | helicopter | Y12 action start | Subin | 예린아! 헬리콥터다! | sudden relief |
 | board | Y12 .25 | Subin | 예린아! 빨리 타! | urgent |
 | jump | Y12 .48 | Yerin | 먼저 타! 나 괜찮아! | confident, breathless |
-| ending-01 | cabin | Yerin | 휴… 이제 살았다. | genuine relief |
-| ending-02 | cabin / music cut | Yerin | 잠깐만… 우리 오엠알 카드 어디 있어? | dawning realization; spell acronym phonetically in TTS |
-| ending-03 | cabin | Subin | 교실에 있잖아. | completely matter-of-fact |
+| ending-01 | external skid | Yerin | 휴… 이제 살았다. | genuine relief |
+| ending-02 | external skid / music cut | Yerin | 잠깐만… 우리 오엠알 카드 어디 있어? | dawning realization; spell acronym phonetically in TTS |
+| ending-03 | seated inside open cabin | Subin | 교실에 있잖아. | completely matter-of-fact |
 | ending-04 | cabin | Yerin | 나 이번에 진짜 백 점인데… | devastated about exam, not aliens |
 
 Optional second pass: teacher (Y11) “답안지 밟지 마세요!” using established teacher voice; rooftop soldier “빨리 타세요!” requires a separate voice approval. No extra blocking dialogues. Jimin does not need a new spoken line for the existing crossover.
@@ -52,7 +52,7 @@ Priority new sound effects (one clean clip per variant, no voices/music unless s
 | school12-sfx-skid-grab | Short metallic clank and hand grip on helicopter skid | 0.4 s |
 
 Reuse/confirm school11 recorded distant siren, roar, impact, rotor; add no paid duplicate if available. Existing school bed continues at low level, then close rotor and wind take over on rooftop. Optional distant emergency activity outside, no constant screams.
-Triggers: Y02 banister / landing; Y03 rattle and distant roar; Y04 warning then glass break at .29, gallop from breach animation end; Y05, Y08, Y09, Y10 kick whoosh at stunt start, hit at model.impactPhases, fall once after impact; Y09 vault; Y11 paper rustle as teacher passes; Y12 rotor bed while visible, grip at .60, cabin rotor continues through OMR music cut.
+Triggers: Y02 banister / landing; Y03 rattle and distant roar; Y04 warning then glass break at .29, gallop from breach animation end; Y05, Y08, Y09, Y10 kick whoosh at stunt start, hit at model.impactPhases, fall once after impact; Y09 vault; Y11 paper rustle as teacher passes; Y12 rotor bed while visible, grip at .62; hold through departure and ending, rotor continues through OMR music cut.
 Use existing exam-tension before breach, proposed action-bridge from breach through escape, exam-proud on safe extraction; stop music exactly on OMR realization, preserve rotor/ambient bed. Keep greeting deliberately casual and clear against all effects.
 
 ## Implementation / acceptance
