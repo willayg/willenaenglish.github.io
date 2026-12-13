@@ -121,7 +121,7 @@ if(n===4)prop(c,1410,Y(0),'papers');
   else{showS=false;s.x=entryX;s.y=entryY}
   if(t>=.25&&t<.46){ya='idle';q.x=1580;q.y=roof}
   const g=skid(t);
-  if(t>=.46&&t<.62){const u=clamp((t-.46)/.16);q.x=mix(1580,g.x,u);q.y=mix(roof,g.y+88,u)-bump(t,.46,.62,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
+  if(t>=.46&&t<.62){const u=clamp((t-.46)/.16);q.x=mix(1580,g.x,u);q.y=mix(roof,g.y+88,u)-bump(t,.46,.62,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u);if(u>=.7){const w=clamp((u-.7)/.3);q.y=mix(q.y-88,g.y,w);yg='grip'}}
   if(t>=.62){q.x=g.x;q.y=g.y;ya='skidHang';yt=(t-.62)*11.8;yg='grip';showY=true}
  }
  if(heli)characters.drawHelicopter?.(c,heli.x,heli.y,clock,{open:true,passenger:t>=.29});
