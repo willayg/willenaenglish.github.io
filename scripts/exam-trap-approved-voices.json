@@ -1179,6 +1179,24 @@
       "voice_id": "IQt4I2Udet4gAwcFGAlU",
       "model_id": "eleven_v4",
       "prompt": "[genuinely startled, looking out the window, confused, Korean middle school boy, naturally blurts out to the teacher] 어? 쌤, 밖이 왜 이렇게 갑자기 어두워졌어요?"
+    },
+    {
+      "file": "school11-question-10-0-v3.mp3",
+      "voice_id": "sqVhTFppANMZhAtdJ0qs",
+      "model_id": "eleven_v4",
+      "prompt": "[loud, urgent, frustrated, projecting across classroom] 10분 남았습니다! 서두르세요!"
+    },
+    {
+      "file": "school11-question-13-jimin.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[startled, complaining, calling out to teacher] 쌤! 너무 어두워서 안 보여요!"
+    },
+    {
+      "file": "school11-question-13-jihoon.mp3",
+      "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+      "model_id": "eleven_v4",
+      "prompt": "[exasperated, bewildered, speaking loudly to teacher] 진짜 아무것도 안 보여요!"
     }
   ],
   "effects": [

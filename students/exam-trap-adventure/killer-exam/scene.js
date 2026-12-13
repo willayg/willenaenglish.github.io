@@ -136,7 +136,7 @@ function reset(){eventAt={};previous=0;previousTime=-1;collectionAt=null;teacher
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
 // Minimum duration matches the authored one-shot motions. Ambient cycles are not gates.
-const beatSeconds=Object.freeze([0,1.1,1.8,2.4,4,7,6,7,5,5.5,5,7,3.5,3,5,6]);
+const beatSeconds=Object.freeze([0,1.1,1.8,2.4,4,7,6,7,5,5.5,5.5,7.2,3.8,3,4.5,6]);
 const phoneSeconds=1.9;
 
 // Deterministic stage-relative choreography: civilians flee, reinforcements
@@ -156,7 +156,9 @@ function battle(c,n,t,reduced){
  for(const q of invaders){if(n<q.enter||n>q.exit)continue;const dying=n===q.exit?age(q.exit,t)-q.delay:-1;if(dying>=1.22)continue;const p=smooth(clamp((age(q.enter,t)-q.i%4*.22)/2.7)),x=679+(q.x-679)*p+(dying>=0?0:Math.sin(t*1.1+q.i)*7),y=272+(q.y-272)*p,scale=.34+(y-248)*.004,dir=q.x<679?-1:1;actors.push({y,draw:()=>{if(dying>=0){const strip=alienStrips.death;paintAlien(c,strip[Math.min(strip.length-1,Math.floor(dying*7))],x,y,scale,dir<0)}else {const cycle=((t*.45+q.i*.37)%1+1)%1;const phase=p<.99?'run':n>=7&&cycle>.78?'beam':n>=7&&cycle>.60?'alert':'idle';alien(c,x,y,scale,t+q.i,p<.99,dir,phase)}}})}
  // Ground reinforcements stream in from the edges and continue moving.
  if(n>=7){for(let i=0;i<11;i++){const elapsed=age(7,t)-i*.19;if(elapsed<0)continue;const dir=i%2?1:-1,p=clamp(elapsed/4.1),x=(dir>0?345:976)+dir*p*(80+(i*27)%170)+Math.sin(t*1.3+i)*9,y=249+i%4*9;move(a.soldier,x,y,12,19,dir,elapsed+i)}}
- if(n>=9){for(let i=0;i<2;i++){const dir=i===0?1:-1,p=smooth(clamp((age(9,t)-i*.65)/4.7)),x=(dir>0?320:990)+dir*p*(140+i*32);still(a.tank,x,279-i*12,65-i*10,23-i*3,dir);if(n>=9&&Math.floor(t*1.1+i*2)%4===0){const pulse=.5+.5*Math.cos(t*6+i);E(c,x+dir*28,263-i*12,3+pulse*4,2,'#ffdd9a60')}}}
+ if(n>=9){for(let i=0;i<2;i++){const dir=i===0?1:-1,p=smooth(clamp((age(9,t)-i*.65)/4.7)),x=(dir>0?320:990)+dir*p*(140+i*32),y=279-i*12,loss=11+i,delay=i===0?5.4:2.1,e=n>=loss?age(loss,t)-delay:-1;
+ if(e<0){still(a.tank,x,y,65-i*10,23-i*3,dir);if(Math.floor(t*1.1+i*2)%4===0){const pulse=.5+.5*Math.cos(t*6+i);E(c,x+dir*28,y-16,3+pulse*4,2,'#ffdd9a60')}}
+ else {still(a.tankWreck,x,y,65-i*10,23-i*3,dir);actors.push({y:y+.1,draw:()=>{fire(c,x-12,y-6,t,.75);smoke(c,x,y-7,t,.55);explosion(c,x,y-10,e,1.05)}})}}}
  if(n>=10){for(let i=0;i<4;i++){const dir=i%2?1:-1,p=smooth(clamp((age(10,t)-i*.3)/3)),x=(dir>0?355:965)+dir*p*(130+i*13),y=255+i%3*9;still(a.launcher,x,y,18,19,dir)}}
  // Draw by foot contact so distant bodies never float in front of nearer actors.
  actors.sort((x,y)=>x.y-y.y).forEach(q=>q.draw());
@@ -174,7 +176,12 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  const flash=Math.max(0,...[2,3].map(q=>n>=q?1-age(q,t)/.7:0));
  if(flash>0){const x=n===2?450:845;const alpha=reduced?.14:.22*flash;R(c,341,48,635,236,'rgba(211,224,255,'+alpha+')');if(!reduced){P(c,[[x,48],[x+17,48],[x-7,94],[x+8,94],[x-22,143],[x-11,105],[x-25,105]],'rgba(227,234,255,'+flash*.76+')')}}
  if(n===4){const p=smooth(progress(4,t,4));E(c,660,52+p*35,65,10,'#171e31c0');E(c,660,60+p*35,43,4,'#72939b66');}
- if(n>=5){for(const [x,y0,y1,scale,delay] of [[420,62,155,.36,0],[859,55,146,.48,.8],[679,82,232,.86,1.5]]){const drop=smooth(clamp((age(5,t)-delay)/5.5));const y=y0+drop*(y1-y0);ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}}
+ if(n>=5){for(const [x,y0,y1,scale,delay] of [[420,62,155,.36,0],[859,55,146,.48,.8],[679,82,232,.86,1.5]]){const drop=smooth(clamp((age(5,t)-delay)/5.5));const y=y0+drop*(y1-y0);
+ // The two airborne craft are lost in separate authored spectacle beats.
+ const loss=x===420?10:x===859?11:99,trigger=x===420?2.1:4.6,e=n>=loss?age(loss,t)-trigger:-1;
+ if(e<0){ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}
+ else if(x===420){const p=clamp(e/1.9),xx=x+p*72,yy=y+p*(268-y);if(e<1.9){c.save();c.translate(xx,yy);c.rotate(p*.85);ufo(c,0,0,scale,t);c.restore();smoke(c,xx,yy,t,.25)}else{c.save();c.translate(492,269);c.rotate(.17);paintAlien(c,alienStrips.ufo[0],0,0,.44);c.restore();fire(c,480,269,t,.75);smoke(c,492,269,t,.5);explosion(c,492,258,e-1.9,1.15)}}
+ else {explosion(c,x,y,e,.95);const p=clamp(e/1.5);if(e<1.5){for(let j=0;j<7;j++){const xx=x+(rnd(j+44)-.5)*104*p,yy=y+p*(90+rnd(j)*32);R(c,xx,yy,3,2,'#c0c7b6')}}else{E(c,858,271,15,3,'#44443da0');smoke(c,858,271,t,.35)}}}}
  // The field is the stage for the battle. Apartment facades remain unchanged.
  battle(c,n,t,reduced);
  if(n>=7&&age(7,t)<7){aircraft(c,205+progress(7,t,7)*940,91,.49,t);const p=clamp((age(7,t)-.7)/6.3);aircraft(c,190+p*950,65,.33,t+.4)}
@@ -183,12 +190,13 @@ function render(c,n,t,selected,ending=false,dialogue=null,phoneStart=undefined){
  if(n===11){const e=age(11,t);for(let i=0;i<2;i++){const p=(e-i*.6)/3.4;if(p>=0&&p<=1)g.ExamTrapKillerArt.draw(c,g.ExamTrapKillerArt.jet,180+p*950,78-i*20,115,39)}
  for(let i=0;i<3;i++){const p=clamp((e-1.05-i*.7)/.9);if(p>0&&p<1){const x=[505,664,805][i],y=105+p*154;E(c,x,y,2.6,5,'#303b42');L(c,x,y-11,x,y-5,'#d9dfdf76',1)}}}
  if(n>=11){for(let i=0;i<3;i++){const x=[505,664,805][i],e=age(11,t)-(1.95+i*.7);if(e<0)continue;E(c,x,273-i%2*9,24,5,'#3c403baf');if(e<1.2){const p=e/1.2,r=12+p*68;E(c,x,258,r,r*.62,'rgba(255,144,65,'+(.88*(1-p))+')');E(c,x,258,r*.53,r*.37,'rgba(255,230,153,'+(.95*(1-p))+')');if(!reduced)E(c,x,258,r*.25,r*.19,'rgba(255,251,224,'+(1-p)+')')}smoke(c,x,274,t+i,.65)}}
- // Only the last two beats bring a larger invader near the school. Draw the
- // entire sprite, anchored to the ground; never crop the torso to a rectangle.
- if(n===14){const p=smooth(progress(14,t,5)),x=965-p*100,y=280+p*12,scale=.43+p*.86;paintAlien(c,frameAt(alienStrips.walk,t,7),x,y,scale,true)}
- if(n>=15){const p=smooth(progress(15,t,4.8)),x=865-p*18,y=292+p*30,scale=1.0+p*1.95;const sequence=alienStrips.approach;const frame=p<.32?sequence[2]:p<.68?sequence[1]:sequence[0];paintAlien(c,frame,x,y,scale,p<.32);}
+ // A stationary close-up rises from below the physical windowsill.
+ // The window mask naturally occludes the body; no walking or scaling.
+ if(n>=14){const p=n===14?smooth(progress(14,t,4.2))*.25:.25+smooth(progress(15,t,4.8))*.75;
+ const scale=2.55,base=win.y+win.h+128*scale*(.92-p*.73);
+ paintAlien(c,alienStrips.approach[0],855,base,scale,false)}
  // One consistent blast-light envelope illuminates exterior and interior.
- const blasts=n===11?[1.95,2.65,3.35]:n===8||n===9||n===10?[.55,1.2,1.85]:n>=12?[.8,3.2]:[];
+ const blasts=n===11?[1.95,2.65,3.35,4.6,5.4]:n===10?[2.1,4.0]:n===8||n===9?[.55,1.2,1.85]:n===12?[2.1]:n>=13?[.8,3.2]:[];
  const burst=Math.max(0,...blasts.map(at=>{const e=age(n,t)-at;return e<0?0:Math.exp(-e*2.8)}));
  if(n>=12)R(c,win.x,win.y,win.w,win.h,'#101a38aa');
  if(burst){const glow=c.createRadialGradient(665,252,8,665,252,320);glow.addColorStop(0,'rgba(255,206,145,'+burst*(reduced?.13:.52)+')');glow.addColorStop(1,'#ffaf5300');R(c,win.x,win.y,win.w,win.h,glow)}
@@ -224,7 +232,7 @@ if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],
  c.restore();
  // Same bubble renderer as the bus, subway and review-walk levels. Only the
  // world-space anchor and the dialogue data are classroom-specific.
- if(dialogue?.text){const student=dialogue.speaker!=='teacher',q=seats.find(q=>q.k===(dialogue.speaker==='jimin'?'jimin':'player'));g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
+ if(dialogue?.text){const student=dialogue.speaker!=='teacher',q=seats.find(q=>dialogue.speaker==='jihoon'?seatIdentity(q,selected)==='boy':q.k===(dialogue.speaker==='jimin'?'jimin':'player'));g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
 }
 // Read-only designer adapter exposes the exact frames and scene renderer used live.
 // No duplicated art or simulation, no student progress or reward calls.
@@ -234,7 +242,7 @@ function designer(){
  for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
  const alienGroups={alienATrooper:{idle:alienStrips.idle,walk:alienStrips.walk,run:alienStrips.run,hit:alienStrips.hit,death:alienStrips.death,alert:alienStrips.alert,swipe:alienStrips.swipe,beam:alienStrips.beam},alienAWindow:{approach:alienStrips.approach},alienAUFO:{idle:alienStrips.ufo,hover:alienStrips.hover}};
  for(const [id,animations] of Object.entries(alienGroups)){groups[id]=animations;frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>alienFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({idle:3,walk:7,run:8,hit:6,death:7,approach:2,hover:5,alert:5,swipe:7,beam:6})[name]}}
- const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Evacuation and invaders','07 · Helicopters and soldiers','08 · Field explosions','09 · Tanks arrive','10 · Jet flyby','11 · Airstrike','12 · Blackout','13 · Phone flashlights','14 · Invader approaches','15 · Alien at window','OMR collection'];
+ const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Evacuation and invaders','07 · Helicopters and soldiers','08 · Field explosions','09 · Tanks arrive','10 · Jet flyby','11 · Airstrike','12 · Blackout','13 · Phone flashlights','14 · Something beneath the sill','15 · Alien peeks through window','OMR collection'];
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
  return {metadata:()=>({artRevision:'Classroom · 12 unique students · illustrated Alien A atlas',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }
