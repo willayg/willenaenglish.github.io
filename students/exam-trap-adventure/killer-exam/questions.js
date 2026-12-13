@@ -158,7 +158,7 @@ window.ExamTrapKillerQuestions=Object.freeze([
     "id": 15,
     "prompt": "Choose the only correct sentence.",
     "options": [
-      "My sister isn't usually walking to school.",
+      "My sister usually walk to school.",
       "Does your sister usually walks to school?",
       "My sister usually walks to school, but today she is taking the bus."
     ],
