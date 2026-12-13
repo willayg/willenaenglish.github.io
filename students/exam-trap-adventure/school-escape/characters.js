@@ -112,8 +112,9 @@ g.createSchoolEscapeCharacters=async function(review,action){
  const runURL=new URL('subin-run-16.png?v=1',rescueURL).href;
  const runFrames=await loadAtlas(runURL,4,4,'Subin run'),runBase=S.frames.length;
  S.frames.push(...runFrames);
- S.seq.run=Array.from({length:16},(_,i)=>runBase+i);
- S.fps.run=16;
+ // Approved designer sequence: atlas frames 33–42 (runBase is 31).
+ S.seq.run=[2,3,4,5,6,7,8,9,10,11].map(i=>runBase+i);
+ S.fps.run=24;
  const anchors=new WeakMap();
  function anchor(im){
   if(anchors.has(im))return anchors.get(im);
