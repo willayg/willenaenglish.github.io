@@ -104,6 +104,8 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  add('beckon',[0,13,13,14,0],5);
  add('combatReady',[14,15,15,14],6);
  add('flyingSpinKick',[16,17,18,19,20,21,22,23],10);
+ // Combine approved full-body flip and kick frames, not procedural limbs.
+ for(const [name,lead] of [['flyingFlipKick','flyingFlip'],['somersaultKick','somersault'],['backflipKick','backflip']]){Y.seq[name]=[...Y.seq[lead].slice(0,4),...Y.seq.flyingSpinKick.slice(3)];Y.fps[name]=12;}
  const grips=new Map([[3,54.9,16.3],[4,54,16.2],[5,55.5,19.1],[6,52.4,21.1],[7,54.6,14.1]].map(([i,x,y])=>[rescue[i],Object.freeze([x,y])]));
  // User-approved Subin full-body poses, extracted from the exact chat sheet
  // with one fixed scale and no runtime limb construction. Preserve her existing
