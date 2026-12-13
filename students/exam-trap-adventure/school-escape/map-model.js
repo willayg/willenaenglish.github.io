@@ -14,7 +14,7 @@ const ms=[3400,3500,2900,5300,5100,4400,3300,5100,7200,6500,8000,11800];
 const lengths=routes.map(r=>r.slice(1).map((b,i)=>Math.hypot(b[0]-r[i][0],b[1]-r[i][1])));
 const totals=lengths.map(a=>a.reduce((s,x)=>s+x,0));
 const checkpoints=routes.map((r,i)=>({title:'Y'+String(i+1).padStart(2,'0')+' · '+titles[i],x:r[0][0],y:r[0][1],f:-r[0][1]/244}));
-function progress(n,t){t=clamp(t);if(n===2)return clamp(t/.72);if(n===3)return clamp((t-.44)/.56);if(n===4)return clamp((t-.25)/.75);if(n===10){if(t<.45)return t/.45*.47;if(t<.62)return .47;return .47+(t-.62)/.38*.53}if(n===11)return clamp(t/.25);return t}
+function progress(n,t){t=clamp(t);if(n===2)return clamp(t/.72);if(n===3)return clamp((t-.045)/.955);if(n===4)return clamp((t-.25)/.75);if(n===10){if(t<.45)return t/.45*.47;if(t<.62)return .47;return .47+(t-.62)/.38*.53}if(n===11)return clamp(t/.25);return t}
 function sample(n,p){const r=routes[n],ls=lengths[n],total=totals[n];let d=clamp(p)*total,i=0;while(i<ls.length-1&&d>ls[i]){d-=ls[i];i++}const a=r[i],b=r[i+1],u=ls[i]?clamp(d/ls[i]):0;return{x:mix(a[0],b[0],u),y:mix(a[1],b[1],u),direction:b[0]>=a[0]?1:-1,distance:clamp(p)*total,segment:i,vertical:a[1]!==b[1]}}
 // Each encounter is one authored stunt and one persistent defeated alien.
 const fights={
@@ -25,7 +25,7 @@ const fights={
 };
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
 function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
-function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.44)q.direction=-1;if(n===11&&t>=.48){const h=flight(t);return{x:h.x+45,y:h.y+90,direction:1,distance:q.distance,vertical:false}}return q}
+function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;if(n===11&&t>=.48){const h=flight(t);return{x:h.x+45,y:h.y+90,direction:1,distance:q.distance,vertical:false}}return q}
 // Stable paired formation: do not restart a follower's lag at each question.
  // Subin holds the same screen-side lane, including when the girls reverse.
  // On stairs the companion baseline follows the local slope with eased landings.
@@ -36,7 +36,7 @@ function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.44)q.directi
   const edge=clamp(Math.min(local,length-local)/FRIEND_GAP);
   const blend=edge*edge*(3-2*edge);
   const rise=b[1]!==a[1]&&b[0]!==a[0]?clamp((b[1]-a[1])/(b[0]-a[0])*FRIEND_GAP,-52,52)*blend:0;
-  return {x:q.x+FRIEND_GAP,y:q.y+rise,direction:n===3&&t<.44?-1:q.direction,distance:q.distance};
+  return {x:q.x+FRIEND_GAP,y:q.y+rise,direction:n===3&&t<.045?-1:q.direction,distance:q.distance};
  }
 function bump(t,start,end,height){const v=(t-start)/(end-start);return v>0&&v<1?Math.sin(Math.PI*v)*height:0}
 function prop(c,x,y,type){c.save();c.translate(x,y);if(type==='papers'){c.fillStyle='#e7dfd2';for(let i=0;i<7;i++){c.save();c.translate((i-3)*13,-2);c.rotate(Math.sin(i*1.7)*.6);c.fillRect(-6,-2,12,5);c.restore()}}else{c.fillStyle='#796772';c.fillRect(-24,-14,48,8);c.fillStyle='#4b4650';c.fillRect(-19,-6,4,6);c.fillRect(17,-6,4,6)}c.restore()}
@@ -51,22 +51,22 @@ g.createSchoolEscapeMapPreview=function(characters){
  render(o){const n=clamp(o.stage|0,0,11),t=clamp(o.phase||0),clock=o.clock??n*4+t*4.2;
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
  const state={breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
- const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.44)q.direction=-1;
+ const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.045)q.direction=-1;
  c.imageSmoothingEnabled=false;c.scale(scale,scale);map.drawBuilding(c,o.x,o.y,VW,VH,state);c.save();c.translate(-o.x,-o.y);
  for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:184,time:clock+x*.013});
  if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
- if(n===3&&t>=.29){const u=clamp((t-.29)/.71);draw(c,'schoolAlienA',mix(1064,1290,u),Y(0),{act:u<.24?'doorBreach':'run',direction:1,time:u<.24?u/.24*.9:clock,size:232});if(u>.25)draw(c,'schoolAlienA',mix(1010,1170,clamp((u-.25)/.75)),Y(0),{act:'run',direction:1,time:clock+.25,size:216});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
+ if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
  if(n===4)prop(c,1410,Y(0),'papers');
  if(n===5){const bx=mix(410,1450,t);draw(c,'schoolJihoon',bx,Y(1),{act:'walk',direction:1,time:clock,size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:'walk',direction:1,time:clock+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
  
  if(n===10||n===11){draw(c,'schoolTeacher',1100,Y(4),{act:'idle',direction:-1,time:clock,size:145});if(n===10){c.fillStyle='#eee6d1';c.fillRect(1078,Y(4)-83,19,23);c.strokeStyle='#aca097';c.strokeRect(1078,Y(4)-83,19,23)}}
- let moving=o.animate&&t>0&&t<1,waiting=n===2&&t>=.72||n===3&&t<.44||n===4&&t<.25||n===10&&t>=.45&&t<.62;
- let ya=n===3&&t<.44?'combatReady':moving&&!waiting?'run':o.dialogue?.speaker==='yerin'?'talk':'idle',sa=n===3&&t<.44?'startled':moving&&!waiting?'run':o.dialogue?.speaker==='subin'?'talk':'idle';
+ let moving=o.animate&&t>0&&t<1,waiting=n===2&&t>=.72||n===3&&t<.045||n===4&&t<.25||n===10&&t>=.45&&t<.62;
+ let ya=n===3&&t<.045?'combatReady':moving&&!waiting?'run':o.dialogue?.speaker==='yerin'?'talk':'idle',sa=n===3&&t<.045?'startled':moving&&!waiting?'run':o.dialogue?.speaker==='subin'?'talk':'idle';
  let yt=poseTime('schoolYerin',ya,q.distance,clock),st=poseTime('schoolSubin',sa,s.distance||0,clock),yg='feet',sg='feet',showY=true,showS=true,heli=null;
  const stunt=(id,act,p)=>oneShot(id,act,p);
  if(n===4&&t>.27&&t<.40){ya='vault';yt=stunt('schoolYerin',ya,(t-.27)/.13);q.y-=bump(t,.27,.40,36)}
- if(n===6&&t>.05&&t<.95){ya='rail';yt=stunt('schoolYerin',ya,(t-.05)/.9);q.y-=bump(t,.05,.95,12);sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
+ if(n===1&&t>.05&&t<.95){ya='rail';yt=stunt('schoolYerin',ya,(t-.05)/.9);q.y-=bump(t,.05,.95,12);sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
  if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===10&&t>.89&&t<.99){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.89)/.10);q.y-=bump(t,.89,.99,30)}
@@ -79,7 +79,7 @@ g.createSchoolEscapeMapPreview=function(characters){
    let ax=e.x,act='lunge',at=clock;
    if(age<0){const u=clamp((t-(e.start-.10))/(e.hit-(e.start-.10)));ax+=e.dir*(1-u)*70;act=u<.55?'run':'lunge'}
    else{ax+=e.dir*42*clamp(age/.13);if(age<.045){act='knockback';at=oneShot('schoolAlienA',act,age/.045)}else{act='defeat';at=oneShot('schoolAlienA',act,clamp((age-.045)/.13))}}
-   draw(c,'schoolAlienA',ax,e.y,{act,direction:-e.dir,time:at,size:220});
+   draw(c,'schoolAlienA',ax,e.y,{act,direction:-e.dir,time:at,size:act==='run'?194:220});
    if(!prior&&age>=0&&age<.045&&!state.reduced){c.save();c.globalAlpha=1-age/.045;c.strokeStyle='#ffe5a5';c.lineWidth=2;for(let i=0;i<6;i++){const a=i*Math.PI/3;c.beginPath();c.moveTo(e.x+Math.cos(a)*6,e.y-70+Math.sin(a)*6);c.lineTo(e.x+Math.cos(a)*19,e.y-70+Math.sin(a)*19);c.stroke()}c.restore()}
   }
  }
