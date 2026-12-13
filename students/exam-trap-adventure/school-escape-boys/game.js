@@ -21,7 +21,7 @@ const Q=[
 ['Will they be able to ___ home?','get','got','getting']
 ];
 const lines={0:[{speaker:'jihoon',text:'지민아? 어디 갔지?'}],2:[{speaker:'jihoon',text:'여기도 없네.'}],5:[{speaker:'jihoon',text:'지민아?'}],9:[{speaker:'jihoon',text:'선생님, 지민이 못 보셨어요?'},{speaker:'teacher',text:'못 봤는데. 다른 데 가 봐.'}],11:[{speaker:'jihoon',text:'지민아?'}]};
-const reunion=[{speaker:'jihoon',text:'야, 너 어디 있었어?'},{speaker:'jimin',text:'똥 싸고 있었지.'},{speaker:'jihoon',text:'지금까지?'},{speaker:'jimin',text:'응. 엄청 큰 거.'},{speaker:'jihoon',text:'말을 하고 가지.'},{speaker:'jimin',text:'말했잖아.'},{speaker:'jihoon',text:'안 했는데?'},{speaker:'jimin',text:'했는데?'},{speaker:'jihoon',text:'안 했어.'},{speaker:'jimin',text:'했어.',blast:true}];
+const reunion=[{speaker:'jihoon',text:'야, 너 어디 있었어?'},{speaker:'jimin',text:'똥 싸고 있었지.'},{speaker:'jihoon',text:'지금까지?'},{speaker:'jimin',text:'응. 엄청 큰 거.'},{speaker:'jihoon',text:'근데 왜 2층 화장실 안 갔어?'},{speaker:'jimin',text:'2층은 비데 없잖아. 3층은 있어.'},{speaker:'jihoon',text:'아. 그래도 말을 하고 가지.'},{speaker:'jimin',text:'말했잖아.'},{speaker:'jihoon',text:'안 했는데?'},{speaker:'jimin',text:'했는데?'},{speaker:'jihoon',text:'안 했어.'},{speaker:'jimin',text:'했어.',blast:true}];
 let model,ready=false,mode='menu',stage=0,phase=0,motion=null,gate=false,errors=0,start=0,opening=null,conversation=null,event=null,releaseSkip=()=>{},soundOn=true,serial=0,cam=null,last=0,finishMs=0,transition=null;
 const audio=window.ExamTrapVoice.createTimeline({level:'school-escape-boys',ambience:['school-invasion'],getEnabled:()=>soundOn,preloadVoices:false});
 H.mount({layout:'subway',subtitle:'중학교 · 지민을 찾아서',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
