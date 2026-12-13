@@ -26,12 +26,18 @@ const fights={
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
 function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
 function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.44)q.direction=-1;if(n===11&&t>=.48){const h=flight(t);return{x:h.x+45,y:h.y+90,direction:1,distance:q.distance,vertical:false}}return q}
-function companion(n,t,q){
- if(n===3)return{x:mix(1223,1307,clamp((t-.44)/.56)),y:Y(0),direction:t<.44?-1:1,distance:q.distance};
- const p=progress(n,t),lag=63/Math.max(1,totals[n]),s=sample(n,p-lag);
- if(p<lag){s.x=q.x-q.direction*(63-p*totals[n]);s.y=q.y}
- return s
-}
+// Stable paired formation: do not restart a follower's lag at each question.
+ // Subin holds the same screen-side lane, including when the girls reverse.
+ // On stairs the companion baseline follows the local slope with eased landings.
+ const FRIEND_GAP=82;
+ function companion(n,t,q){
+  const r=routes[n],i=q.segment,a=r[i],b=r[i+1],length=lengths[n][i];
+  const local=q.distance-lengths[n].slice(0,i).reduce((sum,v)=>sum+v,0);
+  const edge=clamp(Math.min(local,length-local)/FRIEND_GAP);
+  const blend=edge*edge*(3-2*edge);
+  const rise=b[1]!==a[1]&&b[0]!==a[0]?clamp((b[1]-a[1])/(b[0]-a[0])*FRIEND_GAP,-52,52)*blend:0;
+  return {x:q.x+FRIEND_GAP,y:q.y+rise,direction:n===3&&t<.44?-1:q.direction,distance:q.distance};
+ }
 function bump(t,start,end,height){const v=(t-start)/(end-start);return v>0&&v<1?Math.sin(Math.PI*v)*height:0}
 function prop(c,x,y,type){c.save();c.translate(x,y);if(type==='papers'){c.fillStyle='#e7dfd2';for(let i=0;i<7;i++){c.save();c.translate((i-3)*13,-2);c.rotate(Math.sin(i*1.7)*.6);c.fillRect(-6,-2,12,5);c.restore()}}else{c.fillStyle='#796772';c.fillRect(-24,-14,48,8);c.fillStyle='#4b4650';c.fillRect(-19,-6,4,6);c.fillRect(17,-6,4,6)}c.restore()}
 g.createSchoolEscapeMapPreview=function(characters){
@@ -55,14 +61,14 @@ g.createSchoolEscapeMapPreview=function(characters){
  if(n===7)prop(c,725,Y(2),'papers');
  
  if(n===10||n===11){draw(c,'schoolTeacher',1100,Y(4),{act:'idle',direction:-1,time:clock,size:145});if(n===10){c.fillStyle='#eee6d1';c.fillRect(1078,Y(4)-83,19,23);c.strokeStyle='#aca097';c.strokeRect(1078,Y(4)-83,19,23)}}
- let moving=o.animate&&t>0&&t<1,waiting=n===2&&t>=.72||n===3&&t<.44||n===10&&t>=.45&&t<.62;
+ let moving=o.animate&&t>0&&t<1,waiting=n===2&&t>=.72||n===3&&t<.44||n===4&&t<.25||n===10&&t>=.45&&t<.62;
  let ya=n===3&&t<.44?'combatReady':moving&&!waiting?'run':o.dialogue?.speaker==='yerin'?'talk':'idle',sa=n===3&&t<.44?'startled':moving&&!waiting?'run':o.dialogue?.speaker==='subin'?'talk':'idle';
  let yt=poseTime('schoolYerin',ya,q.distance,clock),st=poseTime('schoolSubin',sa,s.distance||0,clock),yg='feet',sg='feet',showY=true,showS=true,heli=null;
  const stunt=(id,act,p)=>oneShot(id,act,p);
  if(n===4&&t>.27&&t<.40){ya='vault';yt=stunt('schoolYerin',ya,(t-.27)/.13);q.y-=bump(t,.27,.40,36)}
  if(n===6&&t>.05&&t<.95){ya='rail';yt=stunt('schoolYerin',ya,(t-.05)/.9);q.y-=bump(t,.05,.95,12);sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
- if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='duckCover';st=stunt('schoolSubin',sa,(t-.25)/.17)}
- if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='duckCover';st=stunt('schoolSubin',sa,(t-.82)/.17)}
+ if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
+ if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===10&&t>.89&&t<.99){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.89)/.10);q.y-=bump(t,.89,.99,30)}
  // Defeated enemies remain in their final non-graphic pose, rather than looping or respawning.
  for(const [stage,events] of Object.entries(fights)){
@@ -81,12 +87,12 @@ g.createSchoolEscapeMapPreview=function(characters){
  if(strike&&o.animate){
   const u=clamp((t-strike.start)/(strike.end-strike.start));
   ya=strike.act;yt=stunt('schoolYerin',ya,u);q.direction=strike.dir;q.y-=Math.sin(Math.PI*u)*strike.arc;
-  sa='duckCover';st=stunt('schoolSubin',sa,u);
+  sa=n===4?'duckCover':'run';st=n===4?stunt('schoolSubin',sa,u):poseTime('schoolSubin',sa,s.distance,clock);
  }
  if(n===4&&t<.25&&!strike){ya='combatReady';yt=clock;sa='brace';st=clock}
  if(n===11){heli=flight(t);q.direction=s.direction=1;
-  if(t<.25){s.x=mix(1392,1600,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,s.x-1392,clock)}
-  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1600,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
+  if(t<.25){s.x=mix(1455+FRIEND_GAP,1580+FRIEND_GAP,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,s.x-(1455+FRIEND_GAP),clock)}
+  else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1580+FRIEND_GAP,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
   else showS=false;
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
   if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
