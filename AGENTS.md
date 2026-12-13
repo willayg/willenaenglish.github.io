@@ -169,3 +169,8 @@ Every story mission must call the shared `ExamTrapCore.finishMission({level,rawM
 
 ### Exam Trap quiet review missions
 Both schoolward walking missions use one `review-walk/index.html` lifecycle and `lab/review-walk-model.js` scene renderer with data in `shared/review-data.js`. New scene logic is justified by the required conversation instead of physical punishment, distinct from stunt-based action models. It must continue using the existing launch, opening, question UI, HUD, sound timeline, results and progress engines. No account rewards or new backend storage. Character-specific routes are registered with prerequisite IDs in Chapter 2.
+
+
+### Exam Trap shared component audit gate
+
+Before any further Exam Trap level work, consult `students/exam-trap-adventure/SHARED-ELEMENTS.md`. All in-scene dialogue MUST use `ExamTrapUI.speechBubble`; no custom visible subtitle boxes or duplicate drawing functions. Use the existing shared conversation lifecycle and `ExamTrapVoice.createTimeline`. Update the inventory when adding a shared owner or documenting a concrete standalone exception. The classroom fixed-attempt exam remains a standalone preview until the campaign integration prerequisites in that contract are met.

@@ -116,7 +116,7 @@ let eventAt={},previous=0,previousTime=-1;
 function reset(){eventAt={};previous=0;previousTime=-1;teacherPos={x:174,dir:1,step:0,last:null,pause:0,target:236};}
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
-function render(c,n,t,selected,ending=false,speaking=false){advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
+function render(c,n,t,selected,ending=false,dialogue=null){const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
  if(n<5)for(let i=0;i<4;i++){let x=337+(t*18+i*77)%650,y=80+i*11;L(c,x-4,y-2,x,y,'#536779',1);L(c,x,y,x+4,y-3,'#536779',1)}
  if(n>=9)R(c,341,48,635,236,'rgba(66,72,91,.12)');
  if(n>=4&&age(4,t)<7){let x=300+progress(4,t,7)*760;E(c,x,113,58,13,'#526e8b35')}
@@ -147,6 +147,9 @@ P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],
  for(let i=0;i<seats.length;i++)student(c,seats[i],i,n,t,selected,ending);
  if(n>=11){R(c,0,0,W,H,'#23304935');R(c,957,17,19,5,'#e4b678');if(n>=14)R(c,0,0,W,H,'rgba(232,151,89,'+(0.07+Math.max(0,Math.sin(t*1.4))*.05)+')')}
  c.restore();
+ // Same bubble renderer as the bus, subway and review-walk levels. Only the
+ // world-space anchor and the dialogue data are classroom-specific.
+ if(dialogue?.text){const student=dialogue.speaker==='student',q=seats.find(q=>q.k==='player');g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
 }
 g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);

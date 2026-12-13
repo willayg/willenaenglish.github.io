@@ -16,6 +16,10 @@ function sfx(k){
  case 'brake':hiss(3900,.48,.11);tone('triangle',190,42,.48,.08);break;
  case 'depart':tone('triangle',72,220,.45,.08);hiss(850,.48,.08);break;
  case 'seat':hiss(700,.12,.05);break;
+ case 'exam-pencil':hiss(1900,.12,.023);break;
+ case 'exam-siren':tone('sine',520,820,1,.10);tone('sine',820,520,1,.10,1);break;
+ case 'exam-distant-siren':tone('sine',400,620,1.15,.026);tone('sine',620,400,1.15,.026,1.15);break;
+ case 'exam-impact':sfx('heavy-land');hiss(380,1.1,.12);tone('triangle',85,32,.8,.10);break;
  case 'page':hiss(2400,.16,.035);break;
  case 'cloth':hiss(900,.12,.055);break;
  case 'stop-bell':tone('sine',784,784,.13,.1);tone('sine',1047,1047,.18,.08,.13);break;

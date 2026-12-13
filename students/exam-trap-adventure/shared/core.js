@@ -37,8 +37,10 @@ const grammarByLevel=Object.freeze({y1:'be동사의 현재형',j1:'be동사의 �
 // One provisional mission score policy. These are arcade scores, not account rewards.
 const MISTAKE_PENALTY_MS=5000,RESULT_FADE_MS=650;
 function adjustedTime(rawMs,mistakes=0){return Math.max(0,Number(rawMs)||0)+Math.max(0,Math.floor(Number(mistakes)||0))*MISTAKE_PENALTY_MS}
-function missionStats({level,rawMs,questions,mistakes=0,restarts=0}){
+function missionStats({level,rawMs,questions,mistakes=0,restarts=0,attemptMode='retry'}){
  if(!Number.isFinite(rawMs)||rawMs<0||!Number.isInteger(questions)||questions<1||!Number.isInteger(mistakes)||mistakes<0||!Number.isInteger(restarts)||restarts<0)throw new TypeError('Invalid mission results');
+ // Fixed one-chance exams retain exam percentage, not retry-based arcade accuracy.
+ if(attemptMode==='fixed'){if(mistakes>questions)throw new TypeError('Too many mistakes for a fixed exam');const correct=questions-mistakes,ratio=correct/questions,acc=Math.round(ratio*100);return {level,timeMs:rawMs,rawMs,penaltyMs:0,accuracy:acc,mistakes,restarts,points:acc,stars:mistakes===0?3:ratio>=.8?2:ratio>=8/15?1:0,mission:true};}
  const ratio=questions/(questions+mistakes),acc=Math.round(ratio*100);
  return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:acc,stars:mistakes===0?3:ratio>=.80?2:1,mission:true};
 }
