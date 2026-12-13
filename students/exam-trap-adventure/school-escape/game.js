@@ -35,7 +35,7 @@ function ambientBed(){
 }
 function audioFrame(now=performance.now(),effect=null){
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:ambientBed(),
-  music:mode==='ending'?(endingMusic?'exam-proud':null):stage>=3?'action-bridge':'exam-tension',
+  music:mode==='ending'&&endingMusic?'exam-proud':null,
   beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:0,effect});
 }
 function sound(name){audioFrame(performance.now(),{id:'escape-'+(++serial),name})}
@@ -47,7 +47,7 @@ function talk(events,done){
  releaseSkip=U.claimSkip(()=>conversation?.skip(),{label:'Skip conversation'});conversation.start()
 }
 function question(){if(mode!=='play')return;const [prompt,correct,...wrong]=Q[stage];$('quiz').hidden=false;gate=true;U.renderQuestion(prompt,C.shuffle([correct,...wrong]),(button,value)=>answer(button,value===correct));hud()}
-function show(){phase=0;impact=false;firedHits.clear();gate=false;say(null);if(stage===0){talk(lines[stage],question);return}if(stage===3&&lines[stage][0])say(lines[stage][0]);question()}
+function show(){phase=0;impact=false;firedHits.clear();gate=false;say(null);if(stage===0){talk(lines[stage],question);return}if(stage===3){if(lines[stage][0])say(lines[stage][0]);sound('escape-glass-rattle');}question()}
 function answer(button,ok){if(mode!=='play'||!gate||motion||conversation)return;gate=false;attempts++;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){errors++;$('feedback').textContent='Try again.';motion={at:performance.now(),duration:650,wrong:true};return}
  $('feedback').textContent='';$('quiz').hidden=true;if(stage>3&&lines[stage][0])say(lines[stage][0]);motion={at:performance.now(),duration:model.duration(stage,false),wrong:false}
 }
@@ -100,7 +100,15 @@ function loop(now){try{
  if(mode!=='menu')audioFrame(now);
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
- if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){for(const [i,at] of (model.impactPhases?.(stage)||[]).entries()){if(phase>=at&&!firedHits.has(i)){firedHits.add(i);sound('hit')}}}if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>=.29&&!impact){impact=true;sound('exam-impact')}if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
+ if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){
+  const cues=[];
+  if(stage===2)cues.push([.78,'escape-alien-growl']);
+  if(stage===3)cues.push([.29,'escape-glass-break'],[.42,'escape-alien-lunge'],[.57,'escape-alien-gallop']);
+  for(const [i,at] of (model.impactPhases?.(stage)||[]).entries()){
+   cues.push([Math.max(0,at-.075),'escape-alien-lunge'],[at,'escape-alien-hit'],[Math.min(.98,at+.07),'escape-alien-fall']);
+  }
+  for(const [i,[at,name]] of cues.entries()){const key=stage+':'+i+':'+name;if(phase>=at&&!firedHits.has(key)){firedHits.add(key);sound(name)}}
+ }if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
  if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
