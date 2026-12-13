@@ -33,6 +33,7 @@ manifests['runaway-bus']={
  ...Object.fromEntries(['runaway-announcement','runaway-late','runaway-exam','runaway-exam-answer','runaway-arrival','runaway-goodluck','runaway-time'].map(id=>[id,'lab/voices/'+id+'.mp3']))
 };
 manifests['killer-exam']={"intro-0":"lab/voices/school11-intro-0.mp3","intro-1":"lab/voices/school11-intro-1.mp3","intro-2":"lab/voices/school11-intro-2.mp3","intro-3":"lab/voices/school11-intro-3.mp3","question-4-0":"lab/voices/school11-question-4-0.mp3","question-7-0":"lab/voices/school11-question-7-0.mp3","question-10-0":"lab/voices/school11-question-10-0.mp3","question-12-0":"lab/voices/school11-question-12-0.mp3","question-14-0":"lab/voices/school11-question-14-0.mp3","question-15-0":"lab/voices/school11-question-15-0.mp3","ending-teacher-0":"lab/voices/school11-ending-teacher-0.mp3","ending-teacher-1":"lab/voices/school11-ending-teacher-1.mp3"};
+const effectAssets={'killer-exam':{"exam-birds":{"path":"lab/voices/school11-sfx-birds.mp3","target":0.09},"exam-thunder":{"path":"lab/voices/school11-sfx-thunder.mp3","target":0.16},"exam-ufo":{"path":"lab/voices/school11-sfx-ufo.mp3","target":0.11},"exam-rotor":{"path":"lab/voices/school11-sfx-rotor.mp3","target":0.12},"exam-impact":{"path":"lab/voices/school11-sfx-impact.mp3","target":0.15},"exam-roar":{"path":"lab/voices/school11-sfx-roar.mp3","target":0.13},"exam-siren":{"path":"lab/voices/school11-sfx-siren.mp3","target":0.1},"exam-electric":{"path":"lab/voices/school11-sfx-electric.mp3","target":0.08},"exam-bell":{"path":"lab/voices/school11-sfx-bell.mp3","target":0.12},"exam-groan":{"path":"lab/voices/school11-sfx-groan.mp3","target":0.1},"exam-morning-birds":{"path":"lab/voices/school11-sfx-morning-birds.mp3","target":0.07},"exam-distant-siren":{"path":"lab/voices/school11-sfx-siren.mp3","target":0.045}}};
 const ambienceProfiles={
  'school':{file:'ambience/school.mp3',target:.075,volume:.45},
  'review-street':{layers:[{file:'ambience/market.mp3',gain:.42,filter:.27},{file:'ambience/parking.mp3',gain:.10,filter:.18}],target:.075,volume:.40},
@@ -131,12 +132,12 @@ function createTimeline({level,ambience=[],getEnabled=()=>true,getVoiceEnabled=v
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
-  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience)]);return player.report()
+  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[level]||{},root)]);return player.report()
  }
- function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
+ function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopRecorded?.();effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
  function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null,motor=0,music=null,beat=0}){
   enabled=!!playing&&getEnabled();state.soundOn=!!getEnabled();environment=enabled?bed:null;
-  if(!enabled){player.stop();effects.stopMotor();effects.score?.(null,0);return}
+  if(!enabled){player.stop();effects.stopRecorded?.();effects.stopMotor();effects.score?.(null,0);return}
   player.sync(voice,offset);
   effects.motorLevel(motor);effects.score?.(music,beat);
   for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name)}}

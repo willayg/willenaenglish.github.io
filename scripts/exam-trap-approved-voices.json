@@ -1078,5 +1078,62 @@
       "model_id": "eleven_v4",
       "prompt": "[routine, calm, authoritative classroom announcement] 시험지와 오엠알 카드는 앞으로 제출하세요."
     }
+  ],
+  "effects": [
+    {
+      "file": "school11-sfx-birds.mp3",
+      "text": "Small birds chirping briefly then a startled flock of sparrows flapping away in the distance, outdoors heard through classroom windows. No music, no human voices.",
+      "duration_seconds": 2.5
+    },
+    {
+      "file": "school11-sfx-thunder.mp3",
+      "text": "A single sharp thunder crack immediately followed by a deep distant rolling thunder rumble, muffled slightly through a closed classroom window. No music.",
+      "duration_seconds": 3.5
+    },
+    {
+      "file": "school11-sfx-ufo.mp3",
+      "text": "Low ominous descending science-fiction flying saucer hum, smoothly descending in pitch with a soft alien engine resonance, heard at a distance. No music, no voice.",
+      "duration_seconds": 4
+    },
+    {
+      "file": "school11-sfx-rotor.mp3",
+      "text": "Military helicopter passing overhead outside a school, rhythmic rotor thumps swell and recede, distant and muffled indoors. No speech, no music.",
+      "duration_seconds": 5
+    },
+    {
+      "file": "school11-sfx-impact.mp3",
+      "text": "One distant cinematic explosion outside, deep muffled boom and brief rattling classroom window glass, no screaming, no music.",
+      "duration_seconds": 2.8
+    },
+    {
+      "file": "school11-sfx-roar.mp3",
+      "text": "Huge fictional alien creature roar in the distance, deep resonant raspy otherworldly growl rising then decaying. Non-graphic cinematic monster sound, no music.",
+      "duration_seconds": 3.2
+    },
+    {
+      "file": "school11-sfx-siren.mp3",
+      "text": "Distant urban emergency warning siren rising and falling, heard from indoors, no announcements, no music.",
+      "duration_seconds": 5
+    },
+    {
+      "file": "school11-sfx-electric.mp3",
+      "text": "Brief fluorescent light buzzing and sputtering, then an electrical click and abrupt stop. No voices or music.",
+      "duration_seconds": 1.8
+    },
+    {
+      "file": "school11-sfx-bell.mp3",
+      "text": "A familiar Korean middle school end-of-class electronic bell chime, clear short sequence of bright electronic notes, no speech, no music.",
+      "duration_seconds": 3.2
+    },
+    {
+      "file": "school11-sfx-groan.mp3",
+      "text": "A small class of Korean middle school students collectively groans in mild disappointment, short natural nonverbal reaction, not screaming, no distinct words, no music.",
+      "duration_seconds": 1.8
+    },
+    {
+      "file": "school11-sfx-morning-birds.mp3",
+      "text": "Gentle natural sparrow chirps outside a sunny school classroom, short peaceful background sound, no speech, no music.",
+      "duration_seconds": 3
+    }
   ]
 }

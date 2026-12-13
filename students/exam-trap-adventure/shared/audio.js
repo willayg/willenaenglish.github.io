@@ -1,11 +1,15 @@
 /* Existing synthesis functions, extracted verbatim. State remains owned by level. */
 (function(global){'use strict';function create(state){
 let motor=null,scoreId=null,lastBeat=-1;
+const recorded=new Map(),recordingLoads=new Map(),playingRecordings=new Set();
+async function preloadRecordings(assets={},root){const ctx=state.audio;if(!ctx)return;await Promise.all(Object.entries(assets).map(([id,asset])=>{if(recorded.has(id))return;if(recordingLoads.has(id))return recordingLoads.get(id);const job=fetch(new URL(asset.path,root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{recorded.set(id,{buffer,target:asset.target||.1})}).catch(()=>{}).finally(()=>recordingLoads.delete(id));recordingLoads.set(id,job);return job}))}
+function playRecorded(id){const item=recorded.get(id),ctx=state.audio;if(!item||!ctx||ctx.state!=='running'||!state.master)return false;try{const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=item.buffer;gain.gain.value=global.ExamTrapVoice?.levelGain(item.buffer,item.target,3)||.5;source.connect(gain);gain.connect(state.master);playingRecordings.add(source);source.onended=()=>{playingRecordings.delete(source);source.disconnect();gain.disconnect()};source.start();return true}catch(_){return false}}
+function stopRecorded(){for(const source of playingRecordings)try{source.stop()}catch(_){}playingRecordings.clear()}
 function unlockAudio(){if(!state.soundOn)return;try{if(!state.audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;state.audio=new AC();state.master=state.audio.createGain();state.master.gain.value=.30;const limiter=state.audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;state.master.connect(limiter);limiter.connect(state.audio.destination);state.noiseBuffer=state.audio.createBuffer(1,Math.floor(state.audio.sampleRate*.5),state.audio.sampleRate);const data=state.noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(state.audio.state==='suspended'||state.audio.state==='interrupted')return state.audio.resume().catch(()=>{})}catch(e){state.audio=null;state.master=null}}
 function tone(type,start,end,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,o=state.audio.createOscillator(),a=state.audio.createGain();o.type=type;o.frequency.setValueAtTime(Math.max(20,start),t);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(a);a.connect(state.master);o.start(t);o.stop(t+dur+.01)}catch(e){}}
 function hiss(freq,dur,vol=.10,delay=0){if(!state.soundOn||!state.audio||!state.master||!state.noiseBuffer||state.audio.state!=='running')return;try{const t=state.audio.currentTime+delay,s=state.audio.createBufferSource(),f=state.audio.createBiquadFilter(),a=state.audio.createGain();s.buffer=state.noiseBuffer;s.loop=dur>state.noiseBuffer.duration;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.35),t+dur);a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(vol,t+.008);a.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(a);a.connect(state.master);s.start(t);s.stop(t+dur+.01)}catch(e){}}
 function sfx(k){
- if(!state.soundOn)return;
+ if(!state.soundOn)return;if(playRecorded(k))return;
  switch(k){
  case 'tap':tone('sine',880,1320,.09,.11);tone('triangle',1320,1320,.10,.08,.09);break;
  case 'scan':tone('square',1050,1450,.065,.045);break;
@@ -16,6 +20,8 @@ function sfx(k){
  case 'brake':hiss(3900,.48,.11);tone('triangle',190,42,.48,.08);break;
  case 'depart':tone('triangle',72,220,.45,.08);hiss(850,.48,.08);break;
  case 'seat':hiss(700,.12,.05);break;
+ case 'exam-groan':hiss(650,.35,.045);tone('triangle',210,130,.4,.025);break;
+ case 'exam-morning-birds':tone('sine',2100,2700,.12,.012);tone('sine',2450,1800,.1,.012,.3);break;
  case 'exam-dark':hiss(280,.9,.038);tone('sine',65,42,.8,.023);break;
  case 'exam-thunder':hiss(450,1.8,.12);tone('triangle',74,29,1.4,.095);hiss(950,.45,.07,.16);break;
  case 'exam-birds':for(let i=0;i<4;i++)tone('sine',1650+i*110,2350-i*140,.10,.022,i*.14);break;
@@ -65,4 +71,4 @@ function motorLevel(level){
  }catch(_){}
 }
 function score(name,seconds){if(!name||!state.soundOn){scoreId=null;lastBeat=-1;return}const songs={'action-bridge':{bpm:132,notes:[55,55,58,55,62,60,58,53,55,55,58,62,60,58,53,55]}};const song=songs[name];if(!song)return;const beat=Math.floor(seconds*song.bpm/60*2);if(scoreId!==name){scoreId=name;lastBeat=beat-1}if(beat===lastBeat)return;lastBeat=beat;const n=song.notes[((beat%song.notes.length)+song.notes.length)%song.notes.length],hz=440*2**((n-69)/12);tone('triangle',hz/2,hz/2,.13,.042);if(beat%2===0)tone('triangle',hz*2,hz*2,.10,.024);if(beat%4===0){tone('sine',80,42,.10,.06);hiss(1200,.045,.025)}else if(beat%4===2)hiss(2900,.045,.024)}
-return {unlockAudio,tone,hiss,sfx,motorLevel,stopMotor,score};}global.ExamTrapAudio=Object.freeze({create});})(window);
+return {unlockAudio,tone,hiss,sfx,motorLevel,stopMotor,score,preloadRecordings,stopRecorded};}global.ExamTrapAudio=Object.freeze({create});})(window);

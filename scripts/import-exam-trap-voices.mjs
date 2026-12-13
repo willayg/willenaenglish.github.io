@@ -33,7 +33,7 @@ async function install(item){
  console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
 }
 const failures=[];let next=0,halt=false;
-await Promise.all(Array.from({length:3},async()=>{while(!halt&&next<manifest.clips.length){const item=manifest.clips[next++];try{await install(item)}catch(e){failures.push(item.file+': '+e.message);console.error(failures.at(-1));if(/HTTP (401|402|403|429)/.test(e.message))halt=true}}}));
+await Promise.all(Array.from({length:1},async()=>{while(!halt&&next<manifest.clips.length){const item=manifest.clips[next++];try{await install(item)}catch(e){failures.push(item.file+': '+e.message);console.error(failures.at(-1));if(/HTTP (401|402|403|429)/.test(e.message))halt=true}}}));
 if(failures.length){console.error('Import incomplete: '+failures.length+' failed; successful files preserved');process.exitCode=1;}
 
  // Looping sound beds, generated once through the direct Sound Effects API.
@@ -41,13 +41,15 @@ if(failures.length){console.error('Import incomplete: '+failures.length+' failed
   {file:'ambience-cbd-street.mp3',text:'Seamless background ambience from a busy modern South Korean city sidewalk in the morning. Steady distant road traffic, occasional closer passing cars with tire hiss, gentle urban air, indistinct pedestrians far away. Natural everyday sound, no distinct speech, no music, no sirens, no loud horns.'},
   {file:'ambience-bus-cabin.mp3',text:'Seamless quiet interior ambience of a moving Korean city bus. Muffled low diesel engine and tire rumble, subtle chassis vibration and occasional soft suspension rattle, distant road wash filtered through closed windows. Calm everyday commute. No clear voices, no announcements, no music, no abrupt stops.'}
  ];
- for(const item of failures.length?[]:ambience){
+ const soundItems=[...ambience.map(x=>({...x,loop:true,duration_seconds:12})),...(manifest.effects||[]).map(x=>({...x,loop:false}))];
+ for(const item of failures.length?[]:soundItems){
+  if(!/^[a-z0-9-]+\.mp3$/.test(item.file)||typeof item.text!=='string'||!Number.isFinite(item.duration_seconds)||item.duration_seconds<.5||item.duration_seconds>22)throw Error('Invalid sound effect entry');
   const path=resolve(root,item.file),existing=await readFile(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
   if(existing&&valid(existing)){console.log(item.file+' already present; no paid request');continue;}
   try{
-   const r=await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:item.text,model_id:'eleven_text_to_sound_v3',loop:true,duration_seconds:12,prompt_influence:.5}),redirect:'error',signal:AbortSignal.timeout(90000)});
-   if(!r.ok){const data=await r.json().catch(()=>null);const code=String(data?.detail?.status||data?.detail?.code||'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,70);console.log('Optional ambience '+item.file+' HTTP '+r.status+' ('+code+'); using local fallback');if(r.status===401||r.status===403||r.status===402)break;continue}
+   const r=await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key,'Content-Type':'application/json','Accept':'audio/mpeg'},body:JSON.stringify({text:item.text,model_id:'eleven_text_to_sound_v3',loop:item.loop,duration_seconds:item.duration_seconds,prompt_influence:.5}),redirect:'error',signal:AbortSignal.timeout(90000)});
+   if(!r.ok){const data=await r.json().catch(()=>null);const code=String(data?.detail?.status||data?.detail?.code||'unknown').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,70);console.log('Optional sound '+item.file+' HTTP '+r.status+' ('+code+'); using local fallback');if(r.status===401||r.status===403||r.status===402)break;continue}
    const bytes=Buffer.from(await r.arrayBuffer());if(!valid(bytes))throw Error('Invalid MP3');
    await writeFile(path,bytes);console.log(item.file+' verified MP3 '+bytes.length+' bytes sha256='+createHash('sha256').update(bytes).digest('hex'));
-  }catch(e){console.log('Optional ambience unavailable: '+e.message)}
+  }catch(e){console.log('Optional sound unavailable: '+e.message)}
  }

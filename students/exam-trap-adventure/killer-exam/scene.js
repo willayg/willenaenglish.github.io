@@ -151,7 +151,7 @@ function render(c,n,t,selected,ending=false,dialogue=null){const reduced=!!g.mat
  if(n>=14){const p=smooth(progress(14,t,4)),a=g.ExamTrapKillerArt;const im=a.alien[0];c.save();c.imageSmoothingEnabled=false;c.drawImage(im,0,0,im.width,13,745,238-170*p,225,160);c.restore()}
  if(n>=15){smoke(c,780,211,t+4,1.4);explosion(c,794,191,age(15,t),.8)}
  // A small illuminated hagwon sign survives the school blackout.
- R(c,355,209,168,16,'#e6d8a8');R(c,356,210,166,14,'#273d48');T(c,'외계인 침공에도 정상 수업합니다',361,220,'#fff0bb',9);
+ R(c,355,209,168,16,'#e6d8a8');R(c,356,210,166,14,'#273d48');T(c,n>=5?'외계인 침공에도 정상 수업합니다':'영어학원 · 기말고사 대비',361,220,'#fff0bb',9);
  c.restore();c.drawImage(room,0,0);
  for(let x=win.x+win.w/4;x<win.x+win.w-1;x+=win.w/4){R(c,x-3,win.y,6,win.h,'#d7d5c4');R(c,x-3,win.y,1,win.h,'#f8f0da')}
  R(c,win.x,win.y+win.h*.63,win.w,4,'#d3d4c5');
