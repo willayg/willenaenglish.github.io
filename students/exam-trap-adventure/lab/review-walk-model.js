@@ -218,6 +218,7 @@ window.createReviewWalkLab=async function(id,art){
   E(bx,by,4.4,4.4,'#f4efdf');
   g.save();g.translate(bx,by);g.rotate((bx-home[0])*.22);R(-1.5,-1.5,3,3,'#4e5053');R(-3.3,-.8,1.4,1.5,'#4e5053');R(1.7,1,1.4,1.6,'#4e5053');g.restore();
  }
+ let escapeExterior=false;
  function campus(x0,w,clock,left=x0,right=x0+w,viewBottom=140){const lo=Math.min(x0,Math.floor(left/155)*155-155),hi=Math.max(x0+w,right+155);R(lo,-900,hi-lo,1040,'#b8d7e0');for(let i=Math.floor((lo-x0)/155);i<Math.ceil((hi-x0)/155);i++){const x=x0+i*155,h=105+((i*43%145)+145)%145;R(x,-h-70,115,h,'#aabdc4');for(let j=0;j<5;j++)for(let k=0;k<4;k++)R(x+9+k*23,-h-60+j*18,13,9,'#c7d8da')}R(lo,-65,hi-lo,65,'#b0bc98');schoolBuilding(x0+Math.max(28,w-970),0,Math.min(850,w-55));R(lo,0,hi-lo,Math.max(105,viewBottom+2),'#d4c7a7');R(lo,2,hi-lo,4,'#eee2c4');for(let x=x0+Math.floor((lo-x0)/46)*46;x<hi;x+=46)R(x+2,53,31,2,'#c4b594');
   if(w>1000){
    // Ground plane recedes towards the far side; all pitch lines share
@@ -237,7 +238,7 @@ window.createReviewWalkLab=async function(id,art){
     L(back[0],back[1]-18,front[0],front[1]-21,'#e9e6d7',2);
     L(back[0],back[1]-18,back[0]+out,back[1]-12,'#bac9b5');L(front[0],front[1]-21,front[0]+out,front[1]-13,'#bac9b5');L(back[0]+out,back[1]-12,front[0]+out,front[1]-13,'#bac9b5');
    }
-   football(x0,clock);for(const a of [1000,1160,1340,1530])cbd.tree(g,x0+a,-13,a);bench(x0+1070);R(x0+860,-102,110,76,'#829694');R(x0+866,-95,98,62,'#eee1bf');T('학교 생활 수칙',x0+874,-78,'#586766',12);for(let a=0;a<4;a++)R(x0+876,-67+a*9,67,2,'#a4a395')}
+   if(!escapeExterior)football(x0,clock);for(const a of [1000,1160,1340,1530])cbd.tree(g,x0+a,-13,a);bench(x0+1070);R(x0+860,-102,110,76,'#829694');R(x0+866,-95,98,62,'#eee1bf');T('학교 생활 수칙',x0+874,-78,'#586766',12);for(let a=0;a<4;a++)R(x0+876,-67+a*9,67,2,'#a4a395')}
   for(let x=x0-155;x>=lo-60;x-=180)cbd.tree(g,x,-8,Math.abs(x));for(const a of [65,220,w-100])cbd.tree(g,x0+a,-8,a);for(let x=x0+10+Math.floor((lo-x0)/25)*25;x<x0+Math.min(w,350);x+=25){R(x,-48,3,42,'#7c9295');R(x,-49,25,3,'#aebfc1')}
   // School grounds are not a public pavement. Only the scene-specific football students above remain; no CBD pedestrian loop.
  }
@@ -364,5 +365,5 @@ window.createReviewWalkLab=async function(id,art){
  if(!girl&&n===0&&o.animate&&Math.abs(t-EXIT_CUT)<.07){g.setTransform(1,0,0,1,0,0);g.globalAlpha=1-Math.abs(t-EXIT_CUT)/.07;R(0,0,canvas.width,canvas.height,'#111a20');g.globalAlpha=1}
  return canvas}
  const assets=girl?['reviewYerin','reviewSubin']:['reviewJihoon','reviewJimin'];
- return {metadata:()=>({artRevision:girl?'Schoolyard review · grounded walk v10':'Residential neighbourhood · illustrated 16-frame walks v11',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:Object.fromEntries(Object.entries(animationGroups).map(([key,value])=>[key,value.fps]))}),applyPublishedAnimation,getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
+ return {metadata:()=>({artRevision:girl?'Schoolyard review · grounded walk v10':'Residential neighbourhood · illustrated 16-frame walks v11',width:girl?2250:5200,height:girl?660:895,top:girl?-540:-575,roomHeight:450,checkpoints,routes,assets,sequences:girl?{reviewYerin:rig.sequences,reviewSubin:subin.sequences}:{reviewJihoon:boySeq,reviewJimin:jiminSeq},floorLabels:[],school:false,animationFPS:Object.fromEntries(Object.entries(animationGroups).map(([key,value])=>[key,value.fps]))}),applyPublishedAnimation,renderCampus(o){canvas.width=Math.max(1,o.width);canvas.height=Math.max(1,o.height);g.imageSmoothingEnabled=false;const z=o.scale||1;g.setTransform(z,0,0,z,-o.x*z,-o.y*z);escapeExterior=true;try{campus(0,2250,o.clock||0,o.x,o.x+o.width/z,o.y+o.height/z)}finally{escapeExterior=false}return canvas},getFrames:k=>k==='reviewYerin'?girlFrames:(k==='reviewSubin'||k==='reviewSomin')?friendFrames:k==='reviewJihoon'?boyFrames:k==='reviewJimin'?jiminFrames:[],duration:(n,wrong)=>wrong?850:routes[n]?.ms||1600,liftCamera,render,inBus,ambience:(n,t)=>inBus(n,t)?'bus-cabin':girl||n>=12?'review-yard':'review-street',dialogue:(n)=>rows[n],};
 };
