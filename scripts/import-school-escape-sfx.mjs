@@ -3,7 +3,6 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 const items=[
   {
     "file": "school12-ambience-invasion.mp3",
@@ -198,13 +197,4 @@ await Promise.all(items.map(async item=>{
  console.log(item.file+' verified '+b.length+' bytes sha256='+createHash('sha256').update(b).digest('hex'));
  }catch(e){failed++;console.error(item.file+': '+e.message)}
 }));
-// Combine both approved character voices for their simultaneous response.
-const duet=resolve(root,'school12-voice-girls-check.mp3');
-if(!valid(await readFile(duet).catch(()=>null))){
- try{
-  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',resolve(root,'school12-voice-girls-check-yerin.mp3'),'-i',resolve(root,'school12-voice-girls-check-subin.mp3'),'-filter_complex','[1:a]adelay=70|70[b];[0:a][b]amix=inputs=2:duration=longest:normalize=1','-codec:a','libmp3lame','-b:a','128k',duet],{stdio:'inherit'});
-  if(!valid(await readFile(duet)))throw Error('Invalid mixed MP3');
-  console.log('school12-voice-girls-check.mp3 verified');
- }catch(e){failed++;console.error(e.message)}
-}
 if(failed)process.exitCode=1;
