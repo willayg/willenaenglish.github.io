@@ -54,16 +54,25 @@ document.addEventListener('keydown',e=>{if(gate&&['1','2','3'].includes(e.key))$
 function loop(now){try{
  if(mode==='finish')return;
  const dt=Math.min(.08,(now-last)/1000||0);last=now;const box=canvas.parentElement,w=Math.min(1200,Math.max(1,Math.round(box.clientWidth*1.25))),h=Math.min(900,Math.max(1,Math.round(box.clientHeight*1.25)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cam=null}
- if(motion&&!motion.wrong)phase=Math.min(1,(now-motion.at)/motion.duration);
+ if(motion&&!motion.wrong&&!motion.teacherHold){
+  phase=Math.min(1,(now-motion.at)/motion.duration);
+  if(stage===10&&phase>=.45&&!motion.teacherChecked){
+   motion.teacherChecked=true;motion.teacherHold=true;phase=.45;
+   talk([{speaker:'teacher',text:'답이랑 OMR 카드, 다시 다 확인했니?'},{speaker:'girls',text:'네, 확인했습니다, 선생님!'}],()=>{if(motion){motion.at=performance.now()-.45*motion.duration;motion.teacherHold=false}});
+  }
+ }
  const intro=opening?.frame(now),q=model.liftCamera(stage,phase),zoom=Math.min(h/500,w/550)*(1+.08*Math.max(0,Math.min(1,(600-box.clientWidth)/240)))*(intro?.s===undefined?1:.72+.28*intro.s);
- const x=q.x-w/zoom*.5+(intro?U.introPan(0,intro.s,-120):0),y=q.y-h/zoom*.77;
+ const lead=model.cameraLead?.(stage,phase)||0,viewW=w/zoom;
+ const x=q.x-viewW*.5+lead*Math.max(0,viewW*.5-54)+(intro?U.introPan(0,intro.s,-120):0),y=q.y-h/zoom*.77;
  if(!cam||intro)cam={x,y};else{const k=Math.min(1,dt*12);cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k}
- ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong,actor:true,wrong:false,clock:now/1000,dialogue:currentEvent,routeOverlay:false}),0,0);
+ // Keep the bypass outside the left edge even when the normal camera easing lags.
+ if(lead>=.999)cam.x=Math.max(cam.x,q.x-54);
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,dialogue:currentEvent,routeOverlay:false}),0,0);
  if(mode!=='menu')audio.tick({playing:soundOn&&!document.hidden,ambience:'school',music:mode==='ending'?(endingMusic?'exam-proud':null):stage>=3?'action-bridge':'exam-tension',beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:.30,motor:stage===11?.07:0,effect:mode!=='ending'&&!(stage===11&&phase>=.65)?{id:'distant-siren-'+Math.floor(now/3000),name:'exam-distant-siren'}:null});
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
  if(mode==='play'){hud(now);if([4,6,9].includes(stage)&&motion&&!motion.wrong&&phase>=.65&&currentEvent&&!conversation)say(null);if(stage===5&&motion&&!motion.wrong){const greeting=phase>=.38&&phase<.49?{speaker:'yerin',text:'안녕.'}:phase>=.49&&phase<.65?{speaker:'jihoon',text:'응.'}:null;if(greeting?.text!==currentEvent?.text)say(greeting)}if(motion&&!motion.wrong){for(const [i,at] of (model.impactPhases?.(stage)||[]).entries()){if(phase>=at&&!firedHits.has(i)){firedHits.add(i);sound('hit')}}}if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>=.29&&!impact){impact=true;sound('exam-impact')}if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;sound('exam-rotor');say({speaker:'subin',text:'예린아! 빨리 타!'})}if(phase>=.48&&phase<.78&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'먼저 타! 나 괜찮아!'})}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
- if(motion&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
+ if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
 }
