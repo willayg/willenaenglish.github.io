@@ -2,7 +2,7 @@
  audio, opening and result owners. Local content and choreography only.
  Twelve There is / There are questions; no campaign registration or reward writes. */
 (function(){'use strict';
-const $=id=>document.getElementById(id),U=window.ExamTrapUI,C=window.ExamTrapCore,H=window.ExamTrapHUD,canvas=$('world'),ctx=canvas.getContext('2d'),returnHref='../city/?district=school';
+const $=id=>document.getElementById(id),U=window.ExamTrapUI,C=window.ExamTrapCore,H=window.ExamTrapHUD,canvas=$('world'),ctx=canvas.getContext('2d'),returnHref='../school-map/';
 const Q=[
  ['There ___ a bag on the floor.','is','are','am'],
  ['There ___ two staircases in the school.','are','is','be'],
@@ -87,9 +87,9 @@ function begin(){if(!ready||mode!=='menu')return;voiceSeen.clear();voiceQueue=[]
 let endingMusic=true;
 function end(now){
  mode='ending';gate=false;finishAt=now;finishMs=now-start;stage=Q.length-1;phase=1;endingMusic=true;
- talk([{speaker:'yerin',text:'이제 살았다.'},{speaker:'yerin',text:'잠깐만… 우리 OMR 카드 어디 있어?',cutMusic:true},{speaker:'subin',text:'교실에 있잖아.'},{speaker:'subin',text:'잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?'},{speaker:'yerin',text:'나 이번에 진짜 100점인데…'}],()=>{mode='finish';audio.stop(true);C.finishMission({level:'school12a',rawMs:finishMs,questions:Q.length,...life.stats()})})
+ talk([{speaker:'yerin',text:'이제 살았다.'},{speaker:'yerin',text:'잠깐만… 우리 OMR 카드 어디 있어?',cutMusic:true},{speaker:'subin',text:'교실에 있잖아.'},{speaker:'subin',text:'잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?'},{speaker:'yerin',text:'나 이번에 진짜 100점인데…'}],()=>{mode='finish';audio.stop(true);window.ExamTrapCentral.finish(campaignAuth,'school12a');C.finishMission({level:'school12a',rawMs:finishMs,questions:Q.length,...life.stats()})})
 }
-$('start').onclick=begin;$('reset').onclick=()=>location.reload();$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)audio.prepare().catch(console.warn);else audio.stop()};window.ExamTrapStory.installLaunch({returnHref,manual:true});
+$('start').onclick=begin;$('reset').onclick=()=>location.reload();$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)audio.prepare().catch(console.warn);else audio.stop()};$('start').disabled=true;let campaignAuth=null;const campaignReady=window.ExamTrapCentral.installSchool('school12a');
 document.addEventListener('keydown',e=>{if(gate&&['1','2','3'].includes(e.key))$('answers').children[+e.key-1]?.click()});document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.stop()});window.addEventListener('pagehide',()=>audio.stop(true));
 function loop(now){try{
  if(mode==='finish')return;
@@ -156,5 +156,5 @@ function loop(now){try{
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
 }
-(async()=>{try{const action=await window.createSubwayLab(),review=await window.createReviewWalkLab('y5',action),boys=await window.createReviewWalkLab('j5',action),chars=await window.createSchoolEscapeCharacters(review,action,boys);model=window.createSchoolEscapeMapPreview(chars);ready=true;$('start').disabled=false;$('load').textContent='Ready · all twelve escape beats · no progress or rewards saved';hud();window.ExamTrapLoading?.close();requestAnimationFrame(loop)}catch(e){console.error(e);$('load').textContent='Artwork failed: '+e.message;window.ExamTrapLoading?.fail('Artwork failed: '+e.message)}})();
+(async()=>{try{const action=await window.createSubwayLab(),review=await window.createReviewWalkLab('y5',action),boys=await window.createReviewWalkLab('j5',action),chars=await window.createSchoolEscapeCharacters(review,action,boys);model=window.createSchoolEscapeMapPreview(chars);campaignAuth=await campaignReady;if(!campaignAuth.allowed)return;ready=true;$('start').disabled=false;$('load').textContent='Ready · all twelve escape beats';hud();window.ExamTrapLoading?.close();requestAnimationFrame(loop)}catch(e){console.error(e);$('load').textContent='Artwork failed: '+e.message;window.ExamTrapLoading?.fail('Artwork failed: '+e.message)}})();
 })();
