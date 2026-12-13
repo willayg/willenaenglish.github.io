@@ -118,6 +118,8 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  S.seq.run=S.seq.sprintBurst.slice();S.fps.run=S.fps.sprintBurst;
  sub('brace',[0,4,4,0],7);
  sub('duckCover',[0,4,5,5,0],8);
+ // Use the approved low crouched pose, with the cabin seat and sill occluding the legs.
+ sub('cabinSeat',[5],1);
  sub('startled',[0,6,6,4],6);
  sub('reachOut',[6,7,7,0],6);
  sub('longLeap',[1,2,3,8,4,0],10);
@@ -134,8 +136,35 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  groups.schoolTeacher={frames:teacherFrames.slice(42,70),seq:{idle:[12],talk:[12],walk:Array.from({length:16},(_,i)=>12+i)},fps:{idle:1,talk:1,walk:12},anchor:92/96};
  // Same approved helicopter artwork as the original school and classroom.
  const heliImage=await loadImage(g.EXAM_HELI_HD,'School rescue helicopter'),heli=document.createElement('canvas');heli.width=160;heli.height=81;const hc=heli.getContext('2d');hc.imageSmoothingEnabled=false;hc.drawImage(heliImage,0,0);hc.clearRect(25,0,135,27);hc.fillStyle='#59434b';hc.fillRect(96,18,5,12);hc.fillStyle='#ad897a';hc.fillRect(96,18,2,11);
- function drawHelicopter(c,x,y,time,size=290){c.save();c.translate(x,y);c.scale(size/290,size/290);c.imageSmoothingEnabled=false;const angle=time*42;c.strokeStyle='#dbc6b4bb';c.lineWidth=3;c.beginPath();c.ellipse(33,-42,104,9,0,0,Math.PI*2);c.stroke();for(let i=0;i<4;i++){const a=angle+i*Math.PI/2;c.beginPath();c.moveTo(33,-42);c.lineTo(33+Math.cos(a)*104,-42+Math.sin(a)*9);c.stroke()}c.drawImage(heli,-145,-74,290,147);c.strokeStyle='#dac2a9';c.lineWidth=2;c.beginPath();c.moveTo(-125-Math.cos(time*71)*9,-13-Math.sin(time*71)*9);c.lineTo(-125+Math.cos(time*71)*9,-13+Math.sin(time*71)*9);c.stroke();c.restore()}
-
+ // Helicopter coordinates: original 160 x 81 art at 3x, origin at
+ // the skids on the ground. Door, seat and hand grip share this geometry.
+ const heliGeometry=Object.freeze({width:480,doorX:72,doorFloor:-42,skidX:93,skidY:-12});
+ function drawHelicopter(c,x,y,time,{open=true,passenger=false}={}){
+  c.save();c.translate(Math.round(x),Math.round(y));c.imageSmoothingEnabled=false;
+  // Rotor above the fuselage, never in the boarding path.
+  const a=time*42;c.strokeStyle='#b5a5a0aa';c.lineWidth=3;c.beginPath();c.ellipse(48,-192,170,10,0,0,Math.PI*2);c.stroke();
+  for(let i=0;i<4;i++){const r=a+i*Math.PI/2;c.beginPath();c.moveTo(48,-192);c.lineTo(48+Math.cos(r)*170,-192+Math.sin(r)*10);c.stroke()}
+  c.drawImage(heli,-240,-237,480,243);
+  if(open){
+   // The near-side sliding door is drawn aft of the actual cabin opening.
+   c.save();c.translate(-240,-237);c.scale(3,3);
+   c.fillStyle='#2d2635';c.fillRect(91,39,29,27);
+   c.fillStyle='#131923';c.fillRect(93,41,25,23);
+   c.fillStyle='#54505b';c.fillRect(94,43,5,18);
+   c.fillStyle='#746c70';c.fillRect(94,59,12,3);
+   c.fillStyle='#8d7770';c.fillRect(79,39,12,27);c.fillStyle='#594b52';c.fillRect(80,42,9,13);c.fillStyle='#a78a7a';c.fillRect(79,39,12,2);c.fillStyle='#c2a38c';c.fillRect(86,58,3,2);
+   c.restore();
+   if(passenger){
+    c.save();c.beginPath();c.rect(39,-114,75,72);c.clip();
+    draw(c,'schoolSubin',72,-45,{act:'cabinSeat',time:0,direction:-1,size:99});
+    c.restore();
+   }
+   // Sill, seat front and jamb cover the lower part of the seated sprite.
+   c.save();c.translate(-240,-237);c.scale(3,3);c.fillStyle='#796660';c.fillRect(91,65,29,2);c.fillStyle='#a28a78';c.fillRect(91,39,2,27);c.fillRect(118,39,2,27);c.fillStyle='#bda18b';c.fillRect(91,39,29,2);c.restore();
+  }
+  c.restore();
+ }
+ 
  // Full-body animation poses extracted from the approved taller soldier sheet.
  // Actual source has seven movement poses per row; no procedural limb motion.
  const guardURL=new URL('soldier-animation-atlas.json?v=1',rescueURL.replace('/yerin/','/school-escape/')).href;
@@ -167,6 +196,6 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
   c.save();c.translate(x,y);c.scale(direction,1);c.imageSmoothingEnabled=false;const grip=attachment==='grip'?grips.get(im):null;
   c.drawImage(im,grip?-size*grip[0]/96:-size/2,grip?-size*grip[1]/96:-size*(a.anchor??anchor(im)),size,size);c.restore()
  }
- return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawHelicopter};
+ return {metadata:()=>({assets:Object.keys(groups),sequences:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.seq])),animationFPS:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,v.fps]))}),getFrames:id=>groups[id]?.frames||[],gripFor:(id,frame)=>grips.get(groups[id]?.frames[frame])||null,draw,drawHelicopter,heliGeometry};
 };
 })(window);
