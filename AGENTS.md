@@ -160,7 +160,7 @@ If reuse genuinely cannot work, document in the change description and beside th
 
 ### Exam Trap opening cinematic standard
 
-All playable story missions MUST begin with the same actual-world camera pan and time/location overlay after the shared animal splash and D-0 loading. Use `ExamTrapUI.createOpening(missionId, onDone)`, `introPan`, and the common 3.8-second eased timeline; the mission metadata owns the in-story time and district, not hard-coded HTML. The level supplies camera targets/scene rendering only. Hide HUD/questions during the opening, use the common text-only Skip, and start the gameplay timer when the opening ends. Do not create another local opening overlay or timeline.
+All playable story missions MUST begin with the same actual-world cinematic and time/location overlay (camera motion is optional for fixed-camera scenes such as the classroom) after the shared animal splash and D-0 loading. Use `ExamTrapUI.createOpening(missionId, onDone)`, `introPan`, and the common 3.8-second eased timeline; the mission metadata owns the in-story time and district, not hard-coded HTML. The level supplies camera targets/scene rendering only. Hide HUD/questions during the opening, use the common text-only Skip, and start the gameplay timer when the opening ends. Do not create another local opening overlay or timeline.
 
 
 ### Exam Trap mission completion standard
@@ -173,4 +173,4 @@ Both schoolward walking missions use one `review-walk/index.html` lifecycle and 
 
 ### Exam Trap shared component audit gate
 
-Before any further Exam Trap level work, consult `students/exam-trap-adventure/SHARED-ELEMENTS.md`. All in-scene dialogue MUST use `ExamTrapUI.speechBubble`; no custom visible subtitle boxes or duplicate drawing functions. Use the existing shared conversation lifecycle and `ExamTrapVoice.createTimeline`. Update the inventory when adding a shared owner or documenting a concrete standalone exception. The classroom fixed-attempt exam remains a standalone preview until the campaign integration prerequisites in that contract are met.
+Before any further Exam Trap level work, consult `students/exam-trap-adventure/SHARED-ELEMENTS.md`. All in-scene dialogue MUST use `ExamTrapUI.speechBubble`; no custom visible subtitle boxes or duplicate drawing functions. Use the existing shared conversation lifecycle and `ExamTrapVoice.createTimeline`. Update the inventory when adding a shared owner or documenting a concrete standalone exception. The classroom fixed-attempt exam remains a standalone preview until campaign integration is explicitly authorized; static camera is valid. Shared intro and result transitions are mandatory; scene-level duplicate fades are forbidden.

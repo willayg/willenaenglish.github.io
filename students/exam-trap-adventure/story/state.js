@@ -57,9 +57,12 @@ function offerFullscreen(onDone){
  try{dialog.showModal();dialog.querySelector('#exam-full-yes').focus();return true}catch(_){dialog.remove();css.remove();return false}
 }
 /* One automatic launch lifecycle; chapter adapters own access and completion. */
-function installLaunch({returnHref='../map/'}={}){
+function installLaunch({returnHref='../map/',manual=false}={}){
 const p=new URLSearchParams(location.search);if(!['story','map','playtest'].some(key=>p.get(key)==='1'))return false;
 const menu=document.getElementById('menu'),finishPanel=document.getElementById('finish'),startButton=document.getElementById('start');if(!menu||!finishPanel||!startButton)return false;
+// Direct standalone preview: preserve explicit character selection and scene previews,
+// but reuse the loader and return navigation. No automatic launch or progress writes.
+if(manual){global.ExamTrapLoading?.setReturnHref(returnHref);const next=document.getElementById('result-continue');if(next)next.href=returnHref;return true;}
 for(const a of menu.querySelectorAll('a')){if(a.getAttribute('href')?.includes('../map/')||a.getAttribute('href')?.includes('../city/'))a.href=returnHref;else a.hidden=true}for(const details of menu.querySelectorAll('details'))details.hidden=true;
 /* During story mode the old standalone menu is never visible, even while art loads. */
 const loading=global.ExamTrapLoading;loading?.mount();loading?.setReturnHref(returnHref);

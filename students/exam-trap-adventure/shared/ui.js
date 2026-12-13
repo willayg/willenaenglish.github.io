@@ -34,7 +34,7 @@ const OPENING_MS=3800;
 function introProgress(now,start){const t=Math.max(0,Math.min(1,(now-start)/OPENING_MS));return {t,s:t*t*(3-2*t)}}
 function introPan(target,s,offset){return target+offset*(1-s)}
 function busOpeningCamera(cw,ch,ratio,s){const viewHeight=620-170*s,zoom=Math.min(cw/(ratio<1?480:650),ch/viewHeight);return {zoom,x:Math.max(0,620*(1-s)-cw/zoom*.12),y:Math.max(-520,95-ch/zoom)}}
-function introMeta(id){const q=global.ExamTrapStory?.stages?.[id]||global.ExamTrapCentral?.stages?.[id];if(!q?.time||!q?.location)throw Error('Missing opening metadata: '+id);return q}
+function introMeta(id){const q=global.ExamTrapStory?.stages?.[id]||global.ExamTrapCentral?.stages?.[id]||global.ExamTrapCentral?.previewStages?.[id];if(!q?.time||!q?.location)throw Error('Missing opening metadata: '+id);return q}
 function openingTime(value){const [h,m]=value.split(':').map(Number);return String(h%12||12).padStart(2,'0')+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')}
 function createOpening(id,onDone){
  const q=introMeta(id),app=byId('app'),world=app.querySelector('.world');if(!world)throw Error('Missing opening world');
@@ -49,7 +49,7 @@ function createOpening(id,onDone){
  .exam-opening-title small{font:800 clamp(11px,1.8vw,16px)/1.4 system-ui,sans-serif;letter-spacing:.15em;color:#f3d9a1}
  .exam-opening-title button{align-self:flex-end;pointer-events:auto;background:transparent!important;box-shadow:none!important;border:0!important;color:#fff;font:500 13px system-ui,sans-serif;min-height:44px;padding:10px;cursor:pointer}
  `;document.head.append(style)}
- const overlay=document.createElement('div');overlay.className='exam-opening-title';overlay.innerHTML='<div><small></small><strong></strong></div><button type="button">Skip</button>';overlay.querySelector('small').textContent=openingTime(q.time);overlay.querySelector('strong').textContent=q.location;world.append(overlay);app.classList.add('exam-opening');const start=performance.now();let active=true;
+ const overlay=document.createElement('div');overlay.className='exam-opening-title';overlay.innerHTML='<div><small></small><strong></strong></div><button type="button" class="exam-text-skip">Skip</button>';overlay.querySelector('small').textContent=openingTime(q.time);overlay.querySelector('strong').textContent=q.location;world.append(overlay);app.classList.add('exam-opening');const start=performance.now();let active=true;
  function cancel(){if(!active)return false;active=false;overlay.remove();app.classList.remove('exam-opening');return true}
  function finish(){if(cancel())onDone()}
  overlay.querySelector('button').onclick=finish;

@@ -1,6 +1,6 @@
 /* Standalone classroom scenery. Cache the room and skyline; animate the disaster and actors separately. */
 (function(g){'use strict';
-const W=1000,H=520,win={x:341,y:48,w:635,h:236};
+const ASSET_ROOT=new URL('./',document.currentScript.src);const W=1000,H=520,win={x:341,y:48,w:635,h:236};
 const make=()=>{let c=document.createElement('canvas');c.width=W;c.height=H;return c};
 const R=(c,x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)}, L=(c,x,y,X,Y,k,w=1)=>{c.strokeStyle=k;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}, P=(c,pts,k)=>{c.fillStyle=k;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill()}, E=(c,x,y,rx,ry,k)=>{c.fillStyle=k;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill()}, T=(c,t,x,y,k='#fff0d8',s=14)=>{c.fillStyle=k;c.font='bold '+s+'px system-ui,sans-serif';c.fillText(t,x,y)}, grad=(c,x,y,X,Y,st)=>{const z=c.createLinearGradient(x,y,X,Y);st.forEach(([n,k])=>z.addColorStop(n,k));return z}, rnd=n=>{const t=Math.sin(n*127.1+31)*43758.5453;return t-Math.floor(t)}, clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const room=make(),outside=make(),c=room.getContext('2d'),o=outside.getContext('2d');
@@ -33,7 +33,7 @@ const silhouette=new WeakMap();
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const strips=Object.freeze({girl:range(0,7),boy:range(8,15),jimin:range(16,23),subin:range(24,31),think:range(32,35),look:range(36,41),talk:range(42,49),idle:range(50,53),walk:range(54,69)});
 async function prepare(){
- const [sheet,girl,boy,h]=await Promise.all([load('./exam-classroom-atlas.png?v=1'),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
+ const [sheet,girl,boy,h]=await Promise.all([load(new URL('exam-classroom-atlas.png?v=1',ASSET_ROOT).href),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
  if(sheet.naturalWidth!==768||sheet.naturalHeight!==864)throw Error('Classroom atlas dimensions do not match 8 x 9 cells');
  examFrames=split(sheet,96,8).slice(0,70);
  if(examFrames.length!==70)throw Error('Classroom atlas is incomplete');
@@ -151,5 +151,15 @@ P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],
  // world-space anchor and the dialogue data are classroom-specific.
  if(dialogue?.text){const student=dialogue.speaker==='student',q=seats.find(q=>q.k==='player');g.ExamTrapUI.speechBubble(c,student?q.x:teacherPos.x,student?q.y-112:158,dialogue.text,{fontSize:23,maxWidth:385,bounds:{x:0,y:0,width:W,height:H}})}
 }
-g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
+// Read-only designer adapter exposes the exact frames and scene renderer used live.
+// No duplicated art or simulation, no student progress or reward calls.
+function designer(){
+ const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk}};
+ const frames={},sequences={},animationFPS={};
+ for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
+ const labels=['Normal exam','Question 2','Question 3','Shadow','UFO landing','Students flee','Helicopter','Aliens emerge','Fire','Sirens','Impact','Helicopter rescue','Giant alien','Destruction','Final question','Ending'];
+ const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
+ return {metadata:()=>({artRevision:'Classroom · actual game atlas and fixed-camera scene',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
+}
+g.ExamTrapKillerScene=Object.freeze({prepare,render,reset,designer,roster:selected=>seats.map(q=>seatIdentity(q,selected)).filter(k=>k!=='empty')});
 })(window);
