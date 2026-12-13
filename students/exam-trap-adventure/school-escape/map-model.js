@@ -10,7 +10,7 @@ const routes=[
  [[820,3],[345,3],[145,3.5],[345,4]],[[345,4],[1076,4],[1455,4],[1655,4.5],[1455,5]],
  [[1455,5],[1580,5]]
 ].map(r=>r.map(([x,f])=>[x,Y(f)]));
-const ms=[3400,3500,2900,3600,3400,3000,2300,3500,4700,4500,5500,8200];
+const ms=[3400,3500,2900,3600,5100,4400,3300,5100,7200,6500,8000,11800];
 const lengths=routes.map(r=>r.slice(1).map((b,i)=>Math.hypot(b[0]-r[i][0],b[1]-r[i][1])));
 const totals=lengths.map(a=>a.reduce((s,x)=>s+x,0));
 const checkpoints=routes.map((r,i)=>({title:'Y'+String(i+1).padStart(2,'0')+' · '+titles[i],x:r[0][0],y:r[0][1],f:-r[0][1]/244}));
@@ -19,13 +19,13 @@ function sample(n,p){const r=routes[n],ls=lengths[n],total=totals[n];let d=clamp
 // Each encounter is one authored stunt and one persistent defeated alien.
 const fights={
  4:[{start:.025,hit:.13,end:.25,dir:-1,act:'flyingSpinKick',floor:0,arc:42}],
- 7:[{start:.43,hit:.55,end:.69,dir:1,act:'flyingSpinKick',floor:2,arc:50}],
- 8:[{start:.64,hit:.73,end:.81,dir:-1,act:'flyingSpinKick',floor:3,arc:48}],
- 9:[{start:.15,hit:.23,end:.32,dir:-1,act:'flyingSpinKick',floor:3,arc:44},{start:.36,hit:.44,end:.53,dir:-1,act:'flyingSpinKick',floor:3,arc:56}]
+ 7:[{start:.43,hit:.55,end:.69,dir:1,act:'flyingFlipKick',floor:2,arc:65}],
+ 8:[{start:.64,hit:.73,end:.81,dir:-1,act:'somersaultKick',floor:3,arc:58}],
+ 9:[{start:.15,hit:.23,end:.32,dir:-1,act:'flyingSpinKick',floor:3,arc:44},{start:.36,hit:.44,end:.53,dir:-1,act:'backflipKick',floor:3,arc:66}]
 };
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
 function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
-function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;if(n===11&&t>=.48){const h=flight(t);return{x:h.x+45,y:h.y+90,direction:1,distance:q.distance,vertical:false}}return q}
+function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;if(n===11&&t>=.48){const h=flight(t),u=clamp((t-.48)/.12);return{x:mix(1580,h.x+45,u),y:mix(Y(5),h.y+105,u)-bump(t,.48,.60,45),direction:1,distance:q.distance,vertical:false}}return q}
 // One continuous arc-length path over the canonical corridors and stair flights.
  // Subin trails on the way to the entrance and leads after the turnaround.
  // Her position is never projected sideways off a stair or reset by a question.
@@ -40,14 +40,16 @@ function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direct
  }
  function companion(n,t,q){
   const lead=starts[n]+q.distance;
-  // Give Subin an early start on the final two flights: she reaches the
-  // boarding spot first rather than crossing Yerin at the rooftop turn.
-  const roofArrival=starts[11],u=clamp((lead-(roofArrival-470))/470);
-  const gap=FRIEND_GAP+80*u*u*(3-2*u);
-  const d=lead+(n<3?-gap:gap);
-  const s=alongRoute(d);
-  // At the entrance reversal the two path branches have the same physical location.
-  // Keep the turn in the authored pause; the companion does not cross Yerin.
+  const ease=u=>{u=clamp(u);return u*u*(3-2*u)};
+  // Subin is on the safe side of Yerin at the first rear attack,
+  // then gives Yerin the lead before the science/library encounters.
+  const swap=n===5?ease((t-.08)/.72):n>=6?1:0;
+  const roofPass=n===10?ease((t-.12)/.25):n===11?1:0;
+  let offset=n<3?-FRIEND_GAP:FRIEND_GAP*(1-2*swap);
+  if(n>=10)offset=mix(-FRIEND_GAP,225,roofPass);
+  const s=alongRoute(lead+offset);
+  if(n===5&&t>.08&&t<.80)s.y-=28*Math.sin(Math.PI*clamp((t-.08)/.72));
+  if(n===10&&t>.12&&t<.37)s.y-=28*Math.sin(Math.PI*clamp((t-.12)/.25));
   if(n===3&&t<.045)s.direction=-1;
   return s;
  }
@@ -65,23 +67,34 @@ g.createSchoolEscapeMapPreview=function(characters){
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
  const state={breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
  const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.045)q.direction=-1;
- c.imageSmoothingEnabled=false;c.scale(scale,scale);map.drawBuilding(c,o.x,o.y,VW,VH,state);c.save();c.translate(-o.x,-o.y);
- for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:184,time:clock+x*.013});
+ c.imageSmoothingEnabled=false;c.scale(scale,scale);map.drawBuilding(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'fixtures'});c.save();c.translate(-o.x,-o.y);
+ for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:140,time:clock+x*.013});
  if(n===2&&t>.75||n===3&&t<.29){c.save();c.globalAlpha=.47;draw(c,'schoolAlienA',1064,Y(0),{act:'inspect',direction:1,time:clock,size:190});c.restore();if(!state.reduced){c.strokeStyle='#c7e2e6aa';c.lineWidth=2;c.strokeRect(1027+Math.sin(clock*31)*2,-169,74,167)}}
  if(n===3&&t>=.29){const u=clamp((t-.29)/.71),running=u>=.24;const ax=running?Math.min(mix(1064,1178,clamp((u-.24)/.76)),q.x-190):1064;draw(c,'schoolAlienA',ax,Y(0),{act:running?'run':'doorBreach',direction:1,time:running?clock:u/.24*.9,size:running?204:232});if(t<.48){const b=clamp((t-.29)/.19);for(let i=0;i<22;i++){c.fillStyle=i%2?'#a5ccd5':'#e0edf0';c.fillRect(1064+(i%2?1:-1)*(12+i*4)*b,-90+Math.sin(i*2.4)*65+b*85,3+i%3,2+i%2)}}}
- if(n===4)prop(c,1410,Y(0),'papers');
- const bx=mix(410,1450,t);if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:'walk',direction:1,time:clock,size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:'walk',direction:1,time:clock+.2,size:106})}
+  // Blocked alternate stair flights explain the zigzag route. These are
+ // stage props in the shared school coordinates, not a duplicate map.
+ for(const [floor,side,kind] of [[0,'west','rubble'],[1,'east','fire'],[2,'west','rubble'],[3,'east','fire'],[4,'west','fire']]){
+  const x=side==='east'?1655:145,y=Y(floor)-122;
+  c.save();c.translate(x,y);
+  if(kind==='rubble'){for(let j=0;j<7;j++){const px=(j-3)*17;map.P(c,[[px-15,0],[px-12,-12-j%3*7],[px+4,-23-j%2*9],[px+17,-6],[px+12,4]],j%2?'#756c70':'#95847f');}}
+  else{for(let j=0;j<7;j++){const px=(j-3)*13,h=30+14*Math.sin(clock*5+j*2);map.P(c,[[px-12,5],[px-10,-h*.55],[px+Math.sin(clock*6+j)*7,-h-13],[px+10,-h*.35],[px+15,5]],j%2?'#e97b36':'#f7b45b');}if(!state.reduced){c.fillStyle='#50444d88';for(let j=0;j<5;j++){let u=(clock*.38+j/5)%1;c.beginPath();c.arc((j-2)*9+u*12,-42-u*54,9+u*14,0,Math.PI*2);c.fill();}}}
+  c.fillStyle='#4b3940';c.fillRect(-42,-64,84,17);c.fillStyle='#ffcf9f';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText('통행 금지',0,-52);c.restore();
+ }
+if(n===4)prop(c,1410,Y(0),'papers');
+ const bx=mix(410,1450,t);if(n===5){draw(c,'schoolJihoon',bx,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJihoon','run',bx-410,clock),size:112});draw(c,'schoolJimin',bx-64,Y(1),{act:t>0&&t<1?'run':'idle',direction:1,time:poseTime('schoolJimin','run',bx-410,clock)+.2,size:106})}
  if(n===7)prop(c,725,Y(2),'papers');
  
- if(n===10||n===11){draw(c,'schoolTeacher',1100,Y(4),{act:'idle',direction:-1,time:clock,size:145});if(n===10){c.fillStyle='#eee6d1';c.fillRect(1078,Y(4)-83,19,23);c.strokeStyle='#aca097';c.strokeRect(1078,Y(4)-83,19,23)}}
+ if(n===10||n===11){draw(c,'schoolTeacher',1100,Y(4),{act:'idle',direction:-1,time:0,size:110});}
  let moving=o.animate&&t>0&&t<1,waiting=n===2&&t>=.72||n===3&&t<.045||n===4&&t<.25||n===10&&t>=.45&&t<.62;
  let ya=n===3&&t<.045?'combatReady':moving&&!waiting?'run':o.dialogue?.speaker==='yerin'?'talk':'idle',sa=n===3&&t<.045?'startled':moving&&!waiting?'run':o.dialogue?.speaker==='subin'?'talk':'idle';
- let yt=poseTime('schoolYerin',ya,q.distance,clock),st=poseTime('schoolSubin',sa,s.distance||0,clock),yg='feet',sg='feet',showY=true,showS=true,heli=null;
+ let subOpacity=1;let yt=poseTime('schoolYerin',ya,q.distance,clock),st=poseTime('schoolSubin',sa,s.distance||0,clock),yg='feet',sg='feet',showY=true,showS=true,heli=null;
  const stunt=(id,act,p)=>oneShot(id,act,p);
  if(n===4&&t>.27&&t<.40){ya='vault';yt=stunt('schoolYerin',ya,(t-.27)/.13);q.y-=bump(t,.27,.40,36)}
- if(n===1&&t>.05&&t<.95){ya='rail';yt=stunt('schoolYerin',ya,(t-.05)/.9);q.y-=bump(t,.05,.95,12);sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
+ if(n===1&&t>.025&&t<.975&&base.vertical){const a=routes[n][base.segment],b=routes[n][base.segment+1],u=clamp((base.y-a[1])/(b[1]-a[1]));ya='rail';yt=stunt('schoolYerin',ya,u);const mount=Math.min(1,u*8,(1-u)*8);q.x+=10*mount;q.y-=44*mount;sa='run';st=poseTime('schoolSubin',sa,s.distance||0,clock)}
  if(n===7&&t>.25&&t<.42){ya='slide';yt=stunt('schoolYerin',ya,(t-.25)/.17);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
  if(n===8&&t>.83&&t<.99){ya='vault';yt=stunt('schoolYerin',ya,(t-.82)/.17);q.y-=bump(t,.82,.99,48);sa='run';st=poseTime('schoolSubin',sa,s.distance,clock)}
+ // Subin briefly waits at the science table, then passes behind its scenery out of view.
+ if(n===7&&Math.abs(s.y-Y(2))<1&&s.x>=458&&s.x<680){const sx=s.x;if(sx<495){s.x=458;sa='idle';st=clock}else{showS=false;subOpacity=0;}if(sx>=655){showS=true;subOpacity=clamp((sx-655)/25);}}
  if(n===10&&t>.66&&t<.74&&!base.vertical){ya='longLeap';yt=stunt('schoolYerin',ya,(t-.66)/.08);q.y-=bump(t,.66,.74,30)}
  // Defeated enemies remain in their final non-graphic pose, rather than looping or respawning.
  for(const [stage,events] of Object.entries(fights)){
@@ -109,17 +122,18 @@ g.createSchoolEscapeMapPreview=function(characters){
   else showS=false;
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
   if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
-  if(t>=.60&&t<.78){q.x=heli.x+45;q.y=heli.y+68;ya='skidHang';yt=clock;yg='grip'}
-  if(t>=.78&&t<.89){const u=clamp((t-.78)/.11);q.x=heli.x+45;q.y=heli.y+68-u*85;ya='skidHang';yt=clock;yg='grip'}
+  if(t>=.60&&t<.78){q.x=heli.x+45;q.y=heli.y+68;ya='skidHang';yt=(t-.60)*11.8;yg='grip'}
+  if(t>=.78&&t<.89){const u=clamp((t-.78)/.11);q.x=heli.x+45;q.y=heli.y+68-u*85;ya='skidHang';yt=(t-.60)*11.8;yg='grip'}
   if(t>=.89)showY=false;
   if(o.dialogue&&t>=.89){q.x=heli.x+35;q.y=heli.y+60;s.x=heli.x+62;s.y=heli.y+60}
  }
+ if(heli)characters.drawHelicopter?.(c,heli.x,heli.y,clock);
  if(o.actor!==false){
-  if(showS)draw(c,'schoolSubin',s.x,s.y,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});
+  if(showS){c.save();c.globalAlpha=subOpacity;draw(c,'schoolSubin',s.x,s.y,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});c.restore();}
   if(showY)draw(c,'schoolYerin',q.x,q.y,{act:has('schoolYerin',ya)?ya:'idle',direction:q.direction,time:yt,attachment:yg});
  }
- if(heli){characters.drawHelicopter?.(c,heli.x,heli.y,clock);if(!state.reduced&&t<.78){for(let i=0;i<14;i++){const u=(clock*.6+i/14)%1;c.fillStyle='rgba(206,211,206,'+(.2*(1-u))+')';c.fillRect(heli.x+(i%2?1:-1)*(28+u*145),roof-u*18,10+u*12,2)}}}
- c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,state);
+ if(heli){if(!state.reduced&&t<.78){for(let i=0;i<14;i++){const u=(clock*.6+i/14)%1;c.fillStyle='rgba(206,211,206,'+(.2*(1-u))+')';c.fillRect(heli.x+(i%2?1:-1)*(28+u*145),roof-u*18,10+u*12,2)}}}
+ c.restore();map.foreground(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'tint'});
  if(o.dialogue&&o.actor!==false){const p=o.dialogue.speaker==='subin'?s:o.dialogue.speaker==='jihoon'&&n===5?{x:bx,y:Y(1)}:q;g.ExamTrapUI?.speechBubble(c,p.x-o.x,p.y-o.y-(n===11&&t>=.78?55:110),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(o.routeOverlay!==false){c.save();c.translate(-o.x,-o.y);c.strokeStyle='#ffb6d7bb';c.lineWidth=3/scale;c.setLineDash([7/scale,5/scale]);c.beginPath();routes.flat().forEach(([x,y],i)=>i?c.lineTo(x,y-13):c.moveTo(x,y-13));c.stroke();c.restore()}
  return out}
