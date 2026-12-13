@@ -1,6 +1,18 @@
 {
   "clips": [
     {
+      "file": "school12-voice-ending-01-v3.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "prompt": "[relieved, softly] 이제 살았다.",
+      "model_id": "eleven_v4"
+    },
+    {
+      "file": "school12-voice-ending-05.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "prompt": "[suddenly worried] 잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?",
+      "model_id": "eleven_v4"
+    },
+    {
       "file": "school12-voice-teacher-stop.mp3",
       "voice_id": "sqVhTFppANMZhAtdJ0qs",
       "model_id": "eleven_v4",
