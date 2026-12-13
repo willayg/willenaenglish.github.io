@@ -10,7 +10,7 @@ const routes=[
  [[820,3],[345,3],[145,3.5],[345,4]],[[345,4],[1076,4],[1455,4],[1655,4.5],[1455,5]],
  [[1455,5],[1580,5]]
 ].map(r=>r.map(([x,f])=>[x,Y(f)]));
-const ms=[3400,3500,2900,5300,5100,4400,3300,5100,7200,6500,8000,11800];
+const ms=[3400,3500,2900,3600,3400,3000,2300,3500,4700,4500,5500,8200];
 const lengths=routes.map(r=>r.slice(1).map((b,i)=>Math.hypot(b[0]-r[i][0],b[1]-r[i][1])));
 const totals=lengths.map(a=>a.reduce((s,x)=>s+x,0));
 const checkpoints=routes.map((r,i)=>({title:'Y'+String(i+1).padStart(2,'0')+' · '+titles[i],x:r[0][0],y:r[0][1],f:-r[0][1]/244}));
