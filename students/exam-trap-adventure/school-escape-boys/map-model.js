@@ -55,7 +55,7 @@ g.createBoysEscapeModel=function(chars,review,action){
  const friendVisible=(n===0&&t<.32)||(n===2&&t>.90)||n>=3;
  if(n<14&&o.actor!==false){
   const ac=moving&&!(n===1&&t<.35)?'run':'idle';if(friendVisible&&!(n===13&&t>.85))draw(c,'schoolJimin',j,ac,clock+.17,106);
-  if(!(n===13&&t>.85)){if(fight&&moving&&t>.34&&t<.70){const u=(t-.34)/.36;stunt(c,{...q,y:q.y-Math.sin(Math.PI*u)*45},n===10?'highKick':'tornadoKick',u)}else if(n===6&&moving){stunt(c,q,'somersault',t)}else draw(c,'schoolJihoon',q,ac,clock)}
+  if(!(n===13&&t>.85)){if(fight&&moving&&t>.34&&t<.70){const u=(t-.34)/.36;stunt(c,{...q,y:q.y-Math.sin(Math.PI*u)*45},n===10?'highKick':'tornadoKick',u)}else if(n===6&&moving){stunt(c,q,'somersault',t)}else draw(c,'schoolJihoon',q,ac,ac==='run'?sample(n,t).distance/160*16/20:clock)}
  }
  if(n>=14&&o.actor!==false){R(c,q.x-47,q.y-53,94,38,'#425e6d');draw(c,'schoolJihoon',{x:q.x-22,y:q.y-20,direction:1},'idle',clock,55);draw(c,'schoolJimin',{x:q.x+22,y:q.y-20,direction:1},'idle',clock,52);L(c,q.x-55,q.y-20,q.x+55,q.y-20,'#a0bac2',4)}
  c.restore();if(inside){map.foreground(c,o.x,o.y,VW,VH);map.emergencyLight(c,o.x,o.y,VW,VH,{time:clock,reduced:true})}

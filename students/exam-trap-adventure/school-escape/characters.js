@@ -2,6 +2,7 @@
    approximations. No synthetic limbs, palette changes or per-frame resizing.
    Input owners: schoolyard review and the existing action library. */
 (function(g){'use strict';
+const schoolScriptURL=document.currentScript.src;
 const rescueURL=new URL('../yerin/school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
 const subinURL=new URL('../yerin/subin-school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
 async function loadImage(url,name){return new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error(name+' atlas could not load'));a.src=url})}
@@ -130,7 +131,7 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
  await addAlien(groups);
  // Reuse the boys' actual schoolward frames and the existing teacher atlas.
- if(boys){const bm=boys.metadata();for(const [id,source] of [['schoolJihoon','reviewJihoon'],['schoolJimin','reviewJimin']]){const frames=boys.getFrames(source).slice(),seq={...bm.sequences[source]},fps={...bm.animationFPS[source]};if(!seq.run){if(id==='schoolJihoon'){const sourceFrames=action.getFrames('boyBag');const ids=[0,1,2,3];if(ids.every(i=>sourceFrames[i])){seq.run=ids.map((_,i)=>frames.length+i);frames.push(...ids.map(i=>sourceFrames[i]));fps.run=12}}if(!seq.run){seq.run=seq.walk.slice();fps.run=16}}groups[id]={frames,seq,fps};}}
+ if(boys){const sprint=await loadAtlas(new URL('../jihoon/school-sprint-approved-atlas.png?v=1',schoolScriptURL).href,4,4,'Jihoon approved sprint');const bm=boys.metadata();for(const [id,source] of [['schoolJihoon','reviewJihoon'],['schoolJimin','reviewJimin']]){const frames=boys.getFrames(source).slice(),seq={...bm.sequences[source]},fps={...bm.animationFPS[source]};if(id==='schoolJihoon'){seq.run=sprint.map((_,i)=>frames.length+i);frames.push(...sprint);fps.run=20}else if(!seq.run){seq.run=seq.walk.slice();fps.run=16}groups[id]={frames,seq,fps};}}
  const teacherURL=new URL('../killer-exam/exam-classroom-atlas.png?v=2',alienBaseURL.replace('/killer-exam/','/school-escape/')).href;
  const teacherFrames=await loadAtlas(teacherURL,8,17,'Classroom teacher',96);
  groups.schoolTeacher={frames:teacherFrames.slice(42,70),seq:{idle:[12],talk:[12],walk:Array.from({length:16},(_,i)=>12+i)},fps:{idle:1,talk:1,walk:12},anchor:92/96};
