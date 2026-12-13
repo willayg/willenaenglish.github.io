@@ -187,7 +187,7 @@ if(n===4)prop(c,1410,Y(0),'papers');
   if(o.bowProgress!=null){ya='idle';sa='idle';yt=0;st=0}
  }
  if(o.actor!==false){
-  const bowDraw=(id,p,options)=>{if(n!==10||o.bowProgress==null){draw(c,id,p.x,p.y,options);return}const bend=Math.sin(Math.PI*clamp(o.bowProgress));if(has(id,'bow')){draw(c,id,p.x,p.y,{...options,act:'bow',time:oneShot(id,'bow',o.bowProgress)});return}c.save();c.translate(p.x,p.y);c.transform(1,0,-p.direction*.34*bend,1-.10*bend,0,0);draw(c,id,0,0,options);c.restore()};
+  const bowDraw=(id,p,options)=>{if(n!==10||o.bowProgress==null){draw(c,id,p.x,p.y,options);return}if(has(id,'bow')){draw(c,id,p.x,p.y,{...options,act:'bow',time:oneShot(id,'bow',o.bowProgress)});return}characters.drawBow(c,id,p.x,p.y,{...options,progress:o.bowProgress})};
   if(showS){c.save();c.globalAlpha=subOpacity;bowDraw('schoolSubin',s,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});c.restore();}
   if(showY)bowDraw('schoolYerin',q,{act:has('schoolYerin',ya)?ya:'idle',direction:q.direction,time:yt,attachment:yg});
  }
