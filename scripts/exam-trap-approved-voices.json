@@ -1,6 +1,12 @@
 {
   "clips": [
     {
+      "file": "school12b-reunion-04-test.mp3",
+      "voice_id": "IQt4I2Udet4gAwcFGAlU",
+      "model_id": "eleven_v4",
+      "prompt": "[deadpan, completely matter-of-fact, conversational] 시험 시작할 때부터 똥 마려워 죽는 줄 알았어."
+    },
+    {
       "file": "school12b-music-02-annoyed.mp3",
       "voice_id": "DcWipmtiSTCC3kobFiZS",
       "model_id": "eleven_v4",
