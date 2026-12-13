@@ -1,0 +1,33 @@
+/* One attempt per question; fixed bank, shared UI/HUD/results and no account writes. */
+(function(){'use strict';
+const $=id=>document.getElementById(id),C=window.ExamTrapCore,H=window.ExamTrapHUD,U=window.ExamTrapUI,Q=window.ExamTrapKillerQuestions,S=window.ExamTrapKillerScene,canvas=$('world'),g=canvas.getContext('2d');
+H.mount({layout:'subway',subtitle:'중학교 · 기말고사'});U.mount();C.mountFinish({reward:false});H.fullscreen();
+window.ExamTrapStory={stages:{school11:{time:'08:40',location:'중학교 · 교실'}}};
+let mode='menu',stage=0,wrong=0,correct=0,busy=false,selected='girl',ready=false,start=0,sceneTime=0,last=0,origin=performance.now(),opening=null,nextAt=0,preview=1,teacherLine='',lineUntil=0,endAt=0,finishTime=0;
+const audioState={soundOn:true,audio:null,master:null,noiseBuffer:null},audio=window.ExamTrapAudio.create(audioState),ambience=new Audio('../ambience/school.mp3');ambience.loop=true;ambience.volume=.12;
+function sound(active){if(active&&audioState.soundOn&&!document.hidden){audio.unlockAudio();ambience.play().catch(()=>{})}else ambience.pause()}
+const teacher={1:'이번 시험에는 킬러문항이 15개 있습니다. 시험을 시작하세요.',4:'집중하세요.',7:'시험 중에 한눈팔지 마세요.',10:'조용히 하세요. 시험 중입니다.',12:'문제 끝까지 읽으세요.',15:'마지막 문제입니다. 답을 확인하세요.'};
+function say(text,ms=4000){teacherLine=text;lineUntil=performance.now()+ms;$('call').textContent=text;$('call').hidden=false}
+function hud(){H.update({stage,total:Q.length,compact:true});H.timer(C.timerText(mode==='play'?performance.now()-start:finishTime))}
+function milestone(n){if(teacher[n])say(teacher[n],n===1?5000:3500);if(n===5)audio.sfx('wind-gust');if(n===7||n===10){audio.tone('sine',520,820,1.0,.10);audio.tone('sine',820,520,1.0,.10,1)}if(n===9||n===14){audio.sfx('heavy-land');audio.hiss(380,1.1,.12);audio.tone('triangle',85,32,.8,.10)}if(n===11)audio.sfx('rattle')}
+function show(){if(stage===Q.length){finishTime=performance.now()-start;mode='ending';$('app').dataset.view='ending';$('quiz').hidden=true;busy=true;endAt=performance.now()+4400;$('skip').hidden=false;say('시험 끝! 펜 놓고 답안지 걷으세요.',2300);audio.sfx('page');return}busy=false;const q=Q[stage];U.renderQuestion(q.prompt,C.shuffle([...q.options]),answer);milestone(stage+1);hud()}
+function answer(btn,value){if(mode!=='play'||busy)return;busy=true;const q=Q[stage],ok=value===q.answer;C.answerState($('answers'),btn,ok);if(ok)correct++;else{wrong++;for(const a of $('answers').children)if(a.textContent===q.answer)a.classList.add('right')}audio.sfx(ok?'correct':'wrong');$('feedback').textContent=ok?'Correct.':q.why;nextAt=performance.now()+(ok?500:1500)}
+function begin(){if(!ready)return;mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;$('finish').hidden=true;stage=wrong=correct=0;busy=false;nextAt=0;sceneTime=0;last=0;origin=performance.now();sound(true);opening=U.createOpening('school11',()=>{opening=null;mode='play';$('app').dataset.view='play';$('quiz').hidden=false;start=performance.now();show()});hud()}
+function results(){if(mode!=='ending')return;mode='finish';$('skip').hidden=true;$('call').hidden=true;sound(false);const acc=Math.round(correct/Q.length*100);C.finish('',undefined,{level:'school11',timeMs:finishTime,rawMs:finishTime,accuracy:acc,mistakes:wrong,restarts:0,points:acc,stars:correct===15?3:correct>=12?2:correct>=8?1:0,mission:true});$('result-grammar').textContent='기말고사 · 킬러문항 15개';$('result-grammar').hidden=false;$('finish').querySelector('h1').textContent=correct+' / 15 CORRECT';$('result-ranking-status').textContent='Standalone playtest · no ranking recorded.';$('result-continue').href='../city/?district=school';$('again').hidden=false;$('again').onclick=()=>location.reload()}
+$('girl').onclick=()=>{selected='girl';$('girl').setAttribute('aria-pressed','true');$('boy').setAttribute('aria-pressed','false')};$('boy').onclick=()=>{selected='boy';$('boy').setAttribute('aria-pressed','true');$('girl').setAttribute('aria-pressed','false')};
+$('start').onclick=begin;$('reset').onclick=()=>location.reload();$('map-return').addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();sound(false);location.assign('../city/?district=school')},true);
+$('sound').onclick=()=>{audioState.soundOn=!audioState.soundOn;H.sound(audioState.soundOn);sound(mode!=='menu'&&mode!=='finish')};$('skip').onclick=results;
+document.querySelectorAll('[data-preview]').forEach(b=>b.onclick=()=>{preview=Number(b.dataset.preview);if(ready)say('Scene preview · question '+preview,1700)});
+document.addEventListener('keydown',e=>{if(mode==='play'&&!busy&&['1','2','3'].includes(e.key))$('answers').children[+e.key-1]?.click()});
+document.addEventListener('visibilitychange',()=>sound(!document.hidden&&mode!=='menu'&&mode!=='finish'));window.addEventListener('pagehide',()=>sound(false));
+function loop(now){try{
+ if(now-last>=32){last=now;const n=mode==='menu'?preview:Math.min(15,stage+1),t=(now-origin)/1000;
+ S.render(g,n,t,selected,mode==='ending'&&now>endAt-2000);
+ if(teacherLine&&now>=lineUntil){teacherLine='';$('call').hidden=true}
+ if(mode==='intro'&&opening?.frame(now).t>=1)opening.finish();
+ if(mode==='play'){hud();if(busy&&nextAt&&now>=nextAt){nextAt=0;stage++;show()}}
+ if(mode==='ending'&&now>=endAt)results()
+ }requestAnimationFrame(loop)
+ }catch(e){console.error(e);$('load').textContent='Rendering error: '+e.message;$('call').textContent='Rendering error: '+e.message;$('call').hidden=false;sound(false)}}
+ S.prepare().then(()=>{ready=true;$('start').disabled=false;$('load').textContent='Ready · 15 fixed killer questions';hud();requestAnimationFrame(loop)}).catch(e=>{$('load').textContent='Artwork failed: '+e.message;console.error(e)});
+})();
