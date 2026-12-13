@@ -63,8 +63,9 @@ g.createSchoolEscapeMapPreview=function(characters){
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
   if(t>=.48&&t<.60){const u=clamp((t-.48)/.12);q.x=mix(1580,heli.x+45,u);q.y=mix(roof,heli.y+68+88,u)-bump(t,.48,.60,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u)}
   if(t>=.60&&t<.78){q.x=heli.x+45;q.y=heli.y+68;ya='skidHang';yt=clock;yg='grip'}
-  if(t>=.78)showY=false;
-  if(o.dialogue&&t>=.78){q.x=heli.x+35;q.y=heli.y+60;s.x=heli.x+62;s.y=heli.y+60}
+  if(t>=.78&&t<.89){const u=clamp((t-.78)/.11);q.x=heli.x+45;q.y=heli.y+68-u*85;ya='skidHang';yt=clock;yg='grip'}
+  if(t>=.89)showY=false;
+  if(o.dialogue&&t>=.89){q.x=heli.x+35;q.y=heli.y+60;s.x=heli.x+62;s.y=heli.y+60}
  }
  if(o.actor!==false){
   if(showS)draw(c,'schoolSubin',s.x,s.y,{act:has('schoolSubin',sa)?sa:'idle',direction:s.direction,time:st,attachment:sg});
