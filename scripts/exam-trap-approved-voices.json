@@ -1,6 +1,12 @@
 {
   "clips": [
     {
+      "file": "school12b-music-02-female.mp3",
+      "voice_id": "DcWipmtiSTCC3kobFiZS",
+      "prompt": "[calm, mildly annoyed, completely matter-of-fact] 못 봤어. 나갈 때 문 좀 닫아 줘. 밖이 너무 시끄러워.",
+      "model_id": "eleven_v4"
+    },
+    {
       "file": "school12b-music-01.mp3",
       "voice_id": "Ir7oQcBXWiq4oFGROCfj",
       "prompt": "[slightly breathless, politely asking] 선생님, 지민이 못 보셨어요?",

@@ -135,6 +135,24 @@ g.createSchoolEscapeCharacters=async function(review,action,boys){
  const teacherURL=new URL('../killer-exam/exam-classroom-atlas.png?v=2',alienBaseURL.replace('/killer-exam/','/school-escape/')).href;
  const teacherFrames=await loadAtlas(teacherURL,8,17,'Classroom teacher',96);
  groups.schoolTeacher={frames:teacherFrames.slice(42,70),seq:{idle:[12],talk:[12],walk:Array.from({length:16},(_,i)=>12+i)},fps:{idle:1,talk:1,walk:12},anchor:92/96};
+ // Separate adult music teacher, reusing the approved adult seated atlas.
+ // Apply one costume palette to each full frame; do not alter proportions.
+ if(boys&&g.EXAM_YERIN_MOM){
+  const adult=await g.EXAM_YERIN_MOM.load(),frames=adult.map(source=>{
+   const cv=document.createElement('canvas');cv.width=cv.height=96;
+   const cx=cv.getContext('2d',{willReadFrequently:true});cx.imageSmoothingEnabled=false;cx.drawImage(source,0,0);
+   const im=cx.getImageData(0,0,96,96),d=im.data;
+   for(let y=36;y<92;y++)for(let x=0;x<96;x++){
+    const k=(y*96+x)*4,r=d[k],g=d[k+1],b=d[k+2];
+    // Pink/rose costume pixels only; skin has a warmer yellow-red hue.
+    if(d[k+3]>120&&r>g*1.16&&b>g*.98&&r>b*1.06&&r-b<100){
+     const l=.299*r+.587*g+.114*b;d[k]=Math.round(l*.60);d[k+1]=Math.round(l*.91);d[k+2]=Math.min(255,Math.round(l*1.15+9));
+    }
+   }
+   cx.putImageData(im,0,0);return cv;
+  });
+  groups.schoolPianoTeacher={frames,seq:{idle:[0,0,1,0],play:[5,6,7,6,8,7,6,5],talk:[5,6,5,7,6,0],stand:[15]},fps:{idle:3,play:5,talk:5,stand:1}};
+ }
  // Same approved helicopter artwork as the original school and classroom.
  // Hand-authored 160×81 pixel-art body, ROK utility-helicopter inspired; matte midnight navy / charcoal finish.
  // Preserve original rotor, door and skid geometry; rasterize once, nearest-neighbour.

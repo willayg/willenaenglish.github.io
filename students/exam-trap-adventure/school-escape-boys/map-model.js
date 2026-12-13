@@ -70,7 +70,7 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(key==='corridor'){for(let i=0;i<3;i++){door(c,210+i*230,-130,106,'1학년 '+(i+1)+'반',i===1);notice(c,335+i*215,-195,66)}window(c,400,-260,180,88,true);papers(c,460,-3)}
  if(key==='science'){window(c,180,-265,225,114,true);cabinet(c,695,0,190,160);board(c,460,-266,215,'과학실');for(let x=180;x<710;x+=170){table(c,x,0,130,58,1);for(let j=0;j<3;j++){R(c,x+15+j*28,-79,12,18,'#789b98');R(c,x+18+j*28,-88,6,11,'#9cc6b3');R(c,x+16+j*28,-66,10,7,['#c9b96d','#79ac9f','#a87b97'][j])}}}
  if(key==='computer'){window(c,200,-262,180,102);board(c,445,-269,250,'컴퓨터실');for(let i=0;i<5;i++){let x=180+i*140;table(c,x,0,100,55,1);screen(c,x+10,-117,76,43);R(c,x+15,-59,65,5,'#4b575b');chair(c,x-15,0)}}
- if(key==='music'){window(c,220,-270,235,100);board(c,500,-267,220,'음악실');R(c,520,-102,185,90,'#403b42');R(c,520,-108,185,8,'#60535b');R(c,511,-47,197,19,'#dfd5bc');for(let i=0;i<26;i++)R(c,515+i*7,-47,1,18,'#67616a');for(let i=0;i<18;i++)R(c,519+i*10,-47,4,10,'#373640');R(c,532,-12,8,12,'#403b42');R(c,690,-12,8,12,'#403b42');for(let x=200;x<470;x+=65){L(c,x,-72,x,0,'#5c5759',3);R(c,x-19,-85,38,20,'#5b535b');L(c,x-15,0,x+15,0,'#5c5759',3)}}
+ if(key==='music'){window(c,220,-270,235,100);board(c,500,-267,220,'음악실');for(let x=200;x<470;x+=65){L(c,x,-72,x,0,'#5c5759',3);R(c,x-19,-85,38,20,'#5b535b');L(c,x-15,0,x+15,0,'#5c5759',3)}}
  if(key==='library'){for(let i=0;i<5;i++)shelf(c,170+i*140,0,112,190);window(c,380,-285,235,66);table(c,460,0,110,48);papers(c,355,-3);papers(c,690,-3)}
  if(key==='gym'){R(c,145,-108,740,108,'#879d94');for(let x=160;x<880;x+=90)L(c,x,-107,x,0,'#c5ccaf',2);for(let x=200;x<800;x+=210)window(c,x,-282,155,88);R(c,780,-218,80,49,'#ded9ca');R(c,815,-168,6,19,'#ad6957');E(c,818,-149,25,5,'#bb7759');for(let i=0;i<6;i++)L(c,797+i*8,-148,809+i*3,-130,'#d5d5c4',1);R(c,235,-20,175,19,'#7d9fa9');R(c,240,-30,165,9,'#6e8997')}
  if(key==='cafeteria'){window(c,180,-264,240,110);R(c,550,-155,310,155,'#82968d');R(c,555,-150,300,58,'#596d69');R(c,540,-92,330,13,'#d5dfcc');for(let x=575;x<855;x+=70){R(c,x,-116,50,23,'#a9b8ad');R(c,x+4,-113,42,15,'#667f73')}for(let i=0;i<3;i++){table(c,160+i*130,0,98,50,1);chair(c,145+i*130,0)}}
@@ -89,14 +89,24 @@ g.createBoysEscapeModel=function(chars,review,action){
  c.save();c.translate(-x,-y);
  if(roomID===3)for(let i=0;i<6;i++)E(c,220+i*12,-92-(clock*25+i*11)%45,2,2,'#b4d4ad');
  if(roomID===6&&u>.35){c.save();c.translate(700,0);c.rotate(.16*clamp((u-.35)/.32));shelf(c,-44,0,88,150);c.restore()}
- if(roomID===9||roomID===5){const teacherX=roomID===5?735:610;draw(c,'schoolTeacher',{x:teacherX,y:0,direction:-1},o.dialogue?.speaker==='teacher'?'talk':'idle',clock,110);if(roomID===5&&moving&&(u<.35||u>.75)){const key=Math.floor(clock*6)%7;R(c,533+key*12,-46,8,13,'#b9a48d')}}
+ if(roomID===9)draw(c,'schoolTeacher',{x:610,y:0,direction:-1},o.dialogue?.speaker==='teacher'?'talk':'idle',clock,110);
+ if(roomID===5){
+  const playing=moving&&(u<.48||u>.52),id=meta.assets.includes('schoolPianoTeacher')?'schoolPianoTeacher':'schoolTeacher';
+  // Adult seated beside a side-view upright. The bench is behind the actor;
+  // the near edge of the keyboard is drawn after the actor's feet and hands.
+  R(c,690,-44,57,8,'#57484a');R(c,695,-36,5,36,'#433b40');R(c,736,-36,5,36,'#433b40');
+  draw(c,id,{x:716,y:0,direction:playing?1:-1},playing?'play':o.dialogue?.speaker==='teacher'?'talk':'idle',clock,146);
+  R(c,765,-123,72,123,'#3d353c');R(c,768,-126,72,6,'#76636a');R(c,776,-116,54,58,'#59474c');R(c,756,-59,79,11,'#d9cdbb');R(c,756,-48,79,7,'#493b40');R(c,766,-41,6,41,'#40353b');R(c,827,-41,6,41,'#40353b');
+  for(let k=0;k<12;k++)R(c,759+k*6,-59,1,10,'#83736b');
+  if(playing)R(c,759+(Math.floor(clock*6)%10)*6,-58,5,9,'#a89986');
+ }
  if(roomID!==undefined){door(c,28,-130,90,'복도',u<.08||u>.88);if(s.wash&&u>.30&&u<.67){L(c,350,-112,350,-99,'#d3e9e6',2);E(c,350,-98,7,2,'#c4e7de')}}
  for(const e of s.fights||[]){if(!e.hit)continue;const at=path(s.pts,e.at),dir=at.direction,age=u-e.at,ax=at.x+dir*(77+Math.max(0,age)*120);const approach=age<0&&age>-.23;draw(c,'schoolAlienA',{x:ax+(!approach&&age<0?dir*34:0),y:at.y,direction:-dir},age>=0?'defeat':approach?'run':'alert',age>=0?clamp(age*4):clock,190)}
  if(cr){draw(c,'schoolYerin',cr.yerin,moving?'run':'idle',clock);draw(c,'schoolSubin',cr.subin,moving?'run':'idle',clock,106)}
  if(o.actor!==false&&(s.friend&&(!s.toiletCut||u<.5)||s.reveal&&u>.40||s.together||s.cross)&&!(n===14&&u>.98))draw(c,'schoolJimin',j,s.friend?'idle':s.reveal&&u<.82?'walk':cr&&u>.12&&u<.87?'run':moving&&!s.reveal?'walk':o.dialogue?.speaker==='jimin'?'talk':'idle',clock,106);
  if(o.actor!==false&&!(n===14&&u>.86)){const e=moving&&fightAt(s,u),stationary=s.toiletCut||s.reveal||s.ms<=500||s.wash&&u>.30&&u<.67;const run=moving&&!stationary&&n<13&&(!cr||u>.12&&u<.87);if(e)stunt(c,q,clamp((u-e.at+.12)/.24),e.act,e.arc);else draw(c,'schoolJihoon',q,run?'run':moving&&!stationary&&n>=13?'walk':o.dialogue?.speaker==='jihoon'?'talk':'idle',clock)}
  c.restore();if(inside){map.foreground(c,x,y,VW,VH,damage);map.emergencyLight(c,x,y,VW,VH,{...damage,lightingPass:'tint'})}
- if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?735:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
+ if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?716:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-113,o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
  return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
