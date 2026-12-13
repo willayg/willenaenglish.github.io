@@ -86,9 +86,9 @@ function student(c,q,i,n,t,selected,ending){
  const k=seatIdentity(q,selected);if(k==='empty'){emptyDesk(c,q);return}const r=q.role,seq=strips[k],scale=q.s/68,phase=i*2.73;
  // Only Jihoon has a matching dedicated think/look strip in this artwork.
  // Other characters pause on their own complete frames rather than swap faces.
- const react=ending||r==='watcher'&&n>=5&&age(n,t)<2.4+i*.13||r==='nervous'&&n>=11&&age(n,t)<1.5;
+ const react=ending||r==='watcher'&&[2,3,4,5,6,9,14].includes(n)&&age(n,t)<2.4+i*.13||r==='nervous'&&[2,8,11,15].includes(n)&&age(n,t)<1.5;
  const pause=!ending&&!react&&r==='nervous'&&Math.floor(t*.45+i)%5===2;
- const asleep=!ending&&r==='sleeper'&&n>=9;
+ const asleep=!ending&&r==='sleeper'&&n>=9&&n<12;
  let idx=frameAt(seq,t,r==='nervous'?6:4.2,phase);
  if(k==='boy'&&react)idx=strips.look[Math.min(5,Math.floor((ending?3:Math.max(0,age(n,t)))*3))];
  else if(k==='boy'&&pause)idx=frameAt(strips.think,t,2,phase);
@@ -123,40 +123,52 @@ function teacher(c,t,ending,speaking){
  // walks behind it. It cannot move or be mirrored with the actor.
  lectern(c,home,y);
 }
-let eventAt={},previous=0,previousTime=-1;
-function reset(){eventAt={};previous=0;previousTime=-1;teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};}
+let eventAt={},previous=0,previousTime=-1,collectionAt=null;
+function reset(){eventAt={};previous=0;previousTime=-1;collectionAt=null;teacherPos={x:174,dir:1,step:0,last:null,pause:2.4,target:174};}
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
-function render(c,n,t,selected,ending=false,dialogue=null){const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
- if(n<5)for(let i=0;i<4;i++){let x=337+(t*18+i*77)%650,y=80+i*11;L(c,x-4,y-2,x,y,'#536779',1);L(c,x,y,x+4,y-3,'#536779',1)}
- if(n>=9)R(c,341,48,635,236,'rgba(66,72,91,.12)');
- if(n>=4&&age(4,t)<7){let x=300+progress(4,t,7)*760;E(c,x,113,58,13,'#526e8b35')}
- if(n>=5){let drop=smooth(progress(5,t,6));const y=102+drop*126;E(c,679,259,42+drop*39,6+drop*5,'#263b5048');if(drop<.99){P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.14)')}ufo(c,679,y,.86,t);if(drop>.90&&age(5,t)<8){for(let i=0;i<12;i++){const a=clamp((age(5,t)-5.4)/2.6),x=679+(rnd(i*7)-.5)*180*a;E(c,x,257-rnd(i)*8,8+a*11,3+a*3,'rgba(207,187,157,'+(.28*(1-a))+')')}}}
+function render(c,n,t,selected,ending=false,dialogue=null){const reduced=!!g.matchMedia?.('(prefers-reduced-motion: reduce)').matches;const speaking=!!dialogue&&dialogue.speaker==='teacher';advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[8,11,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0&&!reduced)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
+ // Story stages are question-driven; only ambience and idle animations repeat.
+ const dark=n>=1?.60*smooth(progress(1,t,1.5)):0;
+ if(dark)R(c,341,48,635,236,'rgba(18,30,53,'+dark+')');
+ if(n<3||n>=3&&age(3,t)<4){for(let i=0;i<6;i++){const x=n<3?355+(t*17+i*91)%580:470+age(3,t)*155+i*42,y=72+i*9-(n>=3?age(3,t)*13:0),f=reduced?2:2+Math.sin(t*8+i)*3;L(c,x-5,y-f,x,y,'#343c4f',1.5);L(c,x,y,x+5,y-f,'#343c4f',1.5)}}
+ // Restrained, one-shot lightning. Reduced motion substitutes a steady faint bolt.
+ const flash=Math.max(0,...[2,3].map(q=>n>=q?1-age(q,t)/.7:0));
+ if(flash>0){const x=n===2?450:845;const alpha=reduced?.14:.22*flash;R(c,341,48,635,236,'rgba(211,224,255,'+alpha+')');if(!reduced){P(c,[[x,48],[x+17,48],[x-7,94],[x+8,94],[x-22,143],[x-11,105],[x-25,105]],'rgba(227,234,255,'+flash*.76+')')}}
+ if(n===4){const p=smooth(progress(4,t,4));E(c,660,52+p*35,65,10,'#171e31c0');E(c,660,60+p*35,43,4,'#72939b66');}
+ if(n>=5){for(const [x,y0,y1,scale,delay] of [[420,62,155,.36,0],[859,55,146,.48,.8],[679,82,232,.86,1.5]]){const drop=smooth(clamp((age(5,t)-delay)/5.5));const y=y0+drop*(y1-y0);ufo(c,x,y,scale,t);if(x===679&&drop<.99)P(c,[[657,y],[701,y],[745,270],[608,270]],'rgba(148,242,212,.11)')}}
  // Anonymous distant runners: complete bitmap poses, not protagonists.
  if(n>=6){const runners=[['..##..','..##..','..#...','.###..','..##..','..#.#.','.#...#'],['..##..','..##..','..#...','.###..','..##..','.#.#..','##..#.']];for(let i=0;i<6;i++){const a=clamp((age(6,t)-i*.35)/7),x=679+(i%2?1:-1)*a*(340+i*13),y=276-i%2*8;if(x<win.x-12||x>win.x+win.w+12)continue;const pose=runners[Math.floor(t*8+i)%2];pose.forEach((row,yy)=>[...row].forEach((p,xx)=>{if(p==='#')R(c,Math.round(x+(i%2?xx:5-xx)*1.5-4),Math.round(y-11+yy*1.5),1.5,1.5,yy<2?'#5e4b43':'#414e60')}))}}
  if(n>=7&&age(7,t)<8)aircraft(c,280+progress(7,t,8)*800,91,.57,t);
  if(n>=8)for(let i=0;i<4;i++)alien(c,679+(i-1.5)*smooth(progress(8,t,10))*55,271-i%2*5,.65,t+i,age(8,t)<10);
- if(n>=9){P(c,[[431,165],[449,160],[465,170],[462,191],[435,190]],'#4f4144');R(c,444,171,12,12,'#2d3039');fire(c,440,187,t,.8);smoke(c,456,188,t,1.15)}
+ if(n>=8){P(c,[[431,165],[449,160],[465,170],[462,191],[435,190]],'#4f4144');R(c,444,171,12,12,'#2d3039');fire(c,440,187,t,.8);smoke(c,456,188,t,1.15);explosion(c,445,180,age(8,t),.85)}
+ if(n>=9){const p=smooth(progress(9,t,4));c.save();c.beginPath();c.rect(490,48,280,110);c.clip();alien(c,618,320-p*100,4.0,t,false);c.restore()}
  if(n>=10){if(age(10,t)<10)aircraft(c,1100-progress(10,t,10)*850,125,.78,t,-1);smoke(c,865,206,t+1,1.2)}
  if(n>=11){P(c,[[847,179],[867,168],[887,184],[879,204],[851,212]],'#48404a');R(c,858,184,17,18,'#302e35');fire(c,857,211,t,1.3);explosion(c,870,202,age(11,t),.8);alien(c,922,249,.85,t)}
  if(n>=12){if(age(12,t)<7)aircraft(c,250+progress(12,t,7)*890,86,1.03,t);smoke(c,588,221,t+2,1.1)}
- if(n>=13){const p=smooth(progress(13,t,9));alien(c,1040-p*260,288,3.2,t,age(13,t)<9);}
+ if(n>=13){const p=smooth(progress(13,t,9));alien(c,1040-p*220,288,2.4,t,age(13,t)<9);}
  if(n>=14){P(c,[[500,157],[515,152],[533,166],[544,181],[532,219],[502,219]],'#51464a');explosion(c,519,176,age(14,t),1.3);fire(c,511,219,t,1.3);smoke(c,528,216,t+2,1.4)}
- if(n>=15){smoke(c,780,211,t+4,1.4);explosion(c,794,191,age(15,t),.8);const p=smooth(progress(15,t,4)),a=g.ExamTrapKillerArt;const im=a.alien[0];c.save();c.imageSmoothingEnabled=false;c.drawImage(im,0,0,im.width,13,790,235-175*p,170,130);c.restore()}
+ if(n>=14){const p=smooth(progress(14,t,4)),a=g.ExamTrapKillerArt;const im=a.alien[0];c.save();c.imageSmoothingEnabled=false;c.drawImage(im,0,0,im.width,13,745,238-170*p,225,160);c.restore()}
+ if(n>=15){smoke(c,780,211,t+4,1.4);explosion(c,794,191,age(15,t),.8)}
+ // A small illuminated hagwon sign survives the school blackout.
+ R(c,355,209,168,16,'#e6d8a8');R(c,356,210,166,14,'#273d48');T(c,'외계인 침공에도 정상 수업합니다',361,220,'#fff0bb',9);
  c.restore();c.drawImage(room,0,0);
  for(let x=win.x+win.w/4;x<win.x+win.w-1;x+=win.w/4){R(c,x-3,win.y,6,win.h,'#d7d5c4');R(c,x-3,win.y,1,win.h,'#f8f0da')}
  R(c,win.x,win.y+win.h*.63,win.w,4,'#d3d4c5');
- if(n>=11){const pts=[[927,125],[914,105],[904,72],[895,59],[919,110],[950,106],[974,88],[927,125],[939,152],[965,169],[927,125],[911,160],[883,195]];for(let i=1;i<pts.length;i++)L(c,...pts[i-1],...pts[i],'#f0e7daac',1.5);if(n>=14){P(c,[[928,126],[950,106],[974,88],[973,154],[951,163]],'#27394d45');L(c,928,126,951,163,'#e9e3d7',1.5)}}
+ if(n>=8){const pts=[[927,125],[914,105],[904,72],[895,59],[919,110],[950,106],[974,88],[927,125],[939,152],[965,169],[927,125],[911,160],[883,195]];for(let i=1;i<pts.length;i++)L(c,...pts[i-1],...pts[i],'#f0e7daac',1.5);if(n>=14){P(c,[[928,126],[950,106],[974,88],[973,154],[951,163]],'#27394d45');L(c,928,126,951,163,'#e9e3d7',1.5)}}
  // Curtain folds and emergency illumination stay behind the actors.
  for(const x of [333,962]){for(let i=0;i<5;i++)P(c,[[x+i*4,44],[x+i*4+4,44],[x+i*4+7+Math.sin(t*1.4+i)*2,284],[x+i*4+1,284]],i%2?'#c5a994':'#dfc2a2')}
  if(n>=12){for(let i=0;i<22;i++){let a=(t*.17+rnd(i))%1,x=rnd(i*11+13)*W;R(c,x,28+a*210,1.5,1.5,'rgba(215,196,170,'+(.30*(1-a))+')')}}
-P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],[491,196]],'#fff6df18');
+if(n===0){P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],[491,196]],'#fff6df18')}
  // Analog classroom clock is deliberately ordinary while everything outside escalates.
  E(c,301,32,19,19,'#776e6b');E(c,301,32,16,16,'#f3ebd8');for(let i=0;i<12;i++){let a=i*Math.PI/6;L(c,301+Math.sin(a)*13,32-Math.cos(a)*13,301+Math.sin(a)*15,32-Math.cos(a)*15,'#79736b')}
  L(c,301,32,301+Math.sin(n/15*2)*8,32-Math.cos(n/15*2)*8,'#4e565a',2);L(c,301,32,301+Math.sin(t*.3)*11,32-Math.cos(t*.3)*11,'#536069',1.5);E(c,301,32,2,2,'#77716a');
  teacher(c,t,ending,speaking);
  for(let i=0;i<seats.length;i++)student(c,seats[i],i,n,t,selected,ending);
- if(n>=11){R(c,0,0,W,H,'#23304935');R(c,957,17,19,5,'#e4b678');if(n>=14)R(c,0,0,W,H,'rgba(232,151,89,'+(0.07+Math.max(0,Math.sin(t*1.4))*.05)+')')}
+ const interior=n>=12?.77:n>=1?.24*smooth(progress(1,t,1.5)):0;const flicker=n===11?(reduced?.06:.07*(.5+.5*Math.cos(Math.min(age(11,t),3)*Math.PI*1.1))):0;const shade=interior+flicker;if(shade){const k='rgba(12,19,37,'+shade+')';R(c,0,0,W,win.y,k);R(c,0,win.y,win.x,win.h,k);R(c,win.x+win.w,win.y,W-win.x-win.w,win.h,k);R(c,0,win.y+win.h,W,H-win.y-win.h,k)}
+ if(n>=12)R(c,957,17,19,5,'#5a7557');
+ if(n>=13){for(const q of seats){const z=q.s/68,x=q.x+17*z,y=q.y-8*z;E(c,x-9*z,y-6*z,26*z,17*z,'#e1efff12');E(c,x-8*z,y-5*z,17*z,10*z,'#e1efff28');R(c,x,y,7*z,12*z,'#111924');R(c,x+1*z,y+1*z,5*z,8*z,'#d2edff');R(c,x+1*z,y+1*z,2*z,2*z,'#fff7e2')}}
+ if(ending&&!dialogue){if(collectionAt===null)collectionAt=t;const count=Math.min(12,Math.floor((t-collectionAt)*6)+1);for(let i=0;i<count;i++){R(c,157+i%3*6,255-i*.55,19,8,'#e6e3d3');for(let j=0;j<3;j++)R(c,160+i%3*6+j*4,257-i*.55,2,2,'#6c8395')}}
  c.restore();
  // Same bubble renderer as the bus, subway and review-walk levels. Only the
  // world-space anchor and the dialogue data are classroom-specific.
@@ -168,7 +180,7 @@ function designer(){
  const groups={examYerin:{write:strips.girl},examJihoon:{write:strips.boy,think:strips.think,look:strips.look},examJimin:{write:strips.jimin},examSubin:{write:strips.subin},examTeacher:{idle:strips.idle,talk:strips.talk,walk:strips.walk},...Object.fromEntries(Array.from({length:8},(_,i)=>['examClassmate'+(i+1),{write:strips['classmate'+(i+1)]}]))};
  const frames={},sequences={},animationFPS={};
  for(const [id,animations] of Object.entries(groups)){frames[id]=[];sequences[id]={};animationFPS[id]={};for(const [name,indices] of Object.entries(animations)){const first=frames[id].length;frames[id].push(...indices.map(i=>examFrames[i]));sequences[id][name]=indices.map((_,i)=>first+i);animationFPS[id][name]=({write:4.2,think:2,look:3,idle:2,talk:6,walk:8})[name]}}
- const labels=['Normal exam','Question 2','Question 3','Shadow','UFO landing','Students flee','Helicopter','Aliens emerge','Fire','Sirens','Impact','Helicopter rescue','Giant alien','Destruction','Final question','Ending'];
+ const labels=['01 · Sky darkens','02 · Thunder','03 · Birds flee','04 · Unknown object','05 · Multiple UFOs','06 · Sirens','07 · Helicopters','08 · Explosions','09 · Giant alien','10 · Roar','11 · Flickering lights','12 · Blackout','13 · Phone flashlights','14 · Alien at window','15 · Final chaos','OMR collection'];
  const checkpoints=labels.map((title,i)=>({title,x:500,y:260,f:0})),world=make(),out=document.createElement('canvas');let previousStage=-1,previousPhase=-1;
  return {metadata:()=>({artRevision:'Classroom · 12 unique students and fixed lectern',width:W,height:H,top:0,roomHeight:H,checkpoints,routes:labels.slice(0,-1).map(title=>({title})),assets:Object.keys(groups),sequences,animationFPS,floorLabels:[],school:false}),getFrames:id=>frames[id]||[],duration:()=>12000,liftCamera:()=>null,render(o){const stage=Math.max(0,Math.min(15,o.stage)),phase=Math.max(0,Math.min(1,o.phase||0));if(stage!==previousStage||phase<previousPhase){reset();render(world.getContext('2d'),Math.min(15,stage+1),0,o.character==='boy'?'boy':'girl',stage===15);previousStage=stage}previousPhase=phase;render(world.getContext('2d'),Math.min(15,stage+1),phase*12,o.character==='boy'?'boy':'girl',stage===15);out.width=o.width;out.height=o.height;const ctx=out.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.fillStyle='#111b21';ctx.fillRect(0,0,out.width,out.height);ctx.drawImage(world,-o.x*o.scale,-o.y*o.scale,W*o.scale,H*o.scale);return out}}
 }

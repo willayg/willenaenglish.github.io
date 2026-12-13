@@ -32,6 +32,7 @@ manifests['runaway-bus']={
  'yerin-bus-hello':'voices/yerin-hello-v2.mp3',
  ...Object.fromEntries(['runaway-announcement','runaway-late','runaway-exam','runaway-exam-answer','runaway-arrival','runaway-goodluck','runaway-time'].map(id=>[id,'lab/voices/'+id+'.mp3']))
 };
+manifests['killer-exam']={"intro-0":"lab/voices/school11-intro-0.mp3","intro-1":"lab/voices/school11-intro-1.mp3","intro-2":"lab/voices/school11-intro-2.mp3","intro-3":"lab/voices/school11-intro-3.mp3","question-4-0":"lab/voices/school11-question-4-0.mp3","question-7-0":"lab/voices/school11-question-7-0.mp3","question-10-0":"lab/voices/school11-question-10-0.mp3","question-12-0":"lab/voices/school11-question-12-0.mp3","question-14-0":"lab/voices/school11-question-14-0.mp3","question-15-0":"lab/voices/school11-question-15-0.mp3","ending-teacher-0":"lab/voices/school11-ending-teacher-0.mp3","ending-teacher-1":"lab/voices/school11-ending-teacher-1.mp3"};
 const ambienceProfiles={
  'school':{file:'ambience/school.mp3',target:.075,volume:.45},
  'review-street':{layers:[{file:'ambience/market.mp3',gain:.42,filter:.27},{file:'ambience/parking.mp3',gain:.10,filter:.18}],target:.075,volume:.40},

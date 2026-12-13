@@ -16,6 +16,17 @@ function sfx(k){
  case 'brake':hiss(3900,.48,.11);tone('triangle',190,42,.48,.08);break;
  case 'depart':tone('triangle',72,220,.45,.08);hiss(850,.48,.08);break;
  case 'seat':hiss(700,.12,.05);break;
+ case 'exam-dark':hiss(280,.9,.038);tone('sine',65,42,.8,.023);break;
+ case 'exam-thunder':hiss(450,1.8,.12);tone('triangle',74,29,1.4,.095);hiss(950,.45,.07,.16);break;
+ case 'exam-birds':for(let i=0;i<4;i++)tone('sine',1650+i*110,2350-i*140,.10,.022,i*.14);break;
+ case 'exam-ufo':tone('sine',120,56,1.5,.065);tone('triangle',245,126,1.1,.025,.18);hiss(530,.85,.045);break;
+ case 'exam-rotor':for(let i=0;i<12;i++){hiss(380,.09,.036,i*.13);tone('triangle',68,48,.075,.027,i*.13)}break;
+ case 'exam-ominous':tone('triangle',48,36,1.8,.055);hiss(280,1.4,.045);break;
+ case 'exam-roar':tone('sawtooth',88,36,1.65,.045);tone('triangle',46,28,1.7,.075);hiss(350,1.3,.095);break;
+ case 'exam-electric':hiss(3100,.12,.046);tone('square',112,68,.12,.028);hiss(2300,.18,.035,.35);break;
+ case 'exam-poweroff':tone('triangle',150,35,.35,.055);hiss(1200,.13,.045);break;
+ case 'exam-clock':tone('triangle',720,500,.025,.018);break;
+ case 'exam-bell':for(let i=0;i<3;i++){tone('sine',880,880,.44,.065,i*.45);tone('sine',1320,1320,.31,.024,i*.45)}break;
  case 'exam-pencil':hiss(1900,.12,.023);break;
  case 'exam-siren':tone('sine',520,820,1,.10);tone('sine',820,520,1,.10,1);break;
  case 'exam-distant-siren':tone('sine',400,620,1.15,.026);tone('sine',620,400,1.15,.026,1.15);break;
