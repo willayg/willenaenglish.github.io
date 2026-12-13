@@ -3,10 +3,11 @@
    Input owners: schoolyard review and the existing action library. */
 (function(g){'use strict';
 const rescueURL=new URL('../yerin/school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
-async function loadRescue(){
- const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error('Yerin rescue atlas could not load'));a.src=rescueURL});
- if(im.naturalWidth!==768||im.naturalHeight!==288)throw Error('Yerin rescue atlas dimensions');
- return Array.from({length:24},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%8*96,Math.floor(i/8)*96,96,96,0,0,96,96);return c})
+const subinURL=new URL('../yerin/subin-school-escape-approved-atlas.png?v=1',document.currentScript.src).href;
+async function loadAtlas(url,cols,rows,name){
+ const im=await new Promise((ok,no)=>{const a=new Image();a.onload=()=>ok(a);a.onerror=()=>no(Error(name+' atlas could not load'));a.src=url});
+ if(im.naturalWidth!==cols*96||im.naturalHeight!==rows*96)throw Error(name+' atlas dimensions');
+ return Array.from({length:cols*rows},(_,i)=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(im,i%cols*96,Math.floor(i/cols)*96,96,96,0,0,96,96);return c})
 }
 g.createSchoolEscapeCharacters=async function(review,action){
  const meta=review.metadata(),groups={};
@@ -33,7 +34,7 @@ g.createSchoolEscapeCharacters=async function(review,action){
  // User-approved chat artwork, extracted to a transparent 8x3 atlas at
  // the original 96px cell size. The rejected hand-edited rescue draft
  // is deliberately not loaded. Original movement sequences stay intact.
- const rescue=await loadRescue(),base=Y.frames.length;
+ const [rescue,subinActions]=await Promise.all([loadAtlas(rescueURL,8,3,'Yerin rescue'),loadAtlas(subinURL,4,3,'Subin escape')]),base=Y.frames.length;
  Y.frames.push(...rescue);
  const add=(name,ids,fps)=>{Y.seq[name]=ids.map(i=>base+i);Y.fps[name]=fps};
  add('rescueReach',[0,1,2,3],8);
@@ -47,8 +48,23 @@ g.createSchoolEscapeCharacters=async function(review,action){
  add('combatReady',[14,15,15,14],6);
  add('flyingSpinKick',[16,17,18,19,20,21,22,23],10);
  const grips=new Map([[3,54.9,16.3],[4,54,16.2],[5,55.5,19.1],[6,52.4,21.1],[7,54.6,14.1]].map(([i,x,y])=>[rescue[i],Object.freeze([x,y])]));
- // Subin has no approved airborne/action drawings yet. Keep her genuine
- // walk/idle/worry/talk poses, never borrow Yerin's body or mislabel a walk.
+ // User-approved Subin full-body poses, extracted from the exact chat sheet
+ // with one fixed scale and no runtime limb construction. Preserve her existing
+ // idle/walk/talk indices and FPS; these are short action sequences, not a new walk cycle.
+ const S=groups.schoolSubin,sbase=S.frames.length;
+ S.frames.push(...subinActions);
+ const sub=(name,ids,rate)=>{S.seq[name]=ids.map(i=>sbase+i);S.fps[name]=rate};
+ sub('sprintBurst',[0,1,2,3],10);
+ sub('brace',[0,4,4,0],7);
+ sub('duckCover',[0,4,5,5,0],8);
+ sub('startled',[0,6,6,4],6);
+ sub('reachOut',[6,7,7,0],6);
+ sub('longLeap',[1,2,3,8,4,0],10);
+ sub('boardingReach',[0,9,10],7);
+ sub('skidHang',[10],6);
+ sub('climbUp',[9,10,11,11],7);
+ // Grip anchors are approximate contact metadata for future helicopter staging.
+ for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
  const anchors=new WeakMap();
  function anchor(im){
   if(anchors.has(im))return anchors.get(im);
