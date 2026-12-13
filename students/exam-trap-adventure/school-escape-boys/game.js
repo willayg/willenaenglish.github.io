@@ -44,11 +44,15 @@ document.addEventListener('keydown',e=>{if(gate&&['1','2','3'].includes(e.key))$
 function loop(now){try{if(mode==='finish')return;const dt=Math.min(.08,(now-last)/1000||0);last=now;const box=canvas.parentElement,w=Math.min(1200,Math.max(1,Math.round(box.clientWidth*1.25))),h=Math.min(900,Math.max(1,Math.round(box.clientHeight*1.25)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cam=null}
 if(motion&&!motion.wrong&&!motion.paused){phase=Math.min(1,(now-motion.at)/motion.duration);for(const point of model.interactionPoints(stage)){if(phase>=point.at&&!firedInteractions.has(point.kind)){firedInteractions.add(point.kind);phase=point.at;const running=motion;running.paused=true;talk(roomDialogue[point.kind],()=>{if(motion!==running)return;running.at=performance.now()-running.duration*point.at;running.paused=false});break}}}
 if(mode==='play'&&motion&&!motion.wrong&&stage===12){const cross=model.crossPhase(stage,phase),who=cross===null?null:window.ExamTrapSchoolCrossover(cross).greeting;event=who?{id:who==='yerin'?'school12a-hello':'school12a-reply',speaker:who,text:who==='yerin'?'안녕.':'어, 예린아… 안녕!'}:null;$('line').textContent=event?.text||''}if(mode==='play'&&motion&&!motion.wrong&&stage===0&&!motion.blast&&phase>=.65){motion.blast=true;sound('exam-heavy-blast')}
-const opacity=transitionFrame(now),intro=opening?.frame(now),p=model.liftCamera(stage,phase),bounds=model.roomBounds(stage,phase),scene=model.sceneKey(stage,phase);if(scene!==lastScene){cam=null;lastScene=scene;}
-const zoom=Math.max(w/bounds.w,h/bounds.h,Math.min(h/340,w/560)*(intro?.s===undefined?1:.86+.14*intro.s)),vw=w/zoom,vh=h/zoom;
-let x=p.x-vw*.48+(intro?U.introPan(0,intro.s,-65):0),y=p.y-vh*.84;const k=1-Math.exp(-dt*18);
-if(!cam||intro)cam={x,y,zoom};else{cam.x+=(x-cam.x)*k;cam.y+=(y-cam.y)*k;cam.zoom=zoom}
-cam.x=Math.max(bounds.x,Math.min(bounds.x+bounds.w-vw,cam.x));cam.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-vh,cam.y));
+const opacity=transitionFrame(now),intro=opening?.frame(now),bounds=model.roomBounds(stage,phase),scene=model.sceneKey(stage,phase);if(scene!==lastScene){cam=null;lastScene=scene;}
+const shot=model.cameraShot(stage,phase,{dialogue:event,moving:!!motion&&!motion.wrong&&!motion.paused});
+const base=Math.min(h/340,w/560),minZoom=Math.max(w/bounds.w,h/bounds.h);
+const desired=Math.max(minZoom,Math.min(base*shot.zoom*(intro?.s===undefined?1:.86+.14*intro.s),shot.span?w/(shot.span+165):Infinity));
+const zoomK=1-Math.exp(-dt*5.8),panK=1-Math.exp(-dt*(shot.kind==='conversation'?8:12));
+const zoom=cam&&!intro?cam.zoom+(desired-cam.zoom)*zoomK:desired,vw=w/zoom,vh=h/zoom;
+const targetX=shot.x+(intro?U.introPan(0,intro.s,-65):0),targetY=shot.y+(0.5-shot.foot)*vh;
+if(!cam||intro)cam={cx:targetX,cy:targetY,zoom};else{cam.cx+=(targetX-cam.cx)*panK;cam.cy+=(targetY-cam.cy)*panK;cam.zoom=zoom}
+cam.x=Math.max(bounds.x,Math.min(bounds.x+bounds.w-vw,cam.cx-vw/2));cam.y=Math.max(bounds.y,Math.min(bounds.y+bounds.h-vh,cam.cy-vh/2));
 ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.paused,clock:now/1000,actor:true,dialogue:event}),0,0);if(opacity>0){ctx.fillStyle='rgba(0,0,0,'+opacity+')';ctx.fillRect(0,0,w,h)}
 if(mode!=='menu')audioFrame(now);conversation?.tick(now,!document.hidden);if(mode==='intro'&&intro?.t>=1)opening?.finish();
 if(mode==='play'){hud(now);if(motion&&!motion.wrong){for(const [i,[at,name]] of model.cuePoints(stage).entries())if(phase>=at&&!firedHits.has(i)){firedHits.add(i);sound(name)}}if(motion&&!motion.paused&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;event=null;$('line').textContent='';if(wrong){C.retry($('answers'));$('feedback').textContent='';gate=true}else if(stage===Q.length-1)end(now);else if(stage===11)talk(reunion,()=>nextRoom(performance.now()));else nextRoom(now)}}requestAnimationFrame(loop)}catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail(e.message);audio.stop(true)}}

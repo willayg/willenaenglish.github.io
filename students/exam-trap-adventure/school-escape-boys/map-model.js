@@ -81,6 +81,25 @@ g.createBoysEscapeModel=function(chars,review,action){
  return a});
  function roomBounds(n,t=0){return locate(n,t).s.scene==='hub'?{x:0,y:-1420,w:1800,h:1456}:{x:0,y:-330,w:W,h:H}}
  function camera(n,t){return sample(n,t)}
+ // Authored framing targets: preserve the exact routes and animation timing.
+ function cameraShot(n,t,{dialogue=null,moving=false}={}){
+  const {s,u}=locate(n,t),q=sample(n,t),j=companion(n,t,q),fight=moving&&fightAt(s,u);
+  let x=q.x,y=q.y,zoom=1,foot=.81,span=0,kind='travel';
+  if(q.vertical){zoom=.91;foot=.68;kind='stairs';x+=q.direction*24}
+  else if(moving){zoom=.98;x+=q.direction*45}
+  if(s.cross){zoom=.93;kind='crossover';foot=.79}
+  if(s.friend||s.reveal||s.together||n===15){
+   x=(q.x+j.x)/2;span=Math.abs(q.x-j.x);y=(q.y+j.y)/2;
+   if(dialogue){zoom=1.34;foot=.88;kind='conversation'}
+  }
+  if(fight){const contact=path(s.pts,fight.at),enemy=contact.x+contact.direction*77;x=(q.x+enemy)/2;y=q.y;span=Math.abs(enemy-q.x);zoom=1.33;foot=.84;kind='stunt'}
+  if(dialogue){
+   if(s.room===5||s.room===9){const tx=s.room===5?716:610;x=(q.x+tx)/2;span=Math.abs(q.x-tx);y=q.y;zoom=1.43;foot=.89;kind='conversation'}
+   else if(s.cross){const cr=g.ExamTrapSchoolCrossover(u);x=(q.x+cr.yerin.x)/2;span=Math.abs(q.x-cr.yerin.x);zoom=1.17;foot=.85;kind='crossover'}
+   else if(kind!=='conversation'){zoom=1.24;foot=.86;kind='conversation'}
+  }
+  return {x,y,zoom,foot,span,kind};
+ }
  function render(o){const n=clamp(o.stage|0,0,N-1),t=clamp(o.phase||0),clock=o.clock||0,loc=locate(n,t),{s,u}=loc,q=sample(n,t),j=companion(n,t,q),moving=!!o.animate&&t>0&&t<1,inside=s.scene==='hub',roomID=s.room,cr=s.cross?g.ExamTrapSchoolCrossover(u):null;out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),z=o.scale||1,VW=o.width/z,VH=o.height/z;const bounds=roomBounds(n,t),x=clamp(o.x,bounds.x,Math.max(bounds.x,bounds.x+bounds.w-VW)),y=clamp(o.y,bounds.y,Math.max(bounds.y,bounds.y+bounds.h-VH)),damage={...state(clock),openPortal:inside&&s.door&&(s.reveal?u>.35:u>.80||s.ms<=500)?({0:'bath2',2:'class3',3:'science',4:'computer',5:'music',6:'library',7:'gym',8:'cafeteria',9:'office',10:'storage',11:'bath3'}[n]||null):null};
  c.imageSmoothingEnabled=false;c.scale(z,z);R(c,0,0,VW,VH,'#17212c');
  if(roomID!==undefined)c.drawImage(backgrounds[roomID],-x,-330-y);
@@ -109,6 +128,6 @@ g.createBoysEscapeModel=function(chars,review,action){
  if(o.dialogue?.text){const p=o.dialogue.speaker==='jimin'?j:o.dialogue.speaker==='yerin'&&cr?cr.yerin:o.dialogue.speaker==='teacher'?{x:roomID===5?716:610,y:0}:q;g.ExamTrapUI.speechBubble(c,p.x-x,p.y-y-(roomID===5&&o.dialogue.speaker==='teacher'?87:113),o.dialogue.text,{fontSize:16,maxWidth:Math.min(310,VW-20),bounds:{x:0,y:0,width:VW,height:VH}})}
  if(loc.fade>0)R(c,0,0,VW,VH,'rgba(0,0,0,'+loc.fade+')');
  return out}
- return {render,liftCamera:camera,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
+ return {render,liftCamera:camera,cameraShot,roomBounds,sceneKey:(n,t)=>locate(n,t).key,crossPhase:(n,t)=>locate(n,t).s.cross?locate(n,t).u:null,cuePoints,interactionPoints,duration:(n,wrong)=>wrong?650:durations[clamp(n|0,0,N-1)],metadata:()=>({artRevision:'12B · 지민을 찾아서 · corridor hub search',width:1800,height:1456,top:-1420,roomHeight:360,checkpoints:rooms.map((r,i)=>({title:'B'+String(i+1).padStart(2,'0')+' · '+r[0],x:sample(i,0).x,y:sample(i,0).y})),routes:rooms.map(r=>({title:r[0]})),floorLabels:[],school:false,...meta}),getFrames:id=>chars.getFrames(id)};
 };
 })(window);
