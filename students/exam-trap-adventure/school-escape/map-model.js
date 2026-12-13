@@ -104,7 +104,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  const map=g.ExamTrapSchoolMap.create({invasion:true}),out=document.createElement('canvas'),meta=characters.metadata();
  const draw=(c,id,x,y,o)=>{if(meta.assets.includes(id))characters.draw(c,id,x,y,o)};
  const has=(id,act)=>!!meta.sequences[id]?.[act];
- const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:id==='schoolJihoon'?320:105)*(meta.sequences[id]?.[act]?.length||1)/(meta.animationFPS[id]?.[act]||8):clock;
+ const poseTime=(id,act,distance,clock)=>act==='walk'||act==='run'?distance/(act==='walk'?128:id==='schoolJihoon'?205:105)*(meta.sequences[id]?.[act]?.length||1)/(meta.animationFPS[id]?.[act]||8):clock;
  const oneShot=(id,act,p)=>clamp(p,0,.999)*(meta.sequences[id][act]?.length||1)/(meta.animationFPS[id][act]||8);
  function camera(n,t,elapsed=0){return position(n,t,elapsed)}
  // Cinematic framing follows authored beats; it never changes gameplay timing.
