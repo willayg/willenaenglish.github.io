@@ -123,14 +123,18 @@ g.createSchoolEscapeCharacters=async function(review,action){
  // Grip anchors are approximate contact metadata for future helicopter staging.
  for(const [i,x,y] of [[9,50,20],[10,49,20],[11,57,20]])grips.set(subinActions[i],Object.freeze([x,y]));
  await addAlien(groups);
- // Exact approved rooftop guard poses, manually masked from the supplied sheet.
- const guards=await loadImage('data:image/png;base64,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','Rooftop guards');
+ // Full-body animation poses extracted from the approved taller soldier sheet.
+ // Actual source has seven movement poses per row; no procedural limb motion.
+ const guardURL=new URL('soldier-animation-atlas.json?v=1',rescueURL.replace('/yerin/','/school-escape/')).href;
+ const guardResponse=await fetch(guardURL);if(!guardResponse.ok)throw Error('Soldier atlas HTTP '+guardResponse.status);
+ const guards=await guardResponse.json();
+ if(guards.cols!==22||guards.rows!==2||guards.cell!==96)throw Error('Soldier atlas dimensions');
+ const guardFrames=await loadAtlas(guards.png,22,2,'Rooftop soldiers',96);
  for(const [i,id] of ['schoolSoldierRegular','schoolSoldierElite'].entries()){
-  const c=document.createElement('canvas');c.width=c.height=72;
-  const ctx=c.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.drawImage(guards,i*40,0,40,72,16,0,40,72);
-  groups[id]={frames:[c],seq:{idle:[0]},fps:{idle:1}};
+  const frames=guardFrames.slice(i*22,(i+1)*22);
+  const range=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+  groups[id]={frames,seq:{idle:range(14,17),walk:range(0,6),run:range(7,13),shoot:range(18,21)},fps:{idle:3,walk:9,run:13,shoot:9},anchor:91/96};
  }
-
  // Full 16-frame illustrated run; append after all approved escape frames.
  const runURL=new URL('subin-run-16.png?v=1',rescueURL).href;
  const runFrames=await loadAtlas(runURL,4,4,'Subin run'),runBase=S.frames.length;
