@@ -26,17 +26,25 @@ const fights={
 for(const [stage,events] of Object.entries(fights))for(const e of events){const contact=sample(+stage,progress(+stage,e.hit));e.x=contact.x+e.dir*74;e.y=Y(e.floor)}
 function flight(t){const lift=clamp((t-.48)/.22),away=clamp((t-.78)/.22);return{x:1660+lift*44+away*460,y:Y(5)-70-lift*122-away*100}}
 function position(n,t){const q=sample(n,progress(n,t));if(n===3&&t<.045)q.direction=-1;if(n===11&&t>=.48){const h=flight(t);return{x:h.x+45,y:h.y+90,direction:1,distance:q.distance,vertical:false}}return q}
-// Stable paired formation: do not restart a follower's lag at each question.
- // Subin holds the same screen-side lane, including when the girls reverse.
- // On stairs the companion baseline follows the local slope with eased landings.
- const FRIEND_GAP=82;
+// One continuous arc-length path over the canonical corridors and stair flights.
+ // Subin trails on the way to the entrance and leads after the turnaround.
+ // Her position is never projected sideways off a stair or reset by a question.
+ const FRIEND_GAP=100;
+ const starts=totals.map((_,i)=>totals.slice(0,i).reduce((sum,d)=>sum+d,0));
+ const routeEnd=starts[starts.length-1]+totals[totals.length-1];
+ function alongRoute(distance){
+  if(distance<0){const q=sample(0,0);return {...q,x:q.x+distance,distance}}
+  if(distance>routeEnd){const q=sample(routes.length-1,1);return {...q,x:q.x+distance-routeEnd,distance}}
+  let stage=0;while(stage<routes.length-1&&distance>starts[stage]+totals[stage])stage++;
+  return {...sample(stage,(distance-starts[stage])/totals[stage]),distance};
+ }
  function companion(n,t,q){
-  const r=routes[n],i=q.segment,a=r[i],b=r[i+1],length=lengths[n][i];
-  const local=q.distance-lengths[n].slice(0,i).reduce((sum,v)=>sum+v,0);
-  const edge=clamp(Math.min(local,length-local)/FRIEND_GAP);
-  const blend=edge*edge*(3-2*edge);
-  const rise=b[1]!==a[1]&&b[0]!==a[0]?clamp((b[1]-a[1])/(b[0]-a[0])*FRIEND_GAP,-52,52)*blend:0;
-  return {x:q.x+FRIEND_GAP,y:q.y+rise,direction:n===3&&t<.045?-1:q.direction,distance:q.distance};
+  const d=starts[n]+q.distance+(n<3?-FRIEND_GAP:FRIEND_GAP);
+  const s=alongRoute(d);
+  // At the entrance reversal the two path branches have the same physical location.
+  // Keep the turn in the authored pause; the companion does not cross Yerin.
+  if(n===3&&t<.045)s.direction=-1;
+  return s;
  }
 function bump(t,start,end,height){const v=(t-start)/(end-start);return v>0&&v<1?Math.sin(Math.PI*v)*height:0}
 function prop(c,x,y,type){c.save();c.translate(x,y);if(type==='papers'){c.fillStyle='#e7dfd2';for(let i=0;i<7;i++){c.save();c.translate((i-3)*13,-2);c.rotate(Math.sin(i*1.7)*.6);c.fillRect(-6,-2,12,5);c.restore()}}else{c.fillStyle='#796772';c.fillRect(-24,-14,48,8);c.fillStyle='#4b4650';c.fillRect(-19,-6,4,6);c.fillRect(17,-6,4,6)}c.restore()}
@@ -91,7 +99,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  }
  if(n===4&&t<.25&&!strike){ya='combatReady';yt=clock;sa='brace';st=clock}
  if(n===11){heli=flight(t);q.direction=s.direction=1;
-  if(t<.25){s.x=mix(1455+FRIEND_GAP,1580+FRIEND_GAP,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,s.x-(1455+FRIEND_GAP),clock)}
+  if(t<.25){s.x=mix(1455+FRIEND_GAP,1580+FRIEND_GAP,clamp(t/.25));s.y=roof;sa=moving?'run':'idle';st=poseTime('schoolSubin',sa,starts[11]+s.x-1455,clock)}
   else if(t<.44){const u=clamp((t-.25)/.19);s.x=mix(1580+FRIEND_GAP,1683,u);s.y=roof-bump(t,.25,.44,35);sa='climbUp';st=stunt('schoolSubin',sa,u)}
   else showS=false;
   if(t>=.25&&t<.48){ya='idle';q.x=1580;q.y=roof}
