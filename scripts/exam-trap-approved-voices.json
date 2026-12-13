@@ -1,6 +1,36 @@
 {
   "clips": [
     {
+      "file": "school12-voice-leave-01-v3.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[panicked] [breathless] 예린아! 우리 빨리 집에 가자!"
+    },
+    {
+      "file": "school12-voice-door-v3.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[gasps] [terrified] 어?! 문이 왜 저래?!"
+    },
+    {
+      "file": "school12-voice-stairs-v3.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting] [panicked] 야!! 같이 가!!"
+    },
+    {
+      "file": "school12-voice-helicopter-v3.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[shouting] [desperate excitement] 예린아!! 헬리콥터다!!"
+    },
+    {
+      "file": "school12-voice-board-v3.mp3",
+      "voice_id": "oGV8pbtfEm7fbDPdSfrx",
+      "model_id": "eleven_v4",
+      "prompt": "[screaming] [panicked] 예린아!! 빨리 타!!"
+    },
+    {
       "file": "school12-voice-leave-01-v2.mp3",
       "voice_id": "oGV8pbtfEm7fbDPdSfrx",
       "model_id": "eleven_v4",
