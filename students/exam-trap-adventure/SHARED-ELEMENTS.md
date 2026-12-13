@@ -64,3 +64,6 @@ Level 12A Subin action import: `yerin/subin-school-escape-approved-atlas.png` co
 
 
 Level 12 school Jihoon sprint: `jihoon/school-sprint-approved-atlas.png` is the 16-frame user-approved chat sheet, extracted at a single scale into transparent 96×96 cells (4×4, 384×384). The shared school rig appends these full-body frames and replaces only Jihoon's run sequence; his walk, idle and other assets are unchanged. Level 12B uses distance-based sprint playback. The school Character Designer reads the same rig. Earlier missions' run sequences are unchanged. Atlas dimensions, frame count and exact uploaded Git blob checked; live animation review outstanding.
+
+
+12B redesign (Find Jimin): prior exterior/UFO route retained in Git history, replaced by 12 room searches plus shared crossover, east stairs, breached lobby and outdoor argument. The scene renderer caches local rooms using canonical school drawing primitives; shared ExamTrapSchoolDamage and ExamTrapSchoolCrossover are owned by the Yerin scene model and consumed by both routes. 16 Can/Could/Be Able To questions, standalone/no rewards, shared HUD, quiz, cinematic, conversation and report card. Room changes use a 480ms scene-only black cut. No new art for named characters. Level Designer school-search loads the real model. Voices, animal splash integration and browser visual review remain open.

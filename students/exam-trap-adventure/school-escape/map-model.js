@@ -93,6 +93,7 @@ function drawFlightSky(c,w,h,travel,alpha){
   return s;
  }
 // Canonical crossover coordinates, shared with the boys' route.
+g.ExamTrapSchoolDamage=Object.freeze({damagedStairs:Object.freeze(['west','east','west','east','west'])});
 g.ExamTrapSchoolCrossover=function(t){
  t=clamp(t);const yerin=position(5,t),subin=companion(5,t,yerin),x=mix(270,1600,clamp((t-.12)/.75));
  return {yerin,subin,jihoon:{x,y:Y(1),direction:1},jimin:{x:x-64,y:Y(1),direction:1},greeting:t>=.38&&t<.49?'yerin':t>=.49&&t<.94?'jihoon':null};
@@ -126,7 +127,7 @@ g.createSchoolEscapeMapPreview=function(characters){
  return {metadata:()=>({artRevision:'Level 12A · complete 12-beat Yerin route · shared school',width:map.WIDTH,height:map.RH*6+260,top:-map.RH*6-260,roomHeight:map.RH,checkpoints,routes:titles.map(title=>({title})),floorLabels:[],school:false,...meta}),getFrames:id=>characters.getFrames(id),duration:(n,wrong)=>wrong?650:ms[n]||4200,liftCamera:camera,cameraShot,cameraLead:(n,t)=>{if(n!==7)return 0;const q=sample(n,progress(n,t)),s=companion(n,t,q);const ease=u=>{u=clamp(u);return u*u*(3-2*u)};return Math.min(ease((s.x-375)/70),ease((755-s.x)/65))},impactPhases:n=>(fights[n]||[]).map(e=>e.hit),
  render(o){const n=clamp(o.stage|0,0,11),t=clamp(o.phase||0),clock=o.clock??n*4+t*4.2,air=n===11?Math.max(0,o.endingSeconds||0):0,skyMix=n===11?clamp((t-.79)/.16):0;
  out.width=Math.max(1,o.width);out.height=Math.max(1,o.height);const c=out.getContext('2d'),scale=o.scale,VW=out.width/scale,VH=out.height/scale,roof=Y(5);
- const state={damagedStairs:['west','east','west','east','west'],breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
+ const state={...g.ExamTrapSchoolDamage,breached:n>3||n===3&&t>=.29,time:clock,reduced:g.matchMedia?.('(prefers-reduced-motion: reduce)').matches};
  const base=sample(n,progress(n,t)),q={...base},s=companion(n,t,q);if(n===3&&t<.045)q.direction=-1;
  c.imageSmoothingEnabled=false;c.scale(scale,scale);if(skyMix<1){map.drawBuilding(c,o.x,o.y,VW,VH,state);map.emergencyLight(c,o.x,o.y,VW,VH,{...state,lightingPass:'fixtures'});}if(skyMix>0)drawFlightSky(c,VW,VH,flight(t,air).x-1608,skyMix);c.save();c.translate(-o.x,-o.y);
  for(const [id,x,direction] of [['schoolSoldierRegular',490,1],['schoolSoldierElite',1190,-1],['schoolSoldierRegular',1515,-1]])draw(c,id,x,roof,{act:'idle',direction,size:140,time:clock+x*.013});
