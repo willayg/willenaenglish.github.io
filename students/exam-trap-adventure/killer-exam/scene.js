@@ -28,10 +28,26 @@ P(o,[[335,227],[432,214],[516,229],[627,220],[722,231],[827,217],[978,223],[978,
 R(o,341,240,635,44,'#c5a382');P(o,[[407,248],[708,248],[776,282],[368,282]],'#789f78');L(o,407,249,708,249,'#e4e4cd',1.4);L(o,407,249,369,282,'#e4e4cd',1.4);L(o,708,249,776,282,'#e4e4cd',1.4);L(o,559,249,571,282,'#dce8cb',1.2);E(o,565,267,20,6,'#dce8cb');E(o,565,267,18,5,'#789f78');R(o,800,235,150,9,'#9f9290');R(o,797,233,156,2,'#e1c5a1');for(let x=800;x<950;x+=18){R(o,x,225,2,16,'#a09c90');L(o,x,227,x+18,227,'#b3b1a7')}for(let i=0;i<15;i++){let x=350+i*44;R(o,x,228,3,13,'#6b836d');E(o,x+1,226,11,9,'#8aaf82')}
 const load=url=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(Error('Shared art load failed'));im.src=url});
 function split(im,cell,cols){return Array.from({length:Math.floor(im.naturalHeight/cell)*cols},(_,i)=>{let a=document.createElement('canvas');a.width=a.height=cell;const k=a.getContext('2d');k.imageSmoothingEnabled=false;k.drawImage(im,i%cols*cell,Math.floor(i/cols)*cell,cell,cell,0,0,cell,cell);return a})}
-let art={},heli=null,teacherArt=null;const silhouette=new WeakMap();
-async function prepare(){const [girl,boy,subin,h,daily,npcs,cbd]=await Promise.all([load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_SOMIN_DAILY.url).then(im=>split(im,im.naturalWidth/4,4)).catch(()=>[]),load(g.EXAM_HELI_HD).catch(()=>null),load(g.EXAM_YERIN_BUS_DAILY.url).then(im=>split(im,48,6)).catch(()=>[]),g.EXAM_SUBWAY_NPCS.build().catch(()=>null),g.EXAM_CBD_REVIEW.build().catch(()=>null)]);const safe=(a,f)=>a?.filter(Boolean).length?a.filter(Boolean):[f];const jimin=cbd?.art?.cbdReviewJimin;const ji=jimin?.[cbd?.sequences?.cbdReviewJimin?.idle?.[0]||0]||boy[0];
-art={girl:{idle:[girl[4]],study:safe(daily.slice(12,18),girl[4]),think:safe(daily.slice(30,36),girl[4]),seated:true},boy:{idle:[boy[0],boy[0],boy[0],boy[1],boy[0]],study:[],think:[boy[18],boy[0]]},subin:{idle:[subin[4]||girl[4]],study:[],think:safe([subin[7],subin[5]],girl[4])},jimin:{idle:[ji],study:[],think:[ji]},reader:{idle:safe(npcs?.art?.commuter?.slice(0,1),boy[0]),study:[],think:safe(npcs?.art?.commuter?.slice(3,4),boy[0])},sleeper:{idle:[boy[0],boy[1]],study:[],think:[boy[0]],sleep:safe([boy[4]],boy[0])}};
-teacherArt=npcs?.art?.attendant||null;if(h){heli=document.createElement('canvas');heli.width=160;heli.height=81;const k=heli.getContext('2d');k.drawImage(h,0,0);k.clearRect(25,0,135,27);R(k,96,18,5,12,'#59434b');R(k,96,18,2,11,'#ad897a')}return true}
+let art={},heli=null,examFrames=[],teacherPos={x:174,dir:1,step:0,last:null,pause:0,target:236};
+const silhouette=new WeakMap();
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const strips=Object.freeze({girl:range(0,7),boy:range(8,15),jimin:range(16,23),subin:range(24,31),think:range(32,35),look:range(36,41),talk:range(42,49),idle:range(50,53),walk:range(54,69)});
+async function prepare(){
+ const [sheet,girl,boy,h]=await Promise.all([load('./exam-classroom-atlas.png?v=1'),load(g.YERIN_ATLAS).then(im=>g.EXAM_YERIN_PASS1.load(split(im,48,4))),g.EXAM_JIHOON_REFRESH.load(),load(g.EXAM_HELI_HD).catch(()=>null)]);
+ if(sheet.naturalWidth!==768||sheet.naturalHeight!==864)throw Error('Classroom atlas dimensions do not match 8 x 9 cells');
+ examFrames=split(sheet,96,8).slice(0,70);
+ if(examFrames.length!==70)throw Error('Classroom atlas is incomplete');
+ art={girl:{idle:[girl[4]]},boy:{idle:[boy[0]]}};
+ if(h){heli=document.createElement('canvas');heli.width=160;heli.height=81;const k=heli.getContext('2d');k.drawImage(h,0,0);k.clearRect(25,0,135,27);R(k,96,18,5,12,'#59434b');R(k,96,18,2,11,'#ad897a')}
+ return true
+}
+function frameAt(seq,t,fps,phase=0){return seq[((Math.floor(t*fps+phase)%seq.length)+seq.length)%seq.length]}
+function paintFrame(c,index,x,y,scale,mirror=false){
+ const im=examFrames[index];if(!im)return;
+ c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(mirror)c.scale(-1,1);
+ // All complete sprite frames have their bottom contact at row 92, never rescale per frame.
+ const w=Math.round(96*scale);c.drawImage(im,-Math.round(w/2),-Math.round(92*scale),w,w);c.restore()
+}
 function aircraft(c,x,y,s,t,dir=1){c.save();c.translate(x,y);c.scale(s*dir,s);if(heli)c.drawImage(heli,-80,-40,160,81);else{E(c,11,0,37,17,'#64716d');R(c,-70,-4,58,6,'#64716d');R(c,-71,-18,5,22,'#64716d');E(c,30,-4,19,12,'#b3cbd0');L(c,-16,22,43,22,'#4b565d',3)}const a=t*31;L(c,18-Math.cos(a)*61,-27,18+Math.cos(a)*61,-27,'#4a545b',2);L(c,18-Math.sin(a)*48,-25,18+Math.sin(a)*48,-25,'#e3dfd1a0',1.6);c.restore()}
 function alien(c,x,y,s,t,walk=false){const a=g.ExamTrapKillerArt;const idx=walk?[2,0,3,0][Math.floor(t*6)%4]:Math.floor(t*2)%13===8?1:0;E(c,x,y,12*s,2*s,'#243b4960');a.draw(c,a.alien[idx],x,y,29*s,43*s)}
 function ufo(c,x,y,s,t){const a=g.ExamTrapKillerArt;E(c,x,y+8*s,76*s,12*s,'#31475455');a.draw(c,a.saucer,x,y+9*s,174*s,55*s);for(let i=0;i<8;i++){let x2=x+(-60+i*17)*s;if(Math.sin(t*3+i)>.1)R(c,x2,y-4*s,3*s,2*s,'#c8f9d2')}}
@@ -39,15 +55,65 @@ function smoke(c,x,y,t,s=1){for(let i=0;i<14;i++){let age=(t*.16+i/14)%1;let xx=
 function fire(c,x,y,t,s=1){for(let i=0;i<7;i++){let f=5+Math.sin(t*7+i*2)*3+i%3*3;P(c,[[x+i*4*s,y],[x+i*4*s+3*s,y-f*s],[x+i*4*s+7*s,y]],i%2?'#e7874f':'#f2c36f')}}
 function explosion(c,x,y,t,s=1){const p=t*.55;if(p<0||p>.42)return;let r=(5+p*96)*s;let a=1-p/.42;c.save();c.globalAlpha=a*.85;E(c,x,y,r,r*.65,'#efb166');E(c,x,y,r*.55,r*.36,'#ffe0a2');c.restore();}
 // Fixed seated composition: use the approved standing upper-body crops; desk occludes the legs.
-function bust(c,im,x,y,size,tilt=0,seated=false){if(!im){E(c,x,y-30,10,12,'#bd9a81');R(c,x-12,y-20,24,25,'#778899');return}let b=silhouette.get(im);if(!b){b=g.EXAM_YERIN_PASS1.bounds(im);if(b)silhouette.set(im,b)}if(!b)return;const h=seated?b.h:Math.round(b.h*.64),scale=(seated?size*.64:size)/b.h;c.save();c.translate(x,y);c.rotate(tilt);c.imageSmoothingEnabled=false;c.drawImage(im,b.l,b.t,b.w,h,-b.w*scale/2,-h*scale,b.w*scale,h*scale);c.restore()}
-const seats=[{x:224,y:352,s:69,k:'jimin',role:'genius'},{x:378,y:352,s:69,k:'girl',role:'nervous'},{x:537,y:352,s:69,k:'subin',role:'watcher'},{x:697,y:352,s:69,k:'sleeper',role:'sleeper'},{x:859,y:352,s:69,k:'reader',role:'watcher'},{x:148,y:464,s:91,k:'subin',role:'genius'},{x:340,y:464,s:91,k:'boy',role:'nervous'},{x:530,y:464,s:91,k:'player',role:'player'},{x:720,y:464,s:91,k:'jimin',role:'genius'},{x:906,y:464,s:91,k:'girl',role:'watcher'}];
-function desk(c,x,y,s,t,i,finished,role='genius',n=1){let w=s*1.29;E(c,x,y+s*.50,w*.52,6,'#6a5b5440');L(c,x-w*.4,y+3,x-w*.36,y+s*.5,'#756e65',4);L(c,x+w*.4,y+3,x+w*.36,y+s*.5,'#756e65',4);R(c,x-w*.5,y,w,s*.13,'#aa876b');P(c,[[x-w*.5,y],[x-w*.42,y-s*.18],[x+w*.42,y-s*.18],[x+w*.5,y]],'#e1bd91');L(c,x-w*.46,y-1,x+w*.46,y-1,'#f4d6ad',1.6);P(c,[[x-s*.25,y-s*.12],[x+s*.18,y-s*.12],[x+s*.23,y-3],[x-s*.29,y-3]],'#fcf1d8');for(let j=0;j<3;j++)L(c,x-s*.20,y-s*.105+j*3,x+s*.11,y-s*.105+j*3,'#a3a7a0',.6);if(!finished){const u=Math.sin(t*(role==='nervous'?7:3.8)+i*2)*4;L(c,x+s*.07+u,y-s*.13,x+s*.16+u,y-s*.18,'#665e5c',1.8);E(c,x+s*.14+u,y-s*.17,3.2,2.8,'#e9c2a7')}}
-function teacher(c,x,y,t,ending,n){if(teacherArt?.length){const pose=ending?0:(n===5||n===7||n===11||n===12||n===15)&&age(n,t)<3.5?2:0;const im=teacherArt[pose]||teacherArt[0];let z=silhouette.get(im);if(!z){z=g.EXAM_YERIN_PASS1.bounds(im);if(z)silhouette.set(im,z)}if(z){const height=110,width=z.w*height/z.h;E(c,x,y+2,20,4,'#5d554d55');c.imageSmoothingEnabled=false;c.drawImage(im,z.l,z.t,z.w,z.h,x-width/2,y-height,width,height);return}}E(c,x,y+1,15,3,'#5d554d55');const d=ending?0:Math.sin(t*1.8)*2;R(c,x-11,y-35,9,35,'#4e535e');R(c,x+3,y-35,9,35,'#4e535e');R(c,x-13,y-2,13,4,'#373c46');R(c,x+3,y-2,13,4,'#373c46');P(c,[[x-18,y-70],[x+18,y-70],[x+16,y-32],[x-16,y-32]],'#72808b');P(c,[[x-6,y-70],[x+6,y-70],[x+2,y-46],[x-2,y-46]],'#f1e9d8');L(c,x-13,y-63,x-24,y-39+d,'#72808b',8);L(c,x+13,y-63,x+21,y-46-d,'#72808b',8);E(c,x-24,y-39+d,4,5,'#d8b299');E(c,x+21,y-46-d,4,5,'#d8b299');E(c,x,y-86,15,18,'#deb99f');E(c,x-1,y-97,16,10,'#3d424b');R(c,x-15,y-96,5,15,'#3d424b');R(c,x+10,y-96,5,12,'#3d424b');L(c,x-10,y-87,x-1,y-87,'#4e4c51',1.8);L(c,x+2,y-87,x+11,y-87,'#4e4c51',1.8);L(c,x-1,y-87,x+2,y-87,'#4e4c51',1.2);L(c,x-3,y-78,x+4,y-78,'#956d60',1)}
+// The generated writing sheets include hands, pencil, paper and tabletop. Draw only
+// chair and lower desk structure here, then overlay the complete illustrated frame.
+const seats=[{x:224,y:352,s:69,k:'jimin',role:'genius'},{x:378,y:352,s:69,k:'girl',role:'nervous'},{x:537,y:352,s:69,k:'subin',role:'watcher'},{x:697,y:352,s:69,k:'boy',role:'sleeper'},{x:859,y:352,s:69,k:'boy',role:'watcher'},{x:148,y:464,s:91,k:'subin',role:'genius'},{x:340,y:464,s:91,k:'boy',role:'nervous'},{x:530,y:464,s:91,k:'player',role:'player'},{x:720,y:464,s:91,k:'jimin',role:'genius'},{x:906,y:464,s:91,k:'girl',role:'watcher'}];
+function deskBase(c,x,y,scale){
+ const w=64*scale,foot=y+31*scale;
+ E(c,x,foot,w*.52,4*scale,'#6a5b5440');
+ R(c,x-w*.24,y-14*scale,w*.48,23*scale,'#697e7e');R(c,x-w*.21,y-12*scale,w*.42,17*scale,'#9daaa1');
+ L(c,x-w*.39,y-2,x-w*.34,foot,'#655e59',3*scale);L(c,x+w*.39,y-2,x+w*.34,foot,'#655e59',3*scale);
+ L(c,x-w*.33,foot-12*scale,x+w*.33,foot-12*scale,'#82766d',2*scale);
+ R(c,x-w*.43,y-1,w*.86,8*scale,'#a47e60');R(c,x-w*.43,y-1,w*.86,2*scale,'#d2ad81');
+}
+function student(c,q,i,n,t,selected,ending){
+ const k=q.k==='player'?selected:q.k,r=q.role,seq=strips[k],scale=q.s/68,phase=i*2.73;
+ // Only Jihoon has a matching dedicated think/look strip in this artwork.
+ // Other characters pause on their own complete frames rather than swap faces.
+ const react=ending||r==='watcher'&&n>=5&&age(n,t)<2.4+i*.13||r==='nervous'&&n>=11&&age(n,t)<1.5;
+ const pause=!ending&&!react&&r==='nervous'&&Math.floor(t*.45+i)%5===2;
+ const asleep=!ending&&r==='sleeper'&&n>=9;
+ let idx=frameAt(seq,t,r==='nervous'?6:4.2,phase);
+ if(k==='boy'&&react)idx=strips.look[Math.min(5,Math.floor((ending?3:Math.max(0,age(n,t)))*3))];
+ else if(k==='boy'&&pause)idx=frameAt(strips.think,t,2,phase);
+ else if(react||pause||asleep)idx=seq[0];
+ deskBase(c,q.x,q.y,scale);paintFrame(c,idx,q.x,q.y,scale);
+ if(asleep)T(c,'z',q.x+20*scale,q.y-48*scale,'#e3e1cc',12);
+ if(r==='nervous'&&n>=10&&!ending&&Math.sin(t*2+i)>.4)R(c,q.x+18*scale,q.y-43*scale,2,4,'#94d8e9');
+ if(q.k==='player'){R(c,q.x-22,q.y+10,44,13,'#394954');T(c,selected==='girl'?'예린':'지훈',q.x-13,q.y+20,'#fff0d4',10)}
+}
+function lectern(c,x,y){
+ E(c,x,y+2,27,4,'#5d554d55');R(c,x-26,y-38,52,38,'#997c62');R(c,x-23,y-34,46,32,'#b79571');R(c,x-20,y-31,2,26,'#d2ae83');R(c,x-28,y-41,56,5,'#dac098');R(c,x-28,y-37,56,2,'#816b58')
+}
+function teacher(c,t,ending,speaking){
+ const p=teacherPos,dt=p.last===null?0:clamp(t-p.last,0,.10);p.last=t;
+ const home=174,y=298,scale=1.45;
+ // When a line starts, walk back to the lectern, then use the front-facing
+ // talk strip. Between lines, pace at a constant speed with a full-body gait.
+ if(speaking||ending){p.target=home;p.pause=0;}
+ else if(Math.abs(p.x-p.target)<.6&&p.pause<=0){
+  if(p.target===home){p.target=236;}else{p.target=p.target===236?112:236;}p.pause=.65;
+ }
+ let moving=false;
+ if(p.pause>0&&!speaking&&!ending)p.pause=Math.max(0,p.pause-dt);
+ else {const dx=p.target-p.x;if(Math.abs(dx)>.5){const step=Math.min(Math.abs(dx),55*dt);p.dir=Math.sign(dx);p.x+=step*p.dir;p.step+=step;moving=step>.01;}}
+ lectern(c,home,y);
+ if(Math.abs(p.x-home)<1&&(speaking||ending||!moving&&p.target===home)){
+  // The talk strip is upper body with its own tiny tabletop; the actual
+  // classroom lectern hides the missing lower body. Idle uses the four
+  // front-facing drawings at the same anchor.
+  const strip=speaking?strips.talk:strips.idle,idx=frameAt(strip,t,speaking?6:2);
+  paintFrame(c,idx,home,y-38,scale);
+ }else{
+  const idx=moving?strips.walk[Math.floor(p.step/7)%strips.walk.length]:strips.walk[0];
+  E(c,p.x,y+1,15,3,'#5d554d55');paintFrame(c,idx,p.x,y,scale,p.dir<0);
+ }
+}
 let eventAt={},previous=0,previousTime=-1;
-function reset(){eventAt={};previous=0;previousTime=-1;}
+function reset(){eventAt={};previous=0;previousTime=-1;teacherPos={x:174,dir:1,step:0,last:null,pause:0,target:236};}
 function advance(n,t){if(n<previous||t<previousTime)reset();for(let q=previous+1;q<=n;q++)eventAt[q]=q===n||previous>0&&n===previous+1?t:t-30;previous=n;previousTime=t;}
 const age=(q,t)=>t-(eventAt[q]??t),progress=(q,t,d)=>clamp(age(q,t)/d),smooth=p=>p*p*(3-2*p);
-function render(c,n,t,selected,ending=false){advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
+function render(c,n,t,selected,ending=false,speaking=false){advance(n,t);c.clearRect(0,0,W,H);c.save();const hit=Math.max(0,...[11,14,15].map(q=>n>=q?1-age(q,t)*2:0));if(hit>0)c.translate(Math.sin(t*80)*hit*4,Math.cos(t*62)*hit*2);c.drawImage(outside,0,0);c.save();c.beginPath();c.rect(win.x,win.y,win.w,win.h);c.clip();
  if(n<5)for(let i=0;i<4;i++){let x=337+(t*18+i*77)%650,y=80+i*11;L(c,x-4,y-2,x,y,'#536779',1);L(c,x,y,x+4,y-3,'#536779',1)}
  if(n>=9)R(c,341,48,635,236,'rgba(66,72,91,.12)');
  if(n>=4&&age(4,t)<7){let x=300+progress(4,t,7)*760;E(c,x,113,58,13,'#526e8b35')}
@@ -73,8 +139,8 @@ P(c,[[344,48],[363,48],[344,129]],'#fff6df28');P(c,[[535,48],[549,48],[503,196],
  // Analog classroom clock is deliberately ordinary while everything outside escalates.
  E(c,301,32,19,19,'#776e6b');E(c,301,32,16,16,'#f3ebd8');for(let i=0;i<12;i++){let a=i*Math.PI/6;L(c,301+Math.sin(a)*13,32-Math.cos(a)*13,301+Math.sin(a)*15,32-Math.cos(a)*15,'#79736b')}
  L(c,301,32,301+Math.sin(n/15*2)*8,32-Math.cos(n/15*2)*8,'#4e565a',2);L(c,301,32,301+Math.sin(t*.3)*11,32-Math.cos(t*.3)*11,'#536069',1.5);E(c,301,32,2,2,'#77716a');
- teacher(c,174,298,t,ending,n);
- for(let i=0;i<seats.length;i++){const q=seats[i],k=q.k==='player'?selected:q.k;R(c,q.x-q.s*.31,q.y-q.s*.26,q.s*.62,q.s*.39,'#586b70');R(c,q.x-q.s*.27,q.y-q.s*.23,q.s*.54,q.s*.30,'#8b9895');const a=art[k],r=q.role,look=ending||r==='watcher'&&n>=5&&age(n,t)<2.5+i*.18||r==='nervous'&&n>=11&&age(n,t)<1.4,asleep=!ending&&r==='sleeper'&&n>=9,studying=!look&&!asleep&&a.study.length>0,frames=asleep&&a.sleep?.length?a.sleep:look&&a.think?.length?a.think:studying?a.study:a.idle;const frame=frames[Math.floor(t*(studying?4:1.5)+i*1.7)%frames.length];bust(c,frame,q.x,q.y-q.s*.12,q.s,0,studying&&a.seated);desk(c,q.x,q.y,q.s,t,i,ending||asleep||look,r,n);if(asleep)T(c,'z',q.x+18,q.y-47,'#d8d8c6',12);if(r==='nervous'&&n>=10&&!ending&&Math.sin(t*2+i)>.4)R(c,q.x+16,q.y-45,2,4,'#94d8e9');if(q.k==='player'){R(c,q.x-22,q.y+13,44,13,'#394954');T(c,selected==='girl'?'예린':'지훈',q.x-13,q.y+23,'#fff0d4',10)}}
+ teacher(c,t,ending,speaking);
+ for(let i=0;i<seats.length;i++)student(c,seats[i],i,n,t,selected,ending);
  if(n>=11){R(c,0,0,W,H,'#23304935');R(c,957,17,19,5,'#e4b678');if(n>=14)R(c,0,0,W,H,'rgba(232,151,89,'+(0.07+Math.max(0,Math.sin(t*1.4))*.05)+')')}
  c.restore();
 }

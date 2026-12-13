@@ -22,7 +22,7 @@ document.addEventListener('keydown',e=>{if(mode==='play'&&!busy&&['1','2','3'].i
 document.addEventListener('visibilitychange',()=>sound(!document.hidden&&mode!=='menu'&&mode!=='finish'));window.addEventListener('pagehide',()=>sound(false));
 function loop(now){try{
  if(now-last>=32){last=now;const n=mode==='menu'?preview:Math.min(15,stage+1),t=(now-origin)/1000;
- S.render(g,n,t,selected,mode==='ending');
+ S.render(g,n,t,selected,mode==='ending',mode!=='menu'&&!!teacherLine&&now<lineUntil&&!punch);
  if(mode==='play'&&audioState.soundOn&&!document.hidden){if(now>=nextScratch){audio.hiss(1900,.12,.023);nextScratch=now+450+Math.random()*650}if(n>=7&&n<13&&now>=nextSiren){audio.tone('sine',400,620,1.15,.026);audio.tone('sine',620,400,1.15,.026,1.15);nextSiren=now+5600}audio.motorLevel(n>=11?.12:n>=7?.045:0)}
  if(mode==='ending'){if(now-endStart>4100&&!punch){punch=true;say('쌤, 이거 수행평가에도 들어가요?',2100)}if(now>endAt-900){g.save();g.fillStyle='rgba(0,0,0,'+Math.min(1,Math.max(0,(now-endAt+900)/900))+')';g.fillRect(0,0,canvas.width,canvas.height);g.restore()}}
  if(teacherLine&&now>=lineUntil){teacherLine='';$('call').hidden=true}
