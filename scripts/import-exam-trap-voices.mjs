@@ -14,6 +14,12 @@ for(const item of manifest.clips){
  names.add(item.file);
 }
 await mkdir(root,{recursive:true});
+// Import the three finished connector takes, before any restricted API calls.
+for(const {file,url} of [{"file":"school12-action-score.mp3","url":"https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/VrVgWcyNZ6OKHk9mNtnp/da4gKhpdunrCg7pr5EhI/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-music-v2_Fast%20cinematic%20_2026-12-13T13%3A19%3A11.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-music-v2_Fast%2520cinematic%2520_2026-12-13T13%253A19%253A11.mp3&Expires=1797177600&KeyName=assets-cdn-key-1&Signature=FCEFbGuDxmyf9i4o5v8UYeygZc4="},{"file":"school12-distant-gunfire-v2.mp3","url":"https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/aec7YmdAjmvZEiIeZEsl/lObMUNcmCfyimWUraHi6/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-sound-effects-v2_Distant%20gunfire_2026-12-13T13%3A18%3A25.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-sound-effects-v2_Distant%2520gunfire_2026-12-13T13%253A18%253A25.mp3&Expires=1797177600&KeyName=assets-cdn-key-1&Signature=7bxbvhEe9Uvu62v95LSfz5fZbYs="},{"file":"school12-distant-siren.mp3","url":"https://elevenlabsusercontent.com/database/workspace/6d38b05ee76b4936bbb778804d211d4d/content_generation/Gg1T6hULBaIteiCourOR/tJ9X5oLpCWoKTOeMs06R/content.mp3?response-content-disposition=attachment%3B%20filename%3D%22ElevenLabs_audio_elevenlabs-sound-effects-v2_One%20distant%20eme_2026-12-13T13%3A18%3A25.mp3%22%3B%20filename%2A%3DUTF-8%27%27ElevenLabs_audio_elevenlabs-sound-effects-v2_One%2520distant%2520eme_2026-12-13T13%253A18%253A25.mp3&Expires=1797177600&KeyName=assets-cdn-key-1&Signature=j0SC-NZjoAo6_cBYA-b-R5psCVU="}]){
+ const path=resolve(root,file);if(valid(await readFile(path).catch(()=>Buffer.alloc(0))))continue;
+ const response=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!response.ok)throw Error(file+' download HTTP '+response.status);const bytes=Buffer.from(await response.arrayBuffer());if(!valid(bytes))throw Error(file+' invalid MP3');await writeFile(path,bytes);console.log('Transferred '+file+' '+bytes.length+' bytes');
+}
+
 async function install(item){
  const path=resolve(root,item.file);
  const existing=await readFile(path).catch(e=>{if(e.code==='ENOENT')return null;throw e});
