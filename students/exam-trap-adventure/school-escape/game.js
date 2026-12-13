@@ -94,11 +94,19 @@ function loop(now){try{
  const dt=Math.min(.08,(now-last)/1000||0);last=now;const box=canvas.parentElement,w=Math.min(1200,Math.max(1,Math.round(box.clientWidth*1.25))),h=Math.min(900,Math.max(1,Math.round(box.clientHeight*1.25)));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;cam=null}
  if(motion&&!motion.wrong&&!motion.teacherHold){
   phase=Math.min(1,(now-motion.at)/motion.duration);
+  if(stage===10&&phase>=.32&&!motion.teacherCalled){
+   motion.teacherCalled=true;
+   talk([{"speaker":"teacher","text":"거기 둘! 잠깐만 멈춰 봐!"}],()=>{if(motion)motion.teacherCallDone=true});
+  }
   if(stage===10&&phase>=.45&&!motion.teacherChecked){
-   motion.teacherChecked=true;motion.teacherHold=true;phase=.45;
-   talk([{"speaker":"teacher","text":"거기 둘! 잠깐만 멈춰 봐!"},{"speaker":"yerin","text":"네? 선생님?"},{"speaker":"teacher","text":"시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?"},{"speaker":"subin","text":"네! 다 풀고 확인까지 했습니다!"},{"speaker":"teacher","text":"알았어. 잘 가."},{"speaker":"yerin","text":"네! 가겠습니다!"}],()=>{if(motion){motion.at=performance.now()-.45*motion.duration;motion.teacherHold=false}});
+   phase=.45;motion.teacherHold=true;motion.teacherChecked=true;
   }
  }
+ if(stage===10&&motion?.teacherHold&&motion.teacherCallDone&&!motion.teacherReplyStarted){
+  motion.teacherReplyStarted=true;
+  talk([{"speaker":"yerin","text":"네? 선생님?"},{"speaker":"teacher","text":"시험 문제는 다 풀었니? OMR 카드도 다시 한번 확인했고?"},{"speaker":"subin","text":"네! 다 풀고 확인까지 했습니다!"},{"speaker":"teacher","text":"알았어. 잘 가."},{"speaker":"yerin","text":"네! 가겠습니다!"}],()=>{if(motion)motion.bowAt=performance.now()});
+ }
+ if(stage===10&&motion?.bowAt&&now-motion.bowAt>=750){motion.at=now-.45*motion.duration;motion.teacherHold=false;motion.bowAt=0;}
  const endingSeconds=mode==='ending'?Math.max(0,(now-finishAt)/1000):0;
  const intro=opening?.frame(now),q=model.liftCamera(stage,phase,endingSeconds);
  const shot=model.cameraShot?.(stage,phase)||{zoom:1,focusX:q.x,weight:0,inside:stage<11},lead=model.cameraLead?.(stage,phase)||0;
@@ -126,7 +134,7 @@ function loop(now){try{
   cam.x=Math.max(bounds.left,Math.min(bounds.right-viewW,cam.x));
   cam.y=Math.max(bounds.top,Math.min(bounds.bottom-viewH,cam.y));
  }
- ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,routeOverlay:false}),0,0);
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(model.render({width:w,height:h,scale:zoom,x:cam.x,y:cam.y,stage,phase,animate:!!motion&&!motion.wrong&&!motion.teacherHold,actor:true,wrong:false,clock:now/1000,endingSeconds,dialogue:currentEvent,teacherHold:!!motion?.teacherHold,bowProgress:motion?.bowAt?Math.max(0,Math.min(1,(now-motion.bowAt)/750)):null,routeOverlay:false}),0,0);
  if(mode!=='menu')audioFrame(now);
  conversation?.tick(now,!document.hidden);
  if(mode==='intro'&&intro?.t>=1)opening?.finish();
