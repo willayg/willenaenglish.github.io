@@ -10,11 +10,11 @@ const routes=[
  [[820,3],[345,3],[145,3.5],[345,4]],[[345,4],[1076,4],[1455,4],[1655,4.5],[1455,5]],
  [[1455,5],[1580,5]]
 ].map(r=>r.map(([x,f])=>[x,Y(f)]));
-const ms=[2300,2400,1900,1500,3400,4400,3300,5100,7200,6500,8000,11800];
+const ms=[2300,2400,1900,1500,3400,4400,3300,5100,7200,6500,8000,5800];
 const lengths=routes.map(r=>r.slice(1).map((b,i)=>Math.hypot(b[0]-r[i][0],b[1]-r[i][1])));
 const totals=lengths.map(a=>a.reduce((s,x)=>s+x,0));
 const checkpoints=routes.map((r,i)=>({title:'Y'+String(i+1).padStart(2,'0')+' · '+titles[i],x:r[0][0],y:r[0][1],f:-r[0][1]/244}));
-function progress(n,t){t=clamp(t);if(n===2)return clamp(t/.72);if(n===3)return clamp((t-.045)/.955);if(n===4)return clamp((t-.25)/.75);if(n===10){if(t<.45)return t/.45*.47;if(t<.62)return .47;return .47+(t-.62)/.38*.53}if(n===11)return clamp(t/.25);return t}
+function progress(n,t){t=clamp(t);if(n===2)return clamp(t/.72);if(n===3)return clamp((t-.045)/.955);if(n===4)return clamp((t-.25)/.75);if(n===10){if(t<.45)return t/.45*.47;if(t<.62)return .47;return .47+(t-.62)/.38*.53}if(n===11)return clamp(t/.19);return t}
 function sample(n,p){const r=routes[n],ls=lengths[n],total=totals[n];let d=clamp(p)*total,i=0;while(i<ls.length-1&&d>ls[i]){d-=ls[i];i++}const a=r[i],b=r[i+1],u=ls[i]?clamp(d/ls[i]):0;return{x:mix(a[0],b[0],u),y:mix(a[1],b[1],u),direction:b[0]>=a[0]?1:-1,distance:clamp(p)*total,segment:i,vertical:a[1]!==b[1]}}
 // Each encounter is one authored stunt and one persistent defeated alien.
 const fights={
@@ -170,10 +170,10 @@ if(n===4)prop(c,1410,Y(0),'papers');
   if(t<.12){s.x=companion(11,0,sample(11,0)).x;s.y=roof;sa='idle';st=0}
   else if(t<.29){const u=clamp((t-.12)/.17);s.x=mix(companion(11,0,sample(11,0)).x,entryX,u);s.y=mix(roof,entryY,u);sa='run';st=poseTime('schoolSubin',sa,u*42,clock);subOpacity=1-clamp((u-.72)/.28)}
   else{showS=false;s.x=entryX;s.y=entryY}
-  if(t>=.25&&t<.46){ya='idle';q.x=1580;q.y=roof}
+  if(t>=.19&&t<.46){ya='idle';q.x=1580;q.y=roof}
   const g=skid(t,air);
   if(t>=.46&&t<.62){const u=clamp((t-.46)/.16);q.x=mix(1580,g.x,u);q.y=mix(roof,g.y+88,u)-bump(t,.46,.62,65);ya='rescueReach';yt=stunt('schoolYerin',ya,u);if(u>=.7){const w=clamp((u-.7)/.3);q.y=mix(q.y-88,g.y,w);yg='grip'}}
-  if(t>=.62){q.x=g.x;q.y=g.y;ya='skidHang';yt=(t-.62)*11.8+air;yg='grip';showY=true}
+  if(t>=.62){q.x=g.x;q.y=g.y;ya='skidHang';yt=(t-.62)*(ms[11]/1000)+air;yg='grip';showY=true}
  }
  if(heli)characters.drawHelicopter?.(c,heli.x,heli.y,clock,{open:true,passenger:t>=.29});
  if(o.actor!==false){
