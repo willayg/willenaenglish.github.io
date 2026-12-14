@@ -58,6 +58,31 @@ jobs:
               if(result.duration<179||result.sourceRms<.01||result.mixRms<.001)throw Error('No audible BGM in shared mixer');
               await page.evaluate(()=>{clearInterval(frame);fx.stopScore()});
               console.log('PASS: deployed mixer and decoded audio produced nonzero output after a trusted gesture');
+            for(const route of ['sunrise/','sunrise/?map=1','subway/?character=girl','market-arcade/']){
+              const p=await browser.newPage();
+              p.on('pageerror',e=>console.log(route,'page error',e.message));
+              p.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(route,m.type(),m.text().slice(0,220))});
+              await p.addInitScript(()=>{
+                window.audioEvents=[];const AC=window.AudioContext||window.webkitAudioContext;
+                const Orig=AC.prototype.createBufferSource;
+                AC.prototype.createBufferSource=function(){const n=Orig.call(this),start=n.start; n.start=function(...args){window.audioEvents.push({duration:n.buffer?.duration||0,loop:n.loop,context:n.context.state,at:performance.now()});return start.apply(this,args)};return n};
+                try{localStorage.setItem('examtrap-sfx','on');localStorage.setItem('exam-trap-fullscreen-choice','no')}catch(_){}
+              });
+              try{
+                await p.goto(root+route,{waitUntil:'domcontentloaded',timeout:30000});
+                await p.waitForTimeout(500);
+                const no=p.locator('#exam-full-no');if(await no.isVisible().catch(()=>false))await no.click();
+                if(!route.includes('map=1')){await p.locator('#start').waitFor({state:'visible',timeout:25000});await p.locator('#start').click({timeout:25000})}
+                else {await p.waitForTimeout(3000);if(await no.isVisible().catch(()=>false))await no.click();}
+                await p.waitForTimeout(5000);
+                const before=await p.evaluate(()=>({events:audioEvents.filter(e=>e.duration>100),activation:navigator.userActivation.hasBeenActive,mode:document.querySelector('#app')?.dataset.view,menu:document.querySelector('#menu')?.hidden,loading:document.querySelector('#loading')?.textContent}));
+                console.log('MISSION BEFORE',route,JSON.stringify(before));
+                await p.mouse.click(400,180);await p.waitForTimeout(2500);
+                const after=await p.evaluate(()=>({events:audioEvents.filter(e=>e.duration>100),activation:navigator.userActivation.hasBeenActive,mode:document.querySelector('#app')?.dataset.view}));
+                console.log('MISSION AFTER',route,JSON.stringify(after));
+              }catch(e){console.log('MISSION ERROR',route,e.message)}
+              finally{await p.close()}
+            }
             } finally {await browser.close()}
           })().catch(e=>{console.error(e);process.exitCode=1});
           JS
