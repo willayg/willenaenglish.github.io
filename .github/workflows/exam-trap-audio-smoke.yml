@@ -1,0 +1,27 @@
+name: Exam Trap deployed audio smoke check
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/exam-trap-audio-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployed asset and engine
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.error, hashlib, re
+          for host in ['students.willenaenglish-github-io.pages.dev','students.willenaenglish.com','willenaenglish.com']:
+            root='https://'+host+'/students/exam-trap-adventure/'
+            for path in ['sunrise/','shared/audio.js?v=20261214-bgm-audible2','lab/voices/chapter1-light-bgm-rotation.mp3?v=20261214-bgm-audible2','lab/voices/falling-leaves-v5.mp3']:
+              try:
+                req=urllib.request.Request(root+path,headers={'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache'})
+                with urllib.request.urlopen(req,timeout=15) as r:
+                  b=r.read(); print(host,path,r.status,r.headers.get('Content-Type'),len(b),hashlib.sha256(b).hexdigest(),b[:12])
+                  if path=='sunrise/': print('audio scripts',re.findall(rb'shared/audio\.js[^"\x27]*',b)[:3])
+                  if 'audio.js' in path: print('rotation mapping',b'chapter1-light-bgm-rotation.mp3' in b,'audible2',b'bgm-audible2' in b)
+              except Exception as e: print(host,path,type(e).__name__,str(e))
+          PY
