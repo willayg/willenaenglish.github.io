@@ -223,7 +223,7 @@ function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true
   effects.motorLevel(motor);effects.score?.(music,beat,musicGain*((voice&&getVoiceEnabled()||player.active())?.25:1));
   for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name,typeof cue==='string'?1:cue.gain??1)}}
  }
- return {prepare,feedback,stop,tick,report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
+ return {prepare,feedback,stop,tick,resetVoice:()=>player.stopVoice(true),report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
 }
 global.ExamTrapVoice={create,createTimeline,createSchoolBattleCues,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);

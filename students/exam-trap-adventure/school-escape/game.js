@@ -154,7 +154,7 @@ function loop(now){try{
   }
   for(const [i,[at,name]] of cues.entries()){const key=stage+':'+i+':'+name;if(phase>=at&&!firedHits.has(key)){firedHits.add(key);sound(name)}}
  }if(stage===3&&motion&&!motion.wrong&&phase>=.045&&phase<.29&&currentEvent?.speaker!=='yerin')say({speaker:'yerin',text:'수빈아, 뒤로!'});if(stage===3&&phase>.63&&currentEvent&&!conversation)say(null);if(stage===11&&motion&&!motion.wrong){if(phase>=.25&&!impact){impact=true;say({speaker:'subin',text:'예린아! 빨리 타!'})}}if(stage===11&&phase>=.78&&currentEvent&&!conversation)say(null);
- if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){if(life.resolve()==='restart'){stage=0;phase=0;cam=null;lastView=null;actionStarted=false;voiceQueue=[];voiceSeen.clear();show();}else{C.retry($('answers'));$('feedback').textContent='';gate=true}}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
+ if(motion&&!motion.teacherHold&&now-motion.at>=motion.duration){const wrong=motion.wrong;motion=null;if(wrong){if(life.resolve()==='restart'){audio.resetVoice();stage=0;phase=0;cam=null;lastView=null;actionStarted=false;voiceQueue=[];voiceSeen.clear();show();}else{C.retry($('answers'));$('feedback').textContent='';gate=true}}else if(stage===Q.length-1)end(now);else{stage++;show()}}}
  requestAnimationFrame(loop);
  }catch(e){console.error(e);$('load').textContent='Render failed: '+e.message;window.ExamTrapLoading?.fail('Render failed: '+e.message);audio.stop(true)}
 }
