@@ -3732,7 +3732,7 @@ window.addEventListener('message',async event=>{
 (function(){
 'use strict';
 const teacher=location.pathname.startsWith('/Teachers/');
-const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
+const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
 let last='',pending='',current='',lastAt=0;
 let drawer=null,frame=null,contextKey='',observer=null,eligible=false,counts={review:0,overdue:0};
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -3801,7 +3801,7 @@ function openDrawer(ctx,button){
   const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeHomeworkDrawer(close.closest('dialog'));
   head.append(title,close);
   frame=document.createElement('iframe');frame.title='Homework interface for '+ctx.name;frame.style.cssText='width:100%;height:calc(100% - 57px);display:block;border:0;background:#f5f7fa';
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-simple1');frame.src=url.href;
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-gptviewer1');frame.src=url.href;
   drawer.append(head,frame);document.body.append(drawer);contextKey=key;
   const panel=drawer;
   const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
@@ -3850,7 +3850,7 @@ async function check(){
  requestSub=sub;pending=sub;
  const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'badge'})});
  const data=await response.json();
- if(!response.ok||!data.allowed||data.kind!==(teacher?'owner':'student')){eligible=false;destroyDrawer();old?.remove();return}
+ if(!response.ok||!data.allowed||(teacher?!['owner','viewer'].includes(data.kind):data.kind!=='student')){eligible=false;destroyDrawer();old?.remove();return}
  if((window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'')!==token)return;
  const anchor=teacher?document.getElementById('view-lesson-log'):document.querySelector('.header');
  if(!anchor||(!teacher&&document.documentElement.classList.contains('leaderboard-only')))return;
