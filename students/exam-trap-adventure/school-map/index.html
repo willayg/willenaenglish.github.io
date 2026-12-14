@@ -39,6 +39,15 @@ const exit=el('g',{role:'link',tabindex:0,'aria-label':'중앙동으로 돌아�
 const P=window.ExamTrapMapProgress,missions=[{id:'school11',x:497,y:Y-H-64,name:'킬러문항',who:'함께'},{id:'school12a',x:497,y:roofY-24,name:'학교 탈출',who:'예린'},{id:'school12b',x:735,y:Y-2*H-64,name:'지민을 찾아서',lines:['지민을','찾아서'],who:'지훈'}];
 for(const m of missions){const status=P.status(m.id),root=el('g',{role:'link',tabindex:0,'data-mission':m.id,'aria-disabled':String(status==='locked')});U.marker(root,{...m,scale:1.03,status,ariaLabel:m.who+' '+m.name});activate(root,()=>{if(C.unlocked(m.id))window.ExamTrapMapLaunch.launch(C.gameURL(false,m.id),m.id,root);else message('이전 미션을 먼저 완료하세요.')});}
 const progress=document.querySelector('.heading small');function renderProgress(test=false){P.render(progress,'school',test?' · PLAYTEST':C.chapterClear()?' · CHAPTER 1 CLEAR · 13/13':'');}
-renderProgress(access.test);if(C.chapterClear())document.querySelector('.heading').firstChild.textContent='CHAPTER 1 CLEAR · 중학교 ';window.ExamTrapMapAdmin.mount({district:'school',identity:access.identity,forceTest:access.admin&&!normal,onRender:renderProgress});
+renderProgress(access.test);if(C.chapterClear()){
+ const header=document.querySelector('.heading'),pilot=window.ExamTrapPilot;
+ header.firstChild.textContent='CHAPTER 1 CLEAR · 중학교 ';
+ if(!access.test){
+  const ending=document.createElement('a');
+  ending.href=pilot?.active?pilot.url('../chapter-ending/'):'../chapter-ending/';
+  ending.textContent='엔딩 다시 보기 →';ending.style.cssText='display:block;margin-top:7px;padding:4px 0;color:#ffda97;pointer-events:auto';
+  header.append(ending);
+ }
+}window.ExamTrapMapAdmin.mount({district:'school',identity:access.identity,forceTest:access.admin&&!normal,onRender:renderProgress});
 U.controls(document.querySelector('.controls'));U.camera({svg,vp,W:1080,H:1100,initialWidth:vp=>Math.min(1800,Math.max(740,vp.clientWidth,vp.clientHeight*1080/1100)),initialCenter:[540,570],maxWidth:2400});
 })();</script></body></html>
