@@ -44,7 +44,7 @@ function fitCamera(state,isCinematic,stair,dt,encounter=null){
 }
 function makeQuestions(bank,kind){return (kind==='be'?shuffle(bank):bank).map(([prompt,correct,...wrong])=>({prompt,correct,options:shuffle(kind==='be'?(prompt.startsWith('___')?['Am','Is','Are']:['am','is','are']):[correct,...wrong])}));}
 function accuracy(correct,errors){return Math.round(100*correct/Math.max(1,correct+errors))}
-function answerState(container,button,ok){for(const b of container.children)b.disabled=true;button.classList.add(ok?'right':'wrong');}
+function answerState(container,button,ok,audio){for(const b of container.children)b.disabled=true;button.classList.add(ok?'right':'wrong');audio?.feedback(ok?'correct':'wrong');}
 function retry(container){for(const b of container.children){b.disabled=false;b.classList.remove('wrong')}}
 /* Completion UI: scoring policy and ranking provider are intentionally separate. */
 const grammarByLevel=Object.freeze({school11:'기말고사 · 킬러문항 15개',school12a:'There Is / There Are · 존재 구문',school12b:'Can / Could / Be Able To',y1:'be동사의 현재형',j1:'be동사의 현재형',y2:'일반동사의 현재형',j2:'명령문',y3:'현재진행형',j3:'일반동사의 부정문과 의문문',j4:'must / have to',y4:'must / have to',y5:'기말고사 · 종합 복습',j5:'기말고사 · 종합 복습'});

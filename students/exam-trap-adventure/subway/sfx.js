@@ -2,7 +2,7 @@
 // are owned by the shared ExamTrapAudio and ExamTrapVoice modules.
 window.createSubwaySFX=function(){
  const state={audio:null,master:null,noiseBuffer:null,soundOn:true};
- try{state.soundOn=localStorage.getItem('examtrap-sfx')!=='off'}catch(_){}
+ state.soundOn=window.ExamTrapAudio.soundEnabled();
  const effects=window.ExamTrapAudio.create(state);
  let desiredAmbience=null;
  const ambientKeys=['concourse','platform','carriage'];
@@ -16,7 +16,7 @@ window.createSubwaySFX=function(){
  function setAmbience(k){desiredAmbience=state.soundOn&&ambientKeys.includes(k)?k:null;dialogue.tick()}
  function stopVoice(reset=false){dialogue.stopVoice(reset)}
  function say(k){const ok=dialogue.observe(k,undefined,k==='cleaner_warning'?2:0);dialogue.tick();return ok}
- function toggle(){state.soundOn=!state.soundOn;if(!state.soundOn){stopTrain();stopVoice();stopAmbience();if(state.master)state.master.gain.value=0}else{unlockAndLoad();if(state.master)state.master.gain.value=.30;sfx('select')}try{localStorage.setItem('examtrap-sfx',state.soundOn?'on':'off')}catch(_){}return state.soundOn}
+ function toggle(){state.soundOn=!state.soundOn;if(!state.soundOn){stopTrain();stopVoice();stopAmbience();if(state.master)state.master.gain.value=0}else{unlockAndLoad();if(state.master)state.master.gain.value=.30;effects.feedback('select')}window.ExamTrapAudio.setSoundEnabled(state.soundOn);return state.soundOn}
  function cues(kind,character){
  const stair=['stairs','down2','down3','up1','up2'].includes(kind);
  if(stair)return character==='boy'?[[.07,'foot'],[.18,'foot'],[.28,'jump'],[kind==='down2'||kind==='up1'?.58:.64,'land'],[.78,'foot'],[.91,'foot']]:[[.12,'jump'],[.26,'rail'],[.50,'rail'],[.78,'jump'],[.98,'land']];
@@ -45,5 +45,5 @@ window.createSubwaySFX=function(){
  trainLevel(phase>=1?0:level)
 }
 
- return {unlock:unlockAndLoad,play:sfx,update,stop:stopTrain,toggle,enabled:()=>state.soundOn,say,stopVoice,resetVoice:()=>stopVoice(true),setAmbience,stopAmbience}
+ return {unlock:unlockAndLoad,play:sfx,feedback:effects.feedback,update,stop:stopTrain,toggle,enabled:()=>state.soundOn,say,stopVoice,resetVoice:()=>stopVoice(true),setAmbience,stopAmbience}
 };

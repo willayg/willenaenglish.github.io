@@ -1,5 +1,9 @@
 /* Existing synthesis functions, extracted verbatim. State remains owned by level. */
-(function(global){'use strict';function create(state){
+(function(global){'use strict';
+const preferenceKey='examtrap-sfx';
+function soundEnabled(){try{return localStorage.getItem(preferenceKey)!=='off'}catch(_){return true}}
+function setSoundEnabled(on){try{localStorage.setItem(preferenceKey,on?'on':'off')}catch(_){}return !!on}
+function create(state){
 let motor=null,scoreId=null,lastBeat=-1,recordedScore=null;
 const recorded=new Map(),recordingLoads=new Map(),playingRecordings=new Set();
 async function preloadRecordings(assets={},root){const ctx=state.audio;if(!ctx)return;await Promise.all(Object.entries(assets).map(([id,asset])=>{if(recorded.has(id))return;if(recordingLoads.has(id))return recordingLoads.get(id);const job=fetch(new URL(asset.path,root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{recorded.set(id,{buffer,target:asset.target||.1})}).catch(()=>{}).finally(()=>recordingLoads.delete(id));recordingLoads.set(id,job);return job}))}
@@ -118,6 +122,14 @@ function sfx(k,variation=1){
  case 'end':tone('triangle',392,392,.18,.08);tone('triangle',523,523,.19,.08,.16);tone('triangle',659,659,.19,.08,.32);tone('triangle',784,784,.42,.085,.48);break;
  }
 }
+// Input feedback unlocks the existing context directly from the answer gesture.
+function feedback(name){
+ if(!state.soundOn||!['select','correct','wrong'].includes(name))return Promise.resolve(false);
+ const play=()=>{if(!state.soundOn||state.audio?.state!=='running'||!state.master||global.document?.hidden)return false;sfx(name);return true};
+ const pending=unlockAudio();
+ if(state.audio?.state==='running')return Promise.resolve(play());
+ return Promise.resolve(pending).then(play,()=>false);
+}
 function stopMotor(){if(!motor)return;const v=motor;motor=null;try{const t=v.ctx.currentTime;v.gain.gain.setTargetAtTime(.0001,t,.07);v.osc.stop(t+.3);v.noise.stop(t+.3)}catch(_){}}
 function motorLevel(level){
  const a=state.audio;if(!state.soundOn||!a||a.state!=='running'||!state.noiseBuffer||level<=0){stopMotor();return}
@@ -139,4 +151,4 @@ function score(name,seconds,volume=1){
  const songs={'action-bridge':{bpm:132,notes:[55,55,58,55,62,60,58,53,55,55,58,62,60,58,53,55]},'exam-proud':{bpm:98,notes:[60,64,67,72,67,64,62,65,69,74,69,65,67,64,62,55]},'exam-tension':{bpm:112,notes:[43,43,46,43,42,42,48,46,43,43,46,43,41,41,42,46]},'exam-blackout':{bpm:76,notes:[36,36,36,39,36,36,34,34,36,36,39,37,36,36,34,31]}};
  const song=songs[name];if(!song)return;const beat=Math.floor(seconds*song.bpm/60*2);if(scoreId!==name){scoreId=name;lastBeat=beat-1}if(beat===lastBeat)return;lastBeat=beat;if(volume<=.001)return;const n=song.notes[((beat%song.notes.length)+song.notes.length)%song.notes.length],hz=440*2**((n-69)/12),m=Math.min(1,Math.max(0,volume));if(name==='exam-proud'){tone('triangle',hz,hz,.19,.065*m);if(beat%4===0)tone('sine',hz/2,hz/2,.24,.045*m);return}if(name==='exam-blackout'){if(beat%4===0)tone('sine',hz,hz*.998,.95,.065*m);if(beat%2===0)tone('triangle',hz*4,hz*4,.08,.025*m);return}tone('triangle',hz/2,hz/2,.13,.042*m);if(beat%2===0)tone('triangle',hz*2,hz*2,.10,.024*m);if(beat%4===0){tone('sine',80,42,.10,.06*m);hiss(1200,.045,.025*m)}else if(beat%4===2)hiss(2900,.045,.024*m)
 }
-return {unlockAudio,tone,hiss,sfx,motorLevel,stopMotor,score,preloadRecordings,stopRecorded};}global.ExamTrapAudio=Object.freeze({create});})(window);
+return {unlockAudio,tone,hiss,sfx,feedback,motorLevel,stopMotor,score,preloadRecordings,stopRecorded};}global.ExamTrapAudio=Object.freeze({create,soundEnabled,setSoundEnabled});})(window);

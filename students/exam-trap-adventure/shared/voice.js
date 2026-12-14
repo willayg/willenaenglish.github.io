@@ -209,6 +209,12 @@ function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
   await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root)]);return player.report()
  }
+ function feedback(name){
+  state.soundOn=!!getEnabled();if(!state.soundOn)return Promise.resolve(false);
+  const wasBlocked=state.audio?.state!=='running',pending=effects.feedback(name);
+  if(wasBlocked)pending.then(played=>{if(played&&getEnabled())return prepare()}).catch(()=>{});
+  return pending;
+ }
  function stop(reset=false){enabled=false;environment=null;player.stop(reset);effects.stopRecorded?.();effects.stopMotor();effects.score?.(null,0);if(reset)fired.clear()}
  function tick({playing,ambience:bed=null,voice=null,offset=0,effect=null,motor=0,music=null,beat=0,musicGain=1}){
   enabled=!!playing&&getEnabled();state.soundOn=!!getEnabled();environment=enabled?bed:null;
@@ -217,7 +223,7 @@ function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true
   effects.motorLevel(motor);effects.score?.(music,beat,musicGain*(player.active()?.25:1));
   for(const cue of Array.isArray(effect)?effect:effect?[effect]:[]){const id=typeof cue==='string'?cue:cue.id,name=typeof cue==='string'?cue:cue.name;if(id&&!fired.has(id)){fired.add(id);effects.sfx(name,typeof cue==='string'?1:cue.gain??1)}}
  }
- return {prepare,stop,tick,report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
+ return {prepare,feedback,stop,tick,report:player.report,active:player.active,cueState:player.cueState,replayCue:player.replayCue}
 }
 global.ExamTrapVoice={create,createTimeline,createSchoolBattleCues,manifests,ambienceProfiles,key,levelGain,compressor,voicesEnabled,setVoicesEnabled};
 })(window);

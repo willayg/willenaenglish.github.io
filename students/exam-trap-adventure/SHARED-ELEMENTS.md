@@ -105,3 +105,7 @@ Cue `y5-09-after-01` uses `lab/voices/y5-09-after-01-v2.mp3`, regenerated with t
 
 ### Map performance trial (2026-12-14)
 Shared map camera defaults to `pinchEnabled:false` (including Ctrl-wheel/trackpad pinch), with a retained opt-in implementation for later. Two-finger gestures are ignored until release and cannot trigger mission clicks. Single-pointer pan, +/−, fit and keyboard panning remain. Initial map width is scaled to 85% of its previous value, clamped to fit; the existing fit-first city overview is unchanged. Existing next-mission rings, progress, art and unlocks are unchanged. Mocked camera and input tests passed; actual mobile frame rate not measured.
+
+
+### Shared answer-button feedback (2026-12-14)
+All 13 registered missions pass their existing audio adapter to `ExamTrapCore.answerState`, which calls the shared `feedback` API exactly once per accepted answer. `shared/audio.js` owns the existing correct/wrong/select tones and resumes blocked audio directly from the answer gesture; `shared/voice.js` forwards this API through the existing timeline and recovers preload if needed. Removed redundant local correct/wrong cues, preserving motion, story speech, music, and ambience. All mission adapters read and persist the same `examtrap-sfx` preference, with audible select on unmute. Existing voice preference is independent. No extra sounds added to navigation/Skip. Cache versions updated on all 11 mission pages. Mocked audio and syntax verification passed; physical mobile playback still requires acceptance testing.
