@@ -4,7 +4,7 @@
 const ROOT='/students/exam-trap-adventure/',API='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const IDS=['y1','j1','y2','j2','y3','j3','y4','j4','y5','j5','school11','school12a','school12b'];
 const params=new URLSearchParams(location.search),route=location.pathname.slice(ROOT.length).split('/')[0];
-const page=['story','map','city','school-map','chapter-report'].includes(route);
+const page=['story','map','city','school-map','chapter-report','chapter-ending'].includes(route);
 let marker=false;try{const saved=sessionStorage.getItem('et-ch1-pilot');marker=!!saved&&saved===subject(g.WillenaAPI?.getLocalAccessToken?.()||'')}catch(_){}
 const requested=params.get('playtest')!=='1'&&(params.get('pilot')==='1'||marker&&(page||params.get('story')==='1'||params.get('map')==='1'));
 let active=false,owner='',best={},authorized=null,attempt=null,authModule=null,rankCache=null;
@@ -92,8 +92,13 @@ function finishResult(input){
    localStorage.setItem(attempt.key,JSON.stringify(body));const reward=await writePending(attempt);
    saved=true;authorized=null;next.removeAttribute('aria-disabled');next.style.opacity='';
    const pb=best[input.level];status.textContent='저장 완료 · +'+reward.points+'P · 별 '+reward.stars+'/5 · 최고 기록 '+format(pb.adjusted_ms);
-   next.href=!before&&complete()?url('../chapter-report/?clear=1'):returnHref(input.level);
-   if(!before&&complete()){next.textContent='제1장 완료 · 최고 기록표 →';const brand=root.querySelector('.report-brand');if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13'}
+   const firstClear=!before&&complete();
+   next.href=firstClear?url('../chapter-ending/'):returnHref(input.level);
+   if(firstClear){
+    next.textContent='제1장 완료 →';
+    const brand=root.querySelector('.report-brand');if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13';
+    location.replace(next.href);return;
+   }
    if(again){again.hidden=false;again.onclick=()=>location.assign(replayURL(input.level))}
    try{
     const boards=await leaderboard(true),list=boards[input.level]||[];
