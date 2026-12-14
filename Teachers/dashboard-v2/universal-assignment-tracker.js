@@ -24,6 +24,7 @@ assignmentDateStyle.textContent += '.ua-overview-genius-card .ghc-app-label{font
 assignmentDateStyle.textContent += '.ua-overview-genius-card .ua-single-assignment-detail{border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:8px 0 0!important;margin:0!important;min-height:0!important}.ua-overview-open-details{appearance:none;background:#fff;border:1px solid #d9e7ea;border-radius:12px;padding:10px 14px;font:inherit;font-size:13px;color:#2b5963;cursor:pointer;min-height:43px}.ua-overview-open-details:hover{border-color:#9ad6dd;background:#f6fcfc}.ua-overview-open-details:focus-visible{outline:3px solid #2a9ca5;outline-offset:2px}.ua-single-assignment-detail .ua-homework-expanded{margin:10px 0 0!important;padding:12px 0!important}.ua-single-assignment-detail .ua-homework-actions,.ua-single-assignment-detail .ua-delete-area{margin-top:8px}';
 assignmentDateStyle.textContent += ".cm-view-tabs{display:flex;gap:5px;padding:4px;background:#edf3f4;border-radius:12px;margin:10px 0}.cm-view-tabs button{flex:1;min-width:0;font:inherit;font-size:13px;font-weight:750;padding:10px 4px;border:0;border-radius:9px;background:transparent;color:#526e76;cursor:pointer}.cm-view-tabs button[aria-pressed=true]{background:white;color:#167e86;box-shadow:0 1px 4px #143a4012}.cm-summary{display:flex;flex-wrap:wrap;gap:7px 12px;margin:10px 0;font-size:12px;color:#4c6973}.cm-summary b{font-size:15px;color:#23464f}.cm-legend{display:flex;flex-wrap:wrap;gap:5px 11px;font-size:11px;color:#516e77;margin:8px 0 12px}.cm-legend span{display:inline-flex;align-items:center;gap:4px}.cm-dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--cm-color);flex:none}.cm-done{--cm-color:#21794e;--cm-bg:#e0f3e9}.cm-working{--cm-color:#92610d;--cm-bg:#fff0d3}.cm-zero{--cm-color:#af3643;--cm-bg:#fae2e4}.cm-unknown{--cm-color:#596c75;--cm-bg:#eef2f4}.cm-na{--cm-color:#87949b;--cm-bg:#f4f6f7}.cm-pending{--cm-color:#92610d;--cm-bg:#fff0d3}.cm-chip{border:0;border-radius:7px;background:var(--cm-bg);color:var(--cm-color);padding:6px 8px;font:inherit;font-weight:700;font-size:11px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}.cm-chip:focus-visible,.cm-view-tabs button:focus-visible{outline:2px solid #2299a5;outline-offset:2px}.cm-students{display:grid;gap:8px}.cm-student{background:white;border:1px solid #dce8ea;border-radius:12px;padding:10px 12px}.cm-student-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#244c54}.cm-student-head strong{font-size:14px}.cm-student-head small{font-size:12px;color:#59737b;white-space:nowrap}.cm-chips{display:flex;flex-wrap:wrap;gap:5px}.cm-matrix-scroll{overflow:auto;max-width:100%;max-height:70vh;border:1px solid #dce8ea;border-radius:12px;background:white}.cm-matrix{border-collapse:separate;border-spacing:0;width:100%;font-size:11px;color:#31545e}.cm-matrix th,.cm-matrix td{padding:6px;text-align:center;border-bottom:1px solid #e5eded;border-right:1px solid #eef2f3;vertical-align:middle}.cm-matrix thead th{position:sticky;top:0;background:#f0f7f7;z-index:2;min-width:76px;max-width:135px;font-size:11px;line-height:1.3}.cm-matrix thead th small{display:block;font-weight:500;margin-top:3px;color:#60757e;overflow-wrap:anywhere}.cm-matrix tr>th:first-child{position:sticky;left:0;background:#f7fbfb;z-index:1;text-align:left;min-width:88px;max-width:140px}.cm-matrix thead tr>th:first-child{z-index:3}.cm-matrix .cm-chip{min-width:42px;text-align:center;white-space:nowrap}.cm-matrix .cm-na{display:inline-block;padding:6px}.cm-mission-summary{display:grid;gap:5px;margin:9px 0 8px;margin-right:-72px}.cm-mission-summary strong{font-size:11px;color:#48636c}.cc-mission-cards.cm-compact .genius-homework-card{min-height:0;padding-top:12px;padding-bottom:12px}.cm-compact .ghc-class{font-size:16px}.cm-compact .ghc-task{font-size:14px}.cm-compact .ghc-teacher{margin-bottom:6px}.cm-view[hidden]{display:none!important}.cm-empty{font-size:12px;color:#627b83;padding:8px 0}.cm-mission-group{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.cm-mission-group>strong{margin-right:4px;white-space:nowrap}.cm-mission-group .cm-chip{cursor:default}.cm-matrix .cm-cell-text{font-size:10px}.cm-mission-group .cm-chip:focus-visible{outline:none}@media(max-width:600px){.cm-mission-summary{margin-right:-55px}.cm-view-tabs button{font-size:12px}.cm-student{padding:9px}.cm-chip{font-size:11px}}";
 assignmentDateStyle.textContent += ".cm-student{padding:0;overflow:hidden}.cm-student>summary{list-style:none;cursor:pointer;padding:11px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;align-items:center;gap:10px;color:#244c54}.cm-student>summary::-webkit-details-marker{display:none}.cm-student>summary:focus-visible{outline:2px solid #2299a5;outline-offset:-2px}.cm-student-name{font-weight:750;font-size:14px;overflow-wrap:anywhere}.cm-student-meta{display:grid;justify-items:end;gap:2px}.cm-student-meta b{font-size:18px;line-height:1.1;color:#247d81;font-variant-numeric:tabular-nums}.cm-student-meta small{font-size:11px;color:#59737b;white-space:nowrap}.cm-student-chevron{font-size:13px;color:#62828a;transition:transform .15s}.cm-student[open] .cm-student-chevron{transform:rotate(180deg)}.cm-student-meter{grid-column:1/-1;background:#e8eff0;height:5px;border-radius:10px;overflow:hidden}.cm-student-meter i{display:block;height:100%;background:#299a9d;border-radius:10px}.cm-student-detail{border-top:1px solid #e4edee;padding:8px 12px 12px;display:grid;gap:5px}.cm-student-detail .cm-chip{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f8fafb;color:#31545e;font-weight:600}.cm-student-detail .cm-chip b{background:var(--cm-bg);color:var(--cm-color);border-radius:6px;padding:5px 7px;flex:none;max-width:45%;font-size:11px}.cm-student-detail .cm-chip span{min-width:0;overflow-wrap:anywhere}.cm-student-detail .cm-chip:focus-visible{outline-offset:-1px}.cm-student-note{font-size:11px;color:#617983}.cm-summary .cm-dot{margin-right:3px}.cm-summary>span{display:inline-flex;align-items:center;gap:4px}.cm-mission-group button.cm-chip{cursor:pointer}.cm-mission-group button.cm-chip:focus-visible{outline:2px solid #2299a5}.cm-summary{margin-bottom:12px}";
+assignmentDateStyle.textContent += '#uaClassMissions .cm-archive{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex:none;min-height:34px;padding:6px 10px;border:1px solid #c5dce0;border-radius:9px;background:#fff;color:#456c74;font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}#uaClassMissions .cm-archive:hover{background:#f1f8f9;border-color:#86bac1}#uaClassMissions .cm-archive:disabled{opacity:.5;cursor:wait}#uaClassMissions .cm-archive:focus-visible{outline:2px solid #2299a5;outline-offset:2px}#uaClassMissions .cm-archive-status{margin:6px 0;color:#456c74;font-size:12px}#uaClassMissions .cm-archive-status[hidden]{display:none}#uaClassMissions .cm-archive-status.error{color:#a53246}@media(max-width:500px){#uaClassMissions .ghc-top:has(.cm-archive){flex-wrap:wrap;gap:6px}#uaClassMissions .cm-archive{padding:5px 8px;min-height:32px}}';
 document.head.appendChild(assignmentDateStyle);
 const ROOT='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -189,6 +190,22 @@ const wordCompletionCache=new Map();
 const wordCompletionPending=new Map();
 const overviewFilters={my:{className:'',assignment:'',teacherId:''},all:{className:'',assignment:'',teacherId:''}};
 const homeworkKey=row=>row._table+':'+row.id;
+const classMissionArchiveTables=new Set(['homework_assignments','grammar_foundation_homework','sentence_genius_homework','test_prep_tasks']);
+const classMissionArchiving=new Set();
+function canArchiveClassMission(row,teacher,profile){
+ if(!row?.isActive||!classMissionArchiveTables.has(row._table)||!profile?.approved||!['teacher','admin'].includes(profile.role))return false;
+ if(id(row.created_by)===teacher)return true;
+ // Legacy Sentence Genius has a creator-only update policy, including for admins.
+ return profile.role==='admin'&&profile.is_owner===true&&row._table!=='sentence_genius_homework';
+}
+async function archiveClassMission(row){
+ // Use the existing cancellation operation: update lifecycle fields only.
+ const cancel=window.WillenaHomeworkSelection?.cancelAssignment;
+ if(typeof cancel!=='function')throw Error('Archive action unavailable; refresh the dashboard.');
+ const result=await cancel(row._table,row.id);
+ if(!result||id(result.id)!==id(row.id)||result.active!==false)throw Error('Archive not confirmed.');
+ return result;
+}
 async function changeHomework(row){
  const table=row._table;
  if(!['homework_assignments','grammar_foundation_homework','sentence_genius_homework','test_prep_tasks'].includes(table))throw Error('This app does not support changes here yet');
@@ -376,6 +393,11 @@ async function loadOverview(scopeName='my',force=false,options={}){
  if(!snapshotOnly)host.textContent='Loading assignments across apps…';
  try{
   const teacher=await teacherIdentity();
+  let archiveProfile=null;
+  if(classMission&&!snapshotOnly){
+   try{const profiles=await overviewGet('profiles?select=id,role,approved,is_owner&id=eq.'+encodeURIComponent(teacher)+'&limit=1');archiveProfile=profiles?.[0]||null;}
+   catch(error){console.warn('[Current Missions] Archive permissions unavailable',error);}
+  }
   if(!snapshotOnly)overviewSelections.clear();
   const sources=[
    {app:'Word Genius',table:'homework_assignments',select:'id,created_by,class,title,status,active,created_at,due_at,ended_at,list_key,list_meta,source_type',label:r=>r.title||r.class||'Vocabulary homework',isActive:r=>r.active!==false&&!['ended','archived','closed','completed','cancelled'].includes(r.status)},
@@ -784,6 +806,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
    const snapshot=isHistory?null:cmSnapshot(current);
    host.innerHTML='<div class="cc-mission-toolbar"><div><strong>'+sectionTitle+'</strong><small>All teachers · '+esc(classMission)+' · '+sectionNote+'</small></div><button type="button" class="cc-btn" id="ccMissionRefresh">Refresh</button></div>'+
     (errors.length?'<p class="cc-helper">Some progress sources unavailable: '+esc(errors.join('; '))+'</p>':'')+
+    '<p class="cm-archive-status" role="status" aria-live="polite" hidden></p>'+
     (snapshot&&current.length?cmControls(snapshot)+'<div class="cm-view" data-cm-panel="student" hidden>'+cmStudentMarkup(snapshot)+'</div><div class="cm-view" data-cm-panel="matrix" hidden>'+cmMatrixMarkup(snapshot)+'</div>':'')+
     (current.length?'<div class="cc-mission-cards'+(snapshot?' cm-compact cm-view':'')+'"'+(snapshot?' data-cm-panel="mission" hidden':'')+'>'+current.map((r,missionIndex)=>{
      const p=progressFor(r);
@@ -796,12 +819,38 @@ async function loadOverview(scopeName='my',force=false,options={}){
      const body=p.list.length?
       cardApi.progressPanel({students:progressRows,average,completed:p.done,notStarted,label:appName+' · Student progress'}):
       '<p class="cc-helper">'+esc(p.note||'No verified student progress available yet.')+'</p>';
-     const card=cardApi.card({id:'class-mission-'+id(r.id),className:classMission,qrUrl:missionQrUrl(r),
+     let card=cardApi.card({id:'class-mission-'+id(r.id),className:classMission,qrUrl:missionQrUrl(r),
       task:appName+' · '+(r.label||'Mission'),dueAt:r.due_at,teacher:teacherName,
       createdBy:id(r.created_by),targetStudentIds:targetIds(r),progressLabel:'Student progress',progressPercent:average,body});
+     if(!isHistory&&canArchiveClassMission(r,teacher,archiveProfile)){
+      const action='<button type="button" class="cm-archive" data-cm-archive="'+missionIndex+'" title="Move to Past Missions without deleting progress" aria-label="Archive '+esc(appName+' · '+(r.label||'Mission'))+'"'+(classMissionArchiving.has(homeworkKey(r))?' disabled':'')+'><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/></svg> Archive</button>';
+      card=card.replace('</div><div class="ghc-task">',action+'</div><div class="ghc-task">');
+     }
      return snapshot?card.replace('<article ','<article data-cm-card="'+missionIndex+'" ').replace('<details class="ghc-details">',cmMissionSummary(snapshot,missionIndex)+'<details class="ghc-details">'):card;
     }).join('')+'</div>':'<div class="cc-empty">'+(isHistory?'No past missions for this class.':'No current missions for this class.')+'</div>');
    if(snapshot&&current.length)cmAttach(host);
+   host.querySelectorAll('[data-cm-archive]').forEach(button=>button.addEventListener('click',async()=>{
+    const row=current[Number(button.dataset.cmArchive)],key=row&&homeworkKey(row);
+    if(!row||isHistory||!canArchiveClassMission(row,teacher,archiveProfile)||classMissionArchiving.has(key)||generation!==overviewGeneration)return;
+    if(!confirm('Archive "'+(row.label||'Mission')+'" for '+classMission+'?\\n\\nIt will move to Past Missions and disappear from students’ current missions. Existing results and rewards will be kept.'))return;
+    classMissionArchiving.add(key);button.disabled=true;button.textContent='Archiving…';
+    const status=host.querySelector('.cm-archive-status');
+    try{
+     if(await teacherIdentity()!==teacher)throw Error('Teacher account changed. Refresh and try again.');
+     if(generation!==overviewGeneration)throw Error('Mission view changed. Try again in the current class.');
+     const result=await archiveClassMission(row);
+     const sameView=generation===overviewGeneration&&host.isConnected;
+     Object.assign(row,result,{isActive:false});
+     classMissionArchiving.delete(key);
+     invalidateOverviewCache(true);
+     window.dispatchEvent(new CustomEvent('willena:assignment-cancelled',{detail:{table:row._table,count:1}}));
+     if(sameView)await loadOverview('all',true,{className:classMission,stage:classMissionStage});
+    }catch(error){
+     if(button.isConnected){button.disabled=false;button.textContent='Archive';}
+     if(status?.isConnected){status.hidden=false;status.classList.add('error');status.textContent='Could not archive mission: '+error.message;}
+     else alert('Could not archive mission: '+error.message);
+    }finally{classMissionArchiving.delete(key);}
+   }));
    for(const r of current){
     const p=progressFor(r),known=p.list.filter(st=>st.pct!==null&&Number.isFinite(Number(st.pct)));
     const average=known.length?Math.round(known.reduce((sum,st)=>sum+Number(st.pct),0)/known.length):null;
