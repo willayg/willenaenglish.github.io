@@ -3754,7 +3754,10 @@ function getClassContext(){
   }
  }
  if(!name||!titles.length)return null;
- return {row,name,titles};
+ const currentBook=[...row.querySelectorAll('button[aria-selected="true"],button[aria-pressed="true"],button.active,button.is-active,[role="tab"][aria-selected="true"]')].map(e=>tidy(e.textContent)).find(t=>titles.includes(t))||'';
+ const unit=root.querySelector('.ll-mission-unit');
+ const date=[...root.querySelectorAll('input[type="date"]')].find(e=>visible(e))?.value||'';
+ return {row,name,titles,currentBook,unitId:unit&&!unit.disabled?unit.value:'',lessonDate:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:''};
 }
 function destroyDrawer(){
  drawer?.remove();drawer=null;frame=null;contextKey='';observer?.disconnect();observer=null;
@@ -3784,7 +3787,7 @@ function closeHomeworkDrawer(panel){
  panel.addEventListener('animationend',onEnd);panel.classList.add('hw-closing');
 }
 function openDrawer(ctx,button){
- const key=JSON.stringify([ctx.name,ctx.titles]);
+ const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate]);
  if(drawer&&contextKey!==key){
   if(!confirm('Switch homework class? Unsaved homework in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;
@@ -3798,7 +3801,7 @@ function openDrawer(ctx,button){
   const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeHomeworkDrawer(close.closest('dialog'));
   head.append(title,close);
   frame=document.createElement('iframe');frame.title='Homework interface for '+ctx.name;frame.style.cssText='width:100%;height:calc(100% - 57px);display:block;border:0;background:#f5f7fa';
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));frame.src=url.href;
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-simple1');frame.src=url.href;
   drawer.append(head,frame);document.body.append(drawer);contextKey=key;
   const panel=drawer;
   const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
