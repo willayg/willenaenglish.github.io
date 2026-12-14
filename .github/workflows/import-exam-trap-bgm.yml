@@ -1,0 +1,89 @@
+name: Import approved Exam Trap music rotation
+on:
+  push:
+    branches: [students]
+    paths: [scripts/exam-trap-bgm-import.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exam-trap-bgm-import
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/students'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: students
+      - name: Retrieve exact approved MP3s and create one rotating soundtrack
+        run: |
+          set -eu
+          if [ ! -f scripts/exam-trap-bgm-import.json ]; then exit 0; fi
+          command -v ffmpeg
+          python3 - <<'PY'
+          import json, pathlib, urllib.request, subprocess, hashlib, tempfile
+          root=pathlib.Path('students/exam-trap-adventure/lab/voices')
+          manifest=pathlib.Path('scripts/exam-trap-bgm-import.json')
+          tracks=json.loads(manifest.read_text())
+          assert [t['file'] for t in tracks]==['bgm-market-stroll.mp3','bgm-little-neighborhood.mp3','bgm-morning-routine.mp3']
+          with tempfile.TemporaryDirectory() as temp:
+              temp=pathlib.Path(temp)
+              waves=[]
+              for i,t in enumerate(tracks):
+                  req=urllib.request.Request(t['url'],headers={'User-Agent':'ExamTrapAssetImporter/1.0'})
+                  with urllib.request.urlopen(req,timeout=60) as res:
+                      audio=res.read(5000000)
+                  assert 10000<len(audio)<5000000 and (audio[:3]==b'ID3' or (audio[0]==255 and audio[1]&224==224)), 'Invalid MP3'
+                  source=temp/t['file']
+                  source.write_bytes(audio)
+                  duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',str(source)]))
+                  assert 58<=duration<=62, 'Unexpected duration'
+                  print(t['file'],len(audio),'bytes,',duration,'s, SHA256',hashlib.sha256(audio).hexdigest())
+                  wave=temp/f'{i}.wav'
+                  subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(source),'-af','loudnorm=I=-22:TP=-2:LRA=11,aresample=44100,apad,atrim=duration=60,afade=t=in:st=0:d=0.65,afade=t=out:st=58.9:d=1.1','-ar','44100','-ac','2','-c:a','pcm_s16le',str(wave)],check=True)
+                  waves.append(wave)
+              result=temp/'chapter1-light-bgm-rotation.mp3'
+              cmd=['ffmpeg','-nostdin','-v','error','-y']
+              for wave in waves: cmd+=['-i',str(wave)]
+              cmd+=['-filter_complex','[0:a][1:a][2:a]concat=n=3:v=0:a=1[out]','-map','[out]','-c:a','libmp3lame','-b:a','128k',str(result)]
+              subprocess.run(cmd,check=True)
+              duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=nw=1:nk=1',str(result)]))
+              assert 179.9<=duration<=180.2, 'Invalid rotation duration'
+              print('Rotation duration',duration,'seconds; track order 4, 2, 1')
+              for t in tracks: (root/t['file']).write_bytes((temp/t['file']).read_bytes())
+              (root/result.name).write_bytes(result.read_bytes())
+          # Atomically switch the existing music owner only after the recording is verified.
+          base=pathlib.Path('students/exam-trap-adventure')
+          owner=base/'shared/audio.js'
+          code=owner.read_text()
+          old="path:'lab/voices/chapter1-quiet-piano.mp3'"
+          new="path:'lab/voices/chapter1-light-bgm-rotation.mp3'"
+          assert code.count(old)==1, 'Shared music mapping changed unexpectedly'
+          assert "path:'lab/voices/falling-leaves-v5.mp3'" in code, 'Review music mapping changed unexpectedly'
+          owner.write_text(code.replace(old,new))
+          import re
+          for route in ['sunrise','villa','danji','market-arcade','subway','bus-chase','runaway-bus']:
+              p=base/route/'index.html'
+              code=p.read_text()
+              code,n=re.subn(r'(\.\./shared/audio\.js)(?:\?v=[^"\']*)?',r'\g<1>?v=20261214-bgm-rotation1',code)
+              assert n==1, str(p)+' missing shared audio import'
+              p.write_text(code)
+          manifest.unlink()
+          PY
+          node --check students/exam-trap-adventure/shared/audio.js
+      - name: Publish verified audio and shared mapping
+        run: |
+          set -eu
+          git add -- students/exam-trap-adventure/lab/voices/bgm-*.mp3 students/exam-trap-adventure/lab/voices/chapter1-light-bgm-rotation.mp3 students/exam-trap-adventure/shared/audio.js students/exam-trap-adventure/{sunrise,villa,danji,market-arcade,subway,bus-chase,runaway-bus}/index.html scripts/exam-trap-bgm-import.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Install approved three-track Exam Trap BGM rotation"
+          for attempt in 1 2 3; do
+            git pull --rebase origin students
+            if git push origin HEAD:students; then exit 0; fi
+          done
+          exit 1
