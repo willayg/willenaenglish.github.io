@@ -2,7 +2,7 @@ name: Import approved Exam Trap music rotation
 on:
   push:
     branches: [students]
-    paths: [scripts/exam-trap-bgm-import.json]
+    paths: [scripts/exam-trap-bgm-import.json, .github/workflows/import-exam-trap-bgm.yml]
   workflow_dispatch:
 permissions:
   contents: write
@@ -22,6 +22,10 @@ jobs:
         run: |
           set -eu
           if [ ! -f scripts/exam-trap-bgm-import.json ]; then exit 0; fi
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
           command -v ffmpeg
           python3 - <<'PY'
           import json, pathlib, urllib.request, subprocess, hashlib, tempfile
@@ -77,6 +81,7 @@ jobs:
       - name: Publish verified audio and shared mapping
         run: |
           set -eu
+          if [ ! -f students/exam-trap-adventure/lab/voices/chapter1-light-bgm-rotation.mp3 ]; then exit 0; fi
           git add -- students/exam-trap-adventure/lab/voices/bgm-*.mp3 students/exam-trap-adventure/lab/voices/chapter1-light-bgm-rotation.mp3 students/exam-trap-adventure/shared/audio.js students/exam-trap-adventure/{sunrise,villa,danji,market-arcade,subway,bus-chase,runaway-bus}/index.html scripts/exam-trap-bgm-import.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
