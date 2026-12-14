@@ -150,7 +150,7 @@ function stopScore(){
 function preloadMusic(name=quietMusic){
  if(!musicRoot)return Promise.resolve();
  if(!musicLifecycle){musicLifecycle=true;global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)stopScore()});global.addEventListener?.('pagehide',stopScore)}
- const musicAssets={ [quietMusic]:{path:'lab/voices/chapter1-quiet-piano.mp3',target:.07}, [reviewMusic]:{path:'lab/voices/falling-leaves-v5.mp3',target:.07} };
+ const musicAssets={ [quietMusic]:{path:'lab/voices/chapter1-light-bgm-rotation.mp3',target:.07}, [reviewMusic]:{path:'lab/voices/falling-leaves-v5.mp3',target:.07} };
  const asset=musicAssets[name];return asset?preloadRecordings({[name]:asset},musicRoot):Promise.resolve();
 }
 function score(name,seconds,volume=1){
