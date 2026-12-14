@@ -3,12 +3,14 @@
 const NS='http://www.w3.org/2000/svg',colors=Object.freeze({'예린':'#cf477e','지훈':'#227bd4'});
 function el(tag,attrs={},parent){const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);if(parent)parent.append(n);return n}
 function txt(parent,attrs,value){const t=el('text',attrs,parent);t.textContent=value;return t}
+// Draw a rotating accent outside the stationary, readable mission badge.
+function nextRing(parent,r){return el('circle',{class:'et-next-ring',r,pathLength:100,'aria-hidden':'true','pointer-events':'none'},parent)}
 function marker(root,{x,y,name,who,scale=1,status='open',lines,ariaLabel}){
  root.classList.add('mission','et-map-marker');root.setAttribute('data-route',who);
  if(ariaLabel)root.setAttribute('aria-label',ariaLabel);
  const old=root.querySelector('.label');if(old)old.remove();
  const b=el('g',{class:'label',transform:scale===1?'translate('+x+' '+y+')':'translate('+x+' '+y+') scale('+scale+')'},root);
- el('circle',{class:'badge-outer',r:54},b);el('circle',{class:'sign',r:47},b);
+ el('circle',{class:'badge-outer',r:54},b);el('circle',{class:'sign',r:47},b);nextRing(b,59);
  const lock=el('g',{class:'badge-lock',transform:'translate(0 -17)','aria-hidden':'true'},b);
  el('path',{d:'M-6-2v-5a6 6 0 0 1 12 0v5',fill:'none',stroke:'currentColor','stroke-width':3.5},lock);
  el('rect',{x:-11,y:-3,width:22,height:17,rx:3,fill:'currentColor'},lock);
@@ -19,11 +21,12 @@ function marker(root,{x,y,name,who,scale=1,status='open',lines,ariaLabel}){
  root.dataset.mapX=x;root.dataset.mapY=y;setStatus(root,status);return root
 }
 function setStatus(root,status){for(const v of ['open','next','done','locked'])root.classList.toggle('story-'+v,v===status);const title=root.querySelector('.mission-title');if(title)title.setAttribute('y',status==='locked'?13:0);}
-function exit(root,{x,y,name,caption='',direction='right',scale=1,open=true}){
+function exit(root,{x,y,name,caption='',direction='right',scale=1,open=true,recommended=false}){
  root.classList.add('journey-exit','et-map-exit');root.classList.toggle('is-open',open);root.querySelector('g')?.remove();
- const b=el('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},root);el('circle',{r:57,fill:'#26343e',opacity:.6},b);el('circle',{class:'exit-ring',r:51},b);
+ const b=el('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},root);el('circle',{r:57,fill:'#26343e',opacity:.6},b);el('circle',{class:'exit-ring',r:51},b);nextRing(b,59);setRecommended(root,recommended);
  el('path',{class:'exit-icon',d:direction==='left'?'M19-15 H-19 M-10-24 L-19-15 -10-6':'M-19-15 H19 M10-24 L19-15 10-6'},b);txt(b,{class:'exit-title',y:17},name);if(caption)txt(b,{class:'exit-caption',y:77},caption);return root
 }
+function setRecommended(root,on){root.classList.toggle('is-recommended',!!on)}
 function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-shadow',d},parent);return el('path',{class:'journey-link'+(cleared?' is-cleared':''),d,style:'--link:'+colors[who],...(id?{id}:{})},parent)}
 function progress(node,done,total,suffix=''){if(node)node.textContent=done+' / '+total+' 완료'+suffix}
 function controls(parent){parent.replaceChildren();for(const [id,label,symbol] of [['minus','Zoom out','−'],['plus','Zoom in','+'],['fit','Fit map','⛶']]){const b=document.createElement('button');b.type='button';b.id=id;b.className='et-map-control';b.setAttribute('aria-label',label);b.textContent=symbol;parent.append(b)}}
@@ -102,5 +105,5 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
  vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}},{passive:false});
  return {center,fit,zoom}
 }
-g.ExamTrapMapUI=Object.freeze({colors,el,marker,setStatus,exit,route,progress,controls,camera});
+g.ExamTrapMapUI=Object.freeze({colors,el,marker,setStatus,exit,setRecommended,route,progress,controls,camera});
 })(window);

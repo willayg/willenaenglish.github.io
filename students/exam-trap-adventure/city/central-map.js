@@ -11,7 +11,7 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  U.route(routes,{who:'지훈',d:'M740 319 L755.9 310 L911.8 400 L911.8 380',cleared:C.completed('j5')});
  U.route(routes,{who:'예린',d:'M972 365.2 L911.8 400 L911.8 380',cleared:C.completed('y5')});
  const school=make('g',{role:'link',tabindex:0,'data-enter':'school',style:'cursor:pointer'});
- U.exit(school,{x:910,y:153,name:'중학교',caption:'학교 입장',scale:1.05,open:schoolReady()});
+ U.exit(school,{x:910,y:153,name:'중학교',caption:'학교 입장',scale:1.05,open:schoolReady(),recommended:!access.test&&['j5','y5'].every(id=>C.completed(id))&&!C.chapterClear()});
  // The illustrated building itself is a second, large touch target; no new art or obstruction.
  const campusHit=make('polygon',{points:'868.5,210 912.6,184.5 1022.6,248 1022.6,307 978.5,332.5 868.5,269',fill:'transparent','pointer-events':'all'},school);
  school.insertBefore(campusHit,school.firstChild);
@@ -26,5 +26,5 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  const goHome=()=>location.assign('../map/?district=1'+(state?'&story=1':''));
  home.addEventListener('click',goHome);home.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});
  document.querySelector('.back').hidden=true;
- const progress=document.getElementById('progress');progress.classList.add('et-map-progress');window.ExamTrapMapProgress.render(progress,'central',access.test?' · PLAYTEST':'');window.ExamTrapMapAdmin.mount({district:'central',identity:access.identity,forceTest:access.admin&&!access.ready,onRender:enabled=>window.ExamTrapMapProgress.render(progress,'central',enabled?' · PLAYTEST':'')});U.controls(document.querySelector('.controls'));U.camera({svg,vp,W,H,initialWidth:vp=>Math.min(3600,Math.max(1000,vp.clientWidth*1.65,vp.clientHeight*W/H*1.3)),initialCenter:['j5','y5'].every(id=>C.completed(id))?[900,300]:[680,650],maxWidth:3600});
+ const progress=document.getElementById('progress');progress.classList.add('et-map-progress');window.ExamTrapMapProgress.render(progress,'central',access.test?' · PLAYTEST':'');window.ExamTrapMapAdmin.mount({district:'central',identity:access.identity,forceTest:access.admin&&!access.ready,onRender:enabled=>{U.setRecommended(school,!enabled&&['j5','y5'].every(id=>C.completed(id))&&!C.chapterClear());window.ExamTrapMapProgress.render(progress,'central',enabled?' · PLAYTEST':'')}});U.controls(document.querySelector('.controls'));U.camera({svg,vp,W,H,initialWidth:vp=>Math.min(3600,Math.max(1000,vp.clientWidth*1.65,vp.clientHeight*W/H*1.3)),initialCenter:['j5','y5'].every(id=>C.completed(id))?[900,300]:[680,650],maxWidth:3600});
 }};

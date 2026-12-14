@@ -89,3 +89,7 @@ Authorized campaign missions school11, school12a, school12b are registered in st
 ### Subway portrait opening framing (2026-12-14)
 - Both y3/j3 use the same subway page. Its opening camera now sizes the canvas backing to the actual portrait world viewport (maximum 1440 px), reusing the shared opening progress/ease and title/Skip. A tall world view reveals the stacked entrance/escalators with a gentle push and downward drift, clamped to the existing scene's sky/ground bounds. No stretched canvas, new art, duplicate opening engine, or timing changes. Landscape intro and ordinary gameplay retain existing 800×450 framing. Backing dimensions reset on return to gameplay/menu.
 - Verified: inline script syntax; camera geometry at 886×1465, 390×844, 360×800, 320×740, 768×1024 (aspect match, camera bounds, actor visible, gradual zoom and down-pan). Actual mobile browser appearance and live deployment are not verified.
+
+
+### Next-mission wayfinding (2026-12-14)
+Shared map-ui.js/css own the stationary badge plus an animated, non-interactive outer ring. Existing `story-next` status highlights eligible unfinished missions on Garam-dong, Jungang-dong and school maps; parallel unlocked routes both receive guidance. Forward exits get `is-recommended` only after actual prerequisites are complete and before chapter completion; reverse exits remain still. Admin playtest overrides suppress mission/forward-exit guidance. CSS respects reduced motion and pauses during pinch. No unlocking, scoring, artwork or navigation changes.

@@ -30,3 +30,10 @@
 /* Keep costly marker effects and animated decorations quiet during a pinch preview. */
 #viewport.et-map-pinching .et-map-marker .badge-outer,#viewport.et-map-pinching .et-map-marker .route-name-tag rect,#viewport.et-map-pinching .et-map-exit .exit-ring{filter:none}
 #viewport.et-map-pinching .dawn-motion,#viewport.et-map-pinching .district .halo{animation-play-state:paused!important}
+
+/* Wayfinding: animate only the outer accent; text, touch target and gold completion glow stay still. */
+.et-next-ring{display:none;fill:none;stroke:#fff8d9;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:16 9 4 21 16 9 4 21;stroke-dashoffset:0;pointer-events:none;paint-order:stroke;filter:drop-shadow(0 0 2px #b16d08)}
+.et-map-marker.story-next:not(.test-open):not(.test-closed) .et-next-ring,.et-map-exit.is-open.is-recommended .et-next-ring{display:block;animation:et-next-orbit 2.8s linear infinite}
+@keyframes et-next-orbit{to{stroke-dashoffset:-100}}
+#viewport.et-map-pinching .et-next-ring{animation-play-state:paused!important;filter:none}
+@media(prefers-reduced-motion:reduce){.et-next-ring{animation:none!important}}
