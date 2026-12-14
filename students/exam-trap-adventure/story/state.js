@@ -2,6 +2,7 @@
 (function(global){
 'use strict';
 const KEY='exam-trap-chapter-one-v1';
+const P=()=>global.ExamTrapPilot;const pilotKey=()=>KEY+':pilot:'+P().owner;
 const stages={
  y1:{id:'y1',who:'예린',character:'girl',name:'Apt',grammar:'Be Verb',path:'sunrise/',time:'06:10',location:'가람동',art:'yerin.webp'},
  j1:{id:'j1',who:'지훈',character:'boy',name:'빌라',grammar:'Be Verb',path:'villa/',time:'06:10',location:'가람동',art:'jihoon.webp'},
@@ -16,13 +17,24 @@ function completed(s){return Array.isArray(s.completed)?s.completed:legacyOrder(
 function nextId(s){return order(s.first).find(id=>!completed(s).includes(id))}
 
 function lifetime(s){const done=[...new Set([...(s.everCompleted||[]),...completed(s)])].filter(id=>stages[id]);const unlocked=new Set([...(s.unlocked||[]),...done]);const next=nextId(s);if(next)unlocked.add(next);return {everCompleted:done,unlocked:[...unlocked].filter(id=>stages[id])};}
-function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x||!['girl','boy'].includes(x.first)||!Number.isInteger(x.index)||x.index<0||x.index>6||typeof x.run!=='string')return null;const done=completed(x);return {...x,completed:done,index:done.length,...lifetime(x)}}catch(_){return null}}
-function write(x){try{localStorage.setItem(KEY,JSON.stringify(x));return true}catch(_){return false}}
-function start(first){if(!['girl','boy'].includes(first))return null;resetFullscreenChoice();const previous=read();const s={first,index:0,completed:[],everCompleted:previous?.everCompleted||[],unlocked:[...new Set([...(previous?.unlocked||[]),order(first)[0]])],run:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};return write(s)?s:null}
+function read(){try{
+ if(P()?.requested){
+  if(!P().active)return null;
+  const done=P().completed().filter(id=>stages[id]);let x=JSON.parse(localStorage.getItem(pilotKey())||'null');
+  if(!x||!['girl','boy'].includes(x.first)||typeof x.run!=='string'){
+   if(!done.length)return null;
+   x={first:done.includes('y1')?'girl':'boy',run:crypto.randomUUID()};localStorage.setItem(pilotKey(),JSON.stringify(x));
+  }
+  const state={first:x.first,run:x.run,index:done.length,completed:done,everCompleted:done,unlocked:done};
+  return {...state,...lifetime(state)};
+ }
+ const x=JSON.parse(localStorage.getItem(KEY)||'null');if(!x||!['girl','boy'].includes(x.first)||!Number.isInteger(x.index)||x.index<0||x.index>6||typeof x.run!=='string')return null;const done=completed(x);return {...x,completed:done,index:done.length,...lifetime(x)}}catch(_){return null}}
+function write(x){try{if(P()?.requested){if(!P().active)return false;localStorage.setItem(pilotKey(),JSON.stringify({first:x.first,run:x.run}));}else localStorage.setItem(KEY,JSON.stringify(x));return true}catch(_){return false}}
+function start(first){if(!['girl','boy'].includes(first))return null;resetFullscreenChoice();if(P()?.requested){if(!P().active)return null;const x={first,run:crypto.randomUUID()};return write(x)?read():null}const previous=read();const s={first,index:0,completed:[],everCompleted:previous?.everCompleted||[],unlocked:[...new Set([...(previous?.unlocked||[]),order(first)[0]])],run:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)};return write(s)?s:null}
 function current(s=read()){return s&&stages[nextId(s)]||null}
 function status(id,s=read()){if(!s)return 'locked';return nextId(s)===id?'next':lifetime(s).everCompleted.includes(id)?'done':lifetime(s).unlocked.includes(id)?'open':'locked'}
-function finish(id,run){const s=read();if(!s||s.run!==run||current(s)?.id!==id)return false;const updated={...s,completed:[...completed(s),id],index:completed(s).length+1};return write({...updated,...lifetime(updated)})}
-function gameURL(id,from='../',story=true,s=read()){const q=stages[id];if(!q)return from+'story/';const u=new URL(from+q.path,location.href);if(story&&s){u.searchParams.set('story','1');u.searchParams.set('step',id);u.searchParams.set('run',s.run);u.searchParams.set('rev','chapter1-v1')}return u.href}
+function finish(id,run){if(P()?.requested)return P().active;const s=read();if(!s||s.run!==run||current(s)?.id!==id)return false;const updated={...s,completed:[...completed(s),id],index:completed(s).length+1};return write({...updated,...lifetime(updated)})}
+function gameURL(id,from='../',story=true,s=read()){const q=stages[id];if(!q)return from+'story/';const u=new URL(from+q.path,location.href);if(story&&s){u.searchParams.set('story','1');u.searchParams.set('step',id);u.searchParams.set('run',s.run);u.searchParams.set('rev','chapter1-v1')}return P()?.active?P().url(u.href):u.href}
 function fromHref(h){const u=new URL(h,location.href),p=u.pathname;return p.endsWith('/sunrise/')?'y1':p.endsWith('/villa/')?'j1':p.endsWith('/danji/')?'y2':p.endsWith('/market-arcade/')?'j2':p.endsWith('/subway/')?(u.searchParams.get('character')==='boy'?'j3':'y3'):null}
 /* Fullscreen belongs to a document: ask on the actual level, not before navigation. */
 const FULLSCREEN_KEY='exam-trap-fullscreen-choice';
@@ -83,7 +95,7 @@ if(restart){restart.addEventListener('click',e=>{e.preventDefault();e.stopImmedi
 const next=document.getElementById('result-continue');if(next){next.hidden=false;next.href=returnHref;}
 return true;
 }
-function installGame(id){const p=new URLSearchParams(location.search);const isStory=p.get('story')==='1',fromMap=p.get('map')==='1';if(!isStory&&!fromMap)return;const s=read();if(isStory&&(!s||s.run!==p.get('run')||p.get('step')!==id||current(s)?.id!==id)){location.replace('../map/?story=1');return}
+async function installGame(id){const p=new URLSearchParams(location.search);const isStory=p.get('story')==='1',fromMap=p.get('map')==='1';if(P()?.requested){if(!await P().ready)return;if(!isStory&&!fromMap){location.replace(P().url('../map/'));return}}if(!isStory&&!fromMap)return;const s=read();if(isStory&&(!s||s.run!==p.get('run')||p.get('step')!==id||current(s)?.id!==id)){location.replace(P()?.active?P().url('../map/?story=1'):'../map/?story=1');return}if(P()?.active&&(!s||status(id,s)==='locked'||!P().authorize(id))){location.replace(P().url('../map/?story=1'));return}
 const q=stages[id],sel=document.getElementById('character');if(sel){sel.value=q.character;sel.dispatchEvent(new Event('change'));sel.disabled=true;sel.closest('label')?.setAttribute('hidden','')}
 if(!installLaunch({returnHref:isStory?'../map/?story=1':'../map/'}))return;
 let recorded=false;

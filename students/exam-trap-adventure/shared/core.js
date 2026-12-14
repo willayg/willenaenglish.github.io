@@ -44,7 +44,7 @@ function missionStats({level,rawMs,questions,mistakes=0,restarts=0,attemptMode='
  const ratio=questions/(questions+mistakes),acc=Math.round(ratio*100);
  return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:acc,stars:mistakes===0?3:ratio>=.80?2:1,mission:true};
 }
-function finishMission(input){const stats=missionStats(input);finish('',undefined,stats);return stats}
+function finishMission(input){const stats=missionStats(input);finish('',undefined,stats);global.ExamTrapPilot?.finishResult(input);return stats}
 let completionConfig=null,animation=0;
 function mountFinish(config){
  completionConfig=config;
@@ -128,7 +128,7 @@ function mountFinish(config){
 `;document.head.append(css);}
 }
 function countPoints(value,delay=0){const el=document.getElementById('result-points');cancelAnimationFrame(animation);if(!Number.isFinite(value)){el.textContent='—';return}el.textContent='0';const start=performance.now()+delay;function frame(now){const p=Math.max(0,Math.min(1,(now-start)/850));el.textContent=String(Math.round(value*(1-Math.pow(1-p,3))));if(p<1)animation=requestAnimationFrame(frame)}if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)el.textContent=String(value);else animation=requestAnimationFrame(frame);}
-function renderRanking(rows){const list=document.getElementById('result-ranking'),status=document.getElementById('result-ranking-status');list.replaceChildren();const valid=Array.isArray(rows)?rows.filter(r=>r&&typeof r.name==='string'&&Number.isFinite(r.timeMs)&&r.timeMs>=0).slice(0,5):[];status.hidden=valid.length>0;for(const [i,r] of valid.entries()){const li=document.createElement('li');for(const value of [String(i+1),r.name,timerText(r.timeMs)]){const s=document.createElement('span');s.textContent=value;li.append(s)}list.append(li)}}
+function renderRanking(rows){const list=document.getElementById('result-ranking'),status=document.getElementById('result-ranking-status');list.replaceChildren();const valid=Array.isArray(rows)?rows.filter(r=>r&&typeof r.name==='string'&&Number.isFinite(r.timeMs)&&r.timeMs>=0).slice(0,5):[];status.hidden=valid.length>0;for(const [i,r] of valid.entries()){const li=document.createElement('li');for(const value of [String(Number.isInteger(r.rank)?r.rank:i+1),r.name,Number.isInteger(r.examCorrect)?timerText(r.timeMs)+' · '+r.examCorrect+'/15':timerText(r.timeMs)]){const s=document.createElement('span');s.textContent=value;li.append(s)}list.append(li)}}
 function finish(result,reward,stats={}){
  const quiz=document.getElementById('quiz'),root=document.getElementById('finish'),mission=stats.mission===true;
  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -156,4 +156,4 @@ function finish(result,reward,stats={}){
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 
 }
-global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,adjustedTime});})(window);
+global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,adjustedTime,renderRanking});})(window);

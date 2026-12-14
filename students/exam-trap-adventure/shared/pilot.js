@@ -5,7 +5,7 @@ const ROOT='/students/exam-trap-adventure/',API='https://fiieuiktlsivwfgyivai.su
 const IDS=['y1','j1','y2','j2','y3','j3','y4','j4','y5','j5','school11','school12a','school12b'];
 const params=new URLSearchParams(location.search),route=location.pathname.slice(ROOT.length).split('/')[0];
 const page=['story','map','city','school-map','chapter-report'].includes(route);
-let marker=false;try{marker=sessionStorage.getItem('et-ch1-pilot')==='1'}catch(_){}
+let marker=false;try{const saved=sessionStorage.getItem('et-ch1-pilot');marker=!!saved&&saved===subject(g.WillenaAPI?.getLocalAccessToken?.()||'')}catch(_){}
 const requested=params.get('playtest')!=='1'&&(params.get('pilot')==='1'||marker&&(page||params.get('story')==='1'||params.get('map')==='1'));
 let active=false,owner='',best={},authorized=null,attempt=null,authModule=null,rankCache=null;
 function subject(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(_){return ''}}
@@ -51,7 +51,7 @@ async function initialize(){
   // Test storage explicitly: a pending result must survive a lost response or reload.
   const probe=pref()+'probe';localStorage.setItem(probe,'1');localStorage.removeItem(probe);
   await flush();if(currentSubject()!==owner)throw Error('Account changed');
-  active=true;try{sessionStorage.setItem('et-ch1-pilot','1')}catch(_){}
+  active=true;try{sessionStorage.setItem('et-ch1-pilot',owner)}catch(_){}
   unlockGate();return true;
  }catch(e){failure=e.message;active=false;gate('기록을 불러올 수 없거나 테스트 권한이 없습니다.',true);return false}
 }
@@ -96,8 +96,8 @@ function finishResult(input){
    if(!before&&complete()){next.textContent='제1장 완료 · 최고 기록표 →';const brand=root.querySelector('.report-brand');if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13'}
    if(again){again.hidden=false;again.onclick=()=>location.assign(replayURL(input.level))}
    try{
-    const boards=await leaderboard(true),list=boards[input.level]||[];ranking?.replaceChildren();
-    for(const r of list){const li=document.createElement('li');for(const v of [String(r.rank),String(r.name)+(r.is_me?' · 나':''),format(r.time_ms)+(input.level==='school11'?' · '+r.exam_correct+'/15':'')]){const span=document.createElement('span');span.textContent=v;li.append(span)}ranking?.append(li)}
+    const boards=await leaderboard(true),list=boards[input.level]||[];
+    g.ExamTrapCore.renderRanking(list.map(r=>({rank:r.rank,name:String(r.name)+(r.is_me?' · 나':''),timeMs:r.time_ms,examCorrect:input.level==='school11'?r.exam_correct:null})));
     if(rankStatus){rankStatus.hidden=list.length>0;rankStatus.textContent='아직 기록이 없습니다.'}
    }catch(_){if(rankStatus){rankStatus.hidden=false;rankStatus.textContent='순위를 불러올 수 없습니다.'}}
   }catch(_){status.textContent='저장하지 못했습니다. 연결을 확인하고 다시 저장해 주세요.';retry.hidden=false}
