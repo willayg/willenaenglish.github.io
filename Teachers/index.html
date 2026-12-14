@@ -3734,7 +3734,7 @@ window.addEventListener('message',async event=>{
 const teacher=location.pathname.startsWith('/Teachers/');
 const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
 let last='',pending='',current='',lastAt=0;
-let drawer=null,frame=null,contextKey='',observer=null,eligible=false,counts={review:0,overdue:0};
+let drawer=null,frame=null,contextKey='',observer=null,eligible=false,pilotKind='',drawerContext=null,counts={review:0,overdue:0};
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
 const visible=e=>e&&e.getClientRects().length>0;
 function getClassContext(){
@@ -3760,7 +3760,7 @@ function getClassContext(){
  return {row,name,titles,currentBook,unitId:unit&&!unit.disabled?unit.value:'',lessonDate:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:''};
 }
 function destroyDrawer(){
- drawer?.remove();drawer=null;frame=null;contextKey='';observer?.disconnect();observer=null;
+ drawer?.remove();drawer=null;frame=null;contextKey='';drawerContext=null;pilotKind='';observer?.disconnect();observer=null;
  document.getElementById('privateHomeworkPilotLink')?.remove();
 }
 function ensureDrawerMotion(){
@@ -3786,23 +3786,71 @@ function closeHomeworkDrawer(panel){
  const timer=setTimeout(finish,300);
  panel.addEventListener('animationend',onEnd);panel.classList.add('hw-closing');
 }
+function lessonHomeworkField(){
+ const root=document.getElementById('lessonLogRoot');if(!root||!visible(root))return null;
+ const buttons=[...root.querySelectorAll('button')].filter(e=>visible(e)&&/^match wb to sb$/i.test(tidy(e.textContent)));
+ if(buttons.length===1){
+  for(let p=buttons[0].parentElement;p&&p!==root;p=p.parentElement){
+   const fields=[...p.querySelectorAll('textarea')].filter(e=>visible(e)&&!e.disabled&&!e.readOnly);
+   if(fields.length===1)return fields[0];
+   if(fields.length>1)break;
+  }
+ }
+ const markers=[...root.querySelectorAll('h1,h2,h3,h4,h5,h6,label,[role="heading"],strong,b,div,span')].filter(e=>visible(e)&&tidy(e.textContent)==='Homework');
+ const fields=new Set();
+ for(const m of markers){
+  for(let p=m.parentElement;p&&p!==root;p=p.parentElement){
+   const found=[...p.querySelectorAll('textarea')].filter(e=>visible(e)&&!e.disabled&&!e.readOnly);
+   if(found.length===1){fields.add(found[0]);break}
+   if(found.length>1)break;
+  }
+ }
+ return fields.size===1?[...fields][0]:null;
+}
+function appendOnlineHomework(existing,line){
+ const value=String(existing||'');
+ if(value.split(/\r?\n/).some(s=>s.trim()===line))return value;
+ return value+(value&&!value.endsWith('\n')?'\n':'')+line;
+}
+window.addEventListener('message',event=>{
+ const m=event.data;
+ if(event.origin!==location.origin||event.source!==frame?.contentWindow||m?.type!=='willena:pilot-online-homework-assigned'||!drawerContext)return;
+ const reply=(ok,reason='')=>event.source.postMessage({type:'willena:pilot-online-homework-log-result',request:m.request,ok,reason},location.origin);
+ if(!eligible||pilotKind!=='owner')return reply(false,'This account cannot edit the lesson log.');
+ let sub='';try{const t=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';sub=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{}
+ if(!sub||sub!==current)return reply(false,'Account changed.');
+ const live=getClassContext(),expected=drawerContext;
+ if(!live||live.name!==expected.name||live.lessonDate!==expected.lessonDate||live.currentBook!==expected.currentBook||m.className!==expected.name||!expected.lessonDate||m.lessonDate!==expected.lessonDate)return reply(false,'The selected class, book or lesson date changed or could not be verified.');
+ const line=tidy(m.line);
+ if(!line.startsWith('Online homework (')||line.length>1200)return reply(false,'Invalid online homework summary.');
+ const field=lessonHomeworkField();
+ if(!field)return reply(false,'Could not locate the homework box safely.');
+ const old=field.value,next=appendOnlineHomework(old,line);
+ if(next===old)return reply(true);
+ const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')?.set;
+ if(setter)setter.call(field,next);else field.value=next;
+ field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
+ const updated=lessonHomeworkField();
+ if(updated&&updated.value.split(/\r?\n/).some(s=>s.trim()===line))return reply(true);
+ reply(false,'The lesson log did not retain the text. Copy the summary manually.');
+});
 function openDrawer(ctx,button){
- const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate]);
+ const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook]);
  if(drawer&&contextKey!==key){
   if(!confirm('Switch homework class? Unsaved homework in the previous drawer will be discarded.'))return;
-  drawer.remove();drawer=null;frame=null;
+  drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
   ensureDrawerMotion();
-  drawer=document.createElement('dialog');drawer.id='privateHomeworkDrawer';drawer.setAttribute('aria-label','Homework for '+ctx.name);
+  drawer=document.createElement('dialog');drawer.id='privateHomeworkDrawer';drawer.setAttribute('aria-label','Online homework for '+ctx.name);
   drawer.style.cssText='position:fixed;inset:0 0 0 auto;margin:0;width:min(1050px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #c9dfe1;background:white;padding:0;box-shadow:-12px 0 48px #1c38452b;overflow:hidden;';
   const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #dce7e9;background:#f2faf9;color:#193f4c;font:700 16px system-ui;gap:12px';
-  const title=document.createElement('span');title.textContent='Homework · '+ctx.name;
+  const title=document.createElement('span');title.textContent='Online homework · '+ctx.name;
   const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeHomeworkDrawer(close.closest('dialog'));
   head.append(title,close);
   frame=document.createElement('iframe');frame.title='Homework interface for '+ctx.name;frame.style.cssText='width:100%;height:calc(100% - 57px);display:block;border:0;background:#f5f7fa';
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-grammar-homework1');frame.src=url.href;
-  drawer.append(head,frame);document.body.append(drawer);contextKey=key;
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-online-homework-log1');frame.src=url.href;
+  drawer.append(head,frame);document.body.append(drawer);contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
   const panel=drawer;
   const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
   let pressedOutside=false;
@@ -3822,7 +3870,7 @@ function placeDrawerButton(){
  if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;justify-content:flex-end;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';btn.style.cssText='border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:9px;padding:8px 12px;font:700 13px system-ui;cursor:pointer';wrap.append(btn)}
  if(wrap.nextElementSibling!==ctx.row)ctx.row.before(wrap);
  const btn=wrap.firstElementChild;
- const text='Homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
+ const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
  if(btn.textContent!==text)btn.textContent=text;
  btn.style.background=counts.review||counts.overdue?'#fff0f1':'#eaf8f8';btn.style.color=counts.review||counts.overdue?'#9b3347':'#155f68';
  btn.onclick=()=>{const live=getClassContext();if(live&&eligible)openDrawer(live,btn)};
@@ -3855,7 +3903,7 @@ async function check(){
  const anchor=teacher?document.getElementById('view-lesson-log'):document.querySelector('.header');
  if(!anchor||(!teacher&&document.documentElement.classList.contains('leaderboard-only')))return;
  const active=Number(data.active)||0,previews=Number(data.previews)||0,overdue=Number(data.overdue)||0,review=Number(data.needs_review)||0;
- if(teacher){eligible=true;counts={review,overdue};monitorDrawer();placeDrawerButton();last=sub;lastAt=Date.now();return;}
+ if(teacher){eligible=true;pilotKind=data.kind;counts={review,overdue};monitorDrawer();placeDrawerButton();last=sub;lastAt=Date.now();return;}
  const link=old||document.createElement('a');link.id='privateHomeworkPilotLink';link.href=teacher?'/Teachers/homework-pilot/':'/students/homework-pilot/';
  link.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:12px;margin:12px auto;padding:14px 16px;text-decoration:none;font:700 15px system-ui;max-width:760px;';
  if(overdue||teacher&&review){link.style.background='#fff0f1';link.style.color='#9b3347';link.style.borderColor='#edb8c0'}
