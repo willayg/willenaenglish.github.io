@@ -138,7 +138,7 @@ function renderQuickReview(){
  const shown=published.filter(p=>p.lesson_date===latest||p.lesson_date===quickLessonDate||p.recipients.some(r=>needsReview(p,r)));
  const rest=sorted.filter(p=>!shown.includes(p));
  const legacy=data.packages.filter(quickLegacy);
- $('#quickReview').innerHTML='<div class="row between"><h2>Check previous homework</h2><button data-action="refresh">Refresh</button></div>'+(shown.length?shown.map(quickCard).join(''):'<div class="quick-card muted">No homework recorded for this class yet.</div>');
+ $('#quickReview').innerHTML='<div class="row between"><h2>Check previous online homework</h2><button data-action="refresh">Refresh</button></div>'+(shown.length?shown.map(quickCard).join(''):'<div class="quick-card muted">No homework recorded for this class yet.</div>');
  $('#quickHistory').innerHTML='<details class="quick-history"><summary>Homework history &amp; saved drafts ('+rest.length+')</summary>'+(rest.length?rest.map(quickCard).join(''):'<p class="muted">No older homework.</p>')+'</details>'+(legacy.length?'<details class="quick-history"><summary>Earlier pilot homework — class not recorded ('+legacy.length+')</summary><p class="muted">These older packages were not tagged to a class. They are not counted as this class’s homework.</p>'+legacy.map(quickCard).join('')+'</details>':'');
 }
 const quickModes={word:[['quiz','Quiz'],['spelling_test','Spelling'],['spelling_coach','Spelling coach'],['speaking','Speaking']],sentence:[['coach','Coach'],['unscramble','Sentence order'],['speaking','Speaking']]};
@@ -175,6 +175,30 @@ function quickBuilder(){
  book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';dueLabel();quickUpdate(form)});
  form.addEventListener('submit',quickSave);dueLabel();quickUpdate(form);
 }
+function onlineHomeworkLine(activities,recipients){
+ const names=recipients.map(id=>data.students.find(s=>String(s.id)===String(id))?.name).filter(Boolean);
+ const grouped=new Map();
+ for(const a of activities){
+  const mission=a.start_mode==='continue'?(data.missions||[]).find(m=>String(m.id)===String(a.native_assignment_id)):null;
+  const title=String(a.title||mission?.title||'Classwork mission').replace(/\s+/g,' ').trim();
+  const app=labelApp(a.app||mission?.app||'');
+  if(!grouped.has(title))grouped.set(title,new Set());
+  if(app)grouped.get(title).add(app);
+ }
+ return 'Online homework ('+names.join(', ')+'): '+[...grouped].map(([title,apps])=>title+(apps.size?' — '+[...apps].join(', '):'')).join('; ');
+}
+function updateLessonHomework(line,lessonDate){
+ if(!embedded||window.parent===window)return Promise.resolve({ok:false,reason:'Open Online homework from the Lesson Log.'});
+ const request=crypto.randomUUID();
+ return new Promise(resolve=>{
+  let timer;
+  const finish=result=>{clearTimeout(timer);window.removeEventListener('message',receive);resolve(result)};
+  const receive=e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='willena:pilot-online-homework-log-result'&&e.data.request===request)finish(e.data)};
+  window.addEventListener('message',receive);
+  timer=setTimeout(()=>finish({ok:false,reason:'No confirmation from the Lesson Log.'}),1800);
+  window.parent.postMessage({type:'willena:pilot-online-homework-assigned',request,className,lessonDate,line},location.origin);
+ });
+}
 async function quickSave(e){
  e.preventDefault();if(busy||data?.kind==='viewer')return;const f=e.currentTarget,feedback=$('#quickFeedback');busy=true;quickUpdate(f);feedback.textContent='Preparing homework…';feedback.className='muted';
  try{
@@ -196,13 +220,17 @@ async function quickSave(e){
   const lesson_date=f.elements.lesson_date.value;if(!lesson_date)throw Error('Choose the given date.');
   const payload={title:quickPrefix()+lesson_date,lesson_date,due_at:due.toISOString(),recipients,activities,publish_now:true};
   const fingerprint=JSON.stringify(payload);if(requestFingerprint!==fingerprint||!requestId){requestFingerprint=fingerprint;requestId=crypto.randomUUID()}
-  await rpc('create',{...payload,request_id:requestId});f.dataset.assigned='1';requestFingerprint='';requestId='';
-  feedback.textContent='Homework assigned to '+recipients.length+' pilot students.';feedback.className='muted';try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
+  const created=await rpc('create',{...payload,request_id:requestId});if(created?.state!=='published')throw Error('Homework was not published.');
+  f.dataset.assigned='1';requestFingerprint='';requestId='';
+  const line=onlineHomeworkLine(activities,recipients);
+  const log=await updateLessonHomework(line,lesson_date);
+  feedback.textContent='Online homework assigned to '+recipients.length+' pilot students. '+(log.ok?'Added to the Lesson Log homework box. Save the lesson log as usual.':'Lesson Log not updated: '+log.reason+' Copy: '+line);
+  feedback.className=log.ok?'muted':'error';try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
  }catch(err){feedback.textContent=err.message;feedback.className='error'}finally{busy=false;quickUpdate(f)}
 }
 function quickOwnerView(){
  if(!$('#quickForm')){
-  $('#content').innerHTML='<section class="quick-section" id="quickReview"></section><section class="quick-section"><h2>Give today’s homework</h2><div id="quickBuilder"></div></section><section class="quick-section" id="quickHistory"></section>';
+  $('#content').innerHTML='<section class="quick-section" id="quickReview"></section><section class="quick-section"><h2>Give today’s online homework</h2><div id="quickBuilder"></div></section><section class="quick-section" id="quickHistory"></section>';
   quickBuilder();
  }
  renderQuickReview();quickUpdate($('#quickForm'));
