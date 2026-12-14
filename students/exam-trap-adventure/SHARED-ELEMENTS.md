@@ -93,3 +93,7 @@ Authorized campaign missions school11, school12a, school12b are registered in st
 
 ### Next-mission wayfinding (2026-12-14)
 Shared map-ui.js/css own the stationary badge plus an animated, non-interactive outer ring. Existing `story-next` status highlights eligible unfinished missions on Garam-dong, Jungang-dong and school maps; parallel unlocked routes both receive guidance. Forward exits get `is-recommended` only after actual prerequisites are complete and before chapter completion; reverse exits remain still. Admin playtest overrides suppress mission/forward-exit guidance. CSS respects reduced motion and pauses during pinch. No unlocking, scoring, artwork or navigation changes.
+
+
+### Voice preference (2026-12-14)
+Character voices default ON in shared/voice.js for all 13 missions. Explicit saved OFF remains respected across levels; missing/blocked storage defaults ON. Removed review-walk's redundant default override. Master sound mute, browser audio unlock restrictions, recorded cue lifecycle and timer policy unchanged. Cache versions updated on all 11 mission pages. Preference and script syntax tested; real mobile audio playback not verified.

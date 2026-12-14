@@ -4,7 +4,8 @@
 'use strict';
 const root=new URL('../',document.currentScript.src);
 const preferenceKey='examtrap-voices';
-let voiceEnabled=false;try{voiceEnabled=localStorage.getItem(preferenceKey)==='on'}catch(_){}
+// Dialogue is part of the story: enabled unless the player explicitly muted it.
+let voiceEnabled=true;try{voiceEnabled=localStorage.getItem(preferenceKey)!=='off'}catch(_){}
 function voicesEnabled(){return voiceEnabled}
 function setVoicesEnabled(value){voiceEnabled=!!value;try{localStorage.setItem(preferenceKey,voiceEnabled?'on':'off')}catch(_){}global.dispatchEvent(new CustomEvent('examtrap-voices-change',{detail:voiceEnabled}));}
 const normalize=t=>String(t||'').normalize('NFC').trim().replace(/\s+/g,' ');
