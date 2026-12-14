@@ -3801,7 +3801,7 @@ function openDrawer(ctx,button){
   const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeHomeworkDrawer(close.closest('dialog'));
   head.append(title,close);
   frame=document.createElement('iframe');frame.title='Homework interface for '+ctx.name;frame.style.cssText='width:100%;height:calc(100% - 57px);display:block;border:0;background:#f5f7fa';
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-gptviewer1');frame.src=url.href;
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-grammar-homework1');frame.src=url.href;
   drawer.append(head,frame);document.body.append(drawer);contextKey=key;
   const panel=drawer;
   const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
