@@ -200,14 +200,14 @@ function createSchoolBattleCues(){let next=0,serial=0,last=null,bag=[],effects=[
   return [{id:'distant-battle-'+(++serial),name,gain:.78+Math.random()*.35}];
  };
 }
-function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled,manifest=manifests[level]||{},preloadVoices=true,defaultMusic=null,defaultMusicGain=.7}){
+function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true,getVoiceEnabled=voicesEnabled,manifest=manifests[level]||{},preloadVoices=true,defaultMusic=null,introMusic=null,defaultMusicGain=.7}){
  const state={soundOn:true,audio:null,master:null,noiseBuffer:null};const effects=global.ExamTrapAudio.create(state);
  let enabled=false,environment=null;const fired=new Set();
  const player=create({level,getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>enabled&&getEnabled(),getVoiceEnabled,manifest,getAmbience:()=>environment});
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
-  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root),defaultMusic?effects.preloadMusic(defaultMusic):Promise.resolve()]);return player.report()
+  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root),defaultMusic?effects.preloadMusic(defaultMusic):Promise.resolve(),introMusic?effects.preloadMusic(introMusic):Promise.resolve()]);return player.report()
  }
  function feedback(name){
   state.soundOn=!!getEnabled();if(!state.soundOn)return Promise.resolve(false);

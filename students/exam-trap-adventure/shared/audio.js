@@ -4,13 +4,35 @@ const preferenceKey='examtrap-sfx';
 const musicRoot=global.document?.currentScript?.src?new URL('../',global.document.currentScript.src):null;
 const quietMusic='chapter1-quiet-piano';
 const reviewMusic='review-falling-leaves-v5';
+const gameplayIds=["gameplay-legacy-1","gameplay-legacy-2","gameplay-legacy-3","gameplay-01-sunlit-steps","gameplay-02-turnstile","gameplay-03-roofline","gameplay-04-crosswalk","gameplay-05-bright-corner"];
+const musicAssets=Object.freeze({
+ ...Object.fromEntries(gameplayIds.map((name,i)=>[name,{path:'lab/voices/gameplay-music/'+["legacy-1","legacy-2","legacy-3","01-sunlit-steps","02-turnstile","03-roofline","04-crosswalk","05-bright-corner"][i]+'.mp3',target:.19}])),
+ [reviewMusic]:{path:'lab/voices/falling-leaves-v5.mp3',target:.07}
+});
+const musicShuffleKey='exam-trap-gameplay-shuffle-v1';
+let levelMusic=null;
+function gameplayMusic(){
+ if(levelMusic)return levelMusic;
+ let saved={};try{saved=JSON.parse(global.sessionStorage?.getItem(musicShuffleKey)||'{}')||{}}catch(_){}
+ const valid=Array.isArray(saved.remaining)?saved.remaining.filter(id=>gameplayIds.includes(id)&&id!==saved.last):[];
+ let bag=[...new Set(valid)];
+ if(!bag.length){
+  bag=gameplayIds.slice();
+  for(let i=bag.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[bag[i],bag[k]]=[bag[k],bag[i]]}
+  if(bag.length>1&&bag[0]===saved.last)[bag[0],bag[1]]=[bag[1],bag[0]];
+ }
+ levelMusic=bag.shift();
+ try{global.sessionStorage?.setItem(musicShuffleKey,JSON.stringify({last:levelMusic,remaining:bag}))}catch(_){}
+ return levelMusic;
+}
+const resolveMusic=name=>name===quietMusic?gameplayMusic():name;
 function soundEnabled(){try{return localStorage.getItem(preferenceKey)!=='off'}catch(_){return true}}
 function setSoundEnabled(on){try{localStorage.setItem(preferenceKey,on?'on':'off')}catch(_){}return !!on}
 function create(state){
 let motor=null,scoreId=null,lastBeat=-1,recordedScore=null,musicLifecycle=false,wantedMusic=null;
 const musicRetry=new Map();
 const recorded=new Map(),recordingLoads=new Map(),playingRecordings=new Set();
-async function preloadRecordings(assets={},root){const ctx=state.audio;if(!ctx)return;await Promise.all(Object.entries(assets).map(([id,asset])=>{if(recorded.has(id))return;if(recordingLoads.has(id))return recordingLoads.get(id);const job=fetch(new URL(asset.path,root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{recorded.set(id,{buffer,target:asset.target||.1})}).catch(e=>{if(id===quietMusic||id===reviewMusic){musicRetry.set(id,Date.now()+5000);console.warn('Exam Trap music load failed:',id,e.message)}}).finally(()=>recordingLoads.delete(id));recordingLoads.set(id,job);return job}))}
+async function preloadRecordings(assets={},root){const ctx=state.audio;if(!ctx)return;await Promise.all(Object.entries(assets).map(([id,asset])=>{if(recorded.has(id))return;if(recordingLoads.has(id))return recordingLoads.get(id);const job=fetch(new URL(asset.path,root)).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.arrayBuffer()}).then(b=>ctx.decodeAudioData(b)).then(buffer=>{recorded.set(id,{buffer,target:asset.target||.1})}).catch(e=>{if(musicAssets[id]){musicRetry.set(id,Date.now()+5000);console.warn('Exam Trap music load failed:',id,e.message)}}).finally(()=>recordingLoads.delete(id));recordingLoads.set(id,job);return job}))}
 function playRecorded(id,variation=1){const item=recorded.get(id),ctx=state.audio;if(!item||!ctx||ctx.state!=='running'||!state.master)return false;try{const source=ctx.createBufferSource(),gain=ctx.createGain(),nodes=[];source.buffer=item.buffer;gain.gain.value=(global.ExamTrapVoice?.levelGain(item.buffer,item.target,3)||.5)*Math.max(.5,Math.min(1.3,variation));const distant=id.startsWith('escape-distant-');if(distant){const high=ctx.createBiquadFilter(),low=ctx.createBiquadFilter();high.type='highpass';high.frequency.value=110;low.type='lowpass';low.frequency.value=id==='escape-distant-gunfire'?1400:900;low.Q.value=.55;source.connect(high);high.connect(low);low.connect(gain);nodes.push(high,low);for(const [seconds,volume] of (id==='escape-distant-gunfire'?[[.23,.32],[.48,.22],[.79,.14],[1.14,.09],[1.58,.05],[2.1,.025]]:[[.16,.18],[.39,.09],[.75,.04]])){const delay=ctx.createDelay(3),echo=ctx.createGain(),filter=ctx.createBiquadFilter();delay.delayTime.value=seconds;echo.gain.value=volume;filter.type='lowpass';filter.frequency.value=700;low.connect(delay);delay.connect(filter);filter.connect(echo);echo.connect(gain);nodes.push(delay,echo,filter)}}else source.connect(gain);gain.connect(state.master);playingRecordings.add(source);source.onended=()=>{setTimeout(()=>{playingRecordings.delete(source);source.disconnect();gain.disconnect();nodes.forEach(n=>n.disconnect())},distant?2300:0)};source.start();return true}catch(_){return false}}
 function stopRecorded(){for(const source of playingRecordings)try{source.stop()}catch(_){}playingRecordings.clear()}
 function unlockAudio(){if(!state.soundOn)return;try{if(!state.audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;state.audio=new AC();state.master=state.audio.createGain();state.master.gain.value=.30;const limiter=state.audio.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=1;limiter.ratio.value=16;limiter.attack.value=.003;limiter.release.value=.12;state.master.connect(limiter);limiter.connect(state.audio.destination);state.noiseBuffer=state.audio.createBuffer(1,Math.floor(state.audio.sampleRate*.5),state.audio.sampleRate);const data=state.noiseBuffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1}if(state.audio.state==='suspended'||state.audio.state==='interrupted')return state.audio.resume().catch(()=>{})}catch(e){state.audio=null;state.master=null}}
@@ -154,16 +176,17 @@ function preloadMusic(name=quietMusic){
  const recover=()=>{if(!wantedMusic||!state.soundOn||global.document?.hidden)return;unlockAudio();preloadMusic(wantedMusic)};
  global.document?.addEventListener('pointerdown',recover,true);global.document?.addEventListener('keydown',recover,true);
  global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)stopScore()});global.addEventListener?.('pagehide',()=>{stopScore();global.document?.removeEventListener('pointerdown',recover,true);global.document?.removeEventListener('keydown',recover,true)})}
- const musicAssets={ [quietMusic]:{path:'lab/voices/chapter1-light-bgm-rotation.mp3?v=20261214-bgm-audible2',target:.19}, [reviewMusic]:{path:'lab/voices/falling-leaves-v5.mp3',target:.07} };
+ name=resolveMusic(name);
  const asset=musicAssets[name];return asset&&Date.now()>=(musicRetry.get(name)||0)?preloadRecordings({[name]:asset},musicRoot):Promise.resolve();
 }
 function score(name,seconds,volume=1){
  if(!name||!state.soundOn||global.document?.hidden){wantedMusic=null;stopScore();return}
- wantedMusic=name===quietMusic||name===reviewMusic?name:null;
+ name=resolveMusic(name);
+ wantedMusic=musicAssets[name]?name:null;
  if(recordedScore&&recordedScore.name!==name)stopScore();
- if(name==='school12-action-score'||name===quietMusic||name===reviewMusic){
+ if(name==='school12-action-score'||musicAssets[name]){
   const ctx=state.audio,item=recorded.get(name);
-  if(name===quietMusic||name===reviewMusic){if(!musicLifecycle||(!item&&!recordingLoads.has(name)))preloadMusic(name)}
+  if(musicAssets[name]){if(!musicLifecycle||(!item&&!recordingLoads.has(name)))preloadMusic(name)}
   if(!ctx||ctx.state!=='running'||!state.master)return;
   if(!item){if(name==='school12-action-score')score('action-bridge',seconds,volume*.85);return}
   if(!recordedScore){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=item.buffer;source.loop=true;source.connect(gain);gain.connect(state.master);gain.gain.value=0;source.start();recordedScore={name,source,gain,normal:global.ExamTrapVoice?.levelGain(item.buffer,item.target,3)||.4,lastGain:null}}
