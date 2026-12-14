@@ -95,11 +95,9 @@ function finishResult(input){
    const firstClear=!before&&complete();
    next.href=firstClear?url('../chapter-ending/'):returnHref(input.level);
    if(firstClear){
-    next.textContent='제1장 완료 →';
     const brand=root.querySelector('.report-brand');if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13';
-    location.replace(next.href);return;
    }
-   if(again){again.hidden=false;again.onclick=()=>location.assign(replayURL(input.level))}
+   if(again&&!firstClear){again.hidden=false;again.onclick=()=>location.assign(replayURL(input.level))}
    try{
     const boards=await leaderboard(true),list=boards[input.level]||[];
     g.ExamTrapCore.renderRanking(list.map(r=>({rank:r.rank,name:String(r.name)+(r.is_me?' · 나':''),timeMs:r.time_ms,examCorrect:input.level==='school11'?r.exam_correct:null})));

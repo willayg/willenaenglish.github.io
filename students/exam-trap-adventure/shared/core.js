@@ -58,7 +58,17 @@ function missionStats({level,rawMs,questions,mistakes=0,restarts=0,attemptMode='
  const ratio=questions/(questions+mistakes),acc=Math.round(ratio*100);
  return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:2*questions,stars:Math.max(0,5-mistakes),mission:true};
 }
-function finishMission(input){const stats=missionStats(input);finish('',undefined,stats);global.ExamTrapPilot?.finishResult(input);return stats}
+function finishMission(input){
+ const stats=missionStats(input);finish('',undefined,stats);
+ const ending=global.ExamTrapCentral?.endingHref?.(input.level);
+ if(ending){
+  const next=document.getElementById('result-continue'),brand=document.querySelector('#finish .report-brand'),again=document.getElementById('again');
+  if(next)next.href=ending;
+  if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13';
+  if(again)again.hidden=true;
+ }
+ global.ExamTrapPilot?.finishResult(input);return stats;
+}
 let completionConfig=null,animation=0;
 function mountFinish(config){
  completionConfig=config;
