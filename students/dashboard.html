@@ -41,7 +41,11 @@ html.ab-home-pilot #dashboardMissionBasket{margin:4px auto 10px!important;max-wi
 </style><style id="ab-homework-screen-style">
 html.ab-home-pilot.ab-homework-screen #learningUpgrade,html.ab-home-pilot.ab-homework-screen .hero,html.ab-home-pilot.ab-homework-screen .hero[hidden],html.ab-home-pilot.ab-homework-screen #dashboardMissionBasket,html.ab-home-pilot.ab-homework-screen .character-collection,html.ab-home-pilot.ab-homework-screen .board-section,html.ab-home-pilot.ab-homework-screen .settings-entry,html.ab-home-pilot.ab-homework-screen .footer-logo,html.ab-home-pilot.ab-homework-screen .dashboard-revision{display:none!important}
 html.ab-home-pilot.ab-homework-screen #abHomeworkScreen{display:block;width:100%;max-width:760px;border:0;margin:0 auto;background:transparent;overflow:hidden}
-html.ab-home-pilot.ab-homework-screen .page{padding-bottom:50px}
+html.ab-home-pilot .page{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:0!important}
+html.ab-home-pilot .page > #dashboardThemeDock{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;width:max-content;align-self:center;flex:none;margin:auto auto 20px!important;margin-bottom:calc(20px + env(safe-area-inset-bottom,0px))!important;z-index:1;box-shadow:none;backdrop-filter:none}
+html.ab-home-pilot .page > #dashboardThemeDock::before{content:none}
+html.ab-home-pilot.ab-homework-screen #abHomeworkScreen{flex:none}
+html.ab-home-pilot.ab-homework-screen .page{padding-bottom:0!important}
 </style></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><style>
 #learningUpgrade{margin:14px auto;max-width:760px;padding:0 10px;color:var(--text,#16464a);font:600 14px Poppins,system-ui,sans-serif}
 #learningUpgrade [hidden],.hero[hidden]{display:none!important}
