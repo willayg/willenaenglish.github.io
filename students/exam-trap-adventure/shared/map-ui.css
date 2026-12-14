@@ -37,3 +37,6 @@
 @keyframes et-next-orbit{to{stroke-dashoffset:-100}}
 #viewport.et-map-pinching .et-next-ring{animation-play-state:paused!important;filter:none}
 @media(prefers-reduced-motion:reduce){.et-next-ring{animation:none!important}}
+
+/* While panning, keep the mission ring and city halo still; their highlights remain visible. */
+#viewport.et-map-moving .et-next-ring,#viewport.et-map-moving .district .halo{animation-play-state:paused!important}

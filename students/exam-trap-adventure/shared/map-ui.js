@@ -31,8 +31,32 @@ function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-sh
 function progress(node,done,total,suffix=''){if(node)node.textContent=done+' / '+total+' 완료'+suffix}
 function controls(parent){parent.replaceChildren();for(const [id,label,symbol] of [['minus','Zoom out','−'],['plus','Zoom in','+'],['fit','Fit map','⛶']]){const b=document.createElement('button');b.type='button';b.id=id;b.className='et-map-control';b.setAttribute('aria-label',label);b.textContent=symbol;parent.append(b)}}
 function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitially=false,pinchEnabled=false,initialScale=.85}){
- let width=0,fitMode=false,gesture=null,suppressClick=0,pinchFrame=0;
- const pointers=new Map();
+ let width=0,fitMode=false,gesture=null,suppressClick=0,pinchFrame=0,panFrame=0;
+ let moving=false,resumeSvg=false,idleTimer=0;
+ const pointers=new Map(),nativePan=!pinchEnabled;
+ // Let the browser scroll the large SVG on touch; keep manual mouse/pen dragging.
+ vp.style.touchAction=nativePan?'pan-x pan-y':'none';
+ vp.style.overscrollBehavior='contain';
+ vp.addEventListener('dragstart',e=>e.preventDefault());
+ function pauseMapPaint(){
+  clearTimeout(idleTimer);
+  if(moving)return;
+  moving=true;vp.classList.add('et-map-moving');
+  try{if(svg.pauseAnimations&&svg.animationsPaused?.()!==true){svg.pauseAnimations();resumeSvg=true}}catch(_){}
+ }
+ function resumeAfterScroll(){
+  clearTimeout(idleTimer);idleTimer=setTimeout(()=>{
+   moving=false;vp.classList.remove('et-map-moving');
+   if(resumeSvg){try{svg.unpauseAnimations?.()}catch(_){}resumeSvg=false}
+  },140);
+ }
+ if(nativePan)vp.addEventListener('scroll',()=>{if(moving)resumeAfterScroll()},{passive:true});
+ function drawPan(){
+  panFrame=0;const p=gesture;if(p?.kind!=='pan'||!p.moved)return;
+  vp.scrollLeft=p.targetLeft;vp.scrollTop=p.targetTop;
+ }
+ function flushPan(){if(panFrame){g.cancelAnimationFrame(panFrame);drawPan()}}
+
  const min=()=>Math.max(1,Math.min(vp.clientWidth,vp.clientHeight*W/H));
  const clamp=n=>Math.max(min(),Math.min(Math.max(maxWidth,min()),n));
  function setWidth(n){width=Math.round(clamp(n));svg.style.width=width+'px';svg.style.height='auto'}
@@ -73,10 +97,11 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
   try{if(svg.unpauseAnimations&&!p.wasPaused)svg.unpauseAnimations()}catch(_){}
  }
  vp.addEventListener('pointerdown',e=>{
+  if(nativePan&&e.pointerType==='touch'){pauseMapPaint();return}
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(pointers.size>=2)return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){if(pinchEnabled){beginPinch()}else{gesture={kind:'blocked'};suppressClick=performance.now()+400;vp.classList.remove('dragging');for(const id of pointers.keys())capture(id)}return}
+  if(pointers.size===2){flushPan();if(pinchEnabled){beginPinch()}else{gesture={kind:'blocked'};suppressClick=performance.now()+400;vp.classList.remove('dragging');for(const id of pointers.keys())capture(id)}return}
   gesture={kind:'pan',id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop,moved:false};
  });
  g.addEventListener('pointermove',e=>{
@@ -87,11 +112,17 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
   }
   if(gesture?.kind!=='pan'||gesture.id!==e.pointerId)return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
-  if(Math.hypot(dx,dy)>5&&!gesture.moved){gesture.moved=true;fitMode=false;vp.classList.add('dragging');capture(e.pointerId)}
-  if(gesture.moved){vp.scrollLeft=gesture.left-dx;vp.scrollTop=gesture.top-dy;suppressClick=performance.now()+400;e.preventDefault()}
- },{passive:false});
+  if(Math.hypot(dx,dy)>5&&!gesture.moved){gesture.moved=true;fitMode=false;vp.classList.add('dragging');if(nativePan)pauseMapPaint();capture(e.pointerId)}
+  if(gesture.moved){
+   gesture.targetLeft=gesture.left-dx;gesture.targetTop=gesture.top-dy;
+   if(!panFrame)panFrame=g.requestAnimationFrame(drawPan);
+   suppressClick=performance.now()+400;if(!nativePan)e.preventDefault()
+  }
+ },{passive:nativePan});
  function release(e){
+  if(nativePan&&e.pointerType==='touch'){if(moving)resumeAfterScroll();return}
   if(!pointers.has(e.pointerId))return;
+  flushPan();if(nativePan&&moving)resumeAfterScroll();
   const moved=gesture?.kind==='pinch'||gesture?.kind==='blocked'||gesture?.moved;
   if(gesture?.kind==='pinch')finishPinch(gesture);
   pointers.delete(e.pointerId);
@@ -100,6 +131,7 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
   gesture=null;vp.classList.remove('dragging')
  }
  g.addEventListener('pointerup',release);g.addEventListener('pointercancel',release);
+ g.addEventListener('blur',()=>{flushPan();if(gesture?.kind==='pinch')finishPinch(gesture);gesture=null;pointers.clear();vp.classList.remove('dragging');if(moving)resumeAfterScroll()});
  vp.addEventListener('click',e=>{if(performance.now()<suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
  vp.addEventListener('keydown',e=>{if(e.target!==vp)return;const delta={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(delta){e.preventDefault();vp.scrollBy(...delta)}});
  vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(pinchEnabled)zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}},{passive:false});
