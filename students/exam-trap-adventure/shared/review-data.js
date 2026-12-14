@@ -1149,7 +1149,7 @@ window.ExamTrapReviewEvent=function(id,stage,kind,index=0){
  return turn?{id:id+'-'+String(stage+1).padStart(2,'0')+'-'+kind+'-'+String(index+1).padStart(2,'0'),speaker:turn[0],text:turn[1]}:null;
 };
 
-window.ExamTrapReviewManifest=function(mission){const entries=[];for(let n=0;n<(window.ExamTrapReviewData[mission]?.length||0);n++){const row=window.ExamTrapReviewData[mission][n];for(const [kind,count] of [['before',row[9].length],['after',row[10].length],['hint',1]])for(let i=0;i<count;i++){const e=window.ExamTrapReviewEvent(mission,n,kind,i);entries.push([e.id,'lab/voices/'+e.id+'.mp3'])}}return Object.fromEntries(entries)};
+window.ExamTrapReviewManifest=function(mission){const entries=[];for(let n=0;n<(window.ExamTrapReviewData[mission]?.length||0);n++){const row=window.ExamTrapReviewData[mission][n];for(const [kind,count] of [['before',row[9].length],['after',row[10].length],['hint',1]])for(let i=0;i<count;i++){const e=window.ExamTrapReviewEvent(mission,n,kind,i);entries.push([e.id,'lab/voices/'+(e.id==='y5-09-after-01'?e.id+'-v2':e.id)+'.mp3'])}}return Object.fromEntries(entries)};
 
 // Shared review dialogue timing for the real mission and its designer.
 window.ExamTrapReviewConversation=function({eventAt,count,onLine,onDone,cueState,voiceEnabled=()=>true,replayCue=()=>{},now=()=>performance.now(),clock=null}){

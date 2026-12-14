@@ -97,3 +97,7 @@ Shared map-ui.js/css own the stationary badge plus an animated, non-interactive 
 
 ### Voice preference (2026-12-14)
 Character voices default ON in shared/voice.js for all 13 missions. Explicit saved OFF remains respected across levels; missing/blocked storage defaults ON. Removed review-walk's redundant default override. Master sound mute, browser audio unlock restrictions, recorded cue lifecycle and timer policy unchanged. Cache versions updated on all 11 mission pages. Preference and script syntax tested; real mobile audio playback not verified.
+
+
+### Yerin review pronunciation correction (2026-12-14)
+Cue `y5-09-after-01` uses `lab/voices/y5-09-after-01-v2.mp3`, regenerated with the existing approved Yerin voice and explicit careful English enunciation. Direct importer job succeeded and the new MP3 was verified present in Git. Subtitle, question and all other cue mappings unchanged; live listening verification pending.
