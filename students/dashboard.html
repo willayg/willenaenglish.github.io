@@ -368,10 +368,10 @@ function setMapWithoutSaving(){
  return true;
 }
 function moveMission(){
- const mission=document.getElementById('dashboardMissionBasket'),hero=document.querySelector('.hero');
- if(!mission||!hero||!activePilot)return;
+ const mission=document.getElementById('dashboardMissionBasket'),header=document.querySelector('.header');
+ if(!mission||!header||!activePilot)return;
  if(!missionMarker){missionMarker=document.createComment('mission basket original location');mission.before(missionMarker)}
- if(hero.nextElementSibling!==mission)hero.after(mission);
+ if(header.nextElementSibling!==mission)header.after(mission);
 }
 function removeHomeworkScreen(){homeworkResize?.disconnect();homeworkResize=null;homeworkFrame?.remove();homeworkFrame=null;html.classList.remove('ab-homework-screen')}
 function teardown(){
@@ -384,7 +384,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261214-studentstyle1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261214-teachername2';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
