@@ -29,9 +29,10 @@ H.mount({layout:'subway',subtitle:'중학교 · 학교 탈출',returnHref,onRetu
 const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:[],getEnabled:()=>soundOn,preloadVoices:true});
 const firedHits=new Set();
 const life=window.ExamTrapLives.create();
-let model,mode='menu',stage=0,attempts=0,start=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
+const clock=C.createMissionClock();
+let model,mode='menu',stage=0,attempts=0,opening=null,motion=null,phase=0,currentEvent=null,conversation=null,releaseSkip=()=>{},soundOn=true,ready=false,cam=null,last=0,gate=false,finishAt=0,finishMs=0,impact=false,serial=0;
 let lastView=null;
-function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,...life.hud(),compact:true});H.timer(C.timerText(start?C.adjustedTime((mode==='ending'?finishAt:now)-start,life.mistakes):0))}
+function hud(now=performance.now()){H.update({stage:Math.min(stage,Q.length),total:Q.length,...life.hud(),compact:true});H.timer(C.timerText(C.adjustedTime(clock.elapsed(),life.mistakes)))}
 function ambientBed(){
  return mode==='ending'||(stage===11&&phase>=.46)?'school-rescue-flight':stage===11?'school-rescue-roof':'school-invasion';
 }
@@ -75,7 +76,7 @@ function say(e){
 function talk(events,done){
  if(!events.length){done();return}
  conversation?.stop();voiceQueue=[];releaseSkip();$('quiz').hidden=true;
- conversation=window.ExamTrapReviewConversation({eventAt:i=>({...events[i],id:voiceId(events[i])}),count:events.length,onLine:say,onDone:()=>{conversation=null;releaseSkip();releaseSkip=()=>{};say(null);done()},cueState:audio.cueState,replayCue:audio.replayCue,voiceEnabled});
+ conversation=window.ExamTrapReviewConversation({clock:mode==='play'?clock:null,eventAt:i=>({...events[i],id:voiceId(events[i])}),count:events.length,onLine:say,onDone:()=>{conversation=null;releaseSkip();releaseSkip=()=>{};say(null);done()},cueState:audio.cueState,replayCue:audio.replayCue,voiceEnabled});
  releaseSkip=U.claimSkip(()=>conversation?.skip(),{label:'Skip conversation'});conversation.start()
 }
 function question(){if(mode!=='play')return;const [prompt,correct,...wrong]=Q[stage];$('quiz').hidden=false;gate=true;U.renderQuestion(prompt,C.shuffle([correct,...wrong]),(button,value)=>answer(button,value===correct));hud()}
@@ -83,10 +84,10 @@ function show(){phase=0;impact=false;firedHits.clear();gate=false;say(null);if(s
 function answer(button,ok){if(mode!=='play'||!gate||motion||conversation)return;gate=false;attempts++;C.answerState($('answers'),button,ok);sound(ok?'correct':'wrong');if(!ok){const threat=model.failureThreat(stage,phase,lastView);motion=life.fail(threat);hud();$('feedback').textContent=life.feedback();say(null);voiceQueue=[];return}
  $('feedback').textContent='';$('quiz').hidden=true;if(stage>3&&lines[stage][0])say(lines[stage][0]);motion={at:performance.now(),duration:model.duration(stage,false),wrong:false}
 }
-function begin(){if(!ready||mode!=='menu')return;voiceSeen.clear();voiceQueue=[];audio.prepare().catch(console.warn);audio.stop(true);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12a',()=>{opening=null;mode='play';$('app').dataset.view='play';start=performance.now();show()})}
+function begin(){if(!ready||mode!=='menu')return;voiceSeen.clear();voiceQueue=[];audio.prepare().catch(console.warn);audio.stop(true);mode='intro';$('app').dataset.view='intro';$('menu').hidden=true;$('quiz').hidden=true;cam=null;opening=U.createOpening('school12a',()=>{opening=null;mode='play';$('app').dataset.view='play';clock.start();show()})}
 let endingMusic=true;
 function end(now){
- mode='ending';gate=false;finishAt=now;finishMs=now-start;stage=Q.length-1;phase=1;endingMusic=true;
+ mode='ending';gate=false;finishAt=now;finishMs=clock.stop();stage=Q.length-1;phase=1;endingMusic=true;
  talk([{speaker:'yerin',text:'이제 살았다.'},{speaker:'yerin',text:'잠깐만… 우리 OMR 카드 어디 있어?',cutMusic:true},{speaker:'subin',text:'교실에 있잖아.'},{speaker:'subin',text:'잠깐, 학교가 무너지면 우리 답안지도 없어지는 거 아니야?'},{speaker:'yerin',text:'나 이번에 진짜 100점인데…'}],()=>{mode='finish';audio.stop(true);window.ExamTrapCentral.finish(campaignAuth,'school12a');C.finishMission({level:'school12a',rawMs:finishMs,questions:Q.length,...life.stats()})})
 }
 $('start').onclick=begin;$('reset').onclick=()=>location.reload();$('sound').onclick=()=>{soundOn=!soundOn;H.sound(soundOn);if(soundOn)audio.prepare().catch(console.warn);else audio.stop()};$('start').disabled=true;let campaignAuth=null;const campaignReady=window.ExamTrapCentral.installSchool('school12a');

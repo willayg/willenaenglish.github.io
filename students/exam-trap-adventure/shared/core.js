@@ -2,6 +2,20 @@
 (function(global){'use strict';
 function shuffle(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function timerText(t){let s=Math.floor(t/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+/* Opt-in gameplay clock. A blocking conversation holds a pause lease; stale or
+   duplicate releases cannot resume a restarted/stopped clock. */
+function createMissionClock(now=()=>performance.now()){
+ let total=0,since=null,running=false,leases=new Set();
+ const elapsed=()=>total+(since===null?0:Math.max(0,now()-since));
+ function start(){total=0;leases=new Set();running=true;since=now()}
+ function pause(){
+  if(!running)return ()=>{};
+  const lease=Symbol('pause');if(!leases.size){total=elapsed();since=null}leases.add(lease);
+  return ()=>{if(!leases.delete(lease)||!running)return;if(!leases.size)since=now()};
+ }
+ function stop(){total=elapsed();since=null;running=false;leases.clear();return total}
+ return Object.freeze({start,pause,elapsed,stop});
+}
 function fitCamera(state,isCinematic,stair,dt,encounter=null){
  const world=state.cv.parentElement;const w=world&&world.clientWidth||800,h=world&&world.clientHeight||450;
  const ratio=isCinematic?800/450:Math.max(.45,Math.min(3.4,w/h));
@@ -156,4 +170,4 @@ function finish(result,reward,stats={}){
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 
 }
-global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,adjustedTime,renderRanking});})(window);
+global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,adjustedTime,renderRanking,createMissionClock});})(window);

@@ -1152,11 +1152,13 @@ window.ExamTrapReviewEvent=function(id,stage,kind,index=0){
 window.ExamTrapReviewManifest=function(mission){const entries=[];for(let n=0;n<(window.ExamTrapReviewData[mission]?.length||0);n++){const row=window.ExamTrapReviewData[mission][n];for(const [kind,count] of [['before',row[9].length],['after',row[10].length],['hint',1]])for(let i=0;i<count;i++){const e=window.ExamTrapReviewEvent(mission,n,kind,i);entries.push([e.id,'lab/voices/'+e.id+'.mp3'])}}return Object.fromEntries(entries)};
 
 // Shared review dialogue timing for the real mission and its designer.
-window.ExamTrapReviewConversation=function({eventAt,count,onLine,onDone,cueState,voiceEnabled=()=>true,replayCue=()=>{},now=()=>performance.now()}){
- let index=-1,event=null,elapsed=0,last=0,endedAt=null,running=false;
- function advance(t){index++;if(index>=count){running=false;event=null;onDone();return}
+window.ExamTrapReviewConversation=function({eventAt,count,onLine,onDone,cueState,voiceEnabled=()=>true,replayCue=()=>{},now=()=>performance.now(),clock=null}){
+ let index=-1,event=null,elapsed=0,last=0,endedAt=null,running=false,releaseClock=()=>{};
+ function stop(){running=false;event=null;releaseClock();releaseClock=()=>{}}
+ function finish(){stop();onDone()}
+ function advance(t){index++;if(index>=count){finish();return}
   event=eventAt(index);elapsed=0;last=t;endedAt=null;if(event){replayCue(event.id);onLine(event)}else advance(t)}
- function start(t=now()){running=true;index=-1;advance(t)}
+ function start(t=now()){stop();releaseClock=clock?.pause()||(()=>{});running=true;index=-1;advance(t)}
  function tick(t=now(),visible=true){
   if(!running||!event)return;
   const dt=Math.max(0,Math.min(250,t-last));last=t;if(!visible)return;
@@ -1169,5 +1171,5 @@ window.ExamTrapReviewConversation=function({eventAt,count,onLine,onDone,cueState
   const threshold=state==='muted'||state==='unavailable'?reading:Math.max(reading,9000);
   if(elapsed>=threshold)advance(t);
  }
- return {start,tick,skip(){if(!running)return false;running=false;event=null;onDone();return true},stop(){running=false;event=null},active:()=>running,current:()=>event};
+ return {start,tick,skip(){if(!running)return false;finish();return true},stop,active:()=>running,current:()=>event};
 };
