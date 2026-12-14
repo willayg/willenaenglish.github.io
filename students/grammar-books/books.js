@@ -130,6 +130,15 @@ async function homeworkFetch(path,options={}){
 async function loadGrammarHomework(){
  const id=geniusHomeworkFromUrl();
  if(!id)return null;
+ const pilot=new URLSearchParams(location.search).get('pilot_homework')===id;
+ if(pilot){
+  const j=await homeworkFetch('rpc/homework_pilot_grammar_v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_activity:id})});
+  const a=j?.assignment;
+  if(j?.success!==true||!a||String(a.id)!==id)throw Error('This homework is not available.');
+  activeHomework={...a,pilot:true,chapter:Number(a.list_meta.chapter),required_modes:a.list_meta.required_modes};
+  homeworkModeEvidence=new Map((j.evidence||[]).map(row=>[row.mode,row]));
+  return activeHomework;
+ }
  const rows=await homeworkFetch('homework_assignments?select=id,title,list_meta,active,status,created_at,due_at&source_type=eq.grammar_books&id=eq.'+encodeURIComponent(id)+'&active=eq.true&limit=1');
  const a=rows?.[0];
  if(!a||a.status!=='active'||(a.list_meta?.book_key!=='grammar_ten_2'&&!Object.values(COURSE_BOOKS).some(book=>book.key===a.list_meta?.book_key))||!((a.list_meta?.book_key==='grammar_ten_2'?TEN_BOOK_ID:Object.keys(COURSE_BOOKS).find(id=>COURSE_BOOKS[id].key===a.list_meta?.book_key))===a.list_meta?.source_book_id))throw Error('This textbook homework is no longer available.');
@@ -148,14 +157,15 @@ function currentGrammarContext(mode=activeMode){
 function saveHomeworkQuestions(){
  if(homeworkSaveTimer){clearTimeout(homeworkSaveTimer);homeworkSaveTimer=null}
  if(!activeHomework||!homeworkAttemptIds.size||!rewardSession?.id||!activeMode)return homeworkWrite;
- const assignment=activeHomework.id,chapter=activeUnit,mode=activeMode,session=rewardSession.id,ids=[...homeworkAttemptIds];
+ const assignment=activeHomework.id,chapter=activeUnit,mode=activeMode,session=rewardSession.id,ids=[...homeworkAttemptIds],pilot=activeHomework.pilot===true;
  homeworkWrite=homeworkWrite.catch(()=>{}).then(async()=>{
-  const result=await homeworkFetch('rpc/record_grammar_book_homework_questions_v2',{
+  const result=await homeworkFetch(pilot?'rpc/homework_pilot_grammar_v1':'rpc/record_grammar_book_homework_questions_v2',{
    method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({p_assignment_id:assignment,p_chapter:chapter,p_mode:mode,p_session_id:session,p_mastered_ids:ids})
+   body:JSON.stringify(pilot?{p_activity:assignment,p_mode:mode,p_session:session,p_ids:ids}:{p_assignment_id:assignment,p_chapter:chapter,p_mode:mode,p_session_id:session,p_mastered_ids:ids})
   });
   if(result?.success!==true)throw Error('Homework is not active or eligible');
   if(activeHomework?.id===assignment){
+   if(pilot&&Array.isArray(result.evidence)){homeworkModeEvidence=new Map(result.evidence.map(row=>[row.mode,row]));if(activeMode===mode&&activeUnit===chapter)renderModeCards();return}
    const previous=homeworkModeEvidence.get(mode)?.mastered_question_ids||[];
    const merged=[...new Set([...previous,...ids])];
    homeworkModeEvidence.set(mode,{mastered_question_ids:merged,correct_count:Math.min(activeHomework?.list_meta?.book_key==='grammar_ten_2'?8:5,merged.length)});
@@ -294,6 +304,7 @@ function updateUrl(bookId='',unitNumber=null,mode='',{replace=false}={}){
  if(bookId&&unitNumber)p.set('unit',String(unitNumber));else p.delete('unit');
  if(bookId&&mode)p.set('mode',mode);else p.delete('mode');
  if(activeHomework&&bookId)p.set('homework',activeHomework.id);else p.delete('homework');
+ if(activeHomework?.pilot&&bookId)p.set('pilot_homework',activeHomework.id);else p.delete('pilot_homework');
  const url=location.pathname+(p.size?'?'+p.toString():'');
  if(url===location.pathname+location.search)return;
  history[replace?'replaceState':'pushState']({grammarBook:true,book:bookId||'',unit:unitNumber||null,mode:mode||''},'',url);
@@ -316,15 +327,17 @@ async function loadGrammarBooks(){
   const extraResponse=await fetch(DB+'/rest/v1/content_books?select=id,title&status=eq.published&id=in.('+extraIds.join(',')+')',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
   if(!extraResponse.ok)throw Error('Coursebook catalog '+extraResponse.status);
   const extras=await extraResponse.json();
+  const pilotId=new URLSearchParams(location.search).get('pilot_homework');
+  if(pilotId){await loadGrammarHomework();if(!activeHomework?.pilot)throw Error('Private homework could not be verified.');}
   const available=new Map();
   for(const book of [...grammarBooks,...extras]){
-   if(assigned.has(String(book.id)))available.set(String(book.id),book);
+   if(assigned.has(String(book.id))||activeHomework?.pilot&&String(book.id)===String(activeHomework.list_meta.source_book_id))available.set(String(book.id),book);
   }
   books=[...available.values()];
   list.innerHTML=books.length?books.map(bookCard).join(''):'<div class="vocab-front-empty">등록된 문법 교재가 없습니다.</div>';
   const id=new URLSearchParams(location.search).get('book');
-  const found=books.find(book=>String(book.id)===id);
-  if(geniusHomeworkFromUrl()){
+  const found=books.find(book=>String(book.id)===(activeHomework?.pilot?String(activeHomework.list_meta.source_book_id):id));
+  if(geniusHomeworkFromUrl()&&!pilotId){
    try{await loadGrammarHomework()}catch(error){console.warn('[Grammar Textbooks] invalid assignment',error);activeHomework=null;$('grammarNotReady').textContent=error.message;$('grammarNotReady').hidden=false}
   }
   if(found)await showBook(found,false,activeHomework?.chapter||null);
@@ -418,7 +431,8 @@ function renderModeCards(){
 }
 async function showBook(book,push=true,requestedUnit=null){
  if(!book)return;
- if(activeHomework&&courseKey(book)){activeHomework=null;homeworkModeEvidence.clear()}
+ if(activeHomework&&courseKey(book)&&!activeHomework.pilot){activeHomework=null;homeworkModeEvidence.clear()}
+ if(activeHomework?.pilot&&String(book.id)!==String(activeHomework.list_meta.source_book_id)){activeHomework=null;homeworkModeEvidence.clear()}
  const token=++navEpoch;activeBook=book;activeMode=null;catalog=null;
  title.textContent=book.title;home.hidden=true;detail.hidden=false;
  $('grammarModePanel').hidden=false;$('grammarRound').hidden=true;$('grammarResult').hidden=true;
@@ -552,7 +566,7 @@ async function finishRound(){
    const alreadyGold=goldChapter(activeUnit);
    if(currentGrammarContext().isHomework){
      await saveHomeworkQuestions();
-     homeworkModeEvidence.set(activeMode,{correct_count:masteredIds.size,mastered_question_ids:[...masteredIds]});
+     if(!activeHomework?.pilot)homeworkModeEvidence.set(activeMode,{correct_count:masteredIds.size,mastered_question_ids:[...masteredIds]});
      renderModeCards();
    }else{
      if(courseKey(activeBook))await saveCourseProgress(activeUnit,activeMode,[...masteredIds]);
@@ -570,7 +584,7 @@ async function finishRound(){
   }
   if(completed){
    await showSavedGrammarReward(completedReward);
-   void window.WillenaMissionBasket?.recordCompletedActivity?.('grammar-'+(courseKey(activeBook)||'ten2')+'-unit-'+activeUnit+'-'+activeMode,'Grammar Genius Books');
+   if(!activeHomework?.pilot)void window.WillenaMissionBasket?.recordCompletedActivity?.('grammar-'+(courseKey(activeBook)||'ten2')+'-unit-'+activeUnit+'-'+activeMode,'Grammar Genius Books');
    void window.WillenaAchievements?.refresh?.();
   }
  }
