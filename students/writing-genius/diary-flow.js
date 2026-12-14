@@ -726,27 +726,64 @@ export function createDiaryFlow({draft,review,clarify,speech,finish,teacherFeedb
   area.maxLength=MAX_WRITING_CHARS;stage.append(area,energy.wrap);
   energy.update(area.value);
   captureDraft=null;
-  area.addEventListener('input',()=>{finalDraftText=area.value;energy.update(area.value)});
+  const issuePanel=el('section','df-final-issues');issuePanel.hidden=true;issuePanel.setAttribute('aria-live','polite');stage.append(issuePanel);
+  let issueRanges=[];
+  area.addEventListener('input',()=>{finalDraftText=area.value;energy.update(area.value);issueRanges.forEach(x=>{if(x.apply)x.apply.disabled=true});});
   button('이전',expressionPage).classList.add('df-skip-action');
   if(current.kind==='topic'&&Number(feedback?.review_round||1)<2){
    button('두 번째 AI 검토 (선택)',()=>{finalDraftText=area.value;secondDraft()}).classList.add('df-second-review-button');
   }
-  button('최종 글 확인',async()=>{
+  const confirm=button('최종 글 확인',async()=>{
    if(busy)return;
    const polished=area.value.trim();
    const readiness=energy.update(polished);
    if(!readiness.ready){status(writingReadinessError(readiness),true);return}
-   busy=true;status('최종 글을 저장하고 있어요…');
+   busy=true;status('최종 글을 확인하고 있어요…');
+   const controls=Array.from(actions.querySelectorAll('button')).filter(b=>!b.disabled);
+   controls.forEach(b=>b.disabled=true);area.readOnly=true;
+   issuePanel.hidden=true;issuePanel.replaceChildren();issueRanges=[];
    try{
     const saved=await finalizeDraft(current,polished);
+    if(saved.needs_revision){
+     finalDraftText=area.value;
+     issuePanel.hidden=false;
+     issuePanel.append(el('h3','','마지막 문장 확인'),el('p','df-muted','아래 문장을 확인하고 필요한 부분을 고쳐 주세요.'));
+     // Track exact character ranges, including repeated identical sentences.
+     const sentences=splitWritingSentences(area.value);let cursor=0;
+     const ranges=sentences.map(line=>{const start=area.value.indexOf(line,cursor);if(start>=0)cursor=start+line.length;return {start,end:start+line.length}});
+     issueRanges=saved.issues.map(issue=>({...ranges[issue.sentence_index],issue}));
+     for(const row of issueRanges){
+      const issue=row.issue,card=el('article','df-review-item');
+      card.append(el('strong','','문장 '+(issue.sentence_index+1)),el('p','',issue.original));
+      if(issue.why_ko)card.append(el('p','df-review-korean',issue.why_ko));
+      if(issue.status==='needs_correction'&&issue.better){
+       const suggestion=el('p','');changedText(issue.original,issue.better,suggestion);card.append(suggestion);
+       const apply=el('button','wg-button wg-secondary','수정한 문장 사용');apply.type='button';row.apply=apply;
+       apply.onclick=()=>{
+        if(busy||row.start<0||area.value.slice(row.start,row.end)!==issue.original){apply.disabled=true;return}
+        const delta=issue.better.length-(row.end-row.start),end=row.end;
+        area.value=area.value.slice(0,row.start)+issue.better+area.value.slice(end);
+        for(const other of issueRanges)if(other!==row&&other.start>=end){other.start+=delta;other.end+=delta}
+        finalDraftText=area.value;energy.update(area.value);apply.disabled=true;card.hidden=true;
+        if(issueRanges.every(x=>x.apply?.disabled&&x.issue.status==='needs_correction'))status('수정한 글을 다시 확인해 주세요.');
+       };
+       card.append(apply);
+      }else card.append(el('p','df-muted','무슨 뜻인지 알 수 있도록 이 문장을 직접 고쳐 주세요.'));
+      issuePanel.append(card);
+     }
+     status('마지막으로 아래 문장을 확인해 주세요.',true);
+     issuePanel.scrollIntoView({block:'nearest'});
+     return;
+    }
     current.body=saved.body||polished;
     finalDraftText=current.body;finalLines=writingPracticeLines(current.body);
     current._speechSaved=false;
     spoken=[];typedUsed=false;speechSkipped=false;
     finalPractice();
    }catch(e){status(e.message||'최종 글을 저장하지 못했어요.',true)}
-   finally{busy=false}
-  },true).classList.add('df-confirm-action');
+   finally{busy=false;area.readOnly=false;controls.forEach(b=>b.disabled=false)}
+  },true);
+  confirm.classList.add('df-confirm-action');
  }
  function rendererHost(q){
   const host=el('div','df-question-host sp-shared-question question-card');stage.append(host);renderer=new QuestionRenderer(host);renderer.render(q);
@@ -1174,5 +1211,5 @@ export function createDiaryFlow({draft,review,clarify,speech,finish,teacherFeedb
    showTeacherFeedback();
   }finally{busy=false}
  }
- return {open(entry,saved){clearTimeout(autosaveTimer);current={...entry,_speechSaved:entry.status==='submitted'};completionPhase=entry.status==='submitted'?'reward':'practice';completionResult=null;feedback=saved?.original_body===entry.body&&saved?.feedback?.review_version===2&&(entry.kind!=='topic'||saved.feedback.reviewed_title===entry.title)?saved.feedback:null;choices={};captureDraft=null;loadChoices();spoken=[];typedIndexes=new Set();typedUsed=false;typedMode=false;reviewSkipped=false;finalDraftText='';speechSkipped=false;index=0;root.hidden=false;if(entry.status==='submitted'){void complete()}else if(feedback?.finalized_from_body){finalLines=writingPracticeLines(current.body);finalDraftText=current.body;finalPractice()}else if(feedback)summary();else topic()},close};
+ return {open(entry,saved){clearTimeout(autosaveTimer);current={...entry,_speechSaved:entry.status==='submitted'};completionPhase=entry.status==='submitted'?'reward':'practice';completionResult=null;feedback=saved?.original_body===entry.body&&saved?.feedback?.review_version===2&&(entry.kind!=='topic'||saved.feedback.reviewed_title===entry.title)?saved.feedback:null;choices={};captureDraft=null;loadChoices();spoken=[];typedIndexes=new Set();typedUsed=false;typedMode=false;reviewSkipped=false;finalDraftText='';speechSkipped=false;index=0;root.hidden=false;if(entry.status==='submitted'){void complete()}else if(feedback?.final_check?.version===1&&feedback.final_check.body===current.body){finalLines=writingPracticeLines(current.body);finalDraftText=current.body;finalPractice()}else if(feedback?.finalized_from_body){finalDraftText=current.body;finalDraft()}else if(feedback)summary();else topic()},close};
 }

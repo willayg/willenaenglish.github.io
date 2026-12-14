@@ -2,7 +2,7 @@ import {writingReadiness,writingReadinessError} from './writing-readiness.js?v=2
 // Writing Genius: flexible writing. Student-owned drafts, teacher-visible submissions.
 // Reuses the existing auth gateway, student header, Word Genius theme and visual tokens.
 import {studentIdentity,signedInProfile} from '/students/sentence-genius/content.js?v=20261024-wg-auth1';
-import {createDiaryFlow} from './diary-flow.js?v=20261128-word-energy1';
+import {createDiaryFlow} from './diary-flow.js?v=20261214-final-grammar1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261023-speaking-ai1';
 import {installWillenaKeyboard,hideWillenaKeyboard} from '/students/shared/willena-keyboard.js?v=20261127-final-fast2';
 import {createSentencePractice} from './sentence-practice.js?v=20261129-first-hint1';
@@ -904,10 +904,11 @@ const diaryFlow=createDiaryFlow({
   const call=async token=>fetch('/api/writing-genius-diary',{method:'POST',credentials:'include',cache:'no-store',
    headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
    body:JSON.stringify({action:'finalize',entry_id:entry.id,final_body:body}),
-   signal:AbortSignal.timeout(20000)});
+   signal:AbortSignal.timeout(50000)});
   let response=await call(await authToken());
   if(response.status===401)response=await call(await authToken(true));
   const data=await response.json().catch(()=>({}));
+  if(response.status===422&&data.needs_revision===true&&Array.isArray(data.issues))return data;
   if(!response.ok||data.success!==true)throw Error(data.error||'최종 글을 저장하지 못했어요.');
   $('wgBody').value=data.body;
   if(state.active){state.active.body=data.body;state.active.dirty=false}
