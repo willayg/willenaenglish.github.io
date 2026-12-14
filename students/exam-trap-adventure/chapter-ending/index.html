@@ -11,7 +11,7 @@ main{position:relative;isolation:isolate;min-height:100svh;display:grid;place-it
 small,.soon{font-family:ui-monospace,monospace;font-weight:750;letter-spacing:.18em}small{font-size:clamp(.7rem,2.2vw,.94rem);color:#ccc3b5}
 h1{font-size:clamp(2.9rem,10vw,7.5rem);line-height:1;letter-spacing:-.055em;margin:.38em 0 .2em;text-transform:uppercase;font-weight:950}
 .soon{margin:0;color:#e8d7b6;text-transform:uppercase;font-size:clamp(1rem,3vw,1.6rem)}
-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(30px,8vh,75px)}a{display:inline-grid;place-items:center;min-height:44px;padding:9px 15px;color:#eee7da;text-decoration:none;font-weight:650;border:1px solid #73695b;border-radius:6px;background:#0c0b09}a:hover,a:focus-visible,.skip:focus-visible{outline:2px solid #f2d7a7;outline-offset:3px}.loading{margin:20vh auto 0;width:min(90%,440px);color:#ffebcc;text-align:center}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(30px,8vh,75px)}a{display:inline-grid;place-items:center;min-height:44px;padding:9px 15px;color:#eee7da;text-decoration:none;font-weight:650;border:1px solid #73695b;border-radius:6px;background:#0c0b09}a:hover,a:focus-visible,.skip:focus-visible{outline:2px solid #f2d7a7;outline-offset:3px}#records{background:#e6c375;color:#211906;border-color:#e6c375;font-weight:850}.loading{margin:20vh auto 0;width:min(90%,440px);color:#ffebcc;text-align:center}
 @keyframes fade-shot{from{opacity:1}to{opacity:0}}@keyframes title-arrive{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.shot,.title-card{animation:none}}
 </style></head>
@@ -23,7 +23,7 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(
 <small>CHAPTER 1 CLEAR · 13 / 13</small>
 <h1 id="chapterTitle" tabindex="-1">Chapter 2…</h1>
 <p class="soon">Coming Soon</p>
-<nav aria-label="다음 메뉴"><a id="records" href="../chapter-report/?pilot=1" hidden>내 최고 기록표 →</a><a id="map" href="../school-map/">지도 돌아가기</a></nav>
+<nav aria-label="다음 메뉴"><a id="records" href="../chapter-report/">미션 기록표 보기 →</a><a id="map" href="../school-map/">지도 돌아가기</a></nav>
 </section></main>
 <script>
 (async()=>{
@@ -31,7 +31,7 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(
  if(P?.requested){
   if(!await P.ready){document.body.removeAttribute('aria-busy');return}
   if(!P.complete()){location.replace(P.url('../school-map/'));return}
-  get('map').href=P.url('../school-map/');get('records').hidden=false;
+  get('map').href=P.url('../school-map/');get('records').href=P.url('../chapter-report/');
  }else if(!C?.chapterClear()){location.replace('../story/');return}
  const img=get('mantis'),still=get('shot'),skip=get('skip'),title=get('titleCard');
  let fallback;

@@ -58,8 +58,20 @@ function missionStats({level,rawMs,questions,mistakes=0,restarts=0,attemptMode='
  const ratio=questions/(questions+mistakes),acc=Math.round(ratio*100);
  return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:2*questions,stars:Math.max(0,5-mistakes),mission:true};
 }
+const guestTimeKey=id=>'exam-trap-ch1-guest-best-v1:'+id;
+function guestRecord(id){
+ try{const r=JSON.parse(localStorage.getItem(guestTimeKey(id))||'null');return Number.isFinite(r?.adjusted_ms)&&r.adjusted_ms>0?r:null}catch(_){return null}
+}
+function saveGuestRecord(stats){
+ const p=new URLSearchParams(location.search),P=global.ExamTrapPilot;
+ if(P?.requested||p.get('playtest')==='1'||(p.get('story')!=='1'&&p.get('map')!=='1'))return;
+ if(!global.ExamTrapStory?.stages?.[stats.level]&&!global.ExamTrapCentral?.stages?.[stats.level])return;
+ const ms=Math.max(1,Math.round(stats.timeMs));
+ if(!Number.isFinite(ms))return;
+ try{const old=guestRecord(stats.level);if(!old||ms<old.adjusted_ms)localStorage.setItem(guestTimeKey(stats.level),JSON.stringify({adjusted_ms:ms,mistakes:stats.mistakes}))}catch(_){}
+}
 function finishMission(input){
- const stats=missionStats(input);finish('',undefined,stats);
+ const stats=missionStats(input);saveGuestRecord(stats);finish('',undefined,stats);
  const ending=global.ExamTrapCentral?.endingHref?.(input.level);
  if(ending){
   const next=document.getElementById('result-continue'),brand=document.querySelector('#finish .report-brand'),again=document.getElementById('again');
@@ -185,4 +197,4 @@ function finish(result,reward,stats={}){
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 
 }
-global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,adjustedTime,renderRanking,createMissionClock});})(window);
+global.ExamTrapCore=Object.freeze({shuffle,timerText,fitCamera,makeQuestions,accuracy,answerState,retry,mountFinish,finish,finishMission,missionStats,guestRecord,adjustedTime,renderRanking,createMissionClock});})(window);
