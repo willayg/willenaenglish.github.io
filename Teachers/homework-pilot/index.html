@@ -158,7 +158,7 @@ function quickUpdate(form){
   if(cont)quickMissionOptions(form,app);
  }
  const ready=apps.length&&count&&form.elements.book.value&&apps.every(a=>form.elements[a+'_start'].value==='continue'?form.elements[a+'_mission'].value:form.elements.unit.value&&form.querySelector('[name='+a+'_mode]:checked'));
- form.querySelector('[type=submit]').disabled=!ready||busy;
+ form.querySelector('[type=submit]').disabled=!ready||busy||form.dataset.assigned==='1';
  $('#quickRecipientSummary').textContent=count+' pilot student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
 }
 function quickBuilder(){
@@ -170,7 +170,7 @@ function quickBuilder(){
  }
  getBooks().then(rows=>{if(!form.isConnected)return;book.innerHTML='<option value="">'+(rows.length?'Choose book…':'No matching class textbooks')+'</option>'+rows.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');const n=normTitle(params.get('book')),match=n?rows.find(b=>[b.title,...(b.metadata?.lesson_page_map_v1?.aliases||[])].some(t=>normTitle(t)===n)):null;if(match||rows.length===1){book.value=String((match||rows[0]).id);void loadUnits(params.get('unit')||'')}quickUpdate(form)}).catch(e=>{book.innerHTML='<option value="">Catalogue unavailable</option>';$('#quickFeedback').textContent=e.message});
  function dueLabel(){const v=form.elements.due.value;$('#quickDueSummary').textContent=v?'Due '+v.replace('T',' · '):'Select deadline in Options'}
- book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';dueLabel();quickUpdate(form)});
+ book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';dueLabel();quickUpdate(form)});
  form.addEventListener('submit',quickSave);dueLabel();quickUpdate(form);
 }
 async function quickSave(e){
@@ -189,8 +189,8 @@ async function quickSave(e){
   const lesson_date=f.elements.lesson_date.value;if(!lesson_date)throw Error('Choose the given date.');
   const payload={title:quickPrefix()+lesson_date,lesson_date,due_at:due.toISOString(),recipients,activities,publish_now:true};
   const fingerprint=JSON.stringify(payload);if(requestFingerprint!==fingerprint||!requestId){requestFingerprint=fingerprint;requestId=crypto.randomUUID()}
-  await rpc('create',{...payload,request_id:requestId});requestFingerprint='';requestId='';
-  feedback.textContent='Homework assigned to '+recipients.length+' pilot students.';feedback.className='muted';await refresh();
+  await rpc('create',{...payload,request_id:requestId});f.dataset.assigned='1';requestFingerprint='';requestId='';
+  feedback.textContent='Homework assigned to '+recipients.length+' pilot students.';feedback.className='muted';try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
  }catch(err){feedback.textContent=err.message;feedback.className='error'}finally{busy=false;quickUpdate(f)}
 }
 function quickOwnerView(){
