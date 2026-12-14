@@ -38,6 +38,10 @@ html.ab-home-pilot #privateHomeworkPilotLink .ab-hw-arrow{font-size:21px;line-he
 html.ab-home-pilot #privateHomeworkPilotLink[data-pending=true]{background:#fff0f5;color:#a63868;border-color:#eeb3d1}
 html.ab-home-pilot #dashboardMissionBasket{margin:4px auto 10px!important;max-width:900px}
 @media(min-width:760px){html.ab-home-pilot .hero .node{flex-basis:112px!important;width:112px!important}}
+</style><style id="ab-homework-screen-style">
+html.ab-home-pilot.ab-homework-screen #learningUpgrade,html.ab-home-pilot.ab-homework-screen .hero,html.ab-home-pilot.ab-homework-screen .hero[hidden],html.ab-home-pilot.ab-homework-screen #dashboardMissionBasket,html.ab-home-pilot.ab-homework-screen .character-collection,html.ab-home-pilot.ab-homework-screen .board-section,html.ab-home-pilot.ab-homework-screen .settings-entry,html.ab-home-pilot.ab-homework-screen .footer-logo,html.ab-home-pilot.ab-homework-screen .dashboard-revision{display:none!important}
+html.ab-home-pilot.ab-homework-screen #abHomeworkScreen{display:block;width:100%;max-width:760px;border:0;margin:0 auto;background:transparent;overflow:hidden}
+html.ab-home-pilot.ab-homework-screen .page{padding-bottom:50px}
 </style></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><style>
 #learningUpgrade{margin:14px auto;max-width:760px;padding:0 10px;color:var(--text,#16464a);font:600 14px Poppins,system-ui,sans-serif}
 #learningUpgrade [hidden],.hero[hidden]{display:none!important}
@@ -351,7 +355,7 @@ updatePigfish();window.addEventListener('pageshow',e=>{if(e.persisted)updatePigf
 const hashes=['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
 const html=document.documentElement;
 const viewKey='willena-staging-dashboard-view';
-let current='',pending='',last='',lastAt=0,activePilot=false,previousView=null,missionMarker=null,mapTimer=null,navStarted=false;
+let current='',pending='',last='',lastAt=0,activePilot=false,previousView=null,missionMarker=null,mapTimer=null,homeworkFrame=null,homeworkResize=null;
 const getToken=()=>window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
 function getSub(token){try{return JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch{return ''}}
 function setMapWithoutSaving(){
@@ -369,16 +373,34 @@ function moveMission(){
  if(!missionMarker){missionMarker=document.createComment('mission basket original location');mission.before(missionMarker)}
  if(hero.nextElementSibling!==mission)hero.after(mission);
 }
+function removeHomeworkScreen(){homeworkResize?.disconnect();homeworkResize=null;homeworkFrame?.remove();homeworkFrame=null;html.classList.remove('ab-homework-screen')}
 function teardown(){
- clearInterval(mapTimer);mapTimer=null;document.getElementById('privateHomeworkPilotLink')?.remove();document.getElementById('privatePilotAppsHeading')?.remove();
+ removeHomeworkScreen();clearInterval(mapTimer);mapTimer=null;document.getElementById('privateHomeworkPilotLink')?.remove();document.getElementById('privatePilotAppsHeading')?.remove();
  if(missionMarker){const mission=document.getElementById('dashboardMissionBasket');if(mission)missionMarker.after(mission);missionMarker.remove();missionMarker=null}
  if(activePilot){html.classList.remove('ab-home-pilot');activePilot=false;const button=document.getElementById(previousView==='map'?'luMapTab':'luApps');if(button?.onclick){let stored=null,read=false;try{stored=localStorage.getItem(viewKey);read=true}catch{}button.click();if(read)try{stored===null?localStorage.removeItem(viewKey):localStorage.setItem(viewKey,stored)}catch{}}}
- previousView=null;navStarted=false;
+ previousView=null;
+}
+function showHomeworkScreen(header){
+ clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
+ document.getElementById('privateHomeworkPilotLink')?.remove();
+ if(homeworkFrame)return;
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261214-studentstyle1';frame.style.height='460px';
+ homeworkFrame=frame;
+ frame.addEventListener('load',()=>{
+  if(homeworkFrame!==frame||!activePilot)return;
+  homeworkResize?.disconnect();
+  try{
+   const doc=frame.contentDocument,main=doc?.querySelector('main');if(!main)return;
+   const size=()=>{if(homeworkFrame!==frame)return;const h=Math.max(300,Math.ceil(main.getBoundingClientRect().height));if(frame.style.height!==h+'px')frame.style.height=h+'px'};
+   if(typeof ResizeObserver==='function'){homeworkResize=new ResizeObserver(size);homeworkResize.observe(main)}
+   size();doc.fonts?.ready.then(size).catch(()=>{});
+  }catch(e){console.debug('[private homework size]',e)}
+ });
+ header.after(frame);
 }
 function activate(data){
  const active=Math.max(0,Number(data.active)||0),overdue=Math.max(0,Number(data.overdue)||0);
- const bypass=new URLSearchParams(location.search).get('home')==='map';
- if(active&&!bypass){if(!navStarted){navStarted=true;location.replace('/students/homework-pilot/')}return}
+ const home=new URLSearchParams(location.search).get('home');
  const header=document.querySelector('.header'),hero=document.querySelector('.hero');
  if(!header||!hero)return;
  if(!activePilot){
@@ -386,8 +408,10 @@ function activate(data){
   activePilot=true;html.classList.add('ab-home-pilot');
   const heading=document.createElement('div');heading.id='privatePilotAppsHeading';heading.innerHTML='<strong>앱</strong><small>옆으로 밀어 보기 →</small>';hero.prepend(heading);
  }
+ if(home==='homework'||(active>0&&home!=='map')){showHomeworkScreen(header);return}
+ removeHomeworkScreen();
  let link=document.getElementById('privateHomeworkPilotLink');
- if(!link){link=document.createElement('a');link.id='privateHomeworkPilotLink';link.href='/students/homework-pilot/';header.after(link)}
+ if(!link){link=document.createElement('a');link.id='privateHomeworkPilotLink';link.href='/students/dashboard.html?home=homework';header.after(link)}
  link.textContent='';
  const title=document.createElement('strong');title.textContent='숙제';
  const detail=document.createElement('span');detail.textContent=active?active+'개 남음'+(overdue?' · 기한 초과 '+overdue+'개':''):'완료한 숙제 보기';
@@ -419,7 +443,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 window.addEventListener('auth:changed',()=>{void check(true)});
 window.addEventListener('auth:refreshed',()=>{void check()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)void check(true)});
-window.addEventListener('pageshow',e=>{if(e.persisted){navStarted=false;void check(true)}});
+window.addEventListener('pageshow',e=>{if(e.persisted){void check(true)}});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
