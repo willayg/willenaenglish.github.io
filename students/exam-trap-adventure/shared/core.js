@@ -54,9 +54,9 @@ function adjustedTime(rawMs,mistakes=0){return Math.max(0,Number(rawMs)||0)+Math
 function missionStats({level,rawMs,questions,mistakes=0,restarts=0,attemptMode='retry'}){
  if(!Number.isFinite(rawMs)||rawMs<0||!Number.isInteger(questions)||questions<1||!Number.isInteger(mistakes)||mistakes<0||!Number.isInteger(restarts)||restarts<0)throw new TypeError('Invalid mission results');
  // Fixed one-chance exams retain exam percentage, not retry-based arcade accuracy.
- if(attemptMode==='fixed'){if(mistakes>questions)throw new TypeError('Too many mistakes for a fixed exam');const correct=questions-mistakes,ratio=correct/questions,acc=Math.round(ratio*100);return {level,timeMs:rawMs,rawMs,penaltyMs:0,accuracy:acc,mistakes,restarts,points:acc,stars:mistakes===0?3:ratio>=.8?2:ratio>=8/15?1:0,mission:true};}
+ if(attemptMode==='fixed'){if(mistakes>questions)throw new TypeError('Too many mistakes for a fixed exam');const correct=questions-mistakes,ratio=correct/questions,acc=Math.round(ratio*100);return {level,timeMs:rawMs,rawMs,penaltyMs:0,accuracy:acc,mistakes,restarts,points:2*correct,stars:Math.max(0,5-mistakes),mission:true};}
  const ratio=questions/(questions+mistakes),acc=Math.round(ratio*100);
- return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:acc,stars:mistakes===0?3:ratio>=.80?2:1,mission:true};
+ return {level,timeMs:adjustedTime(rawMs,mistakes),rawMs,penaltyMs:mistakes*MISTAKE_PENALTY_MS,accuracy:acc,mistakes,restarts,points:2*questions,stars:Math.max(0,5-mistakes),mission:true};
 }
 function finishMission(input){const stats=missionStats(input);finish('',undefined,stats);global.ExamTrapPilot?.finishResult(input);return stats}
 let completionConfig=null,animation=0;
@@ -107,7 +107,11 @@ function mountFinish(config){
 #finish.exam-results.mission-result .results-inner{box-sizing:border-box;width:min(100%,480px);padding:18px;background:#eee7d0;border:4px solid #b5aa8e;box-shadow:inset 0 0 0 2px #fff7e1;color:#293b42;font-family:ui-monospace,monospace;display:block;text-align:center}
 #finish.exam-results.mission-result .report-brand{display:block;font-size:10px;letter-spacing:.17em;color:#4d5c60;margin-bottom:7px}
 #finish.exam-results.mission-result h1{font:900 clamp(23px,5vw,30px)/1.15 system-ui;letter-spacing:.2em;color:#293b42}
-#finish.exam-results.mission-result .results-check,#finish.exam-results.mission-result .results-stars,#finish.exam-results.mission-result .results-metrics>div:nth-child(2),#finish.exam-results.mission-result #result-points-box{display:none!important}
+#finish.exam-results.mission-result .results-check,#finish.exam-results.mission-result .results-metrics>div:nth-child(2){display:none!important}
+#finish.exam-results.mission-result .results-stars{font-size:30px;letter-spacing:.10em;color:#a87916;margin:0 0 13px;line-height:1.2;text-shadow:0 1px 0 #fff6d6}
+#finish.exam-results.mission-result .results-stars .star-empty{color:#9a9988;text-shadow:none}
+#finish.exam-results.mission-result #result-points-box{background:#f1e4bd}
+#finish.exam-results.mission-result #result-points-box strong{color:#775313}
 #finish.exam-results.mission-result .results-grammar{color:#52605d;font:700 13px/1.4 system-ui;margin:5px 0 0}
 #finish.exam-results.mission-result .results-test{color:#65716b;font-size:10px}
 #finish.exam-results.mission-result .report-grade{display:flex;align-items:center;justify-content:center;gap:24px;padding:13px 0;margin:13px 0;border-block:2px solid #777d71;text-align:left}
@@ -135,7 +139,8 @@ function mountFinish(config){
 #finish.exam-results.mission-result .report-grade{grid-column:1;grid-row:2;margin:0;padding:8px 0}
 #finish.exam-results.mission-result #result-grade{font-size:55px}
 #finish.exam-results.mission-result .results-metrics{grid-column:2;grid-row:1/span 2;margin:0}
-#finish.exam-results.mission-result .results-ranking{grid-column:1;grid-row:3/span 2}
+#finish.exam-results.mission-result .results-stars{grid-column:1;grid-row:3;margin:0;font-size:24px}
+#finish.exam-results.mission-result .results-ranking{grid-column:1;grid-row:4/span 2}
 #finish.exam-results.mission-result .results-continue{grid-column:2;grid-row:3;margin:0}
 #finish.exam-results.mission-result .results-replay{grid-column:2;grid-row:4;margin:0}
 }
@@ -162,10 +167,10 @@ function finish(result,reward,stats={}){
  document.getElementById('result-mistakes').textContent=errors===null?'—':String(errors);
  document.getElementById('result-restarts').textContent=restarts===null?'—':String(restarts);
  document.getElementById('result-test').hidden=!test;
- document.getElementById('result-points-label').textContent=mission?'MISSION SCORE / 100':'POINTS';
+ document.getElementById('result-points-label').textContent=mission?(global.ExamTrapPilot?.active?'포인트 · WILLENA POINTS':'포인트 · PREVIEW POINTS'):'POINTS';
  document.getElementById('result-points-box').hidden=(!mission&&test)||!Number.isFinite(stats.points);if((mission||!test)&&Number.isFinite(stats.points))countPoints(stats.points,mission&&!reduce?RESULT_FADE_MS:0);
- const stars=root.querySelector('.results-stars'),n=Number.isInteger(stats.stars)?Math.max(0,Math.min(3,stats.stars)):null;stars.hidden=(!mission&&test)||n===null;stars.replaceChildren();if(n!==null)for(let i=0;i<3;i++){const star=document.createElement('span');star.textContent=i<n?'★':'☆';star.style.setProperty('--star-index',i);stars.append(star)}stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / 3');
- const heading=root.querySelector('h1');if(heading)heading.textContent=mission?'성 적 표':completionConfig?.heading||'MISSION CLEARED';const report=root.querySelector('.report-grade');report.hidden=!mission;const score=Number.isFinite(stats.points)?Math.max(0,Math.min(100,stats.points)):acc;document.getElementById('result-grade').textContent=score===null?'—':score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'E';document.getElementById('report-score').textContent=score===null?'—':String(Math.round(score));const again=document.getElementById('again');if(completionConfig?.replay){again.hidden=false;again.onclick=()=>location.reload()}const story=params.get('story')==='1';document.getElementById('result-continue').href=completionConfig?.returnHref||(mission&&!!global.ExamTrapCentral?.stages?.[stats.level]?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/');
+ const stars=root.querySelector('.results-stars'),maxStars=mission?5:3,n=Number.isInteger(stats.stars)?Math.max(0,Math.min(maxStars,stats.stars)):null;stars.hidden=(!mission&&test)||n===null;stars.replaceChildren();if(n!==null)for(let i=0;i<maxStars;i++){const star=document.createElement('span');star.textContent=i<n?'★':'☆';if(i>=n)star.className='star-empty';star.style.setProperty('--star-index',i);stars.append(star)}stars.setAttribute('aria-label',n===null?'별 점수 미정':n+' / '+maxStars);
+ const heading=root.querySelector('h1');if(heading)heading.textContent=mission?'성 적 표':completionConfig?.heading||'MISSION CLEARED';const report=root.querySelector('.report-grade');report.hidden=!mission;const score=mission?acc:Number.isFinite(stats.points)?Math.max(0,Math.min(100,stats.points)):acc;document.getElementById('result-grade').textContent=score===null?'—':score>=90?'A':score>=80?'B':score>=70?'C':score>=60?'D':'E';document.getElementById('report-score').textContent=score===null?'—':String(Math.round(score));const again=document.getElementById('again');if(completionConfig?.replay){again.hidden=false;again.onclick=()=>location.reload()}const story=params.get('story')==='1';document.getElementById('result-continue').href=completionConfig?.returnHref||(mission&&!!global.ExamTrapCentral?.stages?.[stats.level]?'../city/?district=school':test?'../map/?district=1':story?'../map/?story=1':'../map/');
  renderRanking([]);const rank=document.getElementById('result-ranking-status');rank.textContent=test?'테스트 플레이는 랭킹에 기록되지 않습니다.':typeof global.ExamTrapRanking==='function'?'랭킹 불러오는 중…':'랭킹 준비 중';
  if(!test&&typeof global.ExamTrapRanking==='function'){Promise.resolve().then(()=>global.ExamTrapRanking(stats.level)).then(rows=>{if(!root.hidden){rank.textContent='아직 랭킹 기록이 없습니다.';renderRanking(rows)}}).catch(()=>{rank.textContent='랭킹을 불러올 수 없습니다.'});}
 

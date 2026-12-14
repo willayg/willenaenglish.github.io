@@ -35,7 +35,7 @@ function complete(){return completed().length===IDS.length}
 function url(href){const u=new URL(href,location.href);if(u.origin===location.origin&&u.pathname.startsWith(ROOT))u.searchParams.set('pilot','1');return u.href}
 function pref(){return 'et-ch1-pending:'+owner+':'}
 function pending(){const out=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k?.startsWith(pref()))out.push({key:k,body:JSON.parse(localStorage.getItem(k))})}return out.sort((a,b)=>(a.body.created||0)-(b.body.created||0))}
-async function writePending(item){const {created,...args}=item.body;const {data}=await rpc('exam_trap_ch1_record',args);apply(data);localStorage.removeItem(item.key)}
+async function writePending(item){const {created,...args}=item.body;const {data}=await rpc('exam_trap_ch1_record_reward',args);if(!Number.isInteger(data?.reward?.points)||!Number.isInteger(data?.reward?.stars))throw Error('Reward not confirmed');apply(data);localStorage.removeItem(item.key);return data.reward}
 async function flush(){for(const item of pending())await writePending(item)}
 function gate(message,failed=false){
  let el=document.getElementById('et-pilot-gate');if(!document.body)return;
@@ -89,9 +89,9 @@ function finishResult(input){
   if(busy||saved)return;busy=true;retry.hidden=true;status.textContent='기록을 저장하는 중…';if(rankStatus){rankStatus.hidden=false;rankStatus.textContent='기록 저장 후 순위를 불러옵니다.'}
   try{
    if(!active||currentSubject()!==owner)throw Error('Account changed');
-   localStorage.setItem(attempt.key,JSON.stringify(body));await writePending(attempt);
+   localStorage.setItem(attempt.key,JSON.stringify(body));const reward=await writePending(attempt);
    saved=true;authorized=null;next.removeAttribute('aria-disabled');next.style.opacity='';
-   const pb=best[input.level];status.textContent='기록 저장 완료 · 최고 기록 '+format(pb.adjusted_ms);
+   const pb=best[input.level];status.textContent='저장 완료 · +'+reward.points+'P · 별 '+reward.stars+'/5 · 최고 기록 '+format(pb.adjusted_ms);
    next.href=!before&&complete()?url('../chapter-report/?clear=1'):returnHref(input.level);
    if(!before&&complete()){next.textContent='제1장 완료 · 최고 기록표 →';const brand=root.querySelector('.report-brand');if(brand)brand.textContent='CHAPTER 1 CLEAR · 13 / 13'}
    if(again){again.hidden=false;again.onclick=()=>location.assign(replayURL(input.level))}

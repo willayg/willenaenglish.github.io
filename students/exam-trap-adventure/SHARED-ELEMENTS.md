@@ -78,3 +78,9 @@ Authorized campaign missions school11, school12a, school12b are registered in st
 
 ## Blocking-dialogue scoring clock (2026-12-14)
 `shared/core.js` owns the opt-in `createMissionClock`. `shared/review-data.js` conversation lifecycle accepts an optional clock and holds a pause lease from start through natural completion, Skip, or stop. Review walks y5/j5, killer exam school11 (only dialogue while the answer gate is locked), and school escapes school12a/b use this clock for HUD and final raw milliseconds; opening/outro already excluded. Background speech, motion outside blocking conversation, independent classroom beat/phone gates, question time and ordinary retry penalties stay timed. Other eight missions retain their current clocks. No art, audio, question, launch or database scoring changes.
+
+
+### Willena rewards (Chapter 1 pilot)
+- Five stars for zero mistakes; subtract one per mistake, minimum zero. Grade remains the existing accuracy percentage; points are separate.
+- Two points per distinct correct question in each completed mission attempt (retry levels: all required questions; fixed exam: questions minus mistakes). Restarted checkpoints within a run do not increase the reward. Completed replays earn points; retrying the same save never duplicates the reward. Best stars per mission follow existing Willena aggregation.
+- Pilot save uses `exam_trap_ch1_record_reward` to atomically save the record and existing Willena progress ledger. No jelly or public rollout. Client-reported performance remains pilot-only, not validated for general release. Previous completions are not backfilled automatically.
