@@ -26,12 +26,12 @@ const reunion=[{id:'school12b-reunion-01',speaker:'jihoon',text:'야, 너 어디
 const life=window.ExamTrapLives.create();
 const clock=C.createMissionClock();
 let model,ready=false,mode='menu',stage=0,phase=0,motion=null,gate=false,opening=null,conversation=null,event=null,releaseSkip=()=>{},soundOn=window.ExamTrapAudio.soundEnabled(),serial=0,cam=null,last=0,finishMs=0,transition=null;
-const audio=window.ExamTrapVoice.createTimeline({level:'school-escape-boys',ambience:[],effectLevel:'school-escape',getEnabled:()=>soundOn,preloadVoices:true});
+const audio=window.ExamTrapVoice.createTimeline({level:'school-escape-boys',ambience:[],effectLevel:'school-escape',getEnabled:()=>soundOn,preloadVoices:true,defaultMusic:'chapter1-quiet-piano'});
 H.mount({layout:'subway',subtitle:'중학교 · 지민을 찾아서',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();H.sound(soundOn);
 const voiceEnabled=()=>soundOn&&window.ExamTrapVoice.voicesEnabled();
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;let lineSince=0,lastEvent=null;
 const battle=window.ExamTrapVoice.createSchoolBattleCues();let firedHits=new Set(),firedInteractions=new Set(),lastScene=null;
-function audioFrame(now=performance.now(),effect=null){const active=mode==='play'&&stage>0&&stage<15;const cues=effect?[effect]:[];cues.push(...battle(now,active&&soundOn&&!document.hidden,!!event||audio.active()));audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,music:active&&!(stage===11&&phase>=1)&&!(stage===5&&model?.sceneKey(stage,phase)==='room5')?'school12-action-score':null,musicGain:.65,voice:voiceEnabled()?event?.id||null:null,beat:now/1000,effect:cues})}
+function audioFrame(now=performance.now(),effect=null){const active=mode==='play'&&stage>0&&stage<15;const cues=effect?[effect]:[];cues.push(...battle(now,active&&soundOn&&!document.hidden,!!event||audio.active()));audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,music:active&&!(stage===11&&phase>=1)&&!(stage===5&&model?.sceneKey(stage,phase)==='room5')?'school12-action-score':mode==='intro'||mode==='play'&&stage===0?'chapter1-quiet-piano':null,musicGain:gate?.32:.55,voice:voiceEnabled()?event?.id||null:null,beat:now/1000,effect:cues})}
 function sound(name){audioFrame(performance.now(),{id:'boys-'+(++serial),name})}
 let lastView=null;
 function hud(now=performance.now()){H.update({stage:Math.min(stage+1,Q.length),total:Q.length,...life.hud(),compact:true});H.timer(C.timerText(C.adjustedTime(clock.elapsed(),life.mistakes)))}

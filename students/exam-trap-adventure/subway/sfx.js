@@ -8,7 +8,7 @@ window.createSubwaySFX=function(){
  const ambientKeys=['concourse','platform','carriage'];
  const dialogue=window.ExamTrapVoice.create({level:'subway',getContext:()=>state.audio,getOutput:()=>state.master,enabled:()=>state.soundOn,getAmbience:()=>desiredAmbience?'subway-'+desiredAmbience:null});
  window.ExamTrapDialogue=dialogue;
- function unlockAndLoad(){effects.unlockAudio();dialogue.preload();dialogue.preloadAmbience(ambientKeys.map(k=>'subway-'+k))}
+ function unlockAndLoad(){effects.unlockAudio();effects.preloadMusic();dialogue.preload();dialogue.preloadAmbience(ambientKeys.map(k=>'subway-'+k))}
  function sfx(k){effects.sfx(k)}
  function stopTrain(){effects.stopMotor()}
  function trainLevel(v){effects.motorLevel(v)}
@@ -16,7 +16,7 @@ window.createSubwaySFX=function(){
  function setAmbience(k){desiredAmbience=state.soundOn&&ambientKeys.includes(k)?k:null;dialogue.tick()}
  function stopVoice(reset=false){dialogue.stopVoice(reset)}
  function say(k){const ok=dialogue.observe(k,undefined,k==='cleaner_warning'?2:0);dialogue.tick();return ok}
- function toggle(){state.soundOn=!state.soundOn;if(!state.soundOn){stopTrain();stopVoice();stopAmbience();if(state.master)state.master.gain.value=0}else{unlockAndLoad();if(state.master)state.master.gain.value=.30;effects.feedback('select')}window.ExamTrapAudio.setSoundEnabled(state.soundOn);return state.soundOn}
+ function toggle(){state.soundOn=!state.soundOn;if(!state.soundOn){effects.stopScore();stopTrain();stopVoice();stopAmbience();if(state.master)state.master.gain.value=0}else{unlockAndLoad();if(state.master)state.master.gain.value=.30;effects.feedback('select')}window.ExamTrapAudio.setSoundEnabled(state.soundOn);return state.soundOn}
  function cues(kind,character){
  const stair=['stairs','down2','down3','up1','up2'].includes(kind);
  if(stair)return character==='boy'?[[.07,'foot'],[.18,'foot'],[.28,'jump'],[kind==='down2'||kind==='up1'?.58:.64,'land'],[.78,'foot'],[.91,'foot']]:[[.12,'jump'],[.26,'rail'],[.50,'rail'],[.78,'jump'],[.98,'land']];
@@ -45,5 +45,5 @@ window.createSubwaySFX=function(){
  trainLevel(phase>=1?0:level)
 }
 
- return {unlock:unlockAndLoad,play:sfx,feedback:effects.feedback,update,stop:stopTrain,toggle,enabled:()=>state.soundOn,say,stopVoice,resetVoice:()=>stopVoice(true),setAmbience,stopAmbience}
+ return {music:(active,now)=>effects.score(active?'chapter1-quiet-piano':null,now/1000,dialogue.active()?.175:.70),stopMusic:effects.stopScore,unlock:unlockAndLoad,play:sfx,feedback:effects.feedback,update,stop:stopTrain,toggle,enabled:()=>state.soundOn,say,stopVoice,resetVoice:()=>stopVoice(true),setAmbience,stopAmbience}
 };

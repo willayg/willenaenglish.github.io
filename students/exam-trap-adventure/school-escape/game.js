@@ -26,7 +26,7 @@ const lines=[
  [{speaker:'subin',text:'예린아! 헬리콥터다!'}]
 ];
 H.mount({layout:'subway',subtitle:'중학교 · 학교 탈출',returnHref,onReturn:()=>audio.stop(true)});U.mount();C.mountFinish({reward:false,returnHref,replay:true});H.fullscreen();
-const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:[],getEnabled:()=>soundOn,preloadVoices:true});
+const audio=window.ExamTrapVoice.createTimeline({level:'school-escape',ambience:[],getEnabled:()=>soundOn,preloadVoices:true,defaultMusic:'chapter1-quiet-piano'});
 const firedHits=new Set();
 const life=window.ExamTrapLives.create();
 const clock=C.createMissionClock();
@@ -59,8 +59,8 @@ function audioFrame(now=performance.now(),effect=null){
  effect=cues;
 
  audio.tick({playing:soundOn&&!document.hidden&&mode!=='menu'&&mode!=='finish',ambience:null,
-  music:mode==='ending'?(endingMusic?'exam-proud':null):mode==='play'&&actionStarted?'school12-action-score':null,
-  voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:mode==='play'?.65:.30,motor:0,effect});
+  music:mode==='ending'?(endingMusic?'exam-proud':null):mode==='play'&&actionStarted?'school12-action-score':mode==='intro'||mode==='play'?'chapter1-quiet-piano':null,
+  voice:currentVoice(now),beat:now/1000,musicGain:mode==='ending'&&!endingMusic?0:mode==='play'?(gate?.32:.55):.35,motor:0,effect});
 }
 function sound(name){audioFrame(performance.now(),{id:'escape-'+(++serial),name})}
 function say(e){
