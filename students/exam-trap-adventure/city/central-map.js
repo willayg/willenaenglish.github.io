@@ -11,7 +11,7 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  U.route(routes,{who:'지훈',d:'M740 319 L755.9 310 L911.8 400 L911.8 380',cleared:C.completed('j5')});
  U.route(routes,{who:'예린',d:'M972 365.2 L911.8 400 L911.8 380',cleared:C.completed('y5')});
  const school=make('g',{role:'link',tabindex:0,'data-enter':'school',style:'cursor:pointer'});
- U.exit(school,{x:910,y:153,name:'중학교',caption:'학교 입장',scale:1.05,open:schoolReady(),recommended:!access.test&&['j5','y5'].every(id=>C.completed(id))&&!C.chapterClear()});
+ U.exit(school,{x:910,y:153,name:'학교',caption:'학교 입장',scale:1.05,open:schoolReady(),recommended:!access.test&&['j5','y5'].every(id=>C.completed(id))&&!C.chapterClear()});
  // The illustrated building itself is a second, large touch target; no new art or obstruction.
  const campusHit=make('polygon',{points:'868.5,210 912.6,184.5 1022.6,248 1022.6,307 978.5,332.5 868.5,269',fill:'transparent','pointer-events':'all'},school);
  school.insertBefore(campusHit,school.firstChild);
@@ -20,9 +20,9 @@ window.ExamTrapCentralMap={mount({svg,vp,access,C,state}){
  school.addEventListener('click',enterSchool);school.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterSchool()}});
  const station=make('text',{x:607,y:752,'text-anchor':'middle',fill:'#fff5df',stroke:'#3c5158','stroke-width':4,'paint-order':'stroke','font-size':22,'font-weight':900,'pointer-events':'none'});station.textContent='중앙동역';
  U.route(routes,{who:'지훈',d:'M444.1 850 L288.2 760 L600 580 L444.1 490 L740 319'});U.route(routes,{who:'예린',d:'M755.9 850 L303 1111.5 L151.4 1199 L307.3 1289 L458.9 1201.5 L1067.7 850 L911.8 760 L1067.7 670 L755.9 490 L972 365.2'});
- const missions=[{id:'j4',x:405,y:795,name:'버스 추격',who:'지훈',color:'#227bd4'},{id:'y4',x:795,y:795,name:'폭주 버스',who:'예린',color:'#cf477e'},{id:'j5',x:721,y:372,name:'한 정거장 더',lines:['한 정거장','더'],who:'지훈'},{id:'y5',x:972,y:347,name:'시험 직전',who:'예린'}];
- for(const m of missions){const root=make('g',{role:'link',tabindex:0,'data-mission':m.id});U.marker(root,{...m,scale:1.35,status:C.completed(m.id)?'done':C.unlocked(m.id)?'next':'locked',ariaLabel:m.who+' '+m.name});const go=()=>{if(C.unlocked(m.id))window.ExamTrapMapLaunch.launch(C.gameURL(false,m.id),m.id,root,{confirm:true})};root.addEventListener('click',go);root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
- const home=make('g',{role:'link',tabindex:0,'aria-label':'가람동으로 돌아가기','data-return':'home'});U.exit(home,{x:600,y:1010,name:'가람동',direction:'left',scale:1.35});
+ const missions=[{id:'j4',x:405,y:795,name:'버스 추격',badge:'추격',who:'지훈',color:'#227bd4'},{id:'y4',x:795,y:795,name:'폭주 버스',badge:'폭주',who:'예린',color:'#cf477e'},{id:'j5',x:721,y:372,name:'한 정거장 더',badge:'도보',who:'지훈'},{id:'y5',x:972,y:347,name:'시험 직전',badge:'복습',who:'예린'}];
+ for(const m of missions){const root=make('g',{role:'link',tabindex:0,'data-mission':m.id});U.marker(root,{...m,name:m.badge,scale:1.35,status:C.completed(m.id)?'done':C.unlocked(m.id)?'next':'locked',ariaLabel:m.who+' '+m.name});const go=()=>{if(C.unlocked(m.id))window.ExamTrapMapLaunch.launch(C.gameURL(false,m.id),m.id,root,{confirm:true})};root.addEventListener('click',go);root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+ const home=make('g',{role:'link',tabindex:0,'aria-label':'가람동으로 돌아가기','data-return':'home'});U.exit(home,{x:600,y:1010,name:'동네',direction:'left',scale:1.35});
  const goHome=()=>location.assign('../map/?district=1'+(state?'&story=1':''));
  home.addEventListener('click',goHome);home.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goHome()}});
  document.querySelector('.back').hidden=true;
