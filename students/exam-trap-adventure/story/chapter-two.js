@@ -13,7 +13,15 @@ async function admin(){try{const controller=new AbortController(),timeout=setTim
 async function access(){if(P()?.requested){const allowed=await P().ready,normal=allowed&&ready();return {ready:normal,admin:false,identity:null,test:false,allowed:normal}}const normal=ready(),u=await admin();let testing=false;if(u){try{testing=JSON.parse(sessionStorage.getItem('exam-trap-playtest-v1:'+u.user_id)||'{}').enabled===true}catch(_){}}return {ready:normal,admin:!!u,identity:u,test:!!u&&(testing||!normal),allowed:normal||!!u}}
 function unlocked(id){return !!stages[id]&&ready()&&(!stages[id].requires||[].concat(stages[id].requires).every(completed))}
 async function verifyLaunch(id='j4'){const p=new URLSearchParams(location.search);if(p.get('playtest')==='1'){return (await admin())?{allowed:true,test:true}:{allowed:false,test:false}}if(P()?.requested){if(!await P().ready)return {allowed:false,test:false};const allowed=(p.get('story')==='1'||p.get('map')==='1')&&unlocked(id)&&P().authorize(id);return {allowed,test:false}}return {allowed:unlocked(id),test:false}}
-function finish(auth,id='j4'){if(!IDS.includes(id)||!auth?.allowed||auth.test||!unlocked(id))return false;if(P()?.requested)return P().active;try{localStorage.setItem(KEY,JSON.stringify({completed:[...new Set([...completedIds(),id])]}));return true}catch(_){return false}}
+
+function finish(auth,id='j4'){
+ if(!IDS.includes(id)||!auth?.allowed||auth.test||!unlocked(id))return false;
+ if(P()?.requested)return P().active;
+ const wasClear=chapterClear();
+ try{localStorage.setItem(KEY,JSON.stringify({completed:[...new Set([...completedIds(),id])]}));}catch(_){return false}
+ if(!wasClear&&chapterClear())location.replace('../chapter-ending/');
+ return true;
+}
 function gameURL(test=false,id='j4'){const q=stages[id];const href='../'+q.path+'?'+(test?'playtest=1':'story=1')+(q.requires?'&mission='+id:'');return !test&&P()?.active?P().url(href):href}
 function chapterClear(){return ready()&&IDS.every(completed)}
 async function installSchool(id,returnHref='../school-map/'){const p=new URLSearchParams(location.search);if(!['story','playtest','map'].some(k=>p.get(k)==='1')){if(P()?.requested){location.replace(P().url(returnHref));return {allowed:false,test:false}}return {allowed:true,test:true,standalone:true}}const auth=await verifyLaunch(id);if(!auth.allowed){location.replace(returnHref);return auth}g.ExamTrapStory.installLaunch({returnHref});return auth;}
