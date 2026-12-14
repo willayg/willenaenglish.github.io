@@ -9,7 +9,7 @@ if (marchIsOpen() && new URLSearchParams(location.search).get('admission') !== '
 <div class="march-kicker"><img class="wordmark" src="/admissions/march-2027/willena-wordmark.png" width="68" height="17" alt="Willena"> · 2027 ADMISSION</div>
 <h2 id="march-title" tabindex="-1">2027년 3월 신규반<br>입학 추가 신청 안내</h2>
 <p>오랜 시간 윌레나를 기다려 주셔서<br>진심으로 감사드립니다.</p>
-<p class="march-deadline"><span>추가 신청 기간</span> 12월 14일(월)까지</p>
+<p class="march-deadline"><span>추가 신청 기간</span> 12월 16일(수)까지</p>
 <a class="march-apply" href="/admissions/march-2027/">2027년 3월 입학 추가 신청 <span aria-hidden="true">›</span></a>
 <p class="march-note">입학 문의 031-8042-2203</p>
 <p class="march-waitlist-note">이번 추가 신청은 올해 2027학년도 대기 명단에<br>등록해 주신 가정에 한해 진행됩니다.<br>신규 등록 문의는 별도로 연락 부탁드립니다.</p>
