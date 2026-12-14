@@ -43,8 +43,9 @@ body.student .assignment .activity-name{font-size:13px;font-weight:900;color:var
 body.student .assignment .activity-sub{font-size:11px;margin:2px 0 5px}
 body.student .assignment .skills{gap:3px;margin-top:5px}
 body.student .assignment .skills span{font-size:10px;background:var(--hw-soft);color:var(--hw-muted);border-radius:7px}
-body.student .assignment .button.primary,body.student .empty .button.primary{border:0;background:var(--hw-cyan);color:#174f58;border-radius:13px;min-height:42px;padding:8px 11px;font-weight:900;font-size:12px;box-shadow:0 3px 0 #47b7c2}
-body.student .sentence-task .button.primary{background:var(--hw-pink);color:#53213e;box-shadow:0 3px 0 #dc4c90}
+body.student .assignment .button.primary,body.student .empty .button.primary{border:2px solid var(--hw-cyan);background:var(--hw-card);color:var(--hw-accent);border-radius:13px;min-height:42px;padding:8px 11px;font-weight:900;font-size:12px;box-shadow:0 2px 5px #28b7c414;transition:background .15s,border-color .15s,transform .15s}
+body.student .sentence-task .button.primary{border-color:var(--hw-pink);background:var(--hw-card);color:var(--hw-pink-text);box-shadow:0 2px 5px #ff67ad14}
+body.student .assignment .button.primary:hover,body.student .empty .button.primary:hover{background:var(--hw-soft)}body.student .sentence-task .button.primary:hover{background:var(--hw-pink-soft)}body.student .assignment .button.primary:active,body.student .empty .button.primary:active{transform:translateY(1px)}
 body.student .empty{background:var(--hw-card);color:var(--hw-muted);border:2px dashed var(--hw-cyan);border-radius:22px}
 body.student .empty strong{color:var(--hw-ink)}
 body.student .history summary{color:var(--hw-muted);font-weight:800}
