@@ -35,7 +35,7 @@ function addTuition(anchor,p){
  line.append(el('strong','수강료 '+fee[1]+'만 원'),el('span',fee[2]+' 별도'));
  anchor.after(line);
 }
-const meta=p=>p.audience+' · '+schedule(p)+' · '+p.total_sessions+'차시 · '+formatDate(p.start_date)+' 개강';
+const meta=p=>(p.course_code==='toefl-primary'?'Step 1, 2 · ':'')+p.audience+' · '+schedule(p)+' · '+p.total_sessions+'차시 · '+formatDate(p.start_date)+' 개강';
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
 async function request(action,options={}){const r=await fetch(endpoint+'?'+new URLSearchParams({action,year:'2027',season:'winter'}),{credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',...options});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw new Error(j.error||'잠시 후 다시 시도해 주세요.');return j;}
 function draw(programs){status.textContent='';if(!courseCode){$('catalog').hidden=false;if(!programs.length){status.textContent='등록된 특강이 없습니다.';return;}for(const p of programs){const row=el('article','','course'), left=el('div','');left.append(el('h3',p.title),el('div',meta(p),'meta'),el('p',p.description));addTuition(left.querySelector('.meta'),p);const action=p.is_open?el('a','신청','action'):el('span','접수 종료','action');if(p.is_open){action.href='/special-classes/?course='+encodeURIComponent(p.course_code);action.setAttribute('aria-label',p.title+' 신청하기');}else action.setAttribute('aria-disabled','true');row.append(left,action);$('courses').append(row);}return;}
