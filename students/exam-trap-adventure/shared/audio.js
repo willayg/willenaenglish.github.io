@@ -3,6 +3,7 @@
 const preferenceKey='examtrap-sfx';
 const musicRoot=global.document?.currentScript?.src?new URL('../',global.document.currentScript.src):null;
 const quietMusic='chapter1-quiet-piano';
+const reviewMusic='review-falling-leaves-v5';
 function soundEnabled(){try{return localStorage.getItem(preferenceKey)!=='off'}catch(_){return true}}
 function setSoundEnabled(on){try{localStorage.setItem(preferenceKey,on?'on':'off')}catch(_){}return !!on}
 function create(state){
@@ -146,15 +147,16 @@ function stopScore(){
  if(recordedScore){const {source,gain}=recordedScore;recordedScore=null;try{source.stop()}catch(_){}try{source.disconnect();gain.disconnect()}catch(_){}}
  scoreId=null;lastBeat=-1;
 }
-function preloadMusic(){
+function preloadMusic(name=quietMusic){
  if(!musicRoot)return Promise.resolve();
  if(!musicLifecycle){musicLifecycle=true;global.document?.addEventListener('visibilitychange',()=>{if(global.document.hidden)stopScore()});global.addEventListener?.('pagehide',stopScore)}
- return preloadRecordings({[quietMusic]:{path:'lab/voices/chapter1-quiet-piano.mp3',target:.07}},musicRoot);
+ const musicAssets={ [quietMusic]:{path:'lab/voices/chapter1-quiet-piano.mp3',target:.07}, [reviewMusic]:{path:'lab/voices/falling-leaves-v5.mp3',target:.07} };
+ const asset=musicAssets[name];return asset?preloadRecordings({[name]:asset},musicRoot):Promise.resolve();
 }
 function score(name,seconds,volume=1){
  if(!name||!state.soundOn||global.document?.hidden){stopScore();return}
  if(recordedScore&&recordedScore.name!==name)stopScore();
- if(name==='school12-action-score'||name===quietMusic){
+ if(name==='school12-action-score'||name===quietMusic||name===reviewMusic){
   const ctx=state.audio,item=recorded.get(name);if(!ctx||ctx.state!=='running'||!state.master)return;
   if(!item){if(name==='school12-action-score')score('action-bridge',seconds,volume*.85);return}
   if(!recordedScore){const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=item.buffer;source.loop=true;source.connect(gain);gain.connect(state.master);gain.gain.value=0;source.start();recordedScore={name,source,gain,normal:global.ExamTrapVoice?.levelGain(item.buffer,item.target,3)||.4,lastGain:null}}

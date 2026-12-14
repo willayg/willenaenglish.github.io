@@ -207,7 +207,7 @@ function createTimeline({level,effectLevel=level,ambience=[],getEnabled=()=>true
  async function prepare(){
   state.soundOn=!!getEnabled();if(!state.soundOn)return player.report();
   await effects.unlockAudio();if(!state.audio||state.audio.state!=='running')throw Error('Audio blocked; press Play again');
-  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root),defaultMusic==='chapter1-quiet-piano'?effects.preloadMusic():Promise.resolve()]);return player.report()
+  await Promise.all([preloadVoices?player.preload():Promise.resolve(),player.preloadAmbience(ambience),effects.preloadRecordings?.(effectAssets[effectLevel]||{},root),defaultMusic?effects.preloadMusic(defaultMusic):Promise.resolve()]);return player.report()
  }
  function feedback(name){
   state.soundOn=!!getEnabled();if(!state.soundOn)return Promise.resolve(false);
