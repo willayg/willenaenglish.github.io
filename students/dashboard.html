@@ -226,7 +226,7 @@ html.leaderboard-only #learningUpgrade{display:none!important}
 <div class="node n8 cyan grammar-foundations-node"><div class="node-card"><a class="node-link badge-link" href="/students/grammar-foundations/?path=naesin" aria-label="Grammar Genius 내신"><img class="badge-icon grammar-foundations-icon" src="/students/assets/icons/grammar-foundation-logo.png?v=20260929-1" alt=""><span class="badge-label">GRAMMAR<br>GENIUS 내신</span></a></div></div>
 <div class="node n9 cyan"><div class="node-card"><a class="node-link badge-link" href="/students/test-prep-v2/" aria-label="내신명중"><img class="badge-icon naesin-myeongjung-icon" src="/students/assets/icons/naesin-myeongjung-logo.png?v=20260929-1" alt=""><span class="badge-label">내신명중</span></a></div></div>
 <div class="node n10 cyan listening-genius-node"><div class="node-card"><a class="node-link badge-link" href="/students/listening-genius/" aria-label="Listening Genius"><img class="badge-icon listening-genius-icon" src="/students/assets/icons/listening-genius.svg?v=20261112a" alt=""><span class="badge-label">LISTENING<br>GENIUS</span></a></div></div>
-<div id="examTrapPilot" class="node n11 cyan exam-trap-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/exam-trap-adventure/v6/?v=6.11" aria-label="Exam Trap"><img class="badge-icon game-badge-icon" src="/students/assets/icons/exam-trap.svg?v=1" alt="" decoding="async"><span class="badge-label">EXAM<br>TRAP</span></a></div></div>
+<div id="examTrapPilot" class="node n11 cyan exam-trap-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/exam-trap-adventure/story/?pilot=1" aria-label="Exam Trap Chapter 1"><img class="badge-icon game-badge-icon" src="/students/assets/icons/exam-trap.svg?v=1" alt="" decoding="async"><span class="badge-label">EXAM<br>TRAP</span></a></div></div>
 <div id="pigfishPilot" class="node n12 pink pigfish-adventures-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/pigfish-adventures/mission/v2/?student=1" aria-label="Pigfish Adventures"><img class="badge-icon game-badge-icon" src="/students/assets/icons/pigfish-adventures.svg?v=1" alt="" decoding="async"><span class="badge-label">PIGFISH<br>ADVENTURES</span></a></div></div>
 <!-- Level Test dashboard shortcut temporarily hidden; /students/level-test/ remains accessible. -->
 </div>
@@ -310,11 +310,10 @@ html.leaderboard-only #learningUpgrade{display:none!important}
  toggle.addEventListener('keydown',e=>{if(e.key==='Escape')collapse()});
  window.addEventListener('pagehide',collapse);
 })();
-</script><script type="module">
-import {status} from '/students/exam-trap-adventure/v6/rewards.js?v=1';
-const card=document.getElementById('examTrapPilot');
-async function updateExamTrap(){card.hidden=true;try{const access=await status();card.hidden=!access.allowed}catch(e){card.hidden=true}}
-updateExamTrap();window.addEventListener('pageshow',e=>{if(e.persisted)updateExamTrap()});
+</script><script src="/students/exam-trap-adventure/shared/pilot.js?v=20261214-ch1-pilot1"></script><script type="module">
+const card=document.getElementById('examTrapPilot');let examAccessRequest=0;
+async function updateExamTrap(){const request=++examAccessRequest;card.hidden=true;try{const allowed=await window.ExamTrapPilot.membership();if(request===examAccessRequest)card.hidden=!allowed}catch(e){if(request===examAccessRequest)card.hidden=true}}
+updateExamTrap();window.addEventListener('pageshow',e=>{if(e.persisted)updateExamTrap()});window.addEventListener('auth:changed',updateExamTrap);window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)updateExamTrap()});
 </script><script type="module">
 import {studentPlaytestStatus} from '/students/pigfish-adventures/mission/v2/student-playtest.js?v=2';
 const pigfishCard=document.getElementById('pigfishPilot');
