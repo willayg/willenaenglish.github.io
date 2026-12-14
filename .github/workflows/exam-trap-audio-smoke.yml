@@ -1,4 +1,4 @@
-name: Exam Trap deployed audio smoke check
+name: Exam Trap browser audio regression
 on:
   push:
     branches: [students]
@@ -9,19 +9,56 @@ permissions:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
-      - name: Check deployed asset and engine
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test runner
         run: |
-          python3 - <<'PY'
-          import urllib.request, urllib.error, hashlib, re
-          for host in ['students.willenaenglish-github-io.pages.dev','students.willenaenglish.com','willenaenglish.com']:
-            root='https://'+host+'/students/exam-trap-adventure/'
-            for path in ['sunrise/','shared/audio.js?v=20261214-bgm-audible2','lab/voices/chapter1-light-bgm-rotation.mp3?v=20261214-bgm-audible2','lab/voices/falling-leaves-v5.mp3']:
-              try:
-                req=urllib.request.Request(root+path,headers={'User-Agent':'Mozilla/5.0','Cache-Control':'no-cache'})
-                with urllib.request.urlopen(req,timeout=15) as r:
-                  b=r.read(); print(host,path,r.status,r.headers.get('Content-Type'),len(b),hashlib.sha256(b).hexdigest(),b[:12])
-                  if path=='sunrise/': print('audio scripts',re.findall(rb'shared/audio\.js[^"\x27]*',b)[:3])
-                  if 'audio.js' in path: print('rotation mapping',b'chapter1-light-bgm-rotation.mp3' in b,'audible2',b'bgm-audible2' in b)
-              except Exception as e: print(host,path,type(e).__name__,str(e))
-          PY
+          mkdir -p "$RUNNER_TEMP/exam-audio"
+          cd "$RUNNER_TEMP/exam-audio"
+          npm install --no-save playwright
+          npx playwright install chromium
+      - name: Test actual served MP3 and shared mixer in Chromium
+        run: |
+          cd "$RUNNER_TEMP/exam-audio"
+          cat > smoke.cjs <<'JS'
+          const { chromium } = require('playwright');
+          (async()=>{
+            const root='https://students.willenaenglish.com/students/exam-trap-adventure/';
+            const browser=await chromium.launch({headless:true,args:['--no-sandbox','--autoplay-policy=user-gesture-required']});
+            try {
+              const page=await browser.newPage();
+              page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('console',m.text().slice(0,300))});
+              page.on('pageerror',e=>console.log('page error',e.message));
+              await page.route(root+'audio-smoke-fixture',r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><button id="go">Start</button><script src="shared/audio.js?v=20261214-bgm-audible2"></script><script src="shared/voice.js?v=20261214-quiet-music1"></script>'}));
+              await page.goto(root+'audio-smoke-fixture');
+              await page.evaluate(()=>{
+                window.s={soundOn:true,audio:null,master:null,noiseBuffer:null};window.fx=ExamTrapAudio.create(s);
+                document.querySelector('#go').onclick=()=>{fx.unlockAudio();fx.preloadMusic();};
+                window.frame=setInterval(()=>fx.score('chapter1-quiet-piano',performance.now()/1000,.7),50);
+              });
+              await page.waitForTimeout(500);
+              console.log('before gesture',await page.evaluate(()=>({context:s.audio?.state||null,activation:navigator.userActivation.hasBeenActive})));
+              await page.click('#go');
+              await page.waitForTimeout(1200);
+              const result=await page.evaluate(async()=>{
+                const ctx=s.audio;
+                const url='lab/voices/chapter1-light-bgm-rotation.mp3?v=20261214-bgm-audible2';
+                const res=await fetch(url);const b=await ctx.decodeAudioData(await res.arrayBuffer());
+                const a=ctx.createAnalyser();a.fftSize=2048;s.master.connect(a);
+                const samples=new Float32Array(a.fftSize),values=[];
+                for(let i=0;i<24;i++){await new Promise(r=>setTimeout(r,100));a.getFloatTimeDomainData(samples);values.push(Math.sqrt(samples.reduce((sum,x)=>sum+x*x,0)/samples.length));}
+                const channel=b.getChannelData(0);let energy=0,peak=0;for(let i=0;i<channel.length;i+=32){energy+=channel[i]**2;peak=Math.max(peak,Math.abs(channel[i]))}
+                return {context:ctx.state,duration:b.duration,sourceRms:Math.sqrt(energy/Math.ceil(channel.length/32)),sourcePeak:peak,mixRms:Math.max(...values),master:s.master.gain.value,activation:navigator.userActivation.hasBeenActive};
+              });
+              console.log('BGM result',JSON.stringify(result));
+              if(result.duration<179||result.sourceRms<.01||result.mixRms<.001)throw Error('No audible BGM in shared mixer');
+              await page.evaluate(()=>{clearInterval(frame);fx.stopScore()});
+              console.log('PASS: deployed mixer and decoded audio produced nonzero output after a trusted gesture');
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
+          node smoke.cjs
