@@ -23,7 +23,7 @@ const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/special-cl
 const $=id=>document.getElementById(id), status=$('status'), courseCode=new URLSearchParams(location.search).get('course');
 const formatDate=iso=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(iso+'T00:00:00+09:00'));
 const winterFees=[
- [/art studio/i,15,'교재비'],[/young scientists/i,10,'교재비'],[/cook/i,15,'재료비'],[/grammar/i,19,'교재비'],
+ [/art studio/i,15,'교재비'],[/young scientists/i,10,'교재비'],[/cook/i,15,'재료비'],[/grammar/i,19,'교재비','주3회 월·수·금 11:00~11:50'],
  [/primary/i,25,'교재비·응시료','주3회 월·수·금 10:40~11:40'],
  [/junior/i,30,'교재비·응시료','주3회 월·수·금 9:30~10:30']
 ];
