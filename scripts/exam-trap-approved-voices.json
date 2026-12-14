@@ -1,6 +1,12 @@
 {
   "clips": [
     {
+      "file": "y5-09-after-01-v2.mp3",
+      "voice_id": "DGDjWy2CQ8Ishu0meQte",
+      "model_id": "eleven_v4",
+      "prompt": "[warm, patient, carefully enunciated English grammar example, clearly articulate every syllable of doesn't] She doesn't play football. [clear, conversational Korean explanation] doesn't 뒤에는 plays가 아니야."
+    },
+    {
       "file": "school12-soldier-evacuate.mp3",
       "voice_id": "8G6jifm9f1BhHXadvwOt",
       "model_id": "eleven_v4",
