@@ -101,3 +101,7 @@ Character voices default ON in shared/voice.js for all 13 missions. Explicit sav
 
 ### Yerin review pronunciation correction (2026-12-14)
 Cue `y5-09-after-01` uses `lab/voices/y5-09-after-01-v2.mp3`, regenerated with the existing approved Yerin voice and explicit careful English enunciation. Direct importer job succeeded and the new MP3 was verified present in Git. Subtitle, question and all other cue mappings unchanged; live listening verification pending.
+
+
+### Map performance trial (2026-12-14)
+Shared map camera defaults to `pinchEnabled:false` (including Ctrl-wheel/trackpad pinch), with a retained opt-in implementation for later. Two-finger gestures are ignored until release and cannot trigger mission clicks. Single-pointer pan, +/−, fit and keyboard panning remain. Initial map width is scaled to 85% of its previous value, clamped to fit; the existing fit-first city overview is unchanged. Existing next-mission rings, progress, art and unlocks are unchanged. Mocked camera and input tests passed; actual mobile frame rate not measured.

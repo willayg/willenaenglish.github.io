@@ -30,7 +30,7 @@ function setRecommended(root,on){root.classList.toggle('is-recommended',!!on)}
 function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-shadow',d},parent);return el('path',{class:'journey-link'+(cleared?' is-cleared':''),d,style:'--link:'+colors[who],...(id?{id}:{})},parent)}
 function progress(node,done,total,suffix=''){if(node)node.textContent=done+' / '+total+' 완료'+suffix}
 function controls(parent){parent.replaceChildren();for(const [id,label,symbol] of [['minus','Zoom out','−'],['plus','Zoom in','+'],['fit','Fit map','⛶']]){const b=document.createElement('button');b.type='button';b.id=id;b.className='et-map-control';b.setAttribute('aria-label',label);b.textContent=symbol;parent.append(b)}}
-function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitially=false}){
+function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitially=false,pinchEnabled=false,initialScale=.85}){
  let width=0,fitMode=false,gesture=null,suppressClick=0,pinchFrame=0;
  const pointers=new Map();
  const min=()=>Math.max(1,Math.min(vp.clientWidth,vp.clientHeight*W/H));
@@ -42,7 +42,7 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
  function center(x,y){anchor(...midpoint(),x,y)}
  function fit(){fitMode=true;setWidth(min());vp.scrollLeft=0;vp.scrollTop=0}
  function zoom(f,x,y){if(x==null||y==null)[x,y]=midpoint();const w=worldAt(x,y);fitMode=false;setWidth(width*f);anchor(x,y,...w)}
- function open(){if(fitInitially){fit();return}setWidth(initialWidth?initialWidth(vp):Math.max(vp.clientWidth,vp.clientHeight*W/H)*1.25);center(...(initialCenter||[W/2,H/2]))}
+ function open(){if(fitInitially){fit();return}setWidth((initialWidth?initialWidth(vp):Math.max(vp.clientWidth,vp.clientHeight*W/H)*1.25)*initialScale);center(...(initialCenter||[W/2,H/2]))}
  open();
  document.getElementById('plus').onclick=()=>zoom(1.22);document.getElementById('minus').onclick=()=>zoom(1/1.22);document.getElementById('fit').onclick=fit;
  g.addEventListener('resize',()=>{if(fitMode)fit()});
@@ -76,7 +76,7 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(pointers.size>=2)return;
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointers.size===2){beginPinch();return}
+  if(pointers.size===2){if(pinchEnabled){beginPinch()}else{gesture={kind:'blocked'};suppressClick=performance.now()+400;vp.classList.remove('dragging');for(const id of pointers.keys())capture(id)}return}
   gesture={kind:'pan',id:e.pointerId,x:e.clientX,y:e.clientY,left:vp.scrollLeft,top:vp.scrollTop,moved:false};
  });
  g.addEventListener('pointermove',e=>{
@@ -92,17 +92,17 @@ function camera({svg,vp,W,H,initialWidth,initialCenter,maxWidth=3600,fitInitiall
  },{passive:false});
  function release(e){
   if(!pointers.has(e.pointerId))return;
-  const moved=gesture?.kind==='pinch'||gesture?.moved;
+  const moved=gesture?.kind==='pinch'||gesture?.kind==='blocked'||gesture?.moved;
   if(gesture?.kind==='pinch')finishPinch(gesture);
   pointers.delete(e.pointerId);
   if(moved)suppressClick=performance.now()+400;
-  if(pointers.size===1){const [id,q]=pointers.entries().next().value;gesture={kind:'pan',id,x:q.x,y:q.y,left:vp.scrollLeft,top:vp.scrollTop,moved:true};return}
+  if(pointers.size===1){if(gesture?.kind==='blocked')return;const [id,q]=pointers.entries().next().value;gesture={kind:'pan',id,x:q.x,y:q.y,left:vp.scrollLeft,top:vp.scrollTop,moved:true};return}
   gesture=null;vp.classList.remove('dragging')
  }
  g.addEventListener('pointerup',release);g.addEventListener('pointercancel',release);
  vp.addEventListener('click',e=>{if(performance.now()<suppressClick){e.preventDefault();e.stopImmediatePropagation()}},true);
  vp.addEventListener('keydown',e=>{if(e.target!==vp)return;const delta={ArrowLeft:[-90,0],ArrowRight:[90,0],ArrowUp:[0,-90],ArrowDown:[0,90]}[e.key];if(delta){e.preventDefault();vp.scrollBy(...delta)}});
- vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}},{passive:false});
+ vp.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();if(pinchEnabled)zoom(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)}},{passive:false});
  return {center,fit,zoom}
 }
 g.ExamTrapMapUI=Object.freeze({colors,el,marker,setStatus,exit,setRecommended,route,progress,controls,camera});
