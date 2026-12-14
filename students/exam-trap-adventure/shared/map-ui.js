@@ -24,7 +24,7 @@ function setStatus(root,status){for(const v of ['open','next','done','locked'])r
 function exit(root,{x,y,name,caption='',direction='right',scale=1,open=true,recommended=false}){
  root.classList.add('journey-exit','et-map-exit');root.classList.toggle('is-open',open);root.querySelector('g')?.remove();
  const b=el('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},root);el('circle',{r:57,fill:'#26343e',opacity:.6},b);el('circle',{class:'exit-ring',r:51},b);nextRing(b,59);setRecommended(root,recommended);
- el('path',{class:'exit-icon',d:direction==='left'?'M19-15 H-19 M-10-24 L-19-15 -10-6':'M-19-15 H19 M10-24 L19-15 10-6'},b);txt(b,{class:'exit-title',y:17},name);if(caption)txt(b,{class:'exit-caption',y:77},caption);return root
+ if(direction)el('path',{class:'exit-icon',d:direction==='left'?'M19-15 H-19 M-10-24 L-19-15 -10-6':'M-19-15 H19 M10-24 L19-15 10-6'},b);txt(b,direction?{class:'exit-title',y:17}:{class:'exit-title',y:0,'dominant-baseline':'central'},name);if(caption)txt(b,{class:'exit-caption',y:77},caption);return root
 }
 function setRecommended(root,on){root.classList.toggle('is-recommended',!!on)}
 function route(parent,{d,who,id,cleared=true}){el('path',{class:'journey-link-shadow',d},parent);return el('path',{class:'journey-link'+(cleared?' is-cleared':''),d,style:'--link:'+colors[who],...(id?{id}:{})},parent)}
