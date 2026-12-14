@@ -359,6 +359,7 @@ function setMapWithoutSaving(){
  if(!activePilot||!tab||typeof tab.onclick!=='function')return false;
  let stored=null,read=false;try{stored=localStorage.getItem(viewKey);read=true}catch{}
  if(tab.getAttribute('aria-pressed')!=='true')tab.click();
+ const hero=document.querySelector('.hero');if(hero)hero.hidden=false;
  if(read)try{stored===null?localStorage.removeItem(viewKey):localStorage.setItem(viewKey,stored)}catch{}
  return true;
 }
@@ -375,6 +376,9 @@ function teardown(){
  previousView=null;navStarted=false;
 }
 function activate(data){
+ const active=Math.max(0,Number(data.active)||0),overdue=Math.max(0,Number(data.overdue)||0);
+ const bypass=new URLSearchParams(location.search).get('home')==='map';
+ if(active&&!bypass){if(!navStarted){navStarted=true;location.replace('/students/homework-pilot/')}return}
  const header=document.querySelector('.header'),hero=document.querySelector('.hero');
  if(!header||!hero)return;
  if(!activePilot){
@@ -382,7 +386,6 @@ function activate(data){
   activePilot=true;html.classList.add('ab-home-pilot');
   const heading=document.createElement('div');heading.id='privatePilotAppsHeading';heading.innerHTML='<strong>앱</strong><small>옆으로 밀어 보기 →</small>';hero.prepend(heading);
  }
- const active=Math.max(0,Number(data.active)||0),overdue=Math.max(0,Number(data.overdue)||0);
  let link=document.getElementById('privateHomeworkPilotLink');
  if(!link){link=document.createElement('a');link.id='privateHomeworkPilotLink';link.href='/students/homework-pilot/';header.after(link)}
  link.textContent='';
@@ -392,8 +395,6 @@ function activate(data){
  link.dataset.pending=active?'true':'false';link.append(title,detail,arrow);
  if(!setMapWithoutSaving()&&!mapTimer){let attempts=0;mapTimer=setInterval(()=>{if(!activePilot||setMapWithoutSaving()||++attempts>=40){clearInterval(mapTimer);mapTimer=null}},100)}
  moveMission();
- const bypass=new URLSearchParams(location.search).get('home')==='map';
- if(active&&!bypass&&!navStarted){navStarted=true;location.replace('/students/homework-pilot/')}
 }
 async function check(force=false){
  if(html.classList.contains('leaderboard-only'))return;
