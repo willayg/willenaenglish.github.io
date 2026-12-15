@@ -39,6 +39,13 @@ function parseCookies(header) {
   return out;
 }
 
+function isRankedStudent(profile) {
+  const cls=String(profile.class||'').trim().toLowerCase();
+  const username=String(profile.username||'').trim().toLowerCase();
+  return !profile.is_ghost && !['test','test class','load test','qa','qa test','demo','sandbox','playtest'].includes(cls)
+    && (profile.username == null || username.length>1)
+    && !/^(a|b|c|student[ _.-]+[abc]|(test|qa|ghost|load[ _.-]*test|playtest|demo|sandbox|synthetic)([ _.-]*[0-9]+|[ _.-]+(student|user|account|teacher|staff)([ _.-]*[0-9a-z]+)?)?)$/.test(username);
+}
 exports.handler = async (event) => {
   if (event.httpMethod === 'OPTIONS') return { statusCode: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS', 'access-control-allow-headers': 'content-type' }, body: '' };
 
@@ -144,12 +151,24 @@ exports.handler = async (event) => {
     if (!session_id) return json(400, { success: false, error: 'Missing session_id' });
     if (!bestOnly && (!Number.isFinite(round) || round < 1)) return json(400, { success: false, error: 'Invalid round' });
 
+    // Exclude QA profiles before applying per-round limits or ranking best runs.
+    const ids = [];
+    for (let offset=0;;offset+=500) {
+      const { data: profiles, error } = await supabase.from('profiles')
+        .select('id,class,username,is_ghost').eq('approved',true).eq('role','student').order('id').range(offset,offset+499);
+      if (error) return json(500,{success:false,error:'Could not load ranking eligibility'});
+      const batch=profiles||[];
+      ids.push(...batch.filter(isRankedStudent).map(p=>p.id));
+      if (batch.length<500) break;
+    }
+    if (!ids.length) return json(200,{success:true,leaderboard:[]});
     if (bestOnly) {
-      // Fetch all scores for the session and aggregate best per user in memory
+      // Fetch eligible scores and aggregate best per user in memory
       const { data, error } = await supabase
         .from('timer_scores')
         .select('user_id, name, score, updated_at')
         .eq('session_id', session_id)
+        .in('user_id', ids)
         .limit(10000); // defensive upper bound
       if (error) return json(500, { success: false, error: error.message });
       const bestMap = new Map(); // user_id -> { user_id, name, score, updated_at }
@@ -166,6 +185,7 @@ exports.handler = async (event) => {
         .from('timer_scores')
         .select('user_id, name, score, created_at, updated_at')
         .eq('session_id', session_id)
+        .in('user_id', ids)
         .eq('round', round)
         .order('score', { ascending: false })
         .order('updated_at', { ascending: true })
