@@ -51,7 +51,7 @@ body.student .empty strong{color:var(--hw-ink)}
 body.student .history summary{color:var(--hw-muted);font-weight:800}
 @media(max-width:420px){body.student main{padding:8px 10px 18px}body.student .student-hero{padding:12px;grid-template-columns:minmax(0,1fr) 58px}body.student .student-hero h2{font-size:17px}body.student .ring{width:58px;height:58px}body.student .ring span{width:46px;height:46px;font-size:13px}body.student .card{padding:11px}body.student .assignment{grid-template-columns:40px minmax(0,1fr) auto;gap:7px}body.student .assignment .type-icon{width:37px;height:37px}body.student .type-icon img{width:27px;height:27px}body.student .assignment .button{padding:8px;font-size:11px}}
 @media(max-width:350px){body.student .assignment{grid-template-columns:37px minmax(0,1fr)}body.student .assignment .button{grid-column:2;justify-self:stretch}}
-</style></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
+</style><link rel="stylesheet" href="/students/assets/assignment-activity.css?v=20261216-study-card1"></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -78,7 +78,7 @@ if(embedded){
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const path=homeworkLaunchPath(event.target?.closest?.('a[href]')?.getAttribute('href'));
   if(!path)return;
-  if(new URLSearchParams(location.search).get('v')!=='20261215-hw-handoff-nav1')return;
+  if(new URLSearchParams(location.search).get('v')!=='20261216-study-card1')return;
   event.preventDefault();
   window.parent.postMessage({type:'willena:homework-launch',href:path},location.origin);
  });
@@ -126,22 +126,41 @@ const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.du
 function launch(a){if(a.app==='grammar')return '/students/grammar-books/?book='+encodeURIComponent(a.book_id)+'&homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);if(a.start_mode==='fresh')return a.app==='word'?'/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id):'/students/sentence-genius/?homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 
 const skillKo=m=>({quiz:'퀴즈',spelling_test:'철자',spelling_coach:'철자 코치',speaking:'말하기',coach:'문장 코치',unscramble:'문장 배열',choose:'빈칸 선택',check:'문장 판단',hunt:'오류 찾기'}[m]||m);
-function studentActivity(a,p){const pct=percent(a),done=complete(a),preview=p.state==='preview',available=a.progress?.available;return '<div class="assignment '+(a.app==='sentence'?'sentence-task':a.app==='grammar'?'grammar-task':'word-task')+'">'+'<span class="type-icon">'+(a.app==='grammar'?'<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><path d="M24 11c-7-5-12-5-17-3v27c6-2 11-1 17 4 6-5 11-6 17-4V8c-5-2-10-2-17 3z" fill="none" stroke="#55c6cf" stroke-width="3" stroke-linejoin="round"/><path d="M24 11v28M12 17l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" fill="none" stroke="#ef76a9" stroke-width="2.5" stroke-linecap="round"/></svg>':'<img alt="" src="'+(a.app==='word'?'/students/assets/icons/word-genius.svg?v=20260927-1':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1')+'">')+'</span>'+'<div><div class="activity-name">'+esc(labelApp(a.app))+'</div><div class="activity-sub">'+esc(a.title)+'</div>'+(preview?'':'<div class="row between"><span class="progress-label">'+(done?'완료':pct+'%')+'</span><span class="muted" style="font-size:11px">'+esc(a.progress?.done||0)+' / '+esc(a.progress?.total||0)+'</span></div>'+(a.lesson_progress?'<p class="muted" style="font-size:11px;margin:2px 0">레슨 누적 '+esc(a.lesson_progress.done||0)+' / '+esc(a.progress?.total||0)+'</p>':'')+'<div class="bar '+(done?'complete':'')+'"><i style="width:'+pct+'%"></i></div>')+'<div class="skills">'+(a.required_modes||[]).map(m=>'<span>'+esc(skillKo(m))+'</span>').join('')+'</div>'+(a.progress?.gold_award?'<div class="gold-note">'+(a.progress.gold_award.kind==='repeat'?'골든 유닛 추가 획득!':'골든 유닛 획득!')+'</div>':'')+'</div>'+(preview?'':done?'<span class="chip done">✓ 완료</span>':available&&p.state==='published'?'<a class="button primary" href="'+esc(launch(a))+'">'+(pct?'계속하기':'시작하기')+' →</a>':'<span class="chip late">확인 필요</span>')+'</div>'}
-function classroomTeacherName(name){const first=String(name||'').trim().split(/\s+/)[0];return first?(first.toLowerCase()==='will'?'William':first)+' Teacher':'';}
+function displayDue(raw){
+ const d=new Date(raw);if(!raw||!Number.isFinite(+d))return '';
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',weekday:'long',month:'long',day:'numeric'}).formatToParts(d).map(p=>[p.type,p.value]));
+ const n=Number(parts.day),ord=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');
+ return parts.weekday+', '+parts.month+' '+n+ord;
+}
+function studentActivity(a,p,r){
+ const pct=percent(a),done=complete(a),preview=p.state==='preview',excused=!!r.excused_at,available=a.progress?.available;
+ const actionable=!preview&&!excused&&!done&&available&&p.state==='published';
+ const tag=actionable?'a':'article';
+ const icon=a.app==='grammar'?'<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><path d="M24 11c-7-5-12-5-17-3v27c6-2 11-1 17 4 6-5 11-6 17-4V8c-5-2-10-2-17 3z" fill="none" stroke="#55c6cf" stroke-width="3" stroke-linejoin="round"/><path d="M24 11v28M12 17l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" fill="none" stroke="#ef76a9" stroke-width="2.5" stroke-linecap="round"/></svg>':'<img alt="" src="'+(a.app==='word'?'/students/assets/icons/word-genius.svg?v=20260927-1':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1')+'">';
+ const title=String(a.title||'').trim().replace(/(\bUnit\s+\d+)(?:\s*[:·–—-]\s*.+)$/i,'$1');
+ const subtitle=title&&title.toLowerCase()!==labelApp(a.app).toLowerCase()?title:'';
+ const teacher=classroomTeacherName(p.teacher_name),deadline=displayDue(p.due_at);
+ const state=preview?'Preview':excused?'Excused':!done&&!available?'Needs teacher':'';
+ const count=(done?'Complete: ':'')+(Number(a.progress?.done)||0)+' of '+(Number(a.progress?.total)||0)+' done';
+ const meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
+ return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
+}
 function studentPackage(p){
  const r=p.recipients[0];if(!r)return '';
- const done=r.activities.filter(complete).length,total=r.activities.length,pct=total?Math.round(r.activities.reduce((n,a)=>n+percent(a),0)/total):0,late=p.state==='published'&&!r.excused_at&&!allDone(r)&&new Date(p.due_at)<new Date();
- return '<article class="card"><div class="package-head"><div><h3>'+esc(p.lesson_date?String(p.lesson_date).replace(/-/g,'.')+' 숙제':p.title)+'</h3>'+(p.teacher_name?'<p class="hw-teacher">'+esc(classroomTeacherName(p.teacher_name))+'</p>':'')+'<p class="muted">마감 · '+esc(fmtDate(p.due_at))+'</p></div><span class="chip '+(late?'late':allDone(r)?'done':p.state==='preview'?'preview':'')+'">'+(r.excused_at?'면제':p.state==='preview'?'미리보기':late?'기한 초과':allDone(r)?(finishedLate(r,p)?'늦게 완료':'완료'):'진행 중')+'</span></div>'+
- (r.excused_at?'<p class="muted">선생님이 이 숙제를 면제했어요.</p>':(p.state==='preview'?'':'<div class="package-progress"><div class="row between"><span>'+done+' / '+total+' 활동 완료</span><b>'+pct+'%</b></div><div class="bar '+(done===total?'complete':'')+'"><i style="width:'+pct+'%"></i></div></div>')+r.activities.map(a=>studentActivity(a,p)).join(''))+'</article>';
+ return r.activities.map(a=>studentActivity(a,p,r)).join('');
 }
 function studentView(){
  $('#title').textContent='숙제';
- const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at)),past=data.packages.filter(p=>p.state==='published'&&!active.includes(p)),previews=data.packages.filter(p=>p.state==='preview');
- const activities=active.flatMap(p=>p.recipients[0]?.activities||[]),finished=activities.filter(complete).length,pct=activities.length?Math.round(activities.reduce((n,a)=>n+percent(a),0)/activities.length):100,late=active.filter(p=>new Date(p.due_at)<new Date()).length;
- $('#content').innerHTML='<div class="student-hero"><div><h2>'+(active.length?'숙제 '+active.length+'개 남았어요!':'숙제를 모두 끝냈어요!')+'</h2><p>'+(active.length?finished+' / '+activities.length+' 활동 완료'+(late?' · 기한이 지난 숙제 '+late+'개':''):'잘했어요! 학습 지도로 가 볼까요?')+'</p><div class="hero-progress" role="progressbar" aria-label="숙제 진행률" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div></div><div class="ring" style="--pct:'+pct+'%"><span>'+pct+'%</span></div></div><div class="section-head"><h2>해야 할 숙제</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
- (active.length?active.map(studentPackage).join(''):'<div class="empty"><strong>모두 완료!</strong>새 숙제가 나오면 여기에 표시돼요.<div style="margin-top:16px"><a class="button primary" href="/students/dashboard.html?home=map">학습 지도로 가기 →</a></div></div>')+
- (past.length?'<details class="history"><summary>완료한 숙제 · '+past.length+'개</summary>'+past.map(studentPackage).join('')+'</details>':'')+
- (previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+previews.map(studentPackage).join('')+'</details>':'');
+ const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
+ const current=active.filter(p=>!(Date.parse(p.due_at)<Date.now())),late=active.filter(p=>Date.parse(p.due_at)<Date.now());
+ const past=data.packages.filter(p=>p.state==='published'&&!active.includes(p)),previews=data.packages.filter(p=>p.state==='preview');
+ const list=rows=>'<div class="assignment-list">'+rows.map(studentPackage).join('')+'</div>';
+ $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+current.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
+ (current.length?list(current):'')+
+ (late.length?'<details class="history"'+(!current.length?' open':'')+'><summary>기한이 지난 숙제 · '+late.length+'개</summary>'+list(late)+'</details>':'')+
+ (!active.length?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
+ (past.length?'<details class="history"><summary>완료한 숙제 · '+past.length+'개</summary>'+list(past)+'</details>':'')+
+ (previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
 }
 
 async function refresh(){
