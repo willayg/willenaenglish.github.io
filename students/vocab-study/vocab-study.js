@@ -1394,7 +1394,7 @@ function recordVocabAttempt({skill,responseType,lexicalEntryId,activityId,prompt
   const save=recorder.record(detail);
   if(teacher&&save&&typeof save.then==='function'){
     state.pendingTeacherRecords.add(save);
-    save.finally(()=>state.pendingTeacherRecords.delete(save));
+    save.then(()=>state.pendingTeacherRecords.delete(save),()=>state.pendingTeacherRecords.delete(save));
   }
 }
 
@@ -2033,6 +2033,7 @@ async function openSpeakingSession({teacherWords=null,historyMode='push'}={}){
   if(!words.length){disableSpellingKeyboard();return}
   state.spellingPractice=null;
   state.spellingTest=null;
+  state.inlineCoach=null;
   state.speakingSession={words,index:0,results:[],checked:false,initialTotal:words.length};
   startRewardSession('speaking');
   titleEl.textContent=state.activeTeacherAssignment?teacherTitle('speaking'):(state.book.book_title+' · Unit '+state.unit.unit_number+' · Speaking');
@@ -2072,11 +2073,13 @@ function renderSpeakingQuestion(){
   actionBtn.textContent='Check Answer';
   actionBtn.classList.remove('is-next');
   root.innerHTML='<div class="question-card speaking-card" id="vocabQuestionHost"></div>';
-  const host=el('vocabQuestionHost');
+  const host=el('vocabQuestionHost'),questionIndex=session.index;
+  const isShowing=()=>state.speakingSession===session&&session.index===questionIndex&&state.renderer?.host===host&&!sessionEl.hidden;
   state.renderer=new QuestionRenderer(host).render(speakingQuestion(word,session.index),{
     onChange:(response,has)=>{
-      if(session.checked)return;
-      actionBtn.disabled=!has&&!state.bestSpeakingProgress?.best?.correct;
+      // Android can deliver callbacks after stopping the previous recognizer.
+      if(session.checked||!isShowing())return;
+      actionBtn.disabled=!has&&!txt(state.bestSpeakingProgress?.best?.transcript);
       // Renderer.emit() runs whenever a browser speech result is displayed.
       // Colour from the actual response, rather than relying on a secondary
       // recognition callback that some browsers do not deliver.
@@ -2277,7 +2280,7 @@ function renderSpeakingQuestion(){
     // inside sentences, so the preview never contradicts the result.
     const transcriptEl=host.querySelector('[data-speaking-transcript]');
     const updateSpeakingPreview=alternatives=>{
-      if(session.checked||state.renderer!==renderer)return;
+      if(session.checked||!isShowing())return;
       const grade=state.bestSpeakingProgress?.observe(gradeSpeaking(expected,alternatives,{mode:'word',exactMatcher:matchSpeakingTarget}),alternatives)||gradeSpeaking(expected,alternatives,{mode:'word',exactMatcher:matchSpeakingTarget});
       if(transcriptEl){
         transcriptEl.style.color=({green:'#168345',lime:'#719D19',yellow:'#A87C07',orange:'#B9631A',red:'#cf304c'})[grade.level];
@@ -2287,7 +2290,9 @@ function renderSpeakingQuestion(){
     };
     renderer.onSpeechResult=alternatives=>{
       waitingCue.stop();
+      if(!isShowing()||session.checked)return;
       updateSpeakingPreview(alternatives);
+      if(txt(renderer.getResponse())||txt(state.bestSpeakingProgress?.best?.transcript))actionBtn.disabled=false;
       browserDiagnostic('result',gradeSpeaking(expected,alternatives,{mode:'word',exactMatcher:matchSpeakingTarget}));
     };
     host.querySelector('[data-speaking-mic]')?.addEventListener('click',()=>{
@@ -2303,16 +2308,23 @@ function renderSpeakingQuestion(){
 }
 function checkSpeaking(){
   const session=state.speakingSession,renderer=state.renderer;
-  if(!session||!renderer)return;
+  if(!session||!renderer||sessionEl.hidden)return;
   if(session.checked){
     session.index++;
     renderSpeakingQuestion();
     return;
   }
   const word=session.words[session.index];
-  const response=txt(renderer.getResponse())||state.bestSpeakingProgress?.best?.transcript||'';if(!response)return;
+  if(!word)return;
+  const best=state.bestSpeakingProgress?.best;
+  const response=txt(renderer.getResponse())||txt(best?.transcript);
+  if(!response){
+    const notice=renderer.host?.querySelector('[data-speaking-status]');
+    if(notice)notice.textContent='아직 들은 답이 없어요. 마이크를 눌러 다시 말해 보세요.';
+    return;
+  }
   const target=word.speakingTarget||word.word;
-  const alternatives=renderer.getSpeechAlternatives?.()||[response];
+  const alternatives=unique([...(renderer.getSpeechAlternatives?.()||[]),response,...(best?.alternatives||[])]);
   const match=state.bestSpeakingProgress?.observe(gradeSpeaking(target,alternatives,{mode:'word',exactMatcher:matchSpeakingTarget}),alternatives)||gradeSpeaking(target,alternatives,{mode:'word',exactMatcher:matchSpeakingTarget});
   const aiFallback=!!session.aiAcceptedTranscript&&session.aiAcceptedTranscript===response;
   const correct=match.points>=1;
@@ -2330,6 +2342,12 @@ function checkSpeaking(){
     gradeLevel:match.level,
     matchedBy:match.matchedBy
   });
+  if(repeatUntilCorrect(correct))appendRetry(session.words,word);
+  // Once the local grade is known, acknowledge the tap before any optional UI or save work.
+  session.checked=true;
+  actionBtn.disabled=false;
+  actionBtn.classList.add('is-next');
+  actionBtn.textContent=session.index>=session.words.length-1?'Finish':'Next';
   try{recordVocabAttempt({
     skill:'speaking',
     responseType:'speech',
@@ -2352,7 +2370,6 @@ function checkSpeaking(){
     attemptNumber:retryCount+1,
     sessionSource:'student'
   });}catch(error){console.error('[Vocab Study] speaking attempt recording failed; allowing question navigation',error);}
-  if(repeatUntilCorrect(correct))appendRetry(session.words,word);
   playStudentSfx(correct?'correct':'wrong');
   try{
     renderer.setDisabled(true);
@@ -2372,10 +2389,6 @@ function checkSpeaking(){
       transcriptEl.textContent='“'+target+'”';
     }
   }
-  session.checked=true;
-  actionBtn.disabled=false;
-  actionBtn.classList.add('is-next');
-  actionBtn.textContent=session.index>=session.words.length-1?'Finish':'Next';
 }
 function skipSpeaking(){
   const session=state.speakingSession;
@@ -3311,7 +3324,7 @@ async function boot(){
       if(!state.pointTapOrigin&&Number.isFinite(event.clientX)&&Number.isFinite(event.clientY)&&(event.clientX||event.clientY)){
         state.pointTapOrigin={x:event.clientX,y:event.clientY};
       }
-      state.inlineCoach?checkInlineCoach():state.speakingSession?checkSpeaking():state.spellingTest?checkSpellingTest():state.spellingPractice?checkSpellingCoach():checkCurrent();
+      state.speakingSession?checkSpeaking():state.inlineCoach?checkInlineCoach():state.spellingTest?checkSpellingTest():state.spellingPractice?checkSpellingCoach():checkCurrent();
     });
     window.addEventListener('willena:vocab-snapshot-updated',event=>{
       const detail=event?.detail||{};
