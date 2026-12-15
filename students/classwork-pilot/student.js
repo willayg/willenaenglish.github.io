@@ -1,0 +1,209 @@
+(() => {
+  'use strict';
+  const studentHashes = new Set(['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767']);
+  const base = '/students/classwork-pilot/';
+  const normal = '/students/dashboard?home=map';
+  const paths = {word:'/students/vocab-study/',sentence:'/students/sentence-genius/',grammar:'/students/grammar-books/'};
+  const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
+  const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1'};
+  const bookId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+  const rpc = 'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v1';
+  const key = 'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+  const inClass = /^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(location.pathname);
+  const panel = document.getElementById('classwork');
+  const stage = document.getElementById('classworkStage');
+  const pending = document.getElementById('classworkStatus');
+  let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null;
+  let fingerprint = '', currentActivity = '', leaving = false, generation = 0;
+  const accessToken = () => {try{return window.WillenaAPI?.getLocalAccessToken?.() || localStorage.getItem('sb_access_token') || ''}catch{return ''}};
+  function subject(token) {
+    try {
+      const raw=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+      return String(JSON.parse(atob(raw)).sub || '');
+    } catch {return '';}
+  }
+  async function eligible(uid) {
+    if (!uid || !window.crypto?.subtle) return false;
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid)));
+    return studentHashes.has(Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));
+  }
+  function route(activity) {
+    if (!Object.prototype.hasOwnProperty.call(paths,activity?.app) || typeof activity.href !== 'string' || !activity.href.startsWith('/students/')) return null;
+    try {
+      const url=new URL(activity.href,location.origin);
+      if(url.origin!==location.origin || url.pathname!==paths[activity.app] || url.hash) return null;
+      if(url.searchParams.size!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
+      const unit=url.searchParams.get('unit')||'';
+      if(activity.app==='grammar'?!/^(?:[1-9]|1[01])$/.test(unit):!bookId.test(unit))return null;
+      return url;
+    } catch {return null;}
+  }
+  function renderStatus(message,failed=false) {
+    if(!pending)return;
+    pending.hidden=!message;
+    pending.querySelector('p').textContent=message||'';
+    pending.querySelector('button').hidden=!failed;
+  }
+  function clearFrame() {
+    currentActivity='';
+    if(frame){frame.remove();frame=null}
+    if(stage)stage.hidden=true;
+    document.documentElement.classList.remove('classwork-exercise');
+  }
+  function goNormal() {
+    if(leaving)return;
+    leaving=true;
+    clearTimeout(timer);clearTimeout(expiry);clearFrame();
+    if(panel)panel.hidden=true;
+    location.replace(normal);
+  }
+  function cardSelection() {
+    try{return new URLSearchParams(location.hash.slice(1)).get('activity')||''}catch{return ''}
+  }
+  function showCards() {
+    if(location.hash){history.replaceState(null,'',base);renderView()}
+    else renderView();
+  }
+  function watchExercise(iframe,assigned) {
+    try {
+      const w=iframe.contentWindow, doc=iframe.contentDocument, url=new URL(w.location.href);
+      if(url.href==='about:blank')return;
+      if(url.origin!==location.origin || url.pathname!==assigned.pathname){showCards();return}
+      doc.addEventListener('click',event=>{
+        const control=event.target?.closest?.('a[href],button,[role=menuitem], [role=button]');
+        if(!control)return;
+        const raw=control.getAttribute('href');
+        const href=raw&&new URL(raw,url.href);
+        const label=String(control.getAttribute('aria-label')||control.textContent||'').trim().replace(/^[^\p{L}\p{N}]+/u,'');
+        const isExit=(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||href.pathname!==assigned.pathname))
+          || /^(?:Home|홈|다른 교재|다른 단원|모든 교재 보기|모든 단원 보기|View all)(?:\s|$)/iu.test(label);
+        if(isExit && !/로그아웃|logout/iu.test(label)){event.preventDefault();event.stopImmediatePropagation();showCards()}
+      },true);
+    }catch{showCards()}
+  }
+  function renderView() {
+    if(!panel||!current) return;
+    const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
+    if(!url){clearFrame();panel.hidden=false;return}
+    if(frame&&currentActivity===chosen)return;
+    clearFrame();
+    currentActivity=chosen;
+    panel.hidden=true;
+    stage.hidden=false;
+    stage.querySelector('strong').textContent=String(activity.title||labels[activity.app]);
+    document.documentElement.classList.add('classwork-exercise');
+    const next=document.createElement('iframe');
+    next.title=String(activity.title||labels[activity.app]);
+    next.allow='microphone; autoplay; fullscreen';
+    next.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms allow-modals');
+    frame=next;
+    next.addEventListener('load',()=>{if(frame===next) watchExercise(next,url)});
+    next.src=url.pathname+url.search;
+    stage.append(next);
+  }
+  function applySession(session) {
+    const expires=Date.parse(session?.ends_at);
+    if(!session?.id || !Number.isFinite(expires) || expires<=Date.now()){goNormal();return}
+    const sig=JSON.stringify([session.id,session.ends_at,session.activities]);
+    if(sig===fingerprint)return;
+    if(current&&current.id!==session.id){clearFrame();history.replaceState(null,'',base)}
+    fingerprint=sig;
+    current={...session,activities:Array.isArray(session.activities)?session.activities.filter(a=>Boolean(route(a))):[]};
+    clearTimeout(expiry);expiry=setTimeout(goNormal,Math.min(2147483647,Math.max(0,expires-Date.now())));
+    const time=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(expires));
+    document.getElementById('classworkMeta').textContent='수업 종료 예정 · '+time;
+    const holder=document.getElementById('classworkCards');
+    const frag=document.createDocumentFragment();
+    current.activities.forEach((a,i)=>{
+      const card=document.createElement('article');
+      card.className='classwork-card '+a.app;
+      const icon=document.createElement('span');
+      icon.className='classwork-icon';icon.setAttribute('aria-hidden','true');
+      if(icons[a.app]){const img=document.createElement('img');img.alt='';img.src=icons[a.app];icon.append(img)}
+      else icon.textContent='G';
+      const copied=document.createElement('div');
+      const p=document.createElement('p');p.textContent=String(i+1).padStart(2,'0')+' · '+labels[a.app];
+      const heading=document.createElement('h3');heading.textContent=String(a.title||labels[a.app]);
+      copied.append(p,heading);
+      if(a.detail){const d=document.createElement('p');d.textContent=String(a.detail);copied.append(d)}
+      const launch=document.createElement('a');launch.href='#activity='+encodeURIComponent(String(a.id));launch.textContent='열기 →';
+      launch.setAttribute('aria-label',String(a.title||labels[a.app])+' 열기');
+      card.append(icon,copied,launch);frag.append(card);
+    });
+    if(!current.activities.length){const p=document.createElement('p');p.className='classwork-empty';p.textContent='아직 열 수 있는 활동이 없어요. 선생님께 알려 주세요.';frag.append(p)}
+    holder.replaceChildren(frag);
+    renderStatus('');
+    renderView();
+  }
+  function arm(delay) {
+    clearTimeout(timer);
+    if(!leaving && known===true) timer=setTimeout(()=>void check(),delay);
+  }
+  async function check(force=false) {
+    if(leaving)return;
+    const token=accessToken(), uid=subject(token);
+    if(uid!==auth){
+      auth=uid;generation++;known=null;previousCheck=0;request=null;clearTimeout(timer);
+      if(inClass && current){current=null;fingerprint='';clearFrame();panel.hidden=true;goNormal();return}
+    }
+    if(document.hidden&&!force){arm(inClass?7000:12500);return}
+    if(!uid){if(inClass)goNormal();return}
+    const runGeneration=generation;
+    if(known===null){
+      const allowed=await eligible(uid).catch(()=>false);
+      if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid)return;
+      known=allowed;
+    }
+    if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid)return;
+    if(!known){if(inClass)goNormal();return}
+    if(request)return;
+    if(!force&&Date.now()-previousCheck<1800){arm(inClass?7000:12500);return}
+    previousCheck=Date.now();
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),6500);
+    request=controller;
+    try {
+      const response=await fetch(rpc,{method:'POST',cache:'no-store',credentials:'omit',signal:controller.signal,headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:'{}'});
+      if(!response.ok)throw Error('Classwork unavailable');
+      const data=await response.json();
+      if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;
+      if(data.eligible!==true||data.role!=='student'||data.active!==true||!data.session){
+        if(inClass)goNormal();
+        return;
+      }
+      if(!inClass){clearedDashboard();return}
+      applySession(data.session);
+    }catch{
+      if(uid===auth&&runGeneration===generation&&inClass&&!current&&!leaving)renderStatus('수업 활동을 연결할 수 없어요.',true);
+    }finally{
+      clearTimeout(timeout);
+      if(request===controller)request=null;
+      if(uid===auth&&runGeneration===generation)arm(inClass?7000:12500);
+    }
+  }
+  function clearedDashboard() {
+    leaving=true;clearTimeout(timer);location.replace(base);
+  }
+  function boot() {
+    if(!inClass&&document.documentElement.classList.contains('leaderboard-only'))return;
+    if(inClass){
+      if(!panel||!stage||!pending)return;
+      document.getElementById('classworkBack').addEventListener('click',showCards);
+      pending.querySelector('button').addEventListener('click',()=>void check(true));
+      addEventListener('hashchange',renderView);
+      addEventListener('popstate',renderView);
+    }
+    const refresh=()=>void check();
+    const authChange=()=>void check(true);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+    addEventListener('pageshow',refresh);
+    addEventListener('focus',refresh);
+    addEventListener('auth:changed',authChange);
+    addEventListener('auth:refreshed',refresh);
+    addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)authChange()});
+    refresh();
+    if(!inClass) setTimeout(refresh,1300);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+  else boot();
+})();
