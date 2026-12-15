@@ -41,7 +41,7 @@ html.ab-home-pilot #privateHomeworkPilotLink[data-pending=true]{border-color:#20
 html.ab-home-pilot #privateHomeworkPilotLink[data-pending=false]{color:#4d6971;border-color:#a7dce2}
 html.ab-home-pilot #privateHomeworkPilotLink:focus-visible{outline:2px solid #167886;outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){
-html.ab-home-pilot:not(.no-motion) #privateHomeworkPilotLink[data-pending=true]{animation:abHomeworkPulse 1.65s ease-out 3}
+html.ab-home-pilot body:not(.no-motion) #privateHomeworkPilotLink[data-pending=true]{animation:abHomeworkPulse 1.65s ease-out 3}
 @keyframes abHomeworkPulse{0%,100%{box-shadow:0 0 0 0 #2ac2d300}36%{box-shadow:0 0 0 3px #2ac2d333}76%{box-shadow:0 0 0 5px #2ac2d300}}
 }
 html.ab-home-pilot #dashboardMissionBasket{margin:4px auto 10px!important;max-width:900px}
