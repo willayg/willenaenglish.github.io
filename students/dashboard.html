@@ -42,8 +42,27 @@ html.ab-home-pilot[data-ab-dashboard-view="rank"] #dashboardRankPanel > .sep{dis
 #dashboardRankPanel .ab-rank-switch button[aria-pressed=true]{background:#fff;color:#127984;box-shadow:0 2px 7px #163b4820}
 #dashboardRankPanel[data-rank-kind=exam] > :is(.board-head,.board-card:not(.ab-exam-rank)){display:none!important}
 #dashboardRankPanel .ab-exam-rank[hidden]{display:none!important}
-#dashboardRankPanel .ab-exam-rank h3{margin:0 0 12px}
-#dashboardRankPanel .ab-exam-rank select{box-sizing:border-box;width:100%;height:44px;border:1px solid #a6dce1;border-radius:11px;padding:0 8px;background:var(--dash-card,#fff);color:inherit;font:700 14px Poppins,system-ui,sans-serif}
+#dashboardRankPanel .ab-exam-rank{box-sizing:border-box;background:#eee7d0;border:3px solid #b5aa8e;border-radius:18px;color:#29383e;box-shadow:inset 0 0 0 2px #fff7e1,0 5px 12px #29383e20;padding:clamp(11px,3vw,20px)}
+#dashboardRankPanel .ab-exam-rank .ab-exam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 0 10px;border-bottom:2px solid #777d71}
+#dashboardRankPanel .ab-exam-rank h3{margin:0;font-weight:900;font-size:clamp(19px,5.4vw,27px);line-height:1.16;color:#29383e}
+#dashboardRankPanel .ab-exam-rank .ab-exam-stamp{flex:none;border:2px solid #9f4036;border-radius:4px;color:#8d3029;letter-spacing:.09em;font-size:10px;font-weight:900;padding:4px 6px;transform:rotate(-3deg)}
+#dashboardRankPanel .ab-exam-rank .ab-exam-areas,#dashboardRankPanel .ab-exam-rank .ab-exam-grid{display:grid;gap:5px;margin-top:9px}
+#dashboardRankPanel .ab-exam-rank .ab-exam-areas{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboardRankPanel .ab-exam-rank .ab-exam-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dashboardRankPanel .ab-exam-rank .ab-exam-grid[hidden]{display:none!important}
+#dashboardRankPanel .ab-exam-rank :is(.ab-exam-areas,.ab-exam-grid) button{min-width:0;min-height:44px;border-color:#aa9b79;background:#fff8e7;color:#29383e;padding:5px 4px;line-height:1.22;font-size:clamp(11px,3.5vw,14px)}
+#dashboardRankPanel .ab-exam-rank .ab-exam-areas button[aria-pressed=true]{background:#29383e;color:#fff9eb;border-color:#29383e}
+#dashboardRankPanel .ab-exam-rank .ab-exam-grid button{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;text-align:left;padding:5px 6px;overflow-wrap:anywhere}
+#dashboardRankPanel .ab-exam-rank .ab-exam-grid button[aria-pressed=true]{background:#fffdf4;border-color:#9f4036;box-shadow:inset 0 0 0 1px #9f4036}
+#dashboardRankPanel .ab-exam-rank .ab-exam-index{color:#66583f;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+#dashboardRankPanel .ab-exam-rank .ab-exam-character{font-size:10px;color:#535f5a;margin-bottom:2px}
+#dashboardRankPanel .ab-exam-rank .ab-exam-character[data-character=girl]{color:#97365d}
+#dashboardRankPanel .ab-exam-rank .ab-exam-character[data-character=boy]{color:#255c67}
+#dashboardRankPanel .ab-exam-rank .ab-exam-results{margin-top:12px;padding:10px 7px 2px;background:#fff8e7;border:1px solid #b5aa8e;border-radius:9px}
+#dashboardRankPanel .ab-exam-rank h4{margin:0;color:#29383e;font:800 clamp(13px,4vw,17px)/1.3 Poppins,system-ui,sans-serif}
+#dashboardRankPanel .ab-exam-rank :is(th,td){color:#29383e;border-color:#d8caac}
+#dashboardRankPanel .ab-exam-rank tr:nth-child(1) td:first-child{color:#8d3029;font-weight:900}
+#dashboardRankPanel .ab-exam-rank button:focus-visible{outline:2px solid #9f4036;outline-offset:2px}
 #dashboardRankPanel .ab-exam-rank p{font-size:12px;font-weight:700;margin:9px 0}
 #dashboardRankPanel .ab-exam-rank table{width:100%;border-collapse:collapse;table-layout:fixed;font:700 14px Poppins,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #dashboardRankPanel .ab-exam-rank table[hidden]{display:none}
@@ -400,15 +419,41 @@ function mountRankSections(board){
  exam.setAttribute('aria-controls','pilotExamTrapRank');tabs.append(points,exam);
  board.prepend(tabs);
  const panel=document.createElement('section');panel.id='pilotExamTrapRank';panel.className='board-card ab-exam-rank';panel.hidden=true;panel.setAttribute('aria-labelledby','pilotExamTrapRankTitle');
- panel.innerHTML='<h3 id="pilotExamTrapRankTitle">Exam Trap · Chapter 1</h3><select aria-label="미션 선택"></select><p class="ab-rank-rule"></p><table aria-label="Exam Trap 순위" hidden><thead><tr><th scope="col">순위</th><th scope="col">플레이어</th><th scope="col">기록</th></tr></thead><tbody></tbody></table><p class="ab-rank-status" role="status"></p><button type="button" hidden>다시 불러오기</button>';
+ panel.innerHTML='<header class="ab-exam-head"><h3 id="pilotExamTrapRankTitle">Exam Trap · Chapter 1</h3><span class="ab-exam-stamp">기록표</span></header><div class="ab-exam-areas" role="group" aria-label="장소 선택"></div><div class="ab-exam-grid" role="group" aria-label="미션 선택"></div><section class="ab-exam-results" aria-labelledby="pilotExamMissionName"><h4 id="pilotExamMissionName"></h4><p class="ab-rank-rule"></p><table aria-label="Exam Trap 순위" hidden><thead><tr><th scope="col">순위</th><th scope="col">플레이어</th><th scope="col">기록</th></tr></thead><tbody></tbody></table><p class="ab-rank-status" role="status"></p><button class="ab-rank-retry" type="button" hidden>다시 불러오기</button></section>';
  board.append(panel);
- const select=panel.querySelector('select'),status=panel.querySelector('.ab-rank-status'),rule=panel.querySelector('.ab-rank-rule'),body=panel.querySelector('tbody'),table=panel.querySelector('table'),retry=panel.querySelector('button');
- const missions=[['overall','Chapter 1 · 전체 기록'],['y1','예린 · 아파트'],['j1','지훈 · 빌라'],['y2','예린 · 단지'],['j2','지훈 · 시장'],['y3','예린 · 지하철역'],['j3','지훈 · 잘못 탄 전철'],['j4','지훈 · 버스 추격'],['y4','예린 · 폭주 버스'],['j5','지훈 · 한 정거장 더'],['y5','예린 · 학교 가는 길'],['school11','학교 · 킬러문항'],['school12a','예린 · 학교 탈출'],['school12b','지훈 · 학교 탈출']];
- for(const [value,label] of missions)select.append(new Option(label,value));
- let boards=null,inFlight=null,alive=true;
+ const areaList=panel.querySelector('.ab-exam-areas'),grid=panel.querySelector('.ab-exam-grid'),missionName=panel.querySelector('h4'),status=panel.querySelector('.ab-rank-status'),rule=panel.querySelector('.ab-rank-rule'),body=panel.querySelector('tbody'),table=panel.querySelector('table'),retry=panel.querySelector('.ab-rank-retry');
+ const groups=[
+  ['overall','전체',[['overall','','Chapter 1 · 전체 기록']]],
+  ['garam','가람동',[['y1','예린','APT'],['j1','지훈','빌라'],['y2','예린','단지'],['j2','지훈','시장'],['y3','예린','지하철역'],['j3','지훈','잘못 탄 전철']]],
+  ['station','중앙역',[['y4','예린','폭주 버스'],['j4','지훈','버스 추격'],['y5','예린','학교 가는 길'],['j5','지훈','한 정거장 더']]],
+  ['school','학교',[['school11','','킬러문항'],['school12a','예린','학교 탈출'],['school12b','지훈','학교 탈출']]]
+ ];
+ const levels=groups.slice(1).flatMap(g=>g[2]);
+ let area='garam',scope='y1',boards=null,inFlight=null,alive=true;
+ const chosen={overall:'overall',garam:'y1',station:'y4',school:'school11'};
+ function updateSelection(){
+  for(const b of areaList.children)b.setAttribute('aria-pressed',String(b.dataset.area===area));
+  for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.mission===scope));
+  redraw();
+ }
+ function openArea(key){
+  const group=groups.find(g=>g[0]===key);if(!group)return;
+  area=key;scope=chosen[key];grid.hidden=key==='overall';grid.replaceChildren();
+  if(!grid.hidden)for(const [id,who,title] of group[2]){
+   const b=document.createElement('button');b.type='button';b.dataset.mission=id;
+   const number=document.createElement('span'),label=document.createElement('span');
+   number.className='ab-exam-index';number.setAttribute('aria-hidden','true');number.textContent=String(levels.findIndex(m=>m[0]===id)+1).padStart(2,'0');
+   if(who){const char=document.createElement('small');char.className='ab-exam-character';char.dataset.character=who==='예린'?'girl':'boy';char.textContent=who;label.append(char)}
+   const name=document.createElement('span');name.textContent=title;label.append(name);b.append(number,label);
+   b.onclick=()=>{scope=id;chosen[key]=id;updateSelection()};grid.append(b);
+  }
+  updateSelection();
+ }
+ for(const [key,title] of groups){const b=document.createElement('button');b.type='button';b.dataset.area=key;b.textContent=title;b.onclick=()=>openArea(key);areaList.append(b)}
  function redraw(){
   body.replaceChildren();table.hidden=true;
-  const scope=select.value;
+  const entry=groups.find(g=>g[0]===area)?.[2].find(m=>m[0]===scope);
+  missionName.textContent=entry?[entry[1],entry[2]].filter(Boolean).join(' · '):'';
   rule.textContent=scope==='overall'?'13개 미션의 개인 최고 기록 합계':scope==='school11'?'정답 수가 우선이며, 정답 수가 같으면 빠른 기록이 우선입니다.':'오답 1개당 5초가 추가된 최고 기록';
   if(!boards)return;
   const list=Array.isArray(boards[scope])?boards[scope]:[];
@@ -447,7 +492,7 @@ function mountRankSections(board){
   board.dataset.rankKind=isExam?'exam':'points';points.setAttribute('aria-pressed',String(!isExam));exam.setAttribute('aria-pressed',String(isExam));
   panel.hidden=!isExam;if(isExam){redraw();void loadExam()}
  }
- points.onclick=()=>show(false);exam.onclick=()=>show(true);retry.onclick=()=>void loadExam();select.onchange=redraw;
+ points.onclick=()=>show(false);exam.onclick=()=>show(true);retry.onclick=()=>void loadExam();openArea('garam');
  return ()=>{alive=false;inFlight?.abort();delete board.dataset.rankKind;tabs.remove();panel.remove()};
 }
 function setupPilotTabs(home){
