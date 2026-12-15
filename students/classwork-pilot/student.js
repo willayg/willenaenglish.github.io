@@ -15,6 +15,29 @@
   const pending = document.getElementById('classworkStatus');
   let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null;
   let fingerprint = '', currentActivity = '', leaving = false, generation = 0;
+  let presenceInFlight=false, presenceLast=0, presenceInteraction=Date.now();
+  function presenceSession(){
+    try {
+      let id=sessionStorage.getItem('willena:presence:session');
+      if(!bookId.test(id||'')){
+        id=crypto.randomUUID();
+        sessionStorage.setItem('willena:presence:session',id);
+      }
+      return id;
+    } catch {return null;}
+  }
+  async function showLandingPresence(force=false){
+    if(!inClass||!current||known!==true||leaving||frame||document.hidden||presenceInFlight||(!force&&Date.now()-presenceLast<29000))return;
+    const id=presenceSession();
+    if(!id)return;
+    presenceInFlight=true;
+    presenceLast=Date.now();
+    try{
+      await fetch('/api/live-presence/heartbeat',{method:'POST',credentials:'same-origin',cache:'no-store',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({session_id:id,app:'dashboard',book:'',unit:'',activity:'Classwork · choosing activity',assignment_id:null,assignment_match:false,entered_via_homework:false,last_interaction_age_ms:Math.min(Date.now()-presenceInteraction,3600000)})});
+    }catch{}finally{presenceInFlight=false;}
+  }
   const accessToken = () => {try{return window.WillenaAPI?.getLocalAccessToken?.() || localStorage.getItem('sb_access_token') || ''}catch{return ''}};
   function subject(token) {
     try {
@@ -75,6 +98,14 @@
       const w=iframe.contentWindow, doc=iframe.contentDocument, url=new URL(w.location.href);
       if(url.href==='about:blank')return;
       if(url.origin!==location.origin || url.pathname!==assigned.pathname){showCards();return}
+      const activity=current?.activities?.find(a=>String(a.id)===currentActivity);
+      if(bookId.test(activity?.id||'') && url.searchParams.get('pilot_homework')===activity.id){
+        const presence=w.WillenaPresence;
+        if(presence){
+          presence.setActivity({assignment_id:activity.id});
+          presence.refresh();
+        }
+      }
       doc.addEventListener('click',event=>{
         const control=event.target?.closest?.('a[href],button,[role=menuitem], [role=button]');
         if(!control)return;
@@ -90,7 +121,7 @@
   function renderView() {
     if(!panel||!current) return;
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
-    if(!url){clearFrame();panel.hidden=false;return}
+    if(!url){const wasInExercise=!!frame;clearFrame();panel.hidden=false;void showLandingPresence(wasInExercise);return}
     if(!frame&&Number(activity.progress?.total)>0&&Number(activity.progress?.done)>=Number(activity.progress?.total)){showCards();return}
     if(frame&&currentActivity===chosen)return;
     clearFrame();
@@ -105,6 +136,7 @@
     next.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms allow-modals');
     frame=next;
     next.addEventListener('load',()=>{if(frame===next) watchExercise(next,url)});
+    presenceSession();
     next.src=url.pathname+url.search;
     stage.append(next);
   }
@@ -187,6 +219,7 @@
       }
       if(!inClass){clearedDashboard();return}
       applySession(data.session);
+      void showLandingPresence();
     }catch{
       if(uid===auth&&runGeneration===generation&&inClass&&!current&&!leaving)renderStatus('수업 활동을 연결할 수 없어요.',true);
     }finally{
@@ -202,6 +235,7 @@
     if(!inClass&&document.documentElement.classList.contains('leaderboard-only'))return;
     if(inClass){
       if(!panel||!stage||!pending)return;
+      ['pointerdown','keydown','touchstart'].forEach(type=>addEventListener(type,e=>{if(e.isTrusted)presenceInteraction=Date.now()},{passive:true,capture:true}));
       document.getElementById('classworkBack').addEventListener('click',showCards);
       pending.querySelector('button').addEventListener('click',()=>void check(true));
       addEventListener('hashchange',renderView);
