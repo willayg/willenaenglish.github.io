@@ -214,7 +214,8 @@ function onInteraction(e){
  record();
 }
 ["pointerdown","keydown","touchstart","click","submit"].forEach(type=>addEventListener(type,onInteraction,{capture:true,passive:false}));
-const observer=new MutationObserver(()=>{
+const observer=new MutationObserver(records=>{
+ if(records.every(record=>dialog?.root.contains(record.target)))return;
  if(!document.hidden&&pendingCheck&&(!working()||accountChanged||newTab))ask();
 });
 function observe(){if(document.body)observer.observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden","class","aria-hidden"]});}
