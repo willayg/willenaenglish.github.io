@@ -7,7 +7,7 @@
   const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
   const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1'};
   const bookId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
-  const rpc = 'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v1';
+  const rpc = 'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v2';
   const key = 'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
   const inClass = /^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(location.pathname);
   const panel = document.getElementById('classwork');
@@ -32,6 +32,12 @@
     try {
       const url=new URL(activity.href,location.origin);
       if(url.origin!==location.origin || url.pathname!==paths[activity.app] || url.hash) return null;
+      if(bookId.test(String(activity.id||''))&&url.searchParams.get('pilot_homework')===activity.id){
+        const n=Array.from(url.searchParams).length;
+        if(activity.app==='word')return n===2&&url.searchParams.get('open')==='wordtest'?url:null;
+        if(activity.app==='sentence')return n===2&&url.searchParams.get('homework')===activity.id?url:null;
+        return n===3&&url.searchParams.get('homework')===activity.id&&bookId.test(url.searchParams.get('book')||'')?url:null;
+      }
       if(Array.from(url.searchParams).length!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
       const unit=url.searchParams.get('unit')||'';
       if(activity.app==='grammar'?!/^(?:[1-9]|1[01])$/.test(unit):!bookId.test(unit))return null;
@@ -85,6 +91,7 @@
     if(!panel||!current) return;
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
     if(!url){clearFrame();panel.hidden=false;return}
+    if(!frame&&Number(activity.progress?.total)>0&&Number(activity.progress?.done)>=Number(activity.progress?.total)){showCards();return}
     if(frame&&currentActivity===chosen)return;
     clearFrame();
     currentActivity=chosen;
@@ -128,7 +135,12 @@
       if(a.detail){const d=document.createElement('p');d.textContent=String(a.detail);copied.append(d)}
       const launch=document.createElement('a');launch.href='#activity='+encodeURIComponent(String(a.id));launch.textContent='열기 →';
       launch.setAttribute('aria-label',String(a.title||labels[a.app])+' 열기');
-      card.append(icon,copied,launch);frag.append(card);
+      const total=Number(a.progress?.total)||0,done=Number(a.progress?.done)||0,lesson=Number(a.lesson?.done)||0;
+      const complete=total>0&&done>=total;
+      if(total){const p=document.createElement('p');p.textContent='수업 '+done+'/'+total+' · 레슨 누적 '+lesson+'/'+total;copied.append(p)}
+      if(complete){const label=document.createElement('span');label.textContent='완료';card.append(icon,copied,label)}
+      else card.append(icon,copied,launch);
+      frag.append(card);
     });
     if(!current.activities.length){const p=document.createElement('p');p.className='classwork-empty';p.textContent='아직 열 수 있는 활동이 없어요. 선생님께 알려 주세요.';frag.append(p)}
     holder.replaceChildren(frag);
