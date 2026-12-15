@@ -88,7 +88,7 @@ const modeLabel=m=>({quiz:'Quiz',spelling_test:'Spelling',spelling_coach:'Spelli
 const icon=a=>'<span class="type-icon '+(a.app==='sentence'?'sentence':'')+'">'+(a.app==='word'?'WG':'SG')+'</span>';
 const isOverdue=p=>p.state==='published'&&new Date(p.due_at)<new Date()&&p.recipients.some(r=>!r.excused_at&&!allDone(r));
 const isClosed=p=>p.state==='archived'||(p.state==='published'&&p.recipients.every(r=>r.excused_at||allDone(r)));
-const needsReview=(p,r)=>p.state==='published'&&new Date(p.due_at)<=new Date()&&!r.excused_at&&!r.reviewed_at;
+const needsReview=(p,r)=>p.state==='published'&&!r.excused_at&&!r.reviewed_at&&(allDone(r)||new Date(p.due_at)<=new Date());
 function groups(){return {active:data.packages.filter(p=>p.state==='published'&&!isClosed(p)),review:data.packages.filter(p=>p.recipients.some(r=>needsReview(p,r))),draft:data.packages.filter(p=>['draft','preview'].includes(p.state)),history:data.packages.filter(isClosed)}}
 function cell(a,r){if(!a||r.excused_at)return '<span class="cell na">—</span>';if(!a.progress?.total)return '<span class="cell na">—</span>';const pct=percent(a);return '<div class="cell" title="'+esc(a.progress.done)+' / '+esc(a.progress.total)+' tasks"><div class="bar '+(complete(a)?'complete':'')+'"><i style="width:'+pct+'%"></i></div><b>'+pct+'%</b></div>'}
 function matrixPackage(p){
@@ -102,7 +102,7 @@ function matrixPackage(p){
 function renderList(){
  const g=groups(),labels={active:'Active',review:'Needs review',draft:'Drafts',history:'History'};
  $('#tabs').innerHTML=Object.keys(labels).map(k=>'<button role="tab" data-tab="'+k+'" aria-selected="'+(tab===k)+'">'+labels[k]+' <span class="count">'+g[k].length+'</span></button>').join('');
- $('#packages').innerHTML=g[tab].length?g[tab].map(matrixPackage).join(''):'<div class="empty"><strong>'+({active:'No active homework',review:'All homework checked',draft:'No drafts',history:'No completed or archived homework'}[tab])+'</strong>'+({active:'Create a homework package to get started.',review:'Homework appears here when its deadline arrives.',draft:'Saved drafts appear here.',history:'Finished assignments will appear here.'}[tab])+'</div>';
+ $('#packages').innerHTML=g[tab].length?g[tab].map(matrixPackage).join(''):'<div class="empty"><strong>'+({active:'No active homework',review:'All homework checked',draft:'No drafts',history:'No completed or archived homework'}[tab])+'</strong>'+({active:'Create a homework package to get started.',review:'Finished homework and homework past its deadline appear here until checked.',draft:'Saved drafts appear here.',history:'Finished assignments will appear here.'}[tab])+'</div>';
 }
 
 const quickLessonDate=/^\d{4}-\d{2}-\d{2}$/.test(params.get('lesson_date')||'')?params.get('lesson_date'):kstDate();
