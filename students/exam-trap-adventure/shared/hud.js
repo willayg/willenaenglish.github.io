@@ -26,7 +26,7 @@ function mount(config){
   voice.addEventListener('click',()=>{global.ExamTrapVoice.setVoicesEnabled(!global.ExamTrapVoice.voicesEnabled());renderVoice()});
   byId('sound').before(voice);renderVoice();
  }
- map.addEventListener('click',()=>{config.onReturn?.();location.href=config.returnHref||('../map/'+(new URLSearchParams(location.search).get('story')==='1'?'?story=1':''));});
+ map.addEventListener('click',()=>{config.onReturn?.();(window.ExamTrapTransition?.navigate||location.assign.bind(location))(config.returnHref||('../map/'+(new URLSearchParams(location.search).get('story')==='1'?'?story=1':'')));});
  if(!subway){
   const hud=byId('gameHud');
   hud.innerHTML='<div><span id="playerName"></span><strong class="life" id="lives">♥ ♥ ♥</strong>'+(school?'<span id="streak">STREAK 0</span>':'')+'</div><div class="right">'+(school?'<span id="location">1F / ENTRANCE</span>':'')+'<strong id="floor"></strong><span id="score">00 / 15</span>'+(school?'':'<span id="timer">00:00</span>')+'</div>';
