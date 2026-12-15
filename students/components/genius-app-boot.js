@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 if(window.WillenaGeniusBoot)return;
-const version='20261127-avatar-lab1';
+const version='20261216-homework-splash1';
 const assets={
  '/students/vocab-study/':{
   entry:'/students/vocab-study/vocab-study.js?v=20261126-boot3',
@@ -50,13 +50,13 @@ titles["/students/grammar-foundations/"]='GRAMMAR GENIUS 내신';
 const icons={'/students/vocab-study/':'/students/assets/icons/word-genius.svg?v=20260927-1','/students/sentence-genius/':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1'};
 Object.assign(titles,{'/students/vocab-study/':'WORD GENIUS','/students/sentence-genius/':'SENTENCE GENIUS'});
 let handoff=null,cover=null,done=false,authTask=null,deadline=0,mission=null,started=performance.now();
-function handoffPortal(destination){
+function handoffPortal(destination,dashboardRoute=''){
  try{
   const u=new URL(destination,location.href);
   if(u.origin!==location.origin||!supported(portalPath(u.pathname)))return;
   const p=document.querySelector('.lu-neon-portal');if(!p)return;
   const read=selector=>{const e=p.querySelector(selector);return e&&!e.hidden?e.textContent:''};
-  sessionStorage.setItem(KEY,JSON.stringify({path:portalPath(u.pathname)+u.search,at:Date.now(),title:read('.lu-neon-name'),book:read('.lu-neon-book'),unit:read('.lu-neon-unit'),mission:read('.lu-neon-mission'),avatar:portalPath(u.pathname)===profilePath?(window.WillenaAvatar?.value(p.querySelector('.lu-neon-avatar'))||read('.lu-neon-avatar')):''}));
+  sessionStorage.setItem(KEY,JSON.stringify({path:portalPath(u.pathname)+u.search,at:Date.now(),title:read('.lu-neon-name'),book:read('.lu-neon-book'),unit:read('.lu-neon-unit'),mission:read('.lu-neon-mission'),dashboardRoute:portalPath(u.pathname)===homePath&&dashboardRoute===u.searchParams.get('home')?dashboardRoute:'',avatar:portalPath(u.pathname)===profilePath?(window.WillenaAvatar?.value(p.querySelector('.lu-neon-avatar'))||read('.lu-neon-avatar')):''}));
  }catch{}
 }
 if(pilot){
@@ -98,14 +98,16 @@ function startAuth(task){
 function buildPortal(path,data,className){
  const el=document.createElement('div');el.className='lu-neon-portal '+className;el.setAttribute('role','status');
  el.innerHTML='<div class="lu-neon-cover"></div><div class="lu-neon-intro"><div class="lu-neon-halo" aria-hidden="true"></div><div class="lu-neon-mission"></div><div class="lu-neon-icon" aria-hidden="true"><img class="lu-app-icon" alt=""></div><div class="lu-neon-name"></div><div class="lu-neon-book"></div><div class="lu-neon-unit"></div><div class="lu-neon-loading" aria-hidden="true"><i></i></div></div>';
- const home=path===homePath,profile=path===profilePath;
+ const homework=path===homePath&&data.dashboardRoute==='homework',home=path===homePath&&!homework,profile=path===profilePath;
  if(home)el.classList.add('lu-neon-home');
  if(profile)el.classList.add('lu-neon-profile');
- const title=home?'':profile?'MY PROFILE':String(data.title||titles[path]||'').slice(0,100);
+ const title=home?'':homework?'숙제':profile?'MY PROFILE':String(data.title||titles[path]||'').slice(0,100);
  el.setAttribute('aria-label',(home?'Home':title)+' loading');
  const icon=el.querySelector('.lu-neon-icon');
  if(home){
   icon.innerHTML='<span class="lu-neon-willena" aria-hidden="true"></span>';
+ }else if(homework){
+  icon.innerHTML='<svg class="lu-app-icon" viewBox="0 0 80 80" aria-hidden="true"><rect x="17" y="15" width="46" height="55" rx="9" fill="#fff2fa" stroke="#67d6e2" stroke-width="4"/><rect x="29" y="9" width="22" height="14" rx="5" fill="#fff" stroke="#67d6e2" stroke-width="4"/><path d="m28 43 8 9 17-19" fill="none" stroke="#cf4f91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  }else if(profile){
   const av=document.createElement('span');av.className='lu-neon-avatar';
   const value=window.WillenaAvatar?.normalize(data.avatar)||'wa11';av.textContent=value;if(window.WillenaAvatar?.index(value)>=0||window.WillenaAvatar?.characters?.some(c=>c.id===value)||window.WillenaAvatarLab?.decode(value)){av.style.cssText='display:block;width:100%;height:100%;aspect-ratio:1';window.WillenaAvatar.render(av,value)}icon.replaceChildren(av);
@@ -134,7 +136,9 @@ function switchApp(destination,avatar=''){
   if(switchCover)return true;
   if(!document.body||document.querySelector('.lu-neon-portal'))return false;
   ensurePortalStyle();
-  const el=buildPortal(path,{avatar},'lu-neon-switch');
+  const section=url.searchParams.get('home');
+  const dashboardRoute=path===homePath&&currentPath===homePath&&['map','homework'].includes(section)&&['map','homework'].includes(q.get('home')||'map')?section:'';
+  const el=buildPortal(path,{avatar,dashboardRoute},'lu-neon-switch');
   const rings=document.createElement('div');rings.className='lu-neon-rings';rings.setAttribute('aria-hidden','true');
   el.style.setProperty('--lu-portal-x','50%');el.style.setProperty('--lu-portal-y','47%');
   el.style.setProperty('--lu-portal-scale',String(Math.max(8,Math.hypot(innerWidth,innerHeight)/48)));
@@ -142,15 +146,15 @@ function switchApp(destination,avatar=''){
   el.insertBefore(rings,el.querySelector('.lu-neon-intro'));
   switchCover=el;document.body.append(el);warm(url.href);
   switchTimer=setTimeout(()=>{
-   try{handoffPortal(url.href);location.assign(url.href);
+   try{handoffPortal(url.href,dashboardRoute);location.assign(url.href);
     // A cancelled navigation must never leave a blocking overlay.
     switchSafety=setTimeout(clearSwitch,2200);
    }catch{clearSwitch();try{sessionStorage.removeItem(KEY)}catch{}}
-  },path===homePath?350:400);
+  },dashboardRoute?235:path===homePath?350:400);
   return true;
  }catch{clearSwitch();return false}
 }
-window.WillenaGeniusBoot={version,warm,handoffPortal,mountPortal,switchApp,finish,track,trackMission,startAuth,getAuth:()=>authTask};
+window.WillenaGeniusBoot={version,warm,handoffPortal,mountPortal,switchApp,finish,finishDashboardRoute:status=>{if(handoff?.dashboardRoute)finish(status)},dashboardRoutePending:()=>!done&&handoff?.dashboardRoute||'',track,trackMission,startAuth,getAuth:()=>authTask};
 let portalStyle=null;
 function ensurePortalStyle(){
  if(portalStyle?.isConnected)return;
@@ -164,6 +168,6 @@ if(!handoff)return;
 document.documentElement.classList.add('genius-portal-handoff');
 ensurePortalStyle();
 // The continuation is a bounded visual transition, not a startup gate.
-deadline=setTimeout(()=>release('timeout'),1800);
+deadline=setTimeout(()=>release('timeout'),handoff.dashboardRoute?5200:1800);
 window.addEventListener('pagehide',()=>{if(cover)cover.remove();cover=null;release('navigation')},{once:true});
 })();
