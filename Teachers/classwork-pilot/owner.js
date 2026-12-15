@@ -49,7 +49,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-handoff1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-live1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -62,6 +62,104 @@ async function getSentenceTargets(book,unit){
    if(launcher.parentElement!==stack){launcher.style.margin='0';stack.append(launcher)}
   }else if(launcher.parentElement!==anchor){launcher.style.margin='10px 12px';anchor.prepend(launcher)}
  }
+
+ let rosterTurn=0,rosterScope='';
+ function rosterVisible(){
+  if(!page||document.hidden)return false;
+  try{return !embedded||window.frameElement?.closest('dialog')?.open===true}catch(_){return false}
+ }
+ function clearRoster(){
+  rosterTurn++;rosterScope='';
+  if(!page)return;
+  const panel=$('classworkRoster'),rows=$('classworkRosterRows');
+  if(panel)panel.hidden=true;
+  if(rows)rows.replaceChildren();
+ }
+ function element(tag,cls,value){
+  const el=document.createElement(tag);
+  if(cls)el.className=cls;
+  if(value!=null)el.textContent=value;
+  return el;
+ }
+ const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
+ function safeApp(value){
+  const key=String(value||'').toLowerCase().replace(/[^a-z]/g,'');
+  const app=Object.keys(appNames).find(k=>key===k||key===k+'genius');
+  return appNames[app]||({dashboard:'the Dashboard',classwork:'Classwork',homework:'Homework',writinggenius:'Writing Genius',listeninggenius:'Listening Genius',freetalkinggenius:'Free Talking Genius'})[key]||'';
+ }
+ function renderRoster(students,presence,active){
+  const known=Array.isArray(presence?.sessions);
+  const byId=new Map();
+  for(const session of known?presence.sessions:[]){
+   const id=session.student_id;
+   if(!id)continue;
+   const old=byId.get(id);
+   if(!old||Date.parse(session.seen_at)>=Date.parse(old.seen_at))byId.set(id,session);
+  }
+  const rows=students.map(student=>{
+   const live=byId.get(student.id);
+   const online=!!live;
+   const idle=online&&live.status==='idle';
+   const apps=Array.isArray(student.activities)?student.activities:[];
+   const activeId=active&&!idle&&online&&live.assignment_id?String(live.assignment_id):'';
+   const selected=activeId?apps.find(a=>String(a.id)===activeId):null;
+   const box=element('article','roster-card');
+   const head=element('div','roster-head');
+   head.append(element('strong','',student.name),element('span',online?'roster-badge online':'roster-badge',online?(idle?'Online · idle':'Online'):(known?'Offline':'Status unavailable')));
+   box.append(head);
+   if(online&&!idle){
+    const app=selected?.title||safeApp(live.app);
+    if(active&&live.activity==='Classwork · choosing activity')box.append(element('p','roster-doing','Choosing a classwork activity'));
+    else if(app)box.append(element('p','roster-doing',selected?'Working on '+app:'In '+app));
+    else box.append(element('p','roster-doing','On Willena'));
+   }
+   if(!apps.length)box.append(element('p','roster-doing','No activities assigned yet.'));
+   for(const activity of apps){
+    const label=activity.title||safeApp(activity.app)||'Activity';
+    const record=activity.progress||{};
+    const total=Number(record.total||0),done=Math.max(0,Number(record.done||0));
+    const safeTotal=Number.isFinite(total)&&total>0?total:0;
+    const safeDone=Number.isFinite(done)?Math.min(done,safeTotal):0;
+    const item=element('div','roster-progress'+(selected===activity?' is-current':''));
+    const line=element('div');
+    line.append(element('span','',label),element('span','',safeTotal?safeDone+' / '+safeTotal+(safeDone===safeTotal?' · Done':''):'Not started'));
+    item.append(line);
+    if(safeTotal){
+     const bar=element('progress');bar.max=safeTotal;bar.value=safeDone;bar.setAttribute('aria-label',label+' saved progress');item.append(bar);
+    }
+    box.append(item);
+   }
+   return box;
+  });
+  $('classworkRosterRows').replaceChildren(...rows);
+  return known;
+ }
+ async function refreshRoster(){
+  if(!page||!eligible||!rosterVisible()||sub(jwt())!==identity)return;
+  const panel=$('classworkRoster'),note=$('classworkRosterNote');
+  if(!panel||!note)return;
+  panel.hidden=false;
+  const token=jwt(),who=identity,session=current?.id||last?.id||null,active=!!current,turn=++rosterTurn;
+  const scope=who+':'+(session||'none');
+  if(scope!==rosterScope){rosterScope=scope;$('classworkRosterRows').replaceChildren();note.textContent='Checking student status…';}
+  try{
+   const [progress,presence]=await Promise.all([
+    fetch(base.replace(/classwork_pilot_v2$/,'classwork_pilot_roster_v1'),{method:'POST',credentials:'omit',cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_session:session}),signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Could not refresh student progress');return r.json()}),
+    fetch('/api/live-presence',{credentials:'include',cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)
+   ]);
+   if(turn!==rosterTurn||sub(jwt())!==who||!eligible||!rosterVisible())return;
+   if(!Array.isArray(progress?.students))throw Error('Could not refresh student progress');
+   const onlineKnown=renderRoster(progress.students,presence,active);
+   const prefix=session&&!active?'Last class · ':'';
+   note.textContent=prefix+(onlineKnown?'Updates every 12 seconds while open.':'Online status unavailable. Showing saved progress.');
+  }catch(_){
+   if(turn===rosterTurn&&sub(jwt())===who&&eligible){
+    $('classworkRosterRows').replaceChildren();
+    note.textContent='Could not refresh student progress. Use Refresh to try again.';
+   }
+  }
+ }
+
  function controls(){
   if(!page)return;
   $('classworkStart').disabled=pending||!eligible||!$('classworkStartForm').querySelector('input[name="app"]:checked');
@@ -71,6 +169,7 @@ async function getSentenceTargets(book,unit){
  }
  function render(){
   if(!page){slot();return}
+  if(!eligible)clearRoster();
   const active=eligible&&!!current;
   $('classworkPrivateTag').hidden=!eligible;
   $('classworkIntro').hidden=!eligible;
@@ -78,7 +177,8 @@ async function getSentenceTargets(book,unit){
   $('classworkActive').hidden=!active;
   if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!last||last.transferred||!!(active&&current.id!==last.id);
   if(active){
-   $('classworkEndTime').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(current.ends_at))+' KST';
+   const schedule=$('classworkEndTime');
+   if(schedule)schedule.textContent=current.manual_end===true||!current.ends_at?'Classwork stays open until you end it.':`This earlier session is scheduled to end at ${new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(current.ends_at))} KST.`;
    const rows=(Array.isArray(current.activities)?current.activities:[]).map(a=>{
     const row=document.createElement('div');row.className='row';
     const title=document.createElement('strong');title.textContent=a.title;
@@ -94,10 +194,11 @@ async function getSentenceTargets(book,unit){
   current=eligible&&data.active===true&&data.session?.id?data.session:null;
   last=eligible&&data.last?.id?data.last:null;
   render();
+  void refreshRoster();
  }
  async function refresh(){
   const token=jwt(),who=sub(token);
-  if(who!==identity){identity=who;epoch++;eligible=false;current=null;last=null;render()}
+  if(who!==identity){identity=who;epoch++;eligible=false;current=null;last=null;clearRoster();render()}
   if(pending||loading)return;
   const turn=epoch;
   if(!who){notice('Sign in as the pilot owner to use Classwork.');return}
@@ -112,7 +213,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible)notice('This private test is not available for this account.');
    else if(before&&!current)notice('Class ended. Students return to their normal menu.');
    else if($('classworkStatus')?.textContent==='Checking access…'||$('classworkStatus')?.classList.contains('error'))notice('');
-  }catch(e){if(turn===epoch)notice(e.message||'Could not check Classwork.',true)}
+  }catch(e){if(turn===epoch){if(e.message==='Teacher sign-in is required.'){eligible=false;current=null;last=null;render()}notice(e.message||'Could not check Classwork.',true)}}
   finally{loading=false;if(turn!==epoch&&!pending&&sub(jwt())!==who)void refresh()}
  }
  async function mutate(action,payload){
@@ -154,10 +255,11 @@ async function getSentenceTargets(book,unit){
    const p_activities=values.getAll('app').map(app=>({app,unit}));
    if(!p_activities.length)return;
    startRequest ||= crypto.randomUUID();
-   void mutate('start',{p_session:startRequest,p_activities,p_end_minutes:Number(values.get('minutes'))});
+   void mutate('start',{p_session:startRequest,p_activities});
   });
   $('classworkEnd').addEventListener('click',()=>{if(current)void mutate('end',{p_session:current.id})});
   $('classworkRefresh').addEventListener('click',refresh);
+  $('classworkRosterRefresh')?.addEventListener('click',refresh);
   if($('classworkDue')){
    const due=$('classworkDue');
    due.value=new Date(Date.now()+33*3600000).toISOString().slice(0,10)+'T18:00';
@@ -175,7 +277,7 @@ async function getSentenceTargets(book,unit){
    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)window.parent.postMessage({type:'willena:classwork-drawer-close'},location.origin)});
    window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:classwork-drawer-open')void refresh()});
   }
-  setInterval(()=>{if(current&&!document.hidden&&(!embedded||window.frameElement?.closest('dialog')?.open))void refresh()},12000);
+  setInterval(()=>{if(rosterVisible()&&eligible)void refresh()},12000);
  }
  ['auth:changed','auth:refreshed','pageshow','focus'].forEach(event=>window.addEventListener(event,refresh));
  window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)void refresh()});
