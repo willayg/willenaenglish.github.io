@@ -34,7 +34,7 @@ function start(first){if(!['girl','boy'].includes(first))return null;resetFullsc
 function current(s=read()){return s&&stages[nextId(s)]||null}
 function status(id,s=read()){if(!s)return 'locked';return nextId(s)===id?'next':lifetime(s).everCompleted.includes(id)?'done':lifetime(s).unlocked.includes(id)?'open':'locked'}
 function finish(id,run){if(P()?.requested)return P().active;const s=read();if(!s||s.run!==run||current(s)?.id!==id)return false;const updated={...s,completed:[...completed(s),id],index:completed(s).length+1};return write({...updated,...lifetime(updated)})}
-function gameURL(id,from='../',story=true,s=read()){const q=stages[id];if(!q)return from+'story/';const u=new URL(from+q.path,location.href);if(story&&s){u.searchParams.set('story','1');u.searchParams.set('step',id);u.searchParams.set('run',s.run);u.searchParams.set('rev','chapter1-v1')}return P()?.active?P().url(u.href):u.href}
+function gameURL(id,from='../',story=true,s=read()){const q=stages[id];if(!q)return from+'story/';const u=new URL(from+q.path,location.href);if(story&&s){u.searchParams.set('story','1');u.searchParams.set('step',id);u.searchParams.set('run',s.run);u.searchParams.set('rev','chapter1-v1')}else if(!story)u.searchParams.set('map','1');return P()?.active?P().url(u.href):u.href}
 function fromHref(h){const u=new URL(h,location.href),p=u.pathname;return p.endsWith('/sunrise/')?'y1':p.endsWith('/villa/')?'j1':p.endsWith('/danji/')?'y2':p.endsWith('/market-arcade/')?'j2':p.endsWith('/subway/')?(u.searchParams.get('character')==='boy'?'j3':'y3'):null}
 /* Fullscreen belongs to a document: ask on the actual level, not before navigation. */
 const FULLSCREEN_KEY='exam-trap-fullscreen-choice';

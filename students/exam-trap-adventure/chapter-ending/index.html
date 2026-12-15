@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#000"><title>Exam Trap · Chapter 1 Clear</title>
-<script src="/js/api-config.js"></script><script src="../shared/pilot.js?v=20261214-ending1"></script><script src="../story/state.js?v=20261214-ch1-pilot1"></script><script src="../story/chapter-two.js?v=20261214-ending1"></script>
+<script src="/js/api-config.js"></script><script src="../shared/pilot.js?v=20261215-student-records1"></script><script src="../story/state.js?v=20261215-student-records1"></script><script src="../story/chapter-two.js?v=20261215-student-records1"></script>
 <style>
 *{box-sizing:border-box}html{background:#000;color:#fff5e7}body{margin:0;font-family:system-ui,sans-serif}body[aria-busy=true]{cursor:progress}[hidden]{display:none!important}
 main{position:relative;isolation:isolate;min-height:100svh;display:grid;place-items:center;background:#000;overflow:hidden;text-align:center;padding:24px}
@@ -28,8 +28,8 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(
 <script>
 (async()=>{
  const get=id=>document.getElementById(id),P=window.ExamTrapPilot,C=window.ExamTrapCentral;
- if(P?.requested){
-  if(!await P.ready){document.body.removeAttribute('aria-busy');return}
+ if(P?.requested&&!await P.ready){document.body.removeAttribute('aria-busy');return}
+ if(P?.active){
   if(!P.complete()){location.replace(P.url('../school-map/'));return}
   get('map').href=P.url('../school-map/');get('records').href=P.url('../chapter-report/');
  }else if(!C?.chapterClear()){location.replace('../story/');return}
