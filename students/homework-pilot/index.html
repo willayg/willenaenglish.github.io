@@ -51,7 +51,7 @@ body.student .empty strong{color:var(--hw-ink)}
 body.student .history summary{color:var(--hw-muted);font-weight:800}
 @media(max-width:420px){body.student main{padding:8px 10px 18px}body.student .student-hero{padding:12px;grid-template-columns:minmax(0,1fr) 58px}body.student .student-hero h2{font-size:17px}body.student .ring{width:58px;height:58px}body.student .ring span{width:46px;height:46px;font-size:13px}body.student .card{padding:11px}body.student .assignment{grid-template-columns:40px minmax(0,1fr) auto;gap:7px}body.student .assignment .type-icon{width:37px;height:37px}body.student .type-icon img{width:27px;height:27px}body.student .assignment .button{padding:8px;font-size:11px}}
 @media(max-width:350px){body.student .assignment{grid-template-columns:37px minmax(0,1fr)}body.student .assignment .button{grid-column:2;justify-self:stretch}}
-</style><link rel="stylesheet" href="/students/assets/assignment-activity.css?v=20261216-study-card1"></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
+</style><link rel="stylesheet" href="/students/assets/assignment-activity.css?v=20261216-app-border1"></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -78,7 +78,6 @@ if(embedded){
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const path=homeworkLaunchPath(event.target?.closest?.('a[href]')?.getAttribute('href'));
   if(!path)return;
-  if(new URLSearchParams(location.search).get('v')!=='20261216-study-card1')return;
   event.preventDefault();
   window.parent.postMessage({type:'willena:homework-launch',href:path},location.origin);
  });
