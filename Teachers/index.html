@@ -57,6 +57,36 @@
 .roster-assignment-item-meta{display:flex;flex-wrap:wrap;gap:3px 10px;color:#697682;font-size:11px;margin:4px 0}
 .roster-assignment-overdue{color:#ac493f;font-weight:650}
 .roster-assignment-item .roster-progress{margin-top:6px;height:5px}
+
+/* Lesson Log pilot controls. Keep both entries the same size in the shared stack. */
+#view-lesson-log #privateHomeworkPilotLink > button,
+#view-lesson-log #willenaPrivateClassworkLink {
+  box-sizing:border-box;
+  width:248px!important;
+  max-width:100%;
+  min-height:42px;
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  padding:7px 12px!important;
+  border:1.5px solid #1597aa!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  color:#12616b!important;
+  font:700 13px/1.25 system-ui,sans-serif!important;
+  text-align:center;
+  white-space:normal;
+  cursor:pointer;
+  text-decoration:none;
+}
+#view-lesson-log #willenaPrivateClassworkLink {
+  border-color:#d94892!important;
+  color:#9b1b60!important;
+}
+#view-lesson-log #privateHomeworkPilotLink > button:hover,
+#view-lesson-log #willenaPrivateClassworkLink:hover { box-shadow:0 2px 7px #183d4a20; }
+#view-lesson-log #privateHomeworkPilotLink > button:focus-visible,
+#view-lesson-log #willenaPrivateClassworkLink:focus-visible { outline:2px solid currentColor;outline-offset:2px; }
 </style>
 <link rel="stylesheet" href="./universal-assignments.css?v=20261102-manage-unified9">
 <link rel="stylesheet" href="./universal-assignment-tracker.css?v=20261102-calendar1">
@@ -3873,12 +3903,11 @@ function placeDrawerButton(){
  const ctx=getClassContext(),old=document.getElementById('privateHomeworkPilotLink');
  if(!ctx){old?.remove();return}
  let wrap=old;
- if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';btn.style.cssText='border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:9px;padding:8px 12px;font:700 13px system-ui;cursor:pointer';wrap.append(btn)}
+ if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';wrap.append(btn)}
  if(wrap.nextElementSibling!==ctx.row)ctx.row.before(wrap);
  const btn=wrap.firstElementChild;
  const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
  if(btn.textContent!==text)btn.textContent=text;
- btn.style.background=counts.review||counts.overdue?'#fff0f1':'#eaf8f8';btn.style.color=counts.review||counts.overdue?'#9b3347':'#155f68';
  btn.onclick=()=>{const live=getClassContext();if(live&&eligible)openDrawer(live,btn)};
 }
 function monitorDrawer(){
