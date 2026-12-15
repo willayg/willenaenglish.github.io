@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Willena · 수업 활동</title>
+<script src="/js/api-config.js"></script>
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--ink:#35565b;--muted:#526e73;--pink:#e858a0;--cyan:#60cdd6;--line:#dce5e7;--soft:#eff9fa;--accent:#176a75;--pinktext:#a3376c;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,"Noto Sans KR",sans-serif}main{max-width:760px;margin:auto;padding:18px clamp(12px,3vw,24px) 34px}h1,h2,h3,p{margin:0}[hidden]{display:none!important}a,button{color:var(--accent);font:inherit;font-weight:800}a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.classwork-tag{font-size:12px;font-weight:850;color:var(--accent);letter-spacing:.08em}.classwork-hero{background:var(--card);border:2px solid var(--cyan);padding:19px;border-radius:24px;margin-bottom:17px;box-shadow:0 4px 12px #28b7c41a}.classwork-hero h1{color:var(--pinktext);font-size:clamp(25px,6vw,34px);letter-spacing:-.04em}.classwork-hero p{margin-top:5px;color:var(--muted)}.classwork-hero .time{margin-top:12px;font-size:12px;font-weight:750}
+#classworkCards{display:grid;gap:10px;margin-top:8px}.classwork-card{min-width:0;display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:12px;border:2px solid var(--line);background:var(--card);border-radius:20px;padding:14px;box-shadow:0 3px 0 #35565b0b}.classwork-card h3{font-size:16px;font-weight:850;overflow-wrap:anywhere}.classwork-card p{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.classwork-icon{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--cyan);border-radius:13px;background:var(--soft);font-weight:900;color:var(--accent)}.classwork-icon img{width:31px;height:31px;object-fit:contain}.sentence .classwork-icon{border-color:#f3a1c9;background:#fff0f8;color:var(--pinktext)}.classwork-card a,.classwork-action{border:2px solid var(--cyan);border-radius:13px;padding:10px 12px;background:var(--card);white-space:nowrap;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;cursor:pointer}.sentence a{color:var(--pinktext);border-color:#f3a1c9}.classwork-action:hover,.classwork-card a:hover{background:var(--soft)}
+.classwork-empty,#classworkStatus{padding:18px;border:2px dashed var(--line);border-radius:16px;background:var(--card);text-align:center}.classwork-empty a,#classworkStatus button{margin-top:8px}.classwork-exercise body{overflow:hidden}.classwork-exercise main{display:none}
+#classworkStage{height:100vh;height:100dvh;display:flex;flex-direction:column}.exercise-bar{min-height:52px;display:flex;align-items:center;gap:10px;padding:4px 10px;background:var(--card);border-bottom:2px solid var(--line)}.exercise-bar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.exercise-bar button{padding:5px 9px;min-height:40px;font-size:13px}#classworkStage iframe{width:100%;border:0;flex:1;min-height:0;background:white}
+@media(max-width:420px){.classwork-card{grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:10px}.classwork-icon{width:38px;height:38px}.classwork-card a{padding:8px;font-size:13px}.classwork-hero{padding:15px}}
+@media(max-width:300px){.classwork-card a{grid-column:2;justify-self:start}}
+</style>
+<script defer src="/students/classwork-pilot/student.js?v=20261215-classwork1"></script>
+</head>
+<body>
+<main>
+<div id="classworkStatus" role="status"><p>수업 활동 확인 중…</p><button type="button" class="classwork-action" hidden>다시 시도</button></div>
+<section id="classwork" hidden aria-label="수업 활동">
+<header class="classwork-hero"><p class="classwork-tag">CLASSWORK</p><h1>오늘 수업 활동</h1><p>카드에서 수업 활동을 열어요.</p><p class="time" id="classworkMeta"></p></header>
+<h2>할 활동</h2><div id="classworkCards"></div>
+</section>
+</main>
+<section id="classworkStage" hidden aria-label="수업 활동 연습">
+<header class="exercise-bar"><button type="button" class="classwork-action" id="classworkBack">← 수업 활동으로 돌아가기</button><strong></strong></header>
+</section>
+</body>
+</html>
