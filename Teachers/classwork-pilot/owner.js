@@ -49,7 +49,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-live1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-spelling1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -126,6 +126,12 @@ async function getSentenceTargets(book,unit){
     item.append(line);
     if(safeTotal){
      const bar=element('progress');bar.max=safeTotal;bar.value=safeDone;bar.setAttribute('aria-label',label+' saved progress');item.append(bar);
+    }
+    if(activity.app==='word'&&record.modes){
+     for(const [mode,caption] of [['quiz','Quiz'],['spelling_test','Spelling']]){
+      const stats=record.modes[mode];
+      if(stats&&Number(stats.total)>0)item.append(element('p','roster-doing',caption+': '+Number(stats.clean||0)+' / '+Number(stats.total)));
+     }
     }
     box.append(item);
    }
@@ -252,7 +258,9 @@ async function getSentenceTargets(book,unit){
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const values=new FormData(form),unit=Number(values.get('unit'));
-   const p_activities=values.getAll('app').map(app=>({app,unit}));
+   const selected=values.getAll('app');
+   const modes=[...(selected.includes('word')?['quiz']:[]),...(selected.includes('word_spelling')?['spelling_test']:[])];
+   const p_activities=[...(modes.length?[{app:'word',unit,modes}]:[]),...selected.filter(app=>app!=='word'&&app!=='word_spelling').map(app=>({app,unit}))];
    if(!p_activities.length)return;
    startRequest ||= crypto.randomUUID();
    void mutate('start',{p_session:startRequest,p_activities});
