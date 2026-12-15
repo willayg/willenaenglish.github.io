@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-i18n="Student Login">Student Login</title>
+  <link rel="manifest" href="/students/manifest.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Willena Students">
+  <link rel="apple-touch-icon" href="/students/pwa/icon-192.png">
+  <link rel="stylesheet" href="/students/pwa/install.css?v=20261215-visible1">
+  <script defer src="/students/pwa/install.js?v=20261215-visible1"></script>
   <!-- Student auth API gateway - MUST load before api-config.js -->
   <script src="/students/api-gateway.js"></script>
   <!-- API config for GitHub Pages + Netlify Functions -->
@@ -254,6 +261,7 @@
   <!-- <button id="guestBtn" type="button" style="background:#fff;color:#19777e;border-color:#e6eaef" data-i18n="Guest Login">Guest Login</button> -->
       </div>
       <div id="msg" class="error" role="alert" aria-live="polite" style="display:none"></div>
+      <section class="willena-install-banner willena-install-banner--signin" data-willena-install-banner hidden aria-label="윌레나 학생 앱 설치"><img class="willena-install-icon" src="/students/pwa/icon-192.png?v=w2" alt="" width="38" height="38"><span class="willena-install-copy"><strong>윌레나 학생 앱</strong><small>홈 화면에서 바로 공부하세요!</small></span><button type="button" class="willena-install-button" data-willena-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-install-label>앱 설치</span></button></section>
     </section>
   </main>
 
