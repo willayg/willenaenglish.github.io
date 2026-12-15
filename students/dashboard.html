@@ -419,7 +419,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-study-card2';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-app-border1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
