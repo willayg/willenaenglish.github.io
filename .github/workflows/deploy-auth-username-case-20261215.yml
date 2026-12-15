@@ -1,0 +1,52 @@
+name: Deploy student username case fix
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-auth-username-case-20261215.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-supabase-auth
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f2d1a63ea243098c344a621c317600f96b389970
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check Worker syntax
+        run: node --input-type=module --check < cloudflare-workers/supabase-auth/src/index.js
+      - name: Deploy authentication Worker
+        working-directory: cloudflare-workers/supabase-auth
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Check case matching for synthetic students and preserve access checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://supabase-auth.willena.workers.dev/
+          for pair in a:A B:b; do
+            exact="${pair%:*}"
+            other="${pair#*:}"
+            reference="$(curl -fsS "$base?action=get_email_by_username&username=$exact"|jq -er 'select(.success == true) | .email | select(type == "string" and length > 0)')"
+            matched=false
+            for i in 1 2 3 4 5; do
+              candidate="$(curl -sS "$base?action=get_email_by_username&username=$other"|jq -r 'select(.success == true) | .email // empty')"
+              if [[ "$candidate" == "$reference" ]]; then matched=true; break; fi
+              sleep 4
+            done
+            test "$matched" = true
+          done
+          for action in whoami get_profile; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "$base?action=$action")" = 401
+          done
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$base?action=get_email_by_username&username=missing%2Ausername")" = 404
