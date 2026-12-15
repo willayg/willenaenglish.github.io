@@ -87,14 +87,14 @@ function working(){
  return blockedSelectors.some(selector=>visible(document.querySelector(selector)));
 }
 function eligible(){return !prompting&&!busy&&!document.hidden&&(pendingCheck||now()-last>=IDLE_MS)&&(!working()||accountChanged||newTab);}
-async function profile(){
+async function profile(signal){
  const api=window.WillenaAPI;
  if(!api?.fetch)return null;
- const result=await api.fetch('/.netlify/functions/supabase_auth?action=get_profile_name',{credentials:'include',cache:'no-store'});
+ const result=await api.fetch('/.netlify/functions/supabase_auth?action=get_profile_name',{credentials:'include',cache:'no-store',signal});
  if(!result.ok)return null;
  const data=await result.json().catch(()=>null);
  if(!data?.success||!data?.name)return null;
- const auth=await api.fetch('/.netlify/functions/supabase_auth?action=whoami',{credentials:'include',cache:'no-store'});
+ const auth=await api.fetch('/.netlify/functions/supabase_auth?action=whoami',{credentials:'include',cache:'no-store',signal});
  const who=await auth.json().catch(()=>({}));
  if(!auth.ok||!who?.success)return null;
  const uid=String(who.user_id||who.user?.id||who.id||"");
@@ -112,6 +112,11 @@ dialog#wil-idle-check::backdrop{background:transparent}
 #wil-idle-check h2{margin:0 0 9px!important;color:#d84991!important;font-size:23px!important;line-height:1.35!important;font-weight:800!important}
 #wil-idle-check p{font-size:15px!important;line-height:1.5!important;margin:0 0 22px!important;color:#526671!important}
 #wil-idle-check .wil-idle-actions{display:grid!important;gap:10px!important}
+#wil-idle-check .wil-idle-actions[hidden],#wil-idle-check .wil-check-spinner[hidden]{display:none!important}
+#wil-idle-check .wil-check-spinner{box-sizing:border-box;width:35px;height:35px;margin:0 auto 17px;border:3px solid #d9f1f4;border-top-color:#1296a5;border-radius:50%;animation:wilCheckSpin .8s linear infinite}
+#wil-idle-check[data-phase="checking"] p{margin-bottom:3px!important}
+@keyframes wilCheckSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#wil-idle-check .wil-check-spinner{animation:none}}
 #wil-idle-check button{cursor:pointer!important;min-height:47px!important;border-radius:12px!important;background:white!important;border:2px solid #89dce5!important;color:#c83d85!important;font:700 15px Poppins,Arial,sans-serif!important}
 #wil-idle-check button.wil-yes{background:#eafafb!important;border-color:#63cbd8!important}
 #wil-idle-check button:focus-visible{outline:3px solid #f3a5cc!important;outline-offset:2px!important}
@@ -121,11 +126,12 @@ dialog#wil-idle-check::backdrop{background:transparent}
  root.setAttribute("role","dialog");root.setAttribute("aria-modal","true");root.setAttribute("aria-labelledby","wil-idle-title");
  const panel=document.createElement("div");panel.className="wil-idle-panel";
  const title=document.createElement("h2");title.id="wil-idle-title";
- const sub=document.createElement("p");
+ const sub=document.createElement("p");sub.setAttribute("role","status");sub.setAttribute("aria-live","polite");
+ const spinner=document.createElement("div");spinner.className="wil-check-spinner";spinner.hidden=true;spinner.setAttribute("aria-hidden","true");
  const actions=document.createElement("div");actions.className="wil-idle-actions";
  const yes=document.createElement("button");yes.type="button";yes.className="wil-yes";yes.textContent="네, 맞아요";
  const no=document.createElement("button");no.type="button";no.textContent="아니요, 다른 학생이에요";
- actions.append(yes,no);panel.append(title,sub,actions);root.append(panel);document.body.appendChild(root);
+ actions.append(yes,no);panel.append(spinner,title,sub,actions);root.append(panel);document.body.appendChild(root);
  yes.addEventListener("click",()=>{
   const mustReload=accountChanged;
   if(root.open)root.close();
@@ -147,13 +153,24 @@ dialog#wil-idle-check::backdrop{background:transparent}
   }
  });
  root.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();}});
- dialog={root,title,sub,yes,no};return dialog;
+ dialog={root,title,sub,spinner,actions,yes,no};return dialog;
 }
 async function ask(){
  if(!eligible())return;
  busy=true;
+ let checking=null,slowTimer,deadline,confirmed=false;
+ const ctl=new AbortController();
  try{
-  const person=await profile();
+  if(document.body){
+   const ui=mount();checking=ui;ui.root.dataset.phase="checking";
+   ui.title.textContent="로그인 상태를 확인하고 있어요";
+   ui.sub.textContent="잠시만 기다려 주세요.";
+   ui.actions.hidden=true;ui.spinner.hidden=false;ui.root.hidden=false;
+   if(typeof ui.root.showModal==="function"&&!ui.root.open)ui.root.showModal();
+   slowTimer=setTimeout(()=>{if(busy&&ui.root.dataset.phase==="checking")ui.sub.textContent="연결이 조금 늦어지고 있어요. 잠시만 더 기다려 주세요.";},2800);
+  }
+  const timeout=new Promise((resolve,reject)=>{deadline=setTimeout(()=>{ctl.abort();reject(new Error("Identity check timed out"));},10000);});
+  const person=await Promise.race([profile(ctl.signal),timeout]);
   if(!person){
    // Unauthenticated pages have their normal login guard; leave an account-change check pending.
    if(!accountChanged&&!newTab)pendingCheck=false;
@@ -163,14 +180,21 @@ async function ask(){
   if(verifiedId&&person.id!==verifiedId)accountChanged=true;
   if(accountChanged){pendingCheck=true;}
   verifiedId=person.id;
-  const ui=mount();ui.title.textContent=person.name+" 학생 맞나요?";
+  const ui=mount();ui.root.dataset.phase="confirm";ui.spinner.hidden=true;ui.actions.hidden=false;ui.title.textContent=person.name+" 학생 맞나요?";
   ui.sub.textContent=person.className||"";
   ui.yes.disabled=false;ui.no.disabled=false;ui.no.textContent="아니요, 다른 학생이에요";
   ui.root.hidden=false;
   if(typeof ui.root.showModal==="function"&&!ui.root.open)ui.root.showModal();
-  prompting=true;ui.yes.focus();
+  prompting=true;confirmed=true;ui.yes.focus();
  }catch(e){console.warn("[Idle Identity] check unavailable",e);pendingCheck=true;}
- finally{busy=false;}
+ finally{
+  clearTimeout(slowTimer);clearTimeout(deadline);
+  if(!confirmed&&checking){
+   if(checking.root.open)checking.root.close();
+   checking.root.hidden=true;delete checking.root.dataset.phase;
+  }
+  busy=false;
+ }
 }
 function onInteraction(e){
  if(prompting)return;
