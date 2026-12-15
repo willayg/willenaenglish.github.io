@@ -52,7 +52,7 @@ async function saveCourseProgress(chapter,mode,ids){
  if(result?.success!==true)throw Error('Coursebook results not saved');
  return result;
 }
-let homeworkAttemptIds=new Set(),homeworkSaveTimer=null,activeHomework=null,homeworkModeEvidence=new Map(),homeworkWrite=Promise.resolve();
+let homeworkAttemptIds=new Set(),activeHomework=null,homeworkModeEvidence=new Map(),homeworkWrite=Promise.resolve();
 let books=[],catalog=null,chapterPack=null,activeBook=null,activeMode=null,position=0,checked=false,correct=0,renderer=null,units=[],activeUnit=1,activeQuestions=[],masteredIds=new Set(),retryingWrong=false,chapterProgress=[],rewardSession=null,navEpoch=0;
 const retryQueue=createMissedOnlyRetry({idOf:q=>q.id});
 const roundTotal=()=>rewardSession?.total||unitRoundSize();
@@ -155,12 +155,11 @@ function currentGrammarContext(mode=activeMode){
  return geniusSessionContext({assignmentId:activeHomework?.id,bookId:activeBook?.id,unitId:activeUnit,mode});
 }
 function saveHomeworkQuestions(){
- if(homeworkSaveTimer){clearTimeout(homeworkSaveTimer);homeworkSaveTimer=null}
  if(!activeHomework||!homeworkAttemptIds.size||!rewardSession?.id||!activeMode)return homeworkWrite;
  const assignment=activeHomework.id,chapter=activeUnit,mode=activeMode,session=rewardSession.id,ids=[...homeworkAttemptIds],pilot=activeHomework.pilot===true;
  homeworkWrite=homeworkWrite.catch(()=>{}).then(async()=>{
   const result=await homeworkFetch(pilot?'rpc/homework_pilot_grammar_v1':'rpc/record_grammar_book_homework_questions_v2',{
-   method:'POST',headers:{'Content-Type':'application/json'},
+   method:'POST',keepalive:pilot,headers:{'Content-Type':'application/json'},
    body:JSON.stringify(pilot?{p_activity:assignment,p_mode:mode,p_session:session,p_ids:ids}:{p_assignment_id:assignment,p_chapter:chapter,p_mode:mode,p_session_id:session,p_mastered_ids:ids})
   });
   if(result?.success!==true)throw Error('Homework is not active or eligible');
@@ -174,11 +173,6 @@ function saveHomeworkQuestions(){
   await window.WillenaMissionBasket?.refresh?.();
  });
  return homeworkWrite;
-}
-function scheduleHomeworkSave(){
- if(!activeHomework)return;
- if(homeworkSaveTimer)clearTimeout(homeworkSaveTimer);
- homeworkSaveTimer=setTimeout(()=>{void saveHomeworkQuestions().catch(error=>console.warn('[Grammar Textbooks] homework progress save failed',error))},650);
 }
 function updateHomeworkIdentity(){
  const existing=document.getElementById('grammarHomeworkIdentity');
@@ -496,7 +490,7 @@ async function startMode(mode,{push=true}={}){
  panel.setAttribute('aria-busy','true');
  const book=activeBook,chapter=activeUnit,token=++navEpoch;
  try{
-  await Promise.all([loadQuestions(),refreshGrammarProgress()]);
+  await Promise.all([loadQuestions(),refreshGrammarProgress(),activeHomework?.pilot?homeworkWrite.catch(()=>{}):null]);
   if(token!==navEpoch||activeBook!==book||activeUnit!==chapter)return;
   const all=prepareRound(questionBank()[mode]||[],mode);
   const saved=chapterProgress.find(p=>Number(p.chapter_number)===chapter&&p.mode===mode&&(courseKey(book)?p.book_key===courseKey(book):(!p.book_key||p.book_key==='grammar_ten_2')));
@@ -529,15 +523,16 @@ async function startMode(mode,{push=true}={}){
 }
 async function checkAnswer(){
  if(checked||!renderer)return;
- const q=activeQuestions[position],shared=toSharedQuestion(q),response=renderer.getResponse();
+ const q=activeQuestions[position],shared=toSharedQuestion(q),response=renderer.getResponse(),token=navEpoch;
  if(!Array.isArray(response)||!response.length)return;
  const btn=$('grammarCheck');btn.disabled=true;renderer.setDisabled(true);
  let result;
- try{result=await grammarEngine.gradeQuestion(shared,response)}catch(e){console.error('[grammar books] grading failed',e);renderer.setDisabled(false);btn.disabled=false;return}
+ try{result=await grammarEngine.gradeQuestion(shared,response)}catch(e){console.error('[grammar books] grading failed',e);if(token===navEpoch){renderer.setDisabled(false);btn.disabled=false}return}
+ if(token!==navEpoch)return;
  checked=true;
  if(result.correct){
   correct++;masteredIds.add(q.id);
-  if(activeHomework)homeworkAttemptIds.add(q.id)
+  if(activeHomework)homeworkAttemptIds.add(q.id);
   if(rewardSession&&!rewardSession.awardedIds.has(q.id)){
    rewardSession.awardedIds.add(q.id);
    const choiceIndex=Number(response[0])-1;
@@ -552,6 +547,18 @@ async function checkAnswer(){
  const explanation=guideFeedback(q);if(explanation){const feedback=$('grammarSharedQuestionHost')?.querySelector('[data-feedback]');if(feedback){const note=document.createElement('p');note.className='grammar-book-explanation';note.textContent=explanation;feedback.append(note)}}
  btn.hidden=true;$('grammarSkip').hidden=true;$('grammarNext').hidden=false;$('grammarNext').classList.add('is-next');
  $('grammarNext').textContent=position===activeQuestions.length-1?'Finish':'Next Question →';
+ if(result.correct&&activeHomework?.pilot){
+  void saveHomeworkQuestions().catch(error=>{
+   console.warn('[Grammar Books] homework answer save failed',error);
+   if(token!==navEpoch||activeQuestions[position]!==q)return;
+   const feedback=$('grammarSharedQuestionHost')?.querySelector('[data-feedback]');
+   if(feedback){
+    const notice=document.createElement('p');notice.className='grammar-book-explanation';notice.setAttribute('role','status');
+    notice.textContent='아직 저장되지 않았어요. 지금 나가지 말고 계속해 주세요. 다음 정답이나 학습을 마칠 때 다시 저장해요.';
+    feedback.append(notice);
+   }
+  });
+ }
 }
 async function finishRound(){
  playStudentSfx('complete');
@@ -607,10 +614,9 @@ function hasUnfinishedRound(){
  return !!activeMode&&(!$('grammarRound').hidden||(!$('grammarResult').hidden&&retryQueue.pendingCount>0));
 }
 function confirmDiscardRound(){
- return !hasUnfinishedRound()||window.confirm('이 활동을 나가면 현재 진행 상황이 사라집니다.\n\nLeave this activity? Your unfinished progress will be lost.');
+ return !hasUnfinishedRound()||window.confirm(activeHomework?.pilot?'이 활동을 나갈까요? 저장된 정답은 유지돼요.\n\nLeave this activity? Saved answers will be kept.':'이 활동을 나가면 현재 진행 상황이 사라집니다.\n\nLeave this activity? Your unfinished progress will be lost.');
 }
 function discardRound(){
- if(homeworkSaveTimer){clearTimeout(homeworkSaveTimer);homeworkSaveTimer=null}
  homeworkAttemptIds=new Set();masteredIds=new Set();activeQuestions=[];rewardSession=null;retryingWrong=false;
 }
 function goToModes(push=true){
