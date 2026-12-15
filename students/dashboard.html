@@ -419,7 +419,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261215-hw-handoff-nav1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-study-card1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -482,5 +482,5 @@ window.addEventListener('pageshow',e=>{if(e.persisted){void check(true)}});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/students/classwork-pilot/student.js?v=20261215-hw-handoff-nav1"></script>
+<script defer src="/students/classwork-pilot/student.js?v=20261216-study-card1"></script>
 </body></html>
