@@ -1,7 +1,23 @@
 (function(){
  'use strict';
- const base='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v1';
+ const base='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v2';
  const key='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+ const CBASE='https://gxwfsqxyuufqtitspfqg.supabase.co/rest/v1/',CKEY='sb_publishable_G-FYhHfDL4OGdL892gY1Zg_epdbEeqO';
+ const contentBook='1a591740-46d2-4375-a22e-fb4b5ec6737d';
+ const unitIds={1:'299aae24-2332-4ceb-9925-dad232120117',2:'ee9c152d-9d30-495e-be7f-e3428b95c8eb',3:'7a18ad6e-79fb-4b35-a484-e708bcf6dffc'};
+ async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
+const targetCache=new Map();
+async function getWordTargets(unit){if(!targetCache.has(unit))targetCache.set(unit,(async()=>{const rows=await catalog('unit_vocab_targets?select=lexical_entry_id&unit_id=eq.'+encodeURIComponent(unit)+'&active=eq.true&order=priority.desc&limit=1000');const ids=[...new Set(rows.map(r=>r.lexical_entry_id))];if(!ids.length)throw Error('This unit has no vocabulary targets');const entries=await catalog('lexical_entries?select=id,canonical_text,translation_ko&id=in.'+encodeURIComponent('('+ids.join(',')+')')+'&status=in.(review,published)&limit=1000');const by=new Map(entries.map(e=>[e.id,e]));const out=ids.map((id,position)=>{const e=by.get(id);return e?.canonical_text&&e?.translation_ko?{lexical_entry_id:id,english:e.canonical_text,korean:e.translation_ko,position}:null}).filter(Boolean);if(out.length<2||out.length>200)throw Error('Choose a unit with 2–200 translated words');return out})().catch(e=>{targetCache.delete(unit);throw e}));return targetCache.get(unit)}
+async function getSentenceTargets(book,unit){
+ const occurrences=await catalog('source_content_occurrences?select=id,sentence_id,page_number,source_key,status&status=in.(review,published)&sentence_id=not.is.null&book_id=eq.'+encodeURIComponent(book)+'&unit_id=eq.'+encodeURIComponent(unit)+'&order=page_number.asc&limit=900');
+ const eu=occurrences.some(row=>/^eu3e\d+:/.test(String(row.source_key||'')));
+ const occ=eu?occurrences.filter(row=>row.status==='published'&&/^eu3e\d+:(?:aligned-sentence:unit:|sentence-occurrence:)/.test(String(row.source_key||''))):occurrences;
+ const ids=[...new Set(occ.map(x=>x.sentence_id).filter(Boolean))],sentences=[],linkedIds=new Set();
+ for(let i=0;i<ids.length;i+=65){const part=ids.slice(i,i+65).join(',');const [rows,links]=await Promise.all([catalog('sentences?select=id,canonical_text,text,translation_ko,status&status=in.(review,published)&id=in.('+part+')&limit=100'),catalog('sentence_patterns?select=sentence_id&sentence_id=in.('+part+')&limit=900')]);sentences.push(...rows);links.forEach(l=>linkedIds.add(l.sentence_id))}
+ const by=new Map(sentences.map(x=>[x.id,x])),seen=new Set(),linked=occ.filter(row=>linkedIds.has(row.sentence_id)),ordered=(linked.length>=3?linked:occ).slice().sort((a,b)=>Number(linkedIds.has(b.sentence_id))-Number(linkedIds.has(a.sentence_id)));
+ const targets=ordered.flatMap(o=>{const s=by.get(o.sentence_id),en=String(s?.canonical_text||s?.text||'').trim(),ko=String(s?.translation_ko||'').trim();if(!s||!en||!ko||en.split(/\s+/).length<2||!/[a-z]/i.test(en)||seen.has(s.id))return [];seen.add(s.id);return [{sentence_id:s.id,english:en,korean:ko}]});
+ if(!targets.length||targets.length>200)throw Error('Choose a unit with 1–200 eligible sentences');return targets;
+}
  const ownerHash='6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305';
  const $=id=>document.getElementById(id);
  const page=$('classworkOwnerPage');
@@ -9,7 +25,7 @@
  function sub(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch(_){return ''}}
  const embedded=!!page&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
  let drawer=null;
- let identity='',eligible=false,current=null,pending=false,loading=false,epoch=0,startRequest=null;
+ let identity='',eligible=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null;
  const hashCache=new Map();
  function hash(s){
   if(!hashCache.has(s))hashCache.set(s,crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(buffer=>Array.from(new Uint8Array(buffer),x=>x.toString(16).padStart(2,'0')).join('')));
@@ -17,7 +33,7 @@
  }
  async function rpc(token,p_action,payload={}){
   const r=await fetch(base,{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action,...payload})});
-  if(!r.ok)throw new Error(r.status===401||r.status===403?'Teacher sign-in is required.':'Could not reach Classwork. Refresh and try again.');
+  if(!r.ok){const error=await r.json().catch(()=>null);throw new Error(r.status===401||r.status===403?'Teacher sign-in is required.':error?.message||'Could not reach Classwork. Refresh and try again.')}
   return r.json();
  }
  function notice(text,error=false){if(page){const el=$('classworkStatus');el.textContent=text;el.classList.toggle('error',!!error)}}
@@ -33,7 +49,7 @@
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-drawer1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-handoff1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -51,6 +67,7 @@
   $('classworkStart').disabled=pending||!eligible||!$('classworkStartForm').querySelector('input[name="app"]:checked');
   $('classworkEnd').disabled=pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
+  if($('classworkTransfer'))$('classworkTransfer').disabled=pending||!eligible||!last||last.transferred;
  }
  function render(){
   if(!page){slot();return}
@@ -59,6 +76,7 @@
   $('classworkIntro').hidden=!eligible;
   $('classworkInactive').hidden=!eligible||active;
   $('classworkActive').hidden=!active;
+  if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!last||last.transferred||!!(active&&current.id!==last.id);
   if(active){
    $('classworkEndTime').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(current.ends_at))+' KST';
    const rows=(Array.isArray(current.activities)?current.activities:[]).map(a=>{
@@ -74,11 +92,12 @@
  function updateState(data){
   eligible=data?.eligible===true&&data.role==='teacher';
   current=eligible&&data.active===true&&data.session?.id?data.session:null;
+  last=eligible&&data.last?.id?data.last:null;
   render();
  }
  async function refresh(){
   const token=jwt(),who=sub(token);
-  if(who!==identity){identity=who;epoch++;eligible=false;current=null;render()}
+  if(who!==identity){identity=who;epoch++;eligible=false;current=null;last=null;render()}
   if(pending||loading)return;
   const turn=epoch;
   if(!who){notice('Sign in as the pilot owner to use Classwork.');return}
@@ -100,8 +119,17 @@
   if(!eligible||pending||!identity||sub(jwt())!==identity)return;
   const who=identity,turn=++epoch;
   pending=true;controls();
-  notice(action==='start'?'Starting classwork…':'Ending classwork…');
+  notice(action==='start'?'Preparing classwork…':action==='transfer'?'Publishing homework…':'Ending classwork…');
   try{
+   if(action==='start'){
+    const targets={};
+    await Promise.all(payload.p_activities.map(async ({app,unit})=>{
+     if(app==='word')targets['word-'+unit]=await getWordTargets(unitIds[unit]);
+     if(app==='sentence')targets['sentence-'+unit]=await getSentenceTargets(contentBook,unitIds[unit]);
+    }));
+    if(turn!==epoch||sub(jwt())!==who)return;
+    payload.p_targets=targets;
+   }
    const result=await rpc(jwt(),action,payload);
    if(turn!==epoch||sub(jwt())!==who)return;
    updateState(result);
@@ -109,6 +137,7 @@
    if(!eligible)notice('This private test is not available for this account.',true);
    else if(action==='start'&&current)notice('Classwork is open for A and B.');
    else if(action==='end'&&!current)notice('Class ended. Students return to their normal menu.');
+   else if(action==='transfer'&&last?.transferred)notice('Classwork ended and is now in Homework. Each student keeps their progress.');
    else notice('The session changed. Refresh to check its current status.',true);
   }catch(e){if(turn===epoch)notice(e.message||'Could not update Classwork.',true)}
   finally{pending=false;controls()}
@@ -129,6 +158,18 @@
   });
   $('classworkEnd').addEventListener('click',()=>{if(current)void mutate('end',{p_session:current.id})});
   $('classworkRefresh').addEventListener('click',refresh);
+  if($('classworkDue')){
+   const due=$('classworkDue');
+   due.value=new Date(Date.now()+33*3600000).toISOString().slice(0,10)+'T18:00';
+   $('classworkTransferForm').addEventListener('submit',event=>{
+    event.preventDefault();
+    if(!last||last.transferred)return;
+    const deadline=new Date(due.value+':00+09:00');
+    if(!Number.isFinite(+deadline)||deadline<=new Date()){notice('Choose a future homework deadline (Korea time).',true);return}
+    if(!confirm(current?'End class and give the remaining work as homework?':'Give the remaining classwork as homework?'))return;
+    void mutate('transfer',{p_session:last.id,p_due_at:deadline.toISOString()});
+   });
+  }
   if(embedded){
    document.body.classList.add('embedded');
    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)window.parent.postMessage({type:'willena:classwork-drawer-close'},location.origin)});
