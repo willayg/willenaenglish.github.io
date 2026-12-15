@@ -239,30 +239,41 @@ export default {
       
       // ===== GET EMAIL BY USERNAME =====
       if (action === 'get_email_by_username') {
-        const username = url.searchParams.get('username');
+        const username = (url.searchParams.get('username') || '').trim();
         if (!username) {
           return jsonResponse({ success: false, error: 'Missing username' }, 400, origin);
         }
-        
-        const resp = await fetch(
-          `${env.SUPABASE_URL}/rest/v1/profiles?username=eq.${encodeURIComponent(username)}&select=email,approved`,
-          {
-            headers: {
-              'apikey': env.SUPABASE_SERVICE_KEY,
-              'Authorization': `Bearer ${env.SUPABASE_SERVICE_KEY}`,
-            },
+        const headers = {
+          'apikey': env.SUPABASE_SERVICE_KEY,
+          'Authorization': `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        };
+        const lookup = async (filter, select) => {
+          const query = new URLSearchParams({ username: filter, select, limit: '2' });
+          const response = await fetch(`${env.SUPABASE_URL}/rest/v1/profiles?${query}`, { headers });
+          if (!response.ok) throw new Error('Username lookup unavailable');
+          const rows = await response.json();
+          return Array.isArray(rows) ? rows : [];
+        };
+
+        // Keep existing exact sign-ins working. Only fall back for student usernames,
+        // and never pick an account when different stored names fold to the same one.
+        let rows = await lookup('eq.' + username, 'email,approved');
+        if (!rows.length && username.length <= 128 && /[a-z]/i.test(username) && !username.includes('*')) {
+          const quotedPattern = username.replace(/[\\%_]/g, c => '\\' + c);
+          const candidates = await lookup('ilike.' + quotedPattern, 'username,email,approved,role');
+          if (candidates.length === 1 && candidates[0].role === 'student' &&
+              String(candidates[0].username).toLowerCase() === username.toLowerCase()) {
+            rows = candidates;
           }
-        );
-        
-        const data = await resp.json();
-        if (!data || !data[0]) {
+        }
+        const profile = rows.length === 1 ? rows[0] : null;
+        if (!profile) {
           return jsonResponse({ success: false, error: 'Username not found' }, 404, origin);
         }
-        if (!data[0].approved) {
+        if (!profile.approved) {
           return jsonResponse({ success: false, error: 'User not approved' }, 403, origin);
         }
-        
-        return jsonResponse({ success: true, email: data[0].email }, 200, origin);
+        return jsonResponse({ success: true, email: profile.email }, 200, origin);
       }
       
       // ===== LOGIN =====
