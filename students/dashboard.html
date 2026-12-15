@@ -35,6 +35,7 @@ html.ab-home-pilot:is([data-ab-dashboard-view="map"],[data-ab-dashboard-view="ra
 html.ab-home-pilot:is([data-ab-dashboard-view="apps"],[data-ab-dashboard-view="rank"]) #privateHomeworkPilotLink,
 html.ab-home-pilot[data-ab-dashboard-view="rank"] :is(#luMap,.hero),
 html.ab-home-pilot:not([data-ab-dashboard-view="rank"]) #dashboardRankPanel{display:none!important}
+html.ab-home-pilot[data-ab-dashboard-view="rank"]{overflow-anchor:none}
 html.ab-home-pilot[data-ab-dashboard-view="rank"] #dashboardRankPanel{box-sizing:border-box;width:100%;max-width:900px;margin:12px auto 24px;padding:0 12px}
 html.ab-home-pilot[data-ab-dashboard-view="rank"] #dashboardRankPanel > .sep{display:none}
 #dashboardRankPanel .ab-rank-switch{display:flex;gap:4px;padding:4px;margin:0 0 14px;border-radius:16px;background:var(--dash-soft,#e7f5f6);border:1px solid #a6dce1}
@@ -42,7 +43,7 @@ html.ab-home-pilot[data-ab-dashboard-view="rank"] #dashboardRankPanel > .sep{dis
 #dashboardRankPanel .ab-rank-switch button[aria-pressed=true]{background:#fff;color:#127984;box-shadow:0 2px 7px #163b4820}
 #dashboardRankPanel[data-rank-kind=exam] > :is(.board-head,.board-card:not(.ab-exam-rank)){display:none!important}
 #dashboardRankPanel .ab-exam-rank[hidden]{display:none!important}
-#dashboardRankPanel .ab-exam-rank{box-sizing:border-box;background:#eee7d0;border:3px solid #b5aa8e;border-radius:18px;color:#29383e;box-shadow:inset 0 0 0 2px #fff7e1,0 5px 12px #29383e20;padding:clamp(11px,3vw,20px)}
+#dashboardRankPanel .ab-exam-rank{box-sizing:border-box;background:#eee7d0!important;border:3px solid #b5aa8e;border-radius:18px;color:#29383e;box-shadow:inset 0 0 0 2px #fff7e1,0 5px 12px #29383e20;padding:clamp(11px,3vw,20px)}
 #dashboardRankPanel .ab-exam-rank .ab-exam-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:1px 0 10px;border-bottom:2px solid #777d71}
 #dashboardRankPanel .ab-exam-rank h3{margin:0;font-weight:900;font-size:clamp(19px,5.4vw,27px);line-height:1.16;color:#29383e}
 #dashboardRankPanel .ab-exam-rank .ab-exam-stamp{flex:none;border:2px solid #9f4036;border-radius:4px;color:#8d3029;letter-spacing:.09em;font-size:10px;font-weight:900;padding:4px 6px;transform:rotate(-3deg)}
@@ -431,6 +432,20 @@ function mountRankSections(board){
  const levels=groups.slice(1).flatMap(g=>g[2]);
  let area='garam',scope='y1',boards=null,inFlight=null,alive=true;
  const chosen={overall:'overall',garam:'y1',station:'y4',school:'school11'};
+ function keepRankScroll(change){
+  const scroller=document.scrollingElement;
+  if(!scroller||html.dataset.abDashboardView!=='rank'||scroller.scrollTop<=0){change();return}
+  const y=scroller.scrollTop;
+  change();
+  const shortfall=y+scroller.clientHeight-scroller.scrollHeight;
+  if(shortfall>0)board.style.minHeight=Math.ceil(board.getBoundingClientRect().height+shortfall+1)+'px';
+  if(Math.abs(scroller.scrollTop-y)>1)scroller.scrollTop=y;
+ }
+ function clearRankScroll(){
+  const scroll=document.scrollingElement;
+  if(board.style.minHeight&&(!scroll||scroll.scrollTop<1||html.dataset.abDashboardView!=='rank'))board.style.minHeight='';
+ }
+ window.addEventListener('scroll',clearRankScroll,{passive:true});
  function updateSelection(){
   for(const b of areaList.children)b.setAttribute('aria-pressed',String(b.dataset.area===area));
   for(const b of grid.children)b.setAttribute('aria-pressed',String(b.dataset.mission===scope));
@@ -445,11 +460,11 @@ function mountRankSections(board){
    number.className='ab-exam-index';number.setAttribute('aria-hidden','true');number.textContent=String(levels.findIndex(m=>m[0]===id)+1).padStart(2,'0');
    if(who){const char=document.createElement('small');char.className='ab-exam-character';char.dataset.character=who==='예린'?'girl':'boy';char.textContent=who;label.append(char)}
    const name=document.createElement('span');name.textContent=title;label.append(name);b.append(number,label);
-   b.onclick=()=>{scope=id;chosen[key]=id;updateSelection()};grid.append(b);
+   b.onclick=()=>keepRankScroll(()=>{scope=id;chosen[key]=id;updateSelection()});grid.append(b);
   }
   updateSelection();
  }
- for(const [key,title] of groups){const b=document.createElement('button');b.type='button';b.dataset.area=key;b.textContent=title;b.onclick=()=>openArea(key);areaList.append(b)}
+ for(const [key,title] of groups){const b=document.createElement('button');b.type='button';b.dataset.area=key;b.textContent=title;b.onclick=()=>keepRankScroll(()=>openArea(key));areaList.append(b)}
  function redraw(){
   body.replaceChildren();table.hidden=true;
   const entry=groups.find(g=>g[0]===area)?.[2].find(m=>m[0]===scope);
@@ -483,7 +498,7 @@ function mountRankSections(board){
    if(!alive||!activePilot||current!==uid||getSub(getToken())!==uid)return;
    if(!res.ok)throw Error('Rankings unavailable');
    if(data?.allowed!==true){status.textContent='시험판 계정에서만 기록을 볼 수 있어요.';return}
-   boards=data.boards||{};redraw();
+   boards=data.boards||{};keepRankScroll(redraw);
   }catch(_){
    if(alive&&activePilot&&current===uid&&getSub(getToken())===uid){status.textContent='기록을 불러오지 못했어요.';retry.hidden=false}
   }finally{clearTimeout(limit);inFlight=null}
@@ -492,8 +507,8 @@ function mountRankSections(board){
   board.dataset.rankKind=isExam?'exam':'points';points.setAttribute('aria-pressed',String(!isExam));exam.setAttribute('aria-pressed',String(isExam));
   panel.hidden=!isExam;if(isExam){redraw();void loadExam()}
  }
- points.onclick=()=>show(false);exam.onclick=()=>show(true);retry.onclick=()=>void loadExam();openArea('garam');
- return ()=>{alive=false;inFlight?.abort();delete board.dataset.rankKind;tabs.remove();panel.remove()};
+ points.onclick=()=>keepRankScroll(()=>show(false));exam.onclick=()=>keepRankScroll(()=>show(true));retry.onclick=()=>void loadExam();openArea('garam');
+ return ()=>{alive=false;inFlight?.abort();window.removeEventListener('scroll',clearRankScroll);board.style.minHeight='';delete board.dataset.rankKind;tabs.remove();panel.remove()};
 }
 function setupPilotTabs(home){
  const map=document.getElementById('luMapTab'),apps=document.getElementById('luApps');
@@ -519,6 +534,7 @@ function setupPilotTabs(home){
   const nativeView=map.getAttribute('aria-pressed')==='true'?'map':apps.getAttribute('aria-pressed')==='true'?'apps':null;
   if(nativeView&&rankTab.getAttribute('aria-pressed')==='true')rankTab.setAttribute('aria-pressed','false');
   html.dataset.abDashboardView=nativeView||'rank';
+  if(nativeView)board.style.minHeight='';
  };
  rankTab.onclick=()=>{
   map.setAttribute('aria-pressed','false');apps.setAttribute('aria-pressed','false');
