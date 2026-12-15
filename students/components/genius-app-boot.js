@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 if(window.WillenaGeniusBoot)return;
-const version='20261216-homework-splash1';
+const version='20261216-homework-splash2';
 const assets={
  '/students/vocab-study/':{
   entry:'/students/vocab-study/vocab-study.js?v=20261126-boot3',
@@ -107,7 +107,7 @@ function buildPortal(path,data,className){
  if(home){
   icon.innerHTML='<span class="lu-neon-willena" aria-hidden="true"></span>';
  }else if(homework){
-  icon.innerHTML='<svg class="lu-app-icon" viewBox="0 0 80 80" aria-hidden="true"><rect x="17" y="15" width="46" height="55" rx="9" fill="#fff2fa" stroke="#67d6e2" stroke-width="4"/><rect x="29" y="9" width="22" height="14" rx="5" fill="#fff" stroke="#67d6e2" stroke-width="4"/><path d="m28 43 8 9 17-19" fill="none" stroke="#cf4f91" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  icon.remove();
  }else if(profile){
   const av=document.createElement('span');av.className='lu-neon-avatar';
   const value=window.WillenaAvatar?.normalize(data.avatar)||'wa11';av.textContent=value;if(window.WillenaAvatar?.index(value)>=0||window.WillenaAvatar?.characters?.some(c=>c.id===value)||window.WillenaAvatarLab?.decode(value)){av.style.cssText='display:block;width:100%;height:100%;aspect-ratio:1';window.WillenaAvatar.render(av,value)}icon.replaceChildren(av);
