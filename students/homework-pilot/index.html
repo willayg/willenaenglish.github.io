@@ -77,7 +77,8 @@ if(embedded){
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
   const link=event.target?.closest?.('a[href]');
-  if(link?.id==='back'){
+  let homeSplash=false;try{homeSplash=typeof window.parent.WillenaGeniusBoot?.finishDashboardRoute==='function'}catch{}
+  if(link?.id==='back'&&homeSplash){
    event.preventDefault();
    window.parent.postMessage({type:'willena:homework-home'},location.origin);
    return;
