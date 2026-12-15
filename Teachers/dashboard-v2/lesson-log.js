@@ -127,7 +127,8 @@ function openOneOff(){
  if(!st.ctx?.schedule_edit||st.busy||st.saving)return;
  const previousFocus=document.activeElement,dlg=document.createElement('dialog');
  dlg.className='ll-one-off-dialog';dlg.setAttribute('aria-labelledby','llOneOffTitle');
- const classes=st.ctx.classes,staff=st.ctx.staff||[];
+ const isTest=c=>String(c?.name||'').trim().toLowerCase()==='test';
+ const classes=st.ctx.classes.filter(c=>!isTest(c)||st.ctx.can_schedule_test_one_off===true),staff=st.ctx.staff||[];
  dlg.innerHTML=`<form><h2 id="llOneOffTitle">Add one-off class</h2><p>Add a single lesson to the schedule and the Lesson Log. The weekly timetable stays the same.</p>
  <div class="ll-one-off-fields">
  <label>Date (Korea time)<input type="date" name="date" min="2000-01-01" max="2100-01-01" value="${esc(st.date||today())}" required></label>
@@ -140,6 +141,15 @@ function openOneOff(){
  <div class="ll-one-off-actions"><button type="button" data-close>Cancel</button><button type="submit">Add to schedule</button></div></form>`;
  const form=dlg.querySelector('form'),submit=form.querySelector('[type=submit]'),close=form.querySelector('[data-close]'),feedback=form.querySelector('[role=status]');
  let pending=false, requestId=crypto.randomUUID();
+ const teacherSelect=form.elements.namedItem('teacher'),classSelect=form.elements.namedItem('classId');
+ const syncTeacher=()=>{
+  const privateTest=isTest(classes.find(c=>c.id===classSelect.value));
+  teacherSelect.disabled=privateTest;
+  teacherSelect.title=privateTest?'Only your account can teach this Test one-off.':'';
+  if(privateTest)teacherSelect.value=st.ctx.self.id;
+ };
+ classSelect.addEventListener('change',syncTeacher);
+ syncTeacher();
  form.addEventListener('input',()=>{if(!pending)requestId=crypto.randomUUID()});
  close.onclick=()=>{if(!pending)dlg.close()};
  dlg.addEventListener('cancel',e=>{if(pending)e.preventDefault()});
@@ -150,7 +160,7 @@ function openOneOff(){
   pending=true;submit.disabled=true;close.disabled=true;feedback.textContent='Adding class…';
   try{
    const h=await helper();
-   await h.staffPermissionRpc('willena_one_off_class_action_v1',{p_action:'add',p_slot:requestId,p_date:date,p_class_id:cid,p_time:String(d.get('time')),p_duration:Number(d.get('duration')),p_teacher_id:String(d.get('teacher')),p_title:String(d.get('title'))});
+   await h.staffPermissionRpc('willena_one_off_class_action_v1',{p_action:'add',p_slot:requestId,p_date:date,p_class_id:cid,p_time:String(d.get('time')),p_duration:Number(d.get('duration')),p_teacher_id:teacherSelect.value,p_title:String(d.get('title'))});
    dlg.close();st.follow=false;st.mode='daily';await load(date,cid);if(!st.error){st.msg='One-off class added to the schedule.';render()}
   }catch(err){feedback.textContent=err.message||'The class could not be added.'}
   finally{pending=false;submit.disabled=false;close.disabled=false}
