@@ -5,6 +5,16 @@
   let prompting = false;
   const displayMode = matchMedia('(display-mode: standalone)');
   const installed = () => installedThisPage || displayMode.matches || navigator.standalone === true;
+  const android = () => navigator.userAgentData?.platform === 'Android' || /Android/i.test(navigator.userAgent);
+  const INSTALL_SEEN = 'willena:pwa-installed-android-v1';
+  const REMINDER_SEEN = 'willena:pwa-reminder-android-v1';
+  const REMINDER_GAP = 5 * 24 * 60 * 60 * 1000;
+  function rememberInstall() {
+    if (!android()) return;
+    try { localStorage.setItem(INSTALL_SEEN, '1'); } catch (_) {}
+    const reminder = document.getElementById('androidInstallReminder');
+    if (reminder?.open) reminder.close();
+  }
   const samsung = () => /SamsungBrowser/i.test(navigator.userAgent);
   const ios = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const update = () => {
@@ -29,6 +39,7 @@
   });
   window.addEventListener('appinstalled', () => {
     installedThisPage = true;
+    rememberInstall();
     installPrompt = null;
     update();
   });
@@ -47,7 +58,7 @@
       try {
         await prompt.prompt();
         const choice = await prompt.userChoice;
-        if (choice?.outcome === 'accepted') installedThisPage = true;
+        if (choice?.outcome === 'accepted') { installedThisPage = true; rememberInstall(); }
       } catch (error) {
         console.warn('Willena PWA prompt unavailable', error);
         alert('브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.');
@@ -63,8 +74,63 @@
       alert('Chrome 또는 Edge 브라우저에서 이 페이지를 열어 주세요.\n메뉴(⋮)에서 앱 설치 또는 홈 화면에 추가를 선택하세요.\nPC에서는 주소창의 설치 아이콘을 확인하세요.');
     }
   }
+  function startAndroidReminder() {
+    const modal = document.getElementById('androidInstallReminder');
+    if (!modal || typeof modal.showModal !== 'function' || !android()) return;
+    const root = document.documentElement;
+    let timer, checks = 0, shown = false;
+    const seenRecently = () => {
+      try {
+        const last = Number(localStorage.getItem(REMINDER_SEEN));
+        return localStorage.getItem(INSTALL_SEEN) === '1' ||
+          (Number.isFinite(last) && last > 0 && Date.now() - last < REMINDER_GAP);
+      } catch (_) { return true; }
+    };
+    if (installed()) { rememberInstall(); return; }
+    if (seenRecently()) return;
+    const allowedNow = () => !shown && !installed() && document.visibilityState === 'visible' &&
+      root.classList.contains('ab-home-pilot') &&
+      ['map', 'apps'].includes(root.dataset.abDashboardView) &&
+      !root.classList.contains('ab-homework-screen') &&
+      !document.querySelector('.lu-neon-portal, dialog[open]') &&
+      !Array.from(document.querySelectorAll('[role="dialog"][aria-modal="true"]')).some(el => el.getClientRects().length > 0);
+    function show() {
+      if (!allowedNow() || seenRecently()) return;
+      try {
+        // Reserve the next five days first. If storage is blocked, don't nag.
+        localStorage.setItem(REMINDER_SEEN, String(Date.now()));
+        modal.showModal();
+        shown = true;
+      } catch (_) {}
+    }
+    function attempt() {
+      if (shown || installed() || seenRecently()) return;
+      if (allowedNow()) {
+        if (navigator.locks?.request) {
+          navigator.locks.request(REMINDER_SEEN, show).catch(() => show());
+        } else show();
+      } else if (++checks < 14) timer = setTimeout(attempt, 1500);
+    }
+    function resume() {
+      clearTimeout(timer);
+      checks = 0;
+      timer = setTimeout(attempt, 2400);
+    }
+    modal.querySelector('[data-reminder-later]').addEventListener('click', () => modal.close());
+    modal.querySelector('[data-reminder-install]').addEventListener('click', () => {
+      modal.close();
+      void requestInstall();
+    });
+    displayMode.addEventListener?.('change', () => { if (installed()) rememberInstall(); });
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('auth:changed', resume);
+    window.addEventListener('pagehide', () => { clearTimeout(timer); if (modal.open) modal.close(); });
+    resume();
+  }
   function init() {
     update();
+    startAndroidReminder();
     document.querySelectorAll('[data-willena-install], #installWillenaApp').forEach(button => {
       button.addEventListener('click', requestInstall);
     });
