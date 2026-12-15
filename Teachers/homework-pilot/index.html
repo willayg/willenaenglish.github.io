@@ -320,6 +320,16 @@ async function refresh(){
  const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
  data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;ownerView();status(j.kind==='viewer'?'Read-only pilot access · Gpt':teacher?'Private access verified · Will only':'테스트 계정 전용 · 접근 확인 완료');
 }
+let reviewRefreshTask=null;
+if(embedded)window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='willena:online-homework-drawer-open'||busy||!data||reviewRefreshTask)return;
+ // Refresh the roster/report only. Keep the existing assignment form and its selections.
+ const previous=data;
+ reviewRefreshTask=rpc().then(j=>{
+  if(busy||data!==previous||j.kind!==previous.kind)return;
+  data=j;renderQuickReview();
+ }).catch(e=>status(e.message,true)).finally(()=>{reviewRefreshTask=null});
+});
 async function run(action,payload={}){
  if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm'))quickUpdate($('#quickForm'))}
 }
