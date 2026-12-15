@@ -4,6 +4,7 @@
 body.embedded main{padding:16px 18px 42px;max-width:none}body.embedded .heading{display:none}body.embedded .builder-aside{position:static}@media(max-width:900px){body.embedded .builder-grid{grid-template-columns:1fr}}
 body.embedded .quick-section{margin:0 0 18px}body.embedded .quick-section>h2{font-size:18px;margin:0 0 9px}body.embedded .quick-card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}body.embedded .quick-card .matrix td,body.embedded .quick-card .matrix th{padding:8px 9px}body.embedded .quick-card .matrix{min-width:390px}body.embedded .quick-card .cell{min-width:72px}body.embedded .quick-card .package-head{padding-bottom:7px}body.embedded .quick-summary{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}body.embedded .quick-summary span{font-size:12px;padding:4px 8px;border-radius:6px;background:#f0f4f7}body.embedded .quick-summary .finished{background:#e5f5ea;color:#18764e}body.embedded .quick-summary .partial{background:#fff3d6;color:#805c16}body.embedded .quick-summary .none{background:#fce9ed;color:#a53246}body.embedded .quick-apps{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}body.embedded .quick-apps .choice{flex:1;min-width:140px;min-height:44px}body.embedded .quick-apps .app-choice-icon{width:28px;height:28px;flex:0 0 28px;object-fit:contain;display:block}body.embedded .quick-options{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}body.embedded .quick-options summary{color:var(--primary)}body.embedded .quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.embedded .quick-fields .field{margin:4px 0}body.embedded .quick-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}body.embedded .quick-foot button{min-width:180px}body.embedded .quick-history>summary{padding:10px 0}body.embedded .quick-card .chip.partial{background:#fff3d6;color:#805c16}body.embedded .quick-card .chip.none{background:#fce9ed;color:#a53246}body.embedded .quick-card .chip.pending{background:#eef2f7;color:#52657d}@media(max-width:560px){body.embedded .quick-fields{grid-template-columns:1fr}body.embedded .quick-foot button{width:100%}}
 .check-class-homework{color:var(--primary);border-color:#abd6d4}.check-class-homework:hover{background:var(--primary-bg)}
+.archive-homework{color:#8d2942;border-color:#edc6d0}.archive-homework:hover{background:#fff4f7}.archive-select{display:inline-flex;align-items:center;gap:7px;padding:5px 8px;margin-bottom:8px;border-radius:7px;background:#f7eef1;color:#772641;font-weight:650;cursor:pointer}.archive-select input{width:17px;height:17px;accent-color:#952d50}
 </style><style id="pilot-viewer-style">body.pilot-read-only button[data-action]:not([data-action="refresh"]),body.pilot-read-only #newHomework{display:none!important}body.pilot-read-only #quickForm button[type="submit"]{opacity:.5;cursor:not-allowed}body.pilot-read-only #quickForm #quickFeedback:empty::before{content:"Read-only preview — assignments cannot be saved."}body.pilot-read-only .quick-foot details{display:none}</style></head><body class="teacher"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
@@ -110,6 +111,16 @@ const quickLessonDate=/^\d{4}-\d{2}-\d{2}$/.test(params.get('lesson_date')||'')?
 const quickPrefix=()=>className+' · Homework · ';
 const quickClassPackage=p=>!!className&&String(p.title||'').startsWith(quickPrefix());
 const quickLegacy=p=>!String(p.title||'').includes(' · Homework · ');
+let archiveSelectionMode=false;
+const selectedArchiveIds=new Set();
+const quickCanArchivePackage=p=>data?.kind==='owner'&&className&&p.state!=='archived'&&(
+ quickClassPackage(p)||(className.toLowerCase()==='test'&&quickLegacy(p)&&p.recipients?.length>0&&
+ p.recipients.every(r=>data.students.some(s=>s.id===r.id&&String(s.class||'').trim().toLowerCase()==='test')))
+);
+function syncArchiveSelection(){
+ const n=selectedArchiveIds.size,button=$('[data-action="archive-selected"]');
+ if(button){button.textContent=n?'Archive selected ('+n+')':'Archive selected';button.disabled=busy||n===0}
+}
 function quickResult(r,p){
  if(r.excused_at)return {label:'Excused',kind:'pending'};
  if(!r.activities?.length||r.activities.some(a=>!(Number(a.progress?.total)>0)))return {label:'Progress unavailable',kind:'pending'};
@@ -127,20 +138,31 @@ function quickCard(p){
  const unchecked=p.recipients.filter(r=>!r.excused_at&&!r.reviewed_at);
  const reviewable=p.state==='published'&&unchecked.length>0;
  const displayTitle=quickClassPackage(p)?String(p.title).slice(quickPrefix().length):String(p.title||'Homework');
- return '<article class="quick-card"><div class="package-head"><div><h3>'+esc(quickClassPackage(p)?'Homework · '+displayTitle:displayTitle)+'</h3><div class="muted">Given '+esc(p.lesson_date)+' · Due '+esc(fmtDate(p.due_at))+'</div><div class="muted">'+cols.map(a=>esc(labelApp(a.app)+' · '+a.title)).join(' / ')+'</div></div>'+ (isOverdue(p)?'<span class="chip late">Overdue</span>':'')+'</div>'+
+ const canArchive=quickCanArchivePackage(p);
+ const chooser=canArchive&&archiveSelectionMode?'<label class="archive-select"><input type="checkbox" data-archive-select value="'+esc(p.id)+'"'+(selectedArchiveIds.has(p.id)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework given '+esc(p.lesson_date)+' for archiving">Select for archive</label>':'';
+ const archiveButton=canArchive&&!archiveSelectionMode?'<button type="button" class="archive-homework" data-action="archive-one" data-id="'+esc(p.id)+'"'+(busy?' disabled':'')+'>Archive</button>':'';
+ return '<article class="quick-card">'+chooser+'<div class="package-head"><div><h3>'+esc(quickClassPackage(p)?'Homework · '+displayTitle:displayTitle)+'</h3><div class="muted">Given '+esc(p.lesson_date)+' · Due '+esc(fmtDate(p.due_at))+'</div><div class="muted">'+cols.map(a=>esc(labelApp(a.app)+' · '+a.title)).join(' / ')+'</div></div>'+ (isOverdue(p)?'<span class="chip late">Overdue</span>':'')+'</div>'+
  '<div class="quick-summary">'+summaries.map(([kind,label,style])=>{const n=results.filter(r=>r.kind===kind).length;return n?'<span class="'+style+'">'+n+' '+label+'</span>':''}).join('')+(notStarted?'<span>'+notStarted+' not started</span>':'')+(excused?'<span>'+excused+' excused</span>':'')+(unavailable?'<span>'+unavailable+' progress unavailable</span>':'')+'</div>'+
  '<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th>'+cols.map(a=>'<th title="'+esc(a.title)+'">'+esc(({word:'WG',sentence:'SG',grammar:'GG'}[a.app]||a.app))+'</th>').join('')+'<th>Result</th><th>Checked</th></tr></thead><tbody>'+p.recipients.map((r,i)=>'<tr><td>'+esc(r.name)+'</td>'+cols.map(a=>'<td>'+cell(r.activities.find(x=>x.id===a.id),r)+'</td>').join('')+'<td><span class="chip '+results[i].kind+'">'+results[i].label+'</span></td><td>'+(r.reviewed_at?'✓':r.excused_at?'—':p.state==='published'?'<button type="button" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Check</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>'+
- '<div class="quick-foot"><details><summary>More options</summary><div class="row" style="margin-top:8px">'+(p.state==='published'?p.recipients.filter(r=>!r.excused_at).map(r=>'<button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Excuse '+esc(r.name)+'</button>').join(''):'')+(p.state!=='archived'?'<button data-action="archive" data-id="'+esc(p.id)+'">Archive</button>':'')+(['draft','preview'].includes(p.state)?'<button data-action="publish" data-id="'+esc(p.id)+'">Assign saved draft</button>':'')+'</div></details>'+(reviewable?'<button class="primary" data-action="check-all" data-id="'+esc(p.id)+'">Mark all as checked</button>':'<span class="muted">'+(p.state==='published'?'All checked':esc(statusLabel(p)))+'</span>')+'</div></article>';
+ '<div class="quick-foot"><details><summary>More options</summary><div class="row" style="margin-top:8px">'+(p.state==='published'?p.recipients.filter(r=>!r.excused_at).map(r=>'<button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Excuse '+esc(r.name)+'</button>').join(''):'')+(['draft','preview'].includes(p.state)?'<button data-action="publish" data-id="'+esc(p.id)+'">Assign saved draft</button>':'')+'</div></details><div class="row">'+archiveButton+(reviewable?'<button class="primary" data-action="check-all" data-id="'+esc(p.id)+'">Mark all as checked</button>':'<span class="muted">'+(p.state==='published'?'All checked':esc(statusLabel(p)))+'</span>')+'</div></div></article>';
 }
 function renderQuickReview(){
+ const historyOpen=Array.from(document.querySelectorAll('#quickHistory details.quick-history'),el=>el.open);
+ const scope=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
+ for(const id of selectedArchiveIds)if(!scope.has(id))selectedArchiveIds.delete(id);
+ const selector=data.kind==='owner'&&className&&scope.size?(archiveSelectionMode?
+  '<button type="button" class="archive-homework" data-action="archive-selected" disabled>Archive selected</button><button type="button" data-action="cancel-archive-selection">Cancel selection</button>':
+  '<button type="button" data-action="begin-archive-selection">Select homework</button>'):'';
  const sorted=data.packages.filter(quickClassPackage).slice().sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date))||String(b.due_at).localeCompare(String(a.due_at)));
  const published=sorted.filter(p=>p.state==='published'),previous=published.filter(p=>String(p.lesson_date)<quickLessonDate);
  const latest=previous[0]?.lesson_date;
  const shown=published.filter(p=>p.lesson_date===latest||p.lesson_date===quickLessonDate||p.recipients.some(r=>needsReview(p,r)));
  const rest=sorted.filter(p=>!shown.includes(p));
  const legacy=data.packages.filter(quickLegacy);
- $('#quickReview').innerHTML='<div class="row between"><h2>Check previous online homework</h2><div class="row">'+(data.kind==='owner'&&className?'<button type="button" class="check-class-homework" data-action="check-class-homework"'+(busy?' disabled':'')+' title="Mark completed or overdue homework as reviewed for '+esc(className)+'">Mark all as checked</button>':'')+'<button data-action="refresh">Refresh</button></div></div>'+(shown.length?shown.map(quickCard).join(''):'<div class="quick-card muted">No homework recorded for this class yet.</div>');
+ $('#quickReview').innerHTML='<div class="row between"><h2>Check previous online homework</h2><div class="row">'+(data.kind==='owner'&&className?'<button type="button" class="check-class-homework" data-action="check-class-homework"'+(busy?' disabled':'')+' title="Mark completed or overdue homework as reviewed for '+esc(className)+'">Mark all as checked</button>':'')+selector+'<button data-action="refresh">Refresh</button></div></div>'+(shown.length?shown.map(quickCard).join(''):'<div class="quick-card muted">No homework recorded for this class yet.</div>');
  $('#quickHistory').innerHTML='<details class="quick-history"><summary>Homework history &amp; saved drafts ('+rest.length+')</summary>'+(rest.length?rest.map(quickCard).join(''):'<p class="muted">No older homework.</p>')+'</details>'+(legacy.length?'<details class="quick-history"><summary>Earlier pilot homework — class not recorded ('+legacy.length+')</summary><p class="muted">These older packages were not tagged to a class. They are not counted as this class’s homework.</p>'+legacy.map(quickCard).join('')+'</details>':'');
+ document.querySelectorAll('#quickHistory details.quick-history').forEach((el,i)=>{if(historyOpen[i])el.open=true});
+ syncArchiveSelection();
 }
 const quickModes={word:[['quiz','Quiz'],['spelling_test','Spelling'],['spelling_coach','Spelling coach'],['speaking','Pronunciation']],sentence:[['coach','Coach'],['unscramble','Unscramble'],['speaking','Speaking']]};
 function quickModeFields(app){return '<div class="quick-app-options" data-app="'+app+'"><h3>'+esc(labelApp(app))+'</h3><label class="field">Start from<select name="'+app+'_start"><option value="fresh">Fresh start (0%)</option><option value="continue">Continue classwork</option></select></label><label class="field" data-quick-mission="'+app+'" hidden>Classroom mission<select name="'+app+'_mission"></select></label><div class="row" data-quick-modes="'+app+'">'+quickModes[app].map(([v,t])=>'<label class="choice"><input type="checkbox" name="'+app+'_mode" value="'+v+'" '+(v==='spelling_coach'?'':'checked')+'>'+t+'</label>').join('')+'</div></div>'}
@@ -237,6 +259,29 @@ function quickOwnerView(){
  renderQuickReview();quickUpdate($('#quickForm'));
 }
 
+async function quickArchiveCards(ids){
+ if(!embedded||!className||busy||data?.kind!=='owner'||!ids.length)return;
+ const scoped=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
+ if(ids.some(id=>!scoped.has(id))){status('Homework selection changed. Refresh and select the cards again.',true);return}
+ const n=ids.length;
+ if(!confirm('Archive '+(n===1?'this homework card':n+' selected homework cards')+' for '+className+'? Saved progress stays in Homework history. Nothing is deleted.'))return;
+ busy=true;quickUpdate($('#quickForm'));renderQuickReview();status('Archiving homework…');
+ try{
+  const res=await rpc('archive_selected',{class_name:className,ids});
+  selectedArchiveIds.clear();archiveSelectionMode=false;
+  try{await refresh()}catch(e){status('Homework was archived, but the drawer could not refresh. Use Refresh to verify.',true);return}
+  const m=Number(res.archived)||0;
+  status(m?'Archived '+m+' homework '+(m===1?'card.':'cards.'):'The selected homework was already archived.');
+ }catch(e){status(e.message,true)}
+ finally{busy=false;if($('#quickForm')){quickUpdate($('#quickForm'));renderQuickReview()}}
+}
+document.addEventListener('change',e=>{
+ const input=e.target;
+ if(!embedded||!archiveSelectionMode||busy||!input.matches?.('input[data-archive-select]'))return;
+ if(!data.packages.some(p=>p.id===input.value&&quickCanArchivePackage(p)))return;
+ if(input.checked)selectedArchiveIds.add(input.value);else selectedArchiveIds.delete(input.value);
+ syncArchiveSelection();
+});
 async function quickCheckClass(){
  if(!embedded||!className||busy||data?.kind!=='owner')return;
  const control=$('[data-action="check-class-homework"]');
@@ -347,7 +392,7 @@ if(embedded)window.addEventListener('message',event=>{
 async function run(action,payload={}){
  if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm'))quickUpdate($('#quickForm'))}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='check-class-homework'){void quickCheckClass();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='check-class-homework'){void quickCheckClass();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
