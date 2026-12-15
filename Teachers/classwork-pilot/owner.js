@@ -49,7 +49,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-spelling1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-genius-modes1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -82,6 +82,19 @@ async function getSentenceTargets(book,unit){
   return el;
  }
  const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
+ const modeChoices={
+  word:[['word','quiz','Quiz'],['word_spelling','spelling_test','Spelling'],['word_coach','spelling_coach','Spelling coach'],['word_speaking','speaking','Pronunciation']],
+  sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']]
+ };
+ function buildActivities(selected,unit){
+  const activities=[];
+  for(const [app,choices] of Object.entries(modeChoices)){
+   const modes=choices.filter(([value])=>selected.includes(value)).map(([,mode])=>mode);
+   if(modes.length)activities.push({app,unit,modes});
+  }
+  if(selected.includes('grammar'))activities.push({app:'grammar',unit});
+  return activities;
+ }
  function safeApp(value){
   const key=String(value||'').toLowerCase().replace(/[^a-z]/g,'');
   const app=Object.keys(appNames).find(k=>key===k||key===k+'genius');
@@ -127,8 +140,8 @@ async function getSentenceTargets(book,unit){
     if(safeTotal){
      const bar=element('progress');bar.max=safeTotal;bar.value=safeDone;bar.setAttribute('aria-label',label+' saved progress');item.append(bar);
     }
-    if(activity.app==='word'&&record.modes){
-     for(const [mode,caption] of [['quiz','Quiz'],['spelling_test','Spelling']]){
+    if(modeChoices[activity.app]&&record.modes){
+     for(const [,mode,caption] of modeChoices[activity.app]){
       const stats=record.modes[mode];
       if(stats&&Number(stats.total)>0)item.append(element('p','roster-doing',caption+': '+Number(stats.clean||0)+' / '+Number(stats.total)));
      }
@@ -254,13 +267,19 @@ async function getSentenceTargets(book,unit){
  });
  if(page){
   const form=$('classworkStartForm');
-  form.addEventListener('change',()=>{startRequest=null;controls()});
+  form.addEventListener('change',event=>{
+   const input=event.target;
+   if(input.name==='app'&&input.checked&&['word_spelling','word_coach'].includes(input.value)){
+    const variant=input.value==='word_spelling'?'word_coach':'word_spelling';
+    const other=form.querySelector('input[name="app"][value="'+variant+'"]');
+    if(other)other.checked=false;
+   }
+   startRequest=null;controls();
+  });
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const values=new FormData(form),unit=Number(values.get('unit'));
-   const selected=values.getAll('app');
-   const modes=[...(selected.includes('word')?['quiz']:[]),...(selected.includes('word_spelling')?['spelling_test']:[])];
-   const p_activities=[...(modes.length?[{app:'word',unit,modes}]:[]),...selected.filter(app=>app!=='word'&&app!=='word_spelling').map(app=>({app,unit}))];
+   const p_activities=buildActivities(values.getAll('app'),unit);
    if(!p_activities.length)return;
    startRequest ||= crypto.randomUUID();
    void mutate('start',{p_session:startRequest,p_activities});
