@@ -21,11 +21,13 @@
   return r.json();
  }
  function notice(text,error=false){if(page){const el=$('classworkStatus');el.textContent=text;el.classList.toggle('error',!!error)}}
+ let launcher=null,launcherObserver=null;
  function slot(){
-  let link=$('willenaPrivateClassworkLink');
-  if(!eligible){link?.remove();drawer?.dialog.remove();drawer=null;return}
-  const anchor=$('view-lesson-log');if(!anchor||link)return;
-  link=document.createElement('a');link.id='willenaPrivateClassworkLink';link.href='/Teachers/classwork-pilot/';
+  if(!eligible){launcherObserver?.disconnect();launcherObserver=null;launcher?.remove();launcher=null;drawer?.dialog.remove();drawer=null;return}
+  const anchor=$('view-lesson-log');if(!anchor)return;
+  if(!launcherObserver){launcherObserver=new MutationObserver(slot);launcherObserver.observe(anchor,{childList:true,subtree:true})}
+  if(!launcher){
+  const link=document.createElement('a');link.id='willenaPrivateClassworkLink';link.href='/Teachers/classwork-pilot/';
   link.addEventListener('click',event=>{
    if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
@@ -36,7 +38,13 @@
   });
   link.textContent='Classwork pilot · A & B →';
   link.style.cssText='display:block;width:fit-content;margin:10px 12px;padding:8px 12px;border:1px solid #a4d5d8;border-radius:9px;background:#eaf8f8;color:#155f68;font:700 13px system-ui;text-decoration:none;cursor:pointer';
-  anchor.prepend(link);
+  launcher=link;
+  }
+  const homework=$('privateHomeworkPilotLink');
+  const stack=homework?.tagName==='DIV'&&homework.firstElementChild?.tagName==='BUTTON'&&anchor.contains(homework)?homework:null;
+  if(stack){
+   if(launcher.parentElement!==stack){launcher.style.margin='0';stack.append(launcher)}
+  }else if(launcher.parentElement!==anchor){launcher.style.margin='10px 12px';anchor.prepend(launcher)}
  }
  function controls(){
   if(!page)return;
