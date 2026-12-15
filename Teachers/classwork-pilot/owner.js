@@ -7,6 +7,8 @@
  const page=$('classworkOwnerPage');
  function jwt(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch(_){return ''}}
  function sub(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch(_){return ''}}
+ const embedded=!!page&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
+ let drawer=null;
  let identity='',eligible=false,current=null,pending=false,loading=false,epoch=0,startRequest=null;
  const hashCache=new Map();
  function hash(s){
@@ -21,11 +23,19 @@
  function notice(text,error=false){if(page){const el=$('classworkStatus');el.textContent=text;el.classList.toggle('error',!!error)}}
  function slot(){
   let link=$('willenaPrivateClassworkLink');
-  if(!eligible){link?.remove();return}
+  if(!eligible){link?.remove();drawer?.dialog.remove();drawer=null;return}
   const anchor=$('view-lesson-log');if(!anchor||link)return;
   link=document.createElement('a');link.id='willenaPrivateClassworkLink';link.href='/Teachers/classwork-pilot/';
+  link.addEventListener('click',event=>{
+   if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+   if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
+   if(!window.WillenaLessonDrawer)return;
+   event.preventDefault();
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-drawer1',opener:link});
+   if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
+  });
   link.textContent='Classwork pilot · A & B →';
-  link.style.cssText='display:block;width:fit-content;margin:10px 12px;padding:8px 12px;border:1px solid #a4d5d8;border-radius:9px;background:#eaf8f8;color:#155f68;font:700 13px system-ui;text-decoration:none';
+  link.style.cssText='display:block;width:fit-content;margin:10px 12px;padding:8px 12px;border:1px solid #a4d5d8;border-radius:9px;background:#eaf8f8;color:#155f68;font:700 13px system-ui;text-decoration:none;cursor:pointer';
   anchor.prepend(link);
  }
  function controls(){
@@ -95,6 +105,9 @@
   }catch(e){if(turn===epoch)notice(e.message||'Could not update Classwork.',true)}
   finally{pending=false;controls()}
  }
+ if(!page)window.addEventListener('message',event=>{
+  if(event.origin===location.origin&&drawer&&event.source===drawer.frame.contentWindow&&event.data?.type==='willena:classwork-drawer-close')drawer.close();
+ });
  if(page){
   const form=$('classworkStartForm');
   form.addEventListener('change',()=>{startRequest=null;controls()});
@@ -108,7 +121,12 @@
   });
   $('classworkEnd').addEventListener('click',()=>{if(current)void mutate('end',{p_session:current.id})});
   $('classworkRefresh').addEventListener('click',refresh);
-  setInterval(()=>{if(current&&!document.hidden)void refresh()},12000);
+  if(embedded){
+   document.body.classList.add('embedded');
+   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)window.parent.postMessage({type:'willena:classwork-drawer-close'},location.origin)});
+   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:classwork-drawer-open')void refresh()});
+  }
+  setInterval(()=>{if(current&&!document.hidden&&(!embedded||window.frameElement?.closest('dialog')?.open))void refresh()},12000);
  }
  ['auth:changed','auth:refreshed','pageshow','focus'].forEach(event=>window.addEventListener(event,refresh));
  window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)void refresh()});
