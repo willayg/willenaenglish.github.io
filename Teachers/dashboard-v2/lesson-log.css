@@ -94,3 +94,21 @@ dialog.ll-homework-display:fullscreen{width:100%;height:100%;background:#fff}
 #lessonLogRoot .ll-live-label{font-size:11px;color:var(--ll-muted);line-height:1.35}
 #lessonLogRoot .ll-live-label[data-state="current"]{color:var(--ll-accent);font-weight:600}
 #lessonLogRoot .ll-class.ll-teaching-now strong::after{content:' · Now';color:var(--ll-accent);font-size:10px;font-weight:600}
+
+/* Dated slots do not change weekly rotation. */
+.ll-one-off-dialog{box-sizing:border-box;width:min(92vw,460px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #c1e1e4;border-radius:14px;padding:20px;color:#193f4c;background:white;box-shadow:0 20px 60px #18344235;font:14px/1.4 system-ui,sans-serif}
+.ll-one-off-dialog::backdrop{background:#173b4954}
+.ll-one-off-dialog h2{margin:0;font-size:20px}
+.ll-one-off-dialog p{margin:7px 0 13px}
+.ll-one-off-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ll-one-off-fields label{display:grid;gap:4px;min-width:0;font-weight:600}
+.ll-one-off-fields .wide{grid-column:1/-1}
+.ll-one-off-fields input,.ll-one-off-fields select{box-sizing:border-box;min-width:0;width:100%;border:1px solid #bfd8db;border-radius:7px;padding:8px;background:#fff;color:inherit;font:inherit}
+.ll-one-off-actions{display:flex;justify-content:flex-end;gap:8px}
+.ll-one-off-actions button{border:1px solid #a6d9df;padding:8px 12px;border-radius:8px;background:#fff;color:#135a67;cursor:pointer;font:inherit;font-weight:650}
+.ll-one-off-actions button[type=submit]{background:#166f7a;color:#fff}
+.ll-one-off-actions button:disabled{opacity:.6;cursor:wait}
+.ll-one-off-status{min-height:1.4em;color:#8d314a}
+.ll-one-off-badge{display:block;color:#176f7a!important;font-weight:650}
+#lessonLogRoot .ll-tabs .ll-add-one-off{border-color:#7bc8d1;background:white;color:#176f7a}
+@media(max-width:380px){.ll-one-off-fields{grid-template-columns:1fr}}
