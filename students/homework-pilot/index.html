@@ -126,6 +126,10 @@ const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.du
 function launch(a){if(a.app==='grammar')return '/students/grammar-books/?book='+encodeURIComponent(a.book_id)+'&homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);if(a.start_mode==='fresh')return a.app==='word'?'/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id):'/students/sentence-genius/?homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 
 const skillKo=m=>({quiz:'퀴즈',spelling_test:'철자',spelling_coach:'철자 코치',speaking:'말하기',coach:'문장 코치',unscramble:'문장 배열',choose:'빈칸 선택',check:'문장 판단',hunt:'오류 찾기'}[m]||m);
+function classroomTeacherName(raw){
+ const first=String(raw||'').trim().split(/\s+/)[0];
+ return first?(first.toLowerCase()==='will'?'William':first)+' Teacher':'';
+}
 function displayDue(raw){
  const d=new Date(raw);if(!raw||!Number.isFinite(+d))return '';
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',weekday:'long',month:'long',day:'numeric'}).formatToParts(d).map(p=>[p.type,p.value]));
