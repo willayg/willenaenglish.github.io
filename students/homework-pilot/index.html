@@ -61,6 +61,27 @@ const embedded=!teacher&&new URLSearchParams(location.search).get('embedded')===
 if(embedded){
  document.body.classList.add('homework-embedded');
  const base=document.createElement('base');base.target='_top';document.head.append(base);
+ function homeworkLaunchPath(href){
+ const id=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+ if(typeof href!=='string'||!href.startsWith('/students/')||href.length>420)return null;
+ try{
+  const u=new URL(href,location.origin),q=u.searchParams;
+  if(u.origin!==location.origin||u.hash)return null;
+  const n=[...q].length, p=q.get('pilot_homework'), a=q.get('homework');
+  if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
+  if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
+  if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
+ }catch(_){}
+ return null;
+}
+ document.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  const path=homeworkLaunchPath(event.target?.closest?.('a[href]')?.getAttribute('href'));
+  if(!path)return;
+  if(new URLSearchParams(location.search).get('v')!=='20261215-hw-handoff-nav1')return;
+  event.preventDefault();
+  window.parent.postMessage({type:'willena:homework-launch',href:path},location.origin);
+ });
  try{const root=window.parent.document.documentElement;const sync=()=>{document.documentElement.dataset.dashboardTheme=root.dataset.dashboardTheme||'white'};sync();new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-dashboard-theme']})}catch{}
 }
 const $=s=>document.querySelector(s);
