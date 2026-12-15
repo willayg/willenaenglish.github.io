@@ -3767,25 +3767,46 @@ function ensureDrawerMotion(){
  if(document.getElementById('privateHomeworkDrawerMotion'))return;
  const style=document.createElement('style');style.id='privateHomeworkDrawerMotion';
  style.textContent=`
- #privateHomeworkDrawer[open]{animation:privateHomeworkSlideIn .26s cubic-bezier(.22,.8,.25,1) both}
- #privateHomeworkDrawer[open]::backdrop{background:rgba(22,42,52,.28);animation:privateHomeworkShadeIn .26s ease both}
- #privateHomeworkDrawer[open].hw-closing{animation:privateHomeworkSlideOut .22s cubic-bezier(.4,0,.8,.3) both}
- #privateHomeworkDrawer[open].hw-closing::backdrop{animation:privateHomeworkShadeOut .22s ease both}
- @keyframes privateHomeworkSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
- @keyframes privateHomeworkSlideOut{from{transform:translateX(0)}to{transform:translateX(100%)}}
- @keyframes privateHomeworkShadeIn{from{opacity:0}to{opacity:1}}
- @keyframes privateHomeworkShadeOut{from{opacity:1}to{opacity:0}}
- @media(prefers-reduced-motion:reduce){#privateHomeworkDrawer[open],#privateHomeworkDrawer[open]::backdrop,#privateHomeworkDrawer[open].hw-closing,#privateHomeworkDrawer[open].hw-closing::backdrop{animation-duration:1ms}}
+ .willena-lesson-drawer[open]{display:flex;animation:willenaDrawerSlideIn .26s cubic-bezier(.22,.8,.25,1) both}
+ .willena-lesson-drawer[open]::backdrop{background:rgba(22,42,52,.28);animation:willenaDrawerShadeIn .26s ease both}
+ .willena-lesson-drawer[open].willena-drawer-closing{animation:willenaDrawerSlideOut .22s cubic-bezier(.4,0,.8,.3) both}
+ .willena-lesson-drawer[open].willena-drawer-closing::backdrop{animation:willenaDrawerShadeOut .22s ease both}
+ @keyframes willenaDrawerSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+ @keyframes willenaDrawerSlideOut{from{transform:translateX(0)}to{transform:translateX(100%)}}
+ @keyframes willenaDrawerShadeIn{from{opacity:0}to{opacity:1}}
+ @keyframes willenaDrawerShadeOut{from{opacity:1}to{opacity:0}}
+ @media(prefers-reduced-motion:reduce){.willena-lesson-drawer[open],.willena-lesson-drawer[open]::backdrop,.willena-lesson-drawer[open].willena-drawer-closing,.willena-lesson-drawer[open].willena-drawer-closing::backdrop{animation-duration:1ms}}
  `;
  document.head.append(style);
 }
-function closeHomeworkDrawer(panel){
- if(!panel?.open||panel.classList.contains('hw-closing'))return;
- const finish=()=>{clearTimeout(timer);panel.removeEventListener('animationend',onEnd);if(panel.open)panel.close();panel.classList.remove('hw-closing')};
- const onEnd=e=>{if(e.target===panel&&e.animationName==='privateHomeworkSlideOut'&&!e.pseudoElement)finish()};
+function closeLessonDrawer(panel){
+ if(!panel?.open||panel.classList.contains('willena-drawer-closing'))return;
+ const finish=()=>{clearTimeout(timer);panel.removeEventListener('animationend',onEnd);if(panel.open)panel.close();panel.classList.remove('willena-drawer-closing')};
+ const onEnd=e=>{if(e.target===panel&&e.animationName==='willenaDrawerSlideOut'&&!e.pseudoElement)finish()};
  const timer=setTimeout(finish,300);
- panel.addEventListener('animationend',onEnd);panel.classList.add('hw-closing');
+ panel.addEventListener('animationend',onEnd);panel.classList.add('willena-drawer-closing');
 }
+window.WillenaLessonDrawer={
+ create({id,title,frameTitle,url,opener,onClose}){
+  ensureDrawerMotion();
+  const panel=document.createElement('dialog');panel.id=id;panel.className='willena-lesson-drawer';panel.setAttribute('aria-label',title);
+  panel.style.cssText='position:fixed;inset:0 0 0 auto;margin:0;width:min(1050px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #c9dfe1;background:white;padding:0;box-shadow:-12px 0 48px #1c38452b;overflow:hidden;flex-direction:column;';
+  const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #dce7e9;background:#f2faf9;color:#193f4c;font:700 16px system-ui;gap:12px;flex:none';
+  const label=document.createElement('span');label.textContent=title;
+  const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.autofocus=true;close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeLessonDrawer(panel);
+  head.append(label,close);
+  const frame=document.createElement('iframe');frame.title=frameTitle;frame.style.cssText='width:100%;flex:1;min-height:0;display:block;border:0;background:#f5f7fa';frame.src=url;
+  panel.append(head,frame);document.body.append(panel);
+  const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
+  let pressedOutside=false;
+  panel.addEventListener('pointerdown',e=>{pressedOutside=outside(e)});
+  panel.addEventListener('pointercancel',()=>{pressedOutside=false});
+  panel.addEventListener('click',e=>{if(pressedOutside&&outside(e))closeLessonDrawer(panel);pressedOutside=false});
+  panel.addEventListener('cancel',e=>{e.preventDefault();closeLessonDrawer(panel)});
+  panel.addEventListener('close',()=>{opener?.isConnected&&opener.focus();onClose?.()});
+  return {dialog:panel,frame,close:()=>closeLessonDrawer(panel)};
+ }
+};
 function lessonHomeworkField(){
  const root=document.getElementById('lessonLogRoot');if(!root||!visible(root))return null;
  const buttons=[...root.querySelectorAll('button')].filter(e=>visible(e)&&/^match wb to sb$/i.test(tidy(e.textContent)));
@@ -3841,24 +3862,9 @@ function openDrawer(ctx,button){
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  ensureDrawerMotion();
-  drawer=document.createElement('dialog');drawer.id='privateHomeworkDrawer';drawer.setAttribute('aria-label','Online homework for '+ctx.name);
-  drawer.style.cssText='position:fixed;inset:0 0 0 auto;margin:0;width:min(1050px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-left:1px solid #c9dfe1;background:white;padding:0;box-shadow:-12px 0 48px #1c38452b;overflow:hidden;';
-  const head=document.createElement('div');head.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid #dce7e9;background:#f2faf9;color:#193f4c;font:700 16px system-ui;gap:12px';
-  const title=document.createElement('span');title.textContent='Online homework · '+ctx.name;
-  const close=document.createElement('button');close.type='button';close.textContent='Close ×';close.style.cssText='border:1px solid #a4d5d8;border-radius:8px;background:white;padding:8px 12px;color:#155f68;font:650 14px system-ui;cursor:pointer';close.onclick=()=>closeHomeworkDrawer(close.closest('dialog'));
-  head.append(title,close);
-  frame=document.createElement('iframe');frame.title='Homework interface for '+ctx.name;frame.style.cssText='width:100%;height:calc(100% - 57px);display:block;border:0;background:#f5f7fa';
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-online-homework-log1');frame.src=url.href;
-  drawer.append(head,frame);document.body.append(drawer);contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
-  const panel=drawer;
-  const outside=e=>{const r=panel.getBoundingClientRect();return e.target===panel&&(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom)};
-  let pressedOutside=false;
-  panel.addEventListener('pointerdown',e=>{pressedOutside=outside(e)});
-  panel.addEventListener('pointercancel',()=>{pressedOutside=false});
-  panel.addEventListener('click',e=>{if(pressedOutside&&outside(e))closeHomeworkDrawer(panel);pressedOutside=false});
-  panel.addEventListener('cancel',e=>{e.preventDefault();closeHomeworkDrawer(panel)});
-  panel.addEventListener('close',()=>{button.isConnected&&button.focus();void check()});
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261214-online-homework-log1');
+  const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
+  drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
  }
  if(!drawer.open)drawer.showModal();
 }
@@ -3921,6 +3927,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw-drawer1"></script>
 </body>
 </html>
