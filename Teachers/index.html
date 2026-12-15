@@ -3892,7 +3892,7 @@ function openDrawer(ctx,button){
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261215-hw-reopen1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261215-hw-clearall1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
  }
