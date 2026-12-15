@@ -32,7 +32,7 @@
     try {
       const url=new URL(activity.href,location.origin);
       if(url.origin!==location.origin || url.pathname!==paths[activity.app] || url.hash) return null;
-      if(url.searchParams.size!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
+      if(Array.from(url.searchParams).length!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
       const unit=url.searchParams.get('unit')||'';
       if(activity.app==='grammar'?!/^(?:[1-9]|1[01])$/.test(unit):!bookId.test(unit))return null;
       return url;
