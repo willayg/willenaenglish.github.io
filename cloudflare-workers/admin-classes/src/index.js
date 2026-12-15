@@ -432,6 +432,12 @@ function cleanManualReport(raw) {
   const vals = Object.values(levels).filter(Number.isFinite);
   const computed = vals.length ? Math.round((vals.reduce((a,b)=>a+b,0)/vals.length)*2)/2 : 1;
   const overall = Math.max(1, Math.min(14, Number(raw?.overall) || computed));
+  const hasPhonicsScore = Object.hasOwn(raw || {}, 'phonicsScore');
+  const phonicsScore = raw?.phonicsScore ?? null;
+  if (hasPhonicsScore && phonicsScore !== null &&
+      (!Number.isInteger(phonicsScore) || phonicsScore < 0 || phonicsScore > 100)) {
+    throw Object.assign(new Error('Phonics score must be a whole number from 0 to 100.'), { status: 400 });
+  }
   const skillNotes = {};
   for (const key of skills) skillNotes[key] = String(raw?.skillNotes?.[key] || '').trim().slice(0,2000);
   return {
@@ -443,6 +449,7 @@ function cleanManualReport(raw) {
     overallNote: String(raw?.overallNote || '').trim().slice(0,4000),
     skillLevels: levels,
     skillNotes,
+    ...(hasPhonicsScore ? { phonicsScore } : {}),
   };
 }
 
@@ -465,6 +472,9 @@ async function saveManualLevelTest(env, body, actor) {
     display_level: attempt.display_level ?? null,
     confirmed_level: attempt.confirmed_level ?? null,
   };
+  if (!Object.hasOwn(report, 'phonicsScore') && Object.hasOwn(oldMeta.manual_report || {}, 'phonicsScore')) {
+    report.phonicsScore = oldMeta.manual_report.phonicsScore;
+  }
   const saved = { ...report, mode:'override', saved_at:new Date().toISOString(), saved_by:actor?.id || null };
   const levelInt = Math.max(1, Math.min(14, Math.round(report.overall)));
   const patch = {
