@@ -7,7 +7,7 @@ const reduce=()=>g.matchMedia?.('(prefers-reduced-motion: reduce)').matches===tr
 const group=r=>maps.has(r)?'map':levels.has(r)?'level':r==='story'?'opening':'';
 const target=u=>u.pathname.slice(ROOT.length).split('/')[0];
 const name=u=>({map:'가람동',city:u.searchParams.get('district')==='school'?'중앙역':'도시 지도','school-map':'중학교',story:'CHAPTER 1'})[target(u)]||'';
-let busy=false,screen=null,timer=0,recover=0,arrivalTimer=0;
+let busy=false,screen=null,arrival=null,timer=0,recover=0,arrivalTimer=0;
 const css=document.createElement('style');
 css.textContent=`
 html.et-transition-arrival{background:#111b2a!important}
@@ -33,12 +33,14 @@ function paint({arrival=false,art='',label=''}={}){
  if(label){const caption=document.createElement('span');caption.className='et-transition-caption';caption.textContent=label;copy.append(caption)}
  el.append(copy);document.body.append(el);return el;
 }
-function reset(){clearTimeout(timer);clearTimeout(recover);clearTimeout(arrivalTimer);screen?.remove();screen=null;busy=false;document.documentElement.classList.remove('et-transition-arrival')}
+function clearArrival(){clearTimeout(arrivalTimer);arrival?.remove();arrival=null;document.documentElement.classList.remove('et-transition-arrival')}
+function reset(){clearTimeout(timer);clearTimeout(recover);screen?.remove();screen=null;busy=false;clearArrival()}
 function route(href){try{const u=new URL(href,location.href);if(u.origin===location.origin&&u.pathname.startsWith(ROOT))return u}catch(_){}return null}
 function eligible(u){if(!u||u.href===location.href)return false;const a=group(here),b=group(target(u));return !!a&&!!b&&(a!==b||a==='map')&&(u.pathname!==location.pathname||u.search!==location.search)}
 function navigate(href,{art='',label=''}={}){
  const u=new URL(href,location.href);
  if(busy)return;
+ clearArrival();
  if(!eligible(route(u.href))||reduce()){location.assign(u.href);return}
  busy=true;screen=paint({art,label:label||name(u)});
  timer=setTimeout(()=>{
@@ -56,7 +58,7 @@ document.addEventListener('click',e=>{
 let arrived=null;try{const m=JSON.parse(sessionStorage.getItem(KEY)||'null');if(m?.url===location.href&&m.expires>Date.now()&&!reduce()){arrived=m;sessionStorage.removeItem(KEY)}else if(m&&m.expires<=Date.now())sessionStorage.removeItem(KEY)}catch(_){}
 if(arrived){
  document.documentElement.classList.add('et-transition-arrival');
- const reveal=()=>{screen=paint({arrival:true,label:arrived.label});arrivalTimer=setTimeout(()=>{screen?.classList.add('is-done');arrivalTimer=setTimeout(reset,150)},90)};
+ const reveal=()=>{if(busy){clearArrival();return}arrival=paint({arrival:true,label:arrived.label});arrivalTimer=setTimeout(()=>{arrival?.classList.add('is-done');arrivalTimer=setTimeout(clearArrival,150)},90)};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',reveal,{once:true});else reveal();
 }
 g.addEventListener('pageshow',e=>{if(e.persisted)reset()});
