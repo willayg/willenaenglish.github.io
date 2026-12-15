@@ -396,11 +396,29 @@ function teardown(){
  if(activePilot){html.classList.remove('ab-home-pilot');activePilot=false;const button=document.getElementById(previousView==='map'?'luMapTab':'luApps');if(button?.onclick){let stored=null,read=false;try{stored=localStorage.getItem(viewKey);read=true}catch{}button.click();if(read)try{stored===null?localStorage.removeItem(viewKey):localStorage.setItem(viewKey,stored)}catch{}}}
  previousView=null;
 }
+function homeworkLaunchPath(href){
+ const id=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+ if(typeof href!=='string'||!href.startsWith('/students/')||href.length>420)return null;
+ try{
+  const u=new URL(href,location.origin),q=u.searchParams;
+  if(u.origin!==location.origin||u.hash)return null;
+  const n=[...q].length, p=q.get('pilot_homework'), a=q.get('homework');
+  if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
+  if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
+  if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
+ }catch(_){}
+ return null;
+}
+window.addEventListener('message',event=>{
+ if(event.origin!==location.origin||!activePilot||!homeworkFrame||event.source!==homeworkFrame.contentWindow||event.data?.type!=='willena:homework-launch'||!current||getSub(getToken())!==current)return;
+ const path=homeworkLaunchPath(event.data.href);
+ if(path)location.assign(path);
+});
 function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261214-grammar-homework1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261215-hw-handoff-nav1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -463,5 +481,5 @@ window.addEventListener('pageshow',e=>{if(e.persisted){void check(true)}});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/students/classwork-pilot/student.js?v=20261215-manualend1"></script>
+<script defer src="/students/classwork-pilot/student.js?v=20261215-hw-handoff-nav1"></script>
 </body></html>
