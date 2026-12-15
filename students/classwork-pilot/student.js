@@ -79,12 +79,41 @@
     if(stage)stage.hidden=true;
     document.documentElement.classList.remove('classwork-exercise');
   }
-  function goNormal() {
+  const handoffKey='willena:classwork:recently-ended:v1';
+  function readHandoff(uid){
+    try{
+      const x=JSON.parse(sessionStorage.getItem(handoffKey)||'null');
+      if(x?.uid===uid&&Number.isFinite(x.until)&&x.until>Date.now()&&Array.isArray(x.ids)&&x.ids.length&&x.ids.length<=9&&x.ids.every(id=>bookId.test(id)))return x;
+      sessionStorage.removeItem(handoffKey);
+    }catch(_){}
+    return null;
+  }
+  function rememberHandoff(uid,session){
+    const ids=(session?.activities||[]).filter(a=>route(a)&&bookId.test(a.id||'')).map(a=>a.id).slice(0,9);
+    if(!ids.length)return null;
+    const ended={uid,ids,until:Date.now()+120000};
+    try{sessionStorage.setItem(handoffKey,JSON.stringify(ended))}catch(_){}
+    return ended;
+  }
+  function forgetHandoff(){try{sessionStorage.removeItem(handoffKey)}catch(_){}}
+  async function isAssignedHomework(ended,token){
+    if(!ended)return false;
+    const c=new AbortController();
+    const kill=setTimeout(()=>c.abort(),2600);
+    try{
+      const resp=await fetch(rpc.replace(/classwork_pilot_v2$/,'homework_pilot_v1'),{method:'POST',cache:'no-store',credentials:'omit',signal:c.signal,headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'summary'})});
+      if(!resp.ok)return false;
+      const d=await resp.json();
+      return d.allowed===true&&d.kind==='student'&&Array.isArray(d.packages)&&d.packages.some(p=>p.state==='published'&&Array.isArray(p.recipients)&&p.recipients.some(r=>!r.excused_at&&Array.isArray(r.activities)&&r.activities.some(a=>ended.ids.includes(a.id)&&(!Number(a.progress?.total)||Number(a.progress?.done)<Number(a.progress?.total)))));
+    }catch(_){return false}
+    finally{clearTimeout(kill)}
+  }
+  function goNormal(destination=normal) {
     if(leaving)return;
     leaving=true;
     clearTimeout(timer);clearTimeout(expiry);clearFrame();
     if(panel)panel.hidden=true;
-    location.replace(normal);
+    location.replace(destination);
   }
   function cardSelection() {
     try{return new URLSearchParams(location.hash.slice(1)).get('activity')||''}catch{return ''}
@@ -213,11 +242,24 @@
       if(!response.ok)throw Error('Classwork unavailable');
       const data=await response.json();
       if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;
-      if(data.eligible!==true||data.role!=='student'||data.active!==true||!data.session){
+      if(data.eligible!==true||data.role!=='student'){
+        forgetHandoff();
         if(inClass)goNormal();
         return;
       }
-      if(!inClass){clearedDashboard();return}
+      if(data.active!==true||!data.session){
+        if(!inClass&&new URLSearchParams(location.search).get('home')==='homework'){forgetHandoff();return}
+        const ended=inClass?rememberHandoff(uid,current):readHandoff(uid);
+        if(inClass){clearTimeout(expiry);clearFrame();if(panel)panel.hidden=true}
+        const transferred=await isAssignedHomework(ended,token);
+        if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;
+        if(transferred){
+          forgetHandoff();
+          goNormal('/students/dashboard?home=homework');
+        }else if(inClass)goNormal();
+        return;
+      }
+      if(!inClass){forgetHandoff();clearedDashboard();return}
       applySession(data.session);
       void showLandingPresence();
     }catch{
