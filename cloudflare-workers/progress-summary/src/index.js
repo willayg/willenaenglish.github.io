@@ -335,14 +335,21 @@ async function fetchSessionsForUsers(env, userIds, firstOfMonthIso) {
 }
 
 // Fetch all profiles with optional class filter
+function isRankedStudent(profile) {
+  const cls=String(profile.class||'').trim().toLowerCase();
+  const username=String(profile.username||'').trim().toLowerCase();
+  return !profile.is_ghost && !['test','test class','load test','qa','qa test','demo','sandbox','playtest'].includes(cls)
+    && (profile.username == null || username.length>1)
+    && !/^(a|b|c|student[ _.-]+[abc]|(test|qa|ghost|load[ _.-]*test|playtest|demo|sandbox|synthetic)([ _.-]*[0-9]+|[ _.-]+(student|user|account|teacher|staff)([ _.-]*[0-9a-z]+)?)?)$/.test(username);
+}
 async function fetchProfiles(env, classFilter = null) {
-  let query = 'select=id,name,class,avatar,korean_name,username,role,approved';
+  let query = 'select=id,name,class,avatar,korean_name,username,role,approved,is_ghost';
   if (classFilter) {
     query += `&class=eq.${encodeURIComponent(classFilter)}`;
   }
   query += '&role=eq.student&approved=eq.true';
   const profiles = await supabaseSelect(env, 'profiles', query);
-  return (profiles || []).filter(p => !p.username || (p.username && p.username.length > 1));
+  return (profiles || []).filter(isRankedStudent);
 }
 
 // Build leaderboard from profiles, sessions, and points
@@ -553,8 +560,8 @@ export default {
         const firstOfMonth = timeframe === 'month' ? getMonthStartIso() : null;
         
         const cacheKey = classFilter
-          ? `lb:class:${classFilter.toLowerCase()}:${timeframe}`
-          : `lb:global:${timeframe}`;
+          ? `lb:real-students:class:${classFilter.toLowerCase()}:${timeframe}`
+          : `lb:real-students:global:${timeframe}`;
         
         // Check cache first
         const cached = await getFromCache(env, cacheKey);
@@ -670,7 +677,7 @@ export default {
         
         const timeframe = url.searchParams.get('timeframe') || 'all';
         const firstOfMonth = timeframe === 'month' ? getMonthStartIso() : null;
-        const cacheKey = `lb:class:${classFilter.toLowerCase()}:${timeframe}`;
+        const cacheKey = `lb:real-students:class:${classFilter.toLowerCase()}:${timeframe}`;
         
         // Check cache
         const cached = await getFromCache(env, cacheKey);
