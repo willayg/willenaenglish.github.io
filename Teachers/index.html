@@ -3873,7 +3873,7 @@ function placeDrawerButton(){
  const ctx=getClassContext(),old=document.getElementById('privateHomeworkPilotLink');
  if(!ctx){old?.remove();return}
  let wrap=old;
- if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;justify-content:flex-end;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';btn.style.cssText='border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:9px;padding:8px 12px;font:700 13px system-ui;cursor:pointer';wrap.append(btn)}
+ if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';btn.style.cssText='border:1px solid #a4d5d8;background:#eaf8f8;color:#155f68;border-radius:9px;padding:8px 12px;font:700 13px system-ui;cursor:pointer';wrap.append(btn)}
  if(wrap.nextElementSibling!==ctx.row)ctx.row.before(wrap);
  const btn=wrap.firstElementChild;
  const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
@@ -3927,6 +3927,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw-drawer1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw-buttons1"></script>
 </body>
 </html>
