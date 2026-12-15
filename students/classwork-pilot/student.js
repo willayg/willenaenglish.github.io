@@ -109,16 +109,18 @@
     stage.append(next);
   }
   function applySession(session) {
+    const manual=session?.manual_end===true;
     const expires=Date.parse(session?.ends_at);
-    if(!session?.id || !Number.isFinite(expires) || expires<=Date.now()){goNormal();return}
-    const sig=JSON.stringify([session.id,session.ends_at,session.activities]);
+    if(!session?.id || (!manual && (!Number.isFinite(expires) || expires<=Date.now()))){goNormal();return}
+    const sig=JSON.stringify([session.id,manual,session.ends_at,session.activities]);
     if(sig===fingerprint)return;
     if(current&&current.id!==session.id){clearFrame();history.replaceState(null,'',base)}
     fingerprint=sig;
     current={...session,activities:Array.isArray(session.activities)?session.activities.filter(a=>Boolean(route(a))):[]};
-    clearTimeout(expiry);expiry=setTimeout(goNormal,Math.min(2147483647,Math.max(0,expires-Date.now())));
-    const time=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(expires));
-    document.getElementById('classworkMeta').textContent='수업 종료 예정 · '+time;
+    clearTimeout(expiry);
+    if(!manual) expiry=setTimeout(goNormal,Math.min(2147483647,Math.max(0,expires-Date.now())));
+    const time=manual?'':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(expires));
+    document.getElementById('classworkMeta').textContent=manual?'수업 진행 중':'수업 종료 예정 · '+time;
     const holder=document.getElementById('classworkCards');
     const frag=document.createDocumentFragment();
     current.activities.forEach((a,i)=>{
