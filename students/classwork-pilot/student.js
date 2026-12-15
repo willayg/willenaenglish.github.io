@@ -151,6 +151,7 @@
     if(!panel||!current) return;
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
     if(!url){const wasInExercise=!!frame;clearFrame();panel.hidden=false;void showLandingPresence(wasInExercise);return}
+    if(!frame&&activity.progress?.available===false){showCards();return}
     if(!frame&&Number(activity.progress?.total)>0&&Number(activity.progress?.done)>=Number(activity.progress?.total)){showCards();return}
     if(frame&&currentActivity===chosen)return;
     clearFrame();
@@ -173,37 +174,35 @@
     const manual=session?.manual_end===true;
     const expires=Date.parse(session?.ends_at);
     if(!session?.id || (!manual && (!Number.isFinite(expires) || expires<=Date.now()))){goNormal();return}
-    const sig=JSON.stringify([session.id,manual,session.ends_at,session.activities]);
+    const sig=JSON.stringify([session.id,manual,session.ends_at,session.teacher_name,session.activities]);
     if(sig===fingerprint)return;
     if(current&&current.id!==session.id){clearFrame();history.replaceState(null,'',base)}
     fingerprint=sig;
     current={...session,activities:Array.isArray(session.activities)?session.activities.filter(a=>Boolean(route(a))):[]};
     clearTimeout(expiry);
     if(!manual) expiry=setTimeout(goNormal,Math.min(2147483647,Math.max(0,expires-Date.now())));
-    const time=manual?'':new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'}).format(new Date(expires));
-    document.getElementById('classworkMeta').textContent=manual?'수업 진행 중':'수업 종료 예정 · '+time;
     const holder=document.getElementById('classworkCards');
     const frag=document.createDocumentFragment();
-    current.activities.forEach((a,i)=>{
-      const card=document.createElement('article');
-      card.className='classwork-card '+a.app;
-      const icon=document.createElement('span');
-      icon.className='classwork-icon';icon.setAttribute('aria-hidden','true');
+    current.activities.forEach(a=>{
+      const total=Math.max(0,Number(a.progress?.total)||0),done=Math.min(total,Math.max(0,Number(a.progress?.done)||0));
+      const complete=total>0&&done>=total,blocked=a.progress?.available===false,actionable=!complete&&!blocked;
+      const card=document.createElement(actionable?'a':'article');card.className='assignment-activity '+a.app;
+      if(actionable)card.href='#activity='+encodeURIComponent(String(a.id));
+      const icon=document.createElement('span');icon.className='activity-icon';icon.setAttribute('aria-hidden','true');
       if(icons[a.app]){const img=document.createElement('img');img.alt='';img.src=icons[a.app];icon.append(img)}
       else icon.textContent='G';
-      const copied=document.createElement('div');
-      const p=document.createElement('p');p.textContent=String(i+1).padStart(2,'0')+' · '+labels[a.app];
-      const heading=document.createElement('h3');heading.textContent=String(a.title||labels[a.app]);
-      copied.append(p,heading);
-      if(a.detail){const d=document.createElement('p');d.textContent=String(a.detail);copied.append(d)}
-      const launch=document.createElement('a');launch.href='#activity='+encodeURIComponent(String(a.id));launch.textContent='열기 →';
-      launch.setAttribute('aria-label',String(a.title||labels[a.app])+' 열기');
-      const total=Number(a.progress?.total)||0,done=Number(a.progress?.done)||0,lesson=Number(a.lesson?.done)||0;
-      const complete=total>0&&done>=total;
-      if(total){const p=document.createElement('p');p.textContent='수업 '+done+'/'+total+' · 레슨 누적 '+lesson+'/'+total;copied.append(p)}
-      if(complete){const label=document.createElement('span');label.textContent='완료';card.append(icon,copied,label)}
-      else card.append(icon,copied,launch);
-      frag.append(card);
+      const copied=document.createElement('div');copied.className='activity-copy';
+      const line=(value,cls)=>{if(!value)return;const p=document.createElement('span');p.className=cls;p.textContent=value;copied.append(p)};
+      line(labels[a.app],'activity-title');
+      line(String(a.detail||((a.title===labels[a.app])?'':a.title)||'').trim().replace(/(\bUnit\s+\d+)(?:\s*[:·–—-]\s*.+)$/i,'$1'),'activity-meta');
+      const teacher=String(current.teacher_name||'').trim().split(/\s+/)[0];
+      line(teacher?(teacher.toLowerCase()==='will'?'William':teacher)+' Teacher':'','activity-meta');
+      if(blocked&&!complete)line('Needs teacher','activity-state');
+      const ring=document.createElement('span');ring.className='activity-ring';ring.setAttribute('role','img');
+      const pct=total?Math.round(100*done/total):0;ring.style.setProperty('--pct',pct+'%');
+      ring.setAttribute('aria-label',complete?'Complete: '+done+' of '+total+' done':done+' of '+total+' done');
+      const value=document.createElement('span');value.textContent=complete?'✓':pct+'%';value.setAttribute('aria-hidden','true');ring.append(value);
+      card.append(icon,copied,ring);frag.append(card);
     });
     if(!current.activities.length){const p=document.createElement('p');p.className='classwork-empty';p.textContent='아직 열 수 있는 활동이 없어요. 선생님께 알려 주세요.';frag.append(p)}
     holder.replaceChildren(frag);
