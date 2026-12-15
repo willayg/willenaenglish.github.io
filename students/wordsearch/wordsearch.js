@@ -814,6 +814,7 @@ async function finishPuzzle(){
   };
   const label=round.mode==='crossword'?'Crossword complete!':(round.mode==='boggle'?'Boggle complete!':(round.mode==='mixmatch'?'Memory Game complete!':'Word search complete!'));
   rewardCelebration.replaceChildren();
+  document.getElementById('puzzleWilliNotice').hidden=true;
   retryRewardBtn.hidden=true;
   const save=async()=>{
     if(round.saving)return;
@@ -824,18 +825,19 @@ async function finishPuzzle(){
     catch(error){ console.warn('[Word Games] round reward not confirmed',error); }
     finally { round.saving=false; }
     if(state.sessionId!==round.id)return;
-    const starsText=round.sessionSaved?' '+round.stars+' stars saved.':' Stars not yet confirmed.';
+    const starsText=round.sessionSaved?' '+round.awardedStars+' stars saved.':' Stars not yet confirmed.';
     const pointsText=round.points===null?' Points not yet confirmed.':' +'+round.points+' pts saved.';
     completePoints.textContent=label+starsText+pointsText;
     retryRewardBtn.hidden=round.sessionSaved&&round.points!==null&&round.savedPoints===round.points;
     if(round.sessionSaved&&!round.celebrated){
       round.celebrated=true;
       const celebration=document.createElement('student-reward-celebration');
-      for(const [key,value] of Object.entries({percent:100,stars:round.stars,'star-max':5,points:round.points??0,label:'PUZZLE REWARD'})){
+      for(const [key,value] of Object.entries({percent:100,stars:round.awardedStars,'star-max':5,points:round.points??0,label:'PUZZLE REWARD'})){
         if(key!=='points'||round.points!==null)celebration.setAttribute(key,String(value));
       }
       rewardCelebration.replaceChildren(celebration);
       if(round.assignmentId&&!round.skipHomework)void markAssignedPuzzleCompleted(round);
+      if(round.replayReduced)void maybeShowPuzzleReplayNotice(round);
     }else if(round.celebrated&&round.points!==null){
       rewardCelebration.firstElementChild?.setAttribute('points',String(round.points));
     }
@@ -857,7 +859,7 @@ async function markAssignedPuzzleCompleted(round){
     const response=await fetch(OP_URL+'/rest/v1/rpc/student_complete_puzzle_homework_v1',{
       method:'POST',cache:'no-store',
       headers:{apikey:OP_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
-      body:JSON.stringify({p_assignment_id:round.assignmentId,p_mode:round.mode,p_session_id:round.id,p_stars:round.stars})
+      body:JSON.stringify({p_assignment_id:round.assignmentId,p_mode:round.mode,p_session_id:round.id,p_stars:round.awardedStars})
     });
     if(!response.ok)throw Error('Puzzle mission record HTTP '+response.status);
     window.dispatchEvent(new CustomEvent('willena:homework-progress',{detail:{assignment_id:round.assignmentId,completed:true}}));
@@ -888,6 +890,34 @@ async function readSavedPuzzlePoints(round){
   const rows=await response.json();
   if(rows.length!==1||!Number.isInteger(rows[0].points)||rows[0].points<0)throw new Error('Puzzle point receipt not found.');
   return rows[0].points;
+}
+async function readSavedPuzzleStars(round){
+  const token=rewardToken();
+  if(!token)throw new Error('Student sign-in required to confirm stars.');
+  const query=new URLSearchParams({select:'summary',session_id:'eq.'+round.id,mode:'eq.'+round.mode,limit:'2'});
+  const response=await withTimeout(fetch(OP_URL+'/rest/v1/progress_sessions?'+query,{
+    headers:{apikey:OP_KEY,Authorization:'Bearer '+token},cache:'no-store'
+  }),12000,'Puzzle star receipt');
+  if(!response.ok)throw Error('Star receipt HTTP '+response.status);
+  const rows=await response.json(),summary=rows[0]?.summary;
+  if(rows.length!==1||!Number.isInteger(summary?.stars)||summary.stars<0)throw Error('Puzzle star receipt not found.');
+  round.awardedStars=summary.stars;
+  round.replayReduced=summary.replay_reward_version==='puzzle-stars-v1'&&summary.replay_reward_ordinal>=4&&summary.stars<summary.replay_stars_before;
+}
+async function maybeShowPuzzleReplayNotice(round){
+  if(state.sessionId!==round.id||!completeCard.open)return;
+  try{
+    const token=rewardToken();
+    if(!token)return;
+    const response=await withTimeout(fetch(OP_URL+'/rest/v1/rpc/claim_puzzle_replay_notice_v1',{
+      method:'POST',cache:'no-store',
+      headers:{apikey:OP_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({p_session_id:round.id})
+    }),8000,'AI Willi notice');
+    if(response.ok&&await response.json()===true&&state.sessionId===round.id&&completeCard.open){
+      document.getElementById('puzzleWilliNotice').hidden=false;
+    }
+  }catch(error){console.warn('[Word Games] AI Willi notice unavailable',error)}
 }
 function recordPuzzleStudy(payload){
   return apiJson('/.netlify/functions/progress_summary?section=study_attempt&_='+Date.now(),{
@@ -928,13 +958,15 @@ async function saveReward(round){
         completed:true,stars,accuracy:1,percent:100,score:round.total-gimmes,total:round.total,
         points_earned:round.points??0,points_confirmed:round.points!==null,
         book_id:ctx.book_id,unit_id:ctx.unit_id,assignment_id:null,session_source:'student',
+        puzzle_homework_id:round.skipHomework?null:round.assignmentId,
         vocab_mode:mode,reward_scheme:mode+'-v3',star_cap:round.starCap,gimmes_used:gimmes,grid_size:gridSize
       }
     });
     if(result?.success!==true)throw new Error('Puzzle session save not confirmed.');
+    await readSavedPuzzleStars(round);
     if(!round.sessionSaved){
       window.dispatchEvent(new CustomEvent('session:ended',{detail:{session_id:id,mode,list_size:round.total}}));
-      window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:stars}}));
+      window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:round.awardedStars}}));
       try{localStorage.setItem('stars:refresh',String(Date.now()))}catch(_){}
     }
     round.sessionSaved=true;

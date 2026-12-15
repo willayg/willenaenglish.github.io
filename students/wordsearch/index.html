@@ -10,14 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./wordsearch.css?v=20261031-mix-face-fix1">
+<link rel="stylesheet" href="./wordsearch.css?v=20261216-puzzle-stars1">
 <script src="/students/api-gateway.js?v=20260926-progress-summary-cf1"></script>
 <script src="/js/api-config.js?v=20260926-reverted-auth1"></script>
 <script src="/students/vocab-study/auth-guard.js?v=20260925-v0004"></script>
 <script type="module" src="/students/components/student-header.js?v=20261127-animal-art1"></script>
 <script type="module" src="/students/components/student-reward-celebration.js?v=20260926-v0005"></script>
 <script src="/students/components/homework-deeplink-splash.js?v=20261105-pass2-displayfix1"></script>
-<link rel="modulepreload" href="./wordsearch.js?v=20261128-puzzle-receipt1">
+<link rel="modulepreload" href="./wordsearch.js?v=20261216-puzzle-stars1">
 <script src="/students/components/avatar-renderer.js?v=20261127-animal-art1"></script><script src="/students/components/genius-app-boot.js?v=20261127-originals-only1"></script>
 </head>
 <body>
@@ -292,6 +292,10 @@
         <span id="completePoints" role="status">You found every word.</span>
       </div>
       <div id="rewardCelebration"></div>
+      <aside id="puzzleWilliNotice" class="puzzle-willi-notice" role="status" hidden>
+        <img src="/students/pwa/ai-willi-favicon.svg" alt="" width="28" height="28">
+        <div><strong>AI Willi</strong><p>잘하고 있어요! 같은 퍼즐을 여러 번 풀면 오늘 받을 수 있는 별이 조금씩 줄어들어요. 점수는 계속 받을 수 있고, 내일은 별을 다시 정상적으로 받을 수 있어요. 다른 게임이나 새로운 학습에도 도전해 볼까요?</p></div>
+      </aside>
       <button id="retryRewardBtn" type="button" hidden>Retry saving reward</button>
       <button id="playAgainBtn" type="button">Play Again</button>
     </dialog>
@@ -299,7 +303,7 @@
   <div class="app-rev" aria-label="Revision">Rev 1.010</div>
 </div>
 <script src="./mix-deck-skins.js?v=20260929-02"></script>
-<script type="module" src="./wordsearch.js?v=20261128-puzzle-receipt1"></script>
+<script type="module" src="./wordsearch.js?v=20261216-puzzle-stars1"></script>
 <script defer src="/students/components/live-presence.js?v=20261103-p3"></script>
 <script defer src="/students/components/idle-identity-check.js?v=20261104-tab-v6"></script>
 </body>

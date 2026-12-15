@@ -735,3 +735,8 @@ body.system-kb-open .crossword-stage{
   font-size:9px;line-height:1;color:#9bb0b4;font-weight:700;letter-spacing:.04em;
   opacity:.72;pointer-events:none;user-select:none
 }
+
+/* One-time AI Willi encouragement; use the existing completion card. */
+.puzzle-willi-notice[hidden]{display:none}
+.puzzle-willi-notice{display:flex;align-items:flex-start;gap:10px;text-align:left;margin:12px 0;padding:12px;border:1px solid #53d6e7;border-radius:12px;background:rgba(83,214,231,.09);font-size:13px;line-height:1.6}
+.puzzle-willi-notice img{flex:none;margin-top:2px}.puzzle-willi-notice strong{color:inherit;font-weight:800}.puzzle-willi-notice p{margin:3px 0 0;line-height:1.6}
