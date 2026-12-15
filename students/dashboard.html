@@ -36,11 +36,14 @@ html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardTeacherNotice,
 html.ab-home-pilot[data-ab-dashboard-view="apps"] #privateHomeworkPilotLink{display:none!important}
 html.ab-home-pilot.ab-homework-screen .willena-install-banner--dashboard{display:none!important}
 html.ab-home-pilot #learningUpgrade .lu-map{margin:10px 0 4px}
-html.ab-home-pilot #privateHomeworkPilotLink{box-sizing:border-box;display:flex;align-items:center;gap:10px;max-width:100%;margin:10px auto 4px;padding:10px 13px;width:calc(100% - 24px);background:var(--dash-card,#fff);color:var(--ink,#35565b);border:1.5px solid #aedee3;border-radius:14px;text-decoration:none;font:700 13px Poppins,system-ui,sans-serif}
-html.ab-home-pilot #privateHomeworkPilotLink strong{font-size:15px}
-html.ab-home-pilot #privateHomeworkPilotLink span:nth-child(2){margin-left:auto;font-size:12px}
-html.ab-home-pilot #privateHomeworkPilotLink .ab-hw-arrow{font-size:21px;line-height:1}
-html.ab-home-pilot #privateHomeworkPilotLink[data-pending=true]{background:#fff0f5;color:#a63868;border-color:#eeb3d1}
+html.ab-home-pilot #privateHomeworkPilotLink{box-sizing:border-box;display:grid;place-items:center;min-height:78px;max-width:100%;margin:10px auto 4px;padding:13px 15px;width:calc(100% - 24px);background:#fff;color:#ad2660;border:3px solid #53c7d3;border-radius:28px;text-align:center;text-decoration:none;text-wrap:balance;font:800 clamp(16px,4.6vw,22px)/1.35 Poppins,system-ui,sans-serif}
+html.ab-home-pilot #privateHomeworkPilotLink[data-pending=true]{border-color:#20b8c7}
+html.ab-home-pilot #privateHomeworkPilotLink[data-pending=false]{color:#4d6971;border-color:#a7dce2}
+html.ab-home-pilot #privateHomeworkPilotLink:focus-visible{outline:2px solid #167886;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+html.ab-home-pilot:not(.no-motion) #privateHomeworkPilotLink[data-pending=true]{animation:abHomeworkPulse 1.65s ease-out 3}
+@keyframes abHomeworkPulse{0%,100%{box-shadow:0 0 0 0 #2ac2d300}36%{box-shadow:0 0 0 3px #2ac2d333}76%{box-shadow:0 0 0 5px #2ac2d300}}
+}
 html.ab-home-pilot #dashboardMissionBasket{margin:4px auto 10px!important;max-width:900px}
 </style><script>if(new URLSearchParams(location.search).get('home')==='homework')document.documentElement.classList.add('homework-route');</script><style id="ab-homework-screen-style">
 html.homework-route #examTrapFeature,html.homework-route #examTrapApp,html.ab-homework-screen #examTrapFeature,html.ab-homework-screen #examTrapApp{display:none!important}
@@ -452,11 +455,11 @@ function activate(data){
  removeHomeworkScreen();
  let link=document.getElementById('privateHomeworkPilotLink');
  if(!link){link=document.createElement('a');link.id='privateHomeworkPilotLink';link.href='/students/dashboard.html?home=homework';(document.getElementById('luMap')||hero).before(link)}
- link.textContent='';
- const title=document.createElement('strong');title.textContent='숙제';
- const detail=document.createElement('span');detail.textContent=active?active+'개 남음'+(overdue?' · 기한 초과 '+overdue+'개':''):'완료한 숙제 보기';
- const arrow=document.createElement('span');arrow.textContent='›';arrow.className='ab-hw-arrow';
- link.dataset.pending=active?'true':'false';link.append(title,detail,arrow);
+ const label=active?'해야 할 숙제가 '+active+'개 있어요!':'완료한 숙제 보기';
+ if(link.textContent!==label)link.textContent=label;
+ link.dataset.pending=active?'true':'false';
+ if(active&&overdue)link.setAttribute('aria-label',label+' 기한이 지난 숙제가 '+overdue+'개 있어요.');
+ else link.removeAttribute('aria-label');
  if(!setupPilotTabs(home)&&!mapTimer){let attempts=0;mapTimer=setInterval(()=>{if(!activePilot||setupPilotTabs(home)||++attempts>=40){clearInterval(mapTimer);mapTimer=null}},100)}
 }
 async function check(force=false){
