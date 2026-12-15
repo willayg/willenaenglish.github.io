@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 88">
+<defs>
+ <linearGradient id="rim" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#8fe0ff"/><stop offset=".49" stop-color="#5673a6"/><stop offset="1" stop-color="#f49054"/></linearGradient>
+ <linearGradient id="bolt" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff09e"/><stop offset=".53" stop-color="#ffba55"/><stop offset="1" stop-color="#ff7245"/></linearGradient>
+</defs>
+<path d="M19 5h50l14 14v50L69 83H19L5 69V19z" fill="#0b142b" stroke="url(#rim)" stroke-width="3"/>
+<path d="M21 11h46l10 10v46L67 77H21L11 67V21z" fill="#203a5d"/>
+<path d="M77 21v46L67 77H21l-7-7 58-54z" fill="#592c4c"/>
+<path d="M16 29h12m-9 6h9m29 31h14m-10 5h6" stroke="#8edaff" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+<g transform="rotate(-13 40 45)">
+ <path d="M27 22h18l9 9v34H27z" fill="#10162a" stroke="#10162a" stroke-width="4" transform="translate(2 2)"/>
+ <path d="M27 22h18l9 9v34H27z" fill="#fff1d2"/>
+ <path d="M45 22v9h9" fill="#e1cda5"/>
+ <path d="M31 46l4-11h2l4 11m-8-4h6m6-6v9m-4-4h8" fill="none" stroke="#ba413b" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"/>
+ <path d="M32 53h13m-13 4h9" stroke="#7c8297" stroke-width="1.6" stroke-linecap="round"/>
+</g>
+<path d="M59 24 47 45h10l-6 17 21-24H61l6-14Z" fill="url(#bolt)" stroke="#572d36" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="m16 19 6-4m45 58 6-5" stroke="#ede5d1" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
