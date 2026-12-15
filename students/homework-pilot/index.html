@@ -76,7 +76,13 @@ if(embedded){
 }
  document.addEventListener('click',event=>{
   if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  const path=homeworkLaunchPath(event.target?.closest?.('a[href]')?.getAttribute('href'));
+  const link=event.target?.closest?.('a[href]');
+  if(link?.id==='back'){
+   event.preventDefault();
+   window.parent.postMessage({type:'willena:homework-home'},location.origin);
+   return;
+  }
+  const path=homeworkLaunchPath(link?.getAttribute('href'));
   if(!path)return;
   event.preventDefault();
   window.parent.postMessage({type:'willena:homework-launch',href:path},location.origin);
@@ -170,6 +176,7 @@ async function refresh(){
  const j=await rpc();if((teacher&&j.kind!=='owner')||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
  if(!embedded&&!teacher){location.replace('/students/dashboard.html?home=homework');return}
  data=j;$('#content').hidden=false;studentView();status(teacher?'Private access verified · Will only':'테스트 계정 전용 · 접근 확인 완료');
+ if(embedded)window.parent.postMessage({type:'willena:homework-ready'},location.origin);
 }
 async function run(action,payload={}){
  if(busy)return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false}
@@ -179,6 +186,6 @@ function recheck(){if(busy)return;$('#content').hidden=true;void refresh().catch
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
 window.addEventListener('auth:changed',recheck);
-void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true)});
+void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true);if(embedded)window.parent.postMessage({type:'willena:homework-ready',error:true},location.origin)});
 })();
 </script></body></html>
