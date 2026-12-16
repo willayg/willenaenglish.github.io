@@ -38,6 +38,8 @@ function button(label, handler, style) {
   el.type = 'button'; el.addEventListener('click',handler); return el;
 }
 function badge(label,done) { return element('span',t(label),'adm-badge'+(done?' done':'')); }
+const orientationStatus=r=>r.orientation_attendance==='yes'?tx('Attending','참석 가능'):r.orientation_attendance==='no'?tx('Individual consultation','개별 상담'):tx('Pending','미회신');
+const orientationSchedule=r=>r.orientation_attendance==='yes'?tx('Jan 9, 11:00','1/9 오전 11시'):r.orientation_attendance==='no'&&r.orientation_date&&r.orientation_time?String(r.orientation_date).slice(5).replace('-','/')+' '+String(r.orientation_time).slice(0,5):'—';
 function addCells(row, values) {
   values.forEach(value => {
     const cell = element('td');
@@ -50,7 +52,7 @@ function draw() {
   const seminar = tab === 'seminar';
   for (const b of root.querySelectorAll('[data-admission-tab]')) b.setAttribute('aria-pressed',String(b.dataset.admissionTab === tab));
   for (const b of root.querySelectorAll('[data-cohort]')) b.setAttribute('aria-pressed',String(Number(b.dataset.cohort) === year));
-  byId('title').textContent = seminar ? tx(year+' new class applications & admissions briefing',year+'년 신규반 입학 신청 및 설명회') : tx(year+' waitlist',year+'년 대기 명단');
+  byId('title').textContent = seminar ? tx(year+' new class applications & orientation',year+'년 신규반 입학 신청 및 오리엔테이션') : tx(year+' waitlist',year+'년 대기 명단');
   const event = byId('event'); event.hidden = !seminar;
   event.textContent = year===2027 ? tx('9 January 2027 (Sat), 11am · 83 Daeun-ro, Ruby Plaza, 6F','2027년 1월 9일(토) 오전 11시 · 대은로 83 루비프라자 6층') : t('등록된 설명회 일정이 없습니다.');
   const confirmed = records.filter(row => row.confirmed_at);
@@ -58,18 +60,18 @@ function draw() {
   const march = records.filter(row => row.march_applied_at);
   const list = seminar ? records.filter(row => row.confirmed_at || row.march_applied_at) : waiting;
   const counts = seminar
-    ? [['3월 입학 신청',march.length],['안내 대상',confirmed.length],['안내 완료',confirmed.filter(r=>r.notified_at).length],['설명회 신청',confirmed.filter(r=>r.seminar_applied_at).length]]
+    ? [['3월 입학 신청',march.length],['안내 대상',confirmed.length],['안내 완료',confirmed.filter(r=>r.notified_at).length],[tx('Attending','참석 가능'),march.filter(r=>r.orientation_attendance==='yes').length],[tx('Individual consultation','개별 상담'),march.filter(r=>r.orientation_attendance==='no').length],[tx('Pending','미회신'),march.filter(r=>!r.orientation_responded_at).length]]
     : [['접수',waiting.length],['확인 대기',waiting.filter(r=>!r.confirmed_at).length],['연장 확정',waiting.filter(r=>r.confirmed_at).length]];
   byId('counts').replaceChildren(...(loaded ? counts.map(([label,n])=>{
     const span=element('span',t(label)); span.append(element('b',tx(String(n),n+'명')));return span;
   }) : []));
-  const columns = seminar ? ['학생 이름','보호자 연락처','3월 입학 신청','입학 신청 일시','안내 상태','설명회 신청'] : ['학생 이름','출생연도 / 학년','보호자 연락처','접수 일시','연장 상태','설명회 안내'];
+  const columns = seminar ? ['학생 이름','보호자 연락처','3월 입학 신청','입학 신청 일시','안내 상태',tx('Orientation','오리엔테이션 회신'),tx('Schedule','참석 일정'),tx('Response date','회신 일시')] : ['학생 이름','출생연도 / 학년','보호자 연락처','접수 일시','연장 상태','설명회 안내'];
   byId('head').replaceChildren(...columns.map(title=>{const th=element('th',t(title));th.scope='col';return th;}));
   const q = byId('search').value.replace(/[\s-]/g,'').toLowerCase();
   const matches = list.filter(r=>!q||r.student_name.replace(/\s/g,'').toLowerCase().includes(q)||r.guardian_phone.includes(q));
   byId('body').replaceChildren(...matches.map(r=>{
     const row=element('tr'), name=button(r.student_name,()=>openDetail(r),'adm-row-btn');
-    if(seminar) addCells(row,[name,phone(r.guardian_phone),badge(r.march_applied_at?'신청 완료':'미신청',!!r.march_applied_at),date(r.march_applied_at),badge(r.notified_at?'안내 완료':r.confirmed_at?'안내 전':'확인 대기',!!r.notified_at),badge(r.seminar_applied_at?'신청 완료':'미신청',!!r.seminar_applied_at)]);
+    if(seminar) addCells(row,[name,phone(r.guardian_phone),badge(r.march_applied_at?'신청 완료':'미신청',!!r.march_applied_at),date(r.march_applied_at),badge(r.notified_at?'안내 완료':r.confirmed_at?'안내 전':'확인 대기',!!r.notified_at),r.march_applied_at?badge(orientationStatus(r),!!r.orientation_responded_at):'—',orientationSchedule(r),date(r.orientation_responded_at)]);
     else addCells(row,[name,r.birth_grade,phone(r.guardian_phone),date(r.created_at),badge(r.confirmed_at?'연장 확정':'확인 대기',!!r.confirmed_at),r.confirmed_at?t('안내 대상'):'—']);
     return row;
   }));
@@ -100,6 +102,7 @@ function openDetail(row) {
   if(row.confirmed_at)pairs.push(['연장 확정',date(row.confirmed_at)]);
   if(row.notified_at)pairs.push(['안내 완료',date(row.notified_at)]);
   if(row.seminar_applied_at)pairs.push(['설명회 신청',date(row.seminar_applied_at)]);
+  if(row.march_applied_at)pairs.push([tx('Orientation response','오리엔테이션 회신'),orientationStatus(row)],[tx('Orientation schedule','참석 일정'),orientationSchedule(row)],[tx('Response date','회신 일시'),date(row.orientation_responded_at)],[tx('Orientation note','오리엔테이션 메모'),row.orientation_note||'—']);
   byId('detail-name').textContent=row.student_name;
   fields.replaceChildren(...pairs.flatMap(([label,value])=>[element('dt',t(label)),element('dd',value)]));
   byId('link-label').hidden=true; byId('link').value=''; byId('action-status').textContent='';
