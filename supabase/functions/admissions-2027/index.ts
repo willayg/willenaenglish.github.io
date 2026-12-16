@@ -60,7 +60,7 @@ async function publicAction(action: string, input: Record<string,unknown>, origi
     if(state==='received')return respond({success:true},200,origin);
     if(state==='closed')return respond({error:'오리엔테이션 온라인 회신이 종료되었습니다. 학원으로 문의해 주세요.'},410,origin);
     if(state==='already')return respond({error:'이미 회신이 접수되었습니다. 변경이 필요하시면 학원으로 문의해 주세요.'},409,origin);
-    if(state==='invalid')return respond({error:'3월 신규반 신청 시 입력하신 학생 이름과 연락처를 확인해 주세요. 확인이 어려우시면 학원으로 문의해 주세요.'},400,origin);
+    if(state==='invalid')return respond({error:'기존 대기 등록 또는 입학 신청 시 입력하신 학생 이름과 연락처를 확인해 주세요. 확인이 어려우시면 학원으로 문의해 주세요.'},400,origin);
     return unavailable();
   }
   if (action === 'renew' || action === 'march') {
