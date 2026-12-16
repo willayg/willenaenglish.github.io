@@ -12,35 +12,12 @@ async function db(path,token,{method='GET',body}={}){
  const res=await fetch(BASE+'/rest/v1/'+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json',Prefer:'return=representation'})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',signal:AbortSignal.timeout(13000)});
  return {ok:res.ok,status:res.status,value:await res.json().catch(()=>null)};
 }
-// Authenticate only to the configured Scores project. Never return or log a key.
-function pilotServiceHeaders(key){
- return {apikey:key,...(key.startsWith('sb_secret_')?{}:{Authorization:'Bearer '+key}),'Content-Type':'application/json'};
-}
-let verifiedPilotService=null;
-async function resolvePilotService(env){
- const candidates=[...new Set([env.SCORE_DB_SERVICE_ROLE_KEY,env.SCORES_SUPABASE_SERVICE_ROLE_KEY,
-  env.SCORE_SUPABASE_SERVICE_ROLE_KEY,env.SUPABASE_SERVICE_ROLE_KEY,env.SUPABASE_SERVICE_KEY]
-  .filter(k=>typeof k==='string'&&k.trim()).map(k=>k.trim()))];
- if(!candidates.length)return {reason:'binding_missing'};
- if(verifiedPilotService&&verifiedPilotService.until>Date.now()&&candidates.includes(verifiedPilotService.key))
-  return {key:verifiedPilotService.key};
- const results=await Promise.all(candidates.map(async key=>{
-  const health=await fetch(BASE+'/rest/v1/rpc/homework_pilot_talking_grade_ready_v1',{
-   method:'POST',headers:pilotServiceHeaders(key),body:'{}',cache:'no-store',signal:AbortSignal.timeout(6500)
-  }).catch(()=>null);
-  return {key,ok:health?.ok===true,status:health?.status||0};
- }));
- const match=results.find(r=>r.ok);
- if(match){verifiedPilotService={key:match.key,until:Date.now()+60000};return {key:match.key};}
- return {reason:results.some(r=>r.status===401||r.status===403)?'credential_rejected':
-  results.some(r=>r.status===404)?'grader_unavailable':'database_unavailable'};
-}
-async function savePilotGrade(service,studentId,row){
- const response=await fetch(BASE+'/rest/v1/rpc/homework_pilot_talking_save_grade_v1',{
-  method:'POST',headers:pilotServiceHeaders(service),
-  body:JSON.stringify({p_student:studentId,p_attempt:row}),cache:'no-store',signal:AbortSignal.timeout(13000)
- });
- return {ok:response.ok,status:response.status,value:await response.json().catch(()=>null)};
+// The private pilot saves inside Game Scores. Pages does not hold a Scores service key.
+async function pilotEdge(token,input){
+ const r=await fetch(BASE+'/functions/v1/talking-pilot-grade-v1',{method:'POST',
+  headers:{apikey:KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},
+  body:JSON.stringify(input),cache:'no-store',signal:AbortSignal.timeout(52000)});
+ return reply(r.status,await r.json().catch(()=>({success:false,ready:false,reason:'grader_unavailable'})));
 }
 async function student(request){
  const token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'').trim();
@@ -206,14 +183,14 @@ export async function onRequestPost({request,env}){
   if(!sessionResp.ok)return reply(503,{success:false,error:'Session database unavailable'});
   if(!session||session.student_id!==auth.id||session.status!=='in_progress')return reply(409,{success:false,error:'Start an active session first.'});
   const pilot=!!session.pilot_homework_activity_id;
-  let service='';
+  const evaluateOnly=request.headers.get('X-Willena-Pilot-Evaluate')==='1';
+  if(evaluateOnly&&(!pilot||isHint))return reply(403,{success:false,error:'Pilot evaluation only'});
   if(pilot){
    const active=await db('rpc/homework_pilot_talking_grade_state_v1',auth.token,{method:'POST',body:{p_session:sessionId}});
    if(!active.ok||active.value!==true)return reply(409,{success:false,error:'This classwork or homework has closed'});
-   service=(await resolvePilotService(env)).key||'';
-   if(!service)return reply(503,{success:false,error:'Pilot speaking grading is not configured yet'});
+   if(!isHint&&!evaluateOnly)return await pilotEdge(auth.token,{session_id:sessionId,question_id:questionId,answer,action:input?.action,original_attempt_id:input?.original_attempt_id});
   }
-  const saveGrade=row=>pilot?savePilotGrade(service,auth.id,row):db('free_talking_attempts',auth.token,{method:'POST',body:row});
+  const saveGrade=row=>db('free_talking_attempts',auth.token,{method:'POST',body:row});
   const prompt=await contentQuestion(questionId);
   if(!prompt||prompt.book_id!==session.book_id||prompt.unit_id!==session.unit_id||Number(prompt.unit_number)!==session.unit_number)
    return reply(400,{success:false,error:'Question is not in this textbook unit.'});
@@ -242,6 +219,7 @@ export async function onRequestPost({request,env}){
      scores:{grammar:2,context:2,appropriate:2,length:1,vocabulary:1},
      creativity_gift:false,challenge_met:true,context_pass:true},
     raw_total_v2:8,hint_deduction_v2:0,score_total_v2:8};
+   if(evaluateOnly)return reply(200,{success:true,pilot_evaluation:row});
    const saveStarted=Date.now();
    const saved=await saveGrade(row);
   timing.save_ms=Date.now()-saveStarted;
@@ -299,6 +277,7 @@ export async function onRequestPost({request,env}){
    rubric_v2:{bonus_scheme:'free-talking-guided-v3',pass_score:8,context_required:result.contextRequired,context_pass:contextPass,challenge_met:challengeMet,correction_reason_ko:result.correctionReason,register_only_penalty:result.registerOnlyPenalty,targeted_abuse_or_threat:result.targetedAbuseOrThreat,language_safety_note:result.targetedAbuseOrThreat?result.languageSafetyNote:'',passed,creativity_gift:creativeGift,creativity_reason:creativeGift?result.creativityReason:'',scores:result.scores,feedback:result.feedback,hints:{translation:used.has('translation'),starter:used.has('starter'),
     english_prompt:used.has('english_prompt'),typed_review:used.has('typed_review')}},
    raw_total_v2:result.rawTotal,hint_deduction_v2:hintDeduction,score_total_v2:scoreTotal};
+  if(evaluateOnly)return reply(200,{success:true,pilot_evaluation:row,quota:quota.value});
   const saved=await saveGrade(row);
   if(!saved.ok||!saved.value?.[0])return reply(503,{success:false,error:'AI feedback was generated but could not be saved. Please retry.'});
   timing.total_ms=Date.now()-started;
@@ -316,8 +295,7 @@ export async function onRequestGet({request,env}){
   if(!auth)return reply(401,{ready:false});
   const badge=await db('rpc/homework_pilot_v1',auth.token,{method:'POST',body:{p_action:'badge',p_payload:{}}}).catch(()=>null);
   if(!badge?.ok||badge.value?.allowed!==true||badge.value?.kind!=='student')return reply(403,{ready:false});
-  const service=await resolvePilotService(env);
-  return service.key?reply(200,{ready:true}):reply(503,{ready:false,reason:service.reason});
+  try{return await pilotEdge(auth.token,{kind:'ready'});}catch{return reply(503,{ready:false,reason:'grader_unavailable'});}
  }
 
  return reply(200,{success:true,app:'free-talking-genius',model:MODEL,revision:'grammar-context-creativity-gift-v3'});
