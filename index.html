@@ -577,7 +577,22 @@ html body dialog#orientation-invitation[open] .march-seal{bottom:6px;width:27px;
  html body dialog#orientation-invitation[open] .march-fold{height:32px}
  html body dialog#orientation-invitation[open] .march-seal{bottom:3px;width:20px;height:20px;font-size:12px}
 }
-</style></head>
+</style>
+<style id="orientation-winter-brand-match">
+/* Match the original winter popup logo crop and heading treatment at every viewport breakpoint. */
+html body dialog#orientation-invitation[open] .march-kicker{display:flex;align-items:center;justify-content:center;line-height:1;margin:0}
+html body dialog#orientation-invitation[open] .wordmark{display:block;flex:none;width:166px;height:54px;object-fit:cover;object-position:center;background:transparent;margin:0}
+html body dialog#orientation-invitation[open] h2{font-family:"Noto Sans KR","Apple SD Gothic Neo",sans-serif;font-size:clamp(25px,5.5vw,34px);font-weight:800;color:#a34d4b;letter-spacing:-.055em;line-height:1.16;margin:0;text-align:center;word-break:keep-all}
+@media(max-width:760px){
+ html body dialog#orientation-invitation[open] .wordmark{width:145px;height:46px}
+ html body dialog#orientation-invitation[open] h2{font-size:clamp(23px,6.5vw,29px);line-height:1.15}
+}
+@media(max-height:540px){
+ html body dialog#orientation-invitation[open] .wordmark{width:130px;height:36px}
+ html body dialog#orientation-invitation[open] h2{font-size:23px;line-height:1.12}
+}
+</style>
+</head>
 <body>
 
 <div class="frame v1" id="frame">
