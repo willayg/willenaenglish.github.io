@@ -56,6 +56,8 @@ function requestDeadline(promise,ms=15000){
  });
 }
 const $=id=>document.getElementById(id);
+const pilotWritingActivity=new URLSearchParams(location.search).get('pilot_homework');
+const isPilotWriting=entry=>!!entry?.pilot_homework_activity_id||/^homework-pilot-/.test(entry?.prompt_key||'');
 const modeNames={sentence:'문장 쓰기',diary:'오늘의 일기',topic:'주제 글쓰기'};
 const prompts={
   sentence:[
@@ -506,7 +508,7 @@ function start(kind){
     return;
   }
   if(kind==='diary'){
-    const existing=state.entries.find(e=>e.kind==='diary'&&e.writing_date===seoulDate());
+    const existing=state.entries.find(e=>e.kind==='diary'&&!isPilotWriting(e)&&e.writing_date===seoulDate());
     if(existing){openEditor(existing);return}
   }
   openEditor(createEntry(kind));
@@ -568,7 +570,7 @@ async function saveEntry({submit=false,force=false}={}){
     if(submit){
       if(entry.rev!==snapshotRev){notice('글이 변경되어 다시 제출해야 해요.',true);return false}
       setReadOnly(true);notice('선생님에게 글을 제출했어요 ✓');
-      void window.WillenaMissionBasket?.recordCompletedActivity?.(entry.kind+':'+entry.id,'writing-genius');
+      if(!isPilotWriting(entry))void window.WillenaMissionBasket?.recordCompletedActivity?.(entry.kind+':'+entry.id,'writing-genius');
     }else if(entry.dirty){
       state.timer=setTimeout(()=>void saveEntry(),350);
     }
@@ -590,7 +592,9 @@ async function backHome(fromPop=false){
     const okay=await saveEntry({force:true});
     if(!okay){if(fromPop)history.pushState(navState('editor',entry.id),'');return}
   }else if(entry?.saving)await entry.saving.catch(()=>{});
-  clearTimeout(state.timer);state.active=null;show('home');
+  clearTimeout(state.timer);
+  if(pilotWritingActivity!==null){location.assign('/students/dashboard?home=homework');return}
+  state.active=null;show('home');
   try{await reloadEntries()}catch(error){notice(error.message,true)}
   if(!fromPop){
     if(history.state?.[NAV]&&history.state.screen==='editor')history.replaceState(navState('home'),'');
@@ -669,6 +673,17 @@ async function bootstrap(){
           el('p','',''+(mission.feedback_text||'글을 마무리해 주세요. 이어서 수정하고 제출하세요.')),
           el('small','','미션: 이어 쓰기 → 최종 수정 → 말하기 → 제출'));
         return;
+      }catch(error){show('home');notice(error.message,true);return}
+    }
+    if(pilotWritingActivity!==null){
+      try{
+        if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(pilotWritingActivity))throw Error('이 글쓰기 숙제를 찾을 수 없어요.');
+        const result=await requestDeadline(databaseApi('rpc/homework_pilot_writing_v1','POST','',{p_activity:pilotWritingActivity}));
+        const entry=result?.entry;
+        if(!result?.allowed||!entry||entry.student_id!==state.student.id||!isPilotWriting(entry)||!['diary','topic'].includes(entry.kind))throw Error(result?.reason==='level'?'일기와 주제 글쓰기는 레벨 4 이상 학생만 이용할 수 있어요.':'이 글쓰기 숙제를 찾을 수 없어요.');
+        const kind=entry.kind,key=entry.prompt_key;
+        if(!prompts[kind].some(x=>x.key===key))prompts[kind].push({key,title:entry.title,help:entry.prompt_text,starters:[]});
+        openEditor(entry);return;
       }catch(error){show('home');notice(error.message,true);return}
     }
     // Open the exact writing task selected in Mission HAM.
@@ -937,7 +952,7 @@ const diaryFlow=createDiaryFlow({
   return reward;
  },
  onExit:()=>backHome(),
- listDrafts:async kind=>{await reloadEntries();return state.entries.filter(entry=>entry.kind===kind&&entry.status==='draft'&&entry.submitted_at==null);},
+ listDrafts:async kind=>{await reloadEntries();return state.entries.filter(entry=>entry.kind===kind&&entry.status==='draft'&&entry.submitted_at==null&&(pilotWritingActivity!==null?entry.id===state.active?.id:!isPilotWriting(entry)));},
  loadDraft:entry=>openEditor(entry)
 });
 const examplesRoot=$('wgDiaryExamplesList');
@@ -1037,3 +1052,4 @@ function installTeacherRewardPreview(){
 }
 installTeacherRewardPreview();
 void bootstrap().finally(()=>window.WillenaGeniusBoot?.finish?.('ready'));
+

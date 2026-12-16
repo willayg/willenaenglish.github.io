@@ -71,6 +71,7 @@ if(embedded){
   if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
   if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
   if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
+  if(u.pathname==='/students/writing-genius/'&&n===1&&id.test(p||''))return u.pathname+u.search;
  }catch(_){}
  return null;
 }
@@ -93,7 +94,7 @@ if(embedded){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kstDate=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
-const labelApp=a=>({word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'}[a]||a);
+const labelApp=a=>({word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius'}[a]||a);
 let data=null,busy=false,booksPromise=null;
 const unitCache=new Map();
 $('#back').href=teacher?'/Teachers/?view=lesson-log':'/students/dashboard.html?home=map';
@@ -129,7 +130,7 @@ const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
 const statusLabel=p=>({draft:'Draft',preview:'UI preview only',published:'Assigned',archived:'Archived'}[p.state]||p.state);
 const allDone=r=>r.activities.length>0&&r.activities.every(complete);
 const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.due_at);
-function launch(a){if(a.app==='grammar')return '/students/grammar-books/?book='+encodeURIComponent(a.book_id)+'&homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);if(a.start_mode==='fresh')return a.app==='word'?'/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id):'/students/sentence-genius/?homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
+function launch(a){if(a.app==='writing')return '/students/writing-genius/?pilot_homework='+encodeURIComponent(a.id);if(a.app==='grammar')return '/students/grammar-books/?book='+encodeURIComponent(a.book_id)+'&homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);if(a.start_mode==='fresh')return a.app==='word'?'/students/vocab-study/?open=wordtest&pilot_homework='+encodeURIComponent(a.id):'/students/sentence-genius/?homework='+encodeURIComponent(a.id)+'&pilot_homework='+encodeURIComponent(a.id);const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 
 const skillKo=m=>({quiz:'퀴즈',spelling_test:'철자',spelling_coach:'철자 코치',speaking:'말하기',coach:'문장 코치',unscramble:'문장 배열',choose:'빈칸 선택',check:'문장 판단',hunt:'오류 찾기'}[m]||m);
 function classroomTeacherName(raw){
@@ -146,14 +147,14 @@ function studentActivity(a,p,r){
  const pct=percent(a),done=complete(a),preview=p.state==='preview',excused=!!r.excused_at,available=a.progress?.available;
  const actionable=!preview&&!excused&&!done&&available&&p.state==='published';
  const tag=actionable?'a':'article';
- const icon=a.app==='grammar'?'<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><path d="M24 11c-7-5-12-5-17-3v27c6-2 11-1 17 4 6-5 11-6 17-4V8c-5-2-10-2-17 3z" fill="none" stroke="#55c6cf" stroke-width="3" stroke-linejoin="round"/><path d="M24 11v28M12 17l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" fill="none" stroke="#ef76a9" stroke-width="2.5" stroke-linecap="round"/></svg>':'<img alt="" src="'+(a.app==='word'?'/students/assets/icons/word-genius.svg?v=20260927-1':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1')+'">';
+ const icon=a.app==='grammar'?'<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><path d="M24 11c-7-5-12-5-17-3v27c6-2 11-1 17 4 6-5 11-6 17-4V8c-5-2-10-2-17 3z" fill="none" stroke="#55c6cf" stroke-width="3" stroke-linejoin="round"/><path d="M24 11v28M12 17l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" fill="none" stroke="#ef76a9" stroke-width="2.5" stroke-linecap="round"/></svg>':'<img alt="" src="'+(a.app==='writing'?'/students/assets/icons/writing-genius.svg':a.app==='word'?'/students/assets/icons/word-genius.svg?v=20260927-1':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1')+'">';
  const title=String(a.title||'').trim().replace(/(\bUnit\s+\d+)(?:\s*[:·–—-]\s*.+)$/i,'$1');
  const subtitle=title&&title.toLowerCase()!==labelApp(a.app).toLowerCase()?title:'';
  const teacher=classroomTeacherName(p.teacher_name),deadline=displayDue(p.due_at);
  const state=preview?'Preview':excused?'Excused':!done&&!available?'Needs teacher':'';
  const count=(done?'Complete: ':'')+(Number(a.progress?.done)||0)+' of '+(Number(a.progress?.total)||0)+' done';
  const meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
- return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
+ return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
 function studentPackage(p){
  const r=p.recipients[0];if(!r)return '';

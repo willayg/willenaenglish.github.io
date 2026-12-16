@@ -624,6 +624,7 @@ function homeworkLaunchPath(href){
   if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
   if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
   if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
+  if(u.pathname==='/students/writing-genius/'&&n===1&&id.test(p||''))return u.pathname+u.search;
  }catch(_){}
  return null;
 }
@@ -643,7 +644,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-homework-splash1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-writing-homework1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
