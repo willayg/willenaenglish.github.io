@@ -5,7 +5,7 @@ import {ensureTeacherSession} from '/Teachers/auth-refresh.js?v=20261021-session
 const root = document.querySelector('#view-admissions');
 const t=v=>window.WillenaAdminLanguage?.t(v)??v;
 const tx=(en,ko)=>window.WillenaAdminLanguage?.tx(en,ko)??ko;
-let activeAdmission=null;
+let activeAdmission=null, activeDetailMode='admission';
 const byId = id => root.querySelector('#admission-'+id);
 const detail = byId('detail');
 const dateFormat = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -60,18 +60,18 @@ function draw() {
   const march = records.filter(row => row.march_applied_at);
   const list = seminar ? records.filter(row => row.confirmed_at || row.march_applied_at) : waiting;
   const counts = seminar
-    ? [['3월 입학 신청',march.length],['안내 대상',confirmed.length],['안내 완료',confirmed.filter(r=>r.notified_at).length],[tx('Attending','참석 가능'),confirmed.filter(r=>r.orientation_attendance==='yes').length],[tx('Individual consultation','개별 상담'),confirmed.filter(r=>r.orientation_attendance==='no').length],[tx('Pending','미회신'),confirmed.filter(r=>!r.orientation_responded_at).length]]
+    ? [['3월 입학 신청',march.length],['안내 대상',confirmed.length],['안내 완료',confirmed.filter(r=>r.notified_at).length],[tx('Orientation responses','오리엔테이션 회신'),confirmed.filter(r=>r.orientation_responded_at).length],[tx('Attending','참석 가능'),confirmed.filter(r=>r.orientation_attendance==='yes').length],[tx('Individual consultation','개별 상담'),confirmed.filter(r=>r.orientation_attendance==='no').length],[tx('Pending','미회신'),confirmed.filter(r=>!r.orientation_responded_at).length]]
     : [['접수',waiting.length],['확인 대기',waiting.filter(r=>!r.confirmed_at).length],['연장 확정',waiting.filter(r=>r.confirmed_at).length]];
   byId('counts').replaceChildren(...(loaded ? counts.map(([label,n])=>{
     const span=element('span',t(label)); span.append(element('b',tx(String(n),n+'명')));return span;
   }) : []));
-  const columns = seminar ? ['학생 이름','보호자 연락처','3월 입학 신청','입학 신청 일시','안내 상태',tx('Orientation','오리엔테이션 회신'),tx('Schedule','참석 일정'),tx('Response date','회신 일시')] : ['학생 이름','출생연도 / 학년','보호자 연락처','접수 일시','연장 상태','설명회 안내'];
+  const columns = seminar ? ['학생 이름','보호자 연락처','3월 입학 신청','입학 신청 일시','안내 상태',tx('Briefing registration','설명회 신청'),tx('Schedule','참석 일정')] : ['학생 이름','출생연도 / 학년','보호자 연락처','접수 일시','연장 상태','설명회 안내'];
   byId('head').replaceChildren(...columns.map(title=>{const th=element('th',t(title));th.scope='col';return th;}));
   const q = byId('search').value.replace(/[\s-]/g,'').toLowerCase();
   const matches = list.filter(r=>!q||r.student_name.replace(/\s/g,'').toLowerCase().includes(q)||r.guardian_phone.includes(q));
   byId('body').replaceChildren(...matches.map(r=>{
     const row=element('tr'), name=button(r.student_name,()=>openDetail(r),'adm-row-btn');
-    if(seminar) addCells(row,[name,phone(r.guardian_phone),badge(r.march_applied_at?'신청 완료':'미신청',!!r.march_applied_at),date(r.march_applied_at),badge(r.notified_at?'안내 완료':r.confirmed_at?'안내 전':'확인 대기',!!r.notified_at),r.confirmed_at?badge(orientationStatus(r),!!r.orientation_responded_at):'—',orientationSchedule(r),date(r.orientation_responded_at)]);
+    if(seminar) addCells(row,[name,phone(r.guardian_phone),badge(r.march_applied_at?'신청 완료':'미신청',!!r.march_applied_at),date(r.march_applied_at),badge(r.notified_at?'안내 완료':r.confirmed_at?'안내 전':'확인 대기',!!r.notified_at),r.orientation_responded_at?button(tx('Registered','신청'),()=>openOrientationDetail(r),'adm-badge done adm-orientation-btn'):r.confirmed_at?badge('미신청',false):'—',orientationSchedule(r)]);
     else addCells(row,[name,r.birth_grade,phone(r.guardian_phone),date(r.created_at),badge(r.confirmed_at?'연장 확정':'확인 대기',!!r.confirmed_at),r.confirmed_at?t('안내 대상'):'—']);
     return row;
   }));
@@ -94,8 +94,17 @@ async function refresh({silent=false}={}) {
   }
 }
 
+function openOrientationDetail(row) {
+  activeAdmission=row;activeDetailMode='orientation';
+  const schedule=row.orientation_attendance==='yes'?tx('9 January 2027 (Sat), 11am','2027년 1월 9일(토) 오전 11시'):row.orientation_attendance==='no'&&row.orientation_date&&row.orientation_time?date(row.orientation_date+'T'+String(row.orientation_time).slice(0,5)+':00+09:00'):'—';
+  const pairs=[[tx('Student name','학생 이름'),row.student_name],['보호자 연락처',phone(row.guardian_phone)],[tx('Attendance','참석 여부'),row.orientation_attendance==='yes'?tx('Attending','참석 가능'):row.orientation_attendance==='no'?tx('Not attending (individual consultation)','참석 불가능 (개별 상담)'):'—'],[tx('Schedule','참석 일정'),schedule],[tx('Orientation note','메모란'),row.orientation_note||tx('None','없음')],[tx('Response date','신청 일시'),date(row.orientation_responded_at)]];
+  byId('detail-name').textContent=row.student_name+' · '+tx('Orientation','오리엔테이션');
+  byId('fields').replaceChildren(...pairs.flatMap(([label,value])=>[element('dt',t(label)),element('dd',value)]));
+  byId('link-label').hidden=true;byId('link').value='';byId('action-status').textContent='';byId('actions').replaceChildren();
+  if(!detail.open)detail.showModal();
+}
 function openDetail(row) {
-  activeAdmission=row;
+  activeAdmission=row;activeDetailMode='admission';
   const fields=byId('fields');
   const pairs=[['출생연도 / 학년',row.birth_grade],['보호자 연락처',phone(row.guardian_phone)],['현재 유치원 또는 학교',row.school],['접수 일시',date(row.created_at)],['학원에 전할 내용',row.parent_note||'—']];
   if(row.march_applied_at){const m=row.march_application||{};pairs.push(['3월 입학 신청 일시',date(row.march_applied_at)],['입학 신청 학년',m.birth_grade||row.birth_grade],['입학 신청 학교',m.school||row.school],['입학 신청 메모',m.parent_note||'—']);}
@@ -159,4 +168,4 @@ export async function openAdmissions() {
   draw();return refresh();
 }
 
-document.addEventListener('willena-language-change',()=>{if(!bound)return;root.lang=window.WillenaAdminLanguage?.language||'ko';draw();if(detail.open&&activeAdmission&&!changing){const link=byId('link').value,hidden=byId('link-label').hidden,status=byId('action-status').textContent;openDetail(activeAdmission);byId('link').value=link;byId('link-label').hidden=hidden;byId('action-status').textContent=t(status)}});
+document.addEventListener('willena-language-change',()=>{if(!bound)return;root.lang=window.WillenaAdminLanguage?.language||'ko';draw();if(detail.open&&activeAdmission&&!changing){const link=byId('link').value,hidden=byId('link-label').hidden,status=byId('action-status').textContent;(activeDetailMode==='orientation'?openOrientationDetail:openDetail)(activeAdmission);byId('link').value=link;byId('link-label').hidden=hidden;byId('action-status').textContent=t(status)}});
