@@ -555,7 +555,7 @@ function studentView(){
 }
 async function refresh(){
  const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
- data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;ownerView();status(j.kind==='viewer'?'Read-only pilot access · Gpt':teacher?'Private access verified · Will only':'테스트 계정 전용 · 접근 확인 완료');
+ data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
 }
 let reviewRefreshTask=null;
 if(embedded)window.addEventListener('message',event=>{
