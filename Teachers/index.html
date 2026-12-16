@@ -58,11 +58,22 @@
 .roster-assignment-overdue{color:#ac493f;font-weight:650}
 .roster-assignment-item .roster-progress{margin-top:6px;height:5px}
 
-/* Lesson Log pilot controls. Keep both entries the same size in the shared stack. */
+/* Lesson Log assignment launchers use the existing reference column, not a full-width row. */
+#view-lesson-log #privateHomeworkPilotLink {
+  display:grid;gap:7px;min-width:0;margin:0 0 11px;padding:0 0 11px;
+  border-bottom:1px solid var(--ll-border,#dce9eb);
+}
+#view-lesson-log .ll-reference-col > #willenaPrivateClassworkLink {margin:0 0 11px!important}
+@media(max-width:720px) {
+  #view-lesson-log #privateHomeworkPilotLink:has(> a) {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:400px) {
+  #view-lesson-log #privateHomeworkPilotLink:has(> a) {grid-template-columns:minmax(0,1fr)}
+}
 #view-lesson-log #privateHomeworkPilotLink > button,
 #view-lesson-log #willenaPrivateClassworkLink {
   box-sizing:border-box;
-  width:248px!important;
+  width:100%!important;
   max-width:100%;
   min-height:42px;
   display:inline-flex!important;
@@ -73,7 +84,7 @@
   border-radius:9px!important;
   background:#fff!important;
   color:#12616b!important;
-  font:700 13px/1.25 system-ui,sans-serif!important;
+  font:600 13px/1.3 Poppins,system-ui,sans-serif!important;
   text-align:center;
   white-space:normal;
   cursor:pointer;
@@ -3901,10 +3912,11 @@ function openDrawer(ctx,button){
 function placeDrawerButton(){
  if(!teacher||!eligible)return;
  const ctx=getClassContext(),old=document.getElementById('privateHomeworkPilotLink');
- if(!ctx){old?.remove();return}
+ const rail=ctx?.row.closest('.ll-panel')?.querySelector('.ll-editor-grid > .ll-reference-col');
+ if(!rail){old?.remove();return}
  let wrap=old;
- if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.style.cssText='display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding:8px 12px;';const btn=document.createElement('button');btn.type='button';wrap.append(btn)}
- if(wrap.nextElementSibling!==ctx.row)ctx.row.before(wrap);
+ if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','Online assignments');const btn=document.createElement('button');btn.type='button';wrap.append(btn)}
+ if(wrap.parentElement!==rail)rail.prepend(wrap);
  const btn=wrap.firstElementChild;
  const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
  if(btn.textContent!==text)btn.textContent=text;
@@ -3956,6 +3968,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw-genius-modes1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261216-lesson-rail1"></script>
 </body>
 </html>

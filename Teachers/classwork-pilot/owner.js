@@ -56,11 +56,15 @@ async function getSentenceTargets(book,unit){
   link.style.cssText='display:block;width:fit-content;margin:10px 12px;padding:8px 12px;border:1px solid #a4d5d8;border-radius:9px;background:#eaf8f8;color:#155f68;font:700 13px system-ui;text-decoration:none;cursor:pointer';
   launcher=link;
   }
+  const rail=anchor.querySelector('#lessonLogRoot .ll-editor-grid > .ll-reference-col');
+  if(!rail){launcher.remove();return}
   const homework=$('privateHomeworkPilotLink');
   const stack=homework?.tagName==='DIV'&&homework.firstElementChild?.tagName==='BUTTON'&&anchor.contains(homework)?homework:null;
-  if(stack){
-   if(launcher.parentElement!==stack){launcher.style.margin='0';stack.append(launcher)}
-  }else if(launcher.parentElement!==anchor){launcher.style.margin='10px 12px';anchor.prepend(launcher)}
+  const target=stack||rail;
+  if(launcher.parentElement!==target){
+   launcher.style.margin='0';
+   if(stack)stack.append(launcher);else rail.prepend(launcher);
+  }
  }
 
  let rosterTurn=0,rosterScope='';
