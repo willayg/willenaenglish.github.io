@@ -1,10 +1,49 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Willena · Homework pilot</title><script src="/js/api-config.js"></script><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Willena · Homework pilot</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"><script src="/js/api-config.js"></script><style>
 :root{--ink:#18273a;--muted:#64748b;--line:#e2e8f0;--primary:#087f83;--primary-bg:#e5f5f3;--surface:#fff;--bg:#f5f7fa;--green:#18764e;--red:#b43e51;--blue:#3264ab}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto;padding:28px 24px 60px}body.student main{max-width:720px}h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-.04em;line-height:1.2}h2{font-size:19px;letter-spacing:-.025em}h3{font-size:15px}a{color:inherit;text-decoration:none}button,a.button{font:inherit;font-weight:650;cursor:pointer;border:1px solid var(--line);color:var(--ink);background:white;border-radius:9px;padding:10px 14px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}button:hover,a.button:hover{background:#f1f5f9}button.primary,a.primary{background:var(--primary);border-color:var(--primary);color:white}button.primary:hover,a.primary:hover{background:#066a6e}button:disabled{opacity:.5;cursor:not-allowed}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7bc6cc;outline-offset:2px}.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.kicker{font-size:11px;font-weight:750;letter-spacing:.12em;color:var(--muted);margin-bottom:7px}.pilot{font-size:11px;background:#e9eef5;border-radius:30px;padding:4px 8px;font-weight:650;color:#516176;letter-spacing:0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.muted{color:var(--muted);font-size:13px}.card{border:1px solid var(--line);border-radius:16px;background:var(--surface);padding:20px;margin:14px 0}.chip{display:inline-flex;align-items:center;gap:5px;border-radius:6px;background:#eef2f7;color:#52657d;padding:4px 8px;font-size:12px;font-weight:650;white-space:nowrap}.chip.done,.chip.green{background:#e1f3e8;color:var(--green)}.chip.late{background:#fce9ed;color:var(--red)}.chip.preview{background:#fff3d6;color:#926617}.bar{height:7px;background:#e8eef2;border-radius:99px;overflow:hidden;min-width:0}.bar i{display:block;height:100%;background:var(--primary);border-radius:99px}.bar.complete i{background:var(--green)}.error{background:#fff0f2;color:#9c3046;border:1px solid #f1c5cd;padding:12px;border-radius:9px}.notice{background:#f6f8fb;color:var(--muted);padding:10px 12px;border-radius:9px;font-size:12px}.empty{border:1px dashed #cbd5e1;background:white;border-radius:14px;text-align:center;color:var(--muted);padding:38px 16px}.empty strong{display:block;color:var(--ink);font-size:18px;margin-bottom:6px}[hidden]{display:none!important}#status{margin:10px 0;min-height:0}#status.quiet{display:none}.topstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{border:1px solid var(--line);background:white;border-radius:12px;padding:15px 16px;text-align:left;display:block;white-space:normal}.stat b{display:block;font-size:27px;letter-spacing:-.05em;line-height:1.1;margin-top:6px}.stat.alert b{color:var(--red)}.stat small{font-size:12px;color:var(--muted)}.tabs{display:flex;gap:3px;border-bottom:1px solid var(--line);margin:20px 0 12px;overflow-x:auto}.tabs button{border:none;border-radius:0;background:none;color:var(--muted);border-bottom:3px solid transparent;padding:12px 16px;min-height:44px}.tabs button[aria-selected=true]{color:var(--primary);border-color:var(--primary);font-weight:750}.count{font-size:12px;background:#eef2f7;border-radius:20px;padding:1px 7px}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0}.table-wrap{overflow:auto}.matrix{border-collapse:collapse;width:100%;min-width:450px;table-layout:auto}.matrix th,.matrix td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.matrix th{font-size:12px;color:var(--muted);font-weight:650;background:#f8fafc}.matrix th:first-child{min-width:85px}.matrix th:last-child{width:1%;white-space:nowrap}.matrix td:first-child{font-weight:700}.matrix tr:last-child td{border-bottom:0}.cell{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-width:95px}.cell .bar{height:5px}.cell b{font-size:12px;font-variant-numeric:tabular-nums}.cell.na{display:block;color:var(--muted)}.matrix-actions{display:flex;gap:6px;align-items:center}.matrix-actions button{padding:6px 9px;min-height:32px;font-size:12px}.package-head{padding:0 0 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.package-head h3{font-size:17px;margin-bottom:4px;overflow-wrap:anywhere}.package-head .muted{margin-top:3px}.package-foot{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}details{margin:0}summary{cursor:pointer;color:var(--muted);font-weight:650;font-size:13px}details[open] summary{margin-bottom:10px}.details-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.details-row:last-child{border-bottom:0}.type-icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:9px;background:#e4f4f1;color:#087f83;font-weight:800;font-size:13px}.type-icon.sentence{background:#e9efff;color:#4665b6}.builder{margin:16px 0;border:1px solid #b8d5d6;border-radius:16px;background:white;overflow:hidden}.builder-top{padding:18px 20px;border-bottom:1px solid var(--line)}.builder-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;padding:20px}.builder-main{min-width:0}.builder-aside{min-width:0;background:#f7f9fc;border:1px solid var(--line);padding:16px;border-radius:12px;align-self:start;position:sticky;top:10px}.field{display:grid;gap:6px;margin:10px 0;flex:1;min-width:0;font-size:12px;font-weight:650;color:var(--muted)}input,select{font:inherit;font-size:14px;color:var(--ink);border:1px solid #cfd8e3;border-radius:8px;padding:10px;background:white;max-width:100%;min-width:0;width:100%;height:43px}input[type=checkbox],input[type=radio]{width:16px;height:16px;accent-color:var(--primary);margin:0}fieldset{border:none;margin:12px 0;padding:0;min-width:0}legend{font-size:12px;font-weight:650;color:var(--muted);margin-bottom:7px}.check{display:flex;gap:7px;align-items:center;cursor:pointer}.choice{display:inline-flex;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:white;cursor:pointer;font-size:13px;font-weight:650}.choice:has(input:checked){background:var(--primary-bg);border-color:#8dcac5;color:#086b6d}.choice:has(input:disabled){opacity:.5}.activity-editor{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:14px;background:white}.activity-editor .row.fields{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}.activity-editor .remove{font-size:12px;padding:6px 9px;min-height:30px;color:var(--muted)}.activity-editor .mode-options{gap:6px}.activity-editor .mode-options .choice{padding:7px 9px}.activity-editor .preview-count{font-size:12px;color:var(--muted);padding-top:9px}.builder-footer{border-top:1px solid var(--line);padding:14px 20px;display:flex;justify-content:flex-end;gap:10px;align-items:center;flex-wrap:wrap;background:#fafbfc}.builder-footer #formFeedback{flex:1;min-width:140px}.builder-footer .primary{min-width:160px}.draft-preview{padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.draft-preview:last-child{border-bottom:0}.summary-meta{font-size:12px;color:var(--muted);margin:8px 0}.ghost{border:1px dashed #bdcbd9!important;background:#fafcfd!important;color:var(--primary)!important}.student-hero{background:#0b7378;color:white;padding:24px;border-radius:20px;display:flex;justify-content:space-between;align-items:center;gap:18px;margin:18px 0 22px}.student-hero h2{font-size:23px;margin:4px 0 7px}.student-hero p{color:#d1eeef;font-size:13px}.ring{width:82px;height:82px;flex:0 0 82px;border-radius:50%;background:conic-gradient(#a7eee3 var(--pct),#ffffff30 0);display:grid;place-items:center}.ring span{width:66px;height:66px;background:#0b7378;display:grid;place-items:center;border-radius:50%;font-size:21px;font-weight:750}.student .card{padding:17px;border-radius:17px}.student .package-head{padding-bottom:10px}.student .package-head h3{font-size:17px}.student .assignment{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:15px 0;border-top:1px solid var(--line)}.assignment .activity-name{font-size:14px;font-weight:750;overflow-wrap:anywhere}.assignment .activity-sub{font-size:12px;color:var(--muted);margin:2px 0 7px;overflow-wrap:anywhere}.assignment .progress-label{font-weight:700;font-size:12px;color:var(--muted)}.assignment .button{min-height:44px;padding:11px 14px}.assignment .skills{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 0}.assignment .skills span{font-size:11px;padding:3px 6px;background:#f0f4f8;color:#52647b;border-radius:5px}.student .package-progress{margin-bottom:8px}.student .package-progress .row{font-size:12px;color:var(--muted);margin:5px 0}.student .package-progress .bar{height:9px}.student .section-head{margin-top:24px}.student .empty{padding:32px 16px}.student .history{margin-top:24px}.student .history .card{margin:8px 0}.student .history summary{padding:6px 0}.student .history .assignment{padding:10px 0}.student .history .package-head{padding:0}.student .history .package-head h3{font-size:14px}.student .history .package-head .chip{font-size:11px}.student .gold-note{color:#9a6b0a;font-weight:700;font-size:12px;margin-top:5px}.student .refresh{font-size:13px;min-height:36px;padding:7px 11px}.student .header-sub{font-size:13px;color:var(--muted);margin-top:6px}@media(max-width:740px){main{padding:18px 14px 42px}.builder-grid{grid-template-columns:1fr;gap:12px;padding:14px}.builder-aside{position:static}.builder-top,.builder-footer{padding:14px}.card{padding:14px}.heading{align-items:flex-start}.heading h1{font-size:27px}.topstats{gap:7px}.stat{padding:11px 10px}.stat b{font-size:23px}.stat small{font-size:11px}.tabs button{padding:10px 12px}.matrix th,.matrix td{padding:9px 8px}.student-hero{padding:18px}.student-hero h2{font-size:20px}.student .assignment{grid-template-columns:34px minmax(0,1fr) auto;gap:8px}.student .assignment .button{padding:9px 10px;font-size:13px}}@media(max-width:390px){main{padding:14px 11px 35px}.student .assignment{grid-template-columns:34px minmax(0,1fr)}.student .assignment .button{grid-column:2;justify-self:stretch}.activity-editor .row.fields{grid-template-columns:1fr}.builder-footer .primary{flex:1}.heading .button{padding:8px}.ring{width:70px;height:70px;flex-basis:70px}.ring span{width:56px;height:56px;font-size:18px}}
 body.embedded main{padding:16px 18px 42px;max-width:none}body.embedded .heading{display:none}body.embedded .builder-aside{position:static}@media(max-width:900px){body.embedded .builder-grid{grid-template-columns:1fr}}
 body.embedded .quick-section{margin:0 0 18px}body.embedded .quick-section>h2{font-size:18px;margin:0 0 9px}body.embedded .quick-card{background:white;border:1px solid var(--line);border-radius:12px;padding:14px;margin:8px 0}body.embedded .quick-card .matrix td,body.embedded .quick-card .matrix th{padding:8px 9px}body.embedded .quick-card .matrix{min-width:390px}body.embedded .quick-card .cell{min-width:72px}body.embedded .quick-card .package-head{padding-bottom:7px}body.embedded .quick-summary{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}body.embedded .quick-summary span{font-size:12px;padding:4px 8px;border-radius:6px;background:#f0f4f7}body.embedded .quick-summary .finished{background:#e5f5ea;color:#18764e}body.embedded .quick-summary .partial{background:#fff3d6;color:#805c16}body.embedded .quick-summary .none{background:#fce9ed;color:#a53246}body.embedded .quick-apps{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}body.embedded .quick-apps .choice{flex:1;min-width:140px;min-height:44px}body.embedded .quick-apps .app-choice-icon{width:28px;height:28px;flex:0 0 28px;object-fit:contain;display:block}body.embedded .quick-options{border-top:1px solid var(--line);margin:12px 0;padding-top:12px}body.embedded .quick-options summary{color:var(--primary)}body.embedded .quick-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}body.embedded .quick-fields .field{margin:4px 0}body.embedded .quick-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}body.embedded .quick-foot button{min-width:180px}body.embedded .quick-history>summary{padding:10px 0}body.embedded .quick-card .chip.partial{background:#fff3d6;color:#805c16}body.embedded .quick-card .chip.none{background:#fce9ed;color:#a53246}body.embedded .quick-card .chip.pending{background:#eef2f7;color:#52657d}@media(max-width:560px){body.embedded .quick-fields{grid-template-columns:1fr}body.embedded .quick-foot button{width:100%}}
 .check-class-homework{color:var(--primary);border-color:#abd6d4}.check-class-homework:hover{background:var(--primary-bg)}
 .archive-homework{color:#8d2942;border-color:#edc6d0}.archive-homework:hover{background:#fff4f7}.archive-select{display:inline-flex;align-items:center;gap:7px;padding:5px 8px;margin-bottom:8px;border-radius:7px;background:#f7eef1;color:#772641;font-weight:650;cursor:pointer}.archive-select input{width:17px;height:17px;accent-color:#952d50}
+body.embedded{font-family:Poppins,system-ui,sans-serif;--ink:#19343e;--muted:#526875;--line:#dbe6e9;--primary:#096775;--primary-bg:#e8f7f8;--bg:#f4f8f9}
+body.embedded main{padding:0 18px 30px}
+body.embedded #status:not(.quiet){margin:8px 0}
+.hw-tabs{display:flex;gap:20px;position:sticky;top:0;z-index:2;background:var(--surface);border-bottom:1px solid var(--line);margin:0 -18px 16px;padding:0 18px;overflow:auto}
+.hw-tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 3px 10px;color:var(--muted)}
+.hw-tabs button[aria-selected=true]{border-bottom-color:var(--primary);color:var(--primary)}
+.hw-columns{display:grid;gap:14px;align-items:start;grid-template-columns:minmax(176px,24%) minmax(0,1fr)}
+.hw-box{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px;min-width:0}
+.hw-box h2{font-size:17px}.hw-box h3{font-size:14px}.hw-box .description{margin:3px 0 0;color:var(--muted);font-size:12px}
+.hw-days{display:grid;gap:7px;margin:12px 0}.hw-days button{justify-content:space-between;text-align:left;white-space:normal;min-height:48px;padding:7px 9px}
+.hw-days button[aria-current=date]{background:var(--primary-bg);border-color:#7bcbd2;color:var(--primary)}
+.hw-days span{line-height:1.3}.hw-days small{display:block;color:var(--muted);margin-top:3px;font-size:11px;font-weight:400}
+.hw-day-picker,.hw-date{position:relative;display:grid;min-width:0}
+.hw-day-picker input,.hw-date input{grid-area:1/1;opacity:0;cursor:pointer;height:100%}.hw-day-picker input::-webkit-calendar-picker-indicator,.hw-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;padding:0;cursor:pointer}
+.hw-day-picker span,.hw-date span{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border:1px solid #cfd8e3;border-radius:8px;padding:8px 10px;background:white;color:var(--ink);pointer-events:none;text-align:left}
+.hw-day-picker span{justify-content:center;font-weight:600}.hw-day-picker:focus-within span,.hw-date:focus-within span{outline:2px solid #7bc6cc;outline-offset:2px}
+.hw-review-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.hw-review .matrix{min-width:505px}.hw-review .matrix th{border:0;background:#eef5f6}
+.hw-review .matrix td{font-size:12px}.hw-review .matrix td:first-child{width:23%}.hw-review .matrix td:nth-child(3){white-space:nowrap}
+.hw-review .chip.to-check{background:#fcecf4;color:#9d2566}.hw-review-selection{display:flex;align-items:center;gap:8px;font-weight:600}.hw-review .matrix small{display:block;margin-top:3px;color:var(--muted);font-size:11px}
+.hw-review-foot{margin-top:13px}.hw-no-results{border:1px dashed var(--line);border-radius:8px;padding:20px 12px;color:var(--muted);text-align:center}
+.hw-assign{display:grid;grid-template-columns:minmax(0,1fr) minmax(234px,34%);gap:14px;align-items:start}.hw-assign .quick-fields{margin:10px 0 3px}
+.hw-assign .quick-app-options{margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#f7fafb}
+.hw-assign .quick-app-options h3{margin-bottom:5px}.hw-assign .choice{padding:6px 8px}.hw-assign .row{gap:6px}
+.hw-assign .quick-app-options .choice>input:not(:checked){opacity:.8}
+.hw-app-toggle{display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--ink);font-weight:600;width:fit-content}
+.hw-app-toggle:has(input:disabled){opacity:.55}.hw-app-list{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
+.hw-assign .quick-foot{border-top:1px solid var(--line);padding-top:12px;justify-content:flex-end;gap:7px}
+body.embedded .hw-assign .quick-foot button{min-width:0}.hw-assign .quick-foot button.primary{flex:1}.hw-assign #quickFeedback{margin-top:12px}.hw-assign fieldset{margin:10px 0}.hw-assign .hw-date-time{margin-top:5px}.hw-assign .hw-date-time summary{font-size:11px}.hw-assign .hw-date-time input{width:132px}
+@media(max-width:710px){.hw-assign,.hw-columns{grid-template-columns:1fr}.hw-days{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));max-height:165px;overflow:auto}.hw-tabs{gap:14px}.hw-days button{justify-content:space-between}}
+.hw-date>span::after{content:"";flex:0 0 6px;width:6px;height:6px;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:rotate(45deg);margin:-3px 3px 0 0}
+@media(max-width:580px){
+ .hw-review .matrix{min-width:0;display:block}
+ .hw-review .matrix thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .hw-review .matrix tbody{display:block}
+ .hw-review .matrix tr{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-bottom:1px solid var(--line);padding:7px 0}
+ .hw-review .matrix td,.hw-review .matrix td:first-child,.hw-review .matrix td:last-child{width:auto;min-width:0;border-bottom:0;padding:4px;white-space:normal;overflow-wrap:anywhere}
+ .hw-review .matrix td:last-child{justify-self:end}.hw-review .matrix td:nth-child(3){white-space:normal}
+}
 </style><style id="pilot-viewer-style">body.pilot-read-only button[data-action]:not([data-action="refresh"]),body.pilot-read-only #newHomework{display:none!important}body.pilot-read-only #quickForm button[type="submit"]{opacity:.5;cursor:not-allowed}body.pilot-read-only #quickForm #quickFeedback:empty::before{content:"Read-only preview — assignments cannot be saved."}body.pilot-read-only .quick-foot details{display:none}</style></head><body class="teacher"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
@@ -141,31 +180,126 @@ function quickCard(p){
  const canArchive=quickCanArchivePackage(p);
  const chooser=canArchive&&archiveSelectionMode?'<label class="archive-select"><input type="checkbox" data-archive-select value="'+esc(p.id)+'"'+(selectedArchiveIds.has(p.id)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework given '+esc(p.lesson_date)+' for archiving">Select for archive</label>':'';
  const archiveButton=canArchive&&!archiveSelectionMode?'<button type="button" class="archive-homework" data-action="archive-one" data-id="'+esc(p.id)+'"'+(busy?' disabled':'')+'>Archive</button>':'';
- return '<article class="quick-card">'+chooser+'<div class="package-head"><div><h3>'+esc(quickClassPackage(p)?'Homework · '+displayTitle:displayTitle)+'</h3><div class="muted">Given '+esc(p.lesson_date)+' · Due '+esc(fmtDate(p.due_at))+'</div><div class="muted">'+cols.map(a=>esc(labelApp(a.app)+' · '+a.title)).join(' / ')+'</div></div>'+ (isOverdue(p)?'<span class="chip late">Overdue</span>':'')+'</div>'+
+ return '<article class="quick-card">'+chooser+'<div class="package-head"><div><h3>'+esc(quickClassPackage(p)?'Homework · '+displayTitle:displayTitle)+'</h3><div class="muted">Given '+esc(longDay(String(p.lesson_date||'')))+' · Due '+esc(longDay(dayKey(p.due_at)))+'</div><div class="muted">'+cols.map(a=>esc(labelApp(a.app)+' · '+a.title)).join(' / ')+'</div></div>'+ (isOverdue(p)?'<span class="chip late">Overdue</span>':'')+'</div>'+
  '<div class="quick-summary">'+summaries.map(([kind,label,style])=>{const n=results.filter(r=>r.kind===kind).length;return n?'<span class="'+style+'">'+n+' '+label+'</span>':''}).join('')+(notStarted?'<span>'+notStarted+' not started</span>':'')+(excused?'<span>'+excused+' excused</span>':'')+(unavailable?'<span>'+unavailable+' progress unavailable</span>':'')+'</div>'+
  '<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th>'+cols.map(a=>'<th title="'+esc(a.title)+'">'+esc(({word:'WG',sentence:'SG',grammar:'GG'}[a.app]||a.app))+'</th>').join('')+'<th>Result</th><th>Checked</th></tr></thead><tbody>'+p.recipients.map((r,i)=>'<tr><td>'+esc(r.name)+'</td>'+cols.map(a=>'<td>'+cell(r.activities.find(x=>x.id===a.id),r)+'</td>').join('')+'<td><span class="chip '+results[i].kind+'">'+results[i].label+'</span></td><td>'+(r.reviewed_at?'✓':r.excused_at?'—':p.state==='published'?'<button type="button" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Check</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>'+
  '<div class="quick-foot"><details><summary>More options</summary><div class="row" style="margin-top:8px">'+(p.state==='published'?p.recipients.filter(r=>!r.excused_at).map(r=>'<button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Excuse '+esc(r.name)+'</button>').join(''):'')+(['draft','preview'].includes(p.state)?'<button data-action="publish" data-id="'+esc(p.id)+'">Assign saved draft</button>':'')+'</div></details><div class="row">'+archiveButton+(reviewable?'<button class="primary" data-action="check-all" data-id="'+esc(p.id)+'">Mark all as checked</button>':'<span class="muted">'+(p.state==='published'?'All checked':esc(statusLabel(p)))+'</span>')+'</div></div></article>';
 }
+let quickPanel='check',reviewDay='',reviewDayInitialized=false;
+const selectedReviews=new Set();
+const kstTZ='Asia/Seoul';
+const reviewKey=(p,r)=>p.id+':'+r.id;
+const dayKey=d=>{const v=new Date(d);return d&&Number.isFinite(+v)?new Intl.DateTimeFormat('sv-SE',{timeZone:kstTZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(v):''};
+const dayPart=(d,options)=>new Intl.DateTimeFormat('en-US',{timeZone:kstTZ,...options}).format(new Date(d+'T12:00:00+09:00'));
+function longDay(day){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(+new Date(day+'T12:00:00+09:00')))return 'Choose a date';
+ const n=Number(day.slice(-2)),suffix=n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');
+ return dayPart(day,{weekday:'long'})+', '+dayPart(day,{month:'long'})+' '+n+suffix+(day.slice(0,4)!==kstDate().slice(0,4)?', '+day.slice(0,4):'');
+}
+const friendlyDay=day=>!day?'Date not recorded':day===kstDate()?'Today':day===dayKey(Date.now()-86400000)?'Yesterday':dayPart(day,{weekday:'long'});
+const timeDone=d=>d?new Intl.DateTimeFormat('en-US',{timeZone:kstTZ,hour:'numeric',minute:'2-digit'}).format(new Date(d)):'—';
+function completionRows(packages){
+ const rows=[];
+ for(const p of packages){
+  if(!quickClassPackage(p)||!['published','archived'].includes(p.state))continue;
+  for(const r of p.recipients){
+   if(r.excused_at||!allDone(r))continue;
+   const day=dayKey(r.completed_at);
+   rows.push({p,r,day,key:reviewKey(p,r),checkable:p.state==='published'&&!r.reviewed_at});
+  }
+ }
+ return rows.sort((a,b)=>(+new Date(b.r.completed_at)||0)-(+new Date(a.r.completed_at)||0));
+}
+function visibleReviewRows(){
+ return completionRows(data.packages).filter(x=>x.day===reviewDay);
+}
+function workLabel(a){return labelApp(a.app)+(a.required_modes?.length?' · '+a.required_modes.map(m=>modeLabel(m,a.app)).join(', '):'')}
+function paintCompletionReview(){
+ const slot=$('#quickReview');
+ if(!slot)return;
+ const rows=completionRows(data.packages);
+ const counts=new Map();
+ for(const {day} of rows)counts.set(day,(counts.get(day)||0)+1);
+ const recent=[...new Set([kstDate(),dayKey(Date.now()-86400000),...Array.from(counts.keys()).filter(Boolean).slice(0,7),...(reviewDay?[reviewDay]:[])])].sort((a,b)=>b.localeCompare(a));
+ const days=counts.has('')?[...recent,'']:recent;
+ if(!reviewDayInitialized){reviewDay=rows.find(x=>x.day)?.day||kstDate();reviewDayInitialized=true}
+ if(reviewDay&&!days.includes(reviewDay))days.splice(days.length-Number(days.includes('')),0,reviewDay);
+ const selected=rows.filter(x=>x.day===reviewDay);
+ const available=selected.filter(x=>x.checkable);
+ for(const k of selectedReviews)if(!available.some(x=>x.key===k))selectedReviews.delete(k);
+ const count=selectedReviews.size||available.length;
+ const students=new Set(selected.map(x=>x.r.id)).size;
+ const dayButtons=days.map(day=>'<button type="button" data-review-day="'+esc(day)+'"'+(day===reviewDay?' aria-current="date"':'')+'><span>'+esc(friendlyDay(day))+(day?'<small>'+esc(longDay(day))+'</small>':'')+'</span><b>'+String(counts.get(day)||0)+'</b></button>').join('');
+ const table=selected.length?'<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th><th>Completed work</th><th>Last finished</th><th>Review</th></tr></thead><tbody>'+selected.map(({p,r,day,key,checkable})=>'<tr><td><label class="hw-review-selection">'+(checkable&&data.kind==='owner'?'<input type="checkbox" data-review-select value="'+esc(key)+'"'+(selectedReviews.has(key)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework for '+esc(r.name)+'">':'')+esc(r.name)+'</label></td><td>'+r.activities.map(a=>'<div>'+esc(workLabel(a))+'</div>').join('')+'<small>'+esc([...new Set(r.activities.map(a=>a.title).filter(Boolean))].join(' / '))+'</small></td><td>'+esc(day?timeDone(r.completed_at):'—')+'</td><td>'+(r.reviewed_at?'<span class="chip done">Checked</span>':checkable?(data.kind==='owner'?'<button type="button" class="chip to-check" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>To check</button>':'<span class="chip to-check">To check</span>'):'<span class="chip">Archived</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hw-no-results">No homework was completed on this date.</p>';
+ slot.innerHTML='<div class="hw-columns"><aside class="hw-box"><h2>Completed on</h2><div class="hw-days">'+dayButtons+'</div><label class="hw-day-picker"><span>Pick another date</span><input type="date" aria-label="Pick a completion date" id="hwPickDay" value="'+esc(reviewDay)+'"></label></aside><div class="hw-box hw-review"><div class="hw-review-head"><div><h2>'+esc(friendlyDay(reviewDay))+'</h2><p class="description">'+(reviewDay?esc(longDay(reviewDay))+' · ':'')+students+' student'+(students===1?'':'s')+' finished</p></div><div class="row">'+(count&&data.kind==='owner'?'<button class="primary" type="button" data-action="review-visible"'+(busy?' disabled':'')+'>Mark '+(selectedReviews.size?'selected '+count:'all '+count)+' as checked</button>':'')+'<button type="button" data-action="refresh">Refresh</button></div></div>'+table+'<p class="description hw-review-foot">Sorted by latest finish · Korea time</p></div></div>';
+}
+function quickSetPanel(panel,focus=false){
+ const tabs=[...document.querySelectorAll('[data-hw-tab]')];
+ if(!tabs.some(b=>b.dataset.hwTab===panel))return;
+ quickPanel=panel;
+ for(const b of tabs){
+  const here=b.dataset.hwTab===panel;
+  b.setAttribute('aria-selected',String(here));b.tabIndex=here?0:-1;
+  document.getElementById(b.getAttribute('aria-controls')).hidden=!here;
+  if(here&&focus)b.focus();
+ }
+}
+document.addEventListener('change',event=>{
+ const el=event.target;
+ if(!embedded||!data)return;
+ if(el.id==='hwPickDay'&&el.value){reviewDay=el.value;selectedReviews.clear();paintCompletionReview();$('#hwPickDay')?.focus();return}
+ if(el.matches?.('[data-review-select]')&&!busy){
+  if(el.checked)selectedReviews.add(el.value);else selectedReviews.delete(el.value);
+  const value=el.value;paintCompletionReview();
+  [...document.querySelectorAll('[data-review-select]')].find(input=>input.value===value)?.focus();
+ }
+});
+document.addEventListener('click',event=>{
+ if(!embedded||!data)return;
+ const tab=event.target.closest('[data-hw-tab]');
+ if(tab){quickSetPanel(tab.dataset.hwTab);return}
+ const day=event.target.closest('[data-review-day]');
+ if(day&&!busy){reviewDay=day.dataset.reviewDay;selectedReviews.clear();paintCompletionReview();$('[data-review-day][aria-current=date]')?.focus()}
+});
+document.addEventListener('keydown',event=>{
+ const tab=event.target.closest?.('[data-hw-tab]');
+ if(!tab||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+ const tabs=[...tab.parentElement.querySelectorAll('[data-hw-tab]')],i=tabs.indexOf(tab);
+ const n=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+ event.preventDefault();quickSetPanel(tabs[n].dataset.hwTab,true);
+});
+async function reviewVisible(){
+ if(busy||data?.kind!=='owner'||!embedded||!className)return;
+ const items=visibleReviewRows().filter(x=>x.checkable&&(!selectedReviews.size||selectedReviews.has(x.key)));
+ if(!items.length)return;
+ busy=true;paintCompletionReview();quickUpdate($('#quickForm'));status('Marking homework as checked…');
+ let saved=0,error='';
+ try{for(const {p,r} of items){await rpc('review',{id:p.id,student_id:r.id});selectedReviews.delete(reviewKey(p,r));saved++}}catch(e){error=e.message}
+ try{await refresh()}catch(e){error=error||e.message}
+ finally{busy=false;paintCompletionReview();quickUpdate($('#quickForm'))}
+ status(error?(saved?'Marked '+saved+' as checked. ':'')+error:'Marked '+saved+' as checked.',!!error);
+}
+
 function renderQuickReview(){
- const historyOpen=Array.from(document.querySelectorAll('#quickHistory details.quick-history'),el=>el.open);
+ const history=$('#quickHistory');if(!history)return;
+ const open=new Set([...history.querySelectorAll('details[data-history][open]')].map(e=>e.dataset.history));
  const scope=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
  for(const id of selectedArchiveIds)if(!scope.has(id))selectedArchiveIds.delete(id);
- const selector=data.kind==='owner'&&className&&scope.size?(archiveSelectionMode?
+ const selector=data.kind==='owner'&&scope.size?(archiveSelectionMode?
   '<button type="button" class="archive-homework" data-action="archive-selected" disabled>Archive selected</button><button type="button" data-action="cancel-archive-selection">Cancel selection</button>':
-  '<button type="button" data-action="begin-archive-selection">Select homework</button>'):'';
+  '<button type="button" data-action="begin-archive-selection">Select homework to archive</button>'):'';
  const sorted=data.packages.filter(quickClassPackage).slice().sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date))||String(b.due_at).localeCompare(String(a.due_at)));
- const published=sorted.filter(p=>p.state==='published'),previous=published.filter(p=>String(p.lesson_date)<quickLessonDate);
- const latest=previous[0]?.lesson_date;
- const shown=published.filter(p=>p.lesson_date===latest||p.lesson_date===quickLessonDate||p.recipients.some(r=>needsReview(p,r)));
- const rest=sorted.filter(p=>!shown.includes(p));
+ const published=sorted.filter(p=>p.state==='published'),drafts=sorted.filter(p=>p.state==='draft'||p.state==='preview'),archived=sorted.filter(p=>p.state==='archived');
  const legacy=data.packages.filter(quickLegacy);
- $('#quickReview').innerHTML='<div class="row between"><h2>Check previous online homework</h2><div class="row">'+(data.kind==='owner'&&className?'<button type="button" class="check-class-homework" data-action="check-class-homework"'+(busy?' disabled':'')+' title="Mark completed or overdue homework as reviewed for '+esc(className)+'">Mark all as checked</button>':'')+selector+'<button data-action="refresh">Refresh</button></div></div>'+(shown.length?shown.map(quickCard).join(''):'<div class="quick-card muted">No homework recorded for this class yet.</div>');
- $('#quickHistory').innerHTML='<details class="quick-history"><summary>Homework history &amp; saved drafts ('+rest.length+')</summary>'+(rest.length?rest.map(quickCard).join(''):'<p class="muted">No older homework.</p>')+'</details>'+(legacy.length?'<details class="quick-history"><summary>Earlier pilot homework — class not recorded ('+legacy.length+')</summary><p class="muted">These older packages were not tagged to a class. They are not counted as this class’s homework.</p>'+legacy.map(quickCard).join('')+'</details>':'');
- document.querySelectorAll('#quickHistory details.quick-history').forEach((el,i)=>{if(historyOpen[i])el.open=true});
- syncArchiveSelection();
+ function group(id,label,items,defaultOpen=false,note=''){
+  return '<details class="quick-history" data-history="'+id+'"'+((history.dataset.ready?open.has(id):defaultOpen)?' open':'')+'><summary>'+label+' ('+items.length+')</summary>'+note+(items.length?items.map(quickCard).join(''):'<p class="muted">Nothing here yet.</p>')+'</details>';
+ }
+ history.innerHTML='<div class="hw-box"><div class="row between"><h2>Assignment history</h2><div class="row">'+selector+'<button type="button" data-action="refresh">Refresh</button></div></div>'+group('active','Assigned &amp; overdue',published,true)+group('drafts','Saved drafts',drafts)+group('archived','Archived',archived)+(legacy.length?group('legacy','Earlier pilot homework — class not recorded',legacy,false,'<p class="muted">Not counted as this class’s homework.</p>'):'')+'</div>';
+ history.dataset.ready='1';
+ syncArchiveSelection();paintCompletionReview();
 }
 const quickModes={word:[['quiz','Quiz'],['spelling_test','Spelling'],['spelling_coach','Spelling coach'],['speaking','Pronunciation']],sentence:[['coach','Coach'],['unscramble','Unscramble'],['speaking','Speaking']]};
-function quickModeFields(app){return '<div class="quick-app-options" data-app="'+app+'"><h3>'+esc(labelApp(app))+'</h3><input type="hidden" name="'+app+'_start" value="fresh"><label class="field" data-quick-mission="'+app+'" hidden>Classroom mission<select name="'+app+'_mission"></select></label><div class="row" data-quick-modes="'+app+'">'+quickModes[app].map(([v,t])=>'<label class="choice"><input type="checkbox" name="'+app+'_mode" value="'+v+'" '+(v==='spelling_coach'?'':'checked')+'>'+t+'</label>').join('')+'</div></div>'}
+function quickModeFields(app){return '<div data-app="'+app+'"><input type="hidden" name="'+app+'_start" value="fresh"><label class="field" data-quick-mission="'+app+'" hidden>Classroom mission<select name="'+app+'_mission"></select></label><div class="row" data-quick-modes="'+app+'">'+quickModes[app].map(([v,t])=>'<label class="choice"><input type="checkbox" name="'+app+'_mode" value="'+v+'" '+(v==='spelling_coach'?'':'checked')+'>'+t+'</label>').join('')+'</div></div>'}
 function quickMissionOptions(form,app){
  const chosen=[...form.querySelectorAll('[name=recipient]:checked')].map(e=>data.students.find(s=>s.id===e.value));
  const book=form.elements.book.selectedOptions[0]?.textContent||'';
@@ -176,27 +310,37 @@ function quickUpdate(form){
  const apps=['word','sentence'].filter(a=>form.elements[a+'_enabled'].checked);
  const count=form.querySelectorAll('[name=recipient]:checked').length;
  for(const app of ['word','sentence']){
+  const enabled=form.elements[app+'_enabled'].checked;
+  form.querySelector('[data-app='+app+']').hidden=!enabled;
   const cont=form.elements[app+'_start'].value==='continue';
   form.querySelector('[data-quick-mission='+app+']').hidden=!cont;
   form.querySelector('[data-quick-modes='+app+']').hidden=cont;
   if(cont)quickMissionOptions(form,app);
  }
- const grammar=form.elements.grammar_enabled;const grammarAllowed=grammarBooks.has(form.elements.book.value);grammar.disabled=!grammarAllowed;if(!grammarAllowed)grammar.checked=false;const grammarReady=!grammar.checked||!!form.elements.unit.value&&!!form.querySelector('[name=grammar_mode]:checked');
+ const grammar=form.elements.grammar_enabled;const grammarAllowed=grammarBooks.has(form.elements.book.value);grammar.disabled=!grammarAllowed;if(!grammarAllowed)grammar.checked=false;$('#hwGrammarModes').hidden=!grammar.checked;const grammarReady=!grammar.checked||!!form.elements.unit.value&&!!form.querySelector('[name=grammar_mode]:checked');
  const ready=(apps.length||grammar.checked)&&grammarReady&&count&&form.elements.book.value&&apps.every(a=>form.elements[a+'_start'].value==='continue'?form.elements[a+'_mission'].value:form.elements.unit.value&&form.querySelector('[name='+a+'_mode]:checked'));
- form.querySelector('[type=submit]').disabled=data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1';
+ form.querySelectorAll('[type=submit]').forEach(b=>{b.disabled=data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1'});
  $('#quickRecipientSummary').textContent=count+' pilot student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
 }
 function quickBuilder(){
- $('#quickBuilder').innerHTML='<form id="quickForm" class="quick-card"><div class="quick-fields"><label class="field">Book<select name="book"><option value="">Loading class books…</option></select></label><label class="field">Unit<select name="unit" disabled><option value="">Select book first</option></select></label></div><div id="quickUnitHint" class="muted"></div><div class="quick-apps"><label class="choice"><input type="checkbox" name="word_enabled" checked><img class="app-choice-icon" src="https://students.willenaenglish.com/students/assets/icons/word-genius.svg" width="28" height="28" alt=""> Word Genius</label><label class="choice"><input type="checkbox" name="sentence_enabled" checked><img class="app-choice-icon" src="https://students.willenaenglish.com/students/assets/icons/sentence-genius.svg" width="28" height="28" alt=""> Sentence Genius</label><label class="choice"><input type="checkbox" name="grammar_enabled" disabled> Grammar Genius</label></div><details class="quick-options"><summary>Practice modes · students and deadline</summary><fieldset><legend>Test students only</legend><div class="row">'+data.students.map(s=>'<label class="choice"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')+'</div></fieldset><div class="quick-fields"><label class="field">Given on<input type="date" name="lesson_date" value="'+esc(quickLessonDate)+'" required></label><label class="field">Due before<input type="datetime-local" name="due" value="'+tomorrowKst()+'T18:00" required></label></div>'+quickModeFields('word')+quickModeFields('sentence')+'<div class="quick-app-options"><h3>Grammar Genius</h3><p class="muted">Fresh homework progress · supported textbooks only</p><div class="row"><label class="choice"><input type="checkbox" name="grammar_mode" value="choose" checked>Choose</label><label class="choice"><input type="checkbox" name="grammar_mode" value="check" checked>Check</label><label class="choice"><input type="checkbox" name="grammar_mode" value="hunt" checked>Hunt</label></div></div></details><div class="quick-foot"><div><b id="quickRecipientSummary"></b><div class="muted" id="quickDueSummary"></div></div><button class="primary" type="submit" disabled>Assign homework</button></div><p id="quickFeedback" role="status" class="muted"></p></form>';
+ const dueDay=tomorrowKst();
+ const appCheck=(app,defaultOn,iconName)=>'<label class="hw-app-toggle"><input type="checkbox" name="'+app+'_enabled"'+(defaultOn?' checked':'')+(app==='grammar'?' disabled':'')+'>'+(iconName?'<img src="https://students.willenaenglish.com/students/assets/icons/'+iconName+'.svg" width="25" height="25" alt="">':'')+labelApp(app)+'</label>';
+ const shell=(app,iconName)=>'<div class="quick-app-options">'+appCheck(app,true,iconName)+quickModeFields(app)+'</div>';
+ const dateField=(caption,name,val)=>'<label class="field">'+caption+'<span class="hw-date"><span data-date-text="'+name+'">'+esc(longDay(val))+'</span><input type="date" name="'+name+'" value="'+esc(val)+'" required></span></label>';
+ $('#quickBuilder').innerHTML='<form id="quickForm" class="hw-assign"><section class="hw-box"><h2>1. Choose work</h2><div class="quick-fields"><label class="field">Book<select name="book"><option value="">Loading class books…</option></select></label><label class="field">Unit<select name="unit" disabled><option value="">Select book first</option></select></label></div><p id="quickUnitHint" class="description"></p><div class="hw-app-list"><h2>2. Choose apps and practice modes</h2>'+shell('word','word-genius')+shell('sentence','sentence-genius')+'<div class="quick-app-options">'+appCheck('grammar',false,'')+'<div id="hwGrammarModes" hidden><p class="description">Supported textbooks only</p><div class="row"><label class="choice"><input type="checkbox" name="grammar_mode" value="choose" checked>Choose</label><label class="choice"><input type="checkbox" name="grammar_mode" value="check" checked>Check</label><label class="choice"><input type="checkbox" name="grammar_mode" value="hunt" checked>Hunt</label></div></div></div></div></section><aside class="hw-box"><h2>3. Students and dates</h2><fieldset><legend>Eligible pilot students</legend><div class="row">'+data.students.map(s=>'<label class="choice"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')+'</div></fieldset>'+dateField('Given on','lesson_date',quickLessonDate)+dateField('Due','due_date',dueDay)+'<details class="hw-date-time"><summary id="quickDueSummary">Deadline time · 6:00 PM (Korea)</summary><label class="field">Deadline time (Korea)<input type="time" name="due_time" value="18:00" required></label></details><div class="quick-foot"><button type="submit" value="draft" disabled>Save draft</button><button class="primary" type="submit" value="assign" disabled>Assign homework</button></div><b id="quickRecipientSummary" class="description"></b><p id="quickFeedback" role="status" class="muted"></p></aside></form>';
  const form=$('#quickForm'),book=form.elements.book,unit=form.elements.unit;
  async function loadUnits(suggest=''){
   const id=book.value;unit.disabled=true;unit.innerHTML='<option value="">Loading units…</option>';$('#quickUnitHint').textContent='';quickUpdate(form);
-  try{const rows=id?await getUnits(id):[];if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Choose unit…</option>'+rows.map(u=>'<option value="'+esc(u.id)+'" data-number="'+esc(u.unit_number)+'">'+esc('Unit '+u.unit_number+' · '+(u.title||''))+'</option>').join('');unit.disabled=!rows.length;if(rows.some(u=>String(u.id)===suggest)){unit.value=suggest;$('#quickUnitHint').textContent='Suggested from today’s Lesson Log — change if needed.'}quickUpdate(form)}catch(e){unit.innerHTML='<option value="">Unable to load units</option>';$('#quickUnitHint').textContent=e.message;quickUpdate(form)}
+  try{const rows=id?await getUnits(id):[];if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Choose unit…</option>'+rows.map(u=>'<option value="'+esc(u.id)+'" data-number="'+esc(u.unit_number)+'">'+esc('Unit '+u.unit_number+' · '+(u.title||''))+'</option>').join('');unit.disabled=!rows.length;if(rows.some(u=>String(u.id)===suggest)){unit.value=suggest;$('#quickUnitHint').textContent='Suggested from this lesson. Change it if needed.'}quickUpdate(form)}catch(e){if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Unable to load units</option>';$('#quickUnitHint').textContent=e.message;quickUpdate(form)}
  }
- getBooks().then(rows=>{if(!form.isConnected)return;book.innerHTML='<option value="">'+(rows.length?'Choose book…':'No matching class textbooks')+'</option>'+rows.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');const n=normTitle(params.get('book')),match=n?rows.find(b=>[b.title,...(b.metadata?.lesson_page_map_v1?.aliases||[])].some(t=>normTitle(t)===n)):null;if(match||rows.length===1){book.value=String((match||rows[0]).id);void loadUnits(params.get('unit')||'')}quickUpdate(form)}).catch(e=>{book.innerHTML='<option value="">Catalogue unavailable</option>';$('#quickFeedback').textContent=e.message});
- function dueLabel(){const v=form.elements.due.value;$('#quickDueSummary').textContent=v?'Due '+v.replace('T',' · '):'Select deadline in Options'}
- book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';dueLabel();quickUpdate(form)});
- form.addEventListener('submit',quickSave);dueLabel();quickUpdate(form);
+ getBooks().then(rows=>{if(!form.isConnected)return;book.innerHTML='<option value="">'+(rows.length?'Choose book…':'No matching class textbooks')+'</option>'+rows.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');const n=normTitle(params.get('book')),match=n?rows.find(b=>[b.title,...(b.metadata?.lesson_page_map_v1?.aliases||[])].some(t=>normTitle(t)===n)):null;if(match||rows.length===1){book.value=String((match||rows[0]).id);void loadUnits(params.get('unit')||'')}quickUpdate(form)}).catch(e=>{if(!form.isConnected)return;book.innerHTML='<option value="">Catalogue unavailable</option>';$('#quickFeedback').textContent=e.message});
+ function paintDates(){
+  for(const name of ['lesson_date','due_date'])form.querySelector('[data-date-text="'+name+'"]').textContent=longDay(form.elements[name].value);
+  const v=form.elements.due_time.value;
+  $('#quickDueSummary').textContent=v?'Deadline time · '+timeDone('2000-01-01T'+v+':00+09:00')+' (Korea)':'Set deadline time (Korea)';
+ }
+ book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';paintDates();quickUpdate(form)});
+ form.addEventListener('submit',quickSave);paintDates();quickUpdate(form);
 }
 function onlineHomeworkLine(activities,recipients){
  const names=recipients.map(id=>data.students.find(s=>String(s.id)===String(id))?.name).filter(Boolean);
@@ -223,7 +367,7 @@ function updateLessonHomework(line,lessonDate){
  });
 }
 async function quickSave(e){
- e.preventDefault();if(busy||data?.kind==='viewer')return;const f=e.currentTarget,feedback=$('#quickFeedback');busy=true;quickUpdate(f);feedback.textContent='Preparing homework…';feedback.className='muted';
+ e.preventDefault();if(busy||data?.kind==='viewer')return;const f=e.currentTarget,feedback=$('#quickFeedback'),publishNow=e.submitter?.value!=='draft';busy=true;quickUpdate(f);feedback.textContent='Preparing homework…';feedback.className='muted';
  try{
   const book=f.elements.book,unit=f.elements.unit,recipients=[...f.querySelectorAll('[name=recipient]:checked')].map(x=>x.value),activities=[];
   if(!className||!recipients.length||!(await getBooks()).some(b=>String(b.id)===book.value))throw Error('Choose a class book and pilot students.');
@@ -239,26 +383,32 @@ async function quickSave(e){
    activities.push({start_mode:'fresh',app:'grammar',title:book.selectedOptions[0].textContent+' · '+unit.selectedOptions[0].textContent,book_id:book.value,unit_id:unit.value,required_modes:modes,targets:[{chapter}]});
   }
   if(!activities.length)throw Error('Select an activity.');
-  const due=new Date(f.elements.due.value+':00+09:00');if(!Number.isFinite(due.getTime())||due<=new Date())throw Error('Choose a future deadline in Options.');
+  const due=new Date(f.elements.due_date.value+'T'+f.elements.due_time.value+':00+09:00');if(!Number.isFinite(due.getTime())||due<=new Date())throw Error('Choose a future deadline.');
   const lesson_date=f.elements.lesson_date.value;if(!lesson_date)throw Error('Choose the given date.');
-  const payload={title:quickPrefix()+lesson_date,lesson_date,due_at:due.toISOString(),recipients,activities,publish_now:true};
+  const payload={title:quickPrefix()+lesson_date,lesson_date,due_at:due.toISOString(),recipients,activities,publish_now:publishNow};
   const fingerprint=JSON.stringify(payload);if(requestFingerprint!==fingerprint||!requestId){requestFingerprint=fingerprint;requestId=crypto.randomUUID()}
-  const created=await rpc('create',{...payload,request_id:requestId});if(created?.state!=='published')throw Error('Homework was not published.');
+  const created=await rpc('create',{...payload,request_id:requestId});if(created?.state!==(publishNow?'published':'draft'))throw Error(publishNow?'Homework was not published.':'The draft was not saved.');
   f.dataset.assigned='1';requestFingerprint='';requestId='';
+  if(!publishNow){
+   feedback.textContent='Draft saved. No students were notified. Open History → Saved drafts to assign it.';
+   try{await refresh()}catch(err){status('Draft saved, but History could not refresh: '+err.message,true)}
+   return;
+  }
   const line=onlineHomeworkLine(activities,recipients);
   const log=await updateLessonHomework(line,lesson_date);
   feedback.textContent='Online homework assigned to '+recipients.length+' pilot students. '+(log.ok?'Added to the Lesson Log homework box. Save the lesson log as usual.':'Lesson Log not updated: '+log.reason+' Copy: '+line);
   feedback.className=log.ok?'muted':'error';try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
  }catch(err){feedback.textContent=err.message;feedback.className='error'}finally{busy=false;quickUpdate(f)}
 }
+
 function quickOwnerView(){
  if(!$('#quickForm')){
-  $('#content').innerHTML='<section class="quick-section" id="quickReview"></section><section class="quick-section"><h2>Give today’s online homework</h2><div id="quickBuilder"></div></section><section class="quick-section" id="quickHistory"></section>';
+  const views=[['check','Check homework','quickReview'],['assign','Assign homework','quickAssign'],['history','History','quickHistory']];
+  $('#content').innerHTML='<div class="hw-tabs" role="tablist" aria-label="Online homework">'+views.map(([id,label,target])=>'<button type="button" id="hw-tab-'+id+'" role="tab" aria-controls="'+target+'" data-hw-tab="'+id+'">'+label+'</button>').join('')+'</div>'+views.map(([id,label,target])=>'<section role="tabpanel" aria-labelledby="hw-tab-'+id+'" id="'+target+'">'+(id==='assign'?'<div id="quickBuilder"></div>':'')+'</section>').join('');
   quickBuilder();
  }
- renderQuickReview();quickUpdate($('#quickForm'));
+ quickSetPanel(quickPanel);renderQuickReview();quickUpdate($('#quickForm'));
 }
-
 async function quickArchiveCards(ids){
  if(!embedded||!className||busy||data?.kind!=='owner'||!ids.length)return;
  const scoped=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
@@ -282,18 +432,7 @@ document.addEventListener('change',e=>{
  if(input.checked)selectedArchiveIds.add(input.value);else selectedArchiveIds.delete(input.value);
  syncArchiveSelection();
 });
-async function quickCheckClass(){
- if(!embedded||!className||busy||data?.kind!=='owner')return;
- const control=$('[data-action="check-class-homework"]');
- busy=true;if(control)control.disabled=true;quickUpdate($('#quickForm'));status('Marking homework as checked…');
- try{
-  const saved=await rpc('review_class',{class_name:className});
-  const n=Number(saved.checked)||0;
-  try{await refresh()}catch(e){status(n?'Marked '+n+' as checked, but the drawer could not refresh. Use Refresh to verify.':'The list could not be refreshed. Use Refresh to verify.',true);return}
-  status(n?'Marked '+n+' homework '+(n===1?'result':'results')+' as checked.':'No homework needs checking for '+className+'.');
- }catch(e){status(e.message,true)}
- finally{busy=false;const next=$('[data-action="check-class-homework"]');if(next)next.disabled=false;if($('#quickForm'))quickUpdate($('#quickForm'))}
-}
+
 async function quickCheckAll(id){
  if(busy||data?.kind==='viewer')return;const p=data.packages.find(x=>x.id===id&&x.state==='published');if(!p)return;
  busy=true;quickUpdate($('#quickForm'));status('Checking homework…');
@@ -390,9 +529,9 @@ if(embedded)window.addEventListener('message',event=>{
  }).catch(e=>status(e.message,true)).finally(()=>{reviewRefreshTask=null});
 });
 async function run(action,payload={}){
- if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm'))quickUpdate($('#quickForm'))}
+ if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='check-class-homework'){void quickCheckClass();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
