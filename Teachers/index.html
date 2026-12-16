@@ -35,6 +35,8 @@
 <link rel="stylesheet" href="./teacher-sidebar-groups.css?v=20261203-c2">
 <script src="./dashboard-shell-polish.js?v=20261216-homework-tracker1" defer></script>
 <script src="./teacher-sidebar-groups.js?v=20261216-homework-tracker1" defer></script>
+<link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native1">
+<script src="./homework-tracker-native.js?v=20261216-native1"></script>
 <style>
 /* Concrete student activity and current homework overview. */
 #view-students .filters{flex-wrap:wrap;justify-content:flex-end}
@@ -1041,7 +1043,7 @@ try{
 @media(max-width:680px){.cc-class-grid{grid-template-columns:1fr}.cc-detail-top{flex-wrap:wrap}.cc-progress-heading,.cc-drill-head{align-items:start;flex-direction:column}.cc-toolbar input{min-width:180px}.cc-book-tabs button{flex:1}}
 </style>
 <section class="view" id="view-lesson-log"><div id="lessonLogRoot"></div></section>
-<section class="view" id="view-homework-tracker"><div id="homeworkTrackerRoot" class="empty" role="status">Homework tracker is being updated.</div></section>
+<section class="view" id="view-homework-tracker"><div id="homeworkTrackerRoot"></div></section>
 <section class="view" id="view-classes"><div class="page-head"><div><h1>Class curriculum</h1><p style="color:#65808b;margin:5px 0 0">Textbook coverage and recorded practice — not test averages</p></div><div class="filters"><button class="control" id="classRefreshBtn" type="button">Refresh</button></div></div><div id="classGrid" class="curriculum-root"><div class="empty">Open Classes to load textbooks and student practice.</div></div></section>
 <section class="view" id="view-leaderboard"><div class="class-leaders-tabs"><button class="class-leaders-tab active" id="leaderTabEverybody" type="button">Leaderboard</button><button class="class-leaders-tab" id="leaderTabClasses" type="button">Leaders By Class</button></div>
   <div class="page-head">
