@@ -35,16 +35,12 @@ function work(p){
   return {...a,details,done,complete:a.total>0&&done>=a.total};
  });
 }
-function last(p,as){
- const recorded=(data.lastWork||{})[p.key]||{};
- const ts=[...new Set(as.map(a=>a.date))].map(d=>recorded[d]).filter(s=>s&&Number.isFinite(Date.parse(s))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0];
- if(!ts)return {label:as.length?'No recorded activity':'No homework shown',time:''};
- const date=new Date(ts),parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
- const get=k=>parts.find(p=>p.type===k)?.value;
- const key=[get('year'),get('month'),get('day')].join('-');
- const yesterday=dateAt(15).toISOString().slice(0,10);
- const day=key===data.today?'Today':key===yesterday?'Yesterday':new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'Asia/Seoul'}).format(date);
- return {label:'Last done',time:day+' · '+new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Seoul'}).format(date)};
+function progressBar(as){
+ if(!as.length)return '<span class="hwt-none" title="No supported homework in this period">—</span>';
+ const percent=Math.round(100*as.reduce((sum,a)=>sum+(a.total>0?Math.max(0,Math.min(1,a.done/a.total)):0),0)/as.length);
+ const complete=as.every(a=>a.complete);
+ const shown=complete?100:Math.min(99,percent);
+ return `<div class="hwt-progress${complete?' complete':''}"><div class="hwt-track" role="progressbar" aria-label="Homework progress" aria-valuenow="${shown}" aria-valuemin="0" aria-valuemax="100"><i style="width:${shown}%"></i></div><strong>${complete?'✓':shown+'%'}</strong></div>`;
 }
 function detail(p){
  const as=work(p),absent=(data.abs||{})[p.key]||[],makeups=(data.makeups||{})[p.key]||[];
@@ -59,12 +55,12 @@ function detail(p){
  }).join('')}</ul></div>`}).join('');
 }
 function row(p){
- const as=work(p),l=last(p,as),ab=(data.abs||{})[p.key]||[],isOpen=opened.has(p.key);
- return `<details class="hwt-child" data-person="${p.index}"${isOpen?' open':''}><summary><div class="hwt-name"><strong>${esc(p.n)}</strong>${ab.length?`<small class="hwt-absence">Absent ${ab.map(fmt).join(', ')}</small>`:''}</div><div class="hwt-last"><small>${esc(l.label)}</small>${l.time?`<strong>${esc(l.time)}</strong>`:''}</div><span class="hwt-chevron">${chevron}</span></summary><div class="hwt-detail">${isOpen?detail(p):''}</div></details>`;
+ const as=work(p),isOpen=opened.has(p.key);
+ return `<details class="hwt-child" data-person="${p.index}"${isOpen?' open':''}><summary><div class="hwt-name"><strong>${esc(p.n)}</strong></div>${progressBar(as)}<span class="hwt-chevron">${chevron}</span></summary><div class="hwt-detail">${isOpen?detail(p):''}</div></details>`;
 }
 function render(){
  const host=root();if(!host||!data)return;
- host.innerHTML=`<div class="page-head hwt-head"><div><h1>Homework Tracker</h1><div class="panel-sub">${period==='recent'?'Latest homework for each student':period==='week'?'Homework given since Monday':period==='month'?'Homework given this month':'All active homework'}</div></div><button type="button" class="control hwt-refresh" data-hwt-refresh>Refresh</button></div><div class="hwt-toolbar" role="group" aria-label="Homework period">${periods.map(([id,label])=>`<button type="button" class="control hwt-filter${id===period?' active':''}" data-hwt-period="${id}" aria-pressed="${id===period}">${label}</button>`).join('')}</div><div class="hwt-list">${groups.map(g=>`<section class="panel hwt-class"><header class="panel-head"><span class="hwt-time">${esc(g.time||'—')}</span><h2>${esc(g.name)}</h2><span class="count-pill">${g.students.length} students</span></header>${g.students.map(row).join('')}${(data.unsupported||{})[g.name]?'<div class="hwt-scope-note">Some homework types are not yet included.</div>':''}</section>`).join('')}</div><p class="hwt-foot">Times follow the library timetable. Last done means the latest recorded successful homework exercise. Only supported active homework is shown; attendance covers the last eight days.</p>`;
+ host.innerHTML=`<div class="page-head hwt-head"><div><h1>Homework</h1></div><button type="button" class="control hwt-refresh" data-hwt-refresh>Refresh</button></div><div class="hwt-toolbar" role="group" aria-label="Homework period">${periods.map(([id,label])=>`<button type="button" class="control hwt-filter${id===period?' active':''}" data-hwt-period="${id}" aria-pressed="${id===period}">${label}</button>`).join('')}</div><div class="hwt-list">${groups.map(g=>`<section class="panel hwt-class"><header class="panel-head"><span class="hwt-time">${esc(g.time||'—')}</span><h2>${esc(g.name)}</h2></header>${g.students.map(row).join('')}${(data.unsupported||{})[g.name]?'<div class="hwt-scope-note">Some homework types are not yet included.</div>':''}</section>`).join('')}</div><p class="hwt-foot">Progress is the average completion of assigned homework in the selected period. Only supported active homework is shown.</p>`;
 }
 function setPeriod(v){if(!periods.some(x=>x[0]===v))return;period=v;render()}
 function bind(){
@@ -79,7 +75,7 @@ async function open(force=false){
  const id=++generation;host.innerHTML='<div class="panel hwt-loading"><div class="empty">Loading homework…</div></div>';
  loading=(async()=>{try{
  const response=await fetch('/api/homework-mockup-dec16?data=1',{credentials:'same-origin',cache:'no-store'});
- if(response.status===401||response.status===403)throw Error('Homework Tracker is not available for this account. Sign in again if your session expired.');
+ if(response.status===401||response.status===403)throw Error('Homework is not available for this account. Sign in again if your session expired.');
  if(!response.ok)throw Error('Could not load homework. Please retry.');
  const result=await response.json();if(id!==generation)return;
  groups=prepare(result);render();
