@@ -131,7 +131,49 @@ html body dialog#march-invitation[open] .march-seal{bottom:7px;width:29px;height
 }
 </style>
 <style id="orientation-logo-only">html body dialog#march-invitation[open] .wordmark{width:150px;height:52px;object-fit:contain;margin:0}</style>
-</head><body><div class="preview-label">디자인 미리보기 · 실제 참석 접수 미연결</div>
+<style id="orientation-mobile-balance">
+/* Mobile-first orientation card: even vertical rhythm, full visible content. */
+html body dialog#march-invitation[open] .march-envelope{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;padding:15px 10px 39px}
+html body dialog#march-invitation[open] .march-card{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:23px 18px 24px}
+html body dialog#march-invitation[open] .march-kicker{margin:0}
+html body dialog#march-invitation[open] .wordmark{width:150px;height:49px;margin:0;object-fit:contain}
+html body dialog#march-invitation[open] h2{font-size:clamp(23px,5.6vw,32px);line-height:1.21;margin:0}
+html body dialog#march-invitation[open] p{font-size:15px;line-height:1.4;margin:0;word-break:keep-all}
+html body dialog#march-invitation[open] .march-deadline{font-size:18px;line-height:1.35;margin:3px 0 0;display:block}
+html body dialog#march-invitation[open] .march-note{font-size:14px;line-height:1.4}
+html body dialog#march-invitation[open] .orientation-target{font-size:13px;line-height:1.4;margin:0}
+html body dialog#march-invitation[open] .march-apply{box-sizing:border-box;max-width:360px;width:100%;font-size:16px;line-height:1.3;min-height:44px;margin:2px auto 0;padding:11px 7px}
+html body dialog#march-invitation[open] .orientation-thanks{font-size:13px;line-height:1.4;margin:0}
+html body dialog#march-invitation[open] .march-fold{height:50px}
+html body dialog#march-invitation[open] .march-seal{bottom:6px;width:27px;height:27px;font-size:15px}
+@media(max-width:760px){
+ html body dialog#march-invitation[open] .march-envelope{padding:12px 8px 32px}
+ html body dialog#march-invitation[open] .march-card{gap:8px;padding:19px 12px 20px}
+ html body dialog#march-invitation[open] .wordmark{width:138px;height:42px}
+ html body dialog#march-invitation[open] h2{font-size:clamp(22px,6.15vw,27px)}
+ html body dialog#march-invitation[open] p{font-size:14px}
+ html body dialog#march-invitation[open] .march-deadline{font-size:16px}
+ html body dialog#march-invitation[open] .march-note{font-size:13px}
+ html body dialog#march-invitation[open] .orientation-target,html body dialog#march-invitation[open] .orientation-thanks{font-size:12px}
+ html body dialog#march-invitation[open] .march-apply{font-size:15px;padding:10px 5px}
+ html body dialog#march-invitation[open] .march-fold{height:42px}
+ html body dialog#march-invitation[open] .march-seal{bottom:5px;width:24px;height:24px;font-size:13px}
+}
+@media(max-height:620px){
+ html body dialog#march-invitation[open] .march-envelope{padding:8px 7px 24px}
+ html body dialog#march-invitation[open] .march-card{gap:5px;padding:12px 10px 14px}
+ html body dialog#march-invitation[open] .wordmark{height:32px;width:125px}
+ html body dialog#march-invitation[open] h2{font-size:22px}
+ html body dialog#march-invitation[open] p{font-size:13px;line-height:1.3}
+ html body dialog#march-invitation[open] .march-deadline{font-size:15px}
+ html body dialog#march-invitation[open] .march-note,html body dialog#march-invitation[open] .orientation-target,html body dialog#march-invitation[open] .orientation-thanks{font-size:12px}
+ html body dialog#march-invitation[open] .march-apply{min-height:42px;padding:9px 5px;font-size:14px}
+ html body dialog#march-invitation[open] .march-fold{height:32px}
+ html body dialog#march-invitation[open] .march-seal{bottom:3px;width:20px;height:20px;font-size:12px}
+}
+
+html body dialog#march-invitation[open]{width:min(520px,calc(100vw - 20px));height:min(510px,calc(100dvh - 36px));max-height:calc(100dvh - 36px)}
+</style></head><body><div class="preview-label">디자인 미리보기 · 실제 참석 접수 미연결</div>
 <dialog id="march-invitation" aria-labelledby="march-title" open><div class="march-envelope"><div class="march-card">
 <button type="button" class="march-close" aria-label="팝업 닫기">×</button>
 <div class="march-kicker"><img class="wordmark" src="/Assets/Images/color-logo1.png" width="112" height="44" alt="Willena English"></div>
