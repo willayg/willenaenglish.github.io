@@ -12,24 +12,32 @@ const say=(s,error=false)=>{$('status').textContent=s;$('status').classList.togg
 const button=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b};
 const num=id=>Number($(id).value);
 function order(){const v=$('sequence').value.trim();if(!v||!/^\d+(?:\s*,\s*\d+)*$/.test(v))return [];return v.split(',').map(Number)}
+// Fit the complete animation into the existing preview window.
+let previewFit=null;
+function fitPreview(){
+ const canvas=$('preview'),w=canvas.width,h=canvas.height;
+ const boxes=frames.map(bounds).filter(Boolean);
+ const box=boxes.length?{l:Math.min(...boxes.map(b=>b.l)),t:Math.min(...boxes.map(b=>b.t)),r:Math.max(...boxes.map(b=>b.r)),b:Math.max(...boxes.map(b=>b.b))}:{l:0,t:0,r:frameWidth-1,b:frameHeight-1};
+ if($('pivot').checked){box.l=Math.min(box.l,num('anchor_x'));box.t=Math.min(box.t,num('anchor_y'));box.r=Math.max(box.r,num('anchor_x'));box.b=Math.max(box.b,num('anchor_y'))}
+ const bw=box.r-box.l+1,bh=box.b-box.t+1;
+ const s=Math.min(w*.78/bw,h*.78/bh,1.5);
+ previewFit={box,bw,bh,s,left:(w-bw*s)/2,top:(h-bh*s)/2};
+}
 function drawFrame(f){
  const canvas=$('preview'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
  g.clearRect(0,0,w,h);if(!f)return;
- // Fit the whole source cell, never zoom beyond native pixels. Preserve air motion
- // and keep unusual pivots from pushing the sprite outside the preview.
- const s=Math.min(1,96/f.width,96/f.height,(w-24)/f.width,(h-24)/f.height);
- const left=Math.floor((w-f.width*s)/2),top=Math.floor((h-f.height*s)/2);
- const ax=num('anchor_x'),ay=num('anchor_y');
+ if(!previewFit)fitPreview();
+ const {box,bw,s,left,top}=previewFit;
  g.imageSmoothingEnabled=!$('pixel').checked;g.save();
- g.translate(mirror?left+f.width*s:left,top);g.scale(mirror?-s:s,s);
- g.drawImage(f,0,0);g.restore();
- if($('pivot').checked){const x=left+(mirror?f.width-ax:ax)*s,y=top+ay*s;g.strokeStyle='#59d5dd';g.beginPath();g.moveTo(x-8,y);g.lineTo(x+8,y);g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke()}
+ g.translate(mirror?left+bw*s:left,top);g.scale(mirror?-s:s,s);
+ g.drawImage(f,-box.l,-box.t);g.restore();
+ if($('pivot').checked){const px=(num('anchor_x')-box.l)*s,py=(num('anchor_y')-box.t)*s,x=left+(mirror?bw*s-px:px),y=top+py;g.strokeStyle='#59d5dd';g.beginPath();g.moveTo(x-6,y);g.lineTo(x+6,y);g.moveTo(x,y-6);g.lineTo(x,y+6);g.stroke()}
 }
 function display(){const seq=order();if(!seq.length||seq.some(i=>!frames[i]))return;step=Math.min(step,seq.length-1);$('mascotPreview').hidden=true;$('emptyPreview').hidden=true;drawFrame(frames[seq[step]]);for(const b of $('strip').children)b.classList.toggle('active',Number(b.dataset.frame)===seq[step]);$('scrub').max=seq.length-1;$('scrub').value=step;$('info').textContent=frameWidth+' × '+frameHeight+' · '+seq.length+' frames · '+(step+1)+'/'+seq.length}
 function tick(now){if(playing&&frames.length){const seq=order(),ms=1000/Math.max(1,Math.min(60,num('fps')||12));if(seq.length&&now-last>=ms){const n=Math.floor((now-last)/ms);last=now-(now-last)%ms;step=$('loop').checked?(step+n)%seq.length:Math.min(seq.length-1,step+n);if(!$('loop').checked&&step===seq.length-1){playing=false;$('play').textContent='Play'}display()}}requestAnimationFrame(tick)}
 function filmstrip(){const strip=$('strip');strip.replaceChildren();frames.forEach((f,i)=>{const b=button('',()=>{const j=order().indexOf(i);if(j>=0){step=j;playing=false;$('play').textContent='Play';display()}else drawFrame(f)});b.dataset.frame=i;const thumb=cv(f.width,f.height);thumb.getContext('2d').drawImage(f,0,0);b.append(thumb,document.createTextNode(String(i)));strip.append(b)});display()}
 function pack(fs){const w=fs[0].width,h=fs[0].height,c=Math.min(8,fs.length);const a=cv(w*c,h*Math.ceil(fs.length/c)),g=a.getContext('2d');fs.forEach((f,i)=>g.drawImage(f,i%c*w,Math.floor(i/c)*h));return {sheet:a.toDataURL('image/png'),columns:c,frame_width:w,frame_height:h,frame_count:fs.length}}
-function resetPreview(){step=0;last=performance.now();playing=true;$('play').textContent='Pause';filmstrip()}
+function resetPreview(){fitPreview();step=0;last=performance.now();playing=true;$('play').textContent='Pause';filmstrip()}
 async function setClip(row,epoch=selectionEpoch){const clip=await decode(row);if(epoch!==selectionEpoch)return false;frames=clip.frames;sheet=row.sheet;frameWidth=row.frame_width;frameHeight=row.frame_height;columns=row.columns;selected=row.id||null;
  for(const id of ['character_id','variant','animation','fps','anchor_x','anchor_y','notes'])$(id).value=row[id]??'';
  $('sequence').value=row.sequence.join(', ');$('loop').checked=row.loop;$('game_links').value=(row.game_links||[]).join('\n');
@@ -104,7 +112,7 @@ function makeGif(){if(frameWidth*frameHeight*frames.length>6000000)throw Error('
 $('addChar').onclick=()=>{const c=$('newChar').value.trim().toLowerCase().replace(/\s+/g,'-');if(!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(c))return say('Invalid character ID',true);characters.add(c);choose(c);$('newChar').value=''};
 $('refresh').onclick=()=>loadLibrary();$('more').onclick=()=>loadLibrary(true);$('filterVariant').onchange=$('filterStatus').onchange=$('search').oninput=renderList;$('character_id').oninput=$('animation').oninput=suggestLinks;
 $('play').onclick=()=>{playing=!playing;if(playing&&step>=order().length-1)step=0;last=performance.now();$('play').textContent=playing?'Pause':'Play';display()};$('step').onclick=()=>{playing=false;$('play').textContent='Play';step=(step+1)%Math.max(1,order().length);display()};$('mirror').onclick=()=>{mirror=!mirror;display()};$('scrub').oninput=()=>{playing=false;$('play').textContent='Play';step=num('scrub');display()};
-for(const id of ['anchor_x','anchor_y','sequence','pixel','pivot'])$(id).oninput=display;
+for(const id of ['anchor_x','anchor_y','sequence','pixel','pivot'])$(id).oninput=()=>{if(frames.length)fitPreview();display()};
 $('import').onclick=importFiles;$('draft').onclick=()=>save('draft');$('publish').onclick=()=>save('published');
 $('exportSheet').onclick=async()=>{if(sheet)download(await(await fetch(sheet)).blob(),basename()+'.png')};$('exportFrame').onclick=()=>canvasDownload(frames[order()[step]],basename()+'-'+String(step).padStart(2,'0')+'.png');$('exportJson').onclick=()=>{try{const {sheet,...meta}=record('draft');download(new Blob([JSON.stringify(meta,null,2)],{type:'application/json'}),basename()+'.json')}catch(e){say(e.message,true)}};$('exportGif').onclick=()=>{try{download(makeGif(),basename()+'.gif')}catch(e){say(e.message,true)}};
 $('openImport').onclick=()=>{$('importPanel').open=true;$('importPanel').scrollIntoView({block:'nearest',behavior:'smooth'})};$('draft').disabled=$('publish').disabled=true;renderCharacters();renderList();renderLegacy();placeholder('Loading animations…');requestAnimationFrame(tick);
