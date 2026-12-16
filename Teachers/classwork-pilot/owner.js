@@ -212,7 +212,7 @@ async function checkStructuredSpeaking(book,unit){
  }
  function controls(){
   if(!page)return;
-  const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea'))el.disabled=readOnly;
+  const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea')){if(readOnly&&!el.disabled){el.disabled=true;el.dataset.cwViewerDisabled='1'}else if(!readOnly&&el.dataset.cwViewerDisabled){el.disabled=false;delete el.dataset.cwViewerDisabled}}
   $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
   $('classworkEnd').disabled=readOnly||pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
