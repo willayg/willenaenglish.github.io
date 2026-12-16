@@ -147,7 +147,7 @@ async function load(){
 function render(){
  const host=document.querySelector('#uaProgress');if(!host)return;
  const groups=window.NaesinV2Data?.getCachedGroups?.()||[],options=groups.map(x=>x.group||x);
- const rows=all.filter(t=>(scope==='all'||(t.active&&currentTeacherId&&id(t.created_by)===currentTeacherId))&&(!selected||id(t.group_id)===selected));
+ const rows=all.filter(t=>(scope==='all'||(t.active&&!t.completed_at&&currentTeacherId&&id(t.created_by)===currentTeacherId))&&(!selected||id(t.group_id)===selected));
  const completed=rows.filter(t=>t.complete).length;
  const byDate=new Map();rows.forEach(t=>{const key=assignedDateKey(t.created_at);if(!byDate.has(key))byDate.set(key,[]);byDate.get(key).push(t)});
  const dateGroups=[...byDate.entries()].sort((a,b)=>b[0].localeCompare(a[0]));
@@ -403,7 +403,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
    {app:'Word Genius',table:'homework_assignments',select:'id,created_by,class,title,status,active,created_at,due_at,ended_at,list_key,list_meta,source_type',label:r=>r.title||r.class||'Vocabulary homework',isActive:r=>r.active!==false&&!['ended','archived','closed','completed','cancelled'].includes(r.status)},
    {app:'Grammar Genius',table:'grammar_foundation_homework',select:'id,created_by,class_name,module_title,stage_title,active,created_at,due_at,closed_at,target_student_ids',label:r=>[r.module_title,r.stage_title].filter(Boolean).join(' · '),isActive:r=>r.active!==false},
    {app:'Sentence Genius',table:'sentence_genius_homework',select:'id,created_by,class_name,title,book_title,unit_label,active,created_at,due_at',label:r=>r.title||r.book_title||'Sentence homework',isActive:r=>r.active!==false},
-   {app:'내신',table:'test_prep_tasks',select:'id,created_by,title,lesson,practice_type,active,created_at,due_at,completed_at,student_id,target_count',label:r=>r.title||[r.lesson,r.practice_type].filter(Boolean).join(' · '),isActive:r=>r.active!==false}
+   {app:'내신',table:'test_prep_tasks',select:'id,created_by,title,lesson,practice_type,active,created_at,due_at,completed_at,student_id,target_count',label:r=>r.title||[r.lesson,r.practice_type].filter(Boolean).join(' · '),isActive:r=>r.active!==false&&!r.completed_at}
   ];
   const fetched=await Promise.allSettled(sources.map(async source=>{
    const rows=await overviewGet(source.table+'?select='+encodeURIComponent(source.select)+'&order=created_at.desc&limit=1000');
@@ -1063,7 +1063,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
         :freeTalkingResult?(freeTalkingResult.students||[]).filter(st=>st.complete).length+'/'+(freeTalkingResult.students||[]).length+' students completed 8 speaking questions'
         :puzzleResult?puzzleResult.completed+'/'+puzzleResult.students+' completed puzzles'
         :'Completion data not available for this app';
-      const status=!row.isActive?(row.status==='cancelled'?'Removed':'Closed'):overdue(row)?'Past due':'Active';
+      const status=!row.isActive?(row.app==='내신'&&row.active===true&&row.completed_at?'Completed':row.status==='cancelled'?'Removed':'Closed'):overdue(row)?'Past due':'Active';
       const ownedByMe=id(row.created_by)===teacher;
       const isSingle=groupByKey.get(thisGroup.key)?.items.length===1;
       const detailTrigger=isSingle
