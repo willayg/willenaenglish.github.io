@@ -94,7 +94,8 @@ async function checkStructuredSpeaking(book,unit){
  const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius',talking:'Free Talking Genius'};
  const modeChoices={
   word:[['word','quiz','Quiz'],['word_spelling','spelling_test','Spelling'],['word_coach','spelling_coach','Spelling coach'],['word_speaking','speaking','Pronunciation']],
-  sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']]
+  sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']],
+  grammar:[['grammar','choose','Choose'],['grammar_check','check','Check'],['grammar_hunt','hunt','Hunt']]
  };
  function buildActivities(selected,unit){
   const activities=[];
@@ -102,7 +103,6 @@ async function checkStructuredSpeaking(book,unit){
    const modes=choices.filter(([value])=>selected.includes(value)).map(([,mode])=>mode);
    if(modes.length)activities.push({app,unit,modes});
   }
-  if(selected.includes('grammar'))activities.push({app:'grammar',unit});
   if(selected.includes('writing_sentence'))activities.push({app:'writing',kind:'sentence_writing',unit});
   if(selected.includes('talking_structured'))activities.push({app:'talking',mode:'structured',unit});
   return activities;
