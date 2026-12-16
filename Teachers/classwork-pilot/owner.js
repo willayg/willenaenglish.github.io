@@ -24,14 +24,14 @@ async function checkStructuredSpeaking(book,unit){
  const ids=new Set(rows.map(x=>x.id).filter(Boolean));
  if(ids.size!==8)throw Error('Structured Speaking requires a unit with eight published questions.');
 }
- const ownerHash='6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305';
+ const allowedHashes=['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','6dd7d71bddf87f5f1a2044128a0efc6a5d84e31002f8d5e8654aece199f5dab4'];
  const $=id=>document.getElementById(id);
  const page=$('classworkOwnerPage');
  function jwt(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch(_){return ''}}
  function sub(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch(_){return ''}}
  const embedded=!!page&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
  let drawer=null;
- let identity='',eligible=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null;
+ let identity='',eligible=false,readOnly=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null;
  const hashCache=new Map();
  function hash(s){
   if(!hashCache.has(s))hashCache.set(s,crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(buffer=>Array.from(new Uint8Array(buffer),x=>x.toString(16).padStart(2,'0')).join('')));
@@ -55,7 +55,7 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-grammar-mode-labels1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-yj-view1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -212,11 +212,11 @@ async function checkStructuredSpeaking(book,unit){
  }
  function controls(){
   if(!page)return;
-  const form=$('classworkStartForm'),writing=writingSelection(form);
-  $('classworkStart').disabled=pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
-  $('classworkEnd').disabled=pending||!eligible||!current;
+  const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea'))el.disabled=readOnly;
+  $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
+  $('classworkEnd').disabled=readOnly||pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
-  if($('classworkTransfer'))$('classworkTransfer').disabled=pending||!eligible||!last||last.transferred;
+  if($('classworkTransfer'))$('classworkTransfer').disabled=readOnly||pending||!eligible||!last||last.transferred;
  }
  function render(){
   if(!page){slot();return}
@@ -241,7 +241,7 @@ async function checkStructuredSpeaking(book,unit){
   controls();
  }
  function updateState(data){
-  eligible=data?.eligible===true&&data.role==='teacher';
+  eligible=data?.eligible===true&&['teacher','viewer'].includes(data.role);readOnly=data?.role==='viewer';
   current=eligible&&data.active===true&&data.session?.id?data.session:null;
   last=eligible&&data.last?.id?data.last:null;
   render();
@@ -255,20 +255,21 @@ async function checkStructuredSpeaking(book,unit){
   if(!who){notice('Sign in as the pilot owner to use Classwork.');return}
   loading=true;
   try{
-   if(await hash(who)!==ownerHash){notice('This private test is not available for this account.');return}
+   if(!allowedHashes.includes(await hash(who))){notice('This private test is not available for this account.');return}
    if(turn!==epoch||sub(jwt())!==who)return;
    const before=!!current;
    const result=await rpc(token,'state');
    if(turn!==epoch||sub(jwt())!==who)return;
    updateState(result);
    if(!eligible)notice('This private test is not available for this account.');
+   else if(readOnly)notice('Read-only Classwork preview');
    else if(before&&!current)notice('Class ended. Students return to their normal menu.');
    else if($('classworkStatus')?.textContent==='Checking access…'||$('classworkStatus')?.classList.contains('error'))notice('');
   }catch(e){if(turn===epoch){if(e.message==='Teacher sign-in is required.'){eligible=false;current=null;last=null;render()}notice(e.message||'Could not check Classwork.',true)}}
   finally{loading=false;if(turn!==epoch&&!pending&&sub(jwt())!==who)void refresh()}
  }
  async function mutate(action,payload){
-  if(!eligible||pending||!identity||sub(jwt())!==identity)return;
+  if(!eligible||readOnly||pending||!identity||sub(jwt())!==identity)return;
   const who=identity,turn=++epoch;
   pending=true;controls();
   notice(action==='start'?'Preparing classwork…':action==='transfer'?'Publishing homework…':'Ending classwork…');
