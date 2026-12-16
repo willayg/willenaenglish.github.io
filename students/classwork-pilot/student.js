@@ -3,9 +3,9 @@
   const studentHashes = new Set(['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767']);
   const base = '/students/classwork-pilot/';
   const normal = '/students/dashboard?home=map';
-  const paths = {word:'/students/vocab-study/',sentence:'/students/sentence-genius/',grammar:'/students/grammar-books/'};
-  const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
-  const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1'};
+  const paths = {word:'/students/vocab-study/',sentence:'/students/sentence-genius/',grammar:'/students/grammar-books/',writing:'/students/writing-genius/'};
+  const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius'};
+  const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1',writing:'/students/assets/icons/writing-genius.svg'};
   const bookId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   const rpc = 'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v2';
   const key = 'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -57,10 +57,12 @@
       if(url.origin!==location.origin || url.pathname!==paths[activity.app] || url.hash) return null;
       if(bookId.test(String(activity.id||''))&&url.searchParams.get('pilot_homework')===activity.id){
         const n=Array.from(url.searchParams).length;
+        if(activity.app==='writing')return n===1?url:null;
         if(activity.app==='word')return n===2&&url.searchParams.get('open')==='wordtest'?url:null;
         if(activity.app==='sentence')return n===2&&url.searchParams.get('homework')===activity.id?url:null;
         return n===3&&url.searchParams.get('homework')===activity.id&&bookId.test(url.searchParams.get('book')||'')?url:null;
       }
+      if(activity.app==='writing')return null;
       if(Array.from(url.searchParams).length!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
       const unit=url.searchParams.get('unit')||'';
       if(activity.app==='grammar'?!/^(?:[1-9]|1[01])$/.test(unit):!bookId.test(unit))return null;
@@ -117,6 +119,16 @@
   }
   function cardSelection() {
     try{return new URLSearchParams(location.hash.slice(1)).get('activity')||''}catch{return ''}
+  }
+  async function flushActiveWriting(){
+    const active=current?.activities?.find(a=>String(a.id)===currentActivity);
+    if(!frame||active?.app!=='writing')return;
+    try{
+      const flush=frame.contentWindow?.WillenaClassworkFlushWriting;
+      if(typeof flush!=='function')return;
+      let timer;
+      try{await Promise.race([Promise.resolve(flush()),new Promise(resolve=>{timer=setTimeout(resolve,1600)})])}finally{clearTimeout(timer)}
+    }catch(_){}
   }
   function showCards() {
     if(location.hash){history.replaceState(null,'',base);renderView()}
@@ -249,7 +261,7 @@
       if(data.active!==true||!data.session){
         if(!inClass&&new URLSearchParams(location.search).get('home')==='homework'){forgetHandoff();return}
         const ended=inClass?rememberHandoff(uid,current):readHandoff(uid);
-        if(inClass){clearTimeout(expiry);clearFrame();if(panel)panel.hidden=true}
+        if(inClass){clearTimeout(expiry);await flushActiveWriting();if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;clearFrame();if(panel)panel.hidden=true}
         const transferred=await isAssignedHomework(ended,token);
         if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;
         if(transferred){
@@ -277,7 +289,12 @@
     if(inClass){
       if(!panel||!stage||!pending)return;
       ['pointerdown','keydown','touchstart'].forEach(type=>addEventListener(type,e=>{if(e.isTrusted)presenceInteraction=Date.now()},{passive:true,capture:true}));
-      document.getElementById('classworkBack').addEventListener('click',showCards);
+      document.getElementById('classworkBack').addEventListener('click',async()=>{await flushActiveWriting();if(!leaving)showCards()});
+      addEventListener('message',event=>{
+        if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow||event.data?.type!=='willena:classwork-writing-back')return;
+        const active=current?.activities?.find(a=>a.id===currentActivity);
+        if(active?.app==='writing'&&!leaving)showCards();
+      });
       pending.querySelector('button').addEventListener('click',()=>void check(true));
       addEventListener('hashchange',renderView);
       addEventListener('popstate',renderView);

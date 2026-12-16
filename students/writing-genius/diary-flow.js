@@ -1211,5 +1211,10 @@ export function createDiaryFlow({draft,review,clarify,speech,finish,teacherFeedb
    showTeacherFeedback();
   }finally{busy=false}
  }
- return {open(entry,saved){clearTimeout(autosaveTimer);current={...entry,_speechSaved:entry.status==='submitted'};completionPhase=entry.status==='submitted'?'reward':'practice';completionResult=null;feedback=saved?.original_body===entry.body&&saved?.feedback?.review_version===2&&(entry.kind!=='topic'||saved.feedback.reviewed_title===entry.title)?saved.feedback:null;choices={};captureDraft=null;loadChoices();spoken=[];typedIndexes=new Set();typedUsed=false;typedMode=false;reviewSkipped=false;finalDraftText='';speechSkipped=false;index=0;root.hidden=false;if(entry.status==='submitted'){void complete()}else if(feedback?.final_check?.version===1&&feedback.final_check.body===current.body){finalLines=writingPracticeLines(current.body);finalDraftText=current.body;finalPractice()}else if(feedback?.finalized_from_body){finalDraftText=current.body;finalDraft()}else if(feedback)summary();else topic()},close};
+ async function flushDraft(){
+  if(!current||current.status==='submitted'||busy||!captureDraft)return;
+  captureDraft();await persist();
+ }
+ return {flushDraft,open(entry,saved){clearTimeout(autosaveTimer);current={...entry,_speechSaved:entry.status==='submitted'};completionPhase=entry.status==='submitted'?'reward':'practice';completionResult=null;feedback=saved?.original_body===entry.body&&saved?.feedback?.review_version===2&&(entry.kind!=='topic'||saved.feedback.reviewed_title===entry.title)?saved.feedback:null;choices={};captureDraft=null;loadChoices();spoken=[];typedIndexes=new Set();typedUsed=false;typedMode=false;reviewSkipped=false;finalDraftText='';speechSkipped=false;index=0;root.hidden=false;if(entry.status==='submitted'){void complete()}else if(feedback?.final_check?.version===1&&feedback.final_check.body===current.body){finalLines=writingPracticeLines(current.body);finalDraftText=current.body;finalPractice()}else if(feedback?.finalized_from_body){finalDraftText=current.body;finalDraft()}else if(feedback)summary();else topic()},close};
 }
+

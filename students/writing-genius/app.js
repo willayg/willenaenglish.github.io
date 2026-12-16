@@ -2,7 +2,7 @@ import {writingReadiness,writingReadinessError} from './writing-readiness.js?v=2
 // Writing Genius: flexible writing. Student-owned drafts, teacher-visible submissions.
 // Reuses the existing auth gateway, student header, Word Genius theme and visual tokens.
 import {studentIdentity,signedInProfile} from '/students/sentence-genius/content.js?v=20261024-wg-auth1';
-import {createDiaryFlow} from './diary-flow.js?v=20261214-final-grammar1';
+import {createDiaryFlow} from './diary-flow.js?v=20261216-writing-classwork1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261023-speaking-ai1';
 import {installWillenaKeyboard,hideWillenaKeyboard} from '/students/shared/willena-keyboard.js?v=20261127-final-fast2';
 import {createSentencePractice} from './sentence-practice.js?v=20261129-first-hint1';
@@ -593,7 +593,12 @@ async function backHome(fromPop=false){
     if(!okay){if(fromPop)history.pushState(navState('editor',entry.id),'');return}
   }else if(entry?.saving)await entry.saving.catch(()=>{});
   clearTimeout(state.timer);
-  if(pilotWritingActivity!==null){location.assign('/students/dashboard?home=homework');return}
+  if(pilotWritingActivity!==null){
+    let inClass=false;try{inClass=window.parent!==window&&window.parent.location.origin===location.origin&&/^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(window.parent.location.pathname)}catch(_){}
+    if(inClass)window.parent.postMessage({type:'willena:classwork-writing-back'},location.origin);
+    else location.assign('/students/dashboard?home=homework');
+    return;
+  }
   state.active=null;show('home');
   try{await reloadEntries()}catch(error){notice(error.message,true)}
   if(!fromPop){
@@ -955,6 +960,7 @@ const diaryFlow=createDiaryFlow({
  listDrafts:async kind=>{await reloadEntries();return state.entries.filter(entry=>entry.kind===kind&&entry.status==='draft'&&entry.submitted_at==null&&(pilotWritingActivity!==null?entry.id===state.active?.id:!isPilotWriting(entry)));},
  loadDraft:entry=>openEditor(entry)
 });
+if(pilotWritingActivity!==null&&window.parent!==window)window.WillenaClassworkFlushWriting=()=>diaryFlow.flushDraft();
 const examplesRoot=$('wgDiaryExamplesList');
 for(const example of exampleDiaries){
  const card=el('article','wg-diary-example');
@@ -1052,4 +1058,5 @@ function installTeacherRewardPreview(){
 }
 installTeacherRewardPreview();
 void bootstrap().finally(()=>window.WillenaGeniusBoot?.finish?.('ready'));
+
 
