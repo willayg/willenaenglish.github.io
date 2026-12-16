@@ -49,7 +49,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261215-cw-genius-modes1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-classwork-drawer1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -85,7 +85,7 @@ async function getSentenceTargets(book,unit){
   if(value!=null)el.textContent=value;
   return el;
  }
- const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius'};
+ const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius'};
  const modeChoices={
   word:[['word','quiz','Quiz'],['word_spelling','spelling_test','Spelling'],['word_coach','spelling_coach','Spelling coach'],['word_speaking','speaking','Pronunciation']],
   sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']]
@@ -183,9 +183,29 @@ async function getSentenceTargets(book,unit){
   }
  }
 
+ const writingKinds=['diary','topic'];
+ function writingSelection(form){
+  if(form.dataset.writingHomework!=='on')return [];
+  return writingKinds.filter(kind=>form.elements['writing_'+kind]?.checked).map(kind=>({
+   app:'writing',kind,title:form.elements['writing_'+kind+'_title'].value.trim(),prompt:form.elements['writing_'+kind+'_prompt'].value.trim()
+  }));
+ }
+ const validWriting=activities=>activities.every(a=>a.title&&a.title.length<=120&&a.prompt&&a.prompt.length<=1500);
+ function updateWritingFields(form){
+  const section=$('classworkWriting');
+  if(!section)return;
+  section.hidden=form.dataset.writingHomework!=='on';
+  for(const kind of writingKinds){
+   const fields=section.querySelector('[data-cw-writing-fields="'+kind+'"]');
+   const active=!section.hidden&&form.elements['writing_'+kind].checked;
+   fields.hidden=!active;
+   for(const f of fields.querySelectorAll('textarea,input'))f.required=active;
+  }
+ }
  function controls(){
   if(!page)return;
-  $('classworkStart').disabled=pending||!eligible||!$('classworkStartForm').querySelector('input[name="app"]:checked');
+  const form=$('classworkStartForm'),writing=writingSelection(form);
+  $('classworkStart').disabled=pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
   $('classworkEnd').disabled=pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
   if($('classworkTransfer'))$('classworkTransfer').disabled=pending||!eligible||!last||last.transferred;
@@ -278,12 +298,16 @@ async function getSentenceTargets(book,unit){
     const other=form.querySelector('input[name="app"][value="'+variant+'"]');
     if(other)other.checked=false;
    }
-   startRequest=null;controls();
+   updateWritingFields(form);startRequest=null;controls();
   });
+  form.addEventListener('input',event=>{if(event.target.name?.startsWith('writing_')){startRequest=null;controls()}});
+  updateWritingFields(form);
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const values=new FormData(form),unit=Number(values.get('unit'));
-   const p_activities=buildActivities(values.getAll('app'),unit);
+   const writing=writingSelection(form);
+   if(!validWriting(writing)){notice('Add a title and prompt for each writing activity.',true);return}
+   const p_activities=[...buildActivities(values.getAll('app'),unit),...writing];
    if(!p_activities.length)return;
    startRequest ||= crypto.randomUUID();
    void mutate('start',{p_session:startRequest,p_activities});

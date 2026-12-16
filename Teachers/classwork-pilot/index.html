@@ -2,24 +2,56 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Willena · Classwork</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 <script src="/js/api-config.js"></script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261215-cw-genius-modes1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261216-classwork-drawer1"></script>
 <style>
 :root{--ink:#152b3c;--muted:#566b78;--line:#dce8ec;--primary:#0d6970;--light:#e8f7f6;--paper:#fff;--bg:#f3f7f8}
 *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.5 system-ui,sans-serif}main{max-width:780px;margin:auto;padding:24px clamp(16px,4vw,36px) 48px}a{color:var(--primary)}header{margin:18px 0 22px}h1,h2,p{margin:0}h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.04em}h2{font-size:22px;line-height:1.2}header p,.muted,small{color:var(--muted)}.tag{display:inline-block;width:fit-content;margin:0 0 6px;border:1px solid #bae1dc;border-radius:999px;padding:3px 10px;background:var(--light);color:var(--primary);font-weight:760;font-size:12px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,26px);box-shadow:0 8px 24px #122e3c09}.panel>*+*{margin-top:14px}fieldset{margin-inline:0;border:0;padding:0;min-inline-size:0}legend{font-weight:760;padding:0 0 5px}.formrow{display:flex;gap:12px;flex-wrap:wrap}.formrow label{display:grid;gap:4px;flex:1 1 210px;font-weight:700}select,button{font:inherit;color:inherit;min-height:44px}select{border:1px solid var(--line);border-radius:9px;background:white;padding:8px 10px}.choices{display:grid;gap:8px}.choice{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);cursor:pointer;min-height:45px}.choice:has(input:checked){border-color:#9bd4cf;background:#f2fbfa}.choice input{width:18px;height:18px;accent-color:var(--primary)}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button{border:1px solid transparent;border-radius:9px;padding:9px 15px;font-weight:760;cursor:pointer;background:var(--primary);color:white}button.secondary{background:white;color:var(--ink);border-color:var(--line)}button.end{background:#9c3942}button:disabled{opacity:.55;cursor:default}a:focus-visible,select:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #21758a;outline-offset:2px}[hidden]{display:none!important}.status{min-height:24px;margin-top:13px;color:var(--muted)}.status.error{color:#97353c}.row{border:1px solid var(--line);border-radius:11px;padding:9px 13px}.row strong,.row small{display:block}#classworkCards{display:grid;gap:7px}#classworkEndTime{font-variant-numeric:tabular-nums}
 body.embedded .standalone-only{display:none}body.embedded header{margin-top:0}
 .panel+.panel{margin-top:14px}.roster-top,.roster-head,.roster-progress>div{display:flex;gap:10px;justify-content:space-between;align-items:center}.roster-top{flex-wrap:wrap}.roster-note{font-size:.82rem;color:var(--muted)}.roster-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}.roster-card{border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.roster-head strong{overflow-wrap:anywhere}.roster-badge{white-space:nowrap;border-radius:999px;padding:2px 8px;background:#eef1f4;color:#4e626f;font-size:.75rem;font-weight:720}.roster-badge.online{background:#e1f6ec;color:#126044}.roster-doing{font-size:.83rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.roster-progress{margin-top:9px;font-size:.83rem}.roster-progress.is-current{color:#095e65;font-weight:700}.roster-progress>div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.roster-progress progress{width:100%;height:8px;display:block;accent-color:var(--primary);margin-top:4px}
 .app-mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}.mode-note{font-size:.8rem;color:var(--muted);margin-top:5px}.grammar-choice{margin-top:12px}
+
+/* Drawer uses the same compact cards and action placement as Online Homework. */
+:root{--ink:#19343e;--muted:#526875;--line:#dbe6e9;--primary:#096775;--light:#e8f7f8;--bg:#f4f8f9;--pink:#9b2866;--pink-line:#efb6d2}
+body{font:14px/1.5 Poppins,system-ui,sans-serif} main{max-width:1130px;padding:16px clamp(14px,2.2vw,26px) 32px}
+body.embedded main{max-width:none} header{margin:0 0 13px}header:not(:has(#classworkPrivateTag:not([hidden]))):not(:has(h1:not(.standalone-only))){display:none}
+body:not(.embedded) header{display:block!important;margin-top:14px}.tag{font-size:11px}.status:empty{display:none}
+h2{font-size:17px;font-weight:700}p.muted{font-size:12px}.status{min-height:0;margin:0 0 12px}.status.error{padding:10px 12px;border:1px solid #f3c8d1;border-radius:9px;background:#fff1f4}
+.cw-layout{display:grid;align-items:start;gap:14px;grid-template-columns:minmax(0,1.65fr) minmax(210px,1fr)}
+.cw-stack{display:grid;align-content:start;gap:12px;min-width:0}.cw-stack:empty{display:none}.cw-stack:not(:has(> :not([hidden]))){display:none}.cw-layout:not(:has(#classworkInactive:not([hidden]),#classworkRoster:not([hidden]))) > .cw-stack:last-child{display:none}
+.panel,.panel+.panel{margin:0;border-radius:12px;padding:16px;min-width:0;box-shadow:none}
+.panel>*+*{margin-top:11px}.cw-section-title{border-top:1px solid var(--line);padding-top:12px;margin-top:13px}
+.formrow label,.cw-field{display:grid;gap:5px;font-size:12px;font-weight:600;color:var(--muted)}
+.field-book{min-width:0}.cw-field input{font:inherit;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;min-height:41px;max-width:100%;width:100%}
+select,button{min-height:41px;font-size:13px}.app-mode-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:9px;margin-top:8px}
+.app-mode-grid fieldset,.cw-grammar{padding:9px;border:1px solid var(--line);border-radius:10px;background:#f7fafb}
+.app-mode-grid legend{font-size:13px;padding:0 5px;font-weight:650}.choices{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.choice{padding:5px 7px;min-height:32px;font-size:12px;border-radius:7px;gap:6px;background:white}
+.cw-writing{margin-top:9px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#f7fafb}.cw-writing legend{font-size:13px;padding:0 5px;font-weight:650}.cw-writing-option{margin-top:6px}.cw-writing-option .choice{width:fit-content}.cw-writing-fields{display:grid;gap:7px;margin:8px 0 10px}.cw-writing-fields textarea{font:inherit;color:var(--ink);border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;min-height:58px;max-width:100%;width:100%;resize:vertical}
+.choice input{height:15px;width:15px;margin:0}.mode-note{font-size:11px}.grammar-choice{margin-top:0;width:fit-content}
+.cw-context-grid{display:grid;grid-template-columns:1fr;gap:10px}.cw-context-grid div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.cw-context-grid dt{color:var(--muted);font-size:11px}.cw-context-grid dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+.cw-layout:not(:has(#classworkInactive:not([hidden]))) #classworkSetupSummary{display:none}.cw-start-action{width:100%;white-space:normal}.cw-live-actions,.roster-top{gap:8px}.cw-live-actions button{min-height:38px}
+button.end{background:#fff;border-color:var(--pink-line);color:var(--pink)}button.end:hover:not(:disabled){background:#fff1f6}
+.roster-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:8px}.roster-card{background:#fbfdfd;padding:9px}.row{padding:8px 10px}
+#classworkTransferForm{align-items:end;gap:8px} #classworkTransferForm .cw-field{flex:1 1 165px}
+#classworkTransferForm button{background:#fff;border-color:var(--pink-line);color:var(--pink);white-space:normal}
+#classworkTransferForm button:hover:not(:disabled){background:#fff1f6}
+@media(max-width:640px){.cw-layout{grid-template-columns:minmax(0,1fr)}.cw-stack{display:contents}.cw-stack:not(:has(> :not([hidden]))){display:none}#classworkInactive,#classworkActive{grid-row:1}#classworkSetupSummary,#classworkRoster{grid-row:2}#classworkTransferPanel{grid-row:3}}
 </style></head><body>
 <main id="classworkOwnerPage">
 <a class="standalone-only" href="/Teachers/?view=lesson-log">← Lesson Log</a>
-<header><p class="tag" hidden id="classworkPrivateTag">PRIVATE PILOT · TEST A &amp; B</p><h1 class="standalone-only">Classwork</h1><p id="classworkIntro" hidden>Start or end an in-class session. Homework stays separate.</p></header>
+<header><p class="tag" hidden id="classworkPrivateTag">PRIVATE PILOT · TEST A &amp; B</p><h1 class="standalone-only">Classwork</h1><p id="classworkIntro" hidden>Set up today’s work, then follow the class live.</p></header>
 <p class="status" id="classworkStatus" role="status" aria-live="polite">Checking access…</p>
+<div class="cw-layout">
+<div class="cw-stack">
 <section class="panel" id="classworkInactive" hidden aria-labelledby="classworkStartHeading">
-<h2 id="classworkStartHeading">Start classwork</h2><p class="muted">Only Student A and Student B will see these cards. This is a fresh assignment; existing lesson progress is kept.</p>
-<form id="classworkStartForm">
-<div class="formrow"><label>Oxford Buzz 4<select name="unit"><option value="1">Unit 1 · Healthy Living</option><option value="2">Unit 2 · In the Kitchen</option><option value="3">Unit 3 · Family Life</option></select></label>
+<h2 id="classworkStartHeading">1. Choose the unit</h2>
+<form id="classworkStartForm" data-writing-homework="off">
+<div class="formrow"><label class="field-book">Oxford Buzz 4<select name="unit"><option value="1">Unit 1 · Healthy Living</option><option value="2">Unit 2 · In the Kitchen</option><option value="3">Unit 3 · Family Life</option></select></label>
 </div>
+<h2 class="cw-section-title">2. Choose apps and practice modes</h2>
 <div class="app-mode-grid" aria-label="Activity cards">
 <fieldset><legend>Word Genius</legend><div class="choices">
 <label class="choice"><input type="checkbox" name="app" value="word" checked> Quiz</label>
@@ -33,23 +65,38 @@ body.embedded .standalone-only{display:none}body.embedded header{margin-top:0}
 <label class="choice"><input type="checkbox" name="app" value="sentence_speaking"> Speaking</label>
 </div></fieldset>
 </div>
-<label class="choice grammar-choice"><input type="checkbox" name="app" value="grammar"> Grammar Genius · Choose</label>
-<div class="actions" style="margin-top:18px"><button type="submit" id="classworkStart">Start for A &amp; B</button></div></form>
+<div class="cw-grammar"><label class="choice grammar-choice"><input type="checkbox" name="app" value="grammar"> Grammar Genius · Choose</label></div>
+<fieldset id="classworkWriting" class="cw-writing" hidden><legend>Writing Genius</legend>
+<p class="mode-note">Assign Diary, Topic Writing, or both. No book or unit is needed.</p>
+<div class="cw-writing-option"><label class="choice"><input type="checkbox" name="writing_diary" value="diary"> Diary</label>
+<div class="cw-writing-fields" data-cw-writing-fields="diary" hidden><label class="cw-field">Diary title<input type="text" name="writing_diary_title" maxlength="120" value="Diary"></label><label class="cw-field">Diary prompt / instructions<textarea name="writing_diary_prompt" maxlength="1500" rows="2" placeholder="Write about something that surprised you today."></textarea></label></div></div>
+<div class="cw-writing-option"><label class="choice"><input type="checkbox" name="writing_topic" value="topic"> Topic Writing</label>
+<div class="cw-writing-fields" data-cw-writing-fields="topic" hidden><label class="cw-field">Topic Writing title<input type="text" name="writing_topic_title" maxlength="120" value="Topic Writing"></label><label class="cw-field">Topic Writing prompt / instructions<textarea name="writing_topic_prompt" maxlength="1500" rows="2" placeholder="Should students have a longer lunch break? Explain why."></textarea></label></div></div>
+</fieldset>
+</form>
 </section>
 <section class="panel" id="classworkActive" hidden aria-labelledby="classworkActiveHeading">
-<p class="tag">CLASS IN SESSION</p><h2 id="classworkActiveHeading">Classwork is open for A &amp; B</h2>
+<p class="tag">CLASS IN SESSION</p><h2 id="classworkActiveHeading">Assigned classwork</h2>
 <p class="muted" id="classworkEndTime">Classwork stays open until you end it.</p>
 <div id="classworkCards"></div>
-<div class="actions"><button type="button" class="end" id="classworkEnd">End class</button><button type="button" class="secondary" id="classworkRefresh">Refresh</button></div>
+<div class="actions cw-live-actions"><button type="button" class="end" id="classworkEnd">End class</button><button type="button" class="secondary" id="classworkRefresh">Refresh</button></div>
+</section>
+<section class="panel" id="classworkTransferPanel" hidden aria-labelledby="classworkTransferTitle">
+<h2 id="classworkTransferTitle">Continue as Homework</h2>
+<p class="muted">Move unfinished work to Homework without losing progress. This will end Classwork if it’s still open.</p>
+<form class="actions" id="classworkTransferForm"><label class="cw-field">Deadline (Korea time) <input id="classworkDue" type="datetime-local" required></label><button type="submit" id="classworkTransfer">Continue as Homework</button></form>
+</section>
+</div>
+<div class="cw-stack">
+<section class="panel" id="classworkSetupSummary" aria-labelledby="classworkSetupHeading">
+<h2 id="classworkSetupHeading">3. Start classwork</h2><dl class="cw-context-grid"><div><dt>Class</dt><dd>Test</dd></div><div><dt>Students</dt><dd>A and B</dd></div><div><dt>Duration</dt><dd>Until you choose End class</dd></div></dl><p class="muted">Students get fresh activity cards. Existing lesson progress is kept.</p><button type="submit" form="classworkStartForm" id="classworkStart" class="cw-start-action">Start classwork for A and B</button>
 </section>
 <section class="panel" id="classworkRoster" hidden aria-labelledby="classworkRosterTitle">
 <div class="roster-top"><div><h2 id="classworkRosterTitle">Student progress</h2><p class="muted">Online status and saved progress for this class.</p></div><button type="button" class="secondary" id="classworkRosterRefresh" aria-label="Refresh student progress">Refresh</button></div>
 <p class="roster-note" id="classworkRosterNote" role="status">Checking student status…</p>
 <div id="classworkRosterRows" class="roster-grid"></div>
 </section>
-<section class="panel" id="classworkTransferPanel" hidden aria-labelledby="classworkTransferTitle">
-<h2 id="classworkTransferTitle">Continue as Homework</h2>
-<p class="muted">Give the remaining activities as one homework card. Each student keeps their progress. If class is still open, this ends it.</p>
-<form class="actions" id="classworkTransferForm"><label>Deadline (Korea time) <input id="classworkDue" type="datetime-local" required></label><button type="submit" id="classworkTransfer">Continue as Homework</button></form>
-</section>
+
+</div>
+</div>
 </main></body></html>
