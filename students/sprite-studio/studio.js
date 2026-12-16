@@ -12,7 +12,19 @@ const say=(s,error=false)=>{$('status').textContent=s;$('status').classList.togg
 const button=(label,fn,cls='')=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b};
 const num=id=>Number($(id).value);
 function order(){const v=$('sequence').value.trim();if(!v||!/^\d+(?:\s*,\s*\d+)*$/.test(v))return [];return v.split(',').map(Number)}
-function drawFrame(f){const g=$('preview').getContext('2d');const w=$('preview').width,h=$('preview').height;g.clearRect(0,0,w,h);if(!f)return;const s=Math.min(2,(h-16)/Math.max(frameWidth,frameHeight)),x=w/2,y=h-10;g.imageSmoothingEnabled=!$('pixel').checked;g.save();g.translate(x,y);g.scale(mirror?-s:s,s);g.drawImage(f,-num('anchor_x'),-num('anchor_y'));g.restore();if($('pivot').checked){g.strokeStyle='#59d5dd';g.beginPath();g.moveTo(x-12,y);g.lineTo(x+12,y);g.moveTo(x,y-12);g.lineTo(x,y+12);g.stroke()}}
+function drawFrame(f){
+ const canvas=$('preview'),g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ g.clearRect(0,0,w,h);if(!f)return;
+ // Fit the whole source cell, never zoom beyond native pixels. Preserve air motion
+ // and keep unusual pivots from pushing the sprite outside the preview.
+ const s=Math.min(1,96/f.width,96/f.height,(w-24)/f.width,(h-24)/f.height);
+ const left=Math.floor((w-f.width*s)/2),top=Math.floor((h-f.height*s)/2);
+ const ax=num('anchor_x'),ay=num('anchor_y');
+ g.imageSmoothingEnabled=!$('pixel').checked;g.save();
+ g.translate(mirror?left+f.width*s:left,top);g.scale(mirror?-s:s,s);
+ g.drawImage(f,0,0);g.restore();
+ if($('pivot').checked){const x=left+(mirror?f.width-ax:ax)*s,y=top+ay*s;g.strokeStyle='#59d5dd';g.beginPath();g.moveTo(x-8,y);g.lineTo(x+8,y);g.moveTo(x,y-8);g.lineTo(x,y+8);g.stroke()}
+}
 function display(){const seq=order();if(!seq.length||seq.some(i=>!frames[i]))return;step=Math.min(step,seq.length-1);$('mascotPreview').hidden=true;$('emptyPreview').hidden=true;drawFrame(frames[seq[step]]);for(const b of $('strip').children)b.classList.toggle('active',Number(b.dataset.frame)===seq[step]);$('scrub').max=seq.length-1;$('scrub').value=step;$('info').textContent=frameWidth+' × '+frameHeight+' · '+seq.length+' frames · '+(step+1)+'/'+seq.length}
 function tick(now){if(playing&&frames.length){const seq=order(),ms=1000/Math.max(1,Math.min(60,num('fps')||12));if(seq.length&&now-last>=ms){const n=Math.floor((now-last)/ms);last=now-(now-last)%ms;step=$('loop').checked?(step+n)%seq.length:Math.min(seq.length-1,step+n);if(!$('loop').checked&&step===seq.length-1){playing=false;$('play').textContent='Play'}display()}}requestAnimationFrame(tick)}
 function filmstrip(){const strip=$('strip');strip.replaceChildren();frames.forEach((f,i)=>{const b=button('',()=>{const j=order().indexOf(i);if(j>=0){step=j;playing=false;$('play').textContent='Play';display()}else drawFrame(f)});b.dataset.frame=i;const thumb=cv(f.width,f.height);thumb.getContext('2d').drawImage(f,0,0);b.append(thumb,document.createTextNode(String(i)));strip.append(b)});display()}
