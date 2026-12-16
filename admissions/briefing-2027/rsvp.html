@@ -47,10 +47,11 @@ if(preview){student.value='테스트 학생';phone.value='01000000000';}
 submit.addEventListener('click',async()=>{
  if(busy||!valid())return;
  const attendance=selected(), chosenDate=attendance==='no'?date.dataset.date:null, chosenTime=attendance==='no'?time.dataset.time:null;
+  const schedule=attendance==='yes'?'2027년 1월 9일(토) 오전 11시':'2027년 '+date.textContent.trim()+' '+time.textContent.trim();
  busy=true;update();submit.textContent='제출 중…';error.textContent='';
  try{
   if(!preview)await send('orientation',{student:student.value.trim(),phone:cleanPhone(),attendance,date:chosenDate,time:chosenTime,note:note.value.trim()});
-  const schedule=attendance==='yes'?'2027년 1월 9일(토) 오전 11시':'2027년 '+date.textContent.trim()+' '+time.textContent.trim();
+
   const main=document.querySelector('main');
   main.replaceChildren();
   const add=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;main.append(n);return n;};
