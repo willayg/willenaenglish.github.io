@@ -1,6 +1,6 @@
 // Public forms write through narrowly scoped RPCs; staff RPCs use the caller's JWT and database RLS.
 const origins = new Set(['https://willenaenglish.com', 'https://www.willenaenglish.com']);
-const publicActions = new Set(['renew', 'march', 'invitation', 'apply']);
+const publicActions = new Set(['renew', 'march', 'invitation', 'apply', 'orientation']);
 const staffActions = new Set(['list', 'confirm', 'notified', 'remove']);
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const base = Deno.env.get('SUPABASE_URL')!;
@@ -47,6 +47,22 @@ function field(value: unknown, max: number) {
 
 async function publicAction(action: string, input: Record<string,unknown>, origin: string) {
   const unavailable = () => respond({error:'접수 상태를 확인할 수 없습니다. 잠시 후 다시 시도해 주세요.'},503,origin);
+  if (action === 'orientation') {
+    const name=field(input.student,50), phone=field(input.phone,22)?.replace(/[\s()-]/g,''), note=field(input.note??'',400);
+    const attendance=input.attendance, date=input.date??null, time=input.time??null;
+    const validDates=['2027-01-12','2027-01-14','2027-01-19','2027-01-21'];
+    if (!name||!phone||!/^0\d{8,10}$/.test(phone)||note===null||input.website||(attendance!=='yes'&&attendance!=='no')||
+        (attendance==='yes'&&(date!==null||time!==null))||(attendance==='no'&&(!validDates.includes(String(date))||!['12:00','13:00'].includes(String(time)))))
+      return respond({error:'학생 정보와 참석 여부, 선택하신 일정을 확인해 주세요.'},400,origin);
+    const result=await rpc('submit_orientation_2027',{p_name:name,p_phone:phone,p_attendance:attendance,p_date:date,p_time:time,p_note:note},service,'Bearer '+service);
+    if(!result.ok)return unavailable();
+    const state=await result.json();
+    if(state==='received')return respond({success:true},200,origin);
+    if(state==='closed')return respond({error:'오리엔테이션 온라인 회신이 종료되었습니다. 학원으로 문의해 주세요.'},410,origin);
+    if(state==='already')return respond({error:'이미 회신이 접수되었습니다. 변경이 필요하시면 학원으로 문의해 주세요.'},409,origin);
+    if(state==='invalid')return respond({error:'3월 신규반 신청 시 입력하신 학생 이름과 연락처를 확인해 주세요. 확인이 어려우시면 학원으로 문의해 주세요.'},400,origin);
+    return unavailable();
+  }
   if (action === 'renew' || action === 'march') {
     const name = field(input.student,50), grade = field(input.birth,50), school = field(input.school,80);
     const note = field(input.note ?? '',400), phone = field(input.phone,22)?.replace(/[\s()-]/g,'');
@@ -92,6 +108,10 @@ Deno.serve(async req => {
     const access = await rpc('willena_push_is_admin',{},anon,auth);
     if (!access.ok) return respond({error:'관리자 세션을 확인해 주세요.'},access.status===401||access.status===403?401:503);
     if (await access.json() !== true) return respond({error:'관리자 권한이 필요합니다.'},403);
+    const permission = await rpc('willena_staff_level_v1',{p_feature:'admissions'},anon,auth);
+    if (!permission.ok) return respond({error:'권한 확인 실패'},503);
+    const level=await permission.json();
+    if (typeof level!=='number'||level<(req.method==='GET'?1:2)) return respond({error:'입학 관리 권한이 필요합니다.'},403);
     const year = Number(url.searchParams.get('year'));
     if (!Number.isInteger(year) || year<2027 || year>2100) return respond({error:'입학 희망 연도를 확인해 주세요.'},400);
     if (action === 'list' && req.method === 'GET') {
