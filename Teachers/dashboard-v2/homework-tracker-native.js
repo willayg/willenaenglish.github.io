@@ -1,7 +1,7 @@
 (function native(){
 'use strict';
 const root=()=>document.getElementById('homeworkTrackerRoot');
-const periods=[['recent','Most recent'],['week','This week'],['month','This month'],['all','All']];
+const periods=[['recent','Last HW'],['week','This week'],['month','This month'],['all','All']];
 const lines=[['Brown','New York','Sydney','Cambridge','Oxford'],['Stanford','Hawaii','Berkeley','Yale','MIT'],['Manchester','Boston','Chicago','Princeton','Pre-Harvard']];
 const apps={W:'Word Genius',S:'Sentence Genius',G:'Grammar Genius'};
 const labels={quiz:'Vocabulary quiz',speaking:'Speaking',spelling_test:'Spelling test',spelling_coach:'Spelling practice',coach:'Sentence practice',unscramble:'Word order',choose:'Choose the answer',check:'Right or Wrong?',hunt:'Spot the Mistake',translate:'Translation',typing:'Typing',listen:'Listening'};
