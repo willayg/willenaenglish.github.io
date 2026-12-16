@@ -699,7 +699,7 @@ function go(i){slide=(i+4)%4;renderSlide();restart()}
 el("prev").onclick=()=>go(slide-1);el("next").onclick=()=>go(slide+1);
 let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});el("swipeArea").addEventListener("touchend",e=>{if(touch!==null){let dx=e.changedTouches[0].clientX-touch;if(Math.abs(dx)>50)go(slide+(dx<0?1:-1));touch=null}},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else restart()});document.querySelector(".hero").addEventListener("mouseenter",()=>clearInterval(timer));document.querySelector(".hero").addEventListener("mouseleave",restart);
 renderJourney();renderSlide();restart();
-</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261216-orientation-preview"></script><script id="willena-diagonal-stack-script">
+</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261216-orientation-preview2"></script><script id="willena-diagonal-stack-script">
 (() => {
  const ids=['willena-winter-popup','march-invitation','orientation-invitation'];
  const preview=new URLSearchParams(location.search).get('popup-preview')==='orientation';
@@ -719,7 +719,7 @@ renderJourney();renderSlide();restart();
   if(!dialogs.length)return;
   const mobile=innerWidth<=760, n=dialogs.length, count=n-1;
   const vw=document.documentElement.clientWidth, vh=window.visualViewport?.height||innerHeight;
-  const margin=mobile?10:24;
+  const margin=mobile?(hasOrientation?10:12):24;
   // Reveal the rear announcement's header, not just its border.
   // Reduce overlap on portrait phones; scale down offsets in landscape/short viewports.
   const dx=mobile?(hasOrientation?Math.min(28,Math.max(18,Math.round(vw*.06))):Math.min(34,Math.max(22,Math.round(vw*.08)))):76;
