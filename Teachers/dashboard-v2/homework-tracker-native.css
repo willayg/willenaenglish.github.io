@@ -30,7 +30,7 @@
 #homeworkTrackerRoot .hwt-absence{color:#9a6628}
 #homeworkTrackerRoot .hwt-chevron{color:#6c969b;display:grid;place-items:center}
 #homeworkTrackerRoot .hwt-chevron svg{width:18px;height:18px;transition:transform .15s}
-#homeworkTrackerRoot details[open] .hwt-chevron svg{transform:rotate(180deg)}
+#homeworkTrackerRoot .hwt-child[open]>summary .hwt-chevron svg{transform:rotate(180deg)}
 #homeworkTrackerRoot .hwt-detail{background:#fbfdfd;border-top:1px solid var(--hwt-border);padding:6px 15px 12px 25px}
 #homeworkTrackerRoot .hwt-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--hwt-border);font-size:12px;color:var(--hwt-muted)}
 #homeworkTrackerRoot .hwt-day-head strong{color:var(--hwt-ink);font-weight:650}
@@ -74,3 +74,16 @@
 #homeworkTrackerRoot .hwt-none{font-size:13px;color:var(--hwt-muted);text-align:right}
 #homeworkTrackerRoot .hwt-chevron svg{width:15px;height:15px}
 @media(max-width:700px){#homeworkTrackerRoot .hwt-filter{min-height:36px}#homeworkTrackerRoot .hwt-child summary{grid-template-columns:minmax(0,1fr) minmax(80px,38%) 13px;padding:7px 10px;min-height:40px;gap:7px}#homeworkTrackerRoot .hwt-class .panel-head{padding:7px 10px}#homeworkTrackerRoot .hwt-progress{grid-template-columns:minmax(0,1fr) 29px;gap:5px}#homeworkTrackerRoot .hwt-track{height:7px}#homeworkTrackerRoot .hwt-detail{padding:3px 10px 8px}}
+
+/* Independently collapsible class groups. */
+#homeworkTrackerRoot .hwt-class-head{list-style:none;cursor:pointer;min-height:38px;user-select:none}
+#homeworkTrackerRoot .hwt-class-head::-webkit-details-marker{display:none}
+#homeworkTrackerRoot .hwt-class-head::marker{content:''}
+#homeworkTrackerRoot .hwt-class:not([open])>.hwt-class-head{border-bottom:0}
+#homeworkTrackerRoot .hwt-class-head:hover{background:#eaf6f7}
+#homeworkTrackerRoot .hwt-class-name{font-size:15px;font-weight:700;min-width:0}
+#homeworkTrackerRoot .hwt-class-chevron{display:grid;place-items:center;margin-left:auto;color:#247b86;flex:none}
+#homeworkTrackerRoot .hwt-class-chevron svg{width:17px;height:17px;transition:transform .15s}
+#homeworkTrackerRoot .hwt-class[open]>.hwt-class-head .hwt-class-chevron svg{transform:rotate(180deg)}
+@media(max-width:700px){#homeworkTrackerRoot .hwt-class-head{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#homeworkTrackerRoot .hwt-class-chevron svg{transition:none}}
