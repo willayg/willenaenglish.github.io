@@ -35,8 +35,8 @@
 <link rel="stylesheet" href="./teacher-sidebar-groups.css?v=20261203-c2">
 <script src="./dashboard-shell-polish.js?v=20261216-homework-tracker1" defer></script>
 <script src="./teacher-sidebar-groups.js?v=20261216-homework-tracker1" defer></script>
-<link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native3">
-<script src="./homework-tracker-native.js?v=20261216-native3"></script>
+<link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native4">
+<script src="./homework-tracker-native.js?v=20261216-native4"></script>
 <style>
 /* Concrete student activity and current homework overview. */
 #view-students .filters{flex-wrap:wrap;justify-content:flex-end}
@@ -3790,7 +3790,7 @@ window.addEventListener('message',async event=>{
 (function(){
 'use strict';
 const teacher=location.pathname.startsWith('/Teachers/');
-const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
+const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873','6dd7d71bddf87f5f1a2044128a0efc6a5d84e31002f8d5e8654aece199f5dab4']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
 let last='',pending='',current='',lastAt=0;
 let drawer=null,frame=null,contextKey='',observer=null,eligible=false,pilotKind='',drawerContext=null,counts={review:0,overdue:0};
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
@@ -3920,7 +3920,7 @@ function openDrawer(ctx,button){
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261216-grammar-mode-labels1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261216-yj-view1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
  }
@@ -3985,6 +3985,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261216-grammar-mode-labels1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261216-yj-view1"></script>
 </body>
 </html>
