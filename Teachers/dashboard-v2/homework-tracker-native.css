@@ -1,0 +1,58 @@
+/* Native Homework Tracker: shared teacher dashboard panels and cyan outline controls. */
+#homeworkTrackerRoot{--hwt-accent:#247b86;--hwt-border:#dce8eb;--hwt-muted:#657b85;--hwt-ink:#28434c;color:var(--hwt-ink);max-width:1080px;margin:0 auto;text-align:left;min-width:0}
+#homeworkTrackerRoot .hwt-head{margin-bottom:12px;gap:10px}
+#homeworkTrackerRoot .hwt-head h1{font-weight:700}
+#homeworkTrackerRoot .hwt-head .panel-sub{margin-top:4px;color:var(--hwt-muted)}
+#homeworkTrackerRoot .control{border:1.5px solid #a7d7dc;color:#267985;background:white;box-shadow:none;cursor:pointer;font-weight:600}
+#homeworkTrackerRoot .control:hover{background:#f0fafa;border-color:#6eb9c2}
+#homeworkTrackerRoot .control:focus-visible,#homeworkTrackerRoot summary:focus-visible{outline:2px solid #247b86;outline-offset:-2px}
+#homeworkTrackerRoot .hwt-refresh{flex:none;font-size:12px;min-height:38px;padding:7px 12px;border-radius:10px}
+#homeworkTrackerRoot .hwt-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;max-width:560px;margin:0 0 15px}
+#homeworkTrackerRoot .hwt-filter{font-size:12px;padding:8px 6px;min-width:0;min-height:42px;border-radius:10px;white-space:normal;line-height:1.25}
+#homeworkTrackerRoot .hwt-filter.active{background:#e6f5f6;border-color:#61b6c0;color:#1a6974}
+#homeworkTrackerRoot .hwt-list{display:grid;gap:13px;min-width:0}
+#homeworkTrackerRoot .hwt-class{border:1.5px solid #c3e3e7;border-radius:14px;background:white;box-shadow:0 2px 8px rgba(79,185,200,.05);min-width:0;overflow:hidden}
+#homeworkTrackerRoot .hwt-class .panel-head{padding:11px 15px;background:#f5fafb;gap:10px;border-bottom:1px solid var(--hwt-border);justify-content:flex-start}
+#homeworkTrackerRoot .hwt-class h2{font-size:15px;margin:0;font-weight:700;min-width:0}
+#homeworkTrackerRoot .hwt-time{color:var(--hwt-accent);font-size:13px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#homeworkTrackerRoot .hwt-class .count-pill{margin-left:auto;font-size:11px;background:#e8f2f4;color:#58737a;white-space:nowrap}
+#homeworkTrackerRoot .hwt-child{border-bottom:1px solid #e7eef0}
+#homeworkTrackerRoot .hwt-child:last-child{border-bottom:0}
+#homeworkTrackerRoot .hwt-child summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto) 18px;align-items:center;gap:12px;list-style:none;cursor:pointer;padding:11px 15px;min-height:54px;background:white}
+#homeworkTrackerRoot .hwt-child summary::-webkit-details-marker{display:none}
+#homeworkTrackerRoot .hwt-child summary:hover{background:#f8fcfc}
+#homeworkTrackerRoot .hwt-child[open] summary{background:#eaf7f8}
+#homeworkTrackerRoot .hwt-name,#homeworkTrackerRoot .hwt-last{display:flex;flex-direction:column;gap:3px;min-width:0}
+#homeworkTrackerRoot .hwt-name strong{font-size:14px;font-weight:650;overflow-wrap:anywhere}
+#homeworkTrackerRoot .hwt-last{text-align:right}
+#homeworkTrackerRoot .hwt-last strong{font-size:12px;line-height:1.4;color:#315b63;font-weight:600;font-variant-numeric:tabular-nums}
+#homeworkTrackerRoot small{font-size:11px;line-height:1.4;color:var(--hwt-muted)}
+#homeworkTrackerRoot .hwt-absence{color:#9a6628}
+#homeworkTrackerRoot .hwt-chevron{color:#6c969b;display:grid;place-items:center}
+#homeworkTrackerRoot .hwt-chevron svg{width:18px;height:18px;transition:transform .15s}
+#homeworkTrackerRoot details[open] .hwt-chevron svg{transform:rotate(180deg)}
+#homeworkTrackerRoot .hwt-detail{background:#fbfdfd;border-top:1px solid var(--hwt-border);padding:6px 15px 12px 25px}
+#homeworkTrackerRoot .hwt-day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 6px;border-bottom:1px solid var(--hwt-border);font-size:12px;color:var(--hwt-muted)}
+#homeworkTrackerRoot .hwt-day-head strong{color:var(--hwt-ink);font-weight:650}
+#homeworkTrackerRoot .hwt-assignments{list-style:none;padding:0;margin:0}
+#homeworkTrackerRoot .hwt-assignment{padding:10px 0;border-bottom:1px solid #eaf0f2}
+#homeworkTrackerRoot .hwt-assignment:last-child{border-bottom:0}
+#homeworkTrackerRoot .hwt-assignment-top{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:start}
+#homeworkTrackerRoot .hwt-task{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+#homeworkTrackerRoot .hwt-task strong{font-weight:600}
+#homeworkTrackerRoot .hwt-mark{font-size:15px;text-align:center;line-height:1.3}
+#homeworkTrackerRoot .hwt-mark.complete,#homeworkTrackerRoot .hwt-due.complete{color:#26835c}
+#homeworkTrackerRoot .hwt-mark.partial,#homeworkTrackerRoot .hwt-due.today{color:#a45f1b}
+#homeworkTrackerRoot .hwt-mark.pending,#homeworkTrackerRoot .hwt-due.pending{color:var(--hwt-muted)}
+#homeworkTrackerRoot .hwt-due.overdue{color:#ac4147}
+#homeworkTrackerRoot .hwt-due{font-size:11px;font-weight:600;white-space:nowrap}
+#homeworkTrackerRoot .hwt-exercises{margin:5px 0 0 26px;font-size:12px;color:var(--hwt-muted)}
+#homeworkTrackerRoot .hwt-exercises>div{display:flex;align-items:start;justify-content:space-between;gap:8px;padding:3px 0}
+#homeworkTrackerRoot .hwt-exercises strong{font-weight:600;white-space:nowrap;color:var(--hwt-ink);font-variant-numeric:tabular-nums}
+#homeworkTrackerRoot .hwt-attendance{font-size:12px;color:#956126;padding:9px 0;border-bottom:1px solid var(--hwt-border)}
+#homeworkTrackerRoot .hwt-empty,#homeworkTrackerRoot .hwt-scope-note,#homeworkTrackerRoot .hwt-foot{font-size:11px;color:var(--hwt-muted);line-height:1.6}
+#homeworkTrackerRoot .hwt-scope-note{padding:9px 15px;background:#f5fafb}
+#homeworkTrackerRoot .hwt-loading .empty{min-height:180px}
+#homeworkTrackerRoot .hwt-loading .control{margin-top:12px}
+@media(max-width:700px){#homeworkTrackerRoot .hwt-head{align-items:flex-start;margin-bottom:9px}#homeworkTrackerRoot .hwt-head h1{font-size:20px}#homeworkTrackerRoot .hwt-toolbar{max-width:none;gap:4px;margin-bottom:10px}#homeworkTrackerRoot .hwt-filter{padding:7px 3px;font-size:11px;min-height:42px}#homeworkTrackerRoot .hwt-list{gap:9px}#homeworkTrackerRoot .hwt-class{border-radius:10px}#homeworkTrackerRoot .hwt-class .panel-head{padding:9px 10px;gap:7px}#homeworkTrackerRoot .hwt-child summary{padding:10px;grid-template-columns:minmax(0,1fr) minmax(102px,auto) 14px;gap:7px;min-height:48px}#homeworkTrackerRoot .hwt-name strong{font-size:14px}#homeworkTrackerRoot .hwt-detail{padding:3px 10px 8px}#homeworkTrackerRoot .hwt-assignment-top{grid-template-columns:15px minmax(0,1fr) auto;gap:5px}#homeworkTrackerRoot .hwt-exercises{margin-left:20px}#homeworkTrackerRoot .hwt-chevron svg{width:15px;height:15px}#homeworkTrackerRoot .hwt-class .count-pill{font-size:10px;padding:4px 6px}}
+@media(max-width:350px){#homeworkTrackerRoot .hwt-filter{font-size:10px}#homeworkTrackerRoot .hwt-last strong{font-size:11px}#homeworkTrackerRoot .hwt-task{font-size:12px}}
