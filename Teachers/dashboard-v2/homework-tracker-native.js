@@ -7,7 +7,7 @@ const apps={W:'Word Genius',S:'Sentence Genius',G:'Grammar Genius'};
 const labels={quiz:'Vocabulary quiz',speaking:'Speaking',spelling_test:'Spelling test',spelling_coach:'Spelling practice',coach:'Sentence practice',unscramble:'Word order',choose:'Choose the answer',check:'Right or Wrong?',hunt:'Spot the Mistake',translate:'Translation',typing:'Typing',listen:'Listening'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chevron='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-let data=null,period='recent',loading=null,generation=0,people=[],opened=new Set();
+let data=null,period='recent',loading=null,generation=0,people=[],opened=new Set(),collapsedClasses=new Set();
 let byClass=new Map();
 const dateAt=d=>new Date(Date.parse(data.today+'T00:00:00Z')+(d-16)*86400000);
 const fmt=d=>new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(dateAt(d));
@@ -58,17 +58,20 @@ function row(p){
  const as=work(p),isOpen=opened.has(p.key);
  return `<details class="hwt-child" data-person="${p.index}"${isOpen?' open':''}><summary><div class="hwt-name"><strong>${esc(p.n)}</strong></div>${progressBar(as)}<span class="hwt-chevron">${chevron}</span></summary><div class="hwt-detail">${isOpen?detail(p):''}</div></details>`;
 }
+function classCard(g){
+ return `<details class="panel hwt-class" data-class-name="${esc(g.name)}"${collapsedClasses.has(g.name)?'':' open'}><summary class="panel-head hwt-class-head"><span class="hwt-time">${esc(g.time||'—')}</span><span class="hwt-class-name">${esc(g.name)}</span><span class="hwt-class-chevron">${chevron}</span></summary><div class="hwt-class-body">${g.students.map(row).join('')}${(data.unsupported||{})[g.name]?'<div class="hwt-scope-note">Some homework types are not yet included.</div>':''}</div></details>`;
+}
 function render(){
  const host=root();if(!host||!data)return;
- host.innerHTML=`<div class="page-head hwt-head"><div><h1>Homework</h1></div><button type="button" class="control hwt-refresh" data-hwt-refresh>Refresh</button></div><div class="hwt-toolbar" role="group" aria-label="Homework period">${periods.map(([id,label])=>`<button type="button" class="control hwt-filter${id===period?' active':''}" data-hwt-period="${id}" aria-pressed="${id===period}">${label}</button>`).join('')}</div><div class="hwt-list">${groups.map(g=>`<section class="panel hwt-class"><header class="panel-head"><span class="hwt-time">${esc(g.time||'—')}</span><h2>${esc(g.name)}</h2></header>${g.students.map(row).join('')}${(data.unsupported||{})[g.name]?'<div class="hwt-scope-note">Some homework types are not yet included.</div>':''}</section>`).join('')}</div><p class="hwt-foot">Progress is the average completion of assigned homework in the selected period. Only supported active homework is shown.</p>`;
+ host.innerHTML=`<div class="page-head hwt-head"><div><h1>Homework</h1></div><button type="button" class="control hwt-refresh" data-hwt-refresh>Refresh</button></div><div class="hwt-toolbar" role="group" aria-label="Homework period">${periods.map(([id,label])=>`<button type="button" class="control hwt-filter${id===period?' active':''}" data-hwt-period="${id}" aria-pressed="${id===period}">${label}</button>`).join('')}</div><div class="hwt-list">${groups.map(classCard).join('')}</div><p class="hwt-foot">Progress is the average completion of assigned homework in the selected period. Only supported active homework is shown.</p>`;
 }
 function setPeriod(v){if(!periods.some(x=>x[0]===v))return;period=v;render()}
 function bind(){
  const host=root();if(!host||host.dataset.hwtBound)return;host.dataset.hwtBound='1';
  host.addEventListener('click',e=>{const btn=e.target.closest('[data-hwt-period]');if(btn){setPeriod(btn.dataset.hwtPeriod);return}if(e.target.closest('[data-hwt-refresh]'))void open(true)});
- host.addEventListener('toggle',e=>{const card=e.target;if(!card.matches?.('details.hwt-child'))return;const p=people[Number(card.dataset.person)];if(!p)return;if(card.open){opened.add(p.key);card.querySelector('.hwt-detail').innerHTML=detail(p)}else opened.delete(p.key)},true);
+ host.addEventListener('toggle',e=>{const card=e.target;if(card.isConnected===false)return;if(card.matches?.('details.hwt-class')){if(card.open)collapsedClasses.delete(card.dataset.className);else collapsedClasses.add(card.dataset.className);return}if(!card.matches?.('details.hwt-child'))return;const p=people[Number(card.dataset.person)];if(!p)return;if(card.open){opened.add(p.key);card.querySelector('.hwt-detail').innerHTML=detail(p)}else opened.delete(p.key)},true);
 }
-function clear(){generation++;data=null;loading=null;people=[];groups=[];opened.clear();const host=root();if(host)host.innerHTML=''}
+function clear(){generation++;data=null;loading=null;people=[];groups=[];opened.clear();collapsedClasses.clear();const host=root();if(host)host.innerHTML=''}
 async function open(force=false){
  const host=root();if(!host)return;bind();
  if(loading)return loading;if(data&&!force){render();return}
