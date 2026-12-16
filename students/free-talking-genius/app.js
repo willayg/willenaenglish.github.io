@@ -487,15 +487,17 @@ async function stableRewardUuid(value){
  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
  return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20,32)].join('-');
 }
-async function pilotGraderReady(){
+async function pilotGraderReady(details=false){
  const check=async access=>fetch('/api/free-talking-grade?pilot_ready=1',{
   credentials:'include',cache:'no-store',headers:{Authorization:'Bearer '+access},signal:AbortSignal.timeout(10000)
  });
  try{
   let response=await check(await token());
   if(response.status===401)response=await check(await token(true));
-  return response.ok&&(await response.json().catch(()=>null))?.ready===true;
- }catch(_){return false}
+  const result=await response.json().catch(()=>null);
+  const ready=response.ok&&result?.ready===true;
+  return details?{ready,reason:result?.reason||'check_failed'}:ready;
+ }catch(_){return details?{ready:false,reason:'check_failed'}:false}
 }
 async function syncQuestionReward(question,bonus){
  if(ftPilotAssignment)return false;
@@ -1352,8 +1354,10 @@ async function startup(){
   if(ftPilotCheck&&ftPilotId===null){
    const badge=await api('rpc/homework_pilot_v1',{method:'POST',body:{p_action:'badge',p_payload:{}}});
    if(badge?.allowed!==true||badge?.kind!=='student')throw Error('This private pilot is not available for this account.');
-   const ready=await pilotGraderReady();
-   view('ftHome',{record:false});$('ftLoading').hidden=false;$('ftLoading').textContent=ready?'Pilot speaking grader ready':'Pilot speaking grader unavailable';
+   const result=await pilotGraderReady(true);
+   const reasons={binding_missing:'No Score service binding in this deployment',credential_rejected:'Score database rejected the configured credential',grader_unavailable:'Score grader check not found',database_unavailable:'Could not reach the Score database',check_failed:'Readiness check could not be verified'};
+   view('ftHome',{record:false});$('ftLoading').hidden=false;
+   $('ftLoading').textContent=result.ready?'Pilot speaking grader ready':'Pilot speaking grader unavailable · '+(reasons[result.reason]||reasons.check_failed);
    return;
   }
   await loadQuestions();
