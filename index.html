@@ -537,7 +537,47 @@ html body dialog#orientation-invitation[open] .march-seal{bottom:7px;width:29px;
 }
 </style>
 <style id="orientation-logo-only">html body dialog#orientation-invitation[open] .wordmark{width:150px;height:52px;object-fit:contain;margin:0}</style>
-</head>
+<style id="orientation-mobile-balance">
+/* Mobile-first orientation card: even vertical rhythm, full visible content. */
+html body dialog#orientation-invitation[open] .march-envelope{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;padding:15px 10px 39px}
+html body dialog#orientation-invitation[open] .march-card{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:8px;padding:23px 18px 24px}
+html body dialog#orientation-invitation[open] .march-kicker{margin:0}
+html body dialog#orientation-invitation[open] .wordmark{width:150px;height:49px;margin:0;object-fit:contain}
+html body dialog#orientation-invitation[open] h2{font-size:clamp(23px,5.6vw,32px);line-height:1.21;margin:0}
+html body dialog#orientation-invitation[open] p{font-size:15px;line-height:1.4;margin:0;word-break:keep-all}
+html body dialog#orientation-invitation[open] .march-deadline{font-size:18px;line-height:1.35;margin:3px 0 0;display:block}
+html body dialog#orientation-invitation[open] .march-note{font-size:14px;line-height:1.4}
+html body dialog#orientation-invitation[open] .orientation-target{font-size:13px;line-height:1.4;margin:0}
+html body dialog#orientation-invitation[open] .march-apply{box-sizing:border-box;max-width:360px;width:100%;font-size:16px;line-height:1.3;min-height:44px;margin:2px auto 0;padding:11px 7px}
+html body dialog#orientation-invitation[open] .orientation-thanks{font-size:13px;line-height:1.4;margin:0}
+html body dialog#orientation-invitation[open] .march-fold{height:50px}
+html body dialog#orientation-invitation[open] .march-seal{bottom:6px;width:27px;height:27px;font-size:15px}
+@media(max-width:760px){
+ html body dialog#orientation-invitation[open] .march-envelope{padding:12px 8px 32px}
+ html body dialog#orientation-invitation[open] .march-card{gap:8px;padding:19px 12px 20px}
+ html body dialog#orientation-invitation[open] .wordmark{width:138px;height:42px}
+ html body dialog#orientation-invitation[open] h2{font-size:clamp(22px,6.15vw,27px)}
+ html body dialog#orientation-invitation[open] p{font-size:14px}
+ html body dialog#orientation-invitation[open] .march-deadline{font-size:16px}
+ html body dialog#orientation-invitation[open] .march-note{font-size:13px}
+ html body dialog#orientation-invitation[open] .orientation-target,html body dialog#orientation-invitation[open] .orientation-thanks{font-size:12px}
+ html body dialog#orientation-invitation[open] .march-apply{font-size:15px;padding:10px 5px}
+ html body dialog#orientation-invitation[open] .march-fold{height:42px}
+ html body dialog#orientation-invitation[open] .march-seal{bottom:5px;width:24px;height:24px;font-size:13px}
+}
+@media(max-height:620px){
+ html body dialog#orientation-invitation[open] .march-envelope{padding:8px 7px 24px}
+ html body dialog#orientation-invitation[open] .march-card{gap:5px;padding:12px 10px 14px}
+ html body dialog#orientation-invitation[open] .wordmark{height:32px;width:125px}
+ html body dialog#orientation-invitation[open] h2{font-size:22px}
+ html body dialog#orientation-invitation[open] p{font-size:13px;line-height:1.3}
+ html body dialog#orientation-invitation[open] .march-deadline{font-size:15px}
+ html body dialog#orientation-invitation[open] .march-note,html body dialog#orientation-invitation[open] .orientation-target,html body dialog#orientation-invitation[open] .orientation-thanks{font-size:12px}
+ html body dialog#orientation-invitation[open] .march-apply{min-height:42px;padding:9px 5px;font-size:14px}
+ html body dialog#orientation-invitation[open] .march-fold{height:32px}
+ html body dialog#orientation-invitation[open] .march-seal{bottom:3px;width:20px;height:20px;font-size:12px}
+}
+</style></head>
 <body>
 
 <div class="frame v1" id="frame">
@@ -659,7 +699,7 @@ function go(i){slide=(i+4)%4;renderSlide();restart()}
 el("prev").onclick=()=>go(slide-1);el("next").onclick=()=>go(slide+1);
 let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches[0].clientX},{passive:true});el("swipeArea").addEventListener("touchend",e=>{if(touch!==null){let dx=e.changedTouches[0].clientX-touch;if(Math.abs(dx)>50)go(slide+(dx<0?1:-1));touch=null}},{passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else restart()});document.querySelector(".hero").addEventListener("mouseenter",()=>clearInterval(timer));document.querySelector(".hero").addEventListener("mouseleave",restart);
 renderJourney();renderSlide();restart();
-</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261211-compact"></script><script id="willena-diagonal-stack-script">
+</script><script type="module" src="/admissions/march-2027/popup.js?v=20261210b"></script><script defer src="/special-classes/popup.js?v=20261216-orientation-preview"></script><script id="willena-diagonal-stack-script">
 (() => {
  const ids=['willena-winter-popup','march-invitation','orientation-invitation'];
  const preview=new URLSearchParams(location.search).get('popup-preview')==='orientation';
@@ -673,17 +713,19 @@ renderJourney();renderSlide();restart();
   d.show();
  }
  const layout=()=>{
+  if(preview){const admission=document.getElementById('march-invitation');if(admission?.open)admission.close();}
   const dialogs=ids.map(id=>document.getElementById(id)).filter(d=>d&&d.open);
+  const hasOrientation=dialogs.some(d=>d.id==='orientation-invitation');
   if(!dialogs.length)return;
   const mobile=innerWidth<=760, n=dialogs.length, count=n-1;
   const vw=document.documentElement.clientWidth, vh=window.visualViewport?.height||innerHeight;
-  const margin=mobile?12:24;
+  const margin=mobile?10:24;
   // Reveal the rear announcement's header, not just its border.
   // Reduce overlap on portrait phones; scale down offsets in landscape/short viewports.
-  const dx=mobile?Math.min(34,Math.max(22,Math.round(vw*.08))):76;
-  const dy=mobile?Math.min(112,Math.max(42,Math.round(vh*.15))):88;
+  const dx=mobile?(hasOrientation?Math.min(28,Math.max(18,Math.round(vw*.06))):Math.min(34,Math.max(22,Math.round(vw*.08)))):76;
+  const dy=mobile?(hasOrientation?Math.min(76,Math.max(34,Math.round(vh*.10))):Math.min(112,Math.max(42,Math.round(vh*.15)))):88;
   const w=Math.max(1,Math.min(mobile?440:520,vw-2*margin-count*dx));
-  const h=Math.max(1,Math.min(mobile?460:560,vh-2*margin-count*dy));
+  const h=Math.max(1,Math.min(mobile?(hasOrientation?510:460):560,vh-2*margin-count*dy));
   const x=Math.max(margin,Math.round((vw-w-count*dx)/2));
   const y=Math.max(margin,Math.round((vh-h-count*dy)/2));
   dialogs.forEach((d,i)=>{
