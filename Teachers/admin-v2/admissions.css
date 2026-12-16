@@ -33,3 +33,6 @@
   .adm-counts { gap:4px; }.adm-counts span { padding:5px 8px; }
   .mobile-tabs:has([data-view="admissions"]) .mobile-tab { flex:1 0 16.5%; min-width:0; }
 }
+
+#view-admissions .adm-orientation-btn{border:0;font:inherit;font-size:.875rem;font-weight:650;min-width:64px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px 11px}
+#view-admissions .adm-orientation-btn:hover{background:#bcebe5}
