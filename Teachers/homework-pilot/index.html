@@ -128,7 +128,7 @@ const finishedLate=(r,p)=>r.completed_at&&new Date(r.completed_at)>new Date(p.du
 function launch(a){const id=encodeURIComponent(a.native_assignment_id||'');return a.app==='word'?'/students/vocab-study/?open=wordtest&assignment_id='+id:'/students/sentence-genius/?homework='+id}
 
 let tab='active',builderOpen=false;
-const modeLabel=(m,app)=>m==='speaking'&&app==='word'?'Pronunciation':({diary:'Diary',topic:'Topic Writing',quiz:'Quiz',spelling_test:'Spelling',spelling_coach:'Spelling coach',speaking:'Speaking',coach:'Coach',unscramble:'Unscramble'}[m]||m);
+const modeLabel=(m,app)=>m==='speaking'&&app==='word'?'Pronunciation':({diary:'Diary',topic:'Topic Writing',sentence_writing:'Sentence Writing',quiz:'Quiz',spelling_test:'Spelling',spelling_coach:'Spelling coach',speaking:'Speaking',coach:'Coach',unscramble:'Unscramble'}[m]||m);
 const icon=a=>'<span class="type-icon '+(a.app==='sentence'?'sentence':'')+'">'+(a.app==='word'?'WG':'SG')+'</span>';
 const isOverdue=p=>p.state==='published'&&new Date(p.due_at)<new Date()&&p.recipients.some(r=>!r.excused_at&&!allDone(r));
 const isClosed=p=>p.state==='archived'||(p.state==='published'&&p.recipients.every(r=>r.excused_at||allDone(r)));
@@ -314,7 +314,7 @@ function selectedWriting(form){
  return homeworkWritingModes.filter(([kind])=>form.elements.writing_enabled.checked&&form.elements['writing_'+kind].checked);
 }
 function writingFields(){
- return '<div class="quick-app-options"><label class="hw-app-toggle"><input type="checkbox" name="writing_enabled"><img src="https://students.willenaenglish.com/students/assets/icons/writing-genius.svg" width="25" height="25" alt="">Writing Genius</label><div id="hwWritingModes" hidden><p class="description">Assign one or both. No book or unit required.</p><div class="row">'+homeworkWritingModes.map(([kind,label])=>'<label class="choice"><input type="checkbox" name="writing_'+kind+'">'+label+'</label>').join('')+'</div>'+homeworkWritingModes.map(([kind,label])=>'<div class="hw-writing-fields" data-writing-fields="'+kind+'" hidden><label class="field">'+label+' title<input type="text" name="writing_'+kind+'_title" maxlength="120" value="'+label+'"></label><label class="field">Prompt / teacher instructions<textarea name="writing_'+kind+'_prompt" maxlength="1500" rows="2" placeholder="'+(kind==='diary'?'Example: Write about one thing that surprised you today.':'Example: Should students have a longer lunch break? Explain why.')+'"></textarea></label></div>').join('')+'</div></div>';
+ return '<div class="quick-app-options"><label class="hw-app-toggle"><input type="checkbox" name="writing_enabled"><img src="https://students.willenaenglish.com/students/assets/icons/writing-genius.svg" width="25" height="25" alt="">Writing Genius</label><div id="hwWritingModes" hidden><p class="description">Use the selected book and unit for Sentence Writing. Diary and Topic Writing use your prompt.</p><div class="row"><label class="choice"><input type="checkbox" name="writing_sentence_writing">Sentence Writing</label>'+homeworkWritingModes.map(([kind,label])=>'<label class="choice"><input type="checkbox" name="writing_'+kind+'">'+label+'</label>').join('')+'</div>'+homeworkWritingModes.map(([kind,label])=>'<div class="hw-writing-fields" data-writing-fields="'+kind+'" hidden><label class="field">'+label+' title<input type="text" name="writing_'+kind+'_title" maxlength="120" value="'+label+'"></label><label class="field">Prompt / teacher instructions<textarea name="writing_'+kind+'_prompt" maxlength="1500" rows="2" placeholder="'+(kind==='diary'?'Example: Write about one thing that surprised you today.':'Example: Should students have a longer lunch break? Explain why.')+'"></textarea></label></div>').join('')+'</div></div>';
 }
 function quickUpdate(form){
  const apps=['word','sentence'].filter(a=>form.elements[a+'_enabled'].checked);
@@ -328,11 +328,11 @@ function quickUpdate(form){
   if(cont)quickMissionOptions(form,app);
  }
  const grammar=form.elements.grammar_enabled;const grammarAllowed=grammarBooks.has(form.elements.book.value);grammar.disabled=!grammarAllowed;if(!grammarAllowed)grammar.checked=false;$('#hwGrammarModes').hidden=!grammar.checked;const grammarReady=!grammar.checked||!!form.elements.unit.value&&!!form.querySelector('[name=grammar_mode]:checked');
- const writing=selectedWriting(form),writingOn=form.elements.writing_enabled.checked;
+ const writing=selectedWriting(form),writingOn=form.elements.writing_enabled.checked,writingSentence=writingOn&&form.elements.writing_sentence_writing.checked;
  $('#hwWritingModes').hidden=!writingOn;
  for(const [kind] of homeworkWritingModes)form.querySelector('[data-writing-fields='+kind+']').hidden=!writing.some(([k])=>kind===k);
- const writingReady=!writingOn||(writing.length&&writing.every(([kind])=>form.elements['writing_'+kind+'_title'].value.trim()&&form.elements['writing_'+kind+'_prompt'].value.trim()));
- const bookNeeded=apps.length||grammar.checked;
+ const writingReady=!writingOn||((writing.length||writingSentence)&&(!writingSentence||!!form.elements.unit.value)&&writing.every(([kind])=>form.elements['writing_'+kind+'_title'].value.trim()&&form.elements['writing_'+kind+'_prompt'].value.trim()));
+ const bookNeeded=apps.length||grammar.checked||writingSentence;
  const ready=(bookNeeded||writing.length)&&grammarReady&&writingReady&&count&&(!bookNeeded||form.elements.book.value)&&apps.every(a=>form.elements[a+'_start'].value==='continue'?form.elements[a+'_mission'].value:form.elements.unit.value&&form.querySelector('[name='+a+'_mode]:checked'));
  form.querySelectorAll('[type=submit]').forEach(b=>{b.disabled=data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1'});
  $('#quickRecipientSummary').textContent=count+' pilot student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
@@ -386,13 +386,19 @@ async function quickSave(e){
  try{
   const book=f.elements.book,unit=f.elements.unit,recipients=[...f.querySelectorAll('[name=recipient]:checked')].map(x=>x.value),activities=[];
   if(!className||!recipients.length)throw Error('Choose pilot students from the Lesson Log drawer.');
-  if(['word','sentence','grammar'].some(a=>f.elements[a+'_enabled'].checked)&&!(await getBooks()).some(b=>String(b.id)===book.value))throw Error('Choose a class book.');
+  const writingSentence=f.elements.writing_enabled.checked&&f.elements.writing_sentence_writing.checked;
+  if((writingSentence||['word','sentence','grammar'].some(a=>f.elements[a+'_enabled'].checked))&&!(await getBooks()).some(b=>String(b.id)===book.value))throw Error('Choose a class book.');
+  if(writingSentence){
+   if(!unit.value)throw Error('Choose a unit for Sentence Writing.');
+   await getSentenceTargets(book.value,unit.value);
+   activities.push({start_mode:'fresh',app:'writing',title:book.selectedOptions[0].textContent+' · '+unit.selectedOptions[0].textContent,book_id:book.value,unit_id:unit.value,required_modes:['sentence_writing'],targets:[]});
+  }
   for(const [kind] of selectedWriting(f)){
    const title=f.elements['writing_'+kind+'_title'].value.trim(),prompt=f.elements['writing_'+kind+'_prompt'].value.trim();
    if(!title||title.length>120||!prompt||prompt.length>1500)throw Error('Add a title and prompt for each writing activity.');
    activities.push({start_mode:'fresh',app:'writing',title,required_modes:[kind],targets:[{prompt}]});
   }
-  if(f.elements.writing_enabled.checked&&!selectedWriting(f).length)throw Error('Choose Diary or Topic Writing.');
+  if(f.elements.writing_enabled.checked&&!writingSentence&&!selectedWriting(f).length)throw Error('Choose Sentence Writing, Diary or Topic Writing.');
   for(const app of ['word','sentence']){if(!f.elements[app+'_enabled'].checked)continue;
    if(f.elements[app+'_start'].value==='continue'){const id=f.elements[app+'_mission'].value;if(!id)throw Error('Choose an existing '+labelApp(app)+' mission.');activities.push({start_mode:'continue',native_assignment_id:id});continue}
    const modes=[...f.querySelectorAll('[name='+app+'_mode]:checked')].map(x=>x.value);if(!unit.value||!modes.length)throw Error('Choose a unit and practice modes.');
@@ -561,4 +567,5 @@ window.addEventListener('auth:changed',recheck);
 void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true)});
 })();
 </script></body></html>
+
 
