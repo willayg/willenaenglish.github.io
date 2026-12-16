@@ -112,6 +112,9 @@ window.createReviewWalkLab=async function(id,art){
   const response=await fetch('/api/exam-trap-animations?mission='+encodeURIComponent(id),{cache:'no-store',signal:AbortSignal.timeout(3500)});
   if(response.ok){const data=await response.json();if(Array.isArray(data.rows))data.rows.forEach(applyPublishedAnimation)}
  }catch(e){console.warn('Published animation settings unavailable; using built-in defaults',e)}
+ // Sprite Studio bindings are opt-in, and only published compatible revisions may replace these clips.
+ try{const studio=await import('/students/sprite-studio/runtime.js?v=1');await studio.applyExamReview(id,animationGroups)}
+ catch(e){console.warn('Sprite Studio unavailable; using existing Exam Trap animation settings',e)}
  // Background players reuse the approved no-backpack uniform artwork and
  // its running frames. The ball travels independently between measured foot
  // contacts; no combat poses or duplicate backpack commuters.
