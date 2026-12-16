@@ -154,7 +154,7 @@ function studentActivity(a,p,r){
  const state=preview?'Preview':excused?'Excused':!done&&!available?'Needs teacher':'';
  const count=(done?'Complete: ':'')+(Number(a.progress?.done)||0)+' of '+(Number(a.progress?.total)||0)+' done';
  const meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
- return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
+ return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':a.required_modes?.[0]==='sentence_writing'?'Sentence Writing':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
 function studentPackage(p){
  const r=p.recipients[0];if(!r)return '';
@@ -191,3 +191,4 @@ window.addEventListener('auth:changed',recheck);
 void refresh().catch(e=>{$('#content').hidden=true;status(e.message,true);if(embedded)window.parent.postMessage({type:'willena:homework-ready',error:true},location.origin)});
 })();
 </script></body></html>
+

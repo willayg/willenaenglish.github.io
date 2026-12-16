@@ -5,7 +5,7 @@ import {studentIdentity,signedInProfile} from '/students/sentence-genius/content
 import {createDiaryFlow} from './diary-flow.js?v=20261216-writing-classwork1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261023-speaking-ai1';
 import {installWillenaKeyboard,hideWillenaKeyboard} from '/students/shared/willena-keyboard.js?v=20261127-final-fast2';
-import {createSentencePractice} from './sentence-practice.js?v=20261129-first-hint1';
+import {createSentencePractice} from './sentence-practice.js?v=20261216-sentence-writing1';
 const API_BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const NAV='willenaWritingGeniusNav';
@@ -57,6 +57,7 @@ function requestDeadline(promise,ms=15000){
 }
 const $=id=>document.getElementById(id);
 const pilotWritingActivity=new URLSearchParams(location.search).get('pilot_homework');
+let pilotSentenceConfig=null;
 const isPilotWriting=entry=>!!entry?.pilot_homework_activity_id||/^homework-pilot-/.test(entry?.prompt_key||'');
 const modeNames={sentence:'문장 쓰기',diary:'오늘의 일기',topic:'주제 글쓰기'};
 const prompts={
@@ -611,7 +612,7 @@ async function popRoute(){
   const nav=history.state;
   if(nav?.[NAV]&&nav.screen==='practice'){
     show('practice');
-    if(!practice.active)await practice.open(state.student).catch(error=>notice(error.message,true));
+    if(!practice.active)await practice.open(state.student,pilotSentenceConfig).catch(error=>notice(error.message,true));
     return;
   }
   if(practice.active){
@@ -684,6 +685,13 @@ async function bootstrap(){
       try{
         if(!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(pilotWritingActivity))throw Error('이 글쓰기 숙제를 찾을 수 없어요.');
         const result=await requestDeadline(databaseApi('rpc/homework_pilot_writing_v1','POST','',{p_activity:pilotWritingActivity}));
+        if(result?.allowed&&result.kind==='sentence'&&result.book_id&&result.unit_id){
+          pilotSentenceConfig={assignmentId:pilotWritingActivity,pilotActivityId:pilotWritingActivity,bookId:result.book_id,unitId:result.unit_id,bookTitle:result.title};
+          show('practice');
+          if(!(history.state?.[NAV]&&history.state.screen==='practice'))history.pushState(navState('practice'),'');
+          await practice.open(state.student,pilotSentenceConfig);
+          return;
+        }
         const entry=result?.entry;
         if(!result?.allowed||!entry||entry.student_id!==state.student.id||!isPilotWriting(entry)||!['diary','topic'].includes(entry.kind))throw Error(result?.reason==='level'?'일기와 주제 글쓰기는 레벨 4 이상 학생만 이용할 수 있어요.':'이 글쓰기 숙제를 찾을 수 없어요.');
         const kind=entry.kind,key=entry.prompt_key;
@@ -960,7 +968,7 @@ const diaryFlow=createDiaryFlow({
  listDrafts:async kind=>{await reloadEntries();return state.entries.filter(entry=>entry.kind===kind&&entry.status==='draft'&&entry.submitted_at==null&&(pilotWritingActivity!==null?entry.id===state.active?.id:!isPilotWriting(entry)));},
  loadDraft:entry=>openEditor(entry)
 });
-if(pilotWritingActivity!==null&&window.parent!==window)window.WillenaClassworkFlushWriting=()=>diaryFlow.flushDraft();
+if(pilotWritingActivity!==null&&window.parent!==window)window.WillenaClassworkFlushWriting=()=>pilotSentenceConfig&&practice.active?practice.closeForNavigation():diaryFlow.flushDraft();
 const examplesRoot=$('wgDiaryExamplesList');
 for(const example of exampleDiaries){
  const card=el('article','wg-diary-example');
@@ -1058,5 +1066,6 @@ function installTeacherRewardPreview(){
 }
 installTeacherRewardPreview();
 void bootstrap().finally(()=>window.WillenaGeniusBoot?.finish?.('ready'));
+
 
 

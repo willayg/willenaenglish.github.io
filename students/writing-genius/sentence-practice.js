@@ -12,6 +12,7 @@ import {capturePointOrigin,showPointAward} from '/students/components/student-po
 const $=id=>document.getElementById(id);
 const txt=(id,value)=>{$(id).textContent=String(value??'')};
 const field=id=>$(id).value;
+const assignedSession=s=>s?.pilot_homework_activity_id||s?.assignment_id||null;
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
 const bounded=(promise,ms=12000)=>Promise.race([
  promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error('요청 시간이 초과됐어요. 다시 시도해 주세요.')),ms))
@@ -214,13 +215,13 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
   if(!session)return;
   const summary=sessionSummary(session);
   const award=state.rewards.get(session.book_id+'|'+session.unit_id);
-  const homework=!!session.assignment_id;
+  const homework=!!assignedSession(session);
   txt('spStarsEarned',homework?'숙제 / Homework':'★'.repeat(summary.stars)+'☆'.repeat(5-summary.stars));
   txt('spScoreSummary',homework
    ?'숙제 · '+summary.mastered+'/'+summary.total+' sentences · '+summary.percent+'%'
    :summary.percent+'% · '+summary.stars+'/5 stars · 숙달 '+summary.mastered+'/'+summary.total+
    (!summary.eligible?' · 단원 혼합 연습(골드 제외)':''));
-  $('spGoldAward').hidden=!!session.assignment_id||!award?.golden;
+  $('spGoldAward').hidden=!!assignedSession(session)||!award?.golden;
   txt('spSyncStatus','');
   refreshStartButton();
   void synchronizeRewards(session,summary);
@@ -251,7 +252,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  async function synchronizeRewards(session,summary){
   // Assigned textbook writing is a separate submission. It must never issue
   // voluntary unit stars or alter permanent Golden Unit mastery.
-  if(session.assignment_id){
+  if(assignedSession(session)){
    if(state.session?.id===session.id)txt('spSyncStatus','숙제 진행 상황이 저장되었어요.');
    return;
   }
@@ -319,7 +320,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  }
  function unitProgress(bookId,unitId){
   const rows=state.recent.filter(row=>String(row.book_id)===String(bookId)&&String(row.unit_id)===String(unitId)&&
-    (state.sessionContext?.isHomework?String(row.assignment_id||'')===String(state.sessionContext.assignmentId):!row.assignment_id));
+    (state.sessionContext?.isHomework?String(assignedSession(row)||'')===String(state.sessionContext.assignmentId):!assignedSession(row)));
   return rows.length?Math.max(...rows.map(row=>sessionProgress(row).percent)):0;
  }
  function syncSessionRecord(session){
@@ -458,7 +459,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  }
  function renderSessionHistory(){
  const host=$('spSessionList'),box=$('spSaved');if(!host||!box)return;
- const rows=state.recent.filter(row=>state.sessionContext?.isHomework?String(row.assignment_id||'')===String(state.sessionContext.assignmentId):!row.assignment_id).slice(0,25);
+ const rows=state.recent.filter(row=>state.sessionContext?.isHomework?String(assignedSession(row)||'')===String(state.sessionContext.assignmentId):!assignedSession(row)).slice(0,25);
  box.hidden=false;host.replaceChildren();host.append(node('strong','저장된 문장 연습'));
  if(!rows.length){host.append(node('p','아직 저장된 연습이 없어요.'));return}
  for(const item of rows){
@@ -473,10 +474,10 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  }
  }
  async function loadSessions(){
-  const list=await api('GET','?select=id,student_id,exercise_type,book_id,book_title,unit_id,assignment_id,questions,responses,current_index,status,practice_day,created_at,updated_at&student_id=eq.'+encodeURIComponent(state.student.id)+'&exercise_type=eq.make&order=created_at.desc&limit=100');
+  const list=await api('GET','?select=id,student_id,exercise_type,book_id,book_title,unit_id,assignment_id,pilot_homework_activity_id,questions,responses,current_index,status,practice_day,created_at,updated_at&student_id=eq.'+encodeURIComponent(state.student.id)+'&exercise_type=eq.make&order=created_at.desc&limit=100');
   if(!Array.isArray(list))throw Error('연습 기록을 불러오지 못했어요.');
   state.recent=list.filter(x=>x.student_id===state.student.id&&x.exercise_type==='make');
-  state.today=state.recent.find(x=>!x.assignment_id&&x.status==='in_progress')||null;
+  state.today=state.recent.find(x=>!assignedSession(x)&&x.status==='in_progress')||null;
   // Real session streaks: unique completed practice days in Korea.
   const days=new Set(state.recent.filter(x=>x.status==='completed').map(x=>{
    const date=x.practice_day||x.created_at;
@@ -522,7 +523,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
   // Resume this assignment's own unfinished session; never pull in
   // a previous voluntary practice session for the same textbook unit.
   if(state.sessionContext.isHomework&&!state.catalogError){
-   const pending=state.recent.find(s=>String(s.assignment_id)===String(state.sessionContext.assignmentId)&&s.status==='in_progress');
+   const pending=state.recent.find(s=>String(assignedSession(s))===String(state.sessionContext.assignmentId)&&(s.status==='in_progress'||(homework?.pilotActivityId&&s.status==='completed')));
    if(pending){
     state.session=structuredClone(pending);
     await loadChecks(state.session);
@@ -538,7 +539,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
    }else {state.catalogError=true;notify('숙제 교재를 불러오지 못했어요. 선생님에게 알려주세요.',true);}
   }
   renderSessionHistory();renderUnitButtons();refreshStartButton();
-  if(state.sessionContext.isHomework&&state.session?.status==='in_progress'){
+  if(state.sessionContext.isHomework&&state.session){
    showRound();return;
   }
   // A successful request previously left the initial "loading" message
@@ -562,7 +563,7 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
     notify('이 단원에는 연습할 수 있는 문장이 없어요. 다른 단원을 선택해 주세요.',true);return;
    }
    const made=await api('POST','',{
-    student_id:state.student.id,exercise_type:'make',assignment_id:state.sessionContext?.assignmentId||null,book_id:book.id,
+    student_id:state.student.id,exercise_type:'make',assignment_id:state.homework?.pilotActivityId?null:state.sessionContext?.assignmentId||null,pilot_homework_activity_id:state.homework?.pilotActivityId||null,book_id:book.id,
     book_title:book.title,unit_id:unit,questions:cards,
     responses:[],current_index:0,status:'in_progress'});
    if(!Array.isArray(made)||!made[0])throw Error('연습 시작 기록을 저장하지 못했어요.');
@@ -714,3 +715,4 @@ export function createSentencePractice({api,checksApi,gradeSentence,rewardsApi,q
  singleton={open,closeForNavigation,get active(){return state.active}};
  return singleton;
 }
+
