@@ -18,6 +18,12 @@ async function getSentenceTargets(book,unit){
  const targets=ordered.flatMap(o=>{const s=by.get(o.sentence_id),en=String(s?.canonical_text||s?.text||'').trim(),ko=String(s?.translation_ko||'').trim();if(!s||!en||!ko||en.split(/\s+/).length<2||!/[a-z]/i.test(en)||seen.has(s.id))return [];seen.add(s.id);return [{sentence_id:s.id,english:en,korean:ko}]});
  if(!targets.length||targets.length>200)throw Error('Choose a unit with 1–200 eligible sentences');return targets;
 }
+async function checkStructuredSpeaking(book,unit){
+ if(!book||!unit)throw Error('Choose a book and unit for Structured Speaking.');
+ const rows=await catalog('free_talking_questions?select=id&is_published=eq.true&book_id=eq.'+encodeURIComponent(book)+'&unit_id=eq.'+encodeURIComponent(unit)+'&limit=12');
+ const ids=new Set(rows.map(x=>x.id).filter(Boolean));
+ if(ids.size!==8)throw Error('Structured Speaking requires a unit with eight published questions.');
+}
  const ownerHash='6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305';
  const $=id=>document.getElementById(id);
  const page=$('classworkOwnerPage');
@@ -49,7 +55,7 @@ async function getSentenceTargets(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-sentence-writing1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-structured-speaking1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -85,7 +91,7 @@ async function getSentenceTargets(book,unit){
   if(value!=null)el.textContent=value;
   return el;
  }
- const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius'};
+ const appNames={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius',talking:'Free Talking Genius'};
  const modeChoices={
   word:[['word','quiz','Quiz'],['word_spelling','spelling_test','Spelling'],['word_coach','spelling_coach','Spelling coach'],['word_speaking','speaking','Pronunciation']],
   sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']]
@@ -98,6 +104,7 @@ async function getSentenceTargets(book,unit){
   }
   if(selected.includes('grammar'))activities.push({app:'grammar',unit});
   if(selected.includes('writing_sentence'))activities.push({app:'writing',kind:'sentence_writing',unit});
+  if(selected.includes('talking_structured'))activities.push({app:'talking',mode:'structured',unit});
   return activities;
  }
  function safeApp(value){
@@ -271,6 +278,7 @@ async function getSentenceTargets(book,unit){
     await Promise.all(payload.p_activities.map(async ({app,unit})=>{
      if(app==='word')targets['word-'+unit]=await getWordTargets(unitIds[unit]);
      if(app==='sentence')targets['sentence-'+unit]=await getSentenceTargets(contentBook,unitIds[unit]);
+     if(app==='talking')await checkStructuredSpeaking(contentBook,unitIds[unit]);
     }));
     if(turn!==epoch||sub(jwt())!==who)return;
     payload.p_targets=targets;
