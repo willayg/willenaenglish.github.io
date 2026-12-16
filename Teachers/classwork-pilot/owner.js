@@ -55,7 +55,7 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-structured-speaking1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-grammar-mode-labels1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -95,7 +95,7 @@ async function checkStructuredSpeaking(book,unit){
  const modeChoices={
   word:[['word','quiz','Quiz'],['word_spelling','spelling_test','Spelling'],['word_coach','spelling_coach','Spelling coach'],['word_speaking','speaking','Pronunciation']],
   sentence:[['sentence_coach','coach','Coach'],['sentence','unscramble','Unscramble'],['sentence_speaking','speaking','Speaking']],
-  grammar:[['grammar','choose','Choose'],['grammar_check','check','Check'],['grammar_hunt','hunt','Hunt']]
+  grammar:[['grammar','choose','Choose'],['grammar_check','check','Right or Wrong?'],['grammar_hunt','hunt','Spot the Mistake']]
  };
  function buildActivities(selected,unit){
   const activities=[];
