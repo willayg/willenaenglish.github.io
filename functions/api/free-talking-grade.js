@@ -181,8 +181,19 @@ export async function onRequestPost({request,env}){
   const sessionResp=await db('free_talking_sessions?select=id,student_id,book_id,unit_id,unit_number,mode,status,pilot_homework_activity_id&student_id=eq.'+auth.id+'&id=eq.'+sessionId+'&limit=1',auth.token);
   const session=sessionResp.value?.[0];
   if(!sessionResp.ok)return reply(503,{success:false,error:'Session database unavailable'});
-  if(!session||session.student_id!==auth.id||session.status!=='in_progress')return reply(409,{success:false,error:'Start an active session first.'});
+  if(!session||session.student_id!==auth.id)return reply(409,{success:false,error:'Start an active session first.'});
   const pilot=!!session.pilot_homework_activity_id;
+  // The final answer may be saved even if its response was lost. Read it back without
+  // re-grading, charging quota or reopening a completed assignment.
+  if(pilot&&session.status==='completed'&&!isHint&&request.headers.get('X-Willena-Pilot-Evaluate')!=='1'){
+   const existing=await db('free_talking_attempts?select=*&session_id=eq.'+sessionId+'&question_id=eq.'+questionId+'&order=attempt_no.desc&limit=1',auth.token);
+   const prior=existing.value?.[0];
+   const rehearsal=input?.action==='rehearse';
+   if(existing.ok&&prior?.student_id===auth.id&&prior.answer_text===answer&&
+    prior.grade_source===(rehearsal?'rehearsal':'ai')&&(!rehearsal||prior.rubric_v2?.original_attempt_id===input?.original_attempt_id))
+    return reply(200,{success:true,attempt:prior,reused:true,...(rehearsal?{passed:true}:{})});
+  }
+  if(session.status!=='in_progress')return reply(409,{success:false,error:'Start an active session first.'});
   const evaluateOnly=request.headers.get('X-Willena-Pilot-Evaluate')==='1';
   if(evaluateOnly&&(!pilot||isHint))return reply(403,{success:false,error:'Pilot evaluation only'});
   if(pilot){
@@ -205,6 +216,9 @@ export async function onRequestPost({request,env}){
    const original=past.find(a=>a.id===originalId);
    if(!original||original.rubric_v2?.passed!==false||!String(original.correction||'').trim())
     return reply(409,{success:false,error:'Correction not available'});
+   if(pilot&&(original.rubric_v2?.rehearsal_eligible===false||Number(original.rubric_v2?.scores?.appropriate)===0||
+    original.rubric_v2?.targeted_abuse_or_threat===true||nonAnswer(original.answer_text)))
+    return reply(409,{success:false,error:'질문에 맞는 나만의 답을 다시 말해 보세요.'});
    const expected=String(original.correction).trim();
    const likeness=rehearseSimilarity(answer,expected);
    if(!likeness)return reply(200,{success:true,passed:false,message:'다시 한 번 말해 보세요.'});
@@ -274,7 +288,7 @@ export async function onRequestPost({request,env}){
    grammar_points:result.scores.grammar,quality_points:result.scores.appropriate,
    grammar_feedback_ko:result.feedback.grammar,quality_feedback_ko:result.feedback.appropriate,
    feedback_ko:Object.values(result.feedback).join(' '),correction:result.correction,grade_source:'ai',
-   rubric_v2:{bonus_scheme:'free-talking-guided-v3',pass_score:8,context_required:result.contextRequired,context_pass:contextPass,challenge_met:challengeMet,correction_reason_ko:result.correctionReason,register_only_penalty:result.registerOnlyPenalty,targeted_abuse_or_threat:result.targetedAbuseOrThreat,language_safety_note:result.targetedAbuseOrThreat?result.languageSafetyNote:'',passed,creativity_gift:creativeGift,creativity_reason:creativeGift?result.creativityReason:'',scores:result.scores,feedback:result.feedback,hints:{translation:used.has('translation'),starter:used.has('starter'),
+   rubric_v2:{bonus_scheme:'free-talking-guided-v3',pass_score:8,...(pilot?{rehearsal_eligible:result.scores.appropriate>0&&!result.targetedAbuseOrThreat}:{}),context_required:result.contextRequired,context_pass:contextPass,challenge_met:challengeMet,correction_reason_ko:result.correctionReason,register_only_penalty:result.registerOnlyPenalty,targeted_abuse_or_threat:result.targetedAbuseOrThreat,language_safety_note:result.targetedAbuseOrThreat?result.languageSafetyNote:'',passed,creativity_gift:creativeGift,creativity_reason:creativeGift?result.creativityReason:'',scores:result.scores,feedback:result.feedback,hints:{translation:used.has('translation'),starter:used.has('starter'),
     english_prompt:used.has('english_prompt'),typed_review:used.has('typed_review')}},
    raw_total_v2:result.rawTotal,hint_deduction_v2:hintDeduction,score_total_v2:scoreTotal};
   if(evaluateOnly)return reply(200,{success:true,pilot_evaluation:row,quota:quota.value});

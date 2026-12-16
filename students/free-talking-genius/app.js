@@ -826,6 +826,11 @@ function renderCorrectionDiff(original,corrected){
  }
  if(!host.textContent.trim())host.textContent=corrected||original;
 }
+function canRehearseAssignedAnswer(attempt){
+ if(!ftPilotAssignment)return true;
+ const rubric=attempt?.rubric_v2;
+ return rubric?.rehearsal_eligible!==false&&Number(rubric?.scores?.appropriate)!==0&&rubric?.targeted_abuse_or_threat!==true;
+}
 function markFeedback(attempt){
  if(!attempt)return;
  state.repeatStep=false;state.repeatMode=null;state.repeatTranscript=null;
@@ -867,15 +872,16 @@ function markFeedback(attempt){
  $('ftScoreSplash').classList.remove('is-showing');
  void $('ftScoreSplash').offsetWidth;
  $('ftScoreSplash').classList.add('is-showing');
- $('ftNext').hidden=false;$('ftNext').textContent=passed?'다음 문제':'문장 고치기';
+ $('ftNext').hidden=false;$('ftNext').textContent=passed?'다음 문제':canRehearseAssignedAnswer(attempt)?'문장 고치기':'내 답 다시 말하기';
  $('ftListenAgain').hidden=true;
  $('ftRetry').hidden=true;
  $('ftSkip').hidden=passed;$('ftSkip').textContent='건너뛰기 · 0점';$('ftSubmit').hidden=true;
- $('ftAttemptStatus').textContent='';
+ $('ftAttemptStatus').textContent=!passed&&!canRehearseAssignedAnswer(attempt)?'질문에 맞는 나만의 답을 다시 말해 보세요.':'';
  setTurn('feedback');
 }
 function showRepeatScreen(){
  if(!state.feedback||attemptPassed(state.feedback))return;
+ if(!canRehearseAssignedAnswer(state.feedback)){renderQuestion({retry:true});return}
  state.repeatStep=true;state.repeatMode=null;state.repeatTranscript=null;state.repeatChecking=false;
  aiRecorder.cancel();retryVoice.stop();
  $('ftQuestionStage').dataset.step='repeat';
@@ -904,7 +910,7 @@ async function submitRepetition(transcript){
    method:'POST',credentials:'include',cache:'no-store',
    headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
    body:JSON.stringify({action:'rehearse',session_id:state.session.id,question_id:state.current.id,
-    original_attempt_id:state.feedback.id,answer:transcript}),signal:AbortSignal.timeout(20000)});
+    original_attempt_id:state.feedback.id,answer:transcript}),signal:AbortSignal.timeout(ftPilotAssignment?58000:20000)});
   let response=await call(await token());
   if(response.status===401)response=await call(await token(true));
   const data=await response.json().catch(()=>null);
@@ -1200,7 +1206,7 @@ async function submit(){
  try{
   const run=async access=>fetch('/api/free-talking-grade',{
    method:'POST',credentials:'include',cache:'no-store',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
-   body:JSON.stringify({session_id:state.session.id,question_id:question.id,answer}),signal:AbortSignal.timeout(36000)});
+   body:JSON.stringify({session_id:state.session.id,question_id:question.id,answer}),signal:AbortSignal.timeout(ftPilotAssignment?58000:36000)});
   let response=await run(await token());
   if(response.status===401)response=await run(await token(true));
   const payload=await response.json().catch(()=>null);
