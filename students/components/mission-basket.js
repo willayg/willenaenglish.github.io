@@ -3,7 +3,7 @@
 'use strict';
 const SUPA='https://fiieuiktlsivwfgyivai.supabase.co';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
-const state={items:[],tab:'active',collapsed:true,archives:new Set(),errors:[],appFilter:null};
+const state={items:[],tab:'active',collapsed:true,archives:new Set(),errors:[],appFilter:null,sentenceMeta:new Map()};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 const api=(url,options={})=>window.WillenaAPI?.fetch?window.WillenaAPI.fetch(url,{cache:'no-store',...options}):fetch(url,{credentials:'include',cache:'no-store',...options});
 async function token(refresh=false){
@@ -26,6 +26,48 @@ async function authed(url,options={}){
 function item(id,app,title,link,created,done=false,detail=''){
  return {id:String(id),app,title:String(title||'과제'),link,created:String(created||''),done:!!done,detail,dueAt:null,teacherId:null,teacherName:''};
 }
+function sortedMissionIds(values){return Array.isArray(values)?[...new Set(values.map(String).filter(Boolean))].sort():[]}
+function wordMissionKey(a, response){
+ const m=a.list_meta||{}, assignment=response.assignment||{};
+ if(String(m.fresh_session)==='true'||String(assignment.fresh_session)==='true')return '';
+ const modes=sortedMissionIds(assignment.required_modes||m.required_modes);
+ const targets=sortedMissionIds((response.targets||[]).map(t=>t.lexical_entry_id).filter(Boolean));
+ if(!m.source_book_id||!m.source_unit_id||!modes.length||!targets.length||Number(response.target_count)!==targets.length)return '';
+ const split=m.workload_mode==='split';
+ const distribution=split?modes.map(mode=>[mode,sortedMissionIds(m.mode_target_ids?.[mode])]):[];
+ if(split&&distribution.some(([,ids])=>!ids.length))return '';
+ return JSON.stringify(['word',m.source_book_id,m.source_unit_id,sortedMissionIds(m.source_unit_ids),modes,targets,split?'split':'all',distribution,String(m.coach_golden_enabled)==='true',a.goal_type||'',String(a.goal_value??'')]);
+}
+function sentenceMissionKey(a, metadata){
+ if(!metadata||String(metadata.fresh_session)==='true'||!a.book_id||!a.unit_id)return '';
+ const targets=sortedMissionIds(a.target_sentence_ids),modes=sortedMissionIds(a.required_modes);
+ if(!targets.length||!modes.length||targets.length*modes.length!==Number(a.total))return '';
+ return JSON.stringify(['sentence',a.book_id,a.unit_id,modes,targets]);
+}
+function consolidateMissionCards(rows, archives){
+ const groups=new Map(), history=[];
+ for(const row of rows){
+  if(archives.has(row.id)||row.archived)history.push(row);
+  const key=row.missionKey||'id:'+row.id;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(row);
+ }
+ const visible=[];
+ const archived=row=>archives.has(row.id)||row.archived;
+ const time=v=>Date.parse(v)||0;
+ for(const members of groups.values()){
+  const available=members.filter(row=>!archived(row));
+  if(!available.length)continue;
+  const unfinished=available.filter(row=>!row.done);
+  if(!unfinished.length&&members.some(archived))continue;
+  const candidates=unfinished.length?unfinished:available;
+  candidates.sort((a,b)=>time(b.dueAt)-time(a.dueAt)||time(b.created)-time(a.created)||String(a.id).localeCompare(String(b.id)));
+  visible.push(candidates[0]);
+ }
+ visible.sort((a,b)=>time(b.created)-time(a.created));
+ return {visible,history};
+}
+
 async function writingDraftMissions(){
  const data=await authed(SUPA+'/rest/v1/rpc/writing_genius_student_draft_missions_v1',{
    method:'POST',headers:{'Content-Type':'application/json'},body:'{}'
@@ -43,6 +85,7 @@ async function standardHomework(appFilter=null){
  const r=await api('/.netlify/functions/homework_api?action=list_assignments&mode=student&_='+Date.now());
  if(!r.ok)throw Error('Shared homework unavailable');
  const d=await r.json();if(!d.success)throw Error('Shared homework unavailable');
+ state.sentenceMeta=new Map((d.assignments||[]).filter(a=>a.source_type==='sentence_genius').map(a=>[String(a.id),a.list_meta||{}]));
  // One RLS-scoped read for all active Grammar Books assignments.
  const grammarRows=(d.assignments||[]).filter(a=>a.source_type==='grammar_books'&&(!appFilter||appFilter==='Grammar Genius Books'));
  let grammarProof=[];
@@ -148,6 +191,7 @@ async function standardHomework(appFilter=null){
      clean+=passed;total+=expected;allComplete=allComplete&&expected>0&&passed>=expected;
     }
     entry.progress=total>0?Math.round(100*clean/total):0;entry.done=allComplete;
+     entry.missionKey=wordMissionKey(a,row);
    }catch(error){console.warn('[mission basket] Word progress unavailable',a.id,error)}
   }
   return entry;
@@ -217,6 +261,7 @@ async function sentences(){
   entry.mapBook=a.book_id;entry.mapUnit=a.unit_id;
   entry.teacherId=a.created_by||null;entry.teacherName=a.teacher_name||'';
   entry.dueAt=a.due_at||null;entry.progress=total>0?Math.min(100,Math.round(100*done/total)):0;
+  entry.sentenceIdentity={book_id:a.book_id,unit_id:a.unit_id,target_sentence_ids:targets,required_modes:modes,total};
   return entry;
  }));
 }
@@ -277,7 +322,7 @@ function saveLocalMedal(id,entry){
   const stored=JSON.parse(localStorage.getItem(key)||'[]');
   const ids=new Set(Array.isArray(stored)?stored:[]);ids.add(id);
   localStorage.setItem(key,JSON.stringify([...ids]));
-  if(entry){const recordKey=key+':details';const old=JSON.parse(localStorage.getItem(recordKey)||'{}');old[id]={id,app:entry.app,title:entry.title,link:entry.link,created:entry.created,done:true,archived:true};localStorage.setItem(recordKey,JSON.stringify(old))}
+  if(entry){const recordKey=key+':details';const old=JSON.parse(localStorage.getItem(recordKey)||'{}');old[id]={id,app:entry.app,title:entry.title,link:entry.link,created:entry.created,missionKey:entry.missionKey||'',done:true,archived:true};localStorage.setItem(recordKey,JSON.stringify(old))}
  }catch(e){console.warn('[mission basket] local medal save unavailable',e)}
 }
 function firstTeacherName(name){const first=String(name||'').trim().split(/\s+/)[0]||'';return first==='Will'?'William':first}
@@ -310,10 +355,12 @@ function render(){
  const savedKey=archiveStorageKey();
  if(savedKey){try{const details=JSON.parse(localStorage.getItem(savedKey+':details')||'{}');for(const [id,item] of Object.entries(details)){if(state.archives.has(id)&&!state.items.some(x=>x.id===id))state.items.push({...item,archived:true,done:true})}}catch(e){console.warn('[mission basket] medal restoration',e)}}
  const visible=state.appFilter?state.items.filter(x=>x.app===state.appFilter):state.items;
- const unarchived=visible.filter(x=>!state.archives.has(x.id)&&!x.archived);
+ for(const row of visible)if(row.sentenceIdentity)row.missionKey=sentenceMissionKey(row.sentenceIdentity,state.sentenceMeta.get(row.id.slice('sentence:'.length)));
+ const grouped=consolidateMissionCards(visible,state.archives);
+ const unarchived=grouped.visible;
  const overdue=unarchived.filter(missionPastDue);
  const open=unarchived.filter(x=>!missionPastDue(x));
- const archive=visible.filter(x=>state.archives.has(x.id)||x.archived);
+ const archive=grouped.history;
  const displayed=state.tab==='archive'?archive:state.tab==='overdue'?overdue:open;
  window.dispatchEvent(new Event('willena:map-missions'));
  const pending=open.filter(x=>!x.done).length;
