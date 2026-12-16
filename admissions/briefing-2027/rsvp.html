@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>2027 학부모 오리엔테이션 참석 확인 · 윌레나</title><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="../form.css"><style>
+@font-face{font-family:WillenaAdmissionRound;src:url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundB.woff2") format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:WillenaAdmissionRound;src:url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareRound/NanumSquareRoundEB.woff2") format("woff2");font-weight:800 900;font-display:swap}
+body{background:#f2f4f8;font-family:WillenaAdmissionRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#242122}
+main{max-width:690px;padding:clamp(22px,5vw,48px);border-color:#dce2ed}main:before{background:linear-gradient(32deg,transparent 48%,#345398 49%,#345398 74%,#f8e394 75%)}
+header{border-color:#345398;padding-bottom:20px}header b{color:#345398;font-size:13px;letter-spacing:.07em}h1{font-size:clamp(28px,5.5vw,40px);font-weight:900;line-height:1.25;margin:14px 0 8px}h2{font-size:20px;line-height:1.4;margin:24px 0 10px}
+.event{background:#f6f7fa;border:1px solid #e1e6ef;border-radius:12px;padding:16px;margin-top:20px}.event dl{margin:0;gap:8px 14px}.event dt{color:#345398}
+fieldset{padding:0;border:0;margin:24px 0 0;min-width:0}legend{font-size:20px;font-weight:800;margin-bottom:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{position:relative;margin:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 6px;border:1.5px solid #c7ceda;border-radius:10px;cursor:pointer;text-align:center;font-size:17px;min-height:54px}.choice:has(input:checked){border-color:#345398;background:#edf1fa;color:#284484}.choice input{width:18px;height:18px;margin:0;accent-color:#345398}
+#slots,.time-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px}.slot{margin:0;border:1px solid #c7ceda;background:#fff;color:#345398;border-radius:9px;font:inherit;font-weight:700;font-size:15px;line-height:1.5;padding:12px;min-height:62px}.slot[aria-pressed="true"]{border-color:#345398;background:#edf1fa;color:#284484;box-shadow:inset 0 0 0 1px #345398}.slot small{display:block;font-size:12px;color:inherit}input:not([type=radio]),textarea{border-color:#aab4c5}.primary,button.submit{background:#345398;color:white;font-family:inherit}.submit:disabled{background:#bbc1ca;color:#fff;cursor:not-allowed;opacity:1}.preview-notice{background:#fff6d8;color:#51451d;border-radius:8px;padding:10px 12px;font-size:13px}.home{font-size:14px;color:#345398}small{font-size:13px}.hint{color:#626877;font-size:14px}.status{color:#345398;font-size:15px} :is(button,input,textarea,a):focus-visible{outline:3px solid #345398;outline-offset:3px}
+@media(max-width:600px){main{padding:22px 18px}h1{font-size:29px}.event{padding:13px}.choice{font-size:16px}.pair{display:block}}
+.orientation-brand{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.orientation-brand img{display:block;width:170px;height:68px;object-fit:cover;object-position:center;background:transparent;flex:none}@media(max-width:600px){.orientation-brand img{width:142px;height:56px}}
+
+.done-screen{text-align:center}.done-logo{display:block;width:154px;height:54px;object-fit:contain;margin:0 auto 10px}.done-check{font-size:30px;font-weight:800;color:#345398}.done-home{display:block;background:#345398;color:white;border-radius:10px;padding:13px;text-decoration:none;margin-top:18px}.done-screen .event strong{font-size:19px;color:#25334e}.done-screen h1{word-break:keep-all}.done-screen p{word-break:keep-all}
+</style></head><body><main><header><b class="orientation-brand"><img src="/Assets/Images/color-logo1.png" width="170" height="68" alt="Willena English Academy"><span>· 2027 ORIENTATION</span></b><h1>2027년 3월 신규반<br>학부모 오리엔테이션</h1><p>참석 여부를 알려주세요.</p></header>
+<p class="hint">3월 신규반 입학 신청 시 입력하신 학생 이름과 보호자 연락처를 입력해 주세요. 회신 내용은 오리엔테이션 일정 관리 및 안내에만 사용됩니다. 문의: 031-8042-2203</p>
+<div class="event"><dl><dt>일시</dt><dd>2027년 1월 9일(토) 오전 11시</dd><dt>장소</dt><dd>대야동 대은로 83, 루비프라자 6층<br>윌레나원어민영어학원</dd><dt>대상</dt><dd>2027년 3월 신규반 신청 완료 가정</dd></dl></div>
+<section aria-labelledby="info-title"><h2 id="info-title">학생 정보</h2><div class="pair"><div><label for="student">학생 이름</label><input id="student" maxlength="50" autocomplete="off" placeholder="입학 신청 시 학생 이름"></div><div><label for="phone">보호자 연락처</label><input id="phone" type="tel" inputmode="tel" maxlength="22" autocomplete="off" placeholder="010-0000-0000"></div></div></section>
+<fieldset><legend>오리엔테이션 참석 여부</legend><div class="choices"><label class="choice"><input type="radio" name="attendance" value="yes">참석 가능</label><label class="choice"><input type="radio" name="attendance" value="no">참석 불가능</label></div></fieldset>
+<p class="status" id="attend" hidden>1월 9일(토) 오전 11시 참석을 선택하셨습니다.</p>
+<section id="alternative" hidden><h2>개별 오리엔테이션 예약</h2><p>방문 가능한 날짜를 먼저 선택해 주세요.</p><div id="slots" role="group" aria-label="날짜 선택"><button type="button" class="slot" data-date="2027-01-12" aria-pressed="false">1월 12일(화)</button><button type="button" class="slot" data-date="2027-01-14" aria-pressed="false">1월 14일(목)</button><button type="button" class="slot" data-date="2027-01-19" aria-pressed="false">1월 19일(화)</button><button type="button" class="slot" data-date="2027-01-21" aria-pressed="false">1월 21일(목)</button></div><section id="time-options" hidden aria-labelledby="time-title"><h2 id="time-title">시간 선택</h2><div class="time-slots" role="group" aria-label="시간 선택"><button type="button" class="slot" data-time="12:00" aria-pressed="false">오후 12:00</button><button type="button" class="slot" data-time="13:00" aria-pressed="false">오후 1:00</button></div></section><p id="selection-summary" class="status" aria-live="polite" hidden></p></section>
+<label for="note">메모란 (선택)</label><textarea id="note" rows="3" maxlength="400" placeholder="학원에 전달하실 내용을 남겨주세요."></textarea>
+<p id="rsvp-error" role="alert" style="color:#a34d4b"></p><button class="submit" type="button" disabled>참석 여부 제출하기</button><p class="hint">주차: B1주차가 비좁아 은행근린공원 공영주차장을 이용해주세요.</p><a class="home" href="/">홈페이지로 돌아가기</a></main>
+<script type="module">
+import {send} from "../public.js";
+const preview=location.pathname.endsWith("rsvp-preview.html");
+const dates=Array.from(document.querySelectorAll('#slots .slot'));
+const times=Array.from(document.querySelectorAll('#time-options .slot'));
+const alternative=document.querySelector('#alternative'), attend=document.querySelector('#attend'), timeOptions=document.querySelector('#time-options'), summary=document.querySelector('#selection-summary');
+let date=null,time=null;
+function resetTime(){time=null;times.forEach(t=>t.setAttribute('aria-pressed','false'));summary.hidden=true;summary.textContent='';}
+function resetDate(){date=null;dates.forEach(d=>d.setAttribute('aria-pressed','false'));timeOptions.hidden=true;resetTime();}
+document.querySelectorAll('input[name=attendance]').forEach(r=>r.addEventListener('change',()=>{alternative.hidden=r.value!=='no';attend.hidden=r.value!=='yes';if(r.value==='yes')resetDate();}));
+dates.forEach(d=>d.addEventListener('click',()=>{if(date!==d){date=d;resetTime();}dates.forEach(s=>s.setAttribute('aria-pressed',String(s===date)));timeOptions.hidden=false;}));
+times.forEach(t=>t.addEventListener('click',()=>{if(!date)return;time=t;times.forEach(s=>s.setAttribute('aria-pressed',String(s===time)));summary.textContent='선택한 일정: 2027년 '+date.textContent.trim()+' '+time.textContent.trim();summary.hidden=false;}));
+
+const student=document.getElementById('student'),phone=document.getElementById('phone'),note=document.getElementById('note'),submit=document.querySelector('.submit'),error=document.getElementById('rsvp-error');
+let busy=false;
+const selected=()=>document.querySelector('input[name=attendance]:checked')?.value;
+const cleanPhone=()=>phone.value.replace(/[\s()-]/g,'');
+function valid(){return !!student.value.trim()&&student.value.trim().length<=50&&/^0\d{8,10}$/.test(cleanPhone())&&note.value.length<=400&&(selected()==='yes'||(selected()==='no'&&date&&time));}
+function update(){submit.disabled=busy||!valid();}
+[student,phone,note].forEach(x=>x.addEventListener('input',update));
+document.querySelectorAll('input[name=attendance],.slot').forEach(x=>x.addEventListener(x.matches('input')?'change':'click',update));
+if(preview){student.value='테스트 학생';phone.value='01000000000';}
+submit.addEventListener('click',async()=>{
+ if(busy||!valid())return;
+ const attendance=selected(), chosenDate=attendance==='no'?date.dataset.date:null, chosenTime=attendance==='no'?time.dataset.time:null;
+ busy=true;update();submit.textContent='제출 중…';error.textContent='';
+ try{
+  if(!preview)await send('orientation',{student:student.value.trim(),phone:cleanPhone(),attendance,date:chosenDate,time:chosenTime,note:note.value.trim()});
+  const schedule=attendance==='yes'?'2027년 1월 9일(토) 오전 11시':'2027년 '+date.textContent.trim()+' '+time.textContent.trim();
+  const main=document.querySelector('main');
+  main.replaceChildren();
+  const add=(tag,txt,cls)=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;main.append(n);return n;};
+  const logo=document.createElement('img');logo.src='/Assets/Images/color-logo1.png';logo.alt='Willena English';logo.className='done-logo';main.append(logo);
+  main.classList.add('done-screen');add('div','✓','done-check');
+  const h=add('h1',attendance==='yes'?'오리엔테이션 참석 신청이 완료되었습니다!':'개별 오리엔테이션 신청이 완료되었습니다!');
+  h.tabIndex=-1;add('p',attendance==='yes'?'참석 여부를 알려주셔서 감사합니다.':'참석 여부와 방문 일정을 알려주셔서 감사합니다.');
+  const event=add('div','','event');const label=document.createElement('p');label.textContent=attendance==='yes'?'참석 일정':'선택하신 개별 상담 일정';event.append(label);const strong=document.createElement('strong');strong.textContent=schedule;event.append(strong);
+  const addr=document.createElement('p');addr.textContent='대야동 대은로 83, 루비프라자 6층 윌레나원어민영어학원';event.append(addr);const park=document.createElement('p');park.className='hint';park.textContent='주차: 은행근린공원 공영주차장 이용 권장';event.append(park);
+  add('p',attendance==='yes'?'윌레나와 함께 시작하는 새로운 여정, 학부모님을 만나 뵙기를 기대하겠습니다. ♡':'개별 상담을 통해 윌레나에 대해 자세히 안내해 드리겠습니다. 학부모님을 만나 뵙기를 기대하겠습니다. ♡');
+  if(preview)add('p','테스트 완료 화면입니다. 실제 접수 내역은 저장되지 않았습니다.','preview-notice');
+  const home=add('a',preview?'회신 페이지 다시 테스트하기':'홈페이지로 돌아가기','done-home');home.href=preview?'./rsvp-preview.html':'/?orientation=complete';h.focus();window.scrollTo(0,0);
+ }catch(e){error.textContent=e.message||'접수하지 못했습니다. 다시 시도해 주세요.';busy=false;submit.textContent='참석 여부 제출하기';update();}
+});
+update();
+</script></body></html>
