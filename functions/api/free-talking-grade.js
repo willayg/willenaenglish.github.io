@@ -12,6 +12,17 @@ async function db(path,token,{method='GET',body}={}){
  const res=await fetch(BASE+'/rest/v1/'+path,{method,headers:{apikey:KEY,Authorization:'Bearer '+token,...(body===undefined?{}:{'Content-Type':'application/json',Prefer:'return=representation'})},...(body===undefined?{}:{body:JSON.stringify(body)}),cache:'no-store',signal:AbortSignal.timeout(13000)});
  return {ok:res.ok,status:res.status,value:await res.json().catch(()=>null)};
 }
+function pilotServiceKey(env){
+ return env.SCORE_DB_SERVICE_ROLE_KEY||env.SCORES_SUPABASE_SERVICE_ROLE_KEY||
+  env.SCORE_SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_ROLE_KEY||env.SUPABASE_SERVICE_KEY||'';
+}
+async function savePilotGrade(service,studentId,row){
+ const response=await fetch(BASE+'/rest/v1/rpc/homework_pilot_talking_save_grade_v1',{
+  method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},
+  body:JSON.stringify({p_student:studentId,p_attempt:row}),cache:'no-store',signal:AbortSignal.timeout(13000)
+ });
+ return {ok:response.ok,status:response.status,value:await response.json().catch(()=>null)};
+}
 async function student(request){
  const token=(request.headers.get('Authorization')||'').replace(/^Bearer\s+/i,'').trim();
  if(token.length<40)return null;
@@ -171,10 +182,18 @@ export async function onRequestPost({request,env}){
   const answer=String(input?.answer||'').trim().slice(0,801);
   if(!UUID.test(sessionId)||!UUID.test(questionId)||(!isHint&&(answer.length<3||answer.length>800||!/[a-z]/i.test(answer))))
    return reply(400,{success:false,error:'영어로 답해 주세요.'});
-  const sessionResp=await db('free_talking_sessions?select=id,student_id,book_id,unit_id,unit_number,mode,status&student_id=eq.'+auth.id+'&id=eq.'+sessionId+'&limit=1',auth.token);
+  const sessionResp=await db('free_talking_sessions?select=id,student_id,book_id,unit_id,unit_number,mode,status,pilot_homework_activity_id&student_id=eq.'+auth.id+'&id=eq.'+sessionId+'&limit=1',auth.token);
   const session=sessionResp.value?.[0];
   if(!sessionResp.ok)return reply(503,{success:false,error:'Session database unavailable'});
   if(!session||session.student_id!==auth.id||session.status!=='in_progress')return reply(409,{success:false,error:'Start an active session first.'});
+  const pilot=!!session.pilot_homework_activity_id;
+  const service=pilot?pilotServiceKey(env):'';
+  if(pilot){
+   if(!service)return reply(503,{success:false,error:'Pilot speaking grading is not configured yet'});
+   const active=await db('rpc/homework_pilot_talking_grade_state_v1',auth.token,{method:'POST',body:{p_session:sessionId}});
+   if(!active.ok||active.value!==true)return reply(409,{success:false,error:'This classwork or homework has closed'});
+  }
+  const saveGrade=row=>pilot?savePilotGrade(service,auth.id,row):db('free_talking_attempts',auth.token,{method:'POST',body:row});
   const prompt=await contentQuestion(questionId);
   if(!prompt||prompt.book_id!==session.book_id||prompt.unit_id!==session.unit_id||Number(prompt.unit_number)!==session.unit_number)
    return reply(400,{success:false,error:'Question is not in this textbook unit.'});
@@ -204,7 +223,7 @@ export async function onRequestPost({request,env}){
      creativity_gift:false,challenge_met:true,context_pass:true},
     raw_total_v2:8,hint_deduction_v2:0,score_total_v2:8};
    const saveStarted=Date.now();
-  const saved=await db('free_talking_attempts',auth.token,{method:'POST',body:row});
+   const saved=await saveGrade(row);
   timing.save_ms=Date.now()-saveStarted;
    if(!saved.ok||!saved.value?.[0])return reply(503,{success:false,error:'연습 결과를 저장하지 못했어요.'});
    return reply(200,{success:true,passed:true,attempt:saved.value[0]});
@@ -260,7 +279,7 @@ export async function onRequestPost({request,env}){
    rubric_v2:{bonus_scheme:'free-talking-guided-v3',pass_score:8,context_required:result.contextRequired,context_pass:contextPass,challenge_met:challengeMet,correction_reason_ko:result.correctionReason,register_only_penalty:result.registerOnlyPenalty,targeted_abuse_or_threat:result.targetedAbuseOrThreat,language_safety_note:result.targetedAbuseOrThreat?result.languageSafetyNote:'',passed,creativity_gift:creativeGift,creativity_reason:creativeGift?result.creativityReason:'',scores:result.scores,feedback:result.feedback,hints:{translation:used.has('translation'),starter:used.has('starter'),
     english_prompt:used.has('english_prompt'),typed_review:used.has('typed_review')}},
    raw_total_v2:result.rawTotal,hint_deduction_v2:hintDeduction,score_total_v2:scoreTotal};
-  const saved=await db('free_talking_attempts',auth.token,{method:'POST',body:row});
+  const saved=await saveGrade(row);
   if(!saved.ok||!saved.value?.[0])return reply(503,{success:false,error:'AI feedback was generated but could not be saved. Please retry.'});
   timing.total_ms=Date.now()-started;
   timing.other_ms=Math.max(0,timing.total_ms-(timing.model_ms||0)-(timing.save_ms||0));
@@ -271,6 +290,19 @@ export async function onRequestPost({request,env}){
   return reply(503,{success:false,error:'AI Willi 확인이나 저장에 문제가 있어요. 다시 시도해 주세요.'});
  }
 }
-export async function onRequestGet(){
+export async function onRequestGet({request,env}){
+ if(new URL(request.url).searchParams.get('pilot_ready')==='1'){
+  const auth=await student(request);
+  if(!auth)return reply(401,{ready:false});
+  const service=pilotServiceKey(env);
+  if(!service)return reply(503,{ready:false});
+  const health=await fetch(BASE+'/rest/v1/rpc/homework_pilot_talking_grade_ready_v1',{
+   method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json'},
+   body:'{}',cache:'no-store',signal:AbortSignal.timeout(6500)
+  }).catch(()=>null);
+  return reply(health?.ok?200:503,{ready:health?.ok===true});
+ }
+
  return reply(200,{success:true,app:'free-talking-genius',model:MODEL,revision:'grammar-context-creativity-gift-v3'});
 }
+

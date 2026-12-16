@@ -625,6 +625,7 @@ function homeworkLaunchPath(href){
   if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
   if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
   if(u.pathname==='/students/writing-genius/'&&n===1&&id.test(p||''))return u.pathname+u.search;
+  if(u.pathname==='/students/free-talking-genius/'&&n===1&&id.test(p||''))return u.pathname+u.search;
  }catch(_){}
  return null;
 }
@@ -644,7 +645,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-sentence-writing1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-structured-speaking1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -713,7 +714,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted){void check(true)}});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/students/classwork-pilot/student.js?v=20261216-writing-classwork1"></script>
+<script defer src="/students/classwork-pilot/student.js?v=20261216-structured-speaking1"></script>
 <script>(()=> {
  const hint=document.getElementById('luMobileSwipeHint'),grid=document.getElementById('luGrid'),map=document.getElementById('luMap'),scroller=grid?.closest('.lu-scroll');
  if(!hint||!grid||!map||!scroller)return;
@@ -739,4 +740,5 @@ window.addEventListener('focus',()=>{void check()});
  if(typeof ResizeObserver==='function'){const sizes=new ResizeObserver(queue);sizes.observe(scroller);sizes.observe(grid)}
  queue();
 })();</script></body></html>
+
 

@@ -3,9 +3,9 @@
   const studentHashes = new Set(['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767']);
   const base = '/students/classwork-pilot/';
   const normal = '/students/dashboard?home=map';
-  const paths = {word:'/students/vocab-study/',sentence:'/students/sentence-genius/',grammar:'/students/grammar-books/',writing:'/students/writing-genius/'};
-  const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius'};
-  const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1',writing:'/students/assets/icons/writing-genius.svg'};
+  const paths = {word:'/students/vocab-study/',sentence:'/students/sentence-genius/',grammar:'/students/grammar-books/',writing:'/students/writing-genius/',talking:'/students/free-talking-genius/'};
+  const labels = {word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius',talking:'Free Talking Genius'};
+  const icons = {word:'/students/assets/icons/word-genius.svg?v=20260927-1',sentence:'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1',writing:'/students/assets/icons/writing-genius.svg',talking:'/students/assets/icons/free-talking-bunny-fox.svg'};
   const bookId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
   const rpc = 'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/classwork_pilot_v2';
   const key = 'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -57,12 +57,12 @@
       if(url.origin!==location.origin || url.pathname!==paths[activity.app] || url.hash) return null;
       if(bookId.test(String(activity.id||''))&&url.searchParams.get('pilot_homework')===activity.id){
         const n=Array.from(url.searchParams).length;
-        if(activity.app==='writing')return n===1?url:null;
+        if(activity.app==='writing'||activity.app==='talking')return n===1?url:null;
         if(activity.app==='word')return n===2&&url.searchParams.get('open')==='wordtest'?url:null;
         if(activity.app==='sentence')return n===2&&url.searchParams.get('homework')===activity.id?url:null;
         return n===3&&url.searchParams.get('homework')===activity.id&&bookId.test(url.searchParams.get('book')||'')?url:null;
       }
-      if(activity.app==='writing')return null;
+      if(activity.app==='writing'||activity.app==='talking')return null;
       if(Array.from(url.searchParams).length!==2 || !bookId.test(url.searchParams.get('book')||''))return null;
       const unit=url.searchParams.get('unit')||'';
       if(activity.app==='grammar'?!/^(?:[1-9]|1[01])$/.test(unit):!bookId.test(unit))return null;
@@ -291,9 +291,10 @@
       ['pointerdown','keydown','touchstart'].forEach(type=>addEventListener(type,e=>{if(e.isTrusted)presenceInteraction=Date.now()},{passive:true,capture:true}));
       document.getElementById('classworkBack').addEventListener('click',async()=>{await flushActiveWriting();if(!leaving)showCards()});
       addEventListener('message',event=>{
-        if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow||event.data?.type!=='willena:classwork-writing-back')return;
+        if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow)return;
         const active=current?.activities?.find(a=>a.id===currentActivity);
-        if(active?.app==='writing'&&!leaving)showCards();
+        if(!leaving&&((active?.app==='writing'&&event.data?.type==='willena:classwork-writing-back')||
+          (active?.app==='talking'&&event.data?.type==='willena:classwork-talking-back')))showCards();
       });
       pending.querySelector('button').addEventListener('click',()=>void check(true));
       addEventListener('hashchange',renderView);

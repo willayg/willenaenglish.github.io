@@ -27,6 +27,18 @@ const BOOK=()=>state.bookId;
 const bookTitle=()=>state.books.find(b=>b.id===state.bookId)?.title||'Textbook';
 const $=id=>document.getElementById(id);
 const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+const ftPilotId=new URLSearchParams(location.search).get('pilot_homework');
+const ftPilotCheck=new URLSearchParams(location.search).get('pilot_check')==='1';
+let ftPilotAssignment=null;
+const ftPilotIdValid=id=>/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id||'');
+function leaveTalkingPilot(){
+ retryVoice.stop();questionVoice.stop();aiRecorder.cancel();
+ try{state.renderer?.speechRecognition?.stopExtended?.();state.renderer?.speechRecognition?.stop?.()}catch{}
+ let inClass=false;
+ try{inClass=window.parent!==window&&window.parent.location.origin===location.origin&&/^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(window.parent.location.pathname)}catch{}
+ if(inClass)window.parent.postMessage({type:'willena:classwork-talking-back'},location.origin);
+ else location.assign('/students/dashboard?home=homework');
+}
 const state={skippedIds:new Set(),student:null,profile:null,books:[],bookId:null,missionAssignments:[],missionError:'',questions:[],unitTitles:new Map(),unit:1,mode:null,sessions:[],attempts:[],session:null,renderer:null,
  current:null,cursor:0,feedback:null,loading:false,finishing:false,identity:null,awards:new Set(),hints:new Map(),hintTexts:new Map(),phase:'ready',repeatStep:false,repeatMode:null,repeatTranscript:null,repeatChecking:false,seenChallenges:new Set()};
 const groups=()=>state.questions.filter(x=>x.book_id===state.bookId&&Number(x.unit_number)===state.unit).sort((a,b)=>a.question_number-b.question_number);
@@ -418,6 +430,7 @@ function restoreNavigation(nav){
 }
 history.replaceState({...history.state,[FT_NAV_KEY]:navState('ftHome')},'');
 window.addEventListener('popstate',event=>{
+ if(ftPilotId!==null){leaveTalkingPilot();return}
  if(freeTalkingFrame)closeFreeTalkingOverlay();
  if(nativeFreeTalking?.active&&event.state?.[FT_NAV_KEY]?.screen!=='ftNativeConversation'){
   nativeFreeTalking.close();
@@ -474,7 +487,18 @@ async function stableRewardUuid(value){
  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
  return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20,32)].join('-');
 }
+async function pilotGraderReady(){
+ const check=async access=>fetch('/api/free-talking-grade?pilot_ready=1',{
+  credentials:'include',cache:'no-store',headers:{Authorization:'Bearer '+access},signal:AbortSignal.timeout(10000)
+ });
+ try{
+  let response=await check(await token());
+  if(response.status===401)response=await check(await token(true));
+  return response.ok&&(await response.json().catch(()=>null))?.ready===true;
+ }catch(_){return false}
+}
 async function syncQuestionReward(question,bonus){
+ if(ftPilotAssignment)return false;
  const earned=Math.max(0,Math.min(2,bonus));
  const legacy=legacyQuestionPoints(state.unit,state.mode,question.id);
  const fn=window.WillenaAPI?.fetch?window.WillenaAPI.fetch.bind(window.WillenaAPI):fetch;
@@ -498,6 +522,7 @@ async function syncQuestionReward(question,bonus){
 }
 // Creativity is a rare one-time gift, independent of the scored answer.
 async function syncCreativityGift(question){
+ if(ftPilotAssignment)return false;
  const key='creative:'+state.mode+':'+question.id;
  if(state.awards.has(key))return false;
  const rewardId=await stableRewardUuid('free-talking-creative-v1|'+state.student.id+'|'+state.mode+'|'+question.id);
@@ -544,6 +569,7 @@ function showCreativitySurprise(reason){
  void showPointAward({amount:5,origin:capturePointOrigin(icon)}).catch(()=>{});
 }
 async function syncPendingQuestionRewards(){
+ if(ftPilotAssignment)return;
  for(const question of groups()){
   const bonus=bestUnitBonus(state.unit,state.mode,question.id);
   if(bonus>legacyQuestionPoints(state.unit,state.mode,question.id))await syncQuestionReward(question,bonus);
@@ -576,7 +602,8 @@ function completedCount(unit,mode){
 }
 function unitComplete(unit){return completedCount(unit,'speaking')===8}
 async function refreshData(){
- const list=await api('free_talking_sessions',{params:'?select=*&student_id=eq.'+state.student.id+'&book_id=eq.'+BOOK()+'&order=created_at.desc&limit=200'});
+ const scope=ftPilotAssignment?'&id=eq.'+encodeURIComponent(ftPilotAssignment.session.id):'&pilot_homework_activity_id=is.null';
+ const list=await api('free_talking_sessions',{params:'?select=*&student_id=eq.'+state.student.id+'&book_id=eq.'+BOOK()+scope+'&order=created_at.desc&limit=200'});
  state.sessions=Array.isArray(list)?list:[];
  const ids=state.sessions.map(s=>s.id);
  state.attempts=ids.length?await api('free_talking_attempts',{params:'?select=*&session_id=in.('+ids.join(',')+')&order=created_at.asc&limit=2000'}):[];
@@ -1100,7 +1127,7 @@ function openMode(mode){
  for(const id of ['ftChooseWilli','ftChooseLili','ftChoosePigfish','ftChooseWilly','ftChooseDusk'])$(id)?.setAttribute('aria-pressed','false');
  $('ftCharacterContinue').disabled=true;
  $('ftCharacterBack').hidden=false;
- $('ftCharacterBack').textContent='← 교재로 돌아가기';
+ $('ftCharacterBack').textContent=ftPilotAssignment?'← 과제로 돌아가기':'← 교재로 돌아가기';
  preloadStudentSfx();
  view('ftCharacter');
  loadDuskEligibilityForVisit();
@@ -1143,6 +1170,11 @@ async function beginRound(mode){
    const hasUnanswered=groups().some(q=>!unitHasPass(state.unit,mode,q.id));
    if(!hasUnanswered)state.cursor=0;
   }
+  if(ftPilotAssignment&&!session){
+   const completed=state.sessions.find(s=>s.id===ftPilotAssignment.session.id&&s.status==='completed');
+   if(completed){state.session=completed;renderPilotSpeakingFinish();return}
+   throw Error('이 숙제를 다시 열어 주세요.');
+  }
   if(!session){
    const created=await api('free_talking_sessions',{method:'POST',body:{
     student_id:state.student.id,book_id:BOOK(),unit_id:groups()[0].unit_id,unit_number:state.unit,mode,status:'in_progress'}});
@@ -1183,12 +1215,14 @@ async function submit(){
   else playStudentSfx('wrong');
   const best=bestUnitBonus(state.unit,state.mode,question.id);
   try{
+   if(!ftPilotAssignment){
    if(best>legacyQuestionPoints(state.unit,state.mode,question.id))await syncQuestionReward(question,best);
    const gained=Math.max(0,best-Math.max(prior,legacyQuestionPoints(state.unit,state.mode,question.id)));
    if(gained>0)void showPointAward({amount:gained,origin:capturePointOrigin($('ftSubmit'))}).catch(()=>{});
    if(attempt.rubric_v2?.creativity_gift===true){
     const confirmed=await syncCreativityGift(question);
     if(confirmed&&!previouslyCreative&&!payload.reused)showCreativitySurprise(attempt.rubric_v2.creativity_reason);
+   }
    }
   }catch(pointError){
    $('ftAttemptStatus').textContent='보너스 포인트 동기화가 필요해요: '+pointError.message;
@@ -1200,10 +1234,31 @@ async function submit(){
  }catch(error){setTurn('student');$('ftAttemptStatus').textContent='저장하지 못했어요. '+error.message;console.warn('[Free Talking] grade',error)}
  finally{setBusy(false)}
 }
+function renderPilotSpeakingFinish(){
+ view('ftFinish');
+ $('ftFinishContent').innerHTML=renderStudentSessionFinish({title:'말하기 숙제를 완료했어요!',
+  description:'답변이 저장됐어요. 수업이나 숙제 화면에서 진행 상황을 볼 수 있어요.',
+  stats:[{label:'Completed',value:'8/8'}]});
+ $('ftFinishStatus').textContent='완료 저장됨';
+ $('ftFinishHome').textContent='과제로 돌아가기';
+ $('ftRetrySync').hidden=true;
+}
 async function conclude(){
  if(!state.session||state.finishing)return;
  state.finishing=true;
  try{
+  if(ftPilotAssignment){
+   await refreshData();
+   const row=state.sessions.find(s=>s.id===ftPilotAssignment.session.id);
+   if(row?.status==='completed'){state.session=row;renderPilotSpeakingFinish();return}
+   view('ftFinish');
+   $('ftFinishContent').innerHTML=renderStudentSessionFinish({title:'아직 답하지 않은 질문이 있어요.',
+    description:'지금까지 한 답변을 저장했어요. 남은 질문은 다시 열어 연습할 수 있어요.',
+    stats:[{label:'Completed',value:groups().filter(q=>unitHasPass(state.unit,state.mode,q.id)).length+'/8'}]});
+   $('ftFinishStatus').textContent='지금까지의 답변은 모두 저장되어 있어요.';
+   $('ftFinishHome').textContent='과제로 돌아가기';
+   $('ftRetrySync').hidden=true;return;
+  }
   const data=await api('rpc/free_talking_finish_v1',{method:'POST',body:{p_session_id:state.session.id}});
   if(data?.completed){
    Object.assign(state.session,{status:'completed',reward_points:data.points,reward_stars:data.stars,
@@ -1275,6 +1330,7 @@ async function renderFinish(data){
  $('ftRetrySync').hidden=false}
 }
 async function exit(){
+ if(ftPilotId!==null){leaveTalkingPilot();return}
  if(state.loading)return;
  retryVoice.stop();
  aiRecorder.cancel();
@@ -1293,7 +1349,34 @@ async function startup(){
   state.student=await studentIdentity();
   state.profile=await signedInProfile(state.student.id);
   if(state.profile?.role!=='student'||state.profile?.approved===false)throw Error('Student sign-in required');
+  if(ftPilotCheck&&ftPilotId===null){
+   const badge=await api('rpc/homework_pilot_v1',{method:'POST',body:{p_action:'badge',p_payload:{}}});
+   if(badge?.allowed!==true||badge?.kind!=='student')throw Error('This private pilot is not available for this account.');
+   const ready=await pilotGraderReady();
+   view('ftHome',{record:false});$('ftLoading').hidden=false;$('ftLoading').textContent=ready?'Pilot speaking grader ready':'Pilot speaking grader unavailable';
+   return;
+  }
   await loadQuestions();
+  if(ftPilotId!==null){
+   if(!ftPilotIdValid(ftPilotId))throw Error('이 말하기 과제를 찾을 수 없어요.');
+   if(!await pilotGraderReady())throw Error('이 말하기 과제는 아직 시작할 수 없어요. 선생님에게 알려 주세요.');
+   const task=await api('rpc/homework_pilot_talking_v1',{method:'POST',body:{p_activity:ftPilotId}});
+   const session=task?.session;
+   if(task?.allowed!==true||task?.activity_id!==ftPilotId||task?.mode!=='structured'||
+      session?.student_id!==state.student.id||!ftPilotIdValid(session?.id)||session?.mode!=='speaking')
+    throw Error('이 말하기 과제가 배정되지 않았거나 종료됐어요.');
+   const book=String(session.book_id||''),unit=Number(session.unit_number),unitId=String(session.unit_id||'');
+   const questions=state.questions.filter(q=>String(q.book_id)===book&&String(q.unit_id)===unitId&&Number(q.unit_number)===unit);
+   if(questions.length!==8)throw Error('배정된 단원의 말하기 질문을 불러올 수 없어요.');
+   const title=state.catalog?.find(x=>String(x.id)===book)?.title||task.title||'Free Talking Genius';
+   ftPilotAssignment=task;
+   state.books=[{id:book,title,ready:true}];state.bookId=book;state.unit=unit;
+   window.WillenaPresence?.setActivity?.({book:title,unit:'Unit '+unit,activity:'Structured Speaking',assignment_id:ftPilotId,entered_via_homework:true});
+   if(session.status==='completed'){state.session=session;renderPilotSpeakingFinish();return}
+   $('ftLoading').hidden=true;
+   openMode('speaking');
+   return;
+  }
   let normalBooksError=null;
   try{await detectBooks()}catch(e){
    // The teacher's direct mission link should still work when the optional
@@ -1360,6 +1443,7 @@ $('ftChooseWilly').addEventListener('click',()=>chooseRoundVoice('willy'));
 $('ftChooseDusk')?.addEventListener('click',()=>chooseRoundVoice('prince'));
 $('ftCharacterContinue').addEventListener('click',()=>void beginRound(state.pendingMode));
 $('ftCharacterBack').addEventListener('click',()=>{
+ if(ftPilotId!==null){leaveTalkingPilot();return}
  if(visibleScreen==='ftCharacter'&&history.state?.[FT_NAV_KEY]?.screen==='ftCharacter')history.back();
  else view('ftBook');
 });
@@ -1587,6 +1671,7 @@ $('ftChallengeSplash').addEventListener('click',()=>{
 $('ftSessionExit').addEventListener('click',()=>void exit());
 $('ftSessionHome').addEventListener('click',()=>void exit());
 $('ftFinishHome').addEventListener('click',()=>{
+ if(ftPilotId!==null){leaveTalkingPilot();return}
  // Finish follows Session, which follows Book. Skip completed screens.
  const current=history.state?.[FT_NAV_KEY];
  if(current?.screen==='ftFinish')history.go(-2);
@@ -1595,3 +1680,4 @@ $('ftFinishHome').addEventListener('click',()=>{
 $('ftRetrySync').addEventListener('click',()=>void renderFinish({percent:state.session.first_try_percent,stars:state.session.reward_stars,
  points:state.session.reward_points,reward_synced:state.session.reward_synced}));
 void startup().finally(()=>window.WillenaGeniusBoot?.finish?.('ready'));
+
