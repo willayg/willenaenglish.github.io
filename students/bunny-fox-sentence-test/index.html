@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · Sentence River</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/510;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:800/510}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
+#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}</style></head><body><main>
+<header><div><small>WILLENA · BUNNY FOX</small><h1>Sentence River</h1></div><button id="reset">Restart</button></header>
+<div class="hud"><div><small>Sentences</small><span id="progress">0 / 6</span></div><div class="target"><small>Build the English sentence</small><span id="target">…</span></div><div style="text-align:right"><small>Splashes</small><span id="mistakes">0</span></div></div>
+<div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><canvas id="world" width="800" height="510"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
+<p class="status" id="status" role="status">Tap the next word in the sentence.</p><div class="foot"><span>Sentence order · test level</span><a href="../bunny-fox-platform-test/">Word River</a></div></main>
+<script type="module">
+import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=510;
+const bank=[
+ {ko:'나는 책 읽는 것을 좋아해.',words:['I','like','reading','books'],extras:['likes','read','book']},
+ {ko:'그녀는 작은 개 한 마리를 키워.',words:['She','has','a','small','dog'],extras:['have','an','dogs']},
+ {ko:'우리는 매일 축구를 해.',words:['We','play','soccer','every','day'],extras:['plays','the','days']},
+ {ko:'그는 지금 점심을 먹고 있어.',words:['He','is','eating','lunch','now'],extras:['are','eat','eats']},
+ {ko:'너는 어디에 사니?',words:['Where','do','you','live'],extras:['does','are','lives'],punct:'?'},
+ {ko:'나는 어제 공원에 갔어.',words:['I','went','to','the','park','yesterday'],extras:['go','at','today']}
+];
+let wordIndex=0,steps=0,plan=[],completedSentences=0;
+const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
+const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=570,ready=false,particles=[];
+function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
+async function load(){
+ const res=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store'});if(!res.ok)throw Error('Sprite library unavailable');const data=await res.json();
+ const rows=names.map(name=>{const r=data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!r)throw Error('Missing '+name);return r});
+ const full=await Promise.all(rows.map(r=>revision(r.id))),decoded=new Map();
+ for(const row of full){let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}
+ // One scale per source family, calibrated to a standing pose rather than resizing every frame.
+ for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=72/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ ready=true;restart();
+}
+function updateHud(){
+ $('progress').textContent=completedSentences+' / '+bank.length;$('mistakes').textContent=miss;
+ const q=bank[Math.min(index,bank.length-1)];$('target').textContent=index<bank.length?q.ko:'완료!';
+ const line=$('sentence');line.replaceChildren();for(let i=0;i<q.words.length;i++){const s=document.createElement('span');s.className=i<wordIndex||index>=bank.length?'word':'blank'+(i===wordIndex?' next':'');s.textContent=i<wordIndex||index>=bank.length?q.words[i]:'·';line.append(s)}const p=document.createElement('span');p.textContent=q.punct||'.';line.append(p);
+}
+function buildChoices(){
+ if(index>=bank.length){finish();return}
+ const q=bank[index],answer=q.words[wordIndex],remaining=q.words.slice(wordIndex+1),pool=[...new Set([...remaining,...q.extras,...q.words.slice(0,wordIndex)])].filter(x=>x.toLowerCase()!==answer.toLowerCase()),wrong=shuffle(pool).slice(0,2);
+ const mode=plan[steps],dir=Math.floor(steps/6)%2?-1:1;
+ // Each set has a connected running route, a short hop, and a longer/high jump.
+ // Vary the correct route every step, with no visual correctness cue.
+ const climb=current.y>100;
+ const geometry=mode==='high-jump'?[{x:124,y:0,mode:'run'},{x:180,y:99,mode:'hop'},{x:325,y:-142,mode:'high-jump'}]:
+ mode==='jump'?[{x:124,y:0,mode:'run'},{x:195,y:-92,mode:'hop'},{x:350,y:70,mode:'jump'}]:
+ [{x:124,y:0,mode:'run'},{x:225,y:45,mode:'hop'},{x:350,y:climb?-139:105,mode:climb?'high-jump':'jump'}];
+ // The short hop must have its own unobstructed target. High/low target variants are separate.
+ if(mode==='jump'){geometry[1]={x:225,y:-76,mode:'hop'};geometry[2].y=105}
+ if(mode==='high-jump'){geometry[1]={x:200,y:86,mode:'hop'}}
+ const correctSlot=geometry.findIndex(v=>v.mode===mode);
+ options=geometry.map((v,i)=>({x:current.x+dir*v.x,y:Math.min(worldFloor-40,current.y+v.y),word:i===correctSlot?answer:wrong.shift(),correct:i===correctSlot,w:130,broken:false,mode:v.mode}));
+ $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>select(p);p.button=btn;$('choices').append(btn)}
+ state='choose';motion=null;idleSince=clock;updateHud();$('status').textContent='Choose the next word.';
+}
+function restart(){if(!ready)return;current={x:80,y:390,w:130,word:''};index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;face=1;particles=[];plan=[];while(plan.length<totalWords)plan.push(...shuffle(['run','hop','jump','high-jump']));cam={x:current.x-170,y:current.y-320};$('overlay').hidden=true;buildChoices()}
+function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All six sentences complete!';$('overlayTitle').textContent='River crossed!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' splashes';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').hidden=false}
+function select(p){if(state!=='choose')return;face=p.x>=current.x?1:-1;for(const o of options)o.button.disabled=true;p.button.classList.add('chosen');
+ const dx=p.x-current.x,dy=p.y-current.y,mode=p.mode,family=dy<-65?'high-jump':'jump';
+ const gravity=1200,apex=Math.min(current.y,p.y)-Math.max(65,Math.abs(dx)*.19),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
+ motion={from:{...current},to:p,mode,family,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
+ $('status').textContent='';
+}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.to.correct){state='land';m.to.button.classList.add('good');$('status').textContent='Correct! '+m.to.word;if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='drop';miss++;updateHud();m.to.broken=true;m.to.button.classList.add('bad');$('status').textContent='Not the next word. Try again.'}}
+function collect(m){current={x:m.to.x,y:m.to.y,w:m.to.w,word:m.to.word};wordIndex++;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;updateHud();$('status').textContent=bank[index].words.join(' ')+(bank[index].punct||'.')}else buildChoices()}
+function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function advance(dt){if(!motion)return;const m=motion,t=clock-m.phaseStart;
+ if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
+ else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
+ else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
+ else if(state==='land'&&t>=m.land){collect(m)}
+ else if(state==='sentence-complete'&&t>=1.0){index++;if(index<bank.length)wordIndex=0;buildChoices()}
+ else if(state==='drop'){m.py=m.to.y+640*t*t;m.px=m.to.x+face*22*t;if(m.py>=worldFloor){m.py=worldFloor;state='splash';m.phaseStart=clock;splash(m.px,worldFloor)}}
+ else if(state==='splash'&&t>=.85){state='return';m.phaseStart=clock}
+ else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options){p.broken=false;p.button.classList.remove('bad','chosen','good');p.button.disabled=false}state='choose';idleSince=clock;$('status').textContent='Try the next word again.'}
+}
+function character(){if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
+ if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.family+'-takeoff',time:t,face};
+ if(state==='air'){const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
+ if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.family+'-land',time:t,face};
+ if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
+ if(state==='drop')return{x:m.px,y:m.py,key:m.family+'-fall',time:t,face};
+ if(state==='return')return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+function cameraTarget(){const all=[current,...options],minX=Math.min(...all.map(p=>p.x-p.w/2)),maxX=Math.max(...all.map(p=>p.x+p.w/2)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));if(state==='drop'||state==='splash'){return{x:motion.px-W*.50,y:Math.max(minY-160,motion.py-H*.75)}}const actor=character();return{x:(minX+maxX-W)/2,y:Math.min(minY-150,actor?actor.y-115:Infinity,Math.max(maxY+50-H,worldFloor+28-H))}}
+function platform(p,isCurrent=false){if(p.broken){g.fillStyle='#9d7444';for(let i=0;i<5;i++){let x=p.x-55+i*24,y=p.y+10+((clock-motion.phaseStart)*90)*(1+i%2*.2);g.fillRect(x,y,16,9)}return}const x=p.x-p.w/2,y=p.y;rect(x,y,p.w,22,7,'#94724e');rect(x-3,y-3,p.w+6,11,5,isCurrent?'#78c97a':'#a5ce67');g.fillStyle='#684e36';g.fillRect(x+15,y+15,p.w-30,7);g.fillStyle='#c4ef8c';g.fillRect(x+6,y-2,p.w-12,3)}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);g.scale(a.face*s,s);g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
+function scenery(){const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#8ed5e6');grad.addColorStop(1,'#d2eed5');g.fillStyle=grad;g.fillRect(0,0,W,H);for(let k=-1;k<8;k++){let x=k*175-((cam.x*.16%175)+175)%175,y=50+(k%3)*25;g.fillStyle='#f3ffffbd';g.beginPath();g.ellipse(x,y,39,13,0,0,7);g.ellipse(x+25,y-6,22,18,0,0,7);g.fill()}for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin((x+cam.x*.14)/(105-j*23))*35+Math.cos((x+cam.x*.08)/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}}
+function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.translate(-cam.x,-cam.y);
+ const waterY=worldFloor;g.fillStyle='#319bc5';g.fillRect(cam.x,waterY,W,Math.max(0,cam.y+H-waterY));g.strokeStyle='#a9f0ed';g.lineWidth=3;g.beginPath();for(let x=cam.x-5;x<cam.x+W+5;x+=5){let y=waterY+Math.sin(x*.055+clock*3)*3;if(x===cam.x-5)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+ for(let i=0;i<18;i++){const x=cam.x+(i*79+clock*22)%W,y=waterY+15+(i%4)*14;g.strokeStyle='#a4e2e975';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}
+ platform(current,true);for(const p of options)if(state!=='sentence-complete'&&state!=='done')platform(p);if(current.word){g.fillStyle='#efffdf';g.font='bold 18px system-ui';g.textAlign='center';g.fillText(current.word,current.x,current.y+39)}
+ const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
+ // DOM word buttons share the world-to-screen transform and remain easy to tap.
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+3)/H*100)+'%';p.button.style.width=(p.w/W*100+3)+'%';p.button.style.visibility=['splash','drop','return','sentence-complete','done'].includes(state)?'hidden':'visible'}
+}
+function loop(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;clock+=dt;if(ready){advance(dt);render(dt)}requestAnimationFrame(loop)}
+$('reset').onclick=restart;requestAnimationFrame(loop);load().catch(e=>{$('overlayTitle').textContent='Could not load the sprites';$('overlayText').textContent=e.message;$('overlayButton').hidden=false;$('overlayButton').textContent='Retry';$('overlayButton').onclick=()=>location.reload()});
+</script></body></html>
