@@ -6,7 +6,25 @@ function mix(a,b,t){const n=s=>s.startsWith('#')?[1,3,5].map(i=>parseInt(s.slice
 function ellipse(g,x,y,rx,ry,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill()}
 function poly(g,pts,c){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=c;g.fill()}
 function line(g,pts,c,width){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.strokeStyle=c;g.lineWidth=width;g.lineCap='round';g.stroke()}
-function orb(g,w,x,y,r,alpha){g.save();g.globalAlpha=alpha;const grad=g.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,w.light);grad.addColorStop(.55,w.color);grad.addColorStop(1,w.dark);ellipse(g,x,y,r,r,grad);g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<8;k++){const xx=x+Math.sin(k*2.41)*r*.76,yy=y+Math.cos(k*1.71)*r*.76;if(w.motif==='ruins'){ellipse(g,xx,yy,r*(.04+k%3*.06),r*(.04+k%3*.06),w.stone)}else if(w.motif==='ice'){poly(g,[[xx-r*.18,yy+r*.12],[xx,yy-r*.24],[xx+r*.13,yy+r*.12]],w.light)}else{g.globalAlpha=alpha*.24;ellipse(g,xx,yy,r*.45,r*.10,w.light,k*.23)}}g.restore();if(w.motif==='rings'){g.save();g.globalAlpha=alpha*.7;g.translate(x,y);g.rotate(-.28);g.strokeStyle=w.light;g.lineWidth=Math.max(2,r*.08);g.beginPath();g.ellipse(0,0,r*1.65,r*.38,0,0,Math.PI*2);g.stroke();g.restore()}}
+// Saturn-like annular bands: the far half disappears behind the globe,
+// and only the near half crosses its face. Separate bands leave a fine gap.
+function planetRings(g,w,x,y,r,alpha,front){
+ g.save();g.translate(x,y);g.rotate(-.28);
+ if(!front){g.beginPath();g.rect(-r*2,-r*2,r*4,r*4);g.arc(0,0,r,0,Math.PI*2);g.clip('evenodd')}
+ const a=front?0:Math.PI,b=a+Math.PI,flatten=.37;
+ function band(inner,outer,color,opacity){
+  g.globalAlpha=alpha*opacity;g.fillStyle=color;g.beginPath();
+  g.ellipse(0,0,r*outer,r*outer*flatten,0,a,b);
+  g.ellipse(0,0,r*inner,r*inner*flatten,0,b,a,true);
+  g.closePath();g.fill();
+ }
+ band(1.16,1.40,mix(w.color,w.light,.34),front?.71:.45);
+ band(1.40,1.46,mix(w.dark,w.color,.52),front?.64:.38);
+ band(1.49,1.69,mix(w.light,w.color,.25),front?.78:.48);
+ band(1.69,1.72,mix(w.light,w.color,.52),front?.48:.29);
+ g.restore();
+}
+function orb(g,w,x,y,r,alpha){const ringed=w.motif==='rings';if(ringed)planetRings(g,w,x,y,r,alpha,false);g.save();g.globalAlpha=alpha;const grad=g.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);grad.addColorStop(0,w.light);grad.addColorStop(.55,w.color);grad.addColorStop(1,w.dark);ellipse(g,x,y,r,r,grad);g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<8;k++){const xx=x+Math.sin(k*2.41)*r*.76,yy=y+Math.cos(k*1.71)*r*.76;if(w.motif==='ruins'){ellipse(g,xx,yy,r*(.04+k%3*.06),r*(.04+k%3*.06),w.stone)}else if(w.motif==='ice'){poly(g,[[xx-r*.18,yy+r*.12],[xx,yy-r*.24],[xx+r*.13,yy+r*.12]],w.light)}else{g.globalAlpha=alpha*.24;ellipse(g,xx,yy,r*.45,r*.10,w.light,k*.23)}}g.restore();if(ringed)planetRings(g,w,x,y,r,alpha,true)}
 // Hand-composed, flat-colour landscapes. Each biome has its own silhouette,
 // three depth planes and distinctive vegetation/geology. Static art is cached
 // per world so the wildlife and platform physics remain inexpensive on phones.
