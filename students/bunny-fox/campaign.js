@@ -35,13 +35,36 @@ const worlds=[
  {name:'Silver Expanse',alias:'The Silver Expanse',color:'#bcb6d6',light:'#f5e9fd',dark:'#574d70',sky:'#25233d',haze:'#9b93bb',stone:'#827c9d',motif:'ruins'},
  {name:'The Red Rift',alias:'Ash Lanterns',color:'#dd867d',light:'#ffe3b1',dark:'#693a63',sky:'#49253f',haze:'#c16c79',stone:'#925568',motif:'forge'},
  {name:'Crystal Belt',alias:'Glass Orchard',color:'#8ccedb',light:'#effff8',dark:'#615c99',sky:'#32325b',haze:'#a1c6e3',stone:'#7585b5',motif:'ice'},
- {name:'Void Garden',alias:'Dream Spores',color:'#bb96d6',light:'#f1d2fc',dark:'#53457a',sky:'#262541',haze:'#987bbc',stone:'#7e679d',motif:'fungi'}
+ {name:'Void Garden',alias:'Dream Spores',color:'#bb96d6',light:'#f1d2fc',dark:'#53457a',sky:'#262541',haze:'#987bbc',stone:'#7e679d',motif:'fungi'},
+ {name:'Ochre Dunes',alias:'Ochre Dunes',color:'#d5a36c',light:'#ffe1a6',dark:'#835747',sky:'#9ec2ca',haze:'#f6d7a2',stone:'#ad7653',motif:'dunes'},
+ {name:'Rainwood',alias:'Rainwood',color:'#568e67',light:'#b8dc91',dark:'#254f55',sky:'#629d9a',haze:'#c3d8b0',stone:'#697b56',motif:'jungle'},
+ {name:'Azure Shoals',alias:'Azure Shoals',color:'#4faebe',light:'#c4f4e4',dark:'#284c80',sky:'#7fbad7',haze:'#bde6ed',stone:'#b3c5a2',motif:'ocean'},
+ {name:'High Crown',alias:'High Crown',color:'#9baab3',light:'#f1efe4',dark:'#48566c',sky:'#83aac9',haze:'#dce8eb',stone:'#727e89',motif:'alpine'},
+ {name:'Golden Steppe',alias:'Golden Steppe',color:'#c7b26b',light:'#f5dfa0',dark:'#68774c',sky:'#a2c6c7',haze:'#eadbb0',stone:'#8b7958',motif:'savanna'},
+ {name:'Stillwater',alias:'Stillwater',color:'#729f83',light:'#c4dfb4',dark:'#344f60',sky:'#849b9e',haze:'#c2cfbe',stone:'#596f62',motif:'marsh'},
+ {name:'Black Caldera',alias:'Black Caldera',color:'#706477',light:'#ffd1a0',dark:'#303043',sky:'#69566a',haze:'#c49586',stone:'#58535f',motif:'volcano'}
 ];
+export const WORLD_COUNT=worlds.length;
 export function worldAt(i){if(i<worlds.length)return worlds[Math.max(0,i)];const v=worlds[2+(i*5)%(worlds.length-2)];return {...v,name:'World '+i,alias:['The Wandering Isles','The Silent Grove','The Star Wells','The Far Shore'][i%4]}}
 export function journey(level){return {from:worldAt(level-1),to:worldAt(level)}}
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function terrestrialSurface(w){
+ const fill=(d,c,opacity=.65)=>'<path d="'+d+'" fill="'+c+'" opacity="'+opacity+'"/>';
+ const line=(d,c,width=3,opacity=.5)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+width+'" stroke-linecap="round" opacity="'+opacity+'"/>';
+ switch(w.motif){
+ case 'dunes':return fill('M0 43Q24 15 48 37T100 32V62Q71 53 51 74T0 66Z',w.dark,.26)+line('M0 34Q24 12 49 35T100 28M0 58Q29 36 54 60T100 52M0 83Q28 61 54 84T100 76',w.light,5,.6);
+ case 'jungle':return fill('M0 15Q25 3 43 24L59 18 67 43 42 59 21 49 0 65ZM55 67L78 50 100 61V100H55Z',w.dark,.6)+line('M14 18Q47 33 36 54T67 91',w.light,2.5,.6);
+ case 'ocean':return fill('M17 31L27 24 34 30 30 40 21 43ZM66 63L79 56 85 68 72 75ZM49 18L55 16 58 22 52 25Z',w.stone,.9)+line('M3 45Q27 32 48 46T98 39M4 70Q35 54 60 71T99 65',w.light,4,.52);
+ case 'alpine':return fill('M0 60L23 31 34 48 49 15 72 47 84 34 100 63V100H0Z',w.dark,.65)+fill('M10 51L23 31 34 48 49 15 72 47 84 34 94 53 83 49 77 61 60 40 50 30 43 46 34 61 23 43Z',w.light,.9);
+ case 'savanna':return fill('M0 12Q35 5 53 31T100 32V66Q77 51 55 70T0 64Z',w.dark,.43)+line('M4 57Q26 45 47 61T95 56M14 80Q42 64 67 78',w.light,6,.5);
+ case 'marsh':return fill('M0 20L25 9 40 30 29 49 53 58 45 82 16 84 0 66ZM65 5L100 15V89L78 92 67 74 82 49 58 35Z',w.dark,.65)+line('M18 16Q50 37 40 54T68 84',w.light,4,.55);
+ case 'volcano':return fill('M0 0H100V100H0Z',w.dark,.52)+line('M28 8L44 32 37 45 58 56 52 74 72 98M44 32L69 23 79 8M58 56L83 51 99 65M37 45L14 60 1 53', '#f99567',4,.85)+line('M28 8L44 32 37 45 58 56 52 74 72 98',w.light,1.5,.9);
+ default:return '';
+ }
+}
 export function planetIcon(w,id){const k=escape(id);let pattern='';
- if(w.motif==='rings')pattern='<ellipse cx="50" cy="50" rx="46" ry="12" transform="rotate(-27 50 50)" fill="none" stroke="'+w.light+'" stroke-width="5"/>';
+ if(terrestrialSurface(w))pattern=terrestrialSurface(w);
+ else if(w.motif==='rings')pattern='<ellipse cx="50" cy="50" rx="46" ry="12" transform="rotate(-27 50 50)" fill="none" stroke="'+w.light+'" stroke-width="5"/>';
  else if(w.motif==='ruins')pattern='<g fill="'+w.dark+'" opacity=".38"><circle cx="35" cy="40" r="13"/><circle cx="64" cy="63" r="9"/><circle cx="63" cy="29" r="5"/></g>';
  else if(w.motif==='fungi')pattern='<g fill="'+w.light+'" opacity=".65"><path d="M19 62Q30 21 46 54Q43 61 19 62M55 47Q72 12 86 45Q74 55 55 47"/><circle cx="64" cy="74" r="8"/></g>';
  else if(w.motif==='ice')pattern='<path d="M18 63L32 23 47 67 63 25 83 61 59 82Z" fill="'+w.light+'" opacity=".65"/>';
@@ -97,8 +120,8 @@ function installChartStyle(){
 function chartPlanet(w,id){
  const k='chart-'+escape(id), clip='clip-'+k, grad='body-'+k, shade='shade-'+k, rim='rim-'+k, glow='glow-'+k;
  const ring=w.motif==='rings', rocky=['ruins','forge','bones'].includes(w.motif);
- let surface='';
- if(rocky){
+ let surface=terrestrialSurface(w);
+ if(surface){}else if(rocky){
   const craters=[[27,34,8],[46,51,12],[69,31,6],[65,71,9],[29,70,4],[81,52,4],[43,19,3]];
   surface=craters.map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*.82)+'" fill="'+w.dark+'" opacity=".28"/><path d="M'+(x-r*.8)+' '+y+'q'+(r*.65)+' '+(-r*.9)+' '+(r*1.5)+' '+(-r*.2)+'" fill="none" stroke="'+w.light+'" stroke-width="1.4" opacity=".38"/>').join('');
   if(w.motif!=='ruins')surface+='<path d="M8 58Q25 49 38 60T66 53T98 58L98 78Q70 69 54 82T8 75Z" fill="'+w.dark+'" opacity=".24"/>';
