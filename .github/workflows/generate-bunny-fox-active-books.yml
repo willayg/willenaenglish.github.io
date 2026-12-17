@@ -19,5 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Inspect first V4 recording in R2 without regenerating
-        run: node scripts/generate-bunny-fox-active-books.mjs --test-only --check-only
+      - name: Generate missing active-book recordings and verify original V4 audio in R2
+        env:
+          ELEVENLABS_HISTORY_KEY: ${{ secrets.ELEVENLABSAPI_HISTORY_KEY || secrets.ELEVENLABSAPI_HISTORY || secrets.ELEVENLABSAPI_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_KEY || secrets.ELEVEN_LABS_HISTORY_API_KEY || secrets.ELEVEN_LABS_HISTORY_KEY || secrets.ELEVENLABS_HISTORY || secrets.ELEVEN_LABS_HISTORY || secrets.ELEVENLABS_API_KEY || secrets.ELEVEN_LABS_API_KEY }}
+        run: node scripts/generate-bunny-fox-active-books.mjs
