@@ -37,6 +37,10 @@ export function stopAudio(){
 export function prefetchAudio(sentences){cache.prefetch(sentences.map(x=>x?.en).filter(Boolean))}
 // Share the same cached R2/MP3 model with curriculum games, without starting speech.
 export function getModelAudio(text){return cache.get(text)}
+// Independent Bunny Fox voice cache; other Sentence Genius callers are unchanged.
+const bunnyCache=createSpeakingAudioCache(text=>api({action:'bunny-listen',text}));
+export function getBunnyModelAudio(text){return bunnyCache.get(text).catch(()=>getModelAudio(text))}
+export function prefetchBunnyAudio(sentences){bunnyCache.prefetch(sentences.map(x=>x?.en).filter(Boolean))}
 export async function playModel(text){
   stopAudio();const id=request;
   try{
