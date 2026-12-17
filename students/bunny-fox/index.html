@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · To the Moon</title><script src="/students/api-gateway.js"></script><script src="/js/api-config.js?v=20260113c"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body,button{font-family:Poppins,"Noto Sans KR",sans-serif}body{background:#102e3b;color:#fff}main{width:100%;height:100dvh;margin:auto;display:flex;min-height:0;padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left))}
+.stage,.gamefield{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation}.stage{display:flex;border-radius:12px}.gamefield{background:#8bd2e4}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none;z-index:1}
+.sky-hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:7px 10px 4px;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.sky-tools{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px}.sky-tools .left,.sky-tools .right{display:flex;align-items:center;gap:6px}.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border-radius:30px;background:#153b5080;color:white;font-weight:700;font-size:12px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}.pill svg{width:15px;height:15px;flex:none}.moon-dots{display:flex;gap:3px;align-items:center}.moon-dot{width:9px;height:9px;border-radius:50%;border:1px solid #fff9;background:#ffffff25}.moon-dot.complete{background:#ffe88b;border-color:#fff5bc;box-shadow:0 0 5px #fff9b8}
+#reset{pointer-events:auto;display:grid;place-items:center;border:1px solid #ffffff75;border-radius:50%;width:33px;height:33px;background:#14384e8c;color:#fff;cursor:pointer;touch-action:manipulation}#reset svg{width:18px;height:18px}#reset:focus-visible,.choice:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#target{margin:0;max-width:98%;font-size:clamp(18px,4.7vw,32px);font-weight:800;line-height:1.28;color:#fffdf2;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 2px 2px #15364f,0 0 8px #15364fbb;-webkit-text-stroke:.25px #244761}
+.sentence-progress{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:24px;max-width:100%}.sentence-progress span{padding:2px 6px;font-size:clamp(12px,3.3vw,20px);font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px #15364f}.sentence-progress .word{border-radius:12px;background:#377f58d9;box-shadow:0 2px 0 #20593990}.sentence-progress .blank{min-width:22px;color:transparent;border-bottom:2px solid #fff9;border-radius:1px;text-shadow:none;padding:2px 4px}.sentence-progress .next{border-color:#ffe68b;box-shadow:0 2px 3px #3e4f5840}.sentence-progress .pending{border-radius:12px;background:#fff0ac;color:#664a26;text-shadow:none;box-shadow:0 2px 0 #ac8b3e55}
+#altitude{position:absolute;bottom:7px;left:9px;z-index:2;color:#fff;text-shadow:0 1px 4px #12364c;font-size:clamp(10px,2.8vw,14px);font-weight:600;pointer-events:none;opacity:.85}.status{position:absolute;z-index:2;bottom:7px;right:10px;max-width:64%;margin:0;color:#fff;text-shadow:0 1px 4px #12364c;font-size:clamp(10px,2.7vw,14px);font-weight:600;text-align:right;pointer-events:none}.status:empty{display:none}
+.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;touch-action:manipulation;border:1px solid #6c7d43;border-bottom:3px solid #536334;background:#fff9e7f5;color:#203b26;font-weight:700;border-radius:10px;box-shadow:0 2px 4px #203b3430;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;font-size:var(--word-font,14px);height:var(--word-height,32px);line-height:1.05;transition:background .12s}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.collected{background:#c5ecc0e8;color:#31532e;border-color:#527d40;opacity:.78}.choice.current{opacity:1}.choice.queued{background:#ffedaa;border-color:#a77c34;opacity:1}.choice.queued::after{content:attr(data-order);position:absolute;top:1px;right:3px;font-size:9px;color:#79561b}.choice.chosen{outline:2px solid #f5cc65;outline-offset:1px}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}
+.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;background:#123340d9;gap:8px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:clamp(17px,4vw,27px)}.overlay p{margin:0;font-size:13px}.overlay button{background:#ffe38f;color:#26392e;border:0;border-radius:25px;padding:8px 18px;font-weight:700;justify-self:center}.overlay.moon-end{inset:var(--hud-bottom,95px) 12px auto;background:#101a368c;border-radius:20px;padding:12px;gap:4px}
+@media (orientation:landscape){.sky-hud{padding:5px 8px 3px;gap:1px}.sky-tools{position:absolute;top:6px;left:8px;right:8px}.sky-hud #target{max-width:calc(100% - 210px);font-size:clamp(16px,2.5vw,28px);min-height:24px}.sentence-progress{max-width:calc(100% - 210px);gap:4px}.sentence-progress span{font-size:clamp(11px,1.8vw,18px)}.pill{font-size:11px}#reset{width:30px;height:30px}}
+@media (orientation:landscape) and (max-height:330px){.sky-hud{padding:3px 6px 2px}.sky-tools{top:4px;left:6px;right:6px}.sky-hud #target{font-size:16px}.sentence-progress{min-height:17px}.sentence-progress span{font-size:11px;padding:1px 4px}.pill{padding:3px 6px}.moon-dot{width:7px;height:7px}#reset{width:28px;height:28px}.status,#altitude{bottom:3px;font-size:10px}}
+.pilot-menu{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e2544,#245f7b);padding:16px;overflow:auto}.pilot-menu[hidden]{display:none}.pilot-menu-inner{width:min(100%,390px);display:grid;gap:12px;text-align:center}.pilot-menu h1{margin:0;font-size:clamp(24px,6vw,36px);line-height:1.1;color:#fff3b7}.pilot-menu img{width:76px;height:76px;justify-self:center}.pilot-menu p{margin:0;font-size:13px;color:#e3f7ff}.pilot-menu label{display:grid;gap:4px;text-align:left;font-size:12px;font-weight:600}.pilot-menu select{font:600 14px Poppins,"Noto Sans KR",sans-serif;width:100%;min-width:0;border:1px solid #ffffff80;border-radius:12px;padding:9px;color:#153a48;background:#fff9e7}.pilot-menu button{border:0;border-radius:24px;background:#ffe38f;color:#203b26;padding:10px 14px;font-size:16px;font-weight:800}.pilot-menu button:disabled{opacity:.45}.pilot-menu a{font-size:12px;color:#ddf4ff}.pilot-back{pointer-events:auto;border:1px solid #fff7;border-radius:50%;height:32px;width:32px;background:#153b5080;color:white;display:grid;place-items:center;font-size:19px;text-decoration:none}.pilot-menu-inner .note{font-size:11px;opacity:.8}@media(orientation:landscape) and (max-height:400px){.pilot-menu-inner{gap:6px;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,600px)}.pilot-menu h1,.pilot-menu p,.pilot-menu a,.pilot-menu button{grid-column:1/-1}.pilot-menu img{display:none}.pilot-menu h1{font-size:22px}.pilot-menu select{padding:5px}.pilot-menu button{padding:6px}.pilot-menu{padding:8px}}</style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
+<canvas id="world" width="800" height="640"></canvas><div id="choices"></div>
+<div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="Choose unit" title="Choose unit">‹</button><div class="pill" aria-label="Moon journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
+<p id="target">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div>
+<div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p>
+<div class="pilot-menu" id="pilotMenu"><div class="pilot-menu-inner"><img src="/students/assets/icons/free-talking-bunny-fox.svg" alt=""><h1>Bunny Fox<br>To the Moon</h1><p id="pilotMessage" role="status">Checking your account…</p><label id="bookLabel" hidden>Book<select id="bookSelect" disabled></select></label><label id="unitLabel" hidden>Unit<select id="unitSelect" disabled></select></label><button id="pilotStart" hidden disabled>Let’s go!</button><a href="/students/dashboard">← Apps</a></div></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><button id="overlayButton" hidden>Play again</button></div></div></div></main>
+<script type="module">
+import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
+import {bunnyFoxPilotAccess} from './access.js';
+import {assignedBooks,loadUnits,loadSentences} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=640;
+let view={width:800,height:640,sx:1,sy:1,offset:0,dpr:1,wordHeight:32,wordFont:16};
+function metrics(width,height,dpr=1,hud=80){const sx=width/W,top=Math.min(hud+3,height*.43),sy=(height-top)/(H-70),offset=top-70*sy;return {width,height,sx,sy,offset,dpr,wordHeight:Math.max(16,Math.min(42,sy*72,width*.105)),wordFont:Math.max(9,Math.min(22,width*.034,sy*42))}}
+function fitView(){const field=$('gamefield'),width=field.clientWidth,height=field.clientHeight;if(!width||!height)return;const dpr=Math.min(2,window.devicePixelRatio||1);view=metrics(width,height,dpr,$('skyHud').offsetHeight);field.style.setProperty('--hud-bottom',($('skyHud').offsetHeight+5)+'px');const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));if(c.width!==bw)c.width=bw;if(c.height!==bh)c.height=bh;field.style.setProperty('--word-height',view.wordHeight+'px');field.style.setProperty('--word-font',view.wordFont+'px')}
+function spriteProjection(){const s=Math.min(view.sx*1.2,view.sy*1.08);return {x:s/view.sx,y:s/view.sy}}
+let bank=[],totalWords=0;
+let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
+let pilotAccount=null,books=[],units=[],menuRequest=0,spritesLoaded=false,selectedBank=[];
+const norm=w=>String(w).toLowerCase().replace(/[’‘]/g,"'");
+function parseText(value){
+ const text=String(value??'').trim().replace(/\s+/g,' ');
+ if(!text||!/[A-Za-z]/.test(text))return null;
+ const punct=text.match(/[.!?]+$/)?.[0]||'',body=punct?text.slice(0,-punct.length):text;
+ if(/[.!?]/.test(body))return null;
+ const words=body.trim().split(/\s+/);
+ if(words.length<2||words.length>10||words.some(w=>!/[A-Za-z]/.test(w)||w.length>22))return null;
+ return {words,punct};
+}
+const bag=words=>words.map(norm).sort().join('|');
+function makeItem(row){
+ const main=parseText(row.en),ko=String(row.ko||'').trim();if(!main||!ko||!/[가-힣]/.test(ko))return null;
+ const alternates=(row.gradingContext?.approvedAlternatives||[]).flatMap(v=>{const alt=parseText(typeof v==='string'?v:(v?.text||v?.en||v?.answer||''));return alt&&alt.punct===main.punct&&bag(alt.words)===bag(main.words)?[alt.words]:[]});
+ return {id:row.id,ko,words:main.words,punct:main.punct,alternates};
+}
+function putOptions(el,items,label){el.replaceChildren();for(const row of items){const opt=document.createElement('option');opt.value=String(row.id);opt.textContent=label(row);el.append(opt)}}
+function menuBusy(busy){$('bookSelect').disabled=busy||!books.length;$('unitSelect').disabled=busy||!units.length;$('pilotStart').disabled=busy||!selectedBank.length}
+function showMenu(){ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
+async function selectBook(){
+ const token=++menuRequest;units=[];selectedBank=[];menuBusy(true);$('pilotMessage').textContent='Loading units…';
+ try{units=await loadUnits($('bookSelect').value);if(token!==menuRequest)return;putOptions($('unitSelect'),units,u=>'Unit '+u.unit_number+(u.title?' · '+u.title:''));if(!units.length)throw Error('No units available');await selectUnit()}
+ catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;menuBusy(false)}}
+}
+async function selectUnit(){
+ const token=++menuRequest;selectedBank=[];menuBusy(true);$('pilotMessage').textContent='Loading sentences…';
+ try{const unit=units.find(u=>String(u.id)===$('unitSelect').value);if(!unit)throw Error('Choose a unit');
+ const rows=await loadSentences($('bookSelect').value,unit.id,unit);if(token!==menuRequest)return;
+ selectedBank=[...new Map(rows.map(makeItem).filter(Boolean).map(q=>[q.words.map(norm).join(' ')+'|'+q.ko,q])).values()];
+ $('pilotMessage').textContent=selectedBank.length?selectedBank.length+' sentences to the Moon!'+(rows.length>selectedBank.length?' ('+(rows.length-selectedBank.length)+' not supported yet)':''):'No supported sentences in this unit. Try another unit.';
+ }catch(e){if(token===menuRequest)$('pilotMessage').textContent=e.message}
+ finally{if(token===menuRequest)menuBusy(false)}
+}
+async function initPilot(){
+ showMenu();try{pilotAccount=await bunnyFoxPilotAccess();if(!pilotAccount.allowed){$('pilotMessage').textContent='Bunny Fox is available to Test class students only.';return}
+ books=await assignedBooks('Test');if(!books.length)throw Error('No textbooks assigned.');
+ putOptions($('bookSelect'),books,b=>b.title);$('bookLabel').hidden=false;$('unitLabel').hidden=false;$('pilotStart').hidden=false;await selectBook();
+ }catch(e){$('pilotMessage').textContent='Could not load your class. Sign in again and retry.'}
+}
+async function startPilot(){
+ if(!pilotAccount?.allowed||!selectedBank.length)return;menuBusy(true);const token=++menuRequest;
+ try{const access=await bunnyFoxPilotAccess();if(!access.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');
+ $('pilotMessage').textContent='Bunny Fox is waking up…';if(!spritesLoaded)await load();
+ if(token!==menuRequest)return;
+ bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);$('pilotMenu').hidden=true;ready=true;restart();
+ }catch(e){$('pilotMessage').textContent=e.message;ready=false}
+ finally{if(token===menuRequest)menuBusy(false)}
+}
+function altitudeFor(i){return bank.length?5*i/bank.length:0}
+const tricks={front:['front-flip-takeoff','front-flip-rotate','front-flip-recover','front-flip-land'],spin:['air-spin-start','air-spin-rotate','air-spin-recover']};let trickCounts={front:0,spin:0};
+const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=588,ready=false,particles=[];
+function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
+async function load(){
+ const res=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store'});if(!res.ok)throw Error('Sprite library unavailable');const data=await res.json();
+ const rows=names.map(name=>{const r=data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!r)throw Error('Missing '+name);return r});
+ const optional=Object.values(tricks).flat().map(name=>data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0]).filter(Boolean);
+ const full=await Promise.all(rows.map(r=>revision(r.id))),decoded=new Map();
+ const extra=await Promise.allSettled(optional.map(r=>revision(r.id)));for(const e of extra)if(e.status==='fulfilled'&&e.value)full.push(e.value);
+ for(const row of full){try{let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}catch(error){if(names.includes(row.animation))throw error;console.warn('Optional trick unavailable',row.animation,error)}}
+ // One scale per source family, calibrated to a standing pose rather than resizing every frame.
+ for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=78/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ const fallRef=assets['fall-surprise'],fb=fallRef.boxes[fallRef.sequence[0]],fallScale=78/(fb.b-fb.t+1);for(const key of ['fall-surprise','fall-start','fall-loop'])assets[key].scale=fallScale;
+ for(const keys of Object.values(tricks)){if(!keys.every(k=>assets[k]))continue;const reference=assets[keys[0]],b=reference.boxes[reference.sequence[0]],scale=78/(b.b-b.t+1);for(const key of keys)assets[key].scale=scale}
+ spritesLoaded=true;
+}
+// A whole sentence is a single fixed playground. Every token has a stable platform.
+const terrain=[
+ {start:[100,480,160,'grass'],slots:[[250,480,140,'log'],[437,443,154,'stone'],[620,312,178,'grass'],[350,181,154,'pillar'],[122,286,142,'stump'],[650,175,142,'branch']]},
+ {start:[103,405,170,'grass'],slots:[[263,405,150,'branch'],[460,365,140,'stump'],[650,492,170,'stone'],[440,174,180,'grass'],[155,190,160,'pillar'],[690,300,142,'log']]},
+ {start:[95,500,150,'stone'],slots:[[245,500,150,'grass'],[439,454,152,'log'],[620,346,180,'branch'],[370,184,142,'stump'],[118,305,144,'pillar'],[650,170,166,'grass']]},
+ {start:[101,450,170,'grass'],slots:[[256,450,140,'stump'],[452,420,156,'stone'],[620,205,176,'branch'],[342,172,164,'grass'],[120,285,138,'log'],[678,460,142,'pillar']]}
+];
+function makeTerrain(count,level=index){
+ const board=count>6?{start:[100,505,160,'grass'],slots:[[250,505,140,'log'],[500,505,160,'stone'],[680,505,150,'branch'],[155,395,170,'grass'],[402,395,160,'stump'],[660,395,150,'stone'],[125,285,155,'pillar'],[390,285,180,'branch'],[665,285,150,'log'],[210,175,175,'grass']]}:terrain[(level+Math.floor(Math.random()*terrain.length))%terrain.length],mirror=Math.random()<.5;
+ const toPlatform=([x,y,w,shape],id)=>({x:mirror?W-x:x,y,w,shape,id,word:'',collected:id==='start',broken:false});
+ const start=toPlatform(board.start,'start'),nodes=(count===2?[board.slots[0],board.slots[3]]:count===3?[board.slots[0],board.slots[1],board.slots[3]]:board.slots.slice(0,count)).map((v,i)=>toPlatform(v,i));
+ // Sample shuffled routes; favor a mix of movement types rather than a fixed spatial word order.
+ let best=null,bestScore=-Infinity;
+ for(let j=0;j<90;j++){
+  const order=shuffle(nodes);let prev=start,modes=new Set(),switches=0,prevDir=0;
+  for(const p of order){modes.add(movement(prev,p));const dir=Math.sign(p.x-prev.x);if(prevDir&&dir!==prevDir)switches++;prevDir=dir;prev=p}
+  const score=modes.size*5+Math.min(2,switches)*.5+Math.random();
+  if(score>bestScore){best=order;bestScore=score}
+ }
+ return {start,nodes,order:best,face:mirror?-1:1};
+}
+function updateHud(){
+ $('progress').textContent=completedSentences+' / '+bank.length;$('mistakes').textContent=miss;const dots=$('moonDots');dots.replaceChildren();for(let i=0;i<5;i++){const d=document.createElement('span');d.className='moon-dot'+(i<Math.floor(5*completedSentences/bank.length)?' complete':'');dots.append(d)}
+ const q=bank[Math.min(index,bank.length-1)];$('target').textContent=index<bank.length?q.ko:'완료!';
+ const pending=[...(motion&&!motion.to.collected&&['takeoff','air','run','hop','land'].includes(state)?[motion.to]:[]),...queue].map(p=>p.word);
+ const preview=[...picked,...pending];const line=$('sentence');line.replaceChildren();for(let i=0;i<q.words.length;i++){const s=document.createElement('span');s.className=i<picked.length?'word':i<preview.length?'pending':'blank'+(i===preview.length?' next':'');s.textContent=preview[i]||'·';line.append(s)}if(q.punct){const p=document.createElement('span');p.textContent=q.punct;line.append(p)}
+}
+function validNext(word){const q=bank[index];return [q.words,...(q.alternates||[])].some(seq=>picked.every((w,i)=>norm(seq[i])===norm(w))&&seq[picked.length]!=null&&norm(seq[picked.length])===norm(word))}
+function acceptsInput(){return ['choose','takeoff','air','run','hop','land'].includes(state)}
+function refreshChoices(){
+ const active=motion&&!motion.to.collected&&acceptsInput()?motion.to:null;
+ for(const p of options){
+  const qIndex=queue.indexOf(p),reserved=p===active||qIndex>=0;
+  p.button.disabled=p.collected||reserved||!acceptsInput();
+  p.button.classList.toggle('collected',p.collected);p.button.classList.toggle('current',current.id===p.id);
+  p.button.classList.toggle('queued',reserved);p.button.classList.toggle('chosen',p===active);p.button.classList.toggle('bad',p.broken);
+  p.button.classList.toggle('good',p===active&&state==='land');
+  p.button.dataset.order=reserved?String(picked.length+(p===active?1:qIndex+(active?2:1))):'';
+ }
+}
+function buildChoices(prepared=null){
+ if(index>=bank.length){finish();return}
+ const q=bank[index];wordIndex=0;picked=[];queue=[];const board=prepared||makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
+ board.order.forEach((p,i)=>p.word=q.words[i]);options=board.nodes;
+ $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
+ state='choose';motion=null;ascent=null;altitude=altitudeFor(index);idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
+}
+function restart(){if(!ready||!bank.length)return;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='';$('overlayTitle').textContent='You reached the Moon!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' falls';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false}
+function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
+function enqueue(p){
+ if(!acceptsInput()||p.collected||queue.includes(p)||motion?.to===p||!options.includes(p))return;
+ queue.push(p);
+ if(state==='choose')startNext();
+ else{refreshChoices();updateHud();$('status').textContent=''}
+}
+function startNext(){
+ if(state!=='choose'||!queue.length)return;
+ select(queue.shift());
+}
+function chooseTrick(mode,dx,dy,flight,correct){
+ if(!correct||flight<.54||!['jump','high-jump'].includes(mode))return null;
+ const key=mode==='high-jump'?'front':Math.abs(dx)>=300?'spin':null;
+ if(!key||!tricks[key].every(k=>assets[k]?.scale))return null;
+ return trickCounts[key]++%2===0?key:null;
+}
+function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;
+ const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=mode==='high-jump'?'high-jump':'jump';
+ const gravity=1200,apex=Math.max(88,Math.min(current.y,p.y)-Math.max(58,Math.min(105,Math.abs(dx)*.18))),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
+ const correct=validNext(p.word),trick=chooseTrick(mode,dx,dy,flight,correct);
+ motion={from:current,to:p,correct,mode,family,trick,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ if(trick==='front'){motion.takeoff=clipDuration('front-flip-takeoff');motion.land=clipDuration('front-flip-land')}
+ if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
+ refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
+}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';miss++;queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
+function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
+function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function clipDuration(key){const clip=assets[key];return clip.sequence.length/clip.fps}
+function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
+ if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
+ else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
+ else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
+ else if(state==='land'&&t>=m.land){collect(m)}
+ else if(state==='sentence-complete'&&t>=.55){beginAscent()}
+ else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock}
+ else if(state==='fall-start'||state==='fall-loop'){
+  const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
+  m.py=m.to.y+.5*gravity*d*d;m.px=clamp(m.to.x+face*12*d,35,W-35);
+  const impact=altitude<1?'water':altitude>=4.95?'ground':null;
+  const exitY=(view.height-view.offset)/view.sy+100;
+  if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor)}
+  else if(!impact&&m.py>exitY){state='return';m.phaseStart=clock}
+  else if(state==='fall-start'&&t>=clipDuration('fall-start')){state='fall-loop';m.phaseStart=clock}
+ }
+ else if(state==='impact-water'&&t>=.75){state='return';m.phaseStart=clock}
+ else if(state==='impact-ground'&&t>=.35){state='return';m.phaseStart=clock}
+ else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
+}
+// The physics determines where and when she lands. Fit trick stages into the airborne interval.
+function airTrick(m,t){if(!m.trick)return null;const u=clamp(t/m.flight,0,1);const phases=m.trick==='front'?[[0,.66,'front-flip-rotate'],[.66,1,'front-flip-recover']]:[[.12,.28,'air-spin-start'],[.28,.65,'air-spin-rotate'],[.65,.88,'air-spin-recover']];for(const [start,end,key] of phases){if(u>=start&&u<end){const progress=(u-start)/(end-start);return{key,time:progress*Math.max(0,clipDuration(key)-.0001),airCenter:key.endsWith('-rotate')?Math.sin(Math.PI*progress):0}}}return null}
+function character(){if(state==='ascending'||state==='done')return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
+ if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.trick==='front'?'front-flip-takeoff':m.family+'-takeoff',time:t,face};
+ if(state==='air'){const trick=airTrick(m,t);if(trick)return{x:m.px,y:m.py,...trick,face};const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
+ if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.trick==='front'?'front-flip-land':m.family+'-land',time:t,face};
+ if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
+ if(['fall-surprise','fall-start','fall-loop'].includes(state))return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='impact-water'&&t<.12)return{x:m.px,y:m.py+50*t/.12,key:'fall-loop',time:clock-m.dropStarted,face,scaleY:1-.45*t/.12};
+ if(state==='impact-ground')return{x:m.px,y:m.py,key:'idle',time:t,face,scaleY:1-.45*Math.sin(Math.PI*clamp(t/.35,0,1)),scaleX:1+.2*Math.sin(Math.PI*clamp(t/.35,0,1))};
+ if(state==='return'&&t>=.16)return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+// Five continuous ascents, not five unrelated scene resets. The completed
+// word platform carries Bunny Fox; the old terrain scrolls away beneath her.
+const altitudeNames=['River valley','Above the clouds','Edge of the atmosphere','Outer space','Approaching the Moon','The Moon'];
+function beginAscent(){
+ const final=index===bank.length-1,board=final?null:makeTerrain(bank[index+1].words.length,index+1);
+ const dest=final?{x:400,y:504,w:current.w}:board.start;
+ if(board){board.start.shape=current.shape;board.start.word='';}
+ ascent={started:clock,duration:final?5.5:3.6,from:{x:current.x,y:current.y,w:current.w},dest,board,final,progress:0,oldStart:startPlatform};
+ state='ascending';motion=null;queue=[];idleSince=clock;refreshChoices();$('status').textContent=final?'To the Moon!':'Up we go!';
+}
+function advanceAscent(){
+ const a=ascent,u=clamp((clock-a.started)/a.duration,0,1),t=ease(u);
+ a.progress=u;altitude=altitudeFor(index+t);
+ // Begin with a visible lift, then camera follows, then smoothly settle
+ // into the exact starting coordinates for the next board.
+ const lift=Math.sin(Math.PI*u)*Math.min(110,a.from.y-130);
+ current.x=lerp(a.from.x,a.dest.x,t);current.y=lerp(a.from.y,a.dest.y,t)-lift;current.w=lerp(a.from.w,a.dest.w,t);
+ if(u>=1){
+  altitude=altitudeFor(index+1);index++;
+  if(a.final){startPlatform=current;options=[];motion=null;ascent=null;idleSince=clock;finish()}
+  else{buildChoices(a.board)}
+ }
+}
+function cameraTarget(){return {x:0,y:0}}
+function platform(p,isCurrent=false){
+ const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
+ if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
+ const top=isCurrent?'#76c975':'#a6d476',light=isCurrent?'#b8f49a':'#d1ee9f';
+ function poly(points,color){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fillStyle=color;g.fill()}
+ if(shape==='grass'){
+  poly([[0,0],[w,0],[w-9,36],[w*.76,66],[w*.52,77],[w*.28,62],[12,43]],'#82664a');
+  poly([[8,15],[w-8,15],[w*.75,42],[w*.5,56],[w*.26,42]],'#aa8054');
+  for(let i=0;i<4;i++)rect(x+15+i*(w-34)/4,y+50-(i%2)*9,13,4,2,'#66534255');
+ }else if(shape==='stone'){
+  poly([[0,0],[w,0],[w-3,21],[w*.84,51],[w*.57,61],[w*.21,50],[9,30]],'#677e80');
+  poly([[6,4],[w-6,4],[w*.85,24],[w*.56,36],[w*.19,29]],'#9cae9f');
+  poly([[w*.57,36],[w*.85,24],[w*.84,51],[w*.57,61]],'#516b72');
+ }else if(shape==='stump'){
+  poly([[0,0],[w,0],[w-12,47],[w*.81,61],[w*.57,51],[w*.3,64],[14,47]],'#8c5939');
+  for(let i=0;i<5;i++)rect(x+15+i*(w-30)/5,y+6,5,39+(i%2)*9,2,i%2?'#bc8453':'#70452d');
+ }else if(shape==='pillar'){
+  poly([[0,0],[w,0],[w-15,20],[w*.74,20],[w*.71,82],[w*.52,91],[w*.27,81],[w*.25,20],[15,20]],'#718384');
+  poly([[w*.27,22],[w*.41,22],[w*.40,80],[w*.28,82]],'#93a6a0');
+  for(let i=0;i<3;i++)rect(x+w*.31,y+27+i*19,w*.38,2,1,'#4e646a88');
+ }else if(shape==='branch'){
+  poly([[0,0],[w,0],[w-3,22],[w*.72,32],[w*.49,44],[w*.35,62],[w*.28,59],[w*.38,37],[12,31]],'#855a3b');
+  poly([[7,7],[w-4,7],[w*.75,20],[w*.32,29],[12,23]],'#ba8655');
+  g.fillStyle='#6ba85b';g.beginPath();g.ellipse(x+w*.86,y+31,15,6,-.6,0,Math.PI*2);g.fill();
+ }else{
+  rect(x,y-1,w,43,17,'#a57344');rect(x+5,y+5,w-10,10,5,'#c5945f');
+  g.fillStyle='#745032';g.beginPath();g.ellipse(x+w-13,y+21,13,20,0,0,Math.PI*2);g.fill();g.strokeStyle='#d3ad76';g.lineWidth=2;g.beginPath();g.ellipse(x+w-13,y+21,8,13,0,0,Math.PI*2);g.stroke();
+ }
+ rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
+}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);const fit=spriteProjection();g.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));g.imageSmoothingEnabled=true;const centered=-(b.t+b.b+1)/2-39/s;const anchor=lerp(-b.b-1,centered,a.airCenter||0);g.drawImage(f,-(b.l+b.r+1)/2,anchor);g.restore()}
+const skies=[
+ [[142,213,230],[210,238,213]],
+ [[69,152,212],[204,232,249]],
+ [[20,43,99],[105,172,229]],
+ [[5,10,29],[22,40,75]],
+ [[5,8,23],[12,16,38]],
+ [[5,8,20],[15,19,36]]
+];
+function blend(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'}
+function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function cloud(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.fillStyle='#f2fbff';g.beginPath();g.ellipse(x,y,59*s,19*s,0,0,7);g.ellipse(x-22*s,y-9*s,28*s,25*s,0,0,7);g.ellipse(x+19*s,y-14*s,37*s,30*s,0,0,7);g.ellipse(x+49*s,y+2*s,24*s,15*s,0,0,7);g.fill();g.restore()}
+function moon(x,y,r,alpha=1){g.save();const skyY=view.height/H,scale=Math.min(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);x=0;y=0;g.globalAlpha=alpha;disk(x,y,r,'#d8d9ce');g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<15;k++){const xx=x+Math.sin(k*2.41)*r*.78,yy=y+Math.cos(k*1.71)*r*.78,rr=r*(.035+(k%5)*.025);disk(xx,yy,rr,'#b0b5b6');disk(xx+rr*.17,yy+rr*.16,rr*.72,'#c0c4c1')}g.restore()}
+function scenery(){
+ const z=clamp(altitude,0,5),i=Math.min(4,Math.floor(z)),t=z-i,grad=g.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,blend(skies[i][0],skies[i+1][0],t));grad.addColorStop(1,blend(skies[i][1],skies[i+1][1],t));g.fillStyle=grad;g.fillRect(0,0,W,H);
+ const rise=ascent?ascent.progress:0;
+ // Fixed star positions: gradual visibility, never random flicker.
+ g.save();g.globalAlpha=clamp((z-1.15)/1.6,0,1);
+ for(let k=0;k<110;k++){const x=(k*173.317+53)%W,y=(k*97.719+29+z*11)%H;disk(x,y,k%11===0?2:0.8,k%5===0?'#b7d6ff':'#f5f7ef')}
+ g.restore();
+ const hillAlpha=clamp(1-z*1.25,0,1);if(hillAlpha>0){g.save();g.globalAlpha=hillAlpha;g.translate(0,z*230);for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin(x/(105-j*23))*35+Math.cos(x/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}g.restore()}
+ const cloudAlpha=clamp(1-Math.max(0,z-1.15)*.75,0,1);
+ for(let k=0;k<9;k++){const yy=((k*127+z*205+rise*140)%760)-75;cloud((k*169+70+clock*3)%900-50,yy,.65+(k%3)*.35,cloudAlpha*(.55+(k%2)*.3))}
+ // Curvature of Earth gradually shrinks away below.
+ if(z>1.2&&z<4.95){const a=clamp((z-1.2)*1.4,0,1)*clamp((4.95-z)*1.8,0,1);g.save();g.globalAlpha=a;const r=lerp(680,100,clamp((z-1.5)/3,0,1)),x=lerp(390,110,clamp((z-1.5)/3,0,1)),y=lerp(990,540,clamp((z-1.5)/3,0,1));const skyY=view.height/H,scale=Math.max(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);disk(0,0,r+10,'#6cc5f49b');disk(0,0,r,'#2868b0');g.beginPath();g.arc(0,0,r,0,7);g.clip();g.fillStyle='#579d91';for(let k=0;k<6;k++){g.beginPath();g.ellipse(Math.sin(k*2.3)*r*.75,Math.cos(k*1.7)*r*.7,r*.28,r*.14,k,0,7);g.fill()}g.restore()}
+ if(z>2.3&&z<5){const mt=clamp((z-2.3)/2.7,0,1);moon(lerp(670,400,mt),lerp(100,810,Math.pow(mt,4)),lerp(22,540,Math.pow(mt,2.8)),clamp((z-2.3)*2,0,1))}
+ if(z>4.5){const t=clamp((z-4.5)*2,0,1),y=lerp(H+100,(view.offset+504*view.sy)/view.height*H,ease(t));g.fillStyle='#b9bcb8';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=12)g.lineTo(x,y+Math.sin(x*.014)*13+Math.cos(x*.029)*7);g.lineTo(W,H);g.fill();g.save();g.globalAlpha=t;for(let k=0;k<7;k++){const x=50+k*119,yy=y+35+(k%3)*27;g.fillStyle='#91989a';g.beginPath();g.ellipse(x,yy,30+k%3*6,8+k%2*3,-.1,0,7);g.fill()}g.restore()}
+ const label=altitudeNames[Math.min(5,Math.floor(z+.1))];if($('altitude').textContent!==label)$('altitude').textContent=label;
+}
+function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.setTransform(view.sx*view.dpr,0,0,view.sy*view.dpr,0,view.offset*view.dpr);g.translate(-cam.x,-cam.y);
+ const waterY=worldFloor;
+ // Ground water fades to cloud mist; in space the failure is a fall into
+ // the void rather than an inexplicable floating river.
+ const waterAlpha=clamp(1-altitude*1.4,0,1);
+ if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle='#319bc5';g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle='#a9f0ed';g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle='#a4e2e975';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
+ if(state==='ascending'){
+  const u=ascent.progress;g.save();g.translate(0,ease(u)*850);
+  platform(ascent.oldStart,false);for(const p of options)if(p!==current)platform(p,p.collected);g.restore();
+  if(ascent.board&&u>.42){g.save();g.globalAlpha=clamp((u-.42)/.58,0,1);g.translate(0,-(1-ease(clamp((u-.42)/.58,0,1)))*340);for(const p of ascent.board.nodes)platform(p,false);g.restore()}
+  // The same final platform moves with her; no duplicate or teleport.
+  platform(current,true);g.save();g.globalAlpha=.7*Math.sin(Math.PI*u);for(let k=0;k<9;k++)disk(current.x+(k-4)*12,current.y+45+(clock*110+k*19)%90,2.5,'#fff0af');g.restore();
+ }else if(state==='done'){platform(current,true)}
+ else{platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id)}
+ const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
+ // DOM word buttons share the world-to-screen transform and remain easy to tap.
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=(view.offset+(p.y-cam.y+9)*view.sy)+'px';p.button.style.width=(p.w/W*100)+'%';p.button.style.fontSize=Math.max(9,Math.min(view.wordFont,(p.w/W*view.width-9)/Math.max(1,p.word.length*.58)))+'px';p.button.style.visibility=p.broken||state==='done'||state==='ascending'?'hidden':'visible'}
+}
+function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
+$('reset').onclick=restart;$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed){showMenu();menuBusy(false)}};$('bookSelect').onchange=selectBook;$('unitSelect').onchange=selectUnit;$('pilotStart').onclick=startPilot;fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(fitView);requestAnimationFrame(loop);initPilot();
+</script></body></html>
