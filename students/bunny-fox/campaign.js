@@ -10,6 +10,18 @@ export async function loadCampaign(uid,book){
  const data=await response.json().catch(()=>({}));if(!response.ok||data?.success!==true||!Array.isArray(data.levels))throw Error(data?.message||'Campaign unavailable');
  return data.levels;
 }
+// Startup and book switches: one authenticated operational-DB read.
+export async function loadBootstrap(uid,book=null){
+ let token=await staffAccessToken();if(sub(token)!==uid)token=await staffAccessToken(true);if(sub(token)!==uid)throw Error('Account changed.');
+ const url=endpoint.replace('bunny_fox_campaign_v1','bunny_fox_bootstrap_v1');
+ const post=t=>fetch(url,{method:'POST',cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({p_book:book||null})});
+ let response=await post(token);if(response.status===401){token=await staffAccessToken(true);if(sub(token)!==uid)throw Error('Account changed.');response=await post(token)}
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data?.message||'Campaign unavailable');
+ if(data?.code==='not_allowed')return null;
+ if(data?.success!==true||String(data.user_id)!==String(uid)||!Array.isArray(data.books)||!Array.isArray(data.levels))throw Error('Campaign unavailable');
+ return data;
+}
 const worlds=[
  {name:'Earth',alias:'Emerald Valley',color:'#7fc4a1',light:'#c9f1d2',dark:'#315c63',sky:'#79bfd8',haze:'#e2efd1',stone:'#8b725c',motif:'forest'},
  {name:'Moon',alias:'Pale Ruins',color:'#c9cad3',light:'#f4e5d2',dark:'#666582',sky:'#24233e',haze:'#8b879e',stone:'#868398',motif:'ruins'},
