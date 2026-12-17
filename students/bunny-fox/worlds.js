@@ -1,6 +1,6 @@
 // Original procedural alien fantasy biomes. Geometry is decorative; word
 // platform physics, grading, and collision coordinates remain unchanged.
-import {worldAt} from './campaign.js?v=2';
+import {worldAt} from './campaign.js?v=10-alien';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 function mix(a,b,t){const n=s=>s.startsWith('#')?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/\d+(?:\.\d+)?/g).map(Number);const x=n(a),y=n(b);return 'rgb('+x.map((v,i)=>Math.round(lerp(v,y[i],t))).join(',')+')'}
 function ellipse(g,x,y,rx,ry,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill()}
@@ -17,7 +17,7 @@ function landmark(g,w,x,y,s,k,clock){
  case 'bones':g.strokeStyle=w.light;g.lineWidth=13;g.beginPath();g.moveTo(-43,0);g.bezierCurveTo(-58,-140,51,-142,43,0);g.stroke();for(let n=0;n<4;n++){line(g,[[-35+n*22,-91-Math.sin(n)*13],[-27+n*17,-67]],w.light,5)}break;
  case 'isles':ellipse(g,0,-100,63,20,w.light);poly(g,[[-59,-99],[59,-99],[30,-64],[0,-38],[-34,-65]],w.dark);line(g,[[-15,-78],[-23,-30],[-20,3]],w.color,5);ellipse(g,-20,12,22,8,w.haze);break;
  case 'rings':g.strokeStyle=w.light;g.lineWidth=9;g.beginPath();g.ellipse(0,-65,43,65,-.3,0,7);g.stroke();g.strokeStyle=w.color;g.lineWidth=4;g.beginPath();g.ellipse(0,-65,60,75,-.3,0,7);g.stroke();break;
- case 'jellies':{const bob=Math.sin(clock*.6+k)*8;g.translate(0,bob);ellipse(g,0,-90,38,24,w.color);ellipse(g,-7,-100,21,8,w.light);for(let n=0;n<5;n++){g.strokeStyle=w.light;g.lineWidth=2.5;g.beginPath();g.moveTo(-25+n*12,-78);g.bezierCurveTo(-35+n*12,-50,-10+n*12,-28,-25+n*12,-8);g.stroke()}break}
+ case 'jellies':{for(let n=0;n<3;n++){const xx=-27+n*26,hh=52+(n===1?54:12);poly(g,[[xx-10,0],[xx-8,-hh*.76],[xx+2,-hh],[xx+11,-hh*.64],[xx+9,0]],n%2?w.color:w.dark);line(g,[[xx+2,-hh],[xx+2,-hh*.25]],w.light,1.8)}break}
  case 'ice':for(let n=0;n<4;n++){const x=-38+n*24,h=65+(n%2)*56;poly(g,[[x-13,0],[x-9,-h*.72],[x+4,-h],[x+16,-h*.68],[x+13,0]],n%2?w.color:w.dark);poly(g,[[x+4,-h],[x+16,-h*.68],[x+5,-h*.51],[x-9,-h*.72]],w.light)}break;
  }
  g.restore();
@@ -29,7 +29,7 @@ export function drawAlienScenery(g,view,level,z,clock){
  // Separate departure and approach, with layered alien silhouettes.
  for(const [w,a,base] of [[from,1-space,485+z*150],[to,arrival,lerp(720,505,arrival)]]){
  if(a<=.01)continue;g.save();g.globalAlpha=a;for(let layer=0;layer<2;layer++){const yy=base+layer*65;g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+20;x+=20)g.lineTo(x,yy+Math.sin(x/(70+layer*30)+level)*19+Math.cos(x/45+level)*11);g.lineTo(W,H);g.fillStyle=layer?w.stone:w.dark;g.fill()}
- for(let k=0;k<8;k++){const x=35+k*111,y=base+18+(k%3)*24;landmark(g,w,x,y,.65+(k%3)*.21,k,clock)}g.restore();}
+ for(let k=0;k<5;k++){const x=28+k*190+Math.sin(k*2.3+level)*27,y=base+16+(k%3)*20;landmark(g,w,x,y,.48+(k%3)*.18,k,clock)}g.restore();}
  if(space>.01&&arrival<.98){g.save();const scale=Math.min(view.sx,view.height/H);g.translate(130,lerp(645,530,space));g.scale(scale/view.sx,scale/(view.height/H));orb(g,from,0,0,lerp(420,73,space),space*(1-arrival));g.restore()}
  if(z>.8){const t=clamp((z-.8)/4.2,0,1),a=clamp((z-.8)*1.3,0,1)*(1-clamp((z-4.6)/.4,0,1));g.save();const scale=Math.min(view.sx,view.height/H);g.translate(lerp(655,410,t),lerp(100,630,Math.pow(t,3)));g.scale(scale/view.sx,scale/(view.height/H));orb(g,to,0,0,lerp(30,460,Math.pow(t,2.6)),a);g.restore()}
  g.restore();
