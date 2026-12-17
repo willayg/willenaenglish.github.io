@@ -48,7 +48,7 @@
 #pilotMenu[data-view="intro"]{padding:0;display:flex;align-items:stretch;justify-content:center;background-color:#0b1326}
 #pilotMenu[data-view="intro"] .pilot-menu-inner{position:relative;width:min(100%,1120px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.3vh,24px);padding:clamp(12px,3vw,30px)}
 #openingArt{position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-size:cover;background-position:36% 50%;isolation:isolate}
-#openingArt:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#0b132629 0%,transparent 48%,#0b13264d 65%,#0b1326ea 88%,#0b1326 100%)}
+#openingArt:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#0b13261a 0%,transparent 53%,#0b132622 69%,#0b1326cc 90%,#0b1326 100%)}
 #pilotMenu #openingLogo{position:absolute;z-index:1;width:min(65%,390px);height:auto;left:50%;top:clamp(14px,7vh,76px);transform:translateX(-50%);filter:drop-shadow(0 3px 12px #081124aa);object-fit:contain}
 #pilotMenu[data-view="intro"] #bookPicker{position:relative;z-index:1;margin-top:auto;max-width:800px;gap:9px}
 #pilotMenu[data-view="intro"] #pilotMessage{position:relative;z-index:1;margin-top:auto;max-width:90%;text-shadow:0 1px 5px #0b1326}
@@ -140,11 +140,13 @@ function prepareSprites(){
  return spriteRequest;
 }
 let menuView='intro',initialBootstrap=null;
-const openingScenes=['dunes','rainwood','frost','spores','caldera'];
+const openingScenes=['violet-steppe','leviathan-marsh','arachnid-pools','river-flight','canopy-birds','sky-serpents','desert','green-valley','caldera'];
+const openingFocus={'violet-steppe': '73%','leviathan-marsh':'55%','arachnid-pools':'64%','river-flight':'67%','canopy-birds':'36%','sky-serpents':'51%','desert':'29%','green-valley':'30%','caldera':'29%'};
 function chooseOpeningArt(){
  let prior=null;try{prior=sessionStorage.getItem('bf-opening-art')}catch{}
  const choices=openingScenes.filter(x=>x!==prior),chosen=choices[Math.floor(Math.random()*choices.length)];
- $('openingArt').style.backgroundImage='url("./opening-'+chosen+'.svg")';
+ $('openingArt').style.backgroundImage='url("./opening-'+chosen+'.webp")';
+ $('openingArt').style.backgroundPosition=(openingFocus[chosen]||'50%')+' 50%';
  try{sessionStorage.setItem('bf-opening-art',chosen)}catch{}
 }
 function setMenuView(view){
