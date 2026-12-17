@@ -35,6 +35,7 @@ const bank=[
 ];
 let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
 const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
+const tricks={front:['front-flip-takeoff','front-flip-rotate','front-flip-recover','front-flip-land'],spin:['air-spin-start','air-spin-rotate','air-spin-recover']};let trickCounts={front:0,spin:0};
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=588,ready=false,particles=[];
@@ -44,11 +45,14 @@ function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.he
 async function load(){
  const res=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store'});if(!res.ok)throw Error('Sprite library unavailable');const data=await res.json();
  const rows=names.map(name=>{const r=data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!r)throw Error('Missing '+name);return r});
+ const optional=Object.values(tricks).flat().map(name=>data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0]).filter(Boolean);
  const full=await Promise.all(rows.map(r=>revision(r.id))),decoded=new Map();
- for(const row of full){let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}
+ const extra=await Promise.allSettled(optional.map(r=>revision(r.id)));for(const e of extra)if(e.status==='fulfilled'&&e.value)full.push(e.value);
+ for(const row of full){try{let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}catch(error){if(names.includes(row.animation))throw error;console.warn('Optional trick unavailable',row.animation,error)}}
  // One scale per source family, calibrated to a standing pose rather than resizing every frame.
  for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=78/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
  const fallRef=assets['fall-surprise'],fb=fallRef.boxes[fallRef.sequence[0]],fallScale=78/(fb.b-fb.t+1);for(const key of ['fall-surprise','fall-start','fall-loop'])assets[key].scale=fallScale;
+ for(const keys of Object.values(tricks)){if(!keys.every(k=>assets[k]))continue;const reference=assets[keys[0]],b=reference.boxes[reference.sequence[0]],scale=78/(b.b-b.t+1);for(const key of keys)assets[key].scale=scale}
  ready=true;restart();
 }
 // A whole sentence is a single fixed playground. Every token has a stable platform.
@@ -98,7 +102,7 @@ function buildChoices(prepared=null){
  $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
  state='choose';motion=null;ascent=null;altitude=index;idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
 }
-function restart(){if(!ready)return;ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function restart(){if(!ready)return;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
 function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='';$('overlayTitle').textContent='You reached the Moon!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' falls';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false}
 function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
 function enqueue(p){
@@ -111,10 +115,18 @@ function startNext(){
  if(state!=='choose'||!queue.length)return;
  select(queue.shift());
 }
+function chooseTrick(mode,dx,dy,flight,correct){
+ if(!correct||flight<.54||!['jump','high-jump'].includes(mode))return null;
+ const key=mode==='high-jump'?'front':Math.abs(dx)>=300?'spin':null;
+ if(!key||!tricks[key].every(k=>assets[k]?.scale))return null;
+ return trickCounts[key]++%2===0?key:null;
+}
 function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;
  const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=mode==='high-jump'?'high-jump':'jump';
  const gravity=1200,apex=Math.max(88,Math.min(current.y,p.y)-Math.max(58,Math.min(105,Math.abs(dx)*.18))),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
- motion={from:current,to:p,correct:validNext(p.word),mode,family,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ const correct=validNext(p.word),trick=chooseTrick(mode,dx,dy,flight,correct);
+ motion={from:current,to:p,correct,mode,family,trick,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ if(trick==='front'){motion.takeoff=clipDuration('front-flip-takeoff');motion.land=clipDuration('front-flip-land')}
  if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
  refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
 }
@@ -142,11 +154,13 @@ function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)r
  else if(state==='impact-ground'&&t>=.35){state='return';m.phaseStart=clock}
  else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
 }
+// The physics determines where and when she lands. Fit trick stages into the airborne interval.
+function airTrick(m,t){if(!m.trick)return null;const u=clamp(t/m.flight,0,1);const phases=m.trick==='front'?[[0,.66,'front-flip-rotate'],[.66,1,'front-flip-recover']]:[[.12,.28,'air-spin-start'],[.28,.65,'air-spin-rotate'],[.65,.88,'air-spin-recover']];for(const [start,end,key] of phases){if(u>=start&&u<end){const progress=(u-start)/(end-start);return{key,time:progress*Math.max(0,clipDuration(key)-.0001),airCenter:key.endsWith('-rotate')?Math.sin(Math.PI*progress):0}}}return null}
 function character(){if(state==='ascending'||state==='done')return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
  if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
- if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.family+'-takeoff',time:t,face};
- if(state==='air'){const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
- if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.family+'-land',time:t,face};
+ if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.trick==='front'?'front-flip-takeoff':m.family+'-takeoff',time:t,face};
+ if(state==='air'){const trick=airTrick(m,t);if(trick)return{x:m.px,y:m.py,...trick,face};const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
+ if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.trick==='front'?'front-flip-land':m.family+'-land',time:t,face};
  if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
  if(['fall-surprise','fall-start','fall-loop'].includes(state))return{x:m.px,y:m.py,key:state,time:t,face};
  if(state==='impact-water'&&t<.12)return{x:m.px,y:m.py+50*t/.12,key:'fall-loop',time:clock-m.dropStarted,face,scaleY:1-.45*t/.12};
@@ -206,7 +220,7 @@ function platform(p,isCurrent=false){
  }
  rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
 }
-function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);const fit=spriteProjection();g.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);const fit=spriteProjection();g.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));g.imageSmoothingEnabled=true;const centered=-(b.t+b.b+1)/2-39/s;const anchor=lerp(-b.b-1,centered,a.airCenter||0);g.drawImage(f,-(b.l+b.r+1)/2,anchor);g.restore()}
 const skies=[
  [[142,213,230],[210,238,213]],
  [[69,152,212],[204,232,249]],
