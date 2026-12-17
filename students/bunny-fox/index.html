@@ -433,7 +433,9 @@ function refreshChoices(){
  const active=motion&&!motion.to.collected&&acceptsInput()?motion.to:null;
  for(const p of options){
   const qIndex=queue.indexOf(p),reserved=p===active||qIndex>=0;
-  p.button.disabled=p.collected||reserved||!acceptsInput();
+  p.button.disabled=p.collected||p===active||!acceptsInput();
+  p.button.setAttribute('aria-pressed',String(reserved));
+  p.button.setAttribute('aria-label',p.word+(qIndex>=0?' — tap to cancel queued move':' platform'));
   p.button.classList.toggle('collected',p.collected);p.button.classList.toggle('current',current.id===p.id);
   p.button.classList.toggle('queued',reserved);p.button.classList.toggle('chosen',p===active);p.button.classList.toggle('bad',p.broken);
   p.button.classList.toggle('good',p===active&&state==='land');
@@ -494,7 +496,10 @@ function finish(){
 }
 function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
 function enqueue(p){
- if(!acceptsInput()||p.collected||queue.includes(p)||motion?.to===p||!options.includes(p))return;
+ if(!acceptsInput()||p.collected||motion?.to===p||!options.includes(p))return;
+ // A second tap removes a waiting move, but never interrupts the current animation.
+ const queuedAt=queue.indexOf(p);
+ if(queuedAt>=0){queue.splice(queuedAt,1);refreshChoices();updateHud();return;}
  audio.unlock();audio.play('tap',picked.length+queue.length);queue.push(p);
  if(state==='choose')startNext();
  else{refreshChoices();updateHud();$('status').textContent=''}
