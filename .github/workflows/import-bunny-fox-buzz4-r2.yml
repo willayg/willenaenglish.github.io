@@ -28,7 +28,7 @@ jobs:
         run: node scripts/import-bunny-fox-buzz4-r2.mjs --dry-run
       - name: Import existing recordings and verify R2
         env:
-          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_KEY || secrets.ELEVEN_LABS_HISTORY_API_KEY || secrets.ELEVEN_LABS_HISTORY_KEY || secrets.ELEVENLABS_HISTORY || secrets.ELEVEN_LABS_HISTORY || secrets.ELEVENLABS_API_KEY }}
           ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
           R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
