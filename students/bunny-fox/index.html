@@ -312,10 +312,10 @@ async function initPilot(){
  try{
   const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
-  if(!data){$('pilotMessage').textContent='An approved student or staff account is required.';return}
+  if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
-  if(!books.length){paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
+  if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
   selectedBookId=data.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
   let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=!pilotAccount.staff&&Array.isArray(q)&&q.length>0}catch{}
   if(pending)await retryBunnyRewards(pilotAccount.id);
