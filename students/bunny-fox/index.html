@@ -130,11 +130,11 @@
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js?v=2-release';
 import {createBunnyAudio} from './audio.js?v=3';
-import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=12-release';
+import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=13-release';
 import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=8-all-worlds';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
-import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=3-release';
+import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
 const audio=createBunnyAudio();
 const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
 // Sentence playback is independent of the gameplay clock. The reusable player stops only on navigation, mute, restart, or the next completed sentence.
@@ -194,7 +194,7 @@ function prepareSprites(){
  if(!spriteRequest)spriteRequest=load().finally(()=>{spriteRequest=null});
  return spriteRequest;
 }
-let menuView='intro',initialBootstrap=null;
+let menuView='intro',initialBootstrap=null,directPractice=null;
 const openingScenes=[
  {name:'upland',focus:'66% 50%'},
  {name:'leviathan',focus:'62% 50%'},
@@ -319,8 +319,8 @@ async function initPilot(){
   if(directBook&&directUnit&&String(data.book_id)===directBook&&books.some(x=>String(x.id)===directBook)){
    const clean=new URL(location.href);clean.searchParams.delete('book');clean.searchParams.delete('unit');history.replaceState(history.state,'',clean);
    writeBfEntry('map',directBook,null,true);setMenuView('map');await selectBook(directUnit,initialBootstrap);initialBootstrap=null;
-   const row=campaign.find(x=>x.unlocked&&String(x.unit_id)===directUnit);
-   if(row)await selectLevel(row);else $('pilotMessage').textContent='This unit is not available in Worlds Beyond.';
+   const row=campaign.find(x=>String(x.unit_id)===directUnit);
+   if(row){directPractice={book:directBook,unit:directUnit};await selectLevel({...row,unlocked:true})}else $('pilotMessage').textContent='This unit is not available in Worlds Beyond.';
   }
  }catch(e){$('pilotMessage').textContent='Could not load your books. Sign in again and retry.';console.warn('[Bunny Fox]',e)}
 }
@@ -333,6 +333,7 @@ async function startPilot(fromHistory=false,access=null){
 }
 async function returnToCampaign(next=false){
  if(backRequested)return;
+ if(next&&directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit){const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.assign(url.href);return;}
  const preferred=next?campaign.find(x=>Number(x.level)===runLevel+1)?.unit_id:completedSave?null:runUnit;
  if(bfEntry()?.view==='level'){
   pendingMapPreferred=preferred??null;backRequested=true;
@@ -443,13 +444,13 @@ function finish(){
   const stars=pct>=100?5:pct>=90?4:pct>=80?3:pct>=70?2:pct>=60?1:0;
   showRewardNumbers({points:perfect*4,stars,jelly:0});$('endJelly').hidden=true;
   $('rewardDetail').textContent='Staff practice · no rewards recorded';$('rewardDetail').hidden=false;completedSave=true;
-  const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(hasNext);return;
+  const practice=directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit;const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=practice?'Sentence Genius →':hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(!!practice||hasNext);return;
  }
  async function save(){if(epoch!==saveEpoch)return;$('rewardDetail').hidden=false;$('rewardDetail').textContent='Saving rewards…';$('retryScore').hidden=true;
   try{
    const result=await saveBunnyReward(uid,body);if(epoch!==saveEpoch)return;
    showRewardNumbers(result);$('rewardDetail').hidden=true;completedSave=true;
-   const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(hasNext);
+   const practice=directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit;const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=practice?'Sentence Genius →':hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(!!practice||hasNext);
    // Balance lookup is independent of navigation and rewards. The earned amount stays visible if it fails.
    void loadBunnyJellyBalance(uid).then(total=>animateJellyBalance(total,Number(result.jelly)||0,epoch)).catch(()=>{});
   }catch(e){if(epoch!==saveEpoch)return;$('rewardDetail').textContent='Rewards pending — retry to sync';$('rewardDetail').hidden=false;$('retryScore').hidden=false;$('retryScore').onclick=save}
