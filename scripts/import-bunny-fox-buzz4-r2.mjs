@@ -30,16 +30,20 @@ for(const item of entries){
   const existing=await lookup(Key);if(existing?.exists&&existing.url){skipped++;continue;}
   const id=encodeURIComponent(item.historyId);
   const metadata=await (await get(id)).json();
-  // The manifest binds each history ID to its verified V4 generation in ElevenLabs.
-  // History may omit the model or return a different internal alias; verify voice and spoken text.
+  // V4 dialogue history may leave the legacy top-level text and voice_id null.
+  // Keep the exact history ID, model, voice and sentence checks.
   const clean=t=>String(t??'').replace(/^\s*\[[^\]]+\]\s*/,'').trim();
-  const voiceOK=metadata.voice_id===manifest.voiceId;
-  const textOK=clean(metadata.text)===item.text;
-  if(!voiceOK||!textOK){
-    const fields=Object.keys(metadata).sort().join(',');
-    throw Error('History identity mismatch: voice='+voiceOK+' text='+textOK+' idMatches='+(metadata.history_item_id===item.historyId)+' textLength='+String(metadata.text??'').length+' voicePresent='+Boolean(metadata.voice_id)+' model='+String(metadata.model_id??'missing')+' fields='+fields);
+  const dialogue=metadata.dialogue;
+  const turns=Array.isArray(dialogue)?dialogue:Array.isArray(dialogue?.inputs)?dialogue.inputs:Array.isArray(dialogue?.segments)?dialogue.segments:Array.isArray(dialogue?.turns)?dialogue.turns:Array.isArray(dialogue?.lines)?dialogue.lines:Array.isArray(dialogue?.dialogue)?dialogue.dialogue:[];
+  const topOK=metadata.voice_id===manifest.voiceId&&clean(metadata.text)===item.text;
+  const dialogueOK=turns.length===1&&turns[0].voice_id===manifest.voiceId&&clean(turns[0].text)===item.text;
+  const idOK=metadata.history_item_id===item.historyId;
+  const modelOK=['eleven_v4','elevenlabs-v4'].includes(metadata.model_id);
+  if(!idOK||!modelOK||!(topOK||dialogueOK)){
+    const shape=dialogue&&typeof dialogue==='object'?Object.keys(dialogue).slice(0,12).join(','):typeof dialogue;
+    const turnFields=turns[0]&&typeof turns[0]==='object'?Object.keys(turns[0]).join(','):'none';
+    throw Error('History identity mismatch: id='+idOK+' model='+modelOK+' top='+topOK+' dialogue='+dialogueOK+' turns='+turns.length+' dialogueFields='+shape+' turnFields='+turnFields);
   }
-  if(!['eleven_v4','elevenlabs-v4'].includes(metadata.model_id))console.log('History model alias: '+String(metadata.model_id??'missing'));
   const buffer=Buffer.from(await (await get(id+'/audio')).arrayBuffer());
   if(buffer.length<1000||buffer.length>650000||!(buffer.subarray(0,3).toString()==='ID3'||(buffer[0]===255&&(buffer[1]&224)===224)))throw Error('Invalid MP3');
   const up=await post('upload_audio',{word:Key.replace(/\.mp3$/,''),fileDataBase64:buffer.toString('base64'),verify:true});
