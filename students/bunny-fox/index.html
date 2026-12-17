@@ -130,7 +130,7 @@ import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
 import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=11-terrestrial';
-import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=7-three-world-polish';
+import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=8-all-worlds';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=2';
@@ -342,6 +342,10 @@ async function returnToCampaign(next=false){
  await restoreBfEntry({view:'map',book:runBook},preferred);
 }
 function altitudeFor(i){return bank.length?5*i/bank.length:0}
+// Scenery completes its arrival before the final board, independently of physics altitude.
+// A one-question unit begins on the departure surface and keeps its normal final ascent.
+function displayAltitude(){const lastBoard=bank.length>1?5*(bank.length-1)/bank.length:5;return previewActive?altitude:Math.min(5,Math.max(0,altitude*5/lastBoard))}
+
 const tricks={front:['front-flip-takeoff','front-flip-rotate','front-flip-recover','front-flip-land'],spin:['air-spin-start','air-spin-rotate','air-spin-recover']};let trickCounts={front:0,spin:0};
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -535,7 +539,7 @@ function cameraTarget(){return {x:0,y:0}}
 function platform(p,isCurrent=false){
  const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
  if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
- if(runLevel!==1||altitude>3.4){drawAlienPlatform(g,p,altitude>3.4?destination():origin(),isCurrent);return}
+ const artAltitude=displayAltitude();if(runLevel!==1||artAltitude>3.4){drawAlienPlatform(g,p,artAltitude>3.4?destination():origin(),isCurrent);return}
  drawEmeraldPlatform(g,p,isCurrent);
 }
 function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;spriteCtx.save();spriteCtx.translate(a.x,a.y-2);const fit=spriteProjection();spriteCtx.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));spriteCtx.imageSmoothingEnabled=true;const centered=-(b.t+b.b+1)/2-39/s;const anchor=lerp(-b.b-1,centered,a.airCenter||0);spriteCtx.drawImage(f,-(b.l+b.r+1)/2,anchor);spriteCtx.restore()}
@@ -552,9 +556,10 @@ function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2
 function cloud(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.fillStyle='#f2fbff';g.beginPath();g.ellipse(x,y,59*s,19*s,0,0,7);g.ellipse(x-22*s,y-9*s,28*s,25*s,0,0,7);g.ellipse(x+19*s,y-14*s,37*s,30*s,0,0,7);g.ellipse(x+49*s,y+2*s,24*s,15*s,0,0,7);g.fill();g.restore()}
 function moon(x,y,r,alpha=1){g.save();const skyY=view.height/H,scale=Math.min(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);x=0;y=0;g.globalAlpha=alpha;disk(x,y,r,'#d8d9ce');g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<15;k++){const xx=x+Math.sin(k*2.41)*r*.78,yy=y+Math.cos(k*1.71)*r*.78,rr=r*(.035+(k%5)*.025);disk(xx,yy,rr,'#b0b5b6');disk(xx+rr*.17,yy+rr*.16,rr*.72,'#c0c4c1')}g.restore()}
 function scenery(){
- drawAlienScenery(g,view,runLevel,altitude,clock);
- drawWorldCreatures(g,view,runLevel,altitude,clock);
- const label=altitude<1?origin().alias:altitude<2?'Leaving the surface':altitude<3?'Deep space':altitude<4?'Approaching the next world':destination().alias;
+ const artAltitude=displayAltitude();
+ drawAlienScenery(g,view,runLevel,artAltitude,clock);
+ drawWorldCreatures(g,view,runLevel,artAltitude,clock);
+ const label=artAltitude<1?origin().alias:artAltitude<2?'Leaving the surface':artAltitude<3?'Deep space':artAltitude<4?'Approaching the next world':destination().alias;
  if($('altitude').textContent!==label)$('altitude').textContent=label;
 }
 const textWidths=new Map();function fitWordFont(word,width){let measured=textWidths.get(word);if(!measured){g.save();g.font='700 100px Poppins, sans-serif';measured=g.measureText(word).width/100;g.restore();if(measured>0)textWidths.set(word,measured)}return Math.max(7,Math.min(view.wordFont,(width-9)/Math.max(.1,measured||word.length*.58)))}
