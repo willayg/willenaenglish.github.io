@@ -1,6 +1,6 @@
 // Original procedural alien fantasy biomes. Geometry is decorative; word
 // platform physics, grading, and collision coordinates remain unchanged.
-import {worldAt} from './campaign.js?v=10-alien';
+import {worldAt} from './campaign.js?v=11-terrestrial';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t;
 function mix(a,b,t){const n=s=>s.startsWith('#')?[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)):s.match(/\d+(?:\.\d+)?/g).map(Number);const x=n(a),y=n(b);return 'rgb('+x.map((v,i)=>Math.round(lerp(v,y[i],t))).join(',')+')'}
 function ellipse(g,x,y,rx,ry,c,rot=0){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.fill()}
@@ -61,7 +61,71 @@ function island(g,w,x,y,s,k){at(g,x,y,s,()=>{
  if(k%2===0){stroke(g,'M-22 -28Q-28 -48 -18 -70',w.dark,5);ellipse(g,-20,-73,22,10,w.color,-.15)}
  if(k%3!==1){stroke(g,'M60 -17Q61 13 47 38T44 107',mix(w.light,w.color,.25),5);stroke(g,'M60 -17Q61 13 47 38T44 107',w.light,1.5)}
  })}
+// New terrestrial scenes use the same cached flat-colour geometry as the original worlds.
+function terrestrialScene(g,w){
+ const m=w.motif;
+ if(!['dunes','jungle','ocean','alpine','savanna','marsh','volcano'].includes(m))return false;
+ const far=mix(w.sky,w.haze,.64),mid=mix(w.dark,w.color,.45);
+ if(m==='dunes'){
+  ridge(g,426,39,9,mix(w.color,w.haze,.64),1);
+  ridge(g,493,51,7,w.color,3);
+  terrain(g,w,554,'Q143 442 285 537T568 537Q705 471 830 547',w.stone);
+  stroke(g,'M-20 557Q143 445 285 540T568 540Q705 474 830 550',w.light,3);
+  terrain(g,w,606,'Q160 545 320 603T650 600L830 578',mix(w.dark,w.color,.44));
+  for(let i=0;i<8;i++){const x=seed(i+32)*800,y=590+seed(i+89)*44;stroke(g,'M'+x+' '+y+'q18 -4 42 1',mix(w.stone,w.light,.5),1.4)}
+ }else if(m==='jungle'){
+  ridge(g,420,42,18,far,1);ridge(g,490,30,12,mid,2);
+  for(const [x,y,s] of [[14,552,1.22],[130,530,.72],[263,523,.38],[599,528,.48],[770,552,1.25]])tree(g,w,x,y,s,x>400?-1:1);
+  ridge(g,570,16,6,w.dark,3);
+  for(const [x,y,s] of [[28,615,1.2],[146,590,.7],[672,604,.9],[790,610,1.1]])at(g,x,y,s,()=>{
+   stroke(g,'M0 0Q-6 -38 -18 -72M0 0Q16 -47 40 -59M0 0Q1 -44 4 -86',w.stone,3);
+   shape(g,'M-18 -72Q-53 -81 -51 -104Q-15 -107 -18 -72ZM40 -59Q40 -93 71 -92Q78 -68 40 -59ZM4 -86Q-18 -114 5 -137Q25 -112 4 -86Z',w.color);
+  });
+ }else if(m==='ocean'){
+  ridge(g,432,8,4,mix(w.sky,w.dark,.24),1);
+  g.fillStyle=w.color;g.fillRect(0,455,800,185);
+  terrain(g,w,493,'Q20 466 72 475T161 491L218 503L252 550L-30 560',w.stone);
+  shape(g,'M620 535Q650 488 711 497T830 511V640H602Z',mix(w.stone,w.light,.37));
+  for(let i=0;i<24;i++){const x=seed(i+85)*800,y=465+seed(i+121)*168;stroke(g,'M'+x+' '+y+'q24 -5 55 0',mix(w.color,w.light,.7),1.4+i%2)}
+  for(const [x,y,s] of [[76,511,.85],[743,535,.95]])at(g,x,y,s,()=>{
+   stroke(g,'M0 0Q-3 -52 14 -108',w.dark,8);
+   shape(g,'M14 -108Q-17 -142 -48 -116Q-7 -125 14 -108Q47 -145 75 -115Q39 -125 14 -108Q-13 -108 -24 -74Q1 -91 14 -108Q46 -116 56 -83Q32 -98 14 -108Z',w.dark);
+  });
+ }else if(m==='alpine'){
+  terrain(g,w,443,'L45 370 92 405 175 251 239 335 296 294 348 408 444 334 523 216 603 365 647 320 736 401 830 310',mix(w.dark,w.sky,.45));
+  shape(g,'M110 361L175 251 239 335 214 319 192 341 175 286 150 343ZM455 314L523 216 603 365 568 330 540 348 523 264 496 321Z',w.light);
+  terrain(g,w,512,'L30 456 98 482 154 411 220 470 334 454 410 500 497 430 555 478 620 405 713 467 830 430',mid);
+  ridge(g,567,23,11,w.stone,3);
+  for(const [x,y,s] of [[44,560,.9],[143,550,.66],[675,558,.85],[770,570,1]])at(g,x,y,s,()=>{shape(g,'M-7 0H7V-83H-7Z',w.stone);shape(g,'M0 -144L-35 -78H-17L-47 -38H47L17 -78H35Z',w.dark);shape(g,'M0 -144L-21 -104 0 -114 21 -104Z',w.light)});
+ }else if(m==='savanna'){
+  ridge(g,449,21,6,far,1);ridge(g,510,27,9,w.color,4);
+  for(const [x,y,s] of [[57,545,1],[254,526,.38],[644,550,.75],[782,558,1.1]])at(g,x,y,s,()=>{
+   shape(g,'M-7 0L-4 -72 -30 -98 -21 -103 6 -84 35 -108 42 -103 13 -70 11 0Z',w.stone);
+   shape(g,'M-72 -105Q-61 -129 -16 -128Q21 -141 64 -116L76 -100Q15 -94 -72 -105Z',w.dark);
+   shape(g,'M-57 -114Q-23 -135 12 -123Q40 -130 61 -113Q10 -105 -57 -114Z',mix(w.color,w.dark,.35));
+  });
+  ridge(g,579,16,8,mix(w.dark,w.color,.34),2);
+  for(let i=0;i<25;i++)tinyGrass(g,seed(i+54)*800,585+seed(i+90)*50,.45+seed(i+121)*.5,w.light);
+ }else if(m==='marsh'){
+  ridge(g,429,23,11,far,1);ridge(g,482,18,8,mid,4);
+  g.fillStyle=mix(w.sky,w.dark,.3);g.fillRect(0,509,800,131);
+  terrain(g,w,553,'Q130 520 241 566T473 575Q630 535 830 557',w.stone);
+  for(let i=0;i<22;i++){const x=seed(i+80)*800,y=520+seed(i+150)*119;stroke(g,'M'+x+' '+y+'q18 -2 36 0',w.haze,1.4);if(i%3===0)ellipse(g,x,y,9,3,w.color)}
+  for(const [x,y,s] of [[34,594,1],[132,575,.75],[650,590,.8],[785,607,1.2]])at(g,x,y,s,()=>{
+   for(let i=0;i<5;i++){const xx=i*8-16,yy=-43-i%3*13;stroke(g,'M'+xx+' 0Q'+(xx-8)+' -23 '+xx+' '+yy,w.dark,2.5);ellipse(g,xx,yy,3,8,w.stone)}
+  });
+ }else{
+  terrain(g,w,448,'L46 416 93 431 174 343 235 367 286 419 360 383 437 412 515 338 558 349 610 331 681 417 830 387',mix(w.sky,w.dark,.4));
+  terrain(g,w,535,'L100 465 194 484 302 377 357 353 401 363 443 350 489 377 620 492 730 457 830 498',w.dark);
+  shape(g,'M302 377L357 353 401 363 443 350 489 377 444 385 400 379 355 390Z',w.color);
+  stroke(g,'M401 379L391 427 415 450 396 495 430 536', '#f28a63',6);stroke(g,'M401 379L391 427 415 450 396 495 430 536',w.light,2);
+  ridge(g,576,23,11,w.stone,4);stroke(g,'M-20 612Q160 583 318 608T640 605L830 594','#ed986b',3);
+  for(let i=0;i<15;i++){const x=seed(i+51)*800,y=583+seed(i+90)*54;poly(g,[[x-12,y],[x-6,y-8],[x+9,y-5],[x+14,y+2]],w.dark)}
+ }
+ return true;
+}
 function scene(g,w){
+ if(terrestrialScene(g,w))return;
  const m=w.motif,far=hue(w,w.haze,.48),mid=hue(w,w.dark,.65),near=mix(w.dark,w.stone,.53);
  // The empty upper middle gives the words and Bunny Fox a quiet backdrop.
  if(m==='isles'){
