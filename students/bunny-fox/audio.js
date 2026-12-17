@@ -15,7 +15,7 @@ const melody=[
  [[0,81,.65],[2,79,.65],[4,74,.8],[6,72,.85]]
 ];
 export function createBunnyAudio(){
- let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,running=false,muted=false,duckUntil=0,voices=new Set();
+ let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set();
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -43,9 +43,9 @@ export function createBunnyAudio(){
  function tick(){if(!ctx||!running||muted||ctx.state!=='running')return;if(document.hidden){next=0;return}const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;while(next<now+.22){scheduleBar(next,bar++);next+=beat*4}}
  function start(){if(!ensure())return;running=true;if(timer===null)timer=setInterval(tick,100);if(!muted)tick()}
  function fadeMusic(v){if(!ctx)return;const t=ctx.currentTime;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(v,t,.08)}
- function stop(){running=false;next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
+ function stop(){speechActive=false;running=false;next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
  function setAltitude(z){altitude=clamp(Number(z)||0,0,5)}
- function duck(){if(!ctx||!running)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(.25,duckUntil,.22)}
+ function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(.25,duckUntil,.22)}
  function play(name,detail=0){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
@@ -71,5 +71,6 @@ export function createBunnyAudio(){
  function setMuted(value){muted=!!value;try{localStorage.setItem('willena:bunny-fox:muted',muted?'1':'0')}catch{}if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(muted?0:.72,t,.025)}if(!muted){unlock();next=0;tick()}return muted}
  function onVisibility(){if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
- return {unlock,start(){fadeMusic(.25);start()},stop,play,setAltitude,setMuted,get muted(){return muted}};
+ function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
+ return {unlock,start(){fadeMusic(speechActive?.045:.25);start()},stop,play,setAltitude,setMuted,setSpeechActive,get muted(){return muted}};
 }
