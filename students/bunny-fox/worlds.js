@@ -12,7 +12,7 @@ function orb(g,w,x,y,r,alpha){g.save();g.globalAlpha=alpha;const grad=g.createRa
 // per world so the wildlife and platform physics remain inexpensive on phones.
 const scenes=new Map();
 const smooth=t=>t*t*(3-2*t);
-const refinedWorld=w=>['Pale Ruins','Spore Garden','Ember Forge'].includes(w.name);
+const refinedWorld=w=>w.name!=='Emerald Valley';
 function shape(g,d,c,stroke=null,width=1){const p=new Path2D(d);g.fillStyle=c;g.fill(p);if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.lineJoin='round';g.stroke(p)}}
 function stroke(g,d,c,width=2){g.strokeStyle=c;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(d))}
 function at(g,x,y,s,fn){g.save();g.translate(x,y);g.scale(s,s);fn();g.restore()}
@@ -26,6 +26,11 @@ function tree(g,w,x,y,s,flip=1){g.save();g.translate(x,y);g.scale(s*flip,s);
  shape(g,'M-63 -104Q-91 -127 -62 -151Q-77 -182 -40 -189Q-29 -219 7 -204Q32 -225 54 -194Q88 -197 89 -164Q113 -134 78 -116Q67 -89 34 -102Q13 -77 -13 -96Q-42 -81 -63 -104Z',w.dark);
  shape(g,'M-64 -147Q-69 -177 -38 -181Q-21 -208 8 -191Q34 -210 52 -185Q76 -188 82 -162Q96 -141 71 -129Q53 -111 31 -127Q8 -105 -10 -127Q-42 -109 -64 -147Z',w.color);
  shape(g,'M-45 -167Q-22 -191 -2 -178Q21 -195 42 -178L64 -163Q20 -153 -6 -163Q-28 -153 -45 -167Z',mix(w.color,w.light,.55));
+ if(w.motif==='jungle'){
+  shape(g,'M-62 -151L-40 -189 -17 -196 -24 -164 -4 -143 -10 -127 -42 -109Z',mix(w.color,w.light,.23));
+  shape(g,'M7 -204L54 -194 82 -162 71 -129 34 -102 31 -127 48 -154 24 -178Z',mix(w.color,w.dark,.28));
+  shape(g,'M-8 -86L3 -107 11 -108 15 -86 19 -21 9 -7 4 -55Z',mix(w.stone,w.light,.20));
+ }
  g.restore()}
 function fungus(g,w,x,y,s,flip=1){g.save();g.translate(x,y);g.scale(s*flip,s);
  shape(g,'M-24 0Q-2 -42 -12 -101Q-16 -136 5 -162L24 -157Q10 -125 28 -93Q45 -42 35 0L10 -8 -4 0Z',mix(w.stone,w.light,.3));
@@ -34,7 +39,7 @@ function fungus(g,w,x,y,s,flip=1){g.save();g.translate(x,y);g.scale(s*flip,s);
  shape(g,'M-102 -146Q-80 -171 -57 -184Q-38 -228 12 -229Q61 -224 77 -180L112 -148Q65 -153 25 -145Q-24 -137 -102 -146Z',w.color);
  shape(g,'M-78 -163Q-40 -213 6 -215Q46 -213 61 -188Q6 -200 -32 -177Z',mix(w.color,w.light,.5));
  stroke(g,'M-76 -141Q-48 -127 -29 -128M-37 -142Q-14 -125 -1 -127M15 -141L26 -127M49 -145L61 -131M79 -149L90 -139',mix(w.dark,w.light,.32),3);
- if(w.name==='Spore Garden'){
+ if(w.motif==='fungi'){
   // Keep the familiar curved mushroom silhouette, but give its cap a few broad light-catching planes.
   shape(g,'M-102 -146L-57 -184 -35 -208 12 -229 22 -208 -20 -185 -46 -156Z',mix(w.color,w.light,.29));
   shape(g,'M12 -229L50 -216 77 -180 112 -148 56 -155 41 -184 22 -208Z',mix(w.color,w.dark,.20));
@@ -47,7 +52,7 @@ function arch(g,w,x,y,s,broken=false){at(g,x,y,s,()=>{
  const c=mix(w.dark,w.stone,.55),lit=mix(w.stone,w.light,.55);
  shape(g,broken?'M-73 0L-77 -104 -67 -163 -34 -192 -20 -172 -42 -141 -43 0Z':'M-81 0L-84 -118Q-80 -203 0 -214Q81 -203 84 -118L81 0 43 0 45 -116Q43 -167 0 -178Q-43 -167 -45 -116L-43 0Z',c);
  shape(g,broken?'M-73 0L-77 -104 -67 -163 -53 -175 -57 -104 -53 0Z':'M-81 0L-84 -118Q-80 -203 0 -214L0 -200Q-67 -192 -67 -116L-66 0Z',lit);
- if(w.name==='Pale Ruins'){
+ if(w.motif==='ruins'){
   const bevel=mix(w.stone,w.light,.43),shade=mix(w.dark,w.stone,.26);
   if(broken){shape(g,'M-67 -163L-34 -192 -20 -172 -42 -141 -53 -151Z',bevel);shape(g,'M-53 -151L-42 -141 -43 0 -53 0Z',shade)}
   else{shape(g,'M0 -214Q81 -203 84 -118L81 0 65 0 67 -118Q66 -180 0 -200Z',shade);
@@ -62,7 +67,7 @@ function crystal(g,w,x,y,s,lean=0){g.save();g.translate(x,y);g.scale(s,s);g.rota
  shape(g,'M-29 -83L2 -145 1 -71 -22 0Z',w.color);
  shape(g,'M2 -145L32 -87 1 -71Z',w.light);
  shape(g,'M1 -71L32 -87 19 0 0 -8Z',mix(w.color,w.dark,.4));
- if(w.name==='Ember Forge'){
+ if(['forge','ice','jellies','rings'].includes(w.motif)){
   shape(g,'M2 -145L32 -87 17 -89 1 -71Z',mix(w.light,w.color,.40));
   shape(g,'M1 -71L17 -89 19 0 0 -8Z',mix(w.color,w.dark,.63));
   stroke(g,'M2 -138L1 -71 -1 -24',mix(w.light,w.color,.38),1.1)
@@ -70,17 +75,27 @@ function crystal(g,w,x,y,s,lean=0){g.save();g.translate(x,y);g.scale(s,s);g.rota
 function rib(g,w,x,y,s,tilt){g.save();g.translate(x,y);g.scale(s,s);g.rotate(tilt);
  shape(g,'M-12 0Q-22 -70 -4 -114Q14 -152 70 -160Q41 -139 23 -101Q8 -55 12 0Z',mix(w.stone,w.light,.76));
  shape(g,'M-12 0Q-22 -70 -4 -114Q14 -152 70 -160Q28 -133 9 -83Q-3 -42 0 0Z',mix(w.stone,w.dark,.34));
- stroke(g,'M6 -18L1 -55 14 -69M18 -103L32 -124',mix(w.stone,w.dark,.42),2);
+ shape(g,'M-4 -114Q14 -152 70 -160L42 -139 20 -109 9 -83Z',mix(w.stone,w.light,.89));
+ shape(g,'M-12 0Q-22 -70 -4 -114L9 -83Q-3 -42 0 0Z',mix(w.stone,w.dark,.46));
+ stroke(g,'M6 -18L1 -55 14 -69M18 -103L32 -124',mix(w.stone,w.dark,.42),1.4);
  g.restore()}
 function island(g,w,x,y,s,k){at(g,x,y,s,()=>{
  shape(g,'M-118 -22Q-76 -63 -17 -48Q41 -75 113 -30L79 11 39 25 19 78 -17 44 -51 30 -76 5Z',w.dark);
  shape(g,'M-118 -22Q-76 -63 -17 -48Q41 -75 113 -30Q62 -8 23 -18Q-45 2 -118 -22Z',mix(w.color,w.light,.34));
  shape(g,'M-77 -4L-45 13 -19 6 4 39 19 78 -17 44 -51 30Z',mix(w.color,w.dark,.55));
- stroke(g,'M53 -15L39 25 19 69M-44 3L-20 34',mix(w.color,w.light,.22),3);
+ shape(g,'M-118 -22Q-76 -63 -17 -48Q41 -75 113 -30L35 -33 -17 -27 -69 -31Z',mix(w.color,w.light,.48));
+ shape(g,'M23 -18L79 11 39 25 19 78 4 39Z',mix(w.dark,w.stone,.32));
+ shape(g,'M-77 -4L-45 13 -19 6 4 39 -17 44 -51 30Z',mix(w.stone,w.light,.20));
+ stroke(g,'M53 -15L39 25 19 69M-44 3L-20 34',mix(w.color,w.light,.22),1.7);
  if(k%2===0){stroke(g,'M-22 -28Q-28 -48 -18 -70',w.dark,5);ellipse(g,-20,-73,22,10,w.color,-.15)}
  if(k%3!==1){stroke(g,'M60 -17Q61 13 47 38T44 107',mix(w.light,w.color,.25),5);stroke(g,'M60 -17Q61 13 47 38T44 107',w.light,1.5)}
  })}
 // New terrestrial scenes use the same cached flat-colour geometry as the original worlds.
+// Aerial perspective is painted once into each cached surface, not recalculated per frame.
+function surfaceMist(g,w,y=375,height=151,opacity=.14){
+ const mist=g.createLinearGradient(0,y,0,y+height);mist.addColorStop(0,'rgba(255,255,255,0)');mist.addColorStop(.55,mix(w.haze,w.light,.20));mist.addColorStop(1,'rgba(255,255,255,0)');
+ g.save();g.globalAlpha=opacity;g.fillStyle=mist;g.fillRect(0,y,800,height);g.restore();
+}
 function terrestrialScene(g,w){
  const m=w.motif;
  if(!['dunes','jungle','ocean','alpine','savanna','marsh','volcano'].includes(m))return false;
@@ -88,14 +103,20 @@ function terrestrialScene(g,w){
  if(m==='dunes'){
   ridge(g,426,39,9,mix(w.color,w.haze,.64),1);
   ridge(g,493,51,7,w.color,3);
+  surfaceMist(g,w,350,150,.17);
+  shape(g,'M-30 505Q111 438 250 489T520 491L520 507Q397 489 250 508T-30 526Z',mix(w.color,w.light,.24));
+  shape(g,'M480 492Q640 450 830 503L830 527Q651 472 480 514Z',mix(w.color,w.dark,.18));
   terrain(g,w,554,'Q143 442 285 537T568 537Q705 471 830 547',w.stone);
   stroke(g,'M-20 557Q143 445 285 540T568 540Q705 474 830 550',w.light,3);
+  shape(g,'M-20 554Q143 442 285 537T568 537Q705 471 830 547L830 567Q705 491 568 554T285 553Q143 464 -20 576Z',mix(w.stone,w.light,.22));
   terrain(g,w,606,'Q160 545 320 603T650 600L830 578',mix(w.dark,w.color,.44));
   for(let i=0;i<8;i++){const x=seed(i+32)*800,y=590+seed(i+89)*44;stroke(g,'M'+x+' '+y+'q18 -4 42 1',mix(w.stone,w.light,.5),1.4)}
  }else if(m==='jungle'){
-  ridge(g,420,42,18,far,1);ridge(g,490,30,12,mid,2);
+  ridge(g,420,42,18,far,1);ridge(g,490,30,12,mid,2);surfaceMist(g,w,350,180,.19);
   for(const [x,y,s] of [[14,552,1.22],[130,530,.72],[263,523,.38],[599,528,.48],[770,552,1.25]])tree(g,w,x,y,s,x>400?-1:1);
   ridge(g,570,16,6,w.dark,3);
+  shape(g,'M-20 596L70 556 135 571 196 562 248 592 161 607 88 594 -20 617Z',mix(w.dark,w.color,.48));
+  shape(g,'M830 577L758 551 686 575 619 596 725 610 830 597Z',mix(w.dark,w.color,.36));
   for(const [x,y,s] of [[28,615,1.2],[146,590,.7],[672,604,.9],[790,610,1.1]])at(g,x,y,s,()=>{
    stroke(g,'M0 0Q-6 -38 -18 -72M0 0Q16 -47 40 -59M0 0Q1 -44 4 -86',w.stone,3);
    shape(g,'M-18 -72Q-53 -81 -51 -104Q-15 -107 -18 -72ZM40 -59Q40 -93 71 -92Q78 -68 40 -59ZM4 -86Q-18 -114 5 -137Q25 -112 4 -86Z',w.color);
@@ -105,7 +126,11 @@ function terrestrialScene(g,w){
   g.fillStyle=w.color;g.fillRect(0,455,800,185);
   terrain(g,w,493,'Q20 466 72 475T161 491L218 503L252 550L-30 560',w.stone);
   shape(g,'M620 535Q650 488 711 497T830 511V640H602Z',mix(w.stone,w.light,.37));
-  for(let i=0;i<24;i++){const x=seed(i+85)*800,y=465+seed(i+121)*168;stroke(g,'M'+x+' '+y+'q24 -5 55 0',mix(w.color,w.light,.7),1.4+i%2)}
+  surfaceMist(g,w,370,136,.16);
+  shape(g,'M0 480Q200 456 365 483T800 477V496Q600 507 365 494T0 500Z',mix(w.color,w.light,.24));
+  shape(g,'M-20 550L218 503 252 550 170 579 58 568 -20 580Z',mix(w.stone,w.dark,.28));
+  shape(g,'M620 535Q650 488 711 497T830 511L830 526Q705 512 674 533Z',mix(w.stone,w.light,.55));
+  for(let i=0;i<13;i++){const x=seed(i+85)*800,y=465+seed(i+121)*168;stroke(g,'M'+x+' '+y+'q24 -5 55 0',mix(w.color,w.light,.54),1.4+i%2)}
   for(const [x,y,s] of [[76,511,.85],[743,535,.95]])at(g,x,y,s,()=>{
    stroke(g,'M0 0Q-3 -52 14 -108',w.dark,8);
    shape(g,'M14 -108Q-17 -142 -48 -116Q-7 -125 14 -108Q47 -145 75 -115Q39 -125 14 -108Q-13 -108 -24 -74Q1 -91 14 -108Q46 -116 56 -83Q32 -98 14 -108Z',w.dark);
@@ -113,33 +138,43 @@ function terrestrialScene(g,w){
  }else if(m==='alpine'){
   terrain(g,w,443,'L45 370 92 405 175 251 239 335 296 294 348 408 444 334 523 216 603 365 647 320 736 401 830 310',mix(w.dark,w.sky,.45));
   shape(g,'M110 361L175 251 239 335 214 319 192 341 175 286 150 343ZM455 314L523 216 603 365 568 330 540 348 523 264 496 321Z',w.light);
+  shape(g,'M175 251L239 335 296 294 348 408 246 375 208 324Z',mix(w.sky,w.dark,.36));
+  shape(g,'M523 216L603 365 647 320 736 401 627 382 572 329Z',mix(w.sky,w.dark,.43));
   terrain(g,w,512,'L30 456 98 482 154 411 220 470 334 454 410 500 497 430 555 478 620 405 713 467 830 430',mid);
+  surfaceMist(g,w,340,175,.19);
   ridge(g,567,23,11,w.stone,3);
   for(const [x,y,s] of [[44,560,.9],[143,550,.66],[675,558,.85],[770,570,1]])at(g,x,y,s,()=>{shape(g,'M-7 0H7V-83H-7Z',w.stone);shape(g,'M0 -144L-35 -78H-17L-47 -38H47L17 -78H35Z',w.dark);shape(g,'M0 -144L-21 -104 0 -114 21 -104Z',w.light)});
  }else if(m==='savanna'){
-  ridge(g,449,21,6,far,1);ridge(g,510,27,9,w.color,4);
+  ridge(g,449,21,6,far,1);ridge(g,510,27,9,w.color,4);surfaceMist(g,w,370,150,.16);
   for(const [x,y,s] of [[57,545,1],[254,526,.38],[644,550,.75],[782,558,1.1]])at(g,x,y,s,()=>{
    shape(g,'M-7 0L-4 -72 -30 -98 -21 -103 6 -84 35 -108 42 -103 13 -70 11 0Z',w.stone);
    shape(g,'M-72 -105Q-61 -129 -16 -128Q21 -141 64 -116L76 -100Q15 -94 -72 -105Z',w.dark);
    shape(g,'M-57 -114Q-23 -135 12 -123Q40 -130 61 -113Q10 -105 -57 -114Z',mix(w.color,w.dark,.35));
+   shape(g,'M-72 -105L-57 -114 12 -123 4 -109 -28 -101Z',mix(w.color,w.dark,.15));
+   shape(g,'M6 -84L13 -70 11 0 4 0Z',mix(w.stone,w.light,.22));
   });
   ridge(g,579,16,8,mix(w.dark,w.color,.34),2);
-  for(let i=0;i<25;i++)tinyGrass(g,seed(i+54)*800,585+seed(i+90)*50,.45+seed(i+121)*.5,w.light);
+  shape(g,'M-20 617Q144 567 303 612L246 640H-20Z',mix(w.color,w.dark,.34));
+  for(let i=0;i<13;i++)tinyGrass(g,seed(i+54)*800,585+seed(i+90)*50,.45+seed(i+121)*.5,mix(w.color,w.light,.45));
  }else if(m==='marsh'){
-  ridge(g,429,23,11,far,1);ridge(g,482,18,8,mid,4);
+  ridge(g,429,23,11,far,1);ridge(g,482,18,8,mid,4);surfaceMist(g,w,350,160,.20);
   g.fillStyle=mix(w.sky,w.dark,.3);g.fillRect(0,509,800,131);
   terrain(g,w,553,'Q130 520 241 566T473 575Q630 535 830 557',w.stone);
-  for(let i=0;i<22;i++){const x=seed(i+80)*800,y=520+seed(i+150)*119;stroke(g,'M'+x+' '+y+'q18 -2 36 0',w.haze,1.4);if(i%3===0)ellipse(g,x,y,9,3,w.color)}
+  shape(g,'M-20 567Q130 535 241 581T473 590Q630 550 830 572L830 594Q630 570 473 610T241 601Q130 550 -20 589Z',mix(w.stone,w.light,.21));
+  for(let i=0;i<12;i++){const x=seed(i+80)*800,y=520+seed(i+150)*119;stroke(g,'M'+x+' '+y+'q18 -2 36 0',mix(w.haze,w.color,.35),1.4);if(i%3===0)ellipse(g,x,y,9,3,w.color)}
   for(const [x,y,s] of [[34,594,1],[132,575,.75],[650,590,.8],[785,607,1.2]])at(g,x,y,s,()=>{
    for(let i=0;i<5;i++){const xx=i*8-16,yy=-43-i%3*13;stroke(g,'M'+xx+' 0Q'+(xx-8)+' -23 '+xx+' '+yy,w.dark,2.5);ellipse(g,xx,yy,3,8,w.stone)}
   });
  }else{
   terrain(g,w,448,'L46 416 93 431 174 343 235 367 286 419 360 383 437 412 515 338 558 349 610 331 681 417 830 387',mix(w.sky,w.dark,.4));
+  surfaceMist(g,w,350,150,.17);
   terrain(g,w,535,'L100 465 194 484 302 377 357 353 401 363 443 350 489 377 620 492 730 457 830 498',w.dark);
+  shape(g,'M302 377L357 353 401 363 366 420 326 478 285 535 194 484Z',mix(w.dark,w.stone,.48));
+  shape(g,'M443 350L489 377 620 492 581 535 485 454 458 400Z',mix(w.dark,w.color,.23));
   shape(g,'M302 377L357 353 401 363 443 350 489 377 444 385 400 379 355 390Z',w.color);
   stroke(g,'M401 379L391 427 415 450 396 495 430 536', '#f28a63',6);stroke(g,'M401 379L391 427 415 450 396 495 430 536',w.light,2);
   ridge(g,576,23,11,w.stone,4);stroke(g,'M-20 612Q160 583 318 608T640 605L830 594','#ed986b',3);
-  for(let i=0;i<15;i++){const x=seed(i+51)*800,y=583+seed(i+90)*54;poly(g,[[x-12,y],[x-6,y-8],[x+9,y-5],[x+14,y+2]],w.dark)}
+  for(let i=0;i<8;i++){const x=seed(i+51)*800,y=583+seed(i+90)*54;poly(g,[[x-12,y],[x-6,y-8],[x+9,y-5],[x+14,y+2]],w.dark);poly(g,[[x-12,y],[x-6,y-8],[x+9,y-5],[x,y-2]],mix(w.stone,w.light,.19))}
  }
  return true;
 }
@@ -241,6 +276,7 @@ function scene(g,w){
  if(m==='isles'){
   for(const [x,y,s,k] of [[-20,350,.65,1],[300,395,.38,2],[670,330,.5,3],[850,415,.7,4]]){g.save();g.globalAlpha=.34;island(g,w,x,y,s,k);g.restore()}
   for(let i=0;i<5;i++){let x=i*190-42,y=485+(i%2)*28;ellipse(g,x,y,126,22,mix(w.haze,w.light,.44))}
+  surfaceMist(g,w,305,215,.16);
   island(g,w,82,470,1.15,0);island(g,w,699,520,1.05,1);island(g,w,390,600,.7,2);
   return;
  }
@@ -343,8 +379,8 @@ export function drawAlienScenery(g,view,level,z,clock){
  g.save();g.globalAlpha=.12+.16*space;const haze=g.createLinearGradient(0,180,0,540);haze.addColorStop(0,'rgba(255,255,255,0)');haze.addColorStop(.6,to.color);haze.addColorStop(1,'rgba(255,255,255,0)');shape(g,'M-50 320Q165 193 422 254T850 218L850 415Q588 478 358 384T-50 460Z',haze);g.restore();
  g.save();g.globalAlpha=(level===1?.025:.13)+.7*space;for(let i=0;i<87;i++){let x=seed(i+5)*W,y=(seed(i+97)*H+z*9)%H,r=i%19===0?1.65:.45+seed(i+24)*.48;ellipse(g,x,y,r,r,i%7===0?to.light:'#f8f8ff');if(i%19===0&&space>.35){stroke(g,'M'+(x-3)+' '+y+'L'+(x+3)+' '+y,i%7===0?to.light:'#d5e4f5',.65);stroke(g,'M'+x+' '+(y-3)+'L'+x+' '+(y+3),'#d5e4f5',.65)}}g.restore();
  // Departing and approaching planets remain behind the painted terrain.
- if(space>.01&&arrival<.98){g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(135,lerp(690,530,space));g.scale(scale/view.sx,scale/sy);orb(g,from,0,0,lerp(430,76,space),space*(1-arrival));g.restore()}
- if(z>.8){const t=clamp((z-.8)/4.2,0,1),a=clamp((z-.8)*1.3,0,1)*(1-clamp((z-4.3)/.7,0,1));g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(lerp(655,410,t),lerp(100,665,Math.pow(t,3)));g.scale(scale/view.sx,scale/sy);orb(g,to,0,0,lerp(30,440,Math.pow(t,2.6)),a);g.restore()}
+ if(space>.01&&arrival<.98&&z<4.5){g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(135,lerp(690,530,space));g.scale(scale/view.sx,scale/sy);orb(g,from,0,0,lerp(430,76,space),space*(1-arrival)*(1-smooth(clamp((z-3.35)/1.15,0,1))));g.restore()}
+ if(z>.8&&z<4.5){const t=clamp((z-.8)/4.2,0,1),a=clamp((z-.8)*1.3,0,1)*(1-smooth(clamp((z-3.35)/1.15,0,1)));g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(lerp(655,410,t),lerp(100,665,Math.pow(t,3)));g.scale(scale/view.sx,scale/sy);orb(g,to,0,0,lerp(30,440,Math.pow(t,2.6)),a);g.restore()}
  drawScene(g,from,1-space,z*125);drawScene(g,to,arrival,(1-arrival)*155);
  if(level===1)emeraldBirds(g,(1-space)*clamp(1-z/1.65,0,1),z,clock);
  motes(g,from,(1-space)*.8,z,clock);motes(g,to,arrival,0,clock);
@@ -363,19 +399,32 @@ export function drawAlienPlatform(g,p,w,current){
    poly(g,[[ww*.43,d*.38],[ww*.52,d*.36],[ww*.54,d],[ww*.45,d]],lit);
    poly(g,[[ww*.52,d*.36],[ww*.64,d*.34],[ww*.61,d],[ww*.54,d]],shade);
    for(let i=1;i<4;i++)line(g,[[ww*i/4,4],[ww*.45+(i-2)*ww*.08,d*.32]],mix(w.stone,w.light,.27),1.4);
-  }else if(w.motif==='ruins'){
+  }else if(w.motif==='ruins'||w.motif==='rings'){
    poly(g,[[0,0],[ww,0],[ww-9,d*.59],[ww*.75,d*.59],[ww*.67,d],[ww*.31,d],[ww*.23,d*.59],[9,d*.59]],w.dark);
    poly(g,[[0,0],[ww,0],[ww-10,d*.24],[10,d*.24]],lit);
    poly(g,[[10,d*.24],[ww*.49,d*.24],[ww*.49,d],[ww*.31,d],[ww*.23,d*.59],[9,d*.59]],w.stone);
    poly(g,[[ww*.49,d*.24],[ww-10,d*.24],[ww-9,d*.59],[ww*.75,d*.59],[ww*.67,d],[ww*.49,d]],shade);
    line(g,[[12,d*.27],[ww*.48,d*.27]],mix(w.stone,w.light,.45),1.3);
+  }else if(w.motif==='bones'){
+   shape(g,'M0 0L'+ww+' 0Q'+ww*.87+' '+d*.77+' '+ww*.56+' '+d*.49+'L'+ww*.42+' '+d+' '+ww*.27+' '+d*.49+'Q'+ww*.07+' '+d*.52+' 0 0Z',edge);
+   shape(g,'M0 0H'+ww+'Q'+ww*.82+' '+d*.37+' '+ww*.56+' '+d*.30+'Q'+ww*.22+' '+d*.43+' 0 0Z',lit);
+   shape(g,'M'+ww*.27+' '+d*.49+'L'+ww*.42+' '+d+' '+ww*.45+' '+d*.43+'Z',shade);
+   stroke(g,'M7 8Q'+ww*.27+' '+d*.62+' '+ww*.43+' '+d*.35+'T'+(ww-8)+' 8',detail,2);
   }else{
    poly(g,[[0,0],[ww,0],[ww*.95,d*.45],[ww*.69,d*.83],[ww*.54,d],[ww*.34,d*.71],[ww*.12,d*.57]],w.dark);
    poly(g,[[0,0],[ww*.57,0],[ww*.63,d*.51],[ww*.34,d*.71],[ww*.12,d*.57]],w.stone);
    poly(g,[[ww*.57,0],[ww,0],[ww*.95,d*.45],[ww*.69,d*.83],[ww*.63,d*.51]],shade);
    poly(g,[[ww*.34,d*.71],[ww*.63,d*.51],[ww*.69,d*.83],[ww*.54,d]],mix(w.dark,w.stone,.48));
-   stroke(g,'M'+ww*.32+' 7L'+ww*.41+' '+d*.26+' '+ww*.36+' '+d*.43,mix(w.color,w.light,.14),2.3);
-   stroke(g,'M'+ww*.76+' 6L'+ww*.69+' '+d*.19+' '+ww*.74+' '+d*.34,mix(w.color,w.dark,.20),1.6);
+   if(w.motif==='forge'||w.motif==='volcano'){
+    stroke(g,'M'+ww*.32+' 7L'+ww*.41+' '+d*.26+' '+ww*.36+' '+d*.43,mix(w.color,w.light,.14),2.3);
+    stroke(g,'M'+ww*.76+' 6L'+ww*.69+' '+d*.19+' '+ww*.74+' '+d*.34,mix(w.color,w.dark,.20),1.6);
+   }else if(['ice','jellies'].includes(w.motif)){
+    for(const k of [.25,.62]){const x=ww*k;poly(g,[[x-7,8],[x+5,3],[x+10,d*.36],[x-2,d*.60]],mix(w.color,w.light,.24));line(g,[[x+5,4],[x-2,d*.60]],mix(w.light,w.color,.3),1.1)}
+   }else if(w.motif==='isles'){
+    stroke(g,'M'+ww*.6+' '+d*.52+'Q'+ww*.62+' '+d*.82+' '+ww*.55+' '+d,detail,1.6)
+   }else if(['dunes','ocean','marsh'].includes(w.motif)){
+    stroke(g,'M8 10Q'+ww*.3+' '+d*.25+' '+ww*.56+' 11T'+(ww-8)+' 12',mix(w.stone,w.light,.35),1.5);
+   }
   }
  }else if(w.motif==='fungi'){
   shape(g,'M0 0Q'+width*.08+' '+depth*.45+' '+width*.43+' '+depth*.38+'L'+width*.45+' '+depth+' '+width*.61+' '+depth+' '+width*.64+' '+depth*.34+'Q'+width*.94+' '+depth*.45+' '+width+' 0Z',w.dark);
