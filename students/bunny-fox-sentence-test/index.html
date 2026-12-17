@@ -35,7 +35,7 @@ const bank=[
 ];
 let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
 const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
-const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
+const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
 let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=588,ready=false,particles=[];
 function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
@@ -48,6 +48,7 @@ async function load(){
  for(const row of full){let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}
  // One scale per source family, calibrated to a standing pose rather than resizing every frame.
  for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=78/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ const fallRef=assets['fall-surprise'],fb=fallRef.boxes[fallRef.sequence[0]],fallScale=78/(fb.b-fb.t+1);for(const key of ['fall-surprise','fall-start','fall-loop'])assets[key].scale=fallScale;
  ready=true;restart();
 }
 // A whole sentence is a single fixed playground. Every token has a stable platform.
@@ -117,17 +118,28 @@ function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1
  if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
  refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
 }
-function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='drop';miss++;queue=[];m.to.broken=true;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';miss++;queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
 function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+(bank[index].punct||'.')}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
 function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function clipDuration(key){const clip=assets[key];return clip.sequence.length/clip.fps}
 function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
  if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
  else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
  else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
  else if(state==='land'&&t>=m.land){collect(m)}
  else if(state==='sentence-complete'&&t>=.55){beginAscent()}
- else if(state==='drop'){m.py=m.to.y+640*t*t;m.px=m.to.x+face*22*t;if(m.py>=worldFloor){m.py=worldFloor;state='splash';m.phaseStart=clock;splash(m.px,worldFloor)}}
- else if(state==='splash'&&t>=.85){state='return';m.phaseStart=clock}
+ else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock}
+ else if(state==='fall-start'||state==='fall-loop'){
+  const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
+  m.py=m.to.y+.5*gravity*d*d;m.px=clamp(m.to.x+face*12*d,35,W-35);
+  const impact=altitude<1?'water':altitude>=4.95?'ground':null;
+  const exitY=(view.height-view.offset)/view.sy+100;
+  if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor)}
+  else if(!impact&&m.py>exitY){state='return';m.phaseStart=clock}
+  else if(state==='fall-start'&&t>=clipDuration('fall-start')){state='fall-loop';m.phaseStart=clock}
+ }
+ else if(state==='impact-water'&&t>=.75){state='return';m.phaseStart=clock}
+ else if(state==='impact-ground'&&t>=.35){state='return';m.phaseStart=clock}
  else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
 }
 function character(){if(state==='ascending'||state==='done')return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
@@ -136,8 +148,10 @@ function character(){if(state==='ascending'||state==='done')return{x:current.x,y
  if(state==='air'){const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
  if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.family+'-land',time:t,face};
  if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
- if(state==='drop')return{x:m.px,y:m.py,key:m.family+'-fall',time:t,face};
- if(state==='return')return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+ if(['fall-surprise','fall-start','fall-loop'].includes(state))return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='impact-water'&&t<.12)return{x:m.px,y:m.py+50*t/.12,key:'fall-loop',time:clock-m.dropStarted,face,scaleY:1-.45*t/.12};
+ if(state==='impact-ground')return{x:m.px,y:m.py,key:'idle',time:t,face,scaleY:1-.45*Math.sin(Math.PI*clamp(t/.35,0,1)),scaleX:1+.2*Math.sin(Math.PI*clamp(t/.35,0,1))};
+ if(state==='return'&&t>=.16)return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
 // Five continuous ascents, not five unrelated scene resets. The completed
 // word platform carries Bunny Fox; the old terrain scrolls away beneath her.
 const altitudeNames=['River valley','Above the clouds','Edge of the atmosphere','Outer space','Approaching the Moon','The Moon'];
@@ -164,7 +178,7 @@ function advanceAscent(){
 function cameraTarget(){return {x:0,y:0}}
 function platform(p,isCurrent=false){
  const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
- if(p.broken){g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+((clock-motion.phaseStart)*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*(clock-motion.phaseStart));g.fillRect(-8,0,17,10);g.restore()}return}
+ if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
  const top=isCurrent?'#76c975':'#a6d476',light=isCurrent?'#b8f49a':'#d1ee9f';
  function poly(points,color){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fillStyle=color;g.fill()}
  if(shape==='grass'){
@@ -192,7 +206,7 @@ function platform(p,isCurrent=false){
  }
  rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
 }
-function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);const fit=spriteProjection();g.scale(a.face*s*fit.x,s*fit.y);g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);const fit=spriteProjection();g.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
 const skies=[
  [[142,213,230],[210,238,213]],
  [[69,152,212],[204,232,249]],
