@@ -14,8 +14,28 @@ const melody=[
  [[0,76,.7],[2,79,.7],[4,84,1.15],[7,79,.4]],
  [[0,81,.65],[2,79,.65],[4,74,.8],[6,72,.85]]
 ];
+// Four original scores. Keep the original intact and rotate complete tunes,
+// not just transpositions of the same tune.
+const scores=[
+ {name:'First Light',bpm:108,chords,melody,style:'original'},
+ {name:'Quiet Orbit',bpm:90,style:'drift',chords:[[50,57,60,64],[46,53,57,62],[48,55,59,64],[45,52,55,60],[43,50,57,62],[48,55,58,64],[46,53,57,64],[45,52,55,62]],melody:[
+ [[0,74,1.1],[3,77,.65],[5,76,1.25]],[[1,72,.7],[3,69,1.25],[7,74,.4]],
+ [[0,76,1.5],[4,79,.65],[6,81,.7]],[[0,79,.9],[3,76,.6],[5,72,1.1]],
+ [[1,74,.8],[4,69,1.4],[7,71,.35]],[[0,72,.9],[2,76,.65],[5,79,1.15]],
+ [[0,81,1.25],[4,77,.7],[6,76,.8]],[[0,74,1.25],[4,72,.9],[7,69,.45]]]},
+ {name:'Little Explorers',bpm:118,style:'bounce',chords:[[53,60,64,69],[55,62,65,71],[52,59,62,67],[57,64,67,72],[50,57,60,65],[55,62,65,69],[53,60,64,67],[55,62,65,71]],melody:[
+ [[0,81,.45],[1,79,.35],[3,76,.65],[5,77,.4],[6,84,.6]],[[0,83,.7],[2,79,.4],[3,81,.45],[5,74,.85]],
+ [[1,76,.65],[3,79,.55],[4,83,.65],[7,79,.35]],[[0,84,.7],[2,81,.6],[5,79,.45],[6,76,.55]],
+ [[0,77,.7],[2,74,.6],[4,72,.45],[5,74,.45],[7,77,.35]],[[0,79,.6],[3,81,.45],[4,83,.55],[6,86,.7]],
+ [[0,84,1],[3,81,.45],[5,79,.55],[7,76,.35]],[[0,77,.45],[2,79,.45],[3,74,.5],[6,71,.65]]]},
+ {name:'Distant Gardens',bpm:99,style:'garden',chords:[[48,55,59,62],[52,55,59,64],[45,52,55,59],[41,48,52,55],[43,50,55,57],[40,47,53,57],[41,48,52,60],[43,50,53,59]],melody:[
+ [[0,79,.8],[3,74,.65],[5,76,1.05]],[[0,71,.65],[2,76,.9],[6,79,.75]],
+ [[1,83,1.1],[4,81,.65],[6,76,.85]],[[0,77,1.2],[3,76,.6],[6,72,.8]],
+ [[0,74,.85],[2,79,.7],[5,81,1.1]],[[1,77,.8],[4,71,1.15],[7,74,.3]],
+ [[0,72,1.4],[4,76,.65],[6,77,.75]],[[0,74,.9],[3,71,.55],[5,67,1.2]]]}
+];
 export function createBunnyAudio(){
- let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set();
+ let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -33,14 +53,27 @@ export function createBunnyAudio(){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(fx);track(s);s.start(t);s.stop(t+d+.02);
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
- function scheduleBar(t,b){const k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
+ function scheduleBar(t,b){const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
+  if(score.style!=='original'){
+   const drift=score.style==='drift',bounce=score.style==='bounce';
+   const pulse=drift?[[0,0],[3,2],[5,1],[7,3]]:bounce?[[0,0],[1,2],[3,1],[4,3],[6,2],[7,1]]:[[0,0],[2,1],[3,3],[5,2],[6,1]];
+   for(const [i,j] of pulse){if(space>.75&&i%2)continue;mallet(t+i*beat/2,c[j]+(i===7?12:0),beat*(drift?.65:.32),.031*(1-.37*space))}
+   for(const [i,pitch,d] of score.melody[k]){if(space>.78&&d<.5)continue;const n=pitch+shift,at=t+i*beat/2;
+    mallet(at,n,d*beat,(drift?.057:.070)*(1-.27*space));
+    if(drift||space>.36)tone(music,at+.085,n+12,d*beat,.009+.009*space,'sine',null,.06,.42);
+   }
+   tone(music,t,c[0]-12,beat*(drift?2.8:1.35),.047*ground+.015,'sine',null,.035,.22);
+   if(!drift)tone(music,t+beat*2,c[bounce?1:0]-12,beat*1.15,.034*ground,'sine',null,.022,.15);
+   for(const n of c.slice(1))tone(music,t,n+12,beat*3.65,.010+.027*space,'sine',null,.3,.55);
+   return;
+  }
   for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+(i%4===3?12:0);mallet(t+i*beat/2,n,beat*(.25+.55*space),.035*(.55+ground*.45));}
-  for(const [i,pitch,d] of melody[k]){const n=pitch+shift;if(space>.66&&i%2!==0&&d<.6)continue;mallet(t+i*beat/2,n,d*beat,.075*(1-.28*space));if(space>.3)tone(music,t+i*beat/2+.065,n+12,d*beat,.013*space,'sine',null,.045,.35);}
+  for(const [i,pitch,d] of score.melody[k]){const n=pitch+shift;if(space>.66&&i%2!==0&&d<.6)continue;mallet(t+i*beat/2,n,d*beat,.075*(1-.28*space));if(space>.3)tone(music,t+i*beat/2+.065,n+12,d*beat,.013*space,'sine',null,.045,.35);}
   tone(music,t,c[0]-12,beat*(1.3+space),.055*ground+.018,'sine',null,.025,.15);
   tone(music,t+beat*2,c[0]-12,beat*1.3,.04*ground,'triangle',null,.018,.12);
   for(const n of c.slice(1))tone(music,t,n+12,beat*3.75,.012+.03*space,'sine',null,.3,.65);
  }
- function tick(){if(!ctx||!running||muted||ctx.state!=='running')return;if(document.hidden){next=0;return}const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;while(next<now+.22){scheduleBar(next,bar++);next+=beat*4}}
+ function tick(){if(!ctx||!running||muted||ctx.state!=='running')return;if(document.hidden){next=0;return}const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;while(next<now+.22){scheduleBar(next,bar++);next+=60/scores[scoreIndex].bpm*4}}
  function start(){if(!ensure())return;running=true;if(timer===null)timer=setInterval(tick,100);if(!muted)tick()}
  function fadeMusic(v){if(!ctx)return;const t=ctx.currentTime;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(v,t,.08)}
  function stop(){speechActive=false;running=false;next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
@@ -72,5 +105,11 @@ export function createBunnyAudio(){
  function onVisibility(){if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,start(){fadeMusic(speechActive?.045:.25);start()},stop,play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1)},setMuted,setSpeechActive,get muted(){return muted}};
+ return {unlock,start(){fadeMusic(speechActive?.045:.25);start()},stop,play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);
+ // First run of level one keeps the familiar song; subsequent runs rotate
+ // through the library in a non-repeating order, including on replays.
+ if(!scoreSelected){scoreIndex=(worldLevel-1)%scores.length;scoreSelected=true}
+ else scoreIndex=(scoreIndex+1+Math.floor(Math.random()*(scores.length-1)))%scores.length;
+ bar=0;
+ },setMuted,setSpeechActive,get muted(){return muted}};
 }
