@@ -104,7 +104,7 @@ import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
 import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=11-terrestrial';
-import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=5-terrestrial';
+import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=6-emerald-art';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
@@ -474,32 +474,7 @@ function platform(p,isCurrent=false){
  const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
  if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
  if(runLevel!==1||altitude>3.4){drawAlienPlatform(g,p,altitude>3.4?destination():origin(),isCurrent);return}
- const top=isCurrent?'#76c975':'#a6d476',light=isCurrent?'#b8f49a':'#d1ee9f';
- function poly(points,color){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fillStyle=color;g.fill()}
- if(shape==='grass'){
-  poly([[0,0],[w,0],[w-9,36],[w*.76,66],[w*.52,77],[w*.28,62],[12,43]],'#82664a');
-  poly([[8,15],[w-8,15],[w*.75,42],[w*.5,56],[w*.26,42]],'#aa8054');
-  for(let i=0;i<4;i++)rect(x+15+i*(w-34)/4,y+50-(i%2)*9,13,4,2,'#66534255');
- }else if(shape==='stone'){
-  poly([[0,0],[w,0],[w-3,21],[w*.84,51],[w*.57,61],[w*.21,50],[9,30]],'#677e80');
-  poly([[6,4],[w-6,4],[w*.85,24],[w*.56,36],[w*.19,29]],'#9cae9f');
-  poly([[w*.57,36],[w*.85,24],[w*.84,51],[w*.57,61]],'#516b72');
- }else if(shape==='stump'){
-  poly([[0,0],[w,0],[w-12,47],[w*.81,61],[w*.57,51],[w*.3,64],[14,47]],'#8c5939');
-  for(let i=0;i<5;i++)rect(x+15+i*(w-30)/5,y+6,5,39+(i%2)*9,2,i%2?'#bc8453':'#70452d');
- }else if(shape==='pillar'){
-  poly([[0,0],[w,0],[w-15,20],[w*.74,20],[w*.71,82],[w*.52,91],[w*.27,81],[w*.25,20],[15,20]],'#718384');
-  poly([[w*.27,22],[w*.41,22],[w*.40,80],[w*.28,82]],'#93a6a0');
-  for(let i=0;i<3;i++)rect(x+w*.31,y+27+i*19,w*.38,2,1,'#4e646a88');
- }else if(shape==='branch'){
-  poly([[0,0],[w,0],[w-3,22],[w*.72,32],[w*.49,44],[w*.35,62],[w*.28,59],[w*.38,37],[12,31]],'#855a3b');
-  poly([[7,7],[w-4,7],[w*.75,20],[w*.32,29],[12,23]],'#ba8655');
-  g.fillStyle='#6ba85b';g.beginPath();g.ellipse(x+w*.86,y+31,15,6,-.6,0,Math.PI*2);g.fill();
- }else{
-  rect(x,y-1,w,43,17,'#a57344');rect(x+5,y+5,w-10,10,5,'#c5945f');
-  g.fillStyle='#745032';g.beginPath();g.ellipse(x+w-13,y+21,13,20,0,0,Math.PI*2);g.fill();g.strokeStyle='#d3ad76';g.lineWidth=2;g.beginPath();g.ellipse(x+w-13,y+21,8,13,0,0,Math.PI*2);g.stroke();
- }
- rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
+ drawEmeraldPlatform(g,p,isCurrent);
 }
 function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;spriteCtx.save();spriteCtx.translate(a.x,a.y-2);const fit=spriteProjection();spriteCtx.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));spriteCtx.imageSmoothingEnabled=true;const centered=-(b.t+b.b+1)/2-39/s;const anchor=lerp(-b.b-1,centered,a.airCenter||0);spriteCtx.drawImage(f,-(b.l+b.r+1)/2,anchor);spriteCtx.restore()}
 const skies=[
@@ -526,7 +501,7 @@ function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=ca
  // Ground water fades to cloud mist; in space the failure is a fall into
  // the void rather than an inexplicable floating river.
  const waterAlpha=origin().motif==='forest'?clamp(1-altitude/.55,0,1):0;
- if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle=runLevel===1?'#319bc5':origin().dark;g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle=runLevel===1?'#a9f0ed':origin().light;g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle=runLevel===1?'#a4e2e975':origin().color;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
+ if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle=runLevel===1?'#548c96':origin().dark;g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle=runLevel===1?'#c2dace':origin().light;g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle=runLevel===1?'#c7ded365':origin().color;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
  if(state==='ascending'){
   const u=ascent.progress;g.save();g.translate(0,ease(u)*850);
   platform(ascent.oldStart,false);for(const p of options)if(p!==current)platform(p,p.collected);g.restore();
