@@ -1,5 +1,5 @@
 import {staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
-import {bunnyFoxPilotAccess} from './access.js';
+import {bunnyFoxPilotAccess} from './access.js?v=2-release';
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/bunny_fox_finish_v1',key='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const queues=new Map(),inflight=new Map();
 const storageKey=uid=>'willena:bunny-fox:reward-outbox-v1:'+uid;
