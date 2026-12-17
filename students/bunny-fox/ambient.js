@@ -1,6 +1,6 @@
 // World fauna: editable published Sprite Studio bindings. Decorative only.
 import {bindings,revision,decode,frameAt} from '../sprite-studio/runtime.js';
-import {worldAt} from './campaign.js?v=10-alien';
+import {worldAt} from './campaign.js?v=11-terrestrial';
 const profiles={
  forest:{id:42,size:65,y:425,count:2,speed:10,ground:true},
  ruins:{id:43,size:77,y:290,count:2,speed:9},
