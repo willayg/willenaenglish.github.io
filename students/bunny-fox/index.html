@@ -48,7 +48,7 @@
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
-import {loadCampaign,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=5-spacechart';
+import {loadCampaign,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=6-tap';
 import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=2';
 import {createSentencePlayer} from './sentence-audio.js?v=2';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
@@ -93,7 +93,7 @@ async function selectBook(preferred=null){
  try{const result=await Promise.all([loadUnits(book),loadCampaign(pilotAccount.id,book)]);if(token!==menuRequest)return;units=result[0];campaign=result[1];
  if(!campaign.length)throw Error('No playable units in this book yet.');
  const target=campaign.find(x=>x.unlocked&&String(x.unit_id)===String(preferred)&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&!x.runs&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&units.some(u=>String(u.id)===String(x.unit_id)));selectedLevel=target||null;paintCampaign();
- if(!target)throw Error('No playable levels available.');$('pilotMessage').textContent='Choose a planet to begin';menuBusy(false);
+ if(!target)throw Error('No playable levels available.');$('pilotMessage').textContent='Tap a planet to begin';menuBusy(false);
  }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;menuBusy(false)}}
 }
 async function selectLevel(row){
