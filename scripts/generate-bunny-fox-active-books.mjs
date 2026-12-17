@@ -41,8 +41,13 @@ for(let i=0;i<selected.length;i+=24){
   if(!valid(buffer))throw Error('Invalid generated MP3 '+key);
   const up=await post('upload_audio',{word:key,fileDataBase64:buffer.toString('base64'),verify:true});
   if(!up.success||up.path!==key+'.mp3')throw Error('R2 upload response mismatch '+key);
-  const saved=await getStored((await lookup([key]))[key]);
-  if(!saved||!saved.equals(buffer))throw Error('R2 byte verification failed '+key);
+  let saved=null;
+  for(const delay of [0,500,1500,3000]){
+    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+    saved=await getStored((await lookup([key]))[key]);
+    if(saved?.equals(buffer))break;
+  }
+  if(!saved||!saved.equals(buffer))throw Error('R2 byte verification failed '+key+' generatedBytes='+buffer.length+' storedBytes='+(saved?.length??0));
   stored++;
   console.log('Verified '+key+' ('+ (stored+skipped)+'/'+selected.length+')');
  }
