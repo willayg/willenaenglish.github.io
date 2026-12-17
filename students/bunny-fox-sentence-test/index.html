@@ -247,7 +247,7 @@ function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=ca
   platform(ascent.oldStart,false);for(const p of options)if(p!==current)platform(p,p.collected);g.restore();
   if(ascent.board&&u>.42){g.save();g.globalAlpha=clamp((u-.42)/.58,0,1);g.translate(0,-(1-ease(clamp((u-.42)/.58,0,1)))*340);for(const p of ascent.board.nodes)platform(p,false);g.restore()}
   // The same final platform moves with her; no duplicate or teleport.
-  platform(current,true);g.fillStyle='#fff4d8';g.textAlign='center';g.font='700 20px Poppins, sans-serif';g.fillText(current.word,current.x,current.y+25);g.save();g.globalAlpha=.7*Math.sin(Math.PI*u);for(let k=0;k<9;k++)disk(current.x+(k-4)*12,current.y+45+(clock*110+k*19)%90,2.5,'#fff0af');g.restore();
+  platform(current,true);g.save();g.globalAlpha=.7*Math.sin(Math.PI*u);for(let k=0;k<9;k++)disk(current.x+(k-4)*12,current.y+45+(clock*110+k*19)%90,2.5,'#fff0af');g.restore();
  }else if(state==='done'){platform(current,true)}
  else{platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id)}
  const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
