@@ -13,15 +13,17 @@
 .overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;background:#123340d9;gap:8px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:clamp(17px,4vw,27px)}.overlay p{margin:0;font-size:13px}.overlay button{background:#ffe38f;color:#26392e;border:0;border-radius:25px;padding:8px 18px;font-weight:700;justify-self:center}.overlay.moon-end{inset:var(--hud-bottom,95px) 12px auto;background:#101a368c;border-radius:20px;padding:12px;gap:4px}
 @media (orientation:landscape){.sky-hud{padding:5px 8px 3px;gap:1px}.sky-tools{position:absolute;top:6px;left:8px;right:8px}.sky-hud #target{max-width:calc(100% - 210px);font-size:clamp(16px,2.5vw,28px);min-height:24px}.sentence-progress{max-width:calc(100% - 210px);gap:4px}.sentence-progress span{font-size:clamp(11px,1.8vw,18px)}.pill{font-size:11px}#reset{width:30px;height:30px}}
 @media (orientation:landscape) and (max-height:330px){.sky-hud{padding:3px 6px 2px}.sky-tools{top:4px;left:6px;right:6px}.sky-hud #target{font-size:16px}.sentence-progress{min-height:17px}.sentence-progress span{font-size:11px;padding:1px 4px}.pill{padding:3px 6px}.moon-dot{width:7px;height:7px}#reset{width:28px;height:28px}.status,#altitude{bottom:3px;font-size:10px}}
-.pilot-menu{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e2544,#245f7b);padding:16px;overflow:auto}.pilot-menu[hidden],.pilot-menu [hidden]{display:none!important}.pilot-menu-inner{width:min(100%,390px);display:grid;gap:12px;text-align:center}.pilot-menu h1{margin:0;font-size:clamp(24px,6vw,36px);line-height:1.1;color:#fff3b7}.pilot-menu img{width:76px;height:76px;justify-self:center}.pilot-menu p{margin:0;font-size:13px;color:#e3f7ff}.pilot-menu label{display:grid;gap:4px;text-align:left;font-size:12px;font-weight:600}.pilot-menu select{font:600 14px Poppins,"Noto Sans KR",sans-serif;width:100%;min-width:0;border:1px solid #ffffff80;border-radius:12px;padding:9px;color:#153a48;background:#fff9e7}.pilot-menu button{border:0;border-radius:24px;background:#ffe38f;color:#203b26;padding:10px 14px;font-size:16px;font-weight:800}.pilot-menu button:disabled{opacity:.45}.pilot-menu a{font-size:12px;color:#ddf4ff}.pilot-back{pointer-events:auto;border:1px solid #fff7;border-radius:50%;height:32px;width:32px;background:#153b5080;color:white;display:grid;place-items:center;font-size:19px;text-decoration:none}.pilot-menu-inner .note{font-size:11px;opacity:.8}@media(orientation:landscape) and (max-height:400px){.pilot-menu-inner{gap:6px;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,600px)}.pilot-menu h1,.pilot-menu p,.pilot-menu a,.pilot-menu button{grid-column:1/-1}.pilot-menu img{display:none}.pilot-menu h1{font-size:22px}.pilot-menu select{padding:5px}.pilot-menu button{padding:6px}.pilot-menu{padding:8px}}</style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
+.pilot-menu{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e2544,#245f7b);padding:16px;overflow:auto}.pilot-menu[hidden],.pilot-menu [hidden]{display:none!important}.pilot-menu-inner{width:min(100%,390px);display:grid;gap:12px;text-align:center}.pilot-menu h1{margin:0;font-size:clamp(24px,6vw,36px);line-height:1.1;color:#fff3b7}.pilot-menu img{width:76px;height:76px;justify-self:center}.pilot-menu p{margin:0;font-size:13px;color:#e3f7ff}.pilot-menu label{display:grid;gap:4px;text-align:left;font-size:12px;font-weight:600}.pilot-menu select{font:600 14px Poppins,"Noto Sans KR",sans-serif;width:100%;min-width:0;border:1px solid #ffffff80;border-radius:12px;padding:9px;color:#153a48;background:#fff9e7}.pilot-menu button{border:0;border-radius:24px;background:#ffe38f;color:#203b26;padding:10px 14px;font-size:16px;font-weight:800}.pilot-menu button:disabled{opacity:.45}.pilot-menu a{font-size:12px;color:#ddf4ff}.pilot-back{pointer-events:auto;border:1px solid #fff7;border-radius:50%;height:32px;width:32px;background:#153b5080;color:white;display:grid;place-items:center;font-size:19px;text-decoration:none}.pilot-menu-inner .note{font-size:11px;opacity:.8}@media(orientation:landscape) and (max-height:400px){.pilot-menu-inner{gap:6px;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,600px)}.pilot-menu h1,.pilot-menu p,.pilot-menu a,.pilot-menu button{grid-column:1/-1}.pilot-menu img{display:none}.pilot-menu h1{font-size:22px}.pilot-menu select{padding:5px}.pilot-menu button{padding:6px}.pilot-menu{padding:8px}}#soundToggle{position:absolute;z-index:4;bottom:6px;right:7px;width:32px;height:32px;border:1px solid #fff9;border-radius:50%;background:#14384e90;color:white;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}#soundToggle svg{width:19px;height:19px}#soundToggle:focus-visible{outline:2px solid white}#soundToggle[aria-pressed=true]{opacity:.7}.status{right:47px;max-width:55%}@media(orientation:landscape) and (max-height:330px){#soundToggle{width:28px;height:28px;bottom:3px}.status{right:39px}}</style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
 <canvas id="world" width="800" height="640"></canvas><div id="choices"></div>
 <div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="Choose unit" title="Choose unit">‹</button><div class="pill" aria-label="Moon journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
 <p id="target">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div>
-<div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p>
+<div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p><button id="soundToggle" aria-label="Mute sound" title="Mute sound" aria-pressed="false"></button>
 <div class="pilot-menu" id="pilotMenu"><div class="pilot-menu-inner"><img src="/students/assets/icons/free-talking-bunny-fox.svg" alt=""><h1>Bunny Fox<br>To the Moon</h1><p id="pilotMessage" role="status">Checking your account…</p><label id="bookLabel" hidden>Book<select id="bookSelect" disabled></select></label><label id="unitLabel" hidden>Unit<select id="unitSelect" disabled></select></label><button id="pilotStart" hidden disabled>Let’s go!</button><a href="/students/dashboard">← Apps</a></div></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><button id="overlayButton" hidden>Play again</button></div></div></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
+import {createBunnyAudio} from './audio.js?v=1';
+const audio=createBunnyAudio();
 import {assignedBooks,loadUnits,loadSentences} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=640;
 let view={width:800,height:640,sx:1,sy:1,offset:0,dpr:1,wordHeight:32,wordFont:16};
@@ -49,7 +51,7 @@ function makeItem(row){
 }
 function putOptions(el,items,label){el.replaceChildren();for(const row of items){const opt=document.createElement('option');opt.value=String(row.id);opt.textContent=label(row);el.append(opt)}}
 function menuBusy(busy){$('bookSelect').disabled=busy||!books.length;$('unitSelect').disabled=busy||!units.length;$('pilotStart').disabled=busy||!selectedBank.length}
-function showMenu(){ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
+function showMenu(){audio.stop();ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
 async function selectBook(){
  const token=++menuRequest;units=[];selectedBank=[];menuBusy(true);$('pilotMessage').textContent='Loading units…';
  try{units=await loadUnits($('bookSelect').value);if(token!==menuRequest)return;putOptions($('unitSelect'),units,u=>'Unit '+u.unit_number+(u.title?' · '+u.title:''));if(!units.length)throw Error('No units available');await selectUnit()}
@@ -71,7 +73,7 @@ async function initPilot(){
  }catch(e){$('pilotMessage').textContent='Could not load your class. Sign in again and retry.'}
 }
 async function startPilot(){
- if(!pilotAccount?.allowed||!selectedBank.length)return;menuBusy(true);const token=++menuRequest;
+ if(!pilotAccount?.allowed||!selectedBank.length)return;audio.unlock();menuBusy(true);const token=++menuRequest;
  try{const access=await bunnyFoxPilotAccess();if(!access.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');
  $('pilotMessage').textContent='Bunny Fox is waking up…';if(!spritesLoaded)await load();
  if(token!==menuRequest)return;
@@ -147,12 +149,12 @@ function buildChoices(prepared=null){
  $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
  state='choose';motion=null;ascent=null;altitude=altitudeFor(index);idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
 }
-function restart(){if(!ready||!bank.length)return;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
-function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='';$('overlayTitle').textContent='You reached the Moon!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' falls';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false}
+function restart(){if(!ready||!bank.length)return;audio.stop();audio.setAltitude(0);audio.start();trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function finish(){state='done';audio.play('moon');$('choices').replaceChildren();updateHud();$('status').textContent='';$('overlayTitle').textContent='You reached the Moon!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' falls';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false}
 function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
 function enqueue(p){
  if(!acceptsInput()||p.collected||queue.includes(p)||motion?.to===p||!options.includes(p))return;
- queue.push(p);
+ audio.unlock();audio.play('tap',picked.length+queue.length);queue.push(p);
  if(state==='choose')startNext();
  else{refreshChoices();updateHud();$('status').textContent=''}
 }
@@ -172,32 +174,32 @@ function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1
  const correct=validNext(p.word),trick=chooseTrick(mode,dx,dy,flight,correct);
  motion={from:current,to:p,correct,mode,family,trick,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
  if(trick==='front'){motion.takeoff=clipDuration('front-flip-takeoff');motion.land=clipDuration('front-flip-land')}
- if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
+ if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280;audio.play('run')}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps;audio.play('hop')}else state='takeoff';
  refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
 }
-function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';miss++;queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
-function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
-function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';audio.play('land');m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';audio.play('break');miss++;queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
+function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;audio.play('collect',wordIndex-1);if(wordIndex===bank[index].words.length){audio.play('sentence');completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
+function splash(x,y){audio.play('splash');for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
 function clipDuration(key){const clip=assets[key];return clip.sequence.length/clip.fps}
 function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
- if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
- else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
+ if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock;audio.play(m.mode)}
+ else if(state==='air'){const u=Math.min(t,m.flight);if(m.trick&&!m.spinSound&&u/m.flight>=.28){m.spinSound=true;audio.play('spin')}m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
  else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
  else if(state==='land'&&t>=m.land){collect(m)}
  else if(state==='sentence-complete'&&t>=.55){beginAscent()}
- else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock}
+ else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock;audio.play('fall')}
  else if(state==='fall-start'||state==='fall-loop'){
   const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
   m.py=m.to.y+.5*gravity*d*d;m.px=clamp(m.to.x+face*12*d,35,W-35);
   const impact=altitude<1?'water':altitude>=4.95?'ground':null;
   const exitY=(view.height-view.offset)/view.sy+100;
-  if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor)}
+  if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor);else audio.play('ground')}
   else if(!impact&&m.py>exitY){state='return';m.phaseStart=clock}
   else if(state==='fall-start'&&t>=clipDuration('fall-start')){state='fall-loop';m.phaseStart=clock}
  }
  else if(state==='impact-water'&&t>=.75){state='return';m.phaseStart=clock}
  else if(state==='impact-ground'&&t>=.35){state='return';m.phaseStart=clock}
- else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
+ else if(state==='return'&&t>=.4){audio.play('return');current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
 }
 // The physics determines where and when she lands. Fit trick stages into the airborne interval.
 function airTrick(m,t){if(!m.trick)return null;const u=clamp(t/m.flight,0,1);const phases=m.trick==='front'?[[0,.66,'front-flip-rotate'],[.66,1,'front-flip-recover']]:[[.12,.28,'air-spin-start'],[.28,.65,'air-spin-rotate'],[.65,.88,'air-spin-recover']];for(const [start,end,key] of phases){if(u>=start&&u<end){const progress=(u-start)/(end-start);return{key,time:progress*Math.max(0,clipDuration(key)-.0001),airCenter:key.endsWith('-rotate')?Math.sin(Math.PI*progress):0}}}return null}
@@ -214,7 +216,7 @@ function character(){if(state==='ascending'||state==='done')return{x:current.x,y
 // Five continuous ascents, not five unrelated scene resets. The completed
 // word platform carries Bunny Fox; the old terrain scrolls away beneath her.
 const altitudeNames=['River valley','Above the clouds','Edge of the atmosphere','Outer space','Approaching the Moon','The Moon'];
-function beginAscent(){
+function beginAscent(){audio.play('ascent');
  const final=index===bank.length-1,board=final?null:makeTerrain(bank[index+1].words.length,index+1);
  const dest=final?{x:400,y:504,w:current.w}:board.start;
  if(board){board.start.shape=current.shape;board.start.word='';}
@@ -223,7 +225,7 @@ function beginAscent(){
 }
 function advanceAscent(){
  const a=ascent,u=clamp((clock-a.started)/a.duration,0,1),t=ease(u);
- a.progress=u;altitude=altitudeFor(index+t);
+ a.progress=u;altitude=altitudeFor(index+t);audio.setAltitude(altitude);
  // Begin with a visible lift, then camera follows, then smoothly settle
  // into the exact starting coordinates for the next board.
  const lift=Math.sin(Math.PI*u)*Math.min(110,a.from.y-130);
@@ -314,5 +316,5 @@ function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=ca
  for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=(view.offset+(p.y-cam.y+9)*view.sy)+'px';p.button.style.width=(p.w/W*100)+'%';p.button.style.fontSize=Math.max(9,Math.min(view.wordFont,(p.w/W*view.width-9)/Math.max(1,p.word.length*.58)))+'px';p.button.style.visibility=p.broken||state==='done'||state==='ascending'?'hidden':'visible'}
 }
 function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
-$('reset').onclick=restart;$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed){showMenu();menuBusy(false)}};$('bookSelect').onchange=selectBook;$('unitSelect').onchange=selectUnit;$('pilotStart').onclick=startPilot;fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(fitView);requestAnimationFrame(loop);initPilot();
+function updateSoundButton(){const btn=$('soundToggle');btn.setAttribute('aria-pressed',String(audio.muted));btn.setAttribute('aria-label',audio.muted?'Unmute sound':'Mute sound');btn.title=audio.muted?'Unmute sound':'Mute sound';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(audio.muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>')+'</svg>'}updateSoundButton();$('soundToggle').onclick=()=>{audio.setMuted(!audio.muted);updateSoundButton()};window.addEventListener('pagehide',()=>audio.stop());window.addEventListener('pageshow',e=>{if(e.persisted&&ready)audio.start()});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed){showMenu();menuBusy(false)}};$('bookSelect').onchange=selectBook;$('unitSelect').onchange=selectUnit;$('pilotStart').onclick=startPilot;fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(fitView);requestAnimationFrame(loop);initPilot();
 </script></body></html>
