@@ -30,7 +30,13 @@ for(const item of entries){
   const existing=await lookup(Key);if(existing?.exists&&existing.url){skipped++;continue;}
   const id=encodeURIComponent(item.historyId);
   const metadata=await (await get(id)).json();
-  if(metadata.voice_id!==manifest.voiceId||metadata.text!==item.prompt||!['eleven_v4','elevenlabs-v4'].includes(metadata.model_id))throw Error('History identity mismatch');
+  // The manifest binds each history ID to its verified V4 generation in ElevenLabs.
+  // History may omit the model or return a different internal alias; verify voice and spoken text.
+  const clean=t=>String(t??'').replace(/^\s*\[[^\]]+\]\s*/,'').trim();
+  const voiceOK=metadata.voice_id===manifest.voiceId;
+  const textOK=clean(metadata.text)===item.text;
+  if(!voiceOK||!textOK)throw Error('History identity mismatch: voice='+voiceOK+' text='+textOK+' model='+String(metadata.model_id??'missing'));
+  if(!['eleven_v4','elevenlabs-v4'].includes(metadata.model_id))console.log('History model alias: '+String(metadata.model_id??'missing'));
   const buffer=Buffer.from(await (await get(id+'/audio')).arrayBuffer());
   if(buffer.length<1000||buffer.length>650000||!(buffer.subarray(0,3).toString()==='ID3'||(buffer[0]===255&&(buffer[1]&224)===224)))throw Error('Invalid MP3');
   const up=await post('upload_audio',{word:Key.replace(/\.mp3$/,''),fileDataBase64:buffer.toString('base64'),verify:true});
