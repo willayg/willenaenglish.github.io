@@ -1,0 +1,23 @@
+name: Generate Bunny Fox active books V4
+on:
+  workflow_dispatch:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/generate-bunny-fox-active-books.yml'
+permissions:
+  contents: read
+concurrency:
+  group: bunny-fox-active-books-generation
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Test exact V4 model on first sentence and verify audio in R2
+        run: node scripts/generate-bunny-fox-active-books.mjs --test-only
