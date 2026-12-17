@@ -124,7 +124,98 @@ function terrestrialScene(g,w){
  }
  return true;
 }
+// Emerald Valley: a composed landscape, inspired by the opening artwork.
+// All shapes are cached with the existing scenery system; no new image requests.
+function emeraldTree(g,x,y,s,lit=true){
+ at(g,x,y,s,()=>{
+  shape(g,'M-7 0L-5 -65 -22 -95 -14 -98 3 -80 15 -114 24 -111 12 -66 15 0Z','#30484b');
+  shape(g,'M-5 -63L3 -80 15 -114 24 -111 12 -66 8 -10 3 0Z','#647c65');
+  shape(g,'M-79 -103L-62 -129 -20 -146 25 -141 61 -125 85 -103 47 -89 7 -93 -31 -86Z','#365e59');
+  shape(g,'M-79 -103L-62 -129 -20 -146 25 -141 61 -125 18 -118 -19 -124 -42 -106Z',lit?'#839e72':'#658d7c');
+  shape(g,'M-42 -106L-19 -124 18 -118 47 -89 7 -93Z','#50796a');
+ });
+}
+function emeraldPine(g,x,y,s,c){
+ at(g,x,y,s,()=>{
+  shape(g,'M-2 0H3V-31H-2Z',c);
+  shape(g,'M0 -48L-11 -27H-6L-15 -10H15L6 -27H11Z',c);
+  shape(g,'M0 -48L-11 -27H-6L-15 -10H-2Z','#ffffff13');
+ });
+}
+function emeraldValley(g){
+ // Distant snow ridges: warm left faces and cool shaded faces, no repeated arch.
+ shape(g,'M-30 327L68 279 128 292 199 212 243 251 312 183 347 220 398 259 469 226 524 155 576 205 612 188 670 258 738 209 830 281V640H-30Z','#91b3b8');
+ shape(g,'M199 212L243 251 312 183 347 220 398 259 343 247 310 214 272 255 247 265Z','#becfca');
+ shape(g,'M469 226L524 155 576 205 612 188 670 258 632 232 615 218 596 231 560 202 526 185 494 231Z','#f4e4c6');
+ shape(g,'M524 155L576 205 612 188 670 258 622 255 585 230 561 222 546 188Z','#a0bcc5');
+ shape(g,'M0 339L75 298 159 315 249 273 309 302 386 266 444 310 540 280 627 328 726 268 830 314V640H0Z','#7faaa9');
+ shape(g,'M-20 371L61 340 151 358 212 326 300 370 367 329 431 352 505 321 609 349 696 314 830 358V640H-20Z','#6f9b97');
+ // Broad valley floor and a winding light-catching river.
+ shape(g,'M-20 409L100 384 190 407 268 388 370 412 460 392 560 402 664 376 830 397V640H-20Z','#92b3a0');
+ shape(g,'M407 382C478 397 536 407 511 425S357 445 405 469S604 489 570 524S377 559 420 640H723C621 571 703 546 690 515S464 462 466 450S620 427 583 409S475 391 435 382Z','#9fc9c7');
+ shape(g,'M425 392C497 402 554 410 546 421S409 446 433 466S639 495 605 530S434 572 461 640H497C464 574 656 545 632 516S460 466 452 451S583 429 568 413S478 399 425 392Z','#c9ddd0');
+ shape(g,'M-20 443L64 419 118 423 192 401 255 420 303 444 266 483 171 510 75 527 -20 562Z','#517e72');
+ shape(g,'M-20 443L64 419 118 423 192 401 255 420 303 444 236 453 186 442 115 458 36 456 -20 476Z','#91ad79');
+ shape(g,'M830 386L760 369 704 385 638 394 603 421 651 441 646 495 715 522 830 543Z','#527e80');
+ shape(g,'M830 386L760 369 704 385 638 394 603 421 664 425 715 404 775 411 830 403Z','#a0b683');
+ // Waterfalls follow the faceted cliff rather than floating in front of it.
+ shape(g,'M724 404L749 405 747 430 735 459 724 479 714 477 725 450 730 425Z','#b9dbd4');
+ shape(g,'M732 405L739 405 737 434 722 472 718 478 729 439Z','#f2ead1');
+ shape(g,'M774 411L786 409 784 444 772 474 763 476 774 444Z','#a8d4d0');
+ ellipse(g,728,480,33,7,'#d4e3d340');ellipse(g,768,477,22,5,'#d4e3d345');
+ // Distant groves are small and irregular, keeping the play space readable.
+ for(const [x,y,s] of [[22,427,.42],[45,424,.35],[79,420,.42],[113,425,.31],[158,411,.4],[192,407,.52],[210,411,.34],[240,418,.32],[276,434,.31],[644,410,.35],[666,402,.5],[686,395,.37],[763,376,.45],[790,381,.36]])emeraldPine(g,x,y,s,'#4d7970');
+ shape(g,'M-20 535L42 492 114 486 176 512 220 546 201 591 136 640H-20Z','#3a6261');
+ shape(g,'M-20 535L42 492 114 486 176 512 220 546 142 542 91 521 25 539Z','#7f9d71');
+ shape(g,'M-20 567L46 545 91 521 142 542 108 599 45 640H-20Z','#39555a');
+ shape(g,'M830 538L771 511 697 526 652 550 682 595 749 640H830Z','#3d6568');
+ shape(g,'M830 538L771 511 697 526 652 550 712 555 771 537 830 561Z','#8da677');
+ shape(g,'M712 555L771 537 830 561V640H749L728 604Z','#304e56');
+ emeraldTree(g,25,506,1.02);emeraldTree(g,149,512,.47,false);emeraldTree(g,779,520,.78);emeraldTree(g,691,530,.33,false);
+ // A few deliberately placed foreground leaf silhouettes, not random confetti.
+ for(const [x,y,s,f] of [[13,590,1,1],[61,580,.58,-1],[794,586,.9,-1],[748,577,.5,1]]){g.save();g.translate(x,y);g.scale(s*f,s);
+  shape(g,'M0 0Q-25 -24 -31 -59Q-8 -56 0 -27Q3 -64 25 -82Q28 -40 7 -13Q28 -36 48 -28Q35 -7 0 0Z','#2d5055');
+  shape(g,'M3 -21Q10 -61 25 -82Q23 -49 14 -32Z','#7b9b75');g.restore()}
+}
+function emeraldSky(g,alpha,z){
+ if(alpha<.005)return;g.save();g.globalAlpha=alpha;
+ const grad=g.createLinearGradient(0,0,0,640);grad.addColorStop(0,'#4e8599');grad.addColorStop(.44,'#9ac3c6');grad.addColorStop(.71,'#d9d8bc');grad.addColorStop(1,'#c4c9ab');g.fillStyle=grad;g.fillRect(0,0,800,640);
+ // Sparse, broad luminous cloud silhouettes and a distant crescent.
+ g.save();g.globalAlpha=.39;ellipse(g,640,119+z*22,58,58,'#ecdfc4');ellipse(g,656,105+z*22,53,53,'#719eaa');g.restore();
+ shape(g,'M-25 239Q36 211 91 227Q128 191 173 214Q204 188 243 218Q284 212 334 241Q159 231 -25 256Z','#e9dfc4aa');
+ shape(g,'M459 195Q505 171 546 187Q573 159 611 178Q664 159 710 188L820 197Q657 189 459 204Z','#e6e3cc88');
+ g.restore();
+}
+function emeraldBirds(g,alpha,z,clock){
+ if(alpha<.01)return;g.save();g.globalAlpha=alpha*.66;
+ for(let i=0;i<4;i++){const x=((clock*12+102+i*26)%950)-75,y=270+i%2*9+Math.sin(clock*.65+i)*6+z*125,k=Math.sin(clock*2.8+i*.8)*3.8;stroke(g,'M'+(x-7)+' '+(y+k)+'Q'+(x-3)+' '+(y-4)+' '+x+' '+y+'Q'+(x+4)+' '+(y-5)+' '+(x+9)+' '+(y+k),'#426c73',1.3)}
+ g.restore();
+}
+// Playable ledges use the same contact edge and dimensions as before.
+export function drawEmeraldPlatform(g,p,current){
+ const w=p.w,kind=p.shape||'grass',d=kind==='pillar'?86:kind==='branch'?56:kind==='stump'?58:kind==='grass'?72:54;
+ g.save();g.translate(p.x-w/2,p.y);
+ const wood=['branch','stump','log'].includes(kind),base=wood?'#53605a':'#39575d',face=wood?'#877d60':'#718a81',shade=wood?'#625f51':'#4e6c6d';
+ const outline=kind==='pillar'?[[0,0],[w,0],[w*.87,19],[w*.73,19],[w*.68,d-5],[w*.51,d],[w*.29,d-8],[w*.26,19],[w*.12,19]]:kind==='branch'?[[0,0],[w,0],[w*.96,20],[w*.71,31],[w*.49,39],[w*.35,d],[w*.27,d-4],[w*.38,32],[w*.1,26]]:[[0,0],[w,0],[w*.94,d*.38],[w*.76,d*.75],[w*.53,d],[w*.28,d*.82],[w*.09,d*.48]];
+ poly(g,outline,base);
+ if(kind==='pillar'){
+  poly(g,[[w*.26,19],[w*.46,19],[w*.51,d-3],[w*.3,d-8]],face);poly(g,[[w*.46,19],[w*.73,19],[w*.68,d-5],[w*.51,d-3]],shade);
+  poly(g,[[0,0],[w,0],[w*.87,19],[w*.12,19]],'#9caa91');
+ }else if(kind==='branch'){
+  poly(g,[[0,0],[w,0],[w*.96,17],[w*.7,23],[w*.38,26],[w*.1,20]],face);poly(g,[[w*.38,26],[w*.49,39],[w*.35,d],[w*.27,d-4]],shade);
+ }else{
+  poly(g,[[0,0],[w,0],[w*.94,d*.38],[w*.57,d*.47],[w*.31,d*.37],[w*.09,d*.48]],face);
+  poly(g,[[w*.57,d*.47],[w*.94,d*.38],[w*.76,d*.75],[w*.53,d]],shade);
+  poly(g,[[w*.09,d*.48],[w*.31,d*.37],[w*.57,d*.47],[w*.53,d],[w*.28,d*.82]],wood?'#77735b':'#5e7772');
+ }
+ const top=current?'#a3ce88':'#789d73',lit=current?'#deedac':'#c3d69a';
+ shape(g,'M0 -3H'+w+'V5L'+(w*.79)+' 8 '+(w*.60)+' 5 '+(w*.36)+' 9 '+(w*.16)+' 6 0 5Z',top);
+ g.fillStyle=lit;g.fillRect(3,-3,Math.max(0,w-6),2.6);
+ g.restore();
+}
+
 function scene(g,w){
+ if(w.name==='Emerald Valley'){emeraldValley(g);return}
  if(terrestrialScene(g,w))return;
  const m=w.motif,far=hue(w,w.haze,.48),mid=hue(w,w.dark,.65),near=mix(w.dark,w.stone,.53);
  // The empty upper middle gives the words and Bunny Fox a quiet backdrop.
@@ -197,13 +288,15 @@ function motes(g,w,alpha,z,clock){if(alpha<.035)return;g.save();g.globalAlpha=al
 export function drawAlienScenery(g,view,level,z,clock){
  const from=worldAt(level-1),to=worldAt(level),W=800,H=640,space=smooth(clamp((z-.65)/1.85,0,1)),arrival=smooth(clamp((z-3.15)/1.85,0,1));
  g.save();const sky=mix(mix(from.sky,'#10152e',space),to.sky,arrival),horizon=mix(mix(from.haze,'#222641',space),to.haze,arrival);const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,sky);grad.addColorStop(.64,mix(sky,horizon,.63));grad.addColorStop(1,horizon);g.fillStyle=grad;g.fillRect(0,0,W,H);
+ if(level===1)emeraldSky(g,1-space,z);
  // A broad, soft atmospheric band rather than busy detail behind the words.
  g.save();g.globalAlpha=.12+.16*space;const haze=g.createLinearGradient(0,180,0,540);haze.addColorStop(0,'rgba(255,255,255,0)');haze.addColorStop(.6,to.color);haze.addColorStop(1,'rgba(255,255,255,0)');shape(g,'M-50 320Q165 193 422 254T850 218L850 415Q588 478 358 384T-50 460Z',haze);g.restore();
- g.save();g.globalAlpha=.13+.7*space;for(let i=0;i<87;i++){let x=seed(i+5)*W,y=(seed(i+97)*H+z*9)%H,r=i%19===0?1.65:.45+seed(i+24)*.48;ellipse(g,x,y,r,r,i%7===0?to.light:'#f8f8ff');if(i%19===0&&space>.35){stroke(g,'M'+(x-3)+' '+y+'L'+(x+3)+' '+y,i%7===0?to.light:'#d5e4f5',.65);stroke(g,'M'+x+' '+(y-3)+'L'+x+' '+(y+3),'#d5e4f5',.65)}}g.restore();
+ g.save();g.globalAlpha=(level===1?.025:.13)+.7*space;for(let i=0;i<87;i++){let x=seed(i+5)*W,y=(seed(i+97)*H+z*9)%H,r=i%19===0?1.65:.45+seed(i+24)*.48;ellipse(g,x,y,r,r,i%7===0?to.light:'#f8f8ff');if(i%19===0&&space>.35){stroke(g,'M'+(x-3)+' '+y+'L'+(x+3)+' '+y,i%7===0?to.light:'#d5e4f5',.65);stroke(g,'M'+x+' '+(y-3)+'L'+x+' '+(y+3),'#d5e4f5',.65)}}g.restore();
  // Departing and approaching planets remain behind the painted terrain.
  if(space>.01&&arrival<.98){g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(135,lerp(690,530,space));g.scale(scale/view.sx,scale/sy);orb(g,from,0,0,lerp(430,76,space),space*(1-arrival));g.restore()}
  if(z>.8){const t=clamp((z-.8)/4.2,0,1),a=clamp((z-.8)*1.3,0,1)*(1-clamp((z-4.3)/.7,0,1));g.save();const sy=view.height/H,scale=Math.min(view.sx,sy);g.translate(lerp(655,410,t),lerp(100,665,Math.pow(t,3)));g.scale(scale/view.sx,scale/sy);orb(g,to,0,0,lerp(30,440,Math.pow(t,2.6)),a);g.restore()}
  drawScene(g,from,1-space,z*125);drawScene(g,to,arrival,(1-arrival)*155);
+ if(level===1)emeraldBirds(g,(1-space)*clamp(1-z/1.65,0,1),z,clock);
  motes(g,from,(1-space)*.8,z,clock);motes(g,to,arrival,0,clock);
  g.restore();
 }
