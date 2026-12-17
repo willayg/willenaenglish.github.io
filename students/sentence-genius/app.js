@@ -44,7 +44,7 @@ const screens=createScreens({
   homework:assignment=>void openHomeworkSession(assignment),
   viewAllHomework:()=>{clearHomeworkSession();screens.progress()},
   unit:id=>{if(state.homeworkSession&&String(id)!==String(state.homeworkSession.unit_id))clearHomeworkSession();void selectUnit(id)},
-  start:mode=>openSession(mode),
+  start:mode=>chooseSessionFormat(mode),
   home:()=>navigation.home(),
   simMode:mode=>void changeSimulationMode(mode),
   simClass:id=>void simulateClass(id),
@@ -175,6 +175,22 @@ async function openBook(id,{unitId=null,routeUpdate=true}={}){
     console.error('[Sentence Genius] book load failed',error);
     screens.notice('교재를 불러올 수 없습니다. 다른 교재를 선택해 주세요.');
   }
+}
+// The normal unit can use either interface; keep assigned homework in its existing submission flow.
+function chooseSessionFormat(mode){
+ if(mode!=='unscramble'||state.homeworkSession||!state.book||!state.unit||!state.store||!state.items.length)return openSession(mode);
+ if(state.teacher&&String(state.book.id)!=='8e949813-fa91-4adc-a709-905efc980d8b')return openSession(mode);
+ const supported=state.items.filter(item=>{
+  const text=String(item.en||'').trim().replace(/\s+/g,' '),body=text.replace(/[.!?]+$/,'');
+  const words=body.split(/\s+/);return !/[.!?]/.test(body)&&words.length>=2&&words.length<=10&&words.every(w=>/[A-Za-z]/.test(w)&&w.length<=22)&&/[가-힣]/.test(String(item.ko||''));
+ });
+ const dialog=document.getElementById('sgUnscrambleChoice');if(!supported.length||!dialog?.showModal)return openSession(mode);
+ const bookId=String(state.book.id),unitId=String(state.unit.id);
+ document.getElementById('sgWorldsScope').textContent=supported.length===state.items.length?'게임으로 문장 배열 연습':supported.length+' / '+state.items.length+' 문장으로 게임 연습';
+ document.getElementById('sgUnscrambleCancel').onclick=()=>dialog.close();
+ document.getElementById('sgUnscrambleClassic').onclick=()=>{dialog.close();openSession('unscramble')};
+ document.getElementById('sgUnscrambleWorlds').onclick=()=>{dialog.close();if(String(state.book?.id)!==bookId||String(state.unit?.id)!==unitId)return;const url=new URL('/students/bunny-fox/',location.origin);url.searchParams.set('book',bookId);url.searchParams.set('unit',unitId);location.assign(url.href)};
+ dialog.showModal();
 }
 function openSession(mode,{routeUpdate=true}={}){
   if(!state.book||!state.unit||!state.store||!state.items.length)return;
