@@ -19,5 +19,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Test exact V4 model on first sentence and verify audio in R2
-        run: node scripts/generate-bunny-fox-active-books.mjs --test-only
+      - name: Inspect first V4 recording in R2 without regenerating
+        run: node scripts/generate-bunny-fox-active-books.mjs --test-only --check-only
