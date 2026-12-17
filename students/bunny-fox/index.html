@@ -195,6 +195,9 @@ function prepareSprites(){
  return spriteRequest;
 }
 let menuView='intro',initialBootstrap=null,directPractice=null;
+function isDirectPractice(book,unit){return !!directPractice&&String(book)===directPractice.book&&String(unit)===directPractice.unit}
+function visualLevel(row,book){return isDirectPractice(book,row.unit_id)?1:Number(row.level)}
+function returnToSentenceGenius(){const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.replace(url.href)}
 const openingScenes=[
  {name:'upland',focus:'66% 50%'},
  {name:'leviathan',focus:'62% 50%'},
@@ -236,8 +239,8 @@ function returnToOpening(){
  void restoreBfEntry({view:'intro'});
 }
 function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>openBook(book);root.append(button)}root.hidden=menuView!=='intro'||!books.length}
-function menuBusy(busy){menuIsBusy=busy;paintBooks();$('campaignMap').style.pointerEvents=busy?'none':''}
-function showLaunch(row){$('launchPlanet').innerHTML=planetIcon(worldAt(Number(row.level)-1),'launch-'+row.level);$('launchStatus').textContent='Preparing your journey…';$('launchSplash').hidden=false}
+function menuBusy(busy){menuIsBusy=busy;if(!directPractice)paintBooks();else $('bookPicker').hidden=true;$('campaignMap').style.pointerEvents=busy?'none':''}
+function showLaunch(row){const level=visualLevel(row,selectedBookId);$('launchPlanet').innerHTML=planetIcon(worldAt(level-1),'launch-'+level);$('launchStatus').textContent='Preparing your journey…';$('launchSplash').hidden=false}
 function hideLaunch(){$('launchSplash').hidden=true}
 function showMenu(){hideLaunch();saveEpoch++;menuRequest++;stopSentenceVoice();audio.stop();spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height);ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
 // Keep browser/Android Back in sync with the in-game map without extra history entries on replay.
@@ -265,12 +268,12 @@ async function restoreBfEntry(entry,preferred=null,bootstrap=null){
  }
 }
 window.addEventListener('popstate',e=>{
- if(previewActive||!pilotAccount?.allowed||!books.length)return;
+ if(previewActive||directPractice||!pilotAccount?.allowed||!books.length)return;
  const preferred=pendingMapPreferred??(ready&&!completedSave?runUnit:null);pendingMapPreferred=null;backRequested=false;
  const entry=e.state?.bfNav===bfNavTag?e.state:null;
  void restoreBfEntry(entry,preferred);
 });
-function paintCampaign(){renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=menuView!=='map'}
+function paintCampaign(){if(directPractice){$('campaignMap').hidden=true;return}renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=menuView!=='map'}
 async function selectBook(preferred=null,bootstrap=null){
  const token=++menuRequest;const book=selectedBookId;if(bfEntry()?.view!=='level')writeBfEntry('map',book);selectedBank=[];if(campaignBookId!==book||!campaign.length){units=[];campaign=[];selectedLevel=null;$('campaignMap').hidden=true}else{$('campaignMap').hidden=false}menuBusy(true);$('pilotMessage').textContent='';
  try{
@@ -303,10 +306,11 @@ async function selectLevel(row,fromHistory=false){
  finally{if(token===menuRequest){hideLaunch();menuBusy(false);paintCampaign()}}
 }
 async function initPilot(){
- showMenu();setMenuView('intro');chooseOpeningArt();$('mapBack').onclick=returnToOpening;
+ showMenu();setMenuView('intro');$('mapBack').onclick=returnToOpening;
+ const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry();
+ if(directBook&&directUnit){directPractice={book:directBook,unit:directUnit};showLaunch({level:1,unit_id:directUnit});$('openingApps').onclick=e=>{e.preventDefault();returnToSentenceGenius()}}else chooseOpeningArt();
  try{
   const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
-  const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry();
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
   if(!data){$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
@@ -315,25 +319,33 @@ async function initPilot(){
   selectedBookId=data.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
   let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=!pilotAccount.staff&&Array.isArray(q)&&q.length>0}catch{}
   if(pending)await retryBunnyRewards(pilotAccount.id);
-  initialBootstrap=pending?null:data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
-  if(directBook&&directUnit&&String(data.book_id)===directBook&&books.some(x=>String(x.id)===directBook)){
-   const clean=new URL(location.href);clean.searchParams.delete('book');clean.searchParams.delete('unit');history.replaceState(history.state,'',clean);
-   writeBfEntry('map',directBook,null,true);setMenuView('map');await selectBook(directUnit,initialBootstrap);initialBootstrap=null;
+  if(directPractice){
+   if(String(data.book_id)!==directBook||!books.some(x=>String(x.id)===directBook))throw Error('This textbook is not assigned to you.');
+   const result=pending?await loadBootstrap(identity.id,directBook):data;
+   if(!result||String(result.book_id)!==directBook)throw Error('This textbook is not available.');
+   campaign=result.levels;campaignBookId=directBook;units=campaign.map(x=>({id:x.unit_id,unit_number:x.unit_number}));
    const row=campaign.find(x=>String(x.unit_id)===directUnit);
-   if(row){directPractice={book:directBook,unit:directUnit};await selectLevel({...row,unlocked:true})}else $('pilotMessage').textContent='This unit is not available in Worlds Beyond.';
+   if(!row)throw Error('This unit is not available in Worlds Beyond.');
+   // Do not paint the map or load a rotating opening illustration for practice.
+   selectedBookId=directBook;menuBusy(false);$('bookPicker').hidden=true;$('staffPreviewLink').hidden=true;$('pilotMessage').textContent='';
+   await selectLevel({...row,unlocked:true},true);
+   $('bookPicker').hidden=true;
+   if(!ready)hideLaunch();
+   return;
   }
- }catch(e){$('pilotMessage').textContent='Could not load your books. Sign in again and retry.';console.warn('[Bunny Fox]',e)}
+  initialBootstrap=pending?null:data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
+ }catch(e){hideLaunch();$('pilotMessage').textContent=directPractice?e.message:'Could not load your books. Sign in again and retry.';if(directPractice){$('bookPicker').hidden=true;$('staffPreviewLink').hidden=true}console.warn('[Bunny Fox]',e)}
 }
 async function startPilot(fromHistory=false,access=null){
  if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
  try{if(!access?.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');if(!spritesLoaded)await prepareSprites();if(token!==menuRequest)return;
- runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=Number(selectedLevel.level);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
+ runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=visualLevel(selectedLevel,runBook);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
  }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;ready=false;$('pilotMenu').hidden=false}}
  finally{if(token===menuRequest){hideLaunch();menuBusy(false)}}
 }
 async function returnToCampaign(next=false){
  if(backRequested)return;
- if(next&&directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit){const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.assign(url.href);return;}
+ if(directPractice){returnToSentenceGenius();return;}
  const preferred=next?campaign.find(x=>Number(x.level)===runLevel+1)?.unit_id:completedSave?null:runUnit;
  if(bfEntry()?.view==='level'){
   pendingMapPreferred=preferred??null;backRequested=true;
@@ -434,7 +446,7 @@ function animateJellyBalance(total,gain,epoch){
 }
 function finish(){
  state='done';audio.play('moon');$('choices').replaceChildren();updateHud();$('status').textContent='';
- $('overlayTitle').textContent='Level '+runLevel+' complete!';
+ $('overlayTitle').textContent=isDirectPractice(runBook,runUnit)?'Practice complete!':'Level '+runLevel+' complete!';
  const mistakes=runResults.reduce((n,r)=>n+(Number(r.mistakes)||0),0);$('overlayText').textContent=mistakes===1?'1 mistake':mistakes+' mistakes';
  $('rewardCelebration').hidden=false;$('rewardScore').hidden=true;$('endStars').replaceChildren();$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('nextLevel').hidden=true;$('retryScore').hidden=true;
  $('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false;
