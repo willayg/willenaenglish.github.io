@@ -11,7 +11,7 @@ const error=(status,message)=>json(status,{success:false,error:message});
 const allow=(id,kind)=>{
   const key=id+':'+kind,now=Date.now();
   const stamps=(limits.get(key)||[]).filter(t=>now-t<3600000);
-  const max=kind==='listen'?90:kind==='diagnostic'?600:24;
+  const max=(kind==='listen'||kind==='bunny-listen')?90:kind==='diagnostic'?600:24;
   if(stamps.length>=max){limits.set(key,stamps);return false}
   stamps.push(now);limits.set(key,stamps);
   if(limits.size>500)for(const [k,v] of limits)if(!v.length||now-v[v.length-1]>3600000)limits.delete(k);
@@ -116,7 +116,7 @@ export async function onRequestPost({request,env,context}){
   let body;
   try{body=await request.json()}catch(_){return error(400,'Invalid JSON')}
   const action=body?.action;
-  if(!['listen','transcribe','diagnostic'].includes(action))return error(400,'Invalid action');
+  if(!['listen','bunny-listen','transcribe','diagnostic'].includes(action))return error(400,'Invalid action');
   let identity;
   try{identity=await requireStudent(request)}
   catch(e){
@@ -152,6 +152,16 @@ export async function onRequestPost({request,env,context}){
       if(!saved.ok&&saved.status!==409)return error(502,'Diagnostic storage unavailable');
       return json(200,{success:true});
     }catch{return error(503,'Diagnostic connection failed')}
+  }
+  // Bunny Fox uses separately stored V4 recordings. Never generate on a cache miss.
+  if(action==='bunny-listen'){
+    const input=String(body.text||'').trim();
+    if(!input||input.length>200||!/[a-z]/i.test(input))return error(400,'Invalid pronunciation text');
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(input));
+    const key='bunny_v4_'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('').slice(0,32);
+    const url=await lookupListeningMp3(key);
+    if(!url)return error(404,'Bunny Fox recording unavailable');
+    return json(200,{success:true,audio_url:url,content_type:'audio/mpeg',voice:'cutie-bunny',source:'r2',stored:true});
   }
   const apiKey=env.OPENAI_API_KEY||env.OPENAI_API||env.OPENAI_KEY;
   if(!apiKey)return error(503,'AI audio service not configured in student Pages');
