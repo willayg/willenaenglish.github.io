@@ -27,7 +27,7 @@ let stored=0,skipped=0,failed=0;
 for(const item of entries){
  const Key=keyFor(item.text);
  try{
-  const existing=await lookup(Key);if(existing?.exists&&existing.url){skipped++;continue;}
+  const existing=await lookup(Key);
   const id=encodeURIComponent(item.historyId);
   const metadata=await (await get(id)).json();
   // V4 dialogue history may leave the legacy top-level text and voice_id null.
@@ -46,9 +46,20 @@ for(const item of entries){
   }
   const buffer=Buffer.from(await (await get(id+'/audio')).arrayBuffer());
   if(buffer.length<1000||buffer.length>650000||!(buffer.subarray(0,3).toString()==='ID3'||(buffer[0]===255&&(buffer[1]&224)===224)))throw Error('Invalid MP3');
+  // Production upload service may not return the optional HEAD-verification fields.
+  // Verify against the original bytes by downloading through the R2 signed lookup URL.
+  async function matches(entry){
+    if(!entry?.exists||!entry.url||!String(entry.url).startsWith('https://'))return false;
+    const r=await fetch(entry.url,{signal:AbortSignal.timeout(30000)});
+    if(!r.ok)return false;
+    const actual=Buffer.from(await r.arrayBuffer());
+    return actual.equals(buffer);
+  }
+  if(await matches(existing)){skipped++;console.log('Verified existing '+Key);continue;}
   const up=await post('upload_audio',{word:Key.replace(/\.mp3$/,''),fileDataBase64:buffer.toString('base64'),verify:true});
-  if(!up.success||up.path!==Key||up.verified!==true||Number(up.size)!==buffer.length)throw Error('R2 upload verification failed');
-  const check=await lookup(Key);if(!check?.exists||!check.url)throw Error('R2 lookup verification failed');
+  if(!up.success||up.path!==Key)throw Error('R2 upload response mismatch: success='+String(up.success)+' pathMatches='+(up.path===Key));
+  const check=await lookup(Key);
+  if(!await matches(check))throw Error('R2 byte-for-byte verification failed');
   stored++;console.log('Verified '+Key);
  }catch(e){failed++;console.error('Import failed '+Key+': '+String(e.message||e).slice(0,500));if(String(e.message).startsWith('History identity mismatch'))break;}
 }
