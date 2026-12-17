@@ -140,14 +140,26 @@ function prepareSprites(){
  return spriteRequest;
 }
 let menuView='intro',initialBootstrap=null;
-const openingScenes=['violet-steppe','leviathan-marsh','arachnid-pools','river-flight','canopy-birds','sky-serpents','desert','green-valley','caldera'];
-const openingFocus={'violet-steppe': '73%','leviathan-marsh':'55%','arachnid-pools':'64%','river-flight':'67%','canopy-birds':'36%','sky-serpents':'51%','desert':'29%','green-valley':'30%','caldera':'29%'};
+const openingScenes=[
+ {name:'upland',focus:'66% 50%'},
+ {name:'leviathan',focus:'62% 50%'},
+ {name:'crawlers',focus:'68% 50%'},
+ {name:'flight',focus:'72% 50%'},
+ {name:'canopy',focus:'40% 50%'},
+ {name:'serpents',focus:'48% 50%'},
+ {name:'green-valley',focus:'32% 50%'},
+ {name:'lava',focus:'42% 50%'}
+];
 function chooseOpeningArt(){
  let prior=null;try{prior=sessionStorage.getItem('bf-opening-art')}catch{}
- const choices=openingScenes.filter(x=>x!==prior),chosen=choices[Math.floor(Math.random()*choices.length)];
- $('openingArt').style.backgroundImage='url("./opening-'+chosen+'.webp")';
- $('openingArt').style.backgroundPosition=(openingFocus[chosen]||'50%')+' 50%';
- try{sessionStorage.setItem('bf-opening-art',chosen)}catch{}
+ const choices=openingScenes.filter(x=>x.name!==prior),chosen=choices[Math.floor(Math.random()*choices.length)];
+ const art=$('openingArt'),src='./openings/'+chosen.name+'.webp';
+ art.style.backgroundPosition=chosen.focus;
+ const img=new Image();
+ img.onload=()=>{art.style.backgroundImage='url("'+src+'")';art.classList.add('art-ready')};
+ img.onerror=()=>{art.style.backgroundImage='url("./opening-dunes.svg")';art.classList.add('art-ready')};
+ img.src=src;
+ try{sessionStorage.setItem('bf-opening-art',chosen.name)}catch{}
 }
 function setMenuView(view){
  menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro';
