@@ -55,7 +55,7 @@ import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
 import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=10-earth';
-import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=3';
+import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=4-art';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=1';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
@@ -76,7 +76,7 @@ let pilotAccount=null,books=[],units=[],menuRequest=0,spritesLoaded=false,select
 let runId=null,runBook=null,runUnit=null,runResults=[],sentenceMistakes=0,saveEpoch=0;
 const unitRequests=new Map();let campaignBookId=null;
 function detailedUnits(book){const id=String(book);if(!unitRequests.has(id)){const promise=loadUnits(id).catch(e=>{if(unitRequests.get(id)===promise)unitRequests.delete(id);throw e});unitRequests.set(id,promise)}return unitRequests.get(id)}
-let campaign=[],selectedLevel=null,runLevel=1,completedSave=false,selectedBookId=null,menuIsBusy=false;let previewActive=false,previewLevel=1,previewCount=8;const destination=()=>journey(runLevel).to;const origin=()=>journey(runLevel).from;
+let campaign=[],selectedLevel=null,runLevel=1,completedSave=false,selectedBookId=null,menuIsBusy=false;let previewActive=false,previewLevel=1,previewCount=9;const destination=()=>journey(runLevel).to;const origin=()=>journey(runLevel).from;
 const norm=w=>String(w).toLowerCase().replace(/[’‘]/g,"'");
 function parseText(value){
  const text=String(value??'').trim().replace(/\s+/g,' ');
