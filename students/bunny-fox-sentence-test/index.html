@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · Sentence River</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/510;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:800/510}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
-#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}</style></head><body><main>
+*{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/640;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:800/640}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
+#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}.choice{max-width:none;background:#fff9e7ed;border:1px solid #536334;border-bottom:3px solid #536334;min-height:33px;padding:4px 2px;font-size:clamp(11px,2.6vw,19px);box-shadow:0 2px 3px #203b3430}.choice.collected{background:#c5ecc0e8}@media(max-width:600px){.choice{min-height:30px;font-size:clamp(10px,2.9vw,16px);padding:3px 1px}}</style></head><body><main>
 <header><div><small>WILLENA · BUNNY FOX</small><h1>Sentence River</h1></div><button id="reset">Restart</button></header>
 <div class="hud"><div><small>Sentences</small><span id="progress">0 / 6</span></div><div class="target"><small>Build the English sentence</small><span id="target">…</span></div><div style="text-align:right"><small>Splashes</small><span id="mistakes">0</span></div></div>
-<div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><canvas id="world" width="800" height="510"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
+<div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><canvas id="world" width="800" height="640"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
 <p class="status" id="status" role="status">Tap the next word in the sentence.</p><div class="foot"><span>Sentence order · test level</span><a href="../bunny-fox-platform-test/">Word River</a></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
-const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=510;
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=640;
 const bank=[
  {ko:'나는 책 읽는 것을 좋아해.',words:['I','like','reading','books'],extras:['likes','read','book']},
  {ko:'그녀는 작은 개 한 마리를 키워.',words:['She','has','a','small','dog'],extras:['have','an','dogs']},
@@ -22,7 +22,7 @@ let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null;
 const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
-let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=470,ready=false,particles=[];
+let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=588,ready=false,particles=[];
 function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
@@ -32,11 +32,30 @@ async function load(){
  const full=await Promise.all(rows.map(r=>revision(r.id))),decoded=new Map();
  for(const row of full){let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}
  // One scale per source family, calibrated to a standing pose rather than resizing every frame.
- for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=72/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=78/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
  ready=true;restart();
 }
 // A whole sentence is a single fixed playground. Every token has a stable platform.
-const slots=[{x:160,y:180},{x:290,y:180},{x:550,y:180},{x:230,y:345},{x:360,y:345},{x:620,y:345}];
+const terrain=[
+ {start:[100,480,160,'grass'],slots:[[250,480,140,'log'],[437,443,154,'stone'],[620,312,178,'grass'],[350,181,154,'pillar'],[122,286,142,'stump'],[650,175,142,'branch']]},
+ {start:[103,405,170,'grass'],slots:[[263,405,150,'branch'],[460,365,140,'stump'],[650,492,170,'stone'],[440,174,180,'grass'],[155,190,160,'pillar'],[690,300,142,'log']]},
+ {start:[95,500,150,'stone'],slots:[[245,500,150,'grass'],[439,454,152,'log'],[620,346,180,'branch'],[370,184,142,'stump'],[118,305,144,'pillar'],[650,170,166,'grass']]},
+ {start:[101,450,170,'grass'],slots:[[256,450,140,'stump'],[452,420,156,'stone'],[620,205,176,'branch'],[342,172,164,'grass'],[120,285,138,'log'],[678,460,142,'pillar']]}
+];
+function makeTerrain(count){
+ const board=terrain[(index+Math.floor(Math.random()*terrain.length))%terrain.length],mirror=Math.random()<.5;
+ const toPlatform=([x,y,w,shape],id)=>({x:mirror?W-x:x,y,w,shape,id,word:'',collected:id==='start',broken:false});
+ const start=toPlatform(board.start,'start'),nodes=board.slots.slice(0,count).map((v,i)=>toPlatform(v,i));
+ // Sample shuffled routes; favor a mix of movement types rather than a fixed spatial word order.
+ let best=null,bestScore=-Infinity;
+ for(let j=0;j<90;j++){
+  const order=shuffle(nodes);let prev=start,modes=new Set(),switches=0,prevDir=0;
+  for(const p of order){modes.add(movement(prev,p));const dir=Math.sign(p.x-prev.x);if(prevDir&&dir!==prevDir)switches++;prevDir=dir;prev=p}
+  const score=modes.size*5+Math.min(2,switches)*.5+Math.random();
+  if(score>bestScore){best=order;bestScore=score}
+ }
+ return {start,nodes,order:best,face:mirror?-1:1};
+}
 function updateHud(){
  $('progress').textContent=completedSentences+' / '+bank.length;$('mistakes').textContent=miss;
  const q=bank[Math.min(index,bank.length-1)];$('target').textContent=index<bank.length?q.ko:'완료!';
@@ -48,21 +67,17 @@ function refreshChoices(){
 }
 function buildChoices(){
  if(index>=bank.length){finish();return}
- const q=bank[index];wordIndex=0;picked=[];startPlatform={id:'start',x:100,y:345,w:130,word:'',collected:true};current=startPlatform;face=1;particles=[];cam={x:0,y:0};
- const positions=slots.slice(0,q.words.length);
- // Always provide both rows; the four-word layout includes a connected run and a short hop.
- if(q.words.length===4)positions.splice(2,2,slots[3],slots[4]);
- if(q.words.length===5)positions.splice(2,1,slots[5]);
- const words=shuffle(q.words);options=positions.map((p,i)=>({...p,id:i,w:130,word:words[i],collected:false,broken:false}));
+ const q=bank[index];wordIndex=0;picked=[];const board=makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
+ board.order.forEach((p,i)=>p.word=q.words[i]);options=board.nodes;
  $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>select(p);p.button=btn;$('choices').append(btn)}
  state='choose';motion=null;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Choose the words in sentence order.';
 }
 function restart(){if(!ready)return;index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
 function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All six sentences complete!';$('overlayTitle').textContent='River crossed!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' splashes';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').hidden=false}
-function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y;if(Math.abs(dy)<8&&dx<=from.w/2+to.w/2+2)return 'run';if(dy<-65)return 'high-jump';if(Math.abs(dy)<=45&&dx<=265)return 'hop';return 'jump'}
+function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
 function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;for(const o of options)o.button.disabled=true;p.button.classList.add('chosen');
- const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=dy<-65?'high-jump':'jump';
- const gravity=1200,apex=Math.min(current.y,p.y)-Math.max(55,Math.min(78,Math.abs(dx)*.19)),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
+ const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=mode==='high-jump'?'high-jump':'jump';
+ const gravity=1200,apex=Math.max(88,Math.min(current.y,p.y)-Math.max(58,Math.min(105,Math.abs(dx)*.18))),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
  motion={from:current,to:p,correct:validNext(p.word),mode,family,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
  if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
  $('status').textContent='';
@@ -89,7 +104,36 @@ function character(){if(!motion)return{x:current.x,y:current.y,key:'idle',time:c
  if(state==='drop')return{x:m.px,y:m.py,key:m.family+'-fall',time:t,face};
  if(state==='return')return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
 function cameraTarget(){return {x:0,y:0}}
-function platform(p,isCurrent=false){if(p.broken){g.fillStyle='#9d7444';for(let i=0;i<5;i++){let x=p.x-55+i*24,y=p.y+10+((clock-motion.phaseStart)*90)*(1+i%2*.2);g.fillRect(x,y,16,9)}return}const x=p.x-p.w/2,y=p.y;rect(x,y,p.w,22,7,'#94724e');rect(x-3,y-3,p.w+6,11,5,isCurrent?'#78c97a':'#a5ce67');g.fillStyle='#684e36';g.fillRect(x+15,y+15,p.w-30,7);g.fillStyle='#c4ef8c';g.fillRect(x+6,y-2,p.w-12,3)}
+function platform(p,isCurrent=false){
+ const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
+ if(p.broken){g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+((clock-motion.phaseStart)*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*(clock-motion.phaseStart));g.fillRect(-8,0,17,10);g.restore()}return}
+ const top=isCurrent?'#76c975':'#a6d476',light=isCurrent?'#b8f49a':'#d1ee9f';
+ function poly(points,color){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fillStyle=color;g.fill()}
+ if(shape==='grass'){
+  poly([[0,0],[w,0],[w-9,36],[w*.76,66],[w*.52,77],[w*.28,62],[12,43]],'#82664a');
+  poly([[8,15],[w-8,15],[w*.75,42],[w*.5,56],[w*.26,42]],'#aa8054');
+  for(let i=0;i<4;i++)rect(x+15+i*(w-34)/4,y+50-(i%2)*9,13,4,2,'#66534255');
+ }else if(shape==='stone'){
+  poly([[0,0],[w,0],[w-3,21],[w*.84,51],[w*.57,61],[w*.21,50],[9,30]],'#677e80');
+  poly([[6,4],[w-6,4],[w*.85,24],[w*.56,36],[w*.19,29]],'#9cae9f');
+  poly([[w*.57,36],[w*.85,24],[w*.84,51],[w*.57,61]],'#516b72');
+ }else if(shape==='stump'){
+  poly([[0,0],[w,0],[w-12,47],[w*.81,61],[w*.57,51],[w*.3,64],[14,47]],'#8c5939');
+  for(let i=0;i<5;i++)rect(x+15+i*(w-30)/5,y+6,5,39+(i%2)*9,2,i%2?'#bc8453':'#70452d');
+ }else if(shape==='pillar'){
+  poly([[0,0],[w,0],[w-15,20],[w*.74,20],[w*.71,82],[w*.52,91],[w*.27,81],[w*.25,20],[15,20]],'#718384');
+  poly([[w*.27,22],[w*.41,22],[w*.40,80],[w*.28,82]],'#93a6a0');
+  for(let i=0;i<3;i++)rect(x+w*.31,y+27+i*19,w*.38,2,1,'#4e646a88');
+ }else if(shape==='branch'){
+  poly([[0,0],[w,0],[w-3,22],[w*.72,32],[w*.49,44],[w*.35,62],[w*.28,59],[w*.38,37],[12,31]],'#855a3b');
+  poly([[7,7],[w-4,7],[w*.75,20],[w*.32,29],[12,23]],'#ba8655');
+  g.fillStyle='#6ba85b';g.beginPath();g.ellipse(x+w*.86,y+31,15,6,-.6,0,Math.PI*2);g.fill();
+ }else{
+  rect(x,y-1,w,43,17,'#a57344');rect(x+5,y+5,w-10,10,5,'#c5945f');
+  g.fillStyle='#745032';g.beginPath();g.ellipse(x+w-13,y+21,13,20,0,0,Math.PI*2);g.fill();g.strokeStyle='#d3ad76';g.lineWidth=2;g.beginPath();g.ellipse(x+w-13,y+21,8,13,0,0,Math.PI*2);g.stroke();
+ }
+ rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
+}
 function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);g.scale(a.face*s,s);g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
 function scenery(){const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#8ed5e6');grad.addColorStop(1,'#d2eed5');g.fillStyle=grad;g.fillRect(0,0,W,H);for(let k=-1;k<8;k++){let x=k*175-((cam.x*.16%175)+175)%175,y=50+(k%3)*25;g.fillStyle='#f3ffffbd';g.beginPath();g.ellipse(x,y,39,13,0,0,7);g.ellipse(x+25,y-6,22,18,0,0,7);g.fill()}for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin((x+cam.x*.14)/(105-j*23))*35+Math.cos((x+cam.x*.08)/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}}
 function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.translate(-cam.x,-cam.y);
@@ -98,7 +142,7 @@ function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(c
  platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id);
  const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
  // DOM word buttons share the world-to-screen transform and remain easy to tap.
- for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+3)/H*100)+'%';p.button.style.width=(p.w/W*100)+'%';p.button.style.visibility=p.broken||state==='done'?'hidden':'visible'}
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+9)/H*100)+'%';p.button.style.width=(p.w/W*100)+'%';p.button.style.visibility=p.broken||state==='done'?'hidden':'visible'}
 }
 function loop(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;clock+=dt;if(ready){advance(dt);render(dt)}requestAnimationFrame(loop)}
 $('reset').onclick=restart;requestAnimationFrame(loop);load().catch(e=>{$('overlayTitle').textContent='Could not load the sprites';$('overlayText').textContent=e.message;$('overlayButton').hidden=false;$('overlayButton').textContent='Retry';$('overlayButton').onclick=()=>location.reload()});
