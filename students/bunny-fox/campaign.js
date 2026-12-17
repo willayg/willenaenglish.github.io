@@ -44,7 +44,9 @@ const chartCSS = `
 #campaignMap .chart-sky,#campaignMap .chart-route{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #campaignMap .chart-orbit{fill:none;stroke:#9aadd7;stroke-width:.65;opacity:.15}
 #campaignMap .chart-route .trail{fill:none;stroke:#97aedb;stroke-width:1.1;stroke-dasharray:1.3 5.6;stroke-linecap:round;opacity:.66}
-#campaignMap .chart-route .traveled{fill:none;stroke:#b6f3e5;stroke-width:1.25;stroke-linecap:round;opacity:.65}
+#campaignMap .chart-route .traveled{fill:none;stroke:#9fe7d9;stroke-width:1.6;stroke-linecap:round;opacity:.88;filter:drop-shadow(0 0 3px #6edfc780)}
+#campaignMap .chart-node.visited .chart-planet{filter:drop-shadow(0 0 7px var(--planet-glow)) drop-shadow(0 0 4px #78d5bf66)}
+#campaignMap .chart-node.visited:not(.selected):before{content:"";position:absolute;inset:9%;border:1px solid #9fe7d94d;border-radius:50%;pointer-events:none}
 #campaignMap .chart-sky .twinkle{animation:bfTwinkle 5s ease-in-out infinite alternate}
 #campaignMap .chart-node,#campaignMap .chart-home{position:absolute;z-index:2;left:0;top:0;transform:translate(-50%,-50%);width:var(--hit,80px);height:var(--hit,80px);min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0;background:transparent;border:0;border-radius:50%;box-shadow:none;cursor:pointer;touch-action:manipulation}
 #campaignMap .chart-home{cursor:default;pointer-events:none}
@@ -107,13 +109,13 @@ export function renderCampaign(root,levels,units,selected,onChoose){
  const entries=[];
  function add(w,id,row){
   const isHome=!row,unit=row&&units.find(u=>String(u.id)===String(row.unit_id)),unlocked=!!(row&&row.unlocked===true&&unit);
-  const recommended=unlocked&&String(row.unit_id)===String(selected);
-  const el=document.createElement(isHome?'div':'button');el.className=isHome?'chart-home':'chart-node'+(recommended?' selected':'');
+  const recommended=unlocked&&String(row.unit_id)===String(selected),visited=!!(row&&Number(row.runs)>0);
+  const el=document.createElement(isHome?'div':'button');el.className=isHome?'chart-home':'chart-node'+(visited?' visited':'')+(recommended?' selected':'');
   el.style.setProperty('--planet-glow',w.color+'75');
   const stars=row?Math.max(0,Math.min(5,Number(row.stars)||0)):0;
   const lock='<span class="chart-lock" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7"/></svg></span>';
   el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(stars?'<span class="chart-stars" aria-hidden="true">'+('★'.repeat(stars))+'</span>':'')+(recommended?'<span class="chart-orbiter" aria-hidden="true"></span>':'');
-  if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label','Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
+  if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label','Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(visited?' · Visited':'')+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
   map.append(el);entries.push({el,w,row});
  }
  add(worldAt(0),'origin',null);
@@ -133,9 +135,8 @@ export function renderCampaign(root,levels,units,selected,onChoose){
    const orb=Math.min(110,slot*.88,step*.77)*factor;
    el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--orb',orb+'px');el.style.setProperty('--hit',Math.max(48,orb+6)+'px');pts.push([x,y]);
   });
-  function routeD(end){let d='M'+pts[0].join(' ');for(let i=1;i<=end;i++){const [x,y]=pts[i],[px,py]=pts[i-1];if(Math.floor(i/cols)===Math.floor((i-1)/cols)){const mx=(x+px)/2,bend=(i%2?1:-1)*step*.21;d+=' Q'+mx+' '+((y+py)/2+bend)+' '+x+' '+y}else{const edge=x<width/2?Math.max(7,x-slot*.32):Math.min(width-7,x+slot*.32);d+=' C'+edge+' '+py+' '+edge+' '+y+' '+x+' '+y}}return d}
-  const completed=entries.reduce((last,e,i)=>e.row&&Number(e.row.runs)>0&&i===last+1?i:last,0);
-  route.innerHTML='<path class="trail" d="'+routeD(pts.length-1)+'"/>'+(completed?'<path class="traveled" d="'+routeD(completed)+'"/>':'');
+  function routeD(start,end){let d='M'+pts[start].join(' ');for(let i=start+1;i<=end;i++){const [x,y]=pts[i],[px,py]=pts[i-1];if(Math.floor(i/cols)===Math.floor((i-1)/cols)){const mx=(x+px)/2,bend=(i%2?1:-1)*step*.21;d+=' Q'+mx+' '+((y+py)/2+bend)+' '+x+' '+y}else{const edge=x<width/2?Math.max(7,x-slot*.32):Math.min(width-7,x+slot*.32);d+=' C'+edge+' '+py+' '+edge+' '+y+' '+x+' '+y}}return d}
+  route.innerHTML='<path class="trail" d="'+routeD(0,pts.length-1)+'"/>'+entries.map((e,i)=>i>0&&e.row&&Number(e.row.runs)>0?'<path class="traveled" d="'+routeD(i-1,i)+'"/>':'').join('');
   let stars='',orbits='';
   for(let i=0;i<Math.min(230,Math.ceil(width*height/1400));i++){const x=(i*137.51+17)%width,y=(i*i*19.73+i*57.7+13)%height;stars+='<circle '+(i%13===0?'class="twinkle" style="animation-delay:-'+(i%7)+'s" ':'')+'cx="'+x+'" cy="'+y+'" r="'+(i%17===0?1.25:.45+i%3*.17)+'" fill="'+(i%7===0?'#ffe0ad':'#bfd9ff')+'" opacity="'+(.17+i%5*.12)+'"/>'}
   for(let i=0;i<count;i+=2){orbits+='<ellipse class="chart-orbit" cx="'+(width*.51)+'" cy="'+(step*(i+1))+'" rx="'+(width*.48)+'" ry="'+(step*.63)+'" transform="rotate(-12 '+(width*.51)+' '+(step*(i+1))+')"/>'}
