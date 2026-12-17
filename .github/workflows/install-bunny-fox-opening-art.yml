@@ -46,7 +46,7 @@ jobs:
           s = s.replace(old,new)
           s = s.replace('#0b132629 0%,transparent 48%,#0b13264d 65%,#0b1326ea 88%,#0b1326 100%', '#0b13261a 0%,transparent 53%,#0b132622 69%,#0b1326cc 90%,#0b1326 100%')
           p.write_text(s)
-                    PY
+          PY
       - name: Commit artwork and rotation together
         run: |
           git config user.name "github-actions[bot]"
