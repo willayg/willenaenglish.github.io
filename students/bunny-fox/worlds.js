@@ -12,6 +12,7 @@ function orb(g,w,x,y,r,alpha){g.save();g.globalAlpha=alpha;const grad=g.createRa
 // per world so the wildlife and platform physics remain inexpensive on phones.
 const scenes=new Map();
 const smooth=t=>t*t*(3-2*t);
+const refinedWorld=w=>['Pale Ruins','Spore Garden','Ember Forge'].includes(w.name);
 function shape(g,d,c,stroke=null,width=1){const p=new Path2D(d);g.fillStyle=c;g.fill(p);if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.lineJoin='round';g.stroke(p)}}
 function stroke(g,d,c,width=2){g.strokeStyle=c;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(d))}
 function at(g,x,y,s,fn){g.save();g.translate(x,y);g.scale(s,s);fn();g.restore()}
@@ -33,13 +34,27 @@ function fungus(g,w,x,y,s,flip=1){g.save();g.translate(x,y);g.scale(s*flip,s);
  shape(g,'M-102 -146Q-80 -171 -57 -184Q-38 -228 12 -229Q61 -224 77 -180L112 -148Q65 -153 25 -145Q-24 -137 -102 -146Z',w.color);
  shape(g,'M-78 -163Q-40 -213 6 -215Q46 -213 61 -188Q6 -200 -32 -177Z',mix(w.color,w.light,.5));
  stroke(g,'M-76 -141Q-48 -127 -29 -128M-37 -142Q-14 -125 -1 -127M15 -141L26 -127M49 -145L61 -131M79 -149L90 -139',mix(w.dark,w.light,.32),3);
- for(let i=0;i<7;i++){let xx=-58+i*19,yy=-163-Math.sin(i*.59)*30;ellipse(g,xx,yy,4+i%3*2,3+i%2*2,w.light,-.2)}
+ if(w.name==='Spore Garden'){
+  // Keep the familiar curved mushroom silhouette, but give its cap a few broad light-catching planes.
+  shape(g,'M-102 -146L-57 -184 -35 -208 12 -229 22 -208 -20 -185 -46 -156Z',mix(w.color,w.light,.29));
+  shape(g,'M12 -229L50 -216 77 -180 112 -148 56 -155 41 -184 22 -208Z',mix(w.color,w.dark,.20));
+  shape(g,'M-102 -146Q-40 -134 25 -145T112 -148Q71 -130 26 -131Q-40 -121 -102 -146Z',mix(w.dark,w.stone,.36));
+  shape(g,'M5 -127L15 -109 29 -56 35 0 19 -6 13 -57 1 -106Z',mix(w.stone,w.dark,.25));
+  for(const [xx,yy,r] of [[-41,-170,4],[-8,-199,5],[39,-190,4],[66,-165,3]])ellipse(g,xx,yy,r,r*.58,mix(w.color,w.light,.7),-.2);
+ }else for(let i=0;i<7;i++){let xx=-58+i*19,yy=-163-Math.sin(i*.59)*30;ellipse(g,xx,yy,4+i%3*2,3+i%2*2,w.light,-.2)}
  g.restore()}
 function arch(g,w,x,y,s,broken=false){at(g,x,y,s,()=>{
  const c=mix(w.dark,w.stone,.55),lit=mix(w.stone,w.light,.55);
  shape(g,broken?'M-73 0L-77 -104 -67 -163 -34 -192 -20 -172 -42 -141 -43 0Z':'M-81 0L-84 -118Q-80 -203 0 -214Q81 -203 84 -118L81 0 43 0 45 -116Q43 -167 0 -178Q-43 -167 -45 -116L-43 0Z',c);
  shape(g,broken?'M-73 0L-77 -104 -67 -163 -53 -175 -57 -104 -53 0Z':'M-81 0L-84 -118Q-80 -203 0 -214L0 -200Q-67 -192 -67 -116L-66 0Z',lit);
- for(let i=0;i<5;i++){stroke(g,'M-80 '+(-23-i*28)+'L-45 '+(-27-i*28),w.dark,2);if(!broken)stroke(g,'M45 '+(-23-i*28)+'L80 '+(-27-i*28),w.dark,2)}
+ if(w.name==='Pale Ruins'){
+  const bevel=mix(w.stone,w.light,.43),shade=mix(w.dark,w.stone,.26);
+  if(broken){shape(g,'M-67 -163L-34 -192 -20 -172 -42 -141 -53 -151Z',bevel);shape(g,'M-53 -151L-42 -141 -43 0 -53 0Z',shade)}
+  else{shape(g,'M0 -214Q81 -203 84 -118L81 0 65 0 67 -118Q66 -180 0 -200Z',shade);
+   shape(g,'M0 -178Q43 -167 45 -116L43 0 52 0 54 -116Q54 -170 0 -188Z',bevel);
+   stroke(g,'M-66 -116Q-66 -185 0 -200',mix(w.light,w.stone,.35),1.6)}
+  for(const yy of [-38,-91,-138]){stroke(g,'M-66 '+yy+'L-45 '+(yy-3),shade,1.4);if(!broken)stroke(g,'M53 '+yy+'L66 '+(yy-3),shade,1.4)}
+ }else for(let i=0;i<5;i++){stroke(g,'M-80 '+(-23-i*28)+'L-45 '+(-27-i*28),w.dark,2);if(!broken)stroke(g,'M45 '+(-23-i*28)+'L80 '+(-27-i*28),w.dark,2)}
  if(!broken){shape(g,'M-10 -205L0 -213 10 -205 0 -195Z',w.light);stroke(g,'M0 -194L0 -183',w.light,2)}
  })}
 function crystal(g,w,x,y,s,lean=0){g.save();g.translate(x,y);g.scale(s,s);g.rotate(lean);
@@ -47,7 +62,11 @@ function crystal(g,w,x,y,s,lean=0){g.save();g.translate(x,y);g.scale(s,s);g.rota
  shape(g,'M-29 -83L2 -145 1 -71 -22 0Z',w.color);
  shape(g,'M2 -145L32 -87 1 -71Z',w.light);
  shape(g,'M1 -71L32 -87 19 0 0 -8Z',mix(w.color,w.dark,.4));
- stroke(g,'M2 -138L1 -71 -1 -24',mix(w.light,w.color,.18),1.7);g.restore()}
+ if(w.name==='Ember Forge'){
+  shape(g,'M2 -145L32 -87 17 -89 1 -71Z',mix(w.light,w.color,.40));
+  shape(g,'M1 -71L17 -89 19 0 0 -8Z',mix(w.color,w.dark,.63));
+  stroke(g,'M2 -138L1 -71 -1 -24',mix(w.light,w.color,.38),1.1)
+ }else stroke(g,'M2 -138L1 -71 -1 -24',mix(w.light,w.color,.18),1.7);g.restore()}
 function rib(g,w,x,y,s,tilt){g.save();g.translate(x,y);g.scale(s,s);g.rotate(tilt);
  shape(g,'M-12 0Q-22 -70 -4 -114Q14 -152 70 -160Q41 -139 23 -101Q8 -55 12 0Z',mix(w.stone,w.light,.76));
  shape(g,'M-12 0Q-22 -70 -4 -114Q14 -152 70 -160Q28 -133 9 -83Q-3 -42 0 0Z',mix(w.stone,w.dark,.34));
@@ -229,8 +248,21 @@ function scene(g,w){
   g.save();g.globalAlpha=.24;g.translate(470,300);g.rotate(-.35);g.strokeStyle=w.light;g.lineWidth=14;g.beginPath();g.ellipse(0,0,620,145,0,0,Math.PI*2);g.stroke();g.lineWidth=3;g.beginPath();g.ellipse(0,0,635,164,0,0,Math.PI*2);g.stroke();g.restore();
  }
  if(m==='forest'){ridge(g,416,41,15,far,1);ridge(g,475,31,14,mid,4)}
- else if(m==='bones'||m==='forge'||m==='ruins'){terrain(g,w,430,'L20 396 63 365 91 401 132 328 183 361 235 411 300 390 339 342 369 363 419 427 487 382 522 309 557 363 597 379 650 351 718 401 784 333 830 392',far);ridge(g,492,30,16,mid,3)}
+ else if(m==='bones'||m==='forge'||m==='ruins'){terrain(g,w,430,'L20 396 63 365 91 401 132 328 183 361 235 411 300 390 339 342 369 363 419 427 487 382 522 309 557 363 597 379 650 351 718 401 784 333 830 392',far);
+  if(refinedWorld(w)){
+   const lit=mix(w.haze,w.light,.28),shadow=mix(far,w.dark,.24);
+   shape(g,'M91 401L132 328 144 378 183 361 170 409 144 431Z',shadow);
+   shape(g,'M300 390L339 342 351 375 369 363 367 413 332 429Z',lit);
+   shape(g,'M487 382L522 309 535 362 557 363 549 423 514 448Z',shadow);
+   shape(g,'M718 401L784 333 795 378 830 392 830 447 762 442Z',lit);
+  }
+  ridge(g,492,30,16,mid,3)}
  else {ridge(g,433,38,17,far,1);ridge(g,505,23,12,mid,4)}
+ if(refinedWorld(w)){
+  // Soft aerial perspective between the same distant ridge and foreground landmarks.
+  const mist=g.createLinearGradient(0,375,0,526);mist.addColorStop(0,'rgba(255,255,255,0)');mist.addColorStop(.55,mix(w.haze,w.light,.20));mist.addColorStop(1,'rgba(255,255,255,0)');
+  g.save();g.globalAlpha=.14;g.fillStyle=mist;g.fillRect(0,375,800,151);g.restore();
+ }
  // A different major landmark composition for every biome.
  switch(m){
  case 'forest':
@@ -240,6 +272,12 @@ function scene(g,w){
   g.save();g.globalAlpha=.43;arch(g,w,450,489,.8,true);arch(g,w,520,493,.64,true);g.restore();
   arch(g,w,98,544,1.12,false);arch(g,w,705,555,.94,true);
   shape(g,'M-20 541L162 530 187 548 20 567 -20 560Z',w.stone);shape(g,'M630 549L820 537 830 562 652 572Z',w.stone);
+  if(w.name==='Pale Ruins'){
+   shape(g,'M-20 541L162 530 187 548 20 557 -20 552Z',mix(w.stone,w.light,.31));
+   shape(g,'M630 549L820 537 830 550 652 561Z',mix(w.stone,w.light,.31));
+   shape(g,'M20 567L187 548 174 562 46 578Z',mix(w.dark,w.stone,.32));
+   shape(g,'M652 572L830 562 830 575 674 584Z',mix(w.dark,w.stone,.32));
+  }
   break;
  case 'fungi':
   g.save();g.globalAlpha=.48;fungus(g,w,260,518,.48,-1);fungus(g,w,545,523,.46,1);g.restore();
@@ -248,6 +286,11 @@ function scene(g,w){
  case 'forge':
   shape(g,'M-10 546L18 438 51 424 88 297 112 357 148 365 188 538Z',w.dark);
   shape(g,'M18 438L51 424 88 297 81 409 65 473 43 546 0 546Z',w.stone);
+  if(w.name==='Ember Forge'){
+   shape(g,'M51 424L88 297 81 409 65 473 43 546 31 485Z',mix(w.stone,w.color,.28));
+   shape(g,'M88 297L112 357 148 365 129 424 116 491 188 538 116 542 91 472 105 411Z',mix(w.dark,w.stone,.38));
+   stroke(g,'M87 324L77 410 101 441 77 480 88 533',mix(w.color,w.dark,.55),15);
+  }
   stroke(g,'M87 324L77 410 101 441 77 480 88 533',w.color,8);stroke(g,'M87 324L77 410 101 441 77 480 88 533',w.light,2);
   for(const [x,y,s,r] of [[688,551,1.04,.16],[765,563,.7,-.2],[630,550,.44,-.28],[225,552,.35,.12]])crystal(g,w,x,y,s,r);
   break;
@@ -269,10 +312,17 @@ function scene(g,w){
   break;
  }
  ridge(g,570,14,6,near,2);
+ if(refinedWorld(w)){
+  const face=mix(w.stone,w.dark,.30),lit=mix(w.stone,w.color,.38);
+  shape(g,'M-20 596L44 568 123 580 182 571 247 603 173 612 94 598 39 615 -20 612Z',lit);
+  shape(g,'M-20 612L39 615 94 598 173 612 247 603 205 640H-20Z',face);
+  shape(g,'M830 576L761 563 702 584 646 578 574 606 674 610 744 596 830 608Z',lit);
+  shape(g,'M830 608L744 596 674 610 574 606 624 640H830Z',face);
+ }
  if(m==='forge'){shape(g,'M-20 606Q150 573 318 600T580 595Q709 580 830 593L830 620Q704 610 580 623T307 619Q139 595 -20 629Z',w.color);stroke(g,'M-20 610Q150 587 318 605T580 604Q709 588 830 600',w.light,3)}
  else if(m==='forest'){shape(g,'M-20 584Q130 552 261 576T570 579Q728 553 830 576L830 640H-20Z',mix(w.color,w.dark,.28))}
  else if(m==='jellies'){stroke(g,'M0 599Q147 574 260 598T545 595T830 589',mix(w.color,w.light,.26),2)}
- for(let i=0;i<27;i++){const x=seed(i+31)*800,y=582+seed(i+73)*60,s=.35+seed(i+163)*.6;
+ for(let i=0;i<(refinedWorld(w)?12:27);i++){const x=seed(i+31)*800,y=582+seed(i+73)*60,s=.35+seed(i+163)*.6;
  if(m==='forest'||m==='fungi')tinyGrass(g,x,y,s,mix(w.dark,w.color,.48));
  else{ellipse(g,x,y,3+s*11,1+s*2,mix(w.stone,w.light,.22),-.1);if(i%5===0)ellipse(g,x-4,y-2,2.5,1.2,mix(w.color,w.light,.38))}
  }
@@ -304,7 +354,30 @@ export function drawAlienPlatform(g,p,w,current){
  const x=p.x-p.w/2,y=p.y,width=p.w,shapeName=p.shape;g.save();g.translate(x,y);
  const depth=shapeName==='pillar'?76:shapeName==='stump'?55:shapeName==='branch'?34:48;
  const top=current?w.light:w.color,edge=mix(w.dark,w.stone,.58),detail=mix(w.stone,w.light,.45);
- if(w.motif==='fungi'){
+ if(refinedWorld(w)){
+  // Preserve each platform family and the horizontal landing edge; simplify the face lighting.
+  const d=depth,ww=width,shade=mix(w.dark,w.stone,.26),lit=mix(w.stone,w.light,.36);
+  if(w.motif==='fungi'){
+   shape(g,'M0 0Q'+ww*.08+' '+d*.45+' '+ww*.43+' '+d*.38+'L'+ww*.45+' '+d+' '+ww*.61+' '+d+' '+ww*.64+' '+d*.34+'Q'+ww*.94+' '+d*.45+' '+ww+' 0Z',w.dark);
+   shape(g,'M0 0Q'+ww*.25+' '+d*.6+' '+ww*.5+' '+d*.37+'Q'+ww*.76+' '+d*.55+' '+ww+' 0Z',w.stone);
+   poly(g,[[ww*.43,d*.38],[ww*.52,d*.36],[ww*.54,d],[ww*.45,d]],lit);
+   poly(g,[[ww*.52,d*.36],[ww*.64,d*.34],[ww*.61,d],[ww*.54,d]],shade);
+   for(let i=1;i<4;i++)line(g,[[ww*i/4,4],[ww*.45+(i-2)*ww*.08,d*.32]],mix(w.stone,w.light,.27),1.4);
+  }else if(w.motif==='ruins'){
+   poly(g,[[0,0],[ww,0],[ww-9,d*.59],[ww*.75,d*.59],[ww*.67,d],[ww*.31,d],[ww*.23,d*.59],[9,d*.59]],w.dark);
+   poly(g,[[0,0],[ww,0],[ww-10,d*.24],[10,d*.24]],lit);
+   poly(g,[[10,d*.24],[ww*.49,d*.24],[ww*.49,d],[ww*.31,d],[ww*.23,d*.59],[9,d*.59]],w.stone);
+   poly(g,[[ww*.49,d*.24],[ww-10,d*.24],[ww-9,d*.59],[ww*.75,d*.59],[ww*.67,d],[ww*.49,d]],shade);
+   line(g,[[12,d*.27],[ww*.48,d*.27]],mix(w.stone,w.light,.45),1.3);
+  }else{
+   poly(g,[[0,0],[ww,0],[ww*.95,d*.45],[ww*.69,d*.83],[ww*.54,d],[ww*.34,d*.71],[ww*.12,d*.57]],w.dark);
+   poly(g,[[0,0],[ww*.57,0],[ww*.63,d*.51],[ww*.34,d*.71],[ww*.12,d*.57]],w.stone);
+   poly(g,[[ww*.57,0],[ww,0],[ww*.95,d*.45],[ww*.69,d*.83],[ww*.63,d*.51]],shade);
+   poly(g,[[ww*.34,d*.71],[ww*.63,d*.51],[ww*.69,d*.83],[ww*.54,d]],mix(w.dark,w.stone,.48));
+   stroke(g,'M'+ww*.32+' 7L'+ww*.41+' '+d*.26+' '+ww*.36+' '+d*.43,mix(w.color,w.light,.14),2.3);
+   stroke(g,'M'+ww*.76+' 6L'+ww*.69+' '+d*.19+' '+ww*.74+' '+d*.34,mix(w.color,w.dark,.20),1.6);
+  }
+ }else if(w.motif==='fungi'){
   shape(g,'M0 0Q'+width*.08+' '+depth*.45+' '+width*.43+' '+depth*.38+'L'+width*.45+' '+depth+' '+width*.61+' '+depth+' '+width*.64+' '+depth*.34+'Q'+width*.94+' '+depth*.45+' '+width+' 0Z',w.dark);
   shape(g,'M0 0Q'+width*.25+' '+depth*.6+' '+width*.5+' '+depth*.37+'Q'+width*.76+' '+depth*.55+' '+width+' 0Z',w.stone);
   for(let i=1;i<6;i++)line(g,[[width*i/6,6],[width*.51+(i-3)*width*.06,depth*.36]],detail,1.8);
@@ -322,5 +395,5 @@ export function drawAlienPlatform(g,p,w,current){
   else{for(let i=1;i<4;i++)ellipse(g,width*i/4,depth*.31,4.5,2.6,edge);if(w.motif==='isles')stroke(g,'M'+width*.6+' '+depth*.52+'Q'+width*.62+' '+depth*.82+' '+width*.55+' '+depth,detail,2)}
  }
  // The contact edge stays at y=0, exactly matching the original collision plane.
- g.fillStyle=top;g.beginPath();g.roundRect(0,-3,width,8,3);g.fill();g.fillStyle=mix(top,w.light,.45);g.fillRect(5,-3,Math.max(0,width-10),2);g.restore();
+ g.fillStyle=top;g.beginPath();g.roundRect(0,-3,width,8,refinedWorld(w)?1.5:3);g.fill();g.fillStyle=mix(top,w.light,.45);g.fillRect(5,-3,Math.max(0,width-10),2);g.restore();
 }
