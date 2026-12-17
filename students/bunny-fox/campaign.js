@@ -57,6 +57,12 @@ const chartCSS = `
 #campaignMap .chart-node:focus-visible{outline:1.5px solid #e5f8ff;outline-offset:2px}
 #campaignMap .chart-node.selected .chart-planet{filter:drop-shadow(0 0 10px var(--planet-glow)) drop-shadow(0 0 16px var(--planet-glow))}
 #campaignMap .chart-node.selected:before{content:"";position:absolute;inset:5%;border:1px solid #d1f3ff99;border-radius:50%;box-shadow:0 0 14px #a1dfff33;animation:bfBeacon 3.6s ease-in-out infinite;pointer-events:none}
+#campaignMap .chart-node.selected:not(:disabled){z-index:3}
+#campaignMap .chart-node.selected:not(:disabled):after{content:"";position:absolute;inset:12%;border:1.5px solid #a5eaff;border-radius:50%;box-shadow:0 0 10px #8edbff66;animation:bfTouchWave 2.5s ease-out infinite;pointer-events:none}
+#campaignMap .chart-invite{position:absolute;z-index:4;left:50%;top:-8px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:1px;white-space:nowrap;color:#e6faff;font:750 9px/1.15 system-ui,sans-serif;letter-spacing:.09em;text-shadow:0 1px 3px #080d22,0 0 8px #72dcff;cursor:pointer;animation:bfInvite 2.5s ease-in-out infinite}
+#campaignMap .chart-invite svg{display:block;width:11px;height:7px;overflow:visible;filter:drop-shadow(0 0 3px #9ce9ff)}
+@keyframes bfTouchWave{0%,12%{transform:scale(.83);opacity:.85}80%,100%{transform:scale(1.32);opacity:0}}
+@keyframes bfInvite{0%,100%{transform:translate(-50%,-2px);opacity:.82}50%{transform:translate(-50%,2px);opacity:1}}
 #campaignMap .chart-stars{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:1px;color:#ffe3a1;text-shadow:0 0 6px #ffda7b99;pointer-events:none}
 #campaignMap .chart-lock{position:absolute;bottom:5%;right:12%;display:grid;place-items:center;color:#aebbd8;background:#101a32;border:1px solid #8197bf55;border-radius:50%;width:15px;height:15px;pointer-events:none}
 #campaignMap .chart-lock svg{width:9px;height:9px}
@@ -97,11 +103,12 @@ export function renderCampaign(root,levels,units,selected,onChoose){
  const entries=[];
  function add(w,id,row){
   const isHome=!row,unit=row&&units.find(u=>String(u.id)===String(row.unit_id)),unlocked=!!(row&&row.unlocked===true&&unit);
-  const el=document.createElement(isHome?'div':'button');el.className=isHome?'chart-home':'chart-node'+(String(row.unit_id)===String(selected)?' selected':'');
+  const recommended=unlocked&&String(row.unit_id)===String(selected);
+  const el=document.createElement(isHome?'div':'button');el.className=isHome?'chart-home':'chart-node'+(recommended?' selected':'');
   el.style.setProperty('--planet-glow',w.color+'75');
   const stars=row?Math.max(0,Math.min(5,Number(row.stars)||0)):0;
   const lock='<span class="chart-lock" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7"/></svg></span>';
-  el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(stars?'<span class="chart-stars" aria-hidden="true">'+('★'.repeat(stars))+'</span>':'');
+  el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(stars?'<span class="chart-stars" aria-hidden="true">'+('★'.repeat(stars))+'</span>':'')+(recommended?'<span class="chart-invite" aria-hidden="true">TAP TO PLAY<svg viewBox="0 0 12 8" fill="none"><path d="M2 2L6 6L10 2" stroke="#c8f7ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':'');
   if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label','Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
   map.append(el);entries.push({el,w,row});
  }
