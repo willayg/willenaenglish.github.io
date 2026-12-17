@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · Word River</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/510;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:4/3}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
+</style></head><body><main>
+<header><div><small>WILLENA · BUNNY FOX</small><h1>Word River</h1></div><button id="reset">Restart</button></header>
+<div class="hud"><div><small>Crossings</small><span id="progress">0 / 12</span></div><div class="target"><small>Find the English word</small><span id="target">…</span></div><div style="text-align:right"><small>Splashes</small><span id="mistakes">0</span></div></div>
+<div class="stage"><canvas id="world" width="800" height="510"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
+<p class="status" id="status" role="status">Tap the matching platform.</p><div class="foot"><span>Vocabulary platformer · test level</span><a href="../sprite-studio/">Sprite Studio</a></div></main>
+<script type="module">
+import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
+const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),W=800,H=510;
+const bank=[['사과','apple','banana','grape'],['고양이','cat','dog','rabbit'],['학교','school','park','house'],['물','water','milk','juice'],['책','book','bag','pencil'],['나무','tree','flower','grass'],['신발','shoes','socks','hat'],['달','moon','sun','star'],['비','rain','snow','wind'],['새','bird','fish','frog'],['의자','chair','table','door'],['빨간색','red','blue','green']];
+const route=[0,1,0,2,1,0,2,1,0,2,1,0]; // high, lateral, lower; all choices within reach
+const assets={},names=['idle','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=570,ready=false,particles=[];
+function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
+async function load(){
+ const res=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store'});if(!res.ok)throw Error('Sprite library unavailable');const data=await res.json();
+ const rows=names.map(name=>{const r=data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!r)throw Error('Missing '+name);return r});
+ const full=await Promise.all(rows.map(r=>revision(r.id))),decoded=new Map();
+ for(const row of full){let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}
+ // One scale per source family, calibrated to a standing pose rather than resizing every frame.
+ for(const family of ['idle','jump','high-jump']){const reference=family==='idle'?assets.idle:assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=72/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ ready=true;restart();
+}
+function updateHud(){$('progress').textContent=index+' / '+bank.length;$('mistakes').textContent=miss;$('target').textContent=index<bank.length?bank[index][0]:'완료!'}
+function buildChoices(){
+ if(index>=bank.length){finish();return}
+ const q=bank[index],correctSlot=route[index],wrong=shuffle(q.slice(2)),dir=index%5===4?-1:1;
+ const offsets=[{x:180,y:-133},{x:330,y:-5},{x:216,y:105}];
+ // Keep the lower option above water, even at low starting elevations.
+ options=offsets.map((v,i)=>({x:current.x+dir*v.x,y:Math.min(worldFloor-36,current.y+v.y),word:i===correctSlot?q[1]:wrong.shift(),correct:i===correctSlot,w:130,broken:false}));
+ $('choices').replaceChildren();
+ for(const p of options){const b=document.createElement('button');b.className='choice';b.textContent=p.word;b.setAttribute('aria-label',p.word+' platform');b.onclick=()=>select(p);p.button=b;$('choices').append(b)}
+ state='choose';motion=null;idleSince=clock;updateHud();$('status').textContent='Tap the matching English platform.';
+}
+function restart(){if(!ready)return;current={x:80,y:390,w:124,word:''};index=0;miss=0;face=1;particles=[];cam={x:current.x-170,y:current.y-320};$('overlay').hidden=true;buildChoices()}
+function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All twelve words crossed!';$('overlayTitle').textContent='River crossed!';$('overlayText').textContent=bank.length+' correct · '+miss+' splashes';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').hidden=false}
+function select(p){if(state!=='choose')return;state='takeoff';face=p.x>=current.x?1:-1;for(const o of options)o.button.disabled=true;p.button.classList.add('chosen');
+ const dx=p.x-current.x,dy=p.y-current.y,family=dy<-65?'high-jump':'jump';
+ // A ballistic arc with enough clearance for a high ledge; game motion is independent of sprite poses.
+ const gravity=1200,apex=Math.min(current.y,p.y)-Math.max(65,Math.abs(dx)*.19),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
+ motion={from:{...current},to:p,family,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ $('status').textContent='';}
+function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function advance(dt){if(!motion)return;const m=motion,t=clock-m.phaseStart;
+ if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
+ else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;
+ if(u>=m.flight){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.to.correct){state='land';m.to.button.classList.add('good');$('status').textContent='Correct! '+m.to.word}else{state='drop';miss++;updateHud();m.to.broken=true;m.to.button.classList.add('bad');$('status').textContent='Oops! '+bank[index][1]+' = '+bank[index][0];}}}
+ else if(state==='land'&&t>=m.land){current={x:m.to.x,y:m.to.y,w:m.to.w,word:m.to.word};index++;buildChoices()}
+ else if(state==='drop'){m.py=m.to.y+640*t*t;m.px=m.to.x+face*22*t;if(m.py>=worldFloor){m.py=worldFloor;state='splash';m.phaseStart=clock;splash(m.px,worldFloor)}}
+ else if(state==='splash'&&t>=.85){state='return';m.phaseStart=clock}
+ else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options){p.broken=false;p.button.classList.remove('bad','chosen','good');p.button.disabled=false}state='choose';idleSince=clock;$('status').textContent='Try again: choose the correct platform.'}
+}
+function character(){if(!motion)return {x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
+ if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.family+'-takeoff',time:t,face};
+ if(state==='air'){const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
+ if(state==='land')return{x:m.to.x,y:m.to.y,key:m.family+'-land',time:t,face};
+ if(state==='drop')return{x:m.px,y:m.py,key:m.family+'-fall',time:t,face};
+ if(state==='return')return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+function cameraTarget(){const all=[current,...options],minX=Math.min(...all.map(p=>p.x-p.w/2)),maxX=Math.max(...all.map(p=>p.x+p.w/2)),minY=Math.min(...all.map(p=>p.y)),maxY=Math.max(...all.map(p=>p.y));if(state==='drop'||state==='splash'){return{x:motion.px-W*.50,y:Math.max(minY-160,motion.py-H*.75)}}const actor=character();return{x:(minX+maxX-W)/2,y:Math.min(minY-150,actor?actor.y-115:Infinity,Math.max(maxY+50-H,worldFloor+28-H))}}
+function platform(p,isCurrent=false){if(p.broken){g.fillStyle='#9d7444';for(let i=0;i<5;i++){let x=p.x-55+i*24,y=p.y+10+((clock-motion.phaseStart)*90)*(1+i%2*.2);g.fillRect(x,y,16,9)}return}const x=p.x-p.w/2,y=p.y;rect(x,y,p.w,22,7,'#94724e');rect(x-3,y-3,p.w+6,11,5,isCurrent?'#78c97a':'#a5ce67');g.fillStyle='#684e36';g.fillRect(x+15,y+15,p.w-30,7);g.fillStyle='#c4ef8c';g.fillRect(x+6,y-2,p.w-12,3)}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);g.scale(a.face*s,s);g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
+function scenery(){const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#8ed5e6');grad.addColorStop(1,'#d2eed5');g.fillStyle=grad;g.fillRect(0,0,W,H);for(let k=-1;k<8;k++){let x=k*175-((cam.x*.16%175)+175)%175,y=50+(k%3)*25;g.fillStyle='#f3ffffbd';g.beginPath();g.ellipse(x,y,39,13,0,0,7);g.ellipse(x+25,y-6,22,18,0,0,7);g.fill()}for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin((x+cam.x*.14)/(105-j*23))*35+Math.cos((x+cam.x*.08)/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}}
+function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.translate(-cam.x,-cam.y);
+ const waterY=worldFloor;g.fillStyle='#319bc5';g.fillRect(cam.x,waterY,W,Math.max(0,cam.y+H-waterY));g.strokeStyle='#a9f0ed';g.lineWidth=3;g.beginPath();for(let x=cam.x-5;x<cam.x+W+5;x+=5){let y=waterY+Math.sin(x*.055+clock*3)*3;if(x===cam.x-5)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+ for(let i=0;i<18;i++){const x=cam.x+(i*79+clock*22)%W,y=waterY+15+(i%4)*14;g.strokeStyle='#a4e2e975';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}
+ platform(current,true);for(const p of options)platform(p);
+ const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
+ // DOM word buttons share the world-to-screen transform and remain easy to tap.
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y-13)/H*100)+'%';p.button.style.width=(p.w/W*100+3)+'%';p.button.style.visibility=state==='splash'||state==='drop'||state==='return'?'hidden':'visible'}
+}
+function loop(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;clock+=dt;if(ready){advance(dt);render(dt)}requestAnimationFrame(loop)}
+$('reset').onclick=restart;requestAnimationFrame(loop);load().catch(e=>{$('overlayTitle').textContent='Could not load the sprites';$('overlayText').textContent=e.message;$('overlayButton').hidden=false;$('overlayButton').textContent='Retry';$('overlayButton').onclick=()=>location.reload()});
+</script></body></html>
