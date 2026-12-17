@@ -23,34 +23,78 @@ async function getStored(entry){
  if(!valid(buffer))throw Error('Existing R2 object invalid; stop rather than overwrite');
  return buffer;
 }
-const checkOnly=process.argv.includes('--check-only');
+// History is authoritative for V4 dialogue voice/text identity and recovery.
+const historyKey=process.env.ELEVENLABS_HISTORY_KEY;
+if(!historyKey)throw Error('Missing existing History read secret');
+const headers={'xi-api-key':historyKey};
+async function historyGet(path=''){
+ const r=await fetch('https://api.elevenlabs.io/v1/history'+path,{headers,signal:AbortSignal.timeout(30000)});
+ if(!r.ok)throw Error('ElevenLabs history HTTP '+r.status);
+ return r;
+}
+function identity(row){
+ if(!['eleven_v4','elevenlabs-v4'].includes(row.model_id))return null;
+ const d=Array.isArray(row.dialogue)?row.dialogue:[];
+ const turn=d.length===1?d[0]:d.length===0?row:null;
+ if(turn?.voice_id!==plan.voiceId)return null;
+ return String(turn.text??'').replace(/^\s*\[[^\]]+\]\s*/,'').trim();
+}
+let history=new Map();
+async function refreshHistory(){
+ const result=await (await historyGet('?page_size=1000')).json();
+ if(!Array.isArray(result.history))throw Error('Unexpected history listing');
+ for(const item of result.history){const text=identity(item);if(text&&!history.has(text))history.set(text,item.history_item_id);}
+}
+async function original(item){
+ const id=history.get(item.text);
+ if(!id)return null;
+ const metadata=await (await historyGet('/'+encodeURIComponent(id))).json();
+ if(metadata.history_item_id!==id||identity(metadata)!==item.text)throw Error('V4 history verification failed');
+ const buffer=Buffer.from(await (await historyGet('/'+encodeURIComponent(id)+'/audio')).arrayBuffer());
+ if(!valid(buffer))throw Error('Invalid history MP3');
+ return buffer;
+}
+async function store(key,buffer,existing){
+ if(existing?.equals(buffer))return false;
+ const up=await post('upload_audio',{word:key,fileDataBase64:buffer.toString('base64'),verify:true});
+ if(!up.success||up.path!==key+'.mp3')throw Error('R2 upload response mismatch '+key);
+ for(const delay of [0,500,1500,3000]){
+   if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+   const saved=await getStored((await lookup([key]))[key]);
+   if(saved?.equals(buffer))return true;
+ }
+ throw Error('R2 byte verification failed '+key);
+}
+await refreshHistory();
 const testOnly=process.argv.includes('--test-only');
 const selected=testOnly?entries.slice(0,1):entries;
-let stored=0,skipped=0,missing=0;
-for(let i=0;i<selected.length;i+=24){
- const batch=selected.slice(i,i+24);
+let stored=0,skipped=0,generated=0,historyReused=0;
+for(let i=0;i<selected.length;i+=16){
+ const batch=selected.slice(i,i+16);
  const existing=await lookup(batch.map(x=>keyFor(x.text)));
  for(const item of batch){
   const key=keyFor(item.text);
-  if(await getStored(existing[key])){skipped++;continue;}
-  if(checkOnly){missing++;continue;}
-  // The existing service passes the specified model and voice directly to ElevenLabs.
-  // No model fallback. Stop on any error; do not retry a paid generation blindly.
-  const response=await post('eleven_labs_proxy',{text:item.prompt,voice_id:plan.voiceId,model_id:plan.model,voice_settings:{stability:0.5,similarity_boost:0.75,style:0,use_speaker_boost:false}});
-  const buffer=Buffer.from(response.audio||'','base64');
-  if(!valid(buffer))throw Error('Invalid generated MP3 '+key);
-  const up=await post('upload_audio',{word:key,fileDataBase64:buffer.toString('base64'),verify:true});
-  if(!up.success||up.path!==key+'.mp3')throw Error('R2 upload response mismatch '+key);
-  let saved=null;
-  for(const delay of [0,500,1500,3000]){
-    if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
-    saved=await getStored((await lookup([key]))[key]);
-    if(saved?.equals(buffer))break;
-  }
-  if(!saved||!saved.equals(buffer))throw Error('R2 byte verification failed '+key+' generatedBytes='+buffer.length+' storedBytes='+(saved?.length??0));
-  stored++;
-  console.log('Verified '+key+' ('+ (stored+skipped)+'/'+selected.length+')');
+  const saved=await getStored(existing[key]);
+  let buffer=await original(item);
+  if(!buffer){
+    // The first test was already generated. Never regenerate it blindly.
+    if(item===entries[0]||saved)throw Error('Existing audio lacks verifiable V4 history '+key);
+    const response=await post('eleven_labs_proxy',{text:item.prompt,voice_id:plan.voiceId,model_id:plan.model,voice_settings:{stability:0.5,similarity_boost:0.75,style:0,use_speaker_boost:false}});
+    const generatedBuffer=Buffer.from(response.audio||'','base64');
+    if(!valid(generatedBuffer))throw Error('Invalid generated MP3 '+key);
+    generated++;
+    // Refresh the history and verify the generated voice and sentence before storing.
+    for(const delay of [0,1000,2500]){
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+      await refreshHistory();
+      buffer=await original(item);
+      if(buffer)break;
+    }
+    if(!buffer)throw Error('New recording missing verified V4 history '+key);
+  }else historyReused++;
+  if(await store(key,buffer,saved))stored++;else skipped++;
+  console.log('Verified '+key+' ('+(stored+skipped)+'/'+selected.length+')');
  }
 }
-console.log(JSON.stringify({total:selected.length,stored,alreadyPresent:skipped,missing,checkOnly,testOnly}));
-if(!checkOnly&&stored+skipped!==selected.length)process.exitCode=1;
+console.log(JSON.stringify({total:selected.length,stored,alreadyPresent:skipped,generated,historyReused,testOnly}));
+if(stored+skipped!==selected.length)process.exitCode=1;
