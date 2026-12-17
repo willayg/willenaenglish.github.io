@@ -6,6 +6,7 @@ on:
     branches: [students]
     paths:
       - '.github/workflows/import-bunny-fox-buzz4-r2.yml'
+      - 'scripts/import-bunny-fox-buzz4-r2.mjs'
 
 permissions:
   contents: read
