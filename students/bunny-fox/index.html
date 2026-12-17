@@ -44,12 +44,33 @@
 .launch-center{display:grid;justify-items:center;gap:15px;text-align:center;padding:20px}.launch-planet{position:relative;width:clamp(95px,25vmin,170px);aspect-ratio:1;display:grid;place-items:center}.launch-planet svg{width:100%;height:100%;filter:drop-shadow(0 0 14px #8bcfff66);animation:launchBreathe 2.8s ease-in-out infinite}.launch-planet:after{content:"";position:absolute;inset:0;border:1.5px solid transparent;border-top-color:#b8eaff;border-right-color:#a3caff44;border-radius:50%;animation:launchOrbit 1.8s linear infinite}
 .launch-title{font-size:clamp(17px,4vw,24px);font-weight:700;letter-spacing:.02em}.launch-status{font-size:12px;color:#c7d9f2;letter-spacing:.03em}.launch-track{width:100px;height:2px;background:#aac6ee22;border-radius:3px;overflow:hidden}.launch-track:after{content:"";display:block;width:40%;height:100%;background:#b1eaff;box-shadow:0 0 8px #b1eaff;animation:launchProgress 1.5s ease-in-out infinite}
 @keyframes launchOrbit{to{transform:rotate(360deg)}}@keyframes launchBreathe{0%,100%{transform:scale(.98)}50%{transform:scale(1.04)}}@keyframes launchProgress{from{transform:translateX(-110%)}to{transform:translateX(260%)}}@media(prefers-reduced-motion:reduce){#launchSplash *{animation:none!important}#launchSplash *:after{animation:none!important}}
+/* Two-screen opening and borderless star chart. */
+#pilotMenu[data-view="intro"]{padding:0;display:flex;align-items:stretch;justify-content:center;background-color:#0b1326}
+#pilotMenu[data-view="intro"] .pilot-menu-inner{position:relative;width:min(100%,1120px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.3vh,24px);padding:clamp(12px,3vw,30px)}
+#openingArt{position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-size:cover;background-position:36% 50%;isolation:isolate}
+#openingArt:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#0b132629 0%,transparent 48%,#0b13264d 65%,#0b1326ea 88%,#0b1326 100%)}
+#pilotMenu #openingLogo{position:absolute;z-index:1;width:min(65%,390px);height:auto;left:50%;top:clamp(14px,7vh,76px);transform:translateX(-50%);filter:drop-shadow(0 3px 12px #081124aa);object-fit:contain}
+#pilotMenu[data-view="intro"] #bookPicker{position:relative;z-index:1;margin-top:auto;max-width:800px;gap:9px}
+#pilotMenu[data-view="intro"] #pilotMessage{position:relative;z-index:1;margin-top:auto;max-width:90%;text-shadow:0 1px 5px #0b1326}
+#pilotMenu[data-view="intro"] #pilotMessage:empty{display:none}
+#pilotMenu[data-view="intro"] .book-card{background:#101a31e8;border-color:#a6c2e35e;min-height:50px;box-shadow:0 4px 16px #050a143b;flex:1 1 135px}
+#pilotMenu[data-view="intro"] .book-card:hover,#pilotMenu[data-view="intro"] .book-card:focus-visible{border-color:#e6eaf2;outline:0;background:#24334e}
+#pilotMenu[data-view="intro"] a{position:relative;z-index:1;color:#e0eaff;align-self:center}
+#pilotMenu[data-view="map"]{align-items:center;padding:clamp(8px,2vw,20px)}
+#pilotMenu[data-view="map"] .pilot-menu-inner{width:min(100%,1050px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;position:static;padding:0}
+#pilotMenu[data-view="map"] #campaignMap,#pilotMenu[data-view="map"] #campaignMap .space-chart{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#pilotMenu[data-view="map"] #pilotMessage{max-width:90%;justify-self:center}
+#pilotMenu[data-view="map"] #pilotMessage:empty{display:none}
+#pilotMenu #mapBack{position:absolute;top:clamp(12px,3vw,24px);left:clamp(12px,3vw,24px);z-index:4;border:1px solid #b8d7ee55;background:#101b30aa;color:#e7f4ff;display:grid;place-items:center;width:40px;height:40px;padding:9px;border-radius:50%}
+#mapBack svg{width:20px;height:20px}
+@media(max-width:500px){#openingArt{background-position:31% 50%}#pilotMenu #openingLogo{width:78%;top:clamp(18px,8vh,72px)}#pilotMenu[data-view="intro"] #bookPicker{max-width:360px;flex-direction:column;align-items:stretch}#pilotMenu[data-view="intro"] .book-card{flex:0 0 auto;max-width:none;min-height:49px}#pilotMenu[data-view="intro"] .pilot-menu-inner{padding:14px 16px 20px}}
+@media(orientation:landscape) and (max-height:450px){#pilotMenu #openingLogo{width:min(39%,280px);top:6px}#pilotMenu[data-view="intro"] .pilot-menu-inner{padding:8px 18px;gap:7px}#pilotMenu[data-view="intro"] .book-card{min-height:40px;padding:5px 8px}}
 </style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
 <canvas id="world" width="800" height="640"></canvas><div id="choices"></div><canvas id="characterLayer" width="800" height="640" aria-hidden="true"></canvas>
 <div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="World map" title="World map">‹</button><div class="pill" aria-label="Journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
 <p id="target">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div>
 <div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p><button id="soundToggle" aria-label="Mute sound" title="Mute sound" aria-pressed="false"></button>
-<div class="pilot-menu" id="pilotMenu"><div class="pilot-menu-inner"><img src="/students/assets/icons/free-talking-bunny-fox.svg" alt=""><h1>Bunny Fox<br> Worlds Beyond</h1><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><div id="campaignMap" hidden aria-label="Planet campaign"></div><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a><a href="/students/dashboard">← Apps</a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><p id="rewardScore" hidden></p><p id="rewardDetail" hidden></p><button id="retryScore" hidden>Retry saving</button><button id="nextLevel" hidden>Next level →</button><button id="overlayButton" hidden>Play again</button><button id="mapReturn" hidden>World map</button></div></div></div></main>
+<div class="pilot-menu" id="pilotMenu" data-view="intro"><div class="pilot-menu-inner"><div id="openingArt" class="opening-art" aria-hidden="true"><img id="openingLogo" src="./worlds-beyond-logo.svg" alt=""></div><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><button type="button" id="mapBack" class="map-back" aria-label="Choose another book" title="Choose another book" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="campaignMap" hidden aria-label="Planet campaign"></div><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a><a id="openingApps" href="/students/dashboard">← Apps</a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><p id="rewardScore" hidden></p><p id="rewardDetail" hidden></p><button id="retryScore" hidden>Retry saving</button><button id="nextLevel" hidden>Next level →</button><button id="overlayButton" hidden>Play again</button><button id="mapReturn" hidden>World map</button></div></div></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
@@ -118,21 +139,47 @@ function prepareSprites(){
  if(!spriteRequest)spriteRequest=load().finally(()=>{spriteRequest=null});
  return spriteRequest;
 }
-function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>{if(menuIsBusy||selectedBookId===String(book.id))return;selectedBookId=String(book.id);void selectBook()};root.append(button)}root.hidden=!books.length}
+let menuView='intro',initialBootstrap=null;
+const openingScenes=['dunes','rainwood','frost','spores','caldera'];
+function chooseOpeningArt(){
+ let prior=null;try{prior=sessionStorage.getItem('bf-opening-art')}catch{}
+ const choices=openingScenes.filter(x=>x!==prior),chosen=choices[Math.floor(Math.random()*choices.length)];
+ $('openingArt').style.backgroundImage='url("./opening-'+chosen+'.svg")';
+ try{sessionStorage.setItem('bf-opening-art',chosen)}catch{}
+}
+function setMenuView(view){
+ menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro';
+ $('openingArt').hidden=!intro;$('openingApps').hidden=!intro;$('mapBack').hidden=intro;
+ $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=intro||!campaign.length;
+ if(!intro)$('staffPreviewLink').hidden=true;
+}
+function openBook(book){
+ if(menuIsBusy||!pilotAccount?.allowed)return;
+ selectedBookId=String(book.id);const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;initialBootstrap=null;
+ writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
+}
+function returnToOpening(){
+ if(menuView!=='map')return;
+ if(bfEntry()?.view==='map'){try{history.back();return}catch{}}
+ void restoreBfEntry({view:'intro'});
+}
+function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>openBook(book);root.append(button)}root.hidden=menuView!=='intro'||!books.length}
 function menuBusy(busy){menuIsBusy=busy;paintBooks();$('campaignMap').style.pointerEvents=busy?'none':''}
 function showLaunch(row){$('launchPlanet').innerHTML=planetIcon(worldAt(Number(row.level)-1),'launch-'+row.level);$('launchStatus').textContent='Preparing your journey…';$('launchSplash').hidden=false}
 function hideLaunch(){$('launchSplash').hidden=true}
 function showMenu(){hideLaunch();saveEpoch++;menuRequest++;stopSentenceVoice();audio.stop();spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height);ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
 // Keep browser/Android Back in sync with the in-game map without extra history entries on replay.
-const bfNavTag='bunny-fox-v1';let backRequested=false,pendingMapPreferred=null;
+const bfNavTag='bunny-fox-v2';let backRequested=false,pendingMapPreferred=null;
 function bfEntry(){const entry=history.state;return entry?.bfNav===bfNavTag?entry:null}
 function writeBfEntry(view,book,unit=null,push=false){
- try{const data={bfNav:bfNavTag,view,book:String(book),unit:unit==null?null:String(unit)};history[push?'pushState':'replaceState'](data,'',location.href);return true}catch{return false}
+ try{const data={bfNav:bfNavTag,view,book:book==null?null:String(book),unit:unit==null?null:String(unit)};history[push?'pushState':'replaceState'](data,'',location.href);return true}catch{return false}
 }
 function assignedNavBook(entry){return books.some(b=>String(b.id)===String(entry?.book))?String(entry.book):String(books[0].id)}
 async function restoreBfEntry(entry,preferred=null,bootstrap=null){
  if(!pilotAccount?.allowed||!books.length||previewActive)return;
- showMenu();menuBusy(true);const epoch=menuRequest;
+ showMenu();
+ if(!entry||entry.view==='intro'){setMenuView('intro');$('pilotMessage').textContent='';menuBusy(false);return;}
+ setMenuView('map');menuBusy(true);const epoch=menuRequest;
  try{await retryBunnyRewards(pilotAccount.id)}catch{}
  if(epoch!==menuRequest)return;
  selectedBookId=assignedNavBook(entry);const forward=entry?.view==='level';
@@ -151,7 +198,7 @@ window.addEventListener('popstate',e=>{
  const entry=e.state?.bfNav===bfNavTag?e.state:null;
  void restoreBfEntry(entry,preferred);
 });
-function paintCampaign(){renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=false}
+function paintCampaign(){renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=menuView!=='map'}
 async function selectBook(preferred=null,bootstrap=null){
  const token=++menuRequest;const book=selectedBookId;if(bfEntry()?.view!=='level')writeBfEntry('map',book);selectedBank=[];if(campaignBookId!==book||!campaign.length){units=[];campaign=[];selectedLevel=null;$('campaignMap').hidden=true}else{$('campaignMap').hidden=false}menuBusy(true);$('pilotMessage').textContent='';
  try{
@@ -184,7 +231,7 @@ async function selectLevel(row,fromHistory=false){
  finally{if(token===menuRequest){hideLaunch();menuBusy(false);paintCampaign()}}
 }
 async function initPilot(){
- showMenu();try{
+ showMenu();setMenuView('intro');chooseOpeningArt();$('mapBack').onclick=returnToOpening;try{
  const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
  const entry=bfEntry();let data,legacy=false;
  try{data=await loadBootstrap(identity.id,entry?.book)}catch(e){console.warn('[Bunny Fox] bootstrap fallback',e);legacy=true}
@@ -204,7 +251,7 @@ async function initPilot(){
  // An unsent reward may change which planet is unlocked; only wait if such a reward exists.
  let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=Array.isArray(q)&&q.length>0}catch{}
  if(pending){await retryBunnyRewards(pilotAccount.id);data=null}
- if(entry?.view==='level'){await restoreBfEntry(entry,null,data)}else{writeBfEntry('map',selectedBookId);await selectBook(null,data)}
+ initialBootstrap=data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
  }catch(e){$('pilotMessage').textContent='Could not load your class. Sign in again and retry.'}
 }
 async function startPilot(fromHistory=false,access=null){
