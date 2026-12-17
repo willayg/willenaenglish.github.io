@@ -117,9 +117,9 @@ export function renderCampaign(root,levels,units,selected,onChoose){
   entries.forEach(({el,w,row},i)=>{
    const band=Math.floor(i/cols),col=i%cols,lane=band%2?cols-1-col:col;
    const x=slot*(lane+.5)+Math.sin(i*2.31)*slot*.085;
-   const y=step*(band+.5)+11+Math.sin(i*1.73+.4)*step*.13;
+   const y=step*(band+.5)+11+Math.sin(i*1.73+.4)*step*.075;
    const factor=w.motif==='rings'?.99:w.motif==='isles'?.96:w.motif==='ruins'?.65:w.motif==='forge'?.74:w.motif==='bones'?.78:.86;
-   const orb=Math.min(110,slot*.94,step*.94)*factor;
+   const orb=Math.min(110,slot*.88,step*.77)*factor;
    el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--orb',orb+'px');el.style.setProperty('--hit',Math.max(48,orb+6)+'px');pts.push([x,y]);
   });
   function routeD(end){let d='M'+pts[0].join(' ');for(let i=1;i<=end;i++){const [x,y]=pts[i],[px,py]=pts[i-1];if(Math.floor(i/cols)===Math.floor((i-1)/cols)){const mx=(x+px)/2,bend=(i%2?1:-1)*step*.21;d+=' Q'+mx+' '+((y+py)/2+bend)+' '+x+' '+y}else{const edge=x<width/2?Math.max(7,x-slot*.32):Math.min(width-7,x+slot*.32);d+=' C'+edge+' '+py+' '+edge+' '+y+' '+x+' '+y}}return d}
