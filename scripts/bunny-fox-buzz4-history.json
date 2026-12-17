@@ -1,0 +1,327 @@
+{
+  "voiceId": "rK6lunvGnqir5NqfDdoZ",
+  "model": "eleven_v4",
+  "book": "Oxford Buzz 4",
+  "items": [
+    {
+      "text": "A beaver can make a nest.",
+      "prompt": "[warmly] A beaver can make a nest.",
+      "historyId": "aQdIyPJOmTGiHX1UjBkw"
+    },
+    {
+      "text": "A butterfly is smaller than an eagle.",
+      "prompt": "[warmly] A butterfly is smaller than an eagle.",
+      "historyId": "xW9L4P4kKaH00lKTLZXG"
+    },
+    {
+      "text": "A cheetah is faster than a lion.",
+      "prompt": "[warmly] A cheetah is faster than a lion.",
+      "historyId": "vky4ZoXTkPuLX8cEawPJ"
+    },
+    {
+      "text": "Add some sugar to the bowl.",
+      "prompt": "[warmly] Add some sugar to the bowl.",
+      "historyId": "LBgHeXl43HuSf5FzuscU"
+    },
+    {
+      "text": "An eagle can fly high.",
+      "prompt": "[warmly] An eagle can fly high.",
+      "historyId": "IPL5JorWqWyV5HAWL4bG"
+    },
+    {
+      "text": "Are we going to see a show?",
+      "prompt": "[curious] Are we going to see a show?",
+      "historyId": "bAsfKjhSuafNz2PO5E70"
+    },
+    {
+      "text": "Are you going to take a camera?",
+      "prompt": "[curious] Are you going to take a camera?",
+      "historyId": "1HUKcukghSaXsGhFmlSa"
+    },
+    {
+      "text": "Did she wash the dishes?",
+      "prompt": "[curious] Did she wash the dishes?",
+      "historyId": "6LhMD5XK6eNqnbVnJvBP"
+    },
+    {
+      "text": "Did you clear the table?",
+      "prompt": "[curious] Did you clear the table?",
+      "historyId": "8jF5tfagfph5EA6JDd9F"
+    },
+    {
+      "text": "Did you see the town hall?",
+      "prompt": "[curious] Did you see the town hall?",
+      "historyId": "Ykutd555Mi9fewpj55Nd"
+    },
+    {
+      "text": "Do you eat vegetables?",
+      "prompt": "[curious] Do you eat vegetables?",
+      "historyId": "djCClsJypUundbrh7HWG"
+    },
+    {
+      "text": "Do you want to do a puzzle?",
+      "prompt": "[curious] Do you want to do a puzzle?",
+      "historyId": "xlJjC99Edpa1euw0wIiy"
+    },
+    {
+      "text": "Don't run inside the hallway.",
+      "prompt": "[gently] Don't run inside the hallway.",
+      "historyId": "33woCmUbYhIu8oQPydUj"
+    },
+    {
+      "text": "He didn't find any coins.",
+      "prompt": "[warmly] He didn't find any coins.",
+      "historyId": "5hod03XjRyo3TTYrmzHA"
+    },
+    {
+      "text": "He didn't water the plants.",
+      "prompt": "[warmly] He didn't water the plants.",
+      "historyId": "Z2gXVhYsQReVy9OfZSdu"
+    },
+    {
+      "text": "He is going to make a card.",
+      "prompt": "[warmly] He is going to make a card.",
+      "historyId": "mbEkaEK89lX7AVsHNtgW"
+    },
+    {
+      "text": "He isn't going to go snorkeling.",
+      "prompt": "[warmly] He isn't going to go snorkeling.",
+      "historyId": "9Zx05srSltKlwoFVrKzL"
+    },
+    {
+      "text": "He sometimes goes swimming.",
+      "prompt": "[warmly] He sometimes goes swimming.",
+      "historyId": "hqezXRjqaupsksUHhejF"
+    },
+    {
+      "text": "How many tomatoes do we need?",
+      "prompt": "[curious] How many tomatoes do we need?",
+      "historyId": "5Hk15rNG0Lj2f4CKZLLb"
+    },
+    {
+      "text": "How much butter do we need?",
+      "prompt": "[curious] How much butter do we need?",
+      "historyId": "8q4GVp2M5yov8DjNYk3g"
+    },
+    {
+      "text": "How often do you exercise?",
+      "prompt": "[curious] How often do you exercise?",
+      "historyId": "0XMhiqK5cCOCzcVwSsnO"
+    },
+    {
+      "text": "I always wash my hands.",
+      "prompt": "[warmly] I always wash my hands.",
+      "historyId": "FfaCbfZ2FCGHNgjQNiPb"
+    },
+    {
+      "text": "I cleaned my room yesterday.",
+      "prompt": "[warmly] I cleaned my room yesterday.",
+      "historyId": "iHK9kO2025zsKMRzpEWW"
+    },
+    {
+      "text": "I don't like scary dramas.",
+      "prompt": "[warmly] I don't like scary dramas.",
+      "historyId": "3ByIjEJonellbYnCswXJ"
+    },
+    {
+      "text": "I drink water every day.",
+      "prompt": "[warmly] I drink water every day.",
+      "historyId": "HbZZFw8mThQZVPsb8evV"
+    },
+    {
+      "text": "I go to school by car.",
+      "prompt": "[warmly] I go to school by car.",
+      "historyId": "CEYmqtDShXA2FGchcYlR"
+    },
+    {
+      "text": "I like watching cartoons.",
+      "prompt": "[happy] I like watching cartoons.",
+      "historyId": "NjpRVcieRq4JthBpYYlu"
+    },
+    {
+      "text": "I saw an old stone wall.",
+      "prompt": "[warmly] I saw an old stone wall.",
+      "historyId": "8ScKvjhFz6UWyGnlLyKO"
+    },
+    {
+      "text": "I'm going to pack my swimsuit.",
+      "prompt": "[warmly] I'm going to pack my swimsuit.",
+      "historyId": "Z4rnzr0p4V0KAUxANReM"
+    },
+    {
+      "text": "I'm going to visit a castle.",
+      "prompt": "[warmly] I'm going to visit a castle.",
+      "historyId": "hVHHpnoEd5RK5n3VhEjC"
+    },
+    {
+      "text": "Let's make some lemonade.",
+      "prompt": "[warmly] Let's make some lemonade.",
+      "historyId": "5na9wphazVyEy6o0z0qt"
+    },
+    {
+      "text": "Mix the flour and milk.",
+      "prompt": "[warmly] Mix the flour and milk.",
+      "historyId": "GsmnUPEnKsrlWVJQfhhS"
+    },
+    {
+      "text": "My grandma had an old comb.",
+      "prompt": "[warmly] My grandma had an old comb.",
+      "historyId": "5qkwZ1gtJDPoVfnAUZyc"
+    },
+    {
+      "text": "My parents prepared food.",
+      "prompt": "[warmly] My parents prepared food.",
+      "historyId": "W1yQbb1gMHMSBiBUgyHP"
+    },
+    {
+      "text": "Our gym is next to the field.",
+      "prompt": "[warmly] Our gym is next to the field.",
+      "historyId": "El4rlr21uXYP7LwJpmOC"
+    },
+    {
+      "text": "Please chop the onions.",
+      "prompt": "[warmly] Please chop the onions.",
+      "historyId": "nfXP5aEC5Y88yvHTPXfd"
+    },
+    {
+      "text": "Please don't shout.",
+      "prompt": "[warmly] Please don't shout.",
+      "historyId": "CrDqLnhQrsdDJ5i7efbJ"
+    },
+    {
+      "text": "She bought a wooden bowl.",
+      "prompt": "[warmly] She bought a wooden bowl.",
+      "historyId": "ourORu1ihLdzF1rGu57G"
+    },
+    {
+      "text": "She can make a bracelet.",
+      "prompt": "[warmly] She can make a bracelet.",
+      "historyId": "DyoxRVxqAuXPYlPvfHwR"
+    },
+    {
+      "text": "She goes to bed early.",
+      "prompt": "[warmly] She goes to bed early.",
+      "historyId": "dhJtpFEFausCfj7xYppq"
+    },
+    {
+      "text": "She goes to school on foot.",
+      "prompt": "[warmly] She goes to school on foot.",
+      "historyId": "Rm7FxTe2Ii4Hc14Fzmx4"
+    },
+    {
+      "text": "She washed the car.",
+      "prompt": "[warmly] She washed the car.",
+      "historyId": "Bz0zi6fvG2IZwFWIul0D"
+    },
+    {
+      "text": "She's going to take a boat trip.",
+      "prompt": "[warmly] She's going to take a boat trip.",
+      "historyId": "C9u0ReHr30F6LNZJAEtV"
+    },
+    {
+      "text": "The giant tortoise is very slow.",
+      "prompt": "[warmly] The giant tortoise is very slow.",
+      "historyId": "ehgwKaWZyhHMNYfa4qL7"
+    },
+    {
+      "text": "The lion is stronger than the sloth.",
+      "prompt": "[warmly] The lion is stronger than the sloth.",
+      "historyId": "vOBbF1uTG994xB10zm4U"
+    },
+    {
+      "text": "The octopus has eight arms.",
+      "prompt": "[warmly] The octopus has eight arms.",
+      "historyId": "LyZ80HfJBegHFVoAHrt6"
+    },
+    {
+      "text": "There are some mushrooms.",
+      "prompt": "[warmly] There are some mushrooms.",
+      "historyId": "qhRzwGLk83XHyQnFWMKJ"
+    },
+    {
+      "text": "There isn't any milk.",
+      "prompt": "[warmly] There isn't any milk.",
+      "historyId": "9zavOAj2KQgq8j5MXyuW"
+    },
+    {
+      "text": "There was a theater in the town.",
+      "prompt": "[warmly] There was a theater in the town.",
+      "historyId": "UcyXLFJptThWfPOD3CkH"
+    },
+    {
+      "text": "They are going to stay at a campsite.",
+      "prompt": "[warmly] They are going to stay at a campsite.",
+      "historyId": "dLOlIqwIN4cPGS5u44sW"
+    },
+    {
+      "text": "They decorated the house.",
+      "prompt": "[warmly] They decorated the house.",
+      "historyId": "aQPPYWY4cC0CRyLRL9cn"
+    },
+    {
+      "text": "This puzzle is difficult.",
+      "prompt": "[warmly] This puzzle is difficult.",
+      "historyId": "w4OIWQQkyYzS1YDMwGOW"
+    },
+    {
+      "text": "We are going to go hiking.",
+      "prompt": "[warmly] We are going to go hiking.",
+      "historyId": "FnA7FIOB1yULHcWpxUKW"
+    },
+    {
+      "text": "We invited our grandparents.",
+      "prompt": "[warmly] We invited our grandparents.",
+      "historyId": "Iz8tPexrhNEVX5vLX49v"
+    },
+    {
+      "text": "We must be kind at school.",
+      "prompt": "[warmly] We must be kind at school.",
+      "historyId": "mxbjTAdZXXOgrTAU4txY"
+    },
+    {
+      "text": "We need some flour.",
+      "prompt": "[warmly] We need some flour.",
+      "historyId": "SZMM6FNl0HyMOiZiyi5s"
+    },
+    {
+      "text": "We play outside after school.",
+      "prompt": "[warmly] We play outside after school.",
+      "historyId": "M0mkPHY26AD73RMjzeHl"
+    },
+    {
+      "text": "We should share our things.",
+      "prompt": "[warmly] We should share our things.",
+      "historyId": "NfhfG1ol1CQX6XKmxk1j"
+    },
+    {
+      "text": "We walked through the gate.",
+      "prompt": "[warmly] We walked through the gate.",
+      "historyId": "39DGthcJil3lSxLcdVY7"
+    },
+    {
+      "text": "We went for a walk yesterday.",
+      "prompt": "[warmly] We went for a walk yesterday.",
+      "historyId": "SNW9hSgndjRcsybuOueB"
+    },
+    {
+      "text": "We went to the market yesterday.",
+      "prompt": "[warmly] We went to the market yesterday.",
+      "historyId": "bEnkhRouBepRZkaa04MZ"
+    },
+    {
+      "text": "Which animal is the fastest?",
+      "prompt": "[curious] Which animal is the fastest?",
+      "historyId": "dYnDyGgOflriuKt5d6y6"
+    },
+    {
+      "text": "You must listen in class.",
+      "prompt": "[gently] You must listen in class.",
+      "historyId": "DkalSUJBnqmXS0RQLNYr"
+    },
+    {
+      "text": "You should be careful.",
+      "prompt": "[warmly] You should be careful.",
+      "historyId": "EW5Aiv1vmvGwDRbKfN5O"
+    }
+  ]
+}
