@@ -15,7 +15,7 @@ const melody=[
  [[0,81,.65],[2,79,.65],[4,74,.8],[6,72,.85]]
 ];
 export function createBunnyAudio(){
- let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set();
+ let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set();
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -33,9 +33,9 @@ export function createBunnyAudio(){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(fx);track(s);s.start(t);s.stop(t+d+.02);
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
- function scheduleBar(t,b){const k=b%8,c=chords[k],space=clamp(altitude/5,0,1),ground=1-space;
+ function scheduleBar(t,b){const k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
   for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+(i%4===3?12:0);mallet(t+i*beat/2,n,beat*(.25+.55*space),.035*(.55+ground*.45));}
-  for(const [i,n,d] of melody[k]){if(space>.66&&i%2!==0&&d<.6)continue;mallet(t+i*beat/2,n,d*beat,.075*(1-.28*space));if(space>.3)tone(music,t+i*beat/2+.065,n+12,d*beat,.013*space,'sine',null,.045,.35);}
+  for(const [i,pitch,d] of melody[k]){const n=pitch+shift;if(space>.66&&i%2!==0&&d<.6)continue;mallet(t+i*beat/2,n,d*beat,.075*(1-.28*space));if(space>.3)tone(music,t+i*beat/2+.065,n+12,d*beat,.013*space,'sine',null,.045,.35);}
   tone(music,t,c[0]-12,beat*(1.3+space),.055*ground+.018,'sine',null,.025,.15);
   tone(music,t+beat*2,c[0]-12,beat*1.3,.04*ground,'triangle',null,.018,.12);
   for(const n of c.slice(1))tone(music,t,n+12,beat*3.75,.012+.03*space,'sine',null,.3,.65);
@@ -72,5 +72,5 @@ export function createBunnyAudio(){
  function onVisibility(){if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,start(){fadeMusic(speechActive?.045:.25);start()},stop,play,setAltitude,setMuted,setSpeechActive,get muted(){return muted}};
+ return {unlock,start(){fadeMusic(speechActive?.045:.25);start()},stop,play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1)},setMuted,setSpeechActive,get muted(){return muted}};
 }
