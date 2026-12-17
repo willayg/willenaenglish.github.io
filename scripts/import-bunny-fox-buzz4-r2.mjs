@@ -35,7 +35,10 @@ for(const item of entries){
   const clean=t=>String(t??'').replace(/^\s*\[[^\]]+\]\s*/,'').trim();
   const voiceOK=metadata.voice_id===manifest.voiceId;
   const textOK=clean(metadata.text)===item.text;
-  if(!voiceOK||!textOK)throw Error('History identity mismatch: voice='+voiceOK+' text='+textOK+' model='+String(metadata.model_id??'missing'));
+  if(!voiceOK||!textOK){
+    const fields=Object.keys(metadata).sort().join(',');
+    throw Error('History identity mismatch: voice='+voiceOK+' text='+textOK+' idMatches='+(metadata.history_item_id===item.historyId)+' textLength='+String(metadata.text??'').length+' voicePresent='+Boolean(metadata.voice_id)+' model='+String(metadata.model_id??'missing')+' fields='+fields);
+  }
   if(!['eleven_v4','elevenlabs-v4'].includes(metadata.model_id))console.log('History model alias: '+String(metadata.model_id??'missing'));
   const buffer=Buffer.from(await (await get(id+'/audio')).arrayBuffer());
   if(buffer.length<1000||buffer.length>650000||!(buffer.subarray(0,3).toString()==='ID3'||(buffer[0]===255&&(buffer[1]&224)===224)))throw Error('Invalid MP3');
@@ -43,7 +46,7 @@ for(const item of entries){
   if(!up.success||up.path!==Key||up.verified!==true||Number(up.size)!==buffer.length)throw Error('R2 upload verification failed');
   const check=await lookup(Key);if(!check?.exists||!check.url)throw Error('R2 lookup verification failed');
   stored++;console.log('Verified '+Key);
- }catch(e){failed++;console.error('Import failed '+Key+': '+String(e.message||e).slice(0,180))}
+ }catch(e){failed++;console.error('Import failed '+Key+': '+String(e.message||e).slice(0,500));if(String(e.message).startsWith('History identity mismatch'))break;}
 }
 console.log(JSON.stringify({total:entries.length,stored,alreadyPresent:skipped,failed}));
 if(failed||stored+skipped!==entries.length)process.exitCode=1;
