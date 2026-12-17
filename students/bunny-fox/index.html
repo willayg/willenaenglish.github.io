@@ -48,7 +48,7 @@
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
-import {loadCampaign,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=7-orbit';
+import {loadCampaign,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=8-history';
 import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=2';
 import {createSentencePlayer} from './sentence-audio.js?v=2';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
@@ -87,41 +87,78 @@ function makeItem(row){
 function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>{if(menuIsBusy||selectedBookId===String(book.id))return;selectedBookId=String(book.id);void selectBook()};root.append(button)}root.hidden=!books.length}
 function menuBusy(busy){menuIsBusy=busy;paintBooks();$('campaignMap').style.pointerEvents=busy?'none':''}
 function showMenu(){saveEpoch++;menuRequest++;stopSentenceVoice();audio.stop();spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height);ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
+// Keep browser/Android Back in sync with the in-game map without extra history entries on replay.
+const bfNavTag='bunny-fox-v1';let backRequested=false,pendingMapPreferred=null;
+function bfEntry(){const entry=history.state;return entry?.bfNav===bfNavTag?entry:null}
+function writeBfEntry(view,book,unit=null,push=false){
+ try{const data={bfNav:bfNavTag,view,book:String(book),unit:unit==null?null:String(unit)};history[push?'pushState':'replaceState'](data,'',location.href);return true}catch{return false}
+}
+function assignedNavBook(entry){return books.some(b=>String(b.id)===String(entry?.book))?String(entry.book):String(books[0].id)}
+async function restoreBfEntry(entry,preferred=null){
+ if(!pilotAccount?.allowed||!books.length||previewActive)return;
+ showMenu();menuBusy(true);const epoch=menuRequest;
+ try{await retryBunnyRewards(pilotAccount.id)}catch{}
+ if(epoch!==menuRequest)return;
+ selectedBookId=assignedNavBook(entry);const forward=entry?.view==='level';
+ if(!forward)writeBfEntry('map',selectedBookId);
+ await selectBook(forward?entry.unit:preferred);
+ if(epoch+1!==menuRequest)return;
+ if(forward){
+  const row=campaign.find(x=>x.unlocked&&String(x.unit_id)===String(entry.unit)&&units.some(u=>String(u.id)===String(x.unit_id)));
+  if(row){await selectLevel(row,true);if(ready)return}
+  if(bfEntry()?.view==='level'&&!ready)writeBfEntry('map',selectedBookId);
+ }
+}
+window.addEventListener('popstate',e=>{
+ if(previewActive||!pilotAccount?.allowed||!books.length)return;
+ const preferred=pendingMapPreferred??(ready&&!completedSave?runUnit:null);pendingMapPreferred=null;backRequested=false;
+ const entry=e.state?.bfNav===bfNavTag?e.state:null;
+ void restoreBfEntry(entry,preferred);
+});
 function paintCampaign(){renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=false}
 async function selectBook(preferred=null){
- const token=++menuRequest;const book=selectedBookId;units=[];campaign=[];selectedBank=[];selectedLevel=null;$('campaignMap').hidden=true;menuBusy(true);$('pilotMessage').textContent='Loading your world map…';
+ const token=++menuRequest;const book=selectedBookId;if(bfEntry()?.view!=='level')writeBfEntry('map',book);units=[];campaign=[];selectedBank=[];selectedLevel=null;$('campaignMap').hidden=true;menuBusy(true);$('pilotMessage').textContent='Loading your world map…';
  try{const result=await Promise.all([loadUnits(book),loadCampaign(pilotAccount.id,book)]);if(token!==menuRequest)return;units=result[0];campaign=result[1];
  if(!campaign.length)throw Error('No playable units in this book yet.');
  const target=campaign.find(x=>x.unlocked&&String(x.unit_id)===String(preferred)&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&!x.runs&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&units.some(u=>String(u.id)===String(x.unit_id)));selectedLevel=target||null;paintCampaign();
  if(!target)throw Error('No playable levels available.');$('pilotMessage').textContent='';menuBusy(false);
  }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;menuBusy(false)}}
 }
-async function selectLevel(row){
+async function selectLevel(row,fromHistory=false){
  if(menuIsBusy||!row?.unlocked)return;audio.unlock();sentenceVoice.unlock();const token=++menuRequest;selectedLevel=row;selectedBank=[];menuBusy(true);paintCampaign();$('pilotMessage').textContent='Loading sentences…';
  
  try{const unit=units.find(u=>String(u.id)===String(row.unit_id));if(!unit)throw Error('Unit not available.');
  const rows=await loadSentences(selectedBookId,unit.id,unit);if(token!==menuRequest)return;
  selectedBank=[...new Map(rows.map(makeItem).filter(Boolean).map(q=>[q.id,q])).values()];
  $('pilotMessage').textContent=selectedBank.length?selectedBank.length+' sentences · '+(row.runs?row.runs+' completed journeys':'New adventure')+(rows.length>selectedBank.length?' · '+(rows.length-selectedBank.length)+' not supported yet':''):'No supported sentences in this unit yet.';
- if(selectedBank.length){await startPilot();return;}
+ if(selectedBank.length){await startPilot(fromHistory);return;}
  }catch(e){if(token===menuRequest)$('pilotMessage').textContent=e.message}
  finally{if(token===menuRequest)menuBusy(false)}
 }
 async function initPilot(){
  showMenu();try{pilotAccount=await bunnyFoxPilotAccess();if(!pilotAccount.allowed){$('pilotMessage').textContent='Bunny Fox is available to Test class students only.';if(pilotAccount.id){const profile=await signedInProfile(pilotAccount.id);if(profile.approved&&['teacher','admin'].includes(profile.role)){$('staffPreviewLink').hidden=false;$('pilotMessage').textContent='Staff access · Inspect the worlds without playing.'}}return}
  await retryBunnyRewards(pilotAccount.id);books=await assignedBooks('Test');if(!books.length)throw Error('No textbooks assigned.');
- selectedBookId=String(books[0].id);paintBooks();await selectBook();
+ const entry=bfEntry();selectedBookId=assignedNavBook(entry);paintBooks();
+ if(entry?.view==='level'){await restoreBfEntry(entry)}else{writeBfEntry('map',selectedBookId);await selectBook()}
  }catch(e){$('pilotMessage').textContent='Could not load your class. Sign in again and retry.'}
 }
-async function startPilot(){
+async function startPilot(fromHistory=false){
  if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
  try{const access=await bunnyFoxPilotAccess();if(!access.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');
  $('pilotMessage').textContent='Bunny Fox is waking up…';if(!spritesLoaded)await load();if(token!==menuRequest)return;
- runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=Number(selectedLevel.level);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);$('pilotMenu').hidden=true;ready=true;restart();
+ runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=Number(selectedLevel.level);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();
  }catch(e){$('pilotMessage').textContent=e.message;ready=false}
  finally{if(token===menuRequest)menuBusy(false)}
 }
-async function returnToCampaign(next=false){const preferred=next?campaign.find(x=>Number(x.level)===runLevel+1)?.unit_id:runUnit;showMenu();await retryBunnyRewards(pilotAccount.id);await selectBook(preferred)}
+async function returnToCampaign(next=false){
+ if(backRequested)return;
+ const preferred=next?campaign.find(x=>Number(x.level)===runLevel+1)?.unit_id:completedSave?null:runUnit;
+ if(bfEntry()?.view==='level'){
+  pendingMapPreferred=preferred??null;backRequested=true;
+  try{history.back();return}catch{backRequested=false;pendingMapPreferred=null}
+ }
+ await restoreBfEntry({view:'map',book:runBook},preferred);
+}
 function altitudeFor(i){return bank.length?5*i/bank.length:0}
 const tricks={front:['front-flip-takeoff','front-flip-rotate','front-flip-recover','front-flip-land'],spin:['air-spin-start','air-spin-rotate','air-spin-recover']};let trickCounts={front:0,spin:0};
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
