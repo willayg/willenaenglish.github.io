@@ -22,3 +22,15 @@ export async function saveBunnyReward(uid,body){
  inflight.set(id,promise);return promise
 }
 export async function retryBunnyRewards(uid){if(!uid)return;for(const body of [...read(uid)]){try{await saveBunnyReward(uid,body)}catch(e){console.warn('[Bunny Fox] pending reward',e);break}}}
+
+ // Use the dashboard's authenticated ledger summary. Never estimate a student's balance.
+export async function loadBunnyJellyBalance(uid){
+ let token=await staffAccessToken();if(sub(token)!==uid)token=await staffAccessToken(true);if(sub(token)!==uid)throw Error('Account changed.');
+ const url=endpoint.replace('bunny_fox_finish_v1','jelly_energy_summary_v3');
+ const post=t=>fetch(url,{method:'POST',cache:'no-store',headers:{apikey:key,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({})});
+ let response=await post(token);if(response.status===401){token=await staffAccessToken(true);if(sub(token)!==uid)throw Error('Account changed.');response=await post(token)}
+ if(!response.ok)throw Error('Jelly Energy unavailable');
+ const data=await response.json(),row=data.students?.find(x=>String(x.student_id)===String(uid));
+ if(!row||row.energy_total==null||!Number.isFinite(Number(row.energy_total)))throw Error('Jelly Energy unavailable');
+ return Number(row.energy_total);
+}
