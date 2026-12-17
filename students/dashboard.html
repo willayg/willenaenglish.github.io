@@ -12,6 +12,25 @@
 #examTrapFeature .et-play{padding:8px clamp(7px,2.5vw,16px);color:#29170f;background:#ffbf6b;border-radius:8px;font:900 clamp(10px,3.1vw,15px)/1.1 Poppins,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 0 #884c3f}
 #examTrapFeature .et-announcement{display:flex;align-items:center;justify-content:center;gap:8px;min-height:35px;padding:6px 9px;box-sizing:border-box;background:linear-gradient(90deg,#153952,#262746 64%,#502d3e);border-top:1px solid #a0b4da4d;color:#ffead5;font:800 clamp(10px,3.15vw,15px)/1.25 Poppins,system-ui,sans-serif;text-align:center}
 #examTrapFeature .et-new{flex:none;border:1px solid #ffd47c99;border-radius:4px;padding:2px 5px;color:#ffe195;letter-spacing:.07em;font:950 9px/1.15 Poppins,system-ui,sans-serif}
+#dashboardGameFeatures{display:flex;align-items:stretch;gap:9px;width:calc(100% - 24px);max-width:900px;margin:10px auto 13px;flex:none}
+#dashboardGameFeatures #examTrapFeature,#bunnyFoxFeature{flex:1 1 0;min-width:0;max-width:none;width:auto;margin:0;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;text-decoration:none;box-shadow:0 6px 18px #10172835}
+#dashboardGameFeatures #examTrapFeature .et-hero{flex:1;display:flex;align-items:center;gap:7px;padding:9px;min-height:76px}
+#dashboardGameFeatures #examTrapFeature .et-icon{width:clamp(32px,10vw,62px);flex:none}
+#dashboardGameFeatures #examTrapFeature .et-title{font-size:clamp(12px,3.9vw,25px);white-space:normal}
+#dashboardGameFeatures #examTrapFeature .et-chapter{font-size:clamp(8px,1.8vw,11px)}
+#dashboardGameFeatures #examTrapFeature .et-play{display:none}
+#dashboardGameFeatures #examTrapFeature .et-announcement{font-size:clamp(8px,2vw,12px);gap:4px;min-height:31px}
+#bunnyFoxFeature{background:linear-gradient(125deg,#20394b,#203045 54%,#41536c);border:1px solid #81b9b5;color:#ffedcd}
+#bunnyFoxFeature[hidden],html.leaderboard-only #dashboardGameFeatures,html.homework-route #dashboardGameFeatures,html.ab-homework-screen #dashboardGameFeatures,html.ab-home-pilot:is([data-ab-dashboard-view="map"],[data-ab-dashboard-view="rank"]) #dashboardGameFeatures{display:none!important}
+#bunnyFoxFeature .wb-hero{flex:1;display:flex;align-items:center;gap:7px;padding:9px;min-height:76px}
+#bunnyFoxFeature .wb-hero img{width:clamp(32px,10vw,62px);height:auto;flex:none}
+#bunnyFoxFeature .wb-title{display:grid;gap:3px;line-height:1.05;min-width:0}
+#bunnyFoxFeature .wb-title small{font:600 clamp(8px,2vw,13px)/1 Poppins,sans-serif;letter-spacing:.19em}
+#bunnyFoxFeature .wb-title strong{font:900 clamp(12px,3.7vw,24px)/1 Poppins,sans-serif;letter-spacing:-.035em}
+#bunnyFoxFeature .wb-announcement{display:flex;align-items:center;justify-content:center;gap:4px;border-top:1px solid #b8dedb40;background:#14283b90;padding:6px 4px;font:800 clamp(8px,2vw,12px)/1.25 Poppins,sans-serif;min-height:31px;text-align:center}
+#bunnyFoxFeature .et-new{border:1px solid #b3ece0;border-radius:4px;padding:2px 4px;font-size:8px;color:#b3ece0}
+#bunnyFoxFeature:focus-visible{outline:3px solid #8fe7dc;outline-offset:2px}
+.bunny-fox-node .badge-label{line-height:1.1;text-align:center}
 </style><style id="teacher-leaderboard-only">
 html.leaderboard-only body{background:#fff}
 html.leaderboard-only .header,
@@ -95,7 +114,7 @@ html.ab-home-pilot .page > #dashboardThemeDock{position:static!important;left:au
 html.ab-home-pilot .page > #dashboardThemeDock::before{content:none}
 html.ab-home-pilot.ab-homework-screen #abHomeworkScreen{flex:none}
 html.ab-home-pilot.ab-homework-screen .page{padding-bottom:0!important}
-</style></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><a id="examTrapFeature" href="/students/exam-trap-adventure/story/" aria-label="Exam Trap Chapter 1 게임 시작"><span class="et-hero"><img class="et-icon" src="/students/assets/icons/exam-trap-launch.svg" width="88" height="88" alt="" decoding="async"><span class="et-text"><strong class="et-title">EXAM <b>TRAP</b></strong><span class="et-chapter">CHAPTER 1 · 기말 D-DAY</span></span><span class="et-play" aria-hidden="true">게임 시작 ›</span></span><span class="et-announcement"><span class="et-new" aria-hidden="true">NEW</span><span>새 게임이 나왔어요! 지금 도전해 보세요.</span></span></a><section class="willena-install-banner willena-install-banner--dashboard" data-willena-install-banner hidden aria-label="윌레나 학생 앱 설치"><img class="willena-install-icon" src="/students/pwa/icon-192.png?v=w2" alt="" width="38" height="38"><span class="willena-install-copy"><strong>윌레나 학생 앱</strong><small>홈 화면에서 바로 공부하세요!</small></span><button type="button" class="willena-install-button" data-willena-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-install-label>앱 설치</span></button></section><style>
+</style></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><div id="dashboardGameFeatures"><a id="examTrapFeature" href="/students/exam-trap-adventure/story/" aria-label="Exam Trap Chapter 1 게임 시작"><span class="et-hero"><img class="et-icon" src="/students/assets/icons/exam-trap-launch.svg" width="88" height="88" alt="" decoding="async"><span class="et-text"><strong class="et-title">EXAM <b>TRAP</b></strong><span class="et-chapter">CHAPTER 1 · 기말 D-DAY</span></span><span class="et-play" aria-hidden="true">게임 시작 ›</span></span><span class="et-announcement"><span class="et-new" aria-hidden="true">NEW</span><span>새 게임이 나왔어요! 지금 도전해 보세요.</span></span></a><a id="bunnyFoxFeature" href="/students/bunny-fox/" aria-label="Worlds Beyond 게임 시작" hidden><span class="wb-hero"><img src="/students/assets/icons/worlds-beyond.svg" width="88" height="88" alt="" decoding="async"><span class="wb-title"><small>WORLDS</small><strong>BEYOND</strong></span></span><span class="wb-announcement"><span class="et-new" aria-hidden="true">NEW</span> 문장 배열 어드벤처</span></a></div><section class="willena-install-banner willena-install-banner--dashboard" data-willena-install-banner hidden aria-label="윌레나 학생 앱 설치"><img class="willena-install-icon" src="/students/pwa/icon-192.png?v=w2" alt="" width="38" height="38"><span class="willena-install-copy"><strong>윌레나 학생 앱</strong><small>홈 화면에서 바로 공부하세요!</small></span><button type="button" class="willena-install-button" data-willena-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-install-label>앱 설치</span></button></section><style>
 #learningUpgrade{margin:14px auto;max-width:760px;padding:0 10px;color:var(--text,#16464a);font:600 14px Poppins,system-ui,sans-serif}
 #learningUpgrade [hidden],.hero[hidden]{display:none!important}
 .lu-energy,.lu-map{background:var(--card-bg,#fff);border:1px solid #b9deda;border-radius:20px;padding:16px;margin:10px 0}
@@ -339,7 +358,7 @@ html.ab-home-pilot[data-ab-dashboard-view="apps"] .ab-app-library-head{box-sizin
 <div class="node n9 cyan"><div class="node-card"><a class="node-link badge-link" href="/students/test-prep-v2/" aria-label="내신명중"><img class="badge-icon naesin-myeongjung-icon" src="/students/assets/icons/naesin-myeongjung-logo.png?v=20260929-1" alt=""><span class="badge-label">내신명중</span></a></div></div>
 <div class="node n10 cyan listening-genius-node"><div class="node-card"><a class="node-link badge-link" href="/students/listening-genius/" aria-label="Listening Genius"><img class="badge-icon listening-genius-icon" src="/students/assets/icons/listening-genius.svg?v=20261112a" alt=""><span class="badge-label">LISTENING<br>GENIUS</span></a></div></div>
 
-<div id="bunnyFoxPilot" class="node n13 cyan bunny-fox-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/bunny-fox/" aria-label="Bunny Fox"><img class="badge-icon game-badge-icon" src="/students/assets/icons/free-talking-bunny-fox.svg?v=20261108-1" alt="" decoding="async"><span class="badge-label">BUNNY FOX<br>WORLDS BEYOND</span></a></div></div>
+<div id="bunnyFoxPilot" class="node n13 cyan bunny-fox-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/bunny-fox/" aria-label="Bunny Fox"><img class="badge-icon game-badge-icon" src="/students/assets/icons/worlds-beyond.svg" alt="" decoding="async"><span class="badge-label">WORLDS<br>BEYOND</span></a></div></div>
 <div id="pigfishPilot" class="node n12 pink pigfish-adventures-node" hidden><div class="node-card"><a class="node-link badge-link" href="/students/pigfish-adventures/mission/v2/?student=1" aria-label="Pigfish Adventures"><img class="badge-icon game-badge-icon" src="/students/assets/icons/pigfish-adventures.svg?v=1" alt="" decoding="async"><span class="badge-label">PIGFISH<br>ADVENTURES</span></a></div></div>
 <!-- Level Test dashboard shortcut temporarily hidden; /students/level-test/ remains accessible. -->
 </div>
@@ -355,7 +374,7 @@ html.ab-home-pilot[data-ab-dashboard-view="apps"] .ab-app-library-head{box-sizin
       <button class="avatar-save" id="avatarSave" type="button">Save</button>
     </div>
   </div>
-</div><script src="/students/dashboard-v2/settings-avatar-picker.js?v=20261127-avatar-lab1"></script><script src="/students/dashboard-v2/leaderboard-details.js?v=20261205-period1"></script><script src="/students/dashboard-v2/app.js?v=20261205-leaderboard-snapshot5"></script><script src="/students/dashboard-v2/dashboard-shape-bounce.js?v=20260915p5d"></script><script src="/students/dashboard-v2/dashboard-theme-pips.js?v=20261101-footer2"></script><script src="/students/dashboard-v2/shared-header-menu.js?v=20261127-originals1"></script><script src="/students/components/mission-basket.js?v=20261216-equivalent-missions1"></script><script>document.addEventListener("DOMContentLoaded",function(){if(document.documentElement.classList.contains("leaderboard-only"))return;var h=document.querySelector(".header");if(!h)return;var el=document.createElement("section");el.id="dashboardMissionBasket";(document.getElementById("examTrapFeature")||h).insertAdjacentElement("afterend",el);window.WillenaMissionBasket?.mount(el,{stableLoading:true});});</script><style>
+</div><script src="/students/dashboard-v2/settings-avatar-picker.js?v=20261127-avatar-lab1"></script><script src="/students/dashboard-v2/leaderboard-details.js?v=20261205-period1"></script><script src="/students/dashboard-v2/app.js?v=20261205-leaderboard-snapshot5"></script><script src="/students/dashboard-v2/dashboard-shape-bounce.js?v=20260915p5d"></script><script src="/students/dashboard-v2/dashboard-theme-pips.js?v=20261101-footer2"></script><script src="/students/dashboard-v2/shared-header-menu.js?v=20261127-originals1"></script><script src="/students/components/mission-basket.js?v=20261216-equivalent-missions1"></script><script>document.addEventListener("DOMContentLoaded",function(){if(document.documentElement.classList.contains("leaderboard-only"))return;var h=document.querySelector(".header");if(!h)return;var el=document.createElement("section");el.id="dashboardMissionBasket";(document.getElementById("dashboardGameFeatures")||h).insertAdjacentElement("afterend",el);window.WillenaMissionBasket?.mount(el,{stableLoading:true});});</script><style>
 #profileEditBtn{border:2px solid #9edce4!important;border-radius:14px!important;background:linear-gradient(135deg,#e5f9fb,#fff)!important;color:#247c88!important;font:800 14px Poppins,system-ui,sans-serif!important;padding:0 18px!important;min-height:43px!important;box-shadow:0 3px 10px #55bcca1b;transition:transform .15s,border-color .15s}
 #profileEditBtn:hover,#profileEditBtn:focus-visible{border-color:#39b6c5!important;transform:translateY(-1px);outline:none}
 #dashboardTeacherNotice{box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin:0 0 10px;padding:8px 12px;display:flex;align-items:center;gap:10px;border:1.5px solid #efa5cd;border-radius:16px;background:#fff0f7;color:#ad3978;font:800 14px Poppins,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 2px 6px #d983ac20}
@@ -428,10 +447,10 @@ import {studentPlaytestStatus} from '/students/pigfish-adventures/mission/v2/stu
 const pigfishCard=document.getElementById('pigfishPilot');
 async function updatePigfish(){try{const access=await studentPlaytestStatus();pigfishCard.hidden=!access.allowed}catch(e){pigfishCard.hidden=true}}
 updatePigfish();window.addEventListener('pageshow',e=>{if(e.persisted)updatePigfish()});
-import {bunnyFoxPilotAccess} from '/students/bunny-fox/access.js';
-const bunnyFoxCard=document.getElementById('bunnyFoxPilot');
+import {bunnyFoxPilotAccess} from '/students/bunny-fox/access.js?v=2-release';
+const bunnyFoxCard=document.getElementById('bunnyFoxPilot'),bunnyFoxFeature=document.getElementById('bunnyFoxFeature');
 let bunnyFoxCheck=0;
-async function updateBunnyFox(){const check=++bunnyFoxCheck;bunnyFoxCard.hidden=true;try{const access=await bunnyFoxPilotAccess();if(check===bunnyFoxCheck)bunnyFoxCard.hidden=!access.allowed}catch(e){if(check===bunnyFoxCheck)bunnyFoxCard.hidden=true}}
+async function updateBunnyFox(){const check=++bunnyFoxCheck;try{const access=await bunnyFoxPilotAccess();if(check===bunnyFoxCheck)bunnyFoxCard.hidden=bunnyFoxFeature.hidden=!access.allowed}catch(e){if(check===bunnyFoxCheck)bunnyFoxCard.hidden=bunnyFoxFeature.hidden=true}}
 updateBunnyFox();window.addEventListener('pageshow',e=>{if(e.persisted)updateBunnyFox()});
 </script><script>
 (function(){
@@ -663,7 +682,7 @@ function showHomeworkScreen(header){
    size();doc.fonts?.ready.then(size).catch(()=>{});
   }catch(e){console.debug('[private homework size]',e)}
  });
- (document.getElementById('examTrapFeature')||header).after(frame);
+ (document.getElementById('dashboardGameFeatures')||header).after(frame);
 }
 function activate(data){
  const active=Math.max(0,Number(data.active)||0),overdue=Math.max(0,Number(data.overdue)||0);
