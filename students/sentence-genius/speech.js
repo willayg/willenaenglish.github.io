@@ -35,6 +35,8 @@ export function stopAudio(){
   try{window.speechSynthesis?.cancel()}catch{}
 }
 export function prefetchAudio(sentences){cache.prefetch(sentences.map(x=>x?.en).filter(Boolean))}
+// Share the same cached R2/MP3 model with curriculum games, without starting speech.
+export function getModelAudio(text){return cache.get(text)}
 export async function playModel(text){
   stopAudio();const id=request;
   try{
