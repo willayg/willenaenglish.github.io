@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · Sentence River</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/640;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:800/640}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
-#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}.choice{max-width:none;background:#fff9e7ed;border:1px solid #536334;border-bottom:3px solid #536334;min-height:33px;padding:4px 2px;font-size:clamp(11px,2.6vw,19px);box-shadow:0 2px 3px #203b3430}.choice.collected{background:#c5ecc0e8}@media(max-width:600px){.choice{min-height:30px;font-size:clamp(10px,2.9vw,16px);padding:3px 1px}}</style></head><body><main>
+#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}.choice{max-width:none;background:#fff9e7ed;border:1px solid #536334;border-bottom:3px solid #536334;min-height:33px;padding:4px 2px;font-size:clamp(11px,2.6vw,19px);box-shadow:0 2px 3px #203b3430}.choice.collected{background:#c5ecc0e8}@media(max-width:600px){.choice{min-height:30px;font-size:clamp(10px,2.9vw,16px);padding:3px 1px}}.choice.queued{background:#ffedaa;border-color:#a77c34;opacity:1}.choice.queued::after{content:attr(data-order);position:absolute;top:1px;right:3px;font-size:10px;color:#79561b}.choice.chosen{outline:2px solid #f5cc65;outline-offset:1px}.choice.bad{background:#f8a59d;border-color:#873d36}.sentence-progress .pending{background:#655a39;color:#fff0b6}.choice{touch-action:manipulation}</style></head><body><main>
 <header><div><small>WILLENA · BUNNY FOX</small><h1>Sentence River</h1></div><button id="reset">Restart</button></header>
 <div class="hud"><div><small>Sentences</small><span id="progress">0 / 6</span></div><div class="target"><small>Build the English sentence</small><span id="target">…</span></div><div style="text-align:right"><small>Splashes</small><span id="mistakes">0</span></div></div>
 <div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><canvas id="world" width="800" height="640"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
@@ -18,7 +18,7 @@ const bank=[
  {ko:'너는 어디에 사니?',words:['Where','do','you','live'],extras:['does','are','lives'],punct:'?'},
  {ko:'나는 어제 공원에 갔어.',words:['I','went','to','the','park','yesterday'],extras:['go','at','today'],alternates:[['I','went','yesterday','to','the','park']]}
 ];
-let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null;
+let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[];
 const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -59,31 +59,51 @@ function makeTerrain(count){
 function updateHud(){
  $('progress').textContent=completedSentences+' / '+bank.length;$('mistakes').textContent=miss;
  const q=bank[Math.min(index,bank.length-1)];$('target').textContent=index<bank.length?q.ko:'완료!';
- const line=$('sentence');line.replaceChildren();for(let i=0;i<q.words.length;i++){const s=document.createElement('span');s.className=i<picked.length?'word':'blank'+(i===picked.length?' next':'');s.textContent=i<picked.length?picked[i]:'·';line.append(s)}const p=document.createElement('span');p.textContent=q.punct||'.';line.append(p);
+ const pending=[...(motion&&!motion.to.collected&&['takeoff','air','run','hop','land'].includes(state)?[motion.to]:[]),...queue].map(p=>p.word);
+ const preview=[...picked,...pending];const line=$('sentence');line.replaceChildren();for(let i=0;i<q.words.length;i++){const s=document.createElement('span');s.className=i<picked.length?'word':i<preview.length?'pending':'blank'+(i===preview.length?' next':'');s.textContent=preview[i]||'·';line.append(s)}const p=document.createElement('span');p.textContent=q.punct||'.';line.append(p);
 }
 function validNext(word){const q=bank[index];return [q.words,...(q.alternates||[])].some(seq=>picked.every((w,i)=>seq[i]===w)&&seq[picked.length]===word)}
+function acceptsInput(){return ['choose','takeoff','air','run','hop','land'].includes(state)}
 function refreshChoices(){
- for(const p of options){p.button.disabled=p.collected||state!=='choose';p.button.classList.toggle('collected',p.collected);p.button.classList.toggle('current',current.id===p.id);p.button.classList.remove('chosen','bad','good')}
+ const active=motion&&!motion.to.collected&&acceptsInput()?motion.to:null;
+ for(const p of options){
+  const qIndex=queue.indexOf(p),reserved=p===active||qIndex>=0;
+  p.button.disabled=p.collected||reserved||!acceptsInput();
+  p.button.classList.toggle('collected',p.collected);p.button.classList.toggle('current',current.id===p.id);
+  p.button.classList.toggle('queued',reserved);p.button.classList.toggle('chosen',p===active);p.button.classList.toggle('bad',p.broken);
+  p.button.classList.toggle('good',p===active&&state==='land');
+  p.button.dataset.order=reserved?String(picked.length+(p===active?1:qIndex+(active?2:1))):'';
+ }
 }
 function buildChoices(){
  if(index>=bank.length){finish();return}
- const q=bank[index];wordIndex=0;picked=[];const board=makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
+ const q=bank[index];wordIndex=0;picked=[];queue=[];const board=makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
  board.order.forEach((p,i)=>p.word=q.words[i]);options=board.nodes;
- $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>select(p);p.button=btn;$('choices').append(btn)}
- state='choose';motion=null;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Choose the words in sentence order.';
+ $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
+ state='choose';motion=null;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Tap words in order — no need to wait for Bunny Fox.';
 }
 function restart(){if(!ready)return;index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
 function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All six sentences complete!';$('overlayTitle').textContent='River crossed!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' splashes';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').hidden=false}
 function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
-function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;for(const o of options)o.button.disabled=true;p.button.classList.add('chosen');
+function enqueue(p){
+ if(!acceptsInput()||p.collected||queue.includes(p)||motion?.to===p||!options.includes(p))return;
+ queue.push(p);
+ if(state==='choose')startNext();
+ else{refreshChoices();updateHud();$('status').textContent='Following your route…'}
+}
+function startNext(){
+ if(state!=='choose'||!queue.length)return;
+ select(queue.shift());
+}
+function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;
  const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=mode==='high-jump'?'high-jump':'jump';
  const gravity=1200,apex=Math.max(88,Math.min(current.y,p.y)-Math.max(58,Math.min(105,Math.abs(dx)*.18))),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
  motion={from:current,to:p,correct:validNext(p.word),mode,family,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
  if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps}else state='takeoff';
- $('status').textContent='';
+ refreshChoices();updateHud();$('status').textContent=queue.length?'Following your route…':'Tap the next word anytime.';
 }
-function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='Correct! '+m.to.word;if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='drop';miss++;updateHud();m.to.broken=true;m.to.button.classList.add('bad');$('status').textContent='Not the next word. Try again.'}}
-function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+(bank[index].punct||'.')}else{state='choose';motion=null;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Choose the next word.'}}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='Correct! '+m.to.word;if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='drop';miss++;queue=[];m.to.broken=true;refreshChoices();updateHud();$('status').textContent='Not the next word. Your remaining route was cleared.'}}
+function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+(bank[index].punct||'.')}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent='Tap the next word.'}}}
 function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
 function advance(dt){if(!motion)return;const m=motion,t=clock-m.phaseStart;
  if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
@@ -93,7 +113,7 @@ function advance(dt){if(!motion)return;const m=motion,t=clock-m.phaseStart;
  else if(state==='sentence-complete'&&t>=1.0){index++;buildChoices()}
  else if(state==='drop'){m.py=m.to.y+640*t*t;m.px=m.to.x+face*22*t;if(m.py>=worldFloor){m.py=worldFloor;state='splash';m.phaseStart=clock;splash(m.px,worldFloor)}}
  else if(state==='splash'&&t>=.85){state='return';m.phaseStart=clock}
- else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();idleSince=clock;$('status').textContent='Try the next word again.'}
+ else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent='Try the next word again.'}
 }
 function character(){if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
  if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
@@ -144,6 +164,6 @@ function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(c
  // DOM word buttons share the world-to-screen transform and remain easy to tap.
  for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+9)/H*100)+'%';p.button.style.width=(p.w/W*100)+'%';p.button.style.visibility=p.broken||state==='done'?'hidden':'visible'}
 }
-function loop(now){const dt=last?Math.min(.05,(now-last)/1000):0;last=now;clock+=dt;if(ready){advance(dt);render(dt)}requestAnimationFrame(loop)}
+function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
 $('reset').onclick=restart;requestAnimationFrame(loop);load().catch(e=>{$('overlayTitle').textContent='Could not load the sprites';$('overlayText').textContent=e.message;$('overlayButton').hidden=false;$('overlayButton').textContent='Retry';$('overlayButton').onclick=()=>location.reload()});
 </script></body></html>
