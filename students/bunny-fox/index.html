@@ -128,13 +128,13 @@
 <div class="pilot-menu" id="pilotMenu" data-view="intro"><div id="openingArt" class="opening-art" aria-hidden="true"><div id="openingScene"></div></div><div class="pilot-menu-inner"><img id="openingLogo" data-src="./worlds-beyond-logo.svg?v=2-orbits" alt="Worlds Beyond" width="480" height="166" decoding="async" hidden><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><button type="button" id="mapBack" class="map-back" aria-label="Choose another book" title="Choose another book" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="campaignMap" hidden aria-label="Planet campaign"></div><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a><a id="openingApps" href="/students/dashboard" aria-label="Home" title="Home"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><div id="rewardCelebration" hidden><div id="rewardScore" class="end-points" hidden></div><div id="endStars" class="end-stars" role="img" aria-label="Stars earned"></div><div id="endJelly" class="end-jelly" hidden><div class="end-jelly-heading"><span>Jelly Energy</span><strong id="endJellyGain"></strong></div><div id="endJellyMeter" class="end-jelly-meter" hidden><div id="endJellyFill"></div><span id="endJellyPercent"></span></div></div><p id="rewardDetail" role="status" hidden></p></div><div class="end-actions"><button id="retryScore" hidden>Retry saving</button><button id="nextLevel" hidden>Next level →</button><button id="overlayButton" hidden>Play again</button></div></div></div></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
-import {bunnyFoxPilotAccess} from './access.js';
+import {bunnyFoxPilotAccess} from './access.js?v=2-release';
 import {createBunnyAudio} from './audio.js?v=3';
-import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=11-terrestrial';
+import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=12-release';
 import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=8-all-worlds';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
-import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=2';
+import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=3-release';
 const audio=createBunnyAudio();
 const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
 // Sentence playback is independent of the gameplay clock. The reusable player stops only on navigation, mute, restart, or the next completed sentence.
@@ -252,7 +252,7 @@ async function restoreBfEntry(entry,preferred=null,bootstrap=null){
  showMenu();
  if(!entry||entry.view==='intro'){setMenuView('intro');$('pilotMessage').textContent='';menuBusy(false);return;}
  setMenuView('map');menuBusy(true);const epoch=menuRequest;
- try{await retryBunnyRewards(pilotAccount.id)}catch{}
+ try{if(!pilotAccount.staff)await retryBunnyRewards(pilotAccount.id)}catch{}
  if(epoch!==menuRequest)return;
  selectedBookId=assignedNavBook(entry);const forward=entry?.view==='level';
  if(!forward)writeBfEntry('map',selectedBookId);
@@ -303,28 +303,26 @@ async function selectLevel(row,fromHistory=false){
  finally{if(token===menuRequest){hideLaunch();menuBusy(false);paintCampaign()}}
 }
 async function initPilot(){
- showMenu();setMenuView('intro');chooseOpeningArt();$('mapBack').onclick=returnToOpening;try{
- const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
- const entry=bfEntry();let data,legacy=false;
- try{data=await loadBootstrap(identity.id,entry?.book)}catch(e){console.warn('[Bunny Fox] bootstrap fallback',e);legacy=true}
- if(legacy||!data){
-  const profile=await signedInProfile(identity.id);
-  pilotAccount={allowed:profile.role==='student'&&profile.approved===true&&String(profile.className||'').trim().toLowerCase()==='test',id:identity.id,className:profile.className};
-  if(!pilotAccount.allowed||!legacy){pilotAccount.allowed=false;$('pilotMessage').textContent='Bunny Fox is available to Test class students only.';if(profile.approved&&['teacher','admin'].includes(profile.role)){$('staffPreviewLink').hidden=false;$('pilotMessage').textContent='Staff access · Inspect the worlds without playing.'}return}
-  const assigned=await assignedBooks('Test');
-  const verified=await Promise.all(assigned.map(async book=>({book,levels:await loadCampaign(identity.id,book.id)})));
-  const playable=verified.filter(x=>x.levels.length>0);
-  books=playable.map(x=>x.book);
-  const choice=playable.find(x=>String(x.book.id)===String(entry?.book))||playable[0];
-  if(choice)data={books,book_id:choice.book.id,levels:choice.levels};
- }else{pilotAccount={allowed:true,id:identity.id,className:'Test'};books=data.books}
- if(!books.length){paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return;}
- selectedBookId=data?.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
- // An unsent reward may change which planet is unlocked; only wait if such a reward exists.
- let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=Array.isArray(q)&&q.length>0}catch{}
- if(pending){await retryBunnyRewards(pilotAccount.id);data=null}
- initialBootstrap=data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
- }catch(e){$('pilotMessage').textContent='Could not load your class. Sign in again and retry.'}
+ showMenu();setMenuView('intro');chooseOpeningArt();$('mapBack').onclick=returnToOpening;
+ try{
+  const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
+  const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry();
+  const data=await loadBootstrap(identity.id,directBook||entry?.book);
+  if(!data){$('pilotMessage').textContent='An approved student or staff account is required.';return}
+  pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
+  if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
+  if(!books.length){paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
+  selectedBookId=data.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
+  let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=!pilotAccount.staff&&Array.isArray(q)&&q.length>0}catch{}
+  if(pending)await retryBunnyRewards(pilotAccount.id);
+  initialBootstrap=pending?null:data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
+  if(directBook&&directUnit&&String(data.book_id)===directBook&&books.some(x=>String(x.id)===directBook)){
+   const clean=new URL(location.href);clean.searchParams.delete('book');clean.searchParams.delete('unit');history.replaceState(history.state,'',clean);
+   writeBfEntry('map',directBook,null,true);setMenuView('map');await selectBook(directUnit,initialBootstrap);initialBootstrap=null;
+   const row=campaign.find(x=>x.unlocked&&String(x.unit_id)===directUnit);
+   if(row)await selectLevel(row);else $('pilotMessage').textContent='This unit is not available in Worlds Beyond.';
+  }
+ }catch(e){$('pilotMessage').textContent='Could not load your books. Sign in again and retry.';console.warn('[Bunny Fox]',e)}
 }
 async function startPilot(fromHistory=false,access=null){
  if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
@@ -440,6 +438,13 @@ function finish(){
  $('rewardCelebration').hidden=false;$('rewardScore').hidden=true;$('endStars').replaceChildren();$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('nextLevel').hidden=true;$('retryScore').hidden=true;
  $('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false;
  const epoch=++saveEpoch,body={p_run:runId,p_book:runBook,p_unit:runUnit,p_results:runResults.slice()},uid=pilotAccount.id;
+ if(pilotAccount.staff){
+  const perfect=runResults.filter(x=>Number(x.mistakes)===0).length,pct=Math.round(100*perfect/Math.max(1,bank.length));
+  const stars=pct>=100?5:pct>=90?4:pct>=80?3:pct>=70?2:pct>=60?1:0;
+  showRewardNumbers({points:perfect*4,stars,jelly:0});$('endJelly').hidden=true;
+  $('rewardDetail').textContent='Staff practice · no rewards recorded';$('rewardDetail').hidden=false;completedSave=true;
+  const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(hasNext);return;
+ }
  async function save(){if(epoch!==saveEpoch)return;$('rewardDetail').hidden=false;$('rewardDetail').textContent='Saving rewards…';$('retryScore').hidden=true;
   try{
    const result=await saveBunnyReward(uid,body);if(epoch!==saveEpoch)return;
@@ -589,5 +594,5 @@ function updatePreviewTitle(){const j=journey(previewLevel);preloadWorldCreature
 async function initPreview(){showMenu();$('pilotMessage').textContent='Checking staff access…';try{const identity=await studentIdentity();const profile=await signedInProfile(identity.id);if(!profile.approved||!['teacher','admin'].includes(profile.role))throw Error('World preview is for staff only.');previewActive=true;$('gamefield').classList.add('staff-preview');$('pilotMenu').hidden=true;$('overlay').hidden=true;$('worldPreview').hidden=false;renderPreviewLevels();updatePreviewTitle();fitView();$('previewAltitude').oninput=updatePreviewTitle;for(const b of document.querySelectorAll('.preview-stages button'))b.onclick=()=>{$('previewAltitude').value=b.dataset.alt;updatePreviewTitle()};$('previewMore').onclick=()=>{previewCount=Math.min(WORLD_COUNT,previewCount+4);renderPreviewLevels()}}catch(e){$('pilotMessage').textContent=e.message||'Sign in as staff to inspect the worlds.'}}
 function renderPreview(){runLevel=previewLevel;altitude=Number($('previewAltitude').value);ascent=null;g.setTransform(c.width/W,0,0,c.height/H,0,0);scenery();if($('previewPlatforms').checked){g.save();const samples=[{x:125,y:470,w:140,shape:'grass'},{x:305,y:340,w:155,shape:'pillar'},{x:500,y:415,w:165,shape:'stone'},{x:675,y:250,w:150,shape:'branch'}];for(const p of samples)platform(p,false);g.restore()}spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height)}
 function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(previewActive){renderPreview()}else if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
-function updateSoundButton(){const btn=$('soundToggle');btn.setAttribute('aria-pressed',String(audio.muted));btn.setAttribute('aria-label',audio.muted?'Unmute sound':'Mute sound');btn.title=audio.muted?'Unmute sound':'Mute sound';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(audio.muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>')+'</svg>'}updateSoundButton();$('soundToggle').onclick=()=>{audio.setMuted(!audio.muted);if(audio.muted)stopSentenceVoice();else{sentenceVoice.unlock();if(ready)sentenceVoice.prefetch(bank.slice(index,index+3))}updateSoundButton()};window.addEventListener('online',()=>{if(pilotAccount?.allowed)void retryBunnyRewards(pilotAccount.id)});window.addEventListener('pagehide',()=>{stopSentenceVoice();audio.stop()});window.addEventListener('pageshow',e=>{if(e.persisted&&ready)audio.start()});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed)void returnToCampaign()};fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(()=>{textWidths.clear();fitView()});requestAnimationFrame(loop);if(new URLSearchParams(location.search).get('preview')==='1')void initPreview();else void initPilot();
+function updateSoundButton(){const btn=$('soundToggle');btn.setAttribute('aria-pressed',String(audio.muted));btn.setAttribute('aria-label',audio.muted?'Unmute sound':'Mute sound');btn.title=audio.muted?'Unmute sound':'Mute sound';btn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(audio.muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>')+'</svg>'}updateSoundButton();$('soundToggle').onclick=()=>{audio.setMuted(!audio.muted);if(audio.muted)stopSentenceVoice();else{sentenceVoice.unlock();if(ready)sentenceVoice.prefetch(bank.slice(index,index+3))}updateSoundButton()};window.addEventListener('online',()=>{if(pilotAccount?.allowed&&!pilotAccount.staff)void retryBunnyRewards(pilotAccount.id)});window.addEventListener('pagehide',()=>{stopSentenceVoice();audio.stop()});window.addEventListener('pageshow',e=>{if(e.persisted&&ready)audio.start()});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed)void returnToCampaign()};fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(()=>{textWidths.clear();fitView()});requestAnimationFrame(loop);if(new URLSearchParams(location.search).get('preview')==='1')void initPreview();else void initPilot();
 </script></body></html>
