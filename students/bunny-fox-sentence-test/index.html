@@ -2,10 +2,10 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Bunny Fox · Sentence River</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#102e3b;color:#fff;font-family:system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center}main{width:min(100%,1020px);padding:12px;display:grid;gap:9px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1,p{margin:0}h1{font-size:19px;letter-spacing:.02em}small{color:#b8d8db}button{font:inherit;cursor:pointer}#reset{border:1px solid #ffffff50;border-radius:9px;background:#234b58;color:#fff;padding:8px 12px}.hud{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183e4b;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px}.hud div{display:grid;gap:2px}.target{text-align:center;flex:1}#target{font-size:clamp(23px,5vw,36px);line-height:1.2;color:#fff3b4;font-weight:800}#progress,#mistakes{font-weight:700;font-variant-numeric:tabular-nums}.stage{position:relative;overflow:hidden;aspect-ratio:800/640;background:#8bd2e4;border:2px solid #ffffff33;border-radius:15px;touch-action:manipulation}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none}.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;min-height:42px;width:22%;max-width:168px;border:2px solid #5a6e31;border-bottom:5px solid #435d27;background:#fffbe0;color:#203b26;font-weight:800;font-size:clamp(12px,3vw,22px);border-radius:10px;box-shadow:0 3px 6px #16393235;padding:7px 3px;white-space:nowrap;transition:background .12s}.choice:focus-visible{outline:3px solid #fff;outline-offset:3px}.choice:hover:not(:disabled){background:#fff1a6}.choice:disabled{pointer-events:none;opacity:1}.choice.chosen{background:#ffed92}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}.status{min-height:24px;text-align:center;font-size:14px;color:#d8f4f2}.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;background:#123340d9;gap:12px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:27px}.overlay button{background:#f5c75f;color:#26392e;border:0;border-radius:11px;padding:11px 24px;font-weight:800;justify-self:center}.foot{display:flex;justify-content:space-between;gap:8px;color:#b5d5d9;font-size:12px}.foot a{color:inherit}@media(max-width:600px){main{padding:7px;gap:7px}.stage{aspect-ratio:800/640}.hud{padding:7px 9px}.choice{min-height:35px;border-width:1px;border-bottom-width:4px;border-radius:7px;padding:5px 2px;font-size:clamp(11px,3.25vw,17px)}.foot{font-size:11px}h1{font-size:16px}}
-#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}.choice{max-width:none;background:#fff9e7ed;border:1px solid #536334;border-bottom:3px solid #536334;min-height:33px;padding:4px 2px;font-size:clamp(11px,2.6vw,19px);box-shadow:0 2px 3px #203b3430}.choice.collected{background:#c5ecc0e8}@media(max-width:600px){.choice{min-height:30px;font-size:clamp(10px,2.9vw,16px);padding:3px 1px}}.choice.queued{background:#ffedaa;border-color:#a77c34;opacity:1}.choice.queued::after{content:attr(data-order);position:absolute;top:1px;right:3px;font-size:10px;color:#79561b}.choice.chosen{outline:2px solid #f5cc65;outline-offset:1px}.choice.bad{background:#f8a59d;border-color:#873d36}.sentence-progress .pending{background:#655a39;color:#fff0b6}.choice{touch-action:manipulation}</style></head><body><main>
-<header><div><small>WILLENA · BUNNY FOX</small><h1>Sentence River</h1></div><button id="reset">Restart</button></header>
-<div class="hud"><div><small>Sentences</small><span id="progress">0 / 6</span></div><div class="target"><small>Build the English sentence</small><span id="target">…</span></div><div style="text-align:right"><small>Splashes</small><span id="mistakes">0</span></div></div>
-<div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><canvas id="world" width="800" height="640"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
+#target{font-size:clamp(17px,3.8vw,28px);word-break:keep-all}.sentence-progress{background:#183e4b;border:1px solid #ffffff22;border-radius:11px;padding:8px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:42px}.sentence-progress span{padding:4px 7px;border-radius:6px;font-weight:700;font-size:clamp(12px,2.8vw,19px)}.sentence-progress .word{background:#3f7961}.sentence-progress .blank{border-bottom:2px solid #94b9bb;border-radius:0;color:#afc6c7;min-width:25px;text-align:center}.sentence-progress .next{border-color:#f5c75f;color:#f5c75f}.choice{font-size:clamp(11px,2.8vw,20px)}@media(max-width:600px){.sentence-progress{padding:5px;min-height:34px;gap:3px}.sentence-progress span{padding:3px 5px}.sentence-progress .blank{min-width:18px}}.choice.collected{background:#b9e4a7;color:#31532e;border-color:#527d40;opacity:.72}.choice.current{opacity:1}.choice{overflow:hidden;text-overflow:ellipsis}.stage{isolation:isolate}@media(max-width:600px){.choice{font-size:clamp(10px,2.9vw,16px);min-height:32px}}.choice{max-width:none;background:#fff9e7ed;border:1px solid #536334;border-bottom:3px solid #536334;min-height:33px;padding:4px 2px;font-size:clamp(11px,2.6vw,19px);box-shadow:0 2px 3px #203b3430}.choice.collected{background:#c5ecc0e8}@media(max-width:600px){.choice{min-height:30px;font-size:clamp(10px,2.9vw,16px);padding:3px 1px}}.choice.queued{background:#ffedaa;border-color:#a77c34;opacity:1}.choice.queued::after{content:attr(data-order);position:absolute;top:1px;right:3px;font-size:10px;color:#79561b}.choice.chosen{outline:2px solid #f5cc65;outline-offset:1px}.choice.bad{background:#f8a59d;border-color:#873d36}.sentence-progress .pending{background:#655a39;color:#fff0b6}.choice{touch-action:manipulation}#altitude{position:absolute;top:8px;left:10px;z-index:2;border-radius:18px;padding:5px 10px;background:#112d42a6;color:#fff;font-size:clamp(10px,2.7vw,14px);font-weight:700;pointer-events:none}.overlay.moon-end{inset:44px 12px auto;background:#101a36cf;border-radius:12px;padding:14px;gap:6px}.overlay.moon-end h2{font-size:clamp(20px,4vw,28px)}.overlay.moon-end p{font-size:14px}</style></head><body><main>
+<header><div><small>WILLENA · BUNNY FOX</small><h1>Sentence River · To the Moon</h1></div><button id="reset">Restart</button></header>
+<div class="hud"><div><small>Sentences</small><span id="progress">0 / 5</span></div><div class="target"><small>Build the English sentence</small><span id="target">…</span></div><div style="text-align:right"><small>Falls</small><span id="mistakes">0</span></div></div>
+<div id="sentence" class="sentence-progress" aria-live="polite"></div><div class="stage"><div id="altitude" aria-live="polite">River valley</div><canvas id="world" width="800" height="640"></canvas><div id="choices"></div><div class="overlay" id="overlay"><h2 id="overlayTitle">Loading Bunny Fox…</h2><p id="overlayText">Fetching the original Sprite Studio animations.</p><button id="overlayButton" hidden>Play again</button></div></div>
 <p class="status" id="status" role="status">Tap the next word in the sentence.</p><div class="foot"><span>Sentence order · test level</span><a href="../bunny-fox-platform-test/">Word River</a></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
@@ -15,10 +15,9 @@ const bank=[
  {ko:'그녀는 작은 개 한 마리를 키워.',words:['She','has','a','small','dog'],extras:['have','an','dogs']},
  {ko:'우리는 매일 축구를 해.',words:['We','play','soccer','every','day'],extras:['plays','the','days'],alternates:[['We','every','day','play','soccer']]},
  {ko:'그는 지금 점심을 먹고 있어.',words:['He','is','eating','lunch','now'],extras:['are','eat','eats'],alternates:[['He','is','now','eating','lunch']]},
- {ko:'너는 어디에 사니?',words:['Where','do','you','live'],extras:['does','are','lives'],punct:'?'},
  {ko:'나는 어제 공원에 갔어.',words:['I','went','to','the','park','yesterday'],extras:['go','at','today'],alternates:[['I','went','yesterday','to','the','park']]}
 ];
-let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[];
+let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
 const totalWords=bank.reduce((n,q)=>n+q.words.length,0);
 const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land'];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -42,8 +41,8 @@ const terrain=[
  {start:[95,500,150,'stone'],slots:[[245,500,150,'grass'],[439,454,152,'log'],[620,346,180,'branch'],[370,184,142,'stump'],[118,305,144,'pillar'],[650,170,166,'grass']]},
  {start:[101,450,170,'grass'],slots:[[256,450,140,'stump'],[452,420,156,'stone'],[620,205,176,'branch'],[342,172,164,'grass'],[120,285,138,'log'],[678,460,142,'pillar']]}
 ];
-function makeTerrain(count){
- const board=terrain[(index+Math.floor(Math.random()*terrain.length))%terrain.length],mirror=Math.random()<.5;
+function makeTerrain(count,level=index){
+ const board=terrain[(level+Math.floor(Math.random()*terrain.length))%terrain.length],mirror=Math.random()<.5;
  const toPlatform=([x,y,w,shape],id)=>({x:mirror?W-x:x,y,w,shape,id,word:'',collected:id==='start',broken:false});
  const start=toPlatform(board.start,'start'),nodes=board.slots.slice(0,count).map((v,i)=>toPlatform(v,i));
  // Sample shuffled routes; favor a mix of movement types rather than a fixed spatial word order.
@@ -75,15 +74,15 @@ function refreshChoices(){
   p.button.dataset.order=reserved?String(picked.length+(p===active?1:qIndex+(active?2:1))):'';
  }
 }
-function buildChoices(){
+function buildChoices(prepared=null){
  if(index>=bank.length){finish();return}
- const q=bank[index];wordIndex=0;picked=[];queue=[];const board=makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
+ const q=bank[index];wordIndex=0;picked=[];queue=[];const board=prepared||makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
  board.order.forEach((p,i)=>p.word=q.words[i]);options=board.nodes;
  $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
- state='choose';motion=null;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Tap words in order — no need to wait for Bunny Fox.';
+ state='choose';motion=null;ascent=null;altitude=index;idleSince=clock;refreshChoices();updateHud();$('status').textContent='Tap words in order — no need to wait for Bunny Fox.';
 }
-function restart(){if(!ready)return;index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
-function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All six sentences complete!';$('overlayTitle').textContent='River crossed!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' splashes';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').hidden=false}
+function restart(){if(!ready)return;ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function finish(){state='done';$('choices').replaceChildren();updateHud();$('status').textContent='All five sentences complete — welcome to the Moon!';$('overlayTitle').textContent='You reached the Moon!';$('overlayText').textContent=bank.length+' sentences · '+totalWords+' words · '+miss+' falls';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false}
 function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
 function enqueue(p){
  if(!acceptsInput()||p.collected||queue.includes(p)||motion?.to===p||!options.includes(p))return;
@@ -105,17 +104,17 @@ function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1
 function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';m.to.button.classList.add('good');$('status').textContent='Correct! '+m.to.word;if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='drop';miss++;queue=[];m.to.broken=true;refreshChoices();updateHud();$('status').textContent='Not the next word. Your remaining route was cleared.'}}
 function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;if(wordIndex===bank[index].words.length){completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+(bank[index].punct||'.')}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent='Tap the next word.'}}}
 function splash(x,y){for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
-function advance(dt){if(!motion)return;const m=motion,t=clock-m.phaseStart;
+function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
  if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock}
  else if(state==='air'){const u=Math.min(t,m.flight);m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
  else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
  else if(state==='land'&&t>=m.land){collect(m)}
- else if(state==='sentence-complete'&&t>=1.0){index++;buildChoices()}
+ else if(state==='sentence-complete'&&t>=.55){beginAscent()}
  else if(state==='drop'){m.py=m.to.y+640*t*t;m.px=m.to.x+face*22*t;if(m.py>=worldFloor){m.py=worldFloor;state='splash';m.phaseStart=clock;splash(m.px,worldFloor)}}
  else if(state==='splash'&&t>=.85){state='return';m.phaseStart=clock}
  else if(state==='return'&&t>=.4){current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent='Try the next word again.'}
 }
-function character(){if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
+function character(){if(state==='ascending'||state==='done')return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
  if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
  if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.family+'-takeoff',time:t,face};
  if(state==='air'){const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
@@ -123,6 +122,29 @@ function character(){if(!motion)return{x:current.x,y:current.y,key:'idle',time:c
  if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
  if(state==='drop')return{x:m.px,y:m.py,key:m.family+'-fall',time:t,face};
  if(state==='return')return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+// Five continuous ascents, not five unrelated scene resets. The completed
+// word platform carries Bunny Fox; the old terrain scrolls away beneath her.
+const altitudeNames=['River valley','Above the clouds','Edge of the atmosphere','Outer space','Approaching the Moon','The Moon'];
+function beginAscent(){
+ const final=index===bank.length-1,board=final?null:makeTerrain(bank[index+1].words.length,index+1);
+ const dest=final?{x:400,y:504,w:current.w}:board.start;
+ if(board){board.start.shape=current.shape;board.start.word='';}
+ ascent={started:clock,duration:final?5.5:3.6,from:{x:current.x,y:current.y,w:current.w},dest,board,final,progress:0,oldStart:startPlatform};
+ state='ascending';motion=null;queue=[];idleSince=clock;refreshChoices();$('status').textContent=final?'Next stop: the Moon!':'Up, up, and away…';
+}
+function advanceAscent(){
+ const a=ascent,u=clamp((clock-a.started)/a.duration,0,1),t=ease(u);
+ a.progress=u;altitude=index+t;
+ // Begin with a visible lift, then camera follows, then smoothly settle
+ // into the exact starting coordinates for the next board.
+ const lift=Math.sin(Math.PI*u)*Math.min(110,a.from.y-130);
+ current.x=lerp(a.from.x,a.dest.x,t);current.y=lerp(a.from.y,a.dest.y,t)-lift;current.w=lerp(a.from.w,a.dest.w,t);
+ if(u>=1){
+  altitude=index+1;index++;
+  if(a.final){startPlatform=current;options=[];motion=null;ascent=null;idleSince=clock;finish()}
+  else{buildChoices(a.board)}
+ }
+}
 function cameraTarget(){return {x:0,y:0}}
 function platform(p,isCurrent=false){
  const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
@@ -155,14 +177,52 @@ function platform(p,isCurrent=false){
  rect(x,y-3,w,shape==='pillar'?14:9,4,top);rect(x+5,y-3,w-10,3,2,light);
 }
 function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;g.save();g.translate(a.x,a.y-2);g.scale(a.face*s,s);g.imageSmoothingEnabled=true;g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()}
-function scenery(){const grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#8ed5e6');grad.addColorStop(1,'#d2eed5');g.fillStyle=grad;g.fillRect(0,0,W,H);for(let k=-1;k<8;k++){let x=k*175-((cam.x*.16%175)+175)%175,y=50+(k%3)*25;g.fillStyle='#f3ffffbd';g.beginPath();g.ellipse(x,y,39,13,0,0,7);g.ellipse(x+25,y-6,22,18,0,0,7);g.fill()}for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin((x+cam.x*.14)/(105-j*23))*35+Math.cos((x+cam.x*.08)/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}}
+const skies=[
+ [[142,213,230],[210,238,213]],
+ [[69,152,212],[204,232,249]],
+ [[20,43,99],[105,172,229]],
+ [[5,10,29],[22,40,75]],
+ [[5,8,23],[12,16,38]],
+ [[5,8,20],[15,19,36]]
+];
+function blend(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'}
+function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function cloud(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.fillStyle='#f2fbff';g.beginPath();g.ellipse(x,y,59*s,19*s,0,0,7);g.ellipse(x-22*s,y-9*s,28*s,25*s,0,0,7);g.ellipse(x+19*s,y-14*s,37*s,30*s,0,0,7);g.ellipse(x+49*s,y+2*s,24*s,15*s,0,0,7);g.fill();g.restore()}
+function moon(x,y,r,alpha=1){g.save();g.globalAlpha=alpha;disk(x,y,r,'#d8d9ce');g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<15;k++){const xx=x+Math.sin(k*2.41)*r*.78,yy=y+Math.cos(k*1.71)*r*.78,rr=r*(.035+(k%5)*.025);disk(xx,yy,rr,'#b0b5b6');disk(xx+rr*.17,yy+rr*.16,rr*.72,'#c0c4c1')}g.restore()}
+function scenery(){
+ const z=clamp(altitude,0,5),i=Math.min(4,Math.floor(z)),t=z-i,grad=g.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,blend(skies[i][0],skies[i+1][0],t));grad.addColorStop(1,blend(skies[i][1],skies[i+1][1],t));g.fillStyle=grad;g.fillRect(0,0,W,H);
+ const rise=ascent?ascent.progress:0;
+ // Fixed star positions: gradual visibility, never random flicker.
+ g.save();g.globalAlpha=clamp((z-1.15)/1.6,0,1);
+ for(let k=0;k<110;k++){const x=(k*173.317+53)%W,y=(k*97.719+29+z*11)%H;disk(x,y,k%11===0?2:0.8,k%5===0?'#b7d6ff':'#f5f7ef')}
+ g.restore();
+ const hillAlpha=clamp(1-z*1.25,0,1);if(hillAlpha>0){g.save();g.globalAlpha=hillAlpha;g.translate(0,z*230);for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin(x/(105-j*23))*35+Math.cos(x/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}g.restore()}
+ const cloudAlpha=clamp(1-Math.max(0,z-1.15)*.75,0,1);
+ for(let k=0;k<9;k++){const yy=((k*127+z*205+rise*140)%760)-75;cloud((k*169+70+clock*3)%900-50,yy,.65+(k%3)*.35,cloudAlpha*(.55+(k%2)*.3))}
+ // Curvature of Earth gradually shrinks away below.
+ if(z>1.2&&z<4.95){const a=clamp((z-1.2)*1.4,0,1)*clamp((4.95-z)*1.8,0,1);g.save();g.globalAlpha=a;const r=lerp(680,100,clamp((z-1.5)/3,0,1)),x=lerp(390,110,clamp((z-1.5)/3,0,1)),y=lerp(990,540,clamp((z-1.5)/3,0,1));disk(x,y,r+10,'#6cc5f49b');disk(x,y,r,'#2868b0');g.beginPath();g.arc(x,y,r,0,7);g.clip();g.fillStyle='#579d91';for(let k=0;k<6;k++){g.beginPath();g.ellipse(x+Math.sin(k*2.3)*r*.75,y+Math.cos(k*1.7)*r*.7,r*.28,r*.14,k,0,7);g.fill()}g.restore()}
+ if(z>2.3&&z<5){const mt=clamp((z-2.3)/2.7,0,1);moon(lerp(670,400,mt),lerp(100,810,Math.pow(mt,4)),lerp(22,540,Math.pow(mt,2.8)),clamp((z-2.3)*2,0,1))}
+ if(z>4.5){const t=clamp((z-4.5)*2,0,1),y=lerp(H+100,504,ease(t));g.fillStyle='#b9bcb8';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=12)g.lineTo(x,y+Math.sin(x*.014)*13+Math.cos(x*.029)*7);g.lineTo(W,H);g.fill();g.save();g.globalAlpha=t;for(let k=0;k<7;k++){const x=50+k*119,yy=y+35+(k%3)*27;g.fillStyle='#91989a';g.beginPath();g.ellipse(x,yy,30+k%3*6,8+k%2*3,-.1,0,7);g.fill()}g.restore()}
+ const label=altitudeNames[Math.min(5,Math.floor(z+.1))];if($('altitude').textContent!==label)$('altitude').textContent=label;
+}
 function render(dt){const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.translate(-cam.x,-cam.y);
- const waterY=worldFloor;g.fillStyle='#319bc5';g.fillRect(cam.x,waterY,W,Math.max(0,cam.y+H-waterY));g.strokeStyle='#a9f0ed';g.lineWidth=3;g.beginPath();for(let x=cam.x-5;x<cam.x+W+5;x+=5){let y=waterY+Math.sin(x*.055+clock*3)*3;if(x===cam.x-5)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
- for(let i=0;i<18;i++){const x=cam.x+(i*79+clock*22)%W,y=waterY+15+(i%4)*14;g.strokeStyle='#a4e2e975';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}
- platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id);
+ const waterY=worldFloor;
+ // Ground water fades to cloud mist; in space the failure is a fall into
+ // the void rather than an inexplicable floating river.
+ const waterAlpha=clamp(1-altitude*1.4,0,1);
+ if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle='#319bc5';g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle='#a9f0ed';g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle='#a4e2e975';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
+ if(state==='ascending'){
+  const u=ascent.progress;g.save();g.translate(0,ease(u)*850);
+  platform(ascent.oldStart,false);for(const p of options)if(p!==current)platform(p,p.collected);g.restore();
+  if(ascent.board&&u>.42){g.save();g.globalAlpha=clamp((u-.42)/.58,0,1);g.translate(0,-(1-ease(clamp((u-.42)/.58,0,1)))*340);for(const p of ascent.board.nodes)platform(p,false);g.restore()}
+  // The same final platform moves with her; no duplicate or teleport.
+  platform(current,true);g.fillStyle='#fff4d8';g.textAlign='center';g.font='bold 20px system-ui';g.fillText(current.word,current.x,current.y+25);g.save();g.globalAlpha=.7*Math.sin(Math.PI*u);for(let k=0;k<9;k++)disk(current.x+(k-4)*12,current.y+45+(clock*110+k*19)%90,2.5,'#fff0af');g.restore();
+ }else if(state==='done'){platform(current,true)}
+ else{platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id)}
  const a=character();drawSprite(a);for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
  // DOM word buttons share the world-to-screen transform and remain easy to tap.
- for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+9)/H*100)+'%';p.button.style.width=(p.w/W*100)+'%';p.button.style.visibility=p.broken||state==='done'?'hidden':'visible'}
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=((p.y-cam.y+9)/H*100)+'%';p.button.style.width=(p.w/W*100)+'%';p.button.style.visibility=p.broken||state==='done'||state==='ascending'?'hidden':'visible'}
 }
 function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
 $('reset').onclick=restart;requestAnimationFrame(loop);load().catch(e=>{$('overlayTitle').textContent='Could not load the sprites';$('overlayText').textContent=e.message;$('overlayButton').hidden=false;$('overlayButton').textContent='Retry';$('overlayButton').onclick=()=>location.reload()});
