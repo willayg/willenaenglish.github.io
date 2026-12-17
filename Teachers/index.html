@@ -3817,6 +3817,116 @@ function getClassContext(){
  const date=[...root.querySelectorAll('input[type="date"]')].find(e=>visible(e))?.value||'';
  return {row,name,titles,currentBook,unitId:unit&&!unit.disabled?unit.value:'',lessonDate:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:''};
 }
+
+/* Lesson Log · class Jelly Time checklist (uses the shared reward ledger). */
+let lessonJelly=null,lessonJellyQueued=false,lessonJellyObserver=null;
+function lessonJellyAccount(){
+ try{const token=ccToken();return token?JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub:''}catch{return ''}
+}
+function lessonJellyLive(item){
+ const ctx=getClassContext();
+ return lessonJelly===item&&!!ctx&&ctx.name===item.className&&lessonJellyAccount()===item.account;
+}
+function lessonJellyPaint(item){
+ if(!lessonJellyLive(item))return;
+ const panel=item.panel;
+ panel.replaceChildren();
+ const head=document.createElement('div');head.className='ll-jelly-head';
+ const title=document.createElement('strong');
+ const total=item.rows.reduce((sum,row)=>sum+row.owed,0);
+ title.textContent=item.ready?'Jelly Time · '+total+' owed':'Jelly Time';
+ const refresh=document.createElement('button');refresh.type='button';refresh.textContent='Refresh';refresh.disabled=item.loading||item.saving;
+ refresh.onclick=()=>void lessonJellyLoad(item);
+ head.append(title,refresh);panel.append(head);
+ const status=document.createElement('div');status.className='ll-jelly-status';status.setAttribute('role','status');
+ status.textContent=item.loading?'Checking jellies…':item.error||(!item.ready?'Jelly Time unavailable.':item.saving?'Recording jelly…':!total?'No jellies owed.':item.notice||'Tick once for each jelly given.');
+ if(item.error)status.classList.add('ll-jelly-error');
+ panel.append(status);
+ if(!item.ready)return;
+ for(const row of item.rows){
+  if(row.owed<1)continue;
+  const line=document.createElement('div');line.className='ll-jelly-row';
+  const name=document.createElement('span');name.className='ll-jelly-name';name.textContent=row.name;
+  const count=document.createElement('span');count.className='ll-jelly-count';count.textContent=String(row.owed);
+  count.setAttribute('aria-label',row.owed+' jellies owed');
+  const label=document.createElement('label');label.className='ll-jelly-give';
+  const box=document.createElement('input');box.type='checkbox';box.disabled=item.loading||item.saving;
+  box.setAttribute('aria-label','Mark one jelly given to '+row.name);
+  const copy=document.createElement('span');copy.textContent='Given';
+  label.append(box,copy);line.append(name,count,label);panel.append(line);
+  box.addEventListener('change',()=>{if(box.checked)void lessonJellyGive(item,row)});
+ }
+}
+async function lessonJellyLoad(item,notice='',warning=''){
+ if(!lessonJellyLive(item)||item.loading||item.saving)return;
+ item.loading=true;item.ready=false;item.rows=[];item.error='';item.notice=notice;lessonJellyPaint(item);
+ try{
+  const [roster,result]=await Promise.all([ccRpc('teacher_class_student_roster_v1',{p_class:item.className}),ccFetchJellySummary(item.className,true)]);
+  if(!lessonJellyLive(item))return;
+  if(!Array.isArray(roster)||Number(result.rules_version)<3||!Array.isArray(result.students))throw Error('Reward ledger unavailable.');
+  const summary=new Map(result.students.map(row=>[String(row.student_id),row]));
+  if(roster.some(student=>!summary.has(String(student.id))||!Number.isInteger(summary.get(String(student.id)).owed)||summary.get(String(student.id)).owed<0))throw Error('Incomplete class reward data.');
+  item.rows=roster.map(student=>({id:String(student.id),name:ccRewardStudentName(student),owed:summary.get(String(student.id)).owed})).filter(row=>row.owed>0).sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  item.ready=true;item.loadedAt=Date.now();item.error=warning;
+ }catch(error){if(lessonJellyLive(item))item.error='Could not load jellies. '+(error.message||'Try Refresh.')}
+ finally{item.loading=false;lessonJellyPaint(item)}
+}
+async function lessonJellyGive(item,row){
+ if(!lessonJellyLive(item)||!item.ready||item.loading||item.saving||row.owed<1)return;
+ item.saving=true;item.notice='';item.error='';lessonJellyPaint(item);
+ let warning='',notice='';
+ try{
+  const result=await ccRpc('jelly_energy_redeem_v1',{p_student_id:row.id,p_quantity:1,p_request_id:crypto.randomUUID()});
+  if(Number(result?.redeemed)!==1)throw Error('Unexpected redemption response.');
+  notice='Recorded one jelly for '+row.name+'.';
+ }catch(error){warning='Could not confirm redemption. Balance refreshed; check before ticking again.'}
+ finally{
+  item.saving=false;ccJellySummaryCache.delete(item.className.trim().toLowerCase());
+  if(lessonJellyLive(item))await lessonJellyLoad(item,notice,warning);
+  else if(lessonJelly?.className===item.className&&!lessonJelly.saving&&!lessonJelly.loading)void lessonJellyLoad(lessonJelly);
+ }
+}
+function placeLessonJelly(force=false){
+ if(!teacher)return;
+ const ctx=getClassContext(),account=lessonJellyAccount();
+ const rail=ctx?.row.closest('.ll-panel')?.querySelector('.ll-editor-grid > .ll-reference-col');
+ if(!rail||!ctx||!account){lessonJelly?.panel.remove();lessonJelly=null;return}
+ if(!lessonJelly||lessonJelly.className!==ctx.name||lessonJelly.account!==account){
+  lessonJelly?.panel.remove();
+  const panel=document.createElement('section');panel.className='ll-jelly-checklist';panel.setAttribute('aria-label','Jelly Time for '+ctx.name);
+  const item={panel,className:ctx.name,account,rows:[],ready:false,loading:false,saving:false,error:'',notice:'',loadedAt:0};
+  lessonJelly=item;rail.prepend(panel);void lessonJellyLoad(item);return;
+ }
+ if(lessonJelly.panel.parentElement!==rail)rail.prepend(lessonJelly.panel);
+ if(force&&!lessonJelly.loading&&!lessonJelly.saving)void lessonJellyLoad(lessonJelly);
+}
+function bootLessonJelly(){
+ if(!teacher||lessonJellyObserver)return;
+ const root=document.getElementById('lessonLogRoot'),view=document.getElementById('view-lesson-log');
+ if(!root||!view)return;
+ const style=document.createElement('style');style.textContent=`
+ #lessonLogRoot .ll-jelly-checklist{box-sizing:border-box;width:100%;min-width:0;margin:8px 0;padding:10px 12px;border:1px solid #dce7e9;border-radius:11px;background:#fff;color:#193f4c;font:inherit}
+ #lessonLogRoot .ll-jelly-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #lessonLogRoot .ll-jelly-head strong{font-size:13px;font-weight:750}
+ #lessonLogRoot .ll-jelly-head button{border:1px solid #c7dce0;border-radius:7px;background:#fff;color:#147b89;padding:5px 8px;font:650 11px system-ui;cursor:pointer}
+ #lessonLogRoot .ll-jelly-status{font-size:11px;color:#607980;margin-top:5px;overflow-wrap:anywhere}
+ #lessonLogRoot .ll-jelly-error{color:#b45309}
+ #lessonLogRoot .ll-jelly-row{display:flex;align-items:center;gap:8px;border-top:1px solid #eaf0f1;padding:8px 0 2px;margin-top:6px;min-width:0}
+ #lessonLogRoot .ll-jelly-name{flex:1;min-width:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+ #lessonLogRoot .ll-jelly-count{flex:none;background:#fff5d9;color:#855f13;border-radius:999px;padding:3px 7px;font-size:12px;font-weight:750}
+ #lessonLogRoot .ll-jelly-give{display:flex;align-items:center;gap:5px;flex:none;color:#147b89;font-size:11px;font-weight:650;cursor:pointer;min-height:30px}
+ #lessonLogRoot .ll-jelly-give input{width:18px;height:18px;margin:0;accent-color:#168b80;cursor:pointer}
+ #lessonLogRoot .ll-jelly-give input:disabled{opacity:.5;cursor:wait}
+ `;document.head.append(style);
+ const schedule=()=>{if(lessonJellyQueued)return;lessonJellyQueued=true;requestAnimationFrame(()=>{lessonJellyQueued=false;placeLessonJelly()})};
+ lessonJellyObserver=new MutationObserver(schedule);
+ lessonJellyObserver.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['class','aria-selected','aria-pressed','hidden']});
+ lessonJellyObserver.observe(view,{attributes:true,attributeFilter:['class','hidden']});
+ for(const event of ['auth:changed','auth:refreshed','pageshow'])window.addEventListener(event,schedule);
+ window.addEventListener('focus',()=>{if(lessonJelly&&Date.now()-lessonJelly.loadedAt>30000)placeLessonJelly(true);else schedule()});
+ schedule();
+}
+
 function destroyDrawer(){
  drawer?.remove();drawer=null;frame=null;contextKey='';drawerContext=null;pilotKind='';observer?.disconnect();observer=null;
  document.getElementById('privateHomeworkPilotLink')?.remove();
@@ -3976,7 +4086,7 @@ async function check(){
  last=sub;lastAt=Date.now();
  }catch(e){console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
-const boot=()=>{void check();setTimeout(check,1200)};
+const boot=()=>{void check();bootLessonJelly();setTimeout(check,1200)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 window.addEventListener('auth:changed',()=>{void check()});
 window.addEventListener('auth:refreshed',()=>{void check()});
