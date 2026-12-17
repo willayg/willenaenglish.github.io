@@ -23,16 +23,16 @@ export async function loadBootstrap(uid,book=null){
  return data;
 }
 const worlds=[
- {name:'Earth',alias:'Emerald Valley',color:'#7fc4a1',light:'#c9f1d2',dark:'#315c63',sky:'#79bfd8',haze:'#e2efd1',stone:'#8b725c',motif:'forest'},
- {name:'Moon',alias:'Pale Ruins',color:'#c9cad3',light:'#f4e5d2',dark:'#666582',sky:'#24233e',haze:'#8b879e',stone:'#868398',motif:'ruins'},
- {name:'Venus',alias:'Spore Garden',color:'#e8b36b',light:'#fff1ab',dark:'#985457',sky:'#764d70',haze:'#e9af77',stone:'#ab6858',motif:'fungi'},
- {name:'Mercury',alias:'Ember Forge',color:'#d98b70',light:'#ffd19b',dark:'#4e3c57',sky:'#282439',haze:'#9c6264',stone:'#544754',motif:'forge'},
- {name:'Mars',alias:'Bone Desert',color:'#d98b78',light:'#ffcfab',dark:'#934f69',sky:'#753f60',haze:'#e2a189',stone:'#a35d57',motif:'bones'},
- {name:'Jupiter',alias:'Storm Isles',color:'#b7a7d9',light:'#f7d8b6',dark:'#5e567c',sky:'#42456f',haze:'#bca5c6',stone:'#756c9a',motif:'isles'},
- {name:'Saturn',alias:'Ring Sea',color:'#f2c99b',light:'#fff3c8',dark:'#8c6686',sky:'#41344f',haze:'#cdab98',stone:'#aa839b',motif:'rings'},
- {name:'Neptune',alias:'Blue Hollow',color:'#69bdca',light:'#bff8e3',dark:'#384876',sky:'#1e325b',haze:'#659eb7',stone:'#4f7195',motif:'jellies'},
- {name:'Uranus',alias:'Ghost Garden',color:'#9bdfd4',light:'#dcfff1',dark:'#516a95',sky:'#394b75',haze:'#a1d6d3',stone:'#729ca7',motif:'ice'},
- {name:'Pluto',alias:'The Silver Expanse',color:'#bcb6d6',light:'#f5e9fd',dark:'#574d70',sky:'#25233d',haze:'#9b93bb',stone:'#827c9d',motif:'ruins'},
+ {name:'Emerald Valley',alias:'Emerald Valley',color:'#7fc4a1',light:'#c9f1d2',dark:'#315c63',sky:'#79bfd8',haze:'#e2efd1',stone:'#8b725c',motif:'forest'},
+ {name:'Pale Ruins',alias:'Pale Ruins',color:'#c9cad3',light:'#f4e5d2',dark:'#666582',sky:'#24233e',haze:'#8b879e',stone:'#868398',motif:'ruins'},
+ {name:'Spore Garden',alias:'Spore Garden',color:'#e8b36b',light:'#fff1ab',dark:'#985457',sky:'#764d70',haze:'#e9af77',stone:'#ab6858',motif:'fungi'},
+ {name:'Ember Forge',alias:'Ember Forge',color:'#d98b70',light:'#ffd19b',dark:'#4e3c57',sky:'#282439',haze:'#9c6264',stone:'#544754',motif:'forge'},
+ {name:'Bone Desert',alias:'Bone Desert',color:'#d98b78',light:'#ffcfab',dark:'#934f69',sky:'#753f60',haze:'#e2a189',stone:'#a35d57',motif:'bones'},
+ {name:'Storm Isles',alias:'Storm Isles',color:'#b7a7d9',light:'#f7d8b6',dark:'#5e567c',sky:'#42456f',haze:'#bca5c6',stone:'#756c9a',motif:'isles'},
+ {name:'Ring Sea',alias:'Ring Sea',color:'#f2c99b',light:'#fff3c8',dark:'#8c6686',sky:'#41344f',haze:'#cdab98',stone:'#aa839b',motif:'rings'},
+ {name:'Blue Hollow',alias:'Blue Hollow',color:'#69bdca',light:'#bff8e3',dark:'#384876',sky:'#1e325b',haze:'#659eb7',stone:'#4f7195',motif:'jellies'},
+ {name:'Ghost Garden',alias:'Ghost Garden',color:'#9bdfd4',light:'#dcfff1',dark:'#516a95',sky:'#394b75',haze:'#a1d6d3',stone:'#729ca7',motif:'ice'},
+ {name:'Silver Expanse',alias:'The Silver Expanse',color:'#bcb6d6',light:'#f5e9fd',dark:'#574d70',sky:'#25233d',haze:'#9b93bb',stone:'#827c9d',motif:'ruins'},
  {name:'The Red Rift',alias:'Ash Lanterns',color:'#dd867d',light:'#ffe3b1',dark:'#693a63',sky:'#49253f',haze:'#c16c79',stone:'#925568',motif:'forge'},
  {name:'Crystal Belt',alias:'Glass Orchard',color:'#8ccedb',light:'#effff8',dark:'#615c99',sky:'#32325b',haze:'#a1c6e3',stone:'#7585b5',motif:'ice'},
  {name:'Void Garden',alias:'Dream Spores',color:'#bb96d6',light:'#f1d2fc',dark:'#53457a',sky:'#262541',haze:'#987bbc',stone:'#7e679d',motif:'fungi'}
@@ -104,13 +104,17 @@ function chartPlanet(w,id){
   if(w.motif!=='ruins')surface+='<path d="M8 58Q25 49 38 60T66 53T98 58L98 78Q70 69 54 82T8 75Z" fill="'+w.dark+'" opacity=".24"/>';
  }else if(w.motif==='forest'||w.motif==='ice'){
   surface='<path d="M5 27Q24 14 39 28L49 25 58 41 49 50 33 45 22 59 9 52ZM57 58L76 49 96 62 83 82 69 89 58 72Z" fill="'+w.light+'" opacity=".55"/><path d="M13 66Q32 55 55 63T93 61M15 22Q36 36 67 27" stroke="'+w.light+'" stroke-width="3" opacity=".38" fill="none"/>';
+ }else if(w.motif==='fungi'){
+  surface='<path d="M8 72Q17 37 42 42T70 14L95 20 93 55Q69 66 52 60T8 84Z" fill="'+w.dark+'" opacity=".65"/>'+[[28,37,10],[66,54,14],[40,76,8],[78,24,7]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+(r*.65)+'" fill="'+w.light+'" opacity=".7"/>').join('');
+ }else if(w.motif==='jellies'){
+  surface='<path d="M4 39Q25 15 51 37T98 29M4 65Q30 44 55 67T100 56" fill="none" stroke="'+w.light+'" stroke-width="4" opacity=".62"/>'+[[25,46],[57,25],[73,74],[46,75]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="2.7" fill="'+w.light+'" opacity=".85"/>').join('');
  }else{
   surface=Array.from({length:7},(_,i)=>{const y=15+i*12;return '<path d="M0 '+y+'Q28 '+(y-10)+' 55 '+(y+1)+'T104 '+(y-3)+'" fill="none" stroke="'+(i%2?w.dark:w.light)+'" stroke-width="'+(3+i%3*2)+'" opacity="'+(i%2?.22:.46)+'"/>'}).join('');
   if(w.motif==='isles')surface+='<ellipse cx="64" cy="56" rx="11" ry="5" transform="rotate(-8 64 56)" fill="'+w.dark+'" opacity=".4"/><ellipse cx="64" cy="55" rx="7" ry="2.5" fill="'+w.light+'" opacity=".3"/>';
  }
  const rear=ring?'<g transform="rotate(-27 50 50)" fill="none"><ellipse cx="50" cy="50" rx="48" ry="14" stroke="'+w.dark+'" stroke-width="8" opacity=".65"/><ellipse cx="50" cy="50" rx="47" ry="13" stroke="'+w.light+'" stroke-width="5" opacity=".65"/><ellipse cx="50" cy="50" rx="51" ry="16" stroke="'+w.light+'" stroke-width="1" opacity=".38"/></g>':'';
  const front=ring?'<g transform="rotate(-27 50 50)" fill="none"><path d="M3 50A47 13 0 0 0 97 50" stroke="'+w.dark+'" stroke-width="8"/><path d="M3 50A47 13 0 0 0 97 50" stroke="'+w.light+'" stroke-width="5" opacity=".8"/><path d="M-1 50A51 16 0 0 0 101 50" stroke="'+w.light+'" stroke-width="1" opacity=".5"/></g>':'';
- return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="'+clip+'"><circle cx="50" cy="50" r="34"/></clipPath><radialGradient id="'+grad+'" cx="28%" cy="20%" r="85%"><stop stop-color="'+w.light+'"/><stop offset=".55" stop-color="'+w.color+'"/><stop offset="1" stop-color="'+w.dark+'"/></radialGradient><radialGradient id="'+shade+'" cx="23%" cy="15%" r="88%"><stop offset=".25" stop-color="#0a122b" stop-opacity="0"/><stop offset=".6" stop-color="#0a122b" stop-opacity=".08"/><stop offset="1" stop-color="#070b20" stop-opacity=".72"/></radialGradient><radialGradient id="'+glow+'"><stop offset=".55" stop-color="'+w.color+'" stop-opacity=".17"/><stop offset=".76" stop-color="'+w.color+'" stop-opacity=".17"/><stop offset="1" stop-color="'+w.color+'" stop-opacity="0"/></radialGradient><linearGradient id="'+rim+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+w.light+'" stop-opacity=".92"/><stop offset=".45" stop-color="'+w.color+'" stop-opacity=".36"/><stop offset="1" stop-color="'+w.dark+'" stop-opacity=".15"/></linearGradient></defs><circle cx="50" cy="50" r="49" fill="url(#'+glow+')"/>'+rear+'<circle cx="50" cy="50" r="34" fill="url(#'+grad+')"/><g clip-path="url(#'+clip+')"><g class="chart-surface">'+surface+'</g><circle cx="50" cy="50" r="34" fill="url(#'+shade+')"/></g><circle cx="50" cy="50" r="34" fill="none" stroke="url(#'+rim+')" stroke-width="1.2"/>'+front+'</svg>';
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><clipPath id="'+clip+'"><circle cx="50" cy="50" r="34"/></clipPath><radialGradient id="'+grad+'" cx="28%" cy="20%" r="85%"><stop stop-color="'+w.light+'"/><stop offset=".55" stop-color="'+w.color+'"/><stop offset="1" stop-color="'+w.dark+'"/></radialGradient><radialGradient id="'+shade+'" cx="23%" cy="15%" r="88%"><stop offset=".25" stop-color="#0a122b" stop-opacity="0"/><stop offset=".6" stop-color="#0a122b" stop-opacity=".08"/><stop offset="1" stop-color="#070b20" stop-opacity=".42"/></radialGradient><radialGradient id="'+glow+'"><stop offset=".55" stop-color="'+w.color+'" stop-opacity=".17"/><stop offset=".76" stop-color="'+w.color+'" stop-opacity=".17"/><stop offset="1" stop-color="'+w.color+'" stop-opacity="0"/></radialGradient><linearGradient id="'+rim+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+w.light+'" stop-opacity=".7"/><stop offset=".45" stop-color="'+w.color+'" stop-opacity=".36"/><stop offset="1" stop-color="'+w.dark+'" stop-opacity=".15"/></linearGradient></defs><circle cx="50" cy="50" r="49" fill="url(#'+glow+')"/>'+rear+'<circle cx="50" cy="50" r="34" fill="url(#'+grad+')"/><g clip-path="url(#'+clip+')"><g class="chart-surface">'+surface+'</g><circle cx="50" cy="50" r="34" fill="url(#'+shade+')"/></g><circle cx="50" cy="50" r="34" fill="none" stroke="url(#'+rim+')" stroke-width="1.2"/>'+front+'</svg>';
 }
 export function renderCampaign(root,levels,units,selected,onChoose){
  installChartStyle();root._campaignObserver?.disconnect();root.replaceChildren();
@@ -127,10 +131,10 @@ export function renderCampaign(root,levels,units,selected,onChoose){
   const stars=row?Math.max(0,Math.min(5,Number(row.stars)||0)):0;
   const lock='<span class="chart-lock" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7"/></svg></span>';
   el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(stars?'<span class="chart-stars" aria-hidden="true">'+('★'.repeat(stars))+'</span>':'')+(recommended?'<span class="chart-orbiter" aria-hidden="true"></span>':'');
-  if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label',(Number(row.level)===1?'Earth · ':'')+'Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(visited?' · Visited':'')+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
+  if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label','Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(visited?' · Visited':'')+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
   map.append(el);entries.push({el,w,row});
  }
- // Each playable world represents the departure point of its journey; Earth is level 1.
+ // Each playable world represents the departure point of its journey.
  for(const row of levels)add(worldAt(Number(row.level)-1),'level-'+row.level,row);
  root.append(map);
  function layout(){
