@@ -55,7 +55,8 @@ import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js';
 import {createBunnyAudio} from './audio.js?v=3';
 import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon} from './campaign.js?v=10-earth';
-import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=2';
+import {drawAlienScenery,drawAlienPlatform} from './worlds.js?v=3';
+import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=1';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
 const audio=createBunnyAudio();
@@ -178,7 +179,7 @@ async function startPilot(fromHistory=false){
  if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
  try{const access=await bunnyFoxPilotAccess();if(!access.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');
  $('pilotMessage').textContent='Bunny Fox is waking up…';$('launchStatus').textContent='Preparing Bunny Fox…';if(!spritesLoaded)await load();if(token!==menuRequest)return;
- runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=Number(selectedLevel.level);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
+ runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=Number(selectedLevel.level);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
  }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;ready=false;$('pilotMenu').hidden=false}}
  finally{if(token===menuRequest){hideLaunch();menuBusy(false)}}
 }
@@ -301,7 +302,7 @@ function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)r
  else if(state==='fall-start'||state==='fall-loop'){
   const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
   m.py=m.to.y+.5*gravity*d*d;m.px=clamp(m.to.x+face*12*d,35,W-35);
-  const impact=altitude<1?(runLevel===1||origin().motif==='jellies'||origin().motif==='rings'?'water':'ground'):altitude>=4.95?'ground':null;
+  const impact=altitude<.55?(origin().motif==='forest'?'water':'ground'):altitude>=4.95?'ground':null;
   const exitY=(view.height-view.offset)/view.sy+100;
   if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor);else audio.play('ground')}
   else if(!impact&&m.py>exitY){state='return';m.phaseStart=clock}
@@ -350,7 +351,7 @@ function cameraTarget(){return {x:0,y:0}}
 function platform(p,isCurrent=false){
  const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
  if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
- if(runLevel!==1){drawAlienPlatform(g,p,altitude>3.4?destination():origin(),isCurrent);return}
+ if(runLevel!==1||altitude>3.4){drawAlienPlatform(g,p,altitude>3.4?destination():origin(),isCurrent);return}
  const top=isCurrent?'#76c975':'#a6d476',light=isCurrent?'#b8f49a':'#d1ee9f';
  function poly(points,color){g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(x+a,y+b):g.moveTo(x+a,y+b));g.closePath();g.fillStyle=color;g.fill()}
  if(shape==='grass'){
@@ -392,29 +393,17 @@ function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2
 function cloud(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.fillStyle='#f2fbff';g.beginPath();g.ellipse(x,y,59*s,19*s,0,0,7);g.ellipse(x-22*s,y-9*s,28*s,25*s,0,0,7);g.ellipse(x+19*s,y-14*s,37*s,30*s,0,0,7);g.ellipse(x+49*s,y+2*s,24*s,15*s,0,0,7);g.fill();g.restore()}
 function moon(x,y,r,alpha=1){g.save();const skyY=view.height/H,scale=Math.min(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);x=0;y=0;g.globalAlpha=alpha;disk(x,y,r,'#d8d9ce');g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<15;k++){const xx=x+Math.sin(k*2.41)*r*.78,yy=y+Math.cos(k*1.71)*r*.78,rr=r*(.035+(k%5)*.025);disk(xx,yy,rr,'#b0b5b6');disk(xx+rr*.17,yy+rr*.16,rr*.72,'#c0c4c1')}g.restore()}
 function scenery(){
- if(runLevel!==1){drawAlienScenery(g,view,runLevel,altitude,clock);const label=altitude<1?origin().alias:altitude<2?'Leaving the surface':altitude<3?'Deep space':altitude<4?'Approaching the next world':destination().alias;if($('altitude').textContent!==label)$('altitude').textContent=label;return}
- const z=clamp(altitude,0,5),i=Math.min(4,Math.floor(z)),t=z-i,grad=g.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,blend(skies[i][0],skies[i+1][0],t));grad.addColorStop(1,blend(skies[i][1],skies[i+1][1],t));g.fillStyle=grad;g.fillRect(0,0,W,H);
- const rise=ascent?ascent.progress:0;
- // Fixed star positions: gradual visibility, never random flicker.
- g.save();g.globalAlpha=clamp((z-1.15)/1.6,0,1);
- for(let k=0;k<110;k++){const x=(k*173.317+53)%W,y=(k*97.719+29+z*11)%H;disk(x,y,k%11===0?2:0.8,k%5===0?'#b7d6ff':'#f5f7ef')}
- g.restore();
- const hillAlpha=clamp(1-z*1.25,0,1);if(hillAlpha>0){g.save();g.globalAlpha=hillAlpha;g.translate(0,z*230);for(let j=0;j<2;j++){g.fillStyle=j?'#72bb9b':'#97d3b4';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+15;x+=15){let y=H*.67+j*43+Math.sin(x/(105-j*23))*35+Math.cos(x/62)*15;g.lineTo(x,y)}g.lineTo(W,H);g.fill()}g.restore()}
- const cloudAlpha=clamp(1-Math.max(0,z-1.15)*.75,0,1);
- for(let k=0;k<9;k++){const yy=((k*127+z*205+rise*140)%760)-75;cloud((k*169+70+clock*3)%900-50,yy,.65+(k%3)*.35,cloudAlpha*(.55+(k%2)*.3))}
- // Curvature of Earth gradually shrinks away below.
- if(z>1.2&&z<4.95){const a=clamp((z-1.2)*1.4,0,1)*clamp((4.95-z)*1.8,0,1);g.save();g.globalAlpha=a;const r=lerp(680,100,clamp((z-1.5)/3,0,1)),x=lerp(390,110,clamp((z-1.5)/3,0,1)),y=lerp(990,540,clamp((z-1.5)/3,0,1));const skyY=view.height/H,scale=Math.max(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);disk(0,0,r+10,'#6cc5f49b');disk(0,0,r,'#2868b0');g.beginPath();g.arc(0,0,r,0,7);g.clip();g.fillStyle='#579d91';for(let k=0;k<6;k++){g.beginPath();g.ellipse(Math.sin(k*2.3)*r*.75,Math.cos(k*1.7)*r*.7,r*.28,r*.14,k,0,7);g.fill()}g.restore()}
- if(z>2.3&&z<5){const mt=clamp((z-2.3)/2.7,0,1);moon(lerp(670,400,mt),lerp(100,810,Math.pow(mt,4)),lerp(22,540,Math.pow(mt,2.8)),clamp((z-2.3)*2,0,1))}
- if(z>4.5){const t=clamp((z-4.5)*2,0,1),y=lerp(H+100,(view.offset+504*view.sy)/view.height*H,ease(t));g.fillStyle='#b9bcb8';g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=12)g.lineTo(x,y+Math.sin(x*.014)*13+Math.cos(x*.029)*7);g.lineTo(W,H);g.fill();g.save();g.globalAlpha=t;for(let k=0;k<7;k++){const x=50+k*119,yy=y+35+(k%3)*27;g.fillStyle='#91989a';g.beginPath();g.ellipse(x,yy,30+k%3*6,8+k%2*3,-.1,0,7);g.fill()}g.restore()}
- const label=altitudeNames[Math.min(5,Math.floor(z+.1))];if($('altitude').textContent!==label)$('altitude').textContent=label;
+ drawAlienScenery(g,view,runLevel,altitude,clock);
+ drawWorldCreatures(g,view,runLevel,altitude,clock);
+ const label=altitude<1?origin().alias:altitude<2?'Leaving the surface':altitude<3?'Deep space':altitude<4?'Approaching the next world':destination().alias;
+ if($('altitude').textContent!==label)$('altitude').textContent=label;
 }
 const textWidths=new Map();function fitWordFont(word,width){let measured=textWidths.get(word);if(!measured){g.save();g.font='700 100px Poppins, sans-serif';measured=g.measureText(word).width/100;g.restore();if(measured>0)textWidths.set(word,measured)}return Math.max(7,Math.min(view.wordFont,(width-9)/Math.max(.1,measured||word.length*.58)))}
 function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.setTransform(view.sx*view.dpr,0,0,view.sy*view.dpr,0,view.offset*view.dpr);g.translate(-cam.x,-cam.y);
  const waterY=worldFloor;
  // Ground water fades to cloud mist; in space the failure is a fall into
  // the void rather than an inexplicable floating river.
- const waterAlpha=clamp(1-altitude*1.4,0,1);
+ const waterAlpha=origin().motif==='forest'?clamp(1-altitude/.55,0,1):0;
  if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle=runLevel===1?'#319bc5':origin().dark;g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle=runLevel===1?'#a9f0ed':origin().light;g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle=runLevel===1?'#a4e2e975':origin().color;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
  if(state==='ascending'){
   const u=ascent.progress;g.save();g.translate(0,ease(u)*850);
@@ -430,8 +419,8 @@ function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=ca
  // DOM word buttons share the world-to-screen transform and remain easy to tap.
  for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=(view.offset+(p.y-cam.y+9)*view.sy)+'px';p.button.style.width=(p.w/W*100)+'%';p.button.style.fontSize=fitWordFont(p.word,p.w/W*view.width)+'px';p.button.style.visibility=p.broken||state==='done'||state==='ascending'?'hidden':'visible'}
 }
-function renderPreviewLevels(){const root=$('previewLevels');root.replaceChildren();for(let n=1;n<=previewCount;n++){const b=document.createElement('button');b.type='button';b.className=n===previewLevel?'selected':'';b.setAttribute('aria-pressed',String(n===previewLevel));b.innerHTML=planetIcon(worldAt(n),'preview'+n)+'<span>Level '+n+'</span>';b.onclick=()=>{previewLevel=n;renderPreviewLevels();updatePreviewTitle()};root.append(b)}$('previewMore').hidden=previewCount>=32}
-function updatePreviewTitle(){const j=journey(previewLevel);$('previewTitle').textContent='Level '+previewLevel;const z=Number($('previewAltitude').value);$('previewAltitudeLabel').textContent='Journey '+Math.round(z*20)+'%';for(const b of document.querySelectorAll('.preview-stages button'))b.classList.toggle('selected',Math.abs(Number(b.dataset.alt)-z)<.025)}
+function renderPreviewLevels(){const root=$('previewLevels');root.replaceChildren();for(let n=1;n<=previewCount;n++){const b=document.createElement('button');b.type='button';b.className=n===previewLevel?'selected':'';b.setAttribute('aria-pressed',String(n===previewLevel));b.innerHTML=planetIcon(worldAt(n-1),'preview'+n)+'<span>Level '+n+'</span>';b.onclick=()=>{previewLevel=n;renderPreviewLevels();updatePreviewTitle()};root.append(b)}$('previewMore').hidden=previewCount>=32}
+function updatePreviewTitle(){const j=journey(previewLevel);preloadWorldCreatures(previewLevel);$('previewTitle').textContent='Level '+previewLevel+' · '+j.from.alias+' → '+j.to.alias;const z=Number($('previewAltitude').value);$('previewAltitudeLabel').textContent='Journey '+Math.round(z*20)+'%';for(const b of document.querySelectorAll('.preview-stages button'))b.classList.toggle('selected',Math.abs(Number(b.dataset.alt)-z)<.025)}
 async function initPreview(){showMenu();$('pilotMessage').textContent='Checking staff access…';try{const identity=await studentIdentity();const profile=await signedInProfile(identity.id);if(!profile.approved||!['teacher','admin'].includes(profile.role))throw Error('World preview is for staff only.');previewActive=true;$('gamefield').classList.add('staff-preview');$('pilotMenu').hidden=true;$('overlay').hidden=true;$('worldPreview').hidden=false;renderPreviewLevels();updatePreviewTitle();fitView();$('previewAltitude').oninput=updatePreviewTitle;for(const b of document.querySelectorAll('.preview-stages button'))b.onclick=()=>{$('previewAltitude').value=b.dataset.alt;updatePreviewTitle()};$('previewMore').onclick=()=>{previewCount=Math.min(32,previewCount+4);renderPreviewLevels()}}catch(e){$('pilotMessage').textContent=e.message||'Sign in as staff to inspect the worlds.'}}
 function renderPreview(){runLevel=previewLevel;altitude=Number($('previewAltitude').value);ascent=null;g.setTransform(c.width/W,0,0,c.height/H,0,0);scenery();if($('previewPlatforms').checked){g.save();const samples=[{x:125,y:470,w:140,shape:'grass'},{x:305,y:340,w:155,shape:'pillar'},{x:500,y:415,w:165,shape:'stone'},{x:675,y:250,w:150,shape:'branch'}];for(const p of samples)platform(p,false);g.restore()}spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height)}
 function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(previewActive){renderPreview()}else if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
