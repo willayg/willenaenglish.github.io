@@ -110,9 +110,9 @@ import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards} from './rewards.js?v=1';
 const audio=createBunnyAudio();
 const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
-let sentenceVoiceDone=true,voiceEpoch=0;
-function stopSentenceVoice(){voiceEpoch++;sentenceVoiceDone=true;sentenceVoice.stop()}
-function readCompletedSentence(text){stopSentenceVoice();if(audio.muted)return;const epoch=voiceEpoch;sentenceVoiceDone=false;void sentenceVoice.speak(text).catch(()=>false).finally(()=>{if(epoch===voiceEpoch)sentenceVoiceDone=true})}
+// Sentence playback is independent of the gameplay clock. The reusable player stops only on navigation, mute, restart, or the next completed sentence.
+function stopSentenceVoice(){sentenceVoice.stop()}
+function readCompletedSentence(text){if(audio.muted)return;void sentenceVoice.speak(text).catch(()=>false)}
 import {assignedBooks,loadUnits,loadSentences,studentIdentity,signedInProfile} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),spriteCanvas=$('characterLayer'),spriteCtx=spriteCanvas.getContext('2d'),W=800,H=640;
 let view={width:800,height:640,sx:1,sy:1,offset:0,dpr:1,wordHeight:32,wordFont:16};
@@ -419,7 +419,7 @@ function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)r
  else if(state==='air'){const u=Math.min(t,m.flight);if(m.trick&&!m.spinSound&&u/m.flight>=.28){m.spinSound=true;audio.play('spin')}m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
  else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
  else if(state==='land'&&t>=m.land){collect(m)}
- else if(state==='sentence-complete'&&t>=.55&&sentenceVoiceDone){beginAscent()}
+ else if(state==='sentence-complete'&&t>=.55){beginAscent()}
  else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock;audio.play('fall')}
  else if(state==='fall-start'||state==='fall-loop'){
   const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
