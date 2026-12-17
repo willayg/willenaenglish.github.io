@@ -1,0 +1,4042 @@
+{
+  "voiceId": "rK6lunvGnqir5NqfDdoZ",
+  "model": "eleven_v4",
+  "items": [
+    {
+      "text": "Are there two beds?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are there two beds?"
+    },
+    {
+      "text": "Are they playing?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are they playing?"
+    },
+    {
+      "text": "Are they police officers?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are they police officers?"
+    },
+    {
+      "text": "Are they thirsty?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are they thirsty?"
+    },
+    {
+      "text": "Are you hungry?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are you hungry?"
+    },
+    {
+      "text": "Are you wearing sneakers?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Are you wearing sneakers?"
+    },
+    {
+      "text": "Do you have any milk?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Do you have any milk?"
+    },
+    {
+      "text": "Do you like P.E.?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Do you like P.E.?"
+    },
+    {
+      "text": "Do you want pancakes?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Do you want pancakes?"
+    },
+    {
+      "text": "He comes home at four.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] He comes home at four."
+    },
+    {
+      "text": "He doesn't want steak.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He doesn't want steak."
+    },
+    {
+      "text": "He is at the hospital.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He is at the hospital."
+    },
+    {
+      "text": "He is excited.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] He is excited."
+    },
+    {
+      "text": "He is from Brazil.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] He is from Brazil."
+    },
+    {
+      "text": "He is wearing a cap.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He is wearing a cap."
+    },
+    {
+      "text": "He isn't a pilot.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He isn't a pilot."
+    },
+    {
+      "text": "He isn't sick.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] He isn't sick."
+    },
+    {
+      "text": "He isn't sleeping.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] He isn't sleeping."
+    },
+    {
+      "text": "He likes peaches.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He likes peaches."
+    },
+    {
+      "text": "He's wearing a coat.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] He's wearing a coat."
+    },
+    {
+      "text": "I am happy.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] I am happy."
+    },
+    {
+      "text": "I eat breakfast at seven.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] I eat breakfast at seven."
+    },
+    {
+      "text": "I go to bed at nine.",
+      "books": [
+        "Everybody Up 2",
+        "Oxford Skills World Reading with Writing 2"
+      ],
+      "prompt": "[warmly] I go to bed at nine."
+    },
+    {
+      "text": "I go to school at eight.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] I go to school at eight."
+    },
+    {
+      "text": "I have math on Monday.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] I have math on Monday."
+    },
+    {
+      "text": "I have two apples.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] I have two apples."
+    },
+    {
+      "text": "I like social studies.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] I like social studies."
+    },
+    {
+      "text": "I want some soup.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] I want some soup."
+    },
+    {
+      "text": "I'm listening to music.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] I'm listening to music."
+    },
+    {
+      "text": "I'm reading a book.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] I'm reading a book."
+    },
+    {
+      "text": "I'm wearing blue pants.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] I'm wearing blue pants."
+    },
+    {
+      "text": "Is she a nurse?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Is she a nurse?"
+    },
+    {
+      "text": "Is there a sofa?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] Is there a sofa?"
+    },
+    {
+      "text": "It's one o'clock.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] It's one o'clock."
+    },
+    {
+      "text": "My dad is a bus driver.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] My dad is a bus driver."
+    },
+    {
+      "text": "My favorite subject is science.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] My favorite subject is science."
+    },
+    {
+      "text": "She goes to karate class.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] She goes to karate class."
+    },
+    {
+      "text": "She has a banana.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] She has a banana."
+    },
+    {
+      "text": "She is a doctor.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She is a doctor."
+    },
+    {
+      "text": "She is at school.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She is at school."
+    },
+    {
+      "text": "She is drawing a cat.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] She is drawing a cat."
+    },
+    {
+      "text": "She is playing the guitar.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] She is playing the guitar."
+    },
+    {
+      "text": "She is tired.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She is tired."
+    },
+    {
+      "text": "She is wearing a red dress.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She is wearing a red dress."
+    },
+    {
+      "text": "She isn't bored.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] She isn't bored."
+    },
+    {
+      "text": "She isn't wearing boots.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] She isn't wearing boots."
+    },
+    {
+      "text": "She wakes up at seven.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She wakes up at seven."
+    },
+    {
+      "text": "She wants salad.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] She wants salad."
+    },
+    {
+      "text": "The clock is next to the bookshelf.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] The clock is next to the bookshelf."
+    },
+    {
+      "text": "The computer is on the desk.",
+      "books": [
+        "Everybody Up 2",
+        "Oxford Skills World Reading with Writing 3"
+      ],
+      "prompt": "[gently] The computer is on the desk."
+    },
+    {
+      "text": "There are two tables.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] There are two tables."
+    },
+    {
+      "text": "There is a bed in the bedroom.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] There is a bed in the bedroom."
+    },
+    {
+      "text": "There isn't a TV in the kitchen.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] There isn't a TV in the kitchen."
+    },
+    {
+      "text": "These are my socks.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] These are my socks."
+    },
+    {
+      "text": "They are firefighters.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] They are firefighters."
+    },
+    {
+      "text": "We are dancing.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] We are dancing."
+    },
+    {
+      "text": "We have English class on Tuesday.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[happy] We have English class on Tuesday."
+    },
+    {
+      "text": "We have lunch at noon.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[gently] We have lunch at noon."
+    },
+    {
+      "text": "What are you doing?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] What are you doing?"
+    },
+    {
+      "text": "What are you wearing?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] What are you wearing?"
+    },
+    {
+      "text": "When do you go to school?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] When do you go to school?"
+    },
+    {
+      "text": "When is your music class?",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[curious] When is your music class?"
+    },
+    {
+      "text": "Yes, I am.",
+      "books": [
+        "Everybody Up 2",
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] Yes, I am."
+    },
+    {
+      "text": "Yes, there is.",
+      "books": [
+        "Everybody Up 2"
+      ],
+      "prompt": "[warmly] Yes, there is."
+    },
+    {
+      "text": "A rainforest is a natural community with many animals.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] A rainforest is a natural community with many animals."
+    },
+    {
+      "text": "Add a tablespoon of cooking oil.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] Add a tablespoon of cooking oil."
+    },
+    {
+      "text": "Do we have enough water?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Do we have enough water?"
+    },
+    {
+      "text": "Do you wash your hair before you go to bed?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Do you wash your hair before you go to bed?"
+    },
+    {
+      "text": "Has he ever gone rafting?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Has he ever gone rafting?"
+    },
+    {
+      "text": "Have they gone scuba diving before?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Have they gone scuba diving before?"
+    },
+    {
+      "text": "Have they uploaded the photos yet?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Have they uploaded the photos yet?"
+    },
+    {
+      "text": "Have you ever been to India?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Have you ever been to India?"
+    },
+    {
+      "text": "Have you turned on the computer yet?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Have you turned on the computer yet?"
+    },
+    {
+      "text": "He checks his calendar carefully.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] He checks his calendar carefully."
+    },
+    {
+      "text": "He has already turned down the volume.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] He has already turned down the volume."
+    },
+    {
+      "text": "He has ridden a camel, but he hasn't climbed a mountain.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] He has ridden a camel, but he hasn't climbed a mountain."
+    },
+    {
+      "text": "He is walking slowly and quietly.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] He is walking slowly and quietly."
+    },
+    {
+      "text": "He rode a roller coaster yesterday.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] He rode a roller coaster yesterday."
+    },
+    {
+      "text": "He was building a campfire when we saw a deer.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] He was building a campfire when we saw a deer."
+    },
+    {
+      "text": "He was wide-awake, but his sister was sleepy.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] He was wide-awake, but his sister was sleepy."
+    },
+    {
+      "text": "How many aprons do they have?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] How many aprons do they have?"
+    },
+    {
+      "text": "How much flour does she need?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] How much flour does she need?"
+    },
+    {
+      "text": "I always pack my schoolbag before school.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] I always pack my schoolbag before school."
+    },
+    {
+      "text": "I felt nervous when I rode the roller coaster.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] I felt nervous when I rode the roller coaster."
+    },
+    {
+      "text": "I learned how to dive during my vacation.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] I learned how to dive during my vacation."
+    },
+    {
+      "text": "I was picking wild strawberries in the forest.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] I was picking wild strawberries in the forest."
+    },
+    {
+      "text": "I will order pizzas for everyone.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] I will order pizzas for everyone."
+    },
+    {
+      "text": "I've been to New Zealand, but I've never been to Peru.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] I've been to New Zealand, but I've never been to Peru."
+    },
+    {
+      "text": "I've just turned on the computer.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] I've just turned on the computer."
+    },
+    {
+      "text": "Is the boy walking slowly or quickly?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Is the boy walking slowly or quickly?"
+    },
+    {
+      "text": "Regular exercise is a healthy habit.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] Regular exercise is a healthy habit."
+    },
+    {
+      "text": "She acted in a play last summer.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] She acted in a play last summer."
+    },
+    {
+      "text": "She felt confident, but I felt shy.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] She felt confident, but I felt shy."
+    },
+    {
+      "text": "She flosses her teeth after dinner.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] She flosses her teeth after dinner."
+    },
+    {
+      "text": "She has never been to Kenya.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] She has never been to Kenya."
+    },
+    {
+      "text": "She has written the email, but she hasn't sent it yet.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] She has written the email, but she hasn't sent it yet."
+    },
+    {
+      "text": "She hasn't logged in to the website yet.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] She hasn't logged in to the website yet."
+    },
+    {
+      "text": "She needs a cup of flour.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] She needs a cup of flour."
+    },
+    {
+      "text": "She was studying insects in the woods.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] She was studying insects in the woods."
+    },
+    {
+      "text": "She will bake cupcakes tomorrow.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] She will bake cupcakes tomorrow."
+    },
+    {
+      "text": "That bracelet is more expensive than this one.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] That bracelet is more expensive than this one."
+    },
+    {
+      "text": "The explorers were grateful when they reached the top.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] The explorers were grateful when they reached the top."
+    },
+    {
+      "text": "The jaguar is more dangerous than the river dolphin.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] The jaguar is more dangerous than the river dolphin."
+    },
+    {
+      "text": "The macaw is more colorful than the egret.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] The macaw is more colorful than the egret."
+    },
+    {
+      "text": "The roots of the plant grow underground.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] The roots of the plant grow underground."
+    },
+    {
+      "text": "The sloth is calmer than the spider monkey.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] The sloth is calmer than the spider monkey."
+    },
+    {
+      "text": "These sandals are the most comfortable.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] These sandals are the most comfortable."
+    },
+    {
+      "text": "They have three aprons and a lot of cardboard.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] They have three aprons and a lot of cardboard."
+    },
+    {
+      "text": "They were identifying trees when it started to rain.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] They were identifying trees when it started to rain."
+    },
+    {
+      "text": "They will blow up the balloons before the party.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] They will blow up the balloons before the party."
+    },
+    {
+      "text": "They've downloaded the music, but they haven't played it yet.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] They've downloaded the music, but they haven't played it yet."
+    },
+    {
+      "text": "This puzzle is easier than that puzzle.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] This puzzle is easier than that puzzle."
+    },
+    {
+      "text": "We have hiked in a rainforest.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] We have hiked in a rainforest."
+    },
+    {
+      "text": "We need a half cup of water.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] We need a half cup of water."
+    },
+    {
+      "text": "We need a teaspoon of baking soda.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] We need a teaspoon of baking soda."
+    },
+    {
+      "text": "We read a lot of books on vacation.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] We read a lot of books on vacation."
+    },
+    {
+      "text": "We were looking at the stars after dinner.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[happy] We were looking at the stars after dinner."
+    },
+    {
+      "text": "We will put up the decorations in the classroom.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] We will put up the decorations in the classroom."
+    },
+    {
+      "text": "What did she do when she was on vacation?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] What did she do when she was on vacation?"
+    },
+    {
+      "text": "What was she doing in the morning?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] What was she doing in the morning?"
+    },
+    {
+      "text": "What will you do for the class party?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] What will you do for the class party?"
+    },
+    {
+      "text": "When I arrived, she was setting up the tent.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] When I arrived, she was setting up the tent."
+    },
+    {
+      "text": "Which animal is the most energetic?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Which animal is the most energetic?"
+    },
+    {
+      "text": "Who will choose the music?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Who will choose the music?"
+    },
+    {
+      "text": "Will he bring fruit juice?",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[curious] Will he bring fruit juice?"
+    },
+    {
+      "text": "Wind turbines make electricity from wind.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[gently] Wind turbines make electricity from wind."
+    },
+    {
+      "text": "Yes, he will bring fruit juice.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] Yes, he will bring fruit juice."
+    },
+    {
+      "text": "You should not iron your clothes carelessly.",
+      "books": [
+        "Everybody Up 5"
+      ],
+      "prompt": "[warmly] You should not iron your clothes carelessly."
+    },
+    {
+      "text": "A physicist discovered a new material called graphene.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] A physicist discovered a new material called graphene."
+    },
+    {
+      "text": "Beethoven's symphonies are performed around the world.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] Beethoven's symphonies are performed around the world."
+    },
+    {
+      "text": "Could your mother call friends when she was ten?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] Could your mother call friends when she was ten?"
+    },
+    {
+      "text": "First, walk up the street and turn right.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] First, walk up the street and turn right."
+    },
+    {
+      "text": "Go under the train tracks to get to the park.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] Go under the train tracks to get to the park."
+    },
+    {
+      "text": "He bought some sunscreen because it was sunny.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] He bought some sunscreen because it was sunny."
+    },
+    {
+      "text": "He has belonged to the judo club since April.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] He has belonged to the judo club since April."
+    },
+    {
+      "text": "He is going to the store because he needs toothpaste.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] He is going to the store because he needs toothpaste."
+    },
+    {
+      "text": "He said that he wanted to visit the art gallery.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] He said that he wanted to visit the art gallery."
+    },
+    {
+      "text": "How did you get to the museum?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] How did you get to the museum?"
+    },
+    {
+      "text": "How long have they been living in Paris?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] How long have they been living in Paris?"
+    },
+    {
+      "text": "How long have you owned your laptop?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] How long have you owned your laptop?"
+    },
+    {
+      "text": "I could sing karaoke when I was younger.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] I could sing karaoke when I was younger."
+    },
+    {
+      "text": "I have been studying ballet since last summer.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] I have been studying ballet since last summer."
+    },
+    {
+      "text": "I have been writing thank-you cards all afternoon.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] I have been writing thank-you cards all afternoon."
+    },
+    {
+      "text": "I have owned it for three years.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] I have owned it for three years."
+    },
+    {
+      "text": "I have to read textbooks, but my parents have to pay bills.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] I have to read textbooks, but my parents have to pay bills."
+    },
+    {
+      "text": "I rode the ferry across the river.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] I rode the ferry across the river."
+    },
+    {
+      "text": "I want a bottle of perfume for my mother.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] I want a bottle of perfume for my mother."
+    },
+    {
+      "text": "I will use reusable shopping bags when I go shopping.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] I will use reusable shopping bags when I go shopping."
+    },
+    {
+      "text": "If we plant a garden, more insects will visit it.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] If we plant a garden, more insects will visit it."
+    },
+    {
+      "text": "If we take public transportation, we will conserve energy.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] If we take public transportation, we will conserve energy."
+    },
+    {
+      "text": "If we turn off the lights, we will save electricity.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] If we turn off the lights, we will save electricity."
+    },
+    {
+      "text": "If you shut off the water, you will save resources.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] If you shut off the water, you will save resources."
+    },
+    {
+      "text": "If you want to help the environment, reuse paper.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] If you want to help the environment, reuse paper."
+    },
+    {
+      "text": "Is he the person who is walking into the pizzeria?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] Is he the person who is walking into the pizzeria?"
+    },
+    {
+      "text": "It was started in 1817 and finished in 1825.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] It was started in 1817 and finished in 1825."
+    },
+    {
+      "text": "My brother has to go to bed early.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] My brother has to go to bed early."
+    },
+    {
+      "text": "My brother is the one who works at the pet shop.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] My brother is the one who works at the pet shop."
+    },
+    {
+      "text": "My father has to type a report tonight.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] My father has to type a report tonight."
+    },
+    {
+      "text": "My sister said that the arcade was closed.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] My sister said that the arcade was closed."
+    },
+    {
+      "text": "Picasso's paintings are displayed in the museum.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] Picasso's paintings are displayed in the museum."
+    },
+    {
+      "text": "Pollution from a factory can be harmful.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] Pollution from a factory can be harmful."
+    },
+    {
+      "text": "Shakespeare's plays are studied in many schools.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] Shakespeare's plays are studied in many schools."
+    },
+    {
+      "text": "She could invite a friend over, but she couldn't stay up late.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] She could invite a friend over, but she couldn't stay up late."
+    },
+    {
+      "text": "She doesn't have to repair the house.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] She doesn't have to repair the house."
+    },
+    {
+      "text": "She has been volunteering at a soup kitchen for six months.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] She has been volunteering at a soup kitchen for six months."
+    },
+    {
+      "text": "She has known her best friend since first grade.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] She has known her best friend since first grade."
+    },
+    {
+      "text": "She needs a bar of soap for the bathroom.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] She needs a bar of soap for the bathroom."
+    },
+    {
+      "text": "She ran out of shampoo while she was at camp.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] She ran out of shampoo while she was at camp."
+    },
+    {
+      "text": "She said that she was going to the mall.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] She said that she was going to the mall."
+    },
+    {
+      "text": "She took the subway this morning.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] She took the subway this morning."
+    },
+    {
+      "text": "She's the one who is going to the bakery.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] She's the one who is going to the bakery."
+    },
+    {
+      "text": "The award ceremony was exciting, and the winners were excited.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] The award ceremony was exciting, and the winners were excited."
+    },
+    {
+      "text": "The height of Taipei 101 is greater than its width.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] The height of Taipei 101 is greater than its width."
+    },
+    {
+      "text": "The Hoover Dam was built in the United States.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] The Hoover Dam was built in the United States."
+    },
+    {
+      "text": "The performance was interesting, so the guests were interested.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] The performance was interesting, so the guests were interested."
+    },
+    {
+      "text": "The Seikan Tunnel was built under a body of water.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] The Seikan Tunnel was built under a body of water."
+    },
+    {
+      "text": "The speech this year was more boring than last year's speech.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] The speech this year was more boring than last year's speech."
+    },
+    {
+      "text": "The speech was boring, so the audience felt bored.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] The speech was boring, so the audience felt bored."
+    },
+    {
+      "text": "They have been living there for five years.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] They have been living there for five years."
+    },
+    {
+      "text": "Walk over the bridge and turn left.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] Walk over the bridge and turn left."
+    },
+    {
+      "text": "Water vapor becomes clouds through condensation.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] Water vapor becomes clouds through condensation."
+    },
+    {
+      "text": "We caught a taxi to the museum.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] We caught a taxi to the museum."
+    },
+    {
+      "text": "We have been taking pictures with our friends.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] We have been taking pictures with our friends."
+    },
+    {
+      "text": "We should recycle bottles and cans.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] We should recycle bottles and cans."
+    },
+    {
+      "text": "We use addition to find the total.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[happy] We use addition to find the total."
+    },
+    {
+      "text": "We walked around the fountain yesterday.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[gently] We walked around the fountain yesterday."
+    },
+    {
+      "text": "What did she say about the mall?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] What did she say about the mall?"
+    },
+    {
+      "text": "What have you been doing all day?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] What have you been doing all day?"
+    },
+    {
+      "text": "When was the Erie Canal constructed?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] When was the Erie Canal constructed?"
+    },
+    {
+      "text": "Which one is your younger sister?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] Which one is your younger sister?"
+    },
+    {
+      "text": "Why is he going to the store?",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[curious] Why is he going to the store?"
+    },
+    {
+      "text": "You should use conditioner after you wash your hair.",
+      "books": [
+        "Everybody Up 6"
+      ],
+      "prompt": "[warmly] You should use conditioner after you wash your hair."
+    },
+    {
+      "text": "Can I have some bread, please?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Can I have some bread, please?"
+    },
+    {
+      "text": "Can you run?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Can you run?"
+    },
+    {
+      "text": "Do you like cheese?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Do you like cheese?"
+    },
+    {
+      "text": "Her shoes are blue.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] Her shoes are blue."
+    },
+    {
+      "text": "His cap is red.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] His cap is red."
+    },
+    {
+      "text": "I can move my legs.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] I can move my legs."
+    },
+    {
+      "text": "I can see a duck.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I can see a duck."
+    },
+    {
+      "text": "I can swim.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I can swim."
+    },
+    {
+      "text": "I don't have a robot.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] I don't have a robot."
+    },
+    {
+      "text": "I don't have a skateboard.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] I don't have a skateboard."
+    },
+    {
+      "text": "I don't like olives.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I don't like olives."
+    },
+    {
+      "text": "I have a kite.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I have a kite."
+    },
+    {
+      "text": "I have a pencil.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] I have a pencil."
+    },
+    {
+      "text": "I have two eyes.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] I have two eyes."
+    },
+    {
+      "text": "I like apples.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I like apples."
+    },
+    {
+      "text": "I like bananas.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] I like bananas."
+    },
+    {
+      "text": "I like your T-shirt.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] I like your T-shirt."
+    },
+    {
+      "text": "I want some juice, please.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] I want some juice, please."
+    },
+    {
+      "text": "Is it a cat?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Is it a cat?"
+    },
+    {
+      "text": "Is this your book?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Is this your book?"
+    },
+    {
+      "text": "It's a clock.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] It's a clock."
+    },
+    {
+      "text": "It's a desk.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] It's a desk."
+    },
+    {
+      "text": "It's a door.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] It's a door."
+    },
+    {
+      "text": "It's a sunny day.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] It's a sunny day."
+    },
+    {
+      "text": "It's a window.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] It's a window."
+    },
+    {
+      "text": "No, I cannot.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] No, I cannot."
+    },
+    {
+      "text": "No, it isn't.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] No, it isn't."
+    },
+    {
+      "text": "That dress is pretty.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] That dress is pretty."
+    },
+    {
+      "text": "That is your boat.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] That is your boat."
+    },
+    {
+      "text": "The board is black.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] The board is black."
+    },
+    {
+      "text": "The rabbit has a tail.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] The rabbit has a tail."
+    },
+    {
+      "text": "There are some flowers.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] There are some flowers."
+    },
+    {
+      "text": "There is a frog.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] There is a frog."
+    },
+    {
+      "text": "There is a tree.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] There is a tree."
+    },
+    {
+      "text": "These are her socks.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] These are her socks."
+    },
+    {
+      "text": "These are my arms.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] These are my arms."
+    },
+    {
+      "text": "These are my feet.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] These are my feet."
+    },
+    {
+      "text": "These are my shorts.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] These are my shorts."
+    },
+    {
+      "text": "This is his hat.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is his hat."
+    },
+    {
+      "text": "This is my backpack.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is my backpack."
+    },
+    {
+      "text": "This is my ball.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] This is my ball."
+    },
+    {
+      "text": "This is my chair.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] This is my chair."
+    },
+    {
+      "text": "This is my face.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is my face."
+    },
+    {
+      "text": "This is my family.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is my family."
+    },
+    {
+      "text": "This is my hand.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] This is my hand."
+    },
+    {
+      "text": "This is my jacket.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] This is my jacket."
+    },
+    {
+      "text": "This is my lunch.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is my lunch."
+    },
+    {
+      "text": "This is my school.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] This is my school."
+    },
+    {
+      "text": "Touch your head.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] Touch your head."
+    },
+    {
+      "text": "What is it?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] What is it?"
+    },
+    {
+      "text": "Who is she?",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[curious] Who is she?"
+    },
+    {
+      "text": "Yes, here you go.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[warmly] Yes, here you go."
+    },
+    {
+      "text": "Yes, I can.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[happy] Yes, I can."
+    },
+    {
+      "text": "Yes, it is.",
+      "books": [
+        "Oxford Buzz 1"
+      ],
+      "prompt": "[gently] Yes, it is."
+    },
+    {
+      "text": "A chef cooks food.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] A chef cooks food."
+    },
+    {
+      "text": "A salesperson sells things.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] A salesperson sells things."
+    },
+    {
+      "text": "A scientist doesn't drive an ambulance.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] A scientist doesn't drive an ambulance."
+    },
+    {
+      "text": "A vet helps animals.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] A vet helps animals."
+    },
+    {
+      "text": "Are they going shopping now?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Are they going shopping now?"
+    },
+    {
+      "text": "Are you catching a train?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Are you catching a train?"
+    },
+    {
+      "text": "Are you on the cricket team?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Are you on the cricket team?"
+    },
+    {
+      "text": "Being a firefighter is dangerous.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] Being a firefighter is dangerous."
+    },
+    {
+      "text": "Can she play the keyboard?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Can she play the keyboard?"
+    },
+    {
+      "text": "Can you jump rope?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Can you jump rope?"
+    },
+    {
+      "text": "Could you see the island from the coast?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Could you see the island from the coast?"
+    },
+    {
+      "text": "Do you go to school on Saturday?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Do you go to school on Saturday?"
+    },
+    {
+      "text": "Do you like to rollerblade?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Do you like to rollerblade?"
+    },
+    {
+      "text": "Does a pilot work in a hospital?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Does a pilot work in a hospital?"
+    },
+    {
+      "text": "Does your friend have freckles?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Does your friend have freckles?"
+    },
+    {
+      "text": "He can't juggle.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] He can't juggle."
+    },
+    {
+      "text": "He goes to bed at nine o'clock.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] He goes to bed at nine o'clock."
+    },
+    {
+      "text": "He has short dark hair.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] He has short dark hair."
+    },
+    {
+      "text": "He has straight hair.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] He has straight hair."
+    },
+    {
+      "text": "He's waiting at the station.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] He's waiting at the station."
+    },
+    {
+      "text": "I brush my hair before school.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] I brush my hair before school."
+    },
+    {
+      "text": "I brush my teeth every morning.",
+      "books": [
+        "Oxford Buzz 3",
+        "Oxford Skills World Reading with Writing 2"
+      ],
+      "prompt": "[warmly] I brush my teeth every morning."
+    },
+    {
+      "text": "I can ride a bike.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] I can ride a bike."
+    },
+    {
+      "text": "I don't have glasses.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] I don't have glasses."
+    },
+    {
+      "text": "I don't like to skateboard.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] I don't like to skateboard."
+    },
+    {
+      "text": "I don't take a shower in the morning.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] I don't take a shower in the morning."
+    },
+    {
+      "text": "I get up at seven o'clock.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] I get up at seven o'clock."
+    },
+    {
+      "text": "I like to bake cupcakes.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] I like to bake cupcakes."
+    },
+    {
+      "text": "I was at the bowling alley with Dad.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] I was at the bowling alley with Dad."
+    },
+    {
+      "text": "I was at the castle yesterday.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] I was at the castle yesterday."
+    },
+    {
+      "text": "I'm looking at a tall tower.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] I'm looking at a tall tower."
+    },
+    {
+      "text": "I'm not watching a movie.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] I'm not watching a movie."
+    },
+    {
+      "text": "Is the painting above the armchair?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Is the painting above the armchair?"
+    },
+    {
+      "text": "Is there a vase on the shelf?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Is there a vase on the shelf?"
+    },
+    {
+      "text": "Is your mom eating out?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Is your mom eating out?"
+    },
+    {
+      "text": "It was sunny at the skate park.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] It was sunny at the skate park."
+    },
+    {
+      "text": "My brother can kick the ball.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] My brother can kick the ball."
+    },
+    {
+      "text": "My brother is the funniest person at home.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] My brother is the funniest person at home."
+    },
+    {
+      "text": "My dad is a taxi driver.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] My dad is a taxi driver."
+    },
+    {
+      "text": "My friends weren't at the cafe.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] My friends weren't at the cafe."
+    },
+    {
+      "text": "Our kitchen is bigger than theirs.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] Our kitchen is bigger than theirs."
+    },
+    {
+      "text": "She doesn't get up at six.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] She doesn't get up at six."
+    },
+    {
+      "text": "She gets dressed at seven thirty.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] She gets dressed at seven thirty."
+    },
+    {
+      "text": "She has curly hair.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] She has curly hair."
+    },
+    {
+      "text": "She is taking photos at the palace.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] She is taking photos at the palace."
+    },
+    {
+      "text": "She is the fastest runner in our club.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] She is the fastest runner in our club."
+    },
+    {
+      "text": "She is the tallest girl in our class.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] She is the tallest girl in our class."
+    },
+    {
+      "text": "She likes to paint pictures.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] She likes to paint pictures."
+    },
+    {
+      "text": "She works outside every day.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] She works outside every day."
+    },
+    {
+      "text": "The children are playing at the recreation center.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] The children are playing at the recreation center."
+    },
+    {
+      "text": "The coffee table is smaller than the table.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] The coffee table is smaller than the table."
+    },
+    {
+      "text": "The fair was fun.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] The fair was fun."
+    },
+    {
+      "text": "The fork is next to the spoon.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] The fork is next to the spoon."
+    },
+    {
+      "text": "The path was narrow and muddy.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] The path was narrow and muddy."
+    },
+    {
+      "text": "The rocks were huge.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] The rocks were huge."
+    },
+    {
+      "text": "The water park was crowded.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] The water park was crowded."
+    },
+    {
+      "text": "The young boy is very brave.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] The young boy is very brave."
+    },
+    {
+      "text": "There are four plates on the table.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] There are four plates on the table."
+    },
+    {
+      "text": "There are two curtains by the window.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] There are two curtains by the window."
+    },
+    {
+      "text": "There aren't any glasses on the shelf.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] There aren't any glasses on the shelf."
+    },
+    {
+      "text": "There is a rug on the floor.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] There is a rug on the floor."
+    },
+    {
+      "text": "There isn't a fireplace in our home.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] There isn't a fireplace in our home."
+    },
+    {
+      "text": "There was a bridge over the river.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] There was a bridge over the river."
+    },
+    {
+      "text": "There was a cave by the cliff.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] There was a cave by the cliff."
+    },
+    {
+      "text": "There were tall trees in the forest.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] There were tall trees in the forest."
+    },
+    {
+      "text": "There weren't any cars in the parking lot.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] There weren't any cars in the parking lot."
+    },
+    {
+      "text": "They aren't meeting friends at the mall.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] They aren't meeting friends at the mall."
+    },
+    {
+      "text": "They don't like to hop.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] They don't like to hop."
+    },
+    {
+      "text": "Was it rainy at the wildlife park?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Was it rainy at the wildlife park?"
+    },
+    {
+      "text": "Was there a picnic area near the path?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Was there a picnic area near the path?"
+    },
+    {
+      "text": "We are visiting the museum today.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[happy] We are visiting the museum today."
+    },
+    {
+      "text": "We could walk across the bridge.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[gently] We could walk across the bridge."
+    },
+    {
+      "text": "We couldn't see the waterfall.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] We couldn't see the waterfall."
+    },
+    {
+      "text": "We were at the swimming pool on Sunday.",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[warmly] We were at the swimming pool on Sunday."
+    },
+    {
+      "text": "Were you at the adventure playground?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Were you at the adventure playground?"
+    },
+    {
+      "text": "What does a vet do?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] What does a vet do?"
+    },
+    {
+      "text": "When do you do your homework?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] When do you do your homework?"
+    },
+    {
+      "text": "Where does your dad work?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Where does your dad work?"
+    },
+    {
+      "text": "Where were you yesterday?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Where were you yesterday?"
+    },
+    {
+      "text": "Why does he want to be a doctor?",
+      "books": [
+        "Oxford Buzz 3"
+      ],
+      "prompt": "[curious] Why does he want to be a doctor?"
+    },
+    {
+      "text": "A satellite is an object that moves around a planet.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] A satellite is an object that moves around a planet."
+    },
+    {
+      "text": "An astronaut is a person who travels into space.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] An astronaut is a person who travels into space."
+    },
+    {
+      "text": "An observatory is a place where people study space.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] An observatory is a place where people study space."
+    },
+    {
+      "text": "Are spring rolls eaten in many countries?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Are spring rolls eaten in many countries?"
+    },
+    {
+      "text": "Are you going to sow seeds in spring?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Are you going to sow seeds in spring?"
+    },
+    {
+      "text": "Coffee is grown in warm places.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] Coffee is grown in warm places."
+    },
+    {
+      "text": "Dad is going to shovel the snow tomorrow.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] Dad is going to shovel the snow tomorrow."
+    },
+    {
+      "text": "Has your flight arrived yet?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Has your flight arrived yet?"
+    },
+    {
+      "text": "Has your school planted any trees yet?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Has your school planted any trees yet?"
+    },
+    {
+      "text": "Have they picked up the trash yet?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Have they picked up the trash yet?"
+    },
+    {
+      "text": "Have you ever traveled by train?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Have you ever traveled by train?"
+    },
+    {
+      "text": "Have you ever walked along this bike path?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Have you ever walked along this bike path?"
+    },
+    {
+      "text": "Have you repaired the bike yet?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Have you repaired the bike yet?"
+    },
+    {
+      "text": "He was putting on makeup when the director arrived.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] He was putting on makeup when the director arrived."
+    },
+    {
+      "text": "How long have you had that suitcase?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] How long have you had that suitcase?"
+    },
+    {
+      "text": "I haven't turned off the faucet yet.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] I haven't turned off the faucet yet."
+    },
+    {
+      "text": "I think it will snow this winter.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] I think it will snow this winter."
+    },
+    {
+      "text": "I think the roads will be icy tonight.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] I think the roads will be icy tonight."
+    },
+    {
+      "text": "I was reading the script when the lights went out.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] I was reading the script when the lights went out."
+    },
+    {
+      "text": "I've already put the plastic in the recycling bin.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] I've already put the plastic in the recycling bin."
+    },
+    {
+      "text": "I've just learned about renewable energy.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] I've just learned about renewable energy."
+    },
+    {
+      "text": "I've lived in this city for three years.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] I've lived in this city for three years."
+    },
+    {
+      "text": "I've never lost my passport while traveling.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] I've never lost my passport while traveling."
+    },
+    {
+      "text": "I've never missed a flight.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] I've never missed a flight."
+    },
+    {
+      "text": "If I save my work, I don't lose it.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If I save my work, I don't lose it."
+    },
+    {
+      "text": "If I see a volcano, I'll take a picture.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If I see a volcano, I'll take a picture."
+    },
+    {
+      "text": "If I upload a photo, my friends can see it.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] If I upload a photo, my friends can see it."
+    },
+    {
+      "text": "If it rains, we'll stay in the tent.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] If it rains, we'll stay in the tent."
+    },
+    {
+      "text": "If the printer has no paper, it doesn't print.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If the printer has no paper, it doesn't print."
+    },
+    {
+      "text": "If the weather gets worse, we'll return to the tent.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If the weather gets worse, we'll return to the tent."
+    },
+    {
+      "text": "If we climb the hill, we'll see the bay.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] If we climb the hill, we'll see the bay."
+    },
+    {
+      "text": "If we see wildlife, we'll keep our distance.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] If we see wildlife, we'll keep our distance."
+    },
+    {
+      "text": "If you click the icon, the app opens.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you click the icon, the app opens."
+    },
+    {
+      "text": "If you delete the file, it disappears.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you delete the file, it disappears."
+    },
+    {
+      "text": "If you download the file, it appears on your device.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] If you download the file, it appears on your device."
+    },
+    {
+      "text": "If you follow the map, you'll find the stream.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] If you follow the map, you'll find the stream."
+    },
+    {
+      "text": "If you forget your flashlight, you'll need mine.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you forget your flashlight, you'll need mine."
+    },
+    {
+      "text": "If you forget your password, you can't log in.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you forget your password, you can't log in."
+    },
+    {
+      "text": "If you send an email, the other person receives it.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] If you send an email, the other person receives it."
+    },
+    {
+      "text": "If you swipe the screen, the next picture appears.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] If you swipe the screen, the next picture appears."
+    },
+    {
+      "text": "If you turn on your headphones, you can hear the call.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you turn on your headphones, you can hear the call."
+    },
+    {
+      "text": "If you wear gloves, your hands will stay warm.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] If you wear gloves, your hands will stay warm."
+    },
+    {
+      "text": "Is fried rice made with eggs?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Is fried rice made with eggs?"
+    },
+    {
+      "text": "Is the pie baked in an oven?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Is the pie baked in an oven?"
+    },
+    {
+      "text": "It will be warm and sunny tomorrow.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] It will be warm and sunny tomorrow."
+    },
+    {
+      "text": "My brother has lived downtown since 2022.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] My brother has lived downtown since 2022."
+    },
+    {
+      "text": "My friend has just reused an old shopping bag.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] My friend has just reused an old shopping bag."
+    },
+    {
+      "text": "She has just picked up the trash.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] She has just picked up the trash."
+    },
+    {
+      "text": "She has worked at the airport since January.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] She has worked at the airport since January."
+    },
+    {
+      "text": "She was trying on a costume when I called.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] She was trying on a costume when I called."
+    },
+    {
+      "text": "She's going to grow vegetables in spring.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] She's going to grow vegetables in spring."
+    },
+    {
+      "text": "Spicy curry is served at this restaurant.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] Spicy curry is served at this restaurant."
+    },
+    {
+      "text": "Sushi is made with rice.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] Sushi is made with rice."
+    },
+    {
+      "text": "Tacos are often served with vegetables.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] Tacos are often served with vegetables."
+    },
+    {
+      "text": "That bright light could be a planet.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] That bright light could be a planet."
+    },
+    {
+      "text": "That can't be the moon because it's too small.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] That can't be the moon because it's too small."
+    },
+    {
+      "text": "The actor was reading his script when I saw him.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] The actor was reading his script when I saw him."
+    },
+    {
+      "text": "The actors were practicing when I arrived.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] The actors were practicing when I arrived."
+    },
+    {
+      "text": "The audience was cheering when the curtain opened.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] The audience was cheering when the curtain opened."
+    },
+    {
+      "text": "The audience was waiting when the play began.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] The audience was waiting when the play began."
+    },
+    {
+      "text": "The bright object might be a satellite.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] The bright object might be a satellite."
+    },
+    {
+      "text": "The ingredients are mixed before the pie is baked.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] The ingredients are mixed before the pie is baked."
+    },
+    {
+      "text": "The rocket must be close to the space station.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] The rocket must be close to the space station."
+    },
+    {
+      "text": "The weather forecast says it will be stormy.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] The weather forecast says it will be stormy."
+    },
+    {
+      "text": "These dumplings are cooked in hot water.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] These dumplings are cooked in hot water."
+    },
+    {
+      "text": "They were trying on costumes when the show started.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] They were trying on costumes when the show started."
+    },
+    {
+      "text": "This can't be Earth because it has no oceans.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] This can't be Earth because it has no oceans."
+    },
+    {
+      "text": "This delicious stew is cooked for two hours.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] This delicious stew is cooked for two hours."
+    },
+    {
+      "text": "This is the telescope that we use to see planets.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] This is the telescope that we use to see planets."
+    },
+    {
+      "text": "We haven't reduced our electricity use yet.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] We haven't reduced our electricity use yet."
+    },
+    {
+      "text": "We might see a meteor through the telescope.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] We might see a meteor through the telescope."
+    },
+    {
+      "text": "We'll stay indoors if the weather is too wet.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] We'll stay indoors if the weather is too wet."
+    },
+    {
+      "text": "We're going to check the weather forecast.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] We're going to check the weather forecast."
+    },
+    {
+      "text": "We're going to pick fruit this fall.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] We're going to pick fruit this fall."
+    },
+    {
+      "text": "We've already planted a tree.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[happy] We've already planted a tree."
+    },
+    {
+      "text": "We've waited on the platform for twenty minutes.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[gently] We've waited on the platform for twenty minutes."
+    },
+    {
+      "text": "What were you doing when the curtain fell?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] What were you doing when the curtain fell?"
+    },
+    {
+      "text": "While we were watching the musical, the lights went out.",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[warmly] While we were watching the musical, the lights went out."
+    },
+    {
+      "text": "Will we get lost if we don't bring a map?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Will we get lost if we don't bring a map?"
+    },
+    {
+      "text": "Will you bring a sleeping bag if we go camping?",
+      "books": [
+        "Oxford Buzz 6"
+      ],
+      "prompt": "[curious] Will you bring a sleeping bag if we go camping?"
+    },
+    {
+      "text": "I can swim in the pool.",
+      "books": [
+        "Oxford Skills World Reading with Writing 2"
+      ],
+      "prompt": "[warmly] I can swim in the pool."
+    },
+    {
+      "text": "I get up at seven.",
+      "books": [
+        "Oxford Skills World Reading with Writing 2"
+      ],
+      "prompt": "[warmly] I get up at seven."
+    },
+    {
+      "text": "A photographer takes pictures.",
+      "books": [
+        "Oxford Skills World Reading with Writing 3"
+      ],
+      "prompt": "[happy] A photographer takes pictures."
+    },
+    {
+      "text": "A generous person likes to help others.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] A generous person likes to help others."
+    },
+    {
+      "text": "A life jacket can keep you safe.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] A life jacket can keep you safe."
+    },
+    {
+      "text": "A mountain range has many mountains.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] A mountain range has many mountains."
+    },
+    {
+      "text": "A pie chart shows parts of a whole.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] A pie chart shows parts of a whole."
+    },
+    {
+      "text": "A shark swam near the diver.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] A shark swam near the diver."
+    },
+    {
+      "text": "After swimming, the diver was tired.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] After swimming, the diver was tired."
+    },
+    {
+      "text": "An Australian student visited our school.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] An Australian student visited our school."
+    },
+    {
+      "text": "An internal conflict happens inside a person's mind.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] An internal conflict happens inside a person's mind."
+    },
+    {
+      "text": "An octopus has eight arms.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] An octopus has eight arms."
+    },
+    {
+      "text": "Antarctica is covered in ice.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Antarctica is covered in ice."
+    },
+    {
+      "text": "At first, I felt scared.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] At first, I felt scared."
+    },
+    {
+      "text": "At first, she was scared of the shark.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] At first, she was scared of the shark."
+    },
+    {
+      "text": "Being strong does not always mean being brave.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Being strong does not always mean being brave."
+    },
+    {
+      "text": "Camilla helped a man with his suitcase.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Camilla helped a man with his suitcase."
+    },
+    {
+      "text": "Camilla visited a pyramid in Mexico.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Camilla visited a pyramid in Mexico."
+    },
+    {
+      "text": "Cross the street at the crosswalk.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Cross the street at the crosswalk."
+    },
+    {
+      "text": "Describe the octopus in detail.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Describe the octopus in detail."
+    },
+    {
+      "text": "Different countries use different currencies.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Different countries use different currencies."
+    },
+    {
+      "text": "Each team followed a different course.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Each team followed a different course."
+    },
+    {
+      "text": "English is a living language.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] English is a living language."
+    },
+    {
+      "text": "Eric has a British accent.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Eric has a British accent."
+    },
+    {
+      "text": "Every country has its own culture.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Every country has its own culture."
+    },
+    {
+      "text": "Finally, we saw a seal.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Finally, we saw a seal."
+    },
+    {
+      "text": "French is an official language in France.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] French is an official language in France."
+    },
+    {
+      "text": "Go around the building.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Go around the building."
+    },
+    {
+      "text": "Go back if you miss the turn.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Go back if you miss the turn."
+    },
+    {
+      "text": "Go straight until you reach the bridge.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Go straight until you reach the bridge."
+    },
+    {
+      "text": "He has a British accent.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] He has a British accent."
+    },
+    {
+      "text": "He is busy with his homework.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] He is busy with his homework."
+    },
+    {
+      "text": "He is friendly to everyone.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] He is friendly to everyone."
+    },
+    {
+      "text": "He read a lot of books last summer.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] He read a lot of books last summer."
+    },
+    {
+      "text": "He speaks English and Hindi.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] He speaks English and Hindi."
+    },
+    {
+      "text": "He stayed calm during the test.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] He stayed calm during the test."
+    },
+    {
+      "text": "Her accent is different from mine.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Her accent is different from mine."
+    },
+    {
+      "text": "Her coach helped her train for the marathon.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Her coach helped her train for the marathon."
+    },
+    {
+      "text": "I acted in a play at school.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] I acted in a play at school."
+    },
+    {
+      "text": "I acted in a play last year.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] I acted in a play last year."
+    },
+    {
+      "text": "I can read a map.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] I can read a map."
+    },
+    {
+      "text": "I did not recognize my classmate.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] I did not recognize my classmate."
+    },
+    {
+      "text": "I felt nervous before my speech.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] I felt nervous before my speech."
+    },
+    {
+      "text": "I saw a sea turtle in the water.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] I saw a sea turtle in the water."
+    },
+    {
+      "text": "I think she enjoys working underwater.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] I think she enjoys working underwater."
+    },
+    {
+      "text": "I think the children enjoyed the aquarium.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] I think the children enjoyed the aquarium."
+    },
+    {
+      "text": "I watched birds near the lake.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] I watched birds near the lake."
+    },
+    {
+      "text": "I wear a belt with these pants.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] I wear a belt with these pants."
+    },
+    {
+      "text": "I would recommend this story to my class.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] I would recommend this story to my class."
+    },
+    {
+      "text": "It is rude to interrupt someone.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] It is rude to interrupt someone."
+    },
+    {
+      "text": "It is useful to learn another language.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] It is useful to learn another language."
+    },
+    {
+      "text": "Kathrine practiced running every day.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Kathrine practiced running every day."
+    },
+    {
+      "text": "Mandarin is spoken by many people.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Mandarin is spoken by many people."
+    },
+    {
+      "text": "Mt. Everest is a very high mountain.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Mt. Everest is a very high mountain."
+    },
+    {
+      "text": "My cousin lives in Australia.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] My cousin lives in Australia."
+    },
+    {
+      "text": "My favorite animal was the octopus.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] My favorite animal was the octopus."
+    },
+    {
+      "text": "My friend is learning Chinese.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] My friend is learning Chinese."
+    },
+    {
+      "text": "My friend is thoughtful and kind.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] My friend is thoughtful and kind."
+    },
+    {
+      "text": "My grandfather is still fit and strong.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] My grandfather is still fit and strong."
+    },
+    {
+      "text": "My mittens keep my hands warm.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] My mittens keep my hands warm."
+    },
+    {
+      "text": "My review explains what I liked and disliked.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] My review explains what I liked and disliked."
+    },
+    {
+      "text": "Nora did not remember her cousins at first.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Nora did not remember her cousins at first."
+    },
+    {
+      "text": "Nora stayed calm when she met her cousins.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Nora stayed calm when she met her cousins."
+    },
+    {
+      "text": "Our trip to the mountains was exciting.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Our trip to the mountains was exciting."
+    },
+    {
+      "text": "People speak different languages around the world.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] People speak different languages around the world."
+    },
+    {
+      "text": "Please be patient while you wait.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Please be patient while you wait."
+    },
+    {
+      "text": "Please turn down the music.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Please turn down the music."
+    },
+    {
+      "text": "Please turn off the computer.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Please turn off the computer."
+    },
+    {
+      "text": "Please wear a helmet when you ride.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Please wear a helmet when you ride."
+    },
+    {
+      "text": "Portuguese is spoken in Brazil.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Portuguese is spoken in Brazil."
+    },
+    {
+      "text": "Practice helped her become confident.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Practice helped her become confident."
+    },
+    {
+      "text": "Put on sunscreen before going outside.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Put on sunscreen before going outside."
+    },
+    {
+      "text": "Put on sunscreen before you go outside.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Put on sunscreen before you go outside."
+    },
+    {
+      "text": "Rayyan talked a lot when he was nervous.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Rayyan talked a lot when he was nervous."
+    },
+    {
+      "text": "Rayyan tried to be friendly to Nora.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Rayyan tried to be friendly to Nora."
+    },
+    {
+      "text": "Rock climbing requires special equipment.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Rock climbing requires special equipment."
+    },
+    {
+      "text": "Rosa asked many questions about Eric's language.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Rosa asked many questions about Eric's language."
+    },
+    {
+      "text": "Scientists study glaciers in Antarctica.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Scientists study glaciers in Antarctica."
+    },
+    {
+      "text": "Scientists study the bottom of the ocean.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Scientists study the bottom of the ocean."
+    },
+    {
+      "text": "Sea turtles swim through the ocean.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Sea turtles swim through the ocean."
+    },
+    {
+      "text": "She can speak Italian and English.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She can speak Italian and English."
+    },
+    {
+      "text": "She felt nervous before the race.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She felt nervous before the race."
+    },
+    {
+      "text": "She is a native speaker of English.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] She is a native speaker of English."
+    },
+    {
+      "text": "She is bilingual.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] She is bilingual."
+    },
+    {
+      "text": "She is proud of her work.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She is proud of her work."
+    },
+    {
+      "text": "She is shy around new people.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She is shy around new people."
+    },
+    {
+      "text": "She is studious and works hard.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] She is studious and works hard."
+    },
+    {
+      "text": "She learned about Mexican culture.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] She learned about Mexican culture."
+    },
+    {
+      "text": "She made videos of sharks and seals.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She made videos of sharks and seals."
+    },
+    {
+      "text": "She reached the finish line first.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] She reached the finish line first."
+    },
+    {
+      "text": "She took off her watch.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] She took off her watch."
+    },
+    {
+      "text": "She was determined to finish the journey.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] She was determined to finish the journey."
+    },
+    {
+      "text": "Some countries have more than one official language.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Some countries have more than one official language."
+    },
+    {
+      "text": "Some languages disappear over time.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Some languages disappear over time."
+    },
+    {
+      "text": "Some people can speak two languages.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Some people can speak two languages."
+    },
+    {
+      "text": "Some people think jellyfish are boring.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Some people think jellyfish are boring."
+    },
+    {
+      "text": "Spanish is spoken in many countries.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Spanish is spoken in many countries."
+    },
+    {
+      "text": "The Amazon jungle has many different animals.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The Amazon jungle has many different animals."
+    },
+    {
+      "text": "The aquarium had many colorful fish.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The aquarium had many colorful fish."
+    },
+    {
+      "text": "The bank is next to the school.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The bank is next to the school."
+    },
+    {
+      "text": "The brave firefighter helped the family.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The brave firefighter helped the family."
+    },
+    {
+      "text": "The bus stop is in front of the school.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The bus stop is in front of the school."
+    },
+    {
+      "text": "The cafe is across the street from the park.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The cafe is across the street from the park."
+    },
+    {
+      "text": "The chart shows the number of speakers.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The chart shows the number of speakers."
+    },
+    {
+      "text": "The children were scared but curious.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The children were scared but curious."
+    },
+    {
+      "text": "The class will watch birds in the park.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The class will watch birds in the park."
+    },
+    {
+      "text": "The competition starts tomorrow.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The competition starts tomorrow."
+    },
+    {
+      "text": "The cousins were happy to meet again.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The cousins were happy to meet again."
+    },
+    {
+      "text": "The daring explorer crossed the river.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The daring explorer crossed the river."
+    },
+    {
+      "text": "The deep ocean is difficult to explore.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The deep ocean is difficult to explore."
+    },
+    {
+      "text": "The diver looked carefully at the water.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The diver looked carefully at the water."
+    },
+    {
+      "text": "The diver saw a shark underwater.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The diver saw a shark underwater."
+    },
+    {
+      "text": "The exhibit was interesting.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The exhibit was interesting."
+    },
+    {
+      "text": "The family almost missed the bus.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The family almost missed the bus."
+    },
+    {
+      "text": "The family followed a path up the hill.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The family followed a path up the hill."
+    },
+    {
+      "text": "The family went kayaking on the last day.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The family went kayaking on the last day."
+    },
+    {
+      "text": "The garden is behind the house.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The garden is behind the house."
+    },
+    {
+      "text": "The girl wore a blue coat and a belt.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The girl wore a blue coat and a belt."
+    },
+    {
+      "text": "The glacier moves very slowly.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The glacier moves very slowly."
+    },
+    {
+      "text": "The graph compares four languages.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The graph compares four languages."
+    },
+    {
+      "text": "The hikers were lost in the fog.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The hikers were lost in the fog."
+    },
+    {
+      "text": "The jellyfish looked beautiful in the water.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The jellyfish looked beautiful in the water."
+    },
+    {
+      "text": "The jellyfish looks amazing.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The jellyfish looks amazing."
+    },
+    {
+      "text": "The largest section shows thirty percent.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The largest section shows thirty percent."
+    },
+    {
+      "text": "The library is between two stores.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The library is between two stores."
+    },
+    {
+      "text": "The lighthouse stood above the town.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The lighthouse stood above the town."
+    },
+    {
+      "text": "The main idea is to stay safe on Field Day.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The main idea is to stay safe on Field Day."
+    },
+    {
+      "text": "The museum is on the left.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The museum is on the left."
+    },
+    {
+      "text": "The narrator tells the story using I.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The narrator tells the story using I."
+    },
+    {
+      "text": "The national park protects plants and animals.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The national park protects plants and animals."
+    },
+    {
+      "text": "The next control point was behind a tree.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The next control point was behind a tree."
+    },
+    {
+      "text": "The photographer takes pictures underwater.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The photographer takes pictures underwater."
+    },
+    {
+      "text": "The picture helped us understand the instructions.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The picture helped us understand the instructions."
+    },
+    {
+      "text": "The population of this town is growing.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The population of this town is growing."
+    },
+    {
+      "text": "The runners marked their control cards.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The runners marked their control cards."
+    },
+    {
+      "text": "The runners were surprised when she finished.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The runners were surprised when she finished."
+    },
+    {
+      "text": "The shark looked scary.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The shark looked scary."
+    },
+    {
+      "text": "The squid moved behind a rock.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The squid moved behind a rock."
+    },
+    {
+      "text": "The squid was hiding behind a rock.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The squid was hiding behind a rock."
+    },
+    {
+      "text": "The story is about a school play.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The story is about a school play."
+    },
+    {
+      "text": "The story made me want to learn Italian.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The story made me want to learn Italian."
+    },
+    {
+      "text": "The story takes place on a foggy hill.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] The story takes place on a foggy hill."
+    },
+    {
+      "text": "The students are getting ready for Field Day.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] The students are getting ready for Field Day."
+    },
+    {
+      "text": "The video was not boring.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] The video was not boring."
+    },
+    {
+      "text": "Then I watched a video about seals.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Then I watched a video about seals."
+    },
+    {
+      "text": "They looked at the map and turned right.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] They looked at the map and turned right."
+    },
+    {
+      "text": "They stopped near a log bench.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] They stopped near a log bench."
+    },
+    {
+      "text": "This scarf is warm and comfortable.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] This scarf is warm and comfortable."
+    },
+    {
+      "text": "This student is Mexican.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] This student is Mexican."
+    },
+    {
+      "text": "Turn at the corner and walk one block.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Turn at the corner and walk one block."
+    },
+    {
+      "text": "Turn down the music, please.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Turn down the music, please."
+    },
+    {
+      "text": "Turn in your homework before Friday.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Turn in your homework before Friday."
+    },
+    {
+      "text": "Turn off the TV before bedtime.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Turn off the TV before bedtime."
+    },
+    {
+      "text": "Turn right at the next corner.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Turn right at the next corner."
+    },
+    {
+      "text": "Turn up the heat when it gets cold.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Turn up the heat when it gets cold."
+    },
+    {
+      "text": "Walk two blocks along the street.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] Walk two blocks along the street."
+    },
+    {
+      "text": "We can judge a character by their actions.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We can judge a character by their actions."
+    },
+    {
+      "text": "We can learn about a character from their actions.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We can learn about a character from their actions."
+    },
+    {
+      "text": "We can make predictions using the graph.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] We can make predictions using the graph."
+    },
+    {
+      "text": "We can use a chart to understand data.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] We can use a chart to understand data."
+    },
+    {
+      "text": "We learned about an ancient pyramid.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We learned about an ancient pyramid."
+    },
+    {
+      "text": "We used a map and compass to find the way.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We used a map and compass to find the way."
+    },
+    {
+      "text": "We walked along a river.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] We walked along a river."
+    },
+    {
+      "text": "We walked up the hill.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[gently] We walked up the hill."
+    },
+    {
+      "text": "We went kayaking on the lake.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We went kayaking on the lake."
+    },
+    {
+      "text": "We wore costumes for the play.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] We wore costumes for the play."
+    },
+    {
+      "text": "Wear a helmet to protect your head.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[happy] Wear a helmet to protect your head."
+    },
+    {
+      "text": "Would you like to go to Mars someday?",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[curious] Would you like to go to Mars someday?"
+    },
+    {
+      "text": "You need a life jacket in a canoe.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] You need a life jacket in a canoe."
+    },
+    {
+      "text": "Yuki decided to try a new sport.",
+      "books": [
+        "Oxford Skills World Reading with Writing 6"
+      ],
+      "prompt": "[warmly] Yuki decided to try a new sport."
+    }
+  ]
+}
