@@ -299,7 +299,26 @@ function scene(g,w){
   return;
  }
  if(m==='rings'){
-  g.save();g.globalAlpha=.24;g.translate(470,300);g.rotate(-.35);g.strokeStyle=w.light;g.lineWidth=14;g.beginPath();g.ellipse(0,0,620,145,0,0,Math.PI*2);g.stroke();g.lineWidth=3;g.beginPath();g.ellipse(0,0,635,164,0,0,Math.PI*2);g.stroke();g.restore();
+  // View from the surface: one immense perspective arch, not the two
+  // projected sides of an orbit seen from space. The bands widen overhead
+  // and converge toward the distant horizons behind the mountains.
+  g.save();
+  const edge=(n)=>[-95,490+n*4,135,-116+n*95,590,-206+n*95,900,450+n*4];
+  function skyBand(lo,hi,color,opacity){
+   const a=edge(lo),b=edge(hi);
+   const fade=g.createLinearGradient(0,30,0,490);
+   fade.addColorStop(0,color);fade.addColorStop(.58,color);fade.addColorStop(1,'rgba(255,255,255,0)');
+   g.globalAlpha=opacity;g.beginPath();g.moveTo(a[0],a[1]);
+   g.bezierCurveTo(...a.slice(2));g.lineTo(b[6],b[7]);
+   g.bezierCurveTo(b[4],b[5],b[2],b[3],b[0],b[1]);g.closePath();
+   g.fillStyle=fade;g.fill();
+  }
+  skyBand(0,.30,mix(w.color,w.light,.35),.29);
+  skyBand(.30,.37,mix(w.stone,w.light,.25),.17);
+  skyBand(.42,.83,mix(w.color,w.light,.58),.37);
+  skyBand(.83,.87,mix(w.light,w.color,.32),.24);
+  skyBand(.93,1.02,mix(w.light,w.haze,.45),.15);
+  g.restore();
  }
  if(m==='forest'){ridge(g,416,41,15,far,1);ridge(g,475,31,14,mid,4)}
  else if(m==='bones'||m==='forge'||m==='ruins'){terrain(g,w,430,'L20 396 63 365 91 401 132 328 183 361 235 411 300 390 339 342 369 363 419 427 487 382 522 309 557 363 597 379 650 351 718 401 784 333 830 392',far);
