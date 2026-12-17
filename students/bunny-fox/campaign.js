@@ -1,5 +1,5 @@
 import {staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
-import {bunnyFoxPilotAccess} from './access.js';
+import {bunnyFoxPilotAccess} from './access.js?v=2-release';
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/bunny_fox_campaign_v1',key='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 function sub(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{return null}}
 export async function loadCampaign(uid,book){
