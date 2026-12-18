@@ -21,6 +21,37 @@
 .campaign-tunnel .prompt strong{font-size:clamp(20px,4vw,40px)}
 .campaign-tunnel .overlay{background:#141a3033}.campaign-tunnel .overlay a,.campaign-tunnel .overlay h2:empty,.campaign-tunnel .overlay p:empty{display:none}
 @media(max-height:520px) and (orientation:landscape){.campaign-tunnel main{width:min(100%,calc((100dvh - 16px)*16/9))}.campaign-tunnel .cave-footer-tools{top:calc(100dvh - 75px)}}
+
+/* Adaptive campaign viewport: preserve the 960x540 simulation coordinates. */
+body.campaign-tunnel{padding:0;overflow:hidden;display:block}
+.campaign-tunnel main{width:100%;height:100dvh;display:block}
+.campaign-tunnel .scene{width:100%;height:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}
+.campaign-tunnel .sprite,.campaign-tunnel .landscape{object-fit:contain;object-position:center}
+.campaign-tunnel .top{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+.campaign-tunnel .footer{inset:max(10px,env(safe-area-inset-top)) 54px 10px;align-items:flex-start;flex-wrap:nowrap}
+.campaign-tunnel #dots{max-width:none;flex-wrap:nowrap;gap:4px;padding:7px}
+.campaign-tunnel .dot{width:5px;height:5px;flex:none}
+.campaign-tunnel .cave-footer-tools{top:auto;bottom:max(0px,env(safe-area-inset-bottom));right:-44px}
+.campaign-tunnel .hud{top:max(12px,env(safe-area-inset-top));right:54px;left:auto}
+.campaign-tunnel .heart{font-size:20px}
+.campaign-tunnel .prompt{top:17%;width:min(75%,420px)}
+.campaign-tunnel .answerrow{left:12%;right:12%;bottom:7%}
+.campaign-tunnel .answerrow .portal{min-height:44px;font-size:clamp(16px,2.5vw,24px)}
+@media(orientation:portrait){
+ .campaign-tunnel .scene{background:linear-gradient(#24243d 0%,#302c43 35%,#29243a 75%,#171b32)}
+ .campaign-tunnel .sprite,.campaign-tunnel .landscape{top:25%;bottom:auto;height:48%;width:100%;object-fit:cover;object-position:24% center}
+ .campaign-tunnel .prompt{top:12%;width:90%}
+ .campaign-tunnel .prompt strong{font-size:clamp(28px,7vw,44px)}
+ .campaign-tunnel .answerrow{left:7%;right:7%;bottom:9%;grid-template-columns:1fr;gap:8px}
+ .campaign-tunnel .answerrow .portal{min-height:48px;font-size:20px}
+ .campaign-tunnel #dots{max-width:30vw;overflow:hidden}
+ .campaign-tunnel .hud{top:54px;right:12px}
+}
+@media(orientation:landscape){
+ .campaign-tunnel .sprite,.campaign-tunnel .landscape{object-fit:cover;object-position:center}
+ .campaign-tunnel .prompt{top:15%}
+ .campaign-tunnel .answerrow{bottom:5%}
+}
 </style></head><body><main>
 <header class="top"><a id="caveMapBack" href="../" aria-label="Return to Worlds Beyond">‹ Space map</a><div class="title"><small>WORLDS BEYOND · PLANET 01</small><strong>Escape the depths</strong></div><select class="tool" id="level" aria-label="Demo level"><option value="cave">Escape the depths</option><option value="magma">Magma Tunnel</option><option value="crystal">Crystal Hollow</option><option value="ice">Frozen Abyss</option><option value="fungal">Fungal Depths</option><option value="ruins">Forgotten Ruins</option><option value="water">Flooded Grotto</option><option value="bone">Bone Cavern</option><option value="clock">Clockwork Vault</option><option value="rift">Gravity Rift</option></select><button class="tool" id="autoMode" aria-pressed="false">Auto: OFF</button><button class="tool" id="reset" disabled>↻ Restart</button></header>
 <div class="scene" id="scene">
