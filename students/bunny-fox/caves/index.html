@@ -163,6 +163,7 @@ if(!clips.jump||!clips['high-jump'])assetNotice=' · some action clips unavailab
 function sound(ok){try{const A=window.AudioContext||window.webkitAudioContext;const a=window.caveAudio||(window.caveAudio=new A());a.resume();[0,1].forEach((n)=>{const o=a.createOscillator(),v=a.createGain(),at=a.currentTime+n*.1;o.type='sine';o.frequency.value=ok?[440,660][n]:[310,230][n];v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.08,at+.025);v.gain.exponentialRampToValueAtTime(.0001,at+.19);o.connect(v).connect(a.destination);o.start(at);o.stop(at+.2)})}catch{}}
 
 const QUESTION_MS=10000,SPRINT_MS=1850,MAX_STUMBLES=3;
+const WALL_LAUNCH_MS=420,WALL_AIR_PHASE=.51,WALL_AIR_DRIFT=.18;
 const EXIT_WALL_MS=1150,EXIT_PULL_MS=1120,EXIT_RUN_MS=920,EXIT_CHEER_MS=1370,EXIT_RUN_DISTANCE=155;
 let state='intro',queue=[],current=null,correctIndex=-1,stumbles=0,solved=0,deadline=0,entered=0,previous=0,world=0,animation=0,velocity=0,particles=[],spawnClock=0,shake=0,obstacle=null,obstacleDeck=[],actionStart=0,actionProgress=0,slideAnswerPhase=0,section='run',shaftHeight=110,shaftSide=1,shaftCamera=0,wallPhase=0,wallAnswerPhase=0,exitFrom=0,shaftRight=0,shaftStop=0,shaftBase=355,entryGround=355;
 const types=[
@@ -229,7 +230,7 @@ function drawFeetFirstSlide(phase){
 }
 function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds)*.23)}
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
-function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Push off!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!';sound(true)}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12;sound(false)}current=null;progress()}
+function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!';sound(true)}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12;sound(false)}current=null;progress()}
 function finish(ok,t=performance.now()){setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+' words mastered · '+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';$('end').hidden=false}
 function reset(){if(!spritesReady)return;magma=$("level").value==="magma";descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
 // The centipede is visual-only. A broken or delayed image leaves the original crawler in place.
@@ -321,7 +322,7 @@ g.save();g.translate(x,y+(active&&!acting?Math.sin(animation*16)*2:0));
 if(active&&clip&&!(slidePhase>=0&&!tripped&&drawFeetFirstSlide(slidePhase))){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 if(state==='sprint'||state==='shaft-approach'||state==='feedback'){g.strokeStyle='#d9e5cd35';g.lineWidth=2;for(let i=0;i<7;i++){const z=(world*1.8+i*137)%960;const yy=116+(i*61)%215;g.beginPath();g.moveTo(960-z,yy);g.lineTo(905-z,yy);g.stroke()}}
 g.restore()}
-function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Jump to the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
+function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Catch the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
 function startExit(t){if(magma){ventX=world+PLAYER_X+520;setState("magma-blast",t);$("motionLabel").textContent="ERUPTION";$("status").textContent="Ride the geyser!";return;}section='shaft';exitFrom=shaftHeight;setState('exit',t);$('motionLabel').textContent='THE SURFACE';$('status').textContent='There’s the exit!'}
 const clamp01=v=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p,ease=p=>p*p*(3-2*p);
 function polygon(pts,color){g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
@@ -435,6 +436,8 @@ function drawShaft(t,dt){
  let stretchX=1,stretchY=1,tilt=0,leap=-1,entryAir=-1;
  // Author one right-to-left takeoff and mirror it. The puzzle clock and
  // existing slow-motion phase remain independent of these visual beats.
+ const launchPhase=(seconds)=>{const u=clamp01((seconds-.068)/(WALL_LAUNCH_MS/1000-.068));return WALL_AIR_PHASE*(u+.29*Math.sin(Math.PI*u)/Math.PI)};
+ const airQuestionPhase=(seconds)=>WALL_AIR_PHASE+WALL_AIR_DRIFT*(1-Math.exp(-Math.max(0,seconds)/5.6));
  const jump=v=>{
    const p=clamp01(v),travel=clamp01((p-.12)/.85);
    leap=p;
@@ -454,7 +457,7 @@ function drawShaft(t,dt){
    tilt=shaftSide*(-.23*kick+.12*Math.sin(Math.PI*travel)-.07*impact);
    const size=half(wall,pose)*stretchX+1;
    x=mix(startX-shaftSide*size,endX+shaftSide*size,travel);
-   h=shaftHeight+185*travel+192*travel*(1-travel)-11*(1-travel)**4-8*impact;
+   h=shaftHeight+185*travel+268*travel*(1-travel)-11*(1-travel)**4-8*impact;
  };
  if(state==='shaft-entry'){
    const f=clamp01(age/1.25);
@@ -475,9 +478,9 @@ function drawShaft(t,dt){
      tilt=.12*Math.sin(Math.PI*contact);
    }
  }
- else if(state==='wall-ready'){jump(0)}
- else if(slow){wallPhase=Math.min(.105,age*.065);jump(wallPhase)}
- else if(state==='feedback'){const u=clamp01(age/.78);jump(mix(wallAnswerPhase,1,u+.17*Math.sin(Math.PI*u)/Math.PI))}
+ else if(state==='wall-ready'){jump(launchPhase(age))}
+ else if(slow){wallPhase=airQuestionPhase(age);jump(wallPhase)}
+ else if(state==='feedback'){const u=clamp01(age/.78);const finishPhase=u<.13?u*u/(.26-.0169):(.13*.13/(.26-.0169))+(u-.13)*(1-.13*.13/(.26-.0169))/.87;jump(mix(wallAnswerPhase,1,finishPhase))}
  else if(state==='stumble'){
    const f=clamp01(age/1.05);jump(wallAnswerPhase);
    const fromX=x,fromH=h;clip=slip||wall;pose=slip?Math.min(7,Math.floor(f*8)):pose;flip=shaftSide>0?-1:1;leap=-1;stretchX=stretchY=1;tilt=0;
@@ -594,6 +597,6 @@ function drawMagmaEvent(t,dt){
 
 }
 let autoMode=false;
-function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='magma-drop'&&t-entered>=3240){descended=true;shaftCamera=-230;sprint(t)}else if(state==='magma-blast'&&t-entered>=6200){finish(true,t)}else if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=420)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&(magma?obstacle.x<=364:t-entered>=SPRINT_MS))ask(t);else if(state==='question'){timer(t);if(autoMode&&t-entered>=650)resolve(correctIndex,t);else if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
+function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='magma-drop'&&t-entered>=3240){descended=true;shaftCamera=-230;sprint(t)}else if(state==='magma-blast'&&t-entered>=6200){finish(true,t)}else if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=WALL_LAUNCH_MS)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&(magma?obstacle.x<=364:t-entered>=SPRINT_MS))ask(t);else if(state==='question'){timer(t);if(autoMode&&t-entered>=650)resolve(correctIndex,t);else if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
 buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')b.blur()})});$('level').onchange=()=>{magma=$('level').value==='magma';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=magma?'Magma Tunnel':'Escape the depths';if(spritesReady)reset()};$('autoMode').onclick=()=>{autoMode=!autoMode;$('autoMode').textContent=autoMode?'Auto: ON':'Auto: OFF';$('autoMode').setAttribute('aria-pressed',String(autoMode));if(autoMode&&spritesReady&&['intro','won','lost'].includes(state))reset();};$('reset').onclick=reset;$('again').onclick=()=>{if(spritesReady)reset();else void prepareRun()};document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&state==='question')resolve(Number(e.key)-1)});progress();scene.dataset.state='intro';$('status').textContent='';requestAnimationFrame(loop);async function prepareRun(){if(loadingSprites||spritesReady)return;loadingSprites=true;assetNotice='';$('again').disabled=true;$('again').textContent='Loading Bunny Fox…';$('reset').disabled=true;try{await loadSprite();spritesReady=Boolean(clips.run&&clips.slide&&clips['wall-jump']&&clips['wall-slide']&&clips['climb-out']);if(!spritesReady)throw Error('Required escape animation unavailable');$('again').textContent='Run!';$('reset').disabled=false;$('result').textContent='Run for the exit. Choose the right word in slow motion. Jump, dodge and squeeze past obstacles. Three stumbles and you’ll have to start again.'}catch(e){$('again').textContent='Retry loading';$('result').textContent='An escape animation could not load. Tap to retry.'}finally{loadingSprites=false;$('again').disabled=false}}void prepareRun();
 </script></body></html>
