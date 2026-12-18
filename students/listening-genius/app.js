@@ -16,6 +16,7 @@ else if(ios&&!safari){notice.hidden=false;notice.textContent='Oxford 사이트�
 
 function oxford(book){
  const title=String(book.title||'').toLowerCase().replace(/[_-]+/g,' ').replace(/\s+/g,' ');
+ if(/^bricks quest [1-6]$/.test(title))return {label:book.title,url:'https://quest.bricksedu.com/'};
  let match=title.match(/\b(?:oxford\s+)?buzz\s*(starter|[1-6])\b/i);
  if(match){const level=match[1].toLowerCase();return {label:'Buzz '+(level==='starter'?'Starter':level),url:'https://elt.oup.com/student/buzz/'+(level==='starter'?'':'level'+level.padStart(2,'0')+'/'+(level==='6'?'audio':''))+'?cc=kr&selLanguage=ko'};}
  match=title.match(/\b(?:everybody\s*up|eu)\s*(starter|[1-6])\b/i);
@@ -39,7 +40,7 @@ async function run(){
   if(!identity.className)throw Error('학급 정보를 찾을 수 없습니다. 선생님께 문의하세요.');
   const assigned=await assignedBooks(identity.className);
   const options=assigned.map(oxford).filter(Boolean);
-  if(!options.length){status.textContent='현재 학급에 연결된 Buzz 또는 Everybody Up 교재가 없습니다.';return;}
+  if(!options.length){status.textContent='현재 학급에 연결된 듣기 지원 교재가 없습니다.';return;}
   status.hidden=true;
   for(const entry of options){
    const card=document.createElement('div');card.className='book-card';
