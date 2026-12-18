@@ -420,7 +420,7 @@ async function initPilot(){
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
-  if(!directPractice&&params.get('pilot')==='tunnels'){
+  if(!directPractice){
    const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);
   }
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
