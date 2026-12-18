@@ -10,7 +10,9 @@ const KEY=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
 const $=id=>document.getElementById(id),list=$('grammarBookList'),home=$('grammarBooksHome'),detail=$('grammarBookDetail'),back=$('grammarBookBack'),title=$('grammarBookTitle');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const modes=[{id:'choose',label:'빈칸 선택',ko:'빈칸에 알맞은 말을 고르시오.',icon:'◉'},{id:'check',label:'Right or Wrong?',ko:'어법에 맞는 문장이나 틀린 문장을 고르시오.',icon:'✓'},{id:'hunt',label:'Spot the Mistake',ko:'밑줄 친 부분 중 어법상 틀린 것을 고르시오.',icon:'⌕'}];
+const QUEST5_ID='ddf14a78-3de8-454e-9173-0ba2c1bbcb38';
 const COURSE_BOOKS={
+ [QUEST5_ID]:{key:'quest5',title:'Bricks Quest 5'},
  '8e949813-fa91-4adc-a709-905efc980d8b':{key:'buzz6',title:'Oxford Buzz 6'},
  '8543cf9b-a5ea-477e-8479-8a32ebcf98cb':{key:'buzz1',title:'Oxford Buzz 1'},
  '552afb86-40ca-4cfe-8980-956982da1799':{key:'eu2',title:'Everybody Up 2 (3rd Edition)'},
@@ -93,7 +95,10 @@ async function showSavedGrammarReward(reward){
  controls.forEach(button=>button.disabled=true);
  try{
   const result=await completeRewardSession(reward);
-  if(rewardSession===reward)showGrammarReward(result);
+  if(rewardSession===reward){
+   showGrammarReward(result);
+   if(reward.bookId===QUEST5_ID&&activeBook?.id===QUEST5_ID)await refreshGrammarProgress();
+  }
  }catch(error){
   console.warn('[Grammar Books] reward save failed',error);
   if(!mount||rewardSession!==reward)return;
@@ -357,8 +362,28 @@ async function loadChapterPack(){
  }
  chapterPack=data;return data;
 }
+const QUEST5_GUIDES=["현재완료(경험·결과)는 have/has + 과거분사예요: She has used AI before. 계속해 온 행동을 강조할 때는 have/has been + -ing를 써요: She has been studying since May. 시작점은 since May, 기간은 for three months예요.","처음 말하는 셀 수 있는 명사 하나에는 a/an을 써요. 철자가 아니라 소리를 기준으로 골라요: an old coin, a useful tool. 셀 수 있는 복수에는 a few witnesses, 셀 수 없는 명사에는 a little evidence처럼 써요. Evidence는 단수 취급해요: The evidence was useful.","과거의 습관이나 상태는 used to + 동사원형으로 말해요: She used to exercise. did/didn’t 뒤에는 use to예요: Did she use to exercise? 부가의문문은 보통 앞이 긍정이면 뒤가 부정, 앞이 부정이면 뒤가 긍정이에요: He didn’t take it, did he?","행동을 받은 대상이 주어이면 be + 과거분사를 써요: The photo was taken yesterday. 주어와 시제에 따라 be가 바뀌어요: The photos were taken yesterday. 의문문은 be를 앞으로 보내요: Was the window cleaned yesterday? clean은 상태, cleaned는 청소한 행동을 뜻해요.","will과 be going to 뒤에는 동사원형을 써요: It will rain. We are going to visit the museum. 너무 ~해서 할 수 없으면 too + 형용사 + to: too dark to read. 충분히 ~하면 형용사 + enough + to: light enough to carry.","말을 전할 때 say (that)과 tell + 사람 + (that)을 구분해요: She said she liked jazz. She told me she liked jazz. 질문을 전할 때는 평서문 어순이에요: She asked where I lived. 예·아니요 질문은 if나 whether를 쓸 수 있어요.","누가 행동했는지 물으면 Who discovered it?처럼 who가 주어예요. 목적어를 물으면 What did you find?처럼 did 뒤에 동사원형을 써요. 문장 안에 넣는 질문은 어디에 있는지 묻더라도 주어 + 동사 순서예요: I wonder where the ruins are.","현재와 다른 일을 상상할 때 If + 과거형, would/could + 동사원형을 써요: If germs were visible, we could see them. make, let, have로 누군가에게 행동하게 할 때는 목적어 뒤에 동사원형을 써요: The teacher made us wash our hands."];
+async function loadQuest5Chapter(unit){
+ const response=await fetch(DB+'/rest/v1/grammar_coursebook_live_questions?select=question_id,mode,prompt,sentence,options,answer_index,explanation&book_id=eq.'+QUEST5_ID+'&book_key=eq.quest5&unit_number=eq.'+encodeURIComponent(unit)+'&status=eq.published&order=question_id.asc',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+ if(!response.ok)throw Error('Quest 5 grammar questions unavailable ('+response.status+')');
+ const rows=await response.json(),bank={choose:[],check:[],hunt:[]};
+ for(const row of rows){
+  const mode=row.mode, options=row.options, answerIndex=row.answer_index;
+  if(!Object.hasOwn(bank,mode)||!Array.isArray(options)||options.length!==(mode==='hunt'?4:5)||new Set(options).size!==options.length||!Number.isInteger(answerIndex)||typeof options[answerIndex]!=='string'||typeof row.prompt!=='string'||typeof row.explanation!=='string'||typeof row.question_id!=='string')
+   throw Error('Invalid Quest 5 grammar item');
+  bank[mode].push({id:row.question_id,prompt:row.prompt,sentence:row.sentence,options,answerIndex,explanation:row.explanation,displayStyle:mode==='hunt'?'beginner-underlined':'sentence-options'});
+ }
+ if(Object.values(bank).some(items=>items.length!==5||new Set(items.map(q=>q.id)).size!==5))throw Error('Incomplete Quest 5 grammar unit '+unit);
+ return {unit,modes:bank};
+}
 async function loadQuestions(){
  if(catalog)return catalog;
+ if(courseKey(activeBook)==='quest5'){
+  const book=activeBook,unit=activeUnit;
+  const chapter=await loadQuest5Chapter(unit);
+  if(activeBook===book&&activeUnit===unit)catalog=chapter;
+  return chapter;
+ }
  if(courseKey(activeBook)){
   const data=await loadCoursePacks();
   const book=data.books.find(b=>b.key===courseKey(activeBook));
@@ -380,7 +405,7 @@ async function loadBookUnits(book){
   if(!response.ok)throw Error('Unit catalog '+response.status);
   const rows=await response.json();
   if(!match){
-   if(!courseKey(book))return rows;
+   if(!courseKey(book)||courseKey(book)==='quest5')return rows;
    const packs=await loadCoursePacks();
    const chapters=packs.books.find(item=>item.key===courseKey(book))?.chapters||[];
    return rows.map(row=>({...row,title:chapters.find(ch=>ch.unit===Number(row.unit_number))?.title||row.title}));
@@ -576,7 +601,8 @@ async function finishRound(){
      if(!activeHomework?.pilot)homeworkModeEvidence.set(activeMode,{correct_count:masteredIds.size,mastered_question_ids:[...masteredIds]});
      renderModeCards();
    }else{
-     if(courseKey(activeBook))await saveCourseProgress(activeUnit,activeMode,[...masteredIds]);
+     if(courseKey(activeBook)==='quest5')await showSavedGrammarReward(completedReward);
+     else if(courseKey(activeBook))await saveCourseProgress(activeUnit,activeMode,[...masteredIds]);
      else await window.WillenaMissionBasket.recordGrammarBookRound(activeUnit,activeMode,masteredIds.size,[...masteredIds]);
      await refreshGrammarProgress();
    }
@@ -590,7 +616,7 @@ async function finishRound(){
    showFinishSaveWarning('학습 기록이 저장되지 않았어요.');
   }
   if(completed){
-   await showSavedGrammarReward(completedReward);
+   if(courseKey(activeBook)!=='quest5')await showSavedGrammarReward(completedReward);
    if(!activeHomework?.pilot)void window.WillenaMissionBasket?.recordCompletedActivity?.('grammar-'+(courseKey(activeBook)||'ten2')+'-unit-'+activeUnit+'-'+activeMode,'Grammar Genius Books');
    void window.WillenaAchievements?.refresh?.();
   }
@@ -641,6 +667,7 @@ $('grammarGuideOpen')?.addEventListener('click',async()=>{
  try{
   const {renderGrammarGuide}=await import('./grammar-guide-renderer.js?v=20261126-guide1');
   if(epoch!==guideEpoch||!dialog.open||book!==activeBook||chapter!==activeUnit)return;
+  if(key==='quest5'&&QUEST5_GUIDES[chapter-1]){body.textContent=QUEST5_GUIDES[chapter-1];return}
   if(renderGrammarGuide(body,key,chapter))return;
   if(isTen(book)){
    const pack=await loadChapterPack();if(epoch!==guideEpoch||!dialog.open)return;
