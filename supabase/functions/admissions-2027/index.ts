@@ -54,7 +54,8 @@ async function publicAction(action: string, input: Record<string,unknown>, origi
     if (!name||!phone||!/^0\d{8,10}$/.test(phone)||note===null||input.website||(attendance!=='yes'&&attendance!=='no')||
         (attendance==='yes'&&(date!==null||time!==null))||(attendance==='no'&&(!validDates.includes(String(date))||!['12:00','13:00'].includes(String(time)))))
       return respond({error:'학생 정보와 참석 여부, 선택하신 일정을 확인해 주세요.'},400,origin);
-    const result=await rpc('submit_orientation_2027',{p_name:name,p_phone:phone,p_attendance:attendance,p_date:date,p_time:time,p_note:note},service,'Bearer '+service);
+    const payload={p_name:name,p_phone:phone,p_attendance:attendance,p_date:date,p_time:time,p_note:note};
+    const result=input.consent===true?await rpc('submit_orientation_with_consent_2027',{...payload,p_consent:true},service,'Bearer '+service):await rpc('submit_orientation_2027',payload,service,'Bearer '+service);
     if(!result.ok)return unavailable();
     const state=await result.json();
     if(state==='received')return respond({success:true},200,origin);
