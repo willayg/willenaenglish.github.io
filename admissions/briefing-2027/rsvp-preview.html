@@ -13,6 +13,7 @@ fieldset{padding:0;border:0;margin:24px 0 0;min-width:0}legend{font-size:20px;fo
 .orientation-brand{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.orientation-brand img{display:block;width:170px;height:68px;object-fit:cover;object-position:center;background:transparent;flex:none}@media(max-width:600px){.orientation-brand img{width:142px;height:56px}}
 
 .done-screen{text-align:center}.done-logo{display:block;width:154px;height:54px;object-fit:contain;margin:0 auto 10px}.done-check{font-size:30px;font-weight:800;color:#345398}.done-home{display:block;background:#345398;color:white;border-radius:10px;padding:13px;text-decoration:none;margin-top:18px}.done-screen .event strong{font-size:19px;color:#25334e}.done-screen h1{word-break:keep-all}.done-screen p{word-break:keep-all}
+ .rsvp-privacy{margin:14px 0 8px;font-size:13px;color:#626877}.rsvp-privacy p{line-height:1.6}.rsvp-consent{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.45;margin:10px 0}.rsvp-consent input{width:18px;height:18px;flex:none;margin:0;accent-color:#345398}
 </style></head><body><main><header><b class="orientation-brand"><img src="/Assets/Images/color-logo1.png" width="170" height="68" alt="Willena English Academy"><span>· 2027 ORIENTATION</span></b><h1>2027년 3월 신규반<br>학부모 오리엔테이션</h1><p>참석 여부를 알려주세요.</p></header>
 <p class="preview-notice" id="preview-notice">테스트 화면입니다. 실제 개인정보 대신 예시 정보를 입력해 주세요. 접수 내역은 저장되지 않습니다.</p>
 <div class="event"><dl><dt>일시</dt><dd>2027년 1월 9일(토) 오전 11시</dd><dt>장소</dt><dd>대야동 대은로 83, 루비프라자 6층<br>윌레나원어민영어학원</dd><dt>대상</dt><dd>2027년 3월 신규반 오리엔테이션 안내 대상 가정</dd></dl></div>
@@ -21,7 +22,7 @@ fieldset{padding:0;border:0;margin:24px 0 0;min-width:0}legend{font-size:20px;fo
 <p class="status" id="attend" hidden>1월 9일(토) 오전 11시 참석을 선택하셨습니다.</p>
 <section id="alternative" hidden><h2>개별 오리엔테이션 예약</h2><p>방문 가능한 날짜를 먼저 선택해 주세요.</p><div id="slots" role="group" aria-label="날짜 선택"><button type="button" class="slot" data-date="2027-01-12" aria-pressed="false">1월 12일(화)</button><button type="button" class="slot" data-date="2027-01-14" aria-pressed="false">1월 14일(목)</button><button type="button" class="slot" data-date="2027-01-19" aria-pressed="false">1월 19일(화)</button><button type="button" class="slot" data-date="2027-01-21" aria-pressed="false">1월 21일(목)</button></div><section id="time-options" hidden aria-labelledby="time-title"><h2 id="time-title">시간 선택</h2><div class="time-slots" role="group" aria-label="시간 선택"><button type="button" class="slot" data-time="12:00" aria-pressed="false">오후 12:00</button><button type="button" class="slot" data-time="13:00" aria-pressed="false">오후 1:00</button></div></section><p id="selection-summary" class="status" aria-live="polite" hidden></p></section>
 <label for="note">메모란 (선택)</label><textarea id="note" rows="3" maxlength="400" placeholder="학원에 전달하실 내용을 남겨주세요."></textarea>
-<p id="rsvp-error" role="alert" style="color:#a34d4b"></p><button class="submit" type="button" disabled>참석 여부 제출하기</button><p class="hint">주차: B1주차가 비좁아 은행근린공원 공영주차장을 이용해주세요.</p><a class="home" href="/admissions/briefing-2027/popup-preview.html">팝업 시안으로 돌아가기</a></main>
+<details class="rsvp-privacy"><summary>개인정보 수집·이용 안내</summary><p>수집 항목: 학생 이름, 보호자 연락처, 참석 여부, 개별 상담 일정 및 선택 메모. 기존 등록 정보(학년, 학교 등)는 대상 확인 및 입학·오리엔테이션 안내에 사용합니다. 해당 학생의 입학 안내가 끝날 때까지 보관합니다. 동의를 거부할 수 있으나 온라인 접수가 어렵습니다. 정정·철회 문의: <a href="tel:03180422203">031-8042-2203</a>.</p></details><label class="rsvp-consent"><input id="rsvp-consent" type="checkbox" required><span>학생의 보호자로서 개인정보 수집·이용에 동의합니다. (필수)</span></label><p id="rsvp-error" role="alert" style="color:#a34d4b"></p><button class="submit" type="button" disabled>참석 여부 제출하기</button><p class="hint">주차: B1주차가 비좁아 은행근린공원 공영주차장을 이용해주세요.</p><a class="home" href="/admissions/briefing-2027/popup-preview.html">팝업 시안으로 돌아가기</a></main>
 <script type="module">
 import {send} from "../public.js";
 const preview=location.pathname.endsWith("rsvp-preview.html");
@@ -39,9 +40,10 @@ const student=document.getElementById('student'),phone=document.getElementById('
 let busy=false;
 const selected=()=>document.querySelector('input[name=attendance]:checked')?.value;
 const cleanPhone=()=>phone.value.replace(/[\s()-]/g,'');
-function valid(){return !!student.value.trim()&&student.value.trim().length<=50&&/^0\d{8,10}$/.test(cleanPhone())&&note.value.length<=400&&(selected()==='yes'||(selected()==='no'&&date&&time));}
+function valid(){return document.getElementById('rsvp-consent').checked&&!!student.value.trim()&&student.value.trim().length<=50&&/^0\d{8,10}$/.test(cleanPhone())&&note.value.length<=400&&(selected()==='yes'||(selected()==='no'&&date&&time));}
 function update(){submit.disabled=busy||!valid();}
 [student,phone,note].forEach(x=>x.addEventListener('input',update));
+document.getElementById('rsvp-consent').addEventListener('change',update);
 document.querySelectorAll('input[name=attendance],.slot').forEach(x=>x.addEventListener(x.matches('input')?'change':'click',update));
 if(preview){student.value='테스트 학생';phone.value='01000000000';}
 submit.addEventListener('click',async()=>{
@@ -50,7 +52,7 @@ submit.addEventListener('click',async()=>{
   const schedule=attendance==='yes'?'2027년 1월 9일(토) 오전 11시':'2027년 '+date.textContent.trim()+' '+time.textContent.trim();
  busy=true;update();submit.textContent='제출 중…';error.textContent='';
  try{
-  if(!preview)await send('orientation',{student:student.value.trim(),phone:cleanPhone(),attendance,date:chosenDate,time:chosenTime,note:note.value.trim()});
+  if(!preview)await send('orientation',{student:student.value.trim(),phone:cleanPhone(),attendance,date:chosenDate,time:chosenTime,note:note.value.trim(),consent:document.getElementById('rsvp-consent').checked});
 
   const main=document.querySelector('main');
   main.replaceChildren();
