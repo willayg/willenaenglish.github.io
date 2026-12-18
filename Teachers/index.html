@@ -3858,8 +3858,7 @@ function lessonJellyPaint(item){
   const label=document.createElement('label');label.className='ll-jelly-give';
   const box=document.createElement('input');box.type='checkbox';box.disabled=item.loading||item.saving;
   box.setAttribute('aria-label','Mark one jelly given to '+row.name);
-  const copy=document.createElement('span');copy.textContent='Given';
-  label.append(box,copy);line.append(name,count,label);panel.append(line);
+  label.append(box);line.append(name,count,label);panel.append(line);
   box.addEventListener('change',()=>{if(box.checked)void lessonJellyGive(item,row)});
  }
 }
