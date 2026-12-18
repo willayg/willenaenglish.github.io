@@ -186,6 +186,7 @@ import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.j
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
+const $=id=>document.getElementById(id);
 const audio=createBunnyAudio();
 let openingArmed=false;
 function updateOpeningSound(){
@@ -207,7 +208,7 @@ const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
 function stopSentenceVoice(){sentenceVoice.stop()}
 function readCompletedSentence(text){if(audio.muted)return;void sentenceVoice.speak(text).catch(()=>false)}
 import {assignedBooks,loadUnits,loadSentences,studentIdentity,signedInProfile} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
-const $=id=>document.getElementById(id),c=$('world'),g=c.getContext('2d'),spriteCanvas=$('characterLayer'),spriteCtx=spriteCanvas.getContext('2d'),W=800,H=640;
+const c=$('world'),g=c.getContext('2d'),spriteCanvas=$('characterLayer'),spriteCtx=spriteCanvas.getContext('2d'),W=800,H=640;
 let view={width:800,height:640,sx:1,sy:1,offset:0,dpr:1,wordHeight:32,wordFont:16};
 function metrics(width,height,dpr=1,hud=80){const sx=width/W,top=Math.min(hud+3,height*.43),sy=(height-top)/(H-70),offset=top-70*sy;return {width,height,sx,sy,offset,dpr,wordHeight:Math.max(16,Math.min(42,sy*72,width*.105)),wordFont:Math.max(9,Math.min(22,width*.034,sy*42))}}
 function fitView(){const field=$('gamefield'),width=field.clientWidth,height=field.clientHeight;if(!width||!height)return;const dpr=Math.min(2,window.devicePixelRatio||1);view=metrics(width,height,dpr,$('skyHud').offsetHeight);field.style.setProperty('--hud-bottom',($('skyHud').offsetHeight+5)+'px');const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));if(c.width!==bw)c.width=bw;if(c.height!==bh)c.height=bh;if(spriteCanvas.width!==bw)spriteCanvas.width=bw;if(spriteCanvas.height!==bh)spriteCanvas.height=bh;field.style.setProperty('--word-height',view.wordHeight+'px');field.style.setProperty('--word-font',view.wordFont+'px')}
