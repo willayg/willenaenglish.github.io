@@ -585,7 +585,10 @@ function drawMagmaEvent(t,dt){
  g.save();
  for(let i=0;i<9;i++){const phase=age*9+i*1.7,off=(i-4)*7;g.strokeStyle=['#83c5d0aa','#b9e8e6cc','#f1fff3dd'][i%3];g.lineWidth=5+i%3*3;g.lineCap='round';g.beginPath();for(let n=0;n<=30;n++){const f=n/30,y=base+20-f*(jetHeight+20),x=cx+off*(.55+f*.5)+Math.sin(f*9-phase)* (3+f*5);n?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
  for(let i=0;i<65;i++){const f=(age*1.9+i*.137)%1,spread=8+f*f*55,x=cx+Math.sin(i*12.7+age*2)*spread,y=base+15-f*(jetHeight+25);g.fillStyle=i%3?'#c8efedcc':'#f3fff5';g.beginPath();g.ellipse(x,y,2+i%3,4+i%5,Math.sin(i)*.5,0,7);g.fill()}
- for(let i=0;i<20;i++){const f=(age*1.2+i*.113)%1,x=cx+Math.cos(i*7)*f*90,y=top-55*f+105*f*f;g.fillStyle='#d7f5efbb';g.beginPath();g.ellipse(x,y,3+i%3,5+i%4,Math.cos(i)*.6,0,7);g.fill()}
+ for(let i=0;i<54;i++){const f=(age*(.85+i%5*.12)+i*.173)%1,side=i%2?1:-1,v=45+(i*37%110),x=cx+side*f*v,y=top-(55+i%7*9)*f+155*f*f;g.globalAlpha=(1-f)*.9;g.fillStyle=i%3?'#c0e8e7':'#f6fff5';g.beginPath();g.ellipse(x,y,2+i%4,5+i%6,side*(.4+f),0,7);g.fill()}
+ g.globalAlpha=1;
+ for(let i=0;i<8;i++){const x=cx+(i-3.5)*9,y=top+Math.sin(age*14+i*2)*8;g.fillStyle=i%2?'#d9f4ee':'#f5fff6';g.beginPath();g.arc(x,y,9+i%3*3,0,7);g.fill()}
+ for(let i=0;i<22;i++){const f=(age*1.6+i*.193)%1,side=i%2?1:-1,x=cx+side*f*(35+i%6*12),y=base-65*f+75*f*f;g.globalAlpha=1-f;g.fillStyle='#d4f5ef';g.beginPath();g.ellipse(x,y,3+i%3,5,side*.8,0,7);g.fill()}g.globalAlpha=1;
  g.restore();
  if(age<approach)runAt(PLAYER_X,groundAt(world+PLAYER_X));else if(p<1){const c=clips['high-jump']||clips.jump;surfacePose(c,surfaceFrame(c,p),cx,base-rise-10-110*p)}else if(q<1){const c=clips['front-flip']||clips['air-spin']||clips.jump;surfacePose(c,surfaceFrame(c,q),cx+145*ease(q),base-rise-120+(roofY-20-(base-rise-120))*q-90*Math.sin(Math.PI*q))}else{const c=clips.happy||clips.celebrate||clips.victory||clips.cheer;const cheerAge=Math.max(0,elapsed-flight-landing);if(c)surfacePose(c,frameAt(c,cheerAge),cx+145,roofY-20);else celebrateOnSurface(cx+145,roofY-20,cheerAge)}
 
