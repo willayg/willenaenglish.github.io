@@ -177,6 +177,18 @@
 #pilotMenu[data-view="games"] .bf-game-head{display:none}
 #pilotMenu[data-view="games"] #mapBack{z-index:3}
 @keyframes bfMenuReveal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+#pilotMenu[data-view="tunnels"]{background:radial-gradient(ellipse at 50% 25%,#35345088,transparent 65%),linear-gradient(155deg,#101b2e,#201a36 55%,#080e20)}
+#pilotMenu[data-view="tunnels"] .tunnel-route{background:transparent;border:0;box-shadow:none;gap:12px;padding:4px}
+#pilotMenu[data-view="tunnels"] .tunnel-route::before{opacity:.35}
+#pilotMenu .tunnel-node{position:relative;overflow:hidden;isolation:isolate;min-height:76px;background:linear-gradient(90deg,#101526e8 15%,#101526b0 60%,transparent),radial-gradient(ellipse at 90% 35%,var(--vein),#17192e 75%);border-color:color-mix(in srgb,var(--vein) 55%,transparent)}
+#pilotMenu .tunnel-node::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.55;background:var(--vein);clip-path:polygon(54% 100%,63% 53%,70% 75%,78% 23%,85% 60%,94% 12%,100% 43%,100% 100%)}
+#pilotMenu .tunnel-node::after{content:"";position:absolute;z-index:-1;inset:0;background:#080d20a0;clip-path:polygon(0 0,100% 0,100% 22%,87% 9%,75% 40%,64% 12%,48% 29%,0 15%,0 100%,100% 100%,100% 85%,87% 74%,75% 94%,61% 72%,48% 100%,0 100%)}
+#pilotMenu .tunnel-node:nth-child(2)::before{clip-path:polygon(50% 100%,62% 62%,72% 80%,82% 15%,94% 70%,100% 55%,100% 100%)}
+#pilotMenu .tunnel-node:nth-child(5)::before{clip-path:none;background:radial-gradient(ellipse at 78% 42%,var(--vein) 0 12%,transparent 13%),linear-gradient(90deg,transparent 77%,var(--vein) 78% 81%,transparent 82%),radial-gradient(ellipse at 95% 70%,var(--vein) 0 10%,transparent 11%)}
+#pilotMenu .tunnel-node:nth-child(10)::before{clip-path:none;background:repeating-radial-gradient(ellipse at 86% 50%,transparent 0 10px,var(--vein) 12px 14px,transparent 16px 24px);animation:riftMenuPulse 4s ease-in-out infinite}
+@keyframes riftMenuPulse{50%{opacity:.25;transform:scale(1.08)}}
+@media(orientation:landscape) and (max-height:480px){#pilotMenu .tunnel-node{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#pilotMenu .tunnel-node::before{animation:none!important}}
 </style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
 <canvas id="world" width="800" height="640"></canvas><div id="choices"></div><canvas id="characterLayer" width="800" height="640" aria-hidden="true"></canvas>
 <div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="World map" title="World map">‹</button><div class="pill" aria-label="Journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
@@ -207,8 +219,8 @@ $('openingSound').onclick=()=>{
  updateOpeningSound();
 };
 $('pilotMenu').addEventListener('click',event=>{
- if(!event.isTrusted||menuView!=='intro'||directPractice||event.target.closest('#openingSound,a')||audio.muted)return;
- openingArmed=true;audio.startTitle(true);updateOpeningSound();
+ if(!event.isTrusted||$('pilotMenu').hidden||directPractice||event.target.closest('#openingSound,a')||audio.muted)return;
+ if(!openingArmed){openingArmed=true;audio.startTitle(true);updateOpeningSound();}
 },true);
 const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
 // Sentence playback is independent of the gameplay clock. The reusable player stops only on navigation, mute, restart, or the next completed sentence.
@@ -299,7 +311,7 @@ function chooseOpeningArt(){
 }
 function setMenuView(view){
  menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro',opening=intro||view==='games';
- $('openingSound').hidden=!intro||Boolean(directPractice);if(intro&&openingArmed&&!directPractice&&!audio.muted)audio.startTitle();updateOpeningSound();
+ $('openingSound').hidden=Boolean(directPractice);if(openingArmed&&!directPractice&&!audio.muted)audio.startTitle();updateOpeningSound();
  $('openingArt').hidden=!opening;$('openingLogo').hidden=!opening||!$('openingLogo').getAttribute('src');$('openingApps').hidden=!intro;$('mapBack').hidden=intro;
  $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=view!=='map'||!campaign.length;$('bfGameMenu').hidden=view!=='games';$('bfTunnelMenu').hidden=view!=='tunnels';
  if(!intro)$('staffPreviewLink').hidden=true;
