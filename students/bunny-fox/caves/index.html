@@ -802,9 +802,15 @@ function drawDownhillSlide(p,x,y,slope){
 }
 function drawCrystalExit(t,dt){
  const age=state==='won'?6.5:(t-entered)/1000;world=Math.min(crystalExitWorld+120,world+(state==="won"?0:dt*390));animation+=dt;const mouth=crystalExitWorld-world;
- g.clearRect(0,0,960,540);const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#83b8c7');sky.addColorStop(.6,'#f4d5ac');sky.addColorStop(1,'#d7a27c');g.fillStyle=sky;g.fillRect(0,0,960,540);g.fillStyle='#fff0c3';g.beginPath();g.arc(730,105,66,0,7);g.fill();
- for(let j=0;j<3;j++){for(let i=0;i<7;i++){let x=i*210-180-j*60,y=280+j*65,h=60+(i*43%100);polygon([[x-80,y+120],[x+30,y-h],[x+95,y-h],[x+180,y+120]],['#bca6a3','#bc8e81','#a96e68'][j]);polygon([[x+95,y-h],[x+180,y+120],[x+90,y+120]],['#a393a0','#a97c78','#8f5c62'][j])}}
- for(let i=0;i<5;i++){let y=355+i*43;polygon([[0,y+70],[230,y-25],[510,y+8],[780,y-35],[960,y+10],[960,540],[0,540]],['#e6b78b','#dca57d','#c98b6c','#b97862','#a96b60'][i])}
+ g.clearRect(0,0,960,540);
+ const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#80b7c5');sky.addColorStop(.48,'#e3c7c5');sky.addColorStop(1,'#f5d6a1');g.fillStyle=sky;g.fillRect(0,0,960,540);
+ g.fillStyle='#fff1cf';g.beginPath();g.arc(735,128,78,0,7);g.fill();
+ const shift=(world-crystalExitWorld)*.035;
+ for(let i=0;i<4;i++){let x=130+i*255-shift,y=160+i%2*24;polygon([[x-95,y+8],[x-35,y-3],[x+70,y-3],[x+110,y+8]],'#f4e2d5')}
+ for(let j=0;j<3;j++){for(let i=-1;i<6;i++){let x=i*235-j*70-shift*(j+1),y=300+j*55,h=70+((i+2)*43%100);const colors=[['#b4a4b7','#9b91aa','#d0bdc6'],['#c79a9f','#a97e91','#e1b2ac'],['#d6a18b','#b37d7b','#f0bf9c']][j];polygon([[x-100,y+120],[x-42,y-h+36],[x+12,y-h],[x+78,y-h],[x+78,y-h+30],[x+128,y-h+30],[x+185,y+120]],colors[0]);polygon([[x+78,y-h],[x+78,y-h+30],[x+128,y-h+30],[x+185,y+120],[x+80,y+120]],colors[1]);polygon([[x-42,y-h+36],[x+12,y-h],[x+78,y-h],[x+24,y-h+36]],colors[2])}}
+ for(let i=0;i<5;i++){let y=345+i*47;g.fillStyle=['#edc19d','#e1ae8e','#d49a80','#c58776','#b97870'][i];g.beginPath();g.moveTo(0,y+55);g.bezierCurveTo(180,y-70,330,y+40,510,y-5);g.bezierCurveTo(680,y-65,820,y+40,960,y-12);g.lineTo(960,540);g.lineTo(0,540);g.fill()}
+ // Tiny impossible-looking desert monuments establish the immense scale.
+ for(const [x0,y,k] of [[530,356,.55],[815,385,.8],[375,405,.42]]){const x=x0-shift*2;g.save();g.translate(x,y);g.scale(k,k);polygon([[-60,0],[0,-28],[72,0],[12,28]],'#b97f79');polygon([[-42,-5],[-42,-105],[-18,-119],[-18,-19]],'#f3d3ad');polygon([[-18,-119],[0,-108],[0,-8],[-18,-19]],'#b88a91');polygon([[18,17],[18,-83],[42,-97],[42,3]],'#f3d3ad');polygon([[42,-97],[60,-86],[60,14],[42,3]],'#b88a91');polygon([[-42,-105],[-18,-119],[60,-86],[36,-72]],'#ffe4bd');polygon([[-42,-105],[36,-72],[36,-54],[-42,-87]],'#d8a49a');g.restore()}
  const y=groundAt(world+PLAYER_X),lip=mouth+420;
  const floorY=groundAt(crystalExitWorld),top=floorY-330;
  // The far wall occludes all scrolling interior layers before the physical mouth.
