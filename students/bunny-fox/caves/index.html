@@ -303,7 +303,10 @@ function rawGroundAt(x){const tile=((x%960)+960)%960;for(let i=1;i<terrain.lengt
 function magmaDepth(x){return dropStart?230*ease(clamp01((x-dropStart)/720)):0}
 const crystalMode=()=>$("level").value==="crystal";
 let crystalExitWorld=0;
-function groundAt(x){if(crystalMode())return 330+(x-world-PLAYER_X)*.24+12*Math.sin(x/210);return rawGroundAt(x)+(magma?magmaDepth(x)+shaftCamera:0)}
+function crystalElevation(x){if(!crystalExitWorld)return x*.24;const a=crystalExitWorld-650,b=crystalExitWorld-250;if(x<=a)return x*.24;if(x>=b)return a*.24+48;const d=x-a;return a*.24+.24*d-.0003*d*d;}
+function crystalGround(x){return 330+crystalElevation(x)-crystalElevation(world+PLAYER_X);}
+function crystalRunning(){return crystalExitWorld>0&&world+PLAYER_X>=crystalExitWorld-250;}
+function groundAt(x){if(crystalMode())return crystalGround(x);return rawGroundAt(x)+(magma?magmaDepth(x)+shaftCamera:0)}
 function magmaShape(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function magmaArch(x,y,k){g.save();g.translate(x,y);g.scale(k,k);magmaShape('M-78 0L-78 -95Q-78 -165 0 -180Q78 -165 78 -95L78 0H48V-95Q48 -138 0 -148Q-48 -138 -48 -95V0Z','#654653');magmaShape('M-78 0V-95Q-78 -165 0 -180V-165Q-63 -151 -63 -95V0Z','#ac7773');magmaShape('M0 -180Q78 -165 78 -95V0H64V-95Q64 -151 0 -165Z','#493747');g.restore()}
 const tunnelThemes={"crystal":["Crystal Hollow","#24213f","#494071","#867ab0","#373052","#b7a9ed","#8df3e9"],"ice":["Frozen Abyss","#18374b","#386b87","#83b8c7","#294e68","#c8edf4","#e5fbff"],"fungal":["Fungal Depths","#202d39","#38584f","#658d75","#263f40","#a0c58c","#f4b9d7"],"ruins":["Forgotten Ruins","#332b3c","#665063","#ad8b77","#554354","#dfc6a1","#f5db9d"]};
@@ -339,7 +342,7 @@ function crystalScenery(){
  const pts=Array.from({length:97},(_,i)=>[i*10,groundAt(world+i*10)]);
  polygon([...pts,[960,540],[0,540]],'#29273e');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+12])],'#827a9d');polygon([...pts.map(([x,y])=>[x,y+12]),...pts.slice().reverse().map(([x,y])=>[x,y+28])],'#49435f');
  for(let i=0;i<12;i++){let x=wrap(i,120,1),y=groundAt(world+x);polygon([[x,y+28],[x+80,y+48],[x+35,y+95],[x-20,y+65]],'#353149');g.strokeStyle='#666080';g.lineWidth=1.5;g.beginPath();g.moveTo(x+15,y+28);g.lineTo(x+37,y+52);g.lineTo(x+25,y+70);g.stroke()}
- for(let i=0;i<12;i++){let x=wrap(i,135,.82),h=70+(i*37)%95;polygon([[x-25,0],[x+150,0],[x+115,h*.45],[x+76,h],[x+32,h*.55]],'#25243b');polygon([[x-25,0],[x+32,h*.55],[x+76,h],[x+52,h*.35]],'#45405d');polygon([[x+76,h],[x+115,h*.45],[x+150,0],[x+105,0]],'#1b1d32');if(i%3===0){polygon([[x+45,35],[x+68,29],[x+76,h+30],[x+55,h*.6]],'#77b3c7');polygon([[x+45,35],[x+55,h*.6],[x+76,h+30],[x+60,42]],'#b5e7e7')}}
+ for(let i=0;i<12;i++){let x=wrap(i,135,1),h=70+(i*37)%65;g.save();g.translate(x,groundAt(world+x)-330);g.rotate(Math.atan((groundAt(world+x+10)-groundAt(world+x-10))/20));g.translate(-x,0);polygon([[x-25,0],[x+150,0],[x+115,h*.45],[x+76,h],[x+32,h*.55]],'#25243b');polygon([[x-25,0],[x+32,h*.55],[x+76,h],[x+52,h*.35]],'#45405d');polygon([[x+76,h],[x+115,h*.45],[x+150,0],[x+105,0]],'#1b1d32');if(i%3===0){polygon([[x+45,35],[x+68,29],[x+76,h+30],[x+55,h*.6]],'#77b3c7');polygon([[x+45,35],[x+55,h*.6],[x+76,h+30],[x+60,42]],'#b5e7e7')}g.restore()}
  for(let i=0;i<35;i++){let x=wrap(i,83,.42),y=95+(i*71+animation*9)%250;g.globalAlpha=.25+.2*Math.sin(animation+i);g.fillStyle='#c5f4ec';g.beginPath();g.arc(x,y,1+i%2,0,7);g.fill()}g.globalAlpha=1;
 }
 function themedTerrain(p){if(crystalMode()){crystalScenery();return;}
@@ -780,14 +783,17 @@ function drawDownhillSlide(p,x,y,slope){
  return true;
 }
 function drawCrystalExit(t,dt){
- const age=state==='won'?4.8:(t-entered)/1000;world=Math.min(crystalExitWorld+120,world+dt*390);animation+=dt;const mouth=crystalExitWorld-world;
+ const age=state==='won'?4.8:(t-entered)/1000;world=Math.min(crystalExitWorld+120,world+(state==="won"?0:dt*390));animation+=dt;const mouth=crystalExitWorld-world;
  g.clearRect(0,0,960,540);const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#83b8c7');sky.addColorStop(.6,'#f4d5ac');sky.addColorStop(1,'#d7a27c');g.fillStyle=sky;g.fillRect(0,0,960,540);g.fillStyle='#fff0c3';g.beginPath();g.arc(730,105,66,0,7);g.fill();
  for(let j=0;j<3;j++){for(let i=0;i<7;i++){let x=i*210-180-j*60,y=280+j*65,h=60+(i*43%100);polygon([[x-80,y+120],[x+30,y-h],[x+95,y-h],[x+180,y+120]],['#bca6a3','#bc8e81','#a96e68'][j]);polygon([[x+95,y-h],[x+180,y+120],[x+90,y+120]],['#a393a0','#a97c78','#8f5c62'][j])}}
  for(let i=0;i<5;i++){let y=355+i*43;polygon([[0,y+70],[230,y-25],[510,y+8],[780,y-35],[960,y+10],[960,540],[0,540]],['#e6b78b','#dca57d','#c98b6c','#b97862','#a96b60'][i])}
- if(mouth>0){g.save();g.beginPath();g.rect(0,0,Math.min(960,mouth),540);g.clip();themedTerrain(tunnelThemes.crystal);g.restore()}
- const lip=Math.max(mouth+300,PLAYER_X+65),y=groundAt(world+PLAYER_X);polygon([[0,y],[mouth,y+mouth*.24],[lip,y+22],[lip+20,y+50],[lip-40,540],[0,540]],'#373052');polygon([[0,y],[mouth,y+mouth*.24],[lip,y+22],[lip+20,y+36],[0,y+14]],'#b7a9ed');
- if(mouth>0)polygon([[0,0],[mouth+40,0],[mouth+15,75],[mouth-12,145],[mouth-40,95],[0,110]],'#24213f');
- g.save();g.translate(PLAYER_X,y);if(age<2.7){if(!drawFeetFirstSlide(.53)){const c=clips.slide; if(c)spritePose(c,Math.floor(c.frames.length*.5),0,-35,1)}}else{const c=clips.happy||clips.celebrate||clips.idle||clips.run;if(c){const f=frameAt(c,animation),b=c.boxes[c.frames.indexOf(f)];g.scale(c.scale*1.15,c.scale*1.15);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
+ const y=groundAt(world+PLAYER_X),lip=mouth+420;
+ if(mouth>0){g.save();g.beginPath();g.rect(0,0,Math.min(960,mouth),540);g.clip();crystalScenery();g.restore()}
+ const start=Math.max(0,mouth),end=Math.min(960,lip);
+ if(end>start){const pts=Array.from({length:Math.ceil((end-start)/10)+1},(_,i)=>{const x=Math.min(end,start+i*10);return [x,groundAt(world+x)]});polygon([...pts,[end-45,540],[start,540]],'#29273e');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+12])],'#827a9d');polygon([...pts.map(([x,y])=>[x,y+12]),...pts.slice().reverse().map(([x,y])=>[x,y+28])],'#49435f')}
+ if(mouth>0&&mouth<960){const top=groundAt(crystalExitWorld)-330;polygon([[mouth-65,top],[mouth+12,top],[mouth+12,top+45],[mouth-8,top+82],[mouth-30,top+110],[mouth-65,top+80]],'#25243b');polygon([[mouth+12,top],[mouth+12,top+45],[mouth-8,top+82],[mouth-30,top+110],[mouth-20,top+48]],'#45405d')}
+
+ g.save();g.translate(PLAYER_X,y);if(!crystalRunning()){if(!drawFeetFirstSlide(.53)){const c=clips.slide; if(c)spritePose(c,Math.floor(c.frames.length*.5),0,-35,1)}}else{const c=age<2.65?clips.run:(clips.happy||clips.celebrate||clips.idle||clips.run);if(c){const f=frameAt(c,animation),b=c.boxes[c.frames.indexOf(f)];g.scale(c.scale*1.15,c.scale*1.15);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 }
 function drawMagmaEvent(t,dt){
  const age=(t-entered)/1000,drop=state==='magma-drop';animation+=dt;g.clearRect(0,0,960,540);
