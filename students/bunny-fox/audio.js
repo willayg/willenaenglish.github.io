@@ -39,8 +39,10 @@ const scores=[
 {"name":"Glass Forest","bpm":96,"style":"garden","chords":[[50,57,61,66],[47,54,57,62],[43,50,54,59],[45,52,55,61],[54,57,61,64],[47,54,57,62],[43,50,54,59],[45,52,57,59]],"melody":[[[0,78,0.85],[2,81,0.65],[5,85,1]],[[0,83,0.8],[3,78,0.6],[6,74,0.75]],[[0,71,0.95],[3,74,0.6],[5,78,1]],[[1,76,0.65],[3,73,0.9],[6,81,0.7]],[[0,85,1.2],[4,81,0.75],[6,78,0.6]],[[0,74,0.75],[2,78,0.7],[5,83,1]],[[1,86,0.85],[4,83,0.75],[6,78,0.75]],[[0,76,0.8],[3,74,0.65],[5,73,1.1]]]},
 {"name":"Homeward Stars","bpm":92,"style":"drift","chords":[[48,55,59,64],[43,50,57,62],[45,52,55,60],[40,47,55,62],[41,48,52,57],[43,50,53,59],[48,55,57,64],[43,50,57,60]],"melody":[[[0,76,1.1],[3,79,0.65],[6,84,0.8]],[[0,81,1.2],[4,79,0.75],[7,74,0.35]],[[0,72,0.85],[3,76,0.8],[6,79,0.75]],[[1,83,1.25],[5,79,1]],[[0,81,0.9],[3,77,0.65],[5,76,1.1]],[[0,74,1.1],[4,71,0.75],[6,77,0.8]],[[0,76,0.8],[2,79,0.65],[5,84,1.15]],[[0,81,1.2],[4,79,0.65],[6,72,0.8]]]}
 ];
+const planetThemes=["01-emerald-valley.mp3","02-pale-ruins.mp3","03-spore-garden.mp3","04-ember-forge.mp3","05-bone-desert.mp3","06-storm-isles.mp3","07-ring-sea.mp3","08-blue-hollow.mp3","09-ghost-garden.mp3","10-silver-expanse.mp3","11-red-rift.mp3","12-crystal-belt.mp3","13-void-garden.mp3","14-ochre-dunes.mp3","15-rainwood.mp3","16-azure-shoals.mp3","17-high-crown.mp3","18-golden-steppe.mp3","19-stillwater.mp3","20-black-caldera.mp3"];
 export function createBunnyAudio(){
  let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
+ let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -79,7 +81,7 @@ export function createBunnyAudio(){
   for(const n of c.slice(1))tone(music,t,n+12,beat*3.75,.012+.03*space,'sine',null,.3,.65);
  }
  function tick(){
-  if(!ctx||!running||muted||ctx.state!=='running')return;
+  if(!ctx||!running||muted||levelRequested||ctx.state!=='running')return;
   if(document.hidden){next=0;return}
   const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;
   while(next<now+.22){
@@ -97,9 +99,37 @@ export function createBunnyAudio(){
   titleRequested=true;resumeTitle();
  }
  function stopTitle(){titleRequested=false;if(titleTrack){titleTrack.pause();titleTrack.currentTime=0;}}
- function start(){if(!ensure())return;running=true;if(timer===null)timer=setInterval(tick,100);if(!muted)tick()}
+ function stopLevel(){
+  if(levelLoad){levelLoad.abort();levelLoad=null;}
+  levelRequested=null;
+  if(levelMusic){try{levelMusic.stop();}catch{}levelMusic.disconnect();levelMusic=null;}
+ }
+ function startLevel(){
+  const index=worldLevel-1;
+  const file=planetThemes[index<planetThemes.length?index:2+(index*5)%(planetThemes.length-2)];
+  if(!file||file===failedLevel||levelRequested||muted||!running||document.hidden)return;
+  levelRequested=file;
+  const controller=new AbortController();levelLoad=controller;
+  const getBuffer=async()=>{
+   if(cachedLevel?.file===file)return cachedLevel.buffer;
+   const response=await fetch(new URL("./audio/planets/"+file,import.meta.url),{signal:controller.signal});
+   if(!response.ok)throw Error("Planet music unavailable");
+   return ctx.decodeAudioData(await response.arrayBuffer());
+  };
+  void getBuffer().then(buffer=>{
+   if(levelLoad!==controller||!running)return;
+   cachedLevel={file,buffer};
+   const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+   const levelGain=gain(.74);source.connect(levelGain);levelGain.connect(music);
+   source.onended=()=>levelGain.disconnect();source.start();levelMusic=source;levelLoad=null;
+  }).catch(()=>{
+   if(levelLoad!==controller)return;
+   levelLoad=null;levelRequested=null;failedLevel=file;next=0;tick();
+  });
+ }
+ function start(){if(!ensure())return;running=true;if(timer===null)timer=setInterval(tick,100);if(!muted){startLevel();tick()}}
  function fadeMusic(v){if(!ctx)return;const t=ctx.currentTime;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(v,t,.08)}
- function stop(){speechActive=false;running=false;stopTitle();next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
+ function stop(){speechActive=false;running=false;stopTitle();stopLevel();next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
  function setAltitude(z){altitude=clamp(Number(z)||0,0,5)}
  function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(.25,duckUntil,.22)}
  function play(name,detail=0){
@@ -124,11 +154,11 @@ export function createBunnyAudio(){
    case 'moon':duck();[72,76,79,83,84,88].forEach((n,i)=>s(i*.12,n,.42,.10));break;
   }
  }
- function setMuted(value){muted=!!value;try{localStorage.setItem('willena:bunny-fox:muted',muted?'1':'0')}catch{}if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(muted?0:.72,t,.025)}if(!muted){unlock();next=0;tick()}return muted}
- function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
+ function setMuted(value){muted=!!value;try{localStorage.setItem('willena:bunny-fox:muted',muted?'1':'0')}catch{}if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(muted?0:.72,t,.025)}if(!muted){unlock();startLevel();next=0;tick()}return muted}
+ function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();startLevel();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);
+ return {unlock,start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
  // through the library in a non-repeating order, including on replays.
  // Retain a shuffled bag across navigation within the browser session.
