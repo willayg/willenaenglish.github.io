@@ -326,9 +326,9 @@ function crystalGround(x){return 330+crystalElevation(x)-crystalElevation(world+
 function crystalRunning(){return crystalExitWorld>0&&world+PLAYER_X>=crystalExitWorld-250;}
 const iceMode=()=>$("level").value==="ice";
 let iceExit=0;
-function iceElevation(x){let q=Math.max(0,x)%2600;return Math.floor(Math.max(0,x)/2600)*310+Math.min(q,650)*.24+Math.max(0,Math.min(q-1050,650))*.24;}
-function iceSliding(){let q=(world+PLAYER_X)%2600;return q<650||(q>=1050&&q<1700)||solved>=6;}
-function iceFalling(){return solved>=4&&solved<6;}
+function iceElevation(x){let q=Math.max(0,x);let base=Math.min(q,650)*.24+Math.max(0,Math.min(q-1050,650))*.24;let d=Math.max(0,Math.min(q-2400,1100));return base+ d*d/1100*.85+Math.max(0,q-3500)*.22;}
+function iceSliding(){let q=world+PLAYER_X;return q<650||(q>=1050&&q<1700)||q>=3500;}
+function iceFalling(){let q=world+PLAYER_X;return q>=2400&&q<3500;}
 function groundAt(x){if(iceMode())return 330+iceElevation(x)-iceElevation(world+PLAYER_X);if(crystalMode())return crystalGround(x);return rawGroundAt(x)+(magma?magmaDepth(x)+shaftCamera:0)}
 function magmaShape(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function magmaArch(x,y,k){g.save();g.translate(x,y);g.scale(k,k);magmaShape('M-78 0L-78 -95Q-78 -165 0 -180Q78 -165 78 -95L78 0H48V-95Q48 -138 0 -148Q-48 -138 -48 -95V0Z','#654653');magmaShape('M-78 0V-95Q-78 -165 0 -180V-165Q-63 -151 -63 -95V0Z','#ac7773');magmaShape('M0 -180Q78 -165 78 -95V0H64V-95Q64 -151 0 -165Z','#493747');g.restore()}
@@ -492,10 +492,10 @@ if(active){spawnClock+=dt*(slow?.14:1);while(spawnClock>.09){spawnClock-=.09;con
 let step=dt*(slow?.13:1);particles=particles.filter(p=>p.x>-40&&p.y<440);for(const p of particles){p.x-=velocity*dt*.8;p.y+=p.v*step;p.v+=100*step;p.rot+=step;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.big?'#697181':'#c5c8b6aa';g.beginPath();g.moveTo(-p.r,-p.r*.4);g.lineTo(p.r*.3,-p.r);g.lineTo(p.r,p.r*.25);g.lineTo(0,p.r);g.lineTo(-p.r*.7,p.r*.6);g.fill();g.restore()}
 if(obstacle&&active){if(magma){obstacle.x=obstacle.wx-world;if(slow)actionProgress=Math.min(.43,.08+age/10*.35);else if(state==='feedback')actionProgress=actionStart+(1-actionStart)*Math.min(1,age/.78);else if(tripped)actionProgress=actionStart;else actionProgress=0;}else if(state==='sprint'){const f=Math.min(1,age/(SPRINT_MS/1000));obstacle.x=1050-686*f;actionProgress=0}else if(slow){actionProgress=Math.min(.43,.08+age/10*.35);obstacle.x=364-46*actionProgress/.43}else if(state==='feedback'){const f=Math.min(1,age/.78);actionProgress=actionStart+(1-actionStart)*f;const ox=364-46*actionStart/.43;obstacle.x=f<.48?ox+(236-ox)*(f/.48):236+(-40-236)*((f-.48)/.52)}else if(tripped){const f=Math.min(1,age/1.05);actionProgress=actionStart;obstacle.x=364-46*actionStart/.43-(364-46*actionStart/.43+40)*f}}
 let x=PLAYER_X,y=groundAt(x+world);
-if(iceMode()&&iceFalling())y=235+Math.sin(animation*2)*12;
+
 const ground=y,kind=obstacle?.type.id,acting=slow||state==='feedback'||tripped;let p=actionProgress,clip=clips.run,poseTime=animation,slidePhase=-1;
 const at=(c,v)=>Math.max(0,Math.min(.9999,v))*Math.max(0,c.sequence.length/c.fps);
-if(obstacle&&active&&!(magma&&obstacle.type.id==='lavawave'))drawObstacle(obstacle.x,iceMode()&&iceFalling()?290+Math.sin(animation*2)*15:magma?groundAt(obstacle.wx):ground,obstacle.type,animation);
+if(obstacle&&active&&!(magma&&obstacle.type.id==='lavawave'))drawObstacle(obstacle.x,magma?groundAt(obstacle.wx):ground,obstacle.type,animation);
 if(iceMode()&&iceFalling()&&!acting){clip=clips["fall-loop"]||clips["fall-start"]||clips.jump||clip;}
 if(acting&&obstacle){
 if(kind==='tunnel'||kind==='moltenfall'||obstacle.type.action==='slide'){const sliding=clips.slide;slidePhase=slow?slideQuestionPhase(age):state==='feedback'?slideSuccessPhase(slideAnswerPhase,age):slideAnswerPhase;if(sliding){clip=sliding;poseTime=at(sliding,slidePhase)}}
@@ -810,10 +810,11 @@ function drawDownhillSlide(p,x,y,slope){
 function iceScenery(){
  const grad=g.createLinearGradient(0,0,0,540);grad.addColorStop(0,'#14253f');grad.addColorStop(1,'#537d9b');g.fillStyle=grad;g.fillRect(0,0,960,540);
  const fall=iceFalling(),wrap=(i,w,k)=>((i*w-world*k)%(w*12)+w*12)%(w*12)-w;
- for(let i=0;i<12;i++){let x=wrap(i,155,.25),y=fall?((i*97+world*.8)%700)-100:groundAt(world+x);polygon([[x-70,y+250],[x-35,y-180],[x+40,y-260],[x+95,y+250]],'#355775');polygon([[x+40,y-260],[x+95,y+250],[x+15,y+250]],'#28415e');polygon([[x-35,y-180],[x+40,y-260],[x+15,y-95]],'#648fae')}
- for(let i=0;i<12;i++){let x=wrap(i,140,.65),y=fall?((i*111+world*1.2)%650)-80:groundAt(world+x)+25;polygon([[x-35,y],[x-20,y-80],[x+5,y-145],[x+30,y-60],[x+45,y]],'#82b8cf');polygon([[x-20,y-80],[x+5,y-145],[x+5,y]],'#c4eaf1');polygon([[x+5,y-145],[x+30,y-60],[x+45,y],[x+5,y]],'#5388b0')}
- if(!fall){const pts=Array.from({length:97},(_,i)=>[i*10,groundAt(world+i*10)]);polygon([...pts,[960,540],[0,540]],'#24445f');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+14])],'#c1e9f3');polygon([...pts.map(([x,y])=>[x,y+14]),...pts.slice().reverse().map(([x,y])=>[x,y+42])],'#619dbd');for(let i=0;i<12;i++){let x=wrap(i,110,1),y=groundAt(world+x)-330;polygon([[x-20,y-100],[x+130,y-100],[x+90,y+50],[x+55,y+120],[x+25,y+50]],'#274660');polygon([[x+25,y+50],[x+55,y+120],[x+58,y+10]],'#a3d9e8')}}
- else{for(const side of [0,1]){let x=side?960:0,sg=side?-1:1;g.save();g.translate(x,0);g.scale(sg,1);for(let i=-1;i<6;i++){let y=i*120+(world*1.3%120);polygon([[0,y-120],[100,y-100],[145,y-45],[85,y+30],[0,y+70]],'#25445f');polygon([[100,y-100],[145,y-45],[85,y+30],[105,y-40]],'#91c5da')}g.restore()}}
+ for(let i=0;i<12;i++){let x=wrap(i,155,.25),y=groundAt(world+x);polygon([[x-70,y+250],[x-35,y-180],[x+40,y-260],[x+95,y+250]],'#355775');polygon([[x+40,y-260],[x+95,y+250],[x+15,y+250]],'#28415e');polygon([[x-35,y-180],[x+40,y-260],[x+15,y-95]],'#648fae')}
+ for(let i=0;i<12;i++){let x=wrap(i,140,.65),y=groundAt(world+x)+25;polygon([[x-35,y],[x-20,y-80],[x+5,y-145],[x+30,y-60],[x+45,y]],'#82b8cf');polygon([[x-20,y-80],[x+5,y-145],[x+5,y]],'#c4eaf1');polygon([[x+5,y-145],[x+30,y-60],[x+45,y],[x+5,y]],'#5388b0')}
+ for(const [lo,hi] of [[0,2400],[3500,1e9]]){let l=Math.max(0,lo-world),r=Math.min(960,hi-world);if(r<=l)continue;const pts=Array.from({length:Math.ceil((r-l)/10)+1},(_,i)=>{let x=Math.min(r,l+i*10);return [x,groundAt(world+x)]});polygon([...pts,[r,1800],[l,1800]],'#24445f');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+14])],'#c1e9f3');polygon([...pts.map(([x,y])=>[x,y+14]),...pts.slice().reverse().map(([x,y])=>[x,y+42])],'#619dbd');}
+ for(let i=0;i<12;i++){let x=wrap(i,110,1),q=world+x;if(q>2400&&q<3500)continue;let y=groundAt(q)-330;polygon([[x-20,y-100],[x+130,y-100],[x+90,y+50],[x+55,y+120],[x+25,y+50]],'#274660');polygon([[x+25,y+50],[x+55,y+120],[x+58,y+10]],'#a3d9e8')}
+
 }
 function drawIceExit(t,dt){
  const age=state==='won'?6.5:(t-entered)/1000;world=Math.min(iceExit+200,world+(state==='won'?0:dt*390));animation+=dt;const mouth=iceExit-world;
