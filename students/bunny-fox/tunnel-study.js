@@ -80,7 +80,7 @@ export function makeTunnelBank(words){
   for(const [en,row] of forms){if(!byAnswer.has(en))byAnswer.set(en,row);pool.set(en,row.en)}
  }
  if(pool.size<3)throw Error('This unit needs at least three distinct English–Korean words for Tunnels. Choose another unit.');
- return rand([...byAnswer.values()]).slice(0,8).map(x=>[x.ko,x.en,...rand([...pool.entries()].filter(([en])=>en!==norm(x.en)).map(([,v])=>v)).slice(0,2)]);
+ return rand([...byAnswer.values()]).slice(0,8).map(x=>Object.assign([x.ko,x.en,...rand([...pool.entries()].filter(([en])=>en!==norm(x.en)).map(([,v])=>v)).slice(0,2)],{lexicalId:x.id}));
 }
 export async function prepareTunnel(params){
  const b=params.get('book'),u=params.get('unit'),level=params.get('tunnel');
