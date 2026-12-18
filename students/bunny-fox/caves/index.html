@@ -814,17 +814,7 @@ function drawDownhillSlide(p,x,y,slope){
  g.restore();
  return true;
 }
-function iceScenery(){
- const grad=g.createLinearGradient(0,0,0,540);grad.addColorStop(0,'#14253f');grad.addColorStop(1,'#537d9b');g.fillStyle=grad;g.fillRect(0,0,960,540);
- const fall=iceFalling(),wrap=(i,w,k)=>((i*w-world*k)%(w*12)+w*12)%(w*12)-w;
- for(let i=0;i<12;i++){let x=wrap(i,155,.25),y=groundAt(world+x);polygon([[x-70,y+250],[x-35,y-180],[x+40,y-260],[x+95,y+250]],'#355775');polygon([[x+40,y-260],[x+95,y+250],[x+15,y+250]],'#28415e');polygon([[x-35,y-180],[x+40,y-260],[x+15,y-95]],'#648fae')}
- for(let i=0;i<12;i++){let x=wrap(i,140,.65),y=groundAt(world+x)+25;polygon([[x-35,y],[x-20,y-80],[x+5,y-145],[x+30,y-60],[x+45,y]],'#82b8cf');polygon([[x-20,y-80],[x+5,y-145],[x+5,y]],'#c4eaf1');polygon([[x+5,y-145],[x+30,y-60],[x+45,y],[x+5,y]],'#5388b0')}
- for(const [lo,hi] of [[0,2400],[3500,4900],[6000,1e9]]){let l=Math.max(0,lo-world),r=Math.min(960,hi-world);if(r<=l)continue;const pts=Array.from({length:Math.ceil((r-l)/10)+1},(_,i)=>{let x=Math.min(r,l+i*10);return [x,groundAt(world+x)]});polygon([...pts,[r,1800],[l,1800]],'#24445f');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+14])],'#c1e9f3');polygon([...pts.map(([x,y])=>[x,y+14]),...pts.slice().reverse().map(([x,y])=>[x,y+42])],'#619dbd');}
- for(let i=0;i<12;i++){let x=wrap(i,110,1),q=world+x;if((q>2400&&q<3500)||(q>4900&&q<6000))continue;let y=groundAt(q)-330;polygon([[x-20,y-100],[x+130,y-100],[x+90,y+50],[x+55,y+120],[x+25,y+50]],'#274660');polygon([[x+25,y+50],[x+55,y+120],[x+58,y+10]],'#a3d9e8')}
-
-}
-function drawIceExit(t,dt){
- const age=state==='won'?6.5:(t-entered)/1000;world=Math.min(iceExit+1000,world+(state==='won'?0:dt*390));animation+=dt;const mouth=iceExit-world;
+function icePanorama(){
  const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#111b42');sky.addColorStop(.65,'#52638c');sky.addColorStop(1,'#b5b9d6');g.fillStyle=sky;g.fillRect(0,0,960,540);
  for(let i=0;i<95;i++){let x=(i*137.53)%960,y=(i*71.31)%270;g.globalAlpha=.45+.35*Math.sin(animation*.6+i);g.fillStyle='#e9f6ff';g.fillRect(x,y,i%7===0?2:1,i%7===0?2:1)}g.globalAlpha=1;
  g.fillStyle='#f1f5df';g.beginPath();g.arc(750,105,49,0,7);g.fill();
@@ -832,10 +822,18 @@ function drawIceExit(t,dt){
  for(let j=0;j<3;j++)for(let i=-1;i<6;i++){let x=i*220-j*55,y=290+j*65,h=90+(i+2)*37%115;polygon([[x-130,y+120],[x+10,y-h],[x+155,y+120]],['#63779f','#8097b7','#9bb7ce'][j]);polygon([[x+10,y-h],[x+155,y+120],[x+40,y+120]],['#495d86','#657fa6','#7896b4'][j]);polygon([[x-40,y-h+75],[x+10,y-h],[x+65,y-h+80],[x+15,y-h+58],[x-5,y-h+80]],'#e1eef4')}
  for(let j=0;j<3;j++){let y=380+j*65;polygon([[0,y],[230,y-35],[470,y+10],[740,y-40],[960,y],[960,540],[0,540]],['#c4d8e7','#a7c4dd','#86a8cb'][j])}
  for(let i=0;i<9;i++){let x=410+i*57,y=400+(i%3)*17,h=28+i%4*16;polygon([[x,y],[x,y-h],[x+22,y-h-12],[x+40,y-h],[x+40,y]],'#637fa6');polygon([[x-4,y-h],[x+22,y-h-17],[x+44,y-h],[x+22,y-h+4]],'#e6f2f8');g.fillStyle='#ffe1a0';g.fillRect(x+9,y-15,5,8);g.fillRect(x+26,y-15,5,8)}
- if(mouth>0){g.save();g.beginPath();g.rect(0,0,Math.min(960,mouth),540);g.clip();iceScenery();g.restore()}
+
+}
+function iceScenery(){
+ icePanorama();
+ for(const [lo,hi] of [[0,2400],[3500,4900],[6000,1e9]]){let l=Math.max(0,lo-world),r=Math.min(960,hi-world);if(r<=l)continue;const pts=Array.from({length:Math.ceil((r-l)/10)+1},(_,i)=>{let x=Math.min(r,l+i*10);return [x,groundAt(world+x)]});polygon([...pts,[r,1800],[l,1800]],'#395879');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+48])],'#7497b9');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+13])],'#e1eff8');for(let x=l+30;x<r-25;x+=110){let y=groundAt(world+x);polygon([[x,y+48],[x+65,y+24],[x+35,y+130],[x-25,y+180]],'#4b6d91')}}
+}
+function drawIceExit(t,dt){
+ const age=state==='won'?6.5:(t-entered)/1000;world=Math.min(iceExit+1100-PLAYER_X,world+(state==='won'?0:dt*390));animation+=dt;const mouth=iceExit-world;
+ icePanorama();
  const p=clamp01((world-(iceExit-PLAYER_X))/1100),drop=440*p*p,cam=drop*.85;
- if(mouth>-100){polygon([[mouth-960,330-cam],[mouth,330-cam],[mouth-65,420-cam],[mouth-180,540-cam],[mouth-960,540-cam]],'#416b91');polygon([[mouth-960,330-cam],[mouth,330-cam],[mouth-8,344-cam],[mouth-960,344-cam]],'#d6f0f6');polygon([[mouth-210,-100-cam],[mouth+35,-100-cam],[mouth+35,95-cam],[mouth-25,160-cam],[mouth-110,125-cam],[mouth-210,95-cam]],'#274660')}
- const snowY=770-cam;polygon([[0,snowY],[960,snowY],[960,900],[0,900]],'#d6e7f3');
+ if(mouth>0){const pts=Array.from({length:Math.ceil(Math.min(960,mouth)/10)+1},(_,i)=>{let x=Math.min(mouth,960,i*10);return [x,groundAt(world+x)-cam]});polygon([...pts,[Math.min(960,mouth),900],[0,900]],'#395879');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+13])],'#e1eff8')}
+ const snowY=770-cam;g.fillStyle='#d6e7f3';g.beginPath();g.moveTo(0,snowY);g.quadraticCurveTo(480,snowY-12,960,snowY);g.lineTo(960,900);g.lineTo(0,900);g.fill();
  g.save();g.translate(PLAYER_X,330+drop-cam);if(p===0){drawFeetFirstSlide(.53)}else{const c=p<.85?(clips['fall-loop']||clips.jump):p<1?(clips['front-flip']||clips.jump):(clips.happy||clips.idle||clips.run);if(c){const f=frameAt(c,p>=.85&&p<1?(p-.85)/.15*c.sequence.length/c.fps:animation),b=c.boxes[c.frames.indexOf(f)];g.scale(c.scale*1.15,c.scale*1.15);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
  for(let i=0;i<65;i++){let x=(i*149+animation*12)%960,y=(i*83+animation*(12+i%4*5))%540;g.fillStyle='#ffffffaa';g.beginPath();g.arc(x,y,1+i%3*.6,0,7);g.fill()}
 }
