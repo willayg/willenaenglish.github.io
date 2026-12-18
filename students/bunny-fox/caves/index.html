@@ -174,7 +174,7 @@ const types=[
 {id:'hop',label:'Hop over the rubble',height:77,action:'hop'}
 ];
 const magmaTypes=[
-{id:'firesnake',label:'Leap over the magma serpent',height:155,action:'front-flip'},
+{id:'firesnake',label:'Leap over the magma serpent',height:105,action:'front-flip'},
 {id:'firepit',label:'Leap across the magma pit',height:150,action:'high-jump'},
 {id:'firejet',label:'Flip over the fire vent',height:145,action:'front-flip'},
 {id:'moltenfall',label:'Slide beneath the falling molten rock',height:0,action:'slide'},
@@ -252,17 +252,26 @@ function drawVolcanicObstacle(x,y,type,t){
  for(let i=0;i<5;i++)flame(-38+i*19,70,48+22*Math.sin(t*6+i),12);
  g.strokeStyle='#ffe4a2';g.lineWidth=2;g.beginPath();g.moveTo(-46,70);g.quadraticCurveTo(0,65+Math.sin(t*4)*4,46,70);g.stroke();
  }else if(type.id==='firesnake'){
+ g.scale(.64,.64);
  const pts=Array.from({length:19},(_,i)=>[-85+i*9,-12-52*Math.exp(-Math.pow((i-4)/4,2))+12*Math.sin(i*.55-t*5)]);
  g.lineCap='round';g.lineJoin='round';
  for(const [w,c] of [[29,'#39283c'],[23,'#a54c43'],[12,'#ff9b50']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke()}
  for(let i=1;i<18;i++){const [a,b]=pts[i];polygon([[a-8,b-8],[a+2,b-19],[a+10,b-8],[a+2,b+2]],i%2?'#63404a':'#80474a')}
  const [a,b]=pts[0];polygon([[a-26,b-7],[a-15,b-24],[a+12,b-18],[a+21,b+3],[a-8,b+14],[a-28,b+5]],'#4c3040');polygon([[a-26,b-7],[a-15,b-24],[a+12,b-18],[a-2,b-5]],'#bc6b53');polygon([[a-22,b+3],[a-3,b+3],[a-13,b+9]],'#ffcb83');g.fillStyle='#fff2ac';g.fillRect(a-15,b-11,7,4);
  }
- else if(type.id==='firejet'){polygon([[-42,0],[-22,-9],[-10,5],[8,8],[24,-8],[42,0],[25,22],[-25,22]],'#3a293a');polygon([[-22,3],[-10,12],[8,15],[24,0],[14,24],[-14,24]],'#ff9a53');flame(0,14,105+18*Math.sin(t*8),25);flame(-12,12,48,12);}
+ else if(type.id==='firejet'){
+ const seed=Math.floor((obstacle?.wx||0)/100),v=seed%3;
+ const fissures=[ [[-64,1],[-39,8],[-24,3],[-8,22],[8,12],[25,27],[54,19]], [[-58,2],[-30,16],[-12,9],[0,30],[21,14],[49,20]], [[-66,4],[-42,14],[-22,6],[4,17],[19,8],[38,25],[60,14]] ];
+ const pts=fissures[v];g.lineJoin='miter';g.lineCap='butt';
+ for(const [w,c] of [[10,'#302438'],[5,'#c34e40'],[2,'#ffd08a']]){g.strokeStyle=c;g.lineWidth=w;g.beginPath();pts.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.stroke()}
+ for(let i=1;i<pts.length-1;i+=2){const [a,b]=pts[i];g.strokeStyle='#302438';g.lineWidth=3;g.beginPath();g.moveTo(a,b);g.lineTo(a-9,b+15);g.lineTo(a+5,b+27);g.stroke();}
+ for(let i=0;i<3;i++){const [a,b]=pts[2+i];const h=(i===1?94:48)+18*Math.sin(t*8+i*2);flame(a,b,h,10+i*2);}
+ for(let i=0;i<9;i++){const f=(t*.9+i*.17)%1;g.fillStyle='#ffcf80';g.globalAlpha=1-f;g.fillRect(-18+i*4+Math.sin(i+t)*7,12-f*105,2,4);}g.globalAlpha=1;
+ }
  else if(type.id==='moltenfall'){const b=-230+155*((t*.65)%1);rock(0,b,1.35);for(let i=0;i<5;i++){g.fillStyle='#ffab61';g.fillRect(-18+i*9,b-25-((t*65+i*17)%95),4,9)}}
  else if(type.id==='lavawave'){polygon([[-62,0],[-42,-19],[-15,-42],[12,-64],[38,-27],[65,0]],'#d65a42');polygon([[-62,0],[-42,-19],[-15,-42],[12,-64],[5,-32],[-24,-13]],'#ffc16e')}
  else if(type.id==='hotspikes'){for(let i=0;i<4;i++){const a=-42+i*28,h=45+i%3*18;polygon([[a-13,0],[a+3,-h],[a+17,0]],'#34283c');polygon([[a-13,0],[a+3,-h],[a+2,0]],'#a86b69')}}
- else {for(let i=0;i<4;i++){rock(-30+i*20,0,.32);flame(-30+i*20,-8,14+7*Math.sin(t*9+i),8)}}
+ else {for(let i=0;i<4;i++){const a=-30+i*20;polygon([[a-10,2],[a+2,5],[a-3,13],[a+9,18],[a+1,9],[a+7,4]],'#302438');flame(a,5,14+7*Math.sin(t*9+i),5)}}
  g.restore();
 }
 function draw(t,dt){if(magma&&['magma-drop','magma-blast','won'].includes(state)){drawMagmaEvent(t,dt);return;}if(section==='shaft'){drawShaft(t,dt);return}const active=['sprint','shaft-approach','question','feedback','stumble'].includes(state),slow=state==='question',tripped=state==='stumble',age=(t-entered)/1000;const target=active?(slow?12:tripped?105:magma&&state==='feedback'?510:390):0;velocity+=(target-velocity)*Math.min(1,dt*10);world+=velocity*dt;if(section==='approach')world=Math.min(world,shaftStop);animation+=dt*(slow?.13:tripped?.45:1);
