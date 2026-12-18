@@ -140,7 +140,17 @@ function bounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height)
 async function loadSprite(){try{
 const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');const data=await r.json();
 const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle'];
-await Promise.allSettled(wanted.map(async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const clip=await decode(await revision(row.id));const {width:w,height:h}=clip.frames[0];clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip}));
+const loadClip=async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const raw=await revision(row.id),clip=await decode(raw);const {frame_width:w,frame_height:h}=raw;clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip};
+const essentials=['run','slide','wall-jump','wall-slide','climb-out'];
+const results=await Promise.allSettled(essentials.map(loadClip));
+await Promise.allSettled(results.map(async(result,i)=>{
+ if(result.status==='rejected'){
+  try{await loadClip(essentials[i])}
+  catch(error){console.warn('Cave animation could not load',essentials[i],error)}
+ }
+}));
+const extras=wanted.filter(name=>!essentials.includes(name));
+for(let i=0;i<extras.length;i+=4)await Promise.allSettled(extras.slice(i,i+4).map(loadClip));
 const run=clips.run;if(!run)throw Error('Running animation unavailable');const height=c=>{const b=c.boxes[c.sequence.at(-1)];return b.b-b.t+1};run.scale=83/height(run);
 for(const [key,c] of Object.entries(clips)){let ref=key.startsWith('fall-')?clips['fall-surprise']:key==='air-spin'?clips['high-jump']:key.startsWith('slide')?clips.slide:null;const b=ref?.boxes[ref.sequence[0]];c.scale=ref&&b?83/(b.b-b.t+1):83/height(c)}
 if(clips.slide){const slideScale=83/height(clips.slide);for(const [key,c] of Object.entries(clips))if(key.startsWith('slide'))c.scale=slideScale}
