@@ -426,6 +426,19 @@ function drawWallRig(phase,x,y,d,wallX=null,grip=0,yscale=1,bounds=null){
  g.drawImage(caveMasterRig,(i%8)*148,Math.floor(i/8)*148,sw,sh,-w/2,-h/2,w,h);
  g.restore();return true;
 }
+// High-resolution pull-up rendered from Bunny Fox's original Blender character.
+const caveClimbAtlas=new Image();
+caveClimbAtlas.decoding='async';
+caveClimbAtlas.src=new URL('./art/cave-climb-out-blender.webp?v=20261218-1',import.meta.url).href;
+const CAVE_CLIMB_SCALE=.60;
+const caveClimbReady=()=>caveClimbAtlas.complete&&caveClimbAtlas.naturalWidth===2208&&caveClimbAtlas.naturalHeight===1440;
+function drawRigClimb(phase,edgeX,lip){
+ if(!caveClimbReady())return false;
+ const k=Math.min(23,Math.floor(clamp01(phase)*24)),sc=CAVE_CLIMB_SCALE;
+ g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(caveClimbAtlas,(k%6)*368,Math.floor(k/6)*360,368,360,edgeX-151*sc,lip-187*sc-1.8*ease(clamp01((phase-.82)/.18)),368*sc,360*sc);
+ g.restore();return true;
+}
 function drawShaft(t,dt){
  const age=Math.max(0,(t-entered)/1000),slow=state==='question',wall=clips['wall-jump'],slip=clips['wall-slide'],out=clips['climb-out'];
  animation+=dt*(slow?.13:state==='stumble'?.45:1);g.clearRect(0,0,960,540);
@@ -540,7 +553,7 @@ function drawShaft(t,dt){
  if(exitPose){
    const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,climbScale=2.15,foot=out?.exitFoot;
    // Match the last pull-up frame's center and feet to the run on the turf.
-   const settleX=foot?((foot.l+foot.r+1)/8-38)*climbScale:12;
+   const settleX=caveClimbReady()?96*CAVE_CLIMB_SCALE:foot?((foot.l+foot.r+1)/8-38)*climbScale:12;
    const settleY=foot?((foot.b+1)/4-31)*climbScale:0;
    if(state==='surface-run'){
     const p=clamp01(age*1000/EXIT_RUN_MS),travel=p*p*(3-2*p),run=clips.run;
@@ -550,6 +563,7 @@ function drawShaft(t,dt){
     celebrateOnSurface(edgeX+settleX+EXIT_RUN_DISTANCE,lip,state==='won'?EXIT_CHEER_MS/1000:age);
    }else{
     const f=clamp01((age*1000-EXIT_WALL_MS)/EXIT_PULL_MS),frame=Math.min(7,Math.floor(f*8));
+    if(drawRigClimb(f,edgeX,lip))return;
     if(out?.exitFrames?.[frame]){
      g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
      drawCaveFrame(out,frame,edgeX-38*climbScale,lip-31*climbScale-settleY*ease(clamp01((f-.72)/.28)),72*climbScale,72*climbScale,out.exitFrames);
