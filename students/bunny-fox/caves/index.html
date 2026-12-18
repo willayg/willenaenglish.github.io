@@ -195,6 +195,17 @@ let magma=false,descended=false,dropStart=0,ventX=0;
 function sprint(t=performance.now()) {if(magma&&!descended&&solved>=6){dropStart=world+PLAYER_X+540;obstacle=null;setState("magma-drop",t);$("status").textContent="Slide into the magma chamber!";return;}if(section==='shaft'){startWall(t);return}if(!magma&&solved>=5){approachShaft(t);return}if(!obstacleDeck.length){obstacleDeck=shuffle(magma?magmaTypes:types);if(obstacle&&obstacleDeck[0]===obstacle.type)obstacleDeck.push(obstacleDeck.shift())}obstacle={type:obstacleDeck.shift(),x:1050,wx:world+1050};actionProgress=0;setState('sprint',t);$('motionLabel').textContent='ESCAPE';$('status').textContent='Keep running!';buttons.forEach(b=>b.className='portal')}
 function ask(t){if(!queue.length){startExit(t);return}current=queue.shift();const opts=shuffle(current.slice(1));correctIndex=opts.indexOf(current[1]);$('prompt').textContent=current[0];buttons.forEach((b,i)=>{b.blur();b.textContent=opts[i];b.className='portal'});deadline=t+QUESTION_MS;actionProgress=0;setState('question',t);$('motionLabel').textContent='SLOW MOTION';$('status').textContent=obstacle.type.label+'!';timer(t)}
 function timer(t){const left=Math.max(0,deadline-t);$('seconds').textContent=(left/1000).toFixed(1);$('timebar').style.transform='scaleX('+(left/QUESTION_MS)+')';$('timebar').classList.toggle('urgent',left<3000)}
+// Hand-drawn, cave-only feet-first slide. Keep the original clip if the atlas is still loading.
+const feetFirstSlideAtlas = new Image();
+feetFirstSlideAtlas.decoding = "async";
+feetFirstSlideAtlas.src = new URL("./art/cave-feet-first-slide-v2.webp?v=20261218-1", import.meta.url).href;
+function drawFeetFirstSlide(phase){
+ if(feetFirstSlideAtlas.naturalWidth!==1728||feetFirstSlideAtlas.naturalHeight!==752)return false;
+ const f=Math.min(23,Math.max(0,Math.round(phase*23)));
+ g.imageSmoothingEnabled=true;
+ g.drawImage(feetFirstSlideAtlas,(f%6)*288,Math.floor(f/6)*188,288,188,-94,-104,188,106);
+ return true;
+}
 function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds)*.23)}
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
 function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Push off!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!';sound(true)}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12;sound(false)}current=null;progress()}
@@ -249,11 +260,11 @@ if(active){spawnClock+=dt*(slow?.14:1);while(spawnClock>.09){spawnClock-=.09;con
 let step=dt*(slow?.13:1);particles=particles.filter(p=>p.x>-40&&p.y<440);for(const p of particles){p.x-=velocity*dt*.8;p.y+=p.v*step;p.v+=100*step;p.rot+=step;g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.fillStyle=p.big?'#697181':'#c5c8b6aa';g.beginPath();g.moveTo(-p.r,-p.r*.4);g.lineTo(p.r*.3,-p.r);g.lineTo(p.r,p.r*.25);g.lineTo(0,p.r);g.lineTo(-p.r*.7,p.r*.6);g.fill();g.restore()}
 if(obstacle&&active){if(magma){obstacle.x=obstacle.wx-world;if(slow)actionProgress=Math.min(.43,.08+age/10*.35);else if(state==='feedback')actionProgress=actionStart+(1-actionStart)*Math.min(1,age/.78);else if(tripped)actionProgress=actionStart;else actionProgress=0;}else if(state==='sprint'){const f=Math.min(1,age/(SPRINT_MS/1000));obstacle.x=1050-686*f;actionProgress=0}else if(slow){actionProgress=Math.min(.43,.08+age/10*.35);obstacle.x=364-46*actionProgress/.43}else if(state==='feedback'){const f=Math.min(1,age/.78);actionProgress=actionStart+(1-actionStart)*f;const ox=364-46*actionStart/.43;obstacle.x=f<.48?ox+(236-ox)*(f/.48):236+(-40-236)*((f-.48)/.52)}else if(tripped){const f=Math.min(1,age/1.05);actionProgress=actionStart;obstacle.x=364-46*actionStart/.43-(364-46*actionStart/.43+40)*f}}
 let x=PLAYER_X,y=groundAt(x+world);
-const ground=y,kind=obstacle?.type.id,acting=slow||state==='feedback'||tripped;let p=actionProgress,clip=clips.run,poseTime=animation;
+const ground=y,kind=obstacle?.type.id,acting=slow||state==='feedback'||tripped;let p=actionProgress,clip=clips.run,poseTime=animation,slidePhase=-1;
 const at=(c,v)=>Math.max(0,Math.min(.9999,v))*Math.max(0,c.sequence.length/c.fps);
 if(obstacle&&active)drawObstacle(obstacle.x,magma?groundAt(obstacle.wx):ground,obstacle.type,animation);
 if(acting&&obstacle){
-if(kind==='tunnel'||kind==='moltenfall'){const sliding=clips.slide;if(sliding){clip=sliding;const phase=slow?slideQuestionPhase(age):state==='feedback'?slideSuccessPhase(slideAnswerPhase,age):slideAnswerPhase;poseTime=at(sliding,phase)}}
+if(kind==='tunnel'||kind==='moltenfall'){const sliding=clips.slide;slidePhase=slow?slideQuestionPhase(age):state==='feedback'?slideSuccessPhase(slideAnswerPhase,age):slideAnswerPhase;if(sliding){clip=sliding;poseTime=at(sliding,slidePhase)}}
 else{
 const action=obstacle.type.action;const ac=clips[action]||clips['high-jump']||clips.jump||clips.hop;if(ac){clip=ac;poseTime=at(ac,p)}
 const lift=obstacle.type.height*Math.sin(Math.PI*p);y-=tripped?lift*Math.max(0,1-age/.31):lift;
@@ -270,7 +281,7 @@ else{clip=clips.recover||clips['jump-land']||clips.run;poseTime=clip.loop?animat
 }}
 g.fillStyle='#23384a66';g.beginPath();g.ellipse(x,ground+2,32,7,0,0,Math.PI*2);g.fill();
 g.save();g.translate(x,y+(active&&!acting?Math.sin(animation*16)*2:0));
-if(active&&clip){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
+if(active&&clip&&!(slidePhase>=0&&!tripped&&drawFeetFirstSlide(slidePhase))){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 if(state==='sprint'||state==='shaft-approach'||state==='feedback'){g.strokeStyle='#d9e5cd35';g.lineWidth=2;for(let i=0;i<7;i++){const z=(world*1.8+i*137)%960;const yy=116+(i*61)%215;g.beginPath();g.moveTo(960-z,yy);g.lineTo(905-z,yy);g.stroke()}}
 g.restore()}
 function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Jump to the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
