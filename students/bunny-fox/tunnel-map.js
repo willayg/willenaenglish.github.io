@@ -13,23 +13,18 @@ const icons={
 };
 function svgIcon(icon){return '<svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+icons[icon]+'</svg>';}
 export function renderTunnelMap(el,{uid,book,units,preferred,onUnit}){
- const picker=el.querySelector('select'), grid=el.querySelector('.tunnel-route'), copy=el.querySelector('.tunnel-info');
- el.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
- picker.replaceChildren();for(const unit of units){const o=document.createElement('option');o.value=String(unit.id);o.textContent='Unit '+unit.unit_number+(unit.title?' · '+unit.title:'');picker.append(o)}
- if(units.some(u=>String(u.id)===String(preferred)))picker.value=String(preferred);
- function update(){
-  grid.replaceChildren();const unit=picker.value, clears=readTunnelClears(uid,book.id,unit);
-  copy.textContent=units.length?'Choose a tunnel to practise this unit’s words.':'No vocabulary units are available for this textbook.';
-  if(!units.length)return;
-  onUnit?.(unit);
-  for(const [i,[key,title,tint,icon]] of TUNNELS.entries()){
-   const href=new URL('./caves/',location.href);href.search=new URLSearchParams({book:String(book.id),unit,tunnel:key}).toString();
-   const a=document.createElement('a');a.className='tunnel-node';a.href=href.href;a.style.setProperty('--vein',tint);
-   const complete=Object.hasOwn(clears,key);a.setAttribute('aria-label',title+(complete?' · Cleared':''));
-   const badge=document.createElement('span');badge.className='tunnel-emblem';badge.innerHTML=svgIcon(icon);
-   const label=document.createElement('span');label.className='tunnel-label';const sub=document.createElement('small');sub.textContent=String(i+1).padStart(2,'0')+(complete?' · CLEARED':'');const name=document.createElement('strong');name.textContent=title;label.append(sub,name);
-   a.append(badge,label);grid.append(a);
-  }
+ const picker=el.querySelector('select'),grid=el.querySelector('.tunnel-route'),copy=el.querySelector('.tunnel-info');
+ picker.hidden=true;picker.closest('label').hidden=true;copy.hidden=true;
+ grid.replaceChildren();const ordered=[...units].sort((a,b)=>Number(a.unit_number)-Number(b.unit_number));
+ let unlocked=true;
+ for(const [i,u] of ordered.entries()){
+  const [key,title,tint,icon]=TUNNELS[i%TUNNELS.length],unit=String(u.id);
+  const complete=Object.hasOwn(readTunnelClears(uid,book.id,unit),key),available=unlocked||complete;
+  const a=document.createElement(available?'a':'button');a.className='tunnel-node';a.style.setProperty('--vein',tint);
+  if(available){const href=new URL('./caves/',location.href);href.search=new URLSearchParams({book:String(book.id),unit,tunnel:key}).toString();a.href=href.href;}else{a.disabled=true;a.classList.add('tunnel-locked')}
+  a.setAttribute('aria-label',title+' · Unit '+u.unit_number+(complete?' · Cleared':available?'':' · Locked'));
+  const badge=document.createElement('span');badge.className='tunnel-emblem';badge.innerHTML=available?svgIcon(icon):'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="14" width="16" height="13" rx="3"/><path d="M11 14V9a5 5 0 0 1 10 0v5"/></svg>';
+  const label=document.createElement('span');label.className='tunnel-label';const sub=document.createElement('small');sub.textContent='UNIT '+u.unit_number+(complete?' · CLEARED':'');const name=document.createElement('strong');name.textContent=title;label.append(sub,name);a.append(badge,label);grid.append(a);unlocked=unlocked&&complete;
  }
- picker.onchange=update;update();
+ if(!ordered.length){copy.hidden=false;copy.textContent='No vocabulary units available.'}
 }
