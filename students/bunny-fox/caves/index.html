@@ -187,14 +187,19 @@ const terrain=[[0,356],[93,347],[172,359],[245,345],[342,356],[432,341],[534,354
 function rawGroundAt(x){const tile=((x%960)+960)%960;for(let i=1;i<terrain.length;i++){if(tile<=terrain[i][0]){const a=terrain[i-1],b=terrain[i];return a[1]+(b[1]-a[1])*(tile-a[0])/(b[0]-a[0])+7}}return 355}
 function magmaDepth(x){return dropStart?230*ease(clamp01((x-dropStart)/720)):0}
 function groundAt(x){return rawGroundAt(x)+(magma?magmaDepth(x)+shaftCamera:0)}
+function magmaShape(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
+function magmaArch(x,y,k){g.save();g.translate(x,y);g.scale(k,k);magmaShape('M-78 0L-78 -95Q-78 -165 0 -180Q78 -165 78 -95L78 0H48V-95Q48 -138 0 -148Q-48 -138 -48 -95V0Z','#654653');magmaShape('M-78 0V-95Q-78 -165 0 -180V-165Q-63 -151 -63 -95V0Z','#ac7773');magmaShape('M0 -180Q78 -165 78 -95V0H64V-95Q64 -151 0 -165Z','#493747');g.restore()}
 function magmaTerrain(){
  const y=x=>groundAt(world+x),pts=Array.from({length:97},(_,i)=>[i*10,y(i*10)]);
  const hole=obstacle&&obstacle.type.id==='firepit'?obstacle.wx-world:ventX?ventX-world:null;
  const segments=hole===null?[pts]:[pts.filter(([x])=>x<hole-78),pts.filter(([x])=>x>hole+78)];
- g.fillStyle='#302438';g.fillRect(0,0,960,540);
+ const atmosphere=g.createLinearGradient(0,0,0,540);atmosphere.addColorStop(0,'#292538');atmosphere.addColorStop(.62,'#704552');atmosphere.addColorStop(1,'#bf7665');g.fillStyle=atmosphere;g.fillRect(0,0,960,540);
  for(let i=0;i<9;i++){const x=((i*173-world*.32)%1560+1560)%1560-250;polygon([[x,540],[x+85,170+40*Math.sin(i)],[x+170,100+55*Math.cos(i)],[x+300,540]],i%2?'#543746':'#67434e')}
  for(let i=0;i<8;i++){const x=((i*211-world*.55)%1800+1800)%1800-300;polygon([[x,540],[x+90,245],[x+180,195],[x+260,540]],'#80515a')}
- g.fillStyle='#b84d43';g.fillRect(0,410,960,130);g.fillStyle='#ff9b58';g.fillRect(0,410,960,7);
+ for(let i=0;i<5;i++){const x=((i*315-world*.48)%1575+1575)%1575-220;magmaArch(x,412,.65+i%2*.22);g.save();g.translate(x+95,412);magmaShape('M-34 0L-44 -62 -15 -123 13 -76 39 0Z','#694854');magmaShape('M-44 -62L-15 -123 -8 -52 -34 0Z','#b27b78');magmaShape('M-15 -123L13 -76 39 0 -8 -52Z','#503b4d');g.restore()}
+ const lava=g.createLinearGradient(0,410,0,540);lava.addColorStop(0,'#ffc183');lava.addColorStop(.1,'#e88762');lava.addColorStop(1,'#a84c4c');g.fillStyle=lava;g.fillRect(0,410,960,130);
+ for(let i=0;i<12;i++){const x=((i*119-world*.68)%1428+1428)%1428-180,y=417+i%4*14;g.fillStyle=i%2?'#ffd39a':'#f3a071';g.fillRect(x,y,32+i%3*26,2)}
+ if(obstacle?.type.id==='lavawave')drawVolcanicObstacle(obstacle.x,groundAt(obstacle.wx)+14,obstacle.type,animation);
  for(const p of segments){if(p.length<2)continue;polygon([...p,[p.at(-1)[0],540],[p[0][0],540]],'#493244');polygon([...p,...p.slice().reverse().map(([x,y])=>[x,y+13])],'#a66e68');}
  for(let i=0;i<9;i++){const x=((i*137-world)%1233+1233)%1233-120;g.save();if(ventX){const h=ventX-world;g.beginPath();g.rect(-200,-200,Math.max(0,h-95+200),800);g.rect(h+95,-200,Math.max(0,1160-h-95),800);g.clip()}polygon([[x,0],[x+135,0],[x+110,70+20*Math.sin(i)],[x+55,105+25*Math.cos(i)],[x+12,65]],'#292538');g.restore()}
 }
@@ -291,7 +296,7 @@ if(obstacle&&active){if(magma){obstacle.x=obstacle.wx-world;if(slow)actionProgre
 let x=PLAYER_X,y=groundAt(x+world);
 const ground=y,kind=obstacle?.type.id,acting=slow||state==='feedback'||tripped;let p=actionProgress,clip=clips.run,poseTime=animation,slidePhase=-1;
 const at=(c,v)=>Math.max(0,Math.min(.9999,v))*Math.max(0,c.sequence.length/c.fps);
-if(obstacle&&active)drawObstacle(obstacle.x,magma?groundAt(obstacle.wx):ground,obstacle.type,animation);
+if(obstacle&&active&&!(magma&&obstacle.type.id==='lavawave'))drawObstacle(obstacle.x,magma?groundAt(obstacle.wx):ground,obstacle.type,animation);
 if(acting&&obstacle){
 if(kind==='tunnel'||kind==='moltenfall'){const sliding=clips.slide;slidePhase=slow?slideQuestionPhase(age):state==='feedback'?slideSuccessPhase(slideAnswerPhase,age):slideAnswerPhase;if(sliding){clip=sliding;poseTime=at(sliding,slidePhase)}}
 else{
@@ -566,13 +571,17 @@ function drawMagmaEvent(t,dt){
  world=ventX-PLAYER_X-Math.max(0,520-age*388)+145*ease(q);shaftCamera=-230+rise;panScenery();
  const cx=ventX-world,base=groundAt(ventX),roofY=75+rise;
  if(age<approach){magmaTerrain();}else{
- g.fillStyle='#b8d4d4';g.fillRect(0,0,960,540);
+ const sky=g.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#789ba9');sky.addColorStop(.55,'#c0d9cf');sky.addColorStop(1,'#f4d3ac');g.fillStyle=sky;g.fillRect(0,0,960,540);
+ g.fillStyle='#f8e2bb';g.beginPath();g.arc(740,Math.max(60,roofY-340),53,0,7);g.fill();
+ for(let i=0;i<6;i++){const x=i*210-world*.06%210,y=roofY-110;polygon([[x-150,roofY],[x-30,y-70],[x+15,y-70],[x+125,roofY]],'#9eafb0');polygon([[x-30,y-70],[x+15,y-70],[x+125,roofY],[x+32,roofY]],'#849ba3')}
+ for(let i=0;i<5;i++){const x=i*250-world*.2%250,y=roofY-45;polygon([[x-110,roofY],[x-45,y-60],[x+32,y-60],[x+32,y-20],[x+90,y-20],[x+145,roofY]],'#b58d83');polygon([[x-45,y-60],[x+32,y-60],[x+32,y-20],[x-8,y-20]],'#dfb49b')}
+ for(let i=0;i<5;i++){const x=i*190+65-world*.25%190;magmaArch(x,roofY-20,.36+i%2*.13)}
  for(let i=0;i<5;i++){const x=i*240-world*.12%240;polygon([[x-180,roofY],[x+20,roofY-180],[x+210,roofY]],i%2?'#a78083':'#c39a92')}
  g.save();g.beginPath();g.rect(0,roofY,960,Math.max(0,540-roofY));g.clip();g.translate(0,rise);shaftCamera=-230;magmaTerrain();shaftCamera=-230+rise;g.restore();
  for(const [l,h] of [[-100,cx-95],[cx+95,1060]]){polygon([[l,roofY-20],[h,roofY-20],[h,roofY+48],[l,roofY+48]],'#493244');polygon([[l,roofY-20],[h,roofY-20],[h,roofY-8],[l,roofY-8]],'#a66e68')}
  }
- const jetHeight=age<approach?45+15*Math.sin(age*8):rise+35;
- const jet=g.createLinearGradient(cx-55,0,cx+55,0);jet.addColorStop(0,'#a6e1e000');jet.addColorStop(.5,'#e8f9f4');jet.addColorStop(1,'#a6e1e000');g.fillStyle=jet;g.beginPath();g.moveTo(cx-48,base+35);g.quadraticCurveTo(cx-65,base-jetHeight*.6,cx-22,base-jetHeight);g.quadraticCurveTo(cx,base-jetHeight-20,cx+22,base-jetHeight);g.quadraticCurveTo(cx+65,base-jetHeight*.6,cx+48,base+35);g.fill();
+ const jetHeight=age<approach?45+15*Math.sin(age*8):rise+35;const plume=Math.min(1,jetHeight/300);for(let i=0;i<12;i++){const f=(i*.173+age*.4)%1,x=cx+Math.sin(i*7+age)* (28+f*65),y=base-f*jetHeight;g.fillStyle='rgba(220,245,238,'+(.12*(1-f))+')';g.beginPath();g.ellipse(x,y,24+f*36,12+f*18,0,0,7);g.fill()}
+ const jet=g.createLinearGradient(cx-55,0,cx+55,0);jet.addColorStop(0,'#a6e1e000');jet.addColorStop(.28,'#91cbd3aa');jet.addColorStop(.5,'#f1fff5');jet.addColorStop(.72,'#91cbd3aa');jet.addColorStop(1,'#a6e1e000');g.fillStyle=jet;g.beginPath();g.moveTo(cx-48,base+35);g.quadraticCurveTo(cx-65,base-jetHeight*.6,cx-22,base-jetHeight);g.quadraticCurveTo(cx,base-jetHeight-20,cx+22,base-jetHeight);g.quadraticCurveTo(cx+65,base-jetHeight*.6,cx+48,base+35);g.fill();
  for(let i=0;i<36;i++){const f=((age*1.7+i*.137)%1),y=base+20-f*(jetHeight+30),x=cx+Math.sin(i*8+age*3)*(12+f*42);g.fillStyle=i%3?'#d9f5efbb':'#a0d9e8';g.beginPath();g.arc(x,y,3+i%5,0,7);g.fill()}
  if(age<approach)runAt(PLAYER_X,groundAt(world+PLAYER_X));else if(p<1){const c=clips['high-jump']||clips.jump;surfacePose(c,surfaceFrame(c,p),cx,base-rise-10-110*p)}else if(q<1){const c=clips.jump||clips['high-jump'];surfacePose(c,surfaceFrame(c,q),cx+145*ease(q),base-rise-120+(roofY-20-(base-rise-120))*q-90*Math.sin(Math.PI*q))}else{const c=clips.celebrate||clips.victory||clips.idle||clips.run;surfacePose(c,surfaceFrame(c,((elapsed-flight-landing)*.9)%1),cx+145,roofY-20-24*Math.abs(Math.sin((elapsed-flight-landing)*7)))}
 
