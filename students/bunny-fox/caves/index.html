@@ -244,12 +244,65 @@ const events={
 function createCaveAudio(toggle,soundtrack){
  let enabled=true,active=false,ctx,player,musicBus,fxBus,master,noise,track,duck=false,stopTimer;
  let playlist=[],lastShuffle,level='cave',mode='theme';
- let wordPlayer=null,wordActive=false,wordTicket=0;
+ let wordPlayer=null,wordSpeech=null,wordActive=false,wordTicket=0,wordFallbackTicket=-1;
  const wordCache=new Map();
  function wordAudio(word){const key=String(word).trim().toLowerCase();if(!wordCache.has(key)){const task=fetch('https://get-audio-urls.willena.workers.dev/word-audio?word='+encodeURIComponent(word),{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Word MP3 '+r.status);return r.blob()}).then(b=>{if(!b.size)throw Error('Empty MP3');return URL.createObjectURL(b)}).catch(e=>{wordCache.delete(key);throw e});wordCache.set(key,task)}return wordCache.get(key)}
  function prefetchWord(word){if(enabled&&word)void wordAudio(word).catch(()=>{})}
- function stopWord(){wordTicket++;const old=wordPlayer;wordPlayer=null;if(old){old.onended=null;old.onerror=null;old.pause()}wordActive=false;if(ctx)updateMusicGain()}
- async function speakWord(word){if(!enabled||document.hidden||!word)return;stopWord();const ticket=wordTicket;try{const url=await wordAudio(word);if(ticket!==wordTicket||!enabled||document.hidden)return;const p=new Audio(url);wordPlayer=p;wordActive=true;p.setAttribute('playsinline','');const finish=()=>{if(wordPlayer===p)stopWord()};p.onended=finish;p.onerror=finish;if(ctx)updateMusicGain();await p.play()}catch(e){if(ticket===wordTicket)stopWord();console.warn('[Tunnels] word audio',word,e)}}
+ function clearWordPlayback(){
+  const old=wordPlayer;wordPlayer=null;
+  if(old){old.onended=null;old.onerror=null;old.pause()}
+  const utterance=wordSpeech;wordSpeech=null;
+  if(utterance){utterance.onend=null;utterance.onerror=null;window.speechSynthesis.cancel()}
+  wordActive=false;if(ctx)updateMusicGain();
+ }
+ function stopWord(){wordTicket++;clearWordPlayback()}
+ function cleanBrowserTtsText(text){
+   return String(text??'').trim()
+     .replace(/_+/g,' ')
+     .replace(/[~～]+/g,' ')
+     .replace(/[\\/|]+/g,' ')
+     .replace(/[()[\]{}<>]+/g,' ')
+     .replace(/[•·…]+/g,' ')
+     .replace(/[-–—]{2,}/g,' ')
+     .replace(/\s+/g,' ')
+     .trim();
+ }
+ function fallBackToBrowser(word,ticket,error){
+  if(ticket!==wordTicket||!enabled||document.hidden||wordFallbackTicket===ticket)return;
+  wordFallbackTicket=ticket;
+  clearWordPlayback();
+  console.debug('[Tunnels] R2 word audio unavailable; using browser TTS',word,error);
+  if(!('speechSynthesis' in window))return;
+  try{
+   const spoken=cleanBrowserTtsText(word);
+   if(!spoken)return;
+   window.speechSynthesis.cancel();
+   const utterance=new SpeechSynthesisUtterance(spoken);
+   utterance.lang='en-US';
+   wordSpeech=utterance;wordActive=true;
+   const finish=()=>{
+    if(wordSpeech!==utterance)return;
+    wordSpeech=null;wordActive=false;
+    if(ctx)updateMusicGain();
+   };
+   utterance.onend=finish;utterance.onerror=finish;
+   if(ctx)updateMusicGain();
+   window.speechSynthesis.speak(utterance);
+  }catch(err){clearWordPlayback();console.debug('[Tunnels] browser TTS unavailable',err)}
+ }
+ async function speakWord(word){
+  if(!enabled||document.hidden||!word)return;
+  stopWord();const ticket=wordTicket;
+  try{
+   const url=await wordAudio(word);
+   if(ticket!==wordTicket||!enabled||document.hidden)return;
+   const p=new Audio(url);wordPlayer=p;wordActive=true;p.setAttribute('playsinline','');
+   p.onended=()=>{if(wordPlayer===p)stopWord()};
+   p.onerror=()=>{if(wordPlayer===p)fallBackToBrowser(word,ticket,p.error)};
+   if(ctx)updateMusicGain();
+   await p.play();
+  }catch(e){fallBackToBrowser(word,ticket,e)}
+ }
  const key='willena:caves:sound',modeKey='willena:caves:soundtrack';
  try{enabled=localStorage.getItem(key)!=='off';if(localStorage.getItem(modeKey)==='shuffle')mode='shuffle'}catch{}
  soundtrack.value=mode;
