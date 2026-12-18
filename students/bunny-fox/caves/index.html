@@ -51,11 +51,74 @@ import {revision,decode,frameAt} from '../../sprite-studio/runtime.js';
 const $=id=>document.getElementById(id),cv=$('sprite'),g=cv.getContext('2d'),buttons=[0,1,2].map(i=>$('p'+i));
 const bank=[['거대한','enormous','tiny','empty'],['동굴','cave','cloud','valley'],['발견하다','discover','forget','borrow'],['빛나다','glow','freeze','hide'],['조용한','quiet','crowded','loud'],['깊은','deep','wide','dry'],['이상한','strange','simple','gentle'],['돌아오다','return','escape','arrive']];
 let clips={},assetNotice='',spritesReady=false,loadingSprites=false;
+function sizeSpriteCanvas(){
+ const dpr=Math.max(1,Math.min(2,(window.devicePixelRatio||1)*cv.clientWidth/960));
+ const width=Math.round(960*dpr),height=Math.round(540*dpr);
+ if(cv.width!==width||cv.height!==height){cv.width=width;cv.height=height;}
+ g.setTransform(width/960,0,0,height/540,0,0);
+}
+window.addEventListener('resize',sizeSpriteCanvas,{passive:true});
+sizeSpriteCanvas();
+// The published 72px climb-out atlas (revision 53) has the ledge baked in.
+ // Keep its poses and anchor; the cave renderer already draws the real ledge.
+ const ROCK_COLORS=new Set([0x465a6a,0x3b4451,0x98adaf,0x323f4d,0x303b4a]);
+ function scaleClimb2x(src,w,h){
+  const dst=new Uint32Array(w*h*4),stride=w*2;
+  const at=(x,y)=>x<0||y<0||x>=w||y>=h?0:src[y*w+x];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const B=at(x,y-1),D=at(x-1,y),E=at(x,y),F=at(x+1,y),H=at(x,y+1),o=y*2*stride+x*2;
+   if(B!==H&&D!==F){
+    dst[o]=D===B?D:E;dst[o+1]=B===F?F:E;dst[o+stride]=D===H?D:E;dst[o+stride+1]=H===F?F:E;
+   }else dst[o]=dst[o+1]=dst[o+stride]=dst[o+stride+1]=E;
+  }
+  return dst;
+ }
+ function climbForeground(rgba,w,h,removeRock,frameIndex){
+  const src=new Uint32Array(w*h),keep=new Uint8Array(w*h),visited=new Uint8Array(w*h);
+  for(let i=0;i<src.length;i++){
+   const j=i*4,[r,g,b,a]=rgba.subarray(j,j+4);
+   if(!a||removeRock&&ROCK_COLORS.has((r<<16)|(g<<8)|b))continue;
+   src[i]=(a<<24)|(r<<16)|(g<<8)|b;
+  }
+  if(removeRock){
+   let body=[];
+   for(let i=0;i<src.length;i++){
+    if(!src[i]||visited[i])continue;
+    const part=[i];visited[i]=1;
+    for(let j=0;j<part.length;j++){
+     const p=part[j],x=p%w,y=(p-x)/w;
+     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(x+dx<0||x+dx>=w||y+dy<0||y+dy>=h)continue;
+      const q=p+dy*w+dx;
+      if(src[q]&&!visited[q]){visited[q]=1;part.push(q)}
+     }
+    }
+    if(part.length>body.length)body=part;
+   }
+   for(const i of body)keep[i]=1;
+   for(let i=0;i<src.length;i++){
+    const x=i%w,y=(i-x)/w,rgb=src[i]&0xffffff;
+    // The three small orange marks above her head belong to the final pose.
+    const accent=frameIndex===7&&x>=42&&y<16&&((rgb>>16)&255)>175&&((rgb>>8)&255)<165&&(rgb&255)<130;
+    if(!keep[i]&&!accent)src[i]=0;
+   }
+  }
+  return scaleClimb2x(scaleClimb2x(src,w,h),w*2,h*2);
+ }
+ function renderClimbFrame(frame,removeRock,frameIndex){
+  const {width:w,height:h}=frame,pixels=frame.getContext('2d').getImageData(0,0,w,h).data;
+  const up=climbForeground(pixels,w,h,removeRock,frameIndex);
+  const canvas=document.createElement('canvas');canvas.width=w*4;canvas.height=h*4;
+  const context=canvas.getContext('2d'),data=context.createImageData(canvas.width,canvas.height);
+  for(let i=0;i<up.length;i++){const p=up[i],j=i*4;data.data[j]=p>>>16&255;data.data[j+1]=p>>>8&255;data.data[j+2]=p&255;data.data[j+3]=p>>>24}
+  context.putImageData(data,0,0);return canvas;
+ }
+
 function bounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
 async function loadSprite(){try{
 const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');const data=await r.json();
 const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle'];
-await Promise.allSettled(wanted.map(async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const clip=await decode(await revision(row.id));clip.boxes=clip.frames.map(bounds);clips[name]=clip}));
+await Promise.allSettled(wanted.map(async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const clip=await decode(await revision(row.id));if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip}));
 const run=clips.run;if(!run)throw Error('Running animation unavailable');const height=c=>{const b=c.boxes[c.sequence.at(-1)];return b.b-b.t+1};run.scale=83/height(run);
 for(const [key,c] of Object.entries(clips)){let ref=key.startsWith('fall-')?clips['fall-surprise']:key==='air-spin'?clips['high-jump']:key.startsWith('slide')?clips.slide:null;const b=ref?.boxes[ref.sequence[0]];c.scale=ref&&b?83/(b.b-b.t+1):83/height(c)}
 if(clips.slide){const slideScale=83/height(clips.slide);for(const [key,c] of Object.entries(clips))if(key.startsWith('slide'))c.scale=slideScale}
@@ -240,7 +303,11 @@ function drawShaft(t,dt){
  if(runPose){runAt(cx,cy);return}
  if(exitPose){
    const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,f=clamp01((age-1.15)/1.12),frame=state==='won'?7:Math.min(7,Math.floor(f*8)),climbScale=2.15;
-   if(out)g.drawImage(out.frames[frame],edgeX-38*climbScale,lip-31*climbScale,72*climbScale,72*climbScale);
+   if(out?.exitFrames?.[frame]){
+    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(out.exitFrames[frame],edgeX-38*climbScale,lip-31*climbScale,72*climbScale,72*climbScale);
+    g.restore();
+   }
    else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
  }else if(clip){spritePose(clip,pose,cx,cy,scale,flip,0)}
 }
