@@ -139,7 +139,7 @@ sizeSpriteCanvas();
 function bounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
 async function loadSprite(){try{
 const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');const data=await r.json();
-const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle'];
+const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle','happy','celebrate','victory','cheer'];
 const loadClip=async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const raw=await revision(row.id),clip=await decode(raw);const {frame_width:w,frame_height:h}=raw;clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out'){
  clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));
  clip.exitFoot=bounds(clip.exitFrames.at(-1));
@@ -579,12 +579,15 @@ function drawMagmaEvent(t,dt){
  for(let i=0;i<5;i++){const x=i*190+65-world*.25%190;magmaArch(x,roofY-20,.36+i%2*.13)}
  for(let i=0;i<5;i++){const x=i*240-world*.12%240;polygon([[x-180,roofY],[x+20,roofY-180],[x+210,roofY]],i%2?'#a78083':'#c39a92')}
  g.save();g.beginPath();g.rect(0,roofY,960,Math.max(0,540-roofY));g.clip();g.translate(0,rise);shaftCamera=-230;magmaTerrain();shaftCamera=-230+rise;g.restore();
- for(const [l,h] of [[-100,cx-95],[cx+95,1060]]){polygon([[l,roofY-20],[h,roofY-20],[h,roofY+48],[l,roofY+48]],'#493244');polygon([[l,roofY-20],[h,roofY-20],[h,roofY-8],[l,roofY-8]],'#a66e68')}
+ for(const side of [-1,1]){g.save();g.translate(cx,roofY-20);g.scale(side,1);polygon([[95,0],[122,-12],[156,-5],[187,-17],[235,-8],[360,-12],[1200,-12],[1200,68],[110,68],[87,47],[104,31],[80,19]],'#493244');polygon([[95,0],[122,-12],[156,-5],[187,-17],[235,-8],[360,-12],[1200,-12],[1200,2],[360,2],[235,6],[187,-3],[156,9],[122,2],[80,19]],'#bd8b7d');polygon([[80,19],[104,31],[87,47],[110,68],[139,54],[121,30],[122,2]],'#78545b');g.restore()}
  }
- const jetHeight=age<approach?45+15*Math.sin(age*8):rise+35;const plume=Math.min(1,jetHeight/300);for(let i=0;i<12;i++){const f=(i*.173+age*.4)%1,x=cx+Math.sin(i*7+age)* (28+f*65),y=base-f*jetHeight;g.fillStyle='rgba(220,245,238,'+(.12*(1-f))+')';g.beginPath();g.ellipse(x,y,24+f*36,12+f*18,0,0,7);g.fill()}
- const jet=g.createLinearGradient(cx-55,0,cx+55,0);jet.addColorStop(0,'#a6e1e000');jet.addColorStop(.28,'#91cbd3aa');jet.addColorStop(.5,'#f1fff5');jet.addColorStop(.72,'#91cbd3aa');jet.addColorStop(1,'#a6e1e000');g.fillStyle=jet;g.beginPath();g.moveTo(cx-48,base+35);g.quadraticCurveTo(cx-65,base-jetHeight*.6,cx-22,base-jetHeight);g.quadraticCurveTo(cx,base-jetHeight-20,cx+22,base-jetHeight);g.quadraticCurveTo(cx+65,base-jetHeight*.6,cx+48,base+35);g.fill();
- for(let i=0;i<36;i++){const f=((age*1.7+i*.137)%1),y=base+20-f*(jetHeight+30),x=cx+Math.sin(i*8+age*3)*(12+f*42);g.fillStyle=i%3?'#d9f5efbb':'#a0d9e8';g.beginPath();g.arc(x,y,3+i%5,0,7);g.fill()}
- if(age<approach)runAt(PLAYER_X,groundAt(world+PLAYER_X));else if(p<1){const c=clips['high-jump']||clips.jump;surfacePose(c,surfaceFrame(c,p),cx,base-rise-10-110*p)}else if(q<1){const c=clips.jump||clips['high-jump'];surfacePose(c,surfaceFrame(c,q),cx+145*ease(q),base-rise-120+(roofY-20-(base-rise-120))*q-90*Math.sin(Math.PI*q))}else{const c=clips.celebrate||clips.victory||clips.idle||clips.run;surfacePose(c,surfaceFrame(c,((elapsed-flight-landing)*.9)%1),cx+145,roofY-20-24*Math.abs(Math.sin((elapsed-flight-landing)*7)))}
+ const jetHeight=age<approach?45+15*Math.sin(age*8):rise+120,top=base-jetHeight;
+ g.save();
+ for(let i=0;i<9;i++){const phase=age*9+i*1.7,off=(i-4)*7;g.strokeStyle=['#83c5d0aa','#b9e8e6cc','#f1fff3dd'][i%3];g.lineWidth=5+i%3*3;g.lineCap='round';g.beginPath();for(let n=0;n<=30;n++){const f=n/30,y=base+20-f*(jetHeight+20),x=cx+off*(.55+f*.5)+Math.sin(f*9-phase)* (3+f*5);n?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}
+ for(let i=0;i<65;i++){const f=(age*1.9+i*.137)%1,spread=8+f*f*55,x=cx+Math.sin(i*12.7+age*2)*spread,y=base+15-f*(jetHeight+25);g.fillStyle=i%3?'#c8efedcc':'#f3fff5';g.beginPath();g.ellipse(x,y,2+i%3,4+i%5,Math.sin(i)*.5,0,7);g.fill()}
+ for(let i=0;i<20;i++){const f=(age*1.2+i*.113)%1,x=cx+Math.cos(i*7)*f*90,y=top-55*f+105*f*f;g.fillStyle='#d7f5efbb';g.beginPath();g.ellipse(x,y,3+i%3,5+i%4,Math.cos(i)*.6,0,7);g.fill()}
+ g.restore();
+ if(age<approach)runAt(PLAYER_X,groundAt(world+PLAYER_X));else if(p<1){const c=clips['high-jump']||clips.jump;surfacePose(c,surfaceFrame(c,p),cx,base-rise-10-110*p)}else if(q<1){const c=clips['front-flip']||clips['air-spin']||clips.jump;surfacePose(c,surfaceFrame(c,q),cx+145*ease(q),base-rise-120+(roofY-20-(base-rise-120))*q-90*Math.sin(Math.PI*q))}else{const c=clips.happy||clips.celebrate||clips.victory||clips.cheer;const cheerAge=Math.max(0,elapsed-flight-landing);if(c)surfacePose(c,frameAt(c,cheerAge),cx+145,roofY-20);else celebrateOnSurface(cx+145,roofY-20,cheerAge)}
 
 }
 let autoMode=false;
