@@ -112,3 +112,10 @@ dialog.ll-homework-display:fullscreen{width:100%;height:100%;background:#fff}
 .ll-one-off-badge{display:block;color:#176f7a!important;font-weight:650}
 #lessonLogRoot .ll-tabs .ll-add-one-off{border-color:#7bc8d1;background:white;color:#176f7a}
 @media(max-width:380px){.ll-one-off-fields{grid-template-columns:1fr}}
+
+/* Keep teaching shortcuts together above the jelly checklist. */
+#lessonLogRoot .ll-reference-col:has(.ll-shortcut-grid){display:flex;flex-direction:column}
+#lessonLogRoot .ll-reference-col > .ll-resource-link:has(.ll-shortcut-grid){display:contents}
+#lessonLogRoot .ll-reference-col > #privateHomeworkPilotLink{order:-3}
+#lessonLogRoot .ll-reference-col > #willenaPrivateClassworkLink{order:-2}
+#lessonLogRoot .ll-reference-col > .ll-shortcut-grid,#lessonLogRoot .ll-reference-col > .ll-resource-link > .ll-shortcut-grid{order:-1;margin:0 0 8px}
