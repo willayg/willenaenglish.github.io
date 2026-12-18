@@ -325,7 +325,7 @@ function drawShaft(t,dt){
  const scale=wall?119/(wall.boxes[0].b-wall.boxes[0].t+1):1.78;
  const half=(c,k)=>(c?.boxes[k]?((c.boxes[k].r-c.boxes[k].l+1)*scale/2):38);
  let h=shaftHeight,x=startX,pose=shaftSide>0?3:0,clip=wall,flip=1,runPose=false,exitPose=false;
- let stretchX=1,stretchY=1,tilt=0,leap=-1;
+ let stretchX=1,stretchY=1,tilt=0,leap=-1,entryAir=-1;
  // Author one right-to-left takeoff and mirror it. The puzzle clock and
  // existing slow-motion phase remain independent of these visual beats.
  const jump=v=>{
@@ -353,11 +353,19 @@ function drawShaft(t,dt){
    const f=clamp01(age/1.25);
    world=mix(shaftStop,shaftRight-640,ease(f));
    const runStart=shaftStop+PLAYER_X,launch=left+35;
-   if(f<.31){runPose=true;x=mix(runStart,launch,f/.31);h=shaftBase-groundAt(x)}
+   if(f<.29){runPose=true;x=mix(runStart,launch,f/.29);h=shaftBase-groundAt(x)}
    else{
-     const p=clamp01((f-.31)/.69);pose=p<.45?1:p<.90?2:3;
-     x=mix(launch,right-half(wall,pose),ease(p));
-     h=mix(shaftBase-groundAt(launch)+47,shaftHeight,ease(p))+27*Math.sin(Math.PI*p);
+     const p=clamp01((f-.29)/.71),travel=ease(p),contact=ease(clamp01((p-.76)/.24));
+     const hand=wall?.boxes[3],halfHeight=hand?(hand.b-hand.t+1)*scale/2:55;
+     entryAir=p;
+     pose=3;
+     x=mix(launch,right-half(wall,3)-1,travel);
+     // The jump starts at ground level, then arcs into the planted wall pose.
+     const feet=mix(shaftBase-groundAt(launch),shaftHeight-halfHeight,travel)+67*Math.sin(Math.PI*p);
+     h=feet+contact*halfHeight;
+     stretchX=mix(1,.90,Math.sin(Math.PI*contact));
+     stretchY=mix(1,.84,Math.sin(Math.PI*contact));
+     tilt=.12*Math.sin(Math.PI*contact);
    }
  }
  else if(state==='wall-ready'){jump(0)}
@@ -371,9 +379,14 @@ function drawShaft(t,dt){
  else if(['exit','surface-run','celebrate','won'].includes(state)){
    const u=state==='exit'?age:10,wallDuration=EXIT_WALL_MS/1000;
    if(u<wallDuration){
-     const p=ease(clamp01(u/wallDuration));pose=p<.10?0:p<.48?1:p<.90?2:3;
-     h=mix(exitFrom,SHAFT_LIP+8,p)+25*Math.sin(Math.PI*p);
-     x=mix(startX-shaftSide*half(wall,pose),right-half(wall,pose),p);
+     const raw=clamp01(u/wallDuration),p=ease(raw);
+     const kick=Math.sin(Math.PI*clamp01(raw/.43)),catchLip=Math.sin(Math.PI*clamp01((raw-.77)/.23));
+     pose=raw<.11?(shaftSide>0?3:0):raw<.44?1:raw<.77?2:3;
+     stretchX=1+.07*kick-.10*catchLip;stretchY=1+.14*kick-.13*catchLip;
+     tilt=-.13*kick+.11*catchLip;
+     h=mix(exitFrom,SHAFT_LIP+8,p)+34*Math.sin(Math.PI*p);
+     x=mix(startX-shaftSide*(half(wall,shaftSide>0?3:0)+1),right-half(wall,3)-1,p)
+       -(shaftSide>0?42:0)*Math.sin(Math.PI*p);
    }else{exitPose=true;h=SHAFT_LIP+8;x=right}
  }
  const desired=state==='shaft-entry'?0:exitPose?(state==='exit'?mix(SHAFT_LIP-147,SHAFT_LIP+35,ease(clamp01((age-EXIT_WALL_MS/1000)/(EXIT_PULL_MS/1000)))):SHAFT_LIP+35):Math.max(0,h-155);
@@ -401,6 +414,18 @@ function drawShaft(t,dt){
   g.restore();
  }
  if(runPose){runAt(cx,cy);return}
+ if(entryAir>=0&&entryAir<.76){
+   const launchClip=clips['high-jump']||clips.jump||clips.hop||clips.run;
+   const phase=clamp01(entryAir/.92);
+   surfacePose(launchClip,frameAt(launchClip,at(launchClip,phase)),cx,cy,1+.13*Math.sin(Math.PI*phase));
+   return;
+ }
+ if(entryAir>=.76){
+   const hand=wall?.boxes[3],halfHeight=hand?(hand.b-hand.t+1)*scale/2:55;
+   const blend=ease(clamp01((entryAir-.76)/.24));
+   spritePose(wall,3,cx,cy-halfHeight*(1-blend),scale,1,0,stretchX,stretchY,tilt);
+   return;
+ }
  if(exitPose){
    const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,climbScale=2.15,foot=out?.exitFoot;
    // Match the last pull-up frame's center and feet to the run on the turf.
