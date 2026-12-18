@@ -171,15 +171,7 @@
 .tunnel-label strong{font-size:clamp(10px,2.5vw,14px);overflow-wrap:anywhere}
 @media(max-width:470px){.tunnel-route{gap:5px 7px;padding:6px}.tunnel-head{padding-left:34px;align-items:start}.tunnel-head label{font-size:10px}.tunnel-head select{font-size:11px!important;padding:6px!important}#pilotMenu .tunnel-node{gap:4px;padding:4px;min-height:43px}.tunnel-emblem{width:26px;height:26px}.tunnel-emblem svg{width:17px;height:17px}}
 @media(orientation:landscape) and (max-height:480px){#pilotMenu[data-view="tunnels"] .tunnel-route{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tunnel-route::before{display:none}.tunnel-head{padding-left:32px}#pilotMenu .tunnel-node{min-height:44px}.tunnel-emblem{width:25px;height:25px}.tunnel-emblem svg{width:17px;height:17px}.tunnel-label strong{font-size:10px}}
-#pilotMenu #openingSound{position:absolute;z-index:3;right:clamp(9px,2.5vw,26px);bottom:clamp(8px,2vh,25px);display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:20px;border:1px solid #cfe5fa69;background:#101b31eb;color:#e8f5ff;font-size:11px;min-height:34px;box-shadow:0 3px 10px #0b122c80}#pilotMenu #openingSound:focus-visible{outline:2px solid #fce7a0;outline-offset:3px}#pilotMenu[data-view="games"]{padding:0;display:flex;align-items:stretch;justify-content:center;background-color:#0b1326}
-#pilotMenu[data-view="games"] .pilot-menu-inner{position:relative;width:min(100%,1120px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:12px;padding:clamp(12px,3vw,30px)}
-#pilotMenu[data-view="games"] #bfGameMenu{position:relative;z-index:2;width:min(100%,800px);margin:0 auto clamp(24px,5vh,54px);animation:bfMenuReveal .32s cubic-bezier(.2,.8,.2,1) both}
-#pilotMenu[data-view="games"] .bf-game-head{display:none}
-#pilotMenu[data-view="games"] #mapBack{z-index:3}
-#pilotMenu[data-view="intro"] #bookPicker{animation:bfMenuReveal .32s ease-out both}
-@keyframes bfMenuReveal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@media(prefers-reduced-motion:reduce){#pilotMenu #bfGameMenu,#pilotMenu #bookPicker{animation:none!important}}
-</style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
+#pilotMenu #openingSound{position:absolute;z-index:3;right:clamp(9px,2.5vw,26px);bottom:clamp(8px,2vh,25px);display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:20px;border:1px solid #cfe5fa69;background:#101b31eb;color:#e8f5ff;font-size:11px;min-height:34px;box-shadow:0 3px 10px #0b122c80}#pilotMenu #openingSound:focus-visible{outline:2px solid #fce7a0;outline-offset:3px}</style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
 <canvas id="world" width="800" height="640"></canvas><div id="choices"></div><canvas id="characterLayer" width="800" height="640" aria-hidden="true"></canvas>
 <div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="World map" title="World map">‹</button><div class="pill" aria-label="Journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
 <div class="question-panel"><p id="target" lang="ko">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div></div>
@@ -298,9 +290,9 @@ function chooseOpeningArt(){
  try{sessionStorage.setItem('bf-opening-art',chosen.name)}catch{}
 }
 function setMenuView(view){
- menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro',opening=intro||view==='games';
+ menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro';
  $('openingSound').hidden=!intro||Boolean(directPractice);if(intro&&openingArmed&&!directPractice&&!audio.muted)audio.startTitle();updateOpeningSound();
- $('openingArt').hidden=!opening;$('openingLogo').hidden=!opening||!$('openingLogo').getAttribute('src');$('openingApps').hidden=!intro;$('mapBack').hidden=intro;
+ $('openingArt').hidden=!intro;$('openingLogo').hidden=!intro||!$('openingLogo').getAttribute('src');$('openingApps').hidden=!intro;$('mapBack').hidden=intro;
  $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=view!=='map'||!campaign.length;$('bfGameMenu').hidden=view!=='games';$('bfTunnelMenu').hidden=view!=='tunnels';
  if(!intro)$('staffPreviewLink').hidden=true;
 }
