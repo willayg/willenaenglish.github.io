@@ -140,7 +140,10 @@ function bounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height)
 async function loadSprite(){try{
 const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');const data=await r.json();
 const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle'];
-const loadClip=async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const raw=await revision(row.id),clip=await decode(raw);const {frame_width:w,frame_height:h}=raw;clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip};
+const loadClip=async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const raw=await revision(row.id),clip=await decode(raw);const {frame_width:w,frame_height:h}=raw;clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out'){
+ clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));
+ clip.exitFoot=bounds(clip.exitFrames.at(-1));
+}clip.boxes=clip.frames.map(bounds);clips[name]=clip};
 const essentials=['run','slide','wall-jump','wall-slide','climb-out'];
 const results=await Promise.allSettled(essentials.map(loadClip));
 await Promise.allSettled(results.map(async(result,i)=>{
@@ -160,6 +163,7 @@ if(!clips.jump||!clips['high-jump'])assetNotice=' · some action clips unavailab
 function sound(ok){try{const A=window.AudioContext||window.webkitAudioContext;const a=window.caveAudio||(window.caveAudio=new A());a.resume();[0,1].forEach((n)=>{const o=a.createOscillator(),v=a.createGain(),at=a.currentTime+n*.1;o.type='sine';o.frequency.value=ok?[440,660][n]:[310,230][n];v.gain.setValueAtTime(.0001,at);v.gain.exponentialRampToValueAtTime(.08,at+.025);v.gain.exponentialRampToValueAtTime(.0001,at+.19);o.connect(v).connect(a.destination);o.start(at);o.stop(at+.2)})}catch{}}
 
 const QUESTION_MS=10000,SPRINT_MS=1850,MAX_STUMBLES=3;
+const EXIT_WALL_MS=1150,EXIT_PULL_MS=1120,EXIT_RUN_MS=920,EXIT_CHEER_MS=1370,EXIT_RUN_DISTANCE=155;
 let state='intro',queue=[],current=null,correctIndex=-1,stumbles=0,solved=0,deadline=0,entered=0,previous=0,world=0,animation=0,velocity=0,particles=[],spawnClock=0,shake=0,obstacle=null,obstacleDeck=[],actionStart=0,actionProgress=0,slideAnswerPhase=0,section='run',shaftHeight=110,shaftSide=1,shaftCamera=0,wallPhase=0,wallAnswerPhase=0,exitFrom=0,shaftRight=0,shaftStop=0,shaftBase=355,entryGround=355;
 const types=[
 {id:'hurdle',label:'Jump the fallen stone',height:105,action:'jump'},
@@ -285,6 +289,35 @@ function runAt(x,y){
  const clip=clips.run;if(!clip)return;const f=frameAt(clip,animation),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;
  g.save();g.translate(x,y+Math.sin(animation*16)*2);g.scale(scale,scale);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()
 }
+function surfacePose(clip,frame,x,y,stretch=1){
+ if(!clip)return;
+ const b=clip.boxes[clip.frames.indexOf(frame)];
+ if(!b)return;
+ const scale=clip.scale*1.15;
+ g.save();g.translate(x,y);g.scale(scale/Math.sqrt(stretch),scale*stretch);
+ g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(frame,-(b.l+b.r+1)/2,-b.b-1);g.restore();
+}
+function celebrateOnSurface(x,y,age){
+ const p=clamp01(age/.68),hop=clips.hop||clips.jump,idle=clips.idle||clips.run;
+ const lift=38*4*p*(1-p),stretch=p<.12?mix(.88,1.08,p/.12):p>.88&&p<1?mix(1,.91,(p-.88)/.12):1;
+ g.fillStyle='rgba(42,75,61,.24)';g.beginPath();g.ellipse(x,y+2,25-lift*.22,4,0,0,Math.PI*2);g.fill();
+ if(p<1&&hop)surfacePose(hop,frameAt(hop,at(hop,p)),x,y-lift,stretch);
+ else if(idle)surfacePose(idle,frameAt(idle,clips.idle?Math.max(0,age-.68):0),x,y-lift,stretch);
+ // A short burst above her, visible before the results cover the scene.
+ const q=(age-.12)/.93;
+ if(q<0||q>=1)return;
+ g.save();g.globalAlpha=Math.min(1,q*8)*(1-q*q);
+ const colors=['#fff0a1','#ffae86','#ddffdf'];
+ for(let i=0;i<7;i++){
+  const angle=-Math.PI*(.12+i*.126),spread=18+70*q+(i%2)*16;
+  const a=x+Math.cos(angle)*spread,b=y-86+Math.sin(angle)*spread+24*q*q;
+  const size=(i%2?4:6)*(1-.55*q);
+  g.fillStyle=colors[i%3];
+  polygon([[a,b-size],[a+size*.32,b-size*.30],[a+size,b],[a+size*.32,b+size*.30],[a,b+size],[a-size*.32,b+size*.30],[a-size,b],[a-size*.32,b-size*.30]],g.fillStyle);
+ }
+ g.restore();
+}
 function drawShaft(t,dt){
  const age=Math.max(0,(t-entered)/1000),slow=state==='question',wall=clips['wall-jump'],slip=clips['wall-slide'],out=clips['climb-out'];
  animation+=dt*(slow?.13:state==='stumble'?.45:1);g.clearRect(0,0,960,540);
@@ -335,15 +368,15 @@ function drawShaft(t,dt){
    const fromX=x,fromH=h;clip=slip||wall;pose=slip?Math.min(7,Math.floor(f*8)):pose;flip=shaftSide>0?-1:1;leap=-1;stretchX=stretchY=1;tilt=0;
    x=mix(fromX,startX-shaftSide*half(clip,pose),ease(f));h=mix(fromH,Math.max(80,shaftHeight-75),ease(f));
  }
- else if(state==='exit'||state==='won'){
-   const u=state==='won'?4:age;
-   if(u<1.15){
-     const p=ease(clamp01(u/1.15));pose=p<.10?0:p<.48?1:p<.90?2:3;
+ else if(['exit','surface-run','celebrate','won'].includes(state)){
+   const u=state==='exit'?age:10,wallDuration=EXIT_WALL_MS/1000;
+   if(u<wallDuration){
+     const p=ease(clamp01(u/wallDuration));pose=p<.10?0:p<.48?1:p<.90?2:3;
      h=mix(exitFrom,SHAFT_LIP+8,p)+25*Math.sin(Math.PI*p);
      x=mix(startX-shaftSide*half(wall,pose),right-half(wall,pose),p);
    }else{exitPose=true;h=SHAFT_LIP+8;x=right}
  }
- const desired=state==='shaft-entry'?0:exitPose?mix(SHAFT_LIP-147,SHAFT_LIP+35,ease(clamp01((age-1.15)/1.55))):Math.max(0,h-155);
+ const desired=state==='shaft-entry'?0:exitPose?(state==='exit'?mix(SHAFT_LIP-147,SHAFT_LIP+35,ease(clamp01((age-EXIT_WALL_MS/1000)/(EXIT_PULL_MS/1000)))):SHAFT_LIP+35):Math.max(0,h-155);
  shaftCamera+=((state==='won'?SHAFT_LIP+35:desired)-shaftCamera)*Math.min(1,dt*(slow?2.2:8));
  panScenery();shaftBack();
  const cx=x-world,cy=shaftBase+shaftCamera-h;
@@ -369,15 +402,26 @@ function drawShaft(t,dt){
  }
  if(runPose){runAt(cx,cy);return}
  if(exitPose){
-   const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,f=clamp01((age-1.15)/1.12),frame=state==='won'?7:Math.min(7,Math.floor(f*8)),climbScale=2.15;
-   if(out?.exitFrames?.[frame]){
-    g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    drawCaveFrame(out,frame,edgeX-38*climbScale,lip-31*climbScale,72*climbScale,72*climbScale,out.exitFrames);
-    g.restore();
+   const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,climbScale=2.15,foot=out?.exitFoot;
+   // Match the last pull-up frame's center and feet to the run on the turf.
+   const settleX=foot?((foot.l+foot.r+1)/8-38)*climbScale:12;
+   const settleY=foot?((foot.b+1)/4-31)*climbScale:0;
+   if(state==='surface-run'){
+    const p=clamp01(age*1000/EXIT_RUN_MS),travel=p*p*(3-2*p),run=clips.run;
+    const x=edgeX+settleX+EXIT_RUN_DISTANCE*travel;
+    surfacePose(run,frameAt(run,age),x,lip);
+   }else if(state==='celebrate'||state==='won'){
+    celebrateOnSurface(edgeX+settleX+EXIT_RUN_DISTANCE,lip,state==='won'?EXIT_CHEER_MS/1000:age);
+   }else{
+    const f=clamp01((age*1000-EXIT_WALL_MS)/EXIT_PULL_MS),frame=Math.min(7,Math.floor(f*8));
+    if(out?.exitFrames?.[frame]){
+     g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+     drawCaveFrame(out,frame,edgeX-38*climbScale,lip-31*climbScale-settleY*ease(clamp01((f-.72)/.28)),72*climbScale,72*climbScale,out.exitFrames);
+     g.restore();
+    }else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
    }
-   else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
  }else if(clip){spritePose(clip,pose,cx,cy,scale,flip,0,stretchX,stretchY,tilt)}
 }
-function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=420)ask(t);else if(state==='exit'&&t-entered>=2900)finish(true,t);else if(state==='sprint'&&t-entered>=SPRINT_MS)ask(t);else if(state==='question'){timer(t);if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
+function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=420)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&t-entered>=SPRINT_MS)ask(t);else if(state==='question'){timer(t);if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
 buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')b.blur()})});$('reset').onclick=reset;$('again').onclick=()=>{if(spritesReady)reset();else void prepareRun()};document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&state==='question')resolve(Number(e.key)-1)});progress();scene.dataset.state='intro';$('status').textContent='';requestAnimationFrame(loop);async function prepareRun(){if(loadingSprites||spritesReady)return;loadingSprites=true;assetNotice='';$('again').disabled=true;$('again').textContent='Loading Bunny Fox…';$('reset').disabled=true;try{await loadSprite();spritesReady=Boolean(clips.run&&clips.slide&&clips['wall-jump']&&clips['wall-slide']&&clips['climb-out']);if(!spritesReady)throw Error('Required escape animation unavailable');$('again').textContent='Run!';$('reset').disabled=false;$('result').textContent='Run for the exit. Choose the right word in slow motion. Jump, dodge and squeeze past obstacles. Three stumbles and you’ll have to start again.'}catch(e){$('again').textContent='Retry loading';$('result').textContent='An escape animation could not load. Tap to retry.'}finally{loadingSprites=false;$('again').disabled=false}}void prepareRun();
 </script></body></html>
