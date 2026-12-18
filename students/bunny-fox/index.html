@@ -143,12 +143,40 @@
  .sky-hud .sentence-progress{min-height:17px;gap:3px}
  .sky-hud .sentence-progress span{font-size:11px;padding:1px 4px}
 }
+
+#pilotMenu[data-view="games"]{background:radial-gradient(ellipse at 50% 15%,#325878,#101828 75%)}
+#pilotMenu[data-view="tunnels"]{background:radial-gradient(ellipse at 50% 8%,#363359,#101325 72%);align-items:flex-start;padding-top:12px}
+#pilotMenu[data-view="tunnels"] .pilot-menu-inner{max-width:690px;margin:0 auto}
+.bf-game-menu,.bf-tunnel-menu{display:grid;gap:12px;text-align:left}
+.bf-game-head small,.tunnel-head small{font-size:10px;letter-spacing:.21em;text-transform:uppercase;color:#b5c9db;font-weight:700}
+.bf-game-head h1,.tunnel-head h1{margin:1px 0 0}
+.bf-game-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pilotMenu .bf-mode{display:grid;grid-template-columns:1fr;place-items:center;align-content:center;min-height:114px;padding:10px;border-radius:17px;color:#fcf3dc;border:1px solid #abcfff5c;background:radial-gradient(ellipse at 50% 8%,#284c75,#141c37);box-shadow:0 9px 24px #060c2080;text-align:center}
+#pilotMenu .bf-mode[data-kind="tunnel"]{border-color:#e4a4ff67;background:radial-gradient(ellipse at 50% 8%,#593b70,#211c37)}
+.bf-mode svg{width:42px;height:42px;margin-bottom:4px;color:#b4e7f1}
+.bf-mode[data-kind="tunnel"] svg{color:#f0b8ec}
+.bf-mode strong{font-size:clamp(17px,4vw,23px)}
+.bf-mode small{font-size:10px;line-height:1.15;color:#e3e1ef;font-weight:500}
+.tunnel-head{display:flex;justify-content:space-between;align-items:end;gap:10px;padding-left:38px}
+.tunnel-head label{width:min(50%,280px)}
+.bf-tunnel-menu .tunnel-info{font-size:11px;text-align:left}
+.tunnel-route{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px;border-radius:18px;border:1px solid #a59bc157;background:repeating-linear-gradient(163deg,#282a46 1%,#282a46 8%,#211f37 9%,#2e2b46 11%,#242440 18%)}
+.tunnel-route::before{content:"";position:absolute;z-index:-1;inset:0;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M105 28H295Q370 28 370 58T295 88H105Q30 88 30 118T105 148H295Q370 148 370 178T295 208H105Q30 208 30 238T105 268H295' fill='none' stroke='%2315122a' stroke-width='21'/%3E%3Cpath d='M105 28H295Q370 28 370 58T295 88H105Q30 88 30 118T105 148H295Q370 148 370 178T295 208H105Q30 208 30 238T105 268H295' fill='none' stroke='%23785d96' stroke-width='2' stroke-dasharray='3 6'/%3E%3C/svg%3E");opacity:.57}
+#pilotMenu .tunnel-node{display:flex;align-items:center;gap:8px;min-width:0;min-height:55px;border-radius:13px;padding:5px 8px;background:#171a31f5;border:1px solid color-mix(in srgb,var(--vein),transparent 55%);box-shadow:0 3px 10px #0c0e1c;color:#fff2dd;text-decoration:none;transition:background .18s,transform .18s}
+#pilotMenu .tunnel-node:hover{background:#343050;transform:translateY(-1px)}
+.tunnel-emblem{width:33px;height:33px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;color:var(--vein);flex:none;background:#13172b}
+.tunnel-emblem svg{width:22px;height:22px}
+.tunnel-label{display:grid;line-height:1.14;gap:2px;min-width:0}
+.tunnel-label small{color:var(--vein);font-size:8px;letter-spacing:.1em}
+.tunnel-label strong{font-size:clamp(10px,2.5vw,14px);overflow-wrap:anywhere}
+@media(max-width:470px){.tunnel-route{gap:5px 7px;padding:6px}.tunnel-head{padding-left:34px;align-items:start}.tunnel-head label{font-size:10px}.tunnel-head select{font-size:11px!important;padding:6px!important}#pilotMenu .tunnel-node{gap:4px;padding:4px;min-height:43px}.tunnel-emblem{width:26px;height:26px}.tunnel-emblem svg{width:17px;height:17px}}
+@media(orientation:landscape) and (max-height:480px){#pilotMenu[data-view="tunnels"] .tunnel-route{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tunnel-route::before{display:none}.tunnel-head{padding-left:32px}#pilotMenu .tunnel-node{min-height:44px}.tunnel-emblem{width:25px;height:25px}.tunnel-emblem svg{width:17px;height:17px}.tunnel-label strong{font-size:10px}}
 </style></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
 <canvas id="world" width="800" height="640"></canvas><div id="choices"></div><canvas id="characterLayer" width="800" height="640" aria-hidden="true"></canvas>
 <div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="World map" title="World map">‹</button><div class="pill" aria-label="Journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
 <div class="question-panel"><p id="target" lang="ko">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div></div>
 <div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p><button id="soundToggle" aria-label="Mute sound" title="Mute sound" aria-pressed="false"></button>
-<div class="pilot-menu" id="pilotMenu" data-view="intro"><div id="openingArt" class="opening-art" aria-hidden="true"><div id="openingScene"></div></div><div class="pilot-menu-inner"><img id="openingLogo" data-src="./worlds-beyond-logo.svg?v=2-orbits" alt="Worlds Beyond" width="480" height="166" decoding="async" hidden><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><button type="button" id="mapBack" class="map-back" aria-label="Choose another book" title="Choose another book" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="campaignMap" hidden aria-label="Planet campaign"></div><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a><a id="openingApps" href="/students/dashboard" aria-label="Home" title="Home"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><div id="rewardCelebration" hidden><div id="rewardScore" class="end-points" hidden></div><div id="endStars" class="end-stars" role="img" aria-label="Stars earned"></div><div id="endJelly" class="end-jelly" hidden><div class="end-jelly-heading"><span>Jelly Energy</span><strong id="endJellyGain"></strong></div><div id="endJellyMeter" class="end-jelly-meter" hidden><div id="endJellyFill"></div><span id="endJellyPercent"></span></div></div><p id="rewardDetail" role="status" hidden></p></div><div class="end-actions"><button id="retryScore" hidden>Retry saving</button><button id="nextLevel" hidden>Next level →</button><button id="overlayButton" hidden>Play again</button></div></div></div></div></main>
+<div class="pilot-menu" id="pilotMenu" data-view="intro"><div id="openingArt" class="opening-art" aria-hidden="true"><div id="openingScene"></div></div><div class="pilot-menu-inner"><img id="openingLogo" data-src="./worlds-beyond-logo.svg?v=2-orbits" alt="Worlds Beyond" width="480" height="166" decoding="async" hidden><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><button type="button" id="mapBack" class="map-back" aria-label="Choose another book" title="Choose another book" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="campaignMap" hidden aria-label="Planet campaign"></div><section class="bf-game-menu" id="bfGameMenu" hidden aria-label="Choose game"><header class="bf-game-head" style="padding-left:38px"><small id="bfModeBook"></small><h1>Choose your adventure</h1></header><div class="bf-game-options"><button class="bf-mode" id="bfWorlds" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="13"/><ellipse cx="24" cy="24" rx="22" ry="7" transform="rotate(-27 24 24)"/><path d="M37 4v8m-4-4h8"/></svg><strong>Worlds</strong><small>Build sentences · explore planets</small></button><button class="bf-mode" id="bfTunnels" data-kind="tunnel" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 39 8-18 6 6 10-18 18 30H3Z"/><path d="m16 39 5-10h7l7 10"/></svg><strong>Tunnels</strong><small>Practise vocabulary · explore caves</small></button></div></section><section class="bf-tunnel-menu" id="bfTunnelMenu" hidden aria-label="Tunnel map"><div class="tunnel-head"><div><small class="tunnel-book"></small><h1>Tunnels</h1></div><label>Vocabulary unit<select aria-label="Tunnel vocabulary unit"></select></label></div><p class="tunnel-info" role="status"></p><div class="tunnel-route"></div></section><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a><a id="openingApps" href="/students/dashboard" aria-label="Home" title="Home"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9"/></svg></a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p><div id="rewardCelebration" hidden><div id="rewardScore" class="end-points" hidden></div><div id="endStars" class="end-stars" role="img" aria-label="Stars earned"></div><div id="endJelly" class="end-jelly" hidden><div class="end-jelly-heading"><span>Jelly Energy</span><strong id="endJellyGain"></strong></div><div id="endJellyMeter" class="end-jelly-meter" hidden><div id="endJellyFill"></div><span id="endJellyPercent"></span></div></div><p id="rewardDetail" role="status" hidden></p></div><div class="end-actions"><button id="retryScore" hidden>Retry saving</button><button id="nextLevel" hidden>Next level →</button><button id="overlayButton" hidden>Play again</button></div></div></div></div></main>
 <script type="module">
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js?v=2-release';
@@ -217,7 +245,8 @@ function prepareSprites(){
  if(!spriteRequest)spriteRequest=load().finally(()=>{spriteRequest=null});
  return spriteRequest;
 }
-let menuView='intro',initialBootstrap=null,directPractice=null;
+let menuView='intro',initialBootstrap=null,directPractice=null,tunnelPilot=false;
+const tunnelUnitsCache=new Map();
 function isDirectPractice(book,unit){return !!directPractice&&String(book)===directPractice.book&&String(unit)===directPractice.unit}
 function visualLevel(row,book){return isDirectPractice(book,row.unit_id)?1:Number(row.level)}
 function returnToSentenceGenius(){const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.replace(url.href)}
@@ -248,17 +277,46 @@ function chooseOpeningArt(){
 function setMenuView(view){
  menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro';
  $('openingArt').hidden=!intro;$('openingLogo').hidden=!intro||!$('openingLogo').getAttribute('src');$('openingApps').hidden=!intro;$('mapBack').hidden=intro;
- $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=intro||!campaign.length;
+ $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=view!=='map'||!campaign.length;$('bfGameMenu').hidden=view!=='games';$('bfTunnelMenu').hidden=view!=='tunnels';
  if(!intro)$('staffPreviewLink').hidden=true;
 }
 function openBook(book){
  if(menuIsBusy||!pilotAccount?.allowed)return;
  selectedBookId=String(book.id);const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;initialBootstrap=null;
+ if(tunnelPilot){initialBootstrap=cached;writeBfEntry('games',selectedBookId,null,true);showGameMenu();return;}
  writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
 }
+function showGameMenu(){
+ menuRequest++;setMenuView('games');$('pilotMessage').textContent='';
+ $('bfModeBook').textContent=books.find(x=>String(x.id)===selectedBookId)?.title||'Your textbook';
+ menuBusy(false);
+}
+function openWorlds(){
+ const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;
+ initialBootstrap=null;writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
+}
+async function openTunnels(preferred=null,push=true){
+ if(!tunnelPilot)return;
+ if(push)writeBfEntry('tunnels',selectedBookId,preferred,true);
+ const token=++menuRequest,book=books.find(x=>String(x.id)===selectedBookId);
+ if(!book){showGameMenu();return;}
+ setMenuView('tunnels');menuBusy(false);$('pilotMessage').textContent='';
+ const target=$('bfTunnelMenu'),pick=target.querySelector('select');pick.disabled=true;pick.replaceChildren();
+ target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
+ target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
+ try{
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=20261219-pilot'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  if(token!==menuRequest||menuView!=='tunnels')return;
+  tunnelUnitsCache.set(book.id,list);
+  map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
+  pick.disabled=!list.length;
+ }catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&tunnelPilot&&menuView==='tunnels')void openTunnels($('bfTunnelMenu').querySelector('select').value,false)});
 function returnToOpening(){
- if(menuView!=='map')return;
- if(bfEntry()?.view==='map'){try{history.back();return}catch{}}
+ if(!['map','games','tunnels'].includes(menuView))return;
+ if(bfEntry()?.view===menuView){try{history.back();return}catch{}}
+ if(tunnelPilot&&['map','tunnels'].includes(menuView)){showGameMenu();return;}
  void restoreBfEntry({view:'intro'});
 }
 function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>openBook(book);root.append(button)}root.hidden=menuView!=='intro'||!books.length}
@@ -277,6 +335,7 @@ async function restoreBfEntry(entry,preferred=null,bootstrap=null){
  if(!pilotAccount?.allowed||!books.length||previewActive)return;
  showMenu();
  if(!entry||entry.view==='intro'){setMenuView('intro');$('pilotMessage').textContent='';menuBusy(false);return;}
+ if(tunnelPilot&&['games','tunnels'].includes(entry.view)){selectedBookId=assignedNavBook(entry);if(entry.view==='games')showGameMenu();else await openTunnels(entry.unit,false);return;}
  setMenuView('map');menuBusy(true);const epoch=menuRequest;
  try{if(!pilotAccount.staff)await retryBunnyRewards(pilotAccount.id)}catch{}
  if(epoch!==menuRequest)return;
@@ -329,14 +388,17 @@ async function selectLevel(row,fromHistory=false){
  finally{if(token===menuRequest){hideLaunch();menuBusy(false);paintCampaign()}}
 }
 async function initPilot(){
- showMenu();setMenuView('intro');$('mapBack').onclick=returnToOpening;
- const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry();
- if(directBook&&directUnit){directPractice={book:directBook,unit:directUnit};showLaunch({level:1,unit_id:directUnit});$('openingApps').onclick=e=>{e.preventDefault();returnToSentenceGenius()}}else chooseOpeningArt();
+ showMenu();setMenuView('intro');$('mapBack').onclick=returnToOpening;$('bfWorlds').onclick=openWorlds;$('bfTunnels').onclick=()=>openTunnels();
+ const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry(),tunnelReturn=params.get('hub')==='tunnels';
+ if(!tunnelReturn&&directBook&&directUnit){directPractice={book:directBook,unit:directUnit};showLaunch({level:1,unit_id:directUnit});$('openingApps').onclick=e=>{e.preventDefault();returnToSentenceGenius()}}else chooseOpeningArt();
  try{
   const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
+  if(!directPractice&&params.get('pilot')==='tunnels'){
+   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);
+  }
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
   if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
   selectedBookId=data.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
@@ -356,7 +418,13 @@ async function initPilot(){
    if(!ready)hideLaunch();
    return;
   }
-  initialBootstrap=pending?null:data;writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
+  initialBootstrap=pending?null:data;
+  if(tunnelPilot&&tunnelReturn&&books.some(x=>String(x.id)===directBook)){
+   if(entry?.view==='tunnels'){await restoreBfEntry(entry);return;}
+   writeBfEntry('intro',null);selectedBookId=directBook;writeBfEntry('games',directBook,null,true);showGameMenu();await openTunnels(directUnit);return;
+  }
+  if(tunnelPilot&&entry&&['games','tunnels','map'].includes(entry.view)){await restoreBfEntry(entry,null,data);return;}
+  writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
  }catch(e){hideLaunch();$('pilotMessage').textContent=directPractice?e.message:'Could not load your books. Sign in again and retry.';if(directPractice){$('bookPicker').hidden=true;$('staffPreviewLink').hidden=true}console.warn('[Bunny Fox]',e)}
 }
 async function startPilot(fromHistory=false,access=null){
