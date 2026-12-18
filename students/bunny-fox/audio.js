@@ -1,5 +1,5 @@
 // Bunny Fox: original adaptive score and small synthesized game effects.
-// No downloads, no autoplay before a gesture, no external audio dependency.
+// Opening music is a local MP3; gameplay and effects are synthesized.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hz=n=>440*Math.pow(2,(n-69)/12);
 const beat=60/108;
 const chords=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,64],[50,57,60,65],[43,50,53,62],[48,55,60,64],[43,50,57,62]];
@@ -39,23 +39,8 @@ const scores=[
 {"name":"Glass Forest","bpm":96,"style":"garden","chords":[[50,57,61,66],[47,54,57,62],[43,50,54,59],[45,52,55,61],[54,57,61,64],[47,54,57,62],[43,50,54,59],[45,52,57,59]],"melody":[[[0,78,0.85],[2,81,0.65],[5,85,1]],[[0,83,0.8],[3,78,0.6],[6,74,0.75]],[[0,71,0.95],[3,74,0.6],[5,78,1]],[[1,76,0.65],[3,73,0.9],[6,81,0.7]],[[0,85,1.2],[4,81,0.75],[6,78,0.6]],[[0,74,0.75],[2,78,0.7],[5,83,1]],[[1,86,0.85],[4,83,0.75],[6,78,0.75]],[[0,76,0.8],[3,74,0.65],[5,73,1.1]]]},
 {"name":"Homeward Stars","bpm":92,"style":"drift","chords":[[48,55,59,64],[43,50,57,62],[45,52,55,60],[40,47,55,62],[41,48,52,57],[43,50,53,59],[48,55,57,64],[43,50,57,60]],"melody":[[[0,76,1.1],[3,79,0.65],[6,84,0.8]],[[0,81,1.2],[4,79,0.75],[7,74,0.35]],[[0,72,0.85],[3,76,0.8],[6,79,0.75]],[[1,83,1.25],[5,79,1]],[[0,81,0.9],[3,77,0.65],[5,76,1.1]],[[0,74,1.1],[4,71,0.75],[6,77,0.8]],[[0,76,0.8],[2,79,0.65],[5,84,1.15]],[[0,81,1.2],[4,79,0.65],[6,72,0.8]]]}
 ];
-// The title score is deliberately separate from the rotating in-level music.
-const titleTempo=92;
-const titleHarmony=[
- [50,57,62,66,69],[47,54,59,62,66],[43,50,57,59,66],[45,52,57,62,64],
- [50,57,62,66,69],[54,57,61,66,69],[55,62,67,71,74],[45,52,57,61,67],
- [47,54,59,62,66],[43,50,57,59,66],[45,52,57,61,67],[50,57,62,66,69]
-];
-const titleMelody=[
- [[0,74,1.05],[1.5,78,.6],[2.5,81,1.45]],[[.25,83,.9],[1.5,81,.55],[2.5,78,1.35]],
- [[0,78,.75],[1,76,.65],[2.25,74,1.6]],[[.25,73,.7],[1.5,76,.6],[2.5,81,1.2]],
- [[0,86,1.15],[1.5,85,.7],[2.5,81,1.3]],[[0,85,.9],[1.5,81,.55],[2.5,78,1.45]],
- [[0,83,.95],[1.25,86,.8],[2.5,90,1.2]],[[0,88,.8],[1.25,85,.72],[2.5,81,1.2]],
- [[0,86,1.13],[1.5,81,.6],[2.5,78,1.25]],[[0,79,.86],[1.4,78,.7],[2.6,74,1.25]],
- [[0,73,.6],[1,76,.7],[2.4,81,1.32]],[[0,86,1.7],[2.55,78,.85]]
-];
 export function createBunnyAudio(){
- let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleMode=false;
+ let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -93,40 +78,28 @@ export function createBunnyAudio(){
   tone(music,t+beat*2,c[0]-12,beat*1.3,.04*ground,'triangle',null,.018,.12);
   for(const n of c.slice(1))tone(music,t,n+12,beat*3.75,.012+.03*space,'sine',null,.3,.65);
  }
- function scheduleTitle(t,b){
-  const beat=60/titleTempo,k=b%titleHarmony.length,c=titleHarmony[k],lift=k>=4&&k<=8;
-  tone(music,t,c[0]-12,beat*3.15,.058,'sine',null,.082,.36);
-  for(const n of c.slice(1,4)){tone(music,t+.055,n,beat*3.42,lift?.020:.014,'sine',null,.23,.50);tone(music,t+.16,n+12,beat*2.9,.006,'sine',null,.24,.49);}
-  for(const [j,i] of [[0,0],[.5,1],[1.5,2],[2.25,3],[3,4],[3.5,2]]){
-   if(!lift&&(j===.5||j===3.5))continue;
-   mallet(t+j*beat,c[i]+12,beat*.39,lift?.038:.025);
-  }
-  for(const [j,n,d] of titleMelody[k]){
-   const at=t+j*beat;mallet(at,n,d*beat,lift?.083:.073);
-   tone(music,at+.11,n+12,d*beat*.53,.010,'sine',null,.045,.29);
-   tone(music,at+beat*.68,n,d*beat*.52,.016,'sine',null,.023,.29);
-  }
-  if(lift){tone(music,t+.035,c[0]-12,.14,.052,'sine',c[0]-20,.008,.12);tone(music,t+beat*2.5,c[0]-12,.12,.036,'sine',c[0]-19,.008,.10);}
- }
  function tick(){
   if(!ctx||!running||muted||ctx.state!=='running')return;
   if(document.hidden){next=0;return}
   const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;
   while(next<now+.22){
-   if(titleMode)scheduleTitle(next,bar++);else scheduleBar(next,bar++);
-   next+=60/(titleMode?titleTempo:scores[scoreIndex].bpm)*4;
+   scheduleBar(next,bar++);
+   next+=60/scores[scoreIndex].bpm*4;
   }
  }
- function startTitle(gesture=false){
-  if(gesture)unlock();
-  if(muted||!ctx||titleMode)return;
-  if(running)stop();
-  titleMode=true;next=0;bar=0;fadeMusic(.29);start();
+ function resumeTitle(){
+  if(!titleRequested||muted||document.hidden||!titleTrack||!titleTrack.paused)return;
+  void titleTrack.play().catch(()=>{});
  }
- function stopTitle(){if(titleMode)stop()}
+ function startTitle(){
+  if(muted||running)return;
+  if(!titleTrack){titleTrack=new Audio(new URL("./audio/worlds-beyond-opening.mp3",import.meta.url));titleTrack.loop=true;titleTrack.volume=.40;}
+  titleRequested=true;resumeTitle();
+ }
+ function stopTitle(){titleRequested=false;if(titleTrack){titleTrack.pause();titleTrack.currentTime=0;}}
  function start(){if(!ensure())return;running=true;if(timer===null)timer=setInterval(tick,100);if(!muted)tick()}
  function fadeMusic(v){if(!ctx)return;const t=ctx.currentTime;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(v,t,.08)}
- function stop(){speechActive=false;running=false;titleMode=false;next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
+ function stop(){speechActive=false;running=false;stopTitle();next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
  function setAltitude(z){altitude=clamp(Number(z)||0,0,5)}
  function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(.25,duckUntil,.22)}
  function play(name,detail=0){
@@ -152,10 +125,10 @@ export function createBunnyAudio(){
   }
  }
  function setMuted(value){muted=!!value;try{localStorage.setItem('willena:bunny-fox:muted',muted?'1':'0')}catch{}if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(muted?0:.72,t,.025)}if(!muted){unlock();next=0;tick()}return muted}
- function onVisibility(){if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
+ function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleMode&&running},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);
+ return {unlock,start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);
  // First run of level one keeps the familiar song; subsequent runs rotate
  // through the library in a non-repeating order, including on replays.
  // Retain a shuffled bag across navigation within the browser session.
