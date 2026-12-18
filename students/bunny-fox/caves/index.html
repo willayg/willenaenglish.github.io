@@ -376,6 +376,20 @@ function celebrateOnSurface(x,y,age){
  }
  g.restore();
 }
+// Cave-only, hand-drawn PNG poses packed into a WebP atlas. Keep route, timing and rewards unchanged.
+const WALL_RIG_POSES=[[135,170],[134,170],[138,170],[140,170],[141,170],[141,170],[156,170],[163,170],[161,170],[159,170],[151,170],[156,170],[170,158],[170,154],[170,152],[170,152],[170,152],[170,152],[170,155],[170,156],[170,157],[170,158],[170,161],[170,166],[169,170],[166,170],[161,170],[161,170],[161,170],[162,170],[164,170],[165,170]];
+const wallRigAtlas=new Image();
+wallRigAtlas.decoding='async';
+wallRigAtlas.src=new URL('./art/bunny-fox-wall-rig-v2.webp?v=20261218-1',import.meta.url).href;
+function drawWallRig(phase,x,y,d,wallX=null,grip=0,yscale=1){
+ if(!wallRigAtlas.complete||wallRigAtlas.naturalWidth!==1408||wallRigAtlas.naturalHeight!==704)return false;
+ const i=Math.max(0,Math.min(31,Math.round(phase*31)));
+ const [sw,sh]=WALL_RIG_POSES[i],w=sw*138/170,h=sh*138/170*yscale;
+ if(wallX!==null)x=mix(x,wallX-d*Math.sign(grip)*(w/2+1),Math.abs(grip));
+ g.save();g.translate(x,y);g.scale(d,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ g.drawImage(wallRigAtlas,(i%8)*176,Math.floor(i/8)*176,sw,sh,-w/2,-h/2,w,h);
+ g.restore();return true;
+}
 function drawShaft(t,dt){
  const age=Math.max(0,(t-entered)/1000),slow=state==='question',wall=clips['wall-jump'],slip=clips['wall-slide'],out=clips['climb-out'];
  animation+=dt*(slow?.13:state==='stumble'?.45:1);g.clearRect(0,0,960,540);
@@ -481,7 +495,8 @@ function drawShaft(t,dt){
  if(entryAir>=.76){
    const hand=wall?.boxes[3],halfHeight=hand?(hand.b-hand.t+1)*scale/2:55;
    const blend=ease(clamp01((entryAir-.76)/.24));
-   spritePose(wall,3,cx,cy-halfHeight*(1-blend),scale,1,0,stretchX,stretchY,tilt);
+   const catchY=cy-halfHeight*(1-blend);
+   if(!drawWallRig(.025,cx,catchY,1,right-world,blend,stretchY))spritePose(wall,3,cx,catchY,scale,1,0,stretchX,stretchY,tilt);
    return;
  }
  if(exitPose){
@@ -503,7 +518,17 @@ function drawShaft(t,dt){
      g.restore();
     }else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
    }
- }else if(clip){spritePose(clip,pose,cx,cy,scale,flip,0,stretchX,stretchY,tilt)}
+ }else if(clip){
+   let painted=false;
+   if(leap>=0){
+    const p=leap;
+    const art=p<.12?mix(0,.32,ease(p/.12)):p<.88?mix(.32,.86,clamp01((p-.12)/.76)):mix(.86,1,clamp01((p-.88)/.12));
+    const wallX=(p<.18?startX:endX)-world;
+    const grip=p<.12?1:p<.18?1-ease(clamp01((p-.12)/.06)):-ease(clamp01((p-.90)/.10));
+    painted=drawWallRig(art,cx,cy,shaftSide,wallX,grip,1-.06*Math.sin(Math.PI*clamp01((p-.90)/.10)));
+   }
+   if(!painted)spritePose(clip,pose,cx,cy,scale,flip,0,stretchX,stretchY,tilt);
+ }
 }
 function drawMagmaEvent(t,dt){
  const age=(t-entered)/1000,drop=state==='magma-drop';animation+=dt;g.clearRect(0,0,960,540);
