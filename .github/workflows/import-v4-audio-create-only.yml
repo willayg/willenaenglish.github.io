@@ -1,0 +1,49 @@
+name: Import V4 audio to R2 (create only)
+on:
+  push:
+    branches: [students]
+    paths:
+      - '.github/workflows/import-v4-audio-create-only.yml'
+      - 'scripts/import-v4-audio-create-only.mjs'
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: JSON filename in scripts/
+        default: bunny-fox-buzz4-history.json
+        type: string
+      limit:
+        description: Maximum recordings to process
+        default: '1'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: v4-audio-create-only
+  cancel-in-progress: false
+jobs:
+  import:
+    if: github.ref == 'refs/heads/students'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AUDIO_MANIFEST: ${{ inputs.manifest || 'bunny-fox-buzz4-history.json' }}
+      AUDIO_LIMIT: ${{ inputs.limit || '1' }}
+      AUDIO_SMOKE_TEST: ${{ github.event_name == 'push' && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate manifest
+        run: node scripts/import-v4-audio-create-only.mjs --dry-run
+      - name: Install S3 client
+        run: npm install --no-save --ignore-scripts @aws-sdk/client-s3@3.958.0
+      - name: Create only and verify exact bytes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABSAPI_HISTORY_KEY || secrets.ELEVENLABSAPI_HISTORY || secrets.ELEVENLABSAPI_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_KEY || secrets.ELEVEN_LABS_HISTORY_API_KEY || secrets.ELEVEN_LABS_HISTORY_KEY || secrets.ELEVENLABS_HISTORY || secrets.ELEVEN_LABS_HISTORY || secrets.ELEVENLABS_API_KEY }}
+          ELEVEN_LABS_API_KEY: ${{ secrets.ELEVEN_LABS_API_KEY }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME || secrets.R2_BUCKET || secrets.R2_BUCKETNAME }}
+        run: node scripts/import-v4-audio-create-only.mjs
