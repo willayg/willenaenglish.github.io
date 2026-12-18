@@ -10,3 +10,13 @@ export function showRewardNumbers(result){
  for(let i=0;i<count;i++)stars.append(rewardStar(i));if(bonus)stars.append(rewardStar(count,true));
  $('endJellyGain').textContent='+'+(Number(result.jelly)||0)+'%';$('endJelly').hidden=false;
 }
+
+export function animateRewardJelly(total,gain,isCurrent){
+ if(!isCurrent())return;
+ const end=Math.max(0,Math.floor(total)),start=Math.max(0,end-Math.max(0,Math.floor(gain))),meter=$('endJellyMeter'),fill=$('endJellyFill'),label=$('endJellyPercent');
+ meter.hidden=false;const update=value=>{const pct=((Math.floor(value)%100)+100)%100;fill.style.width=pct+'%';label.textContent=pct+'%';meter.setAttribute('aria-label','Jelly Energy '+pct+' percent')};
+ update(start);if(start===end||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){update(end);return}
+ const started=performance.now(),duration=1250;
+ function frame(now){if(!isCurrent())return;const t=Math.max(0,Math.min(1,(now-started)/duration));update(t===1?end:start+(end-start)*(1-Math.pow(1-t,2)));if(t<1)requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+}

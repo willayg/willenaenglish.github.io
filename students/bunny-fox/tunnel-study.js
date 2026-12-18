@@ -89,8 +89,9 @@ export async function prepareTunnel(params){
  const data=await loadBootstrap(me.id,b);
  const book=data?.books?.find(x=>String(x.id)===b);if(!book)throw Error('This book is not available on your account.');
  const unit=(await loadUnits(b)).find(x=>String(x.id)===u);if(!unit)throw Error('This unit is not part of the selected textbook.');
- const words=await getTunnelWords(book,unit);makeTunnelBank(words);
- return {id:me.id,book,unit,level,words};
+ const staff=data?.staff===true;
+ const words=staff?await getTunnelWords(book,unit):null;if(staff)makeTunnelBank(words);
+ return {id:me.id,book,unit,level,words,staff};
 }
 const progressKey=(id,b,u)=>'willena:tunnels:v1:'+id+':'+b+':'+u;
 export function readTunnelClears(id,b,u){

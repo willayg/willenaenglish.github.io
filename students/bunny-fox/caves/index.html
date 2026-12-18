@@ -98,10 +98,12 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 <script type="module">
 import {revision,decode,frameAt} from '../../sprite-studio/runtime.js';
 const $=id=>document.getElementById(id),cv=$('sprite'),g=cv.getContext('2d'),buttons=[0,1,2].map(i=>$('p'+i));
-import {mountRewardScreen} from '../reward-screen.js?v=1';
+import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from '../reward-screen.js?v=2';
+import {startTunnelQuiz,saveTunnelQuiz,syncTunnelOutbox} from '../tunnel-rewards.js?v=1';
+import {loadBunnyJellyBalance} from '../rewards.js?v=4-release';
 const caveParams=new URLSearchParams(location.search), textbookRun=['book','unit','tunnel'].some(k=>caveParams.has(k));
-let textbookSession=null,textbookTools=null;
-if(textbookRun){const reward=document.createElement('div');reward.className='overlay moon-end';reward.id='tunnelReward';reward.hidden=true;reward.innerHTML='<h2 id="overlayTitle"></h2><p id="overlayText"></p>';document.querySelector('.scene').append(reward);mountRewardScreen(reward);$('overlayButton').onclick=()=>{reward.hidden=true;reset()};$('nextLevel').onclick=()=>location.assign($('caveMapBack').href);}
+let textbookSession=null,textbookTools=null,rewardRun=null,answerTrail=[],rewardEpoch=0,startingRun=false;
+if(textbookRun){const reward=document.createElement('div');reward.className='overlay moon-end';reward.id='tunnelReward';reward.hidden=true;reward.innerHTML='<h2 id="overlayTitle"></h2><p id="overlayText"></p>';document.querySelector('.scene').append(reward);mountRewardScreen(reward);$('overlayButton').onclick=launchRun;$('nextLevel').onclick=()=>location.assign($('caveMapBack').href);}
 
 if(textbookRun){document.body.classList.add('campaign-tunnel');$('autoMode').hidden=true;$('level').hidden=true;}
 let bank=[['거대한','enormous','tiny','empty'],['동굴','cave','cloud','valley'],['발견하다','discover','forget','borrow'],['빛나다','glow','freeze','hide'],['조용한','quiet','crowded','loud'],['깊은','deep','wide','dry'],['이상한','strange','simple','gentle'],['돌아오다','return','escape','arrive']];
@@ -582,9 +584,53 @@ const waterSlideFrames=new Map();function drawFeetFirstSlide(phase){
 }
 function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds)*.23)}
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
-function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
-function finish(ok,t=performance.now()){setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+(textbookRun?' words practised · ':' words mastered · ')+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';if(ok&&textbookSession){const saved=textbookTools.saveTunnelClear(textbookSession,stumbles);$('overlayTitle').textContent='Tunnel complete!';$('overlayText').textContent=bank.length+' words mastered · '+stumbles+' stumbles';$('rewardCelebration').hidden=true;$('nextLevel').hidden=false;$('nextLevel').textContent='Continue →';$('overlayButton').hidden=false;$('overlayButton').textContent='Play again';if(!saved)$('overlayText').textContent+=' · Clear could not be saved';$('end').hidden=true;$('tunnelReward').hidden=false;return;}$('end').hidden=false}
-function reset(){if(!spritesReady)return;if($('tunnelReward'))$('tunnelReward').hidden=true;clockLast=0;clockStage=0;clockFloor=0;clockDirection=1;caveSound.start($("level").value);magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;iceExit=0;fungalLifts=[];fungalLiftDone=0;fungalCamera=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);if(textbookSession)bank=textbookTools.makeTunnelBank(textbookSession.words);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
+function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;if(rewardRun&&current?.lexicalId)answerTrail.push({id:current.lexicalId,choice:timedOut?null:current.choiceByText.get(buttons[i].textContent)});actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
+function finish(ok,t=performance.now()){setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+(textbookRun?' words practised · ':' words mastered · ')+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';if(textbookSession&&(ok||rewardRun)){void showTunnelEnding(ok);return;}$('end').hidden=false}
+async function showTunnelEnding(ok){
+ const epoch=++rewardEpoch,uid=textbookSession.id;
+ $('overlayTitle').textContent=ok?'Tunnel complete!':'The cave collapsed!';
+ $('overlayText').textContent=ok?bank.length+' words practised · '+stumbles+' stumbles':'Three stumbles. Try again from the entrance.';
+ $('rewardCelebration').hidden=false;$('rewardScore').hidden=true;$('endStars').replaceChildren();$('endJelly').hidden=true;$('endJellyMeter').hidden=true;
+ $('rewardDetail').hidden=false;$('retryScore').hidden=true;$('nextLevel').hidden=false;$('nextLevel').textContent='Continue →';
+ $('overlayButton').hidden=false;$('overlayButton').textContent=ok?'Play again':'Try again';$('overlayButton').disabled=false;
+ $('end').hidden=true;$('tunnelReward').hidden=false;
+ if(!rewardRun){
+  if(ok)textbookTools.saveTunnelClear(textbookSession,stumbles);
+  $('rewardDetail').textContent='Staff practice · no rewards recorded';return;
+ }
+ const body={p_run:rewardRun.id,p_answers:answerTrail.slice(),p_escaped:ok,map:{book:textbookSession.book.id,unit:textbookSession.unit.id,level:textbookSession.level}};
+ const isCurrent=()=>epoch===rewardEpoch&&!$('tunnelReward').hidden;
+ async function save(){
+  if(!isCurrent())return;
+  $('retryScore').hidden=true;$('rewardDetail').hidden=false;$('rewardDetail').textContent='Saving Word Genius progress…';
+  try{
+   const result=await saveTunnelQuiz(uid,body);
+   if(!isCurrent())return;
+   if(result.escaped){showRewardNumbers(result);$('rewardDetail').hidden=true;
+    void loadBunnyJellyBalance(uid).then(total=>animateRewardJelly(total,Number(result.jelly)||0,isCurrent)).catch(()=>{});
+   }else $('rewardDetail').textContent='Word Genius practice saved';
+  }catch(e){
+   if(!isCurrent())return;$('rewardDetail').textContent='Progress pending. Retry to sync.';$('retryScore').hidden=false;$('retryScore').onclick=save;
+  }
+ }
+ await save();
+}
+async function launchRun(){
+ if(!spritesReady||startingRun)return;
+ if(!textbookSession||textbookSession.staff){reset();return;}
+ startingRun=true;
+ const btn=$('tunnelReward').hidden?$('again'):$('overlayButton'),label=btn.textContent;
+ btn.disabled=true;btn.textContent='Getting words…';$('reset').disabled=true;
+ try{
+  const fresh=await startTunnelQuiz(textbookSession);
+  rewardRun=fresh;bank=fresh.bank;reset();
+ }catch(e){
+  const notice=$('tunnelReward').hidden?$('result'):$('rewardDetail');
+  notice.textContent=e?.message||'Could not start this run. Try again.';notice.hidden=false;
+  if($('tunnelReward').hidden){$('end').hidden=false;$('endTitle').textContent='Ready to retry';}
+ }finally{startingRun=false;btn.disabled=false;btn.textContent=label;$('reset').disabled=false;}
+}
+function reset(){if(!spritesReady)return;rewardEpoch++;answerTrail=[];if($('tunnelReward'))$('tunnelReward').hidden=true;clockLast=0;clockStage=0;clockFloor=0;clockDirection=1;caveSound.start($("level").value);magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;iceExit=0;fungalLifts=[];fungalLiftDone=0;fungalCamera=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);if(textbookSession?.staff)bank=textbookTools.makeTunnelBank(textbookSession.words);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
 // The centipede is visual-only. A broken or delayed image leaves the original crawler in place.
 const centipedeAtlas=new Image();
 centipedeAtlas.decoding='async';
@@ -1055,11 +1101,12 @@ function drawMagmaEvent(t,dt){
 }
 let autoMode=false;
 function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='rift-exit'&&t-entered>=11000){finish(true,t)}else if(state==='clock-ride'&&t-entered>=(clockFinal?6500:5300)){world=clockStart+840;velocity=390;clockFloor+=(clockStage%2?1:-1)*440;if(clockFinal)finish(true,t);else{sprint(t)}}else if(state==='bone-exit'&&t-entered>=7000){finish(true,t)}else if(state==='water-exit'&&t-entered>=10000){finish(true,t)}else if(state==='ruins-lift'&&t-entered>=8500){finish(true,t)}else if(state==='fungal-lift'&&t-entered>=4950){fungalCamera=0;if(queue.length)sprint(t);else {fungalLiftStart=world;setState('fungal-exit',t);$('status').textContent='The summit cave!'}}else if(state==='fungal-exit'&&t-entered>=2800){finish(true,t)}else if(state==='ice-exit'&&t-entered>=8000){finish(true,t)}else if(state==='crystal-exit'&&t-entered>=6500){finish(true,t)}else if(state==='magma-drop'&&t-entered>=3240){descended=true;shaftCamera=-230;sprint(t)}else if(state==='magma-blast'&&t-entered>=6200){finish(true,t)}else if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=WALL_LAUNCH_MS)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&(magma?obstacle.x<=364:t-entered>=SPRINT_MS))ask(t);else if(state==='question'){timer(t);if(!textbookRun&&autoMode&&t-entered>=650)resolve(correctIndex,t);else if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
-buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')b.blur()})});try{const last=localStorage.getItem('willena:caves:last-level');if([...$('level').options].some(o=>o.value===last))$('level').value=last}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;$('level').onchange=()=>{try{localStorage.setItem('willena:caves:last-level',$('level').value)}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;if(spritesReady)reset()};$('autoMode').onclick=()=>{autoMode=!autoMode;$('autoMode').textContent=autoMode?'Auto: ON':'Auto: OFF';$('autoMode').setAttribute('aria-pressed',String(autoMode));if(autoMode&&spritesReady&&['intro','won','lost'].includes(state))reset();};$('reset').onclick=reset;$('again').onclick=()=>{if(spritesReady)reset();else void prepareRun()};document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&state==='question')resolve(Number(e.key)-1)});progress();scene.dataset.state='intro';$('status').textContent='';requestAnimationFrame(loop);async function prepareRun(){if(loadingSprites||spritesReady)return;loadingSprites=true;assetNotice='';$('again').disabled=true;$('again').textContent='Loading Bunny Fox…';$('reset').disabled=true;try{if(textbookRun){await loadTextbookTunnel();}await loadSprite();spritesReady=Boolean(clips.run&&clips.slide&&clips['wall-jump']&&clips['wall-slide']&&clips['climb-out']);if(!spritesReady)throw Error('Required escape animation unavailable');$('again').textContent='Run!';$('reset').disabled=false;$('result').textContent='';$('endTitle').textContent=''}catch(e){$('again').textContent='Retry loading';$('result').textContent=textbookRun?(e.message||'Could not load textbook practice.'):'An escape animation could not load. Tap to retry.'}finally{loadingSprites=false;$('again').disabled=false}}async function loadTextbookTunnel(){
+buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')b.blur()})});try{const last=localStorage.getItem('willena:caves:last-level');if([...$('level').options].some(o=>o.value===last))$('level').value=last}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;$('level').onchange=()=>{try{localStorage.setItem('willena:caves:last-level',$('level').value)}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;if(spritesReady)reset()};$('autoMode').onclick=()=>{autoMode=!autoMode;$('autoMode').textContent=autoMode?'Auto: ON':'Auto: OFF';$('autoMode').setAttribute('aria-pressed',String(autoMode));if(autoMode&&spritesReady&&['intro','won','lost'].includes(state))reset();};$('reset').onclick=launchRun;$('again').onclick=()=>{if(spritesReady)void launchRun();else void prepareRun()};document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&state==='question')resolve(Number(e.key)-1)});progress();scene.dataset.state='intro';$('status').textContent='';requestAnimationFrame(loop);async function prepareRun(){if(loadingSprites||spritesReady)return;loadingSprites=true;assetNotice='';$('again').disabled=true;$('again').textContent='Loading Bunny Fox…';$('reset').disabled=true;try{if(textbookRun){await loadTextbookTunnel();}await loadSprite();spritesReady=Boolean(clips.run&&clips.slide&&clips['wall-jump']&&clips['wall-slide']&&clips['climb-out']);if(!spritesReady)throw Error('Required escape animation unavailable');$('again').textContent='Run!';$('reset').disabled=false;$('result').textContent='';$('endTitle').textContent=''}catch(e){$('again').textContent='Retry loading';$('result').textContent=textbookRun?(e.message||'Could not load textbook practice.'):'An escape animation could not load. Tap to retry.'}finally{loadingSprites=false;$('again').disabled=false}}async function loadTextbookTunnel(){
  if(textbookSession)return;
- textbookTools=await import('../tunnel-study.js?v=20261219-pilot');
+ textbookTools=await import('../tunnel-study.js?v=20261219-quiz-rewards');
  textbookSession=await textbookTools.prepareTunnel(caveParams);
- bank=textbookTools.makeTunnelBank(textbookSession.words);
+ bank=textbookSession.staff?textbookTools.makeTunnelBank(textbookSession.words):[];
+ if(!textbookSession.staff){const sync=()=>void syncTunnelOutbox(textbookSession.id);window.addEventListener('online',sync);sync();}
  $('level').value=textbookSession.level;magma=textbookSession.level!=='cave';scene.classList.toggle('magma',magma);
  document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;
  document.querySelector('.title small').textContent=(textbookSession.book.title||'Textbook')+' · Unit '+textbookSession.unit.unit_number;

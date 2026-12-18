@@ -182,7 +182,7 @@ import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.j
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
 import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
-import {mountRewardScreen,showRewardNumbers} from './reward-screen.js?v=1';
+import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from './reward-screen.js?v=2';
 const $=id=>document.getElementById(id);
 mountRewardScreen($('overlay'));
 const audio=createBunnyAudio();
@@ -413,7 +413,7 @@ async function initPilot(){
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
   if(!directPractice){
-   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);
+   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
   }
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
   if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
@@ -534,15 +534,6 @@ function buildChoices(prepared=null){
  state='choose';motion=null;ascent=null;altitude=altitudeFor(index);idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
 }
 function restart(){if(!ready||!bank.length)return;stopSentenceVoice();saveEpoch++;runId=crypto.randomUUID();runResults=[];sentenceMistakes=0;$('rewardScore').hidden=true;$('rewardDetail').hidden=true;$('rewardCelebration').hidden=true;$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('endStars').replaceChildren();$('retryScore').hidden=true;audio.stop();audio.setWorld(runLevel);audio.setAltitude(0);audio.start();completedSave=false;$('nextLevel').hidden=true;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
-function animateJellyBalance(total,gain,epoch){
- if(epoch!==saveEpoch||state!=='done')return;
- const end=Math.max(0,Math.floor(total)),start=Math.max(0,end-Math.max(0,Math.floor(gain))),meter=$('endJellyMeter'),fill=$('endJellyFill'),label=$('endJellyPercent');
- meter.hidden=false;const update=value=>{const pct=((Math.floor(value)%100)+100)%100;fill.style.width=pct+'%';label.textContent=pct+'%';meter.setAttribute('aria-label','Jelly Energy '+pct+' percent')};
- update(start);if(start===end||window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches){update(end);return}
- const started=performance.now(),duration=1250;
- function frame(now){if(epoch!==saveEpoch||state!=='done')return;const t=Math.max(0,Math.min(1,(now-started)/duration));update(t===1?end:start+(end-start)*(1-Math.pow(1-t,2)));if(t<1)requestAnimationFrame(frame)}
- requestAnimationFrame(frame);
-}
 function finish(){
  state='done';audio.play('moon');$('choices').replaceChildren();updateHud();$('status').textContent='';
  $('overlayTitle').textContent=isDirectPractice(runBook,runUnit)?'Practice complete!':'Level '+runLevel+' complete!';
@@ -563,7 +554,7 @@ function finish(){
    showRewardNumbers(result);$('rewardDetail').hidden=true;completedSave=true;
    const practice=directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit;const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=practice?'Sentence Genius →':hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(!!practice||hasNext);
    // Balance lookup is independent of navigation and rewards. The earned amount stays visible if it fails.
-   void loadBunnyJellyBalance(uid).then(total=>animateJellyBalance(total,Number(result.jelly)||0,epoch)).catch(()=>{});
+   void loadBunnyJellyBalance(uid).then(total=>animateRewardJelly(total,Number(result.jelly)||0,()=>epoch===saveEpoch&&state==='done')).catch(()=>{});
   }catch(e){if(epoch!==saveEpoch)return;$('rewardDetail').textContent='Rewards pending — retry to sync';$('rewardDetail').hidden=false;$('retryScore').hidden=false;$('retryScore').onclick=save}
  }
  void save();
