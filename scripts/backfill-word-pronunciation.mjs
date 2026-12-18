@@ -17,16 +17,48 @@ const {S3Client,HeadObjectCommand,GetObjectCommand,PutObjectCommand}=await impor
 const hkey=process.env.ELEVENLABS_HISTORY_KEY;
 const bucket=process.env.R2_BUCKET_NAME;
 const {R2_ENDPOINT,R2_ACCESS_KEY_ID,R2_SECRET_ACCESS_KEY}=process.env;
-if(!hkey||!bucket||!R2_ENDPOINT||!R2_ACCESS_KEY_ID||!R2_SECRET_ACCESS_KEY)throw Error('Missing existing history or R2 credentials');
-const endpoint=new URL(R2_ENDPOINT);
-if(endpoint.protocol!=='https:'||!endpoint.hostname.endsWith('.r2.cloudflarestorage.com')||endpoint.username||endpoint.password)throw Error('Invalid R2 endpoint');
-const s3=new S3Client({region:'auto',endpoint:R2_ENDPOINT,forcePathStyle:true,credentials:{accessKeyId:R2_ACCESS_KEY_ID,secretAccessKey:R2_SECRET_ACCESS_KEY}});
+const direct=Boolean(bucket&&R2_ENDPOINT&&R2_ACCESS_KEY_ID&&R2_SECRET_ACCESS_KEY);
+if(!hkey)throw Error('Missing existing ElevenLabs history credential');
+let s3;
+if(direct){
+ const endpoint=new URL(R2_ENDPOINT);
+ if(endpoint.protocol!=='https:'||!endpoint.hostname.endsWith('.r2.cloudflarestorage.com')||endpoint.username||endpoint.password)throw Error('Invalid R2 endpoint');
+ s3=new S3Client({region:'auto',endpoint:R2_ENDPOINT,forcePathStyle:true,credentials:{accessKeyId:R2_ACCESS_KEY_ID,secretAccessKey:R2_SECRET_ACCESS_KEY}});
+}
 const getCode=e=>e?.$metadata?.httpStatusCode;
+const publicRead=Key=>fetch('https://get-audio-urls.willena.workers.dev/word-audio?'+new URLSearchParams({word:Key.replace(/\.mp3$/,''),v:Date.now().toString()}),{cache:'no-store',signal:AbortSignal.timeout(20000)});
 async function exists(Key){
+ if(!direct){
+  const r=await publicRead(Key);
+  if(r.status===404&&(await r.text()).trim()==='Audio not found')return false;
+  if(r.ok&&r.headers.get('content-type')?.includes('audio/mpeg')){await r.body?.cancel();return true}
+  throw Error('Unexpected public audio lookup; refusing write for '+Key+' ('+r.status+')');
+ }
  try{await s3.send(new HeadObjectCommand({Bucket:bucket,Key}));return true}
  catch(e){if(getCode(e)===404)return false;throw Error('R2 HEAD failed for '+Key+' ('+(getCode(e)||e.name)+')')}
 }
-async function stored(Key){return Buffer.from(await (await s3.send(new GetObjectCommand({Bucket:bucket,Key}))).Body.transformToByteArray())}
+async function stored(Key){
+ if(direct)return Buffer.from(await (await s3.send(new GetObjectCommand({Bucket:bucket,Key}))).Body.transformToByteArray());
+ const r=await publicRead(Key);
+ if(!r.ok||!r.headers.get('content-type')?.includes('audio/mpeg'))throw Error('Cannot verify public audio for '+Key);
+ return Buffer.from(await r.arrayBuffer());
+}
+async function upload(Key,b){
+ if(direct){
+  try{await s3.send(new PutObjectCommand({Bucket:bucket,Key,Body:b,ContentType:'audio/mpeg',CacheControl:'public,max-age=3600,must-revalidate',IfNoneMatch:'*'}));return true}
+  catch(e){if(getCode(e)===412)return false;throw Error('Conditional R2 upload failed ('+(getCode(e)||e.name)+')')}
+ }
+ // Existing Willena uploader is not atomic. Restrict this fallback to approved
+ // pilot items and recheck the exact public R2 key immediately before each PUT.
+ if(mode!=='pilot')throw Error('Non-pilot uploads require direct conditional R2 access');
+ if(await exists(Key))return false;
+ const r=await fetch('https://api.willenaenglish.com/.netlify/functions/upload_audio',{method:'POST',
+  headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),
+  body:JSON.stringify({word:Key.replace(/\.mp3$/,''),fileDataBase64:b.toString('base64'),verify:true})});
+ const res=await r.json().catch(()=>null);
+ if(!r.ok||res?.success!==true||res?.path!==Key)throw Error('Willena audio upload not verified for '+Key+' ('+r.status+')');
+ return true;
+}
 async function historyGet(path){
  const r=await fetch('https://api.elevenlabs.io/v1/history'+path,{headers:{'xi-api-key':hkey},signal:AbortSignal.timeout(30000)});
  if(!r.ok)throw Error('ElevenLabs history HTTP '+r.status);
@@ -77,19 +109,15 @@ async function generate(item){
  return {b,source:'generated'};
 }
 const summary={canonicalAlreadyPresent:0,legacy:0,history:0,generated:0,remaining:0,newCharacters:0};
-const selected=mode==='pilot'?entries.filter(x=>pilot.has(x.text)):entries;
+const selected=mode==='pilot'?entries.filter(x=>pilot.has(x.text)):entries.filter(x=>history.has(identity(x.text)));
+if(mode==='reuse-only'&&!direct){console.log(JSON.stringify({mode,exactVoiceMatchesInHistory:history.size,stored:0}));process.exit(0)}
 for(const item of selected){
  const Key=item.key+'.mp3';
  if(await exists(Key)){summary.canonicalAlreadyPresent++;continue}
  let clip=await recover(item);
  if(!clip&&mode==='pilot')clip=await generate(item);
  if(!clip){summary.remaining++;continue}
- try{
-  await s3.send(new PutObjectCommand({Bucket:bucket,Key,Body:clip.b,ContentType:'audio/mpeg',CacheControl:'public,max-age=3600,must-revalidate',IfNoneMatch:'*'}));
- }catch(e){
-  if(getCode(e)===412){summary.canonicalAlreadyPresent++;continue}
-  throw Error('Conditional R2 upload failed ('+(getCode(e)||e.name)+')');
- }
+ if(!(await upload(Key,clip.b))){summary.canonicalAlreadyPresent++;continue}
  const bytes=await stored(Key);
  if(!bytes.equals(clip.b))throw Error('Saved pronunciation did not match the source bytes: '+Key);
  if(clip.source==='generated')summary.newCharacters+=item.text.length;

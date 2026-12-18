@@ -1,4 +1,4 @@
-name: Backfill textbook word pronunciation (create only)
+name: Backfill textbook word pronunciation (checked writes)
 on:
   push:
     branches: [students]
