@@ -562,7 +562,7 @@ else{clip=clips.recover||clips['jump-land']||clips.run;poseTime=clip.loop?animat
 }}
 g.fillStyle='#23384a66';g.beginPath();g.ellipse(x,ground+2,32,7,0,0,Math.PI*2);g.fill();
 g.save();g.translate(x,y+(active&&!acting?Math.sin(animation*16)*2:0));
-if(active&&clip&&!(iceMode()&&!iceFalling()&&iceSliding()&&!tripped&&(!acting||obstacle?.type.height===0)&&drawFeetFirstSlide(.53))&&!(crystalMode()&&!tripped&&(!acting||obstacle?.type.height===0)&&drawFeetFirstSlide(.53))&&!(slidePhase>=0&&!tripped&&drawFeetFirstSlide(slidePhase))){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
+if(active&&clip&&!(iceMode()&&!iceFalling()&&iceSliding()&&!tripped&&(!acting||obstacle?.type.height===0)&&drawFeetFirstSlide(.53))&&!(crystalMode()&&!tripped&&(!acting||obstacle?.type.height===0)&&drawFeetFirstSlide(.53))&&!(slidePhase>=0&&!tripped&&drawFeetFirstSlide(slidePhase))){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);glassHelmet(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 if(state==='sprint'||state==='shaft-approach'||state==='feedback'){g.strokeStyle='#d9e5cd35';g.lineWidth=2;for(let i=0;i<7;i++){const z=(world*1.8+i*137)%960;const yy=116+(i*61)%215;g.beginPath();g.moveTo(960-z,yy);g.lineTo(905-z,yy);g.stroke()}}
 g.restore()}
 function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Catch the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
@@ -621,9 +621,11 @@ function shaftBack(){
  // Near-floor rock foot merges into the native scrolling ledge.
  polygon([[right,base-18],[right+45,base-10],[right+90,base+22],[right+90,base+48],[right,base+23]],'#71898b');
 }
+const helmetCache=new WeakMap();
+function glassHelmet(f,ox,oy){if($("level").value!=="water")return;let h=helmetCache.get(f);if(!h){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let xs=[],ys=[];for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++){let i=(y*f.width+x)*4,R=d[i],G=d[i+1],B=d[i+2];if(d[i+3]>150&&R>190&&G>165&&B>115&&R-B<105&&R>=G){xs.push(x);ys.push(y)}}if(!xs.length)return;let top=Math.min(...ys),cut=top+f.height*.48;let pts=xs.map((x,i)=>[x,ys[i]]).filter(p=>p[1]<cut);if(!pts.length)return;let l=Math.min(...pts.map(p=>p[0])),r=Math.max(...pts.map(p=>p[0])),b=Math.max(...pts.map(p=>p[1]));h=[(l+r)/2,(top+b)/2,Math.max((r-l)/2+4,10),Math.max((b-top)/2+5,12)];helmetCache.set(f,h)}let [x,y,rx,ry]=h;x+=ox;y+=oy;g.save();g.fillStyle='#b8f5ff22';g.strokeStyle='#b9eff5';g.lineWidth=1.4;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();g.stroke();g.strokeStyle='#ffffffbb';g.lineWidth=2;g.beginPath();g.ellipse(x,y,rx-3,ry-3,0,3.6,4.65);g.stroke();g.restore()}
 function runAt(x,y){
  const clip=clips.run;if(!clip)return;const f=frameAt(clip,animation),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;
- g.save();g.translate(x,y+Math.sin(animation*16)*2);g.scale(scale,scale);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()
+ g.save();g.translate(x,y+Math.sin(animation*16)*2);g.scale(scale,scale);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);glassHelmet(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()
 }
 function surfaceFrame(clip,phase){
  return clip.frames[clip.sequence[Math.min(clip.sequence.length-1,Math.floor(clamp01(phase)*clip.sequence.length))]];
@@ -635,7 +637,7 @@ function surfacePose(clip,frame,x,y,stretch=1){
  const scale=clip.scale*1.15;
  g.save();g.translate(x,y);g.scale(scale/Math.sqrt(stretch),scale*stretch);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(frame,-(b.l+b.r+1)/2,-b.b-1);g.restore();
+ g.drawImage(frame,-(b.l+b.r+1)/2,-b.b-1);glassHelmet(frame,-(b.l+b.r+1)/2,-b.b-1);g.restore();
 }
 function celebrateOnSurface(x,y,age){
  const p=clamp01(age/.68),hop=clips.hop||clips.jump,idle=clips.idle||clips.run;
