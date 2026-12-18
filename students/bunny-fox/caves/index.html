@@ -289,6 +289,9 @@ function runAt(x,y){
  const clip=clips.run;if(!clip)return;const f=frameAt(clip,animation),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;
  g.save();g.translate(x,y+Math.sin(animation*16)*2);g.scale(scale,scale);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1);g.restore()
 }
+function surfaceFrame(clip,phase){
+ return clip.frames[clip.sequence[Math.min(clip.sequence.length-1,Math.floor(clamp01(phase)*clip.sequence.length))]];
+}
 function surfacePose(clip,frame,x,y,stretch=1){
  if(!clip)return;
  const b=clip.boxes[clip.frames.indexOf(frame)];
@@ -302,7 +305,7 @@ function celebrateOnSurface(x,y,age){
  const p=clamp01(age/.68),hop=clips.hop||clips.jump,idle=clips.idle||clips.run;
  const lift=38*4*p*(1-p),stretch=p<.12?mix(.88,1.08,p/.12):p>.88&&p<1?mix(1,.91,(p-.88)/.12):1;
  g.fillStyle='rgba(42,75,61,.24)';g.beginPath();g.ellipse(x,y+2,25-lift*.22,4,0,0,Math.PI*2);g.fill();
- if(p<1&&hop)surfacePose(hop,frameAt(hop,at(hop,p)),x,y-lift,stretch);
+ if(p<1&&hop)surfacePose(hop,surfaceFrame(hop,p),x,y-lift,stretch);
  else if(idle)surfacePose(idle,frameAt(idle,clips.idle?Math.max(0,age-.68):0),x,y-lift,stretch);
  // A short burst above her, visible before the results cover the scene.
  const q=(age-.12)/.93;
@@ -417,7 +420,7 @@ function drawShaft(t,dt){
  if(entryAir>=0&&entryAir<.76){
    const launchClip=clips['high-jump']||clips.jump||clips.hop||clips.run;
    const phase=clamp01(entryAir/.92);
-   surfacePose(launchClip,frameAt(launchClip,at(launchClip,phase)),cx,cy,1+.13*Math.sin(Math.PI*phase));
+   surfacePose(launchClip,surfaceFrame(launchClip,phase),cx,cy,1+.13*Math.sin(Math.PI*phase));
    return;
  }
  if(entryAir>=.76){
