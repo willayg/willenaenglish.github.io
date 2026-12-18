@@ -114,11 +114,33 @@ sizeSpriteCanvas();
   context.putImageData(data,0,0);return canvas;
  }
 
+// Cave-only contours rerendered at 5x, using original timing and anchors.
+ const hdRevisions={'slide':50,'wall-jump':51,'wall-slide':52,'climb-out':53};
+ async function loadCaveAtlas(id,name,w,h,count){
+  if(hdRevisions[name]!==id||count!==8)return null;
+  try{
+   const url=new URL('./art/cave-'+id+'-hd-v1.webp',import.meta.url);
+   const res=await fetch(url,{signal:AbortSignal.timeout(4500)});
+   if(!res.ok)return null;
+   const bitmap=await createImageBitmap(await res.blob());
+   if(bitmap.width!==w*4*5||bitmap.height!==h*2*5){bitmap.close();return null}
+   return bitmap;
+  }catch{return null}
+ }
+ function drawCaveFrame(clip,i,x,y,w,h,frames=clip.frames){
+  const f=clip.frames[i],fw=f.width,fh=f.height;
+  if(clip.hd){
+   const sw=fw*5,sh=fh*5;
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+   g.drawImage(clip.hd,(i%4)*sw,Math.floor(i/4)*sh,sw,sh,x,y,w,h);
+  }else g.drawImage(frames[i],x,y,w,h);
+ }
+
 function bounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
 async function loadSprite(){try{
 const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');const data=await r.json();
 const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle'];
-await Promise.allSettled(wanted.map(async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const clip=await decode(await revision(row.id));if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip}));
+await Promise.allSettled(wanted.map(async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const clip=await decode(await revision(row.id));const {width:w,height:h}=clip.frames[0];clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out')clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));clip.boxes=clip.frames.map(bounds);clips[name]=clip}));
 const run=clips.run;if(!run)throw Error('Running animation unavailable');const height=c=>{const b=c.boxes[c.sequence.at(-1)];return b.b-b.t+1};run.scale=83/height(run);
 for(const [key,c] of Object.entries(clips)){let ref=key.startsWith('fall-')?clips['fall-surprise']:key==='air-spin'?clips['high-jump']:key.startsWith('slide')?clips.slide:null;const b=ref?.boxes[ref.sequence[0]];c.scale=ref&&b?83/(b.b-b.t+1):83/height(c)}
 if(clips.slide){const slideScale=83/height(clips.slide);for(const [key,c] of Object.entries(clips))if(key.startsWith('slide'))c.scale=slideScale}
@@ -190,14 +212,14 @@ else{clip=clips.recover||clips['jump-land']||clips.run;poseTime=clip.loop?animat
 }}
 g.fillStyle='#23384a66';g.beginPath();g.ellipse(x,ground+2,32,7,0,0,Math.PI*2);g.fill();
 g.save();g.translate(x,y+(active&&!acting?Math.sin(animation*16)*2:0));
-if(active&&clip){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){g.drawImage(f,-clip.anchor.x,-clip.anchor.y)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
+if(active&&clip){const f=frameAt(clip,Math.max(0,poseTime)),b=clip.boxes[clip.frames.indexOf(f)],scale=clip.scale*1.15;g.scale(scale,scale);if(clip===clips.slide){drawCaveFrame(clip,clip.frames.indexOf(f),-clip.anchor.x,-clip.anchor.y,f.width,f.height)}else{g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 if(state==='sprint'||state==='shaft-approach'||state==='feedback'){g.strokeStyle='#d9e5cd35';g.lineWidth=2;for(let i=0;i<7;i++){const z=(world*1.8+i*137)%960;const yy=116+(i*61)%215;g.beginPath();g.moveTo(960-z,yy);g.lineTo(905-z,yy);g.stroke()}}
 g.restore()}
 function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Jump to the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
 function startExit(t){section='shaft';exitFrom=shaftHeight;setState('exit',t);$('motionLabel').textContent='THE SURFACE';$('status').textContent='There’s the exit!'}
 const clamp01=v=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p,ease=p=>p*p*(3-2*p);
 function polygon(pts,color){g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
-function spritePose(clip,frame,x,y,scale,mirror=1,align=0){if(!clip)return;const f=clip.frames[frame],b=clip.boxes[frame];if(!f||!b)return;g.save();g.translate(x,y);g.scale(scale*mirror,scale);const ax=align<0?b.l:align>0?b.r:(b.l+b.r)/2;g.drawImage(f,-ax,-(b.t+b.b)/2);g.restore()}
+function spritePose(clip,frame,x,y,scale,mirror=1,align=0){if(!clip)return;const f=clip.frames[frame],b=clip.boxes[frame];if(!f||!b)return;g.save();g.translate(x,y);g.scale(scale*mirror,scale);const ax=align<0?b.l:align>0?b.r:(b.l+b.r)/2;drawCaveFrame(clip,frame,-ax,-(b.t+b.b)/2,f.width,f.height);g.restore()}
 // The shaft is permanent world geometry. Its opening, walls and exit share the
 // same camera coordinates throughout the run; it is never a replacement scene.
 function shaftBack(){
@@ -305,7 +327,7 @@ function drawShaft(t,dt){
    const lip=shaftBase+shaftCamera-SHAFT_LIP,edgeX=right-world,f=clamp01((age-1.15)/1.12),frame=state==='won'?7:Math.min(7,Math.floor(f*8)),climbScale=2.15;
    if(out?.exitFrames?.[frame]){
     g.save();g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-    g.drawImage(out.exitFrames[frame],edgeX-38*climbScale,lip-31*climbScale,72*climbScale,72*climbScale);
+    drawCaveFrame(out,frame,edgeX-38*climbScale,lip-31*climbScale,72*climbScale,72*climbScale,out.exitFrames);
     g.restore();
    }
    else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
