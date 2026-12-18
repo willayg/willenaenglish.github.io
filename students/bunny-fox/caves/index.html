@@ -806,10 +806,22 @@ function drawCrystalExit(t,dt){
  for(let j=0;j<3;j++){for(let i=0;i<7;i++){let x=i*210-180-j*60,y=280+j*65,h=60+(i*43%100);polygon([[x-80,y+120],[x+30,y-h],[x+95,y-h],[x+180,y+120]],['#bca6a3','#bc8e81','#a96e68'][j]);polygon([[x+95,y-h],[x+180,y+120],[x+90,y+120]],['#a393a0','#a97c78','#8f5c62'][j])}}
  for(let i=0;i<5;i++){let y=355+i*43;polygon([[0,y+70],[230,y-25],[510,y+8],[780,y-35],[960,y+10],[960,540],[0,540]],['#e6b78b','#dca57d','#c98b6c','#b97862','#a96b60'][i])}
  const y=groundAt(world+PLAYER_X),lip=mouth+420;
- if(mouth>0){g.save();g.beginPath();g.rect(0,0,Math.min(960,mouth),540);g.clip();crystalScenery();g.restore()}
- const start=Math.max(0,mouth),end=Math.min(960,lip);
+ const floorY=groundAt(crystalExitWorld),top=floorY-330;
+ // The far wall occludes all scrolling interior layers before the physical mouth.
+ if(mouth+8>0){g.save();g.beginPath();g.rect(0,0,Math.min(960,mouth+8),540);g.clip();crystalScenery();g.restore()}
+ const wallStart=mouth-340;
+ polygon([[wallStart,top-180],[mouth+18,top-180],[mouth+18,top+95],[mouth-28,top+128],[mouth-62,top+160],[mouth-62,floorY],[wallStart,floorY],[wallStart+32,floorY-90],[wallStart-15,top+90]],'#302c46');
+ polygon([[wallStart,top-180],[mouth-120,top-180],[mouth-152,top+82],[mouth-215,floorY],[wallStart,floorY],[wallStart+32,floorY-90],[wallStart-15,top+90]],'#3d3854');
+ polygon([[mouth-120,top-180],[mouth+18,top-180],[mouth+18,top+95],[mouth-28,top+128],[mouth-62,top+160],[mouth-152,top+82]],'#514862');
+ // Recessed side-on tunnel throat, with a solid lintel and warm reflected daylight.
+ polygon([[mouth-230,floorY],[mouth-230,top+190],[mouth-196,top+148],[mouth-112,top+128],[mouth-62,top+160],[mouth+18,top+112],[mouth+18,floorY]],'#29263d');
+ polygon([[mouth-230,top+190],[mouth-196,top+148],[mouth-112,top+128],[mouth-62,top+160],[mouth+18,top+112],[mouth+18,top+145],[mouth-65,top+190],[mouth-125,top+158],[mouth-196,top+180]],'#78677e');
+ polygon([[mouth-65,top+190],[mouth+18,top+145],[mouth+18,floorY],[mouth-65,floorY]],'#9b8190');
+ const start=Math.max(0,mouth-240),end=Math.min(960,lip);
  if(end>start){const pts=Array.from({length:Math.ceil((end-start)/10)+1},(_,i)=>{const x=Math.min(end,start+i*10);return [x,groundAt(world+x)]});polygon([...pts,[end-45,540],[start,540]],'#29273e');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+12])],'#827a9d');polygon([...pts.map(([x,y])=>[x,y+12]),...pts.slice().reverse().map(([x,y])=>[x,y+28])],'#49435f')}
- if(mouth>0&&mouth<960){const top=groundAt(crystalExitWorld)-330;polygon([[mouth-65,top],[mouth+12,top],[mouth+12,top+45],[mouth-8,top+82],[mouth-30,top+110],[mouth-65,top+80]],'#25243b');polygon([[mouth+12,top],[mouth+12,top+45],[mouth-8,top+82],[mouth-30,top+110],[mouth-20,top+48]],'#45405d')}
+ // Fixed rock face facets conceal the seam; no independent parallax here.
+ polygon([[mouth-35,top-180],[mouth+45,top-180],[mouth+45,top+60],[mouth+18,top+145],[mouth-18,top+155],[mouth-4,top+70]],'#25243b');
+ polygon([[mouth+45,top-180],[mouth+70,top-180],[mouth+63,top+58],[mouth+18,top+145],[mouth+45,top+60]],'#62556c');
 
  g.save();g.translate(PLAYER_X,y);if(!crystalRunning()){if(!drawFeetFirstSlide(.53)){const c=clips.slide; if(c)spritePose(c,Math.floor(c.frames.length*.5),0,-35,1)}}else{const c=age<2.65?clips.run:(clips.happy||clips.celebrate||clips.idle||clips.run);if(c){const f=frameAt(c,animation),b=c.boxes[c.frames.indexOf(f)];g.scale(c.scale*1.15,c.scale*1.15);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
 }
