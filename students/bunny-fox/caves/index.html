@@ -244,10 +244,12 @@ const events={
 function createCaveAudio(toggle,soundtrack){
  let enabled=true,active=false,ctx,player,musicBus,fxBus,master,noise,track,duck=false,stopTimer;
  let playlist=[],lastShuffle,level='cave',mode='theme';
- const wordPlayer=new Audio();wordPlayer.preload='auto';wordPlayer.setAttribute('playsinline','');let wordActive=false;
- function stopWord(){wordPlayer.pause();wordActive=false;if(ctx)updateMusicGain()}
- function speakWord(word){if(!enabled||document.hidden||!word)return;stopWord();wordActive=true;wordPlayer.src='https://get-audio-urls.willena.workers.dev/word-audio?word='+encodeURIComponent(word);if(ctx)updateMusicGain();void wordPlayer.play().catch(stopWord)}
- wordPlayer.onended=stopWord;wordPlayer.onerror=stopWord;
+ let wordPlayer=null,wordActive=false,wordTicket=0;
+ const wordCache=new Map();
+ function wordAudio(word){const key=String(word).trim().toLowerCase();if(!wordCache.has(key)){const task=fetch('https://get-audio-urls.willena.workers.dev/word-audio?word='+encodeURIComponent(word),{cache:'force-cache'}).then(r=>{if(!r.ok)throw Error('Word MP3 '+r.status);return r.blob()}).then(b=>{if(!b.size)throw Error('Empty MP3');return URL.createObjectURL(b)}).catch(e=>{wordCache.delete(key);throw e});wordCache.set(key,task)}return wordCache.get(key)}
+ function prefetchWord(word){if(enabled&&word)void wordAudio(word).catch(()=>{})}
+ function stopWord(){wordTicket++;const old=wordPlayer;wordPlayer=null;if(old){old.onended=null;old.onerror=null;old.pause()}wordActive=false;if(ctx)updateMusicGain()}
+ async function speakWord(word){if(!enabled||document.hidden||!word)return;stopWord();const ticket=wordTicket;try{const url=await wordAudio(word);if(ticket!==wordTicket||!enabled||document.hidden)return;const p=new Audio(url);wordPlayer=p;wordActive=true;p.setAttribute('playsinline','');const finish=()=>{if(wordPlayer===p)stopWord()};p.onended=finish;p.onerror=finish;if(ctx)updateMusicGain();await p.play()}catch(e){if(ticket===wordTicket)stopWord();console.warn('[Tunnels] word audio',word,e)}}
  const key='willena:caves:sound',modeKey='willena:caves:soundtrack';
  try{enabled=localStorage.getItem(key)!=='off';if(localStorage.getItem(modeKey)==='shuffle')mode='shuffle'}catch{}
  soundtrack.value=mode;
@@ -370,7 +372,7 @@ function createCaveAudio(toggle,soundtrack){
  updateToggle();
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWord();sync()});
  window.addEventListener('pagehide',()=>{if(player)player.pause();stopWord()});
- return {start,state,speakWord};
+ return {start,state,speakWord,prefetchWord};
 }
 
 const caveSound=createCaveAudio(document.getElementById('caveSound'),document.getElementById('caveSoundtrack'));
@@ -569,7 +571,7 @@ function setState(s,t=performance.now()){state=s;entered=t;scene.dataset.state=s
 function progress(){$('depth').textContent=solved+' / '+bank.length;hearts.forEach((h,i)=>h.classList.toggle('lost',i>=MAX_STUMBLES-stumbles));$('hearts').setAttribute('aria-label',(MAX_STUMBLES-stumbles)+' lives remaining');$('dots').replaceChildren(...bank.map((_,i)=>{const d=document.createElement('span');d.className='dot'+(i<solved?' done':i===solved?' next':'');return d}))}
 let magma=false,descended=false,dropStart=0,ventX=0;
 function sprint(t=performance.now()) {if($("level").value==="clock"&&solved>0&&solved%Math.max(2,Math.ceil(bank.length/4))===0&&clockLast!==solved){clockLast=solved;startClockRide(t,false);return;}if(fungalMode()&&queue.length>0&&solved>=Math.ceil((solved+queue.length)*(fungalLiftDone+1)/(Math.max(2,Math.ceil((solved+queue.length)/4))))){startFungalLift(t);return;}if(magma&&$("level").value!=="rift"&&$("level").value!=="clock"&&$("level").value!=="bone"&&$("level").value!=="water"&&!crystalMode()&&!iceMode()&&!descended&&solved>=Math.min(bank.length-1,Math.ceil(bank.length*.75))){dropStart=world+PLAYER_X+540;obstacle=null;setState("magma-drop",t);$("status").textContent="Slide into the magma chamber!";return;}if(section==='shaft'){startWall(t);return}if(!magma&&solved>=Math.min(bank.length-1,Math.ceil(bank.length*.625))){approachShaft(t);return}if(!obstacleDeck.length){obstacleDeck=shuffle(tunnelThemes[$("level").value]?themeDeck($("level").value):magma?magmaTypes:types);if(obstacle&&obstacleDeck[0]===obstacle.type)obstacleDeck.push(obstacleDeck.shift())}obstacle={type:obstacleDeck.shift(),x:1050,wx:world+1050};if(iceMode()&&queue.length===1)obstacle.type={id:"ice-roll",label:"Tuck into a landing roll",height:70,action:"front-flip",shape:"wheel"};else if(iceMode()&&(iceFalling()||[2400,4900].some(a=>world+364>=a&&world+364<a+1100)))obstacle.type={id:"ice-fall",label:"Dodge the tumbling ice ball",height:85,action:"air-spin",shape:"ice-ball"};actionProgress=0;setState('sprint',t);$('motionLabel').textContent='ESCAPE';$('status').textContent=iceMode()?(iceFalling()?'Falling through the abyss!':iceSliding()?'Slide down the ice!':'Run across the ice!'):'Keep running!';buttons.forEach(b=>b.className='portal')}
-function ask(t){if(!queue.length){startExit(t);return}current=queue.shift();const opts=shuffle(current.slice(1));correctIndex=opts.indexOf(current[1]);$('prompt').textContent=current[0];buttons.forEach((b,i)=>{b.blur();b.textContent=opts[i];b.className='portal'});deadline=t+QUESTION_MS;actionProgress=0;setState('question',t);$('motionLabel').textContent='SLOW MOTION';$('status').textContent=obstacle.type.label+'!';timer(t)}
+function ask(t){if(!queue.length){startExit(t);return}current=queue.shift();caveSound.prefetchWord(current[1]);const opts=shuffle(current.slice(1));correctIndex=opts.indexOf(current[1]);$('prompt').textContent=current[0];buttons.forEach((b,i)=>{b.blur();b.textContent=opts[i];b.className='portal'});deadline=t+QUESTION_MS;actionProgress=0;setState('question',t);$('motionLabel').textContent='SLOW MOTION';$('status').textContent=obstacle.type.label+'!';timer(t)}
 function timer(t){const left=Math.max(0,deadline-t);$('seconds').textContent=(left/1000).toFixed(1);$('timebar').style.transform='scaleX('+(left/QUESTION_MS)+')';$('timebar').classList.toggle('urgent',left<3000)}
 // The approved PNG renders from the original Bunny Fox Blender rig, packed for this cave only.
 const caveMasterRig=new Image();
