@@ -18,7 +18,14 @@ jobs:
         with:
           node-version: '22'
       - run: WORD_PRONUNCIATION_MODE=full node scripts/backfill-word-pronunciation.mjs --dry-run
-      - run: npm install --no-save --ignore-scripts @aws-sdk/client-s3@3.958.0
+      - name: Install S3 client and MP3 validator
+        run: |
+          npm install --no-save --ignore-scripts @aws-sdk/client-s3@3.958.0 @ffmpeg-installer/linux-x64@4.1.0
+          if ! command -v ffmpeg >/dev/null; then
+            chmod +x "$PWD/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
+            echo "$PWD/node_modules/@ffmpeg-installer/linux-x64" >> "$GITHUB_PATH"
+          fi
+      - run: ffmpeg -version | sed -n '1p'
       - name: Reuse or generate and verify the approved vocabulary
         env:
           WORD_PRONUNCIATION_MODE: full

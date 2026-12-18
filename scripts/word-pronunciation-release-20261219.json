@@ -1,1 +1,1 @@
-{"approval":"2026-12-19-current-books","model":"eleven_v4","maxNewCharacters":8750,"excludedKeys":["start_ving"]}
+{"approval":"2026-12-19-current-books","model":"eleven_v4","maxNewCharacters":8750,"excludedKeys":["start_ving"],"infraRelaunch":"first workflow stopped before any paid call because FFmpeg was absent"}
