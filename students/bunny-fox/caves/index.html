@@ -244,6 +244,10 @@ const events={
 function createCaveAudio(toggle,soundtrack){
  let enabled=true,active=false,ctx,player,musicBus,fxBus,master,noise,track,duck=false,stopTimer;
  let playlist=[],lastShuffle,level='cave',mode='theme';
+ const wordPlayer=new Audio();wordPlayer.preload='auto';wordPlayer.setAttribute('playsinline','');let wordActive=false;
+ function stopWord(){wordPlayer.pause();wordActive=false;if(ctx)updateMusicGain()}
+ function speakWord(word){if(!enabled||document.hidden||!word)return;stopWord();wordActive=true;wordPlayer.src='https://get-audio-urls.willena.workers.dev/word-audio?word='+encodeURIComponent(word);if(ctx)updateMusicGain();void wordPlayer.play().catch(stopWord)}
+ wordPlayer.onended=stopWord;wordPlayer.onerror=stopWord;
  const key='willena:caves:sound',modeKey='willena:caves:soundtrack';
  try{enabled=localStorage.getItem(key)!=='off';if(localStorage.getItem(modeKey)==='shuffle')mode='shuffle'}catch{}
  soundtrack.value=mode;
@@ -300,7 +304,7 @@ function createCaveAudio(toggle,soundtrack){
  function updateMusicGain(){
   const remaining=player.duration-player.currentTime;
   const fade=mode==='shuffle'&&Number.isFinite(remaining)?Math.min(1,Math.max(0,remaining/.65)):1;
-  ramp(musicBus.gain,active?(duck?.105:.31)*fade:0,fade<1?.08:duck?.065:.14);
+  ramp(musicBus.gain,active?((duck||wordActive)?.105:.31)*fade:0,fade<1?.08:duck?.065:.14);
  }
  function sync(){
   if(!ctx)return;
@@ -344,12 +348,12 @@ function createCaveAudio(toggle,soundtrack){
   if(ctx&&enabled&&!document.hidden&&events[name]) for(const cue of events[name])effect(cue);
  }
  function start(newLevel){
-  level=newLevel;active=true;duck=false;nextTrack();
+  stopWord();level=newLevel;active=true;duck=false;nextTrack();
   if(!enabled||!prepare())return;
   loadTrack();sync();
  }
  toggle.onclick=()=>{
-  enabled=!enabled;updateToggle();
+  enabled=!enabled;if(!enabled)stopWord();updateToggle();
   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
   if(enabled&&active&&prepare()&&track){
    if(!player.src||!player.src.includes('/'+track+'.mp3')||player.loop!==(mode==='theme'))loadTrack();
@@ -364,9 +368,9 @@ function createCaveAudio(toggle,soundtrack){
   if(enabled&&prepare()){loadTrack();sync()}
  };
  updateToggle();
- document.addEventListener('visibilitychange',sync);
- window.addEventListener('pagehide',()=>{if(player)player.pause()});
- return {start,state};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stopWord();sync()});
+ window.addEventListener('pagehide',()=>{if(player)player.pause();stopWord()});
+ return {start,state,speakWord};
 }
 
 const caveSound=createCaveAudio(document.getElementById('caveSound'),document.getElementById('caveSoundtrack'));
@@ -584,7 +588,7 @@ const waterSlideFrames=new Map();function drawFeetFirstSlide(phase){
 }
 function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds)*.23)}
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
-function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;if(rewardRun&&current?.lexicalId)answerTrail.push({id:current.lexicalId,choice:timedOut?null:current.choiceByText.get(buttons[i].textContent)});actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
+function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;if(rewardRun&&current?.lexicalId)answerTrail.push({id:current.lexicalId,choice:timedOut?null:current.choiceByText.get(buttons[i].textContent)});actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){caveSound.speakWord(current[1]);solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
 function finish(ok,t=performance.now()){setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+(textbookRun?' words practised · ':' words mastered · ')+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';if(textbookSession&&(ok||rewardRun)){void showTunnelEnding(ok);return;}$('end').hidden=false}
 async function showTunnelEnding(ok){
  const epoch=++rewardEpoch,uid=textbookSession.id;
