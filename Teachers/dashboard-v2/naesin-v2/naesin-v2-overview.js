@@ -5,7 +5,9 @@ const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kstDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const isoDate=(daysBack)=>{const d=new Date(kstDay()+'T12:00:00+09:00');d.setDate(d.getDate()-daysBack);return d.toISOString().slice(0,10)};
-let period=7,rows=[],members=[],loading=false,lastLoaded=0,tab='overview',requestId=0;
+let period=7,rows=[],members=[],loading=false,lastLoaded=0,tab='overview',requestId=0,queued=false,retryAt=0;
+ const view=()=>document.getElementById('view-naesin-v2');
+ const isVisible=()=>!document.hidden&&Boolean(view()?.classList.contains('active'));
 function mount(){
  const shell=document.querySelector('#view-naesin-v2 .na2-shell');
  if(!shell||shell.querySelector('#na2Overview'))return;
@@ -19,14 +21,16 @@ function mount(){
  document.getElementById('na2OvRefresh').addEventListener('click',()=>load(true));
  document.getElementById('na2OvSearch').addEventListener('input',render);
  setTab('overview');
- load();
+ const observed=view();if(observed)new MutationObserver(()=>maybeLoad()).observe(observed,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>maybeLoad());
 }
 function setTab(next){tab=next;
  document.querySelectorAll('.na2-ov-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.ovTab===tab));
  const shell=document.querySelector('#view-naesin-v2 .na2-shell');if(!shell)return;
  Array.from(shell.children).forEach(el=>{if(el.classList.contains('na2-ov-tabs'))return;el.style.display=el.id==='na2Overview'?(tab==='overview'?'':'none'):(tab==='overview'?'none':'')});
- if(tab==='overview'&&Date.now()-lastLoaded>60000)load();
+ maybeLoad();
 }
+function maybeLoad(){if(tab==='overview'&&isVisible()&&Date.now()-lastLoaded>60000)void load()}
 async function fetchData(){
  let token=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';
  if(!token){const r=await window.WillenaAPI?.fetch?.('/.netlify/functions/supabase_auth?action=refresh');const j=await r?.json().catch(()=>({}));token=j?.access_token||'';if(token)window.WillenaAPI?.setLocalTokens?.(token,j.refresh_token||'')}
@@ -39,7 +43,8 @@ async function fetchData(){
  return value;
 }
 async function load(force=false){
- if(loading&&!force)return;
+ if(!isVisible()||tab!=='overview'||(!force&&Date.now()<retryAt))return;
+ if(loading){if(force)queued=true;return}
  const id=++requestId;loading=true;
  const chart=document.getElementById('na2OvChart');
  if(chart)chart.textContent='활동 데이터를 불러오는 중…';
@@ -56,9 +61,9 @@ async function load(force=false){
     if(!current.tests.includes(label))current.tests.push(label);
     byPlan.set(plan,current);
   }
-  members=[...byPlan.values()];lastLoaded=Date.now();render();
- }catch(err){if(id===requestId&&chart)chart.innerHTML='<div class="na2-ov-error">'+esc(err.message)+'</div>';console.warn('[Naesin Overview]',err)}
- finally{if(id===requestId)loading=false}
+  members=[...byPlan.values()];lastLoaded=Date.now();retryAt=0;render();
+ }catch(err){retryAt=Date.now()+60000;if(id===requestId&&chart)chart.innerHTML='<div class="na2-ov-error">'+esc(err.message)+'</div>';console.warn('[Naesin Overview]',err)}
+ finally{if(id===requestId){loading=false;if(queued){queued=false;if(!retryAt)void load(true)}}}
 }
 function collect(list,start){let questions=0,correct=0,active=new Set();for(const r of list){if(r.date<start)continue;questions+=Number(r.questions)||0;correct+=Number(r.correct)||0;if(Number(r.questions)>0)active.add(r.student_id)}return {questions,correct,active:active.size,accuracy:questions?Math.round(100*correct/questions)+'%':'—'}}
 function statsFor(plan,days){return collect(rows.filter(r=>String(r.plan_id)===plan),isoDate(days-1))}

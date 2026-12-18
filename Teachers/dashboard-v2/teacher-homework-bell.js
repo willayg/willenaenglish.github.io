@@ -123,7 +123,7 @@
  }
  function open(){
   opened=true;panel.style.display='block';bell.setAttribute('aria-expanded','true');
-  render();void fetchMissions();
+  render();void fetchMissions();void window.WillenaHomeworkNotifications?.refresh?.();
  }
  function openMyMissions(){
   close();
@@ -159,7 +159,7 @@
    if(openLink){event.preventDefault();openMyMissions();return;}
    if(event.target.closest('[data-hw-my-refresh]')){
     event.preventDefault();lastLoadedAt=0;void fetchMissions(true);
-    void window.WillenaHomeworkNotifications?.refresh?.();
+    void window.WillenaHomeworkNotifications?.refresh?.({force:true});
    }
   });
   document.addEventListener('click',event=>{if(opened&&!root.contains(event.target))close()});

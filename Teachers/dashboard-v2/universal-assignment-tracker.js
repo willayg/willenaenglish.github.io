@@ -75,7 +75,20 @@ async function get(path,options={}){
  if(['PATCH','DELETE','PUT'].includes(String(options.method||'GET').toUpperCase()) || (String(options.method||'GET').toUpperCase()==='POST'&&!path.startsWith('rpc/')))invalidateOverviewCache(true);
  return body;
 }
-async function teacherIdentity(){
+let identityCache=null,identityFlight=null;
+ async function teacherIdentity({fresh=false}={}){
+  const token=access();
+  if(!fresh&&token&&identityCache?.token===token&&identityCache.until>Date.now())return identityCache.value;
+  if(token&&identityFlight?.token===token)return identityFlight.promise;
+  const current={token,promise:null};
+  current.promise=verifyTeacherIdentity().then(value=>{
+   if(token&&access()===token)identityCache={token,value,until:Date.now()+60000};
+   return value;
+  }).finally(()=>{if(identityFlight===current)identityFlight=null});
+  if(token)identityFlight=current;
+  return current.promise;
+ }
+ async function verifyTeacherIdentity(){
  // Dashboard session restoration can finish shortly after the Assignments tab
  // first mounts. Retry verification briefly, but never bypass auth.
  for(let attempt=0;attempt<4;attempt++){
@@ -364,18 +377,18 @@ window.WillenaAssignmentPerformance=Object.freeze({getSummary:()=>({...overviewP
 function overviewGet(path,options={}){
  const method=String(options.method||'GET').toUpperCase();
  // Only cache reads. Never cache a new write endpoint that may be added later.
- const isRead=method==='GET'||(method==='POST'&&/^rpc\/(teacher_homework_class_progress_v1|teacher_word_homework_class_progress_v1|teacher_creative_writing_progress_v1|teacher_writing_sentence_homework_progress_v1|teacher_puzzle_homework_progress_v1|teacher_sentence_genius_homework_progress_v1|test_prep_assignment_results_v1)$/.test(path));
+ const isRead=method==='GET'||(method==='POST'&&/^rpc\/(teacher_homework_class_progress_v1|teacher_word_homework_class_progress_v1|teacher_creative_writing_progress_v1|teacher_writing_sentence_homework_progress_v1|teacher_puzzle_homework_progress_v1|teacher_sentence_genius_homework_progress_v1|test_prep_assignment_results_v1|teacher_class_student_roster_v1|teacher_vocab_assignment_progress_v1|teacher_grammar_book_homework_progress_v1|teacher_free_talking_mission_progress_v1|teacher_free_talking_conversation_mission_progress_v1)$/.test(path));
  if(!isRead)return get(path,options);
  const token=access();
  if(!token)return get(path,options);
- const key=[token.split('.')[1]||token,method,path,options.body||''].join('|');
+ const key=JSON.stringify([token,method,path,options.body||'']);
  const existing=overviewReadCache.get(key);
  if(existing&&existing.expires>Date.now()){overviewPerf.cacheHits++;return existing.promise;}
  overviewPerf.cacheMisses++;
  overviewCachePrune();
  const entry={expires:Date.now()+OVERVIEW_CACHE_MS,promise:get(path,options)};
  overviewReadCache.set(key,entry);
- entry.promise.catch(()=>{if(overviewReadCache.get(key)===entry)overviewReadCache.delete(key)});
+ entry.promise.catch(()=>{if(overviewReadCache.get(key)===entry)entry.expires=Date.now()+15000;});
  return entry.promise;
 }
 window.addEventListener('ua:assignments-changed',()=>invalidateOverviewCache(true));
@@ -441,15 +454,21 @@ async function loadOverview(scopeName='my',force=false,options={}){
   }catch(e){errors.push('Teacher names: '+e.message)}
   // Fetch only progress families represented in the result set. Run in
   // controlled parallel batches so one slow RPC doesn't hold up every other RPC.
-  const hasApp=app=>rows.some(row=>row.app===app);
-  const hasWritingSentence=rows.some(row=>row.app==='Writing Genius'&&row.list_key==='writing_genius:sentence');
+  const classFor=row=>String(row.class||row.class_name||students.get(id(row.student_id))?.class||'').trim().toLowerCase();
+   const now=Date.now();
+   const currentRow=row=>row.isActive&&(!row.due_at||!(Date.parse(row.due_at)<now));
+   const scopedRows=classMission
+    ?rows.filter(row=>classFor(row)===classMission.toLowerCase()&&(classMissionStage==='history'?!currentRow(row):currentRow(row)))
+    :snapshotOnly?rows.filter(currentRow):rows;
+   const hasApp=app=>scopedRows.some(row=>row.app===app);
+   const hasWritingSentence=scopedRows.some(row=>row.app==='Writing Genius'&&row.list_key==='writing_genius:sentence');
   const jobs=[
    {name:'Class progress',enabled:hasApp('Grammar Genius'),path:'rpc/teacher_homework_class_progress_v1',body:'{}'},
-   {name:'Grammar book progress',enabled:rows.some(row=>row.source_type==='grammar_books'),path:'rpc/teacher_grammar_book_homework_progress_v1',body:'{}'},
-   {name:'Word class activity',enabled:hasApp('Word Genius'),path:'rpc/teacher_word_homework_class_progress_v1',body:'{}'},
+   {name:'Grammar book progress',enabled:scopedRows.some(row=>row.source_type==='grammar_books'),path:'rpc/teacher_grammar_book_homework_progress_v1',body:'{}'},
+   {name:'Word class activity',enabled:!classMission&&!snapshotOnly&&hasApp('Word Genius'),path:'rpc/teacher_word_homework_class_progress_v1',body:'{}'},
    {name:'Free Talking speaking progress',enabled:hasApp('Free Talking Genius'),path:'rpc/teacher_free_talking_mission_progress_v1',body:JSON.stringify({p_assignment_id:null})},
-   {name:'Free Talking conversation progress',enabled:rows.some(row=>row.app==='Free Talking Genius'&&row.list_meta?.mission_mode==='conversation'),path:'rpc/teacher_free_talking_conversation_mission_progress_v1',body:JSON.stringify({p_assignment_id:null})},
-   {name:'Writing progress',enabled:rows.some(row=>row.app==='Writing Genius'&&row.list_key!=='writing_genius:sentence'),path:'rpc/teacher_creative_writing_progress_v1',body:'{}'},
+   {name:'Free Talking conversation progress',enabled:scopedRows.some(row=>row.app==='Free Talking Genius'&&row.list_meta?.mission_mode==='conversation'),path:'rpc/teacher_free_talking_conversation_mission_progress_v1',body:JSON.stringify({p_assignment_id:null})},
+   {name:'Writing progress',enabled:scopedRows.some(row=>row.app==='Writing Genius'&&row.list_key!=='writing_genius:sentence'),path:'rpc/teacher_creative_writing_progress_v1',body:'{}'},
    {name:'Sentence writing progress',enabled:hasWritingSentence,path:'rpc/teacher_writing_sentence_homework_progress_v1',body:'{}'},
    {name:'Puzzle progress',enabled:hasApp('Puzzles'),path:'rpc/teacher_puzzle_homework_progress_v1',body:'{}'},
    {name:'Sentence Genius progress',enabled:hasApp('Sentence Genius'),path:'rpc/teacher_sentence_genius_homework_progress_v1',body:'{}'},
@@ -457,9 +476,10 @@ async function loadOverview(scopeName='my',force=false,options={}){
   ];
   const outputs=new Map();
   const enabled=jobs.filter(job=>job.enabled);
-  let nextJob=0;
-  await Promise.all(Array.from({length:Math.min(3,enabled.length)},async()=>{
-   while(nextJob<enabled.length){
+   const stillRelevant=()=>snapshotOnly||host.isConnected&&generation===overviewGeneration;
+   let nextJob=0;
+   await Promise.all(Array.from({length:Math.min(2,enabled.length)},async()=>{
+    while(nextJob<enabled.length&&stillRelevant()){
     const job=enabled[nextJob++];
     try{
      const result=await overviewGet(job.path,{method:'POST',headers:{'Content-Type':'application/json'},body:job.body});
@@ -534,7 +554,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   const puzzleProgress=asMap('Puzzle progress');
   const sentenceGeniusProgress=asMap('Sentence Genius progress');
   const progress=asMap('내신 progress','task_id');
-  if(generation!==overviewGeneration||!host.isConnected)return;
+  if(generation!==overviewGeneration||!host.isConnected||!stillRelevant())return false;
   // Match Word Genius's existing teacher-card calculation, including split workloads.
   // Do not confuse correct/attempted (accuracy) with required homework completion.
   function wordStudentPercent(st,assignment){
@@ -836,7 +856,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
     classMissionArchiving.add(key);button.disabled=true;button.textContent='Archiving…';
     const status=host.querySelector('.cm-archive-status');
     try{
-     if(await teacherIdentity()!==teacher)throw Error('Teacher account changed. Refresh and try again.');
+     if(await teacherIdentity({fresh:true})!==teacher)throw Error('Teacher account changed. Refresh and try again.');
      if(generation!==overviewGeneration)throw Error('Mission view changed. Try again in the current class.');
      const result=await archiveClassMission(row);
      const sameView=generation===overviewGeneration&&host.isConnected;
@@ -1251,15 +1271,16 @@ async function loadOverview(scopeName='my',force=false,options={}){
   if(classMission||snapshotOnly){
    // Fetch exact Word Genius homework mastery for just this class, rather
    // than estimating progress from raw attempts or scanning every assignment.
-   const target=rows.filter(r=>r.app==='Word Genius'&&r.isActive&&(snapshotOnly||String(r.class||r.class_name||'').toLowerCase()===classMission.toLowerCase())&&!wordCompletionCache.has(id(r.id)));
+   const target=scopedRows.filter(r=>r.app==='Word Genius'&&r.isActive&&(!wordCompletionCache.has(id(r.id))||wordCompletionCache.get(id(r.id))?.error||(snapshotOnly&&Date.now()-(wordCompletionCache.get(id(r.id))?.fetchedAt||0)>60000)));
    let cursor=0;
-   await Promise.all(Array.from({length:Math.min(3,target.length)},async()=>{
-    while(cursor<target.length){
+   await Promise.all(Array.from({length:Math.min(2,target.length)},async()=>{
+    while(cursor<target.length&&stillRelevant()){
      const row=target[cursor++];
      try{
-      const data=await get('rpc/teacher_vocab_assignment_progress_v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_assignment_id:id(row.id)})});
-      wordCompletionCache.set(id(row.id),{assignment:{...(data?.assignment||{}),list_meta:row.list_meta||{}},students:Array.isArray(data?.students)?data.students:[],error:data?.success?null:'Progress unavailable'});
-     }catch(error){wordCompletionCache.set(id(row.id),{assignment:{},students:[],error:String(error.message||error)})}
+      const data=await overviewGet('rpc/teacher_vocab_assignment_progress_v1',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_assignment_id:id(row.id)})});
+      if(!data?.success||!Array.isArray(data.students))throw Error('Progress unavailable');
+       wordCompletionCache.set(id(row.id),{assignment:{...(data.assignment||{}),list_meta:row.list_meta||{}},students:data.students,fetchedAt:Date.now()});
+     }catch(error){errors.push('Word Genius completion: '+String(error.message||error));wordCompletionCache.set(id(row.id),{assignment:{},students:[],error:String(error.message||error)})}
     }
    }));
    if(!snapshotOnly){
@@ -1278,7 +1299,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
    }
   }else renderOverview();
   if(snapshotOnly||classMission){
-   const active=rows.filter(r=>r.isActive&&(!r.due_at||Date.parse(r.due_at)>=Date.now()));
+   const active=scopedRows.filter(currentRow);
    const completions=[];
    for(const mission of active){
     const className=String(mission.class||mission.class_name||students.get(id(mission.student_id))?.class||'').trim();
@@ -1290,6 +1311,7 @@ async function loadOverview(scopeName='my',force=false,options={}){
   }
   overviewPerf.lastLoadMs=Math.round(performance.now()-loadStarted);
   overviewPerf.lastCompletedAt=new Date().toISOString();
+   return !errors.length;
  }catch(e){if(!snapshotOnly&&generation===overviewGeneration&&host.isConnected)host.innerHTML='<p class="ua-empty">Could not load homework: '+esc(e.message)+'</p>';console.warn('[Homework tracker]',e)}
 }
 async function loadCalendar(){

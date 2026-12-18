@@ -338,6 +338,7 @@ function activate(){
  // Start the My/All fetch on first visibility, without waiting for a second tab click.
  if(!root.closest('.view')?.classList.contains('active'))return;
  if(active==='classes'){window.dispatchEvent(new CustomEvent('willena:curriculum-mount',{detail:{target:'assignments'}}));return;}
+ if(active==='naesin'&&subviews.naesin==='create'&&!initialExamGroupsRequested){initialExamGroupsRequested=true;void refresh();return;}
  if(active!=='my'&&active!=='all')return;
  const host=root.querySelector('#uaOverview');
  if(!host||overviewMountedHosts.has(host))return;
@@ -356,7 +357,8 @@ function activate(){
  };
  ready();
 }
-function groupRows(){return window.NaesinV2Data?.getCachedGroups?.()||[]}
+let initialExamGroupsRequested=false;
+ function groupRows(){return window.NaesinV2Data?.getCachedGroups?.()||[]}
 function render(){
  restoreWordPanel();
  const strip=root.querySelector('.ua-app-tabs');
@@ -385,6 +387,7 @@ function render(){
  }
  if(active==='naesin'&&sub==='manage'){body.innerHTML='<div id="uaProgress" aria-live="polite">Loading homework results…</div>';window.UniversalAssignmentTracker?.load?.();return}
  if(active==='naesin'){
+  if(!initialExamGroupsRequested&&root.closest('.view')?.classList.contains('active')){initialExamGroupsRequested=true;void refresh()}
   body.innerHTML='<div class="ua-actions"><p>Choose an exam group to open its assignment settings.</p><button type="button" class="control ua-outline" id="uaRefresh">'+(loading?'Refreshing…':'↻ Refresh groups')+'</button></div>'+
   (groups.length?'<div class="ua-grid">'+groups.map(item=>{const g=item.group||item;const lessons=(g.scope?.lessons||[]).map(l=>l.lesson).filter(Boolean).join(', ');return '<article class="ua-card"><div class="ua-card-top"><span class="ua-card-kicker">EXAM GROUP</span><span class="ua-card-dot" aria-hidden="true"></span></div><strong>'+esc(g.school||'내신')+'</strong><div class="ua-card-sub">'+esc(g.book_label||g.title||'Exam practice')+'</div><small>'+esc(lessons||'Choose questions and assign practice')+'</small><button type="button" class="control ua-assign" data-ua-group="'+esc(g.id)+'">Assign practice <span aria-hidden="true">→</span></button></article>'}).join('')+'</div>':'<div class="ua-empty"><div class="ua-empty-icon">▤</div><b>No exam groups loaded</b><p>Refresh to load your existing 내신 groups.</p></div>');
   body.querySelector('#uaRefresh')?.addEventListener('click',refresh);
@@ -511,5 +514,5 @@ function openCurriculumCreate(context){
 }
 window.UniversalAssignments={refresh,activate,openCreate:openCurriculumCreate,openTab:id=>{if(apps.some(a=>a.id===id)){if(curriculumLaunchCleanup)curriculumLaunchCleanup();active=id;remember();render()}}};
 document.querySelectorAll('[data-view="vocab"]').forEach(el=>el.addEventListener('click',restoreWordPanel));
-groups=groupRows();render();void refresh();
+groups=groupRows();render();
 })();
