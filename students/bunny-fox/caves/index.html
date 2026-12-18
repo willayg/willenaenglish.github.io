@@ -161,11 +161,7 @@ if(!clips.jump||!clips['high-jump'])assetNotice=' · some action clips unavailab
 }catch(e){assetNotice=' · animation library unavailable';console.warn('Bunny Fox sprite',e)}}
 
 const version='20261218-audio1';
-const themeTracks={
- cave:'cavern-dash',fungal:'cavern-dash',water:'cavern-dash',
- magma:'magma-sprint',bone:'magma-sprint',clock:'magma-sprint',rift:'magma-sprint',
- crystal:'crystal-comet',ice:'crystal-comet',ruins:'crystal-comet'
-};
+const caveTracks=['cavern-dash','magma-sprint','crystal-comet','fault-line','pressure-vault','run-the-rift'];
 const events={
  question:[['sweep',430,.17,.085,0,155]],
  feedback:[['tone',659,.095,.105,0],['tone',880,.12,.087,.070],['tone',1175,.15,.054,.14]],
@@ -181,6 +177,7 @@ const events={
 };
 function createCaveAudio(toggle){
  let enabled=true,active=false,ctx,player,musicBus,fxBus,master,noise,track,duck=false,stopTimer;
+ let playlist=[];
  const key='willena:caves:sound';
  try{enabled=localStorage.getItem(key)!=='off'}catch{}
  const updateToggle=()=>{
@@ -197,7 +194,11 @@ function createCaveAudio(toggle){
   if(!AC)return false;
   try{
    ctx=new AC();
-   player=new Audio();player.loop=true;player.preload='none';
+   player=new Audio();player.preload='none';
+   player.addEventListener('ended',sync);
+   player.addEventListener('timeupdate',()=>{
+    if(active&&player.duration-player.currentTime<.65)updateMusicGain();
+   });
    master=ctx.createGain();musicBus=ctx.createGain();fxBus=ctx.createGain();
    master.gain.value=enabled?1:0;musicBus.gain.value=0;fxBus.gain.value=.67;
    ctx.createMediaElementSource(player).connect(musicBus).connect(master);
@@ -211,11 +212,32 @@ function createCaveAudio(toggle){
    ctx=null;return false;
   }
  }
+ function nextTrack(){
+  if(!playlist.length){
+   playlist=shuffle(caveTracks);
+   if(playlist[0]===track){
+    const i=1+Math.floor(Math.random()*(playlist.length-1));
+    [playlist[0],playlist[i]]=[playlist[i],playlist[0]];
+   }
+  }
+  track=playlist.shift();
+ }
+ function loadTrack(){
+  musicBus.gain.cancelScheduledValues(ctx.currentTime);
+  musicBus.gain.setValueAtTime(0,ctx.currentTime);
+  player.src=new URL('./audio/'+track+'.mp3?v='+version,import.meta.url).href;
+ }
+ function updateMusicGain(){
+  const remaining=player.duration-player.currentTime;
+  const fade=Number.isFinite(remaining)?Math.min(1,Math.max(0,remaining/.65)):1;
+  ramp(musicBus.gain,active?(duck?.105:.31)*fade:0,fade<1?.08:duck?.065:.14);
+ }
  function sync(){
   if(!ctx)return;
   clearTimeout(stopTimer);
+  if(active&&enabled&&!document.hidden&&player.ended){nextTrack();loadTrack();}
   ramp(master.gain,enabled&&!document.hidden?1:0,.04);
-  ramp(musicBus.gain,active?(duck?.105:.31):0,duck?.065:.14);
+  updateMusicGain();
   if(!enabled||document.hidden){
    if(document.hidden)player.pause();
    else stopTimer=setTimeout(()=>player.pause(),175);
@@ -251,20 +273,16 @@ function createCaveAudio(toggle){
   sync();
   if(ctx&&enabled&&!document.hidden&&events[name]) for(const cue of events[name])effect(cue);
  }
- function start(level){
-  const next=themeTracks[level]||themeTracks.cave;
-  active=true;duck=false;
-  if(!enabled||!prepare()){track=next;return;}
-  if(track!==next||!player.getAttribute('src')){
-   track=next;player.src=new URL('./audio/'+next+'.mp3?v='+version,import.meta.url).href;
-  }
-  sync();
+ function start(){
+  active=true;duck=false;nextTrack();
+  if(!enabled||!prepare())return;
+  loadTrack();sync();
  }
  toggle.onclick=()=>{
   enabled=!enabled;updateToggle();
   try{localStorage.setItem(key,enabled?'on':'off')}catch{}
   if(enabled&&active&&prepare()&&track){
-   if(!player.src||!player.src.includes('/'+track+'.mp3'))player.src=new URL('./audio/'+track+'.mp3?v='+version,import.meta.url).href;
+   if(!player.src||!player.src.includes('/'+track+'.mp3'))loadTrack();
   }
   sync();
  };
@@ -403,7 +421,7 @@ function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
 function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
 function finish(ok,t=performance.now()){setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+' words mastered · '+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';$('end').hidden=false}
-function reset(){if(!spritesReady)return;caveSound.start($("level").value);magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
+function reset(){if(!spritesReady)return;caveSound.start();magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
 // The centipede is visual-only. A broken or delayed image leaves the original crawler in place.
 const centipedeAtlas=new Image();
 centipedeAtlas.decoding='async';
