@@ -439,6 +439,14 @@ function drawRigClimb(phase,edgeX,lip){
  g.drawImage(caveClimbAtlas,(k%6)*368,Math.floor(k/6)*360,368,360,edgeX-151*sc,lip-187*sc-1.8*ease(clamp01((phase-.82)/.18)),368*sc,360*sc);
  g.restore();return true;
 }
+// Both shaft jumps use the same extended flight pose and on-screen scale.
+const SHAFT_FLIGHT_HEIGHT=116;
+function drawShaftFlight(clip,phase,x,y,direction){
+ const frame=phase<.72?1:2,b=clip?.boxes[frame];
+ if(!b)return false;
+ spritePose(clip,frame,x,y,SHAFT_FLIGHT_HEIGHT/(b.b-b.t+1),direction);
+ return true;
+}
 function drawShaft(t,dt){
  const age=Math.max(0,(t-entered)/1000),slow=state==='question',wall=clips['wall-jump'],slip=clips['wall-slide'],out=clips['climb-out'];
  animation+=dt*(slow?.13:state==='stumble'?.45:1);g.clearRect(0,0,960,540);
@@ -446,7 +454,7 @@ function drawShaft(t,dt){
  const scale=wall?119/(wall.boxes[0].b-wall.boxes[0].t+1):1.78;
  const half=(c,k)=>(c?.boxes[k]?((c.boxes[k].r-c.boxes[k].l+1)*scale/2):38);
  let h=shaftHeight,x=startX,pose=shaftSide>0?3:0,clip=wall,flip=1,runPose=false,exitPose=false;
- let stretchX=1,stretchY=1,tilt=0,leap=-1,entryAir=-1;
+ let stretchX=1,stretchY=1,tilt=0,leap=-1,entryAir=-1,exitAir=-1;
  // Author one right-to-left takeoff and mirror it. The puzzle clock and
  // existing slow-motion phase remain independent of these visual beats.
  const launchPhase=(seconds)=>{const u=clamp01((seconds-.068)/(WALL_LAUNCH_MS/1000-.068));return WALL_AIR_PHASE*(u+.29*Math.sin(Math.PI*u)/Math.PI)};
@@ -504,6 +512,7 @@ function drawShaft(t,dt){
    if(u<wallDuration){
      const raw=clamp01(u/wallDuration),p=ease(raw);
      const kick=Math.sin(Math.PI*clamp01(raw/.43)),catchLip=Math.sin(Math.PI*clamp01((raw-.77)/.23));
+     exitAir=raw;
      pose=raw<.11?(shaftSide>0?3:0):raw<.44?1:raw<.77?2:3;
      stretchX=1+.07*kick-.10*catchLip;stretchY=1+.14*kick-.13*catchLip;
      tilt=-.13*kick+.11*catchLip;
@@ -571,6 +580,9 @@ function drawShaft(t,dt){
     }else if(wall)spritePose(wall,3,edgeX-35,lip-10,scale);
    }
  }else if(clip){
+   // Keep the push-off and grab; share the air pose between them.
+   const flight=leap>=.26&&leap<.88?(leap-.26)/.62:exitAir>=.11&&exitAir<.87?(exitAir-.11)/.76:-1;
+   if(flight>=0&&drawShaftFlight(wall,flight,cx,cy,leap>=0?-shaftSide:1))return;
    let painted=false;
    if(leap>=0){
     const p=leap;
