@@ -1,9 +1,11 @@
-import {readFile} from 'node:fs/promises';
-import {createHash} from 'node:crypto';
+import {readFile,writeFile} from 'node:fs/promises';
+import {spawnSync} from 'node:child_process';
 const approvedVoice='rK6lunvGnqir5NqfDdoZ'; // Existing Bunny Fox V4 voice in the active-book recording workflow.
 const approvedModel='eleven_v4';
 const entries=JSON.parse(await readFile(new URL('./word-pronunciation-backfill.json',import.meta.url),'utf8'));
 const mode=process.env.WORD_PRONUNCIATION_MODE||'pilot';
+const release=mode==='full'?JSON.parse(await readFile(new URL('./word-pronunciation-release-20261219.json',import.meta.url),'utf8')):null;
+if(release&&(release.approval!=='2026-12-19-current-books'||release.model!==approvedModel||release.maxNewCharacters!==8750||JSON.stringify(release.excludedKeys)!=='["start_ving"]'))throw Error('Unexpected paid release scope');
 const asKey=text=>text.trim().toLowerCase().replace(/\s+/g,'_').replace(/[^a-z0-9_\-]/g,'')+'.mp3';
 const identity=text=>String(text??'').replace(/^\s*\[[^\]]+\]\s*/,'').trim().toLowerCase();
 const valid=a=>a.length>=1000&&a.length<=650000&&(a.subarray(0,3).toString()==='ID3'||(a[0]===255&&(a[1]&224)===224));
@@ -11,7 +13,7 @@ const pilot=new Set(['do art','eat fruit','exercise','go to bed early','play out
 if(!Array.isArray(entries)||!entries.length||entries.length>1800||
  !entries.every(x=>typeof x.text==='string'&&x.text===x.text.trim()&&x.text.length<=160&&x.key+'.mp3'===asKey(x.text)&&/^[a-z0-9_-]+$/.test(x.key))||
  new Set(entries.map(x=>x.key)).size!==entries.length||![...pilot].every(w=>entries.some(x=>x.text===w))||
- !['pilot','reuse-only'].includes(mode))throw Error('Unapproved pronunciation manifest or mode');
+ !['pilot','reuse-only','full'].includes(mode))throw Error('Unapproved pronunciation manifest or mode');
 if(process.argv.includes('--dry-run')){console.log('Validated '+entries.length+' missing keys, with '+pilot.size+' approved pilot terms');process.exit(0)}
 const {S3Client,HeadObjectCommand,GetObjectCommand,PutObjectCommand}=await import('@aws-sdk/client-s3');
 const hkey=process.env.ELEVENLABS_HISTORY_KEY;
@@ -49,8 +51,8 @@ async function upload(Key,b){
   catch(e){if(getCode(e)===412)return false;throw Error('Conditional R2 upload failed ('+(getCode(e)||e.name)+')')}
  }
  // Existing Willena uploader is not atomic. Restrict this fallback to approved
- // pilot items and recheck the exact public R2 key immediately before each PUT.
- if(mode!=='pilot')throw Error('Non-pilot uploads require direct conditional R2 access');
+ // release items and recheck the exact public R2 key immediately before each PUT.
+ if(mode!=='pilot'&&mode!=='full')throw Error('Unapproved upload mode');
  if(await exists(Key))return false;
  const r=await fetch('https://api.willenaenglish.com/.netlify/functions/upload_audio',{method:'POST',
   headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(35000),
@@ -108,20 +110,53 @@ async function generate(item){
  if(!valid(b))throw Error('ElevenLabs returned invalid audio (no automatic retry)');
  return {b,source:'generated'};
 }
-const summary={canonicalAlreadyPresent:0,legacy:0,history:0,generated:0,remaining:0,newCharacters:0};
-const selected=mode==='pilot'?entries.filter(x=>pilot.has(x.text)):entries.filter(x=>history.has(identity(x.text)));
+const summary={canonicalAlreadyPresent:0,legacy:0,history:0,generated:0,remaining:0,newCharacters:0,generationInputCharactersAttempted:0};
+const selected=mode==='pilot'?entries.filter(x=>pilot.has(x.text)):mode==='full'?entries.filter(x=>!release.excludedKeys.includes(x.key)):entries.filter(x=>history.has(identity(x.text)));
 if(mode==='reuse-only'&&!direct){console.log(JSON.stringify({mode,exactVoiceMatchesInHistory:history.size,stored:0}));process.exit(0)}
-for(const item of selected){
- const Key=item.key+'.mp3';
- if(await exists(Key)){summary.canonicalAlreadyPresent++;continue}
- let clip=await recover(item);
- if(!clip&&mode==='pilot')clip=await generate(item);
- if(!clip){summary.remaining++;continue}
- if(!(await upload(Key,clip.b))){summary.canonicalAlreadyPresent++;continue}
- const bytes=await stored(Key);
- if(!bytes.equals(clip.b))throw Error('Saved pronunciation did not match the source bytes: '+Key);
- if(clip.source==='generated')summary.newCharacters+=item.text.length;
- summary[clip.source]++;
- console.log('Verified '+Key+' ('+clip.source+')');
+function verifyAudio(bytes,key){
+ const r=spawnSync('ffmpeg',['-hide_banner','-i','pipe:0','-af','volumedetect','-f','null','-'],{input:bytes,encoding:'utf8',timeout:12000,maxBuffer:128000});
+ const peak=Number(r.stderr?.match(/max_volume:\s*(-?[\d.]+) dB/)?.[1]);
+ if(r.status!==0||!Number.isFinite(peak)||peak< -28)throw Error('MP3 is unreadable or too quiet: '+key);
 }
-console.log(JSON.stringify({mode,selected:selected.length,exactVoiceMatchesInHistory:history.size,...summary}));
+let index=0,hardStop='',consecutiveGenerationFailures=0;
+const failed=[];
+if(mode==='full'&&spawnSync('ffmpeg',['-version'],{stdio:'ignore'}).status!==0)throw Error('FFmpeg unavailable; no paid calls made');
+async function work(){
+ while(index<selected.length&&!hardStop){
+  const item=selected[index++],Key=item.key+'.mp3';
+  let didGenerate=false;
+  try{
+   if(await exists(Key)){summary.canonicalAlreadyPresent++;continue}
+   let clip=await recover(item);
+   if(!clip&&(mode==='pilot'||mode==='full')){
+    if(hardStop){summary.remaining++;continue}
+    if(release&&summary.generationInputCharactersAttempted+item.text.length>release.maxNewCharacters){
+     hardStop='Preapproved credit cap reached';summary.remaining++;continue;
+    }
+    summary.generationInputCharactersAttempted+=item.text.length;
+    didGenerate=true;
+    try{clip=await generate(item);consecutiveGenerationFailures=0;}
+    catch(e){const message=String(e?.message||e);if(/HTTP (401|402|403|429)\b/.test(message)||++consecutiveGenerationFailures>=4)hardStop=message;throw e;}
+   }
+   if(!clip){summary.remaining++;continue}
+   if(mode==='full')verifyAudio(clip.b,Key);
+   if(!(await upload(Key,clip.b))){summary.canonicalAlreadyPresent++;continue}
+   const bytes=await stored(Key);
+   if(!bytes.equals(clip.b))throw Error('Saved pronunciation did not match the source bytes: '+Key);
+   if(clip.source==='generated')summary.newCharacters+=item.text.length;
+   summary[clip.source]++;
+   console.log('Verified '+Key+' ('+clip.source+')');
+  }catch(e){
+   const error=String(e?.message||e).slice(0,250);
+   failed.push({key:Key,error,didGenerate});
+   console.error('Failed '+Key+': '+error);
+   if(/Unexpected public audio lookup|R2 HEAD failed|upload not verified|Conditional R2 upload failed/.test(error)&&failed.length>=5)hardStop=error;
+  }
+ }
+}
+await Promise.all(Array.from({length:mode==='full'?6:1},work));
+summary.remaining+=selected.length-index;
+const report={mode,selected:selected.length,excludedNotation:release?.excludedKeys||[],exactVoiceMatchesInHistory:history.size,...summary,hardStop:hardStop||null,failed};
+console.log('BUNNY_WORD_AUDIO_SUMMARY '+JSON.stringify(report));
+if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,'# Textbook pronunciation backfill\n\n'+JSON.stringify(report,null,2)+'\n',{flag:'a'}); 
+if(failed.length||summary.remaining)process.exitCode=1;
