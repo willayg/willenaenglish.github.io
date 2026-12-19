@@ -167,6 +167,7 @@
 #pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){align-items:flex-start;justify-content:flex-start;overflow-y:auto;overflow-x:hidden}
 #pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route{margin-top:48px}
 #pilotMenu .tunnel-locked{opacity:.36;filter:grayscale(.8);cursor:default;pointer-events:none}
+#pilotMenu[data-view="map"]{align-items:flex-start;justify-content:center;overflow-y:auto}#pilotMenu[data-view="map"] .pilot-menu-inner{max-width:690px;margin:0 auto;align-content:start}#pilotMenu[data-view="map"] #campaignMap{padding-top:40px}
 </style><link rel="stylesheet" href="./reward-screen.css?v=1">
 <link rel="manifest" href="/students/bunny-fox/app.webmanifest"><meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=2"><script defer src="/students/game-app-shell.js?v=2" data-scope="/students/bunny-fox/" data-app-name="Worlds Beyond" data-page="worlds"></script>
 </head><body><main><div class="stage"><div class="gamefield" id="gamefield">
@@ -179,7 +180,7 @@
 import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
 import {bunnyFoxPilotAccess} from './access.js?v=2-release';
 import {createBunnyAudio,bindBunnyMute} from './audio.js?v=shared-mute-1';
-import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=13-release';
+import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=14-vertical';
 import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=10-surface-rings';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
