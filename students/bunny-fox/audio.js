@@ -61,8 +61,15 @@ export function createBunnyAudio(){
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
  let celestaBus=null;
+ let mountainBus=null;
  function celesta(t,n,v){
-  if(spellMountain){tone(fx,t,n,.23,v,'sine',null,.003,.19);tone(fx,t,n+12,.13,v*.32,'sine',null,.002,.13);tone(fx,t,n+19,.075,v*.14,'sine',null,.002,.08);for(let i=0;i<4;i++){const at=t+.13+i*.105,amp=v*.24*Math.pow(.57,i);tone(fx,at,n,.13,amp,'sine',null,.002,.18);tone(fx,at+.018,n+12,.065,amp*.38,'sine',null,.002,.10);tone(fx,at+.038,n+19,.035,amp*.19,'sine',null,.002,.07);}return;}
+  if(spellMountain){
+   if(!mountainBus){mountainBus=gain(1);mountainBus.connect(fx);
+    for(const [seconds,amount,pan] of [[.34,.27,-.65],[.71,.15,.65],[1.12,.075,-.35]]){const delay=ctx.createDelay(2),wet=gain(amount);delay.delayTime.value=seconds;mountainBus.connect(delay);delay.connect(wet);if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;wet.connect(p);p.connect(fx)}else wet.connect(fx);}
+    const room=ctx.createConvolver(),wet=gain(.13),len=Math.ceil(ctx.sampleRate*2.8),impulse=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const a=impulse.getChannelData(ch);for(let i=Math.floor(ctx.sampleRate*.045);i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,4);}room.buffer=impulse;mountainBus.connect(room);room.connect(wet);wet.connect(fx);
+   }
+   tone(mountainBus,t,n,.23,v,'sine',null,.003,.19);tone(mountainBus,t,n+12,.13,v*.32,'sine',null,.002,.13);tone(mountainBus,t,n+19,.075,v*.14,'sine',null,.002,.08);return;
+  }
   if(!celestaBus){celestaBus=gain(1);celestaBus.connect(fx);const reverb=ctx.createConvolver(),wet=gain(.38),len=Math.ceil(ctx.sampleRate*2.4),impulse=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const a=impulse.getChannelData(ch);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.5);}reverb.buffer=impulse;celestaBus.connect(reverb);reverb.connect(wet);wet.connect(fx);}
   tone(celestaBus,t,n,.46,v,'sine',null,.008,.38);
   tone(celestaBus,t,n+12,.22,v*.19,'sine',null,.004,.22);
