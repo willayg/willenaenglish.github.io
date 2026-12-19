@@ -1,6 +1,6 @@
 import {spellingThemeForUnitIndex} from './spelling-levels.js?v=1';
-import {readSpellingClears} from './spelling-map.js?v=1';
-import {TUNNELS,readTunnelClears} from './tunnel-study.js?v=20261219-pilot';
+import {readSpellingClears} from './spelling-map.js?v=combined-1';
+import {TUNNELS,readTunnelClears} from './tunnel-study.js?v=combined-1';
 const icons={
  crag:'<path d="m3 22 7-13 5 7 4-11 10 17M7 22h19"/>',
  magma:'<path d="m8 14 8-9 8 9M5 25q4-5 9 0t12 0M8 19q4-4 8 0t8 0"/>',
@@ -18,11 +18,11 @@ export async function renderTunnelMap(el,{uid,book,units,preferred,onUnit,staff=
  const picker=el.querySelector('select'),grid=el.querySelector('.tunnel-route'),copy=el.querySelector('.tunnel-info');
  picker.hidden=true;picker.closest('label').hidden=true;copy.hidden=true;
  grid.replaceChildren();const ordered=[...units].sort((a,b)=>Number(a.unit_number)-Number(b.unit_number));
- const spelling=staff?readSpellingClears(uid,book.id):await (await import('./spelling-rewards.js?v=1')).loadSpellingProgress(uid,book.id);
+ const progress=staff?null:await (await import('./spelling-rewards.js?v=2')).loadCombinedProgress(uid,book.id);const spelling=staff?readSpellingClears(uid,book.id):progress.spelling;
  let unlocked=true;
  for(const [i,u] of ordered.entries()){
   const [key,title,tint,icon]=TUNNELS[i%TUNNELS.length],unit=String(u.id);
-  const complete=Object.hasOwn(readTunnelClears(uid,book.id,unit),key),available=unlocked||complete;
+  const complete=(staff?Object.hasOwn(readTunnelClears(uid,book.id,unit),key):Object.hasOwn(progress.quiz,unit)),available=unlocked||complete;
   const a=document.createElement(available?'a':'button');a.className='tunnel-node';a.style.setProperty('--vein',tint);
   if(available){const href=new URL('./caves/',location.href);href.search=new URLSearchParams({book:String(book.id),unit,tunnel:key}).toString();a.href=href.href;}else{a.disabled=true;a.classList.add('tunnel-locked')}
   a.setAttribute('aria-label',title+' · Unit '+u.unit_number+(complete?' · Cleared':available?'':' · Locked'));
