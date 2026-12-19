@@ -331,10 +331,10 @@ async function openTunnels(preferred=null,push=true){
  target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
  target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{
-  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-8'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-9'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
   if(token!==menuRequest||menuView!=='tunnels')return;
   tunnelUnitsCache.set(book.id,list);
-  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
+  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,previewAllowed:pilotAccount.previewAllowed,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
   pick.disabled=!list.length;
  }catch(e){if(token===menuRequest){target.querySelector('.tunnel-info').hidden=false;target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}}
 }
@@ -424,7 +424,7 @@ async function initPilot(){
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
   if(!directPractice){
-   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
+   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);if(tunnelPilot){const {signedInProfile}=await import('../sentence-genius/content.js?v=sg-no-approval-v4.1');const p=await signedInProfile(identity.id);pilotAccount.previewAllowed=pilotAccount.staff||String(p?.name||'').trim().toLowerCase()==='b';}if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
   }
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
   if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
