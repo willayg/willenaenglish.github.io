@@ -42,7 +42,7 @@ const scores=[
 const planetThemes=["01-emerald-valley.mp3","02-pale-ruins.mp3","03-spore-garden.mp3","04-ember-forge.mp3","05-bone-desert.mp3","06-storm-isles.mp3","07-ring-sea.mp3","08-blue-hollow.mp3","09-ghost-garden.mp3","10-silver-expanse.mp3","11-red-rift.mp3","12-crystal-belt.mp3","13-void-garden.mp3","14-ochre-dunes.mp3","15-rainwood.mp3","16-azure-shoals.mp3","17-high-crown.mp3","18-golden-steppe.mp3","19-stillwater.mp3","20-black-caldera.mp3"];
 export function createBunnyAudio(){
  let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
- let spellingMode=false,spellMountain=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
+ let spellingMode=false,spellMountain=false,spellFire=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -63,6 +63,7 @@ export function createBunnyAudio(){
  let celestaBus=null;
  let mountainBus=null;
  function celesta(t,n,v){
+ if(spellFire){tone(fx,t,n,.16,v*.8,'triangle',null,.004,.12);tone(fx,t,n+12,.08,v*.23,'sine',null,.002,.08);tone(fx,t+.19,n,.10,v*.16,'triangle',null,.003,.12);return;}
   if(spellMountain){
    if(!mountainBus){mountainBus=gain(1);mountainBus.connect(fx);
     for(const [seconds,amount,pan] of [[.34,.27,-.65],[.71,.15,.65],[1.12,.075,-.35]]){const delay=ctx.createDelay(2),wet=gain(amount);delay.delayTime.value=seconds;mountainBus.connect(delay);delay.connect(wet);if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;wet.connect(p);p.connect(fx)}else wet.connect(fx);}
@@ -76,7 +77,7 @@ export function createBunnyAudio(){
   tone(celestaBus,t,n+19.1,.12,v*.085,'sine',null,.003,.15);
   tone(celestaBus,t,n+27.8,.055,v*.045,'sine',null,.002,.09);
  }
- function scheduleBar(t,b){if(spellingMode){const c=(spellMountain?[[50,57,61,66],[52,59,62,68],[54,61,64,69],[57,64,68,71]]:[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]])[b%4];spellChord=c;const beat=spellMountain?.49:.65;for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+12;mallet(t+i*beat/2,n,spellMountain?.11:.18,.045);if(spellMountain&&i%2===0)tone(music,t+i*beat/2,n+12,.09,.012,'sine',null,.003,.12);}for(const n of c)tone(music,t,n,spellMountain?1.8:2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
+ function scheduleBar(t,b){if(spellingMode&&spellFire){const c=[[45,52,55,61],[45,52,58,61],[45,53,55,61],[45,52,55,61]][b%4];spellChord=c;const beat=.46;for(let i=0;i<8;i++){const n=[45,46,45,52,45,53,55,46][i];tone(music,t+i*beat/2,n,.12,.085,'triangle',null,.006,.08);if(i%2===0)tone(music,t+i*beat/2,33,.15,.065,'sine',null,.006,.09);}for(const n of c)tone(music,t,n,1.55,.018,'triangle',null,.09,.18);return;}if(spellingMode){const c=(spellMountain?[[50,57,61,66],[52,59,62,68],[54,61,64,69],[57,64,68,71]]:[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]])[b%4];spellChord=c;const beat=spellMountain?.49:.65;for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+12;mallet(t+i*beat/2,n,spellMountain?.11:.18,.045);if(spellMountain&&i%2===0)tone(music,t+i*beat/2,n+12,.09,.012,'sine',null,.003,.12);}for(const n of c)tone(music,t,n,spellMountain?1.8:2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
   if(score.style!=='original'){
    const drift=score.style==='drift',bounce=score.style==='bounce';
    const pulse=drift?[[0,0],[3,2],[5,1],[7,3]]:bounce?[[0,0],[1,2],[3,1],[4,3],[6,2],[7,1]]:[[0,0],[2,1],[3,3],[5,2],[6,1]];
@@ -102,7 +103,7 @@ export function createBunnyAudio(){
   const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;
   while(next<now+.22){
    scheduleBar(next,bar++);
-   next+=spellMountain?1.96:60/scores[scoreIndex].bpm*4;
+   next+=spellFire?1.84:spellMountain?1.96:60/scores[scoreIndex].bpm*4;
   }
  }
  function resumeTitle(){
@@ -152,8 +153,8 @@ export function createBunnyAudio(){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
-   case 'spell-note':{const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;celesta(t,n,.13);break;}
-   case 'spell-word':{const c=spellChord;[c[1]+24,c[2]+24,c[3]+24,c[0]+36].forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
+   case 'spell-note':{const n=spellFire?[69,70,69,73,76,77,79,73][spellNote++%8]:spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;celesta(t,n,.13);break;}
+   case 'spell-word':{const c=spellChord;(spellFire?[76,77,79,81]:[c[1]+24,c[2]+24,c[3]+24,c[0]+36]).forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
    case 'tap':s(0,84+Math.min(7,detail),.025,.065);break;
    case 'run':noise(t,.055,.045,1200);break;
    case 'hop':s(0,69,.11,.11,'sine',81);break;
@@ -176,7 +177,7 @@ export function createBunnyAudio(){
  function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();startLevel();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,startSpelling(level=2){spellingMode=true;spellMountain=Number(level)===1;unlock();fadeMusic(.25);start()},start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
+ return {unlock,startSpelling(level=2){spellingMode=true;spellMountain=Number(level)===1;spellFire=Number(level)===3;unlock();fadeMusic(.25);start()},start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
  // through the library in a non-repeating order, including on replays.
  // Retain a shuffled bag across navigation within the browser session.
