@@ -1,0 +1,89 @@
+name: Replace two Bunny Fox English word recordings
+on:
+  push:
+    branches: [students]
+    paths: ['.github/workflows/word-audio-fix-20261220.yml']
+permissions:
+  contents: read
+concurrency:
+  group: willena-word-audio-fix-20261220
+  cancel-in-progress: false
+jobs:
+  replace:
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Rerecord two approved Bunny Fox words'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Back up the two originals and generate English Flash v2 takes
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/word-fix"
+          cd "$RUNNER_TEMP/word-fix"
+          cat > repair.mjs <<'NODE'
+          import fs from 'node:fs';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          const items=[['do_karate','do karate','Do karate.'],['cafeteria','cafeteria','Cafeteria.']];
+          const root='https://api.willenaenglish.com/.netlify/functions/';
+          const digest=b=>createHash('sha256').update(b).digest('hex');
+          const audio=async word=>{
+            const url=new URL('https://get-audio-urls.willena.workers.dev/word-audio');
+            url.search=new URLSearchParams({word,v:Date.now().toString()});
+            const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(22000)});
+            if(!r.ok||!r.headers.get('content-type')?.includes('audio/mpeg'))throw Error('Cannot read existing audio: '+word+' HTTP '+r.status);
+            return Buffer.from(await r.arrayBuffer());
+          };
+          const post=async (route,payload)=>{
+            const r=await fetch(root+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(40000)});
+            if(!r.ok)throw Error(route+' HTTP '+r.status);
+            return r.json();
+          };
+          const valid=path=>{
+            const d=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path],{encoding:'utf8'}));
+            if(!Number.isFinite(d)||d<.3||d>4)throw Error('Unexpected audio duration for '+path);
+            execFileSync('ffmpeg',['-hide_banner','-v','error','-i',path,'-f','null','-']);
+          };
+          if(process.argv[2]==='prepare'){
+            for(const [key,word] of items){
+              const [old,canonical]=await Promise.all([audio(word),audio(key)]);
+              if(!old.equals(canonical))throw Error('Word and canonical lookup differ for '+key);
+              fs.writeFileSync(key+'.original.mp3',old);
+            }
+            for(const [key,,text] of items){
+              const generated=await post('eleven_labs_proxy',{text,voice_id:'rK6lunvGnqir5NqfDdoZ',model_id:'eleven_flash_v2',voice_settings:{stability:.57,similarity_boost:.75,style:0,use_speaker_boost:false}});
+              if(typeof generated.audio!=='string')throw Error('No generated audio for '+key);
+              const filename=key+'.replacement.mp3',bytes=Buffer.from(generated.audio,'base64');
+              if(bytes.length<2500)throw Error('Short audio payload for '+key);
+              fs.writeFileSync(filename,bytes);
+              valid(filename);
+              console.log('Generated and decoded '+key);
+            }
+          }else if(process.argv[2]==='apply'){
+            for(const [key,word] of items){
+              const previous=fs.readFileSync(key+'.original.mp3');
+              const live=await audio(word);
+              if(!live.equals(previous))throw Error('Concurrent audio change; leaving both alone.');
+            }
+            for(const [key,word] of items){
+              const bytes=fs.readFileSync(key+'.replacement.mp3');
+              const saved=await post('upload_audio',{word:key,fileDataBase64:bytes.toString('base64'),verify:true});
+              if(saved.success!==true||saved.path!==key+'.mp3')throw Error('Uploader did not confirm '+key);
+              const verified=await audio(word);
+              if(!verified.equals(bytes))throw Error('Readback mismatch for '+key);
+              console.log('Verified '+key+' SHA-256 '+digest(verified));
+            }
+          }else throw Error('Expected prepare or apply');
+          NODE
+          node repair.mjs prepare
+      - name: Keep the originals and replacement takes
+        uses: actions/upload-artifact@v4
+        with:
+          name: bunny-fox-english-word-takes
+          path: ${{ runner.temp }}/word-fix/*.mp3
+          retention-days: 14
+          if-no-files-found: error
+      - name: Replace the two approved clips and verify the live audio
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP/word-fix"
+          node repair.mjs apply
