@@ -22,3 +22,16 @@ body:not(.title-screen) .title-header .game-app-install{display:none}
 .game-app-dialog::backdrop{background:#070b16b3}
 .game-app-dialog h2{margin:0 0 6px;font-size:19px}.game-app-dialog button{margin-top:8px}
 @media(max-width:420px){#pilotMenu .game-app-menu-tools .game-app-button{width:35px;height:35px}#pilotMenu .game-app-menu-tools .game-app-install{width:auto;padding:0 8px}.title-header .game-app-install span{display:none}.title-header .game-app-install{width:36px;height:36px;padding:0}.game-app-spell-tools .game-app-button{width:34px;height:34px}}
+
+/* Install stays on the left; fullscreen and the map keep their own positions. */
+#pilotMenu .game-app-menu-tools{left:clamp(8px,2vw,20px);pointer-events:none}
+#pilotMenu .game-app-menu-tools [data-game-fullscreen]{margin-left:auto}
+#pilotMenu .game-app-menu-tools .game-app-install,
+.title-header .game-app-install{font-family:Poppins,"Noto Sans KR",system-ui,sans-serif}
+.title-header .game-app-install{top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:auto}
+.title-header .game-app-install:not([hidden]) ~ #titleRank{top:calc(max(12px,env(safe-area-inset-top)) + 40px)}
+@media(max-width:420px){
+  .title-header .game-app-install{width:auto;padding:0 8px}
+  .title-header .game-app-install svg{display:none}
+  .title-header .game-app-install span{display:inline}
+}

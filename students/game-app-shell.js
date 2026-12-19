@@ -53,13 +53,13 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'game-app-dialog';
     const heading = document.createElement('h2');
-    heading.textContent = 'Install ' + appName;
+    heading.textContent = appName + ' 게임 설치';
     const desc = document.createElement('p');
-    desc.textContent = 'In Safari, tap Share, then Add to Home Screen. If you see Open as Web App, leave it on and tap Add.';
+    desc.textContent = 'Safari에서 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 상태로 추가를 누르세요.';
     const close = document.createElement('button');
     close.className = 'game-app-button game-app-install';
     close.type = 'button';
-    close.textContent = 'Done';
+    close.textContent = '닫기';
     close.addEventListener('click', () => dialog.close());
     dialog.addEventListener('close', () => dialog.remove(), {once:true});
     dialog.append(heading, desc, close);
@@ -67,7 +67,7 @@
     dialog.showModal();
   }
   for (const button of installs) {
-    button.setAttribute('aria-label', 'Install ' + appName);
+    button.setAttribute('aria-label', appName + ' 게임 설치');
     button.addEventListener('click', async () => {
       if (promptEvent) {
         const pending = promptEvent;
