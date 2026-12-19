@@ -38,44 +38,113 @@
   for (const event of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(event, refreshFull);
   let promptEvent = null;
   let justInstalled = false;
+  const reminderEnabled = page === 'worlds' && installs.length > 0;
+  const reminderKey = 'willena:game-install-reminder:' + scope;
+  const installedKey = 'willena:game-installed:' + scope;
+  const fiveDays = 5 * 24 * 60 * 60 * 1000;
+  let reminderShown = false, installDialog = null, installBusy = false;
+  const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  const write = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
+  const remove = key => { try { localStorage.removeItem(key); } catch {} };
+  const knownInstalled = () => justInstalled || inApp() || (reminderEnabled && read(installedKey) === '1' && !promptEvent);
+  function rememberInstalled() {
+    justInstalled = true;
+    if (reminderEnabled) write(installedKey, '1');
+    if (installDialog?.open) installDialog.close();
+  }
   function refreshInstall() {
-    for (const button of installs) button.hidden = justInstalled || inApp() || (!apple && !promptEvent);
+    if (inApp() && reminderEnabled) rememberInstalled();
+    for (const button of installs) button.hidden = knownInstalled() || (!reminderEnabled && !apple && !promptEvent);
   }
   addEventListener('beforeinstallprompt', event => {
     if (!installs.length || inApp()) return;
     event.preventDefault();
     promptEvent = event;
+    justInstalled = false;
+    if (reminderEnabled) remove(installedKey);
     refreshInstall();
   });
-  addEventListener('appinstalled', () => { promptEvent = null; justInstalled = true; refreshInstall(); });
+  addEventListener('appinstalled', () => { promptEvent = null; rememberInstalled(); refreshInstall(); });
   for (const media of [standalone, appFullscreen]) media.addEventListener?.('change', () => { refreshFull(); refreshInstall(); });
-  function showAppleHelp() {
+  function snooze() {
+    if (reminderEnabled) write(reminderKey, String(Date.now()));
+  }
+  function helpText() {
+    if (apple) return 'Safari에서 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 상태로 추가를 누르세요.';
+    if (/Android/i.test(navigator.userAgent)) return '브라우저 메뉴(⋮ 또는 ☰)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메뉴에 없다면 Chrome 또는 삼성 인터넷에서 이 페이지를 다시 열어 주세요.';
+    return '브라우저 주소 표시줄의 설치 아이콘 또는 메뉴에서 앱 설치를 선택하세요. 설치 메뉴가 없다면 Chrome 또는 Edge에서 이 페이지를 열어 주세요.';
+  }
+  function showInstallDialog(reminder = false) {
+    if (knownInstalled() || installDialog?.open || installBusy) return;
     const dialog = document.createElement('dialog');
     dialog.className = 'game-app-dialog';
+    dialog.setAttribute('aria-label', appName + ' 앱 설치');
     const heading = document.createElement('h2');
-    heading.textContent = appName + ' 게임 설치';
+    heading.textContent = appName + ' 앱 설치';
     const desc = document.createElement('p');
-    desc.textContent = 'Safari에서 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 상태로 추가를 누르세요.';
+    desc.textContent = reminder ? '홈 화면에 앱을 설치하고 언제든지 바로 게임을 시작하세요!' : helpText();
     const close = document.createElement('button');
     close.className = 'game-app-button game-app-install';
     close.type = 'button';
-    close.textContent = '닫기';
+    close.textContent = reminder ? '나중에' : '닫기';
     close.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => dialog.remove(), {once:true});
-    dialog.append(heading, desc, close);
+    dialog.addEventListener('close', () => {
+      snooze();
+      if (installDialog === dialog) installDialog = null;
+      dialog.remove();
+    }, {once:true});
+    dialog.append(heading, desc);
+    if (reminder) {
+      const install = document.createElement('button');
+      install.className = 'game-app-button game-app-install';
+      install.type = 'button';
+      install.textContent = '앱 설치';
+      install.style.marginRight = '8px';
+      install.addEventListener('click', () => {
+        if (!promptEvent) {
+          desc.textContent = helpText();
+          install.remove();
+          close.textContent = '닫기';
+          return;
+        }
+        dialog.close();
+        void requestInstall();
+      });
+      dialog.append(install);
+    }
+    dialog.append(close);
     document.body.append(dialog);
+    installDialog = dialog;
     dialog.showModal();
   }
+  async function requestInstall() {
+    if (knownInstalled() || installBusy) return;
+    if (promptEvent) {
+      const pending = promptEvent;
+      promptEvent = null;
+      installBusy = true;
+      let failed = false;
+      try {
+        await pending.prompt();
+        const result = await pending.userChoice;
+        if (result?.outcome === 'accepted') rememberInstalled();
+      } catch { failed = true; }
+      finally { installBusy = false; snooze(); refreshInstall(); }
+      if (failed && (apple || reminderEnabled)) showInstallDialog();
+    } else if (apple || reminderEnabled) showInstallDialog();
+  }
   for (const button of installs) {
-    button.setAttribute('aria-label', appName + ' 게임 설치');
-    button.addEventListener('click', async () => {
-      if (promptEvent) {
-        const pending = promptEvent;
-        promptEvent = null;
-        try { await pending.prompt(); const result = await pending.userChoice; justInstalled = result?.outcome === 'accepted'; }
-        catch { if (apple) showAppleHelp(); }
-        refreshInstall();
-      } else if (apple) showAppleHelp();
+    button.setAttribute('aria-label', appName + ' 앱 설치');
+    button.addEventListener('click', requestInstall);
+  }
+  if (reminderEnabled) {
+    // The Worlds Beyond menu controller signals when an authenticated student
+    // actually reaches the intro; never interrupt direct practice or gameplay.
+    document.addEventListener('game-install-intro', () => {
+      const last = Number(read(reminderKey) || 0);
+      if (reminderShown || knownInstalled() || installBusy || Date.now() - last < fiveDays) return;
+      reminderShown = true;
+      showInstallDialog(true);
     });
   }
   refreshFull();
