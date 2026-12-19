@@ -174,3 +174,5 @@ export function createBunnyAudio(){
  bar=0;
  },setMuted,setSpeechActive,get muted(){return muted}};
 }
+
+export function bindBunnyMute(button,audio,onChange=()=>{}){function refresh(){button.setAttribute('aria-pressed',String(audio.muted));button.setAttribute('aria-label',audio.muted?'Unmute sound':'Mute sound');button.title=audio.muted?'Unmute sound':'Mute sound';button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(audio.muted?'<path d="m16 9 5 6m0-6-5 6"/>':'<path d="M16 9a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>')+'</svg>'}button.onclick=()=>{audio.setMuted(!audio.muted);onChange(audio.muted);refresh()};refresh();return refresh}
