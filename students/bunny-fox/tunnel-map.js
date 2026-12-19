@@ -18,7 +18,7 @@ export async function renderTunnelMap(el,{uid,book,units,preferred,onUnit,staff=
  const picker=el.querySelector('select'),grid=el.querySelector('.tunnel-route'),copy=el.querySelector('.tunnel-info');
  picker.hidden=true;picker.closest('label').hidden=true;copy.hidden=true;
  grid.replaceChildren();const ordered=[...units].sort((a,b)=>Number(a.unit_number)-Number(b.unit_number));
- const progress=staff?null:await (await import('./spelling-rewards.js?v=2')).loadCombinedProgress(uid,book.id);const spelling=staff?readSpellingClears(uid,book.id):progress.spelling;
+ const progress=staff?null:await (await import('./spelling-rewards.js?v=3')).loadCombinedProgress(uid,book.id);const spelling=staff?readSpellingClears(uid,book.id):progress.spelling;
  let unlocked=true;
  for(const [i,u] of ordered.entries()){
   const [key,title,tint,icon]=TUNNELS[i%TUNNELS.length],unit=String(u.id);
