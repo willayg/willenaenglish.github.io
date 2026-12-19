@@ -30,6 +30,7 @@ html,body{background:#171b32;color:var(--wb-hud-ink);font-family:var(--wb-hud-fo
 @media(orientation:portrait){
 body{display:block;overflow:hidden}main{width:100%;max-width:none;padding:0}#game{height:100dvh;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:#172f53}#tunnelBar{position:relative;inset:auto;padding: max(12px,env(safe-area-inset-top)) 12px 8px}#hud{position:relative;inset:auto;padding:12px 8px 18px}#playfield{flex:1;min-height:0;aspect-ratio:auto}#message{bottom:max(18px,env(safe-area-inset-bottom))}.letter{width:12%;font-size:clamp(20px,5vw,32px)}#slots b{min-width:25px;height:30px}#korean{font-size:22px}}
 @media(orientation:landscape){main{width:min(100vw,calc(100dvh * 16 / 9));max-width:none;padding:0}#game{border-radius:0}}
+#hud{flex-direction:column;flex-wrap:nowrap;gap:8px}#slots{justify-content:center;max-width:100%;flex-wrap:wrap}#korean{text-align:center}@media(orientation:portrait){#hud{padding:8px 8px 14px;gap:8px}}
 </style><link rel="stylesheet" href="../tunnel-hud.css?v=1">
 <link rel="manifest" href="/students/bunny-fox/app.webmanifest"><meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=1"><script defer src="/students/game-app-shell.js?v=1" data-scope="/students/bunny-fox/" data-app-name="Worlds Beyond" data-page="spell"></script>
 </head><body><main>
