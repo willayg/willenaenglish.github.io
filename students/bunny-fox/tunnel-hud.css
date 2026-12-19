@@ -1,0 +1,22 @@
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap");
+:root{
+  --wb-hud-font:Poppins,"Noto Sans KR",system-ui,sans-serif;
+  --wb-hud-ink:#fff8e8;
+  --wb-hud-glass:#14384ee6;
+  --wb-hud-border:1px solid #ffffff99;
+  --wb-hud-radius:999px;
+}
+.wb-hud-control{
+  display:grid;place-items:center;flex:none;width:40px;height:40px;padding:0;
+  color:var(--wb-hud-ink);background:var(--wb-hud-glass);
+  border:var(--wb-hud-border);border-radius:var(--wb-hud-radius);
+  font:600 14px/1 var(--wb-hud-font);text-decoration:none;
+  pointer-events:auto;touch-action:manipulation;
+}
+.wb-hud-control svg{width:19px;height:19px}
+.wb-hud-control:focus-visible{outline:3px solid #ffeeb3;outline-offset:2px}
+.wb-hud-status{
+  background:var(--wb-hud-glass);border-radius:var(--wb-hud-radius);
+  font:700 12px/1.25 var(--wb-hud-font);color:var(--wb-hud-ink);padding:5px 8px;
+}
+.campaign-tunnel :is(.top,.hud,.prompt,.footer){font-family:var(--wb-hud-font)}
