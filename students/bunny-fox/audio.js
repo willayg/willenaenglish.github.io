@@ -62,8 +62,13 @@ export function createBunnyAudio(){
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
  let celestaBus=null;
  let mountainBus=null;
+ let metalBuses=null;
+ function metal(t,n,d,v,lead=false){
+ if(!metalBuses){metalBuses=[music,fx].map(bus=>{const input=gain(1),drive=ctx.createWaveShaper(),filter=ctx.createBiquadFilter(),out=gain(.38);const curve=new Float32Array(2048);for(let i=0;i<curve.length;i++){const x=i/(curve.length-1)*2-1;curve[i]=Math.tanh(x*22);}drive.curve=curve;drive.oversample='2x';filter.type='lowpass';filter.frequency.value=lead?3200:2200;input.connect(drive);drive.connect(filter);filter.connect(out);out.connect(bus);return input;});}
+ const bus=metalBuses[lead?1:0];tone(bus,t,n,d,v,'sawtooth',null,.003,.045);tone(bus,t,n+7,d,v*.65,'sawtooth',null,.003,.04);tone(bus,t,n+12.06,d,v*.28,'triangle',null,.003,.04);
+ }
  function celesta(t,n,v){
- if(spellFire){tone(fx,t,n,.16,v*.8,'triangle',null,.004,.12);tone(fx,t,n+12,.08,v*.23,'sine',null,.002,.08);tone(fx,t+.19,n,.10,v*.16,'triangle',null,.003,.12);return;}
+ if(spellFire){metal(t,n-12,.19,v*.65,true);return;}
   if(spellMountain){
    if(!mountainBus){mountainBus=gain(1);mountainBus.connect(fx);
     for(const [seconds,amount,pan] of [[.34,.27,-.65],[.71,.15,.65],[1.12,.075,-.35]]){const delay=ctx.createDelay(2),wet=gain(amount);delay.delayTime.value=seconds;mountainBus.connect(delay);delay.connect(wet);if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=pan;wet.connect(p);p.connect(fx)}else wet.connect(fx);}
@@ -77,7 +82,7 @@ export function createBunnyAudio(){
   tone(celestaBus,t,n+19.1,.12,v*.085,'sine',null,.003,.15);
   tone(celestaBus,t,n+27.8,.055,v*.045,'sine',null,.002,.09);
  }
- function scheduleBar(t,b){if(spellingMode&&spellFire){const c=[[45,52,55,61],[45,52,58,61],[45,53,55,61],[45,52,55,61]][b%4];spellChord=c;const beat=.46;for(let i=0;i<8;i++){const n=[45,46,45,52,45,53,55,46][i];tone(music,t+i*beat/2,n,.12,.085,'triangle',null,.006,.08);if(i%2===0)tone(music,t+i*beat/2,33,.15,.065,'sine',null,.006,.09);}for(const n of c)tone(music,t,n,1.55,.018,'triangle',null,.09,.18);return;}if(spellingMode){const c=(spellMountain?[[50,57,61,66],[52,59,62,68],[54,61,64,69],[57,64,68,71]]:[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]])[b%4];spellChord=c;const beat=spellMountain?.49:.65;for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+12;mallet(t+i*beat/2,n,spellMountain?.11:.18,.045);if(spellMountain&&i%2===0)tone(music,t+i*beat/2,n+12,.09,.012,'sine',null,.003,.12);}for(const n of c)tone(music,t,n,spellMountain?1.8:2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
+ function scheduleBar(t,b){if(spellingMode&&spellFire){const c=[[45,52,55,61],[45,52,58,61],[45,53,55,61],[45,52,55,61]][b%4];spellChord=c;const beat=.46;for(let i=0;i<8;i++){const n=[45,46,45,52,45,53,55,46][i];metal(t+i*beat/2,n-12,.085,.055);if(i%2===0)tone(music,t+i*beat/2,33,.15,.09,'sine',null,.003,.07);}tone(music,t,c[0]-12,1.55,.035,'triangle',null,.09,.18);return;}if(spellingMode){const c=(spellMountain?[[50,57,61,66],[52,59,62,68],[54,61,64,69],[57,64,68,71]]:[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]])[b%4];spellChord=c;const beat=spellMountain?.49:.65;for(let i=0;i<8;i++){const n=c[[0,2,1,3,0,1,2,3][i]]+12;mallet(t+i*beat/2,n,spellMountain?.11:.18,.045);if(spellMountain&&i%2===0)tone(music,t+i*beat/2,n+12,.09,.012,'sine',null,.003,.12);}for(const n of c)tone(music,t,n,spellMountain?1.8:2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
   if(score.style!=='original'){
    const drift=score.style==='drift',bounce=score.style==='bounce';
    const pulse=drift?[[0,0],[3,2],[5,1],[7,3]]:bounce?[[0,0],[1,2],[3,1],[4,3],[6,2],[7,1]]:[[0,0],[2,1],[3,3],[5,2],[6,1]];
