@@ -126,6 +126,7 @@
 .bf-game-head h1,.tunnel-head h1{margin:1px 0 0}
 .bf-game-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pilotMenu .bf-mode{display:grid;grid-template-columns:1fr;place-items:center;align-content:center;min-height:114px;padding:10px;border-radius:17px;color:#fcf3dc;border:1px solid #abcfff5c;background:radial-gradient(ellipse at 50% 8%,#284c75,#141c37);box-shadow:0 9px 24px #060c2080;text-align:center}
+#pilotMenu .bf-mode[hidden]{display:none}
 #pilotMenu .bf-mode[data-kind="tunnel"]{border-color:#e4a4ff67;background:radial-gradient(ellipse at 50% 8%,#593b70,#211c37)}
 .bf-mode svg{width:42px;height:42px;margin-bottom:4px;color:#b4e7f1}
 .bf-mode[data-kind="tunnel"] svg{color:#f0b8ec}
@@ -315,10 +316,14 @@ async function openSpelling(push=true){
 function showGameMenu(){
  const spellingAllowed=false;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
  menuRequest++;setMenuView('games');$('pilotMessage').textContent='';
- $('bfModeBook').textContent=books.find(x=>String(x.id)===selectedBookId)?.title||'Your textbook';
+ const book=books.find(x=>String(x.id)===selectedBookId);
+ $('bfModeBook').textContent=book?.title||'Your textbook';
+ $('bfWorlds').hidden=book?.worlds===false;
+ $('bfTunnels').hidden=!(pilotAccount.staff||book?.tunnelUnits?.length);
  menuBusy(false);
 }
 function openWorlds(){
+ if(books.find(x=>String(x.id)===selectedBookId)?.worlds===false){showGameMenu();return;}
  const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;
  initialBootstrap=null;writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
 }
@@ -326,16 +331,18 @@ async function openTunnels(preferred=null,push=true){
  if(!tunnelPilot)return;
  if(push)writeBfEntry('tunnels',selectedBookId,preferred,true);
  const token=++menuRequest,book=books.find(x=>String(x.id)===selectedBookId);
- if(!book){showGameMenu();return;}
+ if(!book||(!pilotAccount.staff&&!book.tunnelUnits?.length)){showGameMenu();return;}
  setMenuView('tunnels');$('pilotMenu').scrollTop=0;menuBusy(false);$('pilotMessage').textContent='';
  const target=$('bfTunnelMenu'),pick=target.querySelector('select');pick.disabled=true;pick.replaceChildren();
  target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
  target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{
-  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-14'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=release-1'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
   if(token!==menuRequest||menuView!=='tunnels')return;
   tunnelUnitsCache.set(book.id,list);
-  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,previewAllowed:pilotAccount.previewAllowed,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
+  const allowed=new Set(book.tunnelUnits||[]), playable=pilotAccount.staff?list:list.filter(u=>allowed.has(String(u.id)));
+  if(!playable.length)throw Error('No playable units in this textbook yet.');
+  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:playable,staff:pilotAccount.staff,previewAllowed:pilotAccount.previewAllowed,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
   pick.disabled=!list.length;
  }catch(e){if(token===menuRequest){target.querySelector('.tunnel-info').hidden=false;target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}}
 }
@@ -425,7 +432,14 @@ async function initPilot(){
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
   pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
   if(!directPractice){
-   const mod=await import('./tunnel-study.js?v=20261219-pilot');tunnelPilot=await mod.checkTunnelPilot(identity.id);if(tunnelPilot){const {signedInProfile}=await import('../sentence-genius/content.js?v=sg-no-approval-v4.1');const p=await signedInProfile(identity.id);pilotAccount.previewAllowed=pilotAccount.staff||String(p?.name||'').trim().toLowerCase()==='b';}if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
+   const tunnelBooks=data.tunnel_books||[];
+   const byId=new Map(data.books.map(b=>[String(b.id),b]));
+   for(const b of tunnelBooks){const key=String(b.id), current=byId.get(key);byId.set(key,{...b,...current,worlds:!!current,tunnelUnits:b.unit_ids});}
+   books=[...byId.values()];
+   if(pilotAccount.staff){const mod=await import('./tunnel-study.js?v=release-1');tunnelPilot=await mod.checkTunnelPilot(identity.id);}
+   else tunnelPilot=tunnelBooks.length>0;
+   pilotAccount.previewAllowed=pilotAccount.staff||data.tunnel_art_preview===true;
+   if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
   }
   if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
   if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}

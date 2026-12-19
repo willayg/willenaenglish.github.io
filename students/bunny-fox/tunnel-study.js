@@ -85,11 +85,10 @@ export function makeTunnelBank(words){
 export async function prepareTunnel(params){
  const b=params.get('book'),u=params.get('unit'),level=params.get('tunnel');
  if(!b||!u||!TUNNELS.some(x=>x[0]===level))throw Error('Choose a textbook, a unit and a tunnel from the map.');
- const me=await studentIdentity();if(!await checkTunnelPilot(me.id))throw Error('Tunnels textbook mode is in the private pilot.');
- const data=await loadBootstrap(me.id,b);
- const book=data?.books?.find(x=>String(x.id)===b);if(!book)throw Error('This book is not available on your account.');
+ const me=await studentIdentity(),data=await loadBootstrap(me.id,b),staff=data?.staff===true;
+ if(staff&&!await checkTunnelPilot(me.id))throw Error('This preview is not available on your account.');
+ const book=(staff?data.books:data?.tunnel_books)?.find(x=>String(x.id)===b);if(!book||(!staff&&!book.unit_ids?.includes(u)))throw Error('This textbook or unit is not available on your account.');
  const unit=(await loadUnits(b)).find(x=>String(x.id)===u);if(!unit)throw Error('This unit is not part of the selected textbook.');
- const staff=data?.staff===true;
  const words=staff?await getTunnelWords(book,unit):null;if(staff)makeTunnelBank(words);
  return {id:me.id,book,unit,level,words,staff};
 }
