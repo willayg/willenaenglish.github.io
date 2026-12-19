@@ -309,7 +309,7 @@ async function openSpelling(push=true){
  const book=books.find(x=>String(x.id)===selectedBookId);if(!book)return;
  if(push)writeBfEntry('spelling',selectedBookId,null,true);
  const token=++menuRequest;setMenuView('spelling');menuBusy(false);const target=$('bfSpellingMenu');target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
- try{const [map,list]=await Promise.all([import('./spelling-map.js?v=1'),loadUnits(book.id)]);if(token!==menuRequest||menuView!=='spelling')return;map.renderSpellingMap(target,{uid:pilotAccount.id,book,units:list});}catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent=e.message;}
+ try{const [map,list]=await Promise.all([import('./spelling-map.js?v=2'),loadUnits(book.id)]);if(token!==menuRequest||menuView!=='spelling')return;await map.renderSpellingMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff});}catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent=e.message;}
 }
 function showGameMenu(){
  const spellingAllowed=tunnelPilot&&pilotAccount?.staff===true;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
