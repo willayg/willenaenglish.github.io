@@ -82,7 +82,7 @@ export function createBunnyAudio(){
   tone(celestaBus,t,n+19.1,.12,v*.085,'sine',null,.003,.15);
   tone(celestaBus,t,n+27.8,.055,v*.045,'sine',null,.002,.09);
  }
- function spellOrbTone(t,n,v){if(spellKingdom){tone(fx,t,n,.32,v,'sine',null,.025,.24);tone(fx,t,n-12,.19,v*.32,'sine',null,.012,.12);}else{for(let e=0;e<5;e++){const at=t+e*.78,a=v*Math.pow(.43,e);tone(fx,at,n,.40,a,'sine',null,.025,.25);tone(fx,at,n+.12,.32,a*.35,'triangle',null,.02,.18);tone(fx,at,n+12,.19,a*.12,'sawtooth',null,.02,.10);}}}
+ function spellOrbTone(t,n,v){if(spellDesert){tone(fx,t,n,.23,v,'triangle',null,.004,.14);tone(fx,t,n+12,.075,v*.24,'sine',null,.002,.06);tone(fx,t,n+19,.035,v*.12,'triangle',null,.002,.035);tone(fx,t,n-.22,.12,v*.22,'triangle',n,.003,.08);}else if(spellKingdom){tone(fx,t,n,.32,v,'sine',null,.025,.24);tone(fx,t,n-12,.19,v*.32,'sine',null,.012,.12);}else{for(let e=0;e<5;e++){const at=t+e*.78,a=v*Math.pow(.43,e);tone(fx,at,n,.40,a,'sine',null,.025,.25);tone(fx,at,n+.12,.32,a*.35,'triangle',null,.02,.18);tone(fx,at,n+12,.19,a*.12,'sawtooth',null,.02,.10);}}}
 function plucked(t,n,v,lute=false){tone(music,t,n,.23,v,'triangle',null,.004,.18);tone(music,t,n+12,.10,v*.24,'sine',null,.003,.08);tone(music,t,n+19,.045,v*.12,'triangle',null,.002,.04);if(!lute)tone(music,t,n-.16,.16,v*.18,'triangle',n,.004,.10);}
 function scheduleBar(t,b){
 if(spellingMode&&spellFracture){/* B Locrian */const c=[[47,50,53,57],[48,52,55,59],[50,53,57,60],[47,50,53,57]][b%4];spellChord=c;for(const n of c){tone(music,t,n,3.8,.035,'sine',null,.9,.8);tone(music,t,n+.17,3.7,.012,'triangle',null,1,.9);}tone(music,t,35,3.9,.095,'sine',null,.5,.7);for(let i=0;i<3;i++){const n=c[[2,0,3][i]],at=t+[.2,1.45,2.8][i];for(let e=0;e<5;e++){const v=.038*Math.pow(.48,e),when=at+e*.78;tone(music,when,n,.48,v,'sine',null,.08,.28);tone(music,when,n+.09,.38,v*.28,'triangle',null,.09,.22);tone(music,when,n+12,.22,v*.075,'sawtooth',null,.08,.14);}}return;}
@@ -165,9 +165,9 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
-   case 'spell-note':{if(spellKingdom||spellFracture){const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+12;spellOrbTone(t,n,.16);break;}} 
+   case 'spell-note':{if(spellDesert||spellKingdom||spellFracture){const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+12;spellOrbTone(t,n,.16);break;}} 
    case 'spell-note-default':{const n=spellFire?[69,70,69,73,76,77,79,73][spellNote++%8]:spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;celesta(t,n,.13);break;}
-   case 'spell-word':{const c=spellChord;if(spellKingdom||spellFracture){[c[1]+12,c[2]+12,c[3]+12,c[0]+24].forEach((n,i)=>spellOrbTone(t+i*.11,n,.10));spellNote=0;break;}(spellFire?[76,77,79,81]:[c[1]+24,c[2]+24,c[3]+24,c[0]+36]).forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
+   case 'spell-word':{const c=spellChord;if(spellDesert||spellKingdom||spellFracture){[c[1]+12,c[2]+12,c[3]+12,c[0]+24].forEach((n,i)=>spellOrbTone(t+i*.11,n,.10));spellNote=0;break;}(spellFire?[76,77,79,81]:[c[1]+24,c[2]+24,c[3]+24,c[0]+36]).forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
    case 'tap':s(0,84+Math.min(7,detail),.025,.065);break;
    case 'run':noise(t,.055,.045,1200);break;
    case 'hop':s(0,69,.11,.11,'sine',81);break;
