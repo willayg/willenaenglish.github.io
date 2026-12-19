@@ -1,5 +1,5 @@
 import {spellingThemeForUnitIndex} from './spelling-levels.js?v=1';
-const key=(uid,book)=>'willena:spelling:preview:v1:'+uid+':'+book;
+const key=(uid,book)=>'willena:spelling:combined:v1:'+uid+':'+book;
 export function readSpellingClears(uid,book){try{return JSON.parse(localStorage.getItem(key(uid,book))||'{}')||{}}catch{return {}}}
 export function saveSpellingClear(session,errors){const k=key(session.id,session.book.id),p=readSpellingClears(session.id,session.book.id);p[session.unit.id]=Math.min(errors,p[session.unit.id]??errors);try{localStorage.setItem(k,JSON.stringify(p))}catch{}}
 export async function renderSpellingMap(el,{uid,book,units,staff=true}){
