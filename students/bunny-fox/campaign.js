@@ -162,22 +162,19 @@ export function renderCampaign(root,levels,units,selected,onChoose){
  root.append(map);
  function layout(){
   const width=map.clientWidth;if(!width||!entries.length)return;
-  const cols=width>=540?4:width>=360?3:2,slot=width/cols,step=Math.min(125,Math.max(94,slot*.81));
-  const count=Math.ceil(entries.length/cols),height=Math.ceil(count*step+22);
+  const step=Math.max(130,Math.min(180,width*.32)),count=entries.length,height=Math.ceil(count*step+64);
   map.style.height=height+'px';sky.setAttribute('viewBox','0 0 '+width+' '+height);route.setAttribute('viewBox','0 0 '+width+' '+height);
   const pts=[];
   entries.forEach(({el,w,row},i)=>{
-   const band=Math.floor(i/cols),col=i%cols,lane=band%2?cols-1-col:col;
-   const x=slot*(lane+.5)+Math.sin(i*2.31)*slot*.085;
-   const y=step*(band+.5)+11+Math.sin(i*1.73+.4)*step*.075;
+   const x=width*[.32,.55,.72,.57,.29,.43][i%6],y=32+step*(i+.5);
    const factor=w.motif==='rings'?.99:w.motif==='isles'?.96:w.motif==='ruins'?.65:w.motif==='forge'?.74:w.motif==='bones'?.78:.86;
-   const orb=Math.min(110,slot*.88,step*.77)*factor;
+   const orb=Math.min(148,width*.38,step*.86)*factor;
    el.style.left=x+'px';el.style.top=y+'px';el.style.setProperty('--orb',orb+'px');el.style.setProperty('--hit',Math.max(48,orb+6)+'px');pts.push([x,y]);
   });
-  function routeD(start,end){let d='M'+pts[start].join(' ');for(let i=start+1;i<=end;i++){const [x,y]=pts[i],[px,py]=pts[i-1];if(Math.floor(i/cols)===Math.floor((i-1)/cols)){const mx=(x+px)/2,bend=(i%2?1:-1)*step*.21;d+=' Q'+mx+' '+((y+py)/2+bend)+' '+x+' '+y}else{const edge=x<width/2?Math.max(7,x-slot*.32):Math.min(width-7,x+slot*.32);d+=' C'+edge+' '+py+' '+edge+' '+y+' '+x+' '+y}}return d}
+  function routeD(start,end){let d='M'+pts[start].join(' ');for(let i=start+1;i<=end;i++){const [x,y]=pts[i],[px,py]=pts[i-1],mid=(y+py)/2;d+=' C'+px+' '+mid+' '+x+' '+mid+' '+x+' '+y}return d}
   route.innerHTML='<path class="trail" d="'+routeD(0,pts.length-1)+'"/>'+entries.map((e,i)=>i<entries.length-1&&e.row&&Number(e.row.runs)>0?'<path class="traveled" d="'+routeD(i,i+1)+'"/>':'').join('');
   let stars='',orbits='';
-  for(let i=0;i<Math.min(230,Math.ceil(width*height/1400));i++){const x=(i*137.51+17)%width,y=(i*i*19.73+i*57.7+13)%height;stars+='<circle '+(i%13===0?'class="twinkle" style="animation-delay:-'+(i%7)+'s" ':'')+'cx="'+x+'" cy="'+y+'" r="'+(i%17===0?1.25:.45+i%3*.17)+'" fill="'+(i%7===0?'#ffe0ad':'#bfd9ff')+'" opacity="'+(.17+i%5*.12)+'"/>'}
+  for(let i=0;i<Math.min(900,Math.ceil(width*height/1400));i++){const x=(i*137.51+17)%width,y=(i*i*19.73+i*57.7+13)%height;stars+='<circle '+(i%13===0?'class="twinkle" style="animation-delay:-'+(i%7)+'s" ':'')+'cx="'+x+'" cy="'+y+'" r="'+(i%17===0?1.25:.45+i%3*.17)+'" fill="'+(i%7===0?'#ffe0ad':'#bfd9ff')+'" opacity="'+(.17+i%5*.12)+'"/>'}
   for(let i=0;i<count;i+=2){orbits+='<ellipse class="chart-orbit" cx="'+(width*.51)+'" cy="'+(step*(i+1))+'" rx="'+(width*.48)+'" ry="'+(step*.63)+'" transform="rotate(-12 '+(width*.51)+' '+(step*(i+1))+')"/>'}
   sky.innerHTML=orbits+stars;
  }
