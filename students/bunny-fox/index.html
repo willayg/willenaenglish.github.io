@@ -305,14 +305,14 @@ function openBook(book){
  writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
 }
 async function openSpelling(push=true){
- if(!tunnelPilot||!pilotAccount?.staff)return;
+ if(!tunnelPilot)return;
  const book=books.find(x=>String(x.id)===selectedBookId);if(!book)return;
  if(push)writeBfEntry('spelling',selectedBookId,null,true);
  const token=++menuRequest;setMenuView('spelling');menuBusy(false);const target=$('bfSpellingMenu');target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{const [map,list]=await Promise.all([import('./spelling-map.js?v=2'),loadUnits(book.id)]);if(token!==menuRequest||menuView!=='spelling')return;await map.renderSpellingMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff});}catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent=e.message;}
 }
 function showGameMenu(){
- const spellingAllowed=tunnelPilot&&pilotAccount?.staff===true;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
+ const spellingAllowed=tunnelPilot;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
  menuRequest++;setMenuView('games');$('pilotMessage').textContent='';
  $('bfModeBook').textContent=books.find(x=>String(x.id)===selectedBookId)?.title||'Your textbook';
  menuBusy(false);
@@ -361,7 +361,7 @@ async function restoreBfEntry(entry,preferred=null,bootstrap=null){
  if(!pilotAccount?.allowed||!books.length||previewActive)return;
  showMenu();
  if(!entry||entry.view==='intro'){setMenuView('intro');$('pilotMessage').textContent='';menuBusy(false);return;}
- if(entry.view==='spelling'&&tunnelPilot&&pilotAccount.staff){selectedBookId=assignedNavBook(entry);await openSpelling(false);return;}
+ if(entry.view==='spelling'&&tunnelPilot){selectedBookId=assignedNavBook(entry);await openSpelling(false);return;}
  if(tunnelPilot&&['games','tunnels'].includes(entry.view)){selectedBookId=assignedNavBook(entry);if(entry.view==='games')showGameMenu();else await openTunnels(entry.unit,false);return;}
  setMenuView('map');menuBusy(true);const epoch=menuRequest;
  try{if(!pilotAccount.staff)await retryBunnyRewards(pilotAccount.id)}catch{}
@@ -446,7 +446,7 @@ async function initPilot(){
    return;
   }
   initialBootstrap=pending?null:data;
-  if(tunnelPilot&&pilotAccount.staff&&spellingReturn&&books.some(x=>String(x.id)===directBook)){selectedBookId=directBook;writeBfEntry('games',directBook);showGameMenu();await openSpelling();return;}
+  if(tunnelPilot&&spellingReturn&&books.some(x=>String(x.id)===directBook)){selectedBookId=directBook;writeBfEntry('games',directBook);showGameMenu();await openSpelling();return;}
   if(tunnelPilot&&tunnelReturn&&books.some(x=>String(x.id)===directBook)){
    if(entry?.view==='tunnels'){await restoreBfEntry(entry);return;}
    writeBfEntry('intro',null);selectedBookId=directBook;writeBfEntry('games',directBook,null,true);showGameMenu();await openTunnels(directUnit);return;
