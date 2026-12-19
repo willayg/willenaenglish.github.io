@@ -474,7 +474,9 @@ function crystalElevation(x){if(!crystalExitWorld)return x*.24;const a=crystalEx
 function crystalGround(x){return 330+crystalElevation(x)-crystalElevation(world+PLAYER_X);}
 function crystalRunning(){return crystalExitWorld>0&&world+PLAYER_X>=crystalExitWorld-250;}
 const iceMode=()=>$("level").value==="ice";
-let iceExit=0;
+let iceExit=0,iceExitClock=0;
+const ICE_EXIT_SPEED=390,ICE_EXIT_LEAD=1500,ICE_EXIT_DROP=1100;
+const ICE_EXIT_FINISH=8,ICE_EXIT_CONTACT=(ICE_EXIT_LEAD-PLAYER_X+ICE_EXIT_DROP)/ICE_EXIT_SPEED;
 function iceElevation(x){let q=Math.max(0,x);let base=Math.min(q,650)*.24+Math.max(0,Math.min(q-1050,650))*.24;let d=Math.max(0,Math.min(q-2400,1100));let e=Math.max(0,Math.min(q-4900,1100));return base+d*d/1100*.85+Math.max(0,q-3500)*.22+e*e/1100*.85;}
 function iceSliding(){let q=world+PLAYER_X;return q<650||(q>=1050&&q<1700)||q>=3500;}
 function iceFalling(){let q=world+PLAYER_X;return (q>=2400&&q<3500)||(q>=4900&&q<6000);}
@@ -795,7 +797,7 @@ if(active&&clip&&!(iceMode()&&!iceFalling()&&iceSliding()&&!tripped&&(!acting||o
 if(state==='sprint'||state==='shaft-approach'||state==='feedback'){g.strokeStyle='#d9e5cd35';g.lineWidth=2;for(let i=0;i<7;i++){const z=(world*1.8+i*137)%960;const yy=116+(i*61)%215;g.beginPath();g.moveTo(960-z,yy);g.lineTo(905-z,yy);g.stroke()}}
 g.restore()}
 function startWall(t){if(!queue.length){startExit(t);return}wallPhase=0;obstacle={type:{id:'wall',label:'Catch the opposite wall'}};setState('wall-ready',t);$('motionLabel').textContent='CLIMB';$('status').textContent='Kick off the wall!';buttons.forEach(b=>b.className='portal')}
-let ruinsLiftWorld=0;function startExit(t){if($("level").value==="rift"){riftStart=world;setState("rift-exit",t);$("motionLabel").textContent="EVENT HORIZON";$("status").textContent="Which way is down?";return;}if($("level").value==="clock"){startClockRide(t,true);return;}if($("level").value==="bone"){boneExitWorld=world;setState("bone-exit",t);$("motionLabel").textContent="THE ABYSS";$("status").textContent="A light below!";return;}if($("level").value==="water"){waterExitWorld=world;setState("water-exit",t);$("motionLabel").textContent="THE LAGOON";$("status").textContent="Follow the light!";return;}if($("level").value==="ruins"){ruinsLiftWorld=world;setState("ruins-lift",t);$("motionLabel").textContent="ANCIENT LIFT";$("status").textContent="An ancient elevator awakens!";return;}if(fungalMode()){startFungalLift(t);return;}if(iceMode()){iceExit=world+1500;setState("ice-exit",t);$("status").textContent="Moonlight ahead!";$("motionLabel").textContent="FROZEN WORLD";return;}if(crystalMode()){crystalExitWorld=world+1500;setState("crystal-exit",t);$("status").textContent="Daylight ahead!";$("motionLabel").textContent="THE DESERT";return;}if(magma){ventX=world+PLAYER_X+520;setState("magma-blast",t);$("motionLabel").textContent="ERUPTION";$("status").textContent="Ride the geyser!";return;}section='shaft';exitFrom=shaftHeight;setState('exit',t);$('motionLabel').textContent='THE SURFACE';$('status').textContent='There’s the exit!'}
+let ruinsLiftWorld=0;function startExit(t){if($("level").value==="rift"){riftStart=world;setState("rift-exit",t);$("motionLabel").textContent="EVENT HORIZON";$("status").textContent="Which way is down?";return;}if($("level").value==="clock"){startClockRide(t,true);return;}if($("level").value==="bone"){boneExitWorld=world;setState("bone-exit",t);$("motionLabel").textContent="THE ABYSS";$("status").textContent="A light below!";return;}if($("level").value==="water"){waterExitWorld=world;setState("water-exit",t);$("motionLabel").textContent="THE LAGOON";$("status").textContent="Follow the light!";return;}if($("level").value==="ruins"){ruinsLiftWorld=world;setState("ruins-lift",t);$("motionLabel").textContent="ANCIENT LIFT";$("status").textContent="An ancient elevator awakens!";return;}if(fungalMode()){startFungalLift(t);return;}if(iceMode()){iceExit=world+ICE_EXIT_LEAD;iceExitClock=0;setState("ice-exit",t);$("status").textContent="Moonlight ahead!";$("motionLabel").textContent="FROZEN WORLD";return;}if(crystalMode()){crystalExitWorld=world+1500;setState("crystal-exit",t);$("status").textContent="Daylight ahead!";$("motionLabel").textContent="THE DESERT";return;}if(magma){ventX=world+PLAYER_X+520;setState("magma-blast",t);$("motionLabel").textContent="ERUPTION";$("status").textContent="Ride the geyser!";return;}section='shaft';exitFrom=shaftHeight;setState('exit',t);$('motionLabel').textContent='THE SURFACE';$('status').textContent='There’s the exit!'}
 const clamp01=v=>Math.max(0,Math.min(1,v)),mix=(a,b,p)=>a+(b-a)*p,ease=p=>p*p*(3-2*p);
 function polygon(pts,color){g.fillStyle=color;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
 function spritePose(clip,frame,x,y,scale,mirror=1,align=0,stretchX=1,stretchY=1,tilt=0){if(!clip)return;const f=clip.frames[frame],b=clip.boxes[frame];if(!f||!b)return;g.save();g.translate(x,y);g.rotate(tilt);g.scale(scale*mirror*stretchX,scale*stretchY);const ax=align<0?b.l:align>0?b.r:(b.l+b.r)/2;drawCaveFrame(clip,frame,-ax,-(b.t+b.b)/2,f.width,f.height);g.restore()}
@@ -1098,13 +1100,55 @@ function iceScenery(){
  for(const [lo,hi] of [[0,2400],[3500,4900],[6000,1e9]]){let l=Math.max(0,lo-world),r=Math.min(960,hi-world);if(r<=l)continue;const pts=Array.from({length:Math.ceil((r-l)/8)+1},(_,i)=>{let x=Math.min(r,l+i*8);return [x,groundAt(world+x)]});let rock=g.createLinearGradient(0,260,0,540);rock.addColorStop(0,'#496988');rock.addColorStop(1,'#182e51');polygon([...pts,[r,1800],[l,1800]],rock);g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineTo(r,1800);g.lineTo(l,1800);g.closePath();g.clip();for(let wx=Math.floor((world+l)/95)*95;wx<world+r+100;wx+=95){let x=wx-world,y=groundAt(wx),k=.5+.5*Math.sin(wx*1.7);polygon([[x-65,y+22],[x+30,y+15],[x+65,y+85+k*60],[x+12,y+260],[x-40,y+155]],'#6689aa');polygon([[x+30,y+15],[x+65,y+85+k*60],[x+12,y+260],[x+6,y+110]],'#365779');polygon([[x-65,y+22],[x+30,y+15],[x+6,y+110],[x-25,y+64]],'#91b2cb');}g.restore();polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+22+5*Math.sin((x+world)*.035)])],'#b8d5e7');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+8])],'#f0f8fc');}
 }
 function drawIceExit(t,dt){
- const age=state==='won'?8:(t-entered)/1000;world=Math.min(iceExit+1100-PLAYER_X,world+(state==='won'?0:dt*390));animation+=dt;const mouth=iceExit-world;
+ const age=state==='won'?ICE_EXIT_FINISH:iceExitClock;
+ // Travel, impact, snow and results share one visible cutscene clock.
+ world=iceExit-ICE_EXIT_LEAD+Math.min(ICE_EXIT_CONTACT,age)*ICE_EXIT_SPEED;
+ animation+=dt;const mouth=iceExit-world;
  icePanorama();
- const p=clamp01((world-(iceExit-PLAYER_X))/1100),drop=440*p*p,cam=drop*.85,land=clamp01((age-6.06)/1.1);
+ const p=clamp01((age-(ICE_EXIT_LEAD-PLAYER_X)/ICE_EXIT_SPEED)*ICE_EXIT_SPEED/ICE_EXIT_DROP);
+ const drop=440*p*p,cam=drop*.85,impact=Math.max(0,age-ICE_EXIT_CONTACT);
  if(mouth>0){const right=Math.min(960,mouth),pts=Array.from({length:Math.ceil(right/8)+1},(_,i)=>{let x=Math.min(right,i*8);return [x,groundAt(world+x)-cam]});polygon([...pts,[right,1800],[0,1800]],'#395879');g.save();g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.lineTo(right,1800);g.lineTo(0,1800);g.closePath();g.clip();for(let wx=Math.floor(world/95)*95;wx<world+right+95;wx+=95){let x=wx-world,y=groundAt(wx)-cam;polygon([[x-65,y+22],[x+30,y+15],[x+65,y+95],[x+12,y+260],[x-40,y+155]],'#6689aa');polygon([[x+30,y+15],[x+65,y+95],[x+12,y+260],[x+6,y+110]],'#365779');polygon([[x-65,y+22],[x+30,y+15],[x+6,y+110],[x-25,y+64]],'#91b2cb')}g.restore();polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+22])],'#b8d5e7');polygon([...pts,...pts.slice().reverse().map(([x,y])=>[x,y+8])],'#f0f8fc')}
  const snowY=770-cam;g.fillStyle='#d6e7f3';g.fillRect(0,snowY,960,900);for(let i=0;i<32;i++){let x=(i*137)%960,y=snowY+12+(i*53)%130;polygon([[x,y],[x+40,y-3],[x+67,y+2],[x+12,y+4]],'#b8d0e3')}
- let px=PLAYER_X+land*70,py=330+drop-cam;g.save();g.translate(px,py);if(p===0){drawFeetFirstSlide(.53)}else{const c=p<1?(clips['fall-loop']||clips.jump):land<.55?(clips.stumble||clips['front-flip']||clips.jump):land<.9?(clips.recover||clips['jump-land']||clips.idle):(clips.happy||clips.idle||clips.run);if(c){let phase=p<1?animation:land<.55?land/.55*c.sequence.length/c.fps:land<.9?(land-.55)/.35*c.sequence.length/c.fps:animation;const f=frameAt(c,phase),b=c.boxes[c.frames.indexOf(f)];g.scale(c.scale*1.15,c.scale*1.15);g.drawImage(f,-(b.l+b.r+1)/2,-b.b-1)}}g.restore();
- if(p>=1&&land<1){for(let i=0;i<48;i++){let v=35+(i*37)%155,dir=i%2?1:-1,x=PLAYER_X+dir*v*land,y=snowY-(45+i%7*9)*Math.sin(Math.PI*land);g.globalAlpha=1-land;g.fillStyle=i%3?'#f4fbff':'#b4d5e9';g.beginPath();g.arc(x,y,2+i%5,0,7);g.fill()}g.globalAlpha=1}
+ const landed=age>=ICE_EXIT_CONTACT,skid=ease(clamp01(impact/.72));
+ const px=PLAYER_X+skid*78;
+ const bounce=impact<.54?26*Math.sin(Math.PI*clamp01(impact/.54)):0;
+ const py=landed?snowY-bounce:330+drop-cam;
+ g.save();g.translate(px,py);
+ if(p===0){
+  const slide=clips['slide-loop']||clips.slide||clips.run;
+  if(!drawFeetFirstSlide(.53)&&slide)surfacePose(slide,surfaceFrame(slide,.53),0,0);
+ }else if(!landed){
+  const falling=clips['fall-loop']||clips['fall-start']||clips.jump||clips.run;
+  g.rotate(Math.sin(p*11)*.14*p);
+  if(falling)surfacePose(falling,frameAt(falling,animation),0,0);
+ }else{
+  const spill=clips.stumble||clips['front-flip']||clips['jump-land']||clips.run;
+  const recover=clips.recover||clips['jump-land']||clips.idle||clips.run;
+  const idle=clips.happy||clips.idle||clips.run;
+  if(impact<.64&&spill){
+   const q=clamp01(impact/.64);
+   g.rotate(.34*Math.sin(Math.PI*q));
+   surfacePose(spill,surfaceFrame(spill,q),0,0,1-.20*Math.exp(-impact*12));
+  }else if(impact<1.13&&recover){
+   surfacePose(recover,surfaceFrame(recover,(impact-.64)/.49),0,0);
+  }else if(idle){
+   surfacePose(idle,frameAt(idle,Math.max(0,impact-1.13)),0,0);
+  }
+ }
+ g.restore();
+ if(landed&&impact<1.05){
+  const fade=1-clamp01(impact/1.05);
+  g.save();
+  for(let i=0;i<54;i++){
+   const dir=i%3===0?-1:1,speed=50+(i*37)%225,rise=90+(i*17)%160;
+   const x=PLAYER_X+dir*speed*impact;
+   const y=snowY-Math.max(0,rise*impact-295*impact*impact)-(i%4);
+   g.globalAlpha=fade*(i%5===0?.32:.82);
+   g.fillStyle=i%3?'#f8fdff':'#94c3e3';
+   g.beginPath();g.arc(x,y,i%5===0?9+impact*14:2+i%4,0,2*Math.PI);g.fill();
+  }
+  g.restore();
+ }
 }
 function drawCrystalExit(t,dt){
  const age=state==='won'?6.5:(t-entered)/1000;world=Math.min(crystalExitWorld+120,world+(state==="won"?0:dt*390));animation+=dt;const mouth=crystalExitWorld-world;
@@ -1172,7 +1216,7 @@ function drawMagmaEvent(t,dt){
 
 }
 let autoMode=false;
-function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='rift-exit'&&t-entered>=11000){finish(true,t)}else if(state==='clock-ride'&&t-entered>=(clockFinal?6500:5300)){world=clockStart+840;velocity=390;clockFloor+=(clockStage%2?1:-1)*440;if(clockFinal)finish(true,t);else{sprint(t)}}else if(state==='bone-exit'&&t-entered>=7000){finish(true,t)}else if(state==='water-exit'&&t-entered>=10000){finish(true,t)}else if(state==='ruins-lift'&&t-entered>=8500){finish(true,t)}else if(state==='fungal-lift'&&t-entered>=4950){fungalCamera=0;if(queue.length)sprint(t);else {fungalLiftStart=world;setState('fungal-exit',t);$('status').textContent='The summit cave!'}}else if(state==='fungal-exit'&&t-entered>=2800){finish(true,t)}else if(state==='ice-exit'&&t-entered>=8000){finish(true,t)}else if(state==='crystal-exit'&&t-entered>=6500){finish(true,t)}else if(state==='magma-drop'&&t-entered>=3240){descended=true;shaftCamera=-230;sprint(t)}else if(state==='magma-blast'&&t-entered>=6200){finish(true,t)}else if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=WALL_LAUNCH_MS)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&(magma?obstacle.x<=364:t-entered>=SPRINT_MS))ask(t);else if(state==='question'){timer(t);if(!textbookRun&&autoMode&&t-entered>=650)resolve(correctIndex,t);else if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
+function loop(t){const dt=previous?Math.min(.06,(t-previous)/1000):0;previous=t;if(state==='ice-exit')iceExitClock+=dt;if(state==='rift-exit'&&t-entered>=11000){finish(true,t)}else if(state==='clock-ride'&&t-entered>=(clockFinal?6500:5300)){world=clockStart+840;velocity=390;clockFloor+=(clockStage%2?1:-1)*440;if(clockFinal)finish(true,t);else{sprint(t)}}else if(state==='bone-exit'&&t-entered>=7000){finish(true,t)}else if(state==='water-exit'&&t-entered>=10000){finish(true,t)}else if(state==='ruins-lift'&&t-entered>=8500){finish(true,t)}else if(state==='fungal-lift'&&t-entered>=4950){fungalCamera=0;if(queue.length)sprint(t);else {fungalLiftStart=world;setState('fungal-exit',t);$('status').textContent='The summit cave!'}}else if(state==='fungal-exit'&&t-entered>=2800){finish(true,t)}else if(state==='ice-exit'&&iceExitClock>=ICE_EXIT_FINISH){finish(true,t)}else if(state==='crystal-exit'&&t-entered>=6500){finish(true,t)}else if(state==='magma-drop'&&t-entered>=3240){descended=true;shaftCamera=-230;sprint(t)}else if(state==='magma-blast'&&t-entered>=6200){finish(true,t)}else if(state==='shaft-approach'&&world>=shaftStop)enterShaft(t);else if(state==='shaft-entry'&&t-entered>=1250){world=shaftRight-640;startWall(t);}else if(state==='wall-ready'&&t-entered>=WALL_LAUNCH_MS)ask(t);else if(state==='exit'&&t-entered>=EXIT_WALL_MS+EXIT_PULL_MS){setState('surface-run',t);$('status').textContent='Out of the cave!'}else if(state==='surface-run'&&t-entered>=EXIT_RUN_MS){setState('celebrate',t);$('motionLabel').textContent='ESCAPED';$('status').textContent='Made it!'}else if(state==='celebrate'&&t-entered>=EXIT_CHEER_MS)finish(true,t);else if(state==='sprint'&&(magma?obstacle.x<=364:t-entered>=SPRINT_MS))ask(t);else if(state==='question'){timer(t);if(!textbookRun&&autoMode&&t-entered>=650)resolve(correctIndex,t);else if(t>=deadline)resolve(-1,t)}else if(state==='feedback'&&t-entered>=780){if(section==='shaft'){shaftHeight+=185;shaftSide*=-1;if(queue.length)startWall(t);else startExit(t)}else if(queue.length)sprint(t);else startExit(t)}else if(state==='stumble'&&t-entered>=1050){if(stumbles>=MAX_STUMBLES)finish(false,t);else{if(section==='shaft')shaftHeight=Math.max(80,shaftHeight-75);sprint(t)}}draw(t,dt);requestAnimationFrame(loop)}
 buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')b.blur()})});try{const last=localStorage.getItem('willena:caves:last-level');if([...$('level').options].some(o=>o.value===last))$('level').value=last}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;$('level').onchange=()=>{try{localStorage.setItem('willena:caves:last-level',$('level').value)}catch{}magma=$('level').value!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;if(spritesReady)reset()};$('autoMode').onclick=()=>{autoMode=!autoMode;$('autoMode').textContent=autoMode?'Auto: ON':'Auto: OFF';$('autoMode').setAttribute('aria-pressed',String(autoMode));if(autoMode&&spritesReady&&['intro','won','lost'].includes(state))reset();};$('reset').onclick=launchRun;$('again').onclick=()=>{if(spritesReady)void launchRun();else void prepareRun()};document.addEventListener('keydown',e=>{if(['1','2','3'].includes(e.key)&&state==='question')resolve(Number(e.key)-1)});progress();scene.dataset.state='intro';$('status').textContent='';requestAnimationFrame(loop);async function prepareRun(){if(loadingSprites||spritesReady)return;loadingSprites=true;assetNotice='';$('again').disabled=true;$('again').textContent='Loading Bunny Fox…';$('reset').disabled=true;try{if(textbookRun){await loadTextbookTunnel();}await loadSprite();spritesReady=Boolean(clips.run&&clips.slide&&clips['wall-jump']&&clips['wall-slide']&&clips['climb-out']);if(!spritesReady)throw Error('Required escape animation unavailable');$('again').textContent='Run!';$('reset').disabled=false;$('result').textContent='';$('endTitle').textContent=''}catch(e){$('again').textContent='Retry loading';$('result').textContent=textbookRun?(e.message||'Could not load textbook practice.'):'An escape animation could not load. Tap to retry.'}finally{loadingSprites=false;$('again').disabled=false;if(textbookRun)requestAnimationFrame(()=>document.body.classList.add('tunnel-arrived'))}}async function loadTextbookTunnel(){
  if(textbookSession)return;
  textbookTools=await import('../tunnel-study.js?v=release-1');
