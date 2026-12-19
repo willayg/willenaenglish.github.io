@@ -42,7 +42,7 @@ const scores=[
 const planetThemes=["01-emerald-valley.mp3","02-pale-ruins.mp3","03-spore-garden.mp3","04-ember-forge.mp3","05-bone-desert.mp3","06-storm-isles.mp3","07-ring-sea.mp3","08-blue-hollow.mp3","09-ghost-garden.mp3","10-silver-expanse.mp3","11-red-rift.mp3","12-crystal-belt.mp3","13-void-garden.mp3","14-ochre-dunes.mp3","15-rainwood.mp3","16-azure-shoals.mp3","17-high-crown.mp3","18-golden-steppe.mp3","19-stillwater.mp3","20-black-caldera.mp3"];
 export function createBunnyAudio(){
  let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
- let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
+ let spellingMode=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -60,7 +60,7 @@ export function createBunnyAudio(){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(fx);track(s);s.start(t);s.stop(t+d+.02);
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
- function scheduleBar(t,b){const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
+ function scheduleBar(t,b){if(spellingMode){const c=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]][b%4];spellChord=c;const beat=.65;for(let i=0;i<8;i++)mallet(t+i*beat/2,c[[0,2,1,3,0,1,2,3][i]]+12,.18,.045);for(const n of c)tone(music,t,n,2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
   if(score.style!=='original'){
    const drift=score.style==='drift',bounce=score.style==='bounce';
    const pulse=drift?[[0,0],[3,2],[5,1],[7,3]]:bounce?[[0,0],[1,2],[3,1],[4,3],[6,2],[7,1]]:[[0,0],[2,1],[3,3],[5,2],[6,1]];
@@ -104,7 +104,7 @@ export function createBunnyAudio(){
   levelRequested=null;
   if(levelMusic){try{levelMusic.stop();}catch{}levelMusic.disconnect();levelMusic=null;}
  }
- function startLevel(){
+ function startLevel(){if(spellingMode)return;
   const index=worldLevel-1;
   const file=planetThemes[index<planetThemes.length?index:2+(index*5)%(planetThemes.length-2)];
   if(!file||file===failedLevel||levelRequested||muted||!running||document.hidden)return;
@@ -136,6 +136,8 @@ export function createBunnyAudio(){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
+   case 'spell-note':{const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;s(0,n,.17,.13);s(.02,n+12,.07,.025);break;}
+   case 'spell-word':{const c=spellChord;[c[1]+24,c[2]+24,c[3]+24,c[0]+36].forEach((n,i)=>s(i*.085,n,.23,.10));spellNote=0;break;}
    case 'tap':s(0,84+Math.min(7,detail),.025,.065);break;
    case 'run':noise(t,.055,.045,1200);break;
    case 'hop':s(0,69,.11,.11,'sine',81);break;
@@ -158,7 +160,7 @@ export function createBunnyAudio(){
  function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();startLevel();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:.25)}
- return {unlock,start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
+ return {unlock,startSpelling(){spellingMode=true;unlock();fadeMusic(.25);start()},start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
  // through the library in a non-repeating order, including on replays.
  // Retain a shuffled bag across navigation within the browser session.
