@@ -331,7 +331,7 @@ async function openTunnels(preferred=null,push=true){
  target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
  target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{
-  const [map,list]=await Promise.all([import('./tunnel-map.js?v=combined-3'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-1'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
   if(token!==menuRequest||menuView!=='tunnels')return;
   tunnelUnitsCache.set(book.id,list);
   await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
