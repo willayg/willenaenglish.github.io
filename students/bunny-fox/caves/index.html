@@ -52,6 +52,14 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
  .campaign-tunnel .prompt{top:15%}
  .campaign-tunnel .answerrow{bottom:5%}
 }
+
+/* Tunnel arrival and illuminated start control */
+.campaign-tunnel #again{min-width:clamp(210px,36vw,320px);min-height:66px;padding:16px 42px;font-size:clamp(23px,4vw,32px);font-weight:800;background:#d9f5b9;color:#203c32;border:1px solid #f1ffda;box-shadow:0 0 18px #c7ff9c99,0 0 45px #a9f58b55;animation:tunnelRunGlow 2.2s ease-in-out infinite}
+.campaign-tunnel #again:disabled{animation:none;opacity:.65}
+@keyframes tunnelRunGlow{50%{box-shadow:0 0 26px #d7ffb9cc,0 0 60px #a9f58b77}}
+.campaign-tunnel .scene{animation:tunnelArrival .85s ease-out both}
+@keyframes tunnelArrival{from{opacity:0;filter:brightness(.35)}to{opacity:1;filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.campaign-tunnel .scene,.campaign-tunnel #again{animation:none}}
 </style><link rel="stylesheet" href="../reward-screen.css?v=1"></head><body><main>
 <header class="top"><a id="caveMapBack" href="../" aria-label="Return to Worlds Beyond">‹ Space map</a><div class="title"><small>WORLDS BEYOND · PLANET 01</small><strong>Escape the depths</strong></div><select class="tool" id="level" aria-label="Demo level"><option value="cave">Escape the depths</option><option value="magma">Magma Tunnel</option><option value="crystal">Crystal Hollow</option><option value="ice">Frozen Abyss</option><option value="fungal">Fungal Depths</option><option value="ruins">Forgotten Ruins</option><option value="water">Flooded Grotto</option><option value="bone">Bone Cavern</option><option value="clock">Clockwork Vault</option><option value="rift">Gravity Rift</option></select><button class="tool" id="autoMode" aria-pressed="false">Auto: OFF</button><button class="tool" id="reset" disabled>↻ Restart</button></header>
 <div class="scene" id="scene">
