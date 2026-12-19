@@ -58,7 +58,7 @@ body{display:block;overflow:hidden}main{width:100%;max-width:none;padding:0}#gam
   <p id="message" class="wb-hud-status" role="status"></p>
 </div></main>
 <script type="module">
-import {createBunnyAudio,bindBunnyMute} from "../audio.js?v=kingdom-round-2";
+import {createBunnyAudio,bindBunnyMute} from "../audio.js?v=fracture-echo-1";
 const spellFX=createBunnyAudio();let musicArmed=false;function armMusic(){if(!musicArmed){musicArmed=true;spellFX.startSpelling(Number(new URLSearchParams(location.search).get('level'))||1)}else spellFX.unlock()}addEventListener("pointerdown",armMusic,{capture:true});addEventListener("keydown",armMusic,{capture:true});addEventListener("pagehide",()=>spellFX.stop());
 import {revision,decode,frameAt} from '../../sprite-studio/runtime.js';
 const $=id=>document.getElementById(id),cv=$('scene'),g=cv.getContext('2d');let W=960,H=540,camY=0,arrival=null,exitWalk=null,bunnyAlpha=1;function resizeScene(){const f=$('playfield');if(!f.clientWidth||!f.clientHeight)return;W=matchMedia('(orientation:portrait)').matches?760:960;H=Math.round(W*f.clientHeight/f.clientWidth);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}if(!started){origin.y=H*.65;py=origin.y;}}new ResizeObserver(resizeScene).observe($('playfield'));
