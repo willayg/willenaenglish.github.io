@@ -93,7 +93,7 @@ export async function prepareTunnel(params){
  const words=staff?await getTunnelWords(book,unit):null;if(staff)makeTunnelBank(words);
  return {id:me.id,book,unit,level,words,staff};
 }
-const progressKey=(id,b,u)=>'willena:tunnels:v1:'+id+':'+b+':'+u;
+const progressKey=(id,b,u)=>'willena:tunnels:combined:v1:'+id+':'+b+':'+u;
 export function readTunnelClears(id,b,u){
  try{return JSON.parse(localStorage.getItem(progressKey(id,b,u))||'{}')||{}}catch{return{}}
 }
