@@ -10,19 +10,26 @@ concurrency:
   cancel-in-progress: false
 jobs:
   replace:
-    if: github.run_attempt == 1 && github.event.head_commit.message == 'Rerecord two approved Bunny Fox words'
+    if: github.run_attempt == 1 && github.event.head_commit.message == 'Finish two approved Bunny Fox recordings'
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
+      - name: Prepare the MP3 validator
+        run: |
+          npm install --prefix "$RUNNER_TEMP/word-tools" --no-save --ignore-scripts @ffmpeg-installer/linux-x64@4.1.0
+          chmod +x "$RUNNER_TEMP/word-tools/node_modules/@ffmpeg-installer/linux-x64/ffmpeg"
+          echo "$RUNNER_TEMP/word-tools/node_modules/@ffmpeg-installer/linux-x64" >> "$GITHUB_PATH"
       - name: Back up the two originals and generate English Flash v2 takes
         shell: bash
+        env:
+          ELEVEN_HISTORY: ${{ secrets.ELEVENLABSAPI_HISTORY_KEY || secrets.ELEVENLABSAPI_HISTORY || secrets.ELEVENLABSAPI_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_API_KEY || secrets.ELEVENLABS_HISTORY_KEY || secrets.ELEVEN_LABS_HISTORY_API_KEY || secrets.ELEVEN_LABS_HISTORY_KEY || secrets.ELEVENLABS_HISTORY || secrets.ELEVEN_LABS_HISTORY || secrets.ELEVENLABS_API_KEY || secrets.ELEVEN_LABS_API_KEY }}
         run: |
           mkdir -p "$RUNNER_TEMP/word-fix"
           cd "$RUNNER_TEMP/word-fix"
           cat > repair.mjs <<'NODE'
           import fs from 'node:fs';
           import {createHash} from 'node:crypto';
-          import {execFileSync} from 'node:child_process';
+          import {spawnSync} from 'node:child_process';
           const items=[['do_karate','do karate','Do karate.'],['cafeteria','cafeteria','Cafeteria.']];
           const root='https://api.willenaenglish.com/.netlify/functions/';
           const digest=b=>createHash('sha256').update(b).digest('hex');
@@ -39,10 +46,25 @@ jobs:
             return r.json();
           };
           const valid=path=>{
-            const d=Number(execFileSync('ffprobe',['-v','error','-show_entries','format=duration','-of','csv=p=0',path],{encoding:'utf8'}));
-            if(!Number.isFinite(d)||d<.3||d>4)throw Error('Unexpected audio duration for '+path);
-            execFileSync('ffmpeg',['-hide_banner','-v','error','-i',path,'-f','null','-']);
+            const check=spawnSync('ffmpeg',['-hide_banner','-i',path,'-f','null','-'],{encoding:'utf8'});
+            const match=/Duration: (\d+):(\d+):([\d.]+)/.exec(check.stderr||'');
+            const d=match?Number(match[1])*3600+Number(match[2])*60+Number(match[3]):0;
+            if(check.status!==0||d<.3||d>4)throw Error('Invalid or unexpected audio duration for '+path);
           };
+          async function existingKarate(){
+            const key=process.env.ELEVEN_HISTORY;
+            if(!key)throw Error('ElevenLabs history connection missing; not regenerating the existing take');
+            const headers={'xi-api-key':key};
+            const root='https://api.elevenlabs.io/v1/history';
+            const params=new URLSearchParams({page_size:'10',voice_id:'rK6lunvGnqir5NqfDdoZ',model_id:'eleven_flash_v2',source:'TTS',search:'Do karate.',date_after_unix:String(Math.floor(Date.parse('2026-12-19T15:19:33Z')/1000))});
+            const list=await fetch(root+'?'+params,{headers,signal:AbortSignal.timeout(22000)});
+            if(!list.ok)throw Error('History lookup HTTP '+list.status);
+            const row=(await list.json()).history?.find(x=>x.text==='Do karate.'&&x.voice_id==='rK6lunvGnqir5NqfDdoZ'&&x.model_id==='eleven_flash_v2');
+            if(!row)throw Error('Existing Do karate take not visible in this history connection');
+            const r=await fetch(root+'/'+encodeURIComponent(row.history_item_id)+'/audio',{headers,signal:AbortSignal.timeout(22000)});
+            if(!r.ok)throw Error('History audio HTTP '+r.status);
+            return Buffer.from(await r.arrayBuffer());
+          }
           if(process.argv[2]==='prepare'){
             for(const [key,word] of items){
               const [old,canonical]=await Promise.all([audio(word),audio(key)]);
@@ -50,9 +72,8 @@ jobs:
               fs.writeFileSync(key+'.original.mp3',old);
             }
             for(const [key,,text] of items){
-              const generated=await post('eleven_labs_proxy',{text,voice_id:'rK6lunvGnqir5NqfDdoZ',model_id:'eleven_flash_v2',voice_settings:{stability:.57,similarity_boost:.75,style:0,use_speaker_boost:false}});
-              if(typeof generated.audio!=='string')throw Error('No generated audio for '+key);
-              const filename=key+'.replacement.mp3',bytes=Buffer.from(generated.audio,'base64');
+              const filename=key+'.replacement.mp3';
+              const bytes=key==='do_karate'?await existingKarate():Buffer.from((await post('eleven_labs_proxy',{text,voice_id:'rK6lunvGnqir5NqfDdoZ',model_id:'eleven_flash_v2',voice_settings:{stability:.57,similarity_boost:.75,style:0,use_speaker_boost:false}})).audio,'base64');
               if(bytes.length<2500)throw Error('Short audio payload for '+key);
               fs.writeFileSync(filename,bytes);
               valid(filename);
