@@ -22,12 +22,15 @@ export async function prepareSpelling(params){
  const me=await studentIdentity();
  if(!await checkTunnelPilot(me.id))throw Error('Spelling is in private preview.');
  const data=await loadBootstrap(me.id,b);
- if(data.staff!==true)throw Error('Student spelling sessions are not enabled yet.');
+
  const book=data.books.find(x=>String(x.id)===b);
  if(!book)throw Error('Book unavailable.');
  const units=(await loadUnits(b)).slice().sort((a,b)=>Number(a.unit_number)-Number(b.unit_number));
  const index=units.findIndex(x=>String(x.id)===u);
  if(index<0)throw Error('Unit unavailable.');
  const unit=units[index],theme=spellingThemeForUnitIndex(index);
- return {id:me.id,book,unit,theme,bank:makeSpellingBank(await getTunnelWords(book,unit))};
+ const session={id:me.id,book,unit,theme,staff:data.staff===true};
+ if(session.staff)return {...session,bank:makeSpellingBank(await getTunnelWords(book,unit))};
+ if(params.get('level')!==String(theme.id))return session;
+ const {startSpellingRun}=await import('./spelling-rewards.js?v=1');return {...session,...await startSpellingRun(session)};
 }
