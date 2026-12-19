@@ -8,12 +8,12 @@ export function makeSpellingBank(words) {
  const unique=new Map();
  for(const row of words){
   const en=String(row.en??'').trim().toLowerCase(),ko=String(row.ko??'').trim();
-  if(!row.id||!ko||! /^[a-z]+$/.test(en)||unique.has(en))continue;
+  if(!row.id||!ko||! /^[a-z]+(?:[ -][a-z]+)*$/.test(en)||en.length>80||unique.has(en))continue;
   unique.set(en,Object.assign([ko,en],{lexicalId:row.id}));
  }
  const bank=[...unique.values()];
  for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
- if(!bank.length)throw Error('No single-word spelling vocabulary in this unit.');
+ if(!bank.length)throw Error('No spelling vocabulary in this unit.');
  return bank.slice(0,8);
 }
 export async function prepareSpelling(params){
