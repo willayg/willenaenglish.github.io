@@ -312,7 +312,7 @@ async function openSpelling(push=true){
  try{const [map,list]=await Promise.all([import('./spelling-map.js?v=2'),loadUnits(book.id)]);if(token!==menuRequest||menuView!=='spelling')return;await map.renderSpellingMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff});}catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent=e.message;}
 }
 function showGameMenu(){
- const spellingAllowed=tunnelPilot;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
+ const spellingAllowed=false;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
  menuRequest++;setMenuView('games');$('pilotMessage').textContent='';
  $('bfModeBook').textContent=books.find(x=>String(x.id)===selectedBookId)?.title||'Your textbook';
  menuBusy(false);
@@ -331,12 +331,12 @@ async function openTunnels(preferred=null,push=true){
  target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
  target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{
-  const [map,list]=await Promise.all([import('./tunnel-map.js?v=20261219-units'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=combined-1'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
   if(token!==menuRequest||menuView!=='tunnels')return;
   tunnelUnitsCache.set(book.id,list);
-  map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
+  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
   pick.disabled=!list.length;
- }catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}
+ }catch(e){if(token===menuRequest){target.querySelector('.tunnel-info').hidden=false;target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}}
 }
 window.addEventListener('pageshow',e=>{if(e.persisted&&tunnelPilot&&menuView==='spelling')void openSpelling(false);if(e.persisted&&tunnelPilot&&menuView==='tunnels')void openTunnels($('bfTunnelMenu').querySelector('select').value,false)});
 function returnToOpening(){
