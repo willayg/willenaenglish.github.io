@@ -36,7 +36,7 @@
 <script src="./dashboard-shell-polish.js?v=20261216-homework-tracker1" defer></script>
 <script src="./teacher-sidebar-groups.js?v=20261216-homework-tracker1" defer></script>
 <link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native4">
-<script src="./homework-tracker-native.js?v=20261216-native4"></script>
+<script src="./homework-tracker-native.js?v=20261219-coexistence1"></script>
 <style>
 /* Concrete student activity and current homework overview. */
 #view-students .filters{flex-wrap:wrap;justify-content:flex-end}
@@ -153,7 +153,7 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 <script src="./staff-calendar-native.js?v=20261129-perms1" defer></script>
 <link rel="stylesheet" href="./lesson-log.css?v=20261215-one-off1">
 <script src="./lesson-log-pages.js?v=20261203-1" defer></script>
-<script src="./lesson-log.js?v=20261215-test-oneoff1" defer></script>
+<script src="./lesson-log.js?v=20261219-lesson-link1" defer></script>
 <!-- Lesson Log shortcut layout: vertical cards -->
 <style id="lesson-log-shortcuts-style">
 #lessonLogRoot .ll-reference-col:has(.ll-shortcut-grid){display:flex;flex-direction:column}
@@ -3980,64 +3980,30 @@ window.WillenaLessonDrawer={
   return {dialog:panel,frame,close:()=>closeLessonDrawer(panel)};
  }
 };
-function lessonHomeworkField(){
- const root=document.getElementById('lessonLogRoot');if(!root||!visible(root))return null;
- const buttons=[...root.querySelectorAll('button')].filter(e=>visible(e)&&/^match wb to sb$/i.test(tidy(e.textContent)));
- if(buttons.length===1){
-  for(let p=buttons[0].parentElement;p&&p!==root;p=p.parentElement){
-   const fields=[...p.querySelectorAll('textarea')].filter(e=>visible(e)&&!e.disabled&&!e.readOnly);
-   if(fields.length===1)return fields[0];
-   if(fields.length>1)break;
-  }
- }
- const markers=[...root.querySelectorAll('h1,h2,h3,h4,h5,h6,label,[role="heading"],strong,b,div,span')].filter(e=>visible(e)&&tidy(e.textContent)==='Homework');
- const fields=new Set();
- for(const m of markers){
-  for(let p=m.parentElement;p&&p!==root;p=p.parentElement){
-   const found=[...p.querySelectorAll('textarea')].filter(e=>visible(e)&&!e.disabled&&!e.readOnly);
-   if(found.length===1){fields.add(found[0]);break}
-   if(found.length>1)break;
-  }
- }
- return fields.size===1?[...fields][0]:null;
-}
-function appendOnlineHomework(existing,line){
- const value=String(existing||'');
- if(value.split(/\r?\n/).some(s=>s.trim()===line))return value;
- return value+(value&&!value.endsWith('\n')?'\n':'')+line;
-}
-window.addEventListener('message',event=>{
+window.addEventListener('message',async event=>{
  const m=event.data;
- if(event.origin!==location.origin||event.source!==frame?.contentWindow||m?.type!=='willena:pilot-online-homework-assigned'||!drawerContext)return;
+ if(event.origin!==location.origin||event.source!==frame?.contentWindow||!drawerContext||!['willena:pilot-online-homework-assigned','willena:pilot-check-lesson'].includes(m?.type))return;
  const reply=(ok,reason='')=>event.source.postMessage({type:'willena:pilot-online-homework-log-result',request:m.request,ok,reason},location.origin);
- if(!eligible||pilotKind!=='owner')return reply(false,'This account cannot edit the lesson log.');
- let sub='';try{const t=window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||'';sub=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{}
- if(!sub||sub!==current)return reply(false,'Account changed.');
- const live=getClassContext(),expected=drawerContext;
- if(!live||live.name!==expected.name||live.lessonDate!==expected.lessonDate||live.currentBook!==expected.currentBook||m.className!==expected.name||!expected.lessonDate||m.lessonDate!==expected.lessonDate)return reply(false,'The selected class, book or lesson date changed or could not be verified.');
- const line=tidy(m.line);
- if(!line.startsWith('Online homework (')||line.length>1200)return reply(false,'Invalid online homework summary.');
- const field=lessonHomeworkField();
- if(!field)return reply(false,'Could not locate the homework box safely.');
- const old=field.value,next=appendOnlineHomework(old,line);
- if(next===old)return reply(true);
- const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value')?.set;
- if(setter)setter.call(field,next);else field.value=next;
- field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));
- const updated=lessonHomeworkField();
- if(updated&&updated.value.split(/\r?\n/).some(s=>s.trim()===line))return reply(true);
- reply(false,'The lesson log did not retain the text. Copy the summary manually.');
+ if(!eligible||pilotKind!=='owner')return reply(false,'This account cannot edit the Lesson Log.');
+ const live=window.WillenaLessonLog?.onlineContext?.(),expected=drawerContext.lesson;
+ if(!expected?.lessonId||!live||['classId','book','date','lessonId'].some(k=>live[k]!==expected[k]||m[k]!==expected[k])||m.className!==drawerContext.name)return reply(false,'Open the original saved lesson from Lesson Log.');
+ try{
+  if(m.type==='willena:pilot-check-lesson')return live.dirty?reply(false,'Save your Lesson Log edits, then assign.'):reply(true);
+  await window.WillenaLessonLog.linkOnlineHomework(expected,m.line,m.packageId);
+  reply(true);
+ }catch(e){reply(false,e.message||'Could not verify the Lesson Log.')}
 });
 function openDrawer(ctx,button){
- const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook]);
+ const lesson=window.WillenaLessonLog?.onlineContext?.();
+ const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,lesson?.lessonId||'']);
  if(drawer&&contextKey!==key){
   if(!confirm('Switch homework class? Unsaved homework in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);url.searchParams.set('v','20261216-yj-view1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261219-lesson-link1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
-  drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lessonDate:ctx.lessonDate,currentBook:ctx.currentBook};
+  drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lesson};
  }
  if(!drawer.open){drawer.showModal();frame?.contentWindow?.postMessage({type:'willena:online-homework-drawer-open'},location.origin)}
 }
@@ -4063,6 +4029,14 @@ function monitorDrawer(){
  schedule();
 }
 
+window.WillenaOnlineHomeworkTrackerAccess=async()=>{
+ const token=window.WillenaAPI?.getLocalAccessToken?.()||'';
+ let account;try{account=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{return null}
+ if(!account)return null;
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(account)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+ if(!hashes.includes(hash)||window.WillenaAPI?.getLocalAccessToken?.()!==token)return null;
+ return {token,url:'https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',key:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e'};
+};
 async function check(){
  let requestSub='';
  try{

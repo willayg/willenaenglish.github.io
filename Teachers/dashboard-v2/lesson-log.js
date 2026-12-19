@@ -2,7 +2,7 @@
 'use strict';
 const root=document.getElementById('lessonLogRoot');if(!root)return;
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
-const COLS='id,class_id,lesson_date,book_title,source_book_title,teacher_label,classwork,homework,notes,sb_start,sb_end,wb_start,wb_end,homework_flags,status,updated_at';
+const COLS='id,class_id,lesson_date,book_title,source_book_title,teacher_label,classwork,homework,notes,sb_start,sb_end,wb_start,wb_end,homework_flags,status,updated_at,online_homework_package_ids';
 const FLAGS=['QR listening','Genius apps','Diary','Word test','Finish / correct'];
 const today=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
 const shift=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
@@ -237,7 +237,39 @@ case 'showhw':showHomework();return;
 case 'save':await save(v);return;
 }});
 async function save(status){if(st.busy||st.saving||!st.form)return;const f=st.form;try{if(status==='completed'&&st.date>today())throw Error('Future lessons can only be saved as plans.');const fields={teacher_label:f.teacher_label.trim(),classwork:f.classwork,homework:f.homework,notes:f.notes,homework_flags:f.homework_flags,status};for(const k of ['sb','wb']){const ranges=formPages(k),one=ranges.length===1?ranges[0]:null;fields[k+'_start']=one?.[0]??null;fields[k+'_end']=one?.[1]??null}if(fields.classwork.length>2000||fields.homework.length>2000||fields.notes.length>4000)throw Error('Lesson text is too long.');if(!fields.teacher_label)throw Error('Enter teacher name.');if(!fields.classwork.trim()&&!fields.homework.trim()&&!fields.notes.trim()&&!fields.homework_flags.length)throw Error('Enter classwork, homework or handover notes.');st.saving=true;st.error=false;st.msg='Saving…';render();const rows=f.id?await rest({id:'eq.'+f.id,updated_at:'eq.'+f.updated_at,select:COLS},'PATCH',fields):await rest({select:COLS},'POST',{...fields,class_id:st.cid,lesson_date:st.date,book_title:st.book});if(!Array.isArray(rows)||rows.length!==1)throw Error('Lesson may have changed. Refresh before saving.');const r=rows[0];historyCache.delete(st.cid);st.dayRows=[...st.dayRows.filter(x=>x.id!==r.id),r];st.rows=[r,...st.rows.filter(x=>x.id!==r.id)].sort((a,b)=>b.lesson_date.localeCompare(a.lesson_date));st.form=formFrom(r);st.wbEdited=true;st.dirty=false;st.msg=status==='completed'?'Lesson saved.':'Plan saved.'}catch(e){st.msg=e.message;st.error=true}finally{st.saving=false;render()}}
-window.WillenaLessonLog={open(){if(!st.ctx&&!st.busy)load();else if(!st.busy){render();tickLive()}}};
+function onlineContext(){
+ return st.form&&!st.busy&&!st.saving&&st.mode==='daily'?{classId:st.cid,className:cls()?.name||'',book:st.book,date:st.date,lessonId:st.form.id||'',dirty:st.dirty}:null;
+}
+async function linkOnlineHomework(expected,line,packageId){
+ const context=onlineContext();
+ if(!context||!expected.lessonId||['classId','book','date','lessonId'].some(k=>context[k]!==expected[k]))throw Error('Open the original saved lesson and try again.');
+ if(st.dirty)throw Error('Save your Lesson Log edits first, then retry the link.');
+ if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(packageId||''))throw Error('Could not identify the published homework.');
+ const summary=String(line||'').trim();
+ if(!summary.startsWith('Online homework (')||summary.length>1200||/[\r\n]/.test(summary))throw Error('Invalid online homework summary.');
+ const currentForm=st.form;
+ const has=(value)=>String(value||'').split(/\r?\n/).some(row=>row.trim()===summary);
+ const select={id:'eq.'+expected.lessonId,class_id:'eq.'+expected.classId,lesson_date:'eq.'+expected.date,select:COLS};
+ const verify=async()=>{const rows=await rest(select);if(!Array.isArray(rows)||rows.length!==1||key(rows[0].book_title)!==key(expected.book))throw Error('Could not verify the original lesson.');return rows[0]};
+ st.saving=true;
+ try{
+  const before=await verify();
+  const ids=Array.isArray(before.online_homework_package_ids)?before.online_homework_package_ids:[];
+  if(!has(before.homework)||!ids.includes(packageId)){
+   const h=await helper();
+   const linked=await h.staffPermissionRpc('link_pilot_homework_lesson_v1',{p_lesson:expected.lessonId,p_package:packageId,p_expected_updated_at:before.updated_at,p_summary:summary});
+   if(linked!==expected.lessonId)throw Error('Could not verify the Lesson Log link.');
+  }
+  const saved=await verify();
+  if(!has(saved.homework)||!saved.online_homework_package_ids?.includes(packageId))throw Error('The summary was not verified in the saved lesson.');
+  historyCache.delete(expected.classId);
+  st.dayRows=[...st.dayRows.filter(x=>x.id!==saved.id),saved];
+  st.rows=[saved,...st.rows.filter(x=>x.id!==saved.id)].sort((a,b)=>b.lesson_date.localeCompare(a.lesson_date));
+  if(st.form===currentForm){st.form=formFrom(saved);st.wbEdited=true;st.msg='Online homework linked to the saved lesson.';st.error=false}
+  return {lessonId:saved.id};
+ }finally{st.saving=false;render()}
+}
+window.WillenaLessonLog={onlineContext,linkOnlineHomework,open(){if(!st.ctx&&!st.busy)load();else if(!st.busy){render();tickLive()}}};
 setInterval(tickLive,15000);
 document.addEventListener('visibilitychange',tickLive);
 window.addEventListener('beforeunload',e=>{if(st.dirty){e.preventDefault();e.returnValue=''}});

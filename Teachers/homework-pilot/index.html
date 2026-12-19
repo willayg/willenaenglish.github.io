@@ -376,7 +376,15 @@ function onlineHomeworkLine(activities,recipients){
  }
  return 'Online homework ('+names.join(', ')+'): '+[...grouped].map(([title,apps])=>title+(apps.size?' — '+[...apps].join(', '):'')).join('; ');
 }
-function updateLessonHomework(line,lessonDate){
+const savedLesson=Object.fromEntries(['classId','book','date','lessonId'].map(k=>[k,params.get('log_'+k)||'']));
+const lessonReceiptKey=()=>{const uid=subject(token());return uid&&savedLesson.lessonId?'willena:lesson-homework-link:'+uid+':'+savedLesson.lessonId:''};
+function loadLessonReceipt(){try{const k=lessonReceiptKey();return k?JSON.parse(localStorage.getItem(k)||'null'):null}catch{return null}}
+let lessonReceipt=null;
+function rememberLessonReceipt(receipt){
+ lessonReceipt=receipt;
+ try{const k=lessonReceiptKey();if(k){if(receipt)localStorage.setItem(k,JSON.stringify(receipt));else localStorage.removeItem(k)}}catch{}
+}
+function updateLessonHomework(line,lessonDate,check=false,packageId=null){
  if(!embedded||window.parent===window)return Promise.resolve({ok:false,reason:'Open Online homework from the Lesson Log.'});
  const request=crypto.randomUUID();
  return new Promise(resolve=>{
@@ -384,9 +392,41 @@ function updateLessonHomework(line,lessonDate){
   const finish=result=>{clearTimeout(timer);window.removeEventListener('message',receive);resolve(result)};
   const receive=e=>{if(e.origin===location.origin&&e.source===window.parent&&e.data?.type==='willena:pilot-online-homework-log-result'&&e.data.request===request)finish(e.data)};
   window.addEventListener('message',receive);
-  timer=setTimeout(()=>finish({ok:false,reason:'No confirmation from the Lesson Log.'}),1800);
-  window.parent.postMessage({type:'willena:pilot-online-homework-assigned',request,className,lessonDate,line},location.origin);
+  timer=setTimeout(()=>finish({ok:false,reason:'No confirmation from the Lesson Log.'}),12000);
+  window.parent.postMessage({type:check?'willena:pilot-check-lesson':'willena:pilot-online-homework-assigned',request,className,...savedLesson,lessonDate,line,packageId},location.origin);
  });
+}
+function paintLessonReceipt(feedback,reason=''){
+ if(!feedback)return;
+ feedback.className='error';
+ feedback.textContent='Homework is already assigned. '+(reason||'The Lesson Log link still needs verification.');
+ const retry=document.createElement('button');retry.type='button';retry.className='btn';retry.textContent='Retry Lesson Log link';
+ retry.onclick=async()=>{if(retry.disabled)return;retry.disabled=true;const pending=lessonReceipt||loadLessonReceipt();if(!pending)return;const result=await updateLessonHomework(pending.line,pending.lessonDate,false,pending.id);if(result.ok){rememberLessonReceipt(null);feedback.textContent='Homework was already assigned. Lesson Log link verified.';feedback.className='muted'}else paintLessonReceipt(feedback,result.reason)};feedback.append(' ',retry);
+}
+async function requireSavedLesson(lessonDate){
+ if(lessonReceipt||loadLessonReceipt()){paintLessonReceipt($('#quickFeedback'));throw Error('Retry the existing Lesson Log link before assigning again.')}
+ if(!savedLesson.lessonId||lessonDate!==savedLesson.date)throw Error('Save this lesson in Lesson Log first, then reopen Online homework. The given date must match that lesson.');
+ const check=await updateLessonHomework('',lessonDate,true);if(!check.ok)throw Error(check.reason);
+}
+async function verifyPublishedLesson(id,line,lessonDate){
+ rememberLessonReceipt({id,line,lessonDate});
+ const linked=await updateLessonHomework(line,lessonDate,false,id);
+ if(linked.ok)rememberLessonReceipt(null);
+ return linked;
+}
+async function publishEmbeddedDraft(id){
+ if(busy||data?.kind!=='owner')return;
+ const pkg=data.packages.find(x=>x.id===id&&quickClassPackage(x)&&['draft','preview'].includes(x.state));if(!pkg)return;
+ busy=true;try{
+  await requireSavedLesson(pkg.lesson_date);
+  const result=await rpc('publish',{id});if(!result?.success)throw Error('The draft could not be published.');
+  const line=onlineHomeworkLine(pkg.recipients[0]?.activities||[],pkg.recipients.map(r=>r.id));
+  const linked=await verifyPublishedLesson(id,line,pkg.lesson_date);
+  try{await refresh()}catch{}
+  if(linked.ok)status('Draft assigned. Lesson Log link verified.');
+  else{quickSetPanel('assign');paintLessonReceipt($('#quickFeedback'),linked.reason);status('Homework was assigned. Retry the Lesson Log link on the Assign tab.',true)}
+ }catch(e){status(e.message,true)}
+ finally{busy=false;if($('#quickForm'))quickUpdate($('#quickForm'))}
 }
 async function quickSave(e){
  e.preventDefault();if(busy||data?.kind==='viewer')return;const f=e.currentTarget,feedback=$('#quickFeedback'),publishNow=e.submitter?.value!=='draft';busy=true;quickUpdate(f);feedback.textContent='Preparing homework…';feedback.className='muted';
@@ -425,7 +465,22 @@ async function quickSave(e){
   const due=new Date(f.elements.due_date.value+'T'+f.elements.due_time.value+':00+09:00');if(!Number.isFinite(due.getTime())||due<=new Date())throw Error('Choose a future deadline.');
   const lesson_date=f.elements.lesson_date.value;if(!lesson_date)throw Error('Choose the given date.');
   const payload={title:quickPrefix()+lesson_date,lesson_date,due_at:due.toISOString(),recipients,activities,publish_now:publishNow};
+  if(publishNow){
+   if(lessonReceipt||loadLessonReceipt()){paintLessonReceipt(feedback);return}
+   await requireSavedLesson(lesson_date);
+  }
   const fingerprint=JSON.stringify(payload);if(requestFingerprint!==fingerprint||!requestId){requestFingerprint=fingerprint;requestId=crypto.randomUUID()}
+  const journal=publishNow&&lessonReceiptKey()?lessonReceiptKey()+':requests':'';
+  let signature='',requests={};
+  if(journal){
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(fingerprint));
+   signature=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+   try{
+    requests=JSON.parse(localStorage.getItem(journal)||'{}')||{};
+    if(requests[signature])requestId=requests[signature];
+    requests[signature]=requestId;localStorage.setItem(journal,JSON.stringify(requests));
+   }catch{}
+  }
   const created=await rpc('create',{...payload,request_id:requestId});if(created?.state!==(publishNow?'published':'draft'))throw Error(publishNow?'Homework was not published.':'The draft was not saved.');
   f.dataset.assigned='1';requestFingerprint='';requestId='';
   if(!publishNow){
@@ -434,9 +489,13 @@ async function quickSave(e){
    return;
   }
   const line=onlineHomeworkLine(activities,recipients);
-  const log=await updateLessonHomework(line,lesson_date);
-  feedback.textContent='Online homework assigned to '+recipients.length+' pilot students. '+(log.ok?'Added to the Lesson Log homework box. Save the lesson log as usual.':'Lesson Log not updated: '+log.reason+' Copy: '+line);
-  feedback.className=log.ok?'muted':'error';try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
+  const log=await verifyPublishedLesson(created.id,line,lesson_date);
+  if(log.ok){
+   if(journal){try{delete requests[signature];localStorage.setItem(journal,JSON.stringify(requests))}catch{}}
+   feedback.textContent='Homework assigned to '+recipients.length+' pilot students. Lesson Log link verified.';feedback.className='muted'
+  }
+  else paintLessonReceipt(feedback,log.reason);
+  try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
  }catch(err){feedback.textContent=err.message;feedback.className='error'}finally{busy=false;quickUpdate(f)}
 }
 
@@ -445,6 +504,7 @@ function quickOwnerView(){
   const views=[['check','Check homework','quickReview'],['assign','Assign homework','quickAssign'],['history','History','quickHistory']];
   $('#content').innerHTML='<div class="hw-tabs" role="tablist" aria-label="Online homework">'+views.map(([id,label,target])=>'<button type="button" id="hw-tab-'+id+'" role="tab" aria-controls="'+target+'" data-hw-tab="'+id+'">'+label+'</button>').join('')+'</div>'+views.map(([id,label,target])=>'<section role="tabpanel" aria-labelledby="hw-tab-'+id+'" id="'+target+'">'+(id==='assign'?'<div id="quickBuilder"></div>':'')+'</section>').join('');
   quickBuilder();
+  if(lessonReceipt||loadLessonReceipt())paintLessonReceipt($('#quickFeedback'));
  }
  quickSetPanel(quickPanel);renderQuickReview();quickUpdate($('#quickForm'));
 }
@@ -570,7 +630,7 @@ if(embedded)window.addEventListener('message',event=>{
 async function run(action,payload={}){
  if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
