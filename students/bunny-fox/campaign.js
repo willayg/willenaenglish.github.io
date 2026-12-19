@@ -153,7 +153,7 @@ export function renderCampaign(root,levels,units,selected,onChoose){
   el.style.setProperty('--planet-glow',w.color+'75');
   const stars=row?Math.max(0,Math.min(5,Number(row.stars)||0)):0;
   const lock='<span class="chart-lock" aria-hidden="true"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2.5" y="5.5" width="7" height="5" rx="1"/><path d="M4 5.5V3.8a2 2 0 0 1 4 0v1.7"/></svg></span>';
-  el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(stars?'<span class="chart-stars" aria-hidden="true">'+('★'.repeat(stars))+'</span>':'')+(recommended?'<span class="chart-orbiter" aria-hidden="true"></span>':'');
+  el.innerHTML='<span class="chart-planet">'+chartPlanet(w,id)+'</span>'+(!isHome&&!unlocked?lock:'')+(visited?'<span class="chart-stars" aria-hidden="true">'+Array.from({length:5},(_,i)=>'<span style="color:'+(i<stars?'#ffdc87':'#8795aa')+'">'+(i<stars?'★':'☆')+'</span>').join('')+'</span>':'')+(recommended?'<span class="chart-orbiter" aria-hidden="true"></span>':'');
   if(isHome){el.setAttribute('aria-label','Departure planet')}else{el.type='button';el.disabled=!unlocked;el.setAttribute('aria-label','Level '+row.level+' · Unit '+row.unit_number+' · '+stars+' of 5 stars'+(visited?' · Visited':'')+(unlocked?'':' · Locked'));el.onclick=()=>onChoose(row)}
   map.append(el);entries.push({el,w,row});
  }
