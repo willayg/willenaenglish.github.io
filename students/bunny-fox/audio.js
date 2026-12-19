@@ -49,9 +49,14 @@ export function createBunnyAudio(){
  try{ctx=new AC();master=gain(muted?0:.72);music=gain(.25);fx=gain(.55);const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=4;music.connect(master);fx.connect(master);master.connect(limiter);limiter.connect(ctx.destination);noiseBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.8),ctx.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return true}catch(e){ctx=null;return false}}
  function unlock(){if(!ensure())return;try{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});}catch{}}
  function track(source){voices.add(source);source.onended=()=>voices.delete(source)}
- function tone(bus,t,n,d,vol,type='sine',end=null,attack=.009,release=.11){
+ function tone(bus,t,n,d,vol,type='sine',end=null,attack=.009,release=.11,vibrato=0){
   if(!ctx||!bus||muted||vol<=0)return;
   const o=ctx.createOscillator(),g=gain(.0001);o.type=type;o.frequency.setValueAtTime(hz(n),t);if(end!==null)o.frequency.exponentialRampToValueAtTime(hz(end),t+d*.88);
+  if(vibrato&&o.detune){
+   o.detune.setValueAtTime(0,t);
+   const steps=Math.ceil((d+release)*48);
+   for(let i=1;i<=steps;i++){const at=i/48;o.detune.linearRampToValueAtTime(vibrato*Math.min(1,at/.13)*Math.sin(at*2*Math.PI*5.4),t+at);}
+  }
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+Math.min(attack,d*.4));g.gain.exponentialRampToValueAtTime(.0001,t+d+release);
   o.connect(g);g.connect(bus);track(o);o.start(t);o.stop(t+d+release+.025);
  }
@@ -68,10 +73,12 @@ export function createBunnyAudio(){
  const bus=metalBuses[lead?1:0];tone(bus,t,n,d,v,'sawtooth',null,.003,.045);tone(bus,t,n+7,d,v*.65,'sawtooth',null,.003,.04);tone(bus,t,n+12.06,d,v*.28,'triangle',null,.003,.04);
  }
  function celesta(t,n,v){if(spellRift){tone(fx,t,n-12,.65,v*.20,'sine',n-11.8,.10,.55);tone(fx,t,n+.09,.5,v*.09,'triangle',null,.12,.5);tone(fx,t+.45,n,.32,v*.06,'sine',null,.08,.65);tone(fx,t+.95,n-12,.35,v*.035,'sine',null,.1,.65);return;}if(spellIce){tone(fx,t,n,.36,v*.23,'sine',null,.012,.45);tone(fx,t,n+12,.18,v*.10,'sine',null,.008,.32);tone(fx,t,n+19,.09,v*.045,'sine',null,.005,.25);tone(fx,t+.48,n,.18,v*.055,'sine',null,.015,.4);return;}if(spellClock){tone(fx,t,n,.16,v*.24,'triangle',null,.004,.16);tone(fx,t,n+12,.08,v*.10,'sine',null,.003,.12);tone(fx,t,n+19,.055,v*.04,'sine',null,.002,.09);return;}if(spellBone){
-   tone(fx,t,n-12,.32,v*.73,'triangle',null,.008,.24);
-   tone(fx,t,n,.28,v*.43,'sine',null,.006,.25);
-   tone(fx,t,n+7,.14,v*.20,'sine',null,.008,.26);
-   tone(fx,t+.032,n+12,.10,v*.14,'triangle',null,.005,.16);
+   // The old lead was n-12. Keep the interval sequence, one octave higher.
+   const d=v<=.10?.22:.39;
+   tone(fx,t,n-.65,d,v*.91,'sine',n+.18,.056,.23,40);
+   tone(fx,t+.042,n+1,d*.62,v*.23,'sine',n+1.07,.076,.17,26);
+   tone(fx,t+.09,n+3,d*.66,v*.36,'sine',n+2.94,.082,.23,31);
+   tone(fx,t+.024,n+12,d*.54,v*.15,'sine',n+11.84,.070,.20,34);
    return;
   }if(spellWater){tone(fx,t,n,.38,v*.38,'sine',n+.1,.035,.35);tone(fx,t,n+12,.24,v*.09,'sine',null,.025,.25);tone(fx,t+.32,n,.24,v*.12,'sine',null,.035,.3);return;}
  if(spellFire){const pitch=n-12; tone(fx,t,pitch,.32,v*.23,'sine',pitch+.18,.045,.24);tone(fx,t,pitch+.12,.30,v*.12,'triangle',pitch-.12,.065,.23);tone(fx,t,pitch+12,.20,v*.045,'sine',null,.08,.20);tone(fx,t+.31,pitch,.20,v*.045,'sine',null,.045,.24);return;}
