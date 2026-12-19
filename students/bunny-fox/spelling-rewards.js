@@ -11,3 +11,5 @@ async function rpc(uid,name,body){
 export async function startSpellingRun(session){const r=await rpc(session.id,'spelling_start_v1',{p_book:session.book.id,p_unit:session.unit.id});if(!r.run_id||!Array.isArray(r.questions)||!r.questions.length)throw Error('No verified spelling vocabulary.');return {runId:r.run_id,bank:r.questions.map(q=>Object.assign([q.ko,q.en],{lexicalId:q.id}))};}
 export async function saveSpellingRun(session){return rpc(session.id,'spelling_finish_v1',{p_run:session.runId,p_events:session.events});}
 export async function loadSpellingProgress(uid,book){return rpc(uid,'spelling_progress_v1',{p_book:book});}
+
+export async function loadCombinedProgress(uid,book){return rpc(uid,'combined_tunnel_progress_v1',{p_book:book});}
