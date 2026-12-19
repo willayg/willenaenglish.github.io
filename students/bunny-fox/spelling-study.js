@@ -32,5 +32,5 @@ export async function prepareSpelling(params){
  const session={id:me.id,book,unit,theme,staff:data.staff===true};
  if(session.staff)return {...session,bank:makeSpellingBank(await getTunnelWords(book,unit))};
  if(params.get('level')!==String(theme.id))return session;
- const {startSpellingRun}=await import('./spelling-rewards.js?v=1');return {...session,...await startSpellingRun(session)};
+ const {startSpellingRun}=await import('./spelling-rewards.js?v=3');return {...session,...await startSpellingRun(session)};
 }
