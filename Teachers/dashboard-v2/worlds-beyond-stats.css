@@ -6,19 +6,10 @@
 #view-worlds-beyond-stats .wb-filter label{display:grid;gap:4px;color:#4e6670;font-size:.75rem;min-width:0}
 #view-worlds-beyond-stats select,#view-worlds-beyond-stats input,#view-worlds-beyond-stats button{min-height:36px;border:1px solid #bddbe0;border-radius:10px;background:#fff;color:#294a55;padding:6px 10px;font:inherit;font-size:.82rem}
 #view-worlds-beyond-stats button{cursor:pointer;font-weight:650}#view-worlds-beyond-stats button:disabled{opacity:.55;cursor:wait}
-#view-worlds-beyond-stats .wb-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px;margin:0 0 16px}
-#view-worlds-beyond-stats .wb-kpi,#view-worlds-beyond-stats .wb-card{background:#fff;border:1px solid #dae8ec;border-radius:14px;padding:14px}
-#view-worlds-beyond-stats .wb-kpi{border-top:3px solid #42c3d1}#view-worlds-beyond-stats .wb-kpi:nth-child(3),#view-worlds-beyond-stats .wb-kpi:nth-child(4){border-top-color:#ff67ad}
-#view-worlds-beyond-stats .wb-kpi strong{display:block;color:#224651;font-size:1.35rem;margin-top:3px}
 #view-worlds-beyond-stats small{font-size:.71rem;color:#50707b}
-#view-worlds-beyond-stats .wb-player{border-top:1px solid #e4eff0}
-#view-worlds-beyond-stats .wb-player summary{display:flex;gap:8px 16px;align-items:center;padding:11px 2px 11px 16px;flex-wrap:wrap;position:relative;cursor:pointer;list-style:none;color:#284a58}
-#view-worlds-beyond-stats summary::-webkit-details-marker{display:none}#view-worlds-beyond-stats summary::before{content:"›";position:absolute;left:2px;font-weight:800;color:#268394}
-#view-worlds-beyond-stats details[open] summary::before{transform:rotate(90deg)}#view-worlds-beyond-stats details[open] summary{background:#f1fbfc}
-#view-worlds-beyond-stats .wb-who{min-width:110px;flex:1 1 110px}
-#view-worlds-beyond-stats .wb-stat{min-width:68px;flex:1 0 auto;font-size:.77rem}#view-worlds-beyond-stats .wb-stat:last-child{min-width:136px}
-#view-worlds-beyond-stats summary strong,#view-worlds-beyond-stats summary small{display:block}#view-worlds-beyond-stats .wb-who strong{font-size:.89rem}
 #view-worlds-beyond-stats .wb-scroll{overflow:auto;padding:2px 0 10px}#view-worlds-beyond-stats table{width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap}
 #view-worlds-beyond-stats td,#view-worlds-beyond-stats th{text-align:left;padding:8px;border-bottom:1px solid #e6eff2;color:#375761}#view-worlds-beyond-stats th{font-size:.72rem}
-#view-worlds-beyond-stats .wb-note{margin-top:10px}
-@media(max-width:640px){#view-worlds-beyond-stats .wb-head{flex-wrap:nowrap}#view-worlds-beyond-stats .wb-kpi,#view-worlds-beyond-stats .wb-card{padding:10px}#view-worlds-beyond-stats .wb-filter label{flex:1 1 130px}#view-worlds-beyond-stats .wb-who{flex-basis:100%}#view-worlds-beyond-stats .wb-stat:last-child{min-width:100px}}
+#view-worlds-beyond-stats .wb-card{background:#fff;border:1px solid #dae8ec;border-radius:14px;padding:14px}
+#view-worlds-beyond-stats #wbPlayers strong,#view-worlds-beyond-stats #wbPlayers small{display:block}
+#view-worlds-beyond-stats #wbPlayers td:nth-child(2){font-variant-numeric:tabular-nums}
+@media(max-width:640px){#view-worlds-beyond-stats .wb-head{flex-wrap:nowrap}#view-worlds-beyond-stats .wb-card{padding:8px}#view-worlds-beyond-stats .wb-filter label{flex:1 1 108px}}

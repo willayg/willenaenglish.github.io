@@ -36,7 +36,7 @@
 <script src="./dashboard-shell-polish.js?v=20261216-homework-tracker1" defer></script>
 <script src="./teacher-sidebar-groups.js?v=20261219-worlds-beyond1" defer></script>
 <link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native4">
-<link rel="stylesheet" href="/Teachers/dashboard-v2/worlds-beyond-stats.css?v=1">
+<link rel="stylesheet" href="/Teachers/dashboard-v2/worlds-beyond-stats.css?v=2">
 <script src="./homework-tracker-native.js?v=20261219-coexistence1"></script>
 <style>
 /* Concrete student activity and current homework overview. */
@@ -1051,9 +1051,9 @@ try{
 </style>
 <section class="view" id="view-lesson-log"><div id="lessonLogRoot"></div></section>
 <section class="view" id="view-worlds-beyond-stats">
-<header class="wb-head"><div><h1>Worlds Beyond</h1><p>Student activity across Worlds and Beyond.</p></div><button id="wbRefresh" type="button">Refresh</button></header>
-<div class="wb-filter"><label>Period (KST)<select id="wbDays"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><label>Class<select id="wbClass"><option value="">All classes</option></select></label><label>Mode<select id="wbMode"><option value="">All modes</option><option value="worlds">Worlds</option><option value="quiz">Beyond Quiz</option><option value="spelling">Beyond Spelling</option></select></label><label>Student<input id="wbSearch" type="search" placeholder="Find a student"></label></div>
-<p id="wbMessage" role="status" aria-live="polite">Open this view to load activity.</p><div id="wbContent" hidden><div class="wb-kpis" id="wbKpis"></div><div class="wb-card"><h2>Student activity</h2><div id="wbPlayers"></div><p class="wb-note">Worlds shows saved rounds. Beyond shows clears / starts. Select a student for book, unit, and stars. Replays count; test accounts don’t.</p></div></div>
+<header class="wb-head"><div><h1>Worlds Beyond</h1><p>Who’s playing Worlds Beyond.</p></div><button id="wbRefresh" type="button">Refresh</button></header>
+<div class="wb-filter"><label>Period (KST)<select id="wbDays"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><label>Class<select id="wbClass"><option value="">All classes</option></select></label></div>
+<p id="wbMessage" role="status" aria-live="polite">Open this view to load activity.</p><div id="wbContent" hidden><div class="wb-card"><h2 id="wbTotal"></h2><div class="wb-scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Finished</th><th scope="col">Last played (KST)</th></tr></thead><tbody id="wbPlayers"></tbody></table></div></div></div>
 </section>
 <section class="view" id="view-homework-tracker"><div id="homeworkTrackerRoot"></div></section>
 <section class="view" id="view-classes"><div class="page-head"><div><h1>Class curriculum</h1><p style="color:#65808b;margin:5px 0 0">Textbook coverage and recorded practice — not test averages</p></div><div class="filters"><button class="control" id="classRefreshBtn" type="button">Refresh</button></div></div><div id="classGrid" class="curriculum-root"><div class="empty">Open Classes to load textbooks and student practice.</div></div></section>
@@ -3796,7 +3796,7 @@ window.addEventListener('message',async event=>{
   });
  });
 })();
-</script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script><script src="./exam-trap-tracker.js?v=20261216-1"></script><script src="/Teachers/dashboard-v2/worlds-beyond-stats.js?v=1"></script>
+</script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script><script src="./exam-trap-tracker.js?v=20261216-1"></script><script src="/Teachers/dashboard-v2/worlds-beyond-stats.js?v=2"></script>
 <script src="./teacher-homework-bell.js?v=20261218-dashboard-load1"></script>
 <script type="module">import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=5';async function applyStaffNav(){try{const p=await loadStaffPermissions();for(const el of document.querySelectorAll('[data-view="teacher-resources"]')){const allowed=(p.teacher_resources||0)>=1;el.hidden=!allowed;el.style.display=allowed?'':'none'}hideRestrictedNavigation(p)}catch{}}window.addEventListener('willena:teacher-header-ready',applyStaffNav);void applyStaffNav();</script><script type="module" src="/Teachers/shared/operations-notice.js?v=20261129-1"></script><script>
 (function(){
