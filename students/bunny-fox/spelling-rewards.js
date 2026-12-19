@@ -1,5 +1,6 @@
 import {staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const base='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/', key='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+function identity(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch{return null}}
 async function rpc(uid,name,body){
  let token=await staffAccessToken();if(identity(token)!==uid)token=await staffAccessToken(true);
  if(identity(token)!==uid)throw Error('Account changed. Sign in again.');
