@@ -62,7 +62,7 @@ export function createBunnyAudio(){
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
  let celestaBus=null;
  function celesta(t,n,v){
-  if(spellMountain){tone(fx,t,n,.23,v,'sine',null,.003,.19);tone(fx,t,n+12,.13,v*.32,'sine',null,.002,.13);tone(fx,t,n+19,.075,v*.14,'sine',null,.002,.08);tone(fx,t+.11,n,.18,v*.13,'sine',null,.004,.18);return;}
+  if(spellMountain){tone(fx,t,n,.23,v,'sine',null,.003,.19);tone(fx,t,n+12,.13,v*.32,'sine',null,.002,.13);tone(fx,t,n+19,.075,v*.14,'sine',null,.002,.08);for(let i=0;i<4;i++){const at=t+.13+i*.105,amp=v*.24*Math.pow(.57,i);tone(fx,at,n,.13,amp,'sine',null,.002,.18);tone(fx,at+.018,n+12,.065,amp*.38,'sine',null,.002,.10);tone(fx,at+.038,n+19,.035,amp*.19,'sine',null,.002,.07);}return;}
   if(!celestaBus){celestaBus=gain(1);celestaBus.connect(fx);const reverb=ctx.createConvolver(),wet=gain(.38),len=Math.ceil(ctx.sampleRate*2.4),impulse=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const a=impulse.getChannelData(ch);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.5);}reverb.buffer=impulse;celestaBus.connect(reverb);reverb.connect(wet);wet.connect(fx);}
   tone(celestaBus,t,n,.46,v,'sine',null,.008,.38);
   tone(celestaBus,t,n+12,.22,v*.19,'sine',null,.004,.22);
