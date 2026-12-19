@@ -60,6 +60,14 @@ export function createBunnyAudio(){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(fx);track(s);s.start(t);s.stop(t+d+.02);
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
+ let celestaBus=null;
+ function celesta(t,n,v){
+  if(!celestaBus){celestaBus=gain(1);celestaBus.connect(fx);const reverb=ctx.createConvolver(),wet=gain(.38),len=Math.ceil(ctx.sampleRate*2.4),impulse=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const a=impulse.getChannelData(ch);for(let i=0;i<len;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.5);}reverb.buffer=impulse;celestaBus.connect(reverb);reverb.connect(wet);wet.connect(fx);}
+  tone(celestaBus,t,n,.46,v,'sine',null,.008,.38);
+  tone(celestaBus,t,n+12,.22,v*.19,'sine',null,.004,.22);
+  tone(celestaBus,t,n+19.1,.12,v*.085,'sine',null,.003,.15);
+  tone(celestaBus,t,n+27.8,.055,v*.045,'sine',null,.002,.09);
+ }
  function scheduleBar(t,b){if(spellingMode){const c=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,62]][b%4];spellChord=c;const beat=.65;for(let i=0;i<8;i++)mallet(t+i*beat/2,c[[0,2,1,3,0,1,2,3][i]]+12,.18,.045);for(const n of c)tone(music,t,n,2.4,.024,'sine',null,.18,.35);return;}const score=scores[scoreIndex],beat=60/score.bpm,k=b%8,shift=[0,0,2,-2,3,-3,5,-5,7][worldLevel%9],c=score.chords[k].map(n=>n+shift),space=clamp(altitude/5,0,1),ground=1-space;
   if(score.style!=='original'){
    const drift=score.style==='drift',bounce=score.style==='bounce';
@@ -136,8 +144,8 @@ export function createBunnyAudio(){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
-   case 'spell-note':{const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;s(0,n,.17,.13);s(.02,n+12,.07,.025);break;}
-   case 'spell-word':{const c=spellChord;[c[1]+24,c[2]+24,c[3]+24,c[0]+36].forEach((n,i)=>s(i*.085,n,.23,.10));spellNote=0;break;}
+   case 'spell-note':{const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;celesta(t,n,.13);break;}
+   case 'spell-word':{const c=spellChord;[c[1]+24,c[2]+24,c[3]+24,c[0]+36].forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
    case 'tap':s(0,84+Math.min(7,detail),.025,.065);break;
    case 'run':noise(t,.055,.045,1200);break;
    case 'hop':s(0,69,.11,.11,'sine',81);break;
