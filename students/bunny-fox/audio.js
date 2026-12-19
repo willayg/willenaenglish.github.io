@@ -42,7 +42,7 @@ const scores=[
 const planetThemes=["01-emerald-valley.mp3","02-pale-ruins.mp3","03-spore-garden.mp3","04-ember-forge.mp3","05-bone-desert.mp3","06-storm-isles.mp3","07-ring-sea.mp3","08-blue-hollow.mp3","09-ghost-garden.mp3","10-silver-expanse.mp3","11-red-rift.mp3","12-crystal-belt.mp3","13-void-garden.mp3","14-ochre-dunes.mp3","15-rainwood.mp3","16-azure-shoals.mp3","17-high-crown.mp3","18-golden-steppe.mp3","19-stillwater.mp3","20-black-caldera.mp3"];
 export function createBunnyAudio(){
  let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
- let spellingMode=false,spellMountain=false,spellFire=false,spellWater=false,spellBone=false,spellClock=false,spellIce=false,spellRift=false,spellSpore=false,spellDesert=false,spellKingdom=false,spellFracture=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
+ let spellingMode=false,lateSpellingMix=false,spellMountain=false,spellFire=false,spellWater=false,spellBone=false,spellClock=false,spellIce=false,spellRift=false,spellSpore=false,spellDesert=false,spellKingdom=false,spellFracture=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
  try{muted=localStorage.getItem('willena:bunny-fox:muted')==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
@@ -160,7 +160,7 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
  function fadeMusic(v){if(!ctx)return;const t=ctx.currentTime;music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(v,t,.08)}
  function stop(){speechActive=false;running=false;stopTitle();stopLevel();next=0;bar=0;if(timer!==null){clearInterval(timer);timer=null}fadeMusic(.0001);for(const v of voices){try{v.stop(ctx.currentTime+.12)}catch{}}}
  function setAltitude(z){altitude=clamp(Number(z)||0,0,5)}
- function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(.25,duckUntil,.22)}
+ function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(lateSpellingMix?.66:.25,duckUntil,.22)}
  function play(name,detail=0){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
@@ -189,8 +189,8 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
  function setMuted(value){muted=!!value;try{localStorage.setItem('willena:bunny-fox:muted',muted?'1':'0')}catch{}if(ctx){const t=ctx.currentTime;master.gain.cancelScheduledValues(t);master.gain.setTargetAtTime(muted?0:.72,t,.025)}if(!muted){unlock();startLevel();next=0;tick()}return muted}
  function onVisibility(){if(document.hidden)titleTrack?.pause();else resumeTitle();if(!ctx)return;if(document.hidden){try{void ctx.suspend().catch(()=>{})}catch{}next=0}else if(running&&!muted){unlock();startLevel();next=0;tick()}}
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
- function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:spellingMode?.40:.25)}
- return {unlock,startSpelling(level=2){spellingMode=true;spellMountain=Number(level)===1;spellFire=Number(level)===3;spellWater=Number(level)===4;spellBone=Number(level)===5;spellClock=Number(level)===6;spellIce=Number(level)===7;spellRift=Number(level)===8;spellSpore=Number(level)===9;spellDesert=Number(level)===10;spellKingdom=Number(level)===11;spellFracture=Number(level)===12;unlock();if(fx)fx.gain.setTargetAtTime(.40,ctx.currentTime,.08);fadeMusic(.40);start()},start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
+ function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:spellingMode?(lateSpellingMix?.66:.40):.25)}
+ return {unlock,startSpelling(level=2){spellingMode=true;lateSpellingMix=Number(level)>=8&&Number(level)<=12;spellMountain=Number(level)===1;spellFire=Number(level)===3;spellWater=Number(level)===4;spellBone=Number(level)===5;spellClock=Number(level)===6;spellIce=Number(level)===7;spellRift=Number(level)===8;spellSpore=Number(level)===9;spellDesert=Number(level)===10;spellKingdom=Number(level)===11;spellFracture=Number(level)===12;unlock();if(fx)fx.gain.setTargetAtTime(lateSpellingMix?.72:.40,ctx.currentTime,.08);fadeMusic(lateSpellingMix?.66:.40);start()},start(){stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
  // through the library in a non-repeating order, including on replays.
  // Retain a shuffled bag across navigation within the browser session.
