@@ -388,7 +388,7 @@ html.ab-home-pilot[data-ab-dashboard-view="apps"] .ab-app-library-head{box-sizin
       <button class="avatar-save" id="avatarSave" type="button">Save</button>
     </div>
   </div>
-</div><script src="/students/dashboard-v2/settings-avatar-picker.js?v=20261127-avatar-lab1"></script><script src="/students/dashboard-v2/leaderboard-details.js?v=20261205-period1"></script><script src="/students/dashboard-v2/app.js?v=20261205-leaderboard-snapshot5"></script><script src="/students/dashboard-v2/dashboard-shape-bounce.js?v=20260915p5d"></script><script src="/students/dashboard-v2/dashboard-theme-pips.js?v=20261101-footer2"></script><script src="/students/dashboard-v2/shared-header-menu.js?v=20261127-originals1"></script><script src="/students/components/mission-basket.js?v=20261216-equivalent-missions1"></script><script>document.addEventListener("DOMContentLoaded",function(){if(document.documentElement.classList.contains("leaderboard-only"))return;var h=document.querySelector(".header");if(!h)return;var el=document.createElement("section");el.id="dashboardMissionBasket";(document.getElementById("dashboardGameFeatures")||h).insertAdjacentElement("afterend",el);window.WillenaMissionBasket?.mount(el,{stableLoading:true});});</script><style>
+</div><script src="/students/dashboard-v2/settings-avatar-picker.js?v=20261127-avatar-lab1"></script><script src="/students/dashboard-v2/leaderboard-details.js?v=20261205-period1"></script><script src="/students/dashboard-v2/app.js?v=20261205-leaderboard-snapshot5"></script><script src="/students/dashboard-v2/dashboard-shape-bounce.js?v=20260915p5d"></script><script src="/students/dashboard-v2/dashboard-theme-pips.js?v=20261101-footer2"></script><script src="/students/dashboard-v2/shared-header-menu.js?v=20261127-originals1"></script><script src="/students/components/mission-basket.js?v=20261219-coexistence1"></script><script>document.addEventListener("DOMContentLoaded",function(){if(document.documentElement.classList.contains("leaderboard-only"))return;var h=document.querySelector(".header");if(!h)return;var el=document.createElement("section");el.id="dashboardMissionBasket";(document.getElementById("dashboardGameFeatures")||h).insertAdjacentElement("afterend",el);window.WillenaMissionBasket?.mount(el,{stableLoading:true});});</script><style>
 #profileEditBtn{border:2px solid #9edce4!important;border-radius:14px!important;background:linear-gradient(135deg,#e5f9fb,#fff)!important;color:#247c88!important;font:800 14px Poppins,system-ui,sans-serif!important;padding:0 18px!important;min-height:43px!important;box-shadow:0 3px 10px #55bcca1b;transition:transform .15s,border-color .15s}
 #profileEditBtn:hover,#profileEditBtn:focus-visible{border-color:#39b6c5!important;transform:translateY(-1px);outline:none}
 #dashboardTeacherNotice{box-sizing:border-box;width:100%;min-width:0;min-height:46px;margin:0 0 10px;padding:8px 12px;display:flex;align-items:center;gap:10px;border:1.5px solid #efa5cd;border-radius:16px;background:#fff0f7;color:#ad3978;font:800 14px Poppins,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:0 2px 6px #d983ac20}
@@ -497,7 +497,7 @@ const bunnyFoxCard=document.getElementById('bunnyFoxPilot'),bunnyFoxFeature=docu
 let bunnyFoxCheck=0;
 async function updateBunnyFox(){const check=++bunnyFoxCheck;try{const access=await bunnyFoxPilotAccess();if(check===bunnyFoxCheck){bunnyFoxCard.hidden=bunnyFoxFeature.hidden=!access.allowed;scheduleWorldsNotice(access)}}catch(e){if(check===bunnyFoxCheck)bunnyFoxCard.hidden=bunnyFoxFeature.hidden=true}}
 updateBunnyFox();window.addEventListener('pageshow',e=>{if(e.persisted)updateBunnyFox()});
-</script><script>
+</script><script src="/students/components/homework-coexistence.js?v=20261219-1"></script><script>
 (function(){
 'use strict';
 const hashes=['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
@@ -715,7 +715,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261216-structured-speaking1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261219-coexistence1';frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -729,8 +729,28 @@ function showHomeworkScreen(header){
  });
  (document.getElementById('dashboardGameFeatures')||header).after(frame);
 }
+let homeworkSnapshot=null;
+function getHomeworkSnapshot(force=false){
+ const token=getToken(),sub=getSub(token);
+ if(!sub||sub!==current||(!activePilot&&force))return Promise.reject(Error('Homework sign-in required.'));
+ if(homeworkSnapshot?.sub===sub&&(!force||!homeworkSnapshot.done)&&Date.now()-homeworkSnapshot.time<12000)return homeworkSnapshot.promise;
+ const entry={sub,time:Date.now(),done:false};
+ entry.promise=(async()=>{
+  const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'summary'})});
+  const data=await response.json();
+  if(!response.ok||!data?.allowed||data.kind!=='student')throw Error('Homework unavailable.');
+  let timer,legacy;const partial={rows:[],partial:true};
+  try{legacy=await Promise.race([window.WillenaMissionBasket.getLegacyHomeworkSnapshot(),new Promise(resolve=>{timer=setTimeout(()=>resolve(partial),6500)})])}catch{legacy=partial}finally{clearTimeout(timer)}
+  if(current!==sub||getSub(getToken())!==sub)throw Error('Homework account changed.');
+  return {data,view:window.WillenaHomeworkCoexistence.project(data,legacy)};
+ })().finally(()=>{entry.done=true});
+ homeworkSnapshot=entry;
+ entry.promise.catch(()=>{if(homeworkSnapshot===entry)homeworkSnapshot=null});
+ return entry.promise;
+}
+window.WillenaPilotHomeworkSnapshot=getHomeworkSnapshot;
 function activate(data){
- const active=Math.max(0,Number(data.active)||0),overdue=Math.max(0,Number(data.overdue)||0);
+ const active=data.count,overdue=data.late.length;
  const home=new URLSearchParams(location.search).get('home');
  const header=document.querySelector('.header'),hero=document.querySelector('.hero');
  if(!header||!hero)return;
@@ -750,7 +770,7 @@ function activate(data){
   const face=document.createElement('span');face.className='dm-toggle';face.append(document.createElement('strong'));link.append(face);
   (document.getElementById('luMap')||hero).before(link);
  }
- const label=active?'해야 할 숙제가 '+active+'개 있어요!':'완료한 숙제 보기';
+ const label=data.partial?'숙제 보기 · 일부 확인 필요':active?'해야 할 숙제가 '+active+'개 있어요!':'완료한 숙제 보기';
  const copy=link.querySelector('strong');if(copy.textContent!==label)copy.textContent=label;
  link.dataset.pending=active?'true':'false';
  if(active&&overdue)link.setAttribute('aria-label',label+' 기한이 지난 숙제가 '+overdue+'개 있어요.');
@@ -762,17 +782,15 @@ async function check(force=false){
  let requestSub='';
  try{
   const token=getToken(),sub=getSub(token);
-  if(sub!==current){teardown();last='';lastAt=0;current=sub}
+  if(sub!==current){teardown();homeworkSnapshot=null;last='';lastAt=0;current=sub}
   if(!sub)return;
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub)))).map(x=>x.toString(16).padStart(2,'0')).join('');
   if(current!==sub||!hashes.includes(hash))return;
   if(pending===sub||(!force&&last===sub&&Date.now()-lastAt<20000))return;
   requestSub=sub;pending=sub;
-  const response=await fetch('https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:'sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e',Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action:'badge'})});
-  const data=await response.json();
+  const snapshot=await getHomeworkSnapshot();
   if(current!==sub||getSub(getToken())!==sub)return;
-  if(!response.ok||!data.allowed||data.kind!=='student'){teardown();return}
-  activate(data);last=sub;lastAt=Date.now();
+  activate(snapshot.view);last=sub;lastAt=Date.now();
  }catch(e){console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
 const boot=()=>{void check();setTimeout(()=>{void check()},1200)};

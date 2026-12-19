@@ -157,34 +157,38 @@ function studentActivity(a,p,r){
  const meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
  return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':a.required_modes?.[0]==='sentence_writing'?'Sentence Writing':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):a.app==='talking'?['Structured Speaking',subtitle].filter(Boolean).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
-function studentPackage(p){
- const r=p.recipients[0];if(!r)return '';
- return r.activities.map(a=>studentActivity(a,p,r)).join('');
+function legacyActivity(x){
+ let url;
+ try{const u=new URL(x.link,location.origin);if(u.origin===location.origin&&(u.pathname.startsWith('/students/')||u.pathname==='/Games/english_arcade/index.html')&&u.pathname!=='/students/homework-pilot/')url=u.pathname+u.search+u.hash}catch{}
+ const done=x.done||x.archived,pct=done?100:Math.max(0,Math.min(100,Number(x.progress)||0));
+ const tag=url&&!done?'a':'article',meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
+ return '<'+tag+' class="assignment-activity legacy"'+(tag==='a'?' target="_top" href="'+esc(url)+'"':'')+'><span class="activity-copy"><span class="activity-title">'+esc(x.app)+'</span>'+meta(x.title)+meta(classroomTeacherName(x.teacherName))+meta(displayDue(x.dueAt))+meta('이전 숙제')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+pct+'%"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
-function studentView(){
+function studentView(view){
  $('#title').textContent='숙제';
- const active=data.packages.filter(p=>p.state==='published'&&p.recipients.some(r=>!r.excused_at&&!allDone(r))).sort((a,b)=>new Date(a.due_at)-new Date(b.due_at));
- const current=active.filter(p=>!(Date.parse(p.due_at)<Date.now())),late=active.filter(p=>Date.parse(p.due_at)<Date.now());
- const past=data.packages.filter(p=>p.state==='published'&&!active.includes(p)),previews=data.packages.filter(p=>p.state==='preview');
- const list=rows=>'<div class="assignment-list">'+rows.map(studentPackage).join('')+'</div>';
- $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+current.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
- (current.length?list(current):'')+
- (late.length?'<details class="history"'+(!current.length?' open':'')+'><summary>기한이 지난 숙제 · '+late.length+'개</summary>'+list(late)+'</details>':'')+
- (!active.length?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
- (past.length?'<details class="history"><summary>완료한 숙제 · '+past.length+'개</summary>'+list(past)+'</details>':'')+
+ const {active,late,history,previews,partial}=view;
+ const list=rows=>'<div class="assignment-list">'+rows.map(row=>row.x?legacyActivity(row.x):studentActivity(row.a,row.p,row.r)).join('')+'</div>';
+ $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+active.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
+ (partial?'<p role="status">일부 이전 숙제를 불러오지 못했어요. 다시 확인해 주세요.</p>':'')+
+ (active.length?list(active):'')+
+ (late.length?'<details class="history"'+(!active.length?' open':'')+'><summary>기한이 지난 숙제 · '+late.length+'개</summary>'+list(late)+'</details>':'')+
+ (!active.length&&!late.length&&!partial?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
+ (history.length?'<details class="history"><summary>완료한 숙제 · '+history.length+'개</summary>'+list(history)+'</details>':'')+
  (previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
 }
-
-async function refresh(){
- const j=await rpc();if((teacher&&j.kind!=='owner')||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
- if(!embedded&&!teacher){location.replace('/students/dashboard.html?home=homework');return}
- data=j;$('#content').hidden=false;studentView();status(teacher?'Private access verified · Will only':'테스트 계정 전용 · 접근 확인 완료');
- if(embedded)window.parent.postMessage({type:'willena:homework-ready'},location.origin);
+async function refresh(force=false){
+ if(!embedded&&!teacher){await rpc();location.replace('/students/dashboard.html?home=homework');return}
+ const read=window.parent.WillenaPilotHomeworkSnapshot;
+ if(typeof read!=='function')throw Error('대시보드를 새로고침해 주세요.');
+ const result=await read(force);
+ if(result.data.kind!=='student')throw Error('Open the correct dashboard for your account.');
+ data=result.data;$('#content').hidden=false;studentView(result.view);status('',false);
+ window.parent.postMessage({type:'willena:homework-ready'},location.origin);
 }
 async function run(action,payload={}){
  if(busy)return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(action==='refresh'){void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Publish existing-mission continuation to selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(action==='refresh'){void refresh(true).catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Publish existing-mission continuation to selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});

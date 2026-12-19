@@ -404,6 +404,25 @@ function render(){
  host.querySelectorAll('[data-medal-id]').forEach(button=>button.addEventListener('click',()=>celebrate(button,false)));
 
 }
+let homeworkRead=null;
+function homeworkFeeds(filter){
+ const account=archiveStorageKey();
+ if(!filter&&account&&homeworkRead?.account===account&&Date.now()-homeworkRead.time<10000)return homeworkRead.promise;
+ const promise=Promise.allSettled([standardHomework(filter),filter&&filter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),filter&&filter!=='Sentence Genius'?Promise.resolve([]):sentences(),filter&&filter!=='Grammar Genius'?Promise.resolve([]):grammar(),filter&&filter!=='내신 명중'?Promise.resolve([]):naesin(),filter&&filter!=='Writing Genius'?Promise.resolve([]):writingDraftMissions()]);
+ if(!filter&&account)homeworkRead={account,time:Date.now(),promise};
+ return promise;
+}
+async function getLegacyHomeworkSnapshot(){
+ const account=archiveStorageKey();if(!account)throw Error('Homework sign-in required.');
+ const results=await homeworkFeeds(null);
+ if(account!==archiveStorageKey())throw Error('Homework account changed.');
+ const rows=new Map(results.flatMap(r=>r.status==='fulfilled'?r.value:[]).map(x=>[x.id,{...x}]));
+ try{
+  const ids=JSON.parse(localStorage.getItem(account)||'[]'),details=JSON.parse(localStorage.getItem(account+':details')||'{}');
+  if(Array.isArray(ids))for(const id of ids){const item=rows.get(id)||details[id];if(item)rows.set(id,{...item,done:true,archived:true})}
+ }catch{}
+ return {rows:[...rows.values()],partial:results.some(r=>r.status==='rejected')};
+}
 async function mount(host,options={}){
  if(!host||host.dataset.missionMounted==='true')return;
  if(!document.getElementById('willenaMissionBasketStyles')){const link=document.createElement('link');link.id='willenaMissionBasketStyles';link.rel='stylesheet';link.href='/students/dashboard-v2/mission-basket.css?v=20261106-pink-count-pulse1';document.head.appendChild(link)}
@@ -412,7 +431,7 @@ async function mount(host,options={}){
  restoreLocalMedals();
  host.innerHTML=options.stableLoading?'<div class="dm-head" aria-busy="true"><button class="dm-toggle" type="button" disabled aria-expanded="false"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><path d="M8 19h32v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19Z" fill="#DBF6F3" stroke="#16848C" stroke-width="2.5"/><path d="M6 14h36v7H6v-7Z" fill="#8BDFD7" stroke="#16848C" stroke-width="2.5"/><path d="m24 25 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L24 25Z" fill="#EAB84B" stroke="#BA8D2D" stroke-width="1.2"/></svg><strong>미션 바구니</strong><span class="dm-count">…</span><span class="dm-arrow">▸</span></button></div>':'<div class="dm-loading">미션을 확인하고 있어요…</div>';
  try{
- const results=await Promise.allSettled([standardHomework(state.appFilter),state.appFilter&&state.appFilter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),state.appFilter&&state.appFilter!=='Sentence Genius'?Promise.resolve([]):sentences(),state.appFilter&&state.appFilter!=='Grammar Genius'?Promise.resolve([]):grammar(),state.appFilter&&state.appFilter!=='내신 명중'?Promise.resolve([]):naesin(),state.appFilter&&state.appFilter!=='Writing Genius'?Promise.resolve([]):writingDraftMissions()]);
+ const results=await homeworkFeeds(state.appFilter);
  for(const result of results){if(result.status==='fulfilled')state.items.push(...result.value);else state.errors.push(String(result.reason))}
  const unique=new Map(state.items.map(x=>[x.id,x]));
  state.items=[...unique.values()].sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
@@ -426,15 +445,8 @@ async function refresh(){
  if(refreshing||!state.host)return;
  refreshing=true;
  try{
-  const tasks=[
-   standardHomework(state.appFilter),
-   state.appFilter&&state.appFilter!=='Grammar Genius Books'?Promise.resolve([]):grammarBookHomework(),
-   state.appFilter&&state.appFilter!=='Sentence Genius'?Promise.resolve([]):sentences(),
-   state.appFilter&&state.appFilter!=='Grammar Genius'?Promise.resolve([]):grammar(),
-   state.appFilter&&state.appFilter!=='내신 명중'?Promise.resolve([]):naesin(),state.appFilter&&state.appFilter!=='Writing Genius'?Promise.resolve([]):writingDraftMissions()
-  ];
-  const results=await Promise.allSettled(tasks);
-  const kept=new Map(state.items.map(x=>[x.id,x]));
+  const results=await homeworkFeeds(state.appFilter);
+ const kept=new Map(state.items.map(x=>[x.id,x]));
   const prefixes=['standard:','standard:','sentence:','grammar:','naesin:','writing-draft:'];
   results.forEach((result,index)=>{
    if(result.status!=='fulfilled')return;
@@ -574,7 +586,7 @@ async function recordGrammarBookRound(chapter,mode,correct,masteredIds){
   body:JSON.stringify({p_chapter:chapter,p_mode:mode,p_correct:correct,p_mastered_ids:masteredIds})
  });
 }
-window.WillenaMissionBasket={mount,refresh,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
+window.WillenaMissionBasket={mount,refresh,getLegacyHomeworkSnapshot,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
 // Any student app may mount this shared widget on a chosen container.
 
 })();
