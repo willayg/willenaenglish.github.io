@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const {scope, appName, page} = document.currentScript.dataset;
+  const {scope, appName, page, installReminder} = document.currentScript.dataset;
   const root = document.documentElement;
   root.dataset.gamePage = page;
   const buttons = [...document.querySelectorAll('[data-game-fullscreen]')];
@@ -38,7 +38,7 @@
   for (const event of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(event, refreshFull);
   let promptEvent = null;
   let justInstalled = false;
-  const reminderEnabled = page === 'worlds' && installs.length > 0;
+  const reminderEnabled = (page === 'worlds' || installReminder === '1') && installs.length > 0;
   const reminderKey = 'willena:game-install-reminder:' + scope;
   const installedKey = 'willena:game-installed:' + scope;
   const fiveDays = 5 * 24 * 60 * 60 * 1000;
@@ -138,8 +138,8 @@
     button.addEventListener('click', requestInstall);
   }
   if (reminderEnabled) {
-    // The Worlds Beyond menu controller signals when an authenticated student
-    // actually reaches the intro; never interrupt direct practice or gameplay.
+    // The game's menu signals when a student reaches the intro.
+    // Never interrupt direct practice or gameplay.
     document.addEventListener('game-install-intro', () => {
       const last = Number(read(reminderKey) || 0);
       if (reminderShown || knownInstalled() || installBusy || Date.now() - last < fiveDays) return;
