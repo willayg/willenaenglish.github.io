@@ -164,7 +164,7 @@
 @media(orientation:landscape) and (max-height:480px){#pilotMenu .tunnel-node{min-height:44px}}
 @media(prefers-reduced-motion:reduce){#pilotMenu .tunnel-node::before{animation:none!important}}
 #pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-head,#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-info{display:none}
-#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){align-items:center}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){align-items:flex-start;justify-content:flex-start;overflow-y:auto;overflow-x:hidden}
 #pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route{margin-top:48px}
 #pilotMenu .tunnel-locked{opacity:.36;filter:grayscale(.8);cursor:default;pointer-events:none}
 </style><link rel="stylesheet" href="./reward-screen.css?v=1">
@@ -326,12 +326,12 @@ async function openTunnels(preferred=null,push=true){
  if(push)writeBfEntry('tunnels',selectedBookId,preferred,true);
  const token=++menuRequest,book=books.find(x=>String(x.id)===selectedBookId);
  if(!book){showGameMenu();return;}
- setMenuView('tunnels');menuBusy(false);$('pilotMessage').textContent='';
+ setMenuView('tunnels');$('pilotMenu').scrollTop=0;menuBusy(false);$('pilotMessage').textContent='';
  const target=$('bfTunnelMenu'),pick=target.querySelector('select');pick.disabled=true;pick.replaceChildren();
  target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
  target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
  try{
-  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-1'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=expedition-4'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
   if(token!==menuRequest||menuView!=='tunnels')return;
   tunnelUnitsCache.set(book.id,list);
   await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
