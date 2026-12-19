@@ -1,0 +1,24 @@
+{
+  "id": "/students/exam-trap-adventure/",
+  "name": "Exam Trap",
+  "short_name": "Exam Trap",
+  "start_url": "/students/exam-trap-adventure/story/",
+  "scope": "/students/exam-trap-adventure/",
+  "display": "standalone",
+  "background_color": "#171827",
+  "theme_color": "#171827",
+  "icons": [
+    {
+      "src": "app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

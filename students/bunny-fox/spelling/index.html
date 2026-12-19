@@ -30,12 +30,14 @@ html,body{background:#171b32;color:var(--wb-hud-ink);font-family:var(--wb-hud-fo
 @media(orientation:portrait){
 body{display:block;overflow:hidden}main{width:100%;max-width:none;padding:0}#game{height:100dvh;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:#172f53}#tunnelBar{position:relative;inset:auto;padding: max(12px,env(safe-area-inset-top)) 12px 8px}#hud{position:relative;inset:auto;padding:12px 8px 18px}#playfield{flex:1;min-height:0;aspect-ratio:auto}#message{bottom:max(18px,env(safe-area-inset-bottom))}.letter{width:12%;font-size:clamp(20px,5vw,32px)}#slots b{min-width:25px;height:30px}#korean{font-size:22px}}
 @media(orientation:landscape){main{width:min(100vw,calc(100dvh * 16 / 9));max-width:none;padding:0}#game{border-radius:0}}
-</style><link rel="stylesheet" href="../tunnel-hud.css?v=1"></head><body><main>
+</style><link rel="stylesheet" href="../tunnel-hud.css?v=1">
+<link rel="manifest" href="/students/bunny-fox/app.webmanifest"><meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=1"><script defer src="/students/game-app-shell.js?v=1" data-scope="/students/bunny-fox/" data-app-name="Worlds Beyond" data-page="spell"></script>
+</head><body><main>
 <div id="game" aria-label="Crystal Hollow spelling">
   <div id="tunnelBar">
     <a href="../" class="wb-hud-control" aria-label="Return to Worlds Beyond"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
     <span id="progress" class="wb-hud-status">Spelling · 0/8</span>
-    <button id="sound" class="wb-hud-control" type="button" aria-label="Play word again" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4m12-1a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg></button>
+    <div class="game-app-spell-tools"><button class="game-app-button " data-game-fullscreen type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="sound" class="wb-hud-control" type="button" aria-label="Play word again" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4m12-1a5 5 0 0 1 0 6m2.5-8.5a8.5 8.5 0 0 1 0 11"/></svg></button></div>
   </div>
   <div id="hud" hidden><span id="korean" lang="ko"></span><div id="slots" aria-label="Spelling"></div></div>
   <div id="playfield"><canvas id="scene" width="960" height="540"></canvas><div id="letters"></div></div>

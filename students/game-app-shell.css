@@ -1,0 +1,24 @@
+.game-app-button{
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  width:40px;height:40px;flex:none;padding:0;color:#f7f9ff;background:#15273ce8;
+  border:1px solid #c7e2ff8c;border-radius:999px;
+  font:600 12px/1 Poppins,system-ui,sans-serif;white-space:nowrap;
+  cursor:pointer;touch-action:manipulation;pointer-events:auto;
+}
+.game-app-button[hidden]{display:none!important}
+.game-app-button:focus-visible{outline:2px solid #ffe8a0;outline-offset:2px}
+.game-app-button.game-app-install{width:auto;padding:0 11px}
+.game-app-menu-tools,.game-app-spell-tools{display:flex;align-items:center;gap:5px}
+#pilotMenu .game-app-menu-tools{position:absolute;top:clamp(8px,2vh,20px);right:clamp(8px,2vw,20px);z-index:8}
+#pilotMenu .game-app-menu-tools .game-app-button{display:inline-flex;width:40px;height:40px;padding:0;color:#e8f5ff;background:#101b31eb;border:1px solid #cfe5fa69;border-radius:999px;font:600 12px/1 Poppins,system-ui,sans-serif}
+#pilotMenu .game-app-menu-tools .game-app-install{width:auto;padding:0 10px}
+#pilotMenu:not([data-view="intro"]) .game-app-install{display:none!important}
+.sky-tools .game-app-world-round{width:34px;height:34px}
+.campaign-tunnel .top .game-app-cave-round{position:absolute;right:42px;top:0;width:36px;height:36px}
+html.game-fullscreen[data-game-page="cave"] main,html.game-fullscreen[data-game-page="spell"] main{width:min(calc(100vw - 16px),calc((100dvh - 16px)*16/9));max-width:none}
+.title-header .game-app-install{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 49px);right:max(12px,env(safe-area-inset-right));height:34px;color:#fff1ce;background:#121725e8;border-color:#fff8}
+body:not(.title-screen) .title-header .game-app-install{display:none}
+.game-app-dialog{max-width:min(340px,calc(100vw - 28px));padding:20px;border:1px solid #c7e2ff8c;border-radius:16px;background:#142238;color:#f5f7ff;font:500 15px/1.5 Poppins,system-ui,sans-serif}
+.game-app-dialog::backdrop{background:#070b16b3}
+.game-app-dialog h2{margin:0 0 6px;font-size:19px}.game-app-dialog button{margin-top:8px}
+@media(max-width:420px){#pilotMenu .game-app-menu-tools .game-app-button{width:35px;height:35px}#pilotMenu .game-app-menu-tools .game-app-install{width:auto;padding:0 8px}.title-header .game-app-install span{display:none}.title-header .game-app-install{width:36px;height:36px;padding:0}.game-app-spell-tools .game-app-button{width:34px;height:34px}}

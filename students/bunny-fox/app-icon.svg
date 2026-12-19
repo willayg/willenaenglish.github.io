@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><radialGradient id="glow"><stop stop-color="#28526b"/><stop offset="1" stop-color="#10182e"/></radialGradient><radialGradient id="planet" cx=".32" cy=".27"><stop stop-color="#deffff"/><stop offset=".43" stop-color="#7adaef"/><stop offset="1" stop-color="#5055a8"/></radialGradient><radialGradient id="warm"><stop stop-color="#663b39"/><stop offset="1" stop-color="#171827"/></radialGradient></defs><rect width="512" height="512" fill="#10182e"/><circle cx="256" cy="233" r="206" fill="url(#glow)"/><g fill="#b5f5fa"><circle cx="165" cy="109" r="3"/><circle cx="351" cy="142" r="4"/><circle cx="119" cy="222" r="3"/><circle cx="369" cy="238" r="2.5"/></g><ellipse cx="256" cy="198" rx="101" ry="29" transform="rotate(-24 256 198)" fill="none" stroke="#80e9ed" stroke-width="7"/><circle cx="256" cy="196" r="69" fill="url(#planet)"/><path d="M165 227c26 11 112-14 185-67" fill="none" stroke="#a9f6ff" stroke-width="8" stroke-linecap="round"/><path d="M329 110l7 15 16 7-16 6-7 16-7-16-15-6 15-7z" fill="#fff2bd"/><svg x="52" y="263" width="408" height="141" viewBox="0 0 480 166">
+<title>Worlds Beyond</title>
+<defs>
+ <linearGradient id="ivory" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#f6e6bc"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ffe4a1" stop-opacity="0"/><stop offset=".65" stop-color="#ffdf99"/><stop offset="1" stop-color="#fff6d8"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#c1f6f8"/><stop offset=".38" stop-color="#85e4ed"/><stop offset="1" stop-color="#8ae8f2" stop-opacity="0"/></linearGradient>
+ <clipPath id="topReveal"><rect class="topReveal" x="0" y="0" width="480" height="166"/></clipPath>
+ <clipPath id="bottomReveal"><rect class="bottomReveal" x="0" y="0" width="480" height="166"/></clipPath>
+</defs>
+
+<g clip-path="url(#topReveal)"><path d="M185 30C264 3 386 -10 432 22C441 29 443 41 432 51C439 33 425 22 398 17C346 5 268 10 185 30Z" fill="url(#gold)"/></g>
+<g class="word" fill="url(#ivory)">
+ <text x="240" y="58" font-family="Arial,sans-serif" font-size="26" letter-spacing="11" font-weight="400" text-anchor="middle">WORLDS</text>
+ <g transform="translate(43 74)">
+  <path fill-rule="evenodd" d="M0 0H44Q59 0 59 12Q59 19 50 22Q59 25 59 32Q59 44 44 44H0V18H43Q49 18 49 13T43 8H0ZM10 26V36H43Q49 36 49 31T43 26Z"/>
+  <path transform="translate(67 0)" d="M0 0H58L51 8H0ZM0 18H51V26H10V36H58V44H0Z"/>
+  <path transform="translate(134 0)" d="M0 0H13L30 17L47 0H60L35 26V44H25V26Z"/>
+  <path fill-rule="evenodd" transform="translate(203 0)" d="M17 0H44Q61 0 61 17V27Q61 44 44 44H17Q0 44 0 27V17Q0 0 17 0ZM18 8Q10 8 10 18V26Q10 36 18 36H43Q51 36 51 26V18Q51 8 43 8Z"/>
+  <path transform="translate(273 0)" d="M0 44V0H10L50 32V0H60V44H50L10 12V44Z"/>
+  <path transform="translate(342 0)" d="M0 0H36Q60 0 60 22T36 44H0V18H10V36H36Q50 36 50 22T36 8H0Z"/>
+ </g>
+</g>
+<path clip-path="url(#bottomReveal)" d="M104 126C106 159 197 164 363 126C242 171 121 178 104 144Q100 135 104 126Z" fill="url(#cyan)"/>
+<path class="flare" d="M431 10Q434 25 451 29Q434 32 431 49Q428 32 411 29Q428 25 431 10Z" fill="#fff7dc"/>
+<path class="flare2" d="M152 137Q155 148 168 150Q155 153 152 166Q149 153 136 150Q149 148 152 137Z" fill="#d4ffff"/>
+</svg></svg>
