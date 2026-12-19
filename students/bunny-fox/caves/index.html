@@ -53,6 +53,16 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
  .campaign-tunnel .answerrow{bottom:5%}
 }
 
+/* The unfolded screen is nearly square: cover cropped the sides and hid Bunny. */
+@media (min-width:600px) and (min-aspect-ratio:3/4) and (max-aspect-ratio:3/2){
+ .campaign-tunnel .scene{background:linear-gradient(180deg,var(--cave-sky,#282943),var(--cave-floor,#222b40))}
+ .campaign-tunnel .sprite,.campaign-tunnel .landscape{
+  inset:50% 0 auto;width:100%;height:auto;aspect-ratio:16/9;
+  transform:translateY(-50%);object-fit:contain;object-position:center;
+  mask-image:linear-gradient(transparent,#000 8%,#000 92%,transparent);
+ }
+}
+
 /* Tunnel arrival and illuminated start control */
 .campaign-tunnel #again{min-width:clamp(210px,36vw,320px);min-height:66px;padding:16px 42px;font-size:clamp(23px,4vw,32px);font-weight:800;background:#d9f5b9;color:#203c32;border:1px solid #f1ffda;box-shadow:0 0 18px #c7ff9c99,0 0 45px #a9f58b55;animation:tunnelRunGlow 2.2s ease-in-out infinite}
 .campaign-tunnel #again:disabled{animation:none;opacity:.65}
@@ -1223,7 +1233,10 @@ buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',
  textbookSession=await textbookTools.prepareTunnel(caveParams);
  bank=textbookSession.staff?textbookTools.makeTunnelBank(textbookSession.words):[];
  if(!textbookSession.staff){const sync=()=>void syncTunnelOutbox(textbookSession.id);window.addEventListener('online',sync);sync();}
- $('level').value=textbookSession.level;magma=textbookSession.level!=='cave';scene.classList.toggle('magma',magma);
+ $('level').value=textbookSession.level;
+ const theme=tunnelThemes[textbookSession.level];
+ if(theme){scene.style.setProperty('--cave-sky',theme[1]);scene.style.setProperty('--cave-floor',theme[4]);}
+ magma=textbookSession.level!=='cave';scene.classList.toggle('magma',magma);
  document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;
  document.querySelector('.title small').textContent=(textbookSession.book.title||'Textbook')+' · Unit '+textbookSession.unit.unit_number;
  const back='../?'+new URLSearchParams({pilot:'tunnels',hub:'tunnels',book:String(textbookSession.book.id),unit:String(textbookSession.unit.id)});
