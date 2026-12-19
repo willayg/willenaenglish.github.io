@@ -1,3 +1,7 @@
+## Start here: Willena assignment and audio edits
+
+Read [the Willena repo edit guide](docs/agent/willena-edit-guide.md) before changing teacher tools, homework/classwork, Supabase-related behavior, or audio. Start from the correct branch and live screen, then follow the existing data or playback path. Keep the new homework drawer separate from the legacy tracker unless the task says otherwise. For a small change, target the owning file; for a backend change, verify the applicable contract and test the relevant teacher/student flow. Keep private data and credentials out of the public repo.
+
 # AGENTS.md — Adding vocabulary to Willena Word Genius
 
 This document records the known, working **database import workflow for Word Genius vocabulary**. Use it before making repeated schema-discovery queries. Last verified: 2026-11-02.
