@@ -2,7 +2,7 @@
   "id": "/students/exam-trap-adventure/",
   "name": "Exam Trap",
   "short_name": "Exam Trap",
-  "start_url": "/students/exam-trap-adventure/story/",
+  "start_url": "/students/exam-trap-adventure/story/?pwa_launch=exam_trap",
   "scope": "/students/exam-trap-adventure/",
   "display": "standalone",
   "background_color": "#171827",

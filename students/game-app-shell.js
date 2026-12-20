@@ -3,7 +3,7 @@
   const {scope, appName, page, installReminder} = document.currentScript.dataset;
   const telemetryKey = document.currentScript.dataset.telemetryApp;
   const telemetry = telemetryKey
-    ? import('/students/pwa/pwa-telemetry.js?v=1').then(m => m.startPwaTelemetry({appKey:telemetryKey,scope})).catch(() => null)
+    ? import('/students/pwa/pwa-telemetry.js?v=2').then(m => m.startPwaTelemetry({appKey:telemetryKey,scope})).catch(() => null)
     : Promise.resolve(null);
   const track = event => { void telemetry.then(tracker => tracker?.record(event)); };
   const root = document.documentElement;

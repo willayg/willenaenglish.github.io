@@ -1,5 +1,9 @@
 /* Willena Students PWA: one shared install controller for login, dashboard and Settings. */
 (() => {
+  const telemetry = document.currentScript?.dataset.telemetryApp === 'willena'
+    ? import('/students/pwa/pwa-telemetry.js?v=2').then(m => m.startPwaTelemetry({appKey:'willena',scope:'/students/'})).catch(() => null)
+    : Promise.resolve(null);
+  const track = event => { void telemetry.then(t => t?.record(event)); };
   let installPrompt = null;
   let installedThisPage = false;
   let prompting = false;
@@ -38,13 +42,14 @@
     update();
   });
   window.addEventListener('appinstalled', () => {
+    if (!displayMode.matches && navigator.standalone !== true) track('installed');
     installedThisPage = true;
     rememberInstall();
     installPrompt = null;
     update();
   });
   displayMode.addEventListener?.('change', update);
-  async function requestInstall() {
+  async function requestInstall(fromReminder = false) {
     if (installed() || prompting) return;
     if (samsung()) {
       alert('삼성 인터넷에서는 설치 문제가 발생할 수 있습니다.\n1. Google Chrome에서 윌레나 학생 앱을 열어 주세요.\n2. 앱 설치 버튼 또는 Chrome 메뉴의 홈 화면에 추가를 선택하세요.\n3. 설치를 확인하세요.\nGoogle Play Protect 경고를 무시하지 마세요.');
@@ -57,8 +62,10 @@
       update();
       try {
         await prompt.prompt();
+        if (fromReminder !== true) track('prompt_shown');
         const choice = await prompt.userChoice;
-        if (choice?.outcome === 'accepted') { installedThisPage = true; rememberInstall(); }
+        if (choice?.outcome === 'accepted') { track('prompt_accepted'); installedThisPage = true; rememberInstall(); }
+        else if (choice?.outcome === 'dismissed') track('prompt_dismissed');
       } catch (error) {
         console.warn('Willena PWA prompt unavailable', error);
         alert('브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.');
@@ -78,7 +85,7 @@
     const modal = document.getElementById('androidInstallReminder');
     if (!modal || typeof modal.showModal !== 'function' || !android()) return;
     const root = document.documentElement;
-    let timer, checks = 0, shown = false;
+    let timer, checks = 0, shown = false, forwarded = false, leaving = false;
     const seenRecently = () => {
       try {
         const last = Number(localStorage.getItem(REMINDER_SEEN));
@@ -101,6 +108,7 @@
         localStorage.setItem(REMINDER_SEEN, String(Date.now()));
         modal.showModal();
         shown = true;
+        track('prompt_shown');
       } catch (_) {}
     }
     function attempt() {
@@ -116,16 +124,18 @@
       checks = 0;
       timer = setTimeout(attempt, 2400);
     }
+    modal.addEventListener('close', () => { if (!forwarded && !leaving && !installed()) track('prompt_dismissed'); });
     modal.querySelector('[data-reminder-later]').addEventListener('click', () => modal.close());
     modal.querySelector('[data-reminder-install]').addEventListener('click', () => {
+      forwarded = !!installPrompt && !samsung();
       modal.close();
-      void requestInstall();
+      void requestInstall(true);
     });
     displayMode.addEventListener?.('change', () => { if (installed()) rememberInstall(); });
     document.addEventListener('visibilitychange', resume);
-    window.addEventListener('pageshow', resume);
+    window.addEventListener('pageshow', () => { leaving = false; resume(); });
     window.addEventListener('auth:changed', resume);
-    window.addEventListener('pagehide', () => { clearTimeout(timer); if (modal.open) modal.close(); });
+    window.addEventListener('pagehide', () => { leaving = true; clearTimeout(timer); if (modal.open) modal.close(); });
     resume();
   }
   function init() {

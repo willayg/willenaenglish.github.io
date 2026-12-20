@@ -17,7 +17,7 @@ export function startPwaTelemetry({appKey,scope}) {
   try {
     const ref = new URL(document.referrer);
     sameAppNavigation = ref.origin === url.origin &&
-      (appKey === 'willena' ? /^\/students\/(?:dashboard(?:\.html)?\/?|login(?:\.html)?\/?)$/.test(ref.pathname) : ref.pathname.startsWith(scope));
+      (appKey === 'willena' ? /^\/students\/(?:dashboard(?:\.html)?\/?)$/.test(ref.pathname) : ref.pathname.startsWith(scope));
   } catch {}
   const launchEvent = classifyLaunch({inApp,marker,appKey,sameAppNavigation});
   // Consume the manifest marker; reloads and in-app navigation are not new launches.

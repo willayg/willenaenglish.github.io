@@ -3,7 +3,7 @@
   "name": "Willena Students",
   "short_name": "Willena",
   "description": "Willena English student dashboard and learning apps",
-  "start_url": "/students/dashboard",
+  "start_url": "/students/dashboard?pwa_launch=willena",
   "scope": "/students/",
   "display": "standalone",
   "background_color": "#ffffff",
