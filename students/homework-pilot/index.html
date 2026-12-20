@@ -4,6 +4,18 @@
 body.student{background:#f5fafb}body.student main{max-width:720px;padding:20px 16px 42px}body.student .heading{margin:0 0 12px}body.student .heading h1{font-size:30px;color:#20535c}body.student .kicker{display:none}body.student .student-hero{background:#087f83;border-radius:19px;box-shadow:0 4px 0 #08666a;margin:12px 0 20px}body.student .ring span{background:#087f83}body.student .card{border-color:#cce5e7}body.student .assignment .button{border-radius:12px}body.student .heading .button{color:#176d77;border-color:#b8dfe3;border-radius:12px}body.student .history{margin-top:14px}body.student #status.quiet{display:none}
 .homework-reminder-banner{padding:12px 14px;border:1px solid #ef6ea5;border-radius:12px;background:#fff4f9;color:#a32862;font-weight:700;margin:8px 0}
 </style><style id="student-homework-style">
+.student-hw-day{margin:8px 0;background:var(--hw-card);border:1px solid var(--hw-line);border-radius:18px;overflow:hidden}
+.student-hw-day>summary{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 8px;cursor:pointer;padding:11px 13px;min-height:48px;list-style:none}
+.student-hw-day>summary::-webkit-details-marker{display:none}
+.student-hw-day>summary strong::before{content:'▸ ';color:var(--hw-accent)}.student-hw-day[open]>summary strong::before{content:'▾ '}
+.student-hw-day>summary b{grid-column:3;font-variant-numeric:tabular-nums;color:var(--hw-accent)}
+.student-hw-day>summary progress{grid-column:1/-1;appearance:none;width:100%;height:7px;border:0;border-radius:999px;overflow:hidden;background:var(--hw-track);accent-color:#199ca9}
+.student-hw-day>summary progress::-webkit-progress-bar{background:var(--hw-track)}
+.student-hw-day>summary progress::-webkit-progress-value{background:#199ca9;border-radius:999px}
+.student-hw-day>summary progress::-moz-progress-bar{background:#199ca9;border-radius:999px}
+.student-hw-day .assignment-list{padding:0 9px 10px}
+.student-hw-overdue{display:flex;align-items:center;gap:7px;margin:4px 0;color:var(--hw-muted);font-size:13px}
+
 body.student .hw-teacher{display:flex;align-items:center;gap:5px;margin:4px 0 2px;color:var(--hw-accent,#267e88);font-size:12px;font-weight:700;line-height:1.3}body.student .hw-teacher span{font-size:11px}
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap');
 :root{--hw-bg:#f2f3f5;--hw-card:#fff;--hw-ink:#35565b;--hw-muted:#71868a;--hw-pink:#ff67ad;--hw-cyan:#72dce3;--hw-line:#dce5e7;--hw-soft:#f1f9fa;--hw-accent:#267e88;--hw-pink-text:#b23e76;--hw-track:#e4eef0;--hw-pink-soft:#fff0f7}
@@ -165,24 +177,75 @@ function legacyActivity(x){
  const tag=url&&!done?'a':'article',meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
  return '<'+tag+' class="assignment-activity legacy"'+(tag==='a'?' target="_top" href="'+esc(url)+'"':'')+'><span class="activity-copy"><span class="activity-title">'+esc(x.app)+'</span>'+meta(x.title)+meta(classroomTeacherName(x.teacherName))+meta(displayDue(x.dueAt))+meta('이전 숙제')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+pct+'%"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
-function studentView(view){
- $('#title').textContent='숙제';
- const {history,previews,partial}=view;
- const reminderId=new URLSearchParams(location.search).get('reminder')||'';
- const prioritize=rows=>reminderId?[...rows.filter(row=>row.p?.id===reminderId),...rows.filter(row=>row.p?.id!==reminderId)]:rows;
- const active=prioritize(view.active),late=prioritize(view.late);
- const hasReminder=!!reminderId&&[...active,...late].some(row=>row.p?.id===reminderId);
- const overdueReminder=hasReminder&&late.some(row=>row.p?.id===reminderId);
- const list=rows=>'<div class="assignment-list">'+rows.map(row=>row.x?legacyActivity(row.x):studentActivity(row.a,row.p,row.r)).join('')+'</div>';
- $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+active.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
- (hasReminder?'<p role="status" class="homework-reminder-banner">선생님이 숙제를 다시 알려 주셨어요.</p>':'')+
- (partial?'<p role="status">일부 이전 숙제를 불러오지 못했어요. 다시 확인해 주세요.</p>':'')+
- (active.length?list(active):'')+
- (late.length?'<details class="history"'+(!active.length||overdueReminder?' open':'')+'><summary>기한이 지난 숙제 · '+late.length+'개</summary>'+list(late)+'</details>':'')+
- (!active.length&&!late.length&&!partial?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
- (history.length?'<details class="history"><summary>완료한 숙제 · '+history.length+'개</summary>'+list(history)+'</details>':'')+
- (previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
+let showPastDueStudent=true;
+let studentHomeworkView;
+const openStudentDays=new Set();
+const dateId=raw=>{
+ const val=new Date(raw||'');
+ return Number.isFinite(+val)?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(val):'';
+};
+function groupedHomework(view,reminderId,showLate){
+ const groups=new Map();
+ function add(row,late,done){
+  const assigned=/^\d{4}-\d{2}-\d{2}$/.test(row.p?.lesson_date||'')?row.p.lesson_date:dateId(row.x?.created);
+  const day=groups.get(assigned)||{date:assigned,rows:[],reminder:false,overdue:0};
+  const reminder=!!reminderId&&row.p?.id===reminderId&&!done;
+  if(reminder)day.reminder=true;
+  if(late)day.overdue++;
+  day.rows.push({row,late,done,reminder});groups.set(assigned,day);
+ }
+ for(const row of view.active)add(row,false,false);
+ for(const row of view.late)if(showLate||(reminderId&&row.p?.id===reminderId))add(row,true,false);
+ for(const row of view.history)add(row,false,true);
+ return [...groups.values()].sort((a,b)=>Number(b.reminder)-Number(a.reminder)||b.date.localeCompare(a.date));
 }
+function studentDayProgress(rows){
+ let done=0,total=0,known=0,pcts=[];
+ for(const e of rows){
+  const p=e.row.a?.progress;
+  if(p&&Number(p.total)>0&&Number.isFinite(Number(p.done))){
+   const n=Number(p.total),d=Math.max(0,Math.min(n,Number(p.done)));
+   total+=n;done+=d;known++;pcts.push(100*d/n);
+  }else if(e.done||e.row.x?.progress!=null&&Number.isFinite(Number(e.row.x.progress))){
+   pcts.push(e.done?100:Math.max(0,Math.min(100,Number(e.row.x.progress))));
+  }
+ }
+ if(known===rows.length&&total>0)return {pct:Math.round(100*done/total),label:done+'/'+total};
+ if(pcts.length){const pct=Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length);return {pct,label:pct+'%'};}
+ return {pct:null,label:'—'};
+}
+function studentView(view){
+ studentHomeworkView=view;
+ $('#title').textContent='숙제';
+ const {active,late,previews,partial}=view;
+ const reminderId=new URLSearchParams(location.search).get('reminder')||'';
+ const days=groupedHomework(view,reminderId,showPastDueStudent);
+ const hasReminder=days.some(d=>d.reminder);
+ const list=rows=>'<div class="assignment-list">'+rows.map(row=>row.x?legacyActivity(row.x):studentActivity(row.a,row.p,row.r)).join('')+'</div>';
+ const sections=days.map(day=>{
+  const title=day.date?displayDue(day.date+'T12:00:00+09:00'):'날짜 미정';
+  const {pct,label}=studentDayProgress(day.rows);
+  const ordered=[...day.rows].sort((a,b)=>Number(b.reminder)-Number(a.reminder)||Number(a.done)-Number(b.done));
+  return '<details class="student-hw-day" data-student-hw-day="'+esc(day.date)+'"'+(openStudentDays.has(day.date)||day.reminder?' open':'')+'><summary>'+
+   '<strong>'+esc(title)+'</strong>'+(day.overdue?'<span class="chip late">기한 초과 '+day.overdue+'</span>':'')+'<b>'+esc(label)+'</b>'+
+   (pct===null?'':'<progress value="'+pct+'" max="100" aria-label="'+esc(title)+' 숙제 진행률"></progress>')+'</summary>'+
+   list(ordered.map(x=>x.row))+'</details>';
+ }).join('');
+ $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+active.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
+  (late.length?'<label class="student-hw-overdue"><input type="checkbox" id="studentHwPastDue"'+(showPastDueStudent?' checked':'')+'> 기한 지난 숙제 보기</label>':'')+
+  (hasReminder?'<p role="status" class="homework-reminder-banner">선생님이 숙제를 다시 알려 주셨어요.</p>':'')+
+  (partial?'<p role="status">일부 이전 숙제를 불러오지 못했어요. 다시 확인해 주세요.</p>':'')+
+  (!active.length&&!late.length&&!partial?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
+  sections+(previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
+}
+document.addEventListener('toggle',({target})=>{
+ const day=target.dataset?.studentHwDay;if(day==null||!target.isConnected)return;
+ if(target.open)openStudentDays.add(day);else openStudentDays.delete(day);
+},true);
+document.addEventListener('change',({target})=>{
+ if(target.id!=='studentHwPastDue'||!studentHomeworkView)return;
+ showPastDueStudent=target.checked;studentView(studentHomeworkView);$('#studentHwPastDue')?.focus();
+});
 async function refresh(force=false){
  if(!embedded&&!teacher){await rpc();location.replace('/students/dashboard.html?home=homework');return}
  const read=window.parent.WillenaPilotHomeworkSnapshot;
