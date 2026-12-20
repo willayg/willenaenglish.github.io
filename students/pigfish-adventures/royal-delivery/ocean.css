@@ -28,3 +28,14 @@ header,#notice{z-index:5}
 #world::before,#world::after{content:"";position:absolute;left:-100px;right:-100px;top:154px;height:35px;z-index:2;pointer-events:none;background-repeat:repeat-x;background-size:160px 35px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='35' viewBox='0 0 160 35'%3E%3Cpath d='M0 15 Q20 1 40 15 T80 15 T120 15 T160 15 V35 H0Z' fill='%2368cbd8'/%3E%3Cpath d='M0 15 Q20 1 40 15 T80 15 T120 15 T160 15' fill='none' stroke='%23e1ffff' stroke-width='2.5'/%3E%3C/svg%3E");animation:surfaceWave 4s linear infinite}
 #world::after{top:161px;opacity:.45;animation:surfaceWave 6s linear infinite reverse;z-index:3}
 @keyframes surfaceWave{from{background-position-x:0}to{background-position-x:160px}}
+
+/* Layered sculptural reef art. Objects are anchored by their bottom edge. */
+.reef-layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.reef-object{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
+.reef-object svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:50% 100%}
+.reef-object.sway svg{animation:reefSway var(--period) ease-in-out var(--delay) infinite alternate}
+@keyframes reefSway{0%{transform:skewX(-7deg) rotate(-3deg)}100%{transform:skewX(8deg) rotate(3deg)}}
+#words{position:absolute;inset:0;z-index:3;pointer-events:none}
+#actor{z-index:3}#target{z-index:5}#world{z-index:0}
+#scenery::after{background:linear-gradient(#658d88,#486c72 18%,#2c4859 70%,#203648);border-top:2px solid #8eaaa0}
+@media(prefers-reduced-motion:reduce){.reef-object.sway svg{animation:none}}
