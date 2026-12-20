@@ -8,3 +8,6 @@
 @keyframes rise{0%{transform:translateY(8px);opacity:.25}100%{transform:translateY(-22px);opacity:0}}
 header,#notice{z-index:5}
 @media(prefers-reduced-motion:reduce){#stage::after,.scenery .bubble{animation:none}}
+
+/* Continuous water column with a visible surface and grounded seabed. */
+#scenery{background:linear-gradient(#69c7d2 0%,#398fa8 14%,#22647f 48%,#143c57 100%)}#scenery .scenery{display:none}#scenery::before{content:"";position:absolute;top:0;left:0;right:0;height:72px;background:linear-gradient(#d1f4ef 0%,#9edee0 35%,#6fc6d0 85%,#d5ffff 90%,transparent 100%);border-radius:0 0 48% 8px;box-shadow:0 10px 35px #b5f5ef55}#scenery::after{content:"";position:absolute;left:0;right:0;bottom:0;height:135px;background:linear-gradient(#89b3a4,#527f80 45%,#365d69);clip-path:polygon(0 16%,5% 5%,10% 14%,15% 28%,20% 17%,25% 5%,30% 15%,35% 28%,40% 15%,45% 5%,50% 16%,55% 28%,60% 15%,65% 5%,70% 16%,75% 28%,80% 15%,85% 5%,90% 16%,95% 28%,100% 16%,100% 100%,0 100%)}
