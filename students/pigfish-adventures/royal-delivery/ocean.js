@@ -76,6 +76,17 @@ sceneSVG(cliffs,W-590,terrain(W-200)-690,570,690,'0 0 570 690',`
 <g stroke="#a9b0aa" stroke-width="10"><path d="M190 335V625M225 282V625M260 265V625M295 260V625M330 275V625M365 310V625M165 425H395M165 535H395"/></g><g fill="#d8b77a" stroke="#77634e" stroke-width="3"><rect x="260" y="470" width="40" height="37" rx="6"/><path d="M268 470V457Q280 440 292 457V470" fill="none" stroke-width="7"/><circle cx="280" cy="485" r="4" fill="#544a46"/></g>
 <g fill="#9bc8c8"><path d="M115 620L95 565L125 530L145 590Z M415 630L405 575L435 540L450 600Z"/></g>
 `);
+/* Flatten each boundary into one SVG image, isolating its paint from the live DOM. */
+for(const side of [0,1]){
+ const nodes=Array.from(cliffs.children).filter(n=>side===0?parseFloat(n.style.left)<W/2:parseFloat(n.style.left)>=W/2);
+ if(!nodes.length)continue;
+ const left=side===0?0:W-760;
+ const body=nodes.map(n=>{const svg=n.firstElementChild;return '<svg x="'+(parseFloat(n.style.left)-left)+'" y="'+parseFloat(n.style.top)+'" width="'+parseFloat(n.style.width)+'" height="'+parseFloat(n.style.height)+'" viewBox="'+svg.getAttribute('viewBox')+'" preserveAspectRatio="none">'+svg.innerHTML+'</svg>';}).join('');
+ const merged=document.createElement('div');merged.style.cssText='position:absolute;left:'+left+'px;top:0;width:760px;height:'+H+'px;pointer-events:none';
+ const img=document.createElement('img');img.alt='';img.draggable=false;img.style.cssText='display:block;width:100%;height:100%;pointer-events:none';
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="760" height="'+H+'" viewBox="0 0 760 '+H+'">'+body+'</svg>');
+ merged.append(img);cliffs.append(merged);for(const n of nodes)n.remove();
+}
 /* Seabed treasures and small natural details. */
 const shellArt=['<path d="M12 82Q-2 50 18 30Q32 8 50 18Q68 8 82 30Q102 50 88 82L50 98Z" fill="#e5bca8" stroke="#ad8887" stroke-width="3"/><path d="M50 94L18 34M50 94L34 22M50 94V18M50 94L66 22M50 94L82 34" fill="none" stroke="#f6ddbd" stroke-width="3"/>','<path d="M8 75Q5 32 43 18Q85 5 95 45Q103 75 68 87L30 95Z" fill="#b9a1c0"/><path d="M30 80Q10 43 47 31Q77 20 81 49Q84 70 59 71Q39 71 42 53Q45 43 57 49" fill="none" stroke="#e2c5cf" stroke-width="5"/>','<path d="M50 4L61 36L96 34L70 56L80 92L50 72L20 92L30 56L4 34L39 36Z" fill="#dba184" stroke="#b57978" stroke-width="3"/><circle cx="50" cy="48" r="6" fill="#f1c1a0"/>'];
 for(let i=0;i<44;i++){const px=480+rand()*(W-960),size=14+rand()*28;svgAt(front,px,terrain(px)+5,size,size*.7,shellArt[i%3]);}
