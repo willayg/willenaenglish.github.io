@@ -335,6 +335,19 @@ function monitorMicrophone(stream){
 }
 
 function message(s){$('status').textContent=s}
+function showSpeechRetry(kind=''){
+ const cue=$('ftSpeechRetry');
+ if(!cue)return;
+ const text=kind==='service'?'음성을 확인하지 못했어요. 다시 말해 주세요.'
+  :kind==='quiet'?'잘 안 들렸어요. 다시 말해 주세요.':'';
+ if(text&&state.active&&['awaitingFirst','awaitingSecond'].includes(state.anchorPhase)){
+  cue.hidden=false;
+  cue.textContent=text;
+ }else{
+  cue.textContent='';
+  cue.hidden=true;
+ }
+}
 function error(s){$('error').textContent=s==null?'':String(s)}
 function buttonState(c){
  state.character=c;
@@ -683,6 +696,7 @@ function appendLine(who,text,source='ai_reply'){
 }
 
 function actorPhase(phase){
+ if(phase==='speaking'||phase==='ready')showSpeechRetry();
  $('actorStage').dataset.phase=phase;
  const indicator=$('ftConversationState');
  const label=$('ftConversationStateLabel');
@@ -1028,7 +1042,12 @@ async function hybridOnRecorded(rec){
  const duration=Math.max(0,performance.now()-hybrid.voiceAt);
  const peak=hybrid.peak;
  hybrid.chunks=[];hybrid.recorder=null;hybrid.peak=0;hybrid.transcribing=true;
- if(duration<330||audio.size<400){hybrid.transcribing=false;startQuestionClock();return}
+ if(duration<330||audio.size<400){
+  hybrid.transcribing=false;
+  showSpeechRetry('quiet');
+  startQuestionClock();
+  return;
+ }
  const itemId='hybrid-'+(++hybrid.sequence);
  const at=state.anchorToken,phase=state.anchorPhase;
  state.pendingSpeech.set(itemId,{phase,anchorToken:at,duration,peak,timeout:null});
@@ -1060,7 +1079,7 @@ async function hybridOnRecorded(rec){
    const transcript=String(data.text||'').trim();
    if(isTranscriptionPromptEcho(transcript)){
     console.warn('[Free Talking] Blocked transcription prompt echo');
-    resolveCommittedSpeech(itemId,'',true);
+    resolveCommittedSpeech(itemId,'',true,'quiet');
    }else{
     if(transcript)hybrid.history.push({id:itemId,role:'user',text:transcript});
     resolveCommittedSpeech(itemId,transcript);
@@ -1380,12 +1399,13 @@ function voiceTurnValid(text,pending){
  if(pending.peak<5&&pending.duration<550)return false;
  return /[\p{L}\p{N}]/u.test(transcript);
 }
-function resolveCommittedSpeech(itemId,transcript,failed=false){
+function resolveCommittedSpeech(itemId,transcript,failed=false,retryKind=failed?'service':'quiet'){
  const pending=state.pendingSpeech.get(itemId);
  if(!pending)return;
  clearTimeout(pending.timeout);state.pendingSpeech.delete(itemId);state.awaitingSpeechCommit=false;
  if(!state.active||pending.anchorToken!==state.anchorToken||pending.phase!==state.anchorPhase)return;
  if(failed||!voiceTurnValid(transcript,pending)){
+  showSpeechRetry(retryKind);
   message('Please answer in English. Try again.');
   $('listenCheck').textContent='Listening for your answer';
   actorPhase('listening');
@@ -1462,6 +1482,7 @@ function processVerifiedSpeech(itemIds,speech){
   // the conversation API request; avoid waiting for TTS to arrive.
   void releaseMicForPlayback().catch(e=>console.warn('[Free Talking] Mic release',e));
  }
+ showSpeechRetry();
  appendLine('You',speech);
  if(state.hybrid)$('anchorText').textContent='';
  // Eighth answer: don't waste time and tokens on another ordinary LLM reply.
@@ -1996,6 +2017,7 @@ function handleRealtime(data){
    if(state.active&&state.anchorPhase==='ready'&&!restoreAfterPause())void playAnchor(state.anchorIndex);
    break;
   case 'input_audio_buffer.speech_started':
+   showSpeechRetry();
    if(state.ttsPlaying||!['awaitingFirst','awaitingSecond'].includes(state.anchorPhase))break;
    clearTimeout(state.turnGraceTimer);state.turnGraceTimer=null;state.turnGraceToken++;
    haltQuestionClock(); // The timer stops once the child begins speaking.

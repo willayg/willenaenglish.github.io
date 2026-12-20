@@ -712,6 +712,9 @@ body:not(.ft-release) #ftLiveStudentHeader{display:none}
 body.ft-release #ftReleaseIntro{min-height:calc(100dvh - var(--ft-live-header-height,108px));padding-top:20px}
 body.ft-release #demo{top:var(--ft-live-header-height,108px);height:calc(100dvh - var(--ft-live-header-height,108px));padding-top:0}
 body.ft-release #demo .wrap{min-height:0}
+
+#demo #ftSpeechRetry{margin:5px auto 8px;padding:7px 11px;max-width:min(90%,460px);border:1px solid #9bdbe4;border-radius:12px;background:#fff;color:#285f68;text-align:center;font:700 clamp(12px,3.3vw,15px)/1.45 Poppins,system-ui,sans-serif}
+#demo #ftSpeechRetry[hidden]{display:none!important}
 </style><link rel="stylesheet" href="./shared-character-stage.css?v=20261113-restore-old-shared1"><script src="/students/components/avatar-renderer.js?v=20261127-animal-art1"></script><script src="/students/components/genius-app-boot.js?v=20261127-originals-only1"></script><script type="module" src="/students/components/student-header.js?v=20261127-animal-art1"></script>
 <script defer src="/students/shared/safari-mic-advice.js?v=20261210-1"></script></head><body><student-header id="ftLiveStudentHeader" title="프리토킹 지니어스" show-id="false" show-home="false" show-points="true" show-logout="true"></student-header>
 <div data-willena-safari-mic-advice hidden></div>
@@ -758,6 +761,7 @@ body.ft-release #demo .wrap{min-height:0}
    <span class="ft-state-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
    <span class="ft-state-spinner" aria-hidden="true"></span><span id="ftConversationStateLabel" class="ft-state-label">Thinking</span>
   </div>
+ <p id="ftSpeechRetry" lang="ko" role="status" aria-live="polite" aria-atomic="true" hidden></p>
  <div class="conversation-text" aria-label="Current conversation">
   <p id="anchorText" class="anchor-question" aria-live="polite">Your first question will appear here.</p>
    <label class="ft-transcript-toggle"><input id="ftTranscriptToggle" type="checkbox" checked> Show what AI heard <small>(may be inaccurate)</small></label>
@@ -795,4 +799,4 @@ body.ft-release #demo .wrap{min-height:0}
 <script src="/students/api-gateway.js?v=20260926-progress-summary-cf1"></script>
 <script src="/js/api-config.js?v=20260926-reverted-auth1"></script>
 <script src="/students/free-talking-genius/shared-menu-ui.js?v=20261115-shared-points6"></script>
-<script type="module" src="./extension.js?v=20261114-shared-finish-evaluator-v1"></script></body></html>
+<script type="module" src="./extension.js?v=20261220-retry-cue1"></script></body></html>
