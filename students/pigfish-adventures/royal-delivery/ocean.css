@@ -39,3 +39,5 @@ header,#notice{z-index:5}
 #actor{z-index:3}#target{z-index:5}#world{z-index:0}
 #scenery::after{background:linear-gradient(#658d88,#486c72 18%,#2c4859 70%,#203648);border-top:2px solid #8eaaa0}
 @media(prefers-reduced-motion:reduce){.reef-object.sway svg{animation:none}}
+
+#scenery::after{display:none}.terrain-ground{position:absolute;inset:0;z-index:1;pointer-events:none}.terrain-ground svg{width:100%;height:100%;display:block}
