@@ -10,3 +10,15 @@ let target=null;const marker=$("target");function aim(e){if(e.target.closest("he
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function tick(t){const dt=last?Math.min(.04,(t-last)/1000):0;last=t;let dx=0,dy=0;for(const d of new Set([...held.values(),...[...keys].map(k=>keyDirs[k])])){dx+=dirs[d][0];dy+=dirs[d][1];}if(dx||dy){target=null;marker.hidden=true;}else if(target){const dist=Math.hypot(target.x-x,target.y-y);if(dist<12){target=null;marker.hidden=true;vx=0;vy=0;}else{dx=(target.x-x)/dist;dy=(target.y-y)/dist;}}const len=Math.hypot(dx,dy)||1;vx+=(dx/len*440-vx)*(1-Math.exp(-7*dt));vy+=(dy/len*440-vy)*(1-Math.exp(-7*dt));x=clamp(x+vx*dt,60,W-60);y=clamp(y+vy*dt,60,H-60);if(Math.abs(vx)>12)faceDir=vx>0?-1:1;face.style.transform='scaleX('+faceDir+')';actor.classList.toggle('moving',Math.hypot(vx,vy)>20);actor.style.left=x+'px';actor.style.top=y+'px';const sw=stage.clientWidth,sh=stage.clientHeight;world.style.transform='translate('+(-clamp(x-sw/2,0,Math.max(0,W-sw)))+'px,'+(-clamp(y-sh/2,0,Math.max(0,H-sh)))+'px)';for(const item of items){if(!item.done&&Math.abs(x-item.x)<(item.el.offsetWidth/2+18)&&Math.abs(y-item.y)<(item.el.offsetHeight/2+18)){item.done=true;item.el.classList.add('collected');count++;$('count').textContent=count+' / 8';notice.textContent=count===8?'All eight words collected!':'Collected: '+item.word;setTimeout(()=>item.el.remove(),320);}}requestAnimationFrame(tick);}
 requestAnimationFrame(tick);
+
+/* Small-scale ocean habitats, seeded so the scenery stays consistent. */
+let seed=817;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+const habitat=document.createElement('div');habitat.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';world.insertBefore(habitat,$('words'));
+const plants=[
+'<g fill="none" stroke="#57ad91" stroke-width="5" stroke-linecap="round"><path d="M30 59Q12 39 22 12M30 59Q45 32 35 5M30 59Q51 48 55 24"/></g>',
+'<g fill="none" stroke="#e79aab" stroke-width="5" stroke-linecap="round"><path d="M30 59V15M30 35Q12 35 10 20M30 44Q48 40 51 23M30 25L42 10"/></g>',
+'<g fill="#6ba6a0" stroke="#376f79" stroke-width="2"><path d="M4 58Q8 33 23 40Q33 14 47 39Q60 39 61 58Z"/></g>',
+'<g fill="#c2a4cf" stroke="#8b719e" stroke-width="2"><path d="M10 59L8 30Q16 23 23 30L25 59M27 59L25 13Q35 6 43 13L42 59M44 59L46 35Q55 28 60 35L58 59"/><ellipse cx="34" cy="13" rx="9" ry="4" fill="#695777"/></g>',
+'<g fill="#86c6a0"><path d="M30 60Q4 37 7 13Q28 20 30 60M30 60Q30 13 45 4Q57 30 30 60M30 60Q48 29 61 32Q59 51 30 60"/></g>'
+];
+for(let i=0;i<230;i++){const px=80+rand()*(W-160),py=100+rand()*(H-200),size=25+rand()*47;const el=document.createElement('div');el.style.cssText='position:absolute;left:'+px+'px;top:'+py+'px;width:'+size+'px;height:'+size+'px;opacity:'+(0.55+rand()*.4)+';transform:translate(-50%,-50%)';el.innerHTML='<svg viewBox="0 0 64 64" width="100%" height="100%">'+plants[Math.floor(rand()*plants.length)]+'</svg>';habitat.append(el);}
