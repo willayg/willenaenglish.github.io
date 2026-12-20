@@ -40,37 +40,51 @@ const giantKelp='<g><path fill="#286d70" d="M48 100C22 80 74 58 40 32C19 15 48 8
 for(let i=0;i<18;i++){const px=100+i*270;rock(front,px,terrain(px)+35,100+rand()*90,35+rand()*45,['#31545e','#233e50','#527b7b']);}
 function parallax(cx,cy){for(const {el,factor} of layers){el.style.transform='translate('+cx*(1-factor)*.45+'px,'+0+'px)';}}
 
-/* Two monumental landmarks, anchored to the world rather than the parallax layers. */
-const landmarks=document.createElement('div');landmarks.className='reef-layer';landmarks.style.zIndex='2';world.append(landmarks);
-function landmark(x,y,w,h,body){const el=document.createElement('div');el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;pointer-events:none';el.innerHTML='<svg viewBox="0 0 500 850" width="100%" height="100%" preserveAspectRatio="none">'+body+'</svg>';landmarks.append(el);}
-landmark(0,terrain(200)-780,540,850,`
-<path d="M0 850V250L85 200L170 280L240 370L310 440L390 580L500 700V850Z" fill="#426775"/>
-<path d="M0 250L85 200L170 280L110 320L0 310Z M170 280L240 370L310 440L220 430L110 320Z M310 440L390 580L500 700L360 650L220 430Z" fill="#709a99"/>
-<path d="M0 310L110 320L220 430L360 650V850H0Z" fill="#537d83"/>
-<g stroke="#9e8b88" stroke-width="2"><path d="M22 350H275V370H22Z M35 330H262V350H35Z" fill="#c6b4a3"/><path d="M48 330V155H250V330Z" fill="#d8c5ad"/><path d="M48 155L149 85L250 155Z" fill="#e8d6b8"/><path d="M36 155H262V170H36Z" fill="#f0dfc4"/>
-<path d="M18 330V120H70V330Z M228 330V120H280V330Z" fill="#b9a7a4"/><path d="M10 120L44 70L78 120Z M220 120L254 70L288 120Z" fill="#e6cba3"/>
-<path d="M110 330V243Q149 191 188 243V330Z" fill="#29495e"/><path d="M120 330V246Q149 208 178 246V330Z" fill="#426c7b"/>
-<path d="M86 190H99V330H86Z M199 190H212V330H199Z" fill="#f2dfbd"/><path d="M36 143H52V202L44 194L36 202Z M246 143H262V202L254 194L246 202Z" fill="#b66e8b"/>
-<path d="M134 145L127 128L141 135L149 118L157 135L171 128L164 145Z" fill="#e9bd65"/></g>
-<g fill="#d5c3a8"><path d="M185 370H270V385H185Z M205 385H290V400H205Z M225 400H310V415H225Z"/></g>
-<text x="150" y="390" text-anchor="middle" font-family="system-ui" font-size="16" fill="#f7e8cd">ROYAL PALACE</text>
-`);
-landmark(W-540,terrain(W-200)-780,540,850,`
-<path d="M0 850V710L80 600L150 430L215 320L280 170L390 85L500 120V850Z" fill="#354d65"/>
-<path d="M80 600L150 430L215 320L280 170L390 85L340 300L240 470L160 680Z" fill="#597e8b"/>
-<path d="M390 85L500 120V850H390L340 300Z" fill="#294258"/>
-<path d="M165 690V530L225 420L310 410L375 500V690Z" fill="#172b40" stroke="#79969c" stroke-width="8"/>
-<path d="M185 690V540L238 444L300 436L355 510V690Z" fill="#101d31"/>
-<g stroke="#a6a0a1" stroke-width="9"><path d="M204 505V690M235 462V690M266 444V690M297 444V690M328 480V690M190 565H352M190 625H352"/></g>
-<g fill="#d6b577" stroke="#77634e" stroke-width="3"><rect x="249" y="575" width="34" height="31" rx="5"/><path d="M256 575V564Q266 550 276 564V575" fill="none" stroke-width="6"/><circle cx="266" cy="588" r="4" fill="#544a46"/></g>
-<g fill="#9bc8c8"><path d="M130 660L115 610L140 580L155 630Z M365 690L352 635L375 600L390 650Z"/></g>
-<text x="268" y="730" text-anchor="middle" font-family="system-ui" font-size="16" fill="#c7e1e4">CRYSTAL CAVERNS · LOCKED</text>
-`);
 
-/* Continuous cliff faces from the waterline to the existing landmark bases. */
-const cliffWalls=document.createElement('div');cliffWalls.className='reef-layer';cliffWalls.style.zIndex='1';world.append(cliffWalls);
-for(const side of ['west','east']){
- const wall=document.createElement('div');const bottom=terrain(side==='west'?200:W-200)-420;
- wall.style.cssText='position:absolute;top:180px;'+(side==='west'?'left:0':'right:0')+';width:360px;height:'+(bottom-180)+'px;pointer-events:none';
- wall.innerHTML='<svg viewBox="0 0 360 1000" preserveAspectRatio="none" width="100%" height="100%" style="'+(side==='east'?'transform:scaleX(-1)':'')+'"><path d="M0 0H230L265 65L245 145L300 220L270 320L315 410L280 510L320 620L285 720L340 850L360 1000H0Z" fill="#426775"/><path d="M0 0H95L130 120L85 260L145 400L90 550L155 730L100 1000H0Z" fill="#345363"/><path d="M95 0H230L265 65L245 145L130 120Z M85 260L245 145L300 220L270 320L145 400Z M145 400L315 410L280 510L320 620L155 730L90 550Z M155 730L285 720L340 850L360 1000H100Z" fill="#64888e"/><path d="M130 120L245 145L85 260Z M145 400L270 320L315 410Z M155 730L320 620L285 720Z" fill="#78999a"/></svg>';cliffWalls.append(wall);
+/* Continuous sculpted cliffs: each silhouette runs from the surface into the seabed. */
+const distant=layer(0,.30),nearCliffs=layer(0,.62);
+function sceneSVG(parent,x,y,w,h,view,body){const el=document.createElement('div');el.style.cssText='position:absolute;left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px;pointer-events:none';el.innerHTML='<svg viewBox="'+view+'" width="100%" height="100%" preserveAspectRatio="none" style="display:block">'+body+'</svg>';parent.append(el);return el;}
+for(const [p,offset,shade,facet] of [[distant,0,'#27576e','#356b7e'],[nearCliffs,160,'#315f73','#427789']]){
+ for(let i=0;i<8;i++){const px=i*760-350+offset,h=750+rand()*1250,w=440+rand()*350;sceneSVG(p,px,H-h,w,h,'0 0 300 600','<path d="M0 600V280L45 230L70 95L125 0L180 60L205 190L260 265L300 600Z" fill="'+shade+'"/><path d="M125 0L105 240L150 390L115 600H0V280L45 230L70 95Z" fill="'+facet+'" opacity=".65"/><path d="M125 0L180 60L205 190L260 265L300 600H220L175 330Z" fill="#173b53" opacity=".35"/>');}
 }
+const cliffs=layer(2,1);
+const cliffShape='M0 0H230L270 120L245 300L320 490L285 690L350 890L310 1100L380 1330L345 1520L405 1730L365 1940L430 2110L390 2320L465 2500L500 2700L560 2850L690 3030L760 3200H0Z';
+const cliffArt='<defs><linearGradient id="cliffTone" x2=".2" y2="1"><stop stop-color="#86b9b3"/><stop offset=".5" stop-color="#527d85"/><stop offset="1" stop-color="#365969"/></linearGradient></defs><path d="'+cliffShape+'" fill="url(#cliffTone)"/><path d="M0 0H110L145 250L95 510L180 770L130 1050L205 1350L150 1640L235 1910L185 2200L290 2500L260 2780L450 3200H0Z" fill="#345968" opacity=".68"/><path d="M110 0H230L270 120L245 300L145 250Z M95 510L245 300L320 490L285 690L180 770Z M130 1050L350 890L310 1100L380 1330L205 1350Z M150 1640L345 1520L405 1730L365 1940L235 1910Z M185 2200L430 2110L390 2320L465 2500L290 2500Z M260 2780L500 2700L560 2850L690 3030L450 3200Z" fill="#91b3ad" opacity=".42"/><path d="M145 250L245 300L95 510Z M180 770L350 890L130 1050Z M205 1350L380 1330L150 1640Z M235 1910L430 2110L185 2200Z M290 2500L465 2500L260 2780Z" fill="#b0c6b8" opacity=".19"/>';
+sceneSVG(cliffs,0,0,760,H,'0 0 760 3200',cliffArt);
+sceneSVG(cliffs,W-760,0,760,H,'0 0 760 3200','<g transform="translate(760 0) scale(-1 1)">'+cliffArt.replaceAll('cliffTone','cliffToneEast')+'</g>');
+/* Monumental Ottoman / Persian inspired palace portal, with recessed arch and terraced foundation. */
+sceneSVG(cliffs,15,terrain(200)-850,580,850,'0 0 580 850',`
+<defs><linearGradient id="palStone" x2="1" y2=".2"><stop stop-color="#f1dbb7"/><stop offset="1" stop-color="#c7a9a0"/></linearGradient><linearGradient id="palDoor" x2="0" y2="1"><stop stop-color="#112e48"/><stop offset="1" stop-color="#386e82"/></linearGradient><pattern id="palTile" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M12 0L24 12L12 24L0 12Z" fill="none" stroke="#d7c698" stroke-width="1.5"/><circle cx="12" cy="12" r="2" fill="#d7c698"/></pattern></defs>
+<path d="M0 570H470L580 740V850H0Z" fill="#537c80"/><path d="M0 570H470L520 645H0Z" fill="#89aaa1"/><path d="M0 645H520L580 740H0Z" fill="#426776"/>
+<g fill="#c5aca0"><path d="M28 540H450V560H28Z"/><path d="M16 560H466V580H16Z"/><path d="M4 580H482V600H4Z"/><path d="M0 600H498V620H0Z"/></g>
+<path d="M62 540V250H410V540Z" fill="url(#palStone)"/><path d="M410 250L451 224V510L410 540Z" fill="#a48d91"/>
+<path d="M82 250V192H390V250Z" fill="#e8cfae"/><path d="M105 192V160H367V192Z" fill="#d8bca3"/>
+<path d="M135 160C135 100 205 95 236 35C267 95 337 100 337 160Z" fill="#62a9a6" stroke="#e8cba3" stroke-width="5"/><path d="M236 42Q205 100 205 160M236 42Q267 100 267 160" stroke="#a6d4bd" fill="none" stroke-width="3"/><path d="M236 35V16" stroke="#e8c477" stroke-width="4"/><circle cx="236" cy="12" r="6" fill="#e8c477"/>
+<g fill="#e5c8aa" stroke="#b69b91" stroke-width="2"><path d="M25 540V180H82V540Z M390 540V180H447V540Z"/><path d="M18 180H89V196H18Z M383 180H454V196H383Z"/></g>
+<g fill="#6ba7a5" stroke="#e7cda6" stroke-width="3"><path d="M20 180Q20 135 53 100Q86 135 86 180Z M385 180Q385 135 418 100Q451 135 451 180Z"/></g>
+<g fill="#bc7890"><path d="M39 235H67V325L53 312L39 325Z M404 235H432V325L418 312L404 325Z"/></g>
+<path d="M104 540V322Q104 254 236 207Q368 254 368 322V540Z" fill="#b39289"/><path d="M119 540V325Q119 270 236 225Q353 270 353 325V540Z" fill="#477e85"/><path d="M119 540V325Q119 270 236 225Q353 270 353 325V540Z" fill="url(#palTile)"/><path d="M147 540V332Q147 288 236 248Q325 288 325 332V540Z" fill="#e9d2ad"/><path d="M164 540V338Q164 301 236 265Q308 301 308 338V540Z" fill="url(#palDoor)"/>
+<path d="M236 275V540M175 420H297" stroke="#b7a17c" stroke-width="2" opacity=".6"/><g fill="#e6c37e"><circle cx="222" cy="433" r="4"/><circle cx="250" cy="433" r="4"/></g>
+<g fill="#e7d3b6"><path d="M92 340H105V540H92Z M367 340H380V540H367Z"/><path d="M87 335H110V347H87Z M362 335H385V347H362Z"/></g>
+<g fill="#e6bf75"><path d="M95 290L100 277L105 290L100 303Z M367 290L372 277L377 290L372 303Z"/></g>
+<path d="M125 195H347V214H125Z" fill="#4b858a"/><path d="M125 195H347V214H125Z" fill="url(#palTile)"/>
+<text x="236" y="650" text-anchor="middle" font-family="system-ui" font-size="16" letter-spacing="3" fill="#f4e2c2">ROYAL PALACE</text>
+`);
+sceneSVG(cliffs,W-590,terrain(W-200)-690,570,690,'0 0 570 690',`
+<path d="M0 690L65 520L105 350L175 205L265 100L395 45L570 0V690Z" fill="#426777"/><path d="M65 520L105 350L175 205L265 100L220 320L145 510L100 690H0Z" fill="#729798"/><path d="M395 45L570 0V690H440L390 350Z" fill="#345566"/>
+<path d="M145 625V360L220 255L330 235L415 335V625Z" fill="#142a40" stroke="#7c9a9e" stroke-width="10"/><path d="M165 625V370L230 275L320 255L395 345V625Z" fill="#101d31"/>
+<g stroke="#a9b0aa" stroke-width="10"><path d="M190 335V625M225 282V625M260 265V625M295 260V625M330 275V625M365 310V625M165 425H395M165 535H395"/></g><g fill="#d8b77a" stroke="#77634e" stroke-width="3"><rect x="260" y="470" width="40" height="37" rx="6"/><path d="M268 470V457Q280 440 292 457V470" fill="none" stroke-width="7"/><circle cx="280" cy="485" r="4" fill="#544a46"/></g>
+<g fill="#9bc8c8"><path d="M115 620L95 565L125 530L145 590Z M415 630L405 575L435 540L450 600Z"/></g><text x="280" y="660" text-anchor="middle" font-family="system-ui" font-size="16" letter-spacing="2" fill="#c7e1e4">CRYSTAL CAVERNS · LOCKED</text>
+`);
+/* Seabed treasures and small natural details. */
+const shellArt=['<path d="M12 82Q-2 50 18 30Q32 8 50 18Q68 8 82 30Q102 50 88 82L50 98Z" fill="#e5bca8" stroke="#ad8887" stroke-width="3"/><path d="M50 94L18 34M50 94L34 22M50 94V18M50 94L66 22M50 94L82 34" fill="none" stroke="#f6ddbd" stroke-width="3"/>','<path d="M8 75Q5 32 43 18Q85 5 95 45Q103 75 68 87L30 95Z" fill="#b9a1c0"/><path d="M30 80Q10 43 47 31Q77 20 81 49Q84 70 59 71Q39 71 42 53Q45 43 57 49" fill="none" stroke="#e2c5cf" stroke-width="5"/>','<path d="M50 4L61 36L96 34L70 56L80 92L50 72L20 92L30 56L4 34L39 36Z" fill="#dba184" stroke="#b57978" stroke-width="3"/><circle cx="50" cy="48" r="6" fill="#f1c1a0"/>'];
+for(let i=0;i<44;i++){const px=480+rand()*(W-960),size=14+rand()*28;svgAt(front,px,terrain(px)+5,size,size*.7,shellArt[i%3]);}
+/* Moving marine silhouettes at two depth planes. */
+const deepLife=layer(0,.43),midLife=layer(1,.78);
+const whale='<path d="M8 48Q20 17 75 20Q125 19 165 43L187 36L198 17L210 42L235 25L229 54L207 65L178 57Q126 87 61 77Q16 75 8 48Z" fill="currentColor"/><path d="M92 68Q112 95 143 91L126 66Z" fill="currentColor"/><path d="M19 55Q70 80 145 65" fill="none" stroke="#83b1b7" stroke-width="2" opacity=".4"/><circle cx="31" cy="44" r="2" fill="#a7c8c7"/>';
+const shark='<path d="M5 50Q50 27 105 37L135 9L142 40L185 48L218 19L208 51L225 77L183 60Q116 78 60 68Z" fill="currentColor"/><path d="M99 64L131 88L142 61Z" fill="currentColor"/><circle cx="32" cy="48" r="2" fill="#a0bdc0"/>';
+const fish='<path d="M0 8Q9 -2 23 8L32 1V15L23 8Q9 18 0 8Z" fill="currentColor"/>';
+function swimmer(parent,x,y,w,h,view,art,color,opacity,period,dir){const el=sceneSVG(parent,x,y,w,h,view,art);el.style.color=color;el.style.opacity=opacity;if(dir<0)el.firstElementChild.style.transform='scaleX(-1)';if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{transform:'translateX('+(-dir*600)+'px) translateY(0)'},{transform:'translateX('+(dir*600)+'px) translateY(65px)'},{transform:'translateX('+(-dir*600)+'px) translateY(0)'}],{duration:period,iterations:Infinity,delay:-rand()*period,easing:'ease-in-out'});}
+for(let i=0;i<4;i++)swimmer(deepLife,550+i*1150,420+i%2*570,340+rand()*170,140,'0 0 240 100',whale,'#183d56',.48,44000+i*6000,i%2?1:-1);
+for(let i=0;i<7;i++)swimmer(deepLife,350+i*720,1100+rand()*1250,125+rand()*100,65,'0 0 230 100',shark,'#17384e',.52,26000+i*2300,i%2?1:-1);
+for(let i=0;i<13;i++){let school='';for(let j=0;j<16;j++){const fx=rand()*210,fy=rand()*85,sc=.4+rand()*.65;school+='<g transform="translate('+fx+' '+fy+') scale('+sc+')">'+fish+'</g>';}swimmer(i%2?midLife:deepLife,300+i*365,330+rand()*2200,180+rand()*100,95,'0 0 250 110',school,i%2?'#83bfc0':'#396f86',i%2?.48:.55,18000+i*1300,i%2?1:-1);}
