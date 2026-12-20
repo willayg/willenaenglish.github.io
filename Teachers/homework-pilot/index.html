@@ -48,6 +48,7 @@ body.embedded .hw-writing-fields{margin:8px 0 0;padding-top:7px;border-top:1px s
 body.embedded .hw-writing-fields textarea{font:inherit;resize:vertical;width:100%;min-height:65px;padding:8px 10px;border:1px solid #cfd8e3;border-radius:8px}
 body.embedded .hw-writing-fields input[type=text]{height:36px}
 .hw-progress{margin-bottom:14px}.hw-progress-student{border-top:1px solid var(--line);padding:12px 0}.hw-progress-student:last-child{padding-bottom:0}.hw-progress-student h3{margin:0 0 6px}.hw-progress-assignment{padding:7px 0}.hw-progress-assignment small{display:block}.hw-progress-task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;row-gap:4px;padding:5px 0;color:var(--muted)}.hw-progress-task b{white-space:nowrap;font-variant-numeric:tabular-nums}.hw-progress-line{grid-column:1/-1;appearance:none;width:100%;height:7px;border:0;border-radius:999px;overflow:hidden;background:var(--line);color:#13a8bb;accent-color:#13a8bb}.hw-progress-line::-webkit-progress-bar{background:var(--line);border-radius:999px}.hw-progress-line::-webkit-progress-value{background:#13a8bb;border-radius:999px}.hw-progress-line::-moz-progress-bar{background:#13a8bb;border-radius:999px}.hw-progress-line.complete{accent-color:#23816a}.hw-progress-line.complete::-webkit-progress-value{background:#23816a}.hw-progress-line.complete::-moz-progress-bar{background:#23816a}
+.hw-progress-day{background:#f6fafb;border:1px solid var(--line);border-radius:10px;margin:6px 0;overflow:hidden}.hw-progress-day summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 9px;align-items:center;padding:7px 10px}.hw-progress-day summary b::before{content:'▸ ';color:var(--primary)}.hw-progress-day[open] summary b::before{content:'▾ '}.hw-progress-day summary .chip{padding:2px 6px;font-size:11px}.hw-progress-total{grid-column:3;font-variant-numeric:tabular-nums;font-weight:700}.hw-progress-day .day-line{height:6px}.hw-progress-assignment{padding:7px 10px;border-top:1px solid var(--line);background:white}.hw-progress-meta{display:flex;align-items:start;justify-content:space-between;gap:8px}.hw-progress-actions{display:flex;gap:6px}.hw-progress-actions button{padding:5px 8px;font-size:12px}
 </style><style id="pilot-viewer-style">body.pilot-read-only button[data-action]:not([data-action="refresh"]),body.pilot-read-only #newHomework{display:none!important}body.pilot-read-only #quickForm button[type="submit"]{opacity:.5;cursor:not-allowed}body.pilot-read-only #quickForm #quickFeedback:empty::before{content:"Read-only preview — assignments cannot be saved."}body.pilot-read-only .quick-foot details{display:none}</style></head><body class="teacher"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
@@ -218,39 +219,66 @@ function visibleReviewRows(){
  return completionRows(data.packages).filter(x=>x.day===reviewDay);
 }
 function workLabel(a){return labelApp(a.app)+(a.required_modes?.length?' · '+a.required_modes.map(m=>modeLabel(m,a.app)).join(', '):'')}
+let showPastDue=true;
+const openHomeworkDays=new Set();
+function progressLine(done,total,label,css=''){
+ const known=Number.isFinite(done)&&Number.isFinite(total)&&total>0;
+ const value=known?Math.max(0,Math.min(done,total)):0;
+ return (known?'<progress class="hw-progress-line '+css+(value===total?' complete':'')+'" value="'+esc(value)+'" max="'+esc(total)+'" aria-label="'+esc(label)+' progress"></progress>':'');
+}
 function classProgressHtml(){
  const normalize=s=>String(s||'').trim().toLowerCase();
- const roster=new Map((data.students||[]).filter(s=>normalize(s.class)===normalize(className)).map(s=>[String(s.id),{name:s.name,work:[]}]));
+ const roster=new Map((data.students||[]).filter(s=>normalize(s.class)===normalize(className)).map(s=>[String(s.id),{id:String(s.id),name:s.name,work:[]}]));
  const packages=(data.packages||[]).filter(p=>quickClassPackage(p)&&p.state==='published').sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date))||String(b.due_at).localeCompare(String(a.due_at)));
  for(const p of packages){
   for(const r of p.recipients||[]){
    const id=String(r.id);
-   if(!roster.has(id))roster.set(id,{name:r.name,work:[]});
-   roster.get(id).work.push({p,r});
+   if(!roster.has(id))roster.set(id,{id,name:r.name,work:[]});
+   const late=!r.excused_at&&!allDone(r)&&new Date(p.due_at)<new Date();
+   roster.get(id).work.push({p,r,late});
   }
  }
  const rows=[...roster.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
  const entries=({p,r})=>{
-  const status=quickResult(r,p),title=String(p.title).slice(quickPrefix().length);
+  const raw=String(p.title).slice(quickPrefix().length);
+  const title=/^class(?:work|room) follow.up$/i.test(raw.trim())?'Continued from class':(/^\d{4}-\d{2}-\d{2}$/.test(raw)?'Homework':raw||'Homework');
   const due=dayKey(p.due_at);
-  return '<div class="hw-progress-assignment"><b>'+esc(title)+'</b> <span class="chip '+status.kind+'">'+esc(status.label)+'</span>'+(due?'<small class="description">Due '+esc(longDay(due))+'</small>':'')+
+  const actions=data.kind==='owner'&&!r.excused_at?'<div class="hw-progress-actions">'+
+    '<button type="button" data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Excuse</button>'+
+    (!allDone(r)&&data.homework_reminders_enabled===true?'<button type="button" data-action="remind" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Remind</button>':'')+'</div>':'';
+  return '<div class="hw-progress-assignment"><div class="hw-progress-meta"><div><b>'+esc(title)+'</b>'+(r.excused_at?' <span class="chip">Excused</span>':'')+
+   (due?'<small class="description">Due '+esc(longDay(due))+'</small>':'')+(r.reminded_at&&!r.excused_at?'<small class="description">Reminded '+esc(longDay(dayKey(r.reminded_at)))+'</small>':'')+'</div>'+actions+'</div>'+
    (!r.excused_at?(r.activities||[]).map(a=>{
-    const done=Number(a.progress?.done),total=Number(a.progress?.total);
-    const known=Number.isFinite(done)&&Number.isFinite(total)&&total>0;
-    const value=known?Math.max(0,Math.min(done,total)):0;
-    const name=labelApp(a.app)+(a.title?' · '+a.title:'');
-    return '<div class="hw-progress-task"><span>'+esc(name)+'</span><b>'+(known?esc(value)+'/'+esc(total):'—')+'</b>'+
-     (known?'<progress class="hw-progress-line'+(value===total?' complete':'')+'" value="'+esc(value)+'" max="'+esc(total)+'" aria-label="'+esc(name)+' progress"></progress>':'')+'</div>';
+    const done=Number(a.progress?.done),total=Number(a.progress?.total),label=labelApp(a.app)+(a.title?' · '+a.title:'');
+    return '<div class="hw-progress-task"><span>'+esc(label)+'</span><b>'+(Number.isFinite(done)&&Number.isFinite(total)&&total>0?esc(Math.max(0,Math.min(done,total)))+'/'+esc(total):'—')+'</b>'+progressLine(done,total,label)+'</div>';
    }).join(''):'')+'</div>';
  };
- return '<section class="hw-box hw-progress"><div class="hw-review-head"><div><h2>Class progress</h2><p class="description">Assigned homework for '+esc(className)+' · '+rows.length+' student'+(rows.length===1?'':'s')+'</p></div><button type="button" data-action="refresh">Refresh</button></div>'+
+ const group=(row,day,work)=>{
+  let done=0,total=0;
+  for(const {r} of work)if(!r.excused_at)for(const a of r.activities||[]){
+   const n=Number(a.progress?.total),d=Number(a.progress?.done);
+   if(Number.isFinite(n)&&n>0&&Number.isFinite(d)){total+=n;done+=Math.max(0,Math.min(d,n));}
+  }
+  const key=row.id+':'+day;
+  const title=day?longDay(day):'Assigned date unavailable';
+  return '<details class="hw-progress-day" data-homework-day="'+esc(key)+'"'+(openHomeworkDays.has(key)?' open':'')+'><summary><b>'+esc(title)+'</b>'+
+   (work.some(w=>w.late)?'<span class="chip late">Past due</span>':'')+'<span class="hw-progress-total">'+(total?esc(done)+'/'+esc(total):'—')+'</span>'+
+   progressLine(done,total,row.name+' · '+title,'day-line')+'</summary>'+work.map(entries).join('')+'</details>';
+ };
+ return '<section class="hw-box hw-progress"><div class="hw-review-head"><div><h2>Class progress</h2><p class="description">'+esc(className)+' · '+rows.length+' student'+(rows.length===1?'':'s')+'</p></div><div class="row"><label class="choice"><input type="checkbox" id="hwShowPastDue"'+(showPastDue?' checked':'')+'> Show past due</label><button type="button" data-action="refresh">Refresh</button></div></div>'+
   (rows.length?rows.map(row=>{
-   const shown=row.work.filter(({p,r})=>p===packages[0]||(!r.excused_at&&!allDone(r)));
-   const older=row.work.filter(w=>!shown.includes(w));
-   return '<article class="hw-progress-student"><h3>'+esc(row.name)+'</h3>'+(shown.length?shown.map(entries).join(''):older.length?'':'<p class="description">No homework assigned</p>')+
-    (older.length?'<details><summary>Earlier completed or excused ('+older.length+')</summary>'+older.map(entries).join('')+'</details>':'')+'</article>';
+   const groups=new Map();
+   for(const work of row.work)if(showPastDue||!work.late){
+    const day=String(work.p.lesson_date||'');if(!groups.has(day))groups.set(day,[]);groups.get(day).push(work);
+   }
+   const days=[...groups].sort(([a],[b])=>b.localeCompare(a));
+   return '<article class="hw-progress-student"><h3>'+esc(row.name)+'</h3>'+(days.length?days.map(([day,work])=>group(row,day,work)).join(''):'<p class="description">'+(row.work.length?'Past-due homework hidden':'No homework assigned')+'</p>')+'</article>';
   }).join(''):'<p class="hw-no-results">No eligible students were returned for this class.</p>')+'</section>';
 }
+document.addEventListener('toggle',({target})=>{
+ const key=target.dataset?.homeworkDay;if(!key||!target.isConnected)return;
+ if(target.open)openHomeworkDays.add(key);else openHomeworkDays.delete(key);
+},true);
 function paintCompletionReview(){
  const slot=$('#quickReview');
  if(!slot)return;
@@ -284,6 +312,7 @@ function quickSetPanel(panel,focus=false){
 document.addEventListener('change',event=>{
  const el=event.target;
  if(!embedded||!data)return;
+ if(el.id==='hwShowPastDue'){showPastDue=el.checked;paintCompletionReview();$('#hwShowPastDue')?.focus();return}
  if(el.id==='hwPickDay'&&el.value){reviewDay=el.value;selectedReviews.clear();paintCompletionReview();$('#hwPickDay')?.focus();return}
  if(el.matches?.('[data-review-select]')&&!busy){
   if(el.checked)selectedReviews.add(el.value);else selectedReviews.delete(el.value);
@@ -662,9 +691,9 @@ if(embedded)window.addEventListener('message',event=>{
  }).catch(e=>status(e.message,true)).finally(()=>{reviewRefreshTask=null});
 });
 async function run(action,payload={}){
- if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status('Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
+ if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status(action==='remind'?'Reminder queued for the next login.':'Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='remind'){void run('remind',{id:b.dataset.id,student_id:b.dataset.student});return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh().catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
