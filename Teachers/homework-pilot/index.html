@@ -47,6 +47,7 @@ body.embedded .hw-assign .quick-foot button{min-width:0}.hw-assign .quick-foot b
 body.embedded .hw-writing-fields{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line)}
 body.embedded .hw-writing-fields textarea{font:inherit;resize:vertical;width:100%;min-height:65px;padding:8px 10px;border:1px solid #cfd8e3;border-radius:8px}
 body.embedded .hw-writing-fields input[type=text]{height:36px}
+.hw-progress{margin-bottom:14px}.hw-progress-student{border-top:1px solid var(--line);padding:12px 0}.hw-progress-student:last-child{padding-bottom:0}.hw-progress-student h3{margin:0 0 6px}.hw-progress-assignment{padding:7px 0}.hw-progress-assignment small{display:block}.hw-progress-task{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;color:var(--muted)}.hw-progress-task b{white-space:nowrap}
 </style><style id="pilot-viewer-style">body.pilot-read-only button[data-action]:not([data-action="refresh"]),body.pilot-read-only #newHomework{display:none!important}body.pilot-read-only #quickForm button[type="submit"]{opacity:.5;cursor:not-allowed}body.pilot-read-only #quickForm #quickFeedback:empty::before{content:"Read-only preview — assignments cannot be saved."}body.pilot-read-only .quick-foot details{display:none}</style></head><body class="teacher"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
@@ -171,7 +172,7 @@ function quickResult(r,p){
  const late=new Date(p.due_at)<=new Date();
  return {label:started?'Partly done':late?'Not done':'Not started',kind:started?'partial':late?'none':'pending'};
 }
-function quickCard(p){
+function quickCard(p,showProgress=true){
  const cols=p.recipients[0]?.activities||[],results=p.recipients.map(r=>quickResult(r,p));
  const summaries=[['done','done','finished'],['partial','partly done','partial'],['none','not done','none']];
  const notStarted=results.filter(r=>r.label==='Not started').length;
@@ -185,7 +186,7 @@ function quickCard(p){
  const archiveButton=canArchive&&!archiveSelectionMode?'<button type="button" class="archive-homework" data-action="archive-one" data-id="'+esc(p.id)+'"'+(busy?' disabled':'')+'>Archive</button>':'';
  return '<article class="quick-card">'+chooser+'<div class="package-head"><div><h3>'+esc(quickClassPackage(p)?'Homework · '+displayTitle:displayTitle)+'</h3><div class="muted">Given '+esc(longDay(String(p.lesson_date||'')))+' · Due '+esc(longDay(dayKey(p.due_at)))+'</div><div class="muted">'+cols.map(a=>esc(labelApp(a.app)+' · '+a.title)).join(' / ')+'</div></div>'+ (isOverdue(p)?'<span class="chip late">Overdue</span>':'')+'</div>'+
  '<div class="quick-summary">'+summaries.map(([kind,label,style])=>{const n=results.filter(r=>r.kind===kind).length;return n?'<span class="'+style+'">'+n+' '+label+'</span>':''}).join('')+(notStarted?'<span>'+notStarted+' not started</span>':'')+(excused?'<span>'+excused+' excused</span>':'')+(unavailable?'<span>'+unavailable+' progress unavailable</span>':'')+'</div>'+
- '<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th>'+cols.map(a=>'<th title="'+esc(a.title)+'">'+esc(({word:'WG',sentence:'SG',grammar:'GG',writing:'Writing',talking:'Speaking'}[a.app]||a.app))+'</th>').join('')+'<th>Result</th><th>Checked</th></tr></thead><tbody>'+p.recipients.map((r,i)=>'<tr><td>'+esc(r.name)+'</td>'+cols.map(a=>'<td>'+cell(r.activities.find(x=>x.id===a.id),r)+'</td>').join('')+'<td><span class="chip '+results[i].kind+'">'+results[i].label+'</span></td><td>'+(r.reviewed_at?'✓':r.excused_at?'—':p.state==='published'?'<button type="button" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Check</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>'+
+ (showProgress?'<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th>'+cols.map(a=>'<th title="'+esc(a.title)+'">'+esc(({word:'WG',sentence:'SG',grammar:'GG',writing:'Writing',talking:'Speaking'}[a.app]||a.app))+'</th>').join('')+'<th>Result</th><th>Checked</th></tr></thead><tbody>'+p.recipients.map((r,i)=>'<tr><td>'+esc(r.name)+'</td>'+cols.map(a=>'<td>'+cell(r.activities.find(x=>x.id===a.id),r)+'</td>').join('')+'<td><span class="chip '+results[i].kind+'">'+results[i].label+'</span></td><td>'+(r.reviewed_at?'✓':r.excused_at?'—':p.state==='published'?'<button type="button" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Check</button>':'—')+'</td></tr>').join('')+'</tbody></table></div>':'')+
  '<div class="quick-foot"><details><summary>More options</summary><div class="row" style="margin-top:8px">'+(p.state==='published'?p.recipients.filter(r=>!r.excused_at).map(r=>'<button data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'">Excuse '+esc(r.name)+'</button>').join(''):'')+(['draft','preview'].includes(p.state)?'<button data-action="publish" data-id="'+esc(p.id)+'">Assign saved draft</button>':'')+'</div></details><div class="row">'+archiveButton+(reviewable?'<button class="primary" data-action="check-all" data-id="'+esc(p.id)+'">Mark all as checked</button>':'<span class="muted">'+(p.state==='published'?'All checked':esc(statusLabel(p)))+'</span>')+'</div></div></article>';
 }
 let quickPanel='check',reviewDay='',reviewDayInitialized=false;
@@ -217,6 +218,35 @@ function visibleReviewRows(){
  return completionRows(data.packages).filter(x=>x.day===reviewDay);
 }
 function workLabel(a){return labelApp(a.app)+(a.required_modes?.length?' · '+a.required_modes.map(m=>modeLabel(m,a.app)).join(', '):'')}
+function classProgressHtml(){
+ const normalize=s=>String(s||'').trim().toLowerCase();
+ const roster=new Map((data.students||[]).filter(s=>normalize(s.class)===normalize(className)).map(s=>[String(s.id),{name:s.name,work:[]}]));
+ const packages=(data.packages||[]).filter(p=>quickClassPackage(p)&&p.state==='published').sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date))||String(b.due_at).localeCompare(String(a.due_at)));
+ for(const p of packages){
+  for(const r of p.recipients||[]){
+   const id=String(r.id);
+   if(!roster.has(id))roster.set(id,{name:r.name,work:[]});
+   roster.get(id).work.push({p,r});
+  }
+ }
+ const rows=[...roster.values()].sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ const entries=({p,r})=>{
+  const status=quickResult(r,p),title=String(p.title).slice(quickPrefix().length);
+  const due=dayKey(p.due_at);
+  return '<div class="hw-progress-assignment"><b>'+esc(title)+'</b> <span class="chip '+status.kind+'">'+esc(status.label)+'</span>'+(due?'<small class="description">Due '+esc(longDay(due))+'</small>':'')+
+   (!r.excused_at?(r.activities||[]).map(a=>{
+    const done=Number(a.progress?.done),total=Number(a.progress?.total);
+    return '<div class="hw-progress-task"><span>'+esc(labelApp(a.app))+' · '+esc(a.title)+'</span><b>'+(Number.isFinite(done)&&Number.isFinite(total)&&total>0?esc(done)+'/'+esc(total):'—')+'</b></div>';
+   }).join(''):'')+'</div>';
+ };
+ return '<section class="hw-box hw-progress"><div class="hw-review-head"><div><h2>Class progress</h2><p class="description">Assigned homework for '+esc(className)+' · '+rows.length+' student'+(rows.length===1?'':'s')+'</p></div><button type="button" data-action="refresh">Refresh</button></div>'+
+  (rows.length?rows.map(row=>{
+   const shown=row.work.filter(({p,r})=>p===packages[0]||(!r.excused_at&&!allDone(r)));
+   const older=row.work.filter(w=>!shown.includes(w));
+   return '<article class="hw-progress-student"><h3>'+esc(row.name)+'</h3>'+(shown.length?shown.map(entries).join(''):older.length?'':'<p class="description">No homework assigned</p>')+
+    (older.length?'<details><summary>Earlier completed or excused ('+older.length+')</summary>'+older.map(entries).join('')+'</details>':'')+'</article>';
+  }).join(''):'<p class="hw-no-results">No eligible students were returned for this class.</p>')+'</section>';
+}
 function paintCompletionReview(){
  const slot=$('#quickReview');
  if(!slot)return;
@@ -234,7 +264,7 @@ function paintCompletionReview(){
  const students=new Set(selected.map(x=>x.r.id)).size;
  const dayButtons=days.map(day=>'<button type="button" data-review-day="'+esc(day)+'"'+(day===reviewDay?' aria-current="date"':'')+'><span>'+esc(friendlyDay(day))+(day?'<small>'+esc(longDay(day))+'</small>':'')+'</span><b>'+String(counts.get(day)||0)+'</b></button>').join('');
  const table=selected.length?'<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th><th>Completed work</th><th>Last finished</th><th>Review</th></tr></thead><tbody>'+selected.map(({p,r,day,key,checkable})=>'<tr><td><label class="hw-review-selection">'+(checkable&&data.kind==='owner'?'<input type="checkbox" data-review-select value="'+esc(key)+'"'+(selectedReviews.has(key)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework for '+esc(r.name)+'">':'')+esc(r.name)+'</label></td><td>'+r.activities.map(a=>'<div>'+esc(workLabel(a))+'</div>').join('')+'<small>'+esc([...new Set(r.activities.map(a=>a.title).filter(Boolean))].join(' / '))+'</small></td><td>'+esc(day?timeDone(r.completed_at):'—')+'</td><td>'+(r.reviewed_at?'<span class="chip done">Checked</span>':checkable?(data.kind==='owner'?'<button type="button" class="chip to-check" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>To check</button>':'<span class="chip to-check">To check</span>'):'<span class="chip">Archived</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hw-no-results">No homework was completed on this date.</p>';
- slot.innerHTML='<div class="hw-columns"><aside class="hw-box"><h2>Completed on</h2><div class="hw-days">'+dayButtons+'</div><label class="hw-day-picker"><span>Pick another date</span><input type="date" aria-label="Pick a completion date" id="hwPickDay" value="'+esc(reviewDay)+'"></label></aside><div class="hw-box hw-review"><div class="hw-review-head"><div><h2>'+esc(friendlyDay(reviewDay))+'</h2><p class="description">'+(reviewDay?esc(longDay(reviewDay))+' · ':'')+students+' student'+(students===1?'':'s')+' finished</p></div><div class="row">'+(count&&data.kind==='owner'?'<button class="primary" type="button" data-action="review-visible"'+(busy?' disabled':'')+'>Mark '+(selectedReviews.size?'selected '+count:'all '+count)+' as checked</button>':'')+'<button type="button" data-action="refresh">Refresh</button></div></div>'+table+'<p class="description hw-review-foot">Sorted by latest finish · Korea time</p></div></div>';
+ slot.innerHTML=classProgressHtml()+'<div class="hw-columns"><aside class="hw-box"><h2>Completed on</h2><div class="hw-days">'+dayButtons+'</div><label class="hw-day-picker"><span>Pick another date</span><input type="date" aria-label="Pick a completion date" id="hwPickDay" value="'+esc(reviewDay)+'"></label></aside><div class="hw-box hw-review"><div class="hw-review-head"><div><h2>'+esc(friendlyDay(reviewDay))+'</h2><p class="description">'+(reviewDay?esc(longDay(reviewDay))+' · ':'')+students+' student'+(students===1?'':'s')+' finished</p></div><div class="row">'+(count&&data.kind==='owner'?'<button class="primary" type="button" data-action="review-visible"'+(busy?' disabled':'')+'>Mark '+(selectedReviews.size?'selected '+count:'all '+count)+' as checked</button>':'')+'<button type="button" data-action="refresh">Refresh</button></div></div>'+table+'<p class="description hw-review-foot">Sorted by latest finish · Korea time</p></div></div>';
 }
 function quickSetPanel(panel,focus=false){
  const tabs=[...document.querySelectorAll('[data-hw-tab]')];
@@ -295,7 +325,7 @@ function renderQuickReview(){
  const published=sorted.filter(p=>p.state==='published'),drafts=sorted.filter(p=>p.state==='draft'||p.state==='preview'),archived=sorted.filter(p=>p.state==='archived');
  const legacy=data.packages.filter(quickLegacy);
  function group(id,label,items,defaultOpen=false,note=''){
-  return '<details class="quick-history" data-history="'+id+'"'+((history.dataset.ready?open.has(id):defaultOpen)?' open':'')+'><summary>'+label+' ('+items.length+')</summary>'+note+(items.length?items.map(quickCard).join(''):'<p class="muted">Nothing here yet.</p>')+'</details>';
+  return '<details class="quick-history" data-history="'+id+'"'+((history.dataset.ready?open.has(id):defaultOpen)?' open':'')+'><summary>'+label+' ('+items.length+')</summary>'+note+(items.length?items.map(p=>quickCard(p,false)).join(''):'<p class="muted">Nothing here yet.</p>')+'</details>';
  }
  history.innerHTML='<div class="hw-box"><div class="row between"><h2>Assignment history</h2><div class="row">'+selector+'<button type="button" data-action="refresh">Refresh</button></div></div>'+group('active','Assigned &amp; overdue',published,true)+group('drafts','Saved drafts',drafts)+group('archived','Archived',archived)+(legacy.length?group('legacy','Earlier pilot homework — class not recorded',legacy,false,'<p class="muted">Not counted as this class’s homework.</p>'):'')+'</div>';
  history.dataset.ready='1';
