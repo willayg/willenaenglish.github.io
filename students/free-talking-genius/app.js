@@ -10,7 +10,7 @@ import {playStudentSfx,preloadStudentSfx} from '/students/shared/student-sfx.js?
 import {capturePointOrigin,showPointAward} from '/students/components/student-point-feedback.js';
 import {geniusSessionContext} from '/students/components/genius-session-context.js?v=20261104-a';
 import {createFreeTalkingVoice} from './question-voice.js?v=20261114-clone-transparent3';
-import {createFreeTalkingRecorder} from './ai-recording.js?v=20261204-record-ready';
+import {createFreeTalkingRecorder} from './ai-recording.js?v=20261220-retry-status1';
 import {mountSharedSpeechMic,setSpeechMicProgress,setSpeechMicState} from '../shared/speech-mic.js?v=20261204-yellow-spinner';
 import {createFreeTalkingRetryVoice} from './retry-voice.js?v=20261114-clone-transparent3';
 import {createFreeTalkingCharacters} from './character-actor.js?v=20261115-modular-p2-2';
@@ -57,16 +57,35 @@ const retryVoice=createFreeTalkingRetryVoice({
   characters.setSpeaking(playing);
  }
 });
+const FT_RECORD_RETRY={
+ quiet:'잘 안 들렸어요. 원을 눌러 다시 말해 볼까요?',
+ timeout:'음성 확인이 오래 걸렸어요. 원을 눌러 다시 시도해 주세요.',
+ connection:'마이크 연결에 문제가 있어요. 원을 눌러 다시 시도해 주세요.',
+ permission:'마이크 사용을 허용한 뒤 원을 다시 눌러 주세요.',
+ unsupported:'이 브라우저에서는 녹음할 수 없어요. 다른 브라우저에서 열어 주세요.',
+ service:'음성을 확인하지 못했어요. 잠시 후 원을 눌러 다시 시도해 주세요.'
+};
+function setRecordStatus(message='',reason=''){
+ const node=$('ftRecordStatus');
+ const retry=FT_RECORD_RETRY[reason]||'';
+ if(state.repeatStep){
+  node.hidden=true;
+  if(retry)$('ftRepeatMessage').textContent=retry;
+  return;
+ }
+ const text=visibleScreen==='ftSession'&&state.mode==='speaking'?(retry||message):'';
+ node.textContent=text;
+ node.hidden=!text;
+ node.dataset.retry=String(Boolean(retry&&text));
+}
 function encourageQuietSpeech(){
- if(state.repeatStep){$('ftRepeatMessage').textContent='조금 더 크게 다시 말해 보세요.';return}
- if(visibleScreen!=='ftSession'||state.mode!=='speaking'||!state.current||state.phase!=='student')return;
- $('ftRecordStatus').textContent='목소리가 잘 안 들려요. 조금 더 크게 말해 볼까요?';
+ if(state.repeatStep||visibleScreen!=='ftSession'||state.mode!=='speaking'||!state.current||state.phase!=='student')return;
  void retryVoice.play(questionVoice.getVoice());
 }
 
 const aiRecorder=createFreeTalkingRecorder({
  getToken:token,
- onStatus:message=>{$('ftRecordStatus').textContent=message},
+ onStatus:setRecordStatus,
  onQuiet:encourageQuietSpeech,
  onProgress:progress=>{
   setSpeechMicProgress($('ftTurnCircle'),progress);
@@ -112,6 +131,7 @@ const aiRecorder=createFreeTalkingRecorder({
 });
 function useAiAudio(){return state.mode==='speaking'}
 function resetSpeechAnswer(){
+ setRecordStatus();
  $('ftTranscriptEdit').value='';
  $('ftHeardText').textContent='';
  $('ftHeardSentence').hidden=true;
@@ -128,7 +148,7 @@ function applySpeechPath(){
  aiRecorder.cancel();
  try{state.renderer?.speechRecognition?.stop?.()}catch{}
  resetSpeechAnswer();
- $('ftRecordStatus').textContent='AI 녹음 · 최대 30초 · 원을 눌러 시작 / 다시 눌러 종료';
+ setRecordStatus();
  $('ftTurnCircle').dataset.listening='false';
  // Keep microphone closed until the child's turn begins.
 }
@@ -883,6 +903,7 @@ function showRepeatScreen(){
  if(!state.feedback||attemptPassed(state.feedback))return;
  if(!canRehearseAssignedAnswer(state.feedback)){renderQuestion({retry:true});return}
  state.repeatStep=true;state.repeatMode=null;state.repeatTranscript=null;state.repeatChecking=false;
+ setRecordStatus();
  aiRecorder.cancel();retryVoice.stop();
  $('ftQuestionStage').dataset.step='repeat';
  $('ftScoreSplash').hidden=true;$('ftRepeatScreen').hidden=false;
@@ -978,7 +999,7 @@ function renderQuestion({retry=false}={}){
  $('ftFeedback').hidden=true;$('ftSubmit').hidden=false;$('ftNext').hidden=true;$('ftRetry').hidden=true;$('ftSkip').hidden=true;
  $('ftAttemptStatus').textContent='';
  $('ftSession').dataset.mode=state.mode;
- $('ftRecordStatus').textContent='AI 녹음 · 최대 30초 · 원을 눌러 시작 / 다시 눌러 종료';
+ setRecordStatus();
  $('ftPromptLabel').textContent='QUESTION '+(idx+1);
  $('ftQuestionText').textContent=state.current.question_en;
  const challenge=String(state.current.grammar_focus||'');
