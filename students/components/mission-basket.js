@@ -350,6 +350,21 @@ function missionPastDue(x){
  const day=d=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
  return day(due)<day(new Date());
 }
+let dashboardHomework=null;
+function applyDashboardHomework(update){
+ const account=archiveStorageKey();
+ dashboardHomework=update&&account?{...update,account}:null;
+ if(state.host?.id==='dashboardMissionBasket')render();
+}
+function mergeDashboardHomework(legacy,pilot){
+ if(!pilot)return legacy;
+ const linkedIds=new Set(pilot.nativeIds);
+ const retained=legacy.filter(row=>{
+  const id=/^(?:standard|sentence):([a-f0-9-]{36})$/i.exec(String(row.id||''))?.[1]?.toLowerCase();
+  return !id||!linkedIds.has(id);
+ });
+ return [...pilot.entries,...retained];
+}
 function render(){
  const host=state.host;if(!host)return;
  const savedKey=archiveStorageKey();
@@ -357,13 +372,16 @@ function render(){
  const visible=state.appFilter?state.items.filter(x=>x.app===state.appFilter):state.items;
  for(const row of visible)if(row.sentenceIdentity)row.missionKey=sentenceMissionKey(row.sentenceIdentity,state.sentenceMeta.get(row.id.slice('sentence:'.length)));
  const grouped=consolidateMissionCards(visible,state.archives);
- const unarchived=grouped.visible;
- const overdue=unarchived.filter(missionPastDue);
- const open=unarchived.filter(x=>!missionPastDue(x));
+ const pilot=host.id==='dashboardMissionBasket'&&dashboardHomework?.account===savedKey?dashboardHomework:null;
+ const unarchived=pilot?consolidateMissionCards(mergeDashboardHomework(visible,pilot),state.archives).visible:grouped.visible;
+ if(pilot)unarchived.sort((a,b)=>Number(b.pilot===true)-Number(a.pilot===true)||(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
+ const isLate=x=>x.pilot===true?x.overdue:pilot?!x.done&&Number.isFinite(Date.parse(x.dueAt||''))&&Date.parse(x.dueAt)<Date.now():missionPastDue(x);
+ const overdue=unarchived.filter(isLate);
+ const open=unarchived.filter(x=>!isLate(x));
  const archive=grouped.history;
  const displayed=state.tab==='archive'?archive:state.tab==='overdue'?overdue:open;
  window.dispatchEvent(new Event('willena:map-missions'));
- const pending=open.filter(x=>!x.done).length;
+ const pending=open.filter(x=>!x.done).length+(pilot?overdue.length:0);
  host.innerHTML='<div class="dm-head"><button class="dm-toggle" aria-expanded="'+(!state.collapsed)+'" type="button"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><path d="M8 19h32v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19Z" fill="#DBF6F3" stroke="#16848C" stroke-width="2.5"/><path d="M6 14h36v7H6v-7Z" fill="#8BDFD7" stroke="#16848C" stroke-width="2.5"/><path d="m24 25 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L24 25Z" fill="#EAB84B" stroke="#BA8D2D" stroke-width="1.2"/></svg><strong>미션 바구니</strong><span class="dm-count'+(pending>0?' dm-count-pending':'')+'">'+pending+'개 남음</span><span class="dm-arrow">'+(state.collapsed?'▸':'▾')+'</span></button></div>'+
  (state.collapsed?'':'<div class="dm-body"><div class="dm-tabs"><button type="button" data-tab="active" aria-pressed="'+(state.tab==='active')+'">진행 중 <span>'+open.length+'</span></button><button type="button" data-tab="overdue" aria-pressed="'+(state.tab==='overdue')+'">기한 지남 <span>'+overdue.length+'</span></button><button type="button" data-tab="archive" aria-pressed="'+(state.tab==='archive')+'">미션 메달 <span>'+archive.length+'</span></button></div><div class="dm-items">'+(displayed.length?displayed.map(x=>state.tab==='archive'?
  '<a class="dm-medal" data-medal-id="'+esc(x.id)+'" href="'+esc(x.link)+'" aria-label="'+esc(x.app+' '+x.title)+'"><span class="dm-medal-svg">'+medalSvg+'</span><strong>'+esc(x.title)+'</strong><small>'+esc(x.app)+'</small></a>':
@@ -586,7 +604,7 @@ async function recordGrammarBookRound(chapter,mode,correct,masteredIds){
   body:JSON.stringify({p_chapter:chapter,p_mode:mode,p_correct:correct,p_mastered_ids:masteredIds})
  });
 }
-window.WillenaMissionBasket={mount,refresh,getLegacyHomeworkSnapshot,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
+window.WillenaMissionBasket={mount,refresh,getLegacyHomeworkSnapshot,applyDashboardHomework,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
 // Any student app may mount this shared widget on a chosen container.
 
 })();
