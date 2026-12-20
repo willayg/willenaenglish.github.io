@@ -116,4 +116,34 @@ for(const id of ['anchor_x','anchor_y','sequence','pixel','pivot'])$(id).oninput
 $('import').onclick=importFiles;$('draft').onclick=()=>save('draft');$('publish').onclick=()=>save('published');
 $('exportSheet').onclick=async()=>{if(sheet)download(await(await fetch(sheet)).blob(),basename()+'.png')};$('exportFrame').onclick=()=>canvasDownload(frames[order()[step]],basename()+'-'+String(step).padStart(2,'0')+'.png');$('exportJson').onclick=()=>{try{const {sheet,...meta}=record('draft');download(new Blob([JSON.stringify(meta,null,2)],{type:'application/json'}),basename()+'.json')}catch(e){say(e.message,true)}};$('exportGif').onclick=()=>{try{download(makeGif(),basename()+'.gif')}catch(e){say(e.message,true)}};
 $('openImport').onclick=()=>{$('importPanel').open=true;$('importPanel').scrollIntoView({block:'nearest',behavior:'smooth'})};$('draft').disabled=$('publish').disabled=true;renderCharacters();renderList();renderLegacy();placeholder('Loading animations…');requestAnimationFrame(tick);
-(async()=>{try{admin=(await request(endpoint+'?capability=1')).canPublish===true}catch{}$('auth').textContent=admin?'Admin · publishing enabled':'Read-only · admin login required';$('draft').disabled=$('publish').disabled=!admin;await loadLibrary()})();
+
+// Load a verified Toolbox export as an unsaved edit. No API write or publish.
+async function loadToolboxGif(){
+ const prefix='#toolbox-gif=';
+ if(!location.hash.startsWith(prefix))return false;
+ const token=location.hash.slice(prefix.length);
+ history.replaceState(history.state,'',location.pathname+location.search);
+ try{
+  if(!token||token.length>1550000||!/^[A-Za-z0-9_-]+$/.test(token))throw Error('Invalid Toolbox handoff');
+  const raw=atob(token.replace(/-/g,'+').replace(/_/g,'/'));
+  const m=JSON.parse(new TextDecoder().decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
+  const slug=/^[a-z0-9][a-z0-9-]{0,47}$/;
+  const int=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+  if(!m||!slug.test(m.animation??'')||!slug.test(m.variant??'')||
+   (m.character_id!==null&&!slug.test(m.character_id??''))||
+   !int(m.frame_width,8,512)||!int(m.frame_height,8,512)||!int(m.columns,1,16)||!int(m.frame_count,1,64)||
+   m.frame_width*m.frame_height*m.frame_count>2200000||
+   !int(m.anchor_x,0,m.frame_width)||!int(m.anchor_y,0,m.frame_height)||
+   !Number.isFinite(m.fps)||m.fps<1||m.fps>60||typeof m.loop!=='boolean'||
+   typeof m.sheet!=='string'||m.sheet.length>1133400||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(m.sheet))throw Error('Invalid Toolbox animation');
+  const row={character_id:m.character_id??character,variant:m.variant,animation:m.animation,sheet:m.sheet,
+   frame_width:m.frame_width,frame_height:m.frame_height,columns:m.columns,frame_count:m.frame_count,
+   fps:m.fps,loop:m.loop,anchor_x:m.anchor_x,anchor_y:m.anchor_y,
+   sequence:Array.from({length:m.frame_count},(_,i)=>i),notes:'Imported from Toolbox GIF. Review before saving.',game_links:[]};
+  activeLegacy='';loadingClip=false;
+  if(await setClip(row,++selectionEpoch))say('Toolbox GIF loaded · '+m.frame_count+' frames. Not saved or published.');
+  return true;
+ }catch(e){say(e.message,true);return false}
+}
+
+(async()=>{await loadToolboxGif();try{admin=(await request(endpoint+'?capability=1')).canPublish===true}catch{}$('auth').textContent=admin?'Admin · publishing enabled':'Read-only · admin login required';$('draft').disabled=$('publish').disabled=!admin;await loadLibrary()})();
