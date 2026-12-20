@@ -20,8 +20,11 @@ function render(){
   .map(r=>({...r,clears:sum(r.units,'clears'),last:r.units[0]?.lastAt}))
   .sort((a,b)=>String(b.last||'').localeCompare(String(a.last||''))||a.name.localeCompare(b.name));
  const rounds=sum(result,'clears'),players=result.length;
+ const header=$('#wbPlayers').closest('table').querySelector('thead tr');
+ if(header)header.innerHTML='<th>Student</th><th>Words</th><th>Spelling</th><th>Sentences</th><th>Total</th><th>Last played (KST)</th>';
+ const count=(r,mode)=>format(sum(r.units.filter(u=>u.mode===mode),'clears'));
  $('#wbTotal').textContent=format(players)+' '+(players===1?'player':'players')+' · '+format(rounds)+' finished '+(rounds===1?'round':'rounds');
- $('#wbPlayers').innerHTML=result.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.className)+'</small></td><td>'+format(r.clears)+'</td><td>'+esc(time(r.last))+'</td></tr>').join('')||'<tr><td colspan="3">No recorded play for this period.</td></tr>';
+ $('#wbPlayers').innerHTML=result.map(r=>'<tr><td><strong>'+esc(r.name)+'</strong><small>'+esc(r.className)+'</small></td><td>'+count(r,'quiz')+'</td><td>'+count(r,'spelling')+'</td><td>'+count(r,'worlds')+'</td><td>'+format(r.clears)+'</td><td>'+esc(time(r.last))+'</td></tr>').join('')||'<tr><td colspan="6">No recorded play for this period.</td></tr>';
 }
 async function load(){
  if(!allowed||busy)return;
