@@ -12,6 +12,7 @@ const ORDINAL_WORDS={
 const HOMOPHONE_GROUPS=[
   // Target-aware STT corrections for words and phrases actually in Word Genius.
   // These are only used for speaking recognition, never for spelling.
+  ['kick','kik'], // Same spoken word; some recognizers spell it phonetically.
   ['by','bye','buy'],
   ['blue','blew'],
   ['flower','flour'],
@@ -303,6 +304,26 @@ export function numericSpeakingMatch(target,transcript){
   if(!a.values.length)return null;
   if(a.parts.join('|')===b.parts.join('|'))return true;
   if(b.values.length&&a.values.join('|')!==b.values.join('|'))return false;
+  return null;
+}
+
+// Full sentences use the same clock comparison as Word Genius, but only
+// after "at" and only when the rest of the utterance matches word for word.
+export function numericSentenceClockMatch(target,transcript){
+  const parts=raw=>numText(raw).replace(/[,!?;]+/g,' ').replace(/\s+/g,' ').trim().split(' ');
+  const a=parts(target),b=parts(transcript);
+  for(let i=0;i<a.length&&i<b.length;i++){
+    if(a[i]!==b[i])return null;
+    if(a[i]!=='at')continue;
+    for(let end=Math.min(i+8,a.length);end>i+1;end--){
+      const time=clock(a.slice(i+1,end).join(' '));
+      if(!time)continue;
+      const tail=a.slice(end),heardEnd=b.length-tail.length;
+      if(heardEnd<=i+1||!tail.every((v,j)=>v===b[heardEnd+j]))continue;
+      const heardTime=clock(b.slice(i+1,heardEnd).join(' '),true);
+      if(heardTime)return clockEqual(time,heardTime);
+    }
+  }
   return null;
 }
 

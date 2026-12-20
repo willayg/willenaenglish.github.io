@@ -1,7 +1,7 @@
 // Reuse Word Genius's mic renderer (in app), recognition matcher, optional
 // AI second opinion and the identical audio prefetch/cache implementation.
 import {createSpeakingAudioCache} from '/students/vocab-study/vocab-listening-cache.js';
-import {matchSpeakingTarget} from '/students/vocab-study/speaking-match.js';
+import {matchSpeakingTarget,numericSentenceClockMatch} from '/students/vocab-study/speaking-match.js?v=20261220-clock-equivalence1';
 import {matchFlexibleSentence,detectAlmostRight} from './flexibility.js?v=sg-flex-v2c';
 import {judgeSentenceSpeechAlternatives} from '/students/shared/sentence-speech-tolerance.js?v=20261104-determiner2';
 const endpoint='/api/vocab-ai-speech';
@@ -64,6 +64,9 @@ export async function playModel(text){
 // No approximate phonetic/loose plural matching for whole sentences: that
 // could mark a grammatically wrong verb form correct.
 export function matchSentence(target,alternatives,gradingContext={}){
+  const heard=Array.isArray(alternatives)?alternatives:[alternatives];
+  const time=heard.find(candidate=>numericSentenceClockMatch(target,candidate)===true);
+  if(time!==undefined)return {correct:true,matchedBy:'numeric_equivalent',transcript:String(time)};
   const tolerant=judgeSentenceSpeechAlternatives(target,alternatives,gradingContext);
   if(tolerant)return tolerant;
   const match=matchSpeakingTarget(target,alternatives);
