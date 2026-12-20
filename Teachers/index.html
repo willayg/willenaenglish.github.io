@@ -1073,7 +1073,7 @@ try{
 <section class="view" id="view-worlds-beyond-stats">
 <header class="wb-head"><div><h1>Worlds Beyond</h1><p>Who’s playing Worlds Beyond.</p></div><button id="wbRefresh" type="button">Refresh</button></header>
 <div class="wb-filter"><label>Period (KST)<select id="wbDays"><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label><label>Class<select id="wbClass"><option value="">All classes</option></select></label></div>
-<p id="wbMessage" role="status" aria-live="polite">Open this view to load activity.</p><div id="wbContent" hidden><div class="wb-card"><h2 id="wbTotal"></h2><div class="wb-scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Finished</th><th scope="col">Last played (KST)</th></tr></thead><tbody id="wbPlayers"></tbody></table></div></div></div>
+<p id="wbMessage" role="status" aria-live="polite">Open this view to load activity.</p><div id="wbContent" hidden><div class="wb-card"><h2 id="wbTotal"></h2><div class="wb-scroll"><table><thead><tr><th scope="col">Student</th><th scope="col">Words</th><th scope="col">Spelling</th><th scope="col">Sentences</th><th scope="col">Total</th><th scope="col">Last played (KST)</th></tr></thead><tbody id="wbPlayers"></tbody></table></div></div></div>
 </section>
 <section class="view" id="view-homework-tracker"><div id="homeworkTrackerRoot"></div></section>
 <section class="view" id="view-classes"><div class="page-head"><div><h1>Class curriculum</h1><p style="color:#65808b;margin:5px 0 0">Textbook coverage and recorded practice — not test averages</p></div><div class="filters"><button class="control" id="classRefreshBtn" type="button">Refresh</button></div></div><div id="classGrid" class="curriculum-root"><div class="empty">Open Classes to load textbooks and student practice.</div></div></section>
@@ -3817,7 +3817,7 @@ window.addEventListener('message',async event=>{
   });
  });
 })();
-</script><script src="/Teachers/dashboard-v2/app-adoption.js?v=1"></script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script><script src="./exam-trap-tracker.js?v=20261216-1"></script><script src="/Teachers/dashboard-v2/worlds-beyond-stats.js?v=2"></script>
+</script><script src="/Teachers/dashboard-v2/app-adoption.js?v=1"></script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script><script src="./exam-trap-tracker.js?v=20261216-1"></script><script src="/Teachers/dashboard-v2/worlds-beyond-stats.js?v=3"></script>
 <script src="./teacher-homework-bell.js?v=20261218-dashboard-load1"></script>
 <script type="module">import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=5';async function applyStaffNav(){try{const p=await loadStaffPermissions();for(const el of document.querySelectorAll('[data-view="teacher-resources"]')){const allowed=(p.teacher_resources||0)>=1;el.hidden=!allowed;el.style.display=allowed?'':'none'}hideRestrictedNavigation(p)}catch{}}window.addEventListener('willena:teacher-header-ready',applyStaffNav);void applyStaffNav();</script><script type="module" src="/Teachers/shared/operations-notice.js?v=20261129-1"></script><script>
 (function(){
