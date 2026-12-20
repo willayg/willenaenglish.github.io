@@ -715,7 +715,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261219-coexistence1';frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261221-reminders1'+(shownHomeworkReminder?'&reminder='+encodeURIComponent(shownHomeworkReminder.id):'');frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -729,7 +729,7 @@ function showHomeworkScreen(header){
  });
  (document.getElementById('dashboardGameFeatures')||header).after(frame);
 }
-let homeworkSnapshot=null;
+let homeworkSnapshot=null,shownHomeworkReminder=null;
 function getHomeworkSnapshot(force=false){
  const token=getToken(),sub=getSub(token);
  if(!sub||sub!==current||(!activePilot&&force))return Promise.reject(Error('Homework sign-in required.'));
@@ -782,7 +782,7 @@ async function check(force=false){
  let requestSub='';
  try{
   const token=getToken(),sub=getSub(token);
-  if(sub!==current){teardown();homeworkSnapshot=null;last='';lastAt=0;current=sub}
+  if(sub!==current){teardown();homeworkSnapshot=null;shownHomeworkReminder=null;last='';lastAt=0;current=sub}
   if(!sub)return;
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub)))).map(x=>x.toString(16).padStart(2,'0')).join('');
   if(current!==sub||!hashes.includes(hash))return;
@@ -790,6 +790,23 @@ async function check(force=false){
   requestSub=sub;pending=sub;
   const snapshot=await getHomeworkSnapshot();
   if(current!==sub||getSub(getToken())!==sub)return;
+  const homeMode=new URLSearchParams(location.search).get('home');
+  const loginMs=Date.parse(snapshot.data.reminder_login_at||'');
+  if(!homeMode&&Number.isFinite(loginMs)){
+   const list=[...snapshot.view.active,...snapshot.view.late].filter(row=>row.p?.id&&row.r?.reminded_at)
+    .map(row=>({id:row.p.id,time:Date.parse(row.r.reminded_at)})).filter(x=>Number.isFinite(x.time)&&x.time<=loginMs);
+   list.sort((a,b)=>b.time-a.time);
+   const reminder=list[0],key='willena-homework-reminder-seen:'+sub;
+   if(reminder){
+    let seen=0;try{seen=Number(localStorage.getItem(key))||0}catch{}
+    if(reminder.time>seen){
+     const url=new URL(location.href);url.searchParams.set('home','homework');
+     history.replaceState(history.state,'',url);
+     shownHomeworkReminder=reminder;
+     try{localStorage.setItem(key,String(reminder.time))}catch{}
+    }
+   }
+  }
   activate(snapshot.view);last=sub;lastAt=Date.now();
  }catch(e){console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
