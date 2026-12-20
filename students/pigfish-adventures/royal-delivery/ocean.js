@@ -93,8 +93,8 @@ for(let i=0;i<44;i++){const px=480+rand()*(W-960),size=14+rand()*28;svgAt(front,
 /* Moving marine silhouettes at two depth planes. */
 const deepLife=layer(0,.43),midLife=layer(1,.78);
 const whale='<path d="M8 48Q20 17 75 20Q125 19 165 43L181 46L181 57Q126 87 61 77Q16 75 8 48Z" fill="currentColor"/><g class="whale-tail"><path d="M164 43L187 36L198 17L210 42L235 25L229 54L207 65L178 57L164 59Z" fill="currentColor"/></g><path d="M92 68Q112 95 143 91L126 66Z" fill="currentColor"/><path d="M19 55Q70 80 145 65" fill="none" stroke="#83b1b7" stroke-width="2" opacity=".4"/><circle cx="31" cy="44" r="2" fill="#a7c8c7"/>';
-const shark='<path d="M5 50Q50 27 105 37L135 9L142 40L185 48L218 19L208 51L225 77L183 60Q116 78 60 68Z" fill="currentColor"/><path d="M99 64L131 88L142 61Z" fill="currentColor"/><circle cx="32" cy="48" r="2" fill="#a0bdc0"/>';
-const fish='<path d="M0 8Q9 -2 23 8L32 1V15L23 8Q9 18 0 8Z" fill="currentColor"/>';
+const shark='<path d="M5 50Q50 27 105 37L135 9L142 40L185 48L185 60Q116 78 60 68Z" fill="currentColor"/><g class="shark-tail"><path d="M178 48L218 19L208 51L225 77L178 60Z" fill="currentColor"/></g><path d="M99 64L131 88L142 61Z" fill="currentColor"/><circle cx="32" cy="48" r="2" fill="#a0bdc0"/>';
+const fish='<path d="M0 8Q9 -2 23 8Q9 18 0 8Z" fill="currentColor"/><g class="fish-tail"><path d="M21 8L32 1V15Z" fill="currentColor"/></g>';
 function swimmer(parent,x,y,w,h,view,art,color,opacity,period,dir){const el=sceneSVG(parent,x,y,w,h,view,art);el.style.color=color;el.style.opacity=opacity;el.dataset.swimmer='1';const svg=el.firstElementChild;const facing=-1;svg.style.transform='scaleX('+(dir*facing)+')';if(!matchMedia('(prefers-reduced-motion: reduce)').matches){el.animate([{transform:'translate(-'+(dir*600)+'px,0)'},{transform:'translate('+(dir*600)+'px,65px)'},{transform:'translate('+(-dir*600)+'px,0)'}].map((k,i)=>({...k,transform:'translate('+([ -dir*600,dir*600,-dir*600][i])+'px,'+(i===1?65:0)+'px)'})),{duration:period,iterations:Infinity,delay:-rand()*period,easing:'ease-in-out'});svg.animate([{transform:'scaleX('+(dir*facing)+')',offset:0},{transform:'scaleX('+(dir*facing)+')',offset:.5},{transform:'scaleX('+(-dir*facing)+')',offset:.5},{transform:'scaleX('+(-dir*facing)+')',offset:1}],{duration:period,iterations:Infinity,delay:el.getAnimations()[0].effect.getTiming().delay,easing:'linear'});}}
 for(let i=0;i<4;i++)swimmer(deepLife,550+i*1150,420+i%2*570,340+rand()*170,140,'0 0 240 100',whale,'#183d56',.48,44000+i*6000,i%2?1:-1);
 for(let i=0;i<7;i++)swimmer(deepLife,350+i*720,1100+rand()*1250,125+rand()*100,65,'0 0 230 100',shark,'#17384e',.52,26000+i*2300,i%2?1:-1);
@@ -102,6 +102,11 @@ for(let i=0;i<13;i++){let school='';for(let j=0;j<16;j++){const fx=rand()*210,fy
 
 /* Tail strokes share the existing offscreen animation pause mechanism. */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const tail of world.querySelectorAll('.whale-tail')){tail.style.transformOrigin='170px 50px';tail.animate([{transform:'rotate(-12deg) scaleY(.85)'},{transform:'rotate(12deg) scaleY(1.08)'},{transform:'rotate(-12deg) scaleY(.85)'}],{duration:1900,iterations:Infinity,easing:'ease-in-out'});}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+for(const tail of world.querySelectorAll('.shark-tail,.fish-tail')){
+ const fish=tail.classList.contains('fish-tail');tail.style.transformBox='fill-box';tail.style.transformOrigin='left center';
+ tail.animate([{transform:'scaleX(1) rotate(-8deg)'},{transform:'scaleX(.55) rotate(8deg)'},{transform:'scaleX(1) rotate(-8deg)'}],{duration:fish?480:1050,delay:fish?-rand()*480:0,iterations:Infinity,easing:'ease-in-out'});
+}}
 /* Cached world-space bounds; no per-object layout reads during swimming. */
 /* Batch static reef rocks into local 600px SVG tiles, retaining layer order and culling. */
 for(const parent of [far,mid,back,front]){
