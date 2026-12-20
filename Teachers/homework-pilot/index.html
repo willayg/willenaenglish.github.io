@@ -47,7 +47,7 @@ body.embedded .hw-assign .quick-foot button{min-width:0}.hw-assign .quick-foot b
 body.embedded .hw-writing-fields{margin:8px 0 0;padding-top:7px;border-top:1px solid var(--line)}
 body.embedded .hw-writing-fields textarea{font:inherit;resize:vertical;width:100%;min-height:65px;padding:8px 10px;border:1px solid #cfd8e3;border-radius:8px}
 body.embedded .hw-writing-fields input[type=text]{height:36px}
-.hw-progress{margin-bottom:14px}.hw-progress-student{border-top:1px solid var(--line);padding:12px 0}.hw-progress-student:last-child{padding-bottom:0}.hw-progress-student h3{margin:0 0 6px}.hw-progress-assignment{padding:7px 0}.hw-progress-assignment small{display:block}.hw-progress-task{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;color:var(--muted)}.hw-progress-task b{white-space:nowrap}
+.hw-progress{margin-bottom:14px}.hw-progress-student{border-top:1px solid var(--line);padding:12px 0}.hw-progress-student:last-child{padding-bottom:0}.hw-progress-student h3{margin:0 0 6px}.hw-progress-assignment{padding:7px 0}.hw-progress-assignment small{display:block}.hw-progress-task{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px;row-gap:4px;padding:5px 0;color:var(--muted)}.hw-progress-task b{white-space:nowrap;font-variant-numeric:tabular-nums}.hw-progress-line{grid-column:1/-1;appearance:none;width:100%;height:7px;border:0;border-radius:999px;overflow:hidden;background:var(--line);color:#13a8bb;accent-color:#13a8bb}.hw-progress-line::-webkit-progress-bar{background:var(--line);border-radius:999px}.hw-progress-line::-webkit-progress-value{background:#13a8bb;border-radius:999px}.hw-progress-line::-moz-progress-bar{background:#13a8bb;border-radius:999px}.hw-progress-line.complete{accent-color:#23816a}.hw-progress-line.complete::-webkit-progress-value{background:#23816a}.hw-progress-line.complete::-moz-progress-bar{background:#23816a}
 </style><style id="pilot-viewer-style">body.pilot-read-only button[data-action]:not([data-action="refresh"]),body.pilot-read-only #newHomework{display:none!important}body.pilot-read-only #quickForm button[type="submit"]{opacity:.5;cursor:not-allowed}body.pilot-read-only #quickForm #quickFeedback:empty::before{content:"Read-only preview — assignments cannot be saved."}body.pilot-read-only .quick-foot details{display:none}</style></head><body class="teacher"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
@@ -236,7 +236,11 @@ function classProgressHtml(){
   return '<div class="hw-progress-assignment"><b>'+esc(title)+'</b> <span class="chip '+status.kind+'">'+esc(status.label)+'</span>'+(due?'<small class="description">Due '+esc(longDay(due))+'</small>':'')+
    (!r.excused_at?(r.activities||[]).map(a=>{
     const done=Number(a.progress?.done),total=Number(a.progress?.total);
-    return '<div class="hw-progress-task"><span>'+esc(labelApp(a.app))+' · '+esc(a.title)+'</span><b>'+(Number.isFinite(done)&&Number.isFinite(total)&&total>0?esc(done)+'/'+esc(total):'—')+'</b></div>';
+    const known=Number.isFinite(done)&&Number.isFinite(total)&&total>0;
+    const value=known?Math.max(0,Math.min(done,total)):0;
+    const name=labelApp(a.app)+(a.title?' · '+a.title:'');
+    return '<div class="hw-progress-task"><span>'+esc(name)+'</span><b>'+(known?esc(value)+'/'+esc(total):'—')+'</b>'+
+     (known?'<progress class="hw-progress-line'+(value===total?' complete':'')+'" value="'+esc(value)+'" max="'+esc(total)+'" aria-label="'+esc(name)+' progress"></progress>':'')+'</div>';
    }).join(''):'')+'</div>';
  };
  return '<section class="hw-box hw-progress"><div class="hw-review-head"><div><h2>Class progress</h2><p class="description">Assigned homework for '+esc(className)+' · '+rows.length+' student'+(rows.length===1?'':'s')+'</p></div><button type="button" data-action="refresh">Refresh</button></div>'+
