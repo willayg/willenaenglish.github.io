@@ -66,3 +66,11 @@ landmark(W-540,terrain(W-200)-780,540,850,`
 <g fill="#9bc8c8"><path d="M130 660L115 610L140 580L155 630Z M365 690L352 635L375 600L390 650Z"/></g>
 <text x="268" y="730" text-anchor="middle" font-family="system-ui" font-size="16" fill="#c7e1e4">CRYSTAL CAVERNS · LOCKED</text>
 `);
+
+/* Continuous cliff faces from the waterline to the existing landmark bases. */
+const cliffWalls=document.createElement('div');cliffWalls.className='reef-layer';cliffWalls.style.zIndex='1';world.append(cliffWalls);
+for(const side of ['west','east']){
+ const wall=document.createElement('div');const bottom=terrain(side==='west'?200:W-200)-420;
+ wall.style.cssText='position:absolute;top:180px;'+(side==='west'?'left:0':'right:0')+';width:360px;height:'+(bottom-180)+'px;pointer-events:none';
+ wall.innerHTML='<svg viewBox="0 0 360 1000" preserveAspectRatio="none" width="100%" height="100%" style="'+(side==='east'?'transform:scaleX(-1)':'')+'"><path d="M0 0H230L265 65L245 145L300 220L270 320L315 410L280 510L320 620L285 720L340 850L360 1000H0Z" fill="#426775"/><path d="M0 0H95L130 120L85 260L145 400L90 550L155 730L100 1000H0Z" fill="#345363"/><path d="M95 0H230L265 65L245 145L130 120Z M85 260L245 145L300 220L270 320L145 400Z M145 400L315 410L280 510L320 620L155 730L90 550Z M155 730L285 720L340 850L360 1000H100Z" fill="#64888e"/><path d="M130 120L245 145L85 260Z M145 400L270 320L315 410Z M155 730L320 620L285 720Z" fill="#78999a"/></svg>';cliffWalls.append(wall);
+}
