@@ -1,6 +1,11 @@
 (() => {
   'use strict';
   const {scope, appName, page, installReminder} = document.currentScript.dataset;
+  const telemetryKey = document.currentScript.dataset.telemetryApp;
+  const telemetry = telemetryKey
+    ? import('/students/pwa/pwa-telemetry.js?v=1').then(m => m.startPwaTelemetry({appKey:telemetryKey,scope})).catch(() => null)
+    : Promise.resolve(null);
+  const track = event => { void telemetry.then(tracker => tracker?.record(event)); };
   const root = document.documentElement;
   root.dataset.gamePage = page;
   const buttons = [...document.querySelectorAll('[data-game-fullscreen]')];
@@ -64,7 +69,7 @@
     if (reminderEnabled) remove(installedKey);
     refreshInstall();
   });
-  addEventListener('appinstalled', () => { promptEvent = null; rememberInstalled(); refreshInstall(); });
+  addEventListener('appinstalled', () => { if (!inApp()) track('installed'); promptEvent = null; rememberInstalled(); refreshInstall(); });
   for (const media of [standalone, appFullscreen]) media.addEventListener?.('change', () => { refreshFull(); refreshInstall(); });
   function snooze() {
     if (reminderEnabled) write(reminderKey, String(Date.now()));
@@ -88,7 +93,9 @@
     close.type = 'button';
     close.textContent = reminder ? '나중에' : '닫기';
     close.addEventListener('click', () => dialog.close());
+    let forwardToNative = false;
     dialog.addEventListener('close', () => {
+      if (!forwardToNative && !justInstalled) track('prompt_dismissed');
       snooze();
       if (installDialog === dialog) installDialog = null;
       dialog.remove();
@@ -107,8 +114,9 @@
           close.textContent = '닫기';
           return;
         }
+        forwardToNative = true;
         dialog.close();
-        void requestInstall();
+        void requestInstall(true);
       });
       dialog.append(install);
     }
@@ -116,8 +124,9 @@
     document.body.append(dialog);
     installDialog = dialog;
     dialog.showModal();
+    track('prompt_shown');
   }
-  async function requestInstall() {
+  async function requestInstall(fromReminder = false) {
     if (knownInstalled() || installBusy) return;
     if (promptEvent) {
       const pending = promptEvent;
@@ -126,8 +135,10 @@
       let failed = false;
       try {
         await pending.prompt();
+        if (fromReminder !== true) track('prompt_shown');
         const result = await pending.userChoice;
-        if (result?.outcome === 'accepted') rememberInstalled();
+        if (result?.outcome === 'accepted') { track('prompt_accepted'); rememberInstalled(); }
+        else if (result?.outcome === 'dismissed') track('prompt_dismissed');
       } catch { failed = true; }
       finally { installBusy = false; snooze(); refreshInstall(); }
       if (failed && (apple || reminderEnabled)) showInstallDialog();

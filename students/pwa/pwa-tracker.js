@@ -1,5 +1,5 @@
 /* Shared PWA telemetry. Explicit initialization; no automatic network calls.
- * Phase 4 supplies an authenticated transport: send(event) => Promise.
+ * A caller supplies an authenticated transport: send(event) => Promise.
  * Transport must derive student identity from the verified session, not the payload.
  */
 const APPS = new Set(['willena','worlds_beyond','exam_trap']);
@@ -26,10 +26,11 @@ export function isInstalledLaunch() {
   return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches ||
     (matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement && !document.webkitFullscreenElement);
 }
-export function createPwaTracker({appKey,send}) {
+export function createPwaTracker({appKey,send,launchEvent,observeInstall=true}) {
   if (!APPS.has(appKey) || typeof send !== 'function') throw new TypeError('Invalid PWA tracker configuration');
   if (instances.has(appKey)) return instances.get(appKey);
   const id = deviceId();
+  const launchType = launchEvent === undefined ? (isInstalledLaunch() ? 'standalone_launch' : 'browser_launch') : launchEvent;
   let queue = Promise.resolve();
   let stopped = false;
   let launchRecorded = false;
@@ -43,15 +44,16 @@ export function createPwaTracker({appKey,send}) {
   }
   let launchPending;
   function launch() {
+    if (!launchType) return Promise.resolve(false);
     if (launchRecorded) return Promise.resolve(true);
     if (launchPending) return launchPending;
-    launchPending = record(isInstalledLaunch() ? 'standalone_launch' : 'browser_launch').then(ok => {
+    launchPending = record(launchType).then(ok => {
       launchRecorded = ok; launchPending = null; return ok;
     });
     return launchPending;
   }
   const installed = () => { void record('installed'); };
-  window.addEventListener('appinstalled',installed);
+  if (observeInstall) window.addEventListener('appinstalled',installed);
   const tracker = {launch,record,dispose() {
     stopped = true; window.removeEventListener('appinstalled',installed); instances.delete(appKey);
   }};

@@ -2,7 +2,7 @@
   "id": "/students/bunny-fox/",
   "name": "Worlds Beyond",
   "short_name": "Worlds Beyond",
-  "start_url": "/students/bunny-fox/",
+  "start_url": "/students/bunny-fox/?pwa_launch=worlds_beyond",
   "scope": "/students/bunny-fox/",
   "display": "standalone",
   "display_override": [
