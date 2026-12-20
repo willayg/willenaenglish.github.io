@@ -90,6 +90,20 @@ for(let i=0;i<7;i++)swimmer(deepLife,350+i*720,1100+rand()*1250,125+rand()*100,6
 for(let i=0;i<13;i++){let school='';for(let j=0;j<16;j++){const fx=rand()*210,fy=rand()*85,sc=.4+rand()*.65;school+='<g transform="translate('+fx+' '+fy+') scale('+sc+')">'+fish+'</g>';}swimmer(i%2?midLife:deepLife,300+i*365,330+rand()*2200,180+rand()*100,95,'0 0 250 110',school,i%2?'#83bfc0':'#396f86',i%2?.48:.55,18000+i*1300,i%2?1:-1);}
 
 /* Cached world-space bounds; no per-object layout reads during swimming. */
+/* Batch static reef rocks into local 600px SVG tiles, retaining layer order and culling. */
+for(const parent of [far,mid,back,front]){
+ const groups=new Map();
+ for(const node of Array.from(parent.children)){
+  if(!node.classList.contains('reef-object')||node.classList.contains('sway'))continue;
+  const px=parseFloat(node.style.left),py=parseFloat(node.style.top),w=parseFloat(node.style.width),h=parseFloat(node.style.height);
+  const key=Math.floor(px/600);if(!groups.has(key))groups.set(key,[]);groups.get(key).push({node,x:px-w/2,y:py-h,w,h});
+ }
+ for(const group of groups.values()){
+  const x=Math.min(...group.map(e=>e.x)),y=Math.min(...group.map(e=>e.y)),w=Math.max(...group.map(e=>e.x+e.w))-x,h=Math.max(...group.map(e=>e.y+e.h))-y;
+  const body=group.map(e=>'<svg x="'+(e.x-x)+'" y="'+(e.y-y)+'" width="'+e.w+'" height="'+e.h+'" viewBox="0 0 100 100" preserveAspectRatio="none">'+e.node.firstElementChild.innerHTML+'</svg>').join('');
+  const tile=sceneSVG(parent,x,y,w,h,'0 0 '+w+' '+h,body);parent.insertBefore(tile,group[0].node);for(const e of group)e.node.remove();
+ }
+}
 const cullEntries=layers.flatMap(({el,factor})=>Array.from(el.children).map(node=>{const w=parseFloat(node.style.width),h=parseFloat(node.style.height),px=parseFloat(node.style.left),py=parseFloat(node.style.top),reef=node.classList.contains('reef-object');return {node,factor,x:px-(reef?w:0),y:py-(reef?h:0),w:reef?w*2:w,h:reef?h*2:h,moving:node.dataset.swimmer==='1',visible:true};}));
 let lastCull=-Infinity;
-function cullScenery(cx,cy,sw,sh,t){if(t-lastCull<100)return;lastCull=t;for(const e of cullEntries){const pad=300+(e.moving?650:0),left=e.x+cx*(1-e.factor)*.45;const visible=e.node.parentElement===cliffs||left+e.w>=cx-pad&&left<=cx+sw+pad&&e.y+e.h>=cy-pad&&e.y<=cy+sh+pad;if(visible===e.visible)continue;e.visible=visible;e.node.style.visibility=visible?'':'hidden';e.node.style.display=visible||e.moving?'':'none';if(e.moving)e.node.style.contentVisibility=visible?'visible':'hidden';}}
+function cullScenery(cx,cy,sw,sh,t){if(t-lastCull<100)return;lastCull=t;for(const e of cullEntries){const pad=300+(e.moving?650:0),left=e.x+cx*(1-e.factor)*.45;const visible=e.node.parentElement===cliffs||left+e.w>=cx-pad&&left<=cx+sw+pad&&e.y+e.h>=cy-pad&&e.y<=cy+sh+pad;if(visible===e.visible)continue;e.visible=visible;e.node.style.visibility=visible?'':'hidden';e.node.style.display=visible||e.moving?'':'none';if(e.moving){e.node.style.contentVisibility=visible?'visible':'hidden';for(const anim of e.node.getAnimations({subtree:true})){if(visible)anim.play();else anim.pause();}}}}
