@@ -47,7 +47,8 @@ async function checkStructuredSpeaking(book,unit){
  function slot(){
   if(!eligible){launcherObserver?.disconnect();launcherObserver=null;launcher?.remove();launcher=null;drawer?.dialog.remove();drawer=null;return}
   const anchor=$('view-lesson-log');if(!anchor)return;
-  if(!launcherObserver){launcherObserver=new MutationObserver(slot);launcherObserver.observe(anchor,{childList:true,subtree:true})}
+  if(!launcherObserver){launcherObserver=new MutationObserver(slot);launcherObserver.observe(anchor,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-selected','hidden']})}
+  if(readOnly&&!isTestContext(window.WillenaLessonLog?.onlineContext?.())){launcher?.remove();return}
   if(!launcher){
   const link=document.createElement('a');link.id='willenaPrivateClassworkLink';link.href='/Teachers/classwork-pilot/';
   link.addEventListener('click',event=>{
@@ -56,11 +57,12 @@ async function checkStructuredSpeaking(book,unit){
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
    const lesson=window.WillenaLessonLog?.onlineContext?.();
+   if(!lesson?.classId||(readOnly&&!isTestContext(lesson)))return;
    const nextKey=JSON.stringify([lesson?.classId,lesson?.book,lesson?.date,lesson?.lessonId]);
    if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
    if(!drawer){
     const label=lesson?.className||'Choose a class';
-    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-current-class1',opener:link});
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label+(isTestContext(lesson)?'':' · Private preview'),frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-owner-preview1',opener:link});
     drawerKey=nextKey;
    }
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
@@ -238,9 +240,10 @@ async function checkStructuredSpeaking(book,unit){
   if(!embedded)return null;
   try{return window.parent.WillenaLessonLog?.onlineContext?.()||null}catch(_){return null}
  }
- function isTestLesson(live=readUnitLesson()){
-  return !embedded||(String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book));
+ function isTestContext(live){
+  return String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book);
  }
+ function isTestLesson(live=readUnitLesson()){return !embedded||isTestContext(live)}
  async function previewClassworkUnit(form,live,map,turn){
   const sel=form.elements.unit,hint=$('classworkUnitHint');
   sel.replaceChildren(new Option('Choose unit…',''));
@@ -295,8 +298,8 @@ async function checkStructuredSpeaking(book,unit){
   const active=eligible&&pilot&&!!current;
   $('classworkClassName').textContent=lesson?.className||(pilot?'Test':'No class selected');
   $('classworkBookLabel').textContent=lesson?.book||(pilot?'Oxford Buzz 4':'No textbook selected');
-  $('classworkAudience').textContent=pilot?'A and B':'Classwork not enabled';
-  $('classworkStart').textContent=pilot?'Start classwork for A and B':'Classwork not enabled for this class';
+  $('classworkAudience').textContent=pilot?'A and B':'No students receive this preview';
+  $('classworkStart').textContent=pilot?'Start classwork for A and B':'Start unavailable in preview';
   $('classworkPrivateTag').hidden=!eligible||!pilot;
   $('classworkIntro').hidden=!eligible||!pilot;
   $('classworkInactive').hidden=!eligible||active;
@@ -332,14 +335,16 @@ async function checkStructuredSpeaking(book,unit){
   try{
    if(!allowedHashes.includes(await hash(who))){notice('This private test is not available for this account.');return}
    if(turn!==epoch||sub(jwt())!==who)return;
-   if(page&&!isTestLesson()){
-    eligible=true;readOnly=false;current=null;last=null;clearRoster();render();
-    notice('Setup preview only. Students in this class cannot receive Classwork yet.');
-    return;
-   }
    const before=!!current;
    const result=await rpc(token,'state');
    if(turn!==epoch||sub(jwt())!==who)return;
+   if(page&&!isTestLesson()){
+    eligible=result?.eligible===true&&result.role==='teacher';
+    readOnly=false;current=null;last=null;clearRoster();render();
+    notice(eligible?'Private preview. Only you can open this setup. Nothing is assigned to students.':'This class preview is available only to the owner.',!eligible);
+    if(eligible)void prefillClassworkUnit($('classworkStartForm'));
+    return;
+   }
    updateState(result);
    if(!eligible)notice('This private test is not available for this account.');
    else if(readOnly)notice('Read-only Classwork preview');
@@ -402,7 +407,7 @@ async function checkStructuredSpeaking(book,unit){
    updateAppModes(form);updateWritingFields(form);startRequest=null;controls();
   });
   form.addEventListener('input',event=>{if(event.target.name?.startsWith('writing_')){startRequest=null;controls()}});
-  updateAppModes(form);updateWritingFields(form);if(embedded)void prefillClassworkUnit(form);
+  updateAppModes(form);updateWritingFields(form);if(embedded&&isTestLesson())void prefillClassworkUnit(form);
   form.addEventListener('submit',event=>{
    event.preventDefault();
    if(!isTestLesson())return;
@@ -437,7 +442,7 @@ async function checkStructuredSpeaking(book,unit){
   if(embedded){
    document.body.classList.add('embedded');
    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)window.parent.postMessage({type:'willena:classwork-drawer-close'},location.origin)});
-   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:classwork-drawer-open'){void prefillClassworkUnit(form);void refresh()}});
+   window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:classwork-drawer-open'){if(isTestLesson())void prefillClassworkUnit(form);void refresh()}});
   }
   setInterval(()=>{if(rosterVisible()&&eligible&&isTestLesson())void refresh()},12000);
  }
