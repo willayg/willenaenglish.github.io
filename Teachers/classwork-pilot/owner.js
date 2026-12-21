@@ -55,7 +55,7 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-lesson-link1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-app-picker1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -193,19 +193,25 @@ async function checkStructuredSpeaking(book,unit){
 
  const writingKinds=['diary','topic'];
  function writingSelection(form){
-  if(form.dataset.writingHomework!=='on')return [];
+  if(form.dataset.writingHomework!=='on'||!form.querySelector('[data-cw-app-toggle="writing"]')?.checked)return [];
   return writingKinds.filter(kind=>form.elements['writing_'+kind]?.checked).map(kind=>({
    app:'writing',kind,title:form.elements['writing_'+kind+'_title'].value.trim(),prompt:form.elements['writing_'+kind+'_prompt'].value.trim()
   }));
  }
  const validWriting=activities=>activities.every(a=>a.title&&a.title.length<=120&&a.prompt&&a.prompt.length<=1500);
+ function updateAppModes(form){
+  for(const toggle of form.querySelectorAll('[data-cw-app-toggle]')){
+   const modes=form.querySelector('[data-cw-app-modes="'+toggle.dataset.cwAppToggle+'"]');
+   if(modes){modes.hidden=!toggle.checked;modes.disabled=!toggle.checked;}
+  }
+ }
  function updateWritingFields(form){
   const section=$('classworkWriting');
   if(!section)return;
   section.hidden=form.dataset.writingHomework!=='on';
   for(const kind of writingKinds){
    const fields=section.querySelector('[data-cw-writing-fields="'+kind+'"]');
-   const active=!section.hidden&&form.elements['writing_'+kind].checked;
+   const active=!section.hidden&&!!form.querySelector('[data-cw-app-toggle="writing"]')?.checked&&form.elements['writing_'+kind].checked;
    fields.hidden=!active;
    for(const f of fields.querySelectorAll('textarea,input'))f.required=active;
   }
@@ -223,7 +229,7 @@ async function checkStructuredSpeaking(book,unit){
  function controls(){
   if(!page)return;
   const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea')){if(readOnly&&!el.disabled){el.disabled=true;el.dataset.cwViewerDisabled='1'}else if(!readOnly&&el.dataset.cwViewerDisabled){el.disabled=false;delete el.dataset.cwViewerDisabled}}
-  $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
+  $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked:not(:disabled)'));
   $('classworkEnd').disabled=readOnly||pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
   if($('classworkTransfer')){
@@ -333,10 +339,10 @@ async function checkStructuredSpeaking(book,unit){
     const other=form.querySelector('input[name="app"][value="'+variant+'"]');
     if(other)other.checked=false;
    }
-   updateWritingFields(form);startRequest=null;controls();
+   updateAppModes(form);updateWritingFields(form);startRequest=null;controls();
   });
   form.addEventListener('input',event=>{if(event.target.name?.startsWith('writing_')){startRequest=null;controls()}});
-  updateWritingFields(form);
+  updateAppModes(form);updateWritingFields(form);
   form.addEventListener('submit',event=>{
    event.preventDefault();
    const values=new FormData(form),unit=Number(values.get('unit'));
