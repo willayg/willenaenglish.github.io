@@ -460,6 +460,52 @@ export default {
       return handleShimmerBatch(request, env);
     }
 
+    // Fresh, exact R2 metadata checks; no cache or generation.
+    if (url.pathname === '/audio-existence') {
+      const headers = { 'Cache-Control': 'no-store' };
+      if (request.method !== 'POST') return new Response(null, { status: 405, headers });
+      if (!env.AUDIO_BUCKET) return Response.json({ error: 'Audio storage unavailable' }, { status: 503, headers });
+      let keys;
+      try {
+        const reader = request.body?.getReader();
+        if (!reader) throw new Error('Missing body');
+        const decoder = new TextDecoder('utf-8', { fatal: true });
+        let body = '', bytes = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          bytes += value.byteLength;
+          if (bytes > 9000) {
+            await reader.cancel();
+            return Response.json({ error: 'Request too large' }, { status: 413, headers });
+          }
+          body += decoder.decode(value, { stream: true });
+        }
+        keys = JSON.parse(body + decoder.decode()).keys;
+      } catch {
+        return Response.json({ error: 'Invalid JSON body' }, { status: 400, headers });
+      }
+      if (!Array.isArray(keys) || !keys.length || keys.length > 32 ||
+          keys.some(key => typeof key !== 'string' || !/^[a-z0-9_-]{1,200}\.mp3$/.test(key))) {
+        return Response.json({ error: 'Provide 1–32 valid MP3 keys' }, { status: 400, headers });
+      }
+      const unique = [...new Set(keys)];
+      const results = {};
+      let next = 0;
+      await Promise.all(Array.from({ length: Math.min(5, unique.length) }, async () => {
+        while (next < unique.length) {
+          const key = unique[next++];
+          try {
+            const object = await env.AUDIO_BUCKET.head(key);
+            results[key] = !object ? 'missing' : object.size > 0 ? 'existing' : 'unavailable';
+          } catch {
+            results[key] = 'unavailable';
+          }
+        }
+      }));
+      return Response.json({ results }, { headers });
+    }
+
     // Route: GET /audio/:filename - proxy audio files from R2
     if (url.pathname.startsWith('/audio/')) {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
