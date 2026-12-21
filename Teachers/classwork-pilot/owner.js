@@ -62,7 +62,7 @@ async function checkStructuredSpeaking(book,unit){
    if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
    if(!drawer){
     const label=lesson?.className||'Choose a class';
-    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label+(isTestContext(lesson)?'':' · Private preview'),frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-owner-preview1',opener:link});
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label+(isTestContext(lesson)?'':' · Private preview'),frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-restore-tabs-units1',opener:link});
     drawerKey=nextKey;
    }
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
@@ -253,14 +253,14 @@ async function checkStructuredSpeaking(book,unit){
    const units=(found?.units||[]).filter(u=>u.id&&!u._chapterLessons);
    if(!units.length){hint.textContent='No assignable units for this Lesson Log textbook.';return}
    for(const u of units)sel.add(new Option((u.title?'Unit '+u.unit_number+' · '+u.title:'Unit '+u.unit_number),String(u.id)));
-   const suggested=map.assignmentUnit(live,found.book,units);
-   if(suggested?.id){sel.value=String(suggested.id);hint.textContent='From Lesson Log. Change it if needed.'}
+   const fit=map.assignmentMatch(live,found.book,units),suggested=fit?.unit;
+   if(suggested?.id){sel.value=String(suggested.id);hint.textContent=fit.label+'. Change it if needed.'}
    else hint.textContent=map.assignmentHint(live,found.book,units);
   }catch(_){if(turn===prefillTurn)hint.textContent='Could not load units for this Lesson Log textbook.';}
  }
  async function prefillClassworkUnit(form){
   const live=readUnitLesson(),map=embedded?window.parent.WillenaBookUnitMap:null,sel=form.elements.unit,hint=$('classworkUnitHint');
-  const signature=JSON.stringify(live?[live.classId,live.book,live.date,live.lessonId,live.classwork]:[]);
+  const signature=JSON.stringify(live?[live.classId,live.book,live.date,live.lessonId,live.classwork,live.homeworkSbRanges,live.wbRanges]:[]);
   if(signature===prefillContext&&sel.value)return;
   prefillContext=signature;
   const turn=++prefillTurn;
@@ -268,12 +268,13 @@ async function checkStructuredSpeaking(book,unit){
   if(!isTestLesson(live)){await previewClassworkUnit(form,live,map,turn);return}
   if(!live||!map?.assignmentUnit){hint.textContent=embedded?'No matching Test lesson unit. Choose one.':'';return}
   const units=Object.entries(unitIds).map(([n,id])=>({id,unit_number:Number(n)})),book={id:contentBook,title:'Oxford Buzz 4'};
-  let suggested=map.assignmentUnit(live,book,units);
-  if(!suggested&&live.classwork.trim()){
-   try{book.metadata={lesson_page_map_v1:await map.load(contentBook)};suggested=map.assignmentUnit(live,book,units)}catch(_){}
+  let fit=map.assignmentMatch(live,book,units);
+  if(!fit&&(live.classwork.trim()||live.wbRanges?.length||live.homeworkSbRanges?.length)){
+   try{book.metadata={lesson_page_map_v1:await map.load(contentBook)};fit=map.assignmentMatch(live,book,units)}catch(_){}
   }
   if(turn!==prefillTurn)return;
-  if(suggested&&unitIds[suggested.unit_number]===suggested.id){sel.value=String(suggested.unit_number);hint.textContent='From Lesson Log. Change it if needed.'}
+  const suggested=fit?.unit;
+  if(suggested&&unitIds[suggested.unit_number]===suggested.id){sel.value=String(suggested.unit_number);hint.textContent=fit.label+'. Change it if needed.'}
   else hint.textContent='No matching unit in Lesson Log. Choose one.';
   controls();
  }
