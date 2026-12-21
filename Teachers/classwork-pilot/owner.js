@@ -55,7 +55,7 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261216-yj-view1',opener:link});
+   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-lesson-link1',opener:link});
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork pilot · A & B →';
@@ -210,13 +210,28 @@ async function checkStructuredSpeaking(book,unit){
    for(const f of fields.querySelectorAll('textarea,input'))f.required=active;
   }
  }
+ function transferAvailable(){
+  return !!last&&(!last.transferred||(embedded&&last.lesson_linked===false));
+ }
+ function selectedSavedLesson(){
+  if(!embedded)return null;
+  const lesson=window.parent.WillenaLessonLog?.onlineContext?.();
+  if(!lesson?.lessonId||lesson.dirty)throw new Error('Save the original Test lesson in Lesson Log before continuing as homework.');
+  if(String(lesson.className||'').trim().toLowerCase()!=='test'||(last?.lesson_date&&lesson.date!==last.lesson_date))throw new Error('Open the Test lesson from the original classwork date before continuing.');
+  return lesson;
+ }
  function controls(){
   if(!page)return;
   const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea')){if(readOnly&&!el.disabled){el.disabled=true;el.dataset.cwViewerDisabled='1'}else if(!readOnly&&el.dataset.cwViewerDisabled){el.disabled=false;delete el.dataset.cwViewerDisabled}}
   $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!form.querySelector('input[name="app"]:checked'));
   $('classworkEnd').disabled=readOnly||pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
-  if($('classworkTransfer'))$('classworkTransfer').disabled=readOnly||pending||!eligible||!last||last.transferred;
+  if($('classworkTransfer')){
+   const button=$('classworkTransfer'),repair=!!last?.transferred&&embedded&&last.lesson_linked===false;
+   button.disabled=readOnly||pending||!eligible||!transferAvailable();
+   button.textContent=repair?'Link existing homework to Lesson Log':'Continue as Homework';
+   if($('classworkDue')){$('classworkDue').required=!repair;$('classworkDue').closest('label').hidden=repair;}
+  }
  }
  function render(){
   if(!page){slot();return}
@@ -226,7 +241,7 @@ async function checkStructuredSpeaking(book,unit){
   $('classworkIntro').hidden=!eligible;
   $('classworkInactive').hidden=!eligible||active;
   $('classworkActive').hidden=!active;
-  if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!last||last.transferred||!!(active&&current.id!==last.id);
+  if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!transferAvailable()||!!(active&&current.id!==last.id);
   if(active){
    const schedule=$('classworkEndTime');
    if(schedule)schedule.textContent=current.manual_end===true||!current.ends_at?'Classwork stays open until you end it.':`This earlier session is scheduled to end at ${new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(current.ends_at))} KST.`;
@@ -268,7 +283,7 @@ async function checkStructuredSpeaking(book,unit){
   }catch(e){if(turn===epoch){if(e.message==='Teacher sign-in is required.'){eligible=false;current=null;last=null;render()}notice(e.message||'Could not check Classwork.',true)}}
   finally{loading=false;if(turn!==epoch&&!pending&&sub(jwt())!==who)void refresh()}
  }
- async function mutate(action,payload){
+ async function mutate(action,payload,lesson=null){
   if(!eligible||readOnly||pending||!identity||sub(jwt())!==identity)return;
   const who=identity,turn=++epoch;
   pending=true;controls();
@@ -291,7 +306,17 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible)notice('This private test is not available for this account.',true);
    else if(action==='start'&&current)notice('Classwork is open for A and B.');
    else if(action==='end'&&!current)notice('Class ended. Students return to their normal menu.');
-   else if(action==='transfer'&&last?.transferred)notice('Classwork ended and is now in Homework. Each student keeps their progress.');
+   else if(action==='transfer'&&last?.transferred){
+    if(lesson){
+     const link=result.lesson_link;
+     if(link?.lesson_id!==lesson.lessonId||!link.package_id||!link.summary)throw Error('Homework may be published, but the Lesson Log link was not confirmed. Refresh and use Link existing homework to retry.');
+     try{
+      const saved=await window.parent.WillenaLessonLog.linkOnlineHomework(lesson,link.summary,link.package_id);
+      if(saved?.lessonId!==lesson.lessonId)throw Error('Could not confirm the Lesson Log display.');
+      notice('Homework is published and saved in the Lesson Log. Each student keeps their progress.');
+     }catch(_){notice('Homework was published and linked. Reopen the Lesson Log to see the saved summary.',true)}
+    }else notice('Classwork ended and is now in Homework. Each student keeps their progress. No Lesson Log entry was selected.');
+   }
    else notice('The session changed. Refresh to check its current status.',true);
   }catch(e){if(turn===epoch)notice(e.message||'Could not update Classwork.',true)}
   finally{pending=false;controls()}
@@ -330,11 +355,15 @@ async function checkStructuredSpeaking(book,unit){
    due.value=new Date(Date.now()+33*3600000).toISOString().slice(0,10)+'T18:00';
    $('classworkTransferForm').addEventListener('submit',event=>{
     event.preventDefault();
-    if(!last||last.transferred)return;
-    const deadline=new Date(due.value+':00+09:00');
-    if(!Number.isFinite(+deadline)||deadline<=new Date()){notice('Choose a future homework deadline (Korea time).',true);return}
-    if(!confirm(current?'End class and give the remaining work as homework?':'Give the remaining classwork as homework?'))return;
-    void mutate('transfer',{p_session:last.id,p_due_at:deadline.toISOString()});
+    if(!transferAvailable())return;
+    let lesson;try{lesson=selectedSavedLesson()}catch(error){notice(error.message,true);return}
+    const deadline=last.transferred?null:new Date(due.value+':00+09:00');
+    if(!last.transferred&&(!Number.isFinite(+deadline)||deadline<=new Date())){notice('Choose a future homework deadline (Korea time).',true);return}
+    if(!confirm(last.transferred?'Link the homework already assigned to this saved lesson?':current?'End class and give the remaining work as homework?':'Give the remaining classwork as homework?'))return;
+    const payload={p_session:last.id};
+    if(deadline)payload.p_due_at=deadline.toISOString();
+    if(lesson)payload.p_targets={lesson_id:lesson.lessonId};
+    void mutate('transfer',payload,lesson);
    });
   }
   if(embedded){
