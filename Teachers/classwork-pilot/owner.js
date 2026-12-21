@@ -62,9 +62,10 @@ async function checkStructuredSpeaking(book,unit){
    if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
    if(!drawer){
     const label=lesson?.className||'Choose a class';
-    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label+(isTestContext(lesson)?'':' · Private preview'),frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-restore-tabs-units1',opener:link});
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label+(isTestContext(lesson)?'':' · Private preview'),frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-unit-source2',opener:link});
     drawerKey=nextKey;
    }
+   drawer.frame.willenaAssignmentLesson={...lesson};
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
   link.textContent='Classwork →';
@@ -244,22 +245,45 @@ async function checkStructuredSpeaking(book,unit){
   return String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book);
  }
  function isTestLesson(live=readUnitLesson()){return !embedded||isTestContext(live)}
+ const previewBookCache=new Map();
+ const catalogTitle=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase().replace(/^oxford\s+/,'').replace(/\s*\+\s*app\s*$/i,'').replace(/[\s\-–—&/]+/g,' ').trim();
+ function classworkPreviewCatalogue(title){
+  const normalized=catalogTitle(title);
+  if(!normalized)return Promise.resolve(null);
+  if(!previewBookCache.has(normalized)){
+   const task=(async()=>{
+    const books=await catalog('content_books?select=id,title,metadata&status=in.(review,published)&order=title.asc&limit=1000');
+    const matches=books.filter(book=>[book.title,...(Array.isArray(book.metadata?.lesson_page_map_v1?.aliases)?book.metadata.lesson_page_map_v1.aliases:[])].some(name=>catalogTitle(name)===normalized));
+    if(matches.length!==1)return null;
+    const book=matches[0];
+    const units=await catalog('content_units?select=id,unit_number,title,metadata&status=in.(review,published)&book_id=eq.'+encodeURIComponent(book.id)+'&order=unit_number.asc&limit=500');
+    return {book,units};
+   })().catch(error=>{previewBookCache.delete(normalized);throw error});
+   previewBookCache.set(normalized,task);
+  }
+  return previewBookCache.get(normalized);
+ }
  async function previewClassworkUnit(form,live,map,turn){
   const sel=form.elements.unit,hint=$('classworkUnitHint');
   sel.replaceChildren(new Option('Choose unit…',''));
   try{
-   const found=live&&map?.assignmentCatalogue?await map.assignmentCatalogue(live):null;
+   const found=live?await classworkPreviewCatalogue(live.book):null;
    if(turn!==prefillTurn)return;
    const units=(found?.units||[]).filter(u=>u.id&&!u._chapterLessons);
    if(!units.length){hint.textContent='No assignable units for this Lesson Log textbook.';return}
    for(const u of units)sel.add(new Option((u.title?'Unit '+u.unit_number+' · '+u.title:'Unit '+u.unit_number),String(u.id)));
-   const fit=map.assignmentMatch(live,found.book,units),suggested=fit?.unit;
+   if(!map?.assignmentMatch){hint.textContent='Unit options loaded. Refresh Teachers to restore autofill.';return}
+   let fit;
+   try{fit=map.assignmentMatch(live,found.book,units)}catch(_){hint.textContent='Units loaded, but the Lesson Log entry could not be matched.';return}
+   const suggested=fit?.unit;
    if(suggested?.id){sel.value=String(suggested.id);hint.textContent=fit.label+'. Change it if needed.'}
    else hint.textContent=map.assignmentHint(live,found.book,units);
   }catch(_){if(turn===prefillTurn)hint.textContent='Could not load units for this Lesson Log textbook.';}
  }
  async function prefillClassworkUnit(form){
-  const live=readUnitLesson(),map=embedded?window.parent.WillenaBookUnitMap:null,sel=form.elements.unit,hint=$('classworkUnitHint');
+  const currentLesson=readUnitLesson(),capture=window.frameElement?.willenaAssignmentLesson;
+  const live=capture&&currentLesson&&['classId','book','date','lessonId'].every(k=>capture[k]===currentLesson[k])?capture:currentLesson;
+  const map=embedded?window.parent.WillenaBookUnitMap:null,sel=form.elements.unit,hint=$('classworkUnitHint');
   const signature=JSON.stringify(live?[live.classId,live.book,live.date,live.lessonId,live.classwork,live.homeworkSbRanges,live.wbRanges]:[]);
   if(signature===prefillContext&&sel.value)return;
   prefillContext=signature;
@@ -268,7 +292,8 @@ async function checkStructuredSpeaking(book,unit){
   if(!isTestLesson(live)){await previewClassworkUnit(form,live,map,turn);return}
   if(!live||!map?.assignmentUnit){hint.textContent=embedded?'No matching Test lesson unit. Choose one.':'';return}
   const units=Object.entries(unitIds).map(([n,id])=>({id,unit_number:Number(n)})),book={id:contentBook,title:'Oxford Buzz 4'};
-  let fit=map.assignmentMatch(live,book,units);
+  let fit;
+  try{fit=map.assignmentMatch(live,book,units)}catch(_){};
   if(!fit&&(live.classwork.trim()||live.wbRanges?.length||live.homeworkSbRanges?.length)){
    try{book.metadata={lesson_page_map_v1:await map.load(contentBook)};fit=map.assignmentMatch(live,book,units)}catch(_){}
   }
