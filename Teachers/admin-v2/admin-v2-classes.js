@@ -4,7 +4,8 @@ import { getStudentRoster } from '/Teachers/shared/student-roster.js?v=20260917-
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const CLASS_API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/admin_classes';
-const CONTENT_API='https://gxwfsqxyuufqtitspfqg.supabase.co/functions/v1/source_content_admin';
+const CONTENT_API='https://gxwfsqxyuufqtitspfqg.supabase.co/rest/v1/content_books';
+const CONTENT_KEY=['sb_publishable_','G-FYhHfDL4OGdL892gY1Zg_','epdbEeqO'].join('');
 const ORDER_API='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/admin_class_order';
 let userId='',classLevel=0;
 let rows=[];
@@ -177,13 +178,27 @@ function hideMenus(except=''){
   $$('.admin-book-suggestions.show').forEach(menu=>{if(menu.id!==except)menu.classList.remove('show')});
   if(!except)activeBookSearch='';
 }
-async function catalogBooks(){
-  if(!catalogPromise)catalogPromise=edge(CONTENT_API,{method:'POST',body:JSON.stringify({action:'list_books'})})
-    .then(d=>(d.data||[]).filter(b=>['review','published'].includes(b.status)).map(b=>({
+// Use the same read-only curriculum catalogue as the assignment drawers.
+async function loadCatalogBooks(){
+  const pageSize=500,books=[];
+  const params=new URLSearchParams({
+    select:'id,title,public_level,internal_level_id,content_series(name)',
+    status:'in.(review,published)',order:'title.asc,id.asc',limit:String(pageSize)
+  });
+  for(let offset=0;;offset+=pageSize){
+    params.set('offset',String(offset));
+    const r=await fetch(`${CONTENT_API}?${params}`,{headers:{apikey:CONTENT_KEY},credentials:'omit',cache:'no-store'});
+    if(!r.ok)throw new Error(`Could not load curriculum books (${r.status})`);
+    const page=await r.json();
+    books.push(...page.map(b=>({
       book_id:b.id,title:b.title||'',series:b.content_series?.name||'',
       level:b.public_level!=null?String(b.public_level):b.internal_level_id!=null?String(b.internal_level_id):''
-    })))
-    .catch(e=>{catalogPromise=null;throw e});
+    })));
+    if(page.length<pageSize)return books;
+  }
+}
+async function catalogBooks(){
+  if(!catalogPromise)catalogPromise=loadCatalogBooks().catch(e=>{catalogPromise=null;throw e});
   return catalogPromise;
 }
 function showMenu(id,books,message=''){
