@@ -952,8 +952,8 @@ function naturalVocabTarget(item){
     'was/were ving':['was/were','be동사의 과거형 (두 가지)']
   };
   const replacement=Object.prototype.hasOwnProperty.call(replacements,key)?replacements[key]:null;
-  if(replacement)return {...item,word:replacement[0],ko:replacement[1]};
-  if(key==='high'&&ko==='높이')return {...item,word,ko:'높게'};
+  if(replacement)return {...item,word:replacement[0],ko:item.contextualKo?ko:replacement[1]};
+  if(!item.contextualKo&&key==='high'&&ko==='높이')return {...item,word,ko:'높게'};
   return item;
 }
 function teacherAssignmentWords(row,mode=''){
@@ -995,14 +995,14 @@ function teacherAssignmentActivities(row,mode='quiz'){
       id:'teacher-vocab-en-ko-'+item.id+'-'+index,sourceType:'lexical_entry',sourceId:item.id,skill:'vocabulary',
       stimulus:{type:'text',prompt:item.word,context:'한국어 뜻을 고르세요.'},
       response:{type:'multiple_choice',choices:koChoices},answer:item.ko,
-      metadata:{lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,pair_form:'en_ko',pool_source:'teacher_assignment'}
+      metadata:{lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,...(item.contextualKo?{contextual_translation:true}:{}),pair_form:'en_ko',pool_source:'teacher_assignment'}
     });
     const enChoices=shuffle(unique([item.word,...shuffle(enPool.filter(x=>x!==item.word)).slice(0,3)]));
     if(enChoices.length>=2)out.push({
       id:'teacher-vocab-ko-en-'+item.id+'-'+index,sourceType:'lexical_entry',sourceId:item.id,skill:'vocabulary',
       stimulus:{type:'text',prompt:item.ko,context:'알맞은 영어 표현을 고르세요.'},
       response:{type:'multiple_choice',choices:enChoices},answer:item.word,
-      metadata:{lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,pair_form:'ko_en',pool_source:'teacher_assignment'}
+      metadata:{lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,...(item.contextualKo?{contextual_translation:true}:{}),pair_form:'ko_en',pool_source:'teacher_assignment'}
     });
   });
   return out;
@@ -1511,14 +1511,15 @@ async function loadBookMeta(id){
   return fresh;
 }
 async function loadUnitVocabulary(book,unit){
-  const cached=getVocabulary(book.book_id,unit.id);
+  const vocabularyCacheKey=unit.id+':context-v1';
+  const cached=getVocabulary(book.book_id,vocabularyCacheKey);
   if(cached){
     markPerf('vocabulary cache '+book.book_id+' unit '+unit.id,0);
-    background(async()=>setVocabulary(book.book_id,unit.id,await loadVocabularyItems(book,unit)),'vocabulary revalidate');
+    background(async()=>setVocabulary(book.book_id,vocabularyCacheKey,await loadVocabularyItems(book,unit)),'vocabulary revalidate');
     return cached;
   }
   const fresh=await timed('vocabulary '+book.book_id+' unit '+unit.id,()=>loadVocabularyItems(book,unit));
-  setVocabulary(book.book_id,unit.id,fresh);
+  setVocabulary(book.book_id,vocabularyCacheKey,fresh);
   return fresh;
 }
 async function loadAssignedBook(assignment,preferredUnit=''){
@@ -1630,18 +1631,42 @@ function renderBookPicker(){
   bookPickerEl.hidden=false;
 }
 
-async function loadExplicitUnitVocabulary(unitId){
+const UNIT_OCCURRENCE_SENSE='sense:lexical_senses!source_content_occurrences_lexical_sense_id_fkey(lexical_entry_id,translation_ko,status)';
+function unitOccurrenceQuery(bookId,unitId,fields){
+  return 'source_content_occurrences?select='+fields+'&book_id=eq.'+encodeURIComponent(bookId)+'&unit_id=eq.'+encodeURIComponent(unitId)+'&occurrence_type=eq.lexical_entry&status=in.(review,published)';
+}
+function unitContextualTranslations(occurrences){
+  const candidates=new Map();
+  for(const occurrence of occurrences){
+    const id=occurrence.lexical_entry_id;
+    const sense=occurrence.sense;
+    const ko=txt(sense?.translation_ko);
+    if(!id||sense?.lexical_entry_id!==id||!['review','published'].includes(sense?.status)||!ko)continue;
+    if(!candidates.has(id))candidates.set(id,new Set());
+    candidates.get(id).add(ko);
+  }
+  // Progress and quizzes have one target per entry per unit. Do not choose
+  // arbitrarily if different occurrences teach different meanings in that unit.
+  return new Map([...candidates].filter(([,values])=>values.size===1).map(([id,values])=>[id,[...values][0]]));
+}
+async function loadExplicitUnitVocabulary(bookId,unitId){
   const targets=await content('unit_vocab_targets?select=lexical_entry_id,source_kind,source_collection_id,priority&unit_id=eq.'+encodeURIComponent(unitId)+'&active=eq.true&order=priority.desc');
   const ids=unique(targets.map(row=>row.lexical_entry_id));if(!ids.length)return[];
-  const rows=await content('lexical_entries?select=id,canonical_text,translation_ko,emoji&id=in.'+encodeURIComponent('('+ids.join(',')+')')+'&status=in.(review,published)');
+  const entryQuery='lexical_entries?select=id,canonical_text,translation_ko,emoji&id=in.'+encodeURIComponent('('+ids.join(',')+')')+'&status=in.(review,published)';
+  const senseQuery=unitOccurrenceQuery(bookId,unitId,'lexical_entry_id,'+UNIT_OCCURRENCE_SENSE)+'&lexical_sense_id=not.is.null';
+  const [rows,occurrences]=await Promise.all([
+    content(entryQuery),
+    content(senseQuery).catch(error=>{console.warn('[Vocab Study] unit senses unavailable',error);return[]})
+  ]);
+  const contextual=unitContextualTranslations(occurrences);
   const by={};rows.forEach(r=>by[r.id]=r);
   return targets.map(target=>{
     const e=by[target.lexical_entry_id];if(!e)return null;
-    const word=txt(e.canonical_text),ko=txt(e.translation_ko);
+    const word=txt(e.canonical_text),contextualKo=contextual.get(e.id),ko=contextualKo||txt(e.translation_ko);
     return word&&ko?{
       id:e.id,
       occurrenceId:'unit-vocab-'+e.id,
-      word,ko,
+      word,ko,contextualKo:!!contextualKo,
       emoji:e.emoji||null,
       source:'unit_vocab_target',
       sourceKind:txt(target.source_kind),
@@ -1650,12 +1675,17 @@ async function loadExplicitUnitVocabulary(unitId){
     }:null;
   }).filter(Boolean);
 }
-async function loadSourceVocabulary(unitId){
-  const occ=await content('source_content_occurrences?select=id,lexical_entry_id,source_text&unit_id=eq.'+encodeURIComponent(unitId)+'&occurrence_type=eq.lexical_entry&status=in.(review,published)');
+async function loadSourceVocabulary(bookId,unitId){
+  const fields='id,lexical_entry_id,source_text';
+  const occ=await content(unitOccurrenceQuery(bookId,unitId,fields+','+UNIT_OCCURRENCE_SENSE)).catch(error=>{
+    console.warn('[Vocab Study] source senses unavailable',error);
+    return content(unitOccurrenceQuery(bookId,unitId,fields));
+  });
+  const contextual=unitContextualTranslations(occ);
   const ids=unique(occ.map(o=>o.lexical_entry_id));if(!ids.length)return[];
   const rows=await content('lexical_entries?select=id,canonical_text,translation_ko,emoji&id=in.'+encodeURIComponent('('+ids.join(',')+')')+'&status=in.(review,published)');
   const by={};rows.forEach(r=>by[r.id]=r);
-  return occ.map(o=>{const e=by[o.lexical_entry_id];return e?{id:e.id,occurrenceId:o.id,word:txt(e.canonical_text||o.source_text),ko:txt(e.translation_ko),emoji:e.emoji||null,source:'source_content'}:null}).filter(x=>x&&x.word&&x.ko);
+  return occ.map(o=>{const e=by[o.lexical_entry_id];const contextualKo=contextual.get(o.lexical_entry_id);return e?{id:e.id,occurrenceId:o.id,word:txt(e.canonical_text||o.source_text),ko:contextualKo||txt(e.translation_ko),contextualKo:!!contextualKo,emoji:e.emoji||null,source:'source_content'}:null}).filter(x=>x&&x.word&&x.ko);
 }
 function legacyUnitNumbers(meta){
   const raw=txt(meta?.legacy?.unit);
@@ -1718,27 +1748,27 @@ function sourceVocabularyActivities(book,unit,items){
       id:'vocab-study-en-ko-'+item.occurrenceId,sourceType:'lexical_entry',sourceId:item.id,skill:'vocabulary',
       stimulus:{type:'text',prompt:(item.emoji?item.emoji+'  ':'')+item.word,context:'한국어 뜻을 고르세요.'},
       response:{type:'multiple_choice',choices:koChoices},answer:item.ko,
-      metadata:{book_id:book.book_id,unit_id:unit.id,lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,pair_form:'en_ko',pool_source:item.source||'lexical_entry'}
+      metadata:{book_id:book.book_id,unit_id:unit.id,lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,...(item.contextualKo?{contextual_translation:true}:{}),pair_form:'en_ko',pool_source:item.source||'lexical_entry'}
     });
     const enChoices=shuffle(unique([item.word,...shuffle(enPool.filter(x=>x!==item.word)).slice(0,3)]));
     if(enChoices.length>=2)out.push({
       id:'vocab-study-ko-en-'+item.occurrenceId,sourceType:'lexical_entry',sourceId:item.id,skill:'vocabulary',
       stimulus:{type:'text',prompt:item.ko,context:'알맞은 영어 표현을 고르세요.'},
       response:{type:'multiple_choice',choices:enChoices},answer:item.word,
-      metadata:{book_id:book.book_id,unit_id:unit.id,lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,pair_form:'ko_en',pool_source:item.source||'lexical_entry'}
+      metadata:{book_id:book.book_id,unit_id:unit.id,lexical_entry_id:item.id,canonical_lookup:item.word,translation_ko:item.ko,...(item.contextualKo?{contextual_translation:true}:{}),pair_form:'ko_en',pool_source:item.source||'lexical_entry'}
     });
   });
   return out;
 }
 async function loadVocabularyItems(book,unit){
-  const explicitRows=await loadExplicitUnitVocabulary(unit.id).catch(e=>{console.warn('[Vocab Study] explicit unit vocabulary unavailable',e);return[]});
+  const explicitRows=await loadExplicitUnitVocabulary(book.book_id,unit.id).catch(e=>{console.warn('[Vocab Study] explicit unit vocabulary unavailable',e);return[]});
   if(explicitRows.length)return sourceVocabularyActivities(book,unit,explicitRows);
 
   // Fallback for units that have not yet been backfilled into the explicit unit-vocab layer.
   const authoredPromise=window.WillenaStudyQuestionBank
     ?window.WillenaStudyQuestionBank.loadUnit(null,{bookId:book.book_id,unitId:unit.id,bookTitle:book.book_title,unitNumber:Number(unit.unit_number)}).catch(e=>{console.warn('[Vocab Study] authored bank unavailable',e);return[]})
     :Promise.resolve([]);
-  const sourcePromise=loadSourceVocabulary(unit.id).catch(e=>{console.warn('[Vocab Study] source vocabulary unavailable',e);return[]});
+  const sourcePromise=loadSourceVocabulary(book.book_id,unit.id).catch(e=>{console.warn('[Vocab Study] source vocabulary unavailable',e);return[]});
   const wordBuilderPromise=loadWordBuilderVocabulary(book,unit).catch(e=>{console.warn('[Vocab Study] Word Builder vocabulary unavailable',e);return[]});
   const [authoredRows,sourceRows,wordBuilderRows]=await Promise.all([authoredPromise,sourcePromise,wordBuilderPromise]);
   const lexicalTargets=mergeVocabularyTargets(arr(sourceRows),arr(wordBuilderRows));
@@ -1800,7 +1830,7 @@ function unitVocabularyWords(items){
     }
     if(!word||!ko||!/[A-Za-z]/.test(word))return;
     const key=txt(m.lexical_entry_id||item?.sourceId)||(word.toLowerCase()+'|'+ko);
-    if(!map.has(key))map.set(key,naturalVocabTarget({id:key,word,ko}));
+    if(!map.has(key))map.set(key,naturalVocabTarget({id:key,word,ko,contextualKo:m.contextual_translation===true}));
   });
   return [...map.values()];
 }
