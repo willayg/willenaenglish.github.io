@@ -210,6 +210,7 @@ const state={
   optionalTeacherCoach:false,
   pendingTeacherRecords:new Set()
 };
+const inClasswork=(()=>{try{return window.parent!==window&&/^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(window.parent.location.pathname)}catch{return false}})();
 const privatePilotId=(()=>{try{return new URLSearchParams(location.search).get('pilot_homework')||''}catch(_){return ''}})();
 let privatePilotBootstrap=null;
 let focusedHomeworkId=privatePilotId||(()=>{try{return new URLSearchParams(location.search).get('assignment_id')||new URLSearchParams(location.search).get('homework')||''}catch(_){return ''}})();
@@ -1041,12 +1042,16 @@ function clearFocusedHomework(){
  renderTeacherAssignments();
 }
 function renderTeacherAssignments(){
+ const title=wordTestScreenEl?.querySelector('.vocab-subscreen-head > span');
+ if(title)title.textContent=inClasswork?'수업 활동 / Classwork':'숙제 / Homework';
  if(wordTestScreenEl)wordTestScreenEl.classList.toggle('vocab-focused-homework',!!focusedHomeworkId);
  const focusToolbar=el('vocabFocusedHomeworkToolbar');
  if(focusToolbar){
    focusToolbar.hidden=!focusedHomeworkId;
-   focusToolbar.innerHTML=focusedHomeworkId?'<span class="vocab-focused-label">선택한 숙제 · Your Homework</span><button type="button" class="vocab-view-all-homework">모든 숙제 보기 · View all</button>':'';
-   if(privatePilotId&&focusToolbar.querySelector('button'))focusToolbar.querySelector('button').textContent='숙제 바구니로 돌아가기';
+   focusToolbar.innerHTML=focusedHomeworkId?'<span class="vocab-focused-label">'+(inClasswork?'선택한 수업 활동 · Your Classwork':'선택한 숙제 · Your Homework')+'</span><button type="button" class="vocab-view-all-homework">모든 숙제 보기 · View all</button>':'';
+   const back=focusToolbar.querySelector('button');
+   if(back&&inClasswork){back.textContent='수업 활동으로 돌아가기';back.dataset.classworkBack='true'}
+   else if(back&&privatePilotId)back.textContent='숙제 바구니로 돌아가기';
    focusToolbar.querySelector('button')?.addEventListener('click',clearFocusedHomework);
  }
   if(!teacherPracticeEl||!teacherPracticeListEl)return;
@@ -1090,7 +1095,7 @@ function renderTeacherAssignments(){
     if(wordTestEmptyEl){
       wordTestEmptyEl.hidden=false;
       wordTestEmptyEl.classList.remove('is-loading');
-      wordTestEmptyEl.innerHTML='<strong>선택한 숙제를 찾을 수 없어요</strong><span>완료되었거나 현재 계정에 배정되지 않은 숙제일 수 있어요. 모든 숙제를 확인해 주세요.</span>';
+      wordTestEmptyEl.innerHTML=inClasswork?'<strong>선택한 수업 활동을 찾을 수 없어요</strong><span>수업 활동으로 돌아가 다시 선택해 주세요.</span>':'<strong>선택한 숙제를 찾을 수 없어요</strong><span>완료되었거나 현재 계정에 배정되지 않은 숙제일 수 있어요. 모든 숙제를 확인해 주세요.</span>';
     }
     teacherPracticeListEl.innerHTML='';
     return;
@@ -1121,7 +1126,7 @@ function renderTeacherAssignments(){
       :'';
     return '<article class="vocab-teacher-card'+(focusedHomeworkId?' is-focused':'')+'">'+
       '<div class="vocab-teacher-card-title">'+
-        '<div><strong>숙제 / Homework</strong><small>'+wordCount+' words'+(a.due_at?' · '+escapeHtml(formatTeacherDue(a.due_at)):'')+(a.teacher_name?' · 선생님: '+escapeHtml(a.teacher_name):'')+'</small></div>'+
+        '<div><strong>'+(inClasswork?'수업 활동 / Classwork':'숙제 / Homework')+'</strong><small>'+wordCount+' words'+(!inClasswork&&a.due_at?' · '+escapeHtml(formatTeacherDue(a.due_at)):'')+(a.teacher_name?' · 선생님: '+escapeHtml(a.teacher_name):'')+'</small></div>'+
         '<button class="vocab-teacher-words" type="button" data-teacher-words="'+index+'">'+wordCount+' 단어 보기</button>'+
       '</div>'+
       '<div class="vocab-teacher-modes">'+modeHtml+'</div>'+coachHtml+
