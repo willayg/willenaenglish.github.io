@@ -138,8 +138,8 @@ html.ab-home-pilot.ab-homework-screen .page{padding-bottom:0!important}
 @media(max-width:420px){#learningUpgrade{padding:0}.lu-map{padding:9px}.lu-grid{gap:4px;font-size:11px}.lu-cell strong{font-size:17px}}
 html.leaderboard-only #learningUpgrade{display:none!important}
 .lu-scroll{overflow-x:auto;max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:5px}
-#learningUpgrade .lu-scroll .lu-grid{grid-template-columns:44px repeat(6,minmax(86px,1fr));min-width:590px;gap:5px}
-#learningUpgrade .lu-grid>:nth-child(7n+1){position:sticky;left:0;z-index:1;background:#e7f6f8;border-radius:9px;color:#267a83}
+#learningUpgrade .lu-scroll .lu-grid{grid-template-columns:44px repeat(5,minmax(86px,1fr));min-width:500px;gap:5px}
+#learningUpgrade .lu-grid>:nth-child(6n+1){position:sticky;left:0;z-index:1;background:#e7f6f8;border-radius:9px;color:#267a83}
 .lu-swipe{text-align:center;font-size:10px;color:#64848c;margin:4px 0}
 #luMobileSwipeHint{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin:5px 2px 0;color:#327781;font:700 12px/1.3 Poppins,system-ui,sans-serif}
 #luMobileSwipeHint .lu-swipe-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:8px;background:#eff9fa}
@@ -202,11 +202,11 @@ html[data-dashboard-theme=dark] #luMobileSwipeHint,html[data-dashboard-theme=cyb
 #learningUpgrade .lu-grid>strong:first-child{background:#fff;border:0;border-radius:0;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;padding:0 0 5px;color:#267a83;font-size:12px;box-shadow:none}
 
 /* Learning map: connected progress rings, with a subtle raised rim. */
-#learningUpgrade .lu-scroll .lu-grid{grid-template-columns:44px repeat(6,minmax(78px,1fr));min-width:542px;column-gap:5px;row-gap:13px;align-items:center;margin-top:15px;padding-bottom:7px;isolation:isolate}
+#learningUpgrade .lu-scroll .lu-grid{grid-template-columns:44px repeat(5,minmax(78px,1fr));min-width:459px;column-gap:5px;row-gap:13px;align-items:center;margin-top:15px;padding-bottom:7px;isolation:isolate}
 #learningUpgrade .lu-grid>.lu-label{background:#fff;border:0;border-radius:0;box-shadow:none;min-height:64px;color:#267a83;z-index:3}
 #learningUpgrade .lu-grid>.lu-cell{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:68px;min-height:0;padding:0;gap:0;border:0;border-radius:0;background:transparent;box-shadow:none;color:#91a4a7;overflow:visible;isolation:auto;text-decoration:none;-webkit-tap-highlight-color:transparent}
 #learningUpgrade .lu-grid>.lu-cell::before{content:"";position:absolute;z-index:0;left:calc(50% - 1px);right:calc(-50% - 5px);height:3px;top:calc(50% - 2px);background:#d3e9eb;border-radius:2px;pointer-events:none}
-#learningUpgrade .lu-grid>.lu-cell:nth-child(7n)::before{display:none}
+#learningUpgrade .lu-grid>.lu-cell:nth-child(6n)::before{display:none}
 #learningUpgrade .lu-ring{width:64px;height:68px;display:block;position:relative;z-index:1;overflow:visible;transition:transform .13s ease;flex:none}
 #learningUpgrade .lu-ring-depth{fill:#cbd5d8;stroke:#cbd5d8;stroke-width:1.8}
 #learningUpgrade .lu-ring-track{fill:#fff;stroke:#e0e9eb;stroke-width:4.5}
@@ -367,7 +367,7 @@ html.ab-home-pilot[data-ab-dashboard-view="apps"] .ab-app-library-head{box-sizin
 <div class="node n3 pink free-talking-node"><div class="node-card"><a class="node-link badge-link" href="/students/free-talking-genius/" aria-label="Free Talking Genius"><span class="badge-label free-talking-heading">FREE TALKING</span><img class="badge-icon free-talking-icon" src="/students/assets/icons/free-talking-bunny-fox.svg?v=20261108-1" alt=""><span class="badge-label free-talking-footer">GENIUS</span></a></div></div>
 <div class="node n4 cyan grammar-books-node"><div class="node-card"><a class="node-link badge-link" href="/students/grammar-books/" aria-label="Grammar Genius Books"><svg class="badge-icon grammar-books-icon" viewBox="0 0 80 80" aria-hidden="true"><path d="M39 12c-10-8-25-2-25 10-9 5-9 18-1 23-4 11 3 21 14 21 5 6 13 5 13-2V20c0-4-1-6-1-8Z" fill="#e9fbfc" stroke="#28b7c4" stroke-width="4" stroke-linejoin="round"/><path d="M41 12c10-8 25-2 25 10 9 5 9 18 1 23 4 11-3 21-14 21-5 6-13 5-13-2V20c0-4 1-6 1-8Z" fill="#ffe7f3" stroke="#ed61a7" stroke-width="4" stroke-linejoin="round"/><path d="M25 24c9 0 12 6 12 13m-19 6c11-4 18 0 20 10M55 24c-9 0-12 6-12 13m19 6c-11-4-18 0-20 10" fill="none" stroke="#d04f94" stroke-width="3" stroke-linecap="round"/></svg><span class="badge-label">GRAMMAR<br>GENIUS</span></a></div></div>
 <div class="node n5 pink writing-genius-node"><div class="node-card"><a class="node-link badge-link" href="/students/writing-genius/" aria-label="Writing Genius"><svg class="badge-icon" viewBox="0 0 80 80" aria-hidden="true"><path d="M17 12h36l11 11v43a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z" fill="#fff" stroke="#ff67ad" stroke-width="4" stroke-linejoin="round"/><path d="M53 12v12h11M23 34h25M23 45h18" fill="none" stroke="#ff67ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m38 61 22-22 7 7-22 22-10 3Z" fill="#72dce3" stroke="#267f89" stroke-width="2.5" stroke-linejoin="round"/></svg><span class="badge-label">WRITING<br>GENIUS</span></a></div></div>
-<div class="node n6 pink puzzles-node" hidden style="display:none!important"><div class="node-card"><a class="node-link puzzle-link" href="/students/wordsearch/" aria-label="Puzzles"><img class="puzzles-logo" src="/students/shared/assets/puzzles.png?v=20260928-4" alt="Puzzles"></a></div></div>
+<div class="node n6 pink puzzles-node"><div class="node-card"><a class="node-link puzzle-link" href="/students/wordsearch/" aria-label="Puzzles"><img class="puzzles-logo" src="/students/shared/assets/puzzles.png?v=20260928-4" alt="Puzzles"></a></div></div>
 <div class="node n7 pink"><div class="node-card"><a class="node-link arcade-link" href="/Games/english_arcade/index.html"><img class="arcade-logo" src="/Games/english_arcade/assets/Images/icons/word-arcade.svg" alt="English Arcade"></a></div></div>
 <div class="node n8 cyan grammar-foundations-node"><div class="node-card"><a class="node-link badge-link" href="/students/grammar-foundations/?path=naesin" aria-label="Grammar Genius 내신"><img class="badge-icon grammar-foundations-icon" src="/students/assets/icons/grammar-foundation-logo.png?v=20260929-1" alt=""><span class="badge-label">GRAMMAR<br>GENIUS 내신</span></a></div></div>
 <div class="node n9 cyan"><div class="node-card"><a class="node-link badge-link" href="/students/test-prep-v2/" aria-label="내신명중"><img class="badge-icon naesin-myeongjung-icon" src="/students/assets/icons/naesin-myeongjung-logo.png?v=20260929-1" alt=""><span class="badge-label">내신명중</span></a></div></div>
@@ -444,7 +444,7 @@ html.ab-home-pilot[data-ab-dashboard-view="apps"] .ab-app-library-head{box-sizin
 </style>
 <script type="module" src="/students/components/dashboard-inbox-bridge.js?v=20261126-visible-notice1"></script><script defer src="/students/components/live-presence.js?v=20261103-p3b"></script>
 <script defer src="/students/components/idle-identity-check.js?v=20261216-checking-status2"></script>
-<script defer src="/students/pwa/install.js?v=20261220-telemetry" data-telemetry-app="willena"></script><script type="module" src="/students/characters-v2/collection.js?v=20261116-p4-visible-scenery2"></script><script src="/students/study/study-progress.js?v=20261104-owner-guard1"></script><script type="module" src="/students/dashboard-v2/learning-upgrade.js?v=20261126-legend-slide1"></script><script>
+<script defer src="/students/pwa/install.js?v=20261220-telemetry" data-telemetry-app="willena"></script><script type="module" src="/students/characters-v2/collection.js?v=20261116-p4-visible-scenery2"></script><script src="/students/study/study-progress.js?v=20261104-owner-guard1"></script><script type="module" src="/students/dashboard-v2/learning-upgrade.js?v=20261222-five-map-columns"></script><script>
 (function(){
  const panel=document.getElementById('luEnergyPanel'),toggle=document.getElementById('luEnergyToggle');
  if(!panel||!toggle)return;
