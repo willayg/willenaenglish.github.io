@@ -113,7 +113,7 @@ async function recoverToken(old){
  return refreshTokenTask;
 }
 async function rpc(action='summary',payload={}){
- if(privateClassPreview&&action!=='summary')throw Error('Private preview. Nothing can be assigned or changed.');
+ if(privateClassPreview&&action!=='summary'&&!(action==='legacy_class'&&payload.class_name===className))throw Error('Private preview. Nothing can be assigned or changed.');
  let t=token();if(!t)t=await recoverToken('');
  const uid=subject(t);
  const send=jwt=>fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
@@ -122,7 +122,7 @@ async function rpc(action='summary',payload={}){
 }
 async function catalog(path){const r=await fetch(CBASE+path,{headers:{apikey:CKEY,Authorization:'Bearer '+CKEY},cache:'no-store'});if(!r.ok)throw Error('Content catalogue unavailable');return r.json()}
 function getBooks(){return booksPromise||(booksPromise=catalog('content_books?select=id,title,metadata&status=in.(review,published)&order=title.asc&limit=1000').then(classBooks).catch(e=>{booksPromise=null;throw e}))}
-function getUnits(book){if(!unitCache.has(book))unitCache.set(book,catalog('content_units?select=id,unit_number,title&status=in.(review,published)&book_id=eq.'+encodeURIComponent(book)+'&order=unit_number.asc&limit=500').catch(e=>{unitCache.delete(book);throw e}));return unitCache.get(book)}
+function getUnits(book){if(!unitCache.has(book))unitCache.set(book,catalog('content_units?select=id,unit_number,title,metadata&status=in.(review,published)&book_id=eq.'+encodeURIComponent(book)+'&order=unit_number.asc&limit=500').catch(e=>{unitCache.delete(book);throw e}));return unitCache.get(book)}
 const fmtDate=d=>{try{return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(d))}catch{return '—'}};
 const complete=a=>a.progress?.total>0&&a.progress.done>=a.progress.total;
 const percent=a=>Math.max(0,Math.min(100,Number(a.progress?.percent)||0));
@@ -159,7 +159,7 @@ const quickClassPackage=p=>!!className&&String(p.title||'').startsWith(quickPref
 const quickLegacy=p=>!String(p.title||'').includes(' · Homework · ');
 let archiveSelectionMode=false;
 const selectedArchiveIds=new Set();
-const quickCanArchivePackage=p=>data?.kind==='owner'&&className&&p.state!=='archived'&&(
+const quickCanArchivePackage=p=>!privateClassPreview&&data?.kind==='owner'&&className&&p.state!=='archived'&&(
  quickClassPackage(p)||(className.toLowerCase()==='test'&&quickLegacy(p)&&p.recipients?.length>0&&
  p.recipients.every(r=>data.students.some(s=>s.id===r.id&&String(s.class||'').trim().toLowerCase()==='test')))
 );
@@ -280,7 +280,7 @@ function classProgressHtml(){
   const raw=String(p.title||'').includes(' · Homework · ')?String(p.title).split(' · Homework · ').slice(1).join(' · Homework · '):String(p.title||'');
   const title=legacy?'Legacy homework':/^class(?:work|room) follow.up$/i.test(raw.trim())?'Continued from class':(/^\d{4}-\d{2}-\d{2}$/.test(raw)?'Homework':raw||'Homework');
   const due=dayKey(p.due_at);
-  const actions=local&&data.kind==='owner'&&!r.excused_at?'<div class="hw-progress-actions">'+
+  const actions=local&&!privateClassPreview&&data.kind==='owner'&&!r.excused_at?'<div class="hw-progress-actions">'+
     '<button type="button" data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Excuse</button>'+
     (!allDone(r)&&data.homework_reminders_enabled===true?'<button type="button" data-action="remind" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Remind</button>':'')+'</div>':'';
   return '<div class="hw-progress-assignment"><div class="hw-progress-meta"><div><b>'+esc(title)+'</b>'+(r.excused_at?' <span class="chip">Excused</span>':'')+(!local&&!legacy?' <span class="chip">Earlier homework</span>':'')+
@@ -334,8 +334,8 @@ function paintCompletionReview(){
  const count=selectedReviews.size||available.length;
  const students=new Set(selected.map(x=>x.r.id)).size;
  const dayButtons=days.map(day=>'<button type="button" data-review-day="'+esc(day)+'"'+(day===reviewDay?' aria-current="date"':'')+'><span>'+esc(friendlyDay(day))+(day?'<small>'+esc(longDay(day))+'</small>':'')+'</span><b>'+String(counts.get(day)||0)+'</b></button>').join('');
- const table=selected.length?'<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th><th>Completed work</th><th>Last finished</th><th>Review</th></tr></thead><tbody>'+selected.map(({p,r,day,key,checkable})=>'<tr><td><label class="hw-review-selection">'+(checkable&&data.kind==='owner'?'<input type="checkbox" data-review-select value="'+esc(key)+'"'+(selectedReviews.has(key)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework for '+esc(r.name)+'">':'')+esc(r.name)+'</label></td><td>'+r.activities.map(a=>'<div>'+esc(workLabel(a))+'</div>').join('')+'<small>'+esc([...new Set(r.activities.map(a=>a.title).filter(Boolean))].join(' / '))+'</small></td><td>'+esc(day?timeDone(r.completed_at):'—')+'</td><td>'+(r.reviewed_at?'<span class="chip done">Checked</span>':checkable?(data.kind==='owner'?'<button type="button" class="chip to-check" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>To check</button>':'<span class="chip to-check">To check</span>'):'<span class="chip">Archived</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hw-no-results">No homework was completed on this date.</p>';
- slot.innerHTML=classProgressHtml()+'<div class="hw-columns"><aside class="hw-box"><h2>Completed on</h2><div class="hw-days">'+dayButtons+'</div><label class="hw-day-picker"><span>Pick another date</span><input type="date" aria-label="Pick a completion date" id="hwPickDay" value="'+esc(reviewDay)+'"></label></aside><div class="hw-box hw-review"><div class="hw-review-head"><div><h2>'+esc(friendlyDay(reviewDay))+'</h2><p class="description">'+(reviewDay?esc(longDay(reviewDay))+' · ':'')+students+' student'+(students===1?'':'s')+' finished</p></div><div class="row">'+(count&&data.kind==='owner'?'<button class="primary" type="button" data-action="review-visible"'+(busy?' disabled':'')+'>Mark '+(selectedReviews.size?'selected '+count:'all '+count)+' as checked</button>':'')+'<button type="button" data-action="refresh">Refresh</button></div></div>'+table+'<p class="description hw-review-foot">Sorted by latest finish · Korea time</p></div></div>';
+ const table=selected.length?'<div class="table-wrap"><table class="matrix"><thead><tr><th>Student</th><th>Completed work</th><th>Last finished</th><th>Review</th></tr></thead><tbody>'+selected.map(({p,r,day,key,checkable})=>'<tr><td><label class="hw-review-selection">'+(checkable&&!privateClassPreview&&data.kind==='owner'?'<input type="checkbox" data-review-select value="'+esc(key)+'"'+(selectedReviews.has(key)?' checked':'')+(busy?' disabled':'')+' aria-label="Select homework for '+esc(r.name)+'">':'')+esc(r.name)+'</label></td><td>'+r.activities.map(a=>'<div>'+esc(workLabel(a))+'</div>').join('')+'<small>'+esc([...new Set(r.activities.map(a=>a.title).filter(Boolean))].join(' / '))+'</small></td><td>'+esc(day?timeDone(r.completed_at):'—')+'</td><td>'+(r.reviewed_at?'<span class="chip done">Checked</span>':checkable?(!privateClassPreview&&data.kind==='owner'?'<button type="button" class="chip to-check" data-action="review" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>To check</button>':'<span class="chip to-check">To check</span>'):'<span class="chip">Archived</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="hw-no-results">No homework was completed on this date.</p>';
+ slot.innerHTML=classProgressHtml()+'<div class="hw-columns"><aside class="hw-box"><h2>Completed on</h2><div class="hw-days">'+dayButtons+'</div><label class="hw-day-picker"><span>Pick another date</span><input type="date" aria-label="Pick a completion date" id="hwPickDay" value="'+esc(reviewDay)+'"></label></aside><div class="hw-box hw-review"><div class="hw-review-head"><div><h2>'+esc(friendlyDay(reviewDay))+'</h2><p class="description">'+(reviewDay?esc(longDay(reviewDay))+' · ':'')+students+' student'+(students===1?'':'s')+' finished</p></div><div class="row">'+(count&&!privateClassPreview&&data.kind==='owner'?'<button class="primary" type="button" data-action="review-visible"'+(busy?' disabled':'')+'>Mark '+(selectedReviews.size?'selected '+count:'all '+count)+' as checked</button>':'')+'<button type="button" data-action="refresh">Refresh</button></div></div>'+table+'<p class="description hw-review-foot">Sorted by latest finish · Korea time</p></div></div>';
 }
 function quickSetPanel(panel,focus=false){
  const tabs=[...document.querySelectorAll('[data-hw-tab]')];
@@ -390,7 +390,7 @@ function renderQuickReview(){
  const open=new Set([...history.querySelectorAll('details[data-history][open]')].map(e=>e.dataset.history));
  const scope=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
  for(const id of selectedArchiveIds)if(!scope.has(id))selectedArchiveIds.delete(id);
- const selector=data.kind==='owner'&&scope.size?(archiveSelectionMode?
+ const selector=!privateClassPreview&&data.kind==='owner'&&scope.size?(archiveSelectionMode?
   '<button type="button" class="archive-homework" data-action="archive-selected" disabled>Archive selected</button><button type="button" data-action="cancel-archive-selection">Cancel selection</button>':
   '<button type="button" data-action="begin-archive-selection">Select homework to archive</button>'):'';
  const sorted=data.packages.filter(quickClassPackage).slice().sort((a,b)=>String(b.lesson_date).localeCompare(String(a.lesson_date))||String(b.due_at).localeCompare(String(a.due_at)));
@@ -464,12 +464,12 @@ function quickBuilder(){
    const live=window.parent.WillenaLessonLog?.onlineContext?.();
    if(!live||['classId','book','date','lessonId'].some(k=>String(live[k]||'')!==(params.get('log_'+k)||'')))return null;
    const map=window.parent.WillenaBookUnitMap;
-   return {unit:map?.assignmentUnit(live,bookRow,rows),hint:map?.assignmentHint(live,bookRow,rows)||fallback};
+   return {...map?.assignmentMatch(live,bookRow,rows),hint:map?.assignmentHint(live,bookRow,rows)||fallback};
   }catch(_){return null}
  }
  async function loadUnits(suggestBook=null){
   const id=book.value;unit.disabled=true;unit.innerHTML='<option value="">Loading units…</option>';$('#quickUnitHint').textContent='';quickUpdate(form);
-  try{const rows=id?await getUnits(id):[];if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Choose unit…</option>'+rows.map(u=>'<option value="'+esc(u.id)+'" data-number="'+esc(u.unit_number)+'">'+esc('Unit '+u.unit_number+' · '+(u.title||''))+'</option>').join('');unit.disabled=!rows.length;const fit=lessonUnit(suggestBook,rows),suggested=fit?.unit;if(suggested&&rows.some(u=>String(u.id)===String(suggested.id))){unit.value=String(suggested.id);$('#quickUnitHint').textContent='From Lesson Log. Change it if needed.'}else if(suggestBook&&embedded&&rows.length){$('#quickUnitHint').textContent=fit?.hint||'No matching unit in Lesson Log. Choose a unit.'}quickUpdate(form)}catch(e){if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Unable to load units</option>';$('#quickUnitHint').textContent=e.message;quickUpdate(form)}
+  try{const rows=id?await getUnits(id):[];if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Choose unit…</option>'+rows.map(u=>'<option value="'+esc(u.id)+'" data-number="'+esc(u.unit_number)+'">'+esc('Unit '+u.unit_number+' · '+(u.title||''))+'</option>').join('');unit.disabled=!rows.length;const fit=lessonUnit(suggestBook,rows),suggested=fit?.unit;if(suggested&&rows.some(u=>String(u.id)===String(suggested.id))){unit.value=String(suggested.id);$('#quickUnitHint').textContent=(fit.label||'From Lesson Log')+'. Change it if needed.'}else if(suggestBook&&embedded&&rows.length){$('#quickUnitHint').textContent=fit?.hint||'No matching unit in Lesson Log. Choose a unit.'}quickUpdate(form)}catch(e){if(!form.isConnected||book.value!==id)return;unit.innerHTML='<option value="">Unable to load units</option>';$('#quickUnitHint').textContent=e.message;quickUpdate(form)}
  }
  getBooks().then(rows=>{if(!form.isConnected)return;book.innerHTML='<option value="">'+(rows.length?'Choose book…':'No matching class textbooks')+'</option>'+rows.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');const n=normTitle(params.get('log_book')||params.get('book')),matches=n?rows.filter(b=>[b.title,...(b.metadata?.lesson_page_map_v1?.aliases||[])].some(t=>normTitle(t)===n)):[],match=matches.length===1?matches[0]:null;if(match||rows.length===1){book.value=String((match||rows[0]).id);void loadUnits(match)}quickUpdate(form)}).catch(e=>{if(!form.isConnected)return;book.innerHTML='<option value="">Catalogue unavailable</option>';$('#quickFeedback').textContent=e.message});
  function paintDates(){
@@ -619,7 +619,7 @@ async function quickSave(e){
 function quickOwnerView(){
  if(!$('#quickForm')){
   const views=[['check','Check homework','quickReview'],['assign','Assign homework','quickAssign'],['history','History','quickHistory']];
-  $('#content').innerHTML='<div class="hw-tabs" role="tablist" aria-label="Online homework">'+views.map(([id,label,target])=>'<button type="button" id="hw-tab-'+id+'" role="tab" aria-controls="'+target+'" data-hw-tab="'+id+'">'+label+'</button>').join('')+'</div>'+views.map(([id,label,target])=>'<section role="tabpanel" aria-labelledby="hw-tab-'+id+'" id="'+target+'">'+(id==='assign'?'<div id="quickBuilder"></div>':'')+'</section>').join('');
+  $('#content').innerHTML=(privateClassPreview?'<p class="description" role="status"><strong>Private preview.</strong> Assignment, review and history changes are disabled.</p>':'')+'<div class="hw-tabs" role="tablist" aria-label="Online homework">'+views.map(([id,label,target])=>'<button type="button" id="hw-tab-'+id+'" role="tab" aria-controls="'+target+'" data-hw-tab="'+id+'">'+label+'</button>').join('')+'</div>'+views.map(([id,label,target])=>'<section role="tabpanel" aria-labelledby="hw-tab-'+id+'" id="'+target+'">'+(id==='assign'?'<div id="quickBuilder"></div>':'')+'</section>').join('');
   quickBuilder();
   if(lessonReceipt||loadLessonReceipt())paintLessonReceipt($('#quickFeedback'));
  }
@@ -656,11 +656,6 @@ async function quickCheckAll(id){
 }
 
 function ownerView(){
- if(privateClassPreview){
-  $('#content').innerHTML='<p class="description" role="status"><strong>Private preview.</strong> Only you can open this setup. Nothing is assigned to students.</p><div id="quickBuilder"></div>';
-  quickBuilder();
-  return;
- }
  if(embedded){quickOwnerView();return;}
  $('#title').textContent=embedded&&className?'Homework · '+className:'Homework';
  const g=groups(),unchecked=g.review.reduce((n,p)=>n+p.recipients.filter(r=>needsReview(p,r)).length,0),overdue=g.active.filter(isOverdue).length;
@@ -737,11 +732,11 @@ function studentView(){
 }
 async function refresh(forceEarlier=false){
  const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student')||(privateClassPreview&&j.kind!=='owner'))throw Error('This preview is available only to the owner.');
- data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;if(!privateClassPreview)loadEarlierHomework(forceEarlier);ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
+ data=j;document.body.classList.toggle('pilot-read-only',privateClassPreview||j.kind==='viewer');$('#content').hidden=false;loadEarlierHomework(forceEarlier);ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
 }
 let reviewRefreshTask=null;
 if(embedded)window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='willena:online-homework-drawer-open'||privateClassPreview||busy||!data||reviewRefreshTask)return;
+ if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='willena:online-homework-drawer-open'||busy||!data||reviewRefreshTask)return;
  // Refresh the roster/report only. Keep the existing assignment form and its selections.
  const previous=data;
  reviewRefreshTask=rpc().then(j=>{
@@ -752,7 +747,7 @@ if(embedded)window.addEventListener('message',event=>{
 async function run(action,payload={}){
  if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status(action==='remind'?'Reminder queued for the next login.':'Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if(data?.kind==='viewer'&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='remind'){void run('remind',{id:b.dataset.id,student_id:b.dataset.student});return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh(true).catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if((privateClassPreview||data?.kind==='viewer')&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='remind'){void run('remind',{id:b.dataset.id,student_id:b.dataset.student});return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh(true).catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
