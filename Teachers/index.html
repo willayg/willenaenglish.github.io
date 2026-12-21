@@ -4097,8 +4097,12 @@ function placeDrawerButton(){
  if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','Online assignments');const btn=document.createElement('button');btn.type='button';wrap.append(btn)}
  if(wrap.parentElement!==rail)rail.prepend(wrap);
  const btn=wrap.firstElementChild;
- const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
+ // The pilot summary is for A/B; never show it on another class's preview.
+ const preview=ctx.name.toLowerCase()!=='test';
+ const text=preview?'Online homework · Preview →':'Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
+ const label='Online homework for '+ctx.name+(preview?' (private preview)':'');
  if(btn.textContent!==text)btn.textContent=text;
+ if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
  btn.onclick=()=>{const live=getClassContext();if(live&&eligible&&(live.name.toLowerCase()==='test'||pilotKind==='owner'))openDrawer(live,btn)};
 }
 function monitorDrawer(){
