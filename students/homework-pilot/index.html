@@ -14,7 +14,6 @@ body.student{background:#f5fafb}body.student main{max-width:720px;padding:20px 1
 .student-hw-day>summary progress::-webkit-progress-value{background:#199ca9;border-radius:999px}
 .student-hw-day>summary progress::-moz-progress-bar{background:#199ca9;border-radius:999px}
 .student-hw-day .assignment-list{padding:0 9px 10px}
-.student-hw-overdue{display:flex;align-items:center;gap:7px;margin:4px 0;color:var(--hw-muted);font-size:13px}
 
 body.student .hw-teacher{display:flex;align-items:center;gap:5px;margin:4px 0 2px;color:var(--hw-accent,#267e88);font-size:12px;font-weight:700;line-height:1.3}body.student .hw-teacher span{font-size:11px}
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&display=swap');
@@ -177,26 +176,24 @@ function legacyActivity(x){
  const tag=url&&!done?'a':'article',meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
  return '<'+tag+' class="assignment-activity legacy"'+(tag==='a'?' target="_top" href="'+esc(url)+'"':'')+'><span class="activity-copy"><span class="activity-title">'+esc(x.app)+'</span>'+meta(x.title)+meta(classroomTeacherName(x.teacherName))+meta(displayDue(x.dueAt))+meta('이전 숙제')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+pct+'%"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
 }
-let showPastDueStudent=true;
-let studentHomeworkView;
 const openStudentDays=new Set();
 const dateId=raw=>{
  const val=new Date(raw||'');
  return Number.isFinite(+val)?new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(val):'';
 };
-function groupedHomework(view,reminderId,showLate){
+function groupedHomework(view,reminderId,now=Date.now()){
  const groups=new Map();
- function add(row,late,done){
+ function add(row,done){
+  const due=Date.parse(row.p?.due_at||row.x?.dueAt||'');
+  if(Number.isFinite(due)?due<now:done)return;
   const assigned=/^\d{4}-\d{2}-\d{2}$/.test(row.p?.lesson_date||'')?row.p.lesson_date:dateId(row.x?.created);
-  const day=groups.get(assigned)||{date:assigned,rows:[],reminder:false,overdue:0};
+  const day=groups.get(assigned)||{date:assigned,rows:[],reminder:false};
   const reminder=!!reminderId&&row.p?.id===reminderId&&!done;
   if(reminder)day.reminder=true;
-  if(late)day.overdue++;
-  day.rows.push({row,late,done,reminder});groups.set(assigned,day);
+  day.rows.push({row,done,reminder});groups.set(assigned,day);
  }
- for(const row of view.active)add(row,false,false);
- for(const row of view.late)if(showLate||(reminderId&&row.p?.id===reminderId))add(row,true,false);
- for(const row of view.history)add(row,false,true);
+ for(const row of view.active)add(row,false);
+ for(const row of view.history)add(row,true);
  return [...groups.values()].sort((a,b)=>Number(b.reminder)-Number(a.reminder)||b.date.localeCompare(a.date));
 }
 function studentDayProgress(rows){
@@ -215,11 +212,11 @@ function studentDayProgress(rows){
  return {pct:null,label:'—'};
 }
 function studentView(view){
- studentHomeworkView=view;
  $('#title').textContent='숙제';
- const {active,late,previews,partial}=view;
+ const {late,previews,partial}=view;
  const reminderId=new URLSearchParams(location.search).get('reminder')||'';
- const days=groupedHomework(view,reminderId,showPastDueStudent);
+ const days=groupedHomework(view,reminderId);
+ const pending=days.reduce((n,day)=>n+day.rows.filter(x=>!x.done).length,0);
  const hasReminder=days.some(d=>d.reminder);
  const list=rows=>'<div class="assignment-list">'+rows.map(row=>row.x?legacyActivity(row.x):studentActivity(row.a,row.p,row.r)).join('')+'</div>';
  const sections=days.map(day=>{
@@ -227,25 +224,21 @@ function studentView(view){
   const {pct,label}=studentDayProgress(day.rows);
   const ordered=[...day.rows].sort((a,b)=>Number(b.reminder)-Number(a.reminder)||Number(a.done)-Number(b.done));
   return '<details class="student-hw-day" data-student-hw-day="'+esc(day.date)+'"'+(openStudentDays.has(day.date)||day.reminder?' open':'')+'><summary>'+
-   '<strong>'+esc(title)+'</strong>'+(day.overdue?'<span class="chip late">기한 초과 '+day.overdue+'</span>':'')+'<b>'+esc(label)+'</b>'+
+   '<strong>'+esc(title)+'</strong>'+'<b>'+esc(label)+'</b>'+
    (pct===null?'':'<progress value="'+pct+'" max="100" aria-label="'+esc(title)+' 숙제 진행률"></progress>')+'</summary>'+
    list(ordered.map(x=>x.row))+'</details>';
  }).join('');
- $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+active.length+'개 · 기한 초과 '+late.length+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
-  (late.length?'<label class="student-hw-overdue"><input type="checkbox" id="studentHwPastDue"'+(showPastDueStudent?' checked':'')+'> 기한 지난 숙제 보기</label>':'')+
+ $('#content').innerHTML='<div class="section-head"><h2>할 숙제 '+pending+'개</h2><button class="refresh" data-action="refresh">↻ 새로고침</button></div>'+
+  (late.length?'<p><a class="button" href="/students/dashboard.html?home=apps&amp;missions=overdue#dashboardMissionBasket">기한 지난 숙제는 미션 바구니에서 보기 →</a></p>':'')+
   (hasReminder?'<p role="status" class="homework-reminder-banner">선생님이 숙제를 다시 알려 주셨어요.</p>':'')+
   (partial?'<p role="status">일부 이전 숙제를 불러오지 못했어요. 다시 확인해 주세요.</p>':'')+
-  (!active.length&&!late.length&&!partial?'<div class="empty"><strong>모두 완료!</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
+  (!pending&&!partial?'<div class="empty"><strong>지금 할 숙제가 없어요.</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
   sections+(previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
 }
 document.addEventListener('toggle',({target})=>{
  const day=target.dataset?.studentHwDay;if(day==null||!target.isConnected)return;
  if(target.open)openStudentDays.add(day);else openStudentDays.delete(day);
 },true);
-document.addEventListener('change',({target})=>{
- if(target.id!=='studentHwPastDue'||!studentHomeworkView)return;
- showPastDueStudent=target.checked;studentView(studentHomeworkView);$('#studentHwPastDue')?.focus();
-});
 async function refresh(force=false){
  if(!embedded&&!teacher){await rpc();location.replace('/students/dashboard.html?home=homework');return}
  const read=window.parent.WillenaPilotHomeworkSnapshot;
