@@ -1,0 +1,19 @@
+/* Shared by the Lesson Log's Homework and Classwork app pickers. */
+.assignment-app-list{display:grid;gap:13px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.assignment-app-list>h2{margin:0 0 2px}
+.assignment-app-list .assign-app-card{min-width:0;margin:0;padding:14px 12px;border:1px solid var(--line);border-radius:12px;background:#f7fafb}
+.assignment-app-list .assign-app-heading{display:flex;align-items:center;gap:8px;min-height:29px;width:fit-content;font:600 14px/1.4 Poppins,system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.assignment-app-list .assign-app-heading:has(input:disabled){opacity:.55;cursor:default}
+.assignment-app-list .assign-app-icon{display:block;flex:0 0 26px;width:26px;height:26px;background:var(--assign-icon) center / contain no-repeat}
+.assign-app-icon[data-icon="word"]{--assign-icon:url("https://students.willenaenglish.com/students/assets/icons/word-genius.svg")}
+.assign-app-icon[data-icon="sentence"]{--assign-icon:url("https://students.willenaenglish.com/students/assets/icons/sentence-genius.svg")}
+.assign-app-icon[data-icon="writing"]{--assign-icon:url("https://students.willenaenglish.com/students/assets/icons/writing-genius.svg")}
+.assign-app-icon[data-icon="talking"]{--assign-icon:url("https://students.willenaenglish.com/students/assets/icons/free-talking-bunny-fox.svg")}
+.assign-app-icon[data-icon="grammar"]{--assign-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2246%22%20height%3D%2246%22%20rx%3D%2210%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M24%2012c-5-4-12-5-17-3v26c6-2%2012-1%2017%203%205-4%2012-5%2017-3V9c-5-2-12-1-17%203z%22%20fill%3D%22%23e8f7f8%22%20stroke%3D%22%23127380%22%20stroke-width%3D%222.6%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M24%2012v26M12%2017l7%202m-7%205%207%202m10-7%207-2m-7%209%207-2%22%20fill%3D%22none%22%20stroke%3D%22%23e661a1%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E")}
+.assignment-app-list .assign-app-modes{padding:0;border:0;margin:0;min-inline-size:0}
+.assignment-app-list .assign-app-card :is(.row,.choices){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
+.assignment-app-list .assign-app-card .choice{display:inline-flex;align-items:center;gap:7px;min-height:37px;width:auto;margin:0;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:600 13px/1.35 Poppins,system-ui,sans-serif;cursor:pointer}
+.assignment-app-list .assign-app-card .choice:has(input:checked){border-color:#9acdd0;background:#e8f7f8;color:#096775}
+.assignment-app-list :is(.choice,.assign-app-heading)>input[type="checkbox"]{margin:0;width:16px;height:16px;flex:0 0 16px;accent-color:#096775;opacity:1}
+.assignment-app-list .assign-app-card :is(p.description,p.mode-note){margin:8px 0 0;color:var(--muted);font:400 12px/1.5 Poppins,system-ui,sans-serif}
+.assignment-app-list [hidden]{display:none!important}
