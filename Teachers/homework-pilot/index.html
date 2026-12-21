@@ -58,6 +58,7 @@ const teacher=location.pathname.startsWith('/Teachers/');
 const params=new URLSearchParams(location.search);
 const embedded=teacher&&params.get('embedded')==='1'&&window.parent!==window;
 const className=embedded?String(params.get('class')||'').trim():'';
+const privateClassPreview=embedded&&className.toLowerCase()!=='test';
 let classBookTitles=[];
 if(embedded){
  try{const raw=JSON.parse(params.get('books')||'[]');if(Array.isArray(raw))classBookTitles=raw.filter(t=>typeof t==='string'&&t.trim()).slice(0,50)}catch{}
@@ -112,6 +113,7 @@ async function recoverToken(old){
  return refreshTokenTask;
 }
 async function rpc(action='summary',payload={}){
+ if(privateClassPreview&&action!=='summary')throw Error('Private preview. Nothing can be assigned or changed.');
  let t=token();if(!t)t=await recoverToken('');
  const uid=subject(t);
  const send=jwt=>fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
@@ -423,6 +425,7 @@ function writingFields(){
  return '<div class="quick-app-options assign-app-card"><label class="hw-app-toggle assign-app-heading"><input type="checkbox" name="writing_enabled"><span class="assign-app-icon" data-icon="writing" aria-hidden="true"></span>Writing Genius</label><div id="hwWritingModes" hidden><p class="description">Sentence Writing uses the selected unit. Diary and Topic Writing use your prompt.</p><div class="row"><label class="choice"><input type="checkbox" name="writing_sentence_writing">Sentence Writing</label>'+homeworkWritingModes.map(([kind,label])=>'<label class="choice"><input type="checkbox" name="writing_'+kind+'">'+label+'</label>').join('')+'</div>'+homeworkWritingModes.map(([kind,label])=>'<div class="hw-writing-fields" data-writing-fields="'+kind+'" hidden><label class="field">'+label+' title<input type="text" name="writing_'+kind+'_title" maxlength="120" value="'+label+'"></label><label class="field">Prompt / teacher instructions<textarea name="writing_'+kind+'_prompt" maxlength="1500" rows="2" placeholder="'+(kind==='diary'?'Example: Write about one thing that surprised you today.':'Example: Should students have a longer lunch break? Explain why.')+'"></textarea></label></div>').join('')+'</div></div>';
 }
 function quickRoster(){
+ if(privateClassPreview)return [];
  return (data?.students||[]).filter(s=>!!className&&String(s.class||'').trim().toLowerCase()===className.toLowerCase());
 }
 function quickUpdate(form){
@@ -444,7 +447,7 @@ function quickUpdate(form){
  const talking=form.elements.talking_structured.checked;
  const bookNeeded=apps.length||grammar.checked||writingSentence||talking;
  const ready=(bookNeeded||writing.length)&&grammarReady&&writingReady&&(!talking||!!form.elements.unit.value)&&count&&(!bookNeeded||form.elements.book.value)&&apps.every(a=>form.elements[a+'_start'].value==='continue'?form.elements[a+'_mission'].value:form.elements.unit.value&&form.querySelector('[name='+a+'_mode]:checked'));
- form.querySelectorAll('[type=submit]').forEach(b=>{b.disabled=data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1'});
+ form.querySelectorAll('[type=submit]').forEach(b=>{b.disabled=privateClassPreview||data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1'});
  $('#quickRecipientSummary').textContent=count+' pilot student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
 }
 function quickBuilder(){
@@ -452,7 +455,7 @@ function quickBuilder(){
  const appCheck=(app,defaultOn)=>'<label class="hw-app-toggle assign-app-heading"><input type="checkbox" name="'+app+'_enabled"'+(defaultOn?' checked':'')+(app==='grammar'?' disabled':'')+'>'+('<span class="assign-app-icon" data-icon="'+app+'" aria-hidden="true"></span>')+labelApp(app)+'</label>';
  const shell=(app)=>'<div class="quick-app-options assign-app-card">'+appCheck(app,true)+quickModeFields(app)+'</div>';
  const dateField=(caption,name,val)=>'<label class="field">'+caption+'<span class="hw-date"><span data-date-text="'+name+'">'+esc(longDay(val))+'</span><input type="date" name="'+name+'" value="'+esc(val)+'" required></span></label>';
- $('#quickBuilder').innerHTML='<form id="quickForm" class="hw-assign"><section class="hw-box"><h2>1. Choose work</h2><div class="quick-fields"><label class="field">Book<select name="book"><option value="">Loading class books…</option></select></label><label class="field">Unit<select name="unit" disabled><option value="">Select book first</option></select></label></div><p id="quickUnitHint" class="description"></p><div class="hw-app-list assignment-app-list"><h2>2. Choose apps and practice modes</h2>'+shell('word')+shell('sentence')+'<div class="quick-app-options assign-app-card">'+appCheck('grammar',false)+'<div id="hwGrammarModes" hidden><div class="row"><label class="choice"><input type="checkbox" name="grammar_mode" value="choose" checked>Choose</label><label class="choice"><input type="checkbox" name="grammar_mode" value="check" checked>Right or Wrong?</label><label class="choice"><input type="checkbox" name="grammar_mode" value="hunt" checked>Spot the Mistake</label></div></div></div>'+writingFields()+'<div class="quick-app-options assign-app-card"><label class="hw-app-toggle assign-app-heading"><input type="checkbox" name="talking_structured"><span class="assign-app-icon" data-icon="talking" aria-hidden="true"></span>Free Talking Genius · Structured Speaking</label><p class="description">Uses the selected unit’s eight speaking questions.</p></div></div></section><aside class="hw-box"><h2>3. Students and dates</h2><fieldset><legend>Eligible pilot students</legend><div class="row">'+(quickRoster().map(s=>'<label class="choice"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')||'<span class="description">No students in this class are enabled for new Homework yet.</span>')+'</div></fieldset>'+dateField('Given on','lesson_date',quickLessonDate)+dateField('Due','due_date',dueDay)+'<details class="hw-date-time"><summary id="quickDueSummary">Deadline time · 6:00 PM (Korea)</summary><label class="field">Deadline time (Korea)<input type="time" name="due_time" value="18:00" required></label></details><div class="quick-foot"><button type="submit" value="draft" disabled>Save draft</button><button class="primary" type="submit" value="assign" disabled>Assign homework</button></div><b id="quickRecipientSummary" class="description"></b><p id="quickFeedback" role="status" class="muted"></p></aside></form>';
+ $('#quickBuilder').innerHTML='<form id="quickForm" class="hw-assign"><section class="hw-box"><h2>1. Choose work</h2><div class="quick-fields"><label class="field">Book<select name="book"><option value="">Loading class books…</option></select></label><label class="field">Unit<select name="unit" disabled><option value="">Select book first</option></select></label></div><p id="quickUnitHint" class="description"></p><div class="hw-app-list assignment-app-list"><h2>2. Choose apps and practice modes</h2>'+shell('word')+shell('sentence')+'<div class="quick-app-options assign-app-card">'+appCheck('grammar',false)+'<div id="hwGrammarModes" hidden><div class="row"><label class="choice"><input type="checkbox" name="grammar_mode" value="choose" checked>Choose</label><label class="choice"><input type="checkbox" name="grammar_mode" value="check" checked>Right or Wrong?</label><label class="choice"><input type="checkbox" name="grammar_mode" value="hunt" checked>Spot the Mistake</label></div></div></div>'+writingFields()+'<div class="quick-app-options assign-app-card"><label class="hw-app-toggle assign-app-heading"><input type="checkbox" name="talking_structured"><span class="assign-app-icon" data-icon="talking" aria-hidden="true"></span>Free Talking Genius · Structured Speaking</label><p class="description">Uses the selected unit’s eight speaking questions.</p></div></div></section><aside class="hw-box"><h2>3. Students and dates</h2><fieldset><legend>Eligible pilot students</legend><div class="row">'+(quickRoster().map(s=>'<label class="choice"><input type="checkbox" name="recipient" value="'+esc(s.id)+'" checked>'+esc(s.name)+'</label>').join('')||'<span class="description">'+(privateClassPreview?'No students will receive this preview.':'No students in this class are enabled for new Homework yet.')+'</span>')+'</div></fieldset>'+dateField('Given on','lesson_date',quickLessonDate)+dateField('Due','due_date',dueDay)+'<details class="hw-date-time"><summary id="quickDueSummary">Deadline time · 6:00 PM (Korea)</summary><label class="field">Deadline time (Korea)<input type="time" name="due_time" value="18:00" required></label></details><div class="quick-foot"><button type="submit" value="draft" disabled>Save draft</button><button class="primary" type="submit" value="assign" disabled>Assign homework</button></div><b id="quickRecipientSummary" class="description"></b><p id="quickFeedback" role="status" class="muted"></p></aside></form>';
  const form=$('#quickForm'),book=form.elements.book,unit=form.elements.unit;
  function lessonUnit(bookRow,rows){
   const fallback='No matching unit in Lesson Log. Choose a unit.';
@@ -546,7 +549,7 @@ async function quickSave(e){
  try{
   const book=f.elements.book,unit=f.elements.unit,recipients=[...f.querySelectorAll('[name=recipient]:checked')].map(x=>x.value),activities=[];
   const roster=new Set(quickRoster().map(s=>String(s.id)));
-  if(!className||!recipients.length||recipients.some(id=>!roster.has(id)))throw Error('Choose enabled students from this Lesson Log class.');
+  if(privateClassPreview||!className||!recipients.length||recipients.some(id=>!roster.has(id)))throw Error('Choose enabled students from this Lesson Log class.');
   const writingSentence=f.elements.writing_enabled.checked&&f.elements.writing_sentence_writing.checked,talking=f.elements.talking_structured.checked;
   if((talking||writingSentence||['word','sentence','grammar'].some(a=>f.elements[a+'_enabled'].checked))&&!(await getBooks()).some(b=>String(b.id)===book.value))throw Error('Choose a class book.');
   if(talking){
@@ -653,6 +656,11 @@ async function quickCheckAll(id){
 }
 
 function ownerView(){
+ if(privateClassPreview){
+  $('#content').innerHTML='<p class="description" role="status"><strong>Private preview.</strong> Only you can open this setup. Nothing is assigned to students.</p><div id="quickBuilder"></div>';
+  quickBuilder();
+  return;
+ }
  if(embedded){quickOwnerView();return;}
  $('#title').textContent=embedded&&className?'Homework · '+className:'Homework';
  const g=groups(),unchecked=g.review.reduce((n,p)=>n+p.recipients.filter(r=>needsReview(p,r)).length,0),overdue=g.active.filter(isOverdue).length;
@@ -728,12 +736,12 @@ function studentView(){
  (past.length?'<h2 style="margin-top:22px">완료한 숙제</h2>'+past.map(p=>packageHtml(p,true)).join(''):'');
 }
 async function refresh(forceEarlier=false){
- const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student'))throw Error('Open the correct dashboard for your account.');
- data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;loadEarlierHomework(forceEarlier);ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
+ const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student')||(privateClassPreview&&j.kind!=='owner'))throw Error('This preview is available only to the owner.');
+ data=j;document.body.classList.toggle('pilot-read-only',j.kind==='viewer');$('#content').hidden=false;if(!privateClassPreview)loadEarlierHomework(forceEarlier);ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
 }
 let reviewRefreshTask=null;
 if(embedded)window.addEventListener('message',event=>{
- if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='willena:online-homework-drawer-open'||busy||!data||reviewRefreshTask)return;
+ if(event.origin!==location.origin||event.source!==window.parent||event.data?.type!=='willena:online-homework-drawer-open'||privateClassPreview||busy||!data||reviewRefreshTask)return;
  // Refresh the roster/report only. Keep the existing assignment form and its selections.
  const previous=data;
  reviewRefreshTask=rpc().then(j=>{
