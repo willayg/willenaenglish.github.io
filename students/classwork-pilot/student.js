@@ -153,7 +153,7 @@
         const raw=control.getAttribute('href');
         const href=raw&&new URL(raw,url.href);
         const label=String(control.getAttribute('aria-label')||control.textContent||'').trim().replace(/^[^\p{L}\p{N}]+/u,'');
-        const isExit=(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||href.pathname!==assigned.pathname))
+        const isExit=control.dataset.classworkBack==='true'||(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||href.pathname!==assigned.pathname))
           || /^(?:Home|홈|다른 교재|다른 단원|모든 교재 보기|모든 단원 보기|View all)(?:\s|$)/iu.test(label);
         if(isExit && !/로그아웃|logout/iu.test(label)){event.preventDefault();event.stopImmediatePropagation();showCards()}
       },true);
