@@ -6,7 +6,7 @@ import {openUnit} from './scoring.js?v=20261111-simple-average2';
 import {geniusSessionContext,geniusHomeworkFromUrl} from '/students/components/genius-session-context.js?v=20261104-a';
 import {getSentenceMastery} from './tracking.js';
 import {createNavigation} from './navigation.js';
-import {createScreens} from './screens.js?v=20261105-unit-hide3';
+import {createScreens} from './screens.js?v=20261221-classwork-label1';
 import {createSession} from './session.js?v=20261220-clock-equivalence1';
 import {loadSentenceHomework} from './homework.js?v=20261210-homework-pilot1';
 
