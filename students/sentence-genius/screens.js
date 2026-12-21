@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
+const inClasswork=(()=>{try{return window.parent!==window&&/^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(window.parent.location.pathname)}catch{return false}})();
 export function createScreens(actions){
   let books=[],units=[],book=null,unit=null,items=[],store=null;
   let goldenUnits=new Set(),activeHomework=null,homeworkStore=null;
@@ -60,7 +61,7 @@ export function createScreens(actions){
   }
   function showBook({newBook,newUnits,newUnit,newItems,newStore}){
     book=newBook;units=newUnits;unit=newUnit;items=newItems;store=newStore;
-    $('bookName').textContent=(activeHomework?'숙제 / Homework · ':'')+(book?.title||'Sentence Genius');
+    $('bookName').textContent=(activeHomework?(inClasswork?'수업 활동 / Classwork · ':'숙제 / Homework · '):'')+(book?.title||'Sentence Genius');
     $('unitTitle').textContent=unit?'Unit '+unit.unit_number+(unit.title?' · '+unit.title:''):'Unit';
     $('itemCount').textContent=items.length+' 문장 보기';
     $('itemCountOpen').disabled=!items.length;
@@ -92,8 +93,9 @@ export function createScreens(actions){
       toolbar.hidden=!activeHomework;
       toolbar.replaceChildren();
       if(activeHomework){
-        const label=el('strong','sg-focused-label','✓ 선택한 숙제 · Your Homework');
-        const button=el('button','sg-focused-view-all','모든 단원 보기 · View all');
+        const label=el('strong','sg-focused-label',inClasswork?'✓ 선택한 수업 활동 · Your Classwork':'✓ 선택한 숙제 · Your Homework');
+        const button=el('button','sg-focused-view-all',inClasswork?'수업 활동으로 돌아가기':'모든 단원 보기 · View all');
+        if(inClasswork)button.dataset.classworkBack='true';
         button.type='button';
         button.addEventListener('click',actions.viewAllHomework);
         toolbar.append(label,button);
@@ -101,7 +103,7 @@ export function createScreens(actions){
     }
     // The book header already indicates homework; no redundant explanation card.
     $('sgHomeworkSessionBanner')?.remove();
-    $('bookName').textContent=(activeHomework?'숙제 / Homework · ':'')+(book?.title||'Sentence Genius');
+    $('bookName').textContent=(activeHomework?(inClasswork?'수업 활동 / Classwork · ':'숙제 / Homework · '):'')+(book?.title||'Sentence Genius');
     progress();
   }
   function goldIcon(button){
