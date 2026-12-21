@@ -154,7 +154,7 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 <script src="./staff-calendar-native.js?v=20261129-perms1" defer></script>
 <link rel="stylesheet" href="./lesson-log.css?v=20261215-one-off1">
 <script src="./lesson-log-pages.js?v=20261203-1" defer></script>
-<script src="./lesson-log.js?v=20261221-unit-prefill1" defer></script>
+<script src="./lesson-log.js?v=20261221-restore-tabs-units1" defer></script>
 <!-- Lesson Log shortcut layout: vertical cards -->
 <style id="lesson-log-shortcuts-style">
 #lessonLogRoot .ll-reference-col:has(.ll-shortcut-grid){display:flex;flex-direction:column}
@@ -405,25 +405,50 @@ function resolveWorkbookFromMap(work,map){
  }
  return {pages:result.join(', '),confidence};
 }
-function assignmentUnit(lesson,book,units){
+function assignmentRanges(primary,fallback=[]){
+ const rows=Array.isArray(primary)&&primary.length?primary:fallback;
+ return Array.isArray(rows)?rows.filter(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isInteger)&&r[0]>0&&r[1]>=r[0]&&r[1]-r[0]<=200):[];
+}
+function assignmentRangeText(ranges){return ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ');}
+function assignmentMatch(lesson,book,units){
  if(!lesson||!book||!matchesCatalogueBook(book,lesson.book))return null;
  const work=clean(lesson.classwork||'');
  const root=document.getElementById('lessonLogRoot');
  for(const panel of root?.querySelectorAll('.ll-missions')||[]){
   const st=missionState.get(panel.previousElementSibling);
   if(!st||st.panel!==panel||String(st.book?.book_id)!==String(book.id)||normTitle(st.name)!==normTitle(lesson.className)||st.work!==work||!missionChoice.has(st.signature))continue;
-  return units.find(u=>String(u.id)===st.selected)||null;
+  const unit=units.find(u=>String(u.id)===st.selected);
+  return unit?{unit,label:'Selected in Lesson Log'}:null;
  }
  // A unit range such as “Unit 2–3” is not a single assignment unit.
  if(/\b(?:unit|chapter|u|ch)\s*\.?\s*\d+\s*(?:[-–—~\/,&+]|\band\b|\bto\b)\s*\d+\b/i.test(work))return null;
- const resolved=resolveUnitFromMap(work,units,book.metadata?.lesson_page_map_v1||pageMapForBook(book.id));
- return resolved&&['explicit','verified'].includes(resolved.confidence)?resolved.unit:null;
+ const map=book.metadata?.lesson_page_map_v1||pageMapForBook(book.id);
+ // Resolve explicit units first; then use Lesson Log's parsed page ranges.
+ const normalized=assignmentRanges(lesson.sbRanges,studentPageRanges(work));
+ const pages=normalized.length?normalized:assignmentRanges(lesson.homeworkSbRanges);
+ let resolved=resolveUnitFromMap(/\b(?:unit|chapter|u|ch)\s*\.?\s*\d+\b/i.test(work)?work:(pages.length?'SB '+assignmentRangeText(pages):''),units,map);
+ if(!resolved&&!pages.length&&!/\b(?:unit|chapter|u|ch)\s*\.?\s*\d+\b/i.test(work)){
+  const wb=assignmentRanges(lesson.wbRanges),sb=[];
+  const mappings=Array.isArray(map?.workbook_ranges)?map.workbook_ranges:[];
+  for(const [a,b] of wb)for(let page=a;page<=b;page++){
+   const found=mappings.filter(x=>x.confidence==='verified'&&Number(x.wb_start)<=page&&Number(x.wb_end)>=page&&Number(x.sb_end)-Number(x.sb_start)===Number(x.wb_end)-Number(x.wb_start));
+   if(found.length!==1)return null;
+   const mapped=Number(found[0].sb_start)+page-Number(found[0].wb_start);sb.push([mapped,mapped]);
+  }
+  if(sb.length){
+   resolved=resolveUnitFromMap('SB '+assignmentRangeText(sb),units,map);
+   return resolved?.unit&&resolved.confidence==='verified'?{unit:resolved.unit,label:'From Lesson Log workbook pages'}:null;
+  }
+ }
+ if(!resolved?.unit||!['explicit','verified','series','metadata'].includes(resolved.confidence))return null;
+ return {unit:resolved.unit,label:resolved.confidence==='series'||resolved.confidence==='metadata'?'Suggested by textbook page map':'From Lesson Log'};
 }
 window.WillenaBookUnitMap=Object.freeze({
- assignmentUnit,
+ assignmentMatch,
+ assignmentUnit(lesson,book,units){return assignmentMatch(lesson,book,units)?.unit||null},
  assignmentHint(lesson,book,units){
   if(!lesson||!book||!matchesCatalogueBook(book,lesson.book))return 'No matching textbook in Lesson Log. Choose a unit.';
-  const ranges=studentPageRanges(lesson.classwork);
+  const ranges=assignmentRanges(lesson.sbRanges,studentPageRanges(lesson.classwork));
   if(ranges.length){
    const pages=ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ');
    return 'SB '+pages+' doesn’t match one verified unit. Choose a unit.';
@@ -4048,13 +4073,13 @@ function openDrawer(ctx,button){
  const lesson=ctx.lesson;
  const preview=ctx.name.toLowerCase()!=='test';
  if(preview&&pilotKind!=='owner')return;
- const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'']);
+ const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'',lesson?.homeworkSbRanges,lesson?.wbRanges]);
  if(drawer&&contextKey!==key){
   if(!confirm('Switch homework context? Unsaved choices in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-owner-preview1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-restore-tabs-units1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name+(preview?' · Private preview':''),frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lesson};
  }
@@ -4127,6 +4152,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-owner-preview1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-restore-tabs-units1"></script>
 </body>
 </html>
