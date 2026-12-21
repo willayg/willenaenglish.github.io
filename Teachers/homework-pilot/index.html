@@ -461,11 +461,12 @@ function quickBuilder(){
   const fallback='No matching unit in Lesson Log. Choose a unit.';
   if(!embedded||!bookRow)return null;
   try{
-   const live=window.parent.WillenaLessonLog?.onlineContext?.();
-   if(!live||['classId','book','date','lessonId'].some(k=>String(live[k]||'')!==(params.get('log_'+k)||'')))return null;
+   const live=window.frameElement?.willenaAssignmentLesson||window.parent.WillenaLessonLog?.onlineContext?.();
+   if(!live||String(live.className||'').trim().toLowerCase()!==className.toLowerCase()||String(live.date||'')!==String(params.get('log_date')||''))return {hint:'Reopen Homework from the current lesson to load its unit.'};
    const map=window.parent.WillenaBookUnitMap;
-   return {...map?.assignmentMatch(live,bookRow,rows),hint:map?.assignmentHint(live,bookRow,rows)||fallback};
-  }catch(_){return null}
+   if(!map?.assignmentMatch)return {hint:'Unit matching did not load. Refresh Teachers and reopen Homework.'};
+   return {...map.assignmentMatch(live,bookRow,rows),hint:map.assignmentHint(live,bookRow,rows)||fallback};
+  }catch(_){return {hint:'Could not read this Lesson Log entry for unit matching.'}}
  }
  async function loadUnits(suggestBook=null){
   const id=book.value;unit.disabled=true;unit.innerHTML='<option value="">Loading units…</option>';$('#quickUnitHint').textContent='';quickUpdate(form);
