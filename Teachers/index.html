@@ -3861,26 +3861,18 @@ let drawer=null,frame=null,contextKey='',observer=null,eligible=false,pilotKind=
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
 const visible=e=>e&&e.getClientRects().length>0;
 function getClassContext(){
- const root=document.getElementById('lessonLogRoot');if(!root||!visible(root))return null;
+ const root=document.getElementById('lessonLogRoot');
+ const lesson=window.WillenaLessonLog?.onlineContext?.();
+ const rail=root?.querySelector('.ll-editor-grid > .ll-reference-col');
+ if(!lesson?.classId||!lesson.className||!rail||!visible(rail))return null;
  const other=[...root.querySelectorAll('button,[role="tab"]')].find(e=>visible(e)&&/^\+?\s*other book$/i.test(tidy(e.textContent)));
- if(!other)return null;
- let row=other.parentElement;
- while(row&&row!==root&&!([...row.querySelectorAll('button,[role="tab"]')].some(e=>/^general\s*\/\s*event$/i.test(tidy(e.textContent)))))row=row.parentElement;
- if(!row||row===root)return null;
- const titles=[...new Set([...row.querySelectorAll('button,[role="tab"]')].filter(visible).map(e=>tidy(e.textContent)).filter(t=>t&&!/^general\s*\/\s*event$|^\+?\s*other book$/i.test(t)))];
- const selected=[...root.querySelectorAll('button[aria-selected="true"],button[aria-pressed="true"],button.active,button.is-active,[role="tab"][aria-selected="true"]')].filter(visible).map(e=>tidy(e.textContent)).map(t=>t.match(/^(.+?)\s*\d{1,2}:\d{2}(?:\s*[·•●✓])?$/)).find(Boolean);
- let name=selected?tidy(selected[1]):'';
- if(!name){
-  for(let p=row.parentElement;p&&p!==root;p=p.parentElement){
-   const h=[...p.querySelectorAll('h1,h2,h3,h4,[role="heading"]')].find(e=>visible(e)&&(e.compareDocumentPosition(row)&Node.DOCUMENT_POSITION_FOLLOWING)&&!/^lesson log|today|previous|homework$/i.test(tidy(e.textContent)));
-   if(h){name=tidy(h.textContent);break}
-  }
- }
- if(!name||!titles.length)return null;
- const currentBook=[...row.querySelectorAll('button[aria-selected="true"],button[aria-pressed="true"],button.active,button.is-active,[role="tab"][aria-selected="true"]')].map(e=>tidy(e.textContent)).find(t=>titles.includes(t))||'';
+ let row=other?.parentElement;
+ while(row&&row!==root&&![...row.querySelectorAll('button,[role="tab"]')].some(e=>/^general\s*\/\s*event$/i.test(tidy(e.textContent))))row=row.parentElement;
+ const isBook=value=>!!value&&!/^general\s*\/\s*event$|^\+?\s*other book$/i.test(value);
+ const currentBook=isBook(tidy(lesson.book))?tidy(lesson.book):'';
+ const titles=[...new Set([...(row&&row!==root?[...row.querySelectorAll('button,[role="tab"]')].filter(visible).map(e=>tidy(e.textContent)).filter(isBook):[]),...(currentBook?[currentBook]:[])])];
  const unit=root.querySelector('.ll-mission-unit');
- const date=[...root.querySelectorAll('input[type="date"]')].find(e=>visible(e))?.value||'';
- return {row,name,titles,currentBook,unitId:unit&&!unit.disabled?unit.value:'',lessonDate:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:''};
+ return {rail,name:tidy(lesson.className),titles,currentBook,unitId:unit&&!unit.disabled?unit.value:'',lessonDate:lesson.date,lesson};
 }
 
 /* Lesson Log · class Jelly Time checklist (uses the shared reward ledger). */
@@ -3953,7 +3945,7 @@ async function lessonJellyGive(item,row){
 function placeLessonJelly(force=false){
  if(!teacher)return;
  const ctx=getClassContext(),account=lessonJellyAccount();
- const rail=ctx?.row.closest('.ll-panel')?.querySelector('.ll-editor-grid > .ll-reference-col');
+ const rail=ctx?.rail;
  if(!rail||!ctx||!account){lessonJelly?.panel.remove();lessonJelly=null;return}
  if(!lessonJelly||lessonJelly.className!==ctx.name||lessonJelly.account!==account){
   lessonJelly?.panel.remove();
@@ -4053,15 +4045,17 @@ window.addEventListener('message',async event=>{
  }catch(e){reply(false,e.message||'Could not verify the Lesson Log.')}
 });
 function openDrawer(ctx,button){
- const lesson=window.WillenaLessonLog?.onlineContext?.();
+ const lesson=ctx.lesson;
+ const preview=ctx.name.toLowerCase()!=='test';
+ if(preview&&pilotKind!=='owner')return;
  const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'']);
  if(drawer&&contextKey!==key){
   if(!confirm('Switch homework context? Unsaved choices in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-current-class1');
-  const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-owner-preview1');
+  const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name+(preview?' · Private preview':''),frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lesson};
  }
  if(!drawer.open){drawer.showModal();frame?.contentWindow?.postMessage({type:'willena:online-homework-drawer-open'},location.origin)}
@@ -4069,15 +4063,15 @@ function openDrawer(ctx,button){
 function placeDrawerButton(){
  if(!teacher||!eligible)return;
  const ctx=getClassContext(),old=document.getElementById('privateHomeworkPilotLink');
- const rail=ctx?.row.closest('.ll-panel')?.querySelector('.ll-editor-grid > .ll-reference-col');
- if(!rail){old?.remove();return}
+ const rail=ctx?.rail;
+ if(!rail||(ctx.name.toLowerCase()!=='test'&&pilotKind!=='owner')){old?.remove();return}
  let wrap=old;
  if(!wrap){wrap=document.createElement('div');wrap.id='privateHomeworkPilotLink';wrap.setAttribute('role','group');wrap.setAttribute('aria-label','Online assignments');const btn=document.createElement('button');btn.type='button';wrap.append(btn)}
  if(wrap.parentElement!==rail)rail.prepend(wrap);
  const btn=wrap.firstElementChild;
  const text='Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
  if(btn.textContent!==text)btn.textContent=text;
- btn.onclick=()=>{const live=getClassContext();if(live&&eligible)openDrawer(live,btn)};
+ btn.onclick=()=>{const live=getClassContext();if(live&&eligible&&(live.name.toLowerCase()==='test'||pilotKind==='owner'))openDrawer(live,btn)};
 }
 function monitorDrawer(){
  if(observer)return;
@@ -4133,6 +4127,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-current-class1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-owner-preview1"></script>
 </body>
 </html>
