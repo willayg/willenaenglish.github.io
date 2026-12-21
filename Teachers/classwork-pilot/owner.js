@@ -30,7 +30,7 @@ async function checkStructuredSpeaking(book,unit){
  function jwt(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch(_){return ''}}
  function sub(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch(_){return ''}}
  const embedded=!!page&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
- let drawer=null;
+ let drawer=null,drawerKey='';
  let identity='',eligible=false,readOnly=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null;
  const hashCache=new Map();
  function hash(s){
@@ -55,10 +55,17 @@ async function checkStructuredSpeaking(book,unit){
    if(!eligible||sub(jwt())!==identity){event.preventDefault();void refresh();return}
    if(!window.WillenaLessonDrawer)return;
    event.preventDefault();
-   if(!drawer)drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · A & B',frameTitle:'Private Classwork controls for A and B',url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-unit-prefill1',opener:link});
+   const lesson=window.WillenaLessonLog?.onlineContext?.();
+   const nextKey=JSON.stringify([lesson?.classId,lesson?.book,lesson?.date,lesson?.lessonId]);
+   if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
+   if(!drawer){
+    const label=lesson?.className||'Choose a class';
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261221-current-class1',opener:link});
+    drawerKey=nextKey;
+   }
    if(!drawer.dialog.open){drawer.dialog.showModal();drawer.frame.contentWindow?.postMessage({type:'willena:classwork-drawer-open'},location.origin)}
   });
-  link.textContent='Classwork pilot · A & B →';
+  link.textContent='Classwork →';
   link.style.cssText='display:block;width:fit-content;margin:10px 12px;padding:8px 12px;border:1px solid #a4d5d8;border-radius:9px;background:#eaf8f8;color:#155f68;font:700 13px system-ui;text-decoration:none;cursor:pointer';
   launcher=link;
   }
@@ -229,10 +236,24 @@ async function checkStructuredSpeaking(book,unit){
  let prefillContext=null,prefillTurn=0;
  function readUnitLesson(){
   if(!embedded)return null;
+  try{return window.parent.WillenaLessonLog?.onlineContext?.()||null}catch(_){return null}
+ }
+ function isTestLesson(live=readUnitLesson()){
+  return !embedded||(String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book));
+ }
+ async function previewClassworkUnit(form,live,map,turn){
+  const sel=form.elements.unit,hint=$('classworkUnitHint');
+  sel.replaceChildren(new Option('Choose unit…',''));
   try{
-   const live=window.parent.WillenaLessonLog?.onlineContext?.();
-   return String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book)?live:null;
-  }catch(_){return null}
+   const found=live&&map?.assignmentCatalogue?await map.assignmentCatalogue(live):null;
+   if(turn!==prefillTurn)return;
+   const units=(found?.units||[]).filter(u=>u.id&&!u._chapterLessons);
+   if(!units.length){hint.textContent='No assignable units for this Lesson Log textbook.';return}
+   for(const u of units)sel.add(new Option((u.title?'Unit '+u.unit_number+' · '+u.title:'Unit '+u.unit_number),String(u.id)));
+   const suggested=map.assignmentUnit(live,found.book,units);
+   if(suggested?.id){sel.value=String(suggested.id);hint.textContent='From Lesson Log. Change it if needed.'}
+   else hint.textContent=map.assignmentHint(live,found.book,units);
+  }catch(_){if(turn===prefillTurn)hint.textContent='Could not load units for this Lesson Log textbook.';}
  }
  async function prefillClassworkUnit(form){
   const live=readUnitLesson(),map=embedded?window.parent.WillenaBookUnitMap:null,sel=form.elements.unit,hint=$('classworkUnitHint');
@@ -241,6 +262,7 @@ async function checkStructuredSpeaking(book,unit){
   prefillContext=signature;
   const turn=++prefillTurn;
   sel.value='';startRequest=null;controls();
+  if(!isTestLesson(live)){await previewClassworkUnit(form,live,map,turn);return}
   if(!live||!map?.assignmentUnit){hint.textContent=embedded?'No matching Test lesson unit. Choose one.':'';return}
   const units=Object.entries(unitIds).map(([n,id])=>({id,unit_number:Number(n)})),book={id:contentBook,title:'Oxford Buzz 4'};
   let suggested=map.assignmentUnit(live,book,units);
@@ -256,8 +278,8 @@ async function checkStructuredSpeaking(book,unit){
   if(!page)return;
   const form=$('classworkStartForm'),writing=writingSelection(form);for(const el of form.querySelectorAll('input,select,textarea')){if(readOnly&&!el.disabled){el.disabled=true;el.dataset.cwViewerDisabled='1'}else if(!readOnly&&el.dataset.cwViewerDisabled){el.disabled=false;delete el.dataset.cwViewerDisabled}}
   const linkedMode=form.querySelector('input[name="app"]:checked:not(:disabled)');
-  $('classworkStart').disabled=readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!linkedMode)||!!linkedMode&&!unitIds[form.elements.unit.value];
-  $('classworkEnd').disabled=readOnly||pending||!eligible||!current;
+  $('classworkStart').disabled=!isTestLesson()||readOnly||pending||!eligible||!validWriting(writing)||(!writing.length&&!linkedMode)||!!linkedMode&&!unitIds[form.elements.unit.value];
+  $('classworkEnd').disabled=!isTestLesson()||readOnly||pending||!eligible||!current;
   $('classworkRefresh').disabled=pending;
   if($('classworkTransfer')){
    const button=$('classworkTransfer'),repair=!!last?.transferred&&embedded&&last.lesson_linked===false;
@@ -269,12 +291,17 @@ async function checkStructuredSpeaking(book,unit){
  function render(){
   if(!page){slot();return}
   if(!eligible)clearRoster();
-  const active=eligible&&!!current;
-  $('classworkPrivateTag').hidden=!eligible;
-  $('classworkIntro').hidden=!eligible;
+  const lesson=readUnitLesson(),pilot=isTestLesson(lesson);
+  const active=eligible&&pilot&&!!current;
+  $('classworkClassName').textContent=lesson?.className||(pilot?'Test':'No class selected');
+  $('classworkBookLabel').textContent=lesson?.book||(pilot?'Oxford Buzz 4':'No textbook selected');
+  $('classworkAudience').textContent=pilot?'A and B':'Classwork not enabled';
+  $('classworkStart').textContent=pilot?'Start classwork for A and B':'Classwork not enabled for this class';
+  $('classworkPrivateTag').hidden=!eligible||!pilot;
+  $('classworkIntro').hidden=!eligible||!pilot;
   $('classworkInactive').hidden=!eligible||active;
   $('classworkActive').hidden=!active;
-  if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!transferAvailable()||!!(active&&current.id!==last.id);
+  if($('classworkTransferPanel'))$('classworkTransferPanel').hidden=!eligible||!pilot||!transferAvailable()||!!(active&&current.id!==last.id);
   if(active){
    const schedule=$('classworkEndTime');
    if(schedule)schedule.textContent=current.manual_end===true||!current.ends_at?'Classwork stays open until you end it.':`This earlier session is scheduled to end at ${new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(current.ends_at))} KST.`;
@@ -305,6 +332,11 @@ async function checkStructuredSpeaking(book,unit){
   try{
    if(!allowedHashes.includes(await hash(who))){notice('This private test is not available for this account.');return}
    if(turn!==epoch||sub(jwt())!==who)return;
+   if(page&&!isTestLesson()){
+    eligible=true;readOnly=false;current=null;last=null;clearRoster();render();
+    notice('Setup preview only. Students in this class cannot receive Classwork yet.');
+    return;
+   }
    const before=!!current;
    const result=await rpc(token,'state');
    if(turn!==epoch||sub(jwt())!==who)return;
@@ -317,7 +349,7 @@ async function checkStructuredSpeaking(book,unit){
   finally{loading=false;if(turn!==epoch&&!pending&&sub(jwt())!==who)void refresh()}
  }
  async function mutate(action,payload,lesson=null){
-  if(!eligible||readOnly||pending||!identity||sub(jwt())!==identity)return;
+  if(!isTestLesson()||!eligible||readOnly||pending||!identity||sub(jwt())!==identity)return;
   const who=identity,turn=++epoch;
   pending=true;controls();
   notice(action==='start'?'Preparing classwork…':action==='transfer'?'Publishing homework…':'Ending classwork…');
@@ -373,6 +405,7 @@ async function checkStructuredSpeaking(book,unit){
   updateAppModes(form);updateWritingFields(form);if(embedded)void prefillClassworkUnit(form);
   form.addEventListener('submit',event=>{
    event.preventDefault();
+   if(!isTestLesson())return;
    const values=new FormData(form),unit=Number(values.get('unit'));
    const writing=writingSelection(form);
    if(values.getAll('app').length&&!unitIds[unit]){notice('Choose a unit for the selected activities.',true);return}
@@ -406,7 +439,7 @@ async function checkStructuredSpeaking(book,unit){
    document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!event.defaultPrevented)window.parent.postMessage({type:'willena:classwork-drawer-close'},location.origin)});
    window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:classwork-drawer-open'){void prefillClassworkUnit(form);void refresh()}});
   }
-  setInterval(()=>{if(rosterVisible()&&eligible)void refresh()},12000);
+  setInterval(()=>{if(rosterVisible()&&eligible&&isTestLesson())void refresh()},12000);
  }
  ['auth:changed','auth:refreshed','pageshow','focus'].forEach(event=>window.addEventListener(event,refresh));
  window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)void refresh()});
