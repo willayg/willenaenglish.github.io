@@ -154,7 +154,7 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 <script src="./staff-calendar-native.js?v=20261129-perms1" defer></script>
 <link rel="stylesheet" href="./lesson-log.css?v=20261215-one-off1">
 <script src="./lesson-log-pages.js?v=20261203-1" defer></script>
-<script src="./lesson-log.js?v=20261219-lesson-link1" defer></script>
+<script src="./lesson-log.js?v=20261221-unit-prefill1" defer></script>
 <!-- Lesson Log shortcut layout: vertical cards -->
 <style id="lesson-log-shortcuts-style">
 #lessonLogRoot .ll-reference-col:has(.ll-shortcut-grid){display:flex;flex-direction:column}
@@ -405,7 +405,22 @@ function resolveWorkbookFromMap(work,map){
  }
  return {pages:result.join(', '),confidence};
 }
+function assignmentUnit(lesson,book,units){
+ if(!lesson||!book||!matchesCatalogueBook(book,lesson.book))return null;
+ const work=clean(lesson.classwork||'');
+ const root=document.getElementById('lessonLogRoot');
+ for(const panel of root?.querySelectorAll('.ll-missions')||[]){
+  const st=missionState.get(panel.previousElementSibling);
+  if(!st||st.panel!==panel||String(st.book?.book_id)!==String(book.id)||normTitle(st.name)!==normTitle(lesson.className)||st.work!==work||!missionChoice.has(st.signature))continue;
+  return units.find(u=>String(u.id)===st.selected)||null;
+ }
+ // A unit range such as “Unit 2–3” is not a single assignment unit.
+ if(/\b(?:unit|chapter|u|ch)\s*\.?\s*\d+\s*(?:[-–—~\/,&+]|\band\b|\bto\b)\s*\d+\b/i.test(work))return null;
+ const resolved=resolveUnitFromMap(work,units,book.metadata?.lesson_page_map_v1||pageMapForBook(book.id));
+ return resolved&&['explicit','verified'].includes(resolved.confidence)?resolved.unit:null;
+}
 window.WillenaBookUnitMap=Object.freeze({
+ assignmentUnit,
  async load(bookId){await loadPageCatalog();return pageMapForBook(bookId)},
  getRanges(bookId){return (pageMapForBook(bookId)?.unit_ranges||[]).map(r=>({unit:r.unit_number,start:r.sb_start,end:r.sb_end,confidence:r.confidence}))},
  resolve(bookId,work,units){return resolveUnitFromMap(work,units,pageMapForBook(bookId))?.unit||null},
@@ -4022,13 +4037,13 @@ window.addEventListener('message',async event=>{
 });
 function openDrawer(ctx,button){
  const lesson=window.WillenaLessonLog?.onlineContext?.();
- const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,lesson?.lessonId||'']);
+ const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'']);
  if(drawer&&contextKey!==key){
-  if(!confirm('Switch homework class? Unsaved homework in the previous drawer will be discarded.'))return;
+  if(!confirm('Switch homework context? Unsaved choices in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.unitId)url.searchParams.set('unit',ctx.unitId);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-app-picker1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-unit-prefill1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lesson};
  }
@@ -4101,6 +4116,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-classwork-width2"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-unit-prefill1"></script>
 </body>
 </html>
