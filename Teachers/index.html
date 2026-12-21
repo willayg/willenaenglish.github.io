@@ -421,6 +421,23 @@ function assignmentUnit(lesson,book,units){
 }
 window.WillenaBookUnitMap=Object.freeze({
  assignmentUnit,
+ assignmentHint(lesson,book,units){
+  if(!lesson||!book||!matchesCatalogueBook(book,lesson.book))return 'No matching textbook in Lesson Log. Choose a unit.';
+  const ranges=studentPageRanges(lesson.classwork);
+  if(ranges.length){
+   const pages=ranges.map(([a,b])=>a===b?String(a):a+'–'+b).join(', ');
+   return 'SB '+pages+' doesn’t match one verified unit. Choose a unit.';
+  }
+  return 'No matching unit in Lesson Log. Choose a unit.';
+ },
+ async assignmentCatalogue(lesson){
+  if(!lesson?.book)return null;
+  await loadPageCatalog();
+  const book=pageBookByTitle(lesson.book);
+  if(!book)return null;
+  const units=ccCurriculumUnits(await ccUnits(book.id));
+  return {book,units};
+ },
  async load(bookId){await loadPageCatalog();return pageMapForBook(bookId)},
  getRanges(bookId){return (pageMapForBook(bookId)?.unit_ranges||[]).map(r=>({unit:r.unit_number,start:r.sb_start,end:r.sb_end,confidence:r.confidence}))},
  resolve(bookId,work,units){return resolveUnitFromMap(work,units,pageMapForBook(bookId))?.unit||null},
@@ -4043,7 +4060,7 @@ function openDrawer(ctx,button){
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-unit-prefill1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-current-class1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name,frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;contextKey=key;drawerContext={name:ctx.name,lesson};
  }
@@ -4116,6 +4133,6 @@ window.addEventListener('pageshow',()=>{void check()});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-unit-prefill1"></script>
+<script defer src="/Teachers/classwork-pilot/owner.js?v=20261221-current-class1"></script>
 </body>
 </html>
