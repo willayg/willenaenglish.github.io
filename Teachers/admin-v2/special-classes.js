@@ -73,7 +73,8 @@ function openEdit(row){
  if(access<2||!loaded||!records.some(r=>r.id===row.id))return;
  const dialog=by('edit-dialog'),form=by('edit-form'),select=by('edit-program');
  form.reset();by('edit-message').textContent='';by('delete-confirm').hidden=true;by('edit-actions').hidden=false;
- const choices=programs.filter(p=>p.id===row.program_id||available().some(a=>a.id===p.id));
+ // Existing 2027 winter registrations can be moved after public applications close.
+ const choices=year===2027&&season==='winter'?programs:programs.filter(p=>p.id===row.program_id||available().some(a=>a.id===p.id));
  select.replaceChildren(...choices.map(p=>{const o=el('option',p.title);o.value=p.id;return o}));
  select.value=row.program_id;form.elements.name.value=row.student_name||'';form.elements.english_name.value=row.student_english_name||'';form.elements.english_name.required=Boolean(row.student_english_name);
  form.elements.registration_source.value=row.registration_source==='manual'?'manual':'online';form.elements.current_class.value=row.current_class||'';form.elements.phone.value=phone(row.guardian_phone);
