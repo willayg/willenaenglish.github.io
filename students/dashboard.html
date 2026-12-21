@@ -716,7 +716,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261221-current-homework1'+(shownHomeworkReminder?'&reminder='+encodeURIComponent(shownHomeworkReminder.id):'');frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261221-current-homework2'+(shownHomeworkReminder?'&reminder='+encodeURIComponent(shownHomeworkReminder.id):'');frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -776,7 +776,8 @@ function updateDashboardBasket(view){
  window.WillenaMissionBasket?.applyDashboardHomework?.({nativeIds:[...nativeIds],entries});
 }
 function activate(data){
- const active=data.active.length;
+ const now=Date.now();
+ const active=data.active.filter(row=>Date.parse(row.p?.due_at||row.x?.dueAt||'')>=now).length;
  const home=new URLSearchParams(location.search).get('home');
  const header=document.querySelector('.header'),hero=document.querySelector('.hero');
  if(!header||!hero)return;
