@@ -58,7 +58,8 @@ const teacher=location.pathname.startsWith('/Teachers/');
 const params=new URLSearchParams(location.search);
 const embedded=teacher&&params.get('embedded')==='1'&&window.parent!==window;
 const className=embedded?String(params.get('class')||'').trim():'';
-const privateClassPreview=embedded&&className.toLowerCase()!=='test';
+const namedClassIsNotTest=embedded&&className.toLowerCase()!=='test';
+let privateClassPreview=namedClassIsNotTest;
 let classBookTitles=[];
 if(embedded){
  try{const raw=JSON.parse(params.get('books')||'[]');if(Array.isArray(raw))classBookTitles=raw.filter(t=>typeof t==='string'&&t.trim()).slice(0,50)}catch{}
@@ -115,6 +116,7 @@ async function recoverToken(old){
 async function rpc(action='summary',payload={}){
  if(privateClassPreview&&action!=='summary'&&!(action==='legacy_class'&&payload.class_name===className))throw Error('Private preview. Nothing can be assigned or changed.');
  let t=token();if(!t)t=await recoverToken('');
+ if(embedded&&(action==='summary'||action==='create'))payload={...payload,class_name:className};
  const uid=subject(t);
  const send=jwt=>fetch(BASE+'rpc/homework_pilot_v1',{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:JSON.stringify({p_action:action,p_payload:payload})});
  let r=await send(t);if(r.status===401){const current=token();if(current&&subject(current)!==uid)throw Error('Account changed. Reload the page.');t=await recoverToken(t);r=await send(t)}
@@ -448,7 +450,7 @@ function quickUpdate(form){
  const bookNeeded=apps.length||grammar.checked||writingSentence||talking;
  const ready=(bookNeeded||writing.length)&&grammarReady&&writingReady&&(!talking||!!form.elements.unit.value)&&count&&(!bookNeeded||form.elements.book.value)&&apps.every(a=>form.elements[a+'_start'].value==='continue'?form.elements[a+'_mission'].value:form.elements.unit.value&&form.querySelector('[name='+a+'_mode]:checked'));
  form.querySelectorAll('[type=submit]').forEach(b=>{b.disabled=privateClassPreview||data.kind==='viewer'||!ready||busy||form.dataset.assigned==='1'});
- $('#quickRecipientSummary').textContent=count+' pilot student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
+ $('#quickRecipientSummary').textContent=count+' student'+(count===1?'':'s')+' · '+(apps.some(a=>form.elements[a+'_start'].value==='continue')?'Includes continued classwork':'Fresh start');
 }
 function quickBuilder(){
  const dueDay=tomorrowKst();
@@ -610,7 +612,7 @@ async function quickSave(e){
   const log=await verifyPublishedLesson(created.id,line,lesson_date);
   if(log.ok){
    if(journal){try{delete requests[signature];localStorage.setItem(journal,JSON.stringify(requests))}catch{}}
-   feedback.textContent='Homework assigned to '+recipients.length+' pilot students. Lesson Log link verified.';feedback.className='muted'
+   feedback.textContent='Homework assigned to '+recipients.length+' students. Lesson Log link verified.';feedback.className='muted'
   }
   else paintLessonReceipt(feedback,log.reason);
   try{await refresh()}catch(err){status('Homework was assigned, but the list could not refresh: '+err.message,true)}
@@ -733,6 +735,7 @@ function studentView(){
 }
 async function refresh(forceEarlier=false){
  const j=await rpc();if((teacher&&!['owner','viewer'].includes(j.kind))||(!teacher&&j.kind!=='student')||(privateClassPreview&&j.kind!=='owner'))throw Error('This preview is available only to the owner.');
+ privateClassPreview=namedClassIsNotTest&&!(j.kind==='owner'&&j.class_publish_enabled===true);
  data=j;document.body.classList.toggle('pilot-read-only',privateClassPreview||j.kind==='viewer');$('#content').hidden=false;loadEarlierHomework(forceEarlier);ownerView();status(j.kind==='viewer'?'Read-only pilot access':teacher?'Private access verified':'테스트 계정 전용 · 접근 확인 완료');
 }
 let reviewRefreshTask=null;
@@ -742,13 +745,15 @@ if(embedded)window.addEventListener('message',event=>{
  const previous=data;
  reviewRefreshTask=rpc().then(j=>{
   if(busy||data!==previous||j.kind!==previous.kind)return;
+  const nextPreview=namedClassIsNotTest&&!(j.kind==='owner'&&j.class_publish_enabled===true);
+  if(nextPreview!==privateClassPreview){privateClassPreview=nextPreview;data=j;document.body.classList.toggle('pilot-read-only',privateClassPreview||j.kind==='viewer');loadEarlierHomework(true);ownerView();return}
   data=j;loadEarlierHomework();renderQuickReview();
  }).catch(e=>status(e.message,true)).finally(()=>{reviewRefreshTask=null});
 });
 async function run(action,payload={}){
  if(busy||data?.kind==='viewer')return;busy=true;status('Saving…');try{await rpc(action,payload);await refresh();status(action==='remind'?'Reminder queued for the next login.':'Saved.')}catch(e){status(e.message,true)}finally{busy=false;if(embedded&&$('#quickForm')){quickUpdate($('#quickForm'));paintCompletionReview()}}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if((privateClassPreview||data?.kind==='viewer')&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected pilot students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='remind'){void run('remind',{id:b.dataset.id,student_id:b.dataset.student});return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh(true).catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b||busy)return;const action=b.dataset.action;if((privateClassPreview||data?.kind==='viewer')&&action!=='refresh')return;if(embedded&&action==='publish'){if(confirm('Assign this saved homework to the selected students?'))void publishEmbeddedDraft(b.dataset.id);return}if(embedded&&action==='begin-archive-selection'){archiveSelectionMode=true;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='cancel-archive-selection'){archiveSelectionMode=false;selectedArchiveIds.clear();renderQuickReview();return}if(embedded&&action==='archive-one'){void quickArchiveCards([b.dataset.id]);return}if(embedded&&action==='archive-selected'){void quickArchiveCards([...selectedArchiveIds]);return}if(embedded&&action==='remind'){void run('remind',{id:b.dataset.id,student_id:b.dataset.student});return}if(embedded&&action==='review-visible'){void reviewVisible();return}if(embedded&&action==='check-all'){void quickCheckAll(b.dataset.id);return}if(builderOpen&&action!=='refresh'&&!confirm('Discard the unsaved homework form?'))return;if(action!=='refresh')builderOpen=false;if(action==='refresh'){if(builderOpen&&!confirm('Discard the unsaved homework form and refresh?'))return;builderOpen=false;void refresh(true).catch(err=>status(err.message,true));return}if(['archive','excuse','publish','preview'].includes(action)&&!confirm(({archive:'Archive this pilot package? Existing mission records are not changed.',excuse:'Excuse this student from the pilot package?',publish:'Assign this homework package to the selected pilot students?',preview:'Show UI preview only? No real homework or rewards will be created.'})[action]))return;void run(action,{id:b.dataset.id,student_id:b.dataset.student})});
 function recheck(){if(busy)return;builderOpen=false;$('#content').hidden=true;void refresh().catch(err=>{$('#content').hidden=true;status(err.message,true)})}
 window.addEventListener('pageshow',e=>{if(e.persisted)recheck()});
 window.addEventListener('storage',e=>{if(e.key==='sb_access_token'||e.key===null)recheck()});
