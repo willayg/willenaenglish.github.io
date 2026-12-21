@@ -1,0 +1,60 @@
+/* Shared Worlds Beyond house control, also used throughout Exam Trap. */
+a.willena-game-home {
+  --home-size: 44px;
+  z-index: 150;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: var(--home-size);
+  height: var(--home-size);
+  padding: 0;
+  color: #e0eaff;
+  background: #15273cef;
+  border: 1px solid #c7e2ff8c;
+  border-radius: 10px;
+  text-decoration: none;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+a.willena-game-home::before {
+  content: "";
+  width: 25px;
+  height: 25px;
+  background: currentColor;
+  -webkit-mask: url("./game-home.svg") center / contain no-repeat;
+  mask: url("./game-home.svg") center / contain no-repeat;
+}
+a.willena-game-home:hover { background: #253a56; }
+a.willena-game-home:focus-visible { outline: 2px solid #e0eaff; outline-offset: 2px; }
+a.willena-game-home--fixed {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+}
+a.willena-game-home--under-tools {
+  top: calc(max(10px, env(safe-area-inset-top)) + 50px);
+}
+a.willena-game-home--beside-tools {
+  right: calc(max(12px, env(safe-area-inset-right)) + 51px);
+}
+a.willena-game-home--world {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 47px);
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 160;
+}
+a.willena-game-home--cave {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  left: calc(max(8px, env(safe-area-inset-left)) + 42px);
+}
+a.willena-game-home--spell { --home-size: 38px; }
+a.willena-game-home--inline { --home-size: 40px; }
+a.willena-game-home--inline::before, a.willena-game-home--spell::before {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 420px) {
+  a.willena-game-home--spell { --home-size: 34px; }
+}
