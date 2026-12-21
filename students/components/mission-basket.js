@@ -441,11 +441,18 @@ async function getLegacyHomeworkSnapshot(){
  }catch{}
  return {rows:[...rows.values()],partial:results.some(r=>r.status==='rejected')};
 }
+function openDashboardOverdue(){
+ if(state.host?.id!=='dashboardMissionBasket')return;
+ state.tab='overdue';state.collapsed=false;
+ render();
+}
 async function mount(host,options={}){
  if(!host||host.dataset.missionMounted==='true')return;
  if(!document.getElementById('willenaMissionBasketStyles')){const link=document.createElement('link');link.id='willenaMissionBasketStyles';link.rel='stylesheet';link.href='/students/dashboard-v2/mission-basket.css?v=20261106-pink-count-pulse1';document.head.appendChild(link)}
  state.host=host;state.appFilter=options.app||null;host.dataset.missionMounted='true';host.classList.add('dashboard-mission-basket');host.setAttribute('aria-label','미션 바구니');
- state.collapsed=true;
+ const showOverdue=host.id==='dashboardMissionBasket'&&new URLSearchParams(location.search).get('missions')==='overdue';
+ state.collapsed=!showOverdue;
+ if(showOverdue)state.tab='overdue';
  restoreLocalMedals();
  host.innerHTML=options.stableLoading?'<div class="dm-head" aria-busy="true"><button class="dm-toggle" type="button" disabled aria-expanded="false"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><path d="M8 19h32v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19Z" fill="#DBF6F3" stroke="#16848C" stroke-width="2.5"/><path d="M6 14h36v7H6v-7Z" fill="#8BDFD7" stroke="#16848C" stroke-width="2.5"/><path d="m24 25 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L24 25Z" fill="#EAB84B" stroke="#BA8D2D" stroke-width="1.2"/></svg><strong>미션 바구니</strong><span class="dm-count">…</span><span class="dm-arrow">▸</span></button></div>':'<div class="dm-loading">미션을 확인하고 있어요…</div>';
  try{
@@ -604,7 +611,7 @@ async function recordGrammarBookRound(chapter,mode,correct,masteredIds){
   body:JSON.stringify({p_chapter:chapter,p_mode:mode,p_correct:correct,p_mastered_ids:masteredIds})
  });
 }
-window.WillenaMissionBasket={mount,refresh,getLegacyHomeworkSnapshot,applyDashboardHomework,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
+window.WillenaMissionBasket={mount,refresh,getLegacyHomeworkSnapshot,applyDashboardHomework,openDashboardOverdue,getMapMissions:()=>state.items.filter(x=>!x.done&&!x.archived&&!state.archives.has(x.id)&&!missionPastDue(x)&&x.mapBook&&(x.mapUnit||x.mapNumber)).map(x=>({app:x.app,book:String(x.mapBook),unit:String(x.mapUnit||''),number:String(x.mapNumber||'')})),getAchievementMissions,getWritingGoldUnits,getCompletedActivityDays,recordCompletedActivity,getStreakSnapshot,refreshStreakSnapshot,getGoldSnapshot,saveGoldSnapshot,getGrammarBookProgress,recordGrammarBookRound};
 // Any student app may mount this shared widget on a chosen container.
 
 })();
