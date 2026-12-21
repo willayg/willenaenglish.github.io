@@ -58,3 +58,91 @@ a.willena-game-home--inline::before, a.willena-game-home--spell::before {
 @media (max-width: 420px) {
   a.willena-game-home--spell { --home-size: 34px; }
 }
+
+/* Give Home a slot in that screen's navigation, not a layer over its controls. */
+#pilotMenu .game-app-menu-tools { gap: 6px; }
+#pilotMenu .game-app-menu-tools .willena-game-home--menu { flex-shrink: 0; z-index: 8; }
+#pilotMenu .game-app-menu-tools [data-game-fullscreen][hidden] + .willena-game-home--menu { margin-left: auto; }
+#gamefield:has(#pilotMenu:not([hidden]), #overlay:not([hidden])) #skyHud { visibility: hidden; }
+a.willena-game-home--play { --home-size: 38px; }
+#overlay > a.willena-game-home--result {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+}
+.campaign-tunnel .top > a.willena-game-home--cave {
+  --home-size: 36px;
+  position: absolute;
+  top: 0;
+  left: 42px;
+}
+.campaign-tunnel:has(.willena-game-home--cave) .footer { left: calc(max(8px, env(safe-area-inset-left)) + 84px); right: calc(max(8px, env(safe-area-inset-right)) + 80px); }
+.campaign-tunnel:has(.willena-game-home--cave) .cave-footer-tools { right: -72px; }
+body:not(.campaign-tunnel) .top > a.willena-game-home--cave { position: static; --home-size: 36px; }
+.campaign-tunnel:has(.willena-game-home--cave) #depth { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.campaign-tunnel:has(.willena-game-home--cave) #dots { flex: 0 1 auto; min-width: 0; }
+body.title-screen .title-header:has(.et-story-nav) {
+  position: relative;
+  height: clamp(106px, 14dvh, 128px);
+  padding: 0;
+  background: linear-gradient(150deg,#23223d,#343456);
+  --et-bar-height: clamp(106px, 14dvh, 128px);
+}
+body.title-screen .title-header:has(.et-story-nav) .logo { height: 100%; display: flex; align-items: center; }
+body.title-screen .title-header:has(.et-story-nav) .title-logo { width: clamp(130px, 34vw, 260px); max-height: 100%; }
+body.title-screen .title-header:has(.et-story-nav) + #choose,
+body.title-screen main:has(.et-story-nav) #choose { min-height: calc(100dvh - clamp(106px, 14dvh, 128px)); }
+body.title-screen main:has(.et-story-nav) #choose .choices,
+body.title-screen main:has(.et-story-nav) #choose .choice { min-height: inherit; }
+.et-story-nav { display: flex; gap: 6px; align-items: center; }
+body.title-screen .title-header .et-story-nav {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  pointer-events: auto;
+}
+body.title-screen .title-header .et-story-nav #headerMap { position: static; }
+body.title-screen .title-header .et-story-nav a { flex: none; --home-size: 44px; }
+@media (max-aspect-ratio: 4/5) {
+  body.title-screen .title-header .et-story-nav { flex-direction: column; gap: 4px; }
+  body.title-screen main:has(.et-story-nav) #choose .choices { height: calc(100dvh - clamp(106px,14dvh,128px)); }
+  .campaign-tunnel:has(.willena-game-home--cave) #dots { max-width: 24vw; }
+}
+@media (max-width: 420px) {
+  a.willena-game-home--play, #pilotMenu .game-app-menu-tools .willena-game-home--menu { --home-size: 34px; }
+  #tunnelBar:has(.willena-game-home--spell) { gap: 4px; }
+  #tunnelBar:has(.willena-game-home--spell) #progress { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+}
+a.willena-game-home--map-dock { --home-size: 42px; }
+a.willena-game-home--school-map {
+  position: absolute;
+  top: max(12px,env(safe-area-inset-top));
+  right: max(12px,env(safe-area-inset-right));
+}
+a.willena-game-home--hud { --home-size: 36px; }
+#hud-header:has(.willena-game-home--hud) .hud,
+#hud-header:has(.willena-game-home--hud) .headerActions { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+#hud-header > a.willena-game-home--hud { margin-left: auto; }
+#app:not([data-view="intro"]) a.willena-game-home--intro { display: none; }
+a.willena-game-home--intro { --home-size: 38px; margin-bottom: 8px; }
+#report > header:has(.willena-game-home--report) { position: relative; }
+a.willena-game-home--report { position: absolute; top: 0; right: 0; --home-size: 40px; }
+
+body:has(#cinema:not([hidden])) .et-story-nav { visibility: hidden; }
+#cinema > a.willena-game-home--cinema {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  z-index: 4;
+}
+
+.willena-map-dock {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  pointer-events: auto;
+}
+:is(.map-overlay,.overlay) .willena-map-dock > .controls { position: static; }

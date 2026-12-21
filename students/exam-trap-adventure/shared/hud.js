@@ -7,6 +7,7 @@ function put(id,value){const el=byId(id);if(el&&value!==undefined){const text=St
 function mount(config){
  const subway=config.layout==='subway',school=config.layout==='school';
  const header=byId('hud-header');
+ const home=header.querySelector('.willena-game-home');
  header.innerHTML='<div><div class="small"></div><div class="brand">EXAM<em>TRAP</em></div></div>'+
  (subway?'<div class="hud" id="gameHud"><span id="lives">♥ ♥ ♥</span><span id="count">0/15</span><span id="time">0.0s</span>':'<div class="headerActions">')+
  '<button id="sound" type="button"'+(subway?' class="tiny"':'')+' aria-label="Mute sound effects" aria-pressed="true">♪</button>'+
@@ -19,6 +20,7 @@ function mount(config){
  map.style.cssText='display:inline-grid;place-items:center;flex-shrink:0;min-width:34px;padding:6px 10px;line-height:1';
  map.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15M15 6v15"/></svg>';
  byId('sound').before(map);
+ if(home)map.before(home);
  if(global.ExamTrapVoice){
   const voice=document.createElement('button');voice.id='voice-toggle';voice.type='button';if(subway)voice.className='tiny';
   voice.style.cssText='display:inline-grid;place-items:center;flex-shrink:0;min-width:34px;padding:6px 8px;line-height:1';
