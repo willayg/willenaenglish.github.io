@@ -94,7 +94,7 @@ export function createScreens(actions){
       toolbar.replaceChildren();
       if(activeHomework){
         const label=el('strong','sg-focused-label',inClasswork?'✓ 선택한 수업 활동 · Your Classwork':'✓ 선택한 숙제 · Your Homework');
-        const button=el('button','sg-focused-view-all',inClasswork?'수업 활동으로 돌아가기':'모든 단원 보기 · View all');
+        const button=el('button','sg-focused-view-all',inClasswork?'수업 활동으로 돌아가기':activeHomework._pilot?'숙제로 돌아가기':'모든 단원 보기 · View all');
         if(inClasswork)button.dataset.classworkBack='true';
         button.type='button';
         button.addEventListener('click',actions.viewAllHomework);

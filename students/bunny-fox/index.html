@@ -221,6 +221,7 @@ let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=
 let pilotAccount=null,books=[],units=[],menuRequest=0,spritesLoaded=false,selectedBank=[];
 let runId=null,runBook=null,runUnit=null,runResults=[],sentenceMistakes=0,saveEpoch=0;
 let assignedPractice=null,assignedSaves=Promise.resolve(),assignedSaveError=null;
+if(new URLSearchParams(location.search).has('pilot_homework'))window.WillenaHomeworkFlush=()=>assignedSaves;
 function saveAssignedSentence(q,response){if(!assignedPractice)return;assignedSaves=assignedSaves.then(()=>assignedPractice.answer({id:q.id,response})).catch(e=>{assignedSaveError=e;});}
 const unitRequests=new Map();let campaignBookId=null;
 function detailedUnits(book){const id=String(book);if(!unitRequests.has(id)){const promise=loadUnits(id).catch(e=>{if(unitRequests.get(id)===promise)unitRequests.delete(id);throw e});unitRequests.set(id,promise)}return unitRequests.get(id)}

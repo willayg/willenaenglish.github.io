@@ -7,8 +7,8 @@ import {openUnit} from './scoring.js?v=20261111-simple-average2';
 import {geniusSessionContext,geniusHomeworkFromUrl} from '/students/components/genius-session-context.js?v=20261104-a';
 import {getSentenceMastery} from './tracking.js';
 import {createNavigation} from './navigation.js';
-import {createScreens} from './screens.js?v=20261221-classwork-label1';
-import {createSession} from './session.js?v=20261220-clock-equivalence1';
+import {createScreens} from './screens.js?v=20261223-homework-shell1';
+import {createSession} from './session.js?v=20261223-homework-shell1';
 import {loadSentenceHomework} from './homework.js?v=20261210-homework-pilot1';
 
 const state={student:null,books:[],book:null,units:[],unit:null,items:[],store:null,
@@ -43,22 +43,24 @@ async function refreshStudentHomework(){
 const screens=createScreens({
   book:id=>{clearHomeworkSession();void openBook(id)},
   homework:assignment=>void openHomeworkSession(assignment),
-  viewAllHomework:()=>{clearHomeworkSession();screens.progress()},
+  viewAllHomework:()=>{if(privatePilotId&&window.parent===window){void goHomework();return}clearHomeworkSession();screens.progress()},
   unit:id=>{if(state.homeworkSession&&String(id)!==String(state.homeworkSession.unit_id))clearHomeworkSession();void selectUnit(id)},
   start:mode=>chooseSessionFormat(mode),
-  home:()=>navigation.home(),
+  home:()=>privatePilotId&&window.parent===window?void goHomework():navigation.home(),
   simMode:mode=>void changeSimulationMode(mode),
   simClass:id=>void simulateClass(id),
   simBook:id=>void simulateBook(id),
   simOpenBook:(id,unit)=>void openBook(id,{unitId:unit})
 });
 const session=createSession({
-  onBack:()=>navigation.back(),
-  onHome:()=>{clearHomeworkSession();navigation.home()},
+  onBack:()=>privatePilotId&&window.parent===window?void goHomework():navigation.back(),
+  onHome:()=>{if(privatePilotId&&window.parent===window){void goHomework();return}clearHomeworkSession();navigation.home()},
   onProgress:()=>screens.progress(),
   onFinish:()=>{window.WillenaMissionBasket?.recordCompletedActivity?.('sentence-session:'+Date.now());screens.progress();void refreshStudentHomework();void refreshHomeAchievements()},
   onMessage:message=>screens.notice(message)
 });
+if(privatePilotId)window.WillenaHomeworkFlush=()=>session.flush();
+async function goHomework(){const safe=await session.flush();if(safe===false){screens.notice('저장 중이에요. 잠시 후 다시 눌러 주세요.');return}location.assign('/students/dashboard?home=homework');}
 function clearHomeworkSession(){
  state.homeworkSession=null;state.homeworkStore=null;
  screens.setHomeworkSession(null);

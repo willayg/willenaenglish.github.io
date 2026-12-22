@@ -55,6 +55,7 @@ async function saveCourseProgress(chapter,mode,ids){
  return result;
 }
 let homeworkAttemptIds=new Set(),activeHomework=null,homeworkModeEvidence=new Map(),homeworkWrite=Promise.resolve();
+if(new URLSearchParams(location.search).has('pilot_homework'))window.WillenaHomeworkFlush=()=>homeworkWrite;
 let books=[],catalog=null,chapterPack=null,activeBook=null,activeMode=null,position=0,checked=false,correct=0,renderer=null,units=[],activeUnit=1,activeQuestions=[],masteredIds=new Set(),retryingWrong=false,chapterProgress=[],rewardSession=null,navEpoch=0;
 const retryQueue=createMissedOnlyRetry({idOf:q=>q.id});
 const roundTotal=()=>rewardSession?.total||unitRoundSize();

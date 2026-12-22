@@ -237,6 +237,9 @@ function studentView(view){
   (!pending&&!partial?'<div class="empty"><strong>지금 할 숙제가 없어요.</strong> 새 숙제가 나오면 여기에 표시돼요.</div>':'')+
   sections+(previews.length?'<details class="history"><summary>테스트 미리보기 · '+previews.length+'개</summary>'+list(previews)+'</details>':'');
 }
+if(embedded)window.addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.source===window.parent&&event.data?.type==='willena:homework-refresh')void refresh().catch(err=>status(err.message,true));
+});
 document.addEventListener('toggle',({target})=>{
  const day=target.dataset?.studentHwDay;if(day==null||!target.isConnected)return;
  if(target.open)openStudentDays.add(day);else openStudentDays.delete(day);

@@ -129,6 +129,7 @@ import {loadBunnyJellyBalance} from '../rewards.js?v=4-release';
 const caveParams=new URLSearchParams(location.search), textbookRun=['book','unit','tunnel'].some(k=>caveParams.has(k));
 let textbookSession=null,textbookTools=null,rewardRun=null,answerTrail=[],rewardEpoch=0,startingRun=false;
 let assignedPractice=null,assignedSaves=Promise.resolve(),assignedSaveError=null;
+if(new URLSearchParams(location.search).has('pilot_homework'))window.WillenaHomeworkFlush=()=>assignedSaves;
 function saveAssignedQuiz(question,response){if(!assignedPractice)return;assignedSaves=assignedSaves.then(()=>assignedPractice.answer({id:question.lexicalId,pair:question.pair,response})).catch(e=>{assignedSaveError=e;});}
 async function assignedBack(){await assignedSaves;location.assign(assignedClassicUrl(caveParams.get('pilot_homework'),'quiz'));}
 if(textbookRun){const reward=document.createElement('div');reward.className='overlay moon-end';reward.id='tunnelReward';reward.hidden=true;reward.innerHTML='<h2 id="overlayTitle"></h2><p id="overlayText"></p>';document.querySelector('.scene').append(reward);mountRewardScreen(reward);$('overlayButton').onclick=launchRun;$('nextLevel').onclick=()=>location.assign($('caveMapBack').href);}

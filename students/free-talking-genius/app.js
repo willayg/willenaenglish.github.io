@@ -41,6 +41,7 @@ function leaveTalkingPilot(){
 }
 const state={skippedIds:new Set(),student:null,profile:null,books:[],bookId:null,missionAssignments:[],missionError:'',questions:[],unitTitles:new Map(),unit:1,mode:null,sessions:[],attempts:[],session:null,renderer:null,
  current:null,cursor:0,feedback:null,loading:false,finishing:false,identity:null,awards:new Set(),hints:new Map(),hintTexts:new Map(),phase:'ready',repeatStep:false,repeatMode:null,repeatTranscript:null,repeatChecking:false,seenChallenges:new Set()};
+if(ftPilotId!==null)window.WillenaHomeworkFlush=()=>state.loading||state.finishing?false:true;
 const groups=()=>state.questions.filter(x=>x.book_id===state.bookId&&Number(x.unit_number)===state.unit).sort((a,b)=>a.question_number-b.question_number);
 mountSharedSpeechMic($('ftTurnCircle'));
 const questionVoice=createFreeTalkingVoice({host:$('ftWilliVoice'),getToken:token});

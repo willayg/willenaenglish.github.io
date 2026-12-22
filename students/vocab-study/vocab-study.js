@@ -213,6 +213,7 @@ const state={
 };
 const inClasswork=(()=>{try{return window.parent!==window&&/^\/students\/classwork-pilot(?:\/index\.html|\/)?$/.test(window.parent.location.pathname)}catch{return false}})();
 const privatePilotId=(()=>{try{return new URLSearchParams(location.search).get('pilot_homework')||''}catch(_){return ''}})();
+if(privatePilotId)window.WillenaHomeworkFlush=()=>Promise.allSettled([...state.pendingTeacherRecords]);
 let privatePilotBootstrap=null;
 let focusedHomeworkId=privatePilotId||(()=>{try{return new URLSearchParams(location.search).get('assignment_id')||new URLSearchParams(location.search).get('homework')||''}catch(_){return ''}})();
 async function loadPrivatePilotWord(){

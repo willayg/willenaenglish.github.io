@@ -379,5 +379,5 @@ export function createSession({onFinish,onProgress,onHome,onBack,onMessage}){
   $('sessionBack').addEventListener('click',onBack);
   $('sessionHome').addEventListener('click',onHome);
   window.addEventListener('pagehide',dispose);
-  return{start:changeMode,dispose,currentContext:()=>ctx};
+  return{start:changeMode,dispose,currentContext:()=>ctx,flush:()=>grading?false:Promise.allSettled([...saving])};
 }

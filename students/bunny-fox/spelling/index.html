@@ -79,6 +79,7 @@ import {loadBunnyJellyBalance} from '../rewards.js?v=4-release';
 import {saveSpellingClear} from '../spelling-map.js?v=combined-1';
 let spellingSession=null;let spellingEvents=[];
 let assignedPractice=null,assignedPending=Promise.resolve(),assignedSaveError=null,assignedOrbLetters=[];
+if(new URLSearchParams(location.search).has('pilot_homework'))window.WillenaHomeworkFlush=()=>assignedPending;
 async function assignedBack(){await assignedPending;location.assign(assignedClassicUrl(spellingParams.get('pilot_homework'),'spelling_test'));}
 function recordAssignedOrb(p){
  if(!assignedPractice)return;
