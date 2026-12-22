@@ -264,11 +264,10 @@ async function checkStructuredSpeaking(book,unit){
   if(!embedded)return null;
   try{return window.parent.WillenaLessonLog?.onlineContext?.()||null}catch(_){return null}
  }
- function isTestContext(live){
-  return String(live?.className||'').trim().toLowerCase()==='test'&&/^\s*(?:oxford\s+)?buzz\s*4\s*(?:\+\s*app\s*)?$/i.test(live.book);
- }
- function isTestLesson(live=readUnitLesson()){return !isNeil&&(!embedded||isTestContext(live))}
- function realLesson(live=readUnitLesson()){return embedded&&!!live?.classId&&String(live.className||'').toLowerCase()!=='test'}
+ // Keep the standalone legacy A/B drawer for old sessions. Every embedded
+ // Lesson Log class, including Test, uses the selected textbook and live roster.
+ function isTestLesson(){return !isNeil&&!embedded}
+ function realLesson(live=readUnitLesson()){return embedded&&!!live?.classId}
  function canStart(){return isTestLesson()||realLesson()&&realEnabled&&readUnitLesson()?.date===new Date(Date.now()+9*3600000).toISOString().slice(0,10)}
  function unitValid(value){return isTestLesson()?!!unitIds[value]:!!realBook&&realUnits.some(u=>String(u.id)===String(value))}
  const previewBookCache=new Map();
