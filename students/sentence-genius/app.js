@@ -355,7 +355,15 @@ async function boot(){
     // the book belongs to this student's real assignment before opening.
     const assigned=privatePilotId||geniusHomeworkFromUrl();
     const hw=assigned&&state.homework.find(row=>String(row.id)===assigned);
-    if(hw)await openHomeworkSession(hw);
+    if(hw){
+      await openHomeworkSession(hw);
+      if(privatePilotId&&state.homeworkSession?.id===hw.id){
+        const mode=window.WillenaAssignmentSteps?.takeStep('sentence');
+        if(mode&&hw.required_modes?.includes(mode)&&String(state.unit?.id)===String(hw.unit_id)){
+          const ctx=currentContext();if(ctx.items.some(i=>!ctx.store.passed(mode,i.id)))chooseSessionFormat(mode);
+        }
+      }
+    }
     else{
      const homeworkBook=params.get('book'),homeworkUnit=params.get('unit');
      if(homeworkBook&&homeworkUnit&&state.books.some(b=>String(b.id)===homeworkBook)){

@@ -123,7 +123,7 @@ html.ab-home-pilot .page > #dashboardThemeDock{position:static!important;left:au
 html.ab-home-pilot .page > #dashboardThemeDock::before{content:none}
 html.ab-home-pilot.ab-homework-screen #abHomeworkScreen{flex:none}
 html.ab-home-pilot.ab-homework-screen .page{padding-bottom:0!important}
-</style></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><div id="dashboardGameFeatures"><a id="examTrapFeature" href="/students/exam-trap-adventure/story/" aria-label="Exam Trap Chapter 1 게임 시작"><span class="et-hero"><img class="et-icon" src="/students/assets/icons/exam-trap-launch.svg" width="88" height="88" alt="" decoding="async"><span class="et-text"><strong class="et-title">EXAM <b>TRAP</b></strong><span class="et-chapter">CHAPTER 1 · 기말 D-DAY</span></span><span class="et-play" aria-hidden="true">게임 시작 ›</span></span><span class="et-announcement"><span class="et-new" aria-hidden="true">NEW</span><span>새 게임이 나왔어요! 지금 도전해 보세요.</span></span></a><a id="bunnyFoxFeature" href="/students/bunny-fox/" aria-label="Worlds Beyond 게임 시작" hidden><span class="wb-hero"><img src="/students/assets/icons/worlds-beyond.svg" width="88" height="88" alt="" decoding="async"><span class="wb-title"><small>WORLDS</small><strong>BEYOND</strong></span></span><span class="wb-announcement"><span class="et-new" aria-hidden="true">NEW</span> 문장 배열 어드벤처</span></a></div><section class="willena-install-banner willena-install-banner--dashboard" data-willena-install-banner hidden aria-label="윌레나 학생 앱 설치"><img class="willena-install-icon" src="/students/pwa/icon-192.png?v=w2" alt="" width="38" height="38"><span class="willena-install-copy"><strong>윌레나 학생 앱</strong><small>홈 화면에서 바로 공부하세요!</small></span><button type="button" class="willena-install-button" data-willena-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-install-label>앱 설치</span></button></section><style>
+</style><script src="/students/components/assignment-steps.js?v=20261223-1"></script><script src="/students/components/homework-complete-card.js?v=20261223-1"></script></head><body><script>window.WillenaGeniusBoot?.mountPortal?.()</script><div class="page"><header class="header"><div class="header-left"><div class="header-metrics"><div class="points-pill stars-pill" id="headerStars">⭐ —</div><div class="points-pill" id="headerPoints">+ —</div></div></div><div class="header-identity"><strong id="headerName">Student</strong><span id="headerClass">Willena English</span></div><button class="avatar" type="button" aria-label="Open settings">S</button></header><div id="dashboardGameFeatures"><a id="examTrapFeature" href="/students/exam-trap-adventure/story/" aria-label="Exam Trap Chapter 1 게임 시작"><span class="et-hero"><img class="et-icon" src="/students/assets/icons/exam-trap-launch.svg" width="88" height="88" alt="" decoding="async"><span class="et-text"><strong class="et-title">EXAM <b>TRAP</b></strong><span class="et-chapter">CHAPTER 1 · 기말 D-DAY</span></span><span class="et-play" aria-hidden="true">게임 시작 ›</span></span><span class="et-announcement"><span class="et-new" aria-hidden="true">NEW</span><span>새 게임이 나왔어요! 지금 도전해 보세요.</span></span></a><a id="bunnyFoxFeature" href="/students/bunny-fox/" aria-label="Worlds Beyond 게임 시작" hidden><span class="wb-hero"><img src="/students/assets/icons/worlds-beyond.svg" width="88" height="88" alt="" decoding="async"><span class="wb-title"><small>WORLDS</small><strong>BEYOND</strong></span></span><span class="wb-announcement"><span class="et-new" aria-hidden="true">NEW</span> 문장 배열 어드벤처</span></a></div><section class="willena-install-banner willena-install-banner--dashboard" data-willena-install-banner hidden aria-label="윌레나 학생 앱 설치"><img class="willena-install-icon" src="/students/pwa/icon-192.png?v=w2" alt="" width="38" height="38"><span class="willena-install-copy"><strong>윌레나 학생 앱</strong><small>홈 화면에서 바로 공부하세요!</small></span><button type="button" class="willena-install-button" data-willena-install><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-install-label>앱 설치</span></button></section><style>
 #learningUpgrade{margin:14px auto;max-width:760px;padding:0 10px;color:var(--text,#16464a);font:600 14px Poppins,system-ui,sans-serif}
 #learningUpgrade [hidden],.hero[hidden]{display:none!important}
 .lu-energy,.lu-map{background:var(--card-bg,#fff);border:1px solid #b9deda;border-radius:20px;padding:16px;margin:10px 0}
@@ -705,7 +705,8 @@ function homeworkLaunchPath(href){
  try{
   const u=new URL(href,location.origin),q=u.searchParams;
   if(u.origin!==location.origin||u.hash)return null;
-  const n=[...q].length, p=q.get('pilot_homework'), a=q.get('homework');
+  if(!window.WillenaAssignmentSteps.validLaunchStep(u))return null;
+  const n=[...q].length-(q.has('practice_step')?1:0), p=q.get('pilot_homework'), a=q.get('homework');
   if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
   if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
   if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
@@ -730,7 +731,7 @@ function showHomeworkScreen(header){
  clearInterval(mapTimer);mapTimer=null;html.classList.add('ab-homework-screen');
  document.getElementById('privateHomeworkPilotLink')?.remove();
  if(homeworkFrame)return;
- const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261221-current-homework2'+(shownHomeworkReminder?'&reminder='+encodeURIComponent(shownHomeworkReminder.id):'');frame.style.height='460px';
+ const frame=document.createElement('iframe');frame.id='abHomeworkScreen';frame.title='숙제';frame.src='/students/homework-pilot/?embedded=1&v=20261223-direct-steps1'+(shownHomeworkReminder?'&reminder='+encodeURIComponent(shownHomeworkReminder.id):'');frame.style.height='460px';
  homeworkFrame=frame;
  frame.addEventListener('load',()=>{
   if(homeworkFrame!==frame||!activePilot)return;
@@ -848,6 +849,7 @@ async function check(force=false){
    }
   }
   updateDashboardBasket(snapshot.view);activate(snapshot.view);last=sub;lastAt=Date.now();
+  try{const win=window.WillenaHomeworkCelebration?.observe(snapshot.view,sub,localStorage);if(win)window.WillenaHomeworkCelebration.show(win)}catch{}
  }catch(e){if(requestSub&&current===requestSub){last=requestSub;lastAt=Date.now()}console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
 const boot=()=>{void check();setTimeout(()=>{void check()},1200)};
@@ -859,7 +861,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted){void check(true)}});
 window.addEventListener('focus',()=>{void check()});
 })();
 </script>
-<script defer src="/students/classwork-pilot/student.js?v=20261222-classwork-home1"></script>
+<script defer src="/students/classwork-pilot/student.js?v=20261223-direct-steps1"></script>
 <script>(()=> {
  const hint=document.getElementById('luMobileSwipeHint'),grid=document.getElementById('luGrid'),map=document.getElementById('luMap'),scroller=grid?.closest('.lu-scroll');
  if(!hint||!grid||!map||!scroller)return;

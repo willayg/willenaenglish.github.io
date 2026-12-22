@@ -63,7 +63,7 @@ body.student .empty strong{color:var(--hw-ink)}
 body.student .history summary{color:var(--hw-muted);font-weight:800}
 @media(max-width:420px){body.student main{padding:8px 10px 18px}body.student .student-hero{padding:12px;grid-template-columns:minmax(0,1fr) 58px}body.student .student-hero h2{font-size:17px}body.student .ring{width:58px;height:58px}body.student .ring span{width:46px;height:46px;font-size:13px}body.student .card{padding:11px}body.student .assignment{grid-template-columns:40px minmax(0,1fr) auto;gap:7px}body.student .assignment .type-icon{width:37px;height:37px}body.student .type-icon img{width:27px;height:27px}body.student .assignment .button{padding:8px;font-size:11px}}
 @media(max-width:350px){body.student .assignment{grid-template-columns:37px minmax(0,1fr)}body.student .assignment .button{grid-column:2;justify-self:stretch}}
-</style><link rel="stylesheet" href="/students/assets/assignment-activity.css?v=20261216-app-border1"></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
+</style><link rel="stylesheet" href="/students/assets/assignment-activity.css?v=20261223-direct-steps1"><script src="/students/components/assignment-steps.js?v=20261223-1"></script></head><body class="student"><main><div class="heading"><div><div class="kicker">WILLENA <span class="pilot">PILOT</span></div><h1 id="title">Homework</h1></div><a id="back" class="button" href="/students/dashboard.html">← Dashboard</a></div><div id="status" role="status" aria-live="polite">Checking access…</div><div id="content" hidden></div></main><script>
 (function(){
 'use strict';
 const BASE='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/',KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -79,7 +79,8 @@ if(embedded){
  try{
   const u=new URL(href,location.origin),q=u.searchParams;
   if(u.origin!==location.origin||u.hash)return null;
-  const n=[...q].length, p=q.get('pilot_homework'), a=q.get('homework');
+  if(!window.WillenaAssignmentSteps.validLaunchStep(u))return null;
+  const n=[...q].length-(q.has('practice_step')?1:0), p=q.get('pilot_homework'), a=q.get('homework');
   if(u.pathname==='/students/vocab-study/'&&n===2&&q.get('open')==='wordtest'&&(id.test(p||'')||id.test(q.get('assignment_id')||'')))return u.pathname+u.search;
   if(u.pathname==='/students/sentence-genius/'&&id.test(a||'')&&(n===1||(n===2&&a===p)))return u.pathname+u.search;
   if(u.pathname==='/students/grammar-books/'&&n===3&&id.test(a||'')&&a===p&&id.test(q.get('book')||''))return u.pathname+u.search;
@@ -159,7 +160,8 @@ function displayDue(raw){
 function studentActivity(a,p,r){
  const pct=percent(a),done=complete(a),preview=p.state==='preview',excused=!!r.excused_at,available=a.progress?.available;
  const actionable=!preview&&!excused&&!done&&available&&p.state==='published';
- const tag=actionable?'a':'article';
+ const steps=window.WillenaAssignmentSteps.steps(a);
+ const tag=actionable&&!steps.length?'a':'article';
  const icon=a.app==='grammar'?'<svg viewBox="0 0 48 48" width="32" height="32" aria-hidden="true"><path d="M24 11c-7-5-12-5-17-3v27c6-2 11-1 17 4 6-5 11-6 17-4V8c-5-2-10-2-17 3z" fill="none" stroke="#55c6cf" stroke-width="3" stroke-linejoin="round"/><path d="M24 11v28M12 17l7 2m-7 5 7 2m10-7 7-2m-7 9 7-2" fill="none" stroke="#ef76a9" stroke-width="2.5" stroke-linecap="round"/></svg>':'<img alt="" src="'+(a.app==='talking'?'/students/assets/icons/free-talking-bunny-fox.svg':a.app==='writing'?'/students/assets/icons/writing-genius.svg':a.app==='word'?'/students/assets/icons/word-genius.svg?v=20260927-1':'/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1')+'">';
  const title=String(a.title||'').trim().replace(/(\bUnit\s+\d+)(?:\s*[:·–—-]\s*.+)$/i,'$1');
  const subtitle=title&&title.toLowerCase()!==labelApp(a.app).toLowerCase()?title:'';
@@ -167,7 +169,7 @@ function studentActivity(a,p,r){
  const state=preview?'Preview':excused?'Excused':!done&&!available?'Needs teacher':'';
  const count=(done?'Complete: ':'')+(Number(a.progress?.done)||0)+' of '+(Number(a.progress?.total)||0)+' done';
  const meta=v=>v?'<span class="activity-meta">'+esc(v)+'</span>':'';
- return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(actionable?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':a.required_modes?.[0]==='sentence_writing'?'Sentence Writing':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):a.app==='talking'?['Structured Speaking',subtitle].filter(Boolean).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span></'+tag+'>';
+ return '<'+tag+' class="assignment-activity '+esc(a.app)+'"'+(tag==='a'?' href="'+esc(launch(a))+'"':'')+'><span class="activity-icon" aria-hidden="true">'+icon+'</span><span class="activity-copy"><span class="activity-title">'+esc(labelApp(a.app))+'</span>'+meta(a.app==='writing'?[a.required_modes?.[0]==='diary'?'Diary':a.required_modes?.[0]==='sentence_writing'?'Sentence Writing':'Topic Writing',subtitle].filter(Boolean).filter((v,i,values)=>values.indexOf(v)===i).join(' · '):a.app==='talking'?['Structured Speaking',subtitle].filter(Boolean).join(' · '):subtitle)+meta(teacher)+meta(deadline)+(state?'<span class="activity-state">'+esc(state)+'</span>':'')+'</span><span class="activity-ring" style="--pct:'+pct+'%" role="img" aria-label="'+esc(count)+'"><span aria-hidden="true">'+(done?'✓':pct+'%')+'</span></span>'+(steps.length?'<div class="assignment-steps">'+steps.map(s=>{const enabled=actionable&&!s.done;return '<'+(enabled?'a':'span')+' class="assignment-step'+((s.done||done)?' is-done':'')+'"'+(enabled?' href="'+esc(window.WillenaAssignmentSteps.addStep(launch(a),s.mode))+'"':'')+'><span>'+esc(s.label)+'</span><small>'+esc(s.done||done?'✓':s.count|| (enabled?'›':'—'))+'</small></'+(enabled?'a':'span')+'>'}).join('')+'</div>':'')+'</'+tag+'>';
 }
 function legacyActivity(x){
  let url;

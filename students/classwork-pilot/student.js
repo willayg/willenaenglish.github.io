@@ -14,7 +14,7 @@
   const stage = document.getElementById('classworkStage');
   const pending = document.getElementById('classworkStatus');
   let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null, isPilot=false;
-  let fingerprint = '', currentActivity = '', leaving = false, generation = 0;
+  let fingerprint = '', currentActivity = '', currentMode='', leaving = false, generation = 0;
   let presenceInFlight=false, presenceLast=0, presenceInteraction=Date.now();
   function presenceSession(){
     try {
@@ -82,7 +82,7 @@
     pending.querySelector('button').hidden=!failed;
   }
   function clearFrame() {
-    currentActivity='';
+    currentActivity='';currentMode='';
     if(frame){frame.remove();frame=null}
     if(stage)stage.hidden=true;
     document.documentElement.classList.remove('classwork-exercise');
@@ -181,12 +181,16 @@
     const home=document.getElementById('classworkHome');
     if(home)home.hidden=!finishedSession(current);
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
+    const requested=new URLSearchParams(location.hash.slice(1)).get('step')||'';
+    const step=(url?.searchParams.get('pilot_homework')===chosen?window.WillenaAssignmentSteps?.steps(activity)||[]:[]).find(s=>s.mode===requested&&!s.done);
+    const mode=step?.mode||(frame&&currentActivity===chosen&&currentMode===requested?requested:'');
+    if(url&&mode)url.searchParams.set('practice_step',mode);
     if(!url){const wasInExercise=!!frame;clearFrame();panel.hidden=false;void showLandingPresence(wasInExercise);return}
     if(!frame&&activity.progress?.available===false){showCards();return}
     if(!frame&&Number(activity.progress?.total)>0&&Number(activity.progress?.done)>=Number(activity.progress?.total)){showCards();return}
-    if(frame&&currentActivity===chosen)return;
+    if(frame&&currentActivity===chosen&&currentMode===mode)return;
     clearFrame();
-    currentActivity=chosen;
+    currentActivity=chosen;currentMode=mode;
     panel.hidden=true;
     stage.hidden=false;
     stage.querySelector('strong').textContent=String(activity.title||labels[activity.app]);
@@ -217,8 +221,9 @@
     current.activities.forEach(a=>{
       const total=Math.max(0,Number(a.progress?.total)||0),done=Math.min(total,Math.max(0,Number(a.progress?.done)||0));
       const complete=total>0&&done>=total,blocked=a.progress?.available===false,actionable=!complete&&!blocked;
-      const card=document.createElement(actionable?'a':'article');card.className='assignment-activity '+a.app;
-      if(actionable)card.href='#activity='+encodeURIComponent(String(a.id));
+      const steps=route(a)?.searchParams.get('pilot_homework')===String(a.id)?window.WillenaAssignmentSteps?.steps(a)||[]:[];
+      const card=document.createElement(actionable&&!steps.length?'a':'article');card.className='assignment-activity '+a.app;
+      if(actionable&&!steps.length)card.href='#activity='+encodeURIComponent(String(a.id));
       const icon=document.createElement('span');icon.className='activity-icon';icon.setAttribute('aria-hidden','true');
       if(icons[a.app]){const img=document.createElement('img');img.alt='';img.src=icons[a.app];icon.append(img)}
       else icon.textContent='G';
@@ -233,7 +238,12 @@
       const pct=total?Math.round(100*done/total):0;ring.style.setProperty('--pct',pct+'%');
       ring.setAttribute('aria-label',complete?'Complete: '+done+' of '+total+' done':done+' of '+total+' done');
       const value=document.createElement('span');value.textContent=complete?'✓':pct+'%';value.setAttribute('aria-hidden','true');ring.append(value);
-      card.append(icon,copied,ring);frag.append(card);
+      card.append(icon,copied,ring);
+      if(steps.length){const group=document.createElement('div');group.className='assignment-steps';for(const item of steps){
+        const enabled=actionable&&!item.done,link=document.createElement(enabled?'a':'span');link.className='assignment-step'+(item.done||complete?' is-done':'');
+        if(enabled)link.href='#activity='+encodeURIComponent(String(a.id))+'&step='+encodeURIComponent(item.mode);
+        const name=document.createElement('span');name.textContent=item.label;const count=document.createElement('small');count.textContent=item.done||complete?'✓':item.count||(enabled?'›':'—');link.append(name,count);group.append(link);
+      }card.append(group)}frag.append(card);
     });
     if(!current.activities.length){const p=document.createElement('p');p.className='classwork-empty';p.textContent='아직 열 수 있는 활동이 없어요. 선생님께 알려 주세요.';frag.append(p)}
     holder.replaceChildren(frag);

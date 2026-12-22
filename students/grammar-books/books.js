@@ -339,7 +339,9 @@ async function loadGrammarBooks(){
   if(geniusHomeworkFromUrl()&&!pilotId){
    try{await loadGrammarHomework()}catch(error){console.warn('[Grammar Textbooks] invalid assignment',error);activeHomework=null;$('grammarNotReady').textContent=error.message;$('grammarNotReady').hidden=false}
   }
-  if(found)await showBook(found,false,activeHomework?.chapter||null);
+  if(found){await showBook(found,false,activeHomework?.chapter||null);
+    if(activeHomework?.pilot){const mode=window.WillenaAssignmentSteps?.takeStep('grammar');if(mode&&activeHomework.required_modes?.includes(mode)&&Number(homeworkModeEvidence.get(mode)?.correct_count||0)<unitRoundSize())await startMode(mode);}
+  }
   else if(id||geniusHomeworkFromUrl())$('grammarNotReady').textContent='This textbook is not assigned to your class.';
  }catch(error){
   // Fail closed: a catalog or assignment lookup failure never exposes Grammar Ten.

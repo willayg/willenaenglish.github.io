@@ -3338,6 +3338,7 @@ async function boot(){
           if((openWordTestRequested||deepLinkAssignmentId)&&state.activeScreen==='home'){
             openWordTestScreen({historyMode:'replace'});
           }
+          if(privatePilotId){const mode=window.WillenaAssignmentSteps?.takeStep('word');const row=state.teacherAssignments.find(r=>r._pilot&&r.assignment?.id===privatePilotId);if(mode&&row?.assignment?.required_modes?.includes(mode)&&!teacherModeProgress(row,teacherStudentProgress(row),mode).complete)chooseTeacherPracticeFormat(row,mode);}
         }catch(error){
           console.warn('[Vocab Study] homework startup',error);
           if(deepLinkAssignmentId){
