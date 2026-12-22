@@ -3,7 +3,7 @@
 'use strict';
 const SUPA='https://fiieuiktlsivwfgyivai.supabase.co';
 const KEY='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
-const state={items:[],tab:'active',collapsed:true,archives:new Set(),errors:[],appFilter:null,sentenceMeta:new Map()};
+const state={items:[],tab:'active',collapsed:true,archives:new Set(),errors:[],appFilter:null,sentenceMeta:new Map(),loadedAccount:null};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
 const api=(url,options={})=>window.WillenaAPI?.fetch?window.WillenaAPI.fetch(url,{cache:'no-store',...options}):fetch(url,{credentials:'include',cache:'no-store',...options});
 async function token(refresh=false){
@@ -313,7 +313,7 @@ function archiveStorageKey(){
  }catch{return null}
 }
 function restoreLocalMedals(){
- const key=archiveStorageKey();if(!key)return;
+ const key=archiveStorageKey();state.archives=new Set();if(!key)return;
  try{const ids=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(ids))state.archives=new Set(ids.filter(v=>typeof v==='string'))}catch{}
 }
 function saveLocalMedal(id,entry){
@@ -339,7 +339,7 @@ async function celebrate(element,collect){
  burst.remove();element.classList.remove('dm-gold-collect','dm-medal-shine');
 }
 function progressMeter(entry){
- const percent=entry.done?100:Number.isFinite(entry.progress)?Math.max(0,Math.min(100,entry.progress)):null;
+ const percent=entry.done?100:Number.isFinite(entry.progress)?Math.max(0,Math.min(99,entry.progress)):null;
  if(percent===null)return '';
  return '<span class="dm-progress-ring" style="--dm-pct:'+percent+'" role="progressbar" aria-label="숙제 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+percent+'"><span>'+percent+'%</span></span>';
 }
@@ -371,14 +371,24 @@ function render(){
  if(savedKey){try{const details=JSON.parse(localStorage.getItem(savedKey+':details')||'{}');for(const [id,item] of Object.entries(details)){if(state.archives.has(id)&&!state.items.some(x=>x.id===id))state.items.push({...item,archived:true,done:true})}}catch(e){console.warn('[mission basket] medal restoration',e)}}
  const visible=state.appFilter?state.items.filter(x=>x.app===state.appFilter):state.items;
  for(const row of visible)if(row.sentenceIdentity)row.missionKey=sentenceMissionKey(row.sentenceIdentity,state.sentenceMeta.get(row.id.slice('sentence:'.length)));
- const grouped=consolidateMissionCards(visible,state.archives);
  const pilot=host.id==='dashboardMissionBasket'&&dashboardHomework?.account===savedKey?dashboardHomework:null;
- const unarchived=pilot?consolidateMissionCards(mergeDashboardHomework(visible,pilot),state.archives).visible:grouped.visible;
+ const merged=pilot?mergeDashboardHomework(visible,pilot):visible;
+ const grouped=consolidateMissionCards(merged,state.archives);
+ // Completion is already verified by each app's progress feed. Auto-file only
+ // proven completed representatives, preserving the existing duplicate rules.
+ const completed=grouped.visible.filter(x=>x.done===true);
+ if(savedKey&&state.loadedAccount===savedKey){
+  for(const x of completed){
+   if(state.archives.has(x.id))continue;
+   state.archives.add(x.id);x.archived=true;saveLocalMedal(x.id,x);
+  }
+ }
+ const unarchived=grouped.visible.filter(x=>x.done!==true);
  if(pilot)unarchived.sort((a,b)=>Number(b.pilot===true)-Number(a.pilot===true)||(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
  const isLate=x=>x.pilot===true?x.overdue:pilot?!x.done&&Number.isFinite(Date.parse(x.dueAt||''))&&Date.parse(x.dueAt)<Date.now():missionPastDue(x);
  const overdue=unarchived.filter(isLate);
  const open=unarchived.filter(x=>!isLate(x));
- const archive=grouped.history;
+ const archive=[...new Map([...consolidateMissionCards(visible,state.archives).history,...grouped.history,...completed].map(x=>[x.id,x])).values()];
  const displayed=state.tab==='archive'?archive:state.tab==='overdue'?overdue:open;
  window.dispatchEvent(new Event('willena:map-missions'));
  const pending=open.filter(x=>!x.done).length+(pilot?overdue.length:0);
@@ -388,37 +398,6 @@ function render(){
  '<a class="dm-item '+(x.done?'dm-done':'')+'" data-mission-id="'+esc(x.id)+'" href="'+esc(x.link)+'"><span class="dm-app">'+esc(x.app)+(x.done?' · ★ GOLD':'')+'</span><strong>'+esc(x.title)+'</strong>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+(!x.done&&x.teacherName?'<small class="dm-teacher">'+esc(firstTeacherName(x.teacherName))+' Teacher</small>':'')+progressMeter(x)+'<span class="dm-action">'+(x.done?'✓':'→')+'</span></a>').join(''):'<p class="dm-empty">'+(state.tab==='archive'?'아직 모은 메달이 없어요.':state.tab==='overdue'?'기한이 지난 미완료 미션이 없어요.':'현재 미션이 없어요.')+'</p>')+'</div></div>');
  host.querySelector('.dm-toggle')?.addEventListener('click',()=>{state.collapsed=!state.collapsed;try{sessionStorage.setItem('dashboard-mission-collapsed',state.collapsed?'1':'0')}catch{}render()});
  host.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;render()}));
- host.querySelectorAll('[data-mission-id]').forEach(card=>card.addEventListener('click',async event=>{
-  const x=state.items.find(v=>v.id===card.dataset.missionId);
-  if(!x?.done)return;
-  event.preventDefault();
-  if(card.dataset.collecting)return;
-  card.dataset.collecting='1';
-  if(x.id.startsWith('naesin:')){
-   try{
-    const result=await authed(SUPA+'/functions/v1/test-prep-student-rev47e?action=archive_homework',{
-     method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task_id:x.id.slice(7)})
-    });
-    if(!result.success)throw Error('Archive failed');
-   }catch(e){delete card.dataset.collecting;console.warn('[mission basket] archive failed',e);alert('보관할 수 없습니다. 다시 시도해 주세요.');return}
-  }
-  await celebrate(card,true);
-  state.archives.add(x.id);x.archived=true;saveLocalMedal(x.id,x);
-  void recordCompletedActivity(x.id,'homework');
-  try{
-   const key=archiveStorageKey();
-   if(key){
-    const calendar=JSON.parse(localStorage.getItem(key+':completion-days')||'{}');
-    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
-    calendar[x.id]=parts.year+'-'+parts.month+'-'+parts.day;
-    localStorage.setItem(key+':completion-days',JSON.stringify(calendar));
-   }
-   void (window.WillenaAchievements?.invalidateGold?.()||window.WillenaAchievements?.refresh?.());
-  }catch(e){console.warn('[streak] completion day save failed',e)}
-  render();
-  const medalTab=state.host?.querySelector('[data-tab="archive"]');
-  if(medalTab&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){medalTab.classList.remove('dm-tab-grow');void medalTab.offsetWidth;medalTab.classList.add('dm-tab-grow');medalTab.addEventListener('animationend',()=>medalTab.classList.remove('dm-tab-grow'),{once:true})}
- }));
  host.querySelectorAll('[data-medal-id]').forEach(button=>button.addEventListener('click',()=>celebrate(button,false)));
 
 }
@@ -456,7 +435,9 @@ async function mount(host,options={}){
  restoreLocalMedals();
  host.innerHTML=options.stableLoading?'<div class="dm-head" aria-busy="true"><button class="dm-toggle" type="button" disabled aria-expanded="false"><svg viewBox="0 0 48 48" width="35" height="35" aria-hidden="true"><path d="M8 19h32v20a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V19Z" fill="#DBF6F3" stroke="#16848C" stroke-width="2.5"/><path d="M6 14h36v7H6v-7Z" fill="#8BDFD7" stroke="#16848C" stroke-width="2.5"/><path d="m24 25 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7L24 25Z" fill="#EAB84B" stroke="#BA8D2D" stroke-width="1.2"/></svg><strong>미션 바구니</strong><span class="dm-count">…</span><span class="dm-arrow">▸</span></button></div>':'<div class="dm-loading">미션을 확인하고 있어요…</div>';
  try{
+ const feedAccount=archiveStorageKey();
  const results=await homeworkFeeds(state.appFilter);
+ state.loadedAccount=feedAccount&&feedAccount===archiveStorageKey()?feedAccount:null;
  for(const result of results){if(result.status==='fulfilled')state.items.push(...result.value);else state.errors.push(String(result.reason))}
  const unique=new Map(state.items.map(x=>[x.id,x]));
  state.items=[...unique.values()].sort((a,b)=>(Date.parse(b.created)||0)-(Date.parse(a.created)||0));
@@ -470,7 +451,9 @@ async function refresh(){
  if(refreshing||!state.host)return;
  refreshing=true;
  try{
+  const feedAccount=archiveStorageKey();
   const results=await homeworkFeeds(state.appFilter);
+  state.loadedAccount=feedAccount&&feedAccount===archiveStorageKey()?feedAccount:null;
  const kept=new Map(state.items.map(x=>[x.id,x]));
   const prefixes=['standard:','standard:','sentence:','grammar:','naesin:','writing-draft:'];
   results.forEach((result,index)=>{
