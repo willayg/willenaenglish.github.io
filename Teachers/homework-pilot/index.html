@@ -253,8 +253,8 @@ function classProgressHtml(){
   for(const r of p.recipients||[]){
    const id=String(r.id);
    const local=quickClassPackage(p);
-   if(!roster.has(id)&&!local)continue;
-   if(!roster.has(id))roster.set(id,{id,name:r.name,work:[]});
+   // Keep current-class roster authoritative; never add old pilot recipients.
+   if(!roster.has(id))continue;
    let scoped=r;
    if(!r.excused_at){
     if(!countedCarryovers.has(id))countedCarryovers.set(id,new Set());
@@ -301,20 +301,29 @@ function classProgressHtml(){
   const excused=work.length>0&&work.every(({r})=>!!r.excused_at);
   const key=row.id+':'+day;
   const title=day?longDay(day):'Assigned date unavailable';
-  return '<details class="hw-progress-day" data-homework-day="'+esc(key)+'"'+(openHomeworkDays.has(key)?' open':'')+'><summary><b>'+esc(title)+'</b>'+
+  return '<details class="hw-progress-day" data-homework-day="'+esc(key)+'"'+(openHomeworkDays.has(key)?' open':'')+'><summary><b>'+esc(row.name)+'</b>'+
    (work.some(w=>w.late)?'<span class="chip late">Past due</span>':'')+'<span class="hw-progress-total">'+(excused?'Excused':total?esc(done)+'/'+esc(total):'—')+'</span>'+
    progressLine(done,total,row.name+' · '+title,'day-line')+'</summary>'+work.map(entries).join('')+'</details>';
  };
  return '<section class="hw-box hw-progress"><div class="hw-review-head"><div><h2>Class progress</h2><p class="description">'+esc(className)+' · '+rows.length+' student'+(rows.length===1?'':'s')+'</p></div><div class="row"><label class="choice"><input type="checkbox" id="hwShowPastDue"'+(showPastDue?' checked':'')+'> Show past due</label><button type="button" data-action="refresh">Refresh</button></div></div>'+
   (earlier?.error?'<p class="description" role="status">Could not load older homework. Refresh to try again.</p>':earlier?.limited?'<p class="description">Showing the most recent 100 legacy assignments for this class.</p>':earlier?.pending?'<p class="description">Checking earlier homework…</p>':'')+
-  (rows.length?rows.map(row=>{
-   const groups=new Map();
-   for(const work of row.work)if(showPastDue||!work.late){
-    const day=String(work.p.lesson_date||'');if(!groups.has(day))groups.set(day,[]);groups.get(day).push(work);
-   }
-   const days=[...groups].sort(([a],[b])=>b.localeCompare(a));
-   return '<article class="hw-progress-student"><h3>'+esc(row.name)+'</h3>'+(days.length?days.map(([day,work])=>group(row,day,work)).join(''):'<p class="description">'+(row.work.length?'Past-due homework hidden':'No homework assigned')+'</p>')+'</article>';
-  }).join(''):'<p class="hw-no-results">No eligible students were returned for this class.</p>')+'</section>';
+  (rows.length?(()=>{
+    const byDate=new Map(),withoutVisible=[];
+    for(const row of rows){
+     const groups=new Map();
+     for(const work of row.work)if(showPastDue||!work.late){
+      const day=String(work.p.lesson_date||'');if(!groups.has(day))groups.set(day,[]);groups.get(day).push(work);
+     }
+     if(!groups.size)withoutVisible.push(row);
+     for(const [day,work] of groups){
+      if(!byDate.has(day))byDate.set(day,[]);
+      byDate.get(day).push({row,work});
+     }
+    }
+    const days=[...byDate].sort(([a],[b])=>b.localeCompare(a));
+    return days.map(([day,students])=>'<article class="hw-progress-student" data-assigned-date="'+esc(day)+'"><h3>'+esc(day?longDay(day):'Assigned date unavailable')+'</h3>'+students.map(({row,work})=>group(row,day,work)).join('')+'</article>').join('')+
+     (withoutVisible.length?'<article class="hw-progress-student"><h3>No visible homework</h3>'+withoutVisible.map(row=>'<p class="description"><b>'+esc(row.name)+'</b> · '+(row.work.length?'Past-due homework hidden':'No homework assigned')+'</p>').join('')+'</article>':'');
+   })():'<p class="hw-no-results">No eligible students were returned for this class.</p>')+'</section>';
 }
 document.addEventListener('toggle',({target})=>{
  const key=target.dataset?.homeworkDay;if(!key||!target.isConnected)return;
