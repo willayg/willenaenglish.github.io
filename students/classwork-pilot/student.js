@@ -14,7 +14,7 @@
   const stage = document.getElementById('classworkStage');
   const pending = document.getElementById('classworkStatus');
   let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null, isPilot=false;
-  let fingerprint = '', currentActivity = '', currentMode='', leaving = false, generation = 0;
+  let fingerprint = '', currentActivity = '', currentMode='', leaving = false, generation = 0, returning=false, frameWasGame=false;
   let presenceInFlight=false, presenceLast=0, presenceInteraction=Date.now();
   function presenceSession(){
     try {
@@ -82,9 +82,9 @@
     pending.querySelector('button').hidden=!failed;
   }
   function clearFrame() {
-    currentActivity='';currentMode='';
+    currentActivity='';currentMode='';returning=false;frameWasGame=false;
     if(frame){frame.remove();frame=null}
-    if(stage)stage.hidden=true;
+    if(stage){stage.hidden=true;const b=document.getElementById('classworkBack');if(b){b.disabled=false;b.textContent='← 수업 활동으로 돌아가기'}}
     document.documentElement.classList.remove('classwork-exercise');
   }
   const handoffKey='willena:classwork:recently-ended:v1';
@@ -126,14 +126,43 @@
   function cardSelection() {
     try{return new URLSearchParams(location.hash.slice(1)).get('activity')||''}catch{return ''}
   }
-  async function flushActiveWriting(){
-    const active=current?.activities?.find(a=>String(a.id)===currentActivity);
-    if(!frame||active?.app!=='writing')return;
+  async function returnToCards({alreadyExited=false}={}){
+    if(leaving||returning||!frame)return;
+    const existing=frame, id=currentActivity, mode=currentMode, control=document.getElementById('classworkBack');
+    returning=true;control.disabled=true;control.textContent='저장 확인 중…';
+    let safe=true,timer;
+    if(!alreadyExited){
+      try{
+        const w=existing.contentWindow,flush=w?.WillenaHomeworkFlush||w?.WillenaClassworkFlushWriting;
+        if(typeof flush==='function'){
+          const result=await Promise.race([Promise.resolve(flush()),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('saving')),8000)})]);
+          safe=result!==false;
+        }
+      }catch(_){safe=false}finally{clearTimeout(timer)}
+    }
+    if(frame!==existing||leaving)return;
+    returning=false;control.disabled=false;control.textContent='← 수업 활동으로 돌아가기';
+    if(!safe){
+      control.textContent='← 수업 활동 · 다시 시도';
+      history.replaceState(null,'',base+'#activity='+encodeURIComponent(id)+(mode?'&step='+encodeURIComponent(mode):''));
+      return;
+    }
+    showCards();void check(true);
+  }
+  function handleHistory(){
+    if(frame&&(cardSelection()!==currentActivity||(new URLSearchParams(location.hash.slice(1)).get('step')||'')!==currentMode)){void returnToCards();return}
+    renderView();
+  }
+  function watchChildBack(iframe,w){
+    const leave=event=>{
+      if(frame!==iframe||leaving)return;
+      event.stopImmediatePropagation?.();void returnToCards();
+    };
+    w.addEventListener('popstate',leave,true);
+    w.addEventListener('pageshow',event=>{if(event.persisted)leave(event)},true);
     try{
-      const flush=frame.contentWindow?.WillenaClassworkFlushWriting;
-      if(typeof flush!=='function')return;
-      let timer;
-      try{await Promise.race([Promise.resolve(flush()),new Promise(resolve=>{timer=setTimeout(resolve,1600)})])}finally{clearTimeout(timer)}
+      const state=w.history.state||{};
+      if(!state.willenaClassworkChildEntry)w.history.pushState({...state,willenaClassworkChildEntry:true},'');
     }catch(_){}
   }
   function showCards() {
@@ -147,7 +176,11 @@
       const pathKey=u=>u.pathname.replace(/\/index\.html$/,'/').replace(/\/?$/,'/');
       const matchingGame=(u,a)=>u.origin===location.origin&&u.searchParams.get('pilot_homework')===String(a?.id||'')&&bookId.test(u.searchParams.get('book')||'')&&bookId.test(u.searchParams.get('unit')||'')&&!u.hash&&((a?.app==='word'&&['/students/bunny-fox/caves/','/students/bunny-fox/spelling/'].includes(pathKey(u)))||(a?.app==='sentence'&&pathKey(u)==='/students/bunny-fox/'));
       const active=current?.activities?.find(a=>String(a.id)===currentActivity);
-      if(url.origin!==location.origin || (pathKey(url)!==pathKey(assigned)&&!matchingGame(url,active))){showCards();return}
+      const isGame=matchingGame(url,active);
+      if(url.origin!==location.origin || (pathKey(url)!==pathKey(assigned)&&!isGame)||(frameWasGame&&!isGame)){void returnToCards({alreadyExited:true});return}
+      frameWasGame=isGame;
+      if(w.performance?.getEntriesByType?.('navigation')?.[0]?.type==='back_forward'){void returnToCards();return}
+      watchChildBack(iframe,w);
       const activity=current?.activities?.find(a=>String(a.id)===currentActivity);
       if(bookId.test(activity?.id||'') && url.searchParams.get('pilot_homework')===activity.id){
         const presence=w.WillenaPresence;
@@ -162,11 +195,12 @@
         const raw=control.getAttribute('href');
         const href=raw&&new URL(raw,url.href);
         const label=String(control.getAttribute('aria-label')||control.textContent||'').trim().replace(/^[^\p{L}\p{N}]+/u,'');
-        const isExit=control.dataset.classworkBack==='true'||(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||(pathKey(href)!==pathKey(assigned)&&!matchingGame(href,active))))
+        const explicitExit=control.matches('#vocabWordTestBack,#vocabBookBack,#vocabSessionHome,#vocabStudyClose,#vocabDone,#vocabSpellingTestDone,#vocabSpellingDone,#vocabSpeakingDone,#bookBack,#sessionBack,#sessionHome,#sentenceFinishBack,#grammarBookBack,#grammarRoundBack,#grammarSessionHome,#grammarResultBack,#grammarResultHome,#grammarHomeworkIdentity button');
+        const isExit=explicitExit||control.dataset.classworkBack==='true'||(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||(pathKey(href)!==pathKey(assigned)&&!matchingGame(href,active))))
           || /^(?:Home|홈|다른 교재|다른 단원|모든 교재 보기|모든 단원 보기|View all)(?:\s|$)/iu.test(label);
-        if(isExit && !/로그아웃|logout/iu.test(label)){event.preventDefault();event.stopImmediatePropagation();showCards()}
+        if(isExit && !/로그아웃|logout/iu.test(label)){event.preventDefault();event.stopImmediatePropagation();void returnToCards()}
       },true);
-    }catch{showCards()}
+    }catch{void returnToCards({alreadyExited:true})}
   }
   // Completed classwork should not lock students on the activity list.
   function finishedSession(session) {
@@ -177,7 +211,7 @@
     });
   }
   function renderView() {
-    if(!panel||!current) return;
+    if(!panel||!current||returning&&frame) return;
     const home=document.getElementById('classworkHome');
     if(home)home.hidden=!finishedSession(current);
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
@@ -320,7 +354,7 @@
       if(!panel||!stage||!pending)return;
       ['pointerdown','keydown','touchstart'].forEach(type=>addEventListener(type,e=>{if(e.isTrusted)presenceInteraction=Date.now()},{passive:true,capture:true}));
       document.getElementById('classworkHome')?.addEventListener('click',()=>{if(finishedSession(current))goNormal()});
-      document.getElementById('classworkBack').addEventListener('click',async()=>{await flushActiveWriting();if(!leaving)showCards()});
+      document.getElementById('classworkBack').addEventListener('click',()=>void returnToCards());
       addEventListener('message',event=>{
         if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow)return;
         const active=current?.activities?.find(a=>a.id===currentActivity);
@@ -328,8 +362,8 @@
           (active?.app==='talking'&&event.data?.type==='willena:classwork-talking-back')))showCards();
       });
       pending.querySelector('button').addEventListener('click',()=>void check(true));
-      addEventListener('hashchange',renderView);
-      addEventListener('popstate',renderView);
+      addEventListener('hashchange',handleHistory);
+      addEventListener('popstate',handleHistory);
     }
     const refresh=()=>void check();
     const authChange=()=>void check(true);
