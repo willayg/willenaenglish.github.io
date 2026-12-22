@@ -1,3 +1,4 @@
+import {assignedGameUrl} from '/students/components/assigned-game-practice.js?v=assigned-game-release1';
 import {fetchClassBookAssignments,extractClassBookAssignments} from '/students/shared/class-book-assignments.js?v=20261105-shared1';
 import {renderStudentSessionFinish} from '../components/student-session-finish.js?v=1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261124-mic-spinner1';
@@ -1130,11 +1131,17 @@ function renderTeacherAssignments(){
         '<button class="vocab-teacher-words" type="button" data-teacher-words="'+index+'">'+wordCount+' 단어 보기</button>'+
       '</div>'+
       '<div class="vocab-teacher-modes">'+modeHtml+'</div>'+coachHtml+
+      (row._pilot&&!state.adminMode?'<div class="vocab-teacher-modes">'+modes.filter(mode=>['quiz','spelling_test'].includes(mode)&&!teacherModeProgress(row,student,mode).complete).map(mode=>'<button type="button" class="vocab-review-btn" data-assigned-game="'+index+'" data-game-mode="'+mode+'">'+(mode==='quiz'?'Beyond · 퀴즈':'Beyond Spelling · 철자')+'</button>').join('')+'</div>':'')+
     '</article>';
   }).join('');
   teacherPracticeListEl.querySelectorAll('[data-teacher-assignment]').forEach(btn=>btn.addEventListener('click',()=>{
     const row=state.teacherAssignments[Number(btn.dataset.teacherAssignment)];
     if(row)startTeacherAssignment(row,btn.dataset.teacherMode);
+  }));
+  teacherPracticeListEl.querySelectorAll('[data-assigned-game]').forEach(btn=>btn.addEventListener('click',()=>{
+    const row=state.teacherAssignments[Number(btn.dataset.assignedGame)],a=row?.assignment,meta=a?.list_meta;
+    if(!row?._pilot||!a?.required_modes?.includes(btn.dataset.gameMode))return;
+    try{location.assign(assignedGameUrl(a.id,btn.dataset.gameMode,meta.source_book_id,meta.source_unit_id))}catch(error){setStatus(error.message)}
   }));
   teacherPracticeListEl.querySelectorAll('[data-teacher-coach]').forEach(btn=>btn.addEventListener('click',()=>{
     const row=state.teacherAssignments[Number(btn.dataset.teacherCoach)];
@@ -3317,6 +3324,7 @@ async function boot(){
       const homeworkBoot=(async()=>{
         try{
           await loadTeacherAssignments({showLoader:false});
+          if(privatePilotId){const current=state.teacherAssignments.find(row=>row._pilot&&row.assignment?.id===privatePilotId);if(current&&Number(teacherStudentProgress(current).completion_percent)===100)void checkTeacherGoldenUnit(current);}
           renderFrontMenu();
           if((openWordTestRequested||deepLinkAssignmentId)&&state.activeScreen==='home'){
             openWordTestScreen({historyMode:'replace'});

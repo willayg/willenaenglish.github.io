@@ -144,7 +144,10 @@
     try {
       const w=iframe.contentWindow, doc=iframe.contentDocument, url=new URL(w.location.href);
       if(url.href==='about:blank')return;
-      if(url.origin!==location.origin || url.pathname!==assigned.pathname){showCards();return}
+      const pathKey=u=>u.pathname.replace(/\/index\.html$/,'/').replace(/\/?$/,'/');
+      const matchingGame=(u,a)=>u.origin===location.origin&&u.searchParams.get('pilot_homework')===String(a?.id||'')&&bookId.test(u.searchParams.get('book')||'')&&bookId.test(u.searchParams.get('unit')||'')&&!u.hash&&((a?.app==='word'&&['/students/bunny-fox/caves/','/students/bunny-fox/spelling/'].includes(pathKey(u)))||(a?.app==='sentence'&&pathKey(u)==='/students/bunny-fox/'));
+      const active=current?.activities?.find(a=>String(a.id)===currentActivity);
+      if(url.origin!==location.origin || (pathKey(url)!==pathKey(assigned)&&!matchingGame(url,active))){showCards();return}
       const activity=current?.activities?.find(a=>String(a.id)===currentActivity);
       if(bookId.test(activity?.id||'') && url.searchParams.get('pilot_homework')===activity.id){
         const presence=w.WillenaPresence;
@@ -159,7 +162,7 @@
         const raw=control.getAttribute('href');
         const href=raw&&new URL(raw,url.href);
         const label=String(control.getAttribute('aria-label')||control.textContent||'').trim().replace(/^[^\p{L}\p{N}]+/u,'');
-        const isExit=control.dataset.classworkBack==='true'||(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||href.pathname!==assigned.pathname))
+        const isExit=control.dataset.classworkBack==='true'||(href&&(!['#',''].includes(raw))&&(href.origin!==location.origin||(pathKey(href)!==pathKey(assigned)&&!matchingGame(href,active))))
           || /^(?:Home|홈|다른 교재|다른 단원|모든 교재 보기|모든 단원 보기|View all)(?:\s|$)/iu.test(label);
         if(isExit && !/로그아웃|logout/iu.test(label)){event.preventDefault();event.stopImmediatePropagation();showCards()}
       },true);

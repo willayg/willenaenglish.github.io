@@ -184,6 +184,7 @@ import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WOR
 import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=10-surface-rings';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
+import {openAssignedGame,assignedClassicUrl} from '../components/assigned-game-practice.js?v=assigned-game-release1';
 import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
 import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from './reward-screen.js?v=2';
 const $=id=>document.getElementById(id);
@@ -219,6 +220,8 @@ let bank=[],totalWords=0;
 let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
 let pilotAccount=null,books=[],units=[],menuRequest=0,spritesLoaded=false,selectedBank=[];
 let runId=null,runBook=null,runUnit=null,runResults=[],sentenceMistakes=0,saveEpoch=0;
+let assignedPractice=null,assignedSaves=Promise.resolve(),assignedSaveError=null;
+function saveAssignedSentence(q,response){if(!assignedPractice)return;assignedSaves=assignedSaves.then(()=>assignedPractice.answer({id:q.id,response})).catch(e=>{assignedSaveError=e;});}
 const unitRequests=new Map();let campaignBookId=null;
 function detailedUnits(book){const id=String(book);if(!unitRequests.has(id)){const promise=loadUnits(id).catch(e=>{if(unitRequests.get(id)===promise)unitRequests.delete(id);throw e});unitRequests.set(id,promise)}return unitRequests.get(id)}
 let campaign=[],selectedLevel=null,runLevel=1,completedSave=false,selectedBookId=null,menuIsBusy=false;let previewActive=false,previewLevel=1,previewCount=WORLD_COUNT;const destination=()=>journey(runLevel).to;const origin=()=>journey(runLevel).from;
@@ -267,7 +270,7 @@ let menuView='intro',initialBootstrap=null,directPractice=null,tunnelPilot=false
 const tunnelUnitsCache=new Map();
 function isDirectPractice(book,unit){return !!directPractice&&String(book)===directPractice.book&&String(unit)===directPractice.unit}
 function visualLevel(row,book){return isDirectPractice(book,row.unit_id)?1:Number(row.level)}
-function returnToSentenceGenius(){const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.replace(url.href)}
+async function returnToSentenceGenius(){const assignedId=new URLSearchParams(location.search).get('pilot_homework');if(assignedId){await assignedSaves;location.replace(assignedPractice?.returnUrl||assignedClassicUrl(assignedId,'unscramble'));return;}const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.replace(url.href)}
 const openingScenes=[
  {name:'upland',focus:'66% 50%'},
  {name:'leviathan',focus:'62% 50%'},
@@ -427,6 +430,15 @@ async function initPilot(){
  const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry(),tunnelReturn=params.get('hub')==='tunnels',spellingReturn=params.get('hub')==='spelling';
  if(!tunnelReturn&&!spellingReturn&&directBook&&directUnit){$('openingSound').hidden=true;directPractice={book:directBook,unit:directUnit};showLaunch({level:1,unit_id:directUnit})}else chooseOpeningArt();
  try{
+  if(params.has('pilot_homework')){
+   const back=assignedClassicUrl(params.get('pilot_homework'),'unscramble');
+   document.querySelectorAll('.willena-game-home').forEach(a=>{a.href=back;a.removeAttribute('target');a.onclick=e=>{e.preventDefault();void assignedSaves.then(()=>location.replace(back));};});
+   assignedPractice=await openAssignedGame(params,'unscramble');
+   pilotAccount={id:assignedPractice.uid,allowed:true,staff:false};selectedBookId=directBook;
+   selectedBank=assignedPractice.questions.map(q=>makeItem({...q,gradingContext:{approvedAlternatives:[]}})).filter(Boolean).slice(0,5);
+   if(!selectedBank.length){hideLaunch();$('pilotMessage').textContent='No remaining supported assigned sentences. Return to Sentence Genius.';return}
+   selectedLevel={unit_id:directUnit,level:1,unlocked:true};await startPilot(true,pilotAccount);return;
+  }
   const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
   if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
@@ -560,13 +572,17 @@ function buildChoices(prepared=null){
  $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
  state='choose';motion=null;ascent=null;altitude=altitudeFor(index);idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
 }
-function restart(){if(!ready||!bank.length)return;stopSentenceVoice();saveEpoch++;runId=crypto.randomUUID();runResults=[];sentenceMistakes=0;$('rewardScore').hidden=true;$('rewardDetail').hidden=true;$('rewardCelebration').hidden=true;$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('endStars').replaceChildren();$('retryScore').hidden=true;audio.stop();audio.setWorld(runLevel);audio.setAltitude(0);audio.start();completedSave=false;$('nextLevel').hidden=true;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function restart(){if(assignedPractice&&runId){void assignedSaves.then(()=>location.reload());return;}if(!ready||!bank.length)return;stopSentenceVoice();saveEpoch++;runId=crypto.randomUUID();runResults=[];sentenceMistakes=0;$('rewardScore').hidden=true;$('rewardDetail').hidden=true;$('rewardCelebration').hidden=true;$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('endStars').replaceChildren();$('retryScore').hidden=true;audio.stop();audio.setWorld(runLevel);audio.setAltitude(0);audio.start();completedSave=false;$('nextLevel').hidden=true;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
 function finish(){
  state='done';audio.play('moon');$('choices').replaceChildren();updateHud();$('status').textContent='';
  $('overlayTitle').textContent=isDirectPractice(runBook,runUnit)?'Practice complete!':'Level '+runLevel+' complete!';
  const mistakes=runResults.reduce((n,r)=>n+(Number(r.mistakes)||0),0);$('overlayText').textContent=mistakes===1?'1 mistake':mistakes+' mistakes';
  $('rewardCelebration').hidden=false;$('rewardScore').hidden=true;$('endStars').replaceChildren();$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('nextLevel').hidden=true;$('retryScore').hidden=true;
  $('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false;
+ if(assignedPractice){
+  $('overlayButton').hidden=true;$('rewardDetail').textContent='Saving assigned practice…';$('rewardDetail').hidden=false;
+  void assignedSaves.then(()=>{$('rewardDetail').textContent=assignedSaveError?'Some answers could not be confirmed. Return to see saved progress.':'Assigned answers saved. Remaining tasks are visible in Sentence Genius.';$('nextLevel').textContent='Sentence Genius →';$('nextLevel').hidden=false;$('nextLevel').onclick=returnToSentenceGenius;});return;
+ }
  const epoch=++saveEpoch,body={p_run:runId,p_book:runBook,p_unit:runUnit,p_results:runResults.slice()},uid=pilotAccount.id;
  if(pilotAccount.staff){
   const perfect=runResults.filter(x=>Number(x.mistakes)===0).length,pct=Math.round(100*perfect/Math.max(1,bank.length));
@@ -615,8 +631,8 @@ function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1
  if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280;audio.play('run')}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps;audio.play('hop')}else state='takeoff';
  refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
 }
-function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';audio.play('land');m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';audio.play('break');miss++;sentenceMistakes++;queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
-function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;audio.play('collect',wordIndex-1);if(wordIndex===bank[index].words.length){const q=bank[index];runResults.push({id:q.id,occurrenceId:q.occurrenceId,en:q.en,ko:q.ko,response:picked.join(' ')+q.punct,mistakes:sentenceMistakes});audio.play('sentence');readCompletedSentence(picked.join(' ')+q.punct);completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';audio.play('land');m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';audio.play('break');miss++;sentenceMistakes++;saveAssignedSentence(bank[index],picked.concat(m.to.word).join(' '));queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
+function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;audio.play('collect',wordIndex-1);if(wordIndex===bank[index].words.length){const q=bank[index];runResults.push({id:q.id,occurrenceId:q.occurrenceId,en:q.en,ko:q.ko,response:picked.join(' ')+q.punct,mistakes:sentenceMistakes});saveAssignedSentence(q,picked.join(' ')+q.punct);audio.play('sentence');readCompletedSentence(picked.join(' ')+q.punct);completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
 function splash(x,y){audio.play('splash');for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
 function clipDuration(key){const clip=assets[key];return clip.sequence.length/clip.fps}
 function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
@@ -727,5 +743,5 @@ function updatePreviewTitle(){const j=journey(previewLevel);preloadWorldCreature
 async function initPreview(){showMenu();$('pilotMessage').textContent='Checking staff access…';try{const identity=await studentIdentity();const profile=await signedInProfile(identity.id);if(!profile.approved||!['teacher','admin'].includes(profile.role))throw Error('World preview is for staff only.');previewActive=true;$('gamefield').classList.add('staff-preview');$('pilotMenu').hidden=true;$('overlay').hidden=true;$('worldPreview').hidden=false;renderPreviewLevels();updatePreviewTitle();fitView();$('previewAltitude').oninput=updatePreviewTitle;for(const b of document.querySelectorAll('.preview-stages button'))b.onclick=()=>{$('previewAltitude').value=b.dataset.alt;updatePreviewTitle()};$('previewMore').onclick=()=>{previewCount=Math.min(WORLD_COUNT,previewCount+4);renderPreviewLevels()}}catch(e){$('pilotMessage').textContent=e.message||'Sign in as staff to inspect the worlds.'}}
 function renderPreview(){runLevel=previewLevel;altitude=Number($('previewAltitude').value);ascent=null;g.setTransform(c.width/W,0,0,c.height/H,0,0);scenery();if($('previewPlatforms').checked){g.save();const samples=[{x:125,y:470,w:140,shape:'grass'},{x:305,y:340,w:155,shape:'pillar'},{x:500,y:415,w:165,shape:'stone'},{x:675,y:250,w:150,shape:'branch'}];for(const p of samples)platform(p,false);g.restore()}spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height)}
 function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(previewActive){renderPreview()}else if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
-const updateSoundButton=bindBunnyMute($('soundToggle'),audio,muted=>{if(muted)stopSentenceVoice();else{sentenceVoice.unlock();if(ready)sentenceVoice.prefetch(bank.slice(index,index+3))}});window.addEventListener('online',()=>{if(pilotAccount?.allowed&&!pilotAccount.staff)void retryBunnyRewards(pilotAccount.id)});window.addEventListener('pagehide',()=>{stopSentenceVoice();audio.stop()});window.addEventListener('pageshow',e=>{if(!e.persisted)return;if(ready)audio.start();else if(openingArmed&&!directPractice&&!previewActive&&!audio.muted&&!$('pilotMenu').hidden){audio.startTitle();updateOpeningSound()}});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed)void returnToCampaign()};fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(()=>{textWidths.clear();fitView()});requestAnimationFrame(loop);if(new URLSearchParams(location.search).get('preview')==='1')void initPreview();else void initPilot();
+const updateSoundButton=bindBunnyMute($('soundToggle'),audio,muted=>{if(muted)stopSentenceVoice();else{sentenceVoice.unlock();if(ready)sentenceVoice.prefetch(bank.slice(index,index+3))}});window.addEventListener('online',()=>{if(pilotAccount?.allowed&&!pilotAccount.staff&&!assignedPractice)void retryBunnyRewards(pilotAccount.id)});window.addEventListener('pagehide',()=>{stopSentenceVoice();audio.stop()});window.addEventListener('pageshow',e=>{if(!e.persisted)return;if(ready)audio.start();else if(openingArmed&&!directPractice&&!previewActive&&!audio.muted&&!$('pilotMenu').hidden){audio.startTitle();updateOpeningSound()}});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>{if(pilotAccount?.allowed)void returnToCampaign()};fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(()=>{textWidths.clear();fitView()});requestAnimationFrame(loop);if(!new URLSearchParams(location.search).has('pilot_homework')&&new URLSearchParams(location.search).get('preview')==='1')void initPreview();else void initPilot();
 </script></body></html>
