@@ -184,7 +184,7 @@ function followNow(){if(!leave())return;st.follow=true;st.onlyMine=true;st.mode=
 function renderMarkup(){const c=cls(),ctx=st.ctx;const own=ctx?.classes.filter(mine)||[];const lines=ctx?[...new Set(ctx.classes.map(c=>c.line))]:[];const list=ctx?.classes.filter(c=>c.line===st.line&&(!st.onlyMine||!own.length||mine(c)))||[];const loading=st.busy&&!st.form;return `<div class="ll-top"><div class="ll-date">${b('‹','day','-1','',st.saving)}<input type="date" data-date aria-label="Lesson date" value="${esc(st.date)}" min="2000-01-01" max="2100-01-01"${st.saving?' disabled':''}>${b('›','day','1','',st.saving)}${b('Today','today','','',st.saving)}<div class="ll-live"><strong class="ll-live-clock"></strong><span class="ll-live-label"></span></div>${b(st.follow?'Following now':'Follow now','follow','',st.follow?'active':'',st.busy||st.saving)}</div><div class="ll-tabs">${[['daily','Daily log'],['history','History'],['progress','Book progress']].map(([m,l])=>b(l,'tab',m,st.mode===m?'active':'',st.saving)).join('')}${ctx?.schedule_edit?b('+ One-off class','add-one-off','','ll-add-one-off',st.busy||st.saving):''}${b('Refresh','refresh','','refresh',st.saving)}</div></div>${ctx?`<div class="ll-linebar">${lines.map(l=>b(l+' Line','line',l,st.line===l?'active':'',st.busy||st.saving)).join('')}${own.length?b(st.onlyMine?'My classes':'All classes','mine','',st.onlyMine?'active':'',st.busy||st.saving):''}</div>${ctx.day?.title?`<p class="ll-day-note">${esc(ctx.day.title)}</p>`:''}<div class="ll-grid"><nav class="ll-classes" aria-label="Classes in selected line">${list.map(x=>{const rs=st.dayRows.filter(r=>r.class_id===x.id);const s=rs.some(r=>r.status==='completed')?'completed':rs.some(r=>r.status==='planned')?'planned':rs.length?'imported':'';const sch=schedule(x);return `<button type="button" class="ll-class ${st.cid===x.id?'active':''}" data-act="class" data-val="${esc(x.id)}" aria-pressed="${st.cid===x.id}"${st.busy||st.saving?' disabled':''}><span><strong>${esc(x.display_name||x.name)}</strong>${sch?`<small>${esc(String(sch.start_time||'').slice(0,5))}${ctx.rotation_confirmed||sch.one_off?' · '+esc(staffName(sch.teacher_id)):''}${sch.one_off?' · One-off':''}</small>`:''}</span><i class="ll-dot ${s}" title="${status(s)}"></i></button>`}).join('')}<div class="ll-legend"><span><i class="ll-dot completed"></i> Done</span><span><i class="ll-dot planned"></i> Plan</span><span><i class="ll-dot imported"></i> Sheet</span></div></nav><div class="ll-panel">${loading?'<div class="ll-empty">Loading lessons…</div>':!st.form||!c?`<div class="ll-empty">${esc(st.msg||'No classes available.')}${st.error?b('Retry','refresh'):''}</div>`:st.mode==='daily'?daily(c):st.mode==='history'?historyView(c):progress(c)}</div></div>`:`<div class="ll-empty">${esc(st.msg||'Loading lesson log…')}${st.error?b('Retry','refresh'):''}</div>`}`;
  }
  function finishRender(){refreshWarnings();paintLive();if(st.saving)root.querySelectorAll('input,textarea,button').forEach(x=>x.disabled=true)}
- function render(){root.innerHTML=renderMarkup();finishRender()}
+ function render(){if(st.autoSaving)return;root.innerHTML=renderMarkup();finishRender()}
  function paintFollow(){const el=root.querySelector('[data-act="follow"]');if(el){el.textContent=st.follow?'Following now':'Follow now';el.classList.toggle('active',st.follow)}}
  function unlockPanel(panel){if(!panel)return;panel.inert=false;panel.removeAttribute('aria-busy');panel.style.removeProperty('opacity');panel.style.removeProperty('cursor')}
  function syncTabBar(current,next){
@@ -208,9 +208,23 @@ function renderMarkup(){const c=cls(),ctx=st.ctx;const own=ctx?.classes.filter(m
   for(const [el,top,left] of scroll){if(el.scrollTop!==top)el.scrollTop=top;if(el.scrollLeft!==left)el.scrollLeft=left}
   if(window.scrollX!==x||window.scrollY!==y)window.scrollTo({left:x,top:y,behavior:'instant'});
  }
-function dirty(){st.dirty=true;st.msg='';const m=root.querySelector('.ll-message');if(m)m.textContent='Unsaved changes'}
-root.addEventListener('input',e=>{const k=e.target.dataset.field;if(k&&st.form&&!st.saving){st.form[k]=e.target.value;if(k==='homework'){st.wbEdited=true;st.wbHint=''}dirty();refreshWarnings()}});
-root.addEventListener('change',e=>{if(e.target.dataset.field==='classwork'&&!st.wbEdited&&st.form){if(suggestWB(false)){const h=root.querySelector('[data-field="homework"]');if(h)h.value=st.form.homework;}refreshWarnings()}if(e.target.hasAttribute('data-date')){if(st.switching){e.target.value=st.date;return}const v=e.target.value;if(v&&leave()){st.follow=false;load(v)}else render()}});
+let draftTimer=null,draftSave=null,editRevision=0;
+function saveMessage(){const m=root.querySelector('.ll-message');if(m){m.textContent=st.msg||(st.dirty?'Unsaved changes':'');m.classList.toggle('error',st.error)}}
+function meaningful(f){return !!(f&&(f.classwork.trim()||f.homework.trim()||f.notes.trim()||f.homework_flags.length))}
+function queueDraft(){
+ clearTimeout(draftTimer);const f=st.form;
+ draftTimer=setTimeout(()=>{if(st.form!==f||!st.dirty||!meaningful(f)||!f.teacher_label.trim()||st.mode!=='daily'||st.busy||st.switching||st.saving)return;void autosaveDraft()},1800);
+}
+function dirty(){editRevision++;st.dirty=true;st.error=false;st.msg='Unsaved changes';saveMessage();queueDraft()}
+function autosaveDraft(){
+ if(draftSave)return draftSave;
+ if(!st.form||!st.dirty||!meaningful(st.form)||!st.form.teacher_label.trim()||st.busy||st.switching||st.saving)return Promise.resolve(false);
+ const status=current()?.status==='completed'?'completed':'planned';
+ draftSave=save(status,{background:true}).finally(()=>{draftSave=null;if(st.dirty&&!st.error&&meaningful(st.form))queueDraft()});
+ return draftSave;
+}
+root.addEventListener('input',e=>{const k=e.target.dataset.field;if(k&&st.form&&(!st.saving||st.autoSaving)){st.form[k]=e.target.value;if(k==='homework'){st.wbEdited=true;st.wbHint=''}dirty();refreshWarnings()}});
+root.addEventListener('change',e=>{if(e.target.dataset.field==='classwork'&&!st.wbEdited&&st.form){if(suggestWB(false)){const h=root.querySelector('[data-field="homework"]');if(h)h.value=st.form.homework;dirty();}refreshWarnings()}if(e.target.hasAttribute('data-date')){if(st.switching||st.saving){e.target.value=st.date;return}const v=e.target.value;if(v&&leave()){st.follow=false;load(v)}else render()}});
 root.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el||el.disabled||st.saving)return;const a=el.dataset.act,v=el.dataset.val;if(st.switching&&!['line','class'].includes(a))return;switch(a){
 case 'day':if(leave()){st.follow=false;load(shift(st.date,Number(v)))}return;
 case 'today':followNow();return;
@@ -236,9 +250,53 @@ case 'copyhw':await copyHomework();return;
 case 'showhw':showHomework();return;
 case 'save':await save(v);return;
 }});
-async function save(status){if(st.busy||st.saving||!st.form)return;const f=st.form;try{if(status==='completed'&&st.date>today())throw Error('Future lessons can only be saved as plans.');const fields={teacher_label:f.teacher_label.trim(),classwork:f.classwork,homework:f.homework,notes:f.notes,homework_flags:f.homework_flags,status};for(const k of ['sb','wb']){const ranges=formPages(k),one=ranges.length===1?ranges[0]:null;fields[k+'_start']=one?.[0]??null;fields[k+'_end']=one?.[1]??null}if(fields.classwork.length>2000||fields.homework.length>2000||fields.notes.length>4000)throw Error('Lesson text is too long.');if(!fields.teacher_label)throw Error('Enter teacher name.');if(!fields.classwork.trim()&&!fields.homework.trim()&&!fields.notes.trim()&&!fields.homework_flags.length)throw Error('Enter classwork, homework or handover notes.');st.saving=true;st.error=false;st.msg='Saving…';render();const rows=f.id?await rest({id:'eq.'+f.id,updated_at:'eq.'+f.updated_at,select:COLS},'PATCH',fields):await rest({select:COLS},'POST',{...fields,class_id:st.cid,lesson_date:st.date,book_title:st.book});if(!Array.isArray(rows)||rows.length!==1)throw Error('Lesson may have changed. Refresh before saving.');const r=rows[0];historyCache.delete(st.cid);st.dayRows=[...st.dayRows.filter(x=>x.id!==r.id),r];st.rows=[r,...st.rows.filter(x=>x.id!==r.id)].sort((a,b)=>b.lesson_date.localeCompare(a.lesson_date));st.form=formFrom(r);st.wbEdited=true;st.dirty=false;st.msg=status==='completed'?'Lesson saved.':'Plan saved.'}catch(e){st.msg=e.message;st.error=true}finally{st.saving=false;render()}}
+async function save(status,{background=false}={}){
+ if(st.busy||st.saving||st.switching||!st.form)return false;
+ clearTimeout(draftTimer);
+ const f=st.form,rev=editRevision,cid=st.cid,date=st.date,book=st.book;
+ let saving=false;
+ try{
+  if(status==='completed'&&date>today())throw Error('Future lessons can only be saved as plans.');
+  const fields={teacher_label:f.teacher_label.trim(),classwork:f.classwork,homework:f.homework,notes:f.notes,homework_flags:[...f.homework_flags],status};
+  for(const k of ['sb','wb']){const ranges=formPages(k),one=ranges.length===1?ranges[0]:null;fields[k+'_start']=one?.[0]??null;fields[k+'_end']=one?.[1]??null}
+  if(fields.classwork.length>2000||fields.homework.length>2000||fields.notes.length>4000)throw Error('Lesson text is too long.');
+  if(!fields.teacher_label)throw Error('Enter teacher name.');
+  if(!meaningful(f))throw Error('Enter classwork, homework or handover notes.');
+  st.saving=true;st.autoSaving=background;saving=true;st.error=false;st.msg=background?'Autosaving…':'Saving…';
+  if(background)saveMessage();else render();
+  const rows=f.id?await rest({id:'eq.'+f.id,updated_at:'eq.'+f.updated_at,select:COLS},'PATCH',fields):await rest({select:COLS},'POST',{...fields,class_id:cid,lesson_date:date,book_title:book});
+  if(!Array.isArray(rows)||rows.length!==1)throw Error('Lesson may have changed. Refresh before saving.');
+  const r=rows[0];historyCache.delete(cid);
+  if(st.form!==f||st.cid!==cid||st.date!==date||st.book!==book)throw Error('Lesson changed while saving. Refresh the original entry.');
+  st.dayRows=[...st.dayRows.filter(x=>x.id!==r.id),r];st.rows=[r,...st.rows.filter(x=>x.id!==r.id)].sort((a,b)=>b.lesson_date.localeCompare(a.lesson_date));
+  if(background){
+   // Keep the editor and any input typed during the request intact.
+   f.id=r.id;f.updated_at=r.updated_at;st.dirty=editRevision!==rev;
+   st.msg=st.dirty?'Unsaved changes':'Autosaved';
+   const dot=root.querySelector('[data-act="class"][aria-pressed="true"] .ll-dot');
+   if(dot){dot.className='ll-dot '+r.status;dot.title=r.status==='completed'?'Done':'Plan'}
+  }else{st.form=formFrom(r);st.wbEdited=true;st.dirty=false;st.msg=status==='completed'?'Lesson saved.':'Plan saved.'}
+  return true;
+ }catch(e){st.msg=(background?'Autosave failed: ':'')+e.message;st.error=true;st.dirty=true;return false}
+ finally{if(saving){st.saving=false;st.autoSaving=false}if(background)saveMessage();else render()}
+}
+async function ensureSavedLessonForClasswork(expected,summary){
+ if(draftSave)await draftSave;
+ const live=onlineContext();
+ if(!live||!expected||['classId','book','date'].some(k=>live[k]!==expected[k]))throw Error('Lesson changed. Reopen Classwork from the original class and date.');
+ if(!st.form.id&&!st.form.classwork.trim()){
+  st.form.classwork=String(summary||'Online classwork').trim().slice(0,2000);dirty();
+  const input=root.querySelector('[data-field="classwork"]');if(input)input.value=st.form.classwork;
+ }
+ if(st.dirty||!st.form.id){
+  if(!st.form.teacher_label.trim()){st.form.teacher_label=st.ctx?.self?.name||'';const input=root.querySelector('[data-field="teacher_label"]');if(input)input.value=st.form.teacher_label}
+  if(!await save(current()?.status==='completed'?'completed':'planned',{background:true}))throw Error('Unable to save the original lesson: '+(st.msg||'Try again.'));
+ }
+ const saved=onlineContext();if(!saved?.lessonId||saved.dirty)throw Error('Lesson was not saved. Check the Lesson Log and retry.');
+ return saved;
+}
 function onlineContext(){
- return st.form&&!st.busy&&!st.saving&&st.mode==='daily'?{classId:st.cid,className:cls()?.name||'',book:st.book,date:st.date,lessonId:st.form.id||'',dirty:st.dirty,classwork:st.form.classwork||'',sbRanges:formPages('sb'),homeworkSbRanges:P.parse(st.form.homework||'').sb,wbRanges:formPages('wb')}:null;
+ return st.form&&!st.busy&&(!st.saving||st.autoSaving)&&st.mode==='daily'?{classId:st.cid,className:cls()?.name||'',book:st.book,date:st.date,lessonId:st.form.id||'',dirty:st.dirty,classwork:st.form.classwork||'',sbRanges:formPages('sb'),homeworkSbRanges:P.parse(st.form.homework||'').sb,wbRanges:formPages('wb')}:null;
 }
 async function linkOnlineHomework(expected,line,packageId){
  const context=onlineContext();
@@ -269,7 +327,7 @@ async function linkOnlineHomework(expected,line,packageId){
   return {lessonId:saved.id};
  }finally{st.saving=false;render()}
 }
-window.WillenaLessonLog={onlineContext,linkOnlineHomework,open(){if(!st.ctx&&!st.busy)load();else if(!st.busy){render();tickLive()}}};
+window.WillenaLessonLog={onlineContext,linkOnlineHomework,ensureSavedLessonForClasswork,open(){if(!st.ctx&&!st.busy)load();else if(!st.busy){render();tickLive()}}};
 setInterval(tickLive,15000);
 document.addEventListener('visibilitychange',tickLive);
 window.addEventListener('beforeunload',e=>{if(st.dirty){e.preventDefault();e.returnValue=''}});

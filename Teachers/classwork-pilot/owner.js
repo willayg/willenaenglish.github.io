@@ -256,7 +256,7 @@ async function checkStructuredSpeaking(book,unit){
   if(!embedded)return null;
   const lesson=window.parent.WillenaLessonLog?.onlineContext?.();
   if(!lesson?.lessonId||lesson.dirty)throw new Error('Save the original lesson in Lesson Log before continuing as homework.');
-  if(last?.lesson_date&&lesson.date!==last.lesson_date)throw new Error('Open the lesson from the original classwork date before continuing.');
+  if(last?.lesson_date&&lesson.date!==last.lesson_date)throw new Error('This classwork started on '+last.lesson_date+'. Open that date in Lesson Log before continuing.');
   return lesson;
  }
  let prefillContext=null,prefillTurn=0;
@@ -428,6 +428,16 @@ async function checkStructuredSpeaking(book,unit){
     }));
     if(turn!==epoch||sub(jwt())!==who)return;
     payload.p_targets=targets;
+   }
+   if(turn!==epoch||sub(jwt())!==who)return;
+   if(action==='start'&&real){
+    const log=window.parent.WillenaLessonLog;
+    if(!log?.ensureSavedLessonForClasswork)throw Error('Refresh Teachers to enable automatic Lesson Log saving.');
+    const names={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius',writing:'Writing Genius',talking:'Free Talking Genius'};
+    const summary='Online classwork: '+[...new Set(payload.p_activities.map(x=>x.title+' · '+(names[x.app]||x.app)))].join(' / ');
+    const saved=await log.ensureSavedLessonForClasswork(ctx,summary);
+    if(saved.classId!==ctx.classId||saved.book!==ctx.book||saved.date!==ctx.date||!saved.lessonId)throw Error('Original lesson could not be saved.');
+    payload.p_targets={...payload.p_targets,lesson_id:saved.lessonId};
    }
    if(turn!==epoch||sub(jwt())!==who)return;
    const result=await rpc(jwt(),action,payload);
