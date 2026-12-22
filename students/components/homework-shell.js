@@ -16,8 +16,45 @@ function classify(url,origin,assignment,app){
  return 'exit';
 }
 let active=null;
+const PARENT_GUARD='willenaHomeworkShellEntry',CHILD_GUARD='willenaHomeworkChildEntry';
+function enterHistory(s){
+ // The parent gets one same-URL entry for the homework exercise, so Back
+ // during loading cannot send the student to a different dashboard tab.
+ try{
+  const prior=history.state||{},next={...prior,[PARENT_GUARD]:s.historyToken};
+  if(prior[PARENT_GUARD]==='closed')history.replaceState(next,'');
+  else history.pushState(next,'');
+ }catch(_){}
+}
+function finishHistory(s){
+ try{
+  if(history.state?.[PARENT_GUARD]===s.historyToken)history.replaceState({...history.state,[PARENT_GUARD]:'closed'},'');
+ }catch(_){}
+}
+function watchHistory(s,w){
+ if(active!==s)return;
+ const leave=event=>{
+  if(active!==s||s.frame.contentWindow!==w)return;
+  event.stopImmediatePropagation?.();void back();
+ };
+ // Capture before the embedded app's ordinary popstate listener. Android
+ // system Back and browser Back follow joint iframe history, not click handlers.
+ w.addEventListener('popstate',leave,true);
+ w.addEventListener('pageshow',event=>{if(event.persisted)leave(event)},true);
+ // Reserve a same-document Back step even on a freshly opened game, which
+ // otherwise could traverse to the old app document before writes are saved.
+ try{
+  const state=w.history.state||{};
+  if(state[CHILD_GUARD]!==s.historyToken)w.history.pushState({...state,[CHILD_GUARD]:s.historyToken},'');
+ }catch(_){}
+}
+root.addEventListener?.('popstate',event=>{
+ if(active&&event.state?.[PARENT_GUARD]!==active.historyToken){
+  event.stopImmediatePropagation?.();void back();
+ }
+},true);
 function destroy(){
- const s=active;if(!s)return;active=null;s.stage.remove();s.hub.inert=false;
+ const s=active;if(!s)return;active=null;finishHistory(s);s.stage.remove();s.hub.inert=false;
  document.documentElement.classList.remove('willena-homework-exercise');s.hub.focus?.({preventScroll:true});
 }
 async function back({alreadyExited=false}={}){
@@ -47,7 +84,7 @@ function open(path,hub,onReturn){
  const button=document.createElement('button');button.type='button';button.textContent='← 숙제로 돌아가기';
  const name=document.createElement('strong');name.textContent=TITLES[app];bar.append(button,name);
  const frame=document.createElement('iframe');frame.title=TITLES[app];frame.allow='microphone; autoplay; fullscreen';frame.setAttribute('allowfullscreen','');frame.setAttribute('sandbox','allow-same-origin allow-scripts allow-forms allow-modals');
- stage.append(bar,frame);const s={stage,frame,back:button,hub,onReturn,app,assignment,closing:false,last:null};active=s;
+ stage.append(bar,frame);const s={stage,frame,back:button,hub,onReturn,app,assignment,closing:false,last:null,historyToken:assignment+':'+Date.now()};active=s;enterHistory(s);
  button.onclick=()=>void back();hub.inert=true;document.documentElement.classList.add('willena-homework-exercise');
  frame.addEventListener('load',()=>{
   if(active!==s)return;
@@ -56,6 +93,11 @@ function open(path,hub,onReturn){
    const type=classify(url,location.origin,assignment,app);
    if(type==='exit'||s.last==='game'&&type==='app'){void back({alreadyExited:true});return}
    s.last=type;
+   const w=frame.contentWindow;
+   // A cross-document Back may restore an older app instance before popstate
+   // is observable. Treat that as exiting the exercise too.
+   if(w.performance?.getEntriesByType?.('navigation')?.[0]?.type==='back_forward'){void back();return}
+   watchHistory(s,w);
    const doc=frame.contentDocument;
    // Only stop explicit exit controls, not question, reward, retry or practice actions.
    if(type==='app'&&BACK[app]){
