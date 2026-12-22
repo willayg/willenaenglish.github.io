@@ -2,3 +2,27 @@
 #classAwardsPrintOverlay .frame{position:relative}
 #classAwardsPrintOverlay .draft-mark{position:absolute;top:4mm;left:0;right:0;text-align:center;font-size:10pt;letter-spacing:1px;font-weight:bold;color:#777}
 @media screen and (max-width:740px){#classAwardsPrintOverlay .draft-mark{font-size:2vw;top:2vw}}
+
+/* Large-print A4 reading awards: shared preview and print typography. */
+#classAwardsPrintOverlay .frame{padding:9mm 6mm 7mm}
+#classAwardsPrintOverlay .award-logo{width:55mm;margin:2mm auto 4mm}
+#classAwardsPrintOverlay h1{font-size:56pt;line-height:1.02;margin:0 0 2mm}
+#classAwardsPrintOverlay h2{font-size:46pt;line-height:1.05;margin:0 0 4mm}
+#classAwardsPrintOverlay .award-text{font-size:38pt;line-height:1.08;overflow-wrap:break-word}
+#classAwardsPrintOverlay .reason{font-size:28pt;line-height:1.12;margin:4mm 0;max-width:100%}
+#classAwardsPrintOverlay .name-line{font-size:18pt;line-height:1.15}
+#classAwardsPrintOverlay .name{font-size:30pt;padding-bottom:1mm}
+#classAwardsPrintOverlay .classline{margin-top:2mm;line-height:1.2}
+#classAwardsPrintOverlay .signature{padding-top:2mm}
+#classAwardsPrintOverlay .teacher-names{margin-top:1mm;line-height:1.2}
+@media screen and (max-width:740px){
+#classAwardsPrintOverlay .certificate{aspect-ratio:auto;min-height:145vw}
+#classAwardsPrintOverlay .frame{padding:5vw 3vw}
+#classAwardsPrintOverlay .award-logo{width:27vw;margin:1vw auto 2vw}
+#classAwardsPrintOverlay h1{font-size:9.5vw}
+#classAwardsPrintOverlay h2{font-size:7.8vw}
+#classAwardsPrintOverlay .award-text{font-size:6.5vw}
+#classAwardsPrintOverlay .reason{font-size:4.8vw;margin:2vw 0}
+#classAwardsPrintOverlay .name{font-size:5.2vw}
+#classAwardsPrintOverlay .signature{padding-top:2vw}
+}
