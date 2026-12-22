@@ -4074,7 +4074,7 @@ window.addEventListener('message',async event=>{
 });
 function openDrawer(ctx,button){
  const lesson=ctx.lesson;
- const preview=!['test','pre-harvard'].includes(ctx.name.toLowerCase());
+ const preview=ctx.name.toLowerCase()!=='test'&&pilotKind!=='owner';
  if(preview&&pilotKind!=='owner')return;
  const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'',lesson?.homeworkSbRanges,lesson?.wbRanges]);
  if(drawer&&contextKey!==key){
@@ -4098,8 +4098,8 @@ function placeDrawerButton(){
  if(wrap.parentElement!==rail)rail.prepend(wrap);
  const btn=wrap.firstElementChild;
  // The pilot summary is for A/B; never show it on another class's preview.
- const preview=!['test','pre-harvard'].includes(ctx.name.toLowerCase());
- const text=preview?'Online homework · Preview →':ctx.name.toLowerCase()==='pre-harvard'?'Online homework →':'Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
+ const preview=ctx.name.toLowerCase()!=='test'&&pilotKind!=='owner';
+ const text=ctx.name.toLowerCase()!=='test'?'Online homework →':'Online homework'+(counts.review?' · '+counts.review+' to review':'')+(counts.overdue?' · '+counts.overdue+' overdue':'')+' →';
  const label='Online homework for '+ctx.name+(preview?' (private preview)':'');
  if(btn.textContent!==text)btn.textContent=text;
  if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
