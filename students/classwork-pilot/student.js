@@ -13,7 +13,7 @@
   const panel = document.getElementById('classwork');
   const stage = document.getElementById('classworkStage');
   const pending = document.getElementById('classworkStatus');
-  let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null;
+  let auth = '', known = null, request = null, previousCheck = 0, timer, expiry, current = null, frame = null, isPilot=false;
   let fingerprint = '', currentActivity = '', leaving = false, generation = 0;
   let presenceInFlight=false, presenceLast=0, presenceInteraction=Date.now();
   function presenceSession(){
@@ -46,10 +46,16 @@
     } catch {return '';}
   }
   async function eligible(uid) {
-    if (!uid || !window.crypto?.subtle) return false;
-    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid)));
-    return studentHashes.has(Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));
+    if (!uid) return false;
+    isPilot=false;
+    if(window.crypto?.subtle){
+      const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(uid)));
+      isPilot=studentHashes.has(Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join(''));
+    }
+    // The server verifies approved student and active class membership.
+    return true;
   }
+  const cadence=()=>isPilot?(inClass?7000:12500):(inClass?15000:30000);
   function route(activity) {
     if (!Object.prototype.hasOwnProperty.call(paths,activity?.app) || typeof activity.href !== 'string' || !activity.href.startsWith('/students/')) return null;
     try {
@@ -232,7 +238,7 @@
       auth=uid;generation++;known=null;previousCheck=0;request=null;clearTimeout(timer);
       if(inClass && current){current=null;fingerprint='';clearFrame();panel.hidden=true;goNormal();return}
     }
-    if(document.hidden&&!force){arm(inClass?7000:12500);return}
+    if(document.hidden&&!force){arm(cadence());return}
     if(!uid){if(inClass)goNormal();return}
     const runGeneration=generation;
     if(known===null){
@@ -243,7 +249,7 @@
     if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid)return;
     if(!known){if(inClass)goNormal();return}
     if(request)return;
-    if(!force&&Date.now()-previousCheck<1800){arm(inClass?7000:12500);return}
+    if(!force&&Date.now()-previousCheck<1800){arm(cadence());return}
     previousCheck=Date.now();
     const controller=new AbortController();
     const timeout=setTimeout(()=>controller.abort(),6500);
@@ -254,6 +260,7 @@
       const data=await response.json();
       if(uid!==auth||runGeneration!==generation||subject(accessToken())!==uid||leaving)return;
       if(data.eligible!==true||data.role!=='student'){
+        known=false;
         forgetHandoff();
         if(inClass)goNormal();
         return;
@@ -278,7 +285,7 @@
     }finally{
       clearTimeout(timeout);
       if(request===controller)request=null;
-      if(uid===auth&&runGeneration===generation)arm(inClass?7000:12500);
+      if(uid===auth&&runGeneration===generation)arm(cadence());
     }
   }
   function clearedDashboard() {
