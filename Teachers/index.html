@@ -3883,7 +3883,7 @@ window.addEventListener('message',async event=>{
 (function(){
 'use strict';
 const teacher=location.pathname.startsWith('/Teachers/');
-const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873','6dd7d71bddf87f5f1a2044128a0efc6a5d84e31002f8d5e8654aece199f5dab4']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
+const hashes=teacher?['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','10726406994b607d408bbb3d77c5a49f9657f2d677d7003242c082ed997e1873','6dd7d71bddf87f5f1a2044128a0efc6a5d84e31002f8d5e8654aece199f5dab4','0d08d89ca5ae954ea79b91c239e781e7ab66131dee977ddde9930a9576570030']:['52b288fef7813fa39f278d23ea4bd5f5a425f160988621a2464dacd0d0e61ef7','1ac550d6285c21dfcb30c3be627739b23035d9d85b754a1ab5e296287a661767'];
 let last='',pending='',current='',lastAt=0;
 let drawer=null,frame=null,contextKey='',observer=null,eligible=false,pilotKind='',drawerContext=null,counts={review:0,overdue:0};
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
