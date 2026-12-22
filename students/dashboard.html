@@ -21,7 +21,7 @@
 #dashboardGameFeatures #examTrapFeature .et-play{display:none}
 #dashboardGameFeatures #examTrapFeature .et-announcement{font-size:clamp(8px,2vw,12px);gap:4px;min-height:31px}
 #bunnyFoxFeature{background:linear-gradient(125deg,#20394b,#203045 54%,#41536c);border:1px solid #81b9b5;color:#ffedcd}
-#bunnyFoxFeature[hidden],html.leaderboard-only #dashboardGameFeatures,html.homework-route #dashboardGameFeatures,html.ab-homework-screen #dashboardGameFeatures,html.ab-home-pilot:is([data-ab-dashboard-view="map"],[data-ab-dashboard-view="rank"]) #dashboardGameFeatures{display:none!important}
+#bunnyFoxFeature[hidden],html.leaderboard-only #dashboardGameFeatures,html.homework-route #dashboardGameFeatures,html.ab-homework-screen #dashboardGameFeatures,html.ab-home-pilot[data-ab-dashboard-view="rank"] #dashboardGameFeatures{display:none!important}
 #bunnyFoxFeature .wb-hero{flex:1;display:flex;align-items:center;gap:7px;padding:9px;min-height:76px}
 #bunnyFoxFeature .wb-hero img{width:clamp(32px,10vw,62px);height:auto;flex:none}
 #bunnyFoxFeature .wb-title{display:grid;gap:3px;line-height:1.05;min-width:0}
@@ -50,7 +50,8 @@ html.ab-home-pilot #learningUpgrade{box-sizing:border-box;width:100%;margin:8px 
 html.ab-home-pilot #learningUpgrade #luEnergyPanel{margin:0 0 8px}
 html.ab-home-pilot #learningUpgrade .lu-tabs{margin:0 0 8px}
 html.ab-home-pilot #learningUpgrade #privateHomeworkPilotLink{width:100%;margin:8px 0 0}
-html.ab-home-pilot:is([data-ab-dashboard-view="map"],[data-ab-dashboard-view="rank"]) :is(#examTrapFeature,#dashboardMissionBasket,.willena-install-banner--dashboard,.character-collection,.settings-entry,.footer-logo,.dashboard-revision,#dashboardThemeDock,#dashboardTeacherNotice),
+html.ab-home-pilot[data-ab-dashboard-view="rank"] :is(#examTrapFeature,#dashboardMissionBasket),
+html.ab-home-pilot:is([data-ab-dashboard-view="map"],[data-ab-dashboard-view="rank"]) :is(.willena-install-banner--dashboard,.character-collection,.settings-entry,.footer-logo,.dashboard-revision,#dashboardThemeDock,#dashboardTeacherNotice),
 html.ab-home-pilot:is([data-ab-dashboard-view="apps"],[data-ab-dashboard-view="rank"]) #privateHomeworkPilotLink,
 html.ab-home-pilot[data-ab-dashboard-view="rank"] :is(#luMap,.hero),
 html.ab-home-pilot:not([data-ab-dashboard-view="rank"]) #dashboardRankPanel{display:none!important}
@@ -105,6 +106,14 @@ html.ab-home-pilot body:not(.no-motion) #privateHomeworkPilotLink[data-pending=t
 }
 html.ab-home-pilot #dashboardMissionBasket{margin:4px auto 10px!important;max-width:900px}
 html.ab-home-pilot #dashboardMissionBasket .dm-toggle{font-family:inherit}
+html.ab-home-pilot #learningUpgrade #dashboardMissionBasket{box-sizing:border-box;width:100%;max-width:none;margin:9px 0 0!important}
+html.ab-home-pilot #learningUpgrade #dashboardGameFeatures{box-sizing:border-box;width:100%;max-width:none;margin:9px 0 10px}
+html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures :is(.et-announcement,.wb-announcement,.et-chapter){display:none!important}
+html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures :is(.et-hero,.wb-hero){min-height:60px;padding:7px 11px;gap:8px;justify-content:center}
+html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures :is(.et-icon,.wb-hero img){width:clamp(34px,10vw,52px)}
+html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures :is(.et-title,.wb-title strong){font-size:clamp(13px,3.6vw,22px)}
+html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures .wb-title small{font-size:clamp(9px,2.5vw,13px)}
+@media(max-width:360px){html.ab-home-pilot[data-ab-dashboard-view="map"] #dashboardGameFeatures :is(.et-hero,.wb-hero){padding:7px 6px;gap:5px}}
 </style><script>if(new URLSearchParams(location.search).get('home')==='homework')document.documentElement.classList.add('homework-route');</script><style id="ab-homework-screen-style">
 html.homework-route #examTrapFeature,html.homework-route #examTrapApp,html.ab-homework-screen #examTrapFeature,html.ab-homework-screen #examTrapApp{display:none!important}
 html.ab-home-pilot.ab-homework-screen #learningUpgrade,html.ab-home-pilot.ab-homework-screen .hero,html.ab-home-pilot.ab-homework-screen .hero[hidden],html.ab-home-pilot.ab-homework-screen #dashboardMissionBasket,html.ab-home-pilot.ab-homework-screen .character-collection,html.ab-home-pilot.ab-homework-screen .board-section,html.ab-home-pilot.ab-homework-screen .settings-entry,html.ab-home-pilot.ab-homework-screen .footer-logo,html.ab-home-pilot.ab-homework-screen .dashboard-revision{display:none!important}
@@ -629,6 +638,11 @@ function setupPilotTabs(home){
  rankTab.setAttribute('aria-pressed','false');apps.after(rankTab);
  const link=document.getElementById('privateHomeworkPilotLink');
  if(link)mapPanel.before(link);
+ // Keep the real, already-mounted basket and existing game links together with the map.
+ const basket=document.getElementById('dashboardMissionBasket'),features=document.getElementById('dashboardGameFeatures');
+ const shortcutAnchor=link||mapPanel.previousElementSibling;
+ if(shortcutAnchor&&basket)moveForPilot(basket,shortcutAnchor);
+ if(shortcutAnchor&&features)moveForPilot(features,basket||shortcutAnchor);
  const syncView=()=>{
   const nativeView=map.getAttribute('aria-pressed')==='true'?'map':apps.getAttribute('aria-pressed')==='true'?'apps':null;
   if(nativeView&&rankTab.getAttribute('aria-pressed')==='true')rankTab.setAttribute('aria-pressed','false');
@@ -728,7 +742,7 @@ function showHomeworkScreen(header){
    size();doc.fonts?.ready.then(size).catch(()=>{});
   }catch(e){console.debug('[private homework size]',e)}
  });
- (document.getElementById('dashboardGameFeatures')||header).after(frame);
+ (document.getElementById('learningUpgrade')||header).after(frame);
 }
 let homeworkSnapshot=null,shownHomeworkReminder=null;
 function getHomeworkSnapshot(force=false){
