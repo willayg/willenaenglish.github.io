@@ -165,8 +165,18 @@
       },true);
     }catch{showCards()}
   }
+  // Completed classwork should not lock students on the activity list.
+  function finishedSession(session) {
+    const activities=session?.activities;
+    return Array.isArray(activities)&&activities.length>0&&activities.every(a=>{
+      const total=Number(a.progress?.total),done=Number(a.progress?.done);
+      return Number.isFinite(total)&&total>0&&Number.isFinite(done)&&done>=total;
+    });
+  }
   function renderView() {
     if(!panel||!current) return;
+    const home=document.getElementById('classworkHome');
+    if(home)home.hidden=!finishedSession(current);
     const chosen=cardSelection(), activity=current.activities.find(a=>String(a.id)===chosen), url=route(activity);
     if(!url){const wasInExercise=!!frame;clearFrame();panel.hidden=false;void showLandingPresence(wasInExercise);return}
     if(!frame&&activity.progress?.available===false){showCards();return}
@@ -277,7 +287,7 @@
         }else if(inClass)goNormal();
         return;
       }
-      if(!inClass){forgetHandoff();clearedDashboard();return}
+      if(!inClass){forgetHandoff();if(!finishedSession(data.session))clearedDashboard();return}
       applySession(data.session);
       void showLandingPresence();
     }catch{
@@ -296,6 +306,7 @@
     if(inClass){
       if(!panel||!stage||!pending)return;
       ['pointerdown','keydown','touchstart'].forEach(type=>addEventListener(type,e=>{if(e.isTrusted)presenceInteraction=Date.now()},{passive:true,capture:true}));
+      document.getElementById('classworkHome')?.addEventListener('click',()=>{if(finishedSession(current))goNormal()});
       document.getElementById('classworkBack').addEventListener('click',async()=>{await flushActiveWriting();if(!leaving)showCards()});
       addEventListener('message',event=>{
         if(event.origin!==location.origin||!frame||event.source!==frame.contentWindow)return;
