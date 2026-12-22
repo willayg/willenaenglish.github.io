@@ -63,7 +63,7 @@ async function checkStructuredSpeaking(book,unit){
    if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
    if(!drawer){
     const label=lesson?.className||'Choose a class';
-    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261222-real-classwork1',opener:link});
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261222-roster-cards1',opener:link});
     drawerKey=nextKey;
    }
    drawer.frame.willenaAssignmentLesson={...lesson};
@@ -132,6 +132,9 @@ async function checkStructuredSpeaking(book,unit){
    const old=byId.get(id);
    if(!old||Date.parse(session.seen_at)>=Date.parse(old.seen_at))byId.set(id,session);
   }
+  const root=$('classworkRosterRows');
+  const opened=new Set(Array.from(root.querySelectorAll('details.roster-card[open]'),card=>card.dataset.studentId));
+  const focused=document.activeElement?.closest?.('details.roster-card')?.dataset.studentId;
   const rows=students.map(student=>{
    const live=byId.get(student.id);
    const online=!!live;
@@ -139,23 +142,37 @@ async function checkStructuredSpeaking(book,unit){
    const apps=Array.isArray(student.activities)?student.activities:[];
    const activeId=active&&!idle&&online&&live.assignment_id?String(live.assignment_id):'';
    const selected=activeId?apps.find(a=>String(a.id)===activeId):null;
-   const box=element('article','roster-card');
-   const head=element('div','roster-head');
-   head.append(element('strong','',student.name),element('span',online?'roster-badge online':'roster-badge',online?(idle?'Online · idle':'Online'):(known?'Offline':'Status unavailable')));
-   box.append(head);
+   const status=online?(idle?'Online · idle':'Online'):(known?'Offline':'Status unavailable');
+   const box=element('details','roster-card');
+   box.dataset.studentId=String(student.id);
+   box.open=opened.has(box.dataset.studentId);
+   const summary=element('summary','roster-summary');
+   const head=element('span','roster-head');
+   const name=element('span','roster-name');
+   name.append(element('strong','',student.name));
+   const count=element('span','roster-overall-count');
+   const right=element('span','roster-summary-right');
+   const chevron=element('span','roster-chevron');chevron.setAttribute('aria-hidden','true');
+   right.append(element('span',online?'roster-badge online':'roster-badge',status),chevron);head.append(name,right);summary.append(head);
+   const overall=element('progress','roster-overall');
+   overall.setAttribute('aria-label',student.name+' overall saved progress');
+   const overallRow=element('span','roster-overall-row');overallRow.append(overall,count);summary.append(overallRow);box.append(summary);
+   const detail=element('div','roster-details');
    if(online&&!idle){
     const app=selected?.title||safeApp(live.app);
-    if(active&&live.activity==='Classwork · choosing activity')box.append(element('p','roster-doing','Choosing a classwork activity'));
-    else if(app)box.append(element('p','roster-doing',selected?'Working on '+app:'In '+app));
-    else box.append(element('p','roster-doing','On Willena'));
+    if(active&&live.activity==='Classwork · choosing activity')detail.append(element('p','roster-doing','Choosing a classwork activity'));
+    else if(app)detail.append(element('p','roster-doing',selected?'Working on '+app:'In '+app));
+    else detail.append(element('p','roster-doing','On Willena'));
    }
-   if(!apps.length)box.append(element('p','roster-doing','No activities assigned yet.'));
+   if(!apps.length)detail.append(element('p','roster-doing','No activities assigned yet.'));
+   let overallTotal=0,overallDone=0;
    for(const activity of apps){
     const label=activity.title||safeApp(activity.app)||'Activity';
     const record=activity.progress||{};
     const total=Number(record.total||0),done=Math.max(0,Number(record.done||0));
     const safeTotal=Number.isFinite(total)&&total>0?total:0;
     const safeDone=Number.isFinite(done)?Math.min(done,safeTotal):0;
+    overallTotal+=safeTotal;overallDone+=safeDone;
     const item=element('div','roster-progress'+(selected===activity?' is-current':''));
     const line=element('div');
     line.append(element('span','',label),element('span','',safeTotal?safeDone+' / '+safeTotal+(safeDone===safeTotal?' · Done':''):'Not started'));
@@ -169,11 +186,15 @@ async function checkStructuredSpeaking(book,unit){
       if(stats&&Number(stats.total)>0)item.append(element('p','roster-doing',caption+': '+Number(stats.clean||0)+' / '+Number(stats.total)));
      }
     }
-    box.append(item);
+    detail.append(item);
    }
+   count.textContent=overallTotal?overallDone+' / '+overallTotal:'—';
+   overall.max=overallTotal||1;overall.value=overallDone;
+   box.append(detail);
    return box;
   });
-  $('classworkRosterRows').replaceChildren(...rows);
+  root.replaceChildren(...rows);
+  if(focused)rows.find(row=>row.dataset.studentId===focused)?.querySelector('summary')?.focus({preventScroll:true});
   return known;
  }
  async function refreshRoster(){
