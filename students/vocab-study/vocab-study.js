@@ -1,4 +1,4 @@
-import {assignedGameUrl} from '/students/components/assigned-game-practice.js?v=assigned-game-release1';
+import {assignedGameUrl} from '/students/components/assigned-game-practice.js?v=assigned-game-refine2';
 import {fetchClassBookAssignments,extractClassBookAssignments} from '/students/shared/class-book-assignments.js?v=20261105-shared1';
 import {renderStudentSessionFinish} from '../components/student-session-finish.js?v=1';
 import {QuestionRenderer} from '/shared/questions/question-renderer.js?v=20261124-mic-spinner1';
@@ -1131,17 +1131,11 @@ function renderTeacherAssignments(){
         '<button class="vocab-teacher-words" type="button" data-teacher-words="'+index+'">'+wordCount+' 단어 보기</button>'+
       '</div>'+
       '<div class="vocab-teacher-modes">'+modeHtml+'</div>'+coachHtml+
-      (row._pilot&&!state.adminMode?'<div class="vocab-teacher-modes">'+modes.filter(mode=>['quiz','spelling_test'].includes(mode)&&!teacherModeProgress(row,student,mode).complete).map(mode=>'<button type="button" class="vocab-review-btn" data-assigned-game="'+index+'" data-game-mode="'+mode+'">'+(mode==='quiz'?'Beyond · 퀴즈':'Beyond Spelling · 철자')+'</button>').join('')+'</div>':'')+
     '</article>';
   }).join('');
   teacherPracticeListEl.querySelectorAll('[data-teacher-assignment]').forEach(btn=>btn.addEventListener('click',()=>{
     const row=state.teacherAssignments[Number(btn.dataset.teacherAssignment)];
-    if(row)startTeacherAssignment(row,btn.dataset.teacherMode);
-  }));
-  teacherPracticeListEl.querySelectorAll('[data-assigned-game]').forEach(btn=>btn.addEventListener('click',()=>{
-    const row=state.teacherAssignments[Number(btn.dataset.assignedGame)],a=row?.assignment,meta=a?.list_meta;
-    if(!row?._pilot||!a?.required_modes?.includes(btn.dataset.gameMode))return;
-    try{location.assign(assignedGameUrl(a.id,btn.dataset.gameMode,meta.source_book_id,meta.source_unit_id))}catch(error){setStatus(error.message)}
+    if(row)chooseTeacherPracticeFormat(row,btn.dataset.teacherMode);
   }));
   teacherPracticeListEl.querySelectorAll('[data-teacher-coach]').forEach(btn=>btn.addEventListener('click',()=>{
     const row=state.teacherAssignments[Number(btn.dataset.teacherCoach)];
@@ -1218,6 +1212,21 @@ function teacherTitle(mode){
   const title=txt(state.activeTeacherAssignment?.assignment?.title||'Word Test Study');
   const suffix={quiz:'Quiz',spelling_test:'Spelling Test',spelling_coach:'Spelling Coach',speaking:'Speaking'}[mode]||'Practice';
   return title+' · '+suffix;
+}
+function chooseTeacherPracticeFormat(row,mode){
+ const a=row?.assignment,meta=a?.list_meta,dialog=document.getElementById('wgPracticeChoice');
+ if(!row?._pilot||state.adminMode||!['quiz','spelling_test'].includes(mode)||!a?.required_modes?.includes(mode)||!dialog?.showModal)return startTeacherAssignment(row,mode);
+ let destination;try{destination=assignedGameUrl(a.id,mode,meta.source_book_id,meta.source_unit_id)}catch(_){return startTeacherAssignment(row,mode)}
+ const spelling=mode==='spelling_test',title=spelling?'철자':'퀴즈';
+ document.getElementById('wgPracticeHeading').textContent=title;
+ const classic=document.getElementById('wgPracticeClassic'),worlds=document.getElementById('wgPracticeWorlds');
+ classic.querySelector('strong').textContent='기본 '+title;
+ worlds.querySelector('strong').textContent=spelling?'Beyond Spelling':'Beyond';
+ document.getElementById('wgWorldsScope').textContent='게임으로 '+title+' 연습';
+ document.getElementById('wgPracticeCancel').onclick=()=>dialog.close();
+ classic.onclick=()=>{dialog.close();startTeacherAssignment(row,mode)};
+ worlds.onclick=()=>{dialog.close();location.assign(destination)};
+ dialog.showModal();
 }
 function startTeacherAssignment(row,mode,{historyMode='push'}={}){
   // Assigned activities can be reopened from history navigation without closeSession

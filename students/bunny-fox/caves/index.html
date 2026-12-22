@@ -73,6 +73,7 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 
 #tunnelSplash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(ellipse at center,#253554,#10182e 55%,#090f23);transition:opacity .55s ease;pointer-events:auto}#tunnelSplash img{width:min(76vw,420px);height:auto;filter:drop-shadow(0 0 22px #91c9ff44)}.tunnel-arrived #tunnelSplash{opacity:0;pointer-events:none}@media(prefers-reduced-motion:reduce){#tunnelSplash{transition:none}}
 #tunnelSplash{align-content:center;gap:26px}.tunnel-loader{width:min(42vw,180px);height:4px;border-radius:8px;background:#ffffff20;overflow:hidden}.tunnel-loader span{display:block;width:42%;height:100%;border-radius:8px;background:#b9eaff;box-shadow:0 0 12px #b9eaff;animation:tunnelLoading 1.2s ease-in-out infinite}@keyframes tunnelLoading{from{transform:translateX(-110%)}to{transform:translateX(350%)}}@media(prefers-reduced-motion:reduce){.tunnel-loader span{animation:none;transform:translateX(70%)}}
+.assigned-quiz #dots{flex-wrap:wrap;max-width:min(40vw,280px);overflow:visible}.assigned-quiz #dots .dot{width:6px;height:6px;flex:0 0 6px}
 </style><link rel="stylesheet" href="../tunnel-hud.css?v=1"><link rel="stylesheet" href="../reward-screen.css?v=1">
 <link rel="manifest" href="/students/bunny-fox/app.webmanifest"><meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=1"><script defer src="/students/game-app-shell.js?v=1" data-scope="/students/bunny-fox/" data-app-name="Worlds Beyond" data-page="cave"></script>
 <link rel="stylesheet" href="/students/game-home.css?v=2"></head><body><main>
@@ -122,7 +123,7 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 import {revision,decode,frameAt} from '../../sprite-studio/runtime.js';
 const $=id=>document.getElementById(id),cv=$('sprite'),g=cv.getContext('2d'),buttons=[0,1,2].map(i=>$('p'+i));
 import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from '../reward-screen.js?v=2';
-import {openAssignedGame,assignedClassicUrl} from '../../components/assigned-game-practice.js?v=assigned-game-release1';
+import {openAssignedGame,assignedClassicUrl,chooseAssignedBackground,ASSIGNED_QUIZ_MAX} from '../../components/assigned-game-practice.js?v=assigned-game-refine2';
 import {startTunnelQuiz,saveTunnelQuiz,syncTunnelOutbox} from '../tunnel-rewards.js?v=1';
 import {loadBunnyJellyBalance} from '../rewards.js?v=4-release';
 const caveParams=new URLSearchParams(location.search), textbookRun=['book','unit','tunnel'].some(k=>caveParams.has(k));
@@ -1244,10 +1245,13 @@ buttons.forEach((b,i)=>{b.onclick=()=>resolve(i);b.addEventListener('pointerup',
   const back=assignedClassicUrl(caveParams.get('pilot_homework'),'quiz');
   document.querySelectorAll('.willena-game-home,#caveMapBack').forEach(a=>{a.href=back;a.removeAttribute('target');a.onclick=e=>{e.preventDefault();void assignedBack();};});
   assignedPractice=await openAssignedGame(caveParams,'quiz');
-  bank=assignedPractice.questions.slice(0,8).map(q=>Object.assign([q.prompt,q.answer,...q.others],{lexicalId:q.id,pair:q.pair,audio:q.audio}));
+  bank=assignedPractice.questions.slice(0,ASSIGNED_QUIZ_MAX).map(q=>Object.assign([q.prompt,q.answer,...q.others],{lexicalId:q.id,pair:q.pair,audio:q.audio}));
   if(!bank.length)throw Error('No remaining unambiguous assigned quiz questions. Use Word Genius.');
-  textbookSession={id:assignedPractice.uid,book:{id:assignedPractice.bookId},unit:{id:assignedPractice.unitId},level:'cave',staff:false};
-  $('level').value='cave';magma=false;scene.classList.remove('magma');$('level').disabled=true;return;
+  const requested=await chooseAssignedBackground('quiz',assignedPractice.uid,assignedPractice.bookId);
+  const level=[...$('level').options].some(o=>o.value===requested)?requested:'cave';
+  textbookSession={id:assignedPractice.uid,book:{id:assignedPractice.bookId},unit:{id:assignedPractice.unitId},level,staff:false};
+  $('level').value=level;const theme=tunnelThemes[level];if(theme){scene.style.setProperty('--cave-sky',theme[1]);scene.style.setProperty('--cave-floor',theme[4]);}
+  magma=level!=='cave';scene.classList.toggle('magma',magma);document.querySelector('.title strong').textContent=$('level').selectedOptions[0].textContent;$('level').disabled=true;document.body.classList.add('assigned-quiz');return;
  }
  textbookTools=await import('../tunnel-study.js?v=release-1');
  textbookSession=await textbookTools.prepareTunnel(caveParams);

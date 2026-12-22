@@ -68,3 +68,44 @@ export async function openAssignedGame(params,mode){
  return {id,uid,mode,bookId:state.book_id,unitId:state.unit_id,state,questions:pendingQuestions(state),answer,
   returnUrl:assignedClassicUrl(id,mode),progress:()=>progress,points:()=>totalPoints};
 }
+
+// Assignment backgrounds are cosmetic: never change assignment IDs, targets or rewards.
+export const ASSIGNED_QUIZ_MAX=20;
+export function assignedSpellingBatch(questions,limit=100,maxWords=8){
+ const result=[];let letters=0;
+ for(const q of questions){const n=String(q.en||'').replace(/[^a-z]/gi,'').length;if(!n)continue;if(result.length&&letters+n>limit)break;result.push(q);letters+=n;if(result.length>=maxWords)break;}
+ return result;
+}
+export function eligibleAssignedThemes(mode,{units=[],quiz={},spelling={},tunnels=[],spellingThemes=[],levels=[]}={}){
+ const pool=new Set([mode==='quiz'?'cave':1]);
+ if(mode==='unscramble'){for(const r of levels)if(r.unlocked===true&&Number.isInteger(Number(r.level))&&Number(r.level)>0)pool.add(Number(r.level));return [...pool]}
+ let unlocked=true;
+ for(const [i,u] of [...units].sort((a,b)=>Number(a.unit_number)-Number(b.unit_number)).entries()){
+  const id=String(u.id),q=Object.hasOwn(quiz,id),sp=Object.hasOwn(spelling,id);
+  if(mode==='quiz'&&(unlocked||q)&&tunnels.length)pool.add(tunnels[i%tunnels.length][0]);
+  if(mode==='spelling_test'&&((unlocked&&q)||sp)&&spellingThemes.length)pool.add(spellingThemes[i%spellingThemes.length].id);
+  unlocked=unlocked&&q&&sp;
+ }
+ return [...pool];
+}
+export async function chooseAssignedBackground(mode,uid,book){
+ const base=mode==='quiz'?'cave':1;
+ try{
+  const {studentIdentity,loadUnits}=await import('../sentence-genius/content.js?v=sg-no-approval-v4.1');
+  if(!uid)uid=(await studentIdentity()).id;
+  if(!UUID.test(uid)||!UUID.test(book))return base;
+  const {loadBootstrap}=await import('../bunny-fox/campaign.js?v=15-star-outlines');
+  const b=await loadBootstrap(uid,book);
+  if(!b||b.staff)return base;
+  if(mode==='unscramble'&&String(b.book_id)!==String(book))return base;
+  if(mode==='unscramble'){const values=eligibleAssignedThemes(mode,{levels:b.levels});return values[Math.floor(Math.random()*values.length)]}
+  const allowed=new Set((b.tunnel_books||[]).find(x=>String(x.id)===String(book))?.unit_ids?.map(String)||[]);
+  if(!allowed.size)return base;
+  const [units,progress,{TUNNELS},{SPELLING_LEVELS}]=await Promise.all([loadUnits(book),import('../bunny-fox/spelling-rewards.js?v=3').then(m=>m.loadCombinedProgress(uid,book)),import('../bunny-fox/tunnel-study.js?v=release-1'),import('../bunny-fox/spelling-levels.js?v=1')]);
+  const values=eligibleAssignedThemes(mode,{units:units.filter(u=>allowed.has(String(u.id))),quiz:progress.quiz||{},spelling:progress.spelling||{},tunnels:TUNNELS,spellingThemes:SPELLING_LEVELS});
+  return values[Math.floor(Math.random()*values.length)];
+ }catch(error){console.warn('Assigned background unavailable; using base theme',error?.message);return base}
+}
+export function orbSpellingResponse(template,selected){
+ let i=0;return String(template).replace(/[a-z]/gi,()=>selected[i++]||'').trim();
+}

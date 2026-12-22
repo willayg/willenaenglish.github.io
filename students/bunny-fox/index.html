@@ -184,7 +184,7 @@ import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WOR
 import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=10-surface-rings';
 import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
 import {createSentencePlayer} from './sentence-audio.js?v=3';
-import {openAssignedGame,assignedClassicUrl} from '../components/assigned-game-practice.js?v=assigned-game-release1';
+import {openAssignedGame,assignedClassicUrl,chooseAssignedBackground} from '../components/assigned-game-practice.js?v=assigned-game-refine2';
 import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
 import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from './reward-screen.js?v=2';
 const $=id=>document.getElementById(id);
@@ -437,7 +437,8 @@ async function initPilot(){
    pilotAccount={id:assignedPractice.uid,allowed:true,staff:false};selectedBookId=directBook;
    selectedBank=assignedPractice.questions.map(q=>makeItem({...q,gradingContext:{approvedAlternatives:[]}})).filter(Boolean).slice(0,5);
    if(!selectedBank.length){hideLaunch();$('pilotMessage').textContent='No remaining supported assigned sentences. Return to Sentence Genius.';return}
-   selectedLevel={unit_id:directUnit,level:1,unlocked:true};await startPilot(true,pilotAccount);return;
+   const background=await chooseAssignedBackground('unscramble',assignedPractice.uid,assignedPractice.bookId);
+   selectedLevel={unit_id:directUnit,level:background,unlocked:true};await startPilot(true,pilotAccount);return;
   }
   const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
   const data=await loadBootstrap(identity.id,directBook||entry?.book);
@@ -485,7 +486,7 @@ async function initPilot(){
 async function startPilot(fromHistory=false,access=null){
  if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
  try{if(!access?.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');if(!spritesLoaded)await prepareSprites();if(token!==menuRequest)return;
- runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=visualLevel(selectedLevel,runBook);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
+ runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=assignedPractice?Number(selectedLevel.level):visualLevel(selectedLevel,runBook);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
  }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;ready=false;$('pilotMenu').hidden=false}}
  finally{if(token===menuRequest){hideLaunch();menuBusy(false)}}
 }
