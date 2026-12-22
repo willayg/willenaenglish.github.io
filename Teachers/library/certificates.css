@@ -26,3 +26,29 @@
 #classAwardsPrintOverlay .name{font-size:5.2vw}
 #classAwardsPrintOverlay .signature{padding-top:2vw}
 }
+
+/* Formal certificate layout */
+#classAwardsPrintOverlay .frame{border:4pt double #222;border-radius:3mm;padding:8mm 5mm 6mm}
+#classAwardsPrintOverlay .award-logo{width:48mm;margin:2mm auto 3mm}
+#classAwardsPrintOverlay h1{font:700 60pt/1 Georgia,"Times New Roman",serif;letter-spacing:-1pt;margin:0 0 2mm}
+#classAwardsPrintOverlay h2{font:700 50pt/1.05 Georgia,"Times New Roman",serif;margin:0 0 3mm}
+#classAwardsPrintOverlay .award-text{font-size:39pt;line-height:1.02}
+#classAwardsPrintOverlay .reason{font-size:24pt;line-height:1.1;margin:3mm 0}
+#classAwardsPrintOverlay .name-line{display:block;font-size:14pt;line-height:1.05}
+#classAwardsPrintOverlay .name-line>span:first-child{display:none}
+#classAwardsPrintOverlay .name{display:block;font:700 48pt/1.05 Georgia,"Times New Roman",serif;min-width:85mm;max-width:155mm;padding:0 2mm 1mm}
+#classAwardsPrintOverlay .korean{font:400 19pt/1.1 Arial,"Noto Sans KR","Malgun Gothic",sans-serif}
+#classAwardsPrintOverlay .classline{font-size:20pt;margin-top:2mm}
+#classAwardsPrintOverlay .signature{font-size:14pt}
+@media screen and (max-width:740px){
+#classAwardsPrintOverlay .frame{padding:4vw 2vw}
+#classAwardsPrintOverlay .award-logo{width:24vw}
+#classAwardsPrintOverlay h1{font-size:10vw}
+#classAwardsPrintOverlay h2{font-size:8.5vw}
+#classAwardsPrintOverlay .award-text{font-size:6.7vw}
+#classAwardsPrintOverlay .reason{font-size:4.2vw}
+#classAwardsPrintOverlay .name{font-size:8vw;min-width:40vw;max-width:75vw}
+#classAwardsPrintOverlay .korean{font-size:3.5vw}
+#classAwardsPrintOverlay .classline{font-size:3.5vw}
+#classAwardsPrintOverlay .signature{font-size:2.8vw}
+}
