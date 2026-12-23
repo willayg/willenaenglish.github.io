@@ -174,6 +174,10 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 #lessonLogRoot .ll-shortcut-copy b{font-size:13px;font-weight:750;line-height:1.2;color:#193f4c}
 #lessonLogRoot .ll-shortcut-copy small{font-size:11px;font-weight:500;color:#607980;overflow-wrap:anywhere;line-height:1.25}
 #lessonLogRoot .ll-shortcut-arrow{color:#78989e;flex:none;width:14px;height:14px}
+#lessonLogRoot .ll-shortcut-grid{position:relative}
+#lessonLogRoot .ll-shortcut:not(.ll-shortcut-live){padding-right:62px!important}
+#lessonLogRoot .ll-shortcut-audio{position:absolute;top:10px;right:29px;width:44px;height:44px;display:grid!important;place-items:center;border:1px solid #dce7e9;border-radius:9px;background:#e5f3f4;color:#247d87;z-index:1;box-sizing:border-box}
+#lessonLogRoot .ll-shortcut-audio:focus-visible{outline:2px solid #168b99}
 
 #view-lesson-log .ll-missions{margin:10px 0 0;padding:10px 0 0;border-top:1px solid #dce7e9;width:100%}
 /* Keep mission assignment available in code, but hide it from Lesson Log. */
@@ -257,6 +261,7 @@ function openResources(ev){
   url.searchParams.set('embedded','1');
   const book=source.searchParams.get('book');
   if(book)url.searchParams.set('book',book);
+  if(source.searchParams.get('audio')==='1')url.searchParams.set('audio','1');else url.searchParams.delete('audio');
   frame.setAttribute('src',url.pathname+url.search);
   nav.click();
   window.scrollTo({top:0,left:0,behavior:'instant'});
@@ -571,6 +576,12 @@ function update(root){
   }else{
    const sub=a.querySelector('.ll-shortcut-copy small');const book=bookName(a);if(sub&&sub.textContent!==book)sub.textContent=book;
   }
+  let audio=row.querySelector('.ll-shortcut-audio');
+  if(!audio){
+   const existing=[...row.parentElement.querySelectorAll('a[href]')].find(link=>link!==a&&new URL(link.href,location.href).searchParams.get('audio')==='1');
+   audio=existing||document.createElement('a');audio.className='ll-shortcut-audio';audio.setAttribute('aria-label','Textbook audio');audio.title='Textbook audio';audio.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM21 13h-3a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/></svg>';row.append(audio);
+  }
+  const audioUrl=new URL(a.href,location.href);audioUrl.searchParams.set('audio','1');if(audio.href!==audioUrl.href)audio.href=audioUrl.href;
   let live=row.querySelector('.ll-shortcut-live');
   if(!name){if(live)live.remove();continue}
   if(!live){
