@@ -690,6 +690,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .cc-unknown{background:#fcfcfd;border-color:#e1e5e9;color:#86909c}
 .cc-unknown:hover{filter:none}
 </style>
+<style>
+@media (min-width: 1000px) {
+.ll-today-col {display:grid !important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 18px;align-items:start}
+.ll-today-col > .ll-today-heading,.ll-today-col > .ll-edit-section:last-child {grid-column:1 / -1}
+.ll-today-col > .ll-work-pair {display:contents !important}
+.ll-today-col .ll-edit-section {min-width:0}
+.ll-today-col .ll-inline-heading {flex-wrap:wrap}
+}
+</style>
 </head>
 <body>
 <div id="teacher-header"></div>
