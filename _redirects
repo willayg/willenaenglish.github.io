@@ -12,3 +12,57 @@
 
 # Note: Static assets are served automatically by Cloudflare Pages
 # No redirect rules needed for .js, .css, .html, etc.
+
+# Retired 2025 games: preserve old bookmarks, use temporary redirects for rollback.
+/Games/PastTenseGame/PastTenseGame.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PastTenseGame/PastTenseGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PastTenseGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PastTenseGame/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense/cutie_past_tense.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense/cutie_past_tense https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense/cutie_past_tense_old.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/cutie_past_tense/cutie_past_tense_old https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Fruti/Fruti.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Fruti/Fruti https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Fruti https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Fruti/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/game_templates/4_b_game.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/game_templates/4_b_game https://students.willenaenglish.com/students/dashboard.html 302
+/Games/JungleAnimalGame/JungleAnimalGame.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/JungleAnimalGame/JungleAnimalGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/JungleAnimalGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/JungleAnimalGame/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PresentGame1/presentgame1.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PresentGame1/presentgame1 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PresentGame1 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/PresentGame1/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/SchoolStuffGame/SchoolStuffGame.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/SchoolStuffGame/SchoolStuffGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/SchoolStuffGame https://students.willenaenglish.com/students/dashboard.html 302
+/Games/SchoolStuffGame/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/EB4/EB4.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/EB4/EB4 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/EB4 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/EB4/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/ES6/ES6.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/ES6/ES6 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/ES6 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/ES6/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Participles1/participles.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Participles1/participles https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Participles1 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Participles1/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/LG6/LG6.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/LG6/LG6 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/LG6 https://students.willenaenglish.com/students/dashboard.html 302
+/Games/LG6/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/goblin_tag/goblin_tag.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/goblin_tag/goblin_tag https://students.willenaenglish.com/students/dashboard.html 302
+/Games/goblin_tag https://students.willenaenglish.com/students/dashboard.html 302
+/Games/goblin_tag/ https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Easy_word_game/Easy_word_game.html https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Easy_word_game/Easy_word_game https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Easy_word_game https://students.willenaenglish.com/students/dashboard.html 302
+/Games/Easy_word_game/ https://students.willenaenglish.com/students/dashboard.html 302
