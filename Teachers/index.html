@@ -581,7 +581,8 @@ function update(root){
    const existing=[...row.parentElement.querySelectorAll('a[href]')].find(link=>link!==a&&new URL(link.href,location.href).searchParams.get('audio')==='1');
    audio=existing||document.createElement('a');audio.className='ll-shortcut-audio';audio.setAttribute('aria-label','Textbook audio');audio.title='Textbook audio';audio.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 13h3a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM21 13h-3a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2z"/></svg>';row.append(audio);
   }
-  const audioUrl=new URL(a.href,location.href);audioUrl.searchParams.set('audio','1');if(audio.href!==audioUrl.href)audio.href=audioUrl.href;
+  const publisherAudio={"buzz 6":"https://elt.oup.com/student/buzz/level06/?cc=kr&selLanguage=ko","everybody up 5":"https://elt.oup.com/student/everybodyup/level5/?cc=kr&selLanguage=ko","buzz 4":"https://elt.oup.com/student/buzz/level04/?cc=kr&selLanguage=ko","everybody up 6":"https://elt.oup.com/student/everybodyup/level6/?cc=kr&selLanguage=ko","everybody up 2":"https://elt.oup.com/student/everybodyup/level2/?cc=kr&selLanguage=ko","buzz 3":"https://elt.oup.com/student/buzz/level03/?cc=kr&selLanguage=ko","buzz 1":"https://elt.oup.com/student/buzz/level01/?cc=kr&selLanguage=ko"};
+  const audioUrl=new URL(a.href,location.href);audioUrl.searchParams.set('audio','1');const publisher=publisherAudio[bookName(a).trim().toLowerCase().replace(/^oxford /,'')];const destination=publisher||audioUrl.href;if(audio.href!==destination)audio.href=destination;if(audio.target!==(publisher?'_blank':'_self'))audio.target=publisher?'_blank':'_self';if(audio.rel!=='noopener noreferrer')audio.rel='noopener noreferrer';
   let live=row.querySelector('.ll-shortcut-live');
   if(!name){if(live)live.remove();continue}
   if(!live){
