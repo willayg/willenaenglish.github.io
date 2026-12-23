@@ -98,3 +98,10 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{background:#fff;bor
 .field{color:#52676c;font-weight:600}.pickList{border:1px solid #dce7e9;border-radius:10px}.pickList label:has(input:checked){background:#eaf9fc}
 .chips button{border:1px solid #e1e8eb;border-radius:9px;background:#f5f8fa;color:#52676c}.chips button.active{border-color:#4fb9c8;background:#eaf9fc;color:#297c87}
 @media(max-width:700px){.schedulerToolbar h1{font-size:18px}.toolbarActions button{font-size:11px;padding:5px 7px}.opsMain{padding:10px}.operations-host-nav .opsMain{padding:0}.opsTable th,.opsTable td{padding:7px 8px}}
+
+.teachingPreview{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;font-size:10px}
+button.teachingMini{border:0;text-align:left;cursor:pointer;width:100%}
+#teachingNotice:empty{display:none}
+#teachingNotice{color:#a12b2b;padding:6px 0}
+.teachingRecord{padding:8px 0;border-bottom:1px solid #dce7e9;overflow-wrap:anywhere}
+.teachingRecord p{white-space:pre-wrap;margin:4px 0}
