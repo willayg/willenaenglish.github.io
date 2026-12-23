@@ -28,9 +28,10 @@ async function loadTeaching(force=false){
  const first=mon(S.date.slice(0,7)+'-01'),last=add(first,41),range=first+':'+last;
  if(!force&&range===teachingRange)return;
  const seq=++teachingSequence;
- teachingRange='';teachingRows=[];teachingError='';
+ if(range!==teachingRange){teachingRange='';teachingRows=[]}
+ teachingError='';
  try{
-  const [ctx,rows]=await Promise.all([teachingClasses.length?Promise.resolve(null):teachingContext(S.date),lessonRows(first,last)]);
+  const [ctx,rows]=await Promise.all([!force&&teachingClasses.length?Promise.resolve(null):teachingContext(S.date),lessonRows(first,last)]);
   if(seq!==teachingSequence)return;
   if(ctx)teachingClasses=ctx.classes||[];
   teachingRows=rows;teachingRange=range;
@@ -208,6 +209,16 @@ async function dateChange(d){S.date=d;await Promise.all([loadEvents(),loadTeachi
 $('newTeaching').onclick=chooseTeaching;
 onLessonChange(()=>{if(!$('editor').open&&!document.querySelector('.willena-teaching-editor[open]'))void loadTeaching(true).then(render)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('editor').open&&!document.querySelector('.willena-teaching-editor[open]'))void loadTeaching(true).then(render)});
+let teachingPoll=false;
+setInterval(async()=>{
+ if(document.hidden||teachingPoll||S.loading||$('editor').open||document.querySelector('.willena-teaching-editor[open]'))return;
+ teachingPoll=true;
+ try{
+  const before=JSON.stringify([teachingRows,teachingClasses,teachingError]);
+  await loadTeaching(true);
+  if(before!==JSON.stringify([teachingRows,teachingClasses,teachingError]))render();
+ }finally{teachingPoll=false}
+},60000);
 $('date').onchange=()=>dateChange($('date').value);$('today').onclick=()=>dateChange(day());$('prev').onclick=()=>dateChange(S.view==='month'?monthShift(-1):add(S.date,S.view==='week'?-7:-1));$('next').onclick=()=>dateChange(S.view==='month'?monthShift(1):add(S.date,S.view==='week'?7:1));$$('[data-mode]').forEach(b=>b.onclick=()=>{S.view=b.dataset.mode;render()});$$('[data-view]').forEach(b=>b.onclick=()=>{if($('editor').open)$('editor').close();S.view=b.dataset.view;render()});
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;const m=e.data;if(m?.type==='willena:operations:navigate'&&hostNav&&validHostView(m.view)){if($('editor').open&&$('save').disabled){reportHost();return}if($('editor').open)$('editor').close();S.view=m.view;if(S.config){render();load()}else if(!initialized)bootOperations();return}if(['willena:makeup:activate','willena:scheduler:activate'].includes(m?.type)&&!$('editor').open)load()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('editor').open)(initialized?load():bootOperations())});
 let initialized=false,booting=null;

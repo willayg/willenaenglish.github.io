@@ -351,6 +351,27 @@ document.addEventListener('visibilitychange',()=>{
  if(!document.hidden&&!st.busy&&!st.saving&&!st.dirty&&root.closest('.view')?.classList.contains('active')&&!document.querySelector('dialog[open]'))void load(st.date,st.cid,st.book);
 });
 setInterval(tickLive,15000);
+let checkingSharedRecords=false;
+const revision=rows=>JSON.stringify((rows||[]).map(r=>[r.id,r.updated_at]).sort((a,b)=>a[0].localeCompare(b[0])));
+const scheduleRevision=ctx=>JSON.stringify([ctx?.class_days,ctx?.day,ctx?.schedule]);
+function canRefreshSharedRecords(){
+ return !document.hidden&&root.closest('.view')?.classList.contains('active')&&st.ctx&&
+  !st.busy&&!st.saving&&!st.switching&&!st.dirty&&!document.querySelector('dialog[open]')&&
+  !(root.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select,[contenteditable="true"]'));
+}
+setInterval(async()=>{
+ if(checkingSharedRecords||!canRefreshSharedRecords())return;
+ checkingSharedRecords=true;
+ const date=st.date,epoch=st.epoch;
+ try{
+  const [ctx,rows]=await Promise.all([(await recordsModule()).teachingContext(date),
+   rest({select:COLS,lesson_date:'eq.'+date,order:'class_id.asc,book_title.asc',limit:'500'})]);
+  if(epoch===st.epoch&&date===st.date&&canRefreshSharedRecords()&&
+    (revision(rows)!==revision(st.dayRows)||scheduleRevision(ctx)!==scheduleRevision(st.ctx)))
+   await load(date,st.cid,st.book);
+ }catch{ /* Retain the current editor if a background refresh fails. */ }
+ finally{checkingSharedRecords=false}
+},60000);
 document.addEventListener('visibilitychange',tickLive);
 window.addEventListener('beforeunload',e=>{if(st.dirty){e.preventDefault();e.returnValue=''}});
 if(root.closest('.view')?.classList.contains('active'))window.WillenaLessonLog.open();
