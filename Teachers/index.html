@@ -4125,11 +4125,13 @@ function openDrawer(ctx,button){
  if(preview&&pilotKind!=='owner')return;
  const key=JSON.stringify([ctx.name,ctx.titles,ctx.lessonDate,ctx.currentBook,ctx.unitId,lesson?.lessonId||'',lesson?.classwork||'',lesson?.homeworkSbRanges,lesson?.wbRanges]);
  if(drawer&&contextKey!==key){
-  if(!confirm('Switch homework context? Unsaved choices in the previous drawer will be discarded.'))return;
+  let unsaved=true;
+  try{const checkDirty=frame?.contentWindow?.willenaHomeworkHasUnsavedChanges;if(typeof checkDirty==='function')unsaved=checkDirty();}catch{}
+  if(unsaved&&!confirm('Switch homework context? Unsaved choices in the previous drawer will be discarded.'))return;
   drawer.remove();drawer=null;frame=null;drawerContext=null;
  }
  if(!drawer){
-  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261221-pre-harvard-homework1');
+  const url=new URL('/Teachers/homework-pilot/',location.origin);url.searchParams.set('embedded','1');url.searchParams.set('class',ctx.name);url.searchParams.set('books',JSON.stringify(ctx.titles));if(ctx.currentBook)url.searchParams.set('book',ctx.currentBook);if(ctx.lessonDate)url.searchParams.set('lesson_date',ctx.lessonDate);for(const k of ['classId','book','date','lessonId'])if(lesson?.[k])url.searchParams.set('log_'+k,lesson[k]);url.searchParams.set('v','20261223-homework-dirty1');
   const panel=window.WillenaLessonDrawer.create({id:'privateHomeworkDrawer',title:'Online homework · '+ctx.name+(preview?' · Private preview':''),frameTitle:'Homework interface for '+ctx.name,url:url.href,opener:button,onClose:()=>{void check()}});
   drawer=panel.dialog;frame=panel.frame;frame.willenaAssignmentLesson={...lesson};contextKey=key;drawerContext={name:ctx.name,lesson};
  }
