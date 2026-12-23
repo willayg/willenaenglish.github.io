@@ -105,3 +105,31 @@ button.teachingMini{border:0;text-align:left;cursor:pointer;width:100%}
 #teachingNotice{color:#a12b2b;padding:6px 0}
 .teachingRecord{padding:8px 0;border-bottom:1px solid #dce7e9;overflow-wrap:anywhere}
 .teachingRecord p{white-space:pre-wrap;margin:4px 0}
+
+
+/* Match the teacher dashboard and Lesson Log controls. */
+:root{--ink:#28434c;--muted:#70848c;--accent:#247b86;--line:#dce8eb;--bg:#f2f4f5;color:var(--ink)}
+body,.opsShell{background:var(--bg);color:var(--ink)}
+.schedulerToolbar{margin:0 0 16px;gap:12px;align-items:center}
+.schedulerToolbar h1{font-size:24px;font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.toolbarActions{gap:8px}
+.toolbarActions button,.dateToolbar button{min-height:38px;padding:8px 12px;font-size:13px;border-radius:7px}
+button.secondary,input:not([type=checkbox]):not([type=radio]),select,textarea,.dateNav input[type=date]{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink)}
+.toolbarActions button:not(.secondary),.bar button:not(.secondary):not(.seg button),.dialogFoot button:not(.secondary),#saveSettings,.slotActions button:not(.secondary){background:var(--accent);border:1px solid var(--accent);color:white;border-radius:7px}
+button.secondary:hover,.dateToolbar button:hover{background:#f0f8f9;border-color:#9dcbd0}
+.dateToolbar{gap:12px;padding:0 0 14px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.seg{background:#fff;border:1px solid var(--line);border-radius:7px}
+.seg button{font-weight:600;font-size:13px;color:var(--muted);padding:8px 13px;min-height:36px}
+.seg button.active{background:#e9f6f7;color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+.calendarScroll,.monthGrid,.opsMain .panel,.opsTable{border:1px solid var(--line);border-radius:11px;background:#fff}
+.timeHead,.monthHead,.opsTable th{background:#f3f8f9;color:var(--ink);border-bottom:1px solid var(--line)}
+.timeHead{border-top:0;border-bottom:2px solid var(--class-accent,var(--line));padding:9px 5px}
+.timeMark{color:var(--muted)}
+.block.teaching,.block.makeup,.block.event,.block.appointment{border-radius:6px}
+.block.teaching{color:var(--ink);border-left:3px solid var(--class-accent)}
+.block.teaching small{color:var(--ink)}
+.monthDay.selected{background:#e9f6f7;outline:2px solid var(--accent);outline-offset:-2px}
+.opsMain dialog{border-color:var(--line);color:var(--ink)}
+.operations-host-nav .opsMain{padding:0}
+.operations-host-nav .calendarScroll{max-height:calc(100dvh - 150px)}
+@media(max-width:700px){.schedulerToolbar h1{font-size:20px}.toolbarActions button,.dateToolbar button{font-size:12px;padding:7px 9px;min-height:35px}.dateToolbar{gap:8px}.operations-host-nav .calendarScroll{max-height:65dvh}}

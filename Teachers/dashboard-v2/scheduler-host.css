@@ -1,0 +1,7 @@
+.willena-scheduler-host{width:100%;min-width:0;color:#28434c}
+#teacherSchedulerFrame{display:block;width:100%;height:calc(100dvh - 155px);min-height:520px;border:0;background:transparent}
+#teacherSchedulerFrame[hidden],#schedulerHostStatus[hidden]{display:none}
+#schedulerHostStatus{color:#70848c;font-size:13px;padding:12px 0}
+#lessonLogRoot .ll-scheduler-link{display:inline-flex;align-items:center;text-decoration:none;color:var(--ll-accent);font-weight:600}
+#lessonLogRoot .ll-scheduler-link:hover{background:#f2f9fa}
+@media(max-width:700px){#teacherSchedulerFrame{height:calc(100dvh - 140px);min-height:440px}}
