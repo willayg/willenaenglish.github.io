@@ -146,10 +146,11 @@ html.willena-calendar-embed .ft-footer-version,
 html.willena-calendar-embed #liveNowLaunch{display:none!important}
 html.willena-calendar-embed .layout{display:block!important;min-height:100vh!important}
 html.willena-calendar-embed .workspace{margin:0!important;padding:12px!important;width:100%!important;max-width:none!important;min-width:0!important}
-html.willena-calendar-embed .view:not(#view-staff-calendar){display:none!important}
+html.willena-calendar-embed:not(.leader-embed) .view:not(#view-staff-calendar){display:none!important}
+html.leader-embed .view:not(#view-leaderboard):not(#view-class-leaders){display:none!important}
 html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 </style>
-<script>if(new URLSearchParams(location.search).get('embed')==='calendar')document.documentElement.classList.add('willena-calendar-embed');</script>
+<script>if(new URLSearchParams(location.search).get('embed')==='calendar')document.documentElement.classList.add('willena-calendar-embed');if(window.parent!==window&&new URLSearchParams(location.search).get('embed')==='leaderboard')document.documentElement.classList.add('willena-calendar-embed','leader-embed');</script>
 <link rel="stylesheet" href="./staff-calendar-native.css?v=20261128-scheduler1">
 <script src="./staff-calendar-native.js?v=20261129-perms1" defer></script>
 <link rel="stylesheet" href="./lesson-log.css?v=20261215-one-off1">
@@ -3455,7 +3456,7 @@ document.querySelectorAll('[data-rs-assign-tab]').forEach(b=>b.onclick=()=>{if(w
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rosterAssignmentsOverlay').hidden)rsCloseAssignments()});
 $('#classSelect').onchange=loadClass;$('#daysSelect').onchange=loadClass;$('#refreshBtn').onclick=()=>loadClass(true);$('#searchInput').oninput=renderStudents;$('#rosterAssignmentFilter').onchange=renderStudents;$('#classRefreshBtn').onclick=()=>loadClassOverview(true);$('#puzzleClass').onchange=()=>loadPuzzleInsights(true);$('#puzzleDays').onchange=()=>loadPuzzleInsights(true);$('#puzzleRefreshBtn').onclick=()=>loadPuzzleInsights(true);$('#arcadeDays').onchange=()=>loadArcadeInsights(true);$('#arcadeRefreshBtn').onclick=()=>loadArcadeInsights(true);$('#leaderScope').onchange=()=>loadTeacherLeaderboard(true);$('#leaderMetric').onchange=()=>loadTeacherLeaderboard(true);$('#leaderPeriod').onchange=()=>loadTeacherLeaderboard(true);$('#leaderRefreshBtn').onclick=()=>loadTeacherLeaderboard(true);$('#closeDrawer').onclick=()=>window.TeacherHistory?.requestClose?.('student')||closeStudentDrawerDirect();$('#drawerBg').onclick=e=>{if(e.target===$('#drawerBg')){if(window.TeacherHistory?.requestClose)window.TeacherHistory.requestClose('student');else closeStudentDrawerDirect()}};$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
-(async()=>{if(await auth()){let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(['staff-calendar','lesson-log','homework-tracker','worlds-beyond-stats','app-adoption'].includes(new URLSearchParams(location.search).get('view')))restored=new URLSearchParams(location.search).get('view');if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored);void loadClasses()}})();
+(async()=>{if(await auth()){let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(['staff-calendar','lesson-log','homework-tracker','worlds-beyond-stats','app-adoption'].includes(new URLSearchParams(location.search).get('view')))restored=new URLSearchParams(location.search).get('view');if(document.documentElement.classList.contains('leader-embed'))restored='leaderboard';if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored);void loadClasses()}})();
 </script>
 <script src="./vocab-v1.js?v=20261025-genius-snapshot-v1"></script>
 <script src="./word-genius-mastery.js?v=20261019-goldunits1"></script>

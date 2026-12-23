@@ -4,7 +4,7 @@ let libraryAccess=0,windowWillenaSchedulerAccess=0;
 import {mountDailyRegister} from './daily-register.js?v=20261203-exception1';
 import {mountLineup} from './lineup.js?v=20261223-event1';
 import {mountMonthlyRegister} from './monthly-register.js?v=20261203-exception1';
-import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=20261223-event1';
+import {initLibraryLanguage,mountLibraryLanguage,localText} from './library-i18n.js?v=20261223-leaders1';
 import {mountTeacherHeader} from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
 import {ensureTeacherSession,ensureAuthRefresh} from '/Teachers/auth-refresh.js?v=20261021-sessionfix1';
 import {norm,points,parseRaz,ranked,calculateAwards,matchFile,inferSource} from './raz-core.js?v=3';
@@ -203,12 +203,14 @@ async function boot(){$('#retry').hidden=true;$('#bootText').textContent='Checki
  // the already-authorized Library workspace. Apply navigation restrictions
  // again when the header finishes mounting.
  const headerTask=mountTeacherHeader({target:'#teacher-header',mode:'dashboard',activeApp:'library'});
- hideRestrictedNavigation(permissions);initRegisterTabs();$('#boot').hidden=true;$('#app').hidden=false;
+ hideRestrictedNavigation(permissions);initRegisterTabs(permissions);$('#boot').hidden=true;$('#app').hidden=false;
  headerTask.then(header=>{mountLibraryLanguage(header.root);hideRestrictedNavigation(permissions)}).catch(e=>console.warn('Library header unavailable',e));}catch(e){$('#bootText').textContent=e.message;$('#retry').hidden=false}}
 
 import {mountOperationsNav} from '/Teachers/shared/operations-nav.js?v=3';
 let activeLibraryTab='today',lastRegisterTab='today',navigationRequest=0;
-function initRegisterTabs(){
+function initRegisterTabs(permissions){
+ const canSeeLeaders=Number(permissions.monthly_leaderboard)>=1;
+ $('#libraryLeaders').hidden=!canSeeLeaders;
  if(dailyRegister)return;
  const shell=$('#app'),toggle=$('#libraryRailToggle');
  let expanded=false;try{expanded=localStorage.getItem('willena.library.sidebarExpanded')==='1'}catch{}
@@ -219,13 +221,17 @@ function initRegisterTabs(){
  const monthlyRegister=mountMonthlyRegister({root:$('#monthlyView'),api,getStudents:()=>registerStudents||[],ensureRoster:ensureRegisterRoster,openDay:(date,className)=>switchTab('today',{date,className})});
  const lineup=mountLineup({root:$('#lineupView'),api,getStudents:()=>registerStudents||[],ensureRoster:ensureRegisterRoster,readOnly:libraryAccess<2});
  async function switchTab(tab,target){
-  if(!['today','monthly','lineup','raz','makeup'].includes(tab))return false;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return false;
+  if(!['today','monthly','lineup','raz','makeup','leaders'].includes(tab))return false;if(tab==='makeup'&&!(await loadStaffPermissions()).scheduler)return false;
+  if(tab==='leaders'&&!canSeeLeaders)return false;
   const token=++navigationRequest;
   // Flush unsaved daily changes, but never lock navigation on a view's data fetch.
   if(activeLibraryTab==='today'&&tab!=='today'){
    const safe=await dailyRegister.hide();if(!safe||token!==navigationRequest)return false;
   }
   activeLibraryTab=tab;const registerTab=['today','monthly','lineup'].includes(tab);if(registerTab)lastRegisterTab=tab;$('#libraryTimeView').hidden=!registerTab;$('#todayView').hidden=tab!=='today';$('#monthlyView').hidden=tab!=='monthly';$('#lineupView').hidden=tab!=='lineup';$('#razView').hidden=tab!=='raz';$('#makeupView').hidden=tab!=='makeup';
+  $('#leadersView').hidden=tab!=='leaders';
+  const frame=$('#libraryLeadersFrame');
+  if(tab==='leaders'&&!frame.hasAttribute('src'))frame.src='/Teachers/?embed=leaderboard';
   opsNav?.setActive(tab==='makeup');
   $$('[data-library-section]').forEach(b=>{const active=b.dataset.librarySection===(registerTab?'register':tab);b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
   $$('[data-library-tab]').forEach(b=>{const active=b.dataset.libraryTab===lastRegisterTab;b.setAttribute('aria-selected',String(active));b.classList.toggle('active',active)});
@@ -237,7 +243,7 @@ function initRegisterTabs(){
  if(windowWillenaSchedulerAccess>0)bindStaffStaticPrefetch(shell,button=>(button.hasAttribute('data-operations-toggle')||button.hasAttribute('data-operations-view'))?'/Teachers/scheduler/scheduler.js?v=12-session-recovery':null);
  $$('[data-library-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.libraryTab));
  $$('[data-library-section]').forEach(b=>b.onclick=()=>switchTab(b.dataset.librarySection==='register'?lastRegisterTab:b.dataset.librarySection));
- let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly','lineup'].includes(sub))lastRegisterTab=sub;if(['today','monthly','lineup','raz','makeup'].includes(saved))initial=saved;if(initial==='makeup'&&!windowWillenaSchedulerAccess)initial='today'}catch{}
+ let initial='today';try{const saved=localStorage.getItem('willena.library.tab'),sub=localStorage.getItem('willena.library.registerTab');if(['today','monthly','lineup'].includes(sub))lastRegisterTab=sub;if(['today','monthly','lineup','raz','makeup','leaders'].includes(saved))initial=saved;if(initial==='leaders'&&!canSeeLeaders)initial='today';if(initial==='makeup'&&!windowWillenaSchedulerAccess)initial='today'}catch{}
  if(initial==='makeup')opsNav.openLast();else switchTab(initial);
 }
 
