@@ -24,20 +24,14 @@ async function checkStructuredSpeaking(book,unit){
  const ids=new Set(rows.map(x=>x.id).filter(Boolean));
  if(ids.size!==8)throw Error('Structured Speaking requires a unit with eight published questions.');
 }
- const neilHash='0d08d89ca5ae954ea79b91c239e781e7ab66131dee977ddde9930a9576570030';
- const allowedHashes=['6433e736a9f9169ee0225f16e322b6baeaf61f5ed55e8225fb1225b13d3cb305','6dd7d71bddf87f5f1a2044128a0efc6a5d84e31002f8d5e8654aece199f5dab4',neilHash];
  const $=id=>document.getElementById(id);
  const page=$('classworkOwnerPage');
  function jwt(){try{return window.WillenaAPI?.getLocalAccessToken?.()||localStorage.getItem('sb_access_token')||''}catch(_){return ''}}
  function sub(token){try{const part=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(atob(part)).sub||''}catch(_){return ''}}
  const embedded=!!page&&window.parent!==window&&new URLSearchParams(location.search).get('embedded')==='1';
  let drawer=null,drawerKey='';
- let identity='',eligible=false,readOnly=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null,realEnabled=false,studentCount=0,realBook=null,realUnits=[],isNeil=false;
- const hashCache=new Map();
- function hash(s){
-  if(!hashCache.has(s))hashCache.set(s,crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(buffer=>Array.from(new Uint8Array(buffer),x=>x.toString(16).padStart(2,'0')).join('')));
-  return hashCache.get(s);
- }
+ let identity='',eligible=false,readOnly=false,current=null,last=null,pending=false,loading=false,epoch=0,startRequest=null,realEnabled=false,studentCount=0,realBook=null,realUnits=[],legacyTest=false;
+ function isTestContext(lesson){return String(lesson?.className||'').trim().toLowerCase()==='test'}
  async function rpc(token,p_action,payload={}){
   const r=await fetch(base,{method:'POST',cache:'no-store',credentials:'omit',headers:{apikey:key,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_action,...payload})});
   if(!r.ok){const error=await r.json().catch(()=>null);throw new Error(r.status===401||r.status===403?'Teacher sign-in is required.':error?.message||'Could not reach Classwork. Refresh and try again.')}
@@ -63,7 +57,7 @@ async function checkStructuredSpeaking(book,unit){
    if(drawer&&drawerKey!==nextKey){drawer.dialog.remove();drawer=null;}
    if(!drawer){
     const label=lesson?.className||'Choose a class';
-    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261222-roster-cards1',opener:link});
+    drawer=window.WillenaLessonDrawer.create({id:'privateClassworkDrawer',title:'Classwork · '+label,frameTitle:'Classwork for '+label,url:'/Teachers/classwork-pilot/?embedded=1&v=20261223-staff1',opener:link});
     drawerKey=nextKey;
    }
    drawer.frame.willenaAssignmentLesson={...lesson};
@@ -266,7 +260,7 @@ async function checkStructuredSpeaking(book,unit){
  }
  // Keep the standalone legacy A/B drawer for old sessions. Every embedded
  // Lesson Log class, including Test, uses the selected textbook and live roster.
- function isTestLesson(){return !isNeil&&!embedded}
+ function isTestLesson(){return !embedded&&legacyTest}
  function realLesson(live=readUnitLesson()){return embedded&&!!live?.classId}
  function canStart(){return isTestLesson()||realLesson()&&realEnabled&&readUnitLesson()?.date===new Date(Date.now()+9*3600000).toISOString().slice(0,10)}
  function unitValid(value){return isTestLesson()?!!unitIds[value]:!!realBook&&realUnits.some(u=>String(u.id)===String(value))}
@@ -371,6 +365,8 @@ async function checkStructuredSpeaking(book,unit){
  }
  function updateState(data){
   eligible=data?.eligible===true&&['teacher','viewer'].includes(data.role);readOnly=data?.role==='viewer';realEnabled=data?.class_enabled===true;studentCount=Number(data?.student_count)||0;
+  // Only the standalone A/B state includes a last-session field without a class selection.
+  legacyTest=!!page&&!embedded&&eligible&&Object.hasOwn(data,'last');
   current=eligible&&data.active===true&&data.session?.id?data.session:null;
   last=eligible&&data.last?.id?data.last:null;
   render();
@@ -378,20 +374,19 @@ async function checkStructuredSpeaking(book,unit){
  }
  async function refresh(){
   const token=jwt(),who=sub(token);
-  if(who!==identity){identity=who;epoch++;eligible=false;current=null;last=null;clearRoster();render()}
+  if(who!==identity){identity=who;epoch++;eligible=false;legacyTest=false;current=null;last=null;clearRoster();render()}
   if(pending||loading)return;
   const turn=epoch;
-  if(!who){notice('Sign in as the pilot owner to use Classwork.');return}
+  if(!who){notice('Sign in as a teacher to use Classwork.');return}
   loading=true;
   try{
-   const accountHash=await hash(who);isNeil=accountHash===neilHash;if(!allowedHashes.includes(accountHash)){notice('Classwork is not available for this account.');return}
-   if(turn!==epoch||sub(jwt())!==who)return;
    const before=!!current;
    const live=readUnitLesson();const result=await rpc(token,'state',page&&realLesson(live)?{p_targets:{class_id:live.classId}}:{});
    if(turn!==epoch||sub(jwt())!==who)return;
    updateState(result);
    if(page&&eligible&&!current)void prefillClassworkUnit($('classworkStartForm'));
-   if(!eligible)notice('This private test is not available for this account.');
+   if(!eligible)notice('Classwork is not available for this account.');
+   else if(page&&!embedded&&!legacyTest)notice('Open Lesson Log and choose a class to start Classwork.');
    else if(readOnly)notice('Read-only Classwork preview');
    else if(before&&!current)notice('Class ended. Students return to their normal menu.');
    else if($('classworkStatus')?.textContent==='Checking access…'||$('classworkStatus')?.classList.contains('error'))notice('');
