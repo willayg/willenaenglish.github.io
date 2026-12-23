@@ -117,6 +117,33 @@ $('import').onclick=importFiles;$('draft').onclick=()=>save('draft');$('publish'
 $('exportSheet').onclick=async()=>{if(sheet)download(await(await fetch(sheet)).blob(),basename()+'.png')};$('exportFrame').onclick=()=>canvasDownload(frames[order()[step]],basename()+'-'+String(step).padStart(2,'0')+'.png');$('exportJson').onclick=()=>{try{const {sheet,...meta}=record('draft');download(new Blob([JSON.stringify(meta,null,2)],{type:'application/json'}),basename()+'.json')}catch(e){say(e.message,true)}};$('exportGif').onclick=()=>{try{download(makeGif(),basename()+'.gif')}catch(e){say(e.message,true)}};
 $('openImport').onclick=()=>{$('importPanel').open=true;$('importPanel').scrollIntoView({block:'nearest',behavior:'smooth'})};$('draft').disabled=$('publish').disabled=true;renderCharacters();renderList();renderLegacy();placeholder('Loading animations…');requestAnimationFrame(tick);
 
+// Load the staged cartwheel as an editable clip. This never saves or publishes.
+async function loadYerinCartwheel(){
+ if(busy)return;
+ const epoch=++selectionEpoch;loadingClip=true;
+ $('loadYerinCartwheel').disabled=true;say('Loading Yerin cartwheel…');
+ try{
+  const image=await new Promise((resolve,reject)=>{
+   const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Cartwheel sheet could not be loaded'));
+   img.src=new URL('./yerin-cartwheel-source.png',import.meta.url).href;
+  });
+  if(epoch!==selectionEpoch)return;
+  if(image.width!==1774||image.height!==887)throw Error('Unexpected cartwheel sheet dimensions');
+  const size=192, atlas=cv(size*4,size*2), g=atlas.getContext('2d');
+  g.imageSmoothingEnabled=false;
+  const xs=[0,443,887,1330],ys=[0,444];
+  for(let i=0;i<8;i++)g.drawImage(image,xs[i%4],ys[Math.floor(i/4)],443,443,i%4*size,Math.floor(i/4)*size,size,size);
+  const row={character_id:'yerin',variant:'school-uniform',animation:'cartwheel',
+   sheet:atlas.toDataURL('image/png'),frame_width:size,frame_height:size,columns:4,frame_count:8,
+   sequence:[0,1,2,3,4,5,6,7],fps:10,loop:true,anchor_x:96,anchor_y:191,
+   notes:'Yerin cartwheel · eight frames. Review before saving.',game_links:[]};
+  activeLegacy='';$('filterVariant').value='';$('search').value='';$('filterStatus').value='';
+  if(await setClip(row,epoch))say('Yerin cartwheel loaded · 8 frames · 10 FPS. Unsaved.');
+ }catch(e){if(epoch===selectionEpoch)say(e.message,true)}
+ finally{if(epoch===selectionEpoch)loadingClip=false;$('loadYerinCartwheel').disabled=false}
+}
+$('loadYerinCartwheel').onclick=loadYerinCartwheel;
+
 // Load a verified Toolbox export as an unsaved edit. No API write or publish.
 async function loadToolboxGif(){
  const prefix='#toolbox-gif=';
