@@ -284,7 +284,7 @@ function classProgressHtml(){
   const due=dayKey(p.due_at);
   const actions=local&&!privateClassPreview&&data.kind==='owner'&&!r.excused_at?'<div class="hw-progress-actions">'+
     '<button type="button" data-action="excuse" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Excuse</button>'+
-    (!allDone(r)&&data.homework_reminders_enabled===true?'<button type="button" data-action="remind" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Remind</button>':'')+'</div>':'';
+    (!allDone(r)&&data.homework_reminders_enabled===true?'<button type="button" data-action="remind" data-id="'+esc(p.id)+'" data-student="'+esc(r.id)+'"'+(busy?' disabled':'')+'>Remind</button>':'')+(quickCanArchivePackage(p)?'<button type="button" class="archive-homework" data-action="archive-one" data-id="'+esc(p.id)+'"'+(busy?' disabled':'')+'>Delete</button>':'')+'</div>':'';
   return '<div class="hw-progress-assignment"><div class="hw-progress-meta"><div><b>'+esc(title)+'</b>'+(r.excused_at?' <span class="chip">Excused</span>':'')+(!local&&!legacy?' <span class="chip">Earlier homework</span>':'')+
    (due?'<small class="description">Due '+esc(longDay(due))+'</small>':'')+(r.reminded_at&&!r.excused_at?'<small class="description">Reminded '+esc(longDay(dayKey(r.reminded_at)))+'</small>':'')+'</div>'+actions+'</div>'+
    (!r.excused_at?(r.activities||[]).map(a=>{
@@ -642,7 +642,7 @@ async function quickArchiveCards(ids){
  const scoped=new Set(data.packages.filter(quickCanArchivePackage).map(p=>p.id));
  if(ids.some(id=>!scoped.has(id))){status('Homework selection changed. Refresh and select the cards again.',true);return}
  const n=ids.length;
- if(!confirm('Archive '+(n===1?'this homework card':n+' selected homework cards')+' for '+className+'? Saved progress stays in Homework history. Nothing is deleted.'))return;
+ if(!confirm('Delete '+(n===1?'this homework assignment':n+' selected homework assignments')+' for the entire class '+className+'? This archives the assignment for all recipients. Saved progress stays in Homework history.'))return;
  busy=true;quickUpdate($('#quickForm'));renderQuickReview();status('Archiving homework…');
  try{
   const res=await rpc('archive_selected',{class_name:className,ids});
