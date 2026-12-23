@@ -160,6 +160,8 @@ const quickPrefix=()=>className+' · Homework · ';
 const quickClassPackage=p=>!!className&&String(p.title||'').startsWith(quickPrefix());
 const quickLegacy=p=>!String(p.title||'').includes(' · Homework · ');
 let archiveSelectionMode=false;
+let quickDraftDirty=false;
+window.willenaHomeworkHasUnsavedChanges=()=>busy||quickDraftDirty;
 const selectedArchiveIds=new Set();
 const quickCanArchivePackage=p=>!privateClassPreview&&data?.kind==='owner'&&className&&p.state!=='archived'&&(
  quickClassPackage(p)||(className.toLowerCase()==='test'&&quickLegacy(p)&&p.recipients?.length>0&&
@@ -499,8 +501,8 @@ function quickBuilder(){
   const v=form.elements.due_time.value;
   $('#quickDueSummary').textContent=v?'Deadline time · '+timeDone('2000-01-01T'+v+':00+09:00')+' (Korea)':'Set deadline time (Korea)';
  }
- book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';paintDates();quickUpdate(form)});
- form.addEventListener('input',e=>{if(e.target.matches('input[type=text],textarea')){delete form.dataset.assigned;quickUpdate(form)}});form.addEventListener('submit',quickSave);paintDates();quickUpdate(form);
+ book.addEventListener('change',()=>void loadUnits());form.addEventListener('change',e=>{if(e.isTrusted)quickDraftDirty=true;delete form.dataset.assigned;const target=e.target;if(target.name==='word_mode'&&target.checked&&['spelling_test','spelling_coach'].includes(target.value)){const other=form.querySelector('[name=word_mode][value="'+(target.value==='spelling_test'?'spelling_coach':'spelling_test')+'"]');if(other)other.checked=false}if(target===unit)$('#quickUnitHint').textContent='';paintDates();quickUpdate(form)});
+ form.addEventListener('input',e=>{if(e.target.matches('input[type=text],textarea')){if(e.isTrusted)quickDraftDirty=true;delete form.dataset.assigned;quickUpdate(form)}});form.addEventListener('submit',quickSave);paintDates();quickUpdate(form);
 }
 function onlineHomeworkLine(activities,recipients){
  const names=recipients.map(id=>data.students.find(s=>String(s.id)===String(id))?.name).filter(Boolean);
@@ -621,7 +623,7 @@ async function quickSave(e){
    }catch{}
   }
   const created=await rpc('create',{...payload,request_id:requestId});if(created?.state!==(publishNow?'published':'draft'))throw Error(publishNow?'Homework was not published.':'The draft was not saved.');
-  f.dataset.assigned='1';requestFingerprint='';requestId='';
+  f.dataset.assigned='1';quickDraftDirty=false;requestFingerprint='';requestId='';
   if(!publishNow){
    feedback.textContent='Draft saved. No students were notified. Open History → Saved drafts to assign it.';
    try{await refresh()}catch(err){status('Draft saved, but History could not refresh: '+err.message,true)}
