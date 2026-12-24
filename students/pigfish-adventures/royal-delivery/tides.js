@@ -25,7 +25,7 @@ async function profile(){
 export async function expedition(place,stage){
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
- const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=1';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=2';
  await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css)});
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
@@ -131,7 +131,7 @@ export async function expedition(place,stage){
   if(!aiming)toast("Pfffft! Swim now!",1);
  }
  const api={s,has,place,put,say,secret,toast,change,advance,next,refresh,after,close,go,boost,open,card,button,play,tools,stop,get x(){return px},get y(){return py},get time(){return t},get fast(){return burst>0}};
- by('book').onclick=by('objective').onclick=book;by('boost').onclick=boost;
+ by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
  function approach(o){
   if(!o||paused())return;
   if(o.landmark&&Math.hypot(px-o.x,py-o.y)<110){o.act();return}

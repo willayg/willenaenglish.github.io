@@ -15,18 +15,18 @@ let target=null;const marker=$("target");function aim(e){if(e.target.closest("he
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function tick(t){
  if(story?.paused()&&camX!==null){last=t;requestAnimationFrame(tick);return;}
- const dt=last?Math.min(.04,(t-last)/1000):0;last=t;
+ const dt=last?Math.min(inStory?.12:.04,(t-last)/1000):0;last=t;
  if(story){
   const cmd=story.update(dt,x,y);
   if(cmd!==undefined){target=cmd;marker.hidden=true;if(!target)vx=vy=0;}
  }
  const pace=story?.pace(440)||440;
- let dx=0,dy=0;for(const d of new Set([...held.values(),...[...keys].map(k=>keyDirs[k])])){dx+=dirs[d][0];dy+=dirs[d][1];}if(dx||dy){target=null;marker.hidden=true;}else if(target){const dist=Math.hypot(target.x-x,target.y-y);if(dist<12){target=null;marker.hidden=true;vx=0;vy=0;}else{dx=(target.x-x)/dist;dy=(target.y-y)/dist;}}if(!story&&target&&Math.hypot(x-target.x,y-target.y)<85){if(target.x<390&&target.y>2400&&target.y<2800){location.href='./palace.html?v=39';return;}if(target.x>4350&&target.x<4630&&target.y>terrain(W-200)-430&&target.y<terrain(W-200)-65){location.href='./caves.html?from=ocean';return;}}const len=Math.hypot(dx,dy)||1;vx+=(dx/len*pace-vx)*(1-Math.exp(-7*dt));jumpCooldown=Math.max(0,jumpCooldown-dt);
+ let dx=0,dy=0;for(const d of new Set([...held.values(),...[...keys].map(k=>keyDirs[k])])){dx+=dirs[d][0];dy+=dirs[d][1];}if(dx||dy){target=null;marker.hidden=true;}else if(target){const dist=Math.hypot(target.x-x,target.y-y);if(dist<(story?Math.max(12,pace*dt*.65):12)){target=null;marker.hidden=true;vx=0;vy=0;}else{dx=(target.x-x)/dist;dy=(target.y-y)/dist;}}if(!story&&target&&Math.hypot(x-target.x,y-target.y)<85){if(target.x<390&&target.y>2400&&target.y<2800){location.href='./palace.html?v=39';return;}if(target.x>4350&&target.x<4630&&target.y>terrain(W-200)-430&&target.y<terrain(W-200)-65){location.href='./caves.html?from=ocean';return;}}const len=Math.hypot(dx,dy)||1;vx+=(dx/len*pace-vx)*(1-Math.exp(-7*dt));jumpCooldown=Math.max(0,jumpCooldown-dt);
 if(!airborne&&y<170){airborne=true;target=null;marker.hidden=true;}
 if(!airborne){vy+=(dy/len*pace-vy)*(1-Math.exp(-7*dt));if(y<=180&&vy<-100&&dy<-.2&&!jumpCooldown){airborne=true;vy=-470;target=null;marker.hidden=true;}}
 else{vy+=850*dt;}
 x=clamp(x+vx*dt,160,W-160);y=clamp(y+vy*dt,airborne?-100:170,terrain(x)-22);if(airborne&&y<=-100&&vy<0)vy=0;
-if(airborne&&y>=170&&vy>0){airborne=false;y=175;vy=150;jumpCooldown=.65;target=null;marker.hidden=true;splash(x,170);}if(Math.abs(vx)>12)faceDir=vx>0?-1:1;const speed=Math.hypot(vx,vy);const desiredTilt=speed>20?Math.atan2(vy,Math.abs(vx))*180/Math.PI*(-faceDir):0;swimTilt+=(desiredTilt-swimTilt)*(1-Math.exp(-9*dt));face.style.transform='rotate('+swimTilt+'deg) scaleX('+faceDir+')';actor.classList.toggle('moving',Math.hypot(vx,vy)>20);stage.style.setProperty('--depth',String(Math.max(0,Math.min(1,y/H))));actor.style.left=x+'px';actor.style.top=y+'px';const moving=Math.min(1,Math.hypot(vx,vy)/360);let zoomGoal=(1.20-.32*moving)*(stage.clientWidth<600&&stage.clientHeight>stage.clientWidth?.72:1);if(story)zoomGoal=story.seaZoom(zoomGoal,stage.clientWidth,stage.clientHeight);camZoom+=(zoomGoal-camZoom)*(1-Math.exp(-1.35*dt));const sw=stage.clientWidth/camZoom,sh=stage.clientHeight/camZoom;camLeadX+=(vx/pace*Math.max(0,sw*.5-52/camZoom)-camLeadX)*(1-Math.exp(-3.6*dt));camLeadY+=(vy/pace*sh*.23-camLeadY)*(1-Math.exp(-2.8*dt));const goalX=clamp(x-sw/2+camLeadX,0,Math.max(0,W-sw)),goalY=clamp(y-sh/2+camLeadY,0,Math.max(0,H-sh));camX=camX===null?goalX:camX+(goalX-camX)*(1-Math.exp(-3.2*dt));camY=camY===null?goalY:camY+(goalY-camY)*(1-Math.exp(-3.2*dt));let cx=clamp(camX,0,Math.max(0,W-sw)),cy=clamp(camY,0,Math.max(0,H-sh));if(story){
+if(airborne&&y>=170&&vy>0){airborne=false;y=175;vy=150;jumpCooldown=.65;target=null;marker.hidden=true;splash(x,170);}if(Math.abs(vx)>12)faceDir=vx>0?-1:1;const speed=Math.hypot(vx,vy);const desiredTilt=speed>20?Math.atan2(vy,Math.abs(vx))*180/Math.PI*(-faceDir):0;swimTilt+=(desiredTilt-swimTilt)*(1-Math.exp(-9*dt));face.style.transform='rotate('+swimTilt+'deg) scaleX('+faceDir+')';actor.classList.toggle('moving',Math.hypot(vx,vy)>20);if(!story)stage.style.setProperty('--depth',String(Math.max(0,Math.min(1,y/H))));actor.style.left=x+'px';actor.style.top=y+'px';const moving=Math.min(1,Math.hypot(vx,vy)/360);let zoomGoal=(1.20-.32*moving)*(stage.clientWidth<600&&stage.clientHeight>stage.clientWidth?.72:1);if(story)zoomGoal=story.seaZoom(stage.clientWidth<600&&stage.clientHeight>stage.clientWidth?.79:1,stage.clientWidth,stage.clientHeight);camZoom+=(zoomGoal-camZoom)*(1-Math.exp(-1.35*dt));const sw=stage.clientWidth/camZoom,sh=stage.clientHeight/camZoom;camLeadX+=(vx/pace*Math.max(0,sw*.5-52/camZoom)-camLeadX)*(1-Math.exp(-3.6*dt));camLeadY+=(vy/pace*sh*.23-camLeadY)*(1-Math.exp(-2.8*dt));const goalX=clamp(x-sw/2+camLeadX,0,Math.max(0,W-sw)),goalY=clamp(y-sh/2+camLeadY,0,Math.max(0,H-sh));camX=camX===null?goalX:camX+(goalX-camX)*(1-Math.exp(-3.2*dt));camY=camY===null?goalY:camY+(goalY-camY)*(1-Math.exp(-3.2*dt));let cx=clamp(camX,0,Math.max(0,W-sw)),cy=clamp(camY,0,Math.max(0,H-sh));if(story){
  camX=clamp(camX,x-sw*.72,x-sw*.28);camY=clamp(camY,y-sh*.68,y-sh*.32);cx=clamp(camX,0,Math.max(0,W-sw));cy=clamp(camY,0,Math.max(0,H-sh));
  }
  world.style.transformOrigin='0 0';world.style.transform='scale('+camZoom+') translate('+(-cx)+'px,'+(-cy)+'px)';parallax(cx,cy);cullScenery(cx,cy,sw,sh,t);story?.paint(cx,cy,camZoom,faceDir);for(const item of items){if(state()==='active'&&!item.done&&Math.abs(x-item.x)<(item.el.offsetWidth/2+18)&&Math.abs(y-item.y)<(item.el.offsetHeight/2+18)){item.done=true;item.el.classList.add('collected');count++;$('count').textContent=count+' jewels';notice.textContent='Collected: '+item.word;try{sessionStorage.setItem('royalJewels',JSON.stringify(items.filter(i=>i.done).map(i=>i.word)));}catch(e){}setTimeout(()=>item.el.remove(),320);}}requestAnimationFrame(tick);}
@@ -123,7 +123,7 @@ for(let i=0;i<13;i++){let school='';for(let j=0;j<16;j++){const fx=rand()*210,fy
 /* Tail strokes share the existing offscreen animation pause mechanism. */
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(const tail of world.querySelectorAll('.whale-tail')){tail.style.transformOrigin='170px 50px';tail.animate([{transform:'rotate(-12deg) scaleY(.85)'},{transform:'rotate(12deg) scaleY(1.08)'},{transform:'rotate(-12deg) scaleY(.85)'}],{duration:1900,iterations:Infinity,easing:'ease-in-out'});}
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-for(const tail of world.querySelectorAll('.shark-tail,.fish-tail')){
+for(const tail of world.querySelectorAll(inStory?'.shark-tail':'.shark-tail,.fish-tail')){
  const fish=tail.classList.contains('fish-tail');tail.style.transformBox='fill-box';tail.style.transformOrigin='left center';
  tail.animate([{transform:'scaleX(1) rotate(-8deg)'},{transform:'scaleX(.55) rotate(8deg)'},{transform:'scaleX(1) rotate(-8deg)'}],{duration:fish?480:1050,delay:fish?-rand()*480:0,iterations:Infinity,easing:'ease-in-out'});
 }}
@@ -148,7 +148,7 @@ function cullScenery(cx,cy,sw,sh,t){if(t-lastCull<100)return;lastCull=t;for(cons
 
 async function launchOcean(){
  if(inStory){
-  const {expedition}=await import('./tides.js?v=1');
+  const {expedition}=await import('./tides.js?v=2');
   story=await expedition('sea',stage);
   if(!story)return;
   ({x,y}=story.spawn);

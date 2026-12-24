@@ -61,3 +61,11 @@ body.tides{--ink:#0b2539;--light:#fef3d8;--gold:#ffda8a;--foam:#98efd5;--panel:#
 }
 @media(max-width:420px){#tide .tools{gap:4px}#tide #action{font-size:14px;padding:8px 11px}#tide .tool{min-width:48px}}
 @media(prefers-reduced-motion:no-preference){#tide article{animation:surface-card .19s ease-out}@keyframes surface-card{from{transform:translateY(9px);opacity:.4}}}
+/* Keep the light shafts without compositing a moving full-screen blur or
+   promoting a dozen 4800 × 3200 parallax layers on low-memory devices. */
+.tides #stage::before{inset:0;filter:none;animation:none;opacity:.64}
+.tides #stage::after{animation:none}
+.tides .reef-layer{will-change:auto}
+.tides .postcard>.pf-svg{transform:scaleX(-1)}
+.tides #world::before,.tides #world::after{animation:none}
+.tides #stage{background:#10354c}
