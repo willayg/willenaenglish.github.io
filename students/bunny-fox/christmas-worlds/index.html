@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Worlds Beyond · Christmas Star Journey</title><script src="/students/api-gateway.js"></script><script src="/js/api-config.js?v=20260113c"></script>
+<html lang="en"><head><base href="/students/bunny-fox/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Worlds Beyond · Christmas Star Journey</title><script src="/students/api-gateway.js"></script><script src="/js/api-config.js?v=20260113c"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body,button{font-family:Poppins,"Noto Sans KR",sans-serif}body{background:#102e3b;color:#fff}main{width:100%;height:100dvh;margin:auto;display:flex;min-height:0;padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left))}
@@ -586,7 +586,7 @@ function finish(){
   $('overlayButton').hidden=true;$('rewardDetail').textContent='Saving assigned practice…';$('rewardDetail').hidden=false;
   void assignedSaves.then(()=>{$('rewardDetail').textContent=assignedSaveError?'Some answers could not be confirmed. Return to see saved progress.':'Assigned answers saved. Remaining tasks are visible in Sentence Genius.';$('nextLevel').textContent='Sentence Genius →';$('nextLevel').hidden=false;$('nextLevel').onclick=returnToSentenceGenius;});return;
  }
- holidayClear('worlds');$('overlayTitle').textContent='Christmas Star Journey complete!';$('rewardDetail').textContent='Christmas special · practice complete';$('rewardDetail').hidden=false;$('nextLevel').textContent='Frozen Abyss →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>location.assign('/students/bunny-fox/caves/christmas.html');return;
+ holidayClear('worlds');$('overlayTitle').textContent='Christmas Star Journey complete!';$('rewardDetail').textContent='Christmas special · practice complete';$('rewardDetail').hidden=false;$('nextLevel').textContent='Frozen Abyss →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>location.assign('/students/bunny-fox/caves/christmas/');return;
  const epoch=++saveEpoch,body={p_run:runId,p_book:runBook,p_unit:runUnit,p_results:runResults.slice()},uid=pilotAccount.id;
  if(pilotAccount.staff){
   const perfect=runResults.filter(x=>Number(x.mistakes)===0).length,pct=Math.round(100*perfect/Math.max(1,bank.length));

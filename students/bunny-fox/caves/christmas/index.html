@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Worlds Beyond · Christmas Frozen Abyss</title>
+<html lang="en"><head><base href="/students/bunny-fox/caves/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Worlds Beyond · Christmas Frozen Abyss</title>
 <script src="/students/api-gateway.js"></script><script src="/js/api-config.js?v=20260113c"></script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#171b32;color:#fff8e8;font-family:system-ui,"Noto Sans KR",sans-serif}body{min-height:100dvh;display:grid;place-items:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid #ffeeb3;outline-offset:3px}main{width:min(100%,1100px);display:grid;gap:8px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.top a,.tool{color:#f5e9dd;text-decoration:none;background:#2b2e47;border:1px solid #9c98b44d;border-radius:30px;padding:7px 13px;font-size:12px;white-space:nowrap}.title{text-align:center;min-width:0}.title small{font-size:9px;letter-spacing:.22em;color:#b2c8ca;display:block}.title strong{font-size:clamp(15px,3vw,25px);font-weight:650;letter-spacing:-.035em}.scene{position:relative;isolation:isolate;width:100%;aspect-ratio:16/9;overflow:hidden;background:#282943;border-radius:18px;box-shadow:0 10px 45px #06081780}.landscape,.sprite{position:absolute;inset:0;width:100%;height:100%;display:block}.sprite{pointer-events:none;z-index:2}.prompt{position:absolute;top:3%;left:50%;transform:translateX(-50%);z-index:4;background:#20243ce8;border:1px solid #c6dfd05c;border-radius:16px;padding:7px 20px;text-align:center;min-width:32%;box-shadow:0 3px 12px #161a2e50}.prompt small{display:block;color:#c5d5cf;font-size:clamp(8px,1.1vw,12px);letter-spacing:.12em}.prompt strong{font-size:clamp(19px,4vw,36px);line-height:1.2}.portal{position:absolute;z-index:3;left:81.5%;transform:translate(-50%,-50%);width:25%;max-width:220px;min-height:36px;height:9%;background:#f8f1dd;color:#35384a;border:1px solid #fff8de;border-bottom:3px solid #b9b29b;border-radius:9px;font-weight:750;font-size:clamp(12px,2.1vw,22px);padding:2px 6px;box-shadow:0 3px 14px #14172965;transition:background .2s,color .2s;overflow-wrap:anywhere}.portal:nth-of-type(1){top:29.6%}.portal:nth-of-type(2){top:55.2%}.portal:nth-of-type(3){top:80.2%}.portal:disabled{cursor:default}.portal.correct{background:#c6f2c6;color:#184b42;border-color:#7ea893}.portal.wrong{background:#e7a3a2;color:#632f44;border-color:#a86a75}.portal:not(.correct):not(.wrong){background:#f8f1dd}.portal:active:not(:disabled):not(.correct):not(.wrong){background:#f8f1dd}.status{position:absolute;bottom:2%;left:3%;font-size:clamp(9px,1.35vw,14px);color:#eceddb;text-shadow:0 2px 3px #171b32;z-index:3;max-width:64%;min-height:1.3em}.footer{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#aeb9c9}.dots{display:flex;gap:5px;align-items:center}.dot{width:9px;height:9px;border-radius:50%;background:#535b70}.dot.done{background:#b5e8d0;box-shadow:0 0 9px #8df3d5}.dot.next{outline:1px solid #e9e7b9;outline-offset:2px}.overlay{position:absolute;inset:0;z-index:6;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;background:#1d243ce8;padding:18px}.overlay[hidden]{display:none}.overlay h2{font-size:clamp(22px,5vw,44px);margin:0;color:#fff0b9}.overlay p{margin:0;max-width:400px;color:#d4e5db}.overlay button{background:#d5edbb;border:0;color:#263a38;font-weight:750;padding:9px 20px;border-radius:24px}.glow{animation:pulse 3.7s ease-in-out infinite alternate}.drift{animation:drift 7s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.tunnel-lights{transition:opacity .35s}.scene.travelling .tunnel-lights{opacity:1}.tunnel-lights{opacity:.55}@keyframes pulse{to{opacity:.55}}@keyframes drift{to{transform:translate(0,-12px)}}@media(max-height:520px) and (orientation:landscape){main{width:min(100%,calc((100dvh - 76px)*16/9));gap:4px}.top a,.tool{padding:4px 10px}.title small{font-size:8px}.title strong{font-size:16px}.scene{border-radius:10px}.footer{font-size:10px}.prompt{padding:3px 14px}.prompt strong{font-size:24px}.portal{min-height:25px;font-size:14px}}@media(max-width:520px) and (orientation:portrait){main{gap:12px}.scene{aspect-ratio:16/9}.portal{min-height:30px;width:28%;left:81%;font-size:13px}.prompt{padding:5px 12px}.status{bottom:3%}.top a,.tool{padding:6px 9px}.footer{font-size:10px}}@media(prefers-reduced-motion:reduce){.glow,.drift{animation:none}}
@@ -116,7 +116,7 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 <div class="prompt"><small>FIND THE WORD · <span class="timertext" id="seconds">10.0</span>s</small><strong id="prompt"></strong><div class="timer"><span id="timebar"></span></div></div>
 <div class="answerrow"><button class="portal" id="p0" disabled></button><button class="portal" id="p1" disabled></button><button class="portal" id="p2" disabled></button></div>
 <div class="status" role="status" id="status">Loading Bunny Fox…</div>
-<div class="overlay" id="end"><h2 id="endTitle"></h2><p id="result"></p><button id="again" disabled>Loading Bunny Fox…</button><a id="christmasNext" href="/students/bunny-fox/spelling/christmas.html" hidden style="color:#d4ffe5;font-size:18px;font-weight:800">Next: Spelling →</a><a href="/students/bunny-fox/christmas/" style="color:#d0eddf;font-size:13px">Christmas map</a></div>
+<div class="overlay" id="end"><h2 id="endTitle"></h2><p id="result"></p><button id="again" disabled>Loading Bunny Fox…</button><a id="christmasNext" href="/students/bunny-fox/spelling/christmas/" hidden style="color:#d4ffe5;font-size:18px;font-weight:800">Next: Spelling →</a><a href="/students/bunny-fox/christmas/" style="color:#d0eddf;font-size:13px">Christmas map</a></div>
 </div><footer class="footer"><span id="depth">Depth 01 · 0/8</span><div class="dots" id="dots" aria-label="Progress"></div><span class="cave-footer-tools"><select id="caveSoundtrack" class="tool" aria-label="Music mode"><option value="theme">Level theme</option><option value="shuffle">Shuffle all</option></select><button id="caveSound" class="tool" type="button" aria-label="Game sound" aria-pressed="true">Sound on</button></span></footer>
 </main>
 <script type="module">
@@ -205,7 +205,7 @@ sizeSpriteCanvas();
  async function loadCaveAtlas(id,name,w,h,count){
   if(hdRevisions[name]!==id||count!==8)return null;
   try{
-   const url=new URL('./art/cave-'+id+'-hd-v1.webp',import.meta.url);
+   const url=new URL('./art/cave-'+id+'-hd-v1.webp',new URL('/students/bunny-fox/caves/',location.origin).href);
    const res=await fetch(url,{signal:AbortSignal.timeout(4500)});
    if(!res.ok)return null;
    const bitmap=await createImageBitmap(await res.blob());
@@ -383,7 +383,7 @@ function createCaveAudio(toggle,soundtrack){
   musicBus.gain.setValueAtTime(0,ctx.currentTime);
   player.loop=mode==='theme';
   const revision=track.endsWith('-theme')?'20261219-themes':version;
-  player.src=new URL('./audio/'+track+'.mp3?v='+revision,import.meta.url).href;
+  player.src=new URL('./audio/'+track+'.mp3?v='+revision,new URL('/students/bunny-fox/caves/',location.origin).href).href;
  }
  function updateMusicGain(){
   const remaining=player.duration-player.currentTime;
@@ -660,7 +660,7 @@ function timer(t){const left=Math.max(0,deadline-t);$('seconds').textContent=(le
 // The approved PNG renders from the original Bunny Fox Blender rig, packed for this cave only.
 const caveMasterRig=new Image();
 caveMasterRig.decoding='async';
-caveMasterRig.src=new URL('./art/cave-bunnyfox-master-rig.webp?v=20261218-1',import.meta.url).href;
+caveMasterRig.src=new URL('./art/cave-bunnyfox-master-rig.webp?v=20261218-1',new URL('/students/bunny-fox/caves/',location.origin).href).href;
 const caveRigReady=()=>caveMasterRig.complete&&caveMasterRig.naturalWidth===1184&&caveMasterRig.naturalHeight===1184;
 const CAVE_SLIDE_POSES=[[126,122],[127,121],[130,121],[133,124],[138,121],[140,118],[138,115],[135,106],[132,94],[129,83],[127,81],[127,80],[128,80],[127,80],[127,80],[127,80],[127,79],[128,79],[127,79],[127,79],[127,83],[128,95],[127,105],[127,116],[128,120],[128,120],[129,120],[127,122],[126,121],[129,119]];
 const waterSlideFrames=new Map();function drawFeetFirstSlide(phase){
@@ -731,7 +731,7 @@ function reset(){if(!spritesReady)return;rewardEpoch++;answerTrail=[];if($('tunn
 // The centipede is visual-only. A broken or delayed image leaves the original crawler in place.
 const centipedeAtlas=new Image();
 centipedeAtlas.decoding='async';
-centipedeAtlas.src=new URL('./art/cave-centipede-walk-v1.webp',import.meta.url).href;
+centipedeAtlas.src=new URL('./art/cave-centipede-walk-v1.webp',new URL('/students/bunny-fox/caves/',location.origin).href).href;
 function drawCentipede(t){
  if(centipedeAtlas.naturalWidth!==920||centipedeAtlas.naturalHeight!==204)return false;
  const f=Math.floor(t*20)%20;
@@ -928,7 +928,7 @@ function drawWallRig(phase,x,y,d,wallX=null,grip=0,yscale=1,bounds=null){
 // High-resolution pull-up rendered from Bunny Fox's original Blender character.
 const caveClimbAtlas=new Image();
 caveClimbAtlas.decoding='async';
-caveClimbAtlas.src=new URL('./art/cave-climb-out-blender.webp?v=20261218-1',import.meta.url).href;
+caveClimbAtlas.src=new URL('./art/cave-climb-out-blender.webp?v=20261218-1',new URL('/students/bunny-fox/caves/',location.origin).href).href;
 const CAVE_CLIMB_SCALE=.60;
 const caveClimbReady=()=>caveClimbAtlas.complete&&caveClimbAtlas.naturalWidth===2208&&caveClimbAtlas.naturalHeight===1440;
 function drawRigClimb(phase,edgeX,lip){
@@ -1097,7 +1097,7 @@ function drawShaft(t,dt){
 const downhillAtlas=new Image();
 downhillAtlas.decoding='async';
 function preloadDownhill(){
- if(!downhillAtlas.hasAttribute('src'))downhillAtlas.src=new URL('./art/cave-downhill.webp?v=20261218-1',import.meta.url).href;
+ if(!downhillAtlas.hasAttribute('src'))downhillAtlas.src=new URL('./art/cave-downhill.webp?v=20261218-1',new URL('/students/bunny-fox/caves/',location.origin).href).href;
 }
 function drawDownhillSlide(p,x,y,slope){
  if(!downhillAtlas.complete||downhillAtlas.naturalWidth!==2240||downhillAtlas.naturalHeight!==1480)return false;
