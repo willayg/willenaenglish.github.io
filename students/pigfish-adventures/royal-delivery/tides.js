@@ -7,7 +7,8 @@ import {picture,icon,circle,label} from './tides-art.js?v=2';
 import {lunch,lunchScene} from './lunch.js?v=2';
 
 import {pirate,pirateScene} from './wreck.js';
-const chapters=[lunch,pirate];
+import {egg,nestScene,companion} from './pickle.js';
+const chapters=[lunch,pirate,egg];
 const mission={id:'hungry-deep',stages:Array.from({length:6},(_,i)=>chapters[i]||{initial:{step:0}})};
 const by=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -26,7 +27,7 @@ async function profile(){
 export async function expedition(place,stage,env={}){
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
- const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=3';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=4';
  await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css)});
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
@@ -136,10 +137,11 @@ export async function expedition(place,stage,env={}){
    scene=lunchScene(api);
    if(s.stage>0){
     put('caves','Caverns',4480,2780,null,122,()=>travel('cave',335,720));
-    scene.goal=['caves','Find Captain Redfin','Swim east to the cave mouth. The captain is waiting beside a wreck.'];
+    scene.goal=s.stage===1?['caves','Find Captain Redfin','Swim east to the cave mouth. The captain is waiting beside a wreck.']:['caves','Return to the caverns','Swim east, past the picnic blanket, to continue your adventure.'];
    }
   }else{
    scene=pirateScene(api);
+   if(s.stage>=2)scene=nestScene(api);
    if(!scene.inside){
     put('ocean','Ocean',150,720,null,86,()=>travel('sea',4140,2710));
     if(!s.stage)scene.goal=['ocean','Meet the King first','Swim back to the ocean to start your investigation.'];
@@ -153,6 +155,7 @@ export async function expedition(place,stage,env={}){
   h.querySelector('span span').textContent=goal[1];
   by('boost').hidden=!has('Fart boost');
   scanner.hidden=!has('Treasure detector');
+  petButton.hidden=!has('Pickle');
   scene.enter?.();
   prevAction='';
  }
@@ -165,6 +168,13 @@ export async function expedition(place,stage,env={}){
   if(!aiming)toast("Pfffft! Swim now!",1);
  }
  const api={s,has,place,env,travel,warp,persist,put,say,secret,toast,change,advance,next,refresh,after,close,go,boost,open,card,button,play,tools,stop,get x(){return px},get y(){return py},get time(){return t},get fast(){return burst>0}};
+ const pet=companion(api);api.pet=pet;
+ const petButton=button(tools,'Pickle',()=>{
+  const hole=scene.hole;
+  if(hole?.pad&&Math.hypot(hole.x-px,hole.y-py)>145){toast('Swim to the gold pad first.');return}
+  pet.orders(hole&&(!hole.x||Math.hypot(hole.x-px,hole.y-py)<145)?hole:null);
+ },'tool');
+ petButton.id='pickle';petButton.innerHTML='<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 9 1 3v17l6-5c4 10 22 7 23-3C29 3 14 1 7 9" fill="#b4e685"/><circle cx="20" cy="6" r="5" fill="white"/><circle cx="20" cy="6" r="2" fill="#1d4254"/><circle cx="27" cy="13" r="4" fill="#ffd883"/></svg>Pickle';
  let pulse=-10;
  function treasures(){
   for(const [x,y,name] of [[930,615,'The town’s last teaspoon'],[656,1870,'An unsinkable anchor'],[2410,1270,'A left-handed fork'],[2060,2720,'The coin that owes you money'],[361,2890,'The Queen’s pinky ring']]){
@@ -173,7 +183,7 @@ export async function expedition(place,stage,env={}){
   }
  }
  const scanner=button(tools,'Detect',()=>{
-  pulse=t;scene.scan?.();
+  pulse=t;if(scene.scan?.())return;
   let best=Infinity,found=null;
   for(const o of objects)if(o.buried){
    const d=Math.hypot(o.x-px,o.y-py);
@@ -189,7 +199,7 @@ export async function expedition(place,stage,env={}){
  scanner.id='detect';scanner.innerHTML=icon('detect')+'Detect';
  by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(place==='sea'&&burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
  function approach(o){
-  if(!o||paused())return;
+  if(!o||paused()||pet.busy)return;
   if(o.landmark&&Math.hypot(px-o.x,py-o.y)<110){o.act();return}
   if(o.chase){
    const d=Math.hypot(px-o.x,py-o.y);
@@ -207,7 +217,7 @@ export async function expedition(place,stage,env={}){
  function interact(o){stop();o.act(o)}
  action.onclick=()=>{if(focus)approach(focus)};
  function aim(e,dest){
-  if(paused()||!camera)return null;
+  if(paused()||pet.busy||!camera)return null;
   const {x,y,z}=camera;
   const hit=objects.filter(o=>!o.hidden&&!o.landmark&&Math.hypot((o.x-x)*z-e.clientX,(o.y-y)*z-e.clientY)<Math.max(32,o.w*z*.56)).sort((a,b)=>Math.hypot(dest.x-a.x,dest.y-a.y)-Math.hypot(dest.x-b.x,dest.y-b.y))[0];
   if(e.type==='pointerdown'&&hit){approach(hit);return null}
@@ -223,7 +233,7 @@ export async function expedition(place,stage,env={}){
   if(cooling!==!!rest||by('boost').disabled!==!!rest)by('boost').disabled=!!rest;
   if(delay&&t>=delay.at){const run=delay.fn;delay=null;run();return null}
   for(const o of objects)o.move?.(o,t);
-  scene.update?.(dt,t);
+  pet.update(dt,t);scene.update?.(dt,t);
   if(paused())return null;
   const dist=o=>Math.hypot(px-o.x,py-o.y);
   near=null;
@@ -287,6 +297,7 @@ export async function expedition(place,stage,env={}){
    picture(g,o.art,o.x,dy,o.w,t,o.mode);
    if(o.move)for(let j=0;j<5;j++)circle(g,o.x+Math.sin(j*19)*39,dy-((t*65+19*j)%108),3,'#b8fff580');
   }
+  pet.draw(g,t);
   g.restore();
   for(const o of objects){
    if(o.hidden||o.noLabel||!visible(o.x,o.y,o.w))continue;
