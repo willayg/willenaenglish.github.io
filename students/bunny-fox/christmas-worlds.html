@@ -1,0 +1,756 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Worlds Beyond · Christmas Star Journey</title><script src="/students/api-gateway.js"></script><script src="/js/api-config.js?v=20260113c"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body,button{font-family:Poppins,"Noto Sans KR",sans-serif}body{background:#102e3b;color:#fff}main{width:100%;height:100dvh;margin:auto;display:flex;min-height:0;padding:max(3px,env(safe-area-inset-top)) max(3px,env(safe-area-inset-right)) max(3px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left))}
+.stage,.gamefield{flex:1;min-width:0;min-height:0;position:relative;overflow:hidden;isolation:isolate;touch-action:manipulation}.stage{display:flex;border-radius:12px}.gamefield{background:#8bd2e4}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#choices{position:absolute;inset:0;pointer-events:none;z-index:1}
+.sky-hud{position:absolute;z-index:2;top:0;left:0;right:0;padding:7px 10px 4px;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center}.sky-tools{align-self:stretch;display:flex;align-items:center;justify-content:space-between;gap:8px}.sky-tools .left,.sky-tools .right{display:flex;align-items:center;gap:6px}.pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:4px 8px;border-radius:30px;background:#153b5080;color:white;font-weight:700;font-size:12px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}.pill svg{width:15px;height:15px;flex:none}.moon-dots{display:flex;gap:3px;align-items:center}.moon-dot{width:9px;height:9px;border-radius:50%;border:1px solid #fff9;background:#ffffff25}.moon-dot.complete{background:#ffe88b;border-color:#fff5bc;box-shadow:0 0 5px #fff9b8}
+#reset{pointer-events:auto;display:grid;place-items:center;border:1px solid #ffffff75;border-radius:50%;width:33px;height:33px;background:#14384e8c;color:#fff;cursor:pointer;touch-action:manipulation}#reset svg{width:18px;height:18px}#reset:focus-visible,.choice:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#target{margin:0;max-width:98%;font-size:clamp(18px,4.7vw,32px);font-weight:800;line-height:1.28;color:#fffdf2;word-break:keep-all;overflow-wrap:anywhere;text-shadow:0 2px 2px #15364f,0 0 8px #15364fbb;-webkit-text-stroke:.25px #244761}
+.sentence-progress{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;min-height:24px;max-width:100%}.sentence-progress span{padding:2px 6px;font-size:clamp(12px,3.3vw,20px);font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 3px #15364f}.sentence-progress .word{border-radius:12px;background:#377f58d9;box-shadow:0 2px 0 #20593990}.sentence-progress .blank{min-width:22px;color:transparent;border-bottom:2px solid #fff9;border-radius:1px;text-shadow:none;padding:2px 4px}.sentence-progress .next{border-color:#ffe68b;box-shadow:0 2px 3px #3e4f5840}.sentence-progress .pending{border-radius:12px;background:#fff0ac;color:#664a26;text-shadow:none;box-shadow:0 2px 0 #ac8b3e55}
+#altitude{position:absolute;bottom:7px;left:9px;z-index:2;color:#fff;text-shadow:0 1px 4px #12364c;font-size:clamp(10px,2.8vw,14px);font-weight:600;pointer-events:none;opacity:.85}.status{position:absolute;z-index:2;bottom:7px;right:10px;max-width:64%;margin:0;color:#fff;text-shadow:0 1px 4px #12364c;font-size:clamp(10px,2.7vw,14px);font-weight:600;text-align:right;pointer-events:none}.status:empty{display:none}
+.choice{position:absolute;transform:translate(-50%,0);pointer-events:auto;touch-action:manipulation;border:1px solid #6c7d43;border-bottom:3px solid #536334;background:#fff9e7f5;color:#203b26;font-weight:700;border-radius:10px;box-shadow:0 2px 4px #203b3430;padding:1px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;font-size:var(--word-font,14px);height:var(--word-height,32px);line-height:1.05;transition:background .12s}@media (hover:hover) and (pointer:fine){.choice:hover:not(:disabled):not(.queued){background:#fff9e7f5}}.choice:disabled{pointer-events:none;opacity:1}.choice.collected{background:#c5ecc0e8;color:#31532e;border-color:#527d40;opacity:.78}.choice.current{opacity:1}.choice.queued{background:#ffedaa;border-color:#a77c34;opacity:1}.choice.queued::after{content:attr(data-order);position:absolute;top:1px;right:3px;font-size:9px;color:#79561b}.choice.chosen{outline:2px solid #f5cc65;outline-offset:1px}.choice.bad{background:#f8a59d;border-color:#873d36}.choice.good{background:#c7f3a2}
+.overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;background:#123340d9;gap:8px;z-index:3}.overlay[hidden]{display:none}.overlay h2{margin:0;font-size:clamp(17px,4vw,27px)}.overlay p{margin:0;font-size:13px}.overlay button{background:#ffe38f;color:#26392e;border:0;border-radius:25px;padding:8px 18px;font-weight:700;justify-self:center}.overlay.moon-end{inset:var(--hud-bottom,95px) 12px auto;background:#101a368c;border-radius:20px;padding:12px;gap:4px}
+@media (orientation:landscape){.sky-hud{padding:5px 8px 3px;gap:1px}.sky-tools{position:absolute;top:6px;left:8px;right:8px}.sky-hud #target{max-width:calc(100% - 210px);font-size:clamp(16px,2.5vw,28px);min-height:24px}.sentence-progress{max-width:calc(100% - 210px);gap:4px}.sentence-progress span{font-size:clamp(11px,1.8vw,18px)}.pill{font-size:11px}#reset{width:30px;height:30px}}
+@media (orientation:landscape) and (max-height:330px){.sky-hud{padding:3px 6px 2px}.sky-tools{top:4px;left:6px;right:6px}.sky-hud #target{font-size:16px}.sentence-progress{min-height:17px}.sentence-progress span{font-size:11px;padding:1px 4px}.pill{padding:3px 6px}.moon-dot{width:7px;height:7px}#reset{width:28px;height:28px}.status,#altitude{bottom:3px;font-size:10px}}
+.pilot-menu{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#0e2544,#245f7b);padding:16px;overflow:auto}.pilot-menu[hidden],.pilot-menu [hidden]{display:none!important}.pilot-menu-inner{width:min(100%,390px);display:grid;gap:12px;text-align:center}.pilot-menu h1{margin:0;font-size:clamp(24px,6vw,36px);line-height:1.1;color:#fff3b7}.pilot-menu img{width:76px;height:76px;justify-self:center}.pilot-menu p{margin:0;font-size:13px;color:#e3f7ff}.pilot-menu label{display:grid;gap:4px;text-align:left;font-size:12px;font-weight:600}.pilot-menu select{font:600 14px Poppins,"Noto Sans KR",sans-serif;width:100%;min-width:0;border:1px solid #ffffff80;border-radius:12px;padding:9px;color:#153a48;background:#fff9e7}.pilot-menu button{border:0;border-radius:24px;background:#ffe38f;color:#203b26;padding:10px 14px;font-size:16px;font-weight:800}.pilot-menu button:disabled{opacity:.45}.pilot-menu a{font-size:12px;color:#ddf4ff}.pilot-back{pointer-events:auto;border:1px solid #fff7;border-radius:50%;height:32px;width:32px;background:#153b5080;color:white;display:grid;place-items:center;font-size:19px;text-decoration:none}.pilot-menu-inner .note{font-size:11px;opacity:.8}@media(orientation:landscape) and (max-height:400px){.pilot-menu-inner{gap:6px;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,600px)}.pilot-menu h1,.pilot-menu p,.pilot-menu a,.pilot-menu button{grid-column:1/-1}.pilot-menu img{display:none}.pilot-menu h1{font-size:22px}.pilot-menu select{padding:5px}.pilot-menu button{padding:6px}.pilot-menu{padding:8px}}#soundToggle{position:absolute;z-index:4;bottom:6px;right:7px;width:32px;height:32px;border:1px solid #fff9;border-radius:50%;background:#14384e90;color:white;display:grid;place-items:center;cursor:pointer;touch-action:manipulation}#soundToggle svg{width:19px;height:19px}#soundToggle:focus-visible{outline:2px solid white}#soundToggle[aria-pressed=true]{opacity:.7}.status{right:47px;max-width:55%}@media(orientation:landscape) and (max-height:330px){#soundToggle{width:28px;height:28px;bottom:3px}.status{right:39px}}#characterLayer{position:absolute;inset:0;z-index:6;pointer-events:none}#world{z-index:0;pointer-events:none}.overlay{z-index:8}.pilot-menu{z-index:9}#rewardScore{color:#ffe38f;font-weight:800;font-size:clamp(14px,3.8vw,21px)}#rewardDetail{font-size:12px;color:#dcf8e4}.overlay [hidden]{display:none!important}/* Responsive campaign map: a continuous path, not a unit dropdown. */
+.pilot-menu{align-items:flex-start;padding:clamp(10px,2.8vw,26px);background:radial-gradient(ellipse at 20% 8%,#344d74,transparent 65%),radial-gradient(ellipse at 85% 85%,#51344f,transparent 60%),#121d37}
+.pilot-menu-inner{width:min(100%,740px);margin:auto;gap:9px;grid-template-columns:minmax(0,1fr);text-align:center}.pilot-menu-inner>img{width:52px;height:52px}.pilot-menu h1{font-size:clamp(22px,5vw,32px);letter-spacing:-.04em}.pilot-menu h1 br{display:none}.pilot-menu label{max-width:400px;width:100%;justify-self:center;color:#d5e3ef}
+#campaignMap{position:relative;width:100%;padding:4px 0 0} .campaign-path{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:4px;align-items:stretch}
+.campaign-path:before{content:"";position:absolute;inset:30px 12% 22px;border:1px dashed #96a5cb44;border-radius:46px;pointer-events:none}
+.campaign-origin{grid-column:1/-1;display:flex;justify-content:center;align-items:center;gap:6px;color:#b6d0d9;font-size:10px;font-weight:800;letter-spacing:.08em}.campaign-origin svg{width:36px;height:36px}
+.pilot-menu .campaign-node{position:relative;display:flex;grid-column:auto;align-items:center;gap:5px;min-width:0;min-height:88px;text-align:left;background:transparent;border:0;border-radius:0;padding:5px;color:#e7f1ff;box-shadow:none;font-size:12px;cursor:pointer;touch-action:manipulation}
+.pilot-menu .campaign-node:disabled{opacity:.46;cursor:default}.pilot-menu .campaign-node.selected{background:transparent;border:0;box-shadow:none}.campaign-node.selected .campaign-orb svg{filter:drop-shadow(0 0 5px #ffe38f) drop-shadow(0 0 10px #ffe38f66)}.campaign-node.selected .campaign-copy strong{color:#ffe38f}.campaign-node:focus-visible{outline:none}.campaign-node:focus-visible .campaign-orb{outline:2px solid #ffe38f;outline-offset:1px;border-radius:50%}.campaign-node:not(:disabled):active .campaign-orb{transform:scale(.94)}.campaign-node.completed .campaign-check{background:#28564e;color:#e4ffdc}
+.campaign-orb{position:relative;flex:0 0 clamp(44px,15vw,68px);width:clamp(44px,15vw,68px);height:clamp(44px,15vw,68px)}.campaign-orb svg{width:100%;height:100%}.campaign-check{position:absolute;bottom:1px;right:1px;border-radius:50%;min-width:18px;min-height:18px;text-align:center;background:#17263e;color:#deffdb;font-size:11px;line-height:18px}
+.campaign-copy{display:grid;gap:1px;min-width:0}.campaign-copy small{color:#a6b5d2;font-size:9px;font-weight:700;letter-spacing:.02em}.campaign-copy strong{font-size:clamp(12px,3.4vw,17px);line-height:1.12;overflow-wrap:anywhere}.campaign-copy>span:not(.campaign-stars){font-size:10px;font-weight:500;color:#c2c9e2;line-height:1.2}.campaign-stars{color:#70809c;font-size:12px;letter-spacing:1px;white-space:nowrap}.campaign-stars i{font-style:normal}.campaign-stars .lit{color:#ffdb8d}
+#levelSummary{font-size:12px;color:#f7e6bd;font-weight:600;line-height:1.35}#pilotStart{justify-self:center;min-width:min(100%,240px)}#mapReturn{background:#d0e9ff;color:#233b56}#nextLevel{background:#bff2d6;color:#1a453b}
+.choice{padding:1px 3px;letter-spacing:0}.choice.queued::after{font-size:8px;right:2px;top:0}
+@media(min-width:680px){.campaign-path{grid-template-columns:repeat(4,minmax(0,1fr))}.campaign-node{min-height:110px}.campaign-orb{flex-basis:54px;width:54px;height:54px}}
+@media(orientation:landscape) and (max-height:480px){.pilot-menu-inner{display:grid;grid-template-columns:1fr;gap:5px}.pilot-menu-inner>img{display:none}.pilot-menu h1{font-size:20px}.campaign-path{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.pilot-menu .campaign-node{min-height:62px;padding:3px}.campaign-orb{flex-basis:39px;width:39px;height:39px}.campaign-copy>span:not(.campaign-stars){font-size:9px}.campaign-copy strong{font-size:12px}.campaign-origin svg{width:24px;height:24px}}
+/* Cardless, numbered solar-system route. */
+.pilot-menu{background-image:radial-gradient(1px 1px at 12px 17px,#fff9 90%,transparent),radial-gradient(1.4px 1.4px at 39px 47px,#a9cfff99 90%,transparent),radial-gradient(1px 1px at 64px 23px,#ffedcf88 90%,transparent),radial-gradient(ellipse at 20% 8%,#344d74,transparent 65%),radial-gradient(ellipse at 85% 85%,#51344f,transparent 60%);background-size:97px 89px,149px 137px,181px 113px,100% 100%,100% 100%;background-color:#121d37}
+.pilot-menu h1 br{display:initial}.pilot-menu h1{line-height:1.15}
+#campaignMap{padding:4px 0 8px}.campaign-path{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 4px;padding:0 8px;align-items:start;isolation:isolate}
+.campaign-path:before{display:none}.campaign-route{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible;pointer-events:none}.campaign-route path{fill:none;stroke:#a5b9e4;stroke-opacity:.52;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:2 6}
+.campaign-origin{grid-row:1;grid-column:1/-1;flex-direction:column;gap:0;justify-self:center;z-index:1}.campaign-origin svg{width:44px;height:44px}.campaign-origin span{font-size:9px;letter-spacing:.14em}
+.pilot-menu .campaign-node{flex-direction:column;justify-content:flex-start;align-items:center;gap:0;min-height:0;padding:0 1px 3px;text-align:center;grid-column:auto;z-index:1}.campaign-orb{flex:none;width:clamp(48px,19vw,96px);height:clamp(48px,19vw,96px)}.campaign-copy{justify-items:center;gap:1px}.campaign-copy strong{font-size:clamp(11px,3vw,16px);white-space:nowrap}.campaign-copy small{font-size:10px;letter-spacing:0}.campaign-stars{font-size:clamp(9px,2.6vw,13px);letter-spacing:0}.campaign-node:not(:disabled):hover .campaign-orb svg{filter:drop-shadow(0 0 6px #b7e7ffcc)}.campaign-node.selected:not(:disabled):hover .campaign-orb svg{filter:drop-shadow(0 0 7px #ffe38f)}.campaign-node.selected .campaign-orb svg{filter:drop-shadow(0 0 5px #ffe38f) drop-shadow(0 0 10px #ffe38f66)}.pilot-menu .campaign-node:disabled{opacity:.48}
+@media(orientation:landscape) and (max-height:480px){.pilot-menu h1 br{display:none}.campaign-path{gap:3px 4px}.campaign-orb{width:54px;height:54px}.campaign-origin svg{width:28px;height:28px}.campaign-copy strong{font-size:11px}.campaign-copy small{font-size:9px}.campaign-stars{font-size:9px}}
+/* Textbook choice and staff-only, read-only scenery inspector */
+.book-picker{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;width:100%}.pilot-menu .book-card{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 135px;max-width:245px;border-radius:13px;border:1px solid #91bad343;padding:8px;text-align:left;color:#e5edff;background:#ffffff0e;font-size:12px;line-height:1.2;min-height:49px;cursor:pointer}.book-card .book-mark{width:23px;height:33px;border-radius:3px 5px 5px 3px;background:var(--book-color,#89c7b8);box-shadow:inset 4px 0 #0002,0 3px 5px #0003;flex:none;display:grid;place-items:center;font-size:10px;color:#193345;font-weight:800}.pilot-menu .book-card.selected{border-color:#ffdf96;background:#ffe3a319;box-shadow:0 0 0 1px #ffe3a34a}.book-card:disabled{opacity:.6}.book-card strong{overflow-wrap:anywhere}
+#worldPreview[hidden]{display:none}#worldPreview{position:absolute;inset:0;z-index:7;pointer-events:none;display:flex;flex-direction:column;gap:8px;padding:10px;color:#fff}#worldPreview button,#worldPreview a,#worldPreview input{pointer-events:auto;font-family:inherit}#worldPreview button{color:#f1f5ff;background:#202e4bda;border:1px solid #b9cde46a;border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:600;font-size:12px}#worldPreview button.selected{color:#182b39;background:#ffe19c;border-color:#ffedc2}.preview-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.preview-heading{background:#14213fd9;padding:7px 12px;border-radius:12px;display:grid;gap:2px}.preview-heading small{font-size:9px;letter-spacing:.1em;color:#bac9eb}.preview-heading strong{font-size:clamp(15px,3.5vw,23px)}.preview-top a{background:#14213fd9;border:1px solid #d9e7ff55;color:#fff;text-decoration:none;padding:8px 12px;border-radius:12px;font-size:12px}.preview-levels{display:flex;gap:5px;flex-wrap:nowrap;max-width:100%;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;pointer-events:auto;padding:2px 1px 6px;scrollbar-width:thin;scrollbar-color:#b9cde46a transparent;overscroll-behavior-x:contain;flex:none}.preview-levels button{flex:0 0 auto;white-space:nowrap;scroll-margin:8px}.preview-levels button{display:flex;align-items:center;gap:3px;min-width:0}.preview-levels button svg{width:25px;height:25px;flex:none}.preview-bottom{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:auto;background:#14213fe6;border:1px solid #cad8ff36;border-radius:15px;padding:8px;pointer-events:auto}.preview-stages{display:flex;gap:5px}.preview-bottom label{font-size:11px;font-weight:600}.preview-bottom input[type=range]{width:clamp(85px,25vw,260px);accent-color:#ffe19c}.preview-switch{display:flex;align-items:center;gap:4px}.staff-preview .sky-hud,.staff-preview #altitude,.staff-preview #status,.staff-preview #soundToggle,.staff-preview #choices{display:none!important}@media(max-width:450px){#worldPreview{padding:6px;gap:4px}.preview-levels{gap:4px}.preview-levels button{font-size:10px;padding:3px 5px}.preview-levels button svg{width:18px;height:18px}.preview-bottom{gap:6px;padding:6px}.preview-bottom button{font-size:10px;padding:5px 7px}.pilot-menu .book-card{flex-basis:102px;padding:6px;font-size:11px}.book-card .book-mark{width:19px;height:28px}} 
+/* Immediate launch splash: lightweight, no new image downloads. */
+#launchSplash[hidden]{display:none!important}#launchSplash{position:absolute;inset:0;z-index:12;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#253554,#10182e 50%,#090f23 85%);color:#e5f5ff;isolation:isolate}
+#launchSplash:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 14px 22px,#cde4ff88 90%,transparent),radial-gradient(1px 1px at 67px 41px,#fff8 90%,transparent);background-size:101px 137px,173px 91px}
+.launch-center{display:grid;justify-items:center;gap:15px;text-align:center;padding:20px}.launch-planet{position:relative;width:clamp(95px,25vmin,170px);aspect-ratio:1;display:grid;place-items:center}.launch-planet svg{width:100%;height:100%;filter:drop-shadow(0 0 14px #8bcfff66);animation:launchBreathe 2.8s ease-in-out infinite}.launch-planet:after{content:"";position:absolute;inset:0;border:1.5px solid transparent;border-top-color:#b8eaff;border-right-color:#a3caff44;border-radius:50%;animation:launchOrbit 1.8s linear infinite}
+.launch-title{font-size:clamp(17px,4vw,24px);font-weight:700;letter-spacing:.02em}.launch-status{font-size:12px;color:#c7d9f2;letter-spacing:.03em}.launch-track{width:100px;height:2px;background:#aac6ee22;border-radius:3px;overflow:hidden}.launch-track:after{content:"";display:block;width:40%;height:100%;background:#b1eaff;box-shadow:0 0 8px #b1eaff;animation:launchProgress 1.5s ease-in-out infinite}
+@keyframes launchOrbit{to{transform:rotate(360deg)}}@keyframes launchBreathe{0%,100%{transform:scale(.98)}50%{transform:scale(1.04)}}@keyframes launchProgress{from{transform:translateX(-110%)}to{transform:translateX(260%)}}@media(prefers-reduced-motion:reduce){#launchSplash *{animation:none!important}#launchSplash *:after{animation:none!important}}
+/* Two-screen opening and borderless star chart. */
+#pilotMenu[data-view="intro"]{padding:0;display:flex;align-items:stretch;justify-content:center;background-color:#0b1326}
+#pilotMenu[data-view="intro"] .pilot-menu-inner{position:relative;width:min(100%,1120px);min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(10px,2.3vh,24px);padding:clamp(12px,3vw,30px)}
+#openingArt{position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:no-repeat;background-size:cover;background-position:36% 50%;isolation:isolate}
+#openingArt:after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,#0b13261a 0%,transparent 53%,#0b132622 69%,#0b1326cc 90%,#0b1326 100%)}
+#pilotMenu #openingLogo{position:absolute;z-index:1;width:min(65%,390px);height:auto;left:50%;top:clamp(14px,7vh,76px);transform:translateX(-50%);filter:drop-shadow(0 3px 12px #081124aa);object-fit:contain}
+#pilotMenu[data-view="intro"] #bookPicker{position:relative;z-index:1;margin-top:auto;max-width:800px;gap:9px}
+#pilotMenu[data-view="intro"] #pilotMessage{position:relative;z-index:1;margin-top:auto;max-width:90%;text-shadow:0 1px 5px #0b1326}
+#pilotMenu[data-view="intro"] #pilotMessage:empty{display:none}
+#pilotMenu[data-view="intro"] .book-card{background:#101a31e8;border-color:#a6c2e35e;min-height:50px;box-shadow:0 4px 16px #050a143b;flex:1 1 135px}
+#pilotMenu[data-view="intro"] .book-card:hover,#pilotMenu[data-view="intro"] .book-card:focus-visible{border-color:#e6eaf2;outline:0;background:#24334e}
+#pilotMenu[data-view="intro"] a{position:relative;z-index:1;color:#e0eaff;align-self:center}
+#pilotMenu[data-view="map"]{align-items:center;padding:clamp(8px,2vw,20px)}
+#pilotMenu[data-view="map"] .pilot-menu-inner{width:min(100%,1050px);min-height:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-content:center;position:static;padding:0}
+#pilotMenu[data-view="map"] #campaignMap,#pilotMenu[data-view="map"] #campaignMap .space-chart{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#pilotMenu[data-view="map"] #pilotMessage{max-width:90%;justify-self:center}
+#pilotMenu[data-view="map"] #pilotMessage:empty{display:none}
+#pilotMenu #mapBack{position:absolute;top:clamp(12px,3vw,24px);left:clamp(12px,3vw,24px);z-index:4;border:1px solid #b8d7ee55;background:#101b30aa;color:#e7f4ff;display:grid;place-items:center;width:40px;height:40px;padding:9px;border-radius:50%}
+#mapBack svg{width:20px;height:20px}
+@media(max-width:500px){#openingArt{background-position:31% 50%}#pilotMenu #openingLogo{width:78%;top:clamp(18px,8vh,72px)}#pilotMenu[data-view="intro"] #bookPicker{max-width:360px;flex-direction:column;align-items:stretch}#pilotMenu[data-view="intro"] .book-card{flex:0 0 auto;max-width:none;min-height:49px}#pilotMenu[data-view="intro"] .pilot-menu-inner{padding:14px 16px 20px}}
+@media(orientation:landscape) and (max-height:450px){#pilotMenu #openingLogo{width:min(39%,280px);top:6px}#pilotMenu[data-view="intro"] .pilot-menu-inner{padding:8px 18px;gap:7px}#pilotMenu[data-view="intro"] .book-card{min-height:40px;padding:5px 8px}}
+/* Final opening presentation: artwork spans the entire gamefield, independent of the book dock. */
+#pilotMenu[data-view="intro"]{isolation:isolate;overflow:auto;background:#0b1326}
+#pilotMenu[data-view="intro"] .pilot-menu-inner{width:100%;max-width:1050px;min-height:100%;margin:0 auto;justify-content:flex-end;gap:10px;padding:clamp(12px,3vw,28px);padding-top:clamp(120px,25vh,220px)}
+#openingArt{background-size:cover;background-repeat:no-repeat;overflow:hidden;opacity:0;transition:opacity .32s ease-out}
+#openingArt.art-ready{opacity:1}
+#openingScene{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;pointer-events:none}
+#openingArt:after{background:linear-gradient(180deg,#0a12294d 0%,#0a12290d 30%,transparent 50%,#0a122932 69%,#0a1226c9 90%,#0a1226f5 100%);z-index:1}
+#pilotMenu #openingLogo{width:min(72%,400px);height:auto;max-height:28%;left:50%;top:clamp(14px,5vh,54px);z-index:2;filter:drop-shadow(0 2px 5px #0b1327bf) drop-shadow(0 0 14px #101b3373);pointer-events:none}
+#pilotMenu[data-view="intro"] #bookPicker{margin-top:0;z-index:3;max-width:780px;gap:8px}
+#pilotMenu[data-view="intro"] #pilotMessage{margin-top:0;z-index:3}
+#pilotMenu[data-view="intro"] .book-card{background:#111a2be0;border:1px solid #d3def04d;border-radius:10px;min-height:52px;box-shadow:0 3px 14px #03091450;transition:background .15s,border-color .15s,transform .15s}
+#pilotMenu[data-view="intro"] .book-card.selected{background:#142035e8;border-color:#ffdc9a9c;box-shadow:0 0 0 1px #ffdc9a26}
+#pilotMenu[data-view="intro"] .book-card:active:not(:disabled){transform:scale(.98)}
+#pilotMenu[data-view="intro"] a{z-index:3;text-decoration:none}
+@media(orientation:portrait){
+ #openingArt{background-size:cover}
+ #openingArt:before{content:"";position:absolute;inset:-18px;background-image:inherit;background-position:inherit;background-size:cover;filter:blur(16px) brightness(.55);transform:scale(1.05)}
+ #openingScene{top:15%;bottom:auto;height:clamp(220px,52%,460px);background-size:cover;mask-image:linear-gradient(180deg,transparent 0%,#000 10%,#000 86%,transparent 100%)}
+ #pilotMenu #openingLogo{width:min(82%,390px);top:clamp(18px,5vh,56px)}
+ #pilotMenu[data-view="intro"] .pilot-menu-inner{padding-bottom:max(16px,env(safe-area-inset-bottom));gap:9px}
+ #pilotMenu[data-view="intro"] #bookPicker{max-width:390px}
+}
+@media(orientation:landscape) and (max-height:450px){
+ #pilotMenu #openingLogo{width:min(42%,300px);max-height:30%;top:7px}
+ #pilotMenu[data-view="intro"] .pilot-menu-inner{padding:clamp(80px,26vh,120px) 16px 8px;gap:5px}
+ #pilotMenu[data-view="intro"] .book-card{min-height:40px;padding:5px 8px}
+}
+@media(prefers-reduced-motion:reduce){#openingArt,#pilotMenu[data-view="intro"] .book-card{transition:none}}
+/* Give the Korean task its own reading area beneath the navigation controls.
+   fitView measures the entire HUD, so the word playground adapts to its height. */
+.sky-hud{padding:10px clamp(10px,3vw,22px) 7px;gap:clamp(12px,2.3vh,22px)}
+.sky-hud .sky-tools{position:static;flex:none;width:100%;gap:8px}
+.question-panel{width:min(100%,760px);min-width:0;display:flex;flex-direction:column;align-items:center;gap:clamp(9px,1.6vh,14px)}
+.sky-hud #target{width:100%;max-width:none;min-height:0;margin:0;padding:clamp(12px,2.8vw,20px) clamp(12px,3.8vw,25px);font-family:"Noto Sans KR",Poppins,sans-serif;font-size:clamp(22px,5.9vw,38px);font-weight:800;line-height:1.4;letter-spacing:-.025em;color:#fffdf3;text-align:center;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-stroke:.65px #182e42;paint-order:stroke fill;text-shadow:0 2px 3px #101f31c0,0 0 6px #101f3160;background:transparent;border:0;border-radius:0;box-shadow:none}
+.sky-hud .sentence-progress{max-width:100%;min-height:26px;gap:6px}
+.sky-hud .sentence-progress span{font-size:clamp(13px,3.8vw,21px);padding:3px 7px;line-height:1.15}
+.sky-hud .sentence-progress .blank{min-width:clamp(21px,5vw,30px);padding:3px 4px}
+@media (orientation:landscape){
+ .sky-hud{padding:6px 12px 4px;gap:8px}
+ .sky-hud .question-panel{width:min(78%,760px);gap:6px}
+ .sky-hud #target{font-size:clamp(20px,3.4vh,31px);padding:8px 14px;border-radius:12px;line-height:1.35}
+ .sky-hud .sentence-progress{min-height:20px;gap:4px}
+ .sky-hud .sentence-progress span{font-size:clamp(11px,2.5vh,17px);padding:2px 5px}
+}
+@media (orientation:landscape) and (max-height:330px){
+ .sky-hud{padding:4px 8px 2px;gap:5px}
+ .sky-hud .question-panel{width:min(84%,660px);gap:4px}
+ .sky-hud #target{font-size:18px;padding:5px 10px;line-height:1.3;border-radius:10px}
+ .sky-hud .sentence-progress{min-height:17px;gap:3px}
+ .sky-hud .sentence-progress span{font-size:11px;padding:1px 4px}
+}
+
+#pilotMenu[data-view="games"]{background:radial-gradient(ellipse at 50% 15%,#325878,#101828 75%)}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){background:radial-gradient(ellipse at 50% 8%,#363359,#101325 72%);align-items:flex-start;padding-top:12px}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .pilot-menu-inner{max-width:690px;margin:0 auto}
+.bf-game-menu,.bf-tunnel-menu{display:grid;gap:12px;text-align:left}
+.bf-game-head small,.tunnel-head small{font-size:10px;letter-spacing:.21em;text-transform:uppercase;color:#b5c9db;font-weight:700}
+.bf-game-head h1,.tunnel-head h1{margin:1px 0 0}
+.bf-game-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pilotMenu .bf-mode{display:grid;grid-template-columns:1fr;place-items:center;align-content:center;min-height:114px;padding:10px;border-radius:17px;color:#fcf3dc;border:1px solid #abcfff5c;background:radial-gradient(ellipse at 50% 8%,#284c75,#141c37);box-shadow:0 9px 24px #060c2080;text-align:center}
+#pilotMenu .bf-mode[hidden]{display:none}
+#pilotMenu .bf-mode[data-kind="tunnel"]{border-color:#e4a4ff67;background:radial-gradient(ellipse at 50% 8%,#593b70,#211c37)}
+.bf-mode svg{width:42px;height:42px;margin-bottom:4px;color:#b4e7f1}
+.bf-mode[data-kind="tunnel"] svg{color:#f0b8ec}
+.bf-mode strong{font-size:clamp(17px,4vw,23px)}
+.bf-mode small{font-size:10px;line-height:1.15;color:#e3e1ef;font-weight:500}
+.tunnel-head{display:flex;justify-content:space-between;align-items:end;gap:10px;padding-left:38px}
+.tunnel-head label{width:min(50%,280px)}
+.bf-tunnel-menu .tunnel-info{font-size:11px;text-align:left}
+.tunnel-route{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;padding:12px;border-radius:18px;border:1px solid #a59bc157;background:repeating-linear-gradient(163deg,#282a46 1%,#282a46 8%,#211f37 9%,#2e2b46 11%,#242440 18%)}
+.tunnel-route::before{content:"";position:absolute;z-index:-1;inset:0;background:center/100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'%3E%3Cpath d='M105 28H295Q370 28 370 58T295 88H105Q30 88 30 118T105 148H295Q370 148 370 178T295 208H105Q30 208 30 238T105 268H295' fill='none' stroke='%2315122a' stroke-width='21'/%3E%3Cpath d='M105 28H295Q370 28 370 58T295 88H105Q30 88 30 118T105 148H295Q370 148 370 178T295 208H105Q30 208 30 238T105 268H295' fill='none' stroke='%23785d96' stroke-width='2' stroke-dasharray='3 6'/%3E%3C/svg%3E");opacity:.57}
+#pilotMenu .tunnel-node{display:flex;align-items:center;gap:8px;min-width:0;min-height:55px;border-radius:13px;padding:5px 8px;background:#171a31f5;border:1px solid color-mix(in srgb,var(--vein),transparent 55%);box-shadow:0 3px 10px #0c0e1c;color:#fff2dd;text-decoration:none;transition:background .18s,transform .18s}
+#pilotMenu .tunnel-node:hover{background:#343050;transform:translateY(-1px)}
+.tunnel-emblem{width:33px;height:33px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;color:var(--vein);flex:none;background:#13172b}
+.tunnel-emblem svg{width:22px;height:22px}
+.tunnel-label{display:grid;line-height:1.14;gap:2px;min-width:0}
+.tunnel-label small{color:var(--vein);font-size:8px;letter-spacing:.1em}
+.tunnel-label strong{font-size:clamp(10px,2.5vw,14px);overflow-wrap:anywhere}
+@media(max-width:470px){.tunnel-route{gap:5px 7px;padding:6px}.tunnel-head{padding-left:34px;align-items:start}.tunnel-head label{font-size:10px}.tunnel-head select{font-size:11px!important;padding:6px!important}#pilotMenu .tunnel-node{gap:4px;padding:4px;min-height:43px}.tunnel-emblem{width:26px;height:26px}.tunnel-emblem svg{width:17px;height:17px}}
+@media(orientation:landscape) and (max-height:480px){#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tunnel-route::before{display:none}.tunnel-head{padding-left:32px}#pilotMenu .tunnel-node{min-height:44px}.tunnel-emblem{width:25px;height:25px}.tunnel-emblem svg{width:17px;height:17px}.tunnel-label strong{font-size:10px}}
+#pilotMenu #openingSound{position:absolute;z-index:3;right:clamp(9px,2.5vw,26px);bottom:clamp(8px,2vh,25px);display:inline-flex;align-items:center;justify-content:center;padding:0;width:40px;height:40px;border-radius:50%;border:1px solid #cfe5fa69;background:#101b31eb;color:#e8f5ff;box-shadow:0 3px 10px #0b122c80}#pilotMenu #openingSound .music-slash{display:none}#pilotMenu #openingSound[aria-pressed="false"] .music-slash{display:block}#pilotMenu #openingSound[hidden]{display:none}#pilotMenu #openingSound:focus-visible{outline:2px solid #fce7a0;outline-offset:3px}#pilotMenu[data-view="games"]{padding:0;display:flex;align-items:stretch;justify-content:center}
+#pilotMenu[data-view="games"] .pilot-menu-inner{position:relative;width:min(100%,1120px);min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:clamp(12px,3vw,30px)}
+#pilotMenu[data-view="games"] #bfGameMenu{position:relative;z-index:2;width:min(100%,800px);margin:0 auto 40px;animation:bfMenuReveal .32s ease-out both}
+#pilotMenu[data-view="games"] .bf-game-head{display:none}
+#pilotMenu[data-view="games"] #mapBack{z-index:3}
+@keyframes bfMenuReveal{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){background:radial-gradient(ellipse at 50% 25%,#35345088,transparent 65%),linear-gradient(155deg,#101b2e,#201a36 55%,#080e20)}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route{background:transparent;border:0;box-shadow:none;gap:12px;padding:4px}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route::before{opacity:.35}
+#pilotMenu .tunnel-node{position:relative;overflow:hidden;isolation:isolate;min-height:76px;background:linear-gradient(90deg,#101526e8 15%,#101526b0 60%,transparent),radial-gradient(ellipse at 90% 35%,var(--vein),#17192e 75%);border-color:color-mix(in srgb,var(--vein) 55%,transparent)}
+#pilotMenu .tunnel-node::before{content:"";position:absolute;z-index:-1;inset:0;opacity:.55;background:var(--vein);clip-path:polygon(54% 100%,63% 53%,70% 75%,78% 23%,85% 60%,94% 12%,100% 43%,100% 100%)}
+#pilotMenu .tunnel-node::after{content:"";position:absolute;z-index:-1;inset:0;background:#080d20a0;clip-path:polygon(0 0,100% 0,100% 22%,87% 9%,75% 40%,64% 12%,48% 29%,0 15%,0 100%,100% 100%,100% 85%,87% 74%,75% 94%,61% 72%,48% 100%,0 100%)}
+#pilotMenu .tunnel-node:nth-child(2)::before{clip-path:polygon(50% 100%,62% 62%,72% 80%,82% 15%,94% 70%,100% 55%,100% 100%)}
+#pilotMenu .tunnel-node:nth-child(5)::before{clip-path:none;background:radial-gradient(ellipse at 78% 42%,var(--vein) 0 12%,transparent 13%),linear-gradient(90deg,transparent 77%,var(--vein) 78% 81%,transparent 82%),radial-gradient(ellipse at 95% 70%,var(--vein) 0 10%,transparent 11%)}
+#pilotMenu .tunnel-node:nth-child(10)::before{clip-path:none;background:repeating-radial-gradient(ellipse at 86% 50%,transparent 0 10px,var(--vein) 12px 14px,transparent 16px 24px);animation:riftMenuPulse 4s ease-in-out infinite}
+@keyframes riftMenuPulse{50%{opacity:.25;transform:scale(1.08)}}
+@media(orientation:landscape) and (max-height:480px){#pilotMenu .tunnel-node{min-height:44px}}
+@media(prefers-reduced-motion:reduce){#pilotMenu .tunnel-node::before{animation:none!important}}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-head,#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-info{display:none}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]){align-items:flex-start;justify-content:flex-start;overflow-y:auto;overflow-x:hidden}
+#pilotMenu:is([data-view="tunnels"],[data-view="spelling"]) .tunnel-route{margin-top:48px}
+#pilotMenu .tunnel-locked{opacity:.36;filter:grayscale(.8);cursor:default;pointer-events:none}
+#pilotMenu[data-view="map"]{align-items:flex-start;justify-content:center;overflow-y:auto}#pilotMenu[data-view="map"] .pilot-menu-inner{max-width:690px;margin:0 auto;align-content:start}#pilotMenu[data-view="map"] #campaignMap{padding-top:40px}
+</style><link rel="stylesheet" href="./reward-screen.css?v=1">
+<meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=2">
+<link rel="stylesheet" href="/students/game-home.css?v=2"><style>body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(circle at 15% 20%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,#fff8 0 1px,transparent 2px);background-size:137px 139px,193px 197px;animation:holidaySnow 19s linear infinite;opacity:.5}@keyframes holidaySnow{to{background-position:45px 400px,-33px 550px}}@media(prefers-reduced-motion:reduce){body::after{animation:none}}</style><script>document.addEventListener('DOMContentLoaded',()=>{for(const b of document.querySelectorAll('[data-game-fullscreen]')){if(document.documentElement.requestFullscreen){b.hidden=false;b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};}}});</script></head><body><main><div class="stage"><div class="gamefield" id="gamefield">
+<canvas id="world" width="800" height="640"></canvas><div id="choices"></div><canvas id="characterLayer" width="800" height="640" aria-hidden="true"></canvas>
+<div class="sky-hud" id="skyHud"><div class="sky-tools"><div class="left"><button class="pilot-back" id="chooseAgain" aria-label="World map" title="World map">‹</button><a class="willena-game-home willena-game-home--play" href="/students/bunny-fox/christmas/" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a><div class="pill" aria-label="Journey progress"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.8 13.6A7.3 7.3 0 0 1 6.5 4a7.3 7.3 0 1 0 9.3 9.6Z" fill="#ffe58a"/></svg><span id="progress">0 / 5</span><span id="moonDots" class="moon-dots" aria-hidden="true"></span></div></div><div class="right"><div class="pill" aria-label="Falls"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2C8 6 4 10 4 13a6 6 0 0 0 12 0c0-3-4-7-6-11Z" fill="#a9e5ff"/></svg><span id="mistakes">0</span></div><button class="game-app-button game-app-world-round" data-game-fullscreen type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button id="reset" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.4 6M4 5v6h6"/></svg></button></div></div>
+<div class="question-panel"><p id="target" lang="ko">…</p><div id="sentence" class="sentence-progress" aria-live="polite"></div></div></div>
+<div id="altitude" aria-live="polite">River valley</div><p id="status" class="status" role="status"></p><button id="soundToggle" aria-label="Mute sound" title="Mute sound" aria-pressed="false"></button>
+<div class="pilot-menu" id="pilotMenu" data-view="intro"><div id="openingArt" class="opening-art" aria-hidden="true"><div id="openingScene"></div></div><div class="game-app-menu-tools"><button class="game-app-button game-app-install" data-game-install type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m-4-4 4 4 4-4M5 15v5h14v-5"/></svg><span>앱 설치</span></button><button class="game-app-button " data-game-fullscreen type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><a class="willena-game-home willena-game-home--menu" href="/students/bunny-fox/christmas/" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a></div><button id="openingSound" type="button" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-3v12"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="15" rx="3" ry="2"/><path class="music-slash" d="M3 3l18 18"/></svg></button><div class="pilot-menu-inner"><img id="openingLogo" data-src="./worlds-beyond-logo.svg?v=2-orbits" alt="Worlds Beyond" width="480" height="166" decoding="async" hidden><p id="pilotMessage" role="status">Checking your account…</p><div id="bookPicker" class="book-picker" hidden aria-label="Choose textbook"></div><button type="button" id="mapBack" class="map-back" aria-label="Choose another book" title="Choose another book" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="campaignMap" hidden aria-label="Planet campaign"></div><section class="bf-game-menu" id="bfGameMenu" hidden aria-label="Choose game"><header class="bf-game-head" style="padding-left:38px"><small id="bfModeBook"></small><h1>Choose your adventure</h1></header><div class="bf-game-options"><button class="bf-mode" id="bfWorlds" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="13"/><ellipse cx="24" cy="24" rx="22" ry="7" transform="rotate(-27 24 24)"/><path d="M37 4v8m-4-4h8"/></svg><strong>Worlds</strong><small>문장 만들기 · 행성 탐험</small></button><button class="bf-mode" id="bfTunnels" data-kind="tunnel" type="button"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 39 8-18 6 6 10-18 18 30H3Z"/><path d="m16 39 5-10h7l7 10"/></svg><strong>Beyond</strong><small>단어 연습 · 동굴 탐험</small></button><button class="bf-mode" id="bfSpelling" type="button" hidden style="display:none"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="m15 34 9-21 9 21M19 26h10"/></svg><strong>Spelling</strong><small>철자 연습 · 세계 탐험</small></button></div></section><section class="bf-tunnel-menu" id="bfTunnelMenu" hidden aria-label="Tunnel map"><div class="tunnel-head"><div><small class="tunnel-book"></small><h1>Tunnels</h1></div><label>Vocabulary unit<select aria-label="Tunnel vocabulary unit"></select></label></div><p class="tunnel-info" role="status"></p><div class="tunnel-route"></div></section><section class="bf-tunnel-menu" id="bfSpellingMenu" hidden aria-label="Spelling map"><div class="tunnel-head"><div><small class="tunnel-book"></small><h1>Spelling</h1></div></div><p class="tunnel-info" role="status"></p><div class="tunnel-route"></div></section><a href="/students/bunny-fox/?preview=1" id="staffPreviewLink" hidden>World preview</a></div></div><section id="launchSplash" hidden role="status" aria-live="polite" aria-label="Loading game"><div class="launch-center"><div id="launchPlanet" class="launch-planet" aria-hidden="true"></div><div class="launch-title">Bunny Fox · Worlds Beyond</div><div id="launchStatus" class="launch-status">Preparing your journey…</div><div class="launch-track" aria-hidden="true"></div></div></section><section id="worldPreview" hidden aria-label="Staff world preview"><header class="preview-top"><div class="preview-heading"><small>WORLD PREVIEW · STAFF</small><strong id="previewTitle">Level 1</strong></div><a href="/students/bunny-fox/">Exit</a></header><div id="previewLevels" class="preview-levels" aria-label="All 20 worlds — swipe to browse"></div><div class="preview-bottom"><div class="preview-stages"><button type="button" data-alt="0">Departure</button><button type="button" data-alt="2.6">Space</button><button type="button" data-alt="5">Arrival</button></div><label for="previewAltitude" id="previewAltitudeLabel">Journey position</label><input type="range" id="previewAltitude" min="0" max="5" step=".05" value="5"><label class="preview-switch"><input id="previewPlatforms" type="checkbox" checked> Platforms</label><button id="previewMore" type="button">More worlds</button></div></section><div class="overlay" id="overlay"><a class="willena-game-home willena-game-home--result" href="/students/bunny-fox/christmas/" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a><h2 id="overlayTitle">Bunny Fox is waking up…</h2><p id="overlayText"></p></div></div></div></main>
+<script type="module">
+import {revision,decode,frameAt} from '../sprite-studio/runtime.js';
+import {bunnyFoxPilotAccess} from './access.js?v=2-release';
+import {createBunnyAudio,bindBunnyMute} from './audio.js?v=shared-mute-1';
+import {loadCampaign,loadBootstrap,renderCampaign,worldAt,journey,planetIcon,WORLD_COUNT} from './campaign.js?v=15-star-outlines';
+import {drawAlienScenery,drawAlienPlatform,drawEmeraldPlatform} from './worlds.js?v=10-surface-rings';
+import {drawWorldCreatures,preloadWorldCreatures} from './ambient.js?v=2-terrestrial';
+import {createSentencePlayer} from './sentence-audio.js?v=3';
+import {openAssignedGame,assignedClassicUrl,chooseAssignedBackground} from '../components/assigned-game-practice.js?v=assigned-game-refine2';
+import {saveBunnyReward,retryBunnyRewards,loadBunnyJellyBalance} from './rewards.js?v=4-release';
+import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from './reward-screen.js?v=2';
+const $=id=>document.getElementById(id);
+mountRewardScreen($('overlay'));
+const audio=createBunnyAudio();
+let openingArmed=false;
+function updateOpeningSound(){
+ const button=$('openingSound');
+ button.setAttribute('aria-label','Opening music');
+ button.title=audio.muted?'Turn music on':'Turn music off';
+ button.setAttribute('aria-pressed',String(!audio.muted));
+}
+$('openingSound').onclick=()=>{
+ if(openingArmed&&!audio.muted){audio.setMuted(true);audio.stopTitle();}
+ else{openingArmed=true;audio.setMuted(false);audio.startTitle(true);}
+ updateOpeningSound();
+};
+$('pilotMenu').addEventListener('click',event=>{
+ if(!event.isTrusted||$('pilotMenu').hidden||directPractice||event.target.closest('#openingSound,a,[data-game-install],[data-game-fullscreen]')||audio.muted)return;
+ if(!openingArmed){openingArmed=true;audio.startTitle(true);updateOpeningSound();}
+},true);
+const sentenceVoice=createSentencePlayer(active=>audio.setSpeechActive(active));
+// Sentence playback is independent of the gameplay clock. The reusable player stops only on navigation, mute, restart, or the next completed sentence.
+function stopSentenceVoice(){sentenceVoice.stop()}
+function readCompletedSentence(text){if(audio.muted)return;void sentenceVoice.speak(text).catch(()=>false)}
+import {assignedBooks,loadUnits,loadSentences,studentIdentity,signedInProfile} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
+const c=$('world'),g=c.getContext('2d'),spriteCanvas=$('characterLayer'),spriteCtx=spriteCanvas.getContext('2d'),W=800,H=640;
+let view={width:800,height:640,sx:1,sy:1,offset:0,dpr:1,wordHeight:32,wordFont:16};
+function metrics(width,height,dpr=1,hud=80){const sx=width/W,top=Math.min(hud+3,height*.43),sy=(height-top)/(H-70),offset=top-70*sy;return {width,height,sx,sy,offset,dpr,wordHeight:Math.max(16,Math.min(42,sy*72,width*.105)),wordFont:Math.max(9,Math.min(22,width*.034,sy*42))}}
+function fitView(){const field=$('gamefield'),width=field.clientWidth,height=field.clientHeight;if(!width||!height)return;const dpr=Math.min(2,window.devicePixelRatio||1);view=metrics(width,height,dpr,$('skyHud').offsetHeight);field.style.setProperty('--hud-bottom',($('skyHud').offsetHeight+5)+'px');const bw=Math.max(1,Math.round(width*dpr)),bh=Math.max(1,Math.round(height*dpr));if(c.width!==bw)c.width=bw;if(c.height!==bh)c.height=bh;if(spriteCanvas.width!==bw)spriteCanvas.width=bw;if(spriteCanvas.height!==bh)spriteCanvas.height=bh;field.style.setProperty('--word-height',view.wordHeight+'px');field.style.setProperty('--word-font',view.wordFont+'px')}
+function spriteProjection(){const s=Math.min(view.sx*1.2,view.sy*1.08);return {x:s/view.sx,y:s/view.sy}}
+let bank=[],totalWords=0;
+let wordIndex=0,steps=0,completedSentences=0,picked=[],startPlatform=null,queue=[],ascent=null,altitude=0;
+let pilotAccount=null,books=[],units=[],menuRequest=0,spritesLoaded=false,selectedBank=[];
+let runId=null,runBook=null,runUnit=null,runResults=[],sentenceMistakes=0,saveEpoch=0;
+let assignedPractice=null,assignedSaves=Promise.resolve(),assignedSaveError=null;
+if(new URLSearchParams(location.search).has('pilot_homework'))window.WillenaHomeworkFlush=()=>assignedSaves;
+function saveAssignedSentence(q,response){if(!assignedPractice)return;assignedSaves=assignedSaves.then(()=>assignedPractice.answer({id:q.id,response})).catch(e=>{assignedSaveError=e;});}
+const unitRequests=new Map();let campaignBookId=null;
+function detailedUnits(book){const id=String(book);if(!unitRequests.has(id)){const promise=loadUnits(id).catch(e=>{if(unitRequests.get(id)===promise)unitRequests.delete(id);throw e});unitRequests.set(id,promise)}return unitRequests.get(id)}
+let campaign=[],selectedLevel=null,runLevel=1,completedSave=false,selectedBookId=null,menuIsBusy=false;let previewActive=false,previewLevel=1,previewCount=WORLD_COUNT;const destination=()=>journey(runLevel).to;const origin=()=>journey(runLevel).from;
+const norm=w=>String(w).toLowerCase().replace(/[’‘]/g,"'");
+function parseText(value){
+ const text=String(value??'').trim().replace(/\s+/g,' ');
+ if(!text||!/[A-Za-z]/.test(text))return null;
+ const punct=text.match(/[.!?]+$/)?.[0]||'',body=punct?text.slice(0,-punct.length):text;
+ if(/[.!?]/.test(body))return null;
+ const words=body.trim().split(/\s+/);
+ if(words.length<2||words.length>10||words.some(w=>!/[A-Za-z]/.test(w)||w.length>22))return null;
+ return {words,punct};
+}
+const bag=words=>words.map(norm).sort().join('|');
+function makeItem(row){
+ const main=parseText(row.en),ko=String(row.ko||'').trim();if(!main||!ko||!/[가-힣]/.test(ko))return null;
+ const alternates=(row.gradingContext?.approvedAlternatives||[]).flatMap(v=>{const alt=parseText(typeof v==='string'?v:(v?.text||v?.en||v?.answer||''));return alt&&alt.punct===main.punct&&bag(alt.words)===bag(main.words)?[alt.words]:[]});
+ return {id:row.id,occurrenceId:row.occurrenceId,en:row.en,ko,words:main.words,punct:main.punct,alternates};
+}
+// Warm only the recommended unit after the map has painted. Keep the short cache in memory.
+const sentenceRequests=new Map();let spriteRequest=null;
+function preparedSentences(book,row){
+ const key=String(book)+':'+String(row.unit_id),now=Date.now(),cached=sentenceRequests.get(key);
+ if(cached&&(!cached.done||now-cached.at<90000))return cached.promise;
+ const entry={at:now,done:false,promise:null};
+ entry.promise=(async()=>{
+  const fullUnits=await detailedUnits(book);const unit=fullUnits.find(u=>String(u.id)===String(row.unit_id));if(!unit)throw Error('Unit not available.');
+  const rows=await loadSentences(book,unit.id,unit);
+  return {bank:[...new Map(rows.map(makeItem).filter(Boolean).map(q=>[q.id,q])).values()],total:rows.length};
+ })().then(result=>{entry.done=true;entry.at=Date.now();return result}).catch(e=>{if(sentenceRequests.get(key)===entry)sentenceRequests.delete(key);throw e});
+ sentenceRequests.set(key,entry);
+ if(sentenceRequests.size>8){for(const [k,v] of sentenceRequests){if(k!==key&&v.done){sentenceRequests.delete(k);break}}}
+ return entry.promise;
+}
+function warmRecommended(book,row,epoch){
+ if(!row?.unlocked)return;
+ const warm=()=>{if(epoch===menuRequest&&!menuIsBusy&&!$('pilotMenu').hidden&&selectedBookId===book)void preparedSentences(book,row).catch(()=>{})};
+ if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:900});else setTimeout(warm,160);
+}
+function prepareSprites(){
+ if(spritesLoaded)return Promise.resolve();
+ if(!spriteRequest)spriteRequest=load().finally(()=>{spriteRequest=null});
+ return spriteRequest;
+}
+let menuView='intro',initialBootstrap=null,directPractice=null,tunnelPilot=false;
+const tunnelUnitsCache=new Map();
+function isDirectPractice(book,unit){return !!directPractice&&String(book)===directPractice.book&&String(unit)===directPractice.unit}
+function visualLevel(row,book){return isDirectPractice(book,row.unit_id)?1:Number(row.level)}
+async function returnToSentenceGenius(){const assignedId=new URLSearchParams(location.search).get('pilot_homework');if(assignedId){await assignedSaves;location.replace(assignedPractice?.returnUrl||assignedClassicUrl(assignedId,'unscramble'));return;}const url=new URL('/students/sentence-genius/',location.origin);url.searchParams.set('book',directPractice.book);url.searchParams.set('unit',directPractice.unit);location.replace(url.href)}
+const openingScenes=[
+ {name:'upland',focus:'66% 50%'},
+ {name:'leviathan',focus:'62% 50%'},
+ {name:'crawlers',focus:'68% 50%'},
+ {name:'flight',focus:'72% 50%'},
+ {name:'canopy',focus:'40% 50%'},
+ {name:'serpents',focus:'48% 50%'},
+ {name:'green-valley',focus:'32% 50%'},
+ {name:'lava',focus:'42% 50%'}
+];
+function chooseOpeningArt(){
+ let prior=null;try{prior=sessionStorage.getItem('bf-opening-art')}catch{}
+ const choices=openingScenes.filter(x=>x.name!==prior),chosen=choices[Math.floor(Math.random()*choices.length)];
+ const art=$('openingArt'),scene=$('openingScene'),logo=$('openingLogo'),src='./openings/'+chosen.name+'.webp';
+ art.style.backgroundPosition=chosen.focus;scene.style.backgroundPosition=chosen.focus;
+ let logoStarted=false;
+ const revealLogo=()=>{if(logoStarted)return;logoStarted=true;logo.src=logo.dataset.src;logo.hidden=menuView!=='intro'};
+ // Start the approved SVG's one-shot animation when the landscape is ready,
+ // but never hold up the logo or interactive book selection on a slow connection.
+ const logoFallback=setTimeout(revealLogo,450);
+ const showArt=url=>{art.style.backgroundImage='url("'+url+'")';scene.style.backgroundImage='url("'+url+'")';art.classList.add('art-ready');clearTimeout(logoFallback);revealLogo()};
+ const img=new Image();img.onload=()=>showArt(src);img.onerror=()=>showArt('./opening-dunes.svg');img.src=src;
+ try{sessionStorage.setItem('bf-opening-art',chosen.name)}catch{}
+}
+function setMenuView(view){
+ menuView=view;$('pilotMenu').dataset.view=view;const intro=view==='intro',opening=intro||view==='games';
+ $('openingSound').hidden=Boolean(directPractice);if(openingArmed&&!directPractice&&!audio.muted)audio.startTitle();updateOpeningSound();
+ $('openingArt').hidden=!opening;$('openingLogo').hidden=!opening||!$('openingLogo').getAttribute('src');$('mapBack').hidden=intro;
+ $('bookPicker').hidden=!intro||!books.length;$('campaignMap').hidden=view!=='map'||!campaign.length;$('bfGameMenu').hidden=view!=='games';$('bfTunnelMenu').hidden=view!=='tunnels';$('bfSpellingMenu').hidden=view!=='spelling';
+ if(!intro)$('staffPreviewLink').hidden=true;
+ if(intro&&pilotAccount?.allowed&&!pilotAccount.staff&&!directPractice&&books.length&&!$('pilotMenu').hidden)document.dispatchEvent(new Event('game-install-intro'));
+}
+function openBook(book){
+ if(menuIsBusy||!pilotAccount?.allowed)return;
+ selectedBookId=String(book.id);const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;initialBootstrap=null;
+ if(tunnelPilot){initialBootstrap=cached;writeBfEntry('games',selectedBookId,null,true);showGameMenu();return;}
+ writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
+}
+async function openSpelling(push=true){
+ if(!tunnelPilot)return;
+ const book=books.find(x=>String(x.id)===selectedBookId);if(!book)return;
+ if(push)writeBfEntry('spelling',selectedBookId,null,true);
+ const token=++menuRequest;setMenuView('spelling');menuBusy(false);const target=$('bfSpellingMenu');target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
+ try{const [map,list]=await Promise.all([import('./spelling-map.js?v=2'),loadUnits(book.id)]);if(token!==menuRequest||menuView!=='spelling')return;await map.renderSpellingMap(target,{uid:pilotAccount.id,book,units:list,staff:pilotAccount.staff});}catch(e){if(token===menuRequest)target.querySelector('.tunnel-info').textContent=e.message;}
+}
+function showGameMenu(){
+ const spellingAllowed=false;$('bfSpelling').hidden=!spellingAllowed;$('bfSpelling').style.display=spellingAllowed?'':'none';
+ menuRequest++;setMenuView('games');$('pilotMessage').textContent='';
+ const book=books.find(x=>String(x.id)===selectedBookId);
+ $('bfModeBook').textContent=book?.title||'Your textbook';
+ $('bfWorlds').hidden=book?.worlds===false;
+ $('bfTunnels').hidden=!(pilotAccount.staff||book?.tunnelUnits?.length);
+ menuBusy(false);
+}
+function openWorlds(){
+ if(books.find(x=>String(x.id)===selectedBookId)?.worlds===false){showGameMenu();return;}
+ const cached=initialBootstrap&&String(initialBootstrap.book_id)===selectedBookId?initialBootstrap:null;
+ initialBootstrap=null;writeBfEntry('map',selectedBookId,null,true);setMenuView('map');void selectBook(null,cached);
+}
+async function openTunnels(preferred=null,push=true){
+ if(!tunnelPilot)return;
+ if(push)writeBfEntry('tunnels',selectedBookId,preferred,true);
+ const token=++menuRequest,book=books.find(x=>String(x.id)===selectedBookId);
+ if(!book||(!pilotAccount.staff&&!book.tunnelUnits?.length)){showGameMenu();return;}
+ setMenuView('tunnels');$('pilotMenu').scrollTop=0;menuBusy(false);$('pilotMessage').textContent='';
+ const target=$('bfTunnelMenu'),pick=target.querySelector('select');pick.disabled=true;pick.replaceChildren();
+ target.querySelector('.tunnel-book').textContent=book.title||'Your textbook';
+ target.querySelector('.tunnel-info').textContent='Loading units…';target.querySelector('.tunnel-route').replaceChildren();
+ try{
+  const [map,list]=await Promise.all([import('./tunnel-map.js?v=release-1'),tunnelUnitsCache.get(book.id)||loadUnits(book.id)]);
+  if(token!==menuRequest||menuView!=='tunnels')return;
+  tunnelUnitsCache.set(book.id,list);
+  const allowed=new Set(book.tunnelUnits||[]), playable=pilotAccount.staff?list:list.filter(u=>allowed.has(String(u.id)));
+  if(!playable.length)throw Error('No playable units in this textbook yet.');
+  await map.renderTunnelMap(target,{uid:pilotAccount.id,book,units:playable,staff:pilotAccount.staff,previewAllowed:pilotAccount.previewAllowed,preferred,onUnit:unit=>writeBfEntry('tunnels',selectedBookId,unit)});
+  pick.disabled=!list.length;
+ }catch(e){if(token===menuRequest){target.querySelector('.tunnel-info').hidden=false;target.querySelector('.tunnel-info').textContent='Could not load units. Go back and try again.';}}
+}
+window.addEventListener('pageshow',e=>{if(e.persisted&&tunnelPilot&&menuView==='spelling')void openSpelling(false);if(e.persisted&&tunnelPilot&&menuView==='tunnels')void openTunnels($('bfTunnelMenu').querySelector('select').value,false)});
+function returnToOpening(){
+ if(!['map','games','tunnels','spelling'].includes(menuView))return;
+ if(bfEntry()?.view===menuView){try{history.back();return}catch{}}
+ if(tunnelPilot&&['map','tunnels','spelling'].includes(menuView)){showGameMenu();return;}
+ void restoreBfEntry({view:'intro'});
+}
+function paintBooks(){const root=$('bookPicker');root.replaceChildren();for(const [i,book] of books.entries()){const button=document.createElement('button');button.type='button';button.className='book-card'+(String(book.id)===selectedBookId?' selected':'');button.disabled=menuIsBusy;button.setAttribute('aria-pressed',String(String(book.id)===selectedBookId));const mark=document.createElement('span');mark.className='book-mark';mark.style.setProperty('--book-color',['#89c7b8','#b7a6ed','#f3cd90','#8dc8e9'][i%4]);mark.textContent=String(i+1);const title=document.createElement('strong');title.textContent=book.title;button.append(mark,title);button.onclick=()=>openBook(book);root.append(button)}root.hidden=menuView!=='intro'||!books.length}
+function menuBusy(busy){menuIsBusy=busy;if(!directPractice)paintBooks();else $('bookPicker').hidden=true;$('campaignMap').style.pointerEvents=busy?'none':''}
+function showLaunch(row){const level=visualLevel(row,selectedBookId);$('launchPlanet').innerHTML=planetIcon(worldAt(level-1),'launch-'+level);$('launchStatus').textContent='Preparing your journey…';$('launchSplash').hidden=false}
+function hideLaunch(){$('launchSplash').hidden=true}
+function showMenu(){hideLaunch();saveEpoch++;menuRequest++;stopSentenceVoice();audio.stop();spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height);ready=false;state='loading';motion=null;ascent=null;queue=[];$('choices').replaceChildren();$('overlay').hidden=true;$('pilotMenu').hidden=false}
+// Keep browser/Android Back in sync with the in-game map without extra history entries on replay.
+const bfNavTag='bunny-fox-christmas-2026';let backRequested=false,pendingMapPreferred=null;
+function bfEntry(){const entry=history.state;return entry?.bfNav===bfNavTag?entry:null}
+function writeBfEntry(view,book,unit=null,push=false){
+ try{const data={bfNav:bfNavTag,view,book:book==null?null:String(book),unit:unit==null?null:String(unit)};history[push?'pushState':'replaceState'](data,'',location.href);return true}catch{return false}
+}
+function assignedNavBook(entry){return books.some(b=>String(b.id)===String(entry?.book))?String(entry.book):String(books[0].id)}
+async function restoreBfEntry(entry,preferred=null,bootstrap=null){
+ if(!pilotAccount?.allowed||!books.length||previewActive)return;
+ showMenu();
+ if(!entry||entry.view==='intro'){setMenuView('intro');$('pilotMessage').textContent='';menuBusy(false);return;}
+ if(entry.view==='spelling'&&tunnelPilot){selectedBookId=assignedNavBook(entry);await openSpelling(false);return;}
+ if(tunnelPilot&&['games','tunnels'].includes(entry.view)){selectedBookId=assignedNavBook(entry);if(entry.view==='games')showGameMenu();else await openTunnels(entry.unit,false);return;}
+ setMenuView('map');menuBusy(true);const epoch=menuRequest;
+ try{if(!pilotAccount.staff)await retryBunnyRewards(pilotAccount.id)}catch{}
+ if(epoch!==menuRequest)return;
+ selectedBookId=assignedNavBook(entry);const forward=entry?.view==='level';
+ if(!forward)writeBfEntry('map',selectedBookId);
+ await selectBook(forward?entry.unit:preferred,bootstrap);
+ if(epoch+1!==menuRequest)return;
+ if(forward){
+  const row=campaign.find(x=>x.unlocked&&String(x.unit_id)===String(entry.unit)&&units.some(u=>String(u.id)===String(x.unit_id)));
+  if(row){await selectLevel(row,true);if(ready)return}
+  if(bfEntry()?.view==='level'&&!ready)writeBfEntry('map',selectedBookId);
+ }
+}
+window.addEventListener('popstate',e=>{
+ if(previewActive||directPractice||!pilotAccount?.allowed||!books.length)return;
+ const preferred=pendingMapPreferred??(ready&&!completedSave?runUnit:null);pendingMapPreferred=null;backRequested=false;
+ const entry=e.state?.bfNav===bfNavTag?e.state:null;
+ void restoreBfEntry(entry,preferred);
+});
+function paintCampaign(){if(directPractice){$('campaignMap').hidden=true;return}renderCampaign($('campaignMap'),campaign,units,selectedLevel?.unit_id,selectLevel);$('campaignMap').hidden=menuView!=='map'}
+async function selectBook(preferred=null,bootstrap=null){
+ const token=++menuRequest;const book=selectedBookId;if(bfEntry()?.view!=='level')writeBfEntry('map',book);selectedBank=[];if(campaignBookId!==book||!campaign.length){units=[];campaign=[];selectedLevel=null;$('campaignMap').hidden=true}else{$('campaignMap').hidden=false}menuBusy(true);$('pilotMessage').textContent='';
+ try{
+ let result=bootstrap;
+ if(!result){try{result=await loadBootstrap(pilotAccount.id,book)}catch(e){console.warn('[Bunny Fox] bootstrap fallback',e);const legacy=await Promise.all([detailedUnits(book),loadCampaign(pilotAccount.id,book)]);result={books,book_id:book,levels:legacy[1],unitDetails:legacy[0]}}}
+ if(token!==menuRequest)return;
+ if(!result){$('campaignMap').hidden=true;campaign=[];units=[];throw Error('Bunny Fox access changed. Sign in again.')}
+ books=result.books.filter(b=>String(b.id)!==String(result.book_id)||result.levels.length>0);if(!books.length){campaign=[];units=[];selectedLevel=null;throw Error('No playable textbooks yet.')}
+ selectedBookId=String(result.book_id);campaignBookId=selectedBookId;campaign=result.levels;
+ units=result.unitDetails||campaign.map(x=>({id:x.unit_id,unit_number:x.unit_number}));
+ if(bfEntry()?.view!=='level')writeBfEntry('map',selectedBookId);
+ // Textbook details live in another DB; fetch after the map is ready.
+ void detailedUnits(selectedBookId).catch(()=>{});
+ if(!campaign.length)throw Error('No playable units in this book yet.');
+ const target=campaign.find(x=>x.unlocked&&String(x.unit_id)===String(preferred)&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&!x.runs&&units.some(u=>String(u.id)===String(x.unit_id)))||campaign.find(x=>x.unlocked&&units.some(u=>String(u.id)===String(x.unit_id)));selectedLevel=target||null;paintCampaign();
+ if(!target)throw Error('No playable levels available.');$('pilotMessage').textContent='';menuBusy(false);warmRecommended(selectedBookId,target,token);
+ }catch(e){if(token===menuRequest){$('campaignMap').hidden=true;$('pilotMessage').textContent=e.message;menuBusy(false)}}
+}
+async function selectLevel(row,fromHistory=false){
+ if(menuIsBusy||!row?.unlocked)return;audio.unlock();sentenceVoice.unlock();const token=++menuRequest;selectedLevel=row;selectedBank=[];showLaunch(row);menuBusy(true);$('pilotMessage').textContent='';
+ try{
+  const book=selectedBookId;
+  const [result,access]=await Promise.all([preparedSentences(book,row),bunnyFoxPilotAccess(),prepareSprites()]);
+  if(token!==menuRequest)return;
+  if(!access.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');
+  selectedBank=result.bank;
+  $('pilotMessage').textContent=selectedBank.length?'':'No supported sentences in this unit yet.';
+  if(selectedBank.length){await startPilot(fromHistory,access);return;}
+ }catch(e){if(token===menuRequest)$('pilotMessage').textContent=e.message}
+ finally{if(token===menuRequest){hideLaunch();menuBusy(false);paintCampaign()}}
+}
+async function initPilot(){
+ showMenu();setMenuView('intro');$('mapBack').onclick=returnToOpening;$('bfWorlds').onclick=openWorlds;$('bfTunnels').onclick=()=>openTunnels();$('bfSpelling').onclick=()=>openSpelling();
+ const params=new URLSearchParams(location.search),directBook=params.get('book'),directUnit=params.get('unit'),entry=bfEntry(),tunnelReturn=params.get('hub')==='tunnels',spellingReturn=params.get('hub')==='spelling';
+ if(!tunnelReturn&&!spellingReturn&&directBook&&directUnit){$('openingSound').hidden=true;directPractice={book:directBook,unit:directUnit};showLaunch({level:1,unit_id:directUnit})}else chooseOpeningArt();
+ try{
+  if(params.has('pilot_homework')){
+   const back=assignedClassicUrl(params.get('pilot_homework'),'unscramble');
+   document.querySelectorAll('.willena-game-home').forEach(a=>{a.href=back;a.removeAttribute('target');a.onclick=e=>{e.preventDefault();void assignedSaves.then(()=>location.replace(back));};});
+   assignedPractice=await openAssignedGame(params,'unscramble');
+   pilotAccount={id:assignedPractice.uid,allowed:true,staff:false};selectedBookId=directBook;
+   selectedBank=assignedPractice.questions.map(q=>makeItem({...q,gradingContext:{approvedAlternatives:[]}})).filter(Boolean).slice(0,5);
+   if(!selectedBank.length){hideLaunch();$('pilotMessage').textContent='No remaining supported assigned sentences. Return to Sentence Genius.';return}
+   const background=await chooseAssignedBackground('unscramble',assignedPractice.uid,assignedPractice.bookId);
+   selectedLevel={unit_id:directUnit,level:background,unlocked:true};await startPilot(true,pilotAccount);return;
+  }
+  const identity=await studentIdentity();if(!identity.id)throw Error('Sign in again');
+  const data=await loadBootstrap(identity.id,directBook||entry?.book);
+  if(!data){hideLaunch();$('pilotMessage').textContent='An approved student or staff account is required.';return}
+  pilotAccount={allowed:true,id:identity.id,staff:data.staff===true};books=data.books;
+  if(!directPractice){
+   const tunnelBooks=data.tunnel_books||[];
+   const byId=new Map(data.books.map(b=>[String(b.id),b]));
+   for(const b of tunnelBooks){const key=String(b.id), current=byId.get(key);byId.set(key,{...b,...current,worlds:!!current,tunnelUnits:b.unit_ids});}
+   books=[...byId.values()];
+   if(pilotAccount.staff){const mod=await import('./tunnel-study.js?v=release-1');tunnelPilot=await mod.checkTunnelPilot(identity.id);}
+   else tunnelPilot=tunnelBooks.length>0;
+   pilotAccount.previewAllowed=pilotAccount.staff||data.tunnel_art_preview===true;
+   if(tunnelPilot&&!pilotAccount.staff){let queued=false;try{queued=JSON.parse(localStorage.getItem('willena:tunnels:reward-outbox-v1:'+identity.id)||'[]').length>0}catch{}if(queued)void import('./tunnel-rewards.js?v=1').then(m=>m.syncTunnelOutbox(identity.id)).catch(()=>{});}
+  }
+  if(pilotAccount.staff)$('staffPreviewLink').hidden=false;
+  if(!books.length){hideLaunch();paintBooks();$('campaignMap').hidden=true;$('pilotMessage').textContent='No playable textbooks yet.';return}
+  selectedBookId=data.book_id?String(data.book_id):assignedNavBook(entry);paintBooks();
+  let pending=false;try{const q=JSON.parse(localStorage.getItem('willena:bunny-fox:reward-outbox-v1:'+pilotAccount.id)||'[]');pending=!pilotAccount.staff&&Array.isArray(q)&&q.length>0}catch{}
+  if(pending)await retryBunnyRewards(pilotAccount.id);
+  if(directPractice){
+   if(String(data.book_id)!==directBook||!books.some(x=>String(x.id)===directBook))throw Error('This textbook is not assigned to you.');
+   const result=pending?await loadBootstrap(identity.id,directBook):data;
+   if(!result||String(result.book_id)!==directBook)throw Error('This textbook is not available.');
+   campaign=result.levels;campaignBookId=directBook;units=campaign.map(x=>({id:x.unit_id,unit_number:x.unit_number}));
+   const row=campaign.find(x=>String(x.unit_id)===directUnit);
+   if(!row)throw Error('This unit is not available in Worlds Beyond.');
+   // Do not paint the map or load a rotating opening illustration for practice.
+   selectedBookId=directBook;menuBusy(false);$('bookPicker').hidden=true;$('staffPreviewLink').hidden=true;$('pilotMessage').textContent='';
+   await selectLevel({...row,unlocked:true},true);
+   $('bookPicker').hidden=true;
+   if(!ready)hideLaunch();
+   return;
+  }
+  initialBootstrap=pending?null:data;
+  if(tunnelPilot&&spellingReturn&&books.some(x=>String(x.id)===directBook)){selectedBookId=directBook;writeBfEntry('games',directBook);showGameMenu();await openSpelling();return;}
+  if(tunnelPilot&&tunnelReturn&&books.some(x=>String(x.id)===directBook)){
+   if(entry?.view==='tunnels'){await restoreBfEntry(entry);return;}
+   writeBfEntry('intro',null);selectedBookId=directBook;writeBfEntry('games',directBook,null,true);showGameMenu();await openTunnels(directUnit);return;
+  }
+  if(tunnelPilot&&entry&&['games','tunnels','map','spelling'].includes(entry.view)){await restoreBfEntry(entry,null,data);return;}
+  writeBfEntry('intro',selectedBookId);$('pilotMessage').textContent='';menuBusy(false);setMenuView('intro');
+ }catch(e){hideLaunch();$('pilotMessage').textContent=directPractice?e.message:'Could not load your books. Sign in again and retry.';if(directPractice){$('bookPicker').hidden=true;$('staffPreviewLink').hidden=true}console.warn('[Bunny Fox]',e)}
+}
+async function startPilot(fromHistory=false,access=null){
+ if(!pilotAccount?.allowed||!selectedBank.length||!selectedLevel?.unlocked)return;audio.unlock();sentenceVoice.unlock();menuBusy(true);const token=++menuRequest;
+ try{if(!access?.allowed||access.id!==pilotAccount.id)throw Error('Account access changed. Sign in again.');if(!spritesLoaded)await prepareSprites();if(token!==menuRequest)return;
+ runBook=selectedBookId;runUnit=selectedLevel.unit_id;runLevel=assignedPractice?Number(selectedLevel.level):visualLevel(selectedLevel,runBook);preloadWorldCreatures(runLevel);bank=shuffle(selectedBank);totalWords=bank.reduce((n,q)=>n+q.words.length,0);if(!fromHistory){if(bfEntry()?.view!=='map')writeBfEntry('map',runBook);writeBfEntry('level',runBook,runUnit,true)}$('pilotMenu').hidden=true;ready=true;restart();hideLaunch();
+ }catch(e){if(token===menuRequest){$('pilotMessage').textContent=e.message;ready=false;$('pilotMenu').hidden=false}}
+ finally{if(token===menuRequest){hideLaunch();menuBusy(false)}}
+}
+async function returnToCampaign(next=false){location.assign('/students/bunny-fox/christmas/');return;
+
+ if(backRequested)return;
+ if(directPractice){returnToSentenceGenius();return;}
+ const preferred=next?campaign.find(x=>Number(x.level)===runLevel+1)?.unit_id:completedSave?null:runUnit;
+ if(bfEntry()?.view==='level'){
+  pendingMapPreferred=preferred??null;backRequested=true;
+  try{history.back();return}catch{backRequested=false;pendingMapPreferred=null}
+ }
+ await restoreBfEntry({view:'map',book:runBook},preferred);
+}
+function altitudeFor(i){return bank.length?5*i/bank.length:0}
+// Scenery completes its arrival before the final board, independently of physics altitude.
+// A one-question unit begins on the departure surface and keeps its normal final ascent.
+function displayAltitude(){const lastBoard=bank.length>1?5*(bank.length-1)/bank.length:5;return previewActive?altitude:Math.min(5,Math.max(0,altitude*5/lastBoard))}
+
+const tricks={front:['front-flip-takeoff','front-flip-rotate','front-flip-recover','front-flip-land'],spin:['air-spin-start','air-spin-rotate','air-spin-recover']};let trickCounts={front:0,spin:0};
+const assets={},names=['idle','run','hop','jump-takeoff','jump-rise','jump-fall','jump-land','high-jump-takeoff','high-jump-rise','high-jump-fall','high-jump-land','fall-surprise','fall-start','fall-loop'];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
+let current,options=[],index=0,miss=0,state='loading',motion=null,face=1,idleSince=0,cam={x:0,y:0},clock=0,last=0,worldFloor=588,ready=false,particles=[];
+function rect(x,y,w,h,r,color){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=color;g.fill()}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function alphaBounds(f){const d=f.getContext('2d').getImageData(0,0,f.width,f.height).data;let l=f.width,r=-1,t=f.height,b=-1;for(let y=0;y<f.height;y++)for(let x=0;x<f.width;x++)if(d[(y*f.width+x)*4+3]>100){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}return r<0?{l:0,r:f.width-1,t:0,b:f.height-1}:{l,r,t,b}}
+async function load(){
+ const res=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store'});if(!res.ok)throw Error('Sprite library unavailable');const data=await res.json();
+ const rows=names.map(name=>{const r=data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!r)throw Error('Missing '+name);return r});
+ const optional=Object.values(tricks).flat().map(name=>data.rows.filter(x=>x.animation===name&&x.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0]).filter(Boolean);
+ const [full,extra]=await Promise.all([Promise.all(rows.map(r=>revision(r.id))),Promise.allSettled(optional.map(r=>revision(r.id)))]),decoded=new Map();for(const e of extra)if(e.status==='fulfilled'&&e.value)full.push(e.value);
+ for(const row of full){try{let shared=decoded.get(row.sheet);if(!shared){const clip=await decode(row);shared={frames:clip.frames,boxes:clip.frames.map(alphaBounds)};decoded.set(row.sheet,shared)}assets[row.animation]={...shared,sequence:row.sequence,fps:Number(row.fps),loop:row.loop}}catch(error){if(names.includes(row.animation))throw error;console.warn('Optional trick unavailable',row.animation,error)}}
+ // One scale per source family, calibrated to a standing pose rather than resizing every frame.
+ for(const family of ['idle','run','hop','jump','high-jump']){const reference=assets[family]||assets[family+'-land'],i=reference.sequence.at(-1),b=reference.boxes[i];const scale=78/(b.b-b.t+1);for(const key of names)if(key===family||key.startsWith(family+'-'))assets[key].scale=scale}
+ const fallRef=assets['fall-surprise'],fb=fallRef.boxes[fallRef.sequence[0]],fallScale=78/(fb.b-fb.t+1);for(const key of ['fall-surprise','fall-start','fall-loop'])assets[key].scale=fallScale;
+ for(const keys of Object.values(tricks)){if(!keys.every(k=>assets[k]))continue;const reference=assets[keys[0]],b=reference.boxes[reference.sequence[0]],scale=78/(b.b-b.t+1);for(const key of keys)assets[key].scale=scale}
+ spritesLoaded=true;
+}
+// A whole sentence is a single fixed playground. Every token has a stable platform.
+const terrain=[
+ {start:[100,480,160,'grass'],slots:[[250,480,140,'log'],[437,443,154,'stone'],[620,312,178,'grass'],[350,181,154,'pillar'],[122,286,142,'stump'],[650,175,142,'branch']]},
+ {start:[103,405,170,'grass'],slots:[[263,405,150,'branch'],[460,365,140,'stump'],[650,492,170,'stone'],[440,174,180,'grass'],[155,190,160,'pillar'],[690,300,142,'log']]},
+ {start:[95,500,150,'stone'],slots:[[245,500,150,'grass'],[439,454,152,'log'],[620,346,180,'branch'],[370,184,142,'stump'],[118,305,144,'pillar'],[650,170,166,'grass']]},
+ {start:[101,450,170,'grass'],slots:[[256,450,140,'stump'],[452,420,156,'stone'],[620,205,176,'branch'],[342,172,164,'grass'],[120,285,138,'log'],[678,460,142,'pillar']]}
+];
+function makeTerrain(count,level=index){
+ const board=count>6?{start:[100,505,160,'grass'],slots:[[250,505,140,'log'],[500,505,160,'stone'],[680,505,150,'branch'],[155,395,170,'grass'],[402,395,160,'stump'],[660,395,150,'stone'],[125,285,155,'pillar'],[390,285,180,'branch'],[665,285,150,'log'],[210,175,175,'grass']]}:terrain[(level+Math.floor(Math.random()*terrain.length))%terrain.length],mirror=Math.random()<.5;
+ const toPlatform=([x,y,w,shape],id)=>({x:mirror?W-x:x,y,w,shape,id,word:'',collected:id==='start',broken:false});
+ const start=toPlatform(board.start,'start'),nodes=(count===2?[board.slots[0],board.slots[3]]:count===3?[board.slots[0],board.slots[1],board.slots[3]]:board.slots.slice(0,count)).map((v,i)=>toPlatform(v,i));
+ // Sample shuffled routes; favor a mix of movement types rather than a fixed spatial word order.
+ let best=null,bestScore=-Infinity;
+ for(let j=0;j<90;j++){
+  const order=shuffle(nodes);let prev=start,modes=new Set(),switches=0,prevDir=0;
+  for(const p of order){modes.add(movement(prev,p));const dir=Math.sign(p.x-prev.x);if(prevDir&&dir!==prevDir)switches++;prevDir=dir;prev=p}
+  const score=modes.size*5+Math.min(2,switches)*.5+Math.random();
+  if(score>bestScore){best=order;bestScore=score}
+ }
+ return {start,nodes,order:best,face:mirror?-1:1};
+}
+function updateHud(){
+ $('progress').textContent=completedSentences+' / '+bank.length;$('mistakes').textContent=miss;const dots=$('moonDots');dots.replaceChildren();for(let i=0;i<5;i++){const d=document.createElement('span');d.className='moon-dot'+(i<Math.floor(5*completedSentences/bank.length)?' complete':'');dots.append(d)}
+ const q=bank[Math.min(index,bank.length-1)];$('target').textContent=index<bank.length?q.ko:'완료!';
+ const pending=[...(motion&&!motion.to.collected&&['takeoff','air','run','hop','land'].includes(state)?[motion.to]:[]),...queue].map(p=>p.word);
+ const preview=[...picked,...pending];const line=$('sentence');line.replaceChildren();for(let i=0;i<q.words.length;i++){const s=document.createElement('span');s.className=i<picked.length?'word':i<preview.length?'pending':'blank'+(i===preview.length?' next':'');s.textContent=preview[i]||'·';line.append(s)}if(q.punct){const p=document.createElement('span');p.textContent=q.punct;line.append(p)}
+}
+function validNext(word){const q=bank[index];return [q.words,...(q.alternates||[])].some(seq=>picked.every((w,i)=>norm(seq[i])===norm(w))&&seq[picked.length]!=null&&norm(seq[picked.length])===norm(word))}
+function acceptsInput(){return ['choose','takeoff','air','run','hop','land'].includes(state)}
+function refreshChoices(){
+ const active=motion&&!motion.to.collected&&acceptsInput()?motion.to:null;
+ for(const p of options){
+  const qIndex=queue.indexOf(p),reserved=p===active||qIndex>=0;
+  p.button.disabled=p.collected||p===active||!acceptsInput();
+  p.button.setAttribute('aria-pressed',String(reserved));
+  p.button.setAttribute('aria-label',p.word+(qIndex>=0?' — tap to cancel queued move':' platform'));
+  p.button.classList.toggle('collected',p.collected);p.button.classList.toggle('current',current.id===p.id);
+  p.button.classList.toggle('queued',reserved);p.button.classList.toggle('chosen',p===active);p.button.classList.toggle('bad',p.broken);
+  p.button.classList.toggle('good',p===active&&state==='land');
+  p.button.dataset.order=reserved?String(picked.length+(p===active?1:qIndex+(active?2:1))):'';
+ }
+}
+function buildChoices(prepared=null){
+ if(index>=bank.length){finish();return}
+ const q=bank[index];if(!audio.muted)sentenceVoice.prefetch(bank.slice(index,index+3));sentenceMistakes=0;wordIndex=0;picked=[];queue=[];const board=prepared||makeTerrain(q.words.length);startPlatform=board.start;current=startPlatform;face=board.face;particles=[];cam={x:0,y:0};
+ board.order.forEach((p,i)=>p.word=q.words[i]);options=board.nodes;
+ $('choices').replaceChildren();for(const p of options){const btn=document.createElement('button');btn.className='choice';btn.textContent=p.word;btn.setAttribute('aria-label',p.word+' platform');btn.onclick=()=>enqueue(p);p.button=btn;$('choices').append(btn)}
+ state='choose';motion=null;ascent=null;altitude=altitudeFor(index);idleSince=clock;refreshChoices();updateHud();$('status').textContent='';
+}
+function restart(){if(assignedPractice&&runId){void assignedSaves.then(()=>location.reload());return;}if(!ready||!bank.length)return;stopSentenceVoice();saveEpoch++;runId=crypto.randomUUID();runResults=[];sentenceMistakes=0;$('rewardScore').hidden=true;$('rewardDetail').hidden=true;$('rewardCelebration').hidden=true;$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('endStars').replaceChildren();$('retryScore').hidden=true;audio.stop();audio.setWorld(runLevel);audio.setAltitude(0);audio.start();completedSave=false;$('nextLevel').hidden=true;trickCounts={front:0,spin:0};ascent=null;altitude=0;$('overlay').classList.remove('moon-end');index=0;wordIndex=0;completedSentences=0;steps=0;miss=0;$('overlay').hidden=true;buildChoices()}
+function finish(){
+ state='done';audio.play('moon');$('choices').replaceChildren();updateHud();$('status').textContent='';
+ $('overlayTitle').textContent=isDirectPractice(runBook,runUnit)?'Practice complete!':'Level '+runLevel+' complete!';
+ const mistakes=runResults.reduce((n,r)=>n+(Number(r.mistakes)||0),0);$('overlayText').textContent=mistakes===1?'1 mistake':mistakes+' mistakes';
+ $('rewardCelebration').hidden=false;$('rewardScore').hidden=true;$('endStars').replaceChildren();$('endJelly').hidden=true;$('endJellyMeter').hidden=true;$('nextLevel').hidden=true;$('retryScore').hidden=true;
+ $('overlayButton').hidden=false;$('overlayButton').textContent='Play again';$('overlayButton').onclick=restart;$('overlay').classList.add('moon-end');$('overlay').hidden=false;
+ if(assignedPractice){
+  $('overlayButton').hidden=true;$('rewardDetail').textContent='Saving assigned practice…';$('rewardDetail').hidden=false;
+  void assignedSaves.then(()=>{$('rewardDetail').textContent=assignedSaveError?'Some answers could not be confirmed. Return to see saved progress.':'Assigned answers saved. Remaining tasks are visible in Sentence Genius.';$('nextLevel').textContent='Sentence Genius →';$('nextLevel').hidden=false;$('nextLevel').onclick=returnToSentenceGenius;});return;
+ }
+ holidayClear('worlds');$('overlayTitle').textContent='Christmas Star Journey complete!';$('rewardDetail').textContent='Christmas special · practice complete';$('rewardDetail').hidden=false;$('nextLevel').textContent='Frozen Abyss →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>location.assign('/students/bunny-fox/caves/christmas.html');return;
+ const epoch=++saveEpoch,body={p_run:runId,p_book:runBook,p_unit:runUnit,p_results:runResults.slice()},uid=pilotAccount.id;
+ if(pilotAccount.staff){
+  const perfect=runResults.filter(x=>Number(x.mistakes)===0).length,pct=Math.round(100*perfect/Math.max(1,bank.length));
+  const stars=pct>=100?5:pct>=90?4:pct>=80?3:pct>=70?2:pct>=60?1:0;
+  showRewardNumbers({points:perfect*4,stars,jelly:0});$('endJelly').hidden=true;
+  $('rewardDetail').textContent='Staff practice · no rewards recorded';$('rewardDetail').hidden=false;completedSave=true;
+  const practice=directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit;const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=practice?'Sentence Genius →':hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(!!practice||hasNext);return;
+ }
+ async function save(){if(epoch!==saveEpoch)return;$('rewardDetail').hidden=false;$('rewardDetail').textContent='Saving rewards…';$('retryScore').hidden=true;
+  try{
+   const result=await saveBunnyReward(uid,body);if(epoch!==saveEpoch)return;
+   showRewardNumbers(result);$('rewardDetail').hidden=true;completedSave=true;
+   const practice=directPractice&&String(runBook)===directPractice.book&&String(runUnit)===directPractice.unit;const hasNext=campaign.some(x=>Number(x.level)===runLevel+1);$('nextLevel').textContent=practice?'Sentence Genius →':hasNext?'Next level →':'Continue →';$('nextLevel').hidden=false;$('nextLevel').onclick=()=>returnToCampaign(!!practice||hasNext);
+   // Balance lookup is independent of navigation and rewards. The earned amount stays visible if it fails.
+   void loadBunnyJellyBalance(uid).then(total=>animateRewardJelly(total,Number(result.jelly)||0,()=>epoch===saveEpoch&&state==='done')).catch(()=>{});
+  }catch(e){if(epoch!==saveEpoch)return;$('rewardDetail').textContent='Rewards pending — retry to sync';$('rewardDetail').hidden=false;$('retryScore').hidden=false;$('retryScore').onclick=save}
+ }
+ void save();
+}
+function movement(from,to){const dx=Math.abs(to.x-from.x),dy=to.y-from.y,gap=dx-(from.w+to.w)/2;if(Math.abs(dy)<8&&gap<=2)return 'run';if(dy<-100)return 'high-jump';if(Math.abs(dy)<=50&&gap<=105&&dx<=265)return 'hop';return 'jump'}
+function enqueue(p){
+ if(!acceptsInput()||p.collected||motion?.to===p||!options.includes(p))return;
+ // A second tap removes a waiting move, but never interrupts the current animation.
+ const queuedAt=queue.indexOf(p);
+ if(queuedAt>=0){queue.splice(queuedAt,1);refreshChoices();updateHud();return;}
+ audio.unlock();audio.play('tap',picked.length+queue.length);queue.push(p);
+ if(state==='choose')startNext();
+ else{refreshChoices();updateHud();$('status').textContent=''}
+}
+function startNext(){
+ if(state!=='choose'||!queue.length)return;
+ select(queue.shift());
+}
+function chooseTrick(mode,dx,dy,flight,correct){
+ if(!correct||flight<.54||!['jump','high-jump'].includes(mode))return null;
+ const key=mode==='high-jump'?'front':Math.abs(dx)>=300?'spin':null;
+ if(!key||!tricks[key].every(k=>assets[k]?.scale))return null;
+ return trickCounts[key]++%2===0?key:null;
+}
+function select(p){if(state!=='choose'||p.collected)return;face=p.x>=current.x?1:-1;
+ const dx=p.x-current.x,dy=p.y-current.y,mode=movement(current,p),family=mode==='high-jump'?'high-jump':'jump';
+ const gravity=1200,apex=Math.max(88,Math.min(current.y,p.y)-Math.max(58,Math.min(105,Math.abs(dx)*.18))),v=-Math.sqrt(2*gravity*(current.y-apex)),flight=(-v+Math.sqrt(v*v+2*gravity*dy))/gravity;
+ const correct=validNext(p.word),trick=chooseTrick(mode,dx,dy,flight,correct);
+ motion={from:current,to:p,correct,mode,family,trick,started:clock,phaseStart:clock,gravity,v,flight,dx,dy,takeoff:assets[family+'-takeoff'].sequence.length/assets[family+'-takeoff'].fps,land:assets[family+'-land'].sequence.length/assets[family+'-land'].fps,px:current.x,py:current.y};
+ if(trick==='front'){motion.takeoff=clipDuration('front-flip-takeoff');motion.land=clipDuration('front-flip-land')}
+ if(mode==='run'){state='run';motion.flight=Math.abs(dx)/280;audio.play('run')}else if(mode==='hop'){state='hop';motion.flight=assets.hop.sequence.length/assets.hop.fps;audio.play('hop')}else state='takeoff';
+ refreshChoices();updateHud();$('status').textContent=queue.length?'':'';
+}
+function arrive(m){m.px=m.to.x;m.py=m.to.y;m.phaseStart=clock;if(m.correct){state='land';audio.play('land');m.to.button.classList.add('good');$('status').textContent='';if(m.mode==='run'||m.mode==='hop')m.land=.12}else{state='fall-surprise';audio.play('break');miss++;sentenceMistakes++;saveAssignedSentence(bank[index],picked.concat(m.to.word).join(' '));queue=[];m.to.broken=true;m.fallStarted=clock;m.dropStarted=null;refreshChoices();updateHud();$('status').textContent='Oops! Try again!'}}
+function collect(m){current=m.to;current.collected=true;picked.push(current.word);wordIndex=picked.length;steps++;audio.play('collect',wordIndex-1);if(wordIndex===bank[index].words.length){const q=bank[index];runResults.push({id:q.id,occurrenceId:q.occurrenceId,en:q.en,ko:q.ko,response:picked.join(' ')+q.punct,mistakes:sentenceMistakes});saveAssignedSentence(q,picked.join(' ')+q.punct);audio.play('sentence');readCompletedSentence(picked.join(' ')+q.punct);completedSentences++;state='sentence-complete';m.phaseStart=clock;refreshChoices();updateHud();$('status').textContent=picked.join(' ')+bank[index].punct}else{state='choose';motion=null;idleSince=clock;if(queue.length)startNext();else{refreshChoices();updateHud();$('status').textContent=''}}}
+function splash(x,y){audio.play('splash');for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI;particles.push({x,y,vx:Math.cos(a)*(35+Math.random()*130),vy:Math.sin(a)*(70+Math.random()*160),life:.6+Math.random()*.3})}}
+function clipDuration(key){const clip=assets[key];return clip.sequence.length/clip.fps}
+function advance(dt){if(state==='ascending'){advanceAscent();return}if(!motion)return;const m=motion,t=clock-m.phaseStart;
+ if(state==='takeoff'&&t>=m.takeoff){state='air';m.phaseStart=clock;audio.play(m.mode)}
+ else if(state==='air'){const u=Math.min(t,m.flight);if(m.trick&&!m.spinSound&&u/m.flight>=.28){m.spinSound=true;audio.play('spin')}m.px=m.from.x+m.dx*u/m.flight;m.py=m.from.y+m.v*u+.5*m.gravity*u*u;if(u>=m.flight)arrive(m)}
+ else if(state==='run'||state==='hop'){const u=Math.min(1,t/m.flight);m.px=lerp(m.from.x,m.to.x,u);m.py=lerp(m.from.y,m.to.y,u)-(state==='hop'?42*4*u*(1-u):0);if(u>=1)arrive(m)}
+ else if(state==='land'&&t>=m.land){collect(m)}
+ else if(state==='sentence-complete'&&t>=.55){beginAscent()}
+ else if(state==='fall-surprise'&&t>=clipDuration('fall-surprise')){state='fall-start';m.phaseStart=clock;m.dropStarted=clock;audio.play('fall')}
+ else if(state==='fall-start'||state==='fall-loop'){
+  const d=clock-m.dropStarted,gravity=altitude<1?1280:altitude<3?900:460;
+  m.py=m.to.y+.5*gravity*d*d;m.px=clamp(m.to.x+face*12*d,35,W-35);
+  const impact=altitude<.55?(origin().motif==='forest'?'water':'ground'):altitude>=4.95?'ground':null;
+  const exitY=(view.height-view.offset)/view.sy+100;
+  if(impact&&m.py>=worldFloor){m.py=worldFloor;state=impact==='water'?'impact-water':'impact-ground';m.phaseStart=clock;if(impact==='water')splash(m.px,worldFloor);else audio.play('ground')}
+  else if(!impact&&m.py>exitY){state='return';m.phaseStart=clock}
+  else if(state==='fall-start'&&t>=clipDuration('fall-start')){state='fall-loop';m.phaseStart=clock}
+ }
+ else if(state==='impact-water'&&t>=.75){state='return';m.phaseStart=clock}
+ else if(state==='impact-ground'&&t>=.35){state='return';m.phaseStart=clock}
+ else if(state==='return'&&t>=.4){audio.play('return');current=m.from;motion=null;for(const p of options)p.broken=false;state='choose';refreshChoices();updateHud();idleSince=clock;$('status').textContent=''}
+}
+// The physics determines where and when she lands. Fit trick stages into the airborne interval.
+function airTrick(m,t){if(!m.trick)return null;const u=clamp(t/m.flight,0,1);const phases=m.trick==='front'?[[0,.66,'front-flip-rotate'],[.66,1,'front-flip-recover']]:[[.12,.28,'air-spin-start'],[.28,.65,'air-spin-rotate'],[.65,.88,'air-spin-recover']];for(const [start,end,key] of phases){if(u>=start&&u<end){const progress=(u-start)/(end-start);return{key,time:progress*Math.max(0,clipDuration(key)-.0001),airCenter:key.endsWith('-rotate')?Math.sin(Math.PI*progress):0}}}return null}
+function character(){if(state==='ascending'||state==='done')return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};if(!motion)return{x:current.x,y:current.y,key:'idle',time:clock-idleSince,face};const m=motion,t=clock-m.phaseStart;
+ if(state==='run'||state==='hop')return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='takeoff')return{x:m.from.x,y:m.from.y,key:m.trick==='front'?'front-flip-takeoff':m.family+'-takeoff',time:t,face};
+ if(state==='air'){const trick=airTrick(m,t);if(trick)return{x:m.px,y:m.py,...trick,face};const rising=m.v+m.gravity*t<0;return{x:m.px,y:m.py,key:m.family+(rising?'-rise':'-fall'),time:rising?t:Math.max(0,t+m.v/m.gravity),face}}
+ if(state==='land')return{x:m.to.x,y:m.to.y,key:m.mode==='run'||m.mode==='hop'?'idle':m.trick==='front'?'front-flip-land':m.family+'-land',time:t,face};
+ if(state==='sentence-complete')return{x:current.x,y:current.y,key:'idle',time:t,face};
+ if(['fall-surprise','fall-start','fall-loop'].includes(state))return{x:m.px,y:m.py,key:state,time:t,face};
+ if(state==='impact-water'&&t<.12)return{x:m.px,y:m.py+50*t/.12,key:'fall-loop',time:clock-m.dropStarted,face,scaleY:1-.45*t/.12};
+ if(state==='impact-ground')return{x:m.px,y:m.py,key:'idle',time:t,face,scaleY:1-.45*Math.sin(Math.PI*clamp(t/.35,0,1)),scaleX:1+.2*Math.sin(Math.PI*clamp(t/.35,0,1))};
+ if(state==='return'&&t>=.16)return{x:m.from.x,y:m.from.y,key:'idle',time:t,face};return null}
+// Five continuous ascents, not five unrelated scene resets. The completed
+// word platform carries Bunny Fox; the old terrain scrolls away beneath her.
+const altitudeNames=['River valley','Above the clouds','Edge of the atmosphere','Outer space','Approaching the next world','Arrival'];
+function beginAscent(){audio.play('ascent');
+ const final=index===bank.length-1,board=final?null:makeTerrain(bank[index+1].words.length,index+1);
+ const dest=final?{x:400,y:504,w:current.w}:board.start;
+ if(board){board.start.shape=current.shape;board.start.word='';}
+ ascent={started:clock,duration:final?5.5:3.6,from:{x:current.x,y:current.y,w:current.w},dest,board,final,progress:0,oldStart:startPlatform};
+ state='ascending';motion=null;queue=[];idleSince=clock;refreshChoices();$('status').textContent=final?'To the next world!':'Up we go!';
+}
+function advanceAscent(){
+ const a=ascent,u=clamp((clock-a.started)/a.duration,0,1),t=ease(u);
+ a.progress=u;altitude=altitudeFor(index+t);audio.setAltitude(altitude);
+ // Begin with a visible lift, then camera follows, then smoothly settle
+ // into the exact starting coordinates for the next board.
+ const lift=Math.sin(Math.PI*u)*Math.min(110,a.from.y-130);
+ current.x=lerp(a.from.x,a.dest.x,t);current.y=lerp(a.from.y,a.dest.y,t)-lift;current.w=lerp(a.from.w,a.dest.w,t);
+ if(u>=1){
+  altitude=altitudeFor(index+1);index++;
+  if(a.final){startPlatform=current;options=[];motion=null;ascent=null;idleSince=clock;finish()}
+  else{buildChoices(a.board)}
+ }
+}
+function cameraTarget(){return {x:0,y:0}}
+function platform(p,isCurrent=false){
+ const x=p.x-p.w/2,y=p.y,w=p.w,shape=p.shape||'grass';
+ if(p.broken){const age=clock-(motion.fallStarted??motion.phaseStart);g.fillStyle='#9d7444';for(let i=0;i<6;i++){let xx=x+8+i*(w-16)/6,yy=y+10+(age*100)*(1+i%2*.2);g.save();g.translate(xx,yy);g.rotate((i%2?1:-1)*age);g.fillRect(-8,0,17,10);g.restore()}return}
+ const artAltitude=displayAltitude();if(runLevel!==1||artAltitude>3.4){drawAlienPlatform(g,p,artAltitude>3.4?destination():origin(),isCurrent);return}
+ drawEmeraldPlatform(g,p,isCurrent);
+}
+function drawSprite(a){if(!a)return;const clip=assets[a.key];if(!clip)return;const f=frameAt(clip,a.time),i=clip.frames.indexOf(f),b=clip.boxes[i],s=clip.scale;spriteCtx.save();spriteCtx.translate(a.x,a.y-2);const fit=spriteProjection();spriteCtx.scale(a.face*s*fit.x*(a.scaleX||1),s*fit.y*(a.scaleY||1));spriteCtx.imageSmoothingEnabled=true;const centered=-(b.t+b.b+1)/2-39/s;const anchor=lerp(-b.b-1,centered,a.airCenter||0);spriteCtx.drawImage(f,-(b.l+b.r+1)/2,anchor);spriteCtx.restore()}
+const skies=[
+ [[142,213,230],[210,238,213]],
+ [[69,152,212],[204,232,249]],
+ [[20,43,99],[105,172,229]],
+ [[5,10,29],[22,40,75]],
+ [[5,8,23],[12,16,38]],
+ [[5,8,20],[15,19,36]]
+];
+function blend(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'}
+function disk(x,y,r,fill){g.fillStyle=fill;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function cloud(x,y,s,alpha){g.save();g.globalAlpha=alpha;g.fillStyle='#f2fbff';g.beginPath();g.ellipse(x,y,59*s,19*s,0,0,7);g.ellipse(x-22*s,y-9*s,28*s,25*s,0,0,7);g.ellipse(x+19*s,y-14*s,37*s,30*s,0,0,7);g.ellipse(x+49*s,y+2*s,24*s,15*s,0,0,7);g.fill();g.restore()}
+function moon(x,y,r,alpha=1){g.save();const skyY=view.height/H,scale=Math.min(view.sx,skyY);g.translate(x,y);g.scale(scale/view.sx,scale/skyY);x=0;y=0;g.globalAlpha=alpha;disk(x,y,r,'#d8d9ce');g.beginPath();g.arc(x,y,r,0,7);g.clip();for(let k=0;k<15;k++){const xx=x+Math.sin(k*2.41)*r*.78,yy=y+Math.cos(k*1.71)*r*.78,rr=r*(.035+(k%5)*.025);disk(xx,yy,rr,'#b0b5b6');disk(xx+rr*.17,yy+rr*.16,rr*.72,'#c0c4c1')}g.restore()}
+function scenery(){
+ const artAltitude=displayAltitude();
+ drawAlienScenery(g,view,runLevel,artAltitude,clock);
+ drawWorldCreatures(g,view,runLevel,artAltitude,clock);
+ const label=artAltitude<1?origin().alias:artAltitude<2?'Leaving the surface':artAltitude<3?'Deep space':artAltitude<4?'Approaching the next world':destination().alias;
+ if($('altitude').textContent!==label)$('altitude').textContent=label;
+}
+const textWidths=new Map();function fitWordFont(word,width){let measured=textWidths.get(word);if(!measured){g.save();g.font='700 100px Poppins, sans-serif';measured=g.measureText(word).width/100;g.restore();if(measured>0)textWidths.set(word,measured)}return Math.max(7,Math.min(view.wordFont,(width-9)/Math.max(.1,measured||word.length*.58)))}
+function render(dt){g.setTransform(c.width/W,0,0,c.height/H,0,0);const target=cameraTarget(),s=1-Math.exp(-dt*6);cam.x=lerp(cam.x,target.x,s);cam.y=lerp(cam.y,target.y,s);scenery();g.save();g.setTransform(view.sx*view.dpr,0,0,view.sy*view.dpr,0,view.offset*view.dpr);g.translate(-cam.x,-cam.y);
+ const waterY=worldFloor;
+ // Ground water fades to cloud mist; in space the failure is a fall into
+ // the void rather than an inexplicable floating river.
+ const waterAlpha=origin().motif==='forest'?clamp(1-altitude/.55,0,1):0;
+ if(waterAlpha>0){g.save();g.globalAlpha=waterAlpha;const wy=waterY+(ascent?ascent.progress*700:0);g.fillStyle=runLevel===1?'#548c96':origin().dark;g.fillRect(0,wy,W,Math.max(0,H-wy));g.strokeStyle=runLevel===1?'#c2dace':origin().light;g.lineWidth=3;g.beginPath();for(let x=0;x<=W;x+=5){let y=wy+Math.sin(x*.055+clock*3)*3;if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();for(let i=0;i<18;i++){const x=(i*79+clock*22)%W,y=wy+15+(i%4)*14;g.strokeStyle=runLevel===1?'#c7ded365':origin().color;g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+16,y);g.stroke()}g.restore()}
+ if(state==='ascending'){
+  const u=ascent.progress;g.save();g.translate(0,ease(u)*850);
+  platform(ascent.oldStart,false);for(const p of options)if(p!==current)platform(p,p.collected);g.restore();
+  if(ascent.board&&u>.42){g.save();g.globalAlpha=clamp((u-.42)/.58,0,1);g.translate(0,-(1-ease(clamp((u-.42)/.58,0,1)))*340);for(const p of ascent.board.nodes)platform(p,false);g.restore()}
+  // The same final platform moves with her; no duplicate or teleport.
+  platform(current,true);g.save();g.globalAlpha=.7*Math.sin(Math.PI*u);for(let k=0;k<9;k++)disk(current.x+(k-4)*12,current.y+45+(clock*110+k*19)%90,2.5,'#fff0af');g.restore();
+ }else if(state==='done'){platform(current,true)}
+ else{platform(startPlatform,current.id==='start');for(const p of options)platform(p,p.collected||current.id===p.id)}
+ for(const p of particles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=450*dt;if(p.life>0){g.globalAlpha=Math.min(1,p.life*2);g.fillStyle='#e5ffff';g.beginPath();g.arc(p.x,p.y,3,0,7);g.fill();g.globalAlpha=1}}particles=particles.filter(p=>p.life>0);g.restore();
+ // Foreground canvas: character never passes behind DOM word labels or gameplay HUD.
+ spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height);spriteCtx.setTransform(view.sx*view.dpr,0,0,view.sy*view.dpr,0,view.offset*view.dpr);spriteCtx.save();spriteCtx.translate(-cam.x,-cam.y);drawSprite(character());spriteCtx.restore();
+ // DOM word buttons share the world-to-screen transform and remain easy to tap.
+ for(const p of options){p.button.style.left=((p.x-cam.x)/W*100)+'%';p.button.style.top=(view.offset+(p.y-cam.y+9)*view.sy)+'px';p.button.style.width=(p.w/W*100)+'%';p.button.style.fontSize=fitWordFont(p.word,p.w/W*view.width)+'px';p.button.style.visibility=p.broken||state==='done'||state==='ascending'?'hidden':'visible'}
+}
+function renderPreviewLevels(){const root=$('previewLevels');root.replaceChildren();for(let n=1;n<=previewCount;n++){const b=document.createElement('button');b.type='button';b.className=n===previewLevel?'selected':'';b.setAttribute('aria-pressed',String(n===previewLevel));b.innerHTML=planetIcon(worldAt(n-1),'preview'+n)+'<span>Level '+n+'</span>';b.onclick=()=>{previewLevel=n;for(const [i,btn] of Array.from(root.children).entries()){btn.classList.toggle('selected',i===n-1);btn.setAttribute('aria-pressed',String(i===n-1))}updatePreviewTitle()};root.append(b)}$('previewMore').hidden=previewCount>=WORLD_COUNT}
+function updatePreviewTitle(){const j=journey(previewLevel);preloadWorldCreatures(previewLevel);$('previewTitle').textContent='Level '+previewLevel+' · '+j.from.alias+' → '+j.to.alias;const z=Number($('previewAltitude').value);$('previewAltitudeLabel').textContent='Journey '+Math.round(z*20)+'%';for(const b of document.querySelectorAll('.preview-stages button'))b.classList.toggle('selected',Math.abs(Number(b.dataset.alt)-z)<.025)}
+async function initPreview(){showMenu();$('pilotMessage').textContent='Checking staff access…';try{const identity=await studentIdentity();const profile=await signedInProfile(identity.id);if(!profile.approved||!['teacher','admin'].includes(profile.role))throw Error('World preview is for staff only.');previewActive=true;$('gamefield').classList.add('staff-preview');$('pilotMenu').hidden=true;$('overlay').hidden=true;$('worldPreview').hidden=false;renderPreviewLevels();updatePreviewTitle();fitView();$('previewAltitude').oninput=updatePreviewTitle;for(const b of document.querySelectorAll('.preview-stages button'))b.onclick=()=>{$('previewAltitude').value=b.dataset.alt;updatePreviewTitle()};$('previewMore').onclick=()=>{previewCount=Math.min(WORLD_COUNT,previewCount+4);renderPreviewLevels()}}catch(e){$('pilotMessage').textContent=e.message||'Sign in as staff to inspect the worlds.'}}
+function renderPreview(){runLevel=previewLevel;altitude=Number($('previewAltitude').value);ascent=null;g.setTransform(c.width/W,0,0,c.height/H,0,0);scenery();if($('previewPlatforms').checked){g.save();const samples=[{x:125,y:470,w:140,shape:'grass'},{x:305,y:340,w:155,shape:'pillar'},{x:500,y:415,w:165,shape:'stone'},{x:675,y:250,w:150,shape:'branch'}];for(const p of samples)platform(p,false);g.restore()}spriteCtx.setTransform(1,0,0,1,0,0);spriteCtx.clearRect(0,0,spriteCanvas.width,spriteCanvas.height)}
+function loop(now){const realDt=last?Math.min(.05,(now-last)/1000):0;last=now;const dt=realDt*(queue.length&&acceptsInput()?1.65:1);clock+=dt;if(previewActive){renderPreview()}else if(ready){advance(dt);render(realDt)}requestAnimationFrame(loop)}
+function holidayClear(level){try{localStorage.setItem('willena:christmas-2026:'+level,'1')}catch{}}
+async function initChristmas(){
+ $('pilotMenu').hidden=true;$('overlay').hidden=false;$('overlayTitle').textContent='Christmas Star Journey';$('overlayText').textContent='Arrange five Christmas sentences. Loading Bunny Fox…';$('overlayButton').hidden=true;
+ try{await prepareSprites();runLevel=9;preloadWorldCreatures(runLevel);bank=shuffle([{"id":"christmas-s1","en":"We decorated the Christmas tree.","ko":"우리는 크리스마스트리를 꾸몄어요."},{"id":"christmas-s2","en":"Santa put presents under the tree.","ko":"산타는 트리 아래에 선물을 놓았어요."},{"id":"christmas-s3","en":"The reindeer are flying over the snow.","ko":"순록들이 눈 위를 날고 있어요."},{"id":"christmas-s4","en":"Let's build a snowman together!","ko":"우리 함께 눈사람을 만들어요!"},{"id":"christmas-s5","en":"I hope you have a merry Christmas!","ko":"즐거운 크리스마스 보내길 바라요!"}].map(makeItem).filter(Boolean));if(bank.length!==5)throw Error('Christmas sentences could not load');totalWords=bank.reduce((n,q)=>n+q.words.length,0);pilotAccount={allowed:true,staff:true,id:'christmas-local'};$('overlayText').textContent='Jump to the words in the correct order.';$('overlayButton').hidden=false;$('overlayButton').textContent='Start!';$('overlayButton').onclick=()=>{ready=true;audio.unlock();sentenceVoice.unlock();restart()};}catch(e){$('overlayText').textContent=e.message+' · Retry';$('overlayButton').hidden=false;$('overlayButton').textContent='Reload';$('overlayButton').onclick=()=>location.reload()}
+}
+const updateSoundButton=bindBunnyMute($('soundToggle'),audio,muted=>{if(muted)stopSentenceVoice();else{sentenceVoice.unlock();if(ready)sentenceVoice.prefetch(bank.slice(index,index+3))}});window.addEventListener('online',()=>{if(pilotAccount?.allowed&&!pilotAccount.staff&&!assignedPractice)void retryBunnyRewards(pilotAccount.id)});window.addEventListener('pagehide',()=>{stopSentenceVoice();audio.stop()});window.addEventListener('pageshow',e=>{if(!e.persisted)return;if(ready)audio.start();else if(openingArmed&&!directPractice&&!previewActive&&!audio.muted&&!$('pilotMenu').hidden){audio.startTitle();updateOpeningSound()}});$('reset').onclick=()=>{audio.unlock();restart()};$('chooseAgain').onclick=()=>location.assign('/students/bunny-fox/christmas/');fitView();if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(fitView);observer.observe($('gamefield'));observer.observe($('skyHud'))}window.addEventListener('resize',fitView);window.visualViewport?.addEventListener('resize',fitView);document.fonts?.ready.then(()=>{textWidths.clear();fitView()});requestAnimationFrame(loop);void initChristmas();
+</script></body></html>
