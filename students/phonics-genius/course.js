@@ -1,21 +1,51 @@
+import {modules} from './modules.js?v=2';
+import {families} from './phonics.js?v=2';
+
+// The original six-world plan. Only curated routes are advertised to children.
 export const worlds=[
- {name:"Bunny Fox’s Garden",letters:['s','a','t','p'],icon:'🌱'},
- {name:'Pigfish Bay',letters:['i','n','m','d'],icon:'🐠'},
- {name:'Mushroom Forest',letters:['g','o','c','k'],icon:'🍄'},
- {name:'Crystal Caves',letters:['e','u','r','h','b'],icon:'💎'},
- {name:'Cloud Kingdom',letters:['f','l','j','v','w'],icon:'☁️'},
- {name:"Turtle King’s Palace",letters:['x','y','z','q'],icon:'🐢'}
+  {name:'Bunny Fox’s Garden',letters:[...'satp']},
+  {name:'Pigfish Bay',letters:[...'inmd']},
+  {name:'Mushroom Forest',letters:[...'gock']},
+  {name:'Crystal Caves',letters:[...'eurhb']},
+  {name:'Cloud Kingdom',letters:[...'fljvw']},
+  {name:'Turtle King’s Palace',letters:[...'xyzq']}
 ];
-const audioRoot='https://get-audio-urls.willena.workers.dev/audio/';
-const item=(letter,id,ipa,examples)=>({letter,id,ipa,sound:audioRoot+'bunny_fox_v4_phonics_'+id+'.mp3',name:audioRoot+'bunny_fox_v4_letter_'+letter+'.mp3',examples:examples.map(([word,icon])=>({word,icon,audio:audioRoot+word+'.mp3'}))});
-export const worldOne={
- s:item('s','consonant_s','s',[['sun','☀️'],['snake','🐍']]),
- a:item('a','short_a','æ',[['apple','🍎'],['ant','🐜']]),
- t:item('t','consonant_t','t',[['tiger','🐯'],['tent','⛺']]),
- p:item('p','consonant_p','p',[['pig','🐷'],['pan','🍳']])
+const byLetter=text=>[...text].map(l=>'letter:'+l);
+export const familyIds=family=>families[family].map(id=>'sound:'+id);
+const garden=byLetter('satp');
+const bay=['word:at','word:sat','word:tap','word:pat'];
+export const review=(name,scene,members)=>({
+  id:'review:'+scene+':'+[...members].sort().join('+'),kind:'review',text:name,scene,members
+});
+const run=review('Letter Run','garden',garden);
+const swim=review('Jewel Hunt','reef',garden);
+export const courses={
+  garden:[...byLetter(worlds[0].letters.join('')),run,...bay,swim],
+  // Example textbook order. Same objectives, optional early blending.
+  vowels:['letter:a','letter:t','word:at','letter:s','word:sat','letter:p',run,'word:tap','word:pat',swim]
 };
-export const letterOrder=worlds[0].letters;
-export function getUnlocked(profile){const out=[];for(const letter of letterOrder){out.push(letter);if(!profile.learned.includes(letter))break};return out;}
-export function isWorldOneComplete(p){return letterOrder.every(l=>p.learned.includes(l))&&p.runner&&p.swim}
-export function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-export function distractorsFor(letter,learned){const eligible=letterOrder.filter(l=>l!==letter&&learned.includes(l));if(!eligible.length)eligible.push(...letterOrder.filter(l=>l!==letter).slice(0,1));return shuffle([letter,...shuffle(eligible).slice(0,2)])}
+export function resolveCourse(order=courses.garden) {
+  const route=order.map(entry=>typeof entry==='string'?modules[entry]:entry);
+  if(!route.length || route.some(unit=>!unit?.id)) throw Error('Unknown or empty phonics module');
+  return route;
+}
+export const nextUnit=(route,mastery)=>route.find(unit=>!mastery[unit.id]);
+export const sceneFor=unit=>unit.scene || (unit.kind==='word'?'reef':'garden');
+
+// Bind v1 booleans to the *original* objectives, never to the first entries of a new route.
+export function migrateMastery(profile) {
+  const mastery=Object.fromEntries(Object.entries(profile.mastery||{}).filter(([,v])=>Number.isSafeInteger(v)&&v>0));
+  if(Array.isArray(profile.learned)) for(const letter of profile.learned){
+    const id='letter:'+letter;
+    if(modules[id]) mastery[id] ||= 1;
+  }
+  if(profile.runner===true) mastery[run.id] ||= 1;
+  if(profile.swim===true) mastery[swim.id] ||= 1;
+  return mastery;
+}
+export function award(profile,unit) {
+  profile.mastery[unit.id]=(profile.mastery[unit.id]||0)+1;
+  if(unit.kind==='letter'&&!profile.learned.includes(unit.text))profile.learned.push(unit.text);
+  if(unit.id===run.id)profile.runner=true;
+  if(unit.id===swim.id)profile.swim=true;
+}

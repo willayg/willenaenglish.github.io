@@ -200,6 +200,7 @@ const style=`
 .pgd-options svg{position:absolute;inset:4%;width:92%;height:92%}
 .pgd-options i{position:absolute;inset:6%;border-radius:inherit;background:var(--tone);box-shadow:inset 0 -4px 0 #35213d21,inset 0 0 0 1px #35213d1a}
 @media(max-aspect-ratio:1/1){.pg-design{grid-template-columns:100%;grid-template-rows:43% 1fr;max-width:710px;max-height:1100px}.pgd-preview footer{grid-template-columns:1fr 1fr 2.5fr}}
+@media(max-width:310px){.pgd-tabs{grid-template-columns:repeat(3,1fr)}.pg-design{grid-template-rows:38% 1fr}}
 @media(max-height:380px){.pgd-preview h2{display:none}.pgd-preview{grid-template-rows:1fr auto}.pg-design,.pgd-controls{padding:4px;gap:4px}}
 `;
 export function mountDesigner(root,ctx){

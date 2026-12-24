@@ -2,31 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#81eadb">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#276581">
 <title>Phonics Genius · Willena</title>
 <link rel="icon" href="./bunny-fox.png">
-<link rel="stylesheet" href="./style.css?v=studio2">
+<link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
+<link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
+<link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
+<link rel="stylesheet" href="/students/study-v3/v2-round-ux.css">
+<link rel="stylesheet" href="./style.css?v=2">
 </head>
-<body>
-<header class="pg-toolbar">
- <button class="toolbar-btn" id="home" aria-label="Go to garden" title="Home">⌂</button>
- <div class="brand"><span class="brand-mark">w</span><span>PHONICS <b>GENIUS</b></span></div>
- <div class="toolbar-right">
- <button class="toolbar-btn" id="sound" aria-label="Turn sound off" title="Sound">🔊</button>
- <button class="profile-button" id="profile" aria-label="Switch child profile"><span id="profile-avatar" aria-hidden="true"></span><span id="profile-name">Player</span></button>
- </div>
+<body class="study-v2-practice-mode">
+<div id="sky" aria-hidden="true"></div>
+<header class="toolbar">
+ <button class="wb-hud-control" id="home" aria-label="Home"></button>
+ <button id="profile" class="wb-hud-status" aria-label="Switch player"><span id="profile-avatar"></span><span id="profile-name"></span></button>
+ <div id="location" aria-live="polite"></div>
+ <button class="wb-hud-status" id="designer" aria-label="Me Designer"></button>
+ <button class="wb-hud-control" id="sound"></button>
 </header>
-<main id="screen" tabindex="-1" aria-live="off"></main>
-<dialog id="profile-dialog" aria-labelledby="profiles-title">
- <button id="close-profiles" class="dialog-close" aria-label="Close profiles">×</button>
- <h2 id="profiles-title">Who's playing?</h2>
- <p>Pick your character or make a new player.</p>
- <div id="profile-list"></div>
- <form id="new-profile-form"><label for="new-name">Nickname</label><input id="new-name" autocomplete="off" maxlength="20" placeholder="Player name" required><button class="big-button" type="submit">＋ New player</button></form>
- <p class="privacy-note">Saved on this device. No Willena account needed.</p>
+<main id="screen" tabindex="-1"></main>
+<dialog id="profiles" aria-labelledby="profiles-title">
+ <div class="dialog-heading"><h2 id="profiles-title">Who’s playing?</h2><button id="close" aria-label="Close profiles"></button></div>
+ <div id="players"></div>
+ <form id="create" hidden><input aria-label="Nickname" id="nickname" autocomplete="off" maxlength="20" placeholder="Nickname" required><button class="primary">Let’s play</button></form>
 </dialog>
-<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=studio2"></script>
+<div id="live" class="sr" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js?v=2"></script>
 </body>
 </html>

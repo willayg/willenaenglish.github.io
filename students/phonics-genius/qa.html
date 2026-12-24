@@ -1,1 +1,33 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phonics Genius viewport QA</title><style>body{margin:0;padding:12px;background:#dae8e6;font:16px system-ui}nav{display:flex;gap:8px;position:sticky;top:0;background:#dae8e6;padding:8px;z-index:4}button{font:inherit;padding:7px}iframe{display:block;border:2px solid #426b65;margin:auto;max-width:none;background:#fff}p{margin:6px 0;text-align:center}</style></head><body><nav aria-label="Viewport test sizes"><button data-size="390,720">Phone 390 × 720</button><button data-size="768,900">Tablet 768 × 900</button><button data-size="844,390">Wide phone 844 × 390</button></nav><p>Local-device test profiles only; no student accounts or records.</p><iframe id="qa-frame" title="Phonics Genius viewport test" src="./index.html" width="390" height="720"></iframe><script>document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{const[w,h]=b.dataset.size.split(',');const f=document.getElementById('qa-frame');f.width=w;f.height=h;});</script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phonics Genius viewport QA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh;overflow:hidden;background:#dae8e6;color:#14384e;font:600 14px system-ui}
+nav{padding:6px;display:flex;gap:6px;align-items:center;justify-content:center}
+button,select{font:inherit;color:inherit;height:44px;border:0;border-radius:12px;background:white;padding:0 10px}
+section{position:relative;overflow:hidden}
+iframe{display:block;position:absolute;inset:50% auto auto 50%;transform-origin:0 0;max-width:none;border:none;background:white}
+</style>
+</head>
+<body>
+<nav><select aria-label="Screen size"><option value="390,720">Phone</option><option value="320,568">Small phone</option><option value="390,844">Tall phone</option><option value="768,1024">Tablet</option><option value="800,1280">Tall tablet</option></select><button>Rotate</button><output></output></nav>
+<section><iframe title="Phonics Genius" src="./index.html"></iframe></section>
+<script>
+const stage=document.querySelector('section'),frame=document.querySelector('iframe'),sizes=document.querySelector('select');
+let rotated=false;
+function fit(){
+ const pair=sizes.value.split(',').map(Number);
+ const [w,h]=rotated?pair.reverse():pair;
+ frame.width=w;frame.height=h;
+ frame.style.transform='scale('+Math.min(stage.clientWidth/w,stage.clientHeight/h,1)+') translate(-50%,-50%)';
+ document.querySelector('output').textContent=w+' × '+h;
+}
+document.querySelector('button').onclick=()=>{rotated=!rotated;fit()};
+sizes.onchange=fit;new ResizeObserver(fit).observe(stage);fit();
+</script>
+</body>
+</html>
