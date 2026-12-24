@@ -167,7 +167,7 @@ const apps=[
  {label:'Puzzles',path:'/students/wordsearch/',kind:'puzzles'}
 ];
 const headerIcons=["<img class=\"lu-app-icon\" src=\"/students/assets/icons/word-genius.svg?v=20260927-1\" alt=\"\">","<img class=\"lu-app-icon\" src=\"/students/assets/icons/sentence-genius.svg?v=20261025-sentence-path-1\" alt=\"\">","<svg class=\"lu-app-icon\" viewBox=\"0 0 80 80\" aria-hidden=\"true\"><path d=\"M39 12c-10-8-25-2-25 10-9 5-9 18-1 23-4 11 3 21 14 21 5 6 13 5 13-2V20c0-4-1-6-1-8Z\" fill=\"#e9fbfc\" stroke=\"#28b7c4\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M41 12c10-8 25-2 25 10 9 5 9 18 1 23 4 11-3 21-14 21-5 6-13 5-13-2V20c0-4 1-6 1-8Z\" fill=\"#ffe7f3\" stroke=\"#ed61a7\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M25 24c9 0 12 6 12 13m-19 6c11-4 18 0 20 10M55 24c-9 0-12 6-12 13m19 6c-11-4-18 0-20 10\" fill=\"none\" stroke=\"#d04f94\" stroke-width=\"3\" stroke-linecap=\"round\"/></svg>","<img class=\"lu-app-icon\" src=\"/students/assets/icons/free-talking-bunny-fox.svg?v=20261108-1\" alt=\"\">","<svg class=\"lu-app-icon\" viewBox=\"0 0 80 80\" aria-hidden=\"true\"><path d=\"M17 12h36l11 11v43a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z\" fill=\"#fff\" stroke=\"#ff67ad\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M53 12v12h11M23 34h25M23 45h18\" fill=\"none\" stroke=\"#ff67ad\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"m38 61 22-22 7 7-22 22-10 3Z\" fill=\"#72dce3\" stroke=\"#267f89\" stroke-width=\"2.5\" stroke-linejoin=\"round\"/></svg>","<img class=\"lu-app-icon\" src=\"/students/shared/assets/puzzles.png?v=20260928-4\" alt=\"Puzzles\">"];
-const courseKeys={'8e949813-fa91-4adc-a709-905efc980d8b':'buzz6','8543cf9b-a5ea-477e-8479-8a32ebcf98cb':'buzz1','552afb86-40ca-4cfe-8980-956982da1799':'eu2','23e0ff51-d41c-4a28-bf2f-8d51e320b5d6':'buzz3','1a591740-46d2-4375-a22e-fb4b5ec6737d':'buzz4','c437909b-f399-468a-bc31-996147d82fd8':'eu5','89872c50-a590-4879-aa0c-7273aabcaf8c':'eu6'};
+
 const ten='1e3a2112-07be-45e2-a8fc-ce20011e0e57';
 async function studentRead(path,body){
  const p=await profile();
@@ -253,7 +253,8 @@ if(ticket!==version)return;
 const unitsTask=catalogMemo('units:'+book.id,()=>loadUnits(book.id));
 const wordsTask=safe(shortRead(uid+':word-gold',()=>api('/.netlify/functions/progress_summary?section=vocab_motivation'),force));
 const masteryTask=safe(window.WillenaStudyProgress.getContentMastery(book.id));
-const grammarTask=safe(book.id===ten?window.WillenaMissionBasket.getGrammarBookProgress():courseKeys[book.id]?shortRead(uid+':grammar',()=>studentRead('rpc/get_grammar_coursebook_progress_v1',{}),force):Promise.resolve([]));
+const grammarCatalogTask=book.id===ten?Promise.resolve([]):safe(catalogMemo('grammar-questions:'+book.id,()=>contentRead('grammar_coursebook_live_questions?select=book_key,unit_number&book_id=eq.'+bid+'&status=eq.published&limit=1000')));
+const grammarTask=safe(book.id===ten?window.WillenaMissionBasket.getGrammarBookProgress():shortRead(uid+':grammar',()=>studentRead('rpc/get_grammar_coursebook_progress_v1',{}),force));
 const writingTask=safe(studentRead('writing_genius_sentence_sessions?select=unit_id,questions,responses&student_id=eq.'+uid+'&book_id=eq.'+bid+'&assignment_id=is.null&limit=1000'));
 const rewardsTask=safe(shortRead(uid+':writing-rewards',()=>studentRead('rpc/wg_sentence_unit_rewards_v1',{}),force));
 const questionsTask=safe(catalogMemo('talk-questions:'+book.id,()=>contentRead('free_talking_questions?select=unit_id&book_id=eq.'+bid+'&is_published=eq.true&limit=1000')));
@@ -266,14 +267,16 @@ let gold=new Set(cached?.gold||[]);
 pendingExtra={word:units.map(u=>fromCache(u,'word')),talk:units.map(u=>fromCache(u,'talk')),grammar:units.map(u=>fromCache(u,'grammar')),writing:units.map(u=>fromCache(u,'writing'))};
 extra={...pendingExtra};render(book,units,gold,results);by('luGrid').style.opacity='';by('luStatus').textContent='Updating progress…';
 const targetsTask=units.length?safe(catalogMemo('word-targets:'+book.id+':'+units.map(u=>u.id).join(','),()=>contentRead('unit_vocab_targets?select=unit_id,lexical_entry_id&active=eq.true&unit_id=in.('+units.map(u=>u.id).join(',')+')&limit=10000'))):Promise.resolve([]);
-const [words,mastery,grammar,writing,rewards,targets,questions]=await Promise.all([wordsTask,masteryTask,grammarTask,writingTask,rewardsTask,targetsTask,questionsTask]);
+const [words,mastery,grammar,writing,rewards,targets,questions,grammarCatalog]=await Promise.all([wordsTask,masteryTask,grammarTask,writingTask,rewardsTask,targetsTask,questionsTask,grammarCatalogTask]);
 if(words)gold=new Set((words.golden_units||[]).map(x=>String(x.unit_id)));
 if(ticket!==version)return;
 pendingExtra.grammar=units.map(u=>{
- if(book.id!==ten&&!courseKeys[book.id])return -1;
+ if(book.id!==ten&&!Array.isArray(grammarCatalog))return fromCache(u,'grammar');
+ const courseKey=grammarCatalog?.find(r=>Number(r.unit_number)===Number(u.unit_number))?.book_key;
+ if(book.id!==ten&&!courseKey)return -1;
  if(!Array.isArray(grammar))return fromCache(u,'grammar');
  const modes=['choose','check','hunt'],n=Number(u.unit_number),size=book.id===ten?8:5;
- return pct(modes.reduce((sum,mode)=>{const row=grammar.find(r=>Number(r.chapter_number)===n&&r.mode===mode&&(book.id===ten||r.book_key===courseKeys[book.id]));return sum+(book.id===ten&&n>=2?(row?.mastered_question_ids||[]).filter(id=>id.startsWith('gt2-c'+n+'-'+mode+'-')&&id.endsWith('-r2')).length:Math.min(size,Number(row?.best_correct)||0))},0),size*3);
+ return pct(modes.reduce((sum,mode)=>{const row=grammar.find(r=>Number(r.chapter_number)===n&&r.mode===mode&&(book.id===ten||r.book_key===courseKey));return sum+(book.id===ten&&n>=2?(row?.mastered_question_ids||[]).filter(id=>id.startsWith('gt2-c'+n+'-'+mode+'-')&&id.endsWith('-r2')).length:Math.min(size,Number(row?.best_correct)||0))},0),size*3);
 });
 pendingExtra.writing=units.map(u=>{
  if(Array.isArray(rewards)&&rewards.some(r=>String(r.book_id)===String(book.id)&&String(r.unit_id)===String(u.id)&&r.golden===true))return 100;
