@@ -1,6 +1,6 @@
 import {royalPalaceArt} from '../mission/assets/royal-palace-art.js';
 import {PIGFISH_ART} from '../../free-talking-genius/character-art.js';
-import {circle} from './tides-art.js';
+import {circle} from './tides-art.js?v=2';
 
 export const lunch={title:'The King’s Missing Lunch',reward:'Fart boost',initial:{step:0}};
 const goals=[
@@ -64,7 +64,7 @@ export function lunchScene(a){
  put('blue','Blue',2550,2160,'box-blue',86,box('blue'));
  put('duck','Duck',3150,1280,'duck',64,()=>{secret('Admiral Quack');say('Admiral Quack','Please turn off the tap. My bath is overflowing.',null,'duck')});
  for(const [id,x,y,name] of [['hush',2510,1440,'Whisper pearl'],['kelp',3590,2790,'Kelp pearl'],['foam',1180,330,'Foam pearl']]){
-  if(!s.secrets.includes(name))put(id,'Pearl',x,y,'pearl',44,()=>{secret(name);toast('Found the '+name+'!');a.refresh()},{pickup:true});
+  if(!s.secrets.includes(name))put(id,'Pearl',x,y,'pearl',44,o=>{secret(name);toast('Found the '+name+'!');o.hidden=true},{pickup:true,collect:true});
  }
  if(step>=5)for(const [id,label,x,y,n] of [['snap','Snap',2910,2060,5],['nip','Nip',3620,2470,6]]){
   if(step>n){

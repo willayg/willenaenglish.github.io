@@ -69,3 +69,8 @@ body.tides{--ink:#0b2539;--light:#fef3d8;--gold:#ffda8a;--foam:#98efd5;--panel:#
 .tides .postcard>.pf-svg{transform:scaleX(-1)}
 .tides #world::before,.tides #world::after{animation:none}
 .tides #stage{background:#10354c}
+.tides #pig{width:56px;height:56px;margin:-14px;z-index:6}
+.tides #view{height:100vh;height:100dvh}
+.tides #pig .pf-talk-mouth{display:none}
+.tides #pig .pf-tail{transform-origin:765px 550px;animation:tail .5s ease-in-out infinite alternate}
+@keyframes tail{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}

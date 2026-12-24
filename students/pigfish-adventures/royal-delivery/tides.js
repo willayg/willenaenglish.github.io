@@ -3,10 +3,11 @@
 // A separate save id keeps the old crown and jewel games independent.
 import {load,save,apply,unlock} from '../mission/engine/state.js?v=1';
 import {manifest} from '../mission/assets/audio/manifest.js?v=20261207-hints-pig1';
-import {picture,icon,circle,label} from './tides-art.js';
-import {lunch,lunchScene} from './lunch.js';
+import {picture,icon,circle,label} from './tides-art.js?v=2';
+import {lunch,lunchScene} from './lunch.js?v=2';
 
-const chapters=[lunch];
+import {pirate,pirateScene} from './wreck.js';
+const chapters=[lunch,pirate];
 const mission={id:'hungry-deep',stages:Array.from({length:6},(_,i)=>chapters[i]||{initial:{step:0}})};
 const by=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -22,10 +23,10 @@ async function profile(){
  if(!status.allowed||!status.accepted||!user?.id)throw Error('Student playtest unavailable');
  return 'pigfish-student:'+user.id+':';
 }
-export async function expedition(place,stage){
+export async function expedition(place,stage,env={}){
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
- const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=2';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=3';
  await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css)});
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
@@ -34,7 +35,12 @@ export async function expedition(place,stage){
   try{localStorage.setItem(prefix+k,v)}catch{saved=false}
  }};
  const s=load(mission,storage);
- const spawn=s.at?.place===place?{x:s.at.x,y:s.at.y}:{x:525,y:2610};
+ const destination=where=>(where==='sea'?'./':'./caves.html')+'?story=1'+(student?'&student=1':'');
+ if(s.at?.place&&s.at.place!==place){
+  location.replace(destination(s.at.place));return null;
+ }
+ const spawn=s.at?{x:s.at.x,y:s.at.y}:place==='sea'?{x:525,y:2610}:{x:330,y:720};
+ if(env.fits&&!env.fits(spawn.x,spawn.y))Object.assign(spawn,{x:330,y:720});
  let px=spawn.x,py=spawn.y;
  const layer=document.createElement('canvas'),g=layer.getContext('2d');
  layer.id='tideLayer';document.body.append(layer);
@@ -45,6 +51,7 @@ export async function expedition(place,stage){
  document.body.append(ui);
  const sheet=by('sheet'),card=sheet.querySelector('article'),action=by('action'),tools=ui.querySelector('.tools');
  const has=item=>s.inventory.includes(item);
+ let pendingJump=null,route=[],routeAge=0,prevDist=Infinity;
  let t=0,clock=0,objects=[],scene,goal,near=null,focus=null,command,aiming=null,notified=0,burst=0,rest=0,delay,voice,pausedMedia;
  let ww,hh,camera,dirty=false,leaving=false,prevAction='',auto=null;
  function seaZoom(normal,width,height){
@@ -53,7 +60,18 @@ export async function expedition(place,stage){
   return normal;
  }
  const paused=()=>!sheet.hidden||document.hidden||leaving;
- const stop=()=>{aiming=auto=null;command=null};
+ const stop=()=>{aiming=auto=null;route=[];command=null};
+ function warp(x,y){stop();px=x;py=y;pendingJump={x,y};persist()}
+ function travel(where,x,y){
+  if(!saved){toast("Storage is required to travel");return}
+  s.at={place:where,x,y};save(s,storage);
+  if(!saved){toast("Storage is required to travel");return}
+  leaving=true;location.replace(destination(where));
+ }
+ function jump(){const p=pendingJump;pendingJump=null;return p}
+ function zoom(w,h){return scene.zoom?.(w,h)||Math.min(1.14,Math.max(.68,Math.min(w/555,h/468)))}
+ function valid(x,y){return !scene.valid||scene.valid(x,y)}
+
  function go(o){command=o;aiming=null;auto=null}
  function persist(){
   s.at={place,x:Math.round(px),y:Math.round(py)};
@@ -114,12 +132,28 @@ export async function expedition(place,stage){
  }
  function refresh(){
   objects=[];near=null;stop();
-  scene=lunchScene(api);goal=scene.goal;
+  if(place==='sea'){
+   scene=lunchScene(api);
+   if(s.stage>0){
+    put('caves','Caverns',4480,2780,null,122,()=>travel('cave',335,720));
+    scene.goal=['caves','Find Captain Redfin','Swim east to the cave mouth. The captain is waiting beside a wreck.'];
+   }
+  }else{
+   scene=pirateScene(api);
+   if(!scene.inside){
+    put('ocean','Ocean',150,720,null,86,()=>travel('sea',4140,2710));
+    if(!s.stage)scene.goal=['ocean','Meet the King first','Swim back to the ocean to start your investigation.'];
+    treasures();
+   }
+  }
+  goal=scene.goal;
   const h=by('objective');
   h.querySelector('i').textContent=s.stage<chapters.length?s.stage+1:'✓';
   h.querySelector('small').textContent=chapters[s.stage]?.title||'Free swim';
   h.querySelector('span span').textContent=goal[1];
   by('boost').hidden=!has('Fart boost');
+  scanner.hidden=!has('Treasure detector');
+  scene.enter?.();
   prevAction='';
  }
  function advance(rule){if(change(rule)){close();refresh()}}
@@ -130,8 +164,30 @@ export async function expedition(place,stage){
   burst=1.1;rest=2.45;play('./puff.m4a');
   if(!aiming)toast("Pfffft! Swim now!",1);
  }
- const api={s,has,place,put,say,secret,toast,change,advance,next,refresh,after,close,go,boost,open,card,button,play,tools,stop,get x(){return px},get y(){return py},get time(){return t},get fast(){return burst>0}};
- by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
+ const api={s,has,place,env,travel,warp,persist,put,say,secret,toast,change,advance,next,refresh,after,close,go,boost,open,card,button,play,tools,stop,get x(){return px},get y(){return py},get time(){return t},get fast(){return burst>0}};
+ let pulse=-10;
+ function treasures(){
+  for(const [x,y,name] of [[930,615,'The town’s last teaspoon'],[656,1870,'An unsinkable anchor'],[2410,1270,'A left-handed fork'],[2060,2720,'The coin that owes you money'],[361,2890,'The Queen’s pinky ring']]){
+   if(!has('Treasure detector')||s.secrets.includes(name))continue;
+   put(name,'Dig',x,y,'pearl',50,()=>{secret(name);refresh();say('Buried treasure',name+'! Redfin marked the spot with an X. He then buried the X.',null,'pirate')},{buried:true,hidden:true});
+  }
+ }
+ const scanner=button(tools,'Detect',()=>{
+  pulse=t;scene.scan?.();
+  let best=Infinity,found=null;
+  for(const o of objects)if(o.buried){
+   const d=Math.hypot(o.x-px,o.y-py);
+   if(d<best){best=d;found=o}
+   if(d<450)o.hidden=false;
+  }
+  if(found){
+   const compass=['east','south-east','south','south-west','west','north-west','north','north-east'];
+   const i=Math.round(Math.atan2(found.y-py,found.x-px)*4/Math.PI);
+   toast((best<450?'Treasure! ':'Faint signal • ')+compass[(i+8)%8]+' · '+Math.ceil(best/15)+' m');
+  }else if(!scene.scan)toast('No buried metal here.');
+ },'tool');
+ scanner.id='detect';scanner.innerHTML=icon('detect')+'Detect';
+ by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(place==='sea'&&burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
  function approach(o){
   if(!o||paused())return;
   if(o.landmark&&Math.hypot(px-o.x,py-o.y)<110){o.act();return}
@@ -141,9 +197,14 @@ export async function expedition(place,stage){
    go({x:o.x,y:o.y});toast('Cut across his path. Grab him up close!',1.5);return;
   }
   if(Math.hypot(o.x-px,o.y-py)<(o.radius||104)){interact(o);return}
+  if(env.path&&!scene.inside){
+   route=env.path({x:px,y:py},o);
+   if(!route.length){toast('Swim away from the wall and try again.');return}
+   routeAge=0;prevDist=Infinity;
+  }
   aiming=o;auto=null;
  }
- function interact(o){stop();o.act()}
+ function interact(o){stop();o.act(o)}
  action.onclick=()=>{if(focus)approach(focus)};
  function aim(e,dest){
   if(paused()||!camera)return null;
@@ -151,7 +212,7 @@ export async function expedition(place,stage){
   const hit=objects.filter(o=>!o.hidden&&!o.landmark&&Math.hypot((o.x-x)*z-e.clientX,(o.y-y)*z-e.clientY)<Math.max(32,o.w*z*.56)).sort((a,b)=>Math.hypot(dest.x-a.x,dest.y-a.y)-Math.hypot(dest.x-b.x,dest.y-b.y))[0];
   if(e.type==='pointerdown'&&hit){approach(hit);return null}
   if(e.type==='pointermove'&&aiming&&hit===aiming)return null;
-  command=undefined;auto=aiming=null;return dest;
+  command=undefined;auto=aiming=null;route=[];return dest;
  }
  function update(dt,x,y){
   px=x;py=y;t+=dt;dirty=true;
@@ -170,12 +231,22 @@ export async function expedition(place,stage){
    if(o.hidden)continue;
    const d=dist(o);
    if(d<(o.radius||94)){
+    if(o.collect){o.act(o);if(aiming===o)stop();continue}
     if(o===aiming&&o.landmark){aiming=null;o.act();return {x:o.x,y:o.y}}
     if(o===aiming||o.pickup){interact(o);return null}
     if(!near||d<dist(near))near=o;
    }
   }
   const obj=objects.find(o=>o.id===goal[0]&&!o.hidden);
+  if(route.length){
+   while(route.length>1&&dist(route[0])<23)route.shift();
+   const r=dist(route[0]);
+   routeAge=r<prevDist-1?0:routeAge+dt;prevDist=r;
+   if(routeAge>.45&&aiming){
+    route=env.path({x,y},aiming);routeAge=0;
+    if(!route.length){stop();toast('Try swimming away from the wall.')}
+   }
+  }
   focus=aiming||obj||near;
   action.hidden=!focus;
   if(focus){
@@ -184,7 +255,7 @@ export async function expedition(place,stage){
    if(verb!==prevAction){action.innerHTML='<b>➜</b><span></span>';action.lastChild.textContent=verb;prevAction=verb}
    action.firstChild.style.transform='rotate('+Math.atan2(focus.y-y,focus.x-x)+'rad)';
   }
-  if(aiming)return {x:aiming.x,y:aiming.y};
+  if(aiming)return route[0]||{x:aiming.x,y:aiming.y};
   const out=command;command=undefined;return out;
  }
  function paint(x,y,z,dir){
@@ -195,6 +266,14 @@ export async function expedition(place,stage){
   const visible=(u,v,r)=>u+r>x&&u-r<x+w/z&&v+r>y&&v-r<y+h/z;
   g.save();g.scale(z,z);g.translate(-x,-y);
   scene.draw?.(g,t,visible);
+  if(t-pulse<1.5){
+   g.save();g.globalAlpha=1-(t-pulse)/1.5;g.strokeStyle='#fce497';g.lineWidth=3;
+   g.beginPath();g.arc(px,py,(t-pulse)*350,0,6.29);g.stroke();g.restore();
+  }
+  if(route.length){
+   g.save();g.lineWidth=3;g.strokeStyle='#94eed3a1';g.lineCap='round';g.setLineDash([2,16]);g.lineDashOffset=-t*48;
+   g.beginPath();g.moveTo(px,py);for(const p of route)g.lineTo(p.x,p.y);g.stroke();g.restore();
+  }
   if(burst>0)for(let i=0;i<16;i++){
    const p=(i/16+t*1.75)%1;circle(g,px+dir*(29+130*p),py+Math.sin(i*41)*23*p-38*p,4+12*p,'rgba(186,244,150,'+(.72*(1-p))+')');
   }
@@ -230,5 +309,5 @@ export async function expedition(place,stage){
  refresh();persist();
  if(s.stage===0&&!s.flags[0].step)toast('Tap to swim  •  Tap Pip for your letter',5);
  if(!saved)toast('Storage unavailable. Keep this tab open.',5);
- return {spawn,aim,update,paint,paused,seaZoom,pace:base=>burst>0?base*2:base};
+ return {spawn,aim,update,paint,paused,seaZoom,jump,valid,zoom,pace:base=>scene.pace?.(burst>0)||(burst>0?base*2:base)};
 }

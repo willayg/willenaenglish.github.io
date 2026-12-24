@@ -8,6 +8,7 @@ import {drawSharkFrame} from '../mission/assets/shark-pose-v9.js';
 import {objectArt} from '../mission/assets/objects.js';
 const cast={king:drawKingFrame,crab:drawCrabFrame,guard:drawGuardFrame,octopus:drawOctopusFrame,pirate:drawSharkFrame};
 const icons={
+ detect:'<circle cx="11" cy="11" r="8"/><circle cx="11" cy="11" r="4"/><path d="m17 17 5 5M11 11l7-7"/>',
  book:'<path d="M12 6Q8 2 2 4v15q6-2 10 1 4-3 10-1V4Q16 2 12 6v14M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1"/>',
  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',
  boost:'<path d="M4 13a4 4 0 1 1 4 5h-2m6-10a3 3 0 1 1 3 3h-4m4 4h7m-9 4h5M2 6h3"/>',
