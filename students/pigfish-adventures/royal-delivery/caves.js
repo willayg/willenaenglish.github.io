@@ -181,7 +181,7 @@ function tick(t){
 }
 async function boot(){
  if(inStory){
-  const [{expedition},{navigatorFor}]=await Promise.all([import('./tides.js?v=6'),import('./routes.js')]);
+  const [{expedition},{navigatorFor}]=await Promise.all([import('./tides.js?v=7'),import('./routes.js')]);
   story=await expedition('cave',c,{path:navigatorFor(fits,W,H),rooms,fits,pirateX,pirateY});
   if(!story)return;
   zoom=story.zoom(sw,sh);relocate(story.spawn);

@@ -16,6 +16,28 @@ const by=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const query=new URLSearchParams(location.search),student=query.get('student')==='1';
 const home='../mission/v2/'+(student?'?student=1':'');
+// Guest-only, disposable cast tour; independent of all saved adventures.
+const cast={
+ pip:['Pip, royal messenger','sea',0,0,628,2500,'post'],
+ king:['Turtle King','sea',0,0,260,2585,'king'],
+ guard:['Sergeant Pinch','sea',0,2,1300,2480,'guard'],
+ 'ocean-mabel':['Mabel (reef)','sea',0,3,1790,2030,'otto'],
+ snap:['Snap','sea',0,8,2910,2240,'snap'],
+ nip:['Nip','sea',0,8,3620,2650,'nip'],
+ duck:['Admiral Quack','sea',0,8,3150,1280,'duck'],
+ redfin:['Captain Redfin','cave',1,0,null,null,'pirate'],
+ egg:['Mystery egg','cave',2,1,3985,883,'egg'],
+ pickle:['Pickle','cave',2,3,3930,840,null],
+ mum:['Pickle’s mother','cave',2,5,3870,810,'mum'],
+ pearl:['Princess Pearl','cave',3,0,2910,2620,'pearl'],
+ percy:['Percy','cave',3,1,1140,815,'percy'],
+ mabel:['Mabel (musician)','cave',3,4,2630,1420,'mabel'],
+ dot:['Dot, the giant','cave',4,10,3380,4050,'giant'],
+ reunion:['Dot and the band','cave',4,11,3040,2490,'home']
+};
+const tourKey=!student&&Object.hasOwn(cast,query.get('tour'))?query.get('tour'):null;
+const tour=tourKey?cast[tourKey]:null;
+const tourURL=key=>(cast[key][1]==='sea'?'./':'./caves.html')+'?story=1&tour='+encodeURIComponent(key);
 const audioRoot='https://get-audio-urls.willena.workers.dev/audio/';
 
 async function profile(){
@@ -27,6 +49,7 @@ async function profile(){
  return 'pigfish-student:'+user.id+':';
 }
 export async function expedition(place,stage,env={}){
+ if(tour&&tour[1]!==place){location.replace(tourURL(tourKey));return null}
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
  const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=6';
@@ -34,10 +57,32 @@ export async function expedition(place,stage,env={}){
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
  let saved=true;
- const storage={getItem:k=>localStorage.getItem(prefix+k),setItem(k,v){
+ const storage=tour?{getItem:()=>null,setItem:()=>{}}:{getItem:k=>localStorage.getItem(prefix+k),setItem(k,v){
   try{localStorage.setItem(prefix+k,v)}catch{saved=false}
  }};
  const s=load(mission,storage);
+ if(tour){
+  s.stage=tour[2];
+  const done=[8,6,7,7,12];
+  for(let i=0;i<s.stage;i++)s.flags[i].step=done[i];
+  s.flags[s.stage].step=tour[3];
+  if(s.stage>0||tour[3]>=8)s.inventory.push('Fart boost');
+  if(s.stage>=2)s.inventory.push('Treasure detector');
+  if(s.stage>=2&&(s.stage>2||tour[3]>=3))s.inventory.push('Pickle');
+  if(s.stage>=4)s.inventory.push('Echo shell','Tiny sandwich','Message in a bottle');
+  if(tourKey==='redfin')s.inventory.push('Pink sock');
+  if(tourKey==='egg')s.inventory.push('Silver spoon');
+  if(tourKey==='reunion')s.inventory.push('Dot’s soup recipe');
+  const x=tour[4]??env.pirateX,y=tour[5]??env.pirateY;
+  s.at={place,x:x-85,y};
+  if(env.fits&&!env.fits(s.at.x,s.at.y)){
+   outer:for(let r=42;r<=250;r+=14)for(let a=0;a<16;a++){
+    const u=x+Math.cos(a*Math.PI/8)*r,v=y+Math.sin(a*Math.PI/8)*r;
+    if(env.fits(u,v)){s.at={place,x:u,y:v};break outer}
+   }
+  }
+ }
+ let tourPending=!!tour;
  const destination=where=>(where==='sea'?'./':'./caves.html')+'?story=1'+(student?'&student=1':'');
  if(s.at?.place&&s.at.place!==place){
   location.replace(destination(s.at.place));return null;
@@ -66,6 +111,7 @@ export async function expedition(place,stage,env={}){
  const stop=()=>{aiming=auto=null;route=[];command=null};
  function warp(x,y){stop();px=x;py=y;pendingJump={x,y};persist()}
  function travel(where,x,y){
+  if(tour){leaving=true;location.href=tourURL(where==='sea'?'pip':'pearl');return}
   if(!saved){toast("Storage is required to travel");return}
   s.at={place:where,x,y};save(s,storage);
   if(!saved){toast("Storage is required to travel");return}
@@ -115,6 +161,14 @@ export async function expedition(place,stage,env={}){
   choices.forEach(([name,fn,cls])=>button(row,name,fn,cls||(choices.length===1?'hot':'')));
  }
  function book(){
+  if(tour){
+   open('<div class="spread"><div><small>Guest preview • No saved progress</small><h2>Meet the cast</h2></div><button id="backSea">Close</button></div><p>Pick a character to jump directly to their encounter.</p><div class="choices"></div>',true);
+   by('backSea').onclick=close;
+   const row=card.querySelector('.choices');
+   for(const [key,entry] of Object.entries(cast))button(row,entry[0],()=>{leaving=true;location.href=tourURL(key)},key===tourKey?'hot':'');
+   button(row,'Exit preview',()=>{leaving=true;location.href=home},'sea');
+   return;
+  }
   open('<div class="spread"><div><small>The Hungry Deep</small><h2>Ship’s log</h2></div><button id="backSea">Close</button></div><div id="log"></div><div class="choices"></div>',true);
   by('backSea').onclick=close;
   const log=by('log');
@@ -158,9 +212,15 @@ export async function expedition(place,stage,env={}){
    }
   }
   goal=scene.goal;
+  if(tourPending){
+   const target=objects.find(o=>o.id===tour[6]&&!o.hidden);
+   if(target)goal=[target.id,'Meet '+tour[0],'Tap the character or gold button to talk.'];
+   else if(tourKey==='pickle')goal=['','Meet Pickle','Tap the Pickle button to give him an order.'];
+   tourPending=false;
+  }
   const h=by('objective');
   h.querySelector('i').textContent=s.stage<chapters.length?s.stage+1:'✓';
-  h.querySelector('small').textContent=chapters[s.stage]?.title||'Free swim';
+  h.querySelector('small').textContent=tour?'Character tour':(chapters[s.stage]?.title||'Free swim');
   h.querySelector('span span').textContent=goal[1];
   by('boost').hidden=!has('Fart boost');
   scanner.hidden=!has('Treasure detector');
@@ -213,6 +273,7 @@ export async function expedition(place,stage,env={}){
   }else toast('No buried metal here.');
  },'tool');
  scanner.id='detect';scanner.innerHTML=icon('detect')+'Detect';
+ if(tour){by('book').textContent='Cast';by('book').style.width='64px';by('book').setAttribute('aria-label','Choose a character')}
  by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(place==='sea'&&burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
  function approach(o){
   if(!o||paused()||pet.busy)return;
@@ -338,7 +399,8 @@ export async function expedition(place,stage,env={}){
   if(e.key.startsWith('Arrow'))stop();
  });
  refresh();persist();
- if(s.stage===0&&!s.flags[0].step)toast('Tap to swim  •  Tap Pip for your letter',5);
+ if(tour)toast('Tap Cast to meet another character. Your adventure save is unchanged.',5);
+ else if(s.stage===0&&!s.flags[0].step)toast('Tap to swim  •  Tap Pip for your letter',5);
  if(!saved)toast('Storage unavailable. Keep this tab open.',5);
  return {spawn,aim,update,paint,paused,seaZoom,jump,valid,zoom,pace:base=>scene.pace?.(burst>0)||(burst>0?base*2:base)};
 }
