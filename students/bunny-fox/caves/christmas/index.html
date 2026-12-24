@@ -76,8 +76,24 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 .assigned-quiz #dots{flex-wrap:wrap;max-width:min(40vw,280px);overflow:visible}.assigned-quiz #dots .dot{width:6px;height:6px;flex:0 0 6px}
 </style><link rel="stylesheet" href="../tunnel-hud.css?v=1"><link rel="stylesheet" href="../reward-screen.css?v=1">
 <meta name="theme-color" content="#10182e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Worlds Beyond"><link rel="apple-touch-icon" href="/students/bunny-fox/app-icon-192.png"><link rel="stylesheet" href="/students/game-app-shell.css?v=1">
-<link rel="stylesheet" href="/students/game-home.css?v=2"><style>body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(circle at 15% 20%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,#fff8 0 1px,transparent 2px);background-size:137px 139px,193px 197px;animation:holidaySnow 19s linear infinite;opacity:.5}@keyframes holidaySnow{to{background-position:45px 400px,-33px 550px}}@media(prefers-reduced-motion:reduce){body::after{animation:none}}</style><script>document.addEventListener('DOMContentLoaded',()=>{for(const b of document.querySelectorAll('[data-game-fullscreen]')){if(document.documentElement.requestFullscreen){b.hidden=false;b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};}}});</script></head><body><main>
-<header class="top"><a id="caveMapBack" href="/students/bunny-fox/christmas/" aria-label="Return to Worlds Beyond">‹ Christmas map</a><a class="willena-game-home willena-game-home--cave" href="/students/bunny-fox/christmas/" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a><div class="title"><small>WORLDS BEYOND · CHRISTMAS</small><strong>Escape the depths</strong></div><select class="tool" id="level" aria-label="Demo level"><option value="cave">Escape the depths</option><option value="magma">Magma Tunnel</option><option value="crystal">Crystal Hollow</option><option value="ice">Frozen Abyss</option><option value="fungal">Fungal Depths</option><option value="ruins">Forgotten Ruins</option><option value="water">Flooded Grotto</option><option value="bone">Bone Cavern</option><option value="clock">Clockwork Vault</option><option value="rift">Gravity Rift</option></select><button class="tool" id="autoMode" aria-pressed="false">Auto: OFF</button><button class="game-app-button game-app-cave-round" data-game-fullscreen type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button class="tool" id="reset" disabled>↻ Restart</button></header>
+<link rel="stylesheet" href="/students/game-home.css?v=2"><style>
+#end{overflow:auto;align-content:safe center}
+#end [hidden]{display:none!important}
+@media(max-width:600px),(max-height:410px){
+ #scene[data-state="won"] #end,#scene[data-state="lost"] #end{position:fixed;inset:0;background:#161f39f5;padding:12px;gap:6px}
+ #end a{padding:5px 14px}
+ .title small{display:none}
+}
+@media(max-width:480px){
+ main{min-width:0;grid-template-columns:minmax(0,1fr)}
+ .top{flex-wrap:wrap;gap:4px}
+ .top .title{order:5;flex-basis:100%}
+ .prompt{min-width:60%;top:15%;padding:3px 6px}
+ .prompt strong{font-size:clamp(15px,4.4vw,20px)}
+ .answerrow{left:2%;right:2%;bottom:10%}
+}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(circle at 15% 20%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,#fff8 0 1px,transparent 2px);background-size:137px 139px,193px 197px;animation:holidaySnow 19s linear infinite;opacity:.5}@keyframes holidaySnow{to{background-position:45px 400px,-33px 550px}}@media(prefers-reduced-motion:reduce){body::after{animation:none}}</style><script>document.addEventListener('DOMContentLoaded',()=>{for(const b of document.querySelectorAll('[data-game-fullscreen]')){if(document.documentElement.requestFullscreen){b.hidden=false;b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};}}});</script></head><body><main>
+<header class="top"><a id="caveMapBack" href="/students/bunny-fox/christmas/" aria-label="Christmas map">‹ Christmas map</a><a class="willena-game-home willena-game-home--cave" href="/students/dashboard" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a><div class="title"><small>WORLDS BEYOND · CHRISTMAS</small><strong>Escape the depths</strong></div><select class="tool" id="level" aria-label="Demo level"><option value="cave">Escape the depths</option><option value="magma">Magma Tunnel</option><option value="crystal">Crystal Hollow</option><option value="ice">Frozen Abyss</option><option value="fungal">Fungal Depths</option><option value="ruins">Forgotten Ruins</option><option value="water">Flooded Grotto</option><option value="bone">Bone Cavern</option><option value="clock">Clockwork Vault</option><option value="rift">Gravity Rift</option></select><button class="tool" id="autoMode" aria-pressed="false">Auto: OFF</button><button class="game-app-button game-app-cave-round" data-game-fullscreen type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Enter fullscreen" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button><button class="tool" id="reset" disabled>↻ Restart</button></header>
 <div class="scene" id="scene">
 <svg class="landscape" viewBox="0 0 960 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><linearGradient id="air" x2="0" y2="1"><stop stop-color="#252944"/><stop offset="1" stop-color="#50677a"/></linearGradient><linearGradient id="well" x2="0" y2="1"><stop stop-color="#27334d"/><stop offset="1" stop-color="#467a83"/></linearGradient><radialGradient id="light"><stop stop-color="#b7f2d0" stop-opacity=".5"/><stop offset="1" stop-color="#b7f2d0" stop-opacity="0"/></radialGradient><g id="spire"><path d="M0 55 9 7 17 0 26 22 31 55Z" fill="#92c8bb"/><path d="M17 0 18 55 31 55 26 22Z" fill="#5c999a"/><path d="M9 7 17 0 18 55 5 55Z" fill="#b6e0c8"/></g><g id="fungus"><path d="M0 45Q9 28 5 10L12 10Q19 28 13 45Z" fill="#b6b7a8"/><path d="M-14 13Q-6 -9 10 -10Q29 -8 32 13Q10 23 -14 13Z" fill="#c68e8d"/><path d="M-14 13Q10 7 32 13Q10 23 -14 13Z" fill="#875e7a"/><circle cx="1" cy="3" r="2" fill="#f5dbb3"/><circle cx="14" cy="-2" r="2" fill="#f5dbb3"/></g><g id="pillar"><path d="M0 0 33 -18 66 0 33 18Z" fill="#9ba8ae"/><path d="M0 0 33 18V171L0 152Z" fill="#657888"/><path d="M33 18 66 0V152L33 171Z" fill="#455970"/><path d="M0 31 33 50 66 31V39L33 58 0 39Z" fill="#b3c2b5"/></g><g id="door"><path d="M-69 22V-39L0 -87 69 -39V22L0 50Z" fill="#a8b5b5"/><path d="M-69 -39 0 -87 69 -39 54 -30 0 -68 -54 -30Z" fill="#d4d2c1"/><path d="M-69 22V-39L-54 -30V17L0 38V50Z" fill="#647989"/><path d="M54 17V-30L69 -39V22L0 50V38Z" fill="#506478"/><path d="M-54 17V-30L0 -68 54 -30V17L0 38Z" fill="#182941"/><path d="M-44 12V-25L0 -55 44 -25V12L0 29Z" fill="#344d63"/><path d="M0 -68V-55L-44 -25V12L-54 17V-30Z" fill="#75b6a9" opacity=".65"/><circle cy="-70" r="4" fill="#d4f5ce"/></g></defs>
@@ -121,7 +137,8 @@ body.campaign-tunnel{padding:0;overflow:hidden;display:block}
 </main>
 <script type="module">
 import {revision,decode,frameAt} from '../../sprite-studio/runtime.js';
-import {renderChristmasReceipt} from '../christmas-rewards.js?v=1';
+let christmasRun;
+import {beginChristmasRun,renderChristmasReceipt} from '../christmas-rewards.js?v=2';
 let christmasAnswers=[];
 const $=id=>document.getElementById(id),cv=$('sprite'),g=cv.getContext('2d'),buttons=[0,1,2].map(i=>$('p'+i));
 import {mountRewardScreen,showRewardNumbers,animateRewardJelly} from '../reward-screen.js?v=2';
@@ -137,7 +154,7 @@ async function assignedBack(){await assignedSaves;location.assign(assignedClassi
 if(textbookRun){const reward=document.createElement('div');reward.className='overlay moon-end';reward.id='tunnelReward';reward.hidden=true;reward.innerHTML='<h2 id="overlayTitle"></h2><p id="overlayText"></p>';document.querySelector('.scene').append(reward);mountRewardScreen(reward);$('overlayButton').onclick=launchRun;$('nextLevel').onclick=()=>location.assign($('caveMapBack').href);}
 
 if(textbookRun){const splash=document.createElement('div');splash.id='tunnelSplash';splash.setAttribute('role','status');splash.setAttribute('aria-label','Loading Worlds Beyond');splash.innerHTML='<img src="../worlds-beyond-logo.svg?v=2-orbits" alt="Worlds Beyond"><div class="tunnel-loader" aria-hidden="true"><span></span></div>';document.body.append(splash);document.body.classList.add('campaign-tunnel');$('autoMode').hidden=true;$('level').hidden=true;}
-let bank=[["썰매","sleigh","skates","scooter"],["순록","reindeer","rabbit","penguin"],["벽난로 위 장식 양말","stocking","glove","scarf"],["화환","wreath","ribbon","candle"],["캐럴","carol","recipe","letter"],["굴뚝","chimney","window","balcony"],["선물을 포장하다","wrap a present","open a door","light a candle"],["눈송이","snowflake","icicle","snowball"]];function holidayClear(level){try{localStorage.setItem('willena:christmas-2026:'+level,'1')}catch{}}
+let bank=[["썰매","sleigh","skates","scooter"],["순록","reindeer","rabbit","penguin"],["벽난로 위 장식 양말","stocking","glove","scarf"],["화환","wreath","ribbon","candle"],["캐럴","carol","recipe","letter"],["굴뚝","chimney","window","balcony"],["선물을 포장하다","wrap a present","open a door","light a candle"],["눈송이","snowflake","icicle","snowball"]];
 let clips={},assetNotice='',spritesReady=false,loadingSprites=false;
 function sizeSpriteCanvas(){
  const dpr=Math.max(1,Math.min(2,(window.devicePixelRatio||1)*cv.clientWidth/960));
@@ -208,7 +225,7 @@ sizeSpriteCanvas();
   if(hdRevisions[name]!==id||count!==8)return null;
   try{
    const url=new URL('./art/cave-'+id+'-hd-v1.webp',new URL('/students/bunny-fox/caves/',location.origin).href);
-   const res=await fetch(url,{signal:AbortSignal.timeout(4500)});
+   const res=await fetch(url,{signal:AbortSignal.timeout?.(4500)});
    if(!res.ok)return null;
    const bitmap=await createImageBitmap(await res.blob());
    if(bitmap.width!==w*4*5||bitmap.height!==h*2*5){bitmap.close();return null}
@@ -233,11 +250,11 @@ async function cachedCaveAsset(key,loader,ttl){
  return value;
 }
 async function loadSprite(){try{
-const data=await cachedCaveAsset('manifest',async()=>{const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error('Sprite request');return r.json()},86400000);
+const data=await cachedCaveAsset('manifest',async()=>{const r=await fetch('/api/sprite-studio?character_id=bunny-fox&variant=side-view',{cache:'no-store',signal:AbortSignal.timeout?.(7000)});if(!r.ok)throw Error('Sprite request');return r.json()},86400000);
 const wanted=['run','hop','jump','high-jump','front-flip','air-spin','fall-surprise','fall-start','fall-loop','jump-land','high-jump-land','slide','duck','crouch','stumble','recover','slide-start','slide-loop','slide-end','wall-jump','wall-slide','climb-out','idle','happy','celebrate','victory','cheer'];
 const loadClip=async name=>{const row=data.rows.filter(v=>v.animation===name&&v.status==='published').sort((a,b)=>Number(b.id)-Number(a.id))[0];if(!row)return;const raw=await cachedCaveAsset("revision-"+row.id,()=>revision(row.id),Infinity),clip=await decode(raw);const {frame_width:w,frame_height:h}=raw;clip.hd=await loadCaveAtlas(Number(row.id),name,w,h,clip.frames.length);if(name==='climb-out'){
  clip.exitFrames=clip.frames.map((frame,index)=>renderClimbFrame(frame,Number(row.id)===53,index));
- clip.exitFoot=bounds(clip.exitFrames.at(-1));
+ clip.exitFoot=bounds(clip.exitFrames[clip.exitFrames.length-1]);
 }clip.boxes=clip.frames.map(bounds);clips[name]=clip};
 const essentials=['run','slide','wall-jump','wall-slide','climb-out'];
 const results=await Promise.allSettled(essentials.map(loadClip));
@@ -249,7 +266,7 @@ await Promise.allSettled(results.map(async(result,i)=>{
 }));
 const extras=wanted.filter(name=>!essentials.includes(name));
 for(let i=0;i<extras.length;i+=4)await Promise.allSettled(extras.slice(i,i+4).map(loadClip));
-const run=clips.run;if(!run)throw Error('Running animation unavailable');const height=c=>{const b=c.boxes[c.sequence.at(-1)];return b.b-b.t+1};run.scale=83/height(run);
+const run=clips.run;if(!run)throw Error('Running animation unavailable');const height=c=>{const b=c.boxes[c.sequence[c.sequence.length-1]];return b.b-b.t+1};run.scale=83/height(run);
 for(const [key,c] of Object.entries(clips)){let ref=key.startsWith('fall-')?clips['fall-surprise']:key==='air-spin'?clips['high-jump']:key.startsWith('slide')?clips.slide:null;const b=ref?.boxes[ref.sequence[0]];c.scale=ref&&b?83/(b.b-b.t+1):83/height(c)}
 if(clips.slide){const slideScale=83/height(clips.slide);for(const [key,c] of Object.entries(clips))if(key.startsWith('slide'))c.scale=slideScale}
 if(!clips.jump||!clips['high-jump'])assetNotice=' · some action clips unavailable';
@@ -677,7 +694,7 @@ const waterSlideFrames=new Map();function drawFeetFirstSlide(phase){
 function slideQuestionPhase(seconds){return Math.min(.56,.125+Math.max(0,seconds)*.23)}
 function slideSuccessPhase(start,seconds){const f=Math.max(0,Math.min(1,seconds/.78));return f<.25?start+(.56-start)*f/.25:f<.76?.56+(.68-.56)*(f-.25)/.51:.68+.32*(f-.76)/.24}
 function resolve(i,t=performance.now()){if(state!=='question')return;const timedOut=i<0||t>=deadline,ok=!timedOut&&i===correctIndex;if(rewardRun&&current?.lexicalId)answerTrail.push({id:current.lexicalId,choice:timedOut?null:current.choiceByText.get(buttons[i].textContent)});if(assignedPractice)saveAssignedQuiz(current,timedOut?'':buttons[i].textContent);actionStart=actionProgress;wallAnswerPhase=wallPhase;slideAnswerPhase=slideQuestionPhase((t-entered)/1000);buttons.forEach(b=>b.blur());if(ok){christmasAnswers.push(buttons[i].textContent);caveSound.speakWord(current.audio||current[1]);solved++;buttons[i].classList.add('correct');setState('feedback',t);$('status').textContent=section==='shaft'?'Land it!':obstacle.type.id==='tunnel'?'Through!':'Cleared!';$('motionLabel').textContent='GO!'}else{stumbles++;queue.push(current);if(!timedOut)buttons[i].classList.add('wrong');buttons[correctIndex].classList.add('correct');setState('stumble',t);$('status').textContent=section==='shaft'?'Lost your grip! Word returns later.':timedOut?'Too slow! Word returns later.':'Stumble! Word returns later.';$('motionLabel').textContent='STUMBLE';shake=12}current=null;progress()}
-function finish(ok,t=performance.now()){if(ok){holidayClear('tunnels');const n=$('christmasNext');if(n)n.hidden=false;}else if($('christmasNext'))$('christmasNext').hidden=true;setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+(textbookRun?' words practised · ':' words mastered · ')+stumbles+' stumbles.':'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';if(textbookSession&&(ok||rewardRun||assignedPractice)){void showTunnelEnding(ok);return;}$('end').hidden=false;if(ok)renderChristmasReceipt($('christmasReceipt'),'tunnels',christmasAnswers);}
+function finish(ok,t=performance.now()){if(ok){const n=$('christmasNext');if(n)n.hidden=false;}else if($('christmasNext'))$('christmasNext').hidden=true;setState(ok?'won':'lost',t);$('motionLabel').textContent=ok?'ESCAPED':'COLLAPSED';$('endTitle').textContent=ok?'You escaped!':'The cave collapsed!';$('result').textContent=ok?bank.length+(textbookRun?' words practised · ':' words mastered · ')+stumbles+(stumbles===1?' stumble.':' stumbles.'):'Three stumbles. Start from the entrance and try again.';$('again').textContent=ok?'Run again':'Try again';if(textbookSession&&(ok||rewardRun||assignedPractice)){void showTunnelEnding(ok);return;}$('end').hidden=false;if(ok)renderChristmasReceipt($('christmasReceipt'),'tunnels',christmasAnswers,christmasRun);}
 async function showTunnelEnding(ok){
  const epoch=++rewardEpoch,uid=textbookSession.id;
  $('overlayTitle').textContent=ok?'Tunnel complete!':'The cave collapsed!';
@@ -729,7 +746,7 @@ async function launchRun(){
   if($('tunnelReward').hidden){$('end').hidden=false;$('endTitle').textContent='Ready to retry';}
  }finally{startingRun=false;btn.disabled=false;btn.textContent=label;$('reset').disabled=false;}
 }
-function reset(){if(!spritesReady)return;rewardEpoch++;answerTrail=[];christmasAnswers=[];$('christmasReceipt').replaceChildren();if($('tunnelReward'))$('tunnelReward').hidden=true;clockLast=0;clockStage=0;clockFloor=0;clockDirection=1;caveSound.start($("level").value);magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;iceExit=0;fungalLifts=[];fungalLiftDone=0;fungalCamera=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);if(textbookSession?.staff)bank=textbookTools.makeTunnelBank(textbookSession.words);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
+function reset(){if(!spritesReady)return;christmasRun=beginChristmasRun();rewardEpoch++;answerTrail=[];christmasAnswers=[];$('christmasReceipt').replaceChildren();if($('tunnelReward'))$('tunnelReward').hidden=true;clockLast=0;clockStage=0;clockFloor=0;clockDirection=1;caveSound.start($("level").value);magma=$("level").value!=="cave";if(magma)preloadDownhill();crystalExitWorld=0;iceExit=0;fungalLifts=[];fungalLiftDone=0;fungalCamera=0;descended=false;dropStart=0;ventX=0;scene.classList.toggle("magma",magma);if(textbookSession?.staff)bank=textbookTools.makeTunnelBank(textbookSession.words);queue=shuffle(bank);current=null;correctIndex=-1;stumbles=0;solved=0;world=0;animation=0;velocity=0;particles=[];spawnClock=0;shake=0;obstacle=null;obstacleDeck=[];actionStart=0;actionProgress=0;section='run';shaftHeight=110;shaftSide=1;shaftCamera=0;wallPhase=0;wallAnswerPhase=0;exitFrom=0;shaftRight=0;shaftStop=0;shaftBase=355;entryGround=355;$('end').hidden=true;progress();sprint()}
 // The centipede is visual-only. A broken or delayed image leaves the original crawler in place.
 const centipedeAtlas=new Image();
 centipedeAtlas.decoding='async';
