@@ -8,7 +8,8 @@ import {lunch,lunchScene} from './lunch.js?v=2';
 
 import {pirate,pirateScene} from './wreck.js';
 import {egg,nestScene,companion} from './pickle.js';
-const chapters=[lunch,pirate,egg];
+import {concert,villageScene} from './concert.js';
+const chapters=[lunch,pirate,egg,concert];
 const mission={id:'hungry-deep',stages:Array.from({length:6},(_,i)=>chapters[i]||{initial:{step:0}})};
 const by=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -27,7 +28,7 @@ async function profile(){
 export async function expedition(place,stage,env={}){
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
- const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=4';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=5';
  await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css)});
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
@@ -86,7 +87,7 @@ export async function expedition(place,stage,env={}){
  }
  function stopAudio(){if(voice){voice.pause();voice=null}}
  function play(src){stopAudio();if(s.muted)return;
-  voice=new Audio(src);voice.play().catch(()=>{});
+  voice=new Audio(src);voice.play().catch(()=>{});return voice;
  }
  function close(){stopAudio();sheet.hidden=true;card.replaceChildren();stop();ui.querySelector('.bar').inert=false;ui.querySelector('.dock').inert=false}
  function open(content,big=false){
@@ -142,6 +143,10 @@ export async function expedition(place,stage,env={}){
   }else{
    scene=pirateScene(api);
    if(s.stage>=2)scene=nestScene(api);
+   if(s.stage>=3){
+    const nest=scene,village=villageScene(api);
+    scene={...village,draw(g,t,visible){nest.draw(g,t,visible);village.draw(g,t,visible)}};
+   }
    if(!scene.inside){
     put('ocean','Ocean',150,720,null,86,()=>travel('sea',4140,2710));
     if(!s.stage)scene.goal=['ocean','Meet the King first','Swim back to the ocean to start your investigation.'];
@@ -156,6 +161,7 @@ export async function expedition(place,stage,env={}){
   by('boost').hidden=!has('Fart boost');
   scanner.hidden=!has('Treasure detector');
   petButton.hidden=!has('Pickle');
+  shell.hidden=!has('Echo shell');
   scene.enter?.();
   prevAction='';
  }
@@ -175,7 +181,13 @@ export async function expedition(place,stage,env={}){
   pet.orders(hole&&(!hole.x||Math.hypot(hole.x-px,hole.y-py)<145)?hole:null);
  },'tool');
  petButton.id='pickle';petButton.innerHTML='<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M7 9 1 3v17l6-5c4 10 22 7 23-3C29 3 14 1 7 9" fill="#b4e685"/><circle cx="20" cy="6" r="5" fill="white"/><circle cx="20" cy="6" r="2" fill="#1d4254"/><circle cx="27" cy="13" r="4" fill="#ffd883"/></svg>Pickle';
- let pulse=-10;
+ let pulse=-10,echo=-10;
+ const shell=button(tools,'Shell',()=>{
+  echo=t;let found=scene.echo?.()||false;
+  for(const o of objects)if(o.echo&&Math.hypot(px-o.x,py-o.y)<450){o.hidden=false;found=true}
+  toast(found?'The shell reveals a secret!':'The shell hears only bubbles.');
+ },'tool');
+ shell.id='shell';shell.innerHTML='<svg viewBox="0 0 32 26" aria-hidden="true"><path d="M16 24 2 12Q-1 0 10 4Q16 -2 22 4Q33 0 30 12Z" fill="#f5bacf" stroke="#ffe0a8" stroke-width="2"/><path d="M16 23 7 8M16 23V4M16 23 25 8" stroke="#b36b93" fill="none" stroke-width="2"/></svg>Shell';
  function treasures(){
   for(const [x,y,name] of [[930,615,'The town’s last teaspoon'],[656,1870,'An unsinkable anchor'],[2410,1270,'A left-handed fork'],[2060,2720,'The coin that owes you money'],[361,2890,'The Queen’s pinky ring']]){
    if(!has('Treasure detector')||s.secrets.includes(name))continue;
@@ -194,7 +206,7 @@ export async function expedition(place,stage,env={}){
    const compass=['east','south-east','south','south-west','west','north-west','north','north-east'];
    const i=Math.round(Math.atan2(found.y-py,found.x-px)*4/Math.PI);
    toast((best<450?'Treasure! ':'Faint signal • ')+compass[(i+8)%8]+' · '+Math.ceil(best/15)+' m');
-  }else if(!scene.scan)toast('No buried metal here.');
+  }else toast('No buried metal here.');
  },'tool');
  scanner.id='detect';scanner.innerHTML=icon('detect')+'Detect';
  by('book').onclick=by('objective').onclick=book;by('boost').onclick=()=>{boost();if(place==='sea'&&burst>0&&!aiming&&!command&&focus&&Math.hypot(focus.x-px,focus.y-py)>180)approach(focus)};
@@ -276,6 +288,10 @@ export async function expedition(place,stage,env={}){
   const visible=(u,v,r)=>u+r>x&&u-r<x+w/z&&v+r>y&&v-r<y+h/z;
   g.save();g.scale(z,z);g.translate(-x,-y);
   scene.draw?.(g,t,visible);
+  if(t-echo<1.5){
+   g.save();g.globalAlpha=1-(t-echo)/1.5;g.strokeStyle='#f9bdda';g.lineWidth=4;
+   for(let i=1;i<=3;i++){g.beginPath();g.arc(px,py,(t-echo)*120*i,0,6.29);g.stroke()}g.restore();
+  }
   if(t-pulse<1.5){
    g.save();g.globalAlpha=1-(t-pulse)/1.5;g.strokeStyle='#fce497';g.lineWidth=3;
    g.beginPath();g.arc(px,py,(t-pulse)*350,0,6.29);g.stroke();g.restore();
