@@ -148,7 +148,7 @@ function cullScenery(cx,cy,sw,sh,t){if(t-lastCull<100)return;lastCull=t;for(cons
 
 async function launchOcean(){
  if(inStory){
-  const {expedition}=await import('./tides.js?v=7');
+  const {expedition}=await import('./tides.js?v=8');
   story=await expedition('sea',stage);
   if(!story)return;
   ({x,y}=story.spawn);

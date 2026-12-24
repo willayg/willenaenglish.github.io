@@ -159,6 +159,7 @@ export async function expedition(place,stage,env={}){
   choices=choices||['Keep swimming',close];
   if(!Array.isArray(choices[0]))choices=[choices];
   choices.forEach(([name,fn,cls])=>button(row,name,fn,cls||(choices.length===1?'hot':'')));
+  if(tour)button(row,'Back to cast',book,'sea');
  }
  function book(){
   if(tour){
