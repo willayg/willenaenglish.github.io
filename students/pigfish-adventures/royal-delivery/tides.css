@@ -85,3 +85,4 @@ body.tides{--ink:#0b2539;--light:#fef3d8;--gold:#ffda8a;--foam:#98efd5;--panel:#
  #tide #cue{margin:5px 0}
  #tide #leaveBand button{min-height:36px;font-size:14px;padding:7px 10px}
 }
+#tide .parade canvas{width:100%;height:auto;display:block;max-height:27vh;object-fit:contain;background:#213e58;border-radius:14px;margin-bottom:16px}

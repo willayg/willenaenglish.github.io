@@ -9,7 +9,8 @@ import {lunch,lunchScene} from './lunch.js?v=2';
 import {pirate,pirateScene} from './wreck.js';
 import {egg,nestScene,companion} from './pickle.js';
 import {concert,villageScene} from './concert.js';
-const chapters=[lunch,pirate,egg,concert];
+import {abyss,abyssScene} from './abyss.js';
+const chapters=[lunch,pirate,egg,concert,abyss];
 const mission={id:'hungry-deep',stages:Array.from({length:6},(_,i)=>chapters[i]||{initial:{step:0}})};
 const by=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -28,7 +29,7 @@ async function profile(){
 export async function expedition(place,stage,env={}){
  let prefix;
  try{prefix=await profile()}catch{location.replace(home);return null}
- const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=5';
+ const css=document.createElement('link');css.rel='stylesheet';css.href='./tides.css?v=6';
  await new Promise((ok,fail)=>{css.onload=ok;css.onerror=fail;document.head.append(css)});
  document.title='Pigfish Adventures · The Hungry Deep';
  document.body.classList.add('tides');
@@ -145,7 +146,10 @@ export async function expedition(place,stage,env={}){
    if(s.stage>=2)scene=nestScene(api);
    if(s.stage>=3){
     const nest=scene,village=villageScene(api);
-    scene={...village,draw(g,t,visible){nest.draw(g,t,visible);village.draw(g,t,visible)}};
+    const deep=s.stage>=4?abyssScene(api):null;
+    scene={...(deep||village),draw(g,t,visible){
+     nest.draw(g,t,visible);village.draw(g,t,visible);deep?.draw(g,t,visible);
+    }};
    }
    if(!scene.inside){
     put('ocean','Ocean',150,720,null,86,()=>travel('sea',4140,2710));
