@@ -1,5 +1,5 @@
 import {BUNNY_FOX_ART,PIGFISH_ART} from '/students/free-talking-genius/character-art.js';
-import {icon} from './icons.js?v=2';
+import {icon} from './icons.js?v=3';
 export const mascot=scene=>scene==='reef'?PIGFISH_ART:BUNNY_FOX_ART;
 const eyes='<g fill="#3f3042" stroke="none"><circle cx="38" cy="51" r="3.4"/><circle cx="62" cy="51" r="3.4"/></g>';
 const pictures={
@@ -36,3 +36,13 @@ export const chest=`<svg viewBox="0 0 160 130" class="chest" fill="#bf5a32" stro
  <circle cx="63" cy="53" r="17" fill="#ffe071"/><circle cx="104" cy="56" r="14" fill="#ff9fc1"/></g>
  <path d="M18 60h124v46l-9 8H27l-9-8Z"/><path fill="#ffcd52" d="M15 55h130v15H15zm6 16h14v32h90V71h14v43H21z"/>
  <rect x="63" y="53" width="34" height="32" rx="9" fill="#ffe675"/><path d="M80 65v8" stroke-width="9"/></svg>`;
+
+// A bud beside the trail opens as a lesson is finished.
+export const flower=`<svg class="flower" viewBox="0 0 100 126" aria-hidden="true">
+ <g stroke="#266049" stroke-width="4" stroke-linejoin="round">
+ <path d="M52 119Q38 104 50 54" stroke-width="8" fill="none"/>
+ <path d="M46 108Q8 106 9 75Q36 73 46 108M50 109Q57 82 84 84Q84 110 50 109" fill="#88d951"/>
+ </g>
+ <g class="petals">${Array.from({length:6},(_,i)=>'<ellipse rx="14" ry="23" cx="50" cy="27" fill="#fff9e6" stroke="#d88e3b" stroke-width="2.5" transform="rotate('+i*60+' 50 46)"/>').join('')}
+ <circle cx="50" cy="46" r="23" fill="#ffd453" stroke="#dc872a" stroke-width="3"/>
+ <path d="M42 45v1m16-1v1m-11 7q3 3 6 0" stroke="#49343a" stroke-linecap="round" stroke-width="4" fill="none"/></g></svg>`;

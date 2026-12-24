@@ -31,12 +31,18 @@ function clip(src){
   const done=ok=>{
    if(finish!==done)return;
    clearTimeout(timer);
-   player.onended=player.onerror=null;
+   player.onended=player.onerror=player.onplaying=null;
    finish=null;
    if(!ok)player.pause();
    resolve(ok);
   };
-  const timer=setTimeout(()=>done(false),5000);
+  // Allow a cold mobile connection to finish. Track playback separately
+  // from the network wait so an arriving clip is never cut off mid-sound.
+  let timer=setTimeout(()=>done(false),12000);
+  player.onplaying=()=>{
+   clearTimeout(timer);
+   timer=setTimeout(()=>done(false),Math.max(4200,(player.duration||0)*1000+1000));
+  };
   finish=done;
   player.src=src;
   player.onended=()=>done(true);
@@ -54,6 +60,7 @@ export async function speak(steps){
   if(!enabled)break;
   const {src,el}=typeof step==='string'?{src:step}:step;
   if(!src)continue;
+  step.start?.();
   focus=el;
   el?.classList.add('speaking');
   document.body.classList.add('talking');

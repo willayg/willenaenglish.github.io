@@ -12,7 +12,7 @@
  * signed-in profile API. This editor follows the existing bold outlined,
  * layered vector style, but stays entirely outside the student account API.
  */
-import {icon} from './icons.js?v=2';
+import {icon} from './icons.js?v=3';
 const choice = (id, label) => ({ id, label });
 const color = (id, label, value) => ({ id, label, value });
 const options = Object.freeze({

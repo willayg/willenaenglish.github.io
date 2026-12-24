@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import {letters,words,sounds,makeWord} from './phonics.js?v=2';
-import {modules,challenges} from './modules.js?v=2';
+import {letters,words,sounds,makeWord} from './phonics.js?v=3';
+import {modules,challenges} from './modules.js?v=3';
 import {worlds,resolveCourse,nextUnit,courses,award,migrateMastery,familyIds} from './course.js';
 assert.equal(worlds.flatMap(w=>w.letters).sort().join(''),'abcdefghijklmnopqrstuvwxyz');
 assert.equal(Object.keys(letters).length,26);

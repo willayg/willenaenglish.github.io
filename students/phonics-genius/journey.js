@@ -1,11 +1,11 @@
-import {mountRunner,jump,warmBunny} from './runner.js?v=2';
-import {mountSwim,swim,JEWEL} from './swim.js?v=2';
-import {challenges} from './modules.js?v=2';
-import {sceneFor} from './course.js?v=2';
-import {icon} from './icons.js?v=2';
-import {mascot,picture,meadow,chest} from './art.js?v=2';
-import {guide} from './phonics.js?v=2';
-import {speak,silence,chime,warm} from './audio.js?v=2';
+import {mountRunner,jump,warmBunny} from './runner.js?v=3';
+import {mountSwim,swim,JEWEL,seabed} from './swim.js?v=3';
+import {challenges} from './modules.js?v=3';
+import {sceneFor} from './course.js?v=3';
+import {icon} from './icons.js?v=3';
+import {mascot,picture,meadow,chest,flower} from './art.js?v=3';
+import {guide} from './phonics.js?v=3';
+import {speak,silence,chime,warm} from './audio.js?v=3';
 
 export function label(unit){
  if(unit.kind==='letter')return unit.text.toUpperCase()+'<em>'+unit.text+'</em>';
@@ -61,7 +61,9 @@ export function mountJourney(root,ctx){
    clearTimeout(autoTimer);
    $('#hear').classList.add('has-played');
    speak(parts).then(ok=>{
-    if(alive&&automatic&&ok&&ctx.guided)autoTimer=later(start,1050);
+    // A failed example never strands the child. Deliberate replay or
+    // navigation cancels the sequence. Give visual-only learners more time.
+    if(alive&&automatic&&ok!==null&&ctx.guided)autoTimer=later(start,ok?1050:4200);
    });
   }
   replay=()=>hear(sequence);
@@ -100,6 +102,7 @@ export function mountJourney(root,ctx){
   if(!alive||renderer)return;
   clearTimeout(autoTimer);
   silence();
+  const ground=water?seabed():meadow();
   root.innerHTML=`<section class="playfield ${water?'sea':''}">
    <div class="challenge">
     <button class="activity-audio" id="again" aria-label="Listen again"><img src="/students/study-v3/headphones.svg" alt=""></button>
@@ -108,10 +111,11 @@ export function mountJourney(root,ctx){
     <button class="return" aria-label="Back to ${ctx.guided?'home':'levels'}">${icon('map')}</button>
    </div>
    <div class="field">
-    <div class="travel">${water?'':meadow()}</div>
+    <div class="travel">${ground}${ground}</div>
     <div class="choices"></div>
+    <div class="model" aria-hidden="true" hidden></div>
     <div class="actor" aria-hidden="true"></div>
-    <div class="prize">${water?chest:picture('sun')}</div>
+    <div class="prize">${water?chest:flower}</div>
     ${water?'':`<button class="skin" aria-label="Play as me" aria-pressed="false">${avatar}</button>`}
    </div>
   </section>`;
@@ -130,7 +134,7 @@ export function mountJourney(root,ctx){
   track();
   const voice=speak([guide(water?'Off we go!':'What is it?')]);
   warm([rounds[0].answer.audio,...(unit.units||[]).map(s=>s.audio)]);
-  await Promise.all([travel(rest,'run',820),voice]);
+  await Promise.all([travel(rest,'run',820),Promise.race([voice,wait(2700)])]);
   if(alive)ask();
  }
  function track(){
@@ -146,6 +150,7 @@ export function mountJourney(root,ctx){
   const q=rounds[round];
   $('#again').disabled=false;
   const blend=q.mode==='blend',image=q.mode==='picture';
+  $('.prize').classList.toggle('arrival',round===rounds.length-1);
   const choices=$('.choices');
   choices.className='choices '+q.mode;
   choices.replaceChildren();
@@ -165,9 +170,18 @@ export function mountJourney(root,ctx){
   async function prompt(full=false){
    const listen=$('#again');
    listen.classList.add('has-played');
+   const model=$('.model');
+   const demonstrating=blend&&full&&locked;
+   if(demonstrating){
+    model.hidden=false;
+    model.innerHTML=unit.units.map(u=>`<b>${u.text}</b>`).join('');
+   }
    if(blend&&full)$('.tracker').classList.remove('covered');
-   const parts=blend&&full?unit.units.map((p,i)=>({src:p.audio,el:$('.tracker').children[i]})):[];
-   const seq=[...parts,...(q.cue?[q.cue]:[]),{src:q.answer.audio,el:listen}];
+   const highlight=demonstrating?model:$('.tracker');
+   const parts=blend&&full?unit.units.map((p,i)=>({src:p.audio,el:highlight.children[i]})):[];
+   const seq=[...parts,...(q.cue?[q.cue]:[]),{src:q.answer.audio,el:listen,
+     start:()=>{if(demonstrating)model.classList.add('joined')}
+   }];
    const ok=await speak(seq);
    if(!alive||q!==rounds[round]||ok===null)return;
    if(blend&&full&&!locked)$('.tracker').classList.add('covered');
@@ -181,8 +195,12 @@ export function mountJourney(root,ctx){
    (async()=>{
     const ok=await prompt(true);
     if(!alive||q!==rounds[round])return;
-    if(!ok)await wait(600);
+    if(!ok){
+     $('.model').classList.add('joined');
+     await wait(600);
+    }
     if(!alive)return;
+    $('.model').hidden=true;
     $('.tracker').classList.add('covered');
     feedback('Find the word');
     showChoices();
@@ -228,14 +246,20 @@ export function mountJourney(root,ctx){
   $('.choices').replaceChildren();
   scene.classList.remove('burst');
   const last=round===rounds.length;
-  const ground=$('.travel');
-  ground.classList.remove('passing');
-  void ground.offsetWidth;
-  ground.classList.add('passing');
-  await travel(last?{x:.73,y:rest.y}:{x:.08,y:rest.y},'jump',520);
+  // Land ahead of the pickup. The foreground then overtakes the player
+  // as the camera catches up. No repeated teleport back to the first island.
+  await travel({x:last ? .695 : Math.min(.81,to.x+.08),y:rest.y},'jump',475);
   if(!alive)return;
   if(last){await wait(reduced?100:390);if(alive)complete();return}
-  await travel(rest,'run',440);
+  const ground=$('.travel');
+  if(!reduced){
+   ground.classList.remove('passing');
+   void ground.offsetWidth;
+   ground.classList.add('passing');
+   const view=document.getElementById('sky');
+   view.style.backgroundPositionX=(42+round*30/rounds.length)+'%';
+  }
+  await travel(rest,'run',810);
   if(alive)ask();
  }
  function key(event){

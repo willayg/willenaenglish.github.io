@@ -1,11 +1,11 @@
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
-import {icon} from './icons.js?v=2';
-import {mascot,glitter,meadow,picture,chest} from './art.js?v=2';
-import {guide} from './phonics.js?v=2';
-import {courses,resolveCourse,sceneFor,migrateMastery,award,nextUnit} from './course.js?v=2';
-import {mountJourney,label} from './journey.js?v=2';
-import {reef} from './swim.js?v=2';
-import {setSound,silence,speak,chime} from './audio.js?v=2';
+import {icon} from './icons.js?v=3';
+import {mascot,glitter,meadow,picture,chest} from './art.js?v=3';
+import {guide} from './phonics.js?v=3';
+import {courses,resolveCourse,sceneFor,migrateMastery,award,nextUnit} from './course.js?v=3';
+import {mountJourney,label} from './journey.js?v=3';
+import {reef} from './swim.js?v=3';
+import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
@@ -55,6 +55,7 @@ function show(name,scene='garden',title=''){
  $('home').hidden=name==='home';
  $('designer').hidden=name!=='home';
  $('profile').hidden=name!=='home'&&name!=='studio';
+ $('sky').style.backgroundPositionX='';
  $('sky').innerHTML=(scene==='reef'?reef():'')+glitter();
  screen.replaceChildren();
  screen.focus({preventScroll:true});
@@ -106,9 +107,15 @@ function designer(){
  },back:home})};
 }
 
+function prepare(unit){
+ if(!unit)return;
+ warm([unit.name,unit.audio,...(unit.examples||unit.units||[]).map(item=>item.audio),
+       guide(sceneFor(unit)==='garden'?'What is it?':'Off we go!')]);
+}
 function home(){
  show('home');
  const next=pending();
+ prepare(next||route[0]);
  screen.innerHTML=`<section class="welcome">
   <div class="title-scene">
    <h1 aria-label="Phonics Genius"><span>Phonics</span><span>Genius</span>${icon('star')}${icon('sparkle')}</h1>
@@ -135,6 +142,7 @@ function levels(scene,page=0){
  const pages=Math.ceil(standard.length/4);
  const choices=standard.slice(page*4,page*4+4);
  const review=reviews[0];
+ prepare(standard.find(u=>!passed(u))||standard[0]);
  show('levels',scene,water?'Words':'Letters');
  screen.innerHTML=`<section class="levels">
   <div class="host"><h2>${water?'Pigfish Bay':'Bunny Fox’s Garden'}</h2>${mascot(scene)}</div>
@@ -187,6 +195,7 @@ function reward(unit,mode,back,completed){
  $('rewardCelebration').hidden=false;
  $('rewardScore').hidden=true;$('endJelly').hidden=true;
  const onward=mode.guided&&next;
+ if(onward)prepare(next);
  $('continue').innerHTML=onward?`${next.kind==='review'?next.text:'Next '+next.text}${icon('next')}`:
    mode.guided?`${icon('home')} Home`:`${icon('map')} ${water?'Words':'Letters'}`;
  $('continue').onclick=onward?()=>play(next,mode):back;
@@ -205,7 +214,7 @@ $('designer').innerHTML=icon('pencil')+'<span>Me Designer</span>';
 $('designer').onclick=designer;
 $('sound').onclick=()=>{
  state.sound=!state.sound;save();setSound(state.sound);toolbar();
- if(state.sound){if(current?.replay)current.replay();else chime()}
+ if(state.sound){if(current?.replay)current.replay();else{chime();prepare(pending())}}
  else current?.muted?.();
 };
 document.addEventListener('visibilitychange',()=>{

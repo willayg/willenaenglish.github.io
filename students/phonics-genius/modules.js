@@ -1,4 +1,4 @@
-import {letters,sounds,words} from './phonics.js?v=2';
+import {letters,sounds,words} from './phonics.js?v=3';
 
 // One id per learning objective. A letter-name lesson and a sound with
 // multiple possible spellings have independent records.

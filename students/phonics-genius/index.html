@@ -7,12 +7,22 @@
 <title>Phonics Genius · Willena</title>
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="./app.js?v=3">
+<link rel="preload" href="/students/bunny-fox/opening-green-valley.webp" as="image">
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
 <link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
 <link rel="stylesheet" href="/students/study-v3/v2-round-ux.css">
-<link rel="stylesheet" href="./style.css?v=2">
+<link rel="stylesheet" href="./style.css?v=3">
 </head>
-<body class="study-v2-practice-mode">
+<body class="study-v2-practice-mode" data-view="loading">
+<style>
+body[data-view=loading] .toolbar{visibility:hidden}
+#boot{position:fixed;inset:0;z-index:9;display:grid;align-content:center;justify-items:center;gap:18px;background:#245569;color:white;font:700 22px system-ui}
+#boot img{width:min(32vw,155px);height:auto}
+#boot button{padding:14px 28px;color:#203957;background:#ffdb61;border:none;border-radius:60px}
+</style>
+<div id="boot" role="status"><img src="./bunny-fox.png" alt=""><span>Phonics Genius</span><button hidden>Try again</button></div>
 <div id="sky" aria-hidden="true"></div>
 <header class="toolbar">
  <button class="wb-hud-control" id="home" aria-label="Home"></button>
@@ -28,6 +38,14 @@
  <form id="create" hidden><input aria-label="Nickname" id="nickname" autocomplete="off" maxlength="20" placeholder="Nickname" required><button class="primary">Let’s play</button></form>
 </dialog>
 <div id="live" class="sr" role="status" aria-live="polite"></div>
-<script type="module" src="./app.js?v=2"></script>
+<script type="module">
+const boot=document.querySelector('#boot');
+const retry=boot.querySelector('button');
+retry.onclick=()=>location.reload();
+const timer=setTimeout(()=>{retry.hidden=false},12000);
+import('./app.js?v=3').then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
+ clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
+});
+</script>
 </body>
 </html>

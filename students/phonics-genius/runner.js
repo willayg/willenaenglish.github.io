@@ -34,7 +34,7 @@ export function warmBunny(){
  return shared;
 }
 export function mountRunner(actor,avatar){
- let sprites,disposed=false,custom=false;
+ let sprites,lastFrame,disposed=false,custom=false;
  actor.innerHTML='<canvas hidden width="320" height="320"></canvas><img src="./bunny-fox.png" alt=""><div hidden>'+avatar+'</div>';
  const [canvas,still,me]=actor.children;
  const g=canvas.getContext('2d');
@@ -51,6 +51,8 @@ export function mountRunner(actor,avatar){
    if(custom||!sprites)return;
    const clip=sprites.clips[pose]||sprites.clips.idle;
    const frame=sprites.frameAt(clip,time);
+   if(lastFrame===frame)return;
+   lastFrame=frame;
    const b=clip.boxes[clip.frames.indexOf(frame)];
    const scale=270/clip.extent;
    g.clearRect(0,0,320,320);
