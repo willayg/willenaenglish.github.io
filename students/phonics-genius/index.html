@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#81eadb">
+<title>Phonics Genius · Willena</title>
+<link rel="icon" href="./bunny-fox.png">
+<link rel="stylesheet" href="./style.css?v=1">
+</head>
+<body>
+<header class="pg-toolbar">
+ <button class="toolbar-btn" id="home" aria-label="Go to garden" title="Home">⌂</button>
+ <div class="brand"><span class="brand-mark">w</span><span>PHONICS <b>GENIUS</b></span></div>
+ <div class="toolbar-right">
+ <button class="toolbar-btn" id="sound" aria-label="Turn sound off" title="Sound">🔊</button>
+ <button class="profile-button" id="profile" aria-label="Switch child profile"><span id="profile-avatar" aria-hidden="true"></span><span id="profile-name">Player</span></button>
+ </div>
+</header>
+<main id="screen" tabindex="-1" aria-live="off"></main>
+<dialog id="profile-dialog" aria-labelledby="profiles-title">
+ <button id="close-profiles" class="dialog-close" aria-label="Close profiles">×</button>
+ <h2 id="profiles-title">Who's playing?</h2>
+ <p>Pick your character or make a new player.</p>
+ <div id="profile-list"></div>
+ <form id="new-profile-form"><label for="new-name">Nickname</label><input id="new-name" autocomplete="off" maxlength="20" placeholder="Player name" required><button class="big-button" type="submit">＋ New player</button></form>
+ <p class="privacy-note">Saved on this device. No Willena account needed.</p>
+</dialog>
+<div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+<script type="module" src="./app.js?v=1"></script>
+</body>
+</html>
