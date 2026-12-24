@@ -1,5 +1,5 @@
 import {worlds,worldOne,letterOrder,getUnlocked,isWorldOneComplete,distractorsFor,shuffle} from './course.js?v=1';
-import {mountDesigner,renderAvatar,defaultAvatar} from './designer.js?v=1';
+import {mountDesigner,renderAvatar,defaultAvatar} from './designer.js?v=2';
 import {mountRunner} from './runner.js?v=1';
 import {mountSwim} from './swim.js?v=1';
 import {PIGFISH_ART,BUNNY_FOX_ART} from '/students/free-talking-genius/character-art.js';
@@ -90,7 +90,7 @@ function home(){
  if(!adventure&&!learned.length){const n=document.createElement('p');n.style.cssText='text-align:center;margin:10px;font-weight:700;color:#438c84';n.textContent='Learn your first letter in Adventure!';screen.querySelector('.lesson-grid').after(n)}
 }
 function openDesigner(){
- const generation=show('designer');
+ const generation=show('designer','studio');
  cleanup=mountDesigner(screen,{profile:profile(),saveAvatar(settings){if(generation!==screenGeneration)return;profile().avatar=settings;save();updateToolbar()},back:home})||(()=>{});
  void say('Make your very own character.');
 }

@@ -12,23 +12,24 @@
  * signed-in profile API. This editor follows the existing bold outlined,
  * layered vector style, but stays entirely outside the student account API.
  */
-const choice = (id, label, icon) => ({ id, label, icon });
+import {icon} from './icons.js?v=2';
+const choice = (id, label) => ({ id, label });
 const color = (id, label, value) => ({ id, label, value });
 const options = Object.freeze({
-  body: [choice('round','Round','●'),choice('slim','Slim','◆'),choice('wide','Wide','■')],
-  height: [choice('short','Little','▂'),choice('medium','Medium','▅'),choice('tall','Tall','▇')],
-  face: [choice('round','Round','●'),choice('oval','Oval','⬮'),choice('soft','Soft square','▢')],
+  body: [choice('round','Round'),choice('slim','Slim'),choice('wide','Wide')],
+  height: [choice('short','Little'),choice('medium','Medium'),choice('tall','Tall')],
+  face: [choice('round','Round'),choice('oval','Oval'),choice('soft','Soft square')],
   skin: [color('peach','Peach','#ffdab7'),color('gold','Golden','#e9b276'),color('tan','Tan','#c68c5c'),color('brown','Brown','#9c603f'),color('dark','Deep brown','#704533'),color('pink','Pink','#ff8fbc'),color('mint','Mint','#89dfc5'),color('lavender','Lavender','#c5b6ff'),color('blue','Blue','#9bd9ff'),color('cream','Cream','#fff1d4')],
-  eyes: [choice('sparkle','Sparkly','✦'),choice('round','Round','●'),choice('happy','Happy','⌒'),choice('sleepy','Sleepy','⌣')],
+  eyes: [choice('sparkle','Sparkly'),choice('round','Round'),choice('happy','Happy'),choice('sleepy','Sleepy')],
   iris: [color('coffee','Coffee','#4d332a'),color('blue','Blue','#227fbe'),color('green','Green','#318c69'),color('violet','Violet','#7955ad'),color('black','Black','#292236')],
-  mood: [choice('smile','Smile','😊'),choice('grin','Big grin','😁'),choice('surprise','Surprise','😮'),choice('cat','Cat smile','😺')],
-  hair: [choice('short','Short','✂'),choice('swoop','Swoop','⚡'),choice('long','Long','☾'),choice('buns','Buns','●●'),choice('curly','Curly','☁'),choice('none','No hair','○')],
+  mood: [choice('smile','Smile'),choice('grin','Big grin'),choice('surprise','Surprise'),choice('cat','Cat smile')],
+  hair: [choice('short','Short'),choice('swoop','Swoop'),choice('long','Long'),choice('buns','Buns'),choice('curly','Curly'),choice('none','No hair')],
   hairColor: [color('black','Black','#38293b'),color('brown','Brown','#8e5535'),color('gold','Gold','#f3ba47'),color('red','Red','#e96749'),color('pink','Pink','#ef76aa'),color('blue','Blue','#5488ca'),color('purple','Purple','#9270d7'),color('mint','Mint','#51ba9a'),color('white','White','#fff9e1')],
-  outfit: [choice('tee','T-shirt','👕'),choice('dress','Dress','👗'),choice('overalls','Overalls','🧑‍🌾'),choice('hoodie','Hoodie','🧥'),choice('cape','Superhero','🦸')],
+  outfit: [choice('tee','T-shirt'),choice('dress','Dress'),choice('overalls','Overalls'),choice('hoodie','Hoodie'),choice('cape','Superhero')],
   outfitColor: [color('cyan','Cyan','#42d3d4'),color('pink','Pink','#f672ae'),color('purple','Purple','#b18df5'),color('yellow','Yellow','#f9ce58'),color('green','Green','#76ce79'),color('red','Red','#ed6667'),color('blue','Blue','#648ff4'),color('orange','Orange','#ff9c4f'),color('navy','Navy','#51638f'),color('white','White','#fff7e2')],
-  feet: [choice('trainers','Trainers','👟'),choice('boots','Boots','🥾'),choice('slippers','Slippers','🩴'),choice('bare','Barefoot','🐾')],
-  animal: [choice('human','No ears','🧒'),choice('bunny','Bunny ears','🐰'),choice('fox','Fox ears','🦊'),choice('cat','Cat ears','🐱'),choice('bear','Bear ears','🐻'),choice('fish','Fish fins','🐠'),choice('unicorn','Unicorn','🦄')],
-  accessory: [choice('none','Nothing','○'),choice('glasses','Glasses','👓'),choice('bow','Bow','🎀'),choice('crown','Crown','👑'),choice('cap','Cap','🧢'),choice('headphones','Headphones','🎧'),choice('scarf','Scarf','🧣'),choice('backpack','Backpack','🎒')]
+  feet: [choice('trainers','Trainers'),choice('boots','Boots'),choice('slippers','Slippers'),choice('bare','Barefoot')],
+  animal: [choice('human','No ears'),choice('bunny','Bunny ears'),choice('fox','Fox ears'),choice('cat','Cat ears'),choice('bear','Bear ears'),choice('fish','Fish fins'),choice('unicorn','Unicorn')],
+  accessory: [choice('none','Nothing'),choice('glasses','Glasses'),choice('bow','Bow'),choice('crown','Crown'),choice('cap','Cap'),choice('headphones','Headphones'),choice('scarf','Scarf'),choice('backpack','Backpack')]
 });
 const presets = {version:1,body:'round',height:'medium',face:'round',skin:'peach',eyes:'sparkle',iris:'coffee',mood:'smile',hair:'swoop',hairColor:'brown',outfit:'tee',outfitColor:'cyan',feet:'trainers',animal:'human',accessory:'none'};
 export function defaultAvatar(){return {...presets}}
@@ -169,91 +170,81 @@ export function renderAvatar(settings={}){
 }
 export function avatarDataURL(settings){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(renderAvatar(settings))}
 
-const categories = [
- ['body','Body','🧍',['body','height']],
- ['face','Face','😊',['face','skin','eyes','iris','mood']],
- ['hair','Hair','💇',['hair','hairColor']],
- ['clothes','Clothes','👕',['outfit','outfitColor','feet']],
- ['animal','Animal','🐾',['animal']],
- ['extra','Extras','👑',['accessory']]
-];
-const fieldLabels={body:'Shape',height:'Height',face:'Head',skin:'Skin colour',eyes:'Eyes',iris:'Eye colour',mood:'Smile',hair:'Hair style',hairColor:'Hair colour',outfit:'Outfit',outfitColor:'Outfit colour',feet:'Shoes',animal:'Animal features',accessory:'Accessories'};
-const titleCSS=`
-.pg-design{--pgd-ink:#38263d;--pgd-cyan:#4cd2d0;--pgd-pink:#ff67ad;--pgd-muted:#6c667a;color:var(--pgd-ink);font:inherit;width:100%;box-sizing:border-box;max-width:1060px;margin:0 auto;padding:clamp(10px,2.4vw,24px)}
-.pg-design *{box-sizing:border-box}
-.pg-design button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:48px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.pg-design button:focus-visible{outline:4px solid #684ec8;outline-offset:3px}
-.pg-design .pgd-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
-.pg-design .pgd-heading h2{font-size:clamp(22px,4vw,36px);margin:0;line-height:1.1;color:#38263d}
-.pg-design .pgd-heading p{font-size:clamp(11px,2.6vw,15px);margin:4px 0 0;color:var(--pgd-muted)}
-.pg-design .pgd-back{border:2px solid #e6e0ee;background:#fff;border-radius:22px;padding:0 14px;font-size:clamp(14px,3vw,17px);font-weight:800;flex:none}
-.pg-design .pgd-layout{display:grid;grid-template-columns:minmax(240px,.86fr) minmax(0,1.14fr);gap:14px;align-items:start}
-.pg-design .pgd-preview{background:linear-gradient(160deg,#dff7f4,#fce5f2 72%);border:3px solid white;border-radius:30px;box-shadow:0 7px 0 #d3ece9;display:grid;grid-template-rows:1fr auto;min-height:340px;position:relative;overflow:hidden}
-.pg-design .pgd-stage{position:relative;display:grid;place-items:center;min-height:270px;padding:14px 16px 0;background:radial-gradient(ellipse 160px 100px at 50% 83%,#fff8 0 50%,transparent 70%)}
-.pg-design .pgd-stage:before,.pg-design .pgd-stage:after{content:'✦';position:absolute;color:#fff;top:10%;font-size:34px;left:8%;pointer-events:none;opacity:.85;text-shadow:0 2px 0 #bcf0eb}
-.pg-design .pgd-stage:after{left:auto;right:8%;top:30%;font-size:24px}
-.pg-design .pgd-avatar{width:100%;max-width:280px;aspect-ratio:224/282;display:grid;place-items:center;filter:drop-shadow(0 8px 5px #38263d22)}
-.pg-design .pgd-avatar svg{display:block;width:100%;height:100%}
-.pg-design .pgd-preview-footer{padding:10px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#fffaf8cc;border-top:2px solid #fff}
-.pg-design .pgd-preview-footer button{padding:0 12px;border:2px solid #d9d4e6;border-radius:18px;background:white;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:14px;font-weight:800}
-.pg-design .pgd-preview-footer .pgd-save{border-color:#25aaa8;background:#49d3d0;box-shadow:0 3px 0 #25aaa8;color:#183f48}
-.pg-design .pgd-controls{padding:12px;background:#fff;border:2px solid #eae0f0;border-radius:24px;box-shadow:0 5px 0 #ecdae9;min-width:0}
-.pg-design .pgd-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.pg-design .pgd-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#f7f3fb;border:2px solid #eee6f5;min-height:62px;border-radius:14px;font-size:12px;font-weight:800;padding:5px 2px;white-space:nowrap}
-.pg-design .pgd-tab .pgd-icon{font-size:25px;line-height:1}
-.pg-design .pgd-tab[aria-selected="true"]{background:#e1f9f7;border-color:#40c6c2;box-shadow:0 3px 0 #b9ebe7}
-.pg-design .pgd-group{margin:0 0 13px;min-width:0}
-.pg-design .pgd-group h3{font-size:14px;margin:0 0 6px;line-height:1.2}
-.pg-design .pgd-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:7px}
-.pg-design .pgd-option{min-height:68px;border-radius:14px;border:2px solid #e5dced;background:#fbf8fd;display:grid;place-items:center;gap:2px;padding:5px 3px;color:var(--pgd-ink);font-size:11px;font-weight:750;text-align:center;line-height:1.1}
-.pg-design .pgd-option[aria-pressed="true"]{border-color:#df4e94;background:#ffecf5;box-shadow:0 3px 0 #f9bddd}
-.pg-design .pgd-option .pgd-symbol{display:grid;place-items:center;min-width:34px;font-size:27px;line-height:1.1}
-.pg-design .pgd-option .pgd-swatch{width:31px;height:31px;border:2px solid #38263d33;border-radius:50%;display:block}
-.pg-design .pgd-option .pgd-sample{display:block;width:38px;height:47px}
-.pg-design .pgd-option .pgd-sample svg{width:100%;height:100%;display:block}
-.pg-design .pgd-notice{min-height:18px;display:block;font-weight:700;font-size:12px;color:#277875;padding:3px 6px;text-align:center}
-@media(max-width:700px){.pg-design .pgd-layout{grid-template-columns:1fr}.pg-design .pgd-preview{min-height:0;grid-template-rows:auto auto;grid-template-columns:1fr}.pg-design .pgd-stage{min-height:0;padding:5px}.pg-design .pgd-avatar{width:min(46vw,174px)}.pg-design .pgd-preview-footer{padding:6px}.pg-design .pgd-controls{padding:8px}.pg-design .pgd-tab{min-height:57px}.pg-design .pgd-options{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}.pg-design .pgd-option{min-height:66px}}
-@media(max-width:360px){.pg-design .pgd-tab{font-size:10px;min-height:55px}.pg-design .pgd-tab .pgd-icon{font-size:22px}.pg-design .pgd-tabs{gap:3px}.pg-design .pgd-options{grid-template-columns:repeat(auto-fit,minmax(57px,1fr))}.pg-design .pgd-back{padding:0 7px}}
-@media(prefers-reduced-motion:no-preference){.pg-design .pgd-option:active,.pg-design .pgd-tab:active{transform:translateY(2px)}}
+const tabs={body:'body',face:'face',hair:'hair',clothes:'outfit',animal:'animal',extra:'accessory'};
+const fields={body:'Shape',height:'Height',face:'Head',skin:'Skin colour',eyes:'Eyes',iris:'Eye colour',mood:'Smile',hair:'Hair style',hairColor:'Hair colour',outfit:'Outfit',outfitColor:'Outfit colour',feet:'Shoes',animal:'Animal ears',accessory:'Accessories'};
+const order=Object.keys(fields);
+const style=`
+.pg-design{display:grid;grid-template-columns:2fr 3fr;gap:clamp(6px,2vmin,22px);align-self:center;margin:auto;width:min(100%,1080px);height:min(100%,760px);padding:clamp(6px,2vmin,22px);color:#353355;font-weight:800}
+.pg-design *{box-sizing:border-box;min-width:0;min-height:0}
+.pg-design .icon{width:24px;height:24px;flex:none}
+.pg-design button{margin:0;padding:0;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:#fff;color:#353355;font:inherit;border:2px solid #d5e4ef;touch-action:manipulation}
+.pg-design button:active{transform:scale(.97)}
+.pgd-preview,.pgd-controls{border-radius:clamp(18px,3vmin,30px);padding:clamp(6px,1.4vmin,18px);display:grid;background:#fffcf2;box-shadow:0 4px 0 #13305238;gap:clamp(4px,1vmin,12px)}
+.pgd-preview{grid-template-rows:auto 1fr auto;background:radial-gradient(ellipse at 50% 46%,#fffdda 0%,#ffe5e8 56%,#ffc9cf);border:3px solid white}
+.pgd-preview h2{text-align:center;font-size:clamp(16px,3.4vmin,28px);margin:0;line-height:1.05}
+.pgd-avatar{position:relative}
+.pgd-avatar svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pgd-preview footer{display:grid;grid-template-columns:1fr 1fr 2fr;gap:5px}
+.pgd-preview button{height:clamp(46px,7vmin,64px);font-size:clamp(15px,2.8vmin,22px);border:0}
+.pgd-preview .pgd-save{background:#08776d;color:white}
+.pgd-controls{grid-template-rows:auto auto 1fr}
+.pgd-tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}
+.pgd-tabs button{height:clamp(46px,8vmin,70px);color:#557089;border-color:transparent;background:#e9f1f7}
+.pgd-tabs button[aria-pressed=true]{background:#353355;color:#fff}
+.pgd-page{display:grid;align-items:center;grid-template-columns:auto 1fr auto;text-align:center;font-size:clamp(16px,3.2vmin,24px);line-height:1.15}
+.pgd-page button{width:clamp(48px,8vmin,64px);height:clamp(46px,7vmin,62px);color:#126b73;background:#cbf4ed;border-color:transparent}
+.pgd-options{display:grid;gap:clamp(3px,1vmin,10px);grid-template-columns:repeat(var(--cols),1fr);grid-auto-rows:1fr}
+.pgd-options button{position:relative;isolation:isolate;background:#fff;border-radius:clamp(12px,2.4vmin,22px)}
+.pgd-options button[aria-pressed=true]{background:#fce6ee;border:3px solid #e44183}
+.pgd-options button[aria-pressed=true]::after{content:'';position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#e44183;border:2px solid white}
+.pgd-options svg{position:absolute;inset:4%;width:92%;height:92%}
+.pgd-options i{position:absolute;inset:6%;border-radius:inherit;background:var(--tone);box-shadow:inset 0 -4px 0 #35213d21,inset 0 0 0 1px #35213d1a}
+@media(max-aspect-ratio:1/1){.pg-design{grid-template-columns:100%;grid-template-rows:43% 1fr;max-width:710px;max-height:1100px}.pgd-preview footer{grid-template-columns:1fr 1fr 2.5fr}}
+@media(max-height:380px){.pgd-preview h2{display:none}.pgd-preview{grid-template-rows:1fr auto}.pg-design,.pgd-controls{padding:4px;gap:4px}}
 `;
-export function mountDesigner(root,ctx={}){
- if(!root||typeof root.replaceChildren!=='function')throw new TypeError('Designer root required');
- let state=normalizeAvatar(ctx.profile?.avatar),active='body',alive=true;
- const shell=document.createElement('section');shell.className='pg-design';
- shell.innerHTML=`<style>${titleCSS}</style><header class="pgd-heading"><div><h2>Me Designer</h2><p>Make your own character!</p></div><button type="button" class="pgd-back" data-action="back" aria-label="Go back">← Home</button></header><div class="pgd-layout"><div class="pgd-preview"><div class="pgd-stage"><div class="pgd-avatar" aria-label="Your character preview"></div></div><footer class="pgd-preview-footer"><button type="button" data-action="random" aria-label="Surprise me, random avatar">🎲 Surprise</button><button type="button" data-action="reset" aria-label="Reset character">↻ Reset</button><button type="button" class="pgd-save" data-action="save" aria-label="Save character and return home">✓ Done!</button></footer></div><div class="pgd-controls"><nav class="pgd-tabs" role="tablist" aria-label="Customise character"></nav><div class="pgd-panel" role="tabpanel"></div><span class="pgd-notice" role="status" aria-live="polite"></span></div></div>`;
+export function mountDesigner(root,ctx){
+ let state=normalizeAvatar(ctx.profile?.avatar),field='body';
+ const shell=document.createElement('section');
+ shell.className='pg-design';
+ shell.innerHTML=`<style>${style}</style>
+ <div class="pgd-preview"><h2>Me Designer</h2><div class="pgd-avatar" aria-label="Your character"></div>
+ <footer><button data-action="random" aria-label="Surprise me">${icon('dice')}</button>
+ <button data-action="reset" aria-label="Reset character">${icon('again')}</button>
+ <button class="pgd-save" data-action="save">${icon('tick')} Done</button></footer></div>
+ <div class="pgd-controls">
+ <nav class="pgd-tabs" aria-label="Choose a feature">${Object.keys(tabs).map(k=>`<button aria-label="${k}" data-tab="${k}">${icon(k)}</button>`).join('')}</nav>
+ <div class="pgd-page"><button data-step="-1" aria-label="Previous feature">${icon('prev')}</button><span aria-live="polite"></span><button data-step="1" aria-label="Next feature">${icon('next')}</button></div>
+ <div class="pgd-options"></div></div>`;
  root.replaceChildren(shell);
- const select=(s)=>shell.querySelector(s);
- const status=(s)=>{if(alive)select('.pgd-notice').textContent=s};
- function persist() {
-  try{const result=ctx.saveAvatar?.({...state});if(result&&typeof result.then==='function')result.catch(()=>status('Could not save yet. Try again.'));else status('Saved ✓');}
-  catch{status('Could not save yet. Try again.')}
+ const select=s=>shell.querySelector(s);
+ function draw(){
+  select('.pgd-avatar').innerHTML=renderAvatar(state);
+  const current=Object.keys(tabs).filter(k=>order.indexOf(tabs[k])<=order.indexOf(field)).at(-1);
+  shell.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===current));
+  select('.pgd-page span').textContent=fields[field];
+  const list=select('.pgd-options'),choices=options[field];
+  list.style.setProperty('--cols',Math.min(choices[0].value?5:4,choices.length));
+  list.innerHTML=choices.map(o=>`<button data-choice="${o.id}" data-field="${field}" aria-label="${o.label}" title="${o.label}" aria-pressed="${o.id===state[field]}">${o.value?`<i style="--tone:${o.value}"></i>`:renderAvatar({...state,[field]:o.id})}</button>`).join('');
  }
- function renderPreview(){select('.pgd-avatar').innerHTML=renderAvatar(state)}
- function renderTabs(){
-  select('.pgd-tabs').innerHTML=categories.map(([id,label,icon])=>`<button class="pgd-tab" type="button" role="tab" data-tab="${id}" aria-selected="${id===active}" aria-label="${label}"><span class="pgd-icon" aria-hidden="true">${icon}</span>${label}</button>`).join('');
- }
- function renderPanel(){
-  const category=categories.find(c=>c[0]===active)||categories[0];
-  select('.pgd-panel').innerHTML=category[3].map(field=>`<section class="pgd-group"><h3>${fieldLabels[field]}</h3><div class="pgd-options">${options[field].map(o=>{
-    const mini=['body','height','face','eyes','mood','hair','outfit','feet','animal','accessory'].includes(field);
-    const art=o.value?`<span class="pgd-swatch" style="background:${o.value}" aria-hidden="true"></span>`:mini?`<span class="pgd-sample" aria-hidden="true">${renderAvatar({...state,[field]:o.id})}</span>`:`<span class="pgd-symbol" aria-hidden="true">${o.icon}</span>`;
-    return `<button type="button" class="pgd-option" data-field="${field}" data-choice="${o.id}" aria-label="${o.label}" aria-pressed="${state[field]===o.id}">${art}<span>${o.label}</span></button>`;
-   }).join('')}</div></section>`).join('');
- }
- function redraw({focusField,focusChoice}={}){
-  renderPreview();renderPanel();
-  if(focusField&&focusChoice){const node=[...shell.querySelectorAll('[data-field]')].find(b=>b.dataset.field===focusField&&b.dataset.choice===focusChoice);node?.focus({preventScroll:true})}
- }
- function onClick(e){
-  const target=e.target.closest('button');if(!target||!shell.contains(target))return;
-  const {tab,field,choice,action}=target.dataset;
-  if(tab&&categories.some(c=>c[0]===tab)){active=tab;renderTabs();renderPanel();return}
-  if(field&&options[field]?.some(o=>o.id===choice)){state={...state,[field]:choice};redraw({focusField:field,focusChoice:choice});persist();return}
-  if(action==='random'){const next=defaultAvatar();for(const f of Object.keys(options)){next[f]=options[f][Math.floor(Math.random()*options[f].length)].id}state=next;redraw();persist();}
-  if(action==='reset'){state=defaultAvatar();redraw();persist();}
-  if(action==='save'){persist();ctx.back?.()}
-  if(action==='back')ctx.back?.();
- }
- shell.addEventListener('click',onClick);renderTabs();renderPanel();renderPreview();
- return ()=>{alive=false;shell.removeEventListener('click',onClick);if(root.contains(shell))shell.remove()};
+ shell.onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  const {tab,step,choice,action}=b.dataset;
+  if(tab)field=tabs[tab];
+  else if(step)field=order[(order.indexOf(field)+Number(step)+order.length)%order.length];
+  else {
+   if(choice)state[field]=choice;
+   if(action==='reset')state=defaultAvatar();
+   if(action==='random')for(const key of order){
+    const list=options[key];
+    state[key]=list[Math.floor(Math.random()*list.length)].id;
+   }
+   ctx.saveAvatar({...state});
+   if(action==='save'){ctx.back();return}
+  }
+  draw();
+  if(choice)select('[data-choice="'+choice+'"]').focus({preventScroll:true});
+ };
+ draw();
+ return ()=>{shell.onclick=null;shell.remove()};
 }

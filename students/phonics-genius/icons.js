@@ -1,0 +1,26 @@
+const paths={
+  home:'<path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/>',
+  next:'<path d="m9 5 7 7-7 7"/>',
+  prev:'<path d="m15 5-7 7 7 7"/>',
+  play:'<path d="M6 4.5q0-2 2-1l12 7.2q1.8 1.3 0 2.6L8 20.5q-2 1-2-1Z" fill="currentColor" stroke="none"/>',
+  sound:'<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/>',
+  mute:'<path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path d="m16 9 6 6m-6 0 6-6"/>',
+  again:'<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+  close:'<path d="m5 5 14 14M5 19 19 5"/>',
+  plus:'<path d="M5 12h14M12 5v14"/>',
+  tick:'<path d="m4 12 5 5L20 6"/>',
+  star:'<path d="m12 2 3.2 6.4 7 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7-1Z" fill="#ffce40" stroke="#fff0a4" stroke-width="1.5"/>',
+  gem:'<path fill="#34dce2" stroke="#dbfffe" d="M6 4h12l4 6-10 11L2 10z"/><path stroke-width="1.2" stroke="#dbfffe" d="m12 21-4-11 4-6 4 6-4 11M2 10h20"/>',
+  sparkle:'<path d="M12 1Q13 11 23 12 13 13 12 23 11 13 1 12 11 11 12 1" fill="currentColor" stroke="none"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3.1" d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/>',
+  map:'<path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v15"/>',
+  pencil:'<path d="m4 15 12-12q2-2 5 2 1 1-1 3L8 20l-6 2zM14 5l5 5M4 15l5 5"/>',
+  hand:'<path fill="#fffaf0" stroke="#673824" stroke-width="1.4" d="M8 14V5a2 2 0 0 1 4 0v6a1.8 1.8 0 0 1 3.4.1 1.8 1.8 0 0 1 3.3.9q3.2-.3 2.5 4l-2.3 6H9l-6-7q-2-3 1-3z"/>',
+  body:'<circle cx="12" cy="5" r="3"/><path d="M3 10h18M9 10v6l-2 6m8-12v6l2 6"/>',
+  face:'<circle cx="12" cy="12" r="9"/><path d="M8 10h.1m7.9 0h.1M8 15q4 4 8 0"/>',
+  hair:'<path d="M3 19V11a9 9 0 0 1 18 0v8h-4M3 19h4M3 12q8-1 10-7 2 6 8 7M7 12q0 9 5 9t5-10"/>',
+  clothes:'<path d="M9 3q3 5 6 0l7 4-3 5-2-1v10H7V11l-2 1-3-5z"/>',
+  animal:'<path d="M5 11 3 3l6 4q3-1 6 0l6-4-2 8q3 9-7 10-10-1-7-10ZM9 13h.01M15 13h.01M11 16h2"/>',
+  extra:'<path d="M5 17 2 6l6 4 4-7 4 7 6-4-3 11zM6 21h12"/>'
+};
+export const icon=name=>`<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true">${paths[name]}</svg>`;

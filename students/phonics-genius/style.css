@@ -109,3 +109,5 @@ dialog::backdrop{background:#244b4f88}
  .hero{min-height:165px;padding:16px}.hero-copy{max-width:68%}.hero-mascot{right:2%;width:44%}.home-section{margin-top:18px}.lesson-grid{gap:7px}.letter-card{min-height:110px;border-radius:15px}.little-status{font-size:10px!important}.activity-grid{grid-template-columns:1fr 1fr;gap:9px}.activity-card.designer{grid-column:1/-1;min-height:95px}.activity-card{min-height:137px;padding:10px}.activity-card p{font-size:11px}.world-list{grid-template-columns:1fr 1fr}.world-card{padding:8px}.progress-pills span{width:25px;height:25px;font-size:11px}.lesson-hero{min-height:167px}.lesson-top h2{font-size:17px}.lesson-top .secondary-button{font-size:14px;padding:8px 10px}.section-header h2{font-size:19px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+#screen.studio{display:grid;padding:0;min-height:0;height:calc(100vh - 70px);height:calc(100dvh - 70px)}
+@media(max-width:560px){#screen.studio{height:calc(100vh - 61px);height:calc(100dvh - 61px)}}
