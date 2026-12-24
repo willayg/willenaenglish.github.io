@@ -3,12 +3,14 @@ import {icon} from './icons.js?v=3';
 import {mascot,glitter,meadow,picture,chest} from './art.js?v=3';
 import {guide} from './phonics.js?v=3';
 import {courses,resolveCourse,sceneFor,migrateMastery,award,nextUnit} from './course.js?v=3';
-import {mountJourney,label} from './journey.js?v=3';
+import {mountJourney,label} from './journey.js?v=4';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
+const explore=new URLSearchParams(location.search).get('classic')!=='1';
+document.body.classList.toggle('explore',explore);
 const preset=new URLSearchParams(location.search).get('course');
 const route=resolveCourse(Object.prototype.hasOwnProperty.call(courses,preset)?courses[preset]:courses.garden);
 const storageKey='willena-phonics-genius:v1';
@@ -145,7 +147,7 @@ function levels(scene,page=0){
  prepare(standard.find(u=>!passed(u))||standard[0]);
  show('levels',scene,water?'Words':'Letters');
  screen.innerHTML=`<section class="levels">
-  <div class="host"><h2>${water?'Pigfish Bay':'Bunny Fox’s Garden'}</h2>${mascot(scene)}</div>
+  <div class="host"><h2>${water?'Pigfish Bay':'Bunny Fox’s Garden'}</h2>${explore?`<button class="preview" aria-label="Listen to these ${water?'words':'sounds'}">${mascot(scene)}${icon('sound')}</button>`:mascot(scene)}</div>
   <div class="picks"><div class="tiles">
   ${choices.map((unit,i)=>`<button class="tile" data-level="${i}" aria-label="Play ${unit.text}">
    <span>${label(unit)}</span>
@@ -159,7 +161,16 @@ function levels(scene,page=0){
  screen.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>go(choices[+b.dataset.level]));
  screen.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>levels(scene,page+Number(b.dataset.page)));
  if(review)$('review').onclick=()=>go(review);
- void speak([guide(water?'There is something shiny inside.':'Off we go!')]);
+ if(!explore)return void speak([guide(water?'There is something shiny inside.':'Off we go!')]);
+ const tiles=[...screen.querySelectorAll('[data-level]')];
+ const preview=choices.map((unit,i)=>({src:unit.audio,el:tiles[i]}));
+ const next=preview[choices.findIndex(unit=>!passed(unit))];
+ next?.el.classList.add('next-stop');
+ if(tiles.length===4)screen.querySelector('.tiles').insertAdjacentHTML('afterbegin',
+   '<svg class="trail-line" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M24 20 Q50 9 76 30 C112 54 -9 42 24 70 Q50 92 76 80" fill="none" stroke="#fff4be" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10" vector-effect="non-scaling-stroke"/></svg>');
+ current={replay:()=>speak(preview)};
+ screen.querySelector('.preview').onclick=current.replay;
+ if(next)void speak([next]);
 }
 function play(unit,mode){
  const p=player(),scene=sceneFor(unit),water=scene==='reef';
@@ -202,7 +213,7 @@ function reward(unit,mode,back,completed){
  $('repeat').onclick=()=>play(unit,mode);
  chime('complete');
  const cue=guide(end?'You saved the day. Well done!':unit.kind==='review'?'You completed the mission!':'Wonderful.');
- current={replay:()=>speak(unit.audio?[cue,unit.audio]:[cue])};
+ current={replay:()=>speak(explore&&unit.audio&&!end?[unit.audio,...(water?[guide('There it is!')]:[])]:unit.audio?[cue,unit.audio]:[cue])};
  current.replay();
 }
 

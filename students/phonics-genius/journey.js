@@ -1,3 +1,4 @@
+import {createTrail} from './trail.js?v=4';
 import {mountRunner,jump,warmBunny} from './runner.js?v=3';
 import {mountSwim,swim,JEWEL,seabed} from './swim.js?v=3';
 import {challenges} from './modules.js?v=3';
@@ -20,6 +21,8 @@ export function mountJourney(root,ctx){
  const rounds=challenges(unit,route,profile.mastery);
  const $=sel=>root.querySelector(sel);
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let trail;
+ const explore=document.body.classList.contains("explore");
  let alive=true,locked=true,round=0,renderer,frameId,animation=null;
  let replay=()=>{},hintTimer,autoTimer,stopWait;
  const timers=new Set();
@@ -129,12 +132,13 @@ export function mountJourney(root,ctx){
    $('.skin').setAttribute('aria-label',me?'Play as Bunny Fox':'Play as me');
   };
   pos={x:-.12,y:rest.y};
-  frameId=requestAnimationFrame(tick);
+  if(explore)trail=createTrail($('.field'),water,reduced,renderer);
+  else frameId=requestAnimationFrame(tick);
   feedback(word?'Find the sounds':'Listen carefully');
   track();
   const voice=speak([guide(water?'Off we go!':'What is it?')]);
   warm([rounds[0].answer.audio,...(unit.units||[]).map(s=>s.audio)]);
-  await Promise.all([travel(rest,'run',820),Promise.race([voice,wait(2700)])]);
+  await Promise.all([trail?trail.enter():travel(rest,'run',820),Promise.race([voice,wait(2700)])]);
   if(alive)ask();
  }
  function track(){
@@ -165,6 +169,7 @@ export function mountJourney(root,ctx){
     return `<button aria-label="Choose ${text}" class="orb ${text.length>1?'long':''}">${image?picture(text):water&&!blend?JEWEL:''}${image?'':`<span>${text}</span>`}</button>`;
    }).join('');
    [...choices.children].forEach((button,i)=>button.onclick=()=>choose(i));
+   trail?.layout(q);
    hintTimer=later(lightHint,6500);
   }
   async function prompt(full=false){
@@ -218,12 +223,20 @@ export function mountJourney(root,ctx){
   const correct=picked===q.answer;
   silence();clearTimeout(hintTimer);
   if(!correct){
+   if(trail){
+    locked=true;
+    btn.classList.add('soft');
+    const response=speak([picked.audio]);
+    await Promise.all([trail.take(i,false),response]);
+    if(!alive)return;
+    locked=false;
+   }
    btn.classList.add('soft');
    btn.disabled=true;
    feedback('Try another one');
    lightHint();
    const wrong=picked.audio;
-   void speak([wrong,q.cue,q.answer.audio].filter(Boolean));
+   void speak([trail?null:wrong,q.cue,q.answer.audio].filter(Boolean));
    return;
   }
   locked=true;
@@ -233,7 +246,8 @@ export function mountJourney(root,ctx){
   btn.classList.add('chosen');
   $('.choices').classList.add('solved');
   const echo=speak([q.answer.audio]);
-  await travel(to,'jump',570);
+  if(trail)await trail.take(i,true);
+  else await travel(to,'jump',570);
   if(!alive)return;
   chime();
   btn.classList.add('taken');
@@ -246,6 +260,13 @@ export function mountJourney(root,ctx){
   $('.choices').replaceChildren();
   scene.classList.remove('burst');
   const last=round===rounds.length;
+  if(trail){
+   await trail.advance(last);
+   if(!alive)return;
+   if(last){await wait(reduced?60:420);if(alive)complete()}
+   else ask();
+   return;
+  }
   // Land ahead of the pickup. The foreground then overtakes the player
   // as the camera catches up. No repeated teleport back to the first island.
   await travel({x:last ? .695 : Math.min(.81,to.x+.08),y:rest.y},'jump',475);
@@ -277,7 +298,7 @@ export function mountJourney(root,ctx){
    document.removeEventListener('keydown',key);
    cancelAnimationFrame(frameId);animation?.resolve();stopWait?.();
    timers.forEach(clearTimeout);timers.clear();
-   renderer?.close();silence();
+   trail?.close();renderer?.close();silence();
   }
  };
 }

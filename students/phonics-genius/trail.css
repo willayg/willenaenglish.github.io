@@ -1,0 +1,57 @@
+/* The character's ground contact is the orb's north pole. */
+.track .travel,.leap .prize{display:none}
+.track .scenery{position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.track .actor{width:auto;height:clamp(40px,min(13vw,16cqh),88px);z-index:5}
+.leap .actor{transform:translate(-50%,-96%)}
+.track .choices{inset:0;transform:none;width:100%;height:100%;display:block;pointer-events:none}
+.track .orb,.landed{width:clamp(50px,min(18vw,24cqh),106px);font-size:clamp(26px,min(9vw,13cqh),53px);position:absolute;translate:-50% 0;pointer-events:auto;aspect-ratio:1}
+.track .picture .orb{width:clamp(53px,min(21vw,26cqh),122px)}
+.track .orb:before{content:'';position:absolute;inset:-7px;border-radius:50%}
+.track .orb.hint:after{top:-38%}
+.track .orb.taken{visibility:hidden}
+.anchor{position:absolute;translate:-50% -5%;pointer-events:none}
+.island{width:min(29vw,220px);height:min(17cqh,100px)}
+.island svg{width:100%;height:100%}
+.island.exit{width:clamp(115px,38vw,460px)}
+.landed{background:radial-gradient(circle at 30% 24%,#fffadd,#ffd85a 38%,#e78a1e 90%);border-radius:100%;border:3px solid #fff2ab;color:#75431a;display:grid;place-items:center;box-shadow:inset 0 0 9px white,0 0 18px #ffbc3a;pointer-events:none;translate:-50% 0}
+.landed svg{width:80%;height:80%}
+.gate{position:absolute;width:clamp(62px,min(19vw,30cqh),146px);aspect-ratio:.69;left:60%;bottom:94%;translate:-50% 0;border:4px solid #e2fff9;border-radius:50%;background:#32338c;box-shadow:0 0 12px 4px aqua,0 0 36px #50edff,inset 0 0 20px cyan;overflow:hidden}
+.gate div{position:absolute;inset:-43% -90%;background:repeating-conic-gradient(#5852c6,#b7fcff 12deg,#5655d8 36deg);animation:vortex 5s linear infinite}
+.gate:after{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(ellipse,#ffffff 5%,#72ebff 20%,#4228a9 58%,transparent 72%)}
+@keyframes vortex{to{transform:rotate(360deg)}}
+.track.gone:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 75% 50%,#fff,#9efdff99);animation:flash .4s both}
+@keyframes flash{from{opacity:0}}
+.track.dive .actor{height:clamp(46px,min(20vw,22cqh),124px)}
+.dive .choices .orb{translate:-50% -50%;width:clamp(46px,min(21vw,22cqh),104px);font-size:clamp(25px,min(10vw,13cqh),47px);animation:none}
+.sea .dive .blend .orb{width:clamp(86px,min(38vw,48cqh),180px);height:clamp(44px,21cqh,92px);font-size:clamp(24px,min(11cqh,9vw),46px)}
+.dive .choices .orb.hint:after{top:30%;left:-45%;transform:rotate(-90deg);animation:none}
+.dive .model{top:45%;left:57%}
+.dive .model b{font-size:min(13vw,22cqh,82px)}
+.dive .scenery{background:linear-gradient(#05244383,transparent 28%,transparent 80%,#08214f99)}
+.dive[data-region=coral] .scenery{background-color:#ff8c691f}
+.dive[data-region=ruins] .scenery{background-color:#00564240}
+.dive[data-region=deep] .scenery{background-color:#3d146477}
+.track .skin{left:var(--edge);right:auto;transform:none;bottom:5px}
+body.explore[data-view=play]:has(.track) .playfield{padding-top:6px}
+body.explore[data-view=play]:has(.track) .challenge{max-width:500px}
+@media(max-height:360px){
+ body.explore[data-view=play]:has(.track) .toolbar{position:absolute;inset:0 0 auto;pointer-events:none}
+ body.explore[data-view=play]:has(.track) .toolbar button{pointer-events:auto}
+ body.explore[data-view=play]:has(.track) main{grid-row:1/-1}
+ body.explore[data-view=play]:has(.track) .challenge{width:70%}
+ body.explore[data-view=play]:has(.track) #location{visibility:hidden}
+}
+.explore .tiles{position:relative;container-type:size}
+.explore .tile{width:92%;height:86%;border-radius:100px;justify-self:center;align-self:center;box-shadow:inset 0 -5px 0 #87591324,0 5px var(--lip),0 9px 12px #1327475c}
+.explore .tile:nth-of-type(odd){align-self:start}
+.explore .tile:nth-of-type(even){align-self:end}
+.explore .trail-line{position:absolute;width:100%;height:100%;pointer-events:none}
+.explore .tile.next-stop,.explore .tile.speaking{outline:4px solid #ffe253;outline-offset:2px}
+.explore .tile.speaking{background:#fff6ac;filter:drop-shadow(0 0 12px #fff59f)}
+.explore .host .preview{display:grid;place-items:center;width:100%;height:74%;background:none;box-shadow:none}
+.explore .preview .bf-svg{height:97%}
+.explore .preview .icon{position:absolute;right:9%;bottom:8%;background:#175374;color:white;padding:8px;border:2px solid white;border-radius:50%;width:46px;height:46px}
+@media(prefers-reduced-motion:no-preference){
+ .explore .levels,.explore .intro,.explore .celebrate{animation:appear .28s ease-out}
+ @keyframes appear{from{opacity:.2;transform:translateY(8px)}}
+}
