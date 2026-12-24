@@ -155,7 +155,7 @@ html.willena-calendar-embed #view-staff-calendar.active{display:block!important}
 <script src="./staff-calendar-native.js?v=20261129-perms1" defer></script>
 <link rel="stylesheet" href="./lesson-log.css?v=20261215-one-off1">
 <script src="./lesson-log-pages.js?v=20261203-1" defer></script>
-<script src="/Teachers/dashboard-v2/lesson-log.js?v=20261223-scheduler1" defer></script>
+<script src="/Teachers/dashboard-v2/lesson-log.js?v=20261224-vacation-hw1" defer></script>
 <!-- Lesson Log shortcut layout: vertical cards -->
 <style id="lesson-log-shortcuts-style">
 #lessonLogRoot .ll-reference-col:has(.ll-shortcut-grid){display:flex;flex-direction:column}
@@ -3937,9 +3937,14 @@ let last='',pending='',current='',lastAt=0;
 let drawer=null,frame=null,contextKey='',observer=null,eligible=false,pilotKind='',drawerContext=null,counts={review:0,overdue:0};
 const tidy=s=>String(s||'').replace(/\s+/g,' ').trim();
 const visible=e=>e&&e.getClientRects().length>0;
-function getClassContext(){
+function getClassContext(forHomework=false){
  const root=document.getElementById('lessonLogRoot');
  const lesson=window.WillenaLessonLog?.onlineContext?.();
+ const holidayRail=forHomework&&root?.querySelector('[data-vacation-homework]');
+ if(lesson?.vacationHomework&&holidayRail&&visible(holidayRail)&&lesson.classId&&lesson.className){
+  const titles=lesson.classBooks||[],currentBook=titles.includes(lesson.book)?lesson.book:'';
+  return {rail:holidayRail,name:tidy(lesson.className),titles,currentBook,unitId:'',lessonDate:lesson.date,lesson};
+ }
  const rail=root?.querySelector('.ll-editor-grid > .ll-reference-col');
  if(!lesson?.classId||!lesson.className||!rail||!visible(rail))return null;
  const other=[...root.querySelectorAll('button,[role="tab"]')].find(e=>visible(e)&&/^\+?\s*other book$/i.test(tidy(e.textContent)));
@@ -4141,7 +4146,7 @@ function openDrawer(ctx,button){
 }
 function placeDrawerButton(){
  if(!teacher||!eligible)return;
- const ctx=getClassContext(),old=document.getElementById('privateHomeworkPilotLink');
+ const ctx=getClassContext(true),old=document.getElementById('privateHomeworkPilotLink');
  const rail=ctx?.rail;
  if(!rail||(ctx.name.toLowerCase()!=='test'&&pilotKind!=='owner')){old?.remove();return}
  let wrap=old;
@@ -4154,7 +4159,16 @@ function placeDrawerButton(){
  const label='Online homework for '+ctx.name+(preview?' (private preview)':'');
  if(btn.textContent!==text)btn.textContent=text;
  if(btn.getAttribute('aria-label')!==label)btn.setAttribute('aria-label',label);
- btn.onclick=()=>{const live=getClassContext();if(live&&eligible&&(live.name.toLowerCase()==='test'||pilotKind==='owner'))openDrawer(live,btn)};
+ btn.onclick=async()=>{
+  let live=getClassContext(true);
+  if(!live||!eligible||(live.name.toLowerCase()!=='test'&&pilotKind!=='owner'))return;
+  if(live.lesson.vacationHomework&&!live.lesson.lessonId){
+   try{btn.disabled=true;await window.WillenaLessonLog.prepareVacationHomework(live.lesson);live=getClassContext(true);if(!live?.lesson?.lessonId)return;}
+   catch(e){console.warn('Vacation homework plan could not be prepared',e);return}
+   finally{btn.disabled=false}
+  }
+  openDrawer(live,document.querySelector('#privateHomeworkPilotLink button')||btn);
+ };
 }
 function monitorDrawer(){
  if(observer)return;
