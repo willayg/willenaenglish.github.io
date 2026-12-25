@@ -1,3 +1,4 @@
+import {createForestTunnels} from './forest-tunnels.js?v=1';
 import {createForestGrowth,distantGrowth} from './forest-growth.js?v=1';
 // Dormant Sleeping Forest artwork. All silhouettes are vector paths in world
 // coordinates; the engine rasterizes them into its bounded static chunk cache.
@@ -95,8 +96,8 @@ function trunkSection(g,tree,y){
  for(let x=tree.b[0];x<=tree.b[2];x+=2)if(g.isPointInPath(tree.p,x,y)){l=Math.min(l,x);r=Math.max(r,x)}
  return Number.isFinite(l)?{l,r,c:(l+r)/2}:null;
 }
-function barkGradient(g,o){
- const [l,,r]=o.b,grad=g.createLinearGradient(l,0,r,0);
+function barkGradient(g,o,offset=0){
+ const [l,,r]=o.b,grad=g.createLinearGradient(l-offset,0,r-offset,0);
  grad.addColorStop(0,'#26364c');grad.addColorStop(.40,'#536f72');grad.addColorStop(.60,'#425d68');grad.addColorStop(.82,'#303f54');grad.addColorStop(1,'#26384b');return grad;
 }
 const smooth=n=>{const t=clamp(n,0,1);return t*t*(3-2*t)};
@@ -148,7 +149,12 @@ function organic(p,id,height,probe){
  // This is part of the SAME branch silhouette (not a separate support).
  // Bound it near its actual joint, and taper at genuinely exposed tips.
  const join=clamp((d.join-p.a)/span,0,1),radius=clamp(86/span,.16,.62);
- const depth=u=>{const z=Math.abs(u-join)/radius,collar=z<1?(1-z*z)**2:0;return depthAt(d.depth,u)+collar*(span>240?12:8)};
+ const nicks=[.16+(id%3)*.027,.42+(id%4)*.021,.77-(id%3)*.028];
+ const depth=u=>{const z=Math.abs(u-join)/radius,collar=z<1?(1-z*z)**2:0,free=smooth(z*.82);
+  const chips=nicks.reduce((v,k,i)=>v+(i===1?1:-1)*Math.max(0,1-Math.abs(u-k)/(.017+span*.000025))*(span>220?4.3:2.2),0);
+  const texture=(Math.sin(u*41+id)*1.15+Math.sin(u*89+id)*.65)*free;
+  return Math.max(3,depthAt(d.depth,u)+collar*(span>240?12:8)+chips*free+texture);
+ };
 
  const N=64,outline=new Path2D(),edge=new Path2D();
  for(let j=0;j<=N;j++){let u=j/N,x=p.a+span*u,y=top(u);if(!j){outline.moveTo(x,y);edge.moveTo(x,y)}else{outline.lineTo(x,y);edge.lineTo(x,y)}}
@@ -176,6 +182,13 @@ function drawTree(g,o,joints=[]){
  g.save();g.translate(-11,0);stroke(g,o.r,trunkGrain(g,o,joints,'#162d41',.33),2.8);g.restore();
  g.save();g.translate(9,0);stroke(g,o.r,trunkGrain(g,o,joints,'#99a89b',.29),1.3);g.restore();
 
+ // Sparse natural splitting around the knots, clipped to bark.
+ for(const [x,y,w,h] of o.knots){
+  const sx=x-w-5,sy=y+h+10;
+  if(joints.some(j=>sy+22>j.upperY&&sy-22<j.lowerY))continue;
+  vein(g,`M${sx} ${sy-15}l-3 8 3 6 -2 15M${sx+8} ${sy+5}l2 12 -3 8`,'#263f4e88',1.7);
+  vein(g,`M${sx+2} ${sy-10}l-1 12 2 6`,'#98a99c44',1.2)
+ }
  for(const [x,y,w,h,rot] of o.knots){
   if(joints.some(j=>y+h+12>j.upperY&&y-h-12<j.lowerY))continue;
   g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.ellipse(0,0,w,h,0,0,tau);g.fillStyle='#304651';g.fill();g.strokeStyle='#70837f';g.lineWidth=2;g.stroke();g.beginPath();g.ellipse(1,-1,w*.54,h*.58,0,0,tau);g.fillStyle='#293b4b';g.fill();// Split grain around each knot; each follows the bend of the trunk.
@@ -206,6 +219,15 @@ function drawOrganic(g,o){
  for(const [a,b,f,c,w] of [[.06,.58,.46,'#273e4b',2.2],[.35,.97,.69,'#80928a',1.5],[.10,.39,.77,'#2e444e',1.8]]){
   const q=new Path2D(),X=u=>p.a+span*u,Y=u=>top(u)+depth(u)*f;
   q.moveTo(X(a),Y(a));q.bezierCurveTo(X(mix(a,b,.32)),Y(mix(a,b,.32))-3,X(mix(a,b,.72)),Y(mix(a,b,.72))+4,X(b),Y(b));stroke(g,q,branchTint(g,o,c,.65),w);
+ }
+ // Small angular bark fissures and broken scars only in exposed wood.
+ for(let i=0;i<Math.max(2,Math.floor(span/90));i++){
+  const u=.12+i*.76/Math.max(2,Math.floor(span/90)),x=p.a+span*u,y=top(u)+depth(u)*(.45+(i%3)*.12);
+  if(o.free(x)<.35||depth(u)<13)continue;
+  const len=Math.min(span*.07,16+(i%3)*5);
+  const scar=path(`M${x} ${y}l${len*.32} -3 ${len*.20} 3 ${len*.48} -2`);
+  stroke(g,scar,branchTint(g,o,'#233d4b',.65),1.3);
+  stroke(g,path(`M${x+3} ${y+3}l${len*.46} -2`),branchTint(g,o,'#88998d',.40),1);
  }
  if(span>230){const u=d.accent===1?.62:.34,xx=p.a+span*u,yy=top(u)+depth(u)*.59;
   if(o.free(xx)>.6){g.save();g.translate(xx,yy);g.rotate(-.10);g.beginPath();g.ellipse(0,0,9+o.id%5,depth(u)*.12,0,0,tau);g.fillStyle='#384d56';g.fill();g.strokeStyle='#84978a77';g.lineWidth=1.7;g.stroke();g.restore()}
@@ -259,12 +281,17 @@ function drawRuin(g,p,id,back){
   for(const x of [L+24,R-24]){const yy=y+76;vein(g,`M${x} ${yy}l8 15 -8 15 -8 -15Z M${x} ${yy+30}v35`,'#9aa9996a',2)}
   return;
  }
- const capShape=path(`M${a},${y}L${b},${y}L${b-3},${y+19}L${b-17},${y+24}L${b-24},${cap}L${a+12},${cap+7}L${a+4},${y+27}Z`);
+ const mid=(a+b)/2,capShape=path(`M${a},${y}L${b},${y}L${b-3},${y+19}L${b-17},${y+24}L${b-24},${cap}L${b-51},${cap-3}L${b-61},${cap+4}L${mid+36},${cap+1}L${mid+27},${cap+6}L${mid-32},${cap+2}L${mid-54},${cap-2}L${a+30},${cap+5}L${a+12},${cap+7}L${a+4},${y+27}Z`);
  const grad=g.createLinearGradient(0,y,0,cap+8);grad.addColorStop(0,'#8b9d91');grad.addColorStop(.23,'#657a78');grad.addColorStop(1,'#435963');fill(g,capShape,grad);
  g.save();g.clip(capShape);
  const widths=[57,88,44,70,50,96];let x=a+widths[id%6],i=id;
  while(x<b-4){vein(g,`M${x} ${y+2}l-5 17 6 10 -4 19`,'#344b5699',2.6);x+=widths[(++i)%6]}
- vein(g,`M${a} ${y+12}Q${(a+b)/2} ${y+18} ${b} ${y+10}`,'#c3c9ad50',1.5);g.restore();
+ vein(g,`M${a} ${y+12}Q${(a+b)/2} ${y+18} ${b} ${y+10}`,'#c3c9ad50',1.5);
+ for(const u of [.19,.53,.86]){const xx=mix(a,b,u),yy=y+21+(id%3)*4;
+  paint(g,`M${xx-6} ${yy}l11 -4 8 3 -5 4 -10 1Z`,'#344b5655');
+  vein(g,`M${xx+2} ${yy+6}l9 -2 4 -4`,'#acb5a366',1.2)
+ }
+ g.restore();
  vein(g,`M${a} ${y}H${b}`,'#a9b69d',2.7);
  for(const u of [.07,.79]){const x=mix(a,b,u);paint(g,`M${x-7} ${y+2}q9 -7 17 0l10 1q-12 6 -27 -1Z`,'#84967c')}
 }
@@ -309,7 +336,8 @@ export function createForestScenery(P,height){
  const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height,probe)]:[]);
  const growth=createForestGrowth(P,height,limbs,ruins,organicItems);
  const jointsByTree=new Map(trunks.map(o=>[o,organicItems.filter(b=>b.owner===o).flatMap(b=>b.grain)]));
- return function drawScenery(g,layer,l,t,r,b,stage=0){
+ const tunnels=createForestTunnels(P,height,(g,id,offset)=>barkGradient(g,trunks[id],offset));
+ function drawScenery(g,layer,l,t,r,b,stage=0){
   if(layer<3){
    for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
     if(!inside([x-185*sx,y-850*sy,x+185*sx,y],l,t,r,b))continue;
@@ -331,6 +359,20 @@ export function createForestScenery(P,height){
   for(const o of organicItems)if(inside(o.b,l,t,r,b))drawOrganic(g,o);
   for(const id of Object.keys(ruins)){const p=P[id];if(inside([p.a,p.y-5,p.b,p.y+65],l,t,r,b))drawRuin(g,p,+id,false)}
   drawMasonryRoots(g,l,t,r,b);
+  tunnels.back(g,stage,l,t,r,b);
   growth.surface(g,stage,l,t,r,b);
+  tunnels.front(g,stage,l,t,r,b);
+ }
+ // Existing foreground roots crossing stone routes now occlude the hero too.
+ // The root on terrace 2 is incorporated into the new hollow, so its old
+ // shape must not cover the deliberate open interior.
+ const rootOn=[2,2,8,4,10];
+ function crossingRoots(x,y,from,to){return masonryRoots.filter((o,i)=>
+  rootOn[i]!==2&&rootOn[i]!==8&&(from===rootOn[i]||to===rootOn[i])&&inside(o.b,x-28,y-54,x+28,y+3))}
+ drawScenery.coverNear=(x,y,from,to)=>tunnels.near(x,y,from,to)||crossingRoots(x,y,from,to).length>0;
+ drawScenery.actorForeground=(g,stage,x,y,from,to)=>{
+  if(!tunnels.near(x,y,from,to))for(const o of crossingRoots(x,y,from,to)){fill(g,o.d,barkGradient(g,trunks[o.owner]));stroke(g,o.grain,'#82938566',2)}
+  tunnels.actor(g,stage,x,y,from,to);
  };
+ return drawScenery;
 }
