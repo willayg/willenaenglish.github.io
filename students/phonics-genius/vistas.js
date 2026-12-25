@@ -40,7 +40,7 @@ export function landscape(v){
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
  sky.style.setProperty('--glow',light);
  const layers=[...sky.querySelectorAll('.pan')];
- return cam=>layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
+ return cam=>{if(Number(document.body.dataset.stage)>=4)return;layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');};
 }
 // Off-centre crowns, wind-bent branches and small groups of satellite trees.
 function grove(v,ink,leaf,light){
