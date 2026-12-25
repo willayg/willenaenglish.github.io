@@ -139,3 +139,9 @@ body[data-stage] #hud{width:min(68vw,560px)}
 .stage-transition #sky :is(.float,.wind,.drift,.star){animation-play-state:paused}
 .stage-transition #hud>div,.stage-transition .track .orb{backdrop-filter:none}
 body[data-vowel=i] #sky .pan,body[data-vowel=i] #sky #canyon{transition-duration:1.2s}
+
+/* Gorge reveal: switch scenery behind the stage title, no layout animation. */
+body[data-stage="4"] #sky,body[data-stage="5"] #sky{transition:transform .35s ease;filter:none}
+body[data-stage="4"] #sky .pan,body[data-stage="5"] #sky .pan{display:none!important}
+body[data-stage="4"] #sky #canyon,body[data-stage="5"] #sky #canyon{opacity:1;translate:0 0;transition:none!important}
+body[data-stage="4"] #sky .sun,body[data-stage="5"] #sky .sun{animation-play-state:paused}
