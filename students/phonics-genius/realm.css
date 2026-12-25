@@ -111,6 +111,14 @@ body[data-stage] #hud{
 }
 
 .track :is(.orb,.landed) .wide{font-size:calc(var(--diameter)*.32)}
+/* Ice gorge reveals through the existing distant skyline. */
+body[data-vowel=i] #sky .pan{transition:opacity 1.9s ease,translate 1.9s ease}
+body[data-vowel=i][data-stage="4"] #sky .pan:nth-child(2){opacity:1;translate:0 -4%}
+body[data-vowel=i][data-stage="4"] #sky .pan:nth-child(3){opacity:.18;translate:0 5%}
+body[data-vowel=i][data-stage="4"] #sky .pan:nth-child(4){opacity:0;translate:0 30%}
+body[data-vowel=i] #sky #canyon{translate:0 24%;transition:opacity 1.6s ease,translate 1.9s cubic-bezier(.2,.65,.3,1)}
+body[data-vowel=i][data-stage="4"] #sky #canyon,body[data-vowel=i][data-stage="5"] #sky #canyon{translate:0 0}
+body[data-vowel=i] .bank{background:linear-gradient(105deg,#d8faff 0 12%,#75c9e5 13% 35%,#397cae 36% 49%,#a4e7f7 50% 65%,#4b9ac4 66% 83%,#24618f 84%)}
 /* World-tinted task panel, independent of headphone and stage controls. */
 body[data-stage] #hud{width:min(68vw,560px)}
 #hud>div{box-sizing:border-box;width:100%;min-width:0;background:linear-gradient(135deg,color-mix(in srgb,var(--jewel) 62%,transparent),color-mix(in srgb,var(--base) 72%,transparent));border:1px solid color-mix(in srgb,var(--rim) 48%,transparent);border-radius:24px;backdrop-filter:blur(5px);padding:9px 16px 12px}
