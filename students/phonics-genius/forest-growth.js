@@ -190,3 +190,9 @@ export function distantGrowth(g,index,layer,stage,seed){
  }
  g.restore();
 }
+
+// Small rooted shoots on the new foreground boughs, using the same stage
+// palette and exact stem attachment method as the rest of the forest.
+export function foregroundSprig(g,x,y,ang,len,stage,seed){
+ if(stage>=2)shoot(g,x,y,ang,len,seed,stage,{small:true,flower:seed%3===1});
+}

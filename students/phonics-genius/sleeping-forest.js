@@ -1,5 +1,5 @@
 import {letters} from './phonics.js';
-import {createForestScenery} from './forest-scenery.js?v=4';
+import {createForestScenery} from './forest-scenery.js?v=5';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');

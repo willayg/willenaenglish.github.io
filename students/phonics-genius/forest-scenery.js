@@ -1,5 +1,5 @@
-import {createForestTunnels} from './forest-tunnels.js?v=1';
-import {createForestGrowth,distantGrowth} from './forest-growth.js?v=1';
+import {createForestTunnels} from './forest-tunnels.js?v=2';
+import {createForestGrowth,distantGrowth} from './forest-growth.js?v=2';
 // Dormant Sleeping Forest artwork. All silhouettes are vector paths in world
 // coordinates; the engine rasterizes them into its bounded static chunk cache.
 // Ground-contact geometry remains owned by P/height in sleeping-forest.js.
@@ -116,25 +116,43 @@ function weldLimb(o,probe,owner){
  for(const side of [-1,1]){
   const edge=side<0?sec.l:sec.r,extent=side<0?edge-p.a:p.b-edge;
   if(extent<7)continue;
-  const dir=-side,reach=Math.min(extent*.88,span>230?92:Math.max(21,span*.35));
+  const dir=-side,reach=Math.min(extent*.88,span>230?65+(o.id%3)*7:Math.max(17,span*.31));
   const shoulder=clamp(edge+side*reach,p.a,p.b),u=clamp((shoulder-p.a)/span,0,1),sy=top(u),bot=sy+depth(u);
-  const rise=clamp(span*.17,19,64),fall=clamp(span*.20,22,90);
+  const variation=(o.id%4)*4+(side===1?5:-2);
+  const rise=clamp(span*.115+variation,15,48),fall=clamp(span*.13+variation,18,66);
   const upperY=rootY-rise,lowerY=rootY+depth(clamp((edge-p.a)/span,0,1))+fall;
   const upper=trunkSection(probe,owner,upperY)||sec,lower=trunkSection(probe,owner,lowerY)||sec;
   const upperEdge=side<0?upper.l:upper.r,lowerEdge=side<0?lower.l:lower.r;
   const upperIn=upperEdge+dir*Math.min(15,(upper.r-upper.l)*.3),lowerIn=lowerEdge+dir*Math.min(14,(lower.r-lower.l)*.3);
   const collar=path(`M${shoulder} ${sy}
-    C${shoulder+dir*reach*.48} ${sy-2} ${upperEdge+side*6} ${upperY+rise*.44} ${upperIn} ${upperY}
+    Q${shoulder+dir*reach*.27} ${sy-2} ${shoulder+dir*reach*.43} ${sy-7}
+    l${dir*4} -1 ${dir*2} -4
+    Q${upperEdge+side*6} ${upperY+rise*.38} ${upperIn} ${upperY}
     L${upper.c} ${upperY-4} Q${sec.c} ${rootY+fall*.3} ${lower.c} ${lowerY+5}
     L${lowerIn} ${lowerY}
-    C${lowerEdge+side*3} ${lowerY-fall*.46} ${shoulder+dir*reach*.42} ${bot+reach*.24} ${shoulder} ${bot}Z`);
+    Q${lowerEdge+side*4} ${lowerY-fall*.37} ${shoulder+dir*reach*.61} ${bot+reach*.38}
+    l${side*4} -3 ${side*6} -1
+    Q${shoulder+dir*reach*.28} ${bot+reach*.17} ${shoulder} ${bot}Z`);
   welds.push(collar);
   // Follow bark flow from the bough into the upward and downward trunk
   // grain. A vertical stroke from the old trunk is never left across a cut.
   const upperGrain=path(`M${shoulder} ${sy+2} C${shoulder+dir*reach*.50} ${sy+1} ${upperEdge+side*1} ${upperY+rise*.42} ${upperIn} ${upperY-8}`);
   const lowerGrain=path(`M${shoulder} ${bot-3} C${shoulder+dir*reach*.55} ${bot+reach*.16} ${lowerEdge+side*6} ${lowerY-fall*.38} ${lowerIn} ${lowerY-4}`);
   const forkGrain=path(`M${shoulder+dir*reach*.12} ${sy+(bot-sy)*.48} C${shoulder+dir*reach*.62} ${sy+(bot-sy)*.63} ${sec.c+side*9} ${rootY+fall*.30} ${lowerIn+dir*3} ${lowerY-7}`);
-  grain.push({upperGrain,lowerGrain,forkGrain,upperY,lowerY,sy,bot});
+  const plate=path(`M${shoulder+dir*reach*.18} ${sy+3} Q${shoulder+dir*reach*.52} ${sy+1} ${upperIn} ${upperY+6}
+    L${upperIn+dir*7} ${upperY+15} Q${sec.c+side*9} ${rootY-4} ${sec.c+side*12} ${rootY+fall*.30}
+    L${shoulder+dir*reach*.69} ${sy+(bot-sy)*.49} Q${shoulder+dir*reach*.32} ${sy+12} ${shoulder+dir*reach*.18} ${sy+3}Z`);
+ const split=path(`M${shoulder+dir*reach*.27} ${sy+(bot-sy)*.57} l${dir*reach*.18} 4 ${dir*5} -1 ${dir*7} 8
+    Q${sec.c+side*13} ${rootY+fall*.48} ${lowerIn+side*4} ${lowerY-11}`);
+ const split2=path(`M${upperIn+dir*5} ${upperY+3} l${side*3} 10 ${dir*2} 7 ${side*5} 13
+    Q${sec.c+side*15} ${rootY+fall*.24} ${shoulder+dir*reach*.63} ${sy+(bot-sy)*.38}`);
+ // Broken grain trails down into the parent trunk, with crooked, forked
+ // ends rather than a large smooth shaded panel.
+ const trunkSplit=path(`M${upper.c+side*4} ${upperY+8} l${side*3} 13 ${dir*2} 8
+    Q${sec.c+side*5} ${rootY+8} ${sec.c+side*4} ${rootY+fall*.55}
+    l${dir*3} 13 ${side*4} 10 Q${lower.c+side*3} ${lowerY-3} ${lower.c+side*5} ${lowerY+5}`);
+ const sliver=path(`M${shoulder+dir*reach*.55} ${sy+7}l${dir*reach*.17} -4 ${dir*9} -8 ${side*4} 11 ${side*reach*.19} 4Z`);
+ grain.push({upperGrain,lowerGrain,forkGrain,upperY,lowerY,sy,bot,collar,plate,split,split2,trunkSplit,sliver});
  }
  const free=x=>{
   const dist=x<sec.l?sec.l-x:x>sec.r?x-sec.r:0;
@@ -235,10 +253,18 @@ function drawOrganic(g,o){
  g.restore();
  // The playable rim remains precise on exposed wood and fades where bark
  // turns upward into a fork, eliminating the 'shelf ending at a post' line.
+ stroke(g,edge,'#83958a66',1.7);
  stroke(g,edge,branchTint(g,o,'#9aa78c',.94),2.5);
  for(const j of grain){
   const fade=g.createLinearGradient(0,j.upperY-12,0,j.lowerY+10);
   fade.addColorStop(0,'#849b8900');fade.addColorStop(.23,'#849b8975');fade.addColorStop(.55,'#78918568');fade.addColorStop(1,'#849b8900');
+  // The rougher fork is softly faceted and split into branching grain,
+  // rather than having the previous large flat, smooth collar.
+  g.save();g.clip(j.collar);fill(g,j.plate,'#748f8045');fill(g,j.sliver,'#9daa8e3d');
+  const crevice=g.createLinearGradient(0,j.upperY,0,j.lowerY+8);
+  crevice.addColorStop(0,'#243c4b00');crevice.addColorStop(.22,'#243c4ba0');crevice.addColorStop(.78,'#243c4b98');crevice.addColorStop(1,'#243c4b00');
+  stroke(g,j.split,crevice,3.1);stroke(g,j.split2,'#90a29370',1.7);stroke(g,j.trunkSplit,crevice,2.2);
+  g.restore();
   stroke(g,j.upperGrain,fade,2.2);stroke(g,j.lowerGrain,fade,1.7);
   const deep=g.createLinearGradient(0,j.sy,0,j.lowerY+6);deep.addColorStop(0,'#243c4b00');deep.addColorStop(.5,'#243c4b80');deep.addColorStop(1,'#243c4b00');stroke(g,j.forkGrain,deep,2.4);
  }
@@ -363,15 +389,14 @@ export function createForestScenery(P,height){
   growth.surface(g,stage,l,t,r,b);
   tunnels.front(g,stage,l,t,r,b);
  }
- // Existing foreground roots crossing stone routes now occlude the hero too.
- // The root on terrace 2 is incorporated into the new hollow, so its old
- // shape must not cover the deliberate open interior.
+ // Existing roots cross the near plane; the player walks behind them.
+ // No literal hollow, tunnel entrance or artificial enclosed doorway.
  const rootOn=[2,2,8,4,10];
  function crossingRoots(x,y,from,to){return masonryRoots.filter((o,i)=>
-  rootOn[i]!==2&&rootOn[i]!==8&&(from===rootOn[i]||to===rootOn[i])&&inside(o.b,x-28,y-54,x+28,y+3))}
+  (from===rootOn[i]||to===rootOn[i])&&inside(o.b,x-28,y-54,x+28,y+3))}
  drawScenery.coverNear=(x,y,from,to)=>tunnels.near(x,y,from,to)||crossingRoots(x,y,from,to).length>0;
  drawScenery.actorForeground=(g,stage,x,y,from,to)=>{
-  if(!tunnels.near(x,y,from,to))for(const o of crossingRoots(x,y,from,to)){fill(g,o.d,barkGradient(g,trunks[o.owner]));stroke(g,o.grain,'#82938566',2)}
+  for(const o of crossingRoots(x,y,from,to)){fill(g,o.d,barkGradient(g,trunks[o.owner]));stroke(g,o.grain,'#82938566',2)}
   tunnels.actor(g,stage,x,y,from,to);
  };
  return drawScenery;
