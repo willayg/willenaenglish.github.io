@@ -1,5 +1,5 @@
 import {landscape} from './vistas.js?v=22';
-import {createWalk} from './awakening-walk.js?v=touch5';
+import {createWalk} from './awakening-walk.js?v=ledge6';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
 const $=s=>document.querySelector(s);
