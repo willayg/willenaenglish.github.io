@@ -18,6 +18,11 @@ iframe{display:block;position:absolute;inset:50% auto auto 50%;transform-origin:
 <section><iframe title="Phonics Genius" src="./index.html"></iframe></section>
 <script>
 const stage=document.querySelector('section'),frame=document.querySelector('iframe'),sizes=document.querySelector('select');
+const params=new URLSearchParams(location.search);
+if(params.get('game')==='gorge'){
+ const v=params.get('v');
+ frame.src='./short-a.html?v='+(['a','e','i','o','u'].includes(v)?v:'a');
+}
 let rotated=false;
 function fit(){
  const pair=sizes.value.split(',').map(Number);
