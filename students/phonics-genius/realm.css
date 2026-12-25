@@ -157,3 +157,12 @@ body.victory-screen #cover .crest{order:-1;margin:0;line-height:1.2}
 body.victory-screen #cover p{line-height:1.2;text-align:center;margin:0}
 body.victory-screen #cover img{max-height:24dvh;flex-shrink:1;min-height:0}
 @media(max-height:420px){body.victory-screen #cover{gap:5px}body.victory-screen #cover h1{font-size:8vmin}}
+
+/* Opening and victory covers share a normal-flow title layout. */
+body:has(#cover:not([hidden])) #hud,body:has(#cover:not([hidden])) header,body:has(#cover:not([hidden])) .actor{visibility:hidden;pointer-events:none}
+body #cover:not([hidden]){z-index:100;box-sizing:border-box;padding:12px;gap:clamp(5px,1.5vmin,14px)}
+body #cover h1{position:static;inset:auto;transform:none;translate:none;rotate:none;margin:0;text-align:center;line-height:1.1;font-size:clamp(30px,8vmin,76px);max-width:95%;flex-shrink:0}
+body #cover .crest{position:static;inset:auto;transform:none;translate:none;order:-1;margin:0;line-height:1.2;flex-shrink:0}
+body #cover p{line-height:1.2;text-align:center;margin:0;flex-shrink:0}
+body #cover img{max-height:24dvh;flex-shrink:1;min-height:0}
+@media(max-height:420px){body #cover:not([hidden]){gap:5px}body #cover h1{font-size:8vmin}}
