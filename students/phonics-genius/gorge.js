@@ -262,6 +262,7 @@ async function choose(i,id){
    $('#lock').hidden=true;
    await trail.advance(true);
    cue('spell-word');await sleep(500);
+   document.body.classList.add('victory-screen');
    $('#cover h1').textContent='Portal open!';
    $('#cover p').textContent=lock.mark?title:code.split('').join(' · ')+'  →  '+code;
    $('#go').textContent='Play again';$('#go').onclick=()=>location.reload();
