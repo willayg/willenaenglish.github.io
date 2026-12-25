@@ -72,13 +72,13 @@ function sequence(){
 }
 async function stageSplash(){
  const el=document.createElement('div');
- el.style.cssText='position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,#102a4877,transparent 75%)';
+ el.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,#102a48aa,transparent 85%);opacity:1';
  const title=document.createElement('div');
  title.style.cssText='text-align:center;color:#fff3bc;text-shadow:0 3px 8px #10263c;font-weight:800;padding:1em 1.5em;background:linear-gradient(90deg,transparent,#153653ed 18%,#153653ed 82%,transparent);width:min(100%,720px);border-block:1px solid #ffe6a866';
  const label=document.createElement('div');label.textContent='STAGE '+(stage+1);label.style.cssText='font-size:clamp(12px,3vmin,20px);letter-spacing:.25em;margin-bottom:.35em';
  const name=document.createElement('div');name.textContent=['Find the Sound','Join the Sounds','Three Jumps','Cross the Gorge','Crack the Code'][stage];name.style.fontSize='clamp(26px,7vmin,60px)';
  title.append(label,name);el.append(title);document.body.append(el);
- try{if(!reduced){el.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0}],{duration:1600,fill:'forwards'});title.animate([{transform:'scale(.9)'},{transform:'scale(1)',offset:.25},{transform:'scale(1.04)'}],{duration:1600,fill:'forwards'})}await sleep(reduced?1100:1600)}finally{el.remove()}
+ try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await sleep(1800);if(!reduced){el.style.transition='opacity 300ms';el.style.opacity='0';await sleep(320)}}finally{el.remove()}
 }
 async function demonstrateBlend(){
  const item=endings[0], chars=[...item];
@@ -279,7 +279,8 @@ $('#go').onclick=async()=>{
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
- await Promise.all([stageSplash(),trail.enter()]);
+ await trail.enter();
+ await stageSplash();
  if(stage===1)await demonstrateBlend();
  if(stage===2)await demonstrateJumps();
  if(stage===3)await trail.bankJump(false);
