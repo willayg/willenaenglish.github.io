@@ -24,9 +24,12 @@ const left=Math.min(p.a,anchor),right=Math.max(p.b,anchor);if(right+90<l||left-9
 const n=48,top=u=>height(p,p.a+span*u),rootAt=anchor>(p.a+p.b)/2?1:0,depth=p.k==='earth'?160:p.k==='stone'?52:Math.min(75,Math.max(22,span*.15));
 const thick=u=>organic?depth*(.23+.77*(rootAt?u:1-u))*(1+.13*Math.sin(u*19+id)):depth*(.85+.12*Math.sin(u*23+id));
 if(p.k!=='earth'){
-// Support merges into the underside rather than forming a second flat ledge.
-const join=rootAt?p.b:p.a,jy=height(p,join),aw=anchor===1390?75:48;
-const support=g.createLinearGradient(0,jy,0,jy+110);support.addColorStop(0,'#526b61');support.addColorStop(1,'#354b50');g.fillStyle=support;g.beginPath();g.moveTo(anchor-aw,jy-38);g.bezierCurveTo(anchor,jy+12,join,jy+12,join,jy+thick(rootAt)*.65);g.bezierCurveTo(join,jy+thick(rootAt)+22,anchor+aw*.6,jy+78,anchor+aw,jy+112);g.quadraticCurveTo(anchor,jy+55,anchor-aw,jy-38);g.fill();
+const join=rootAt?p.b:p.a,jy=height(p,join),aw=anchor===1390?70:45;
+const ax=anchor+(join<anchor?-aw*.45:aw*.45),dy=thick(rootAt),dx=join-ax;
+// A continuous narrow limb, with its upper edge entirely below the walking surface.
+const sy=jy+Math.min(42,dy*.65+15),ey=jy+dy*.42;
+const support=g.createLinearGradient(0,jy,0,jy+90);support.addColorStop(0,'#536e60');support.addColorStop(1,'#30474b');g.fillStyle=support;g.beginPath();g.moveTo(ax,sy-9);g.bezierCurveTo(ax+dx*.35,sy+6,join-dx*.25,ey+4,join,ey);g.lineTo(join,jy+dy*.95);g.bezierCurveTo(join-dx*.35,jy+dy+9,ax+dx*.25,sy+42,ax,sy+48);g.closePath();g.fill();
+g.strokeStyle='#74877a';g.lineWidth=1.5;g.beginPath();g.moveTo(ax,sy+12);g.bezierCurveTo(ax+dx*.35,sy+19,join-dx*.25,ey+12,join,ey+9);g.stroke();
 }
 const grad=g.createLinearGradient(0,p.y-40,0,p.y+depth+40);grad.addColorStop(0,organic?'#81927b':'#818d80');grad.addColorStop(.24,organic?'#536e60':'#596b69');grad.addColorStop(1,'#30474b');g.fillStyle=grad;g.beginPath();for(let i=0;i<=n;i++){let u=i/n,xx=p.a+span*u;if(i===0)g.moveTo(xx,top(u));else g.lineTo(xx,top(u))}for(let i=n;i>=0;i--){let u=i/n;g.lineTo(p.a+span*u,top(u)+thick(u))}g.closePath();g.fill();g.save();g.clip();
 if(organic||p.k==='earth'){
