@@ -272,7 +272,7 @@ async function choose(i,id){
  }
  ask();
 }
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.reload();
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>{location.href='./'};
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
