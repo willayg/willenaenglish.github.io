@@ -22,7 +22,7 @@ function region(q){
  if(/blend|digraph/.test(id))return 'deep';
  return /short_|long_/.test(id)?'coral':'crystal';
 }
-export function createTrail(field,water,reduced,renderer){
+export function createTrail(field,water,reduced,renderer,pan){
  const actor=field.querySelector('.actor'),bank=field.querySelector('.choices');
  const sky=document.getElementById('sky');
  field.classList.add('track',water?'dive':'leap');
@@ -79,6 +79,7 @@ export function createTrail(field,water,reduced,renderer){
    const py=.39+.43*Math.sin(i*45+(reduced?0:now*.24));
    g.fillStyle='rgba(255,251,182,.8)';g.beginPath();g.arc(px*W,py*H,1+i%3,0,7);g.fill();
   }
+  if(pan){if(!reduced)pan(cam);return}
   if(!reduced)sky.style.backgroundPositionX=(28+cam*12)+'%';
  }
  function rock(y,sign,shift,color,depth){
@@ -216,7 +217,13 @@ export function createTrail(field,water,reduced,renderer){
    }
   }
  }
- return {enter,layout,take,advance,close(){
+ async function bankJump(far){
+  const start=cam,tx=cam+(far ? .76 : .64);
+  anchor(tx,.61,'bank '+(far?'far':'near'),'<div></div>');
+  await hop(tx,.61);
+  await motion(700,u=>{cam=mix(start,tx-.16,smooth(u))});
+ }
+ return {enter,layout,take,advance,bankJump,close(){
   dead=true;tween?.resolve();observer.disconnect();cancelAnimationFrame(raf);
  }};
 }

@@ -1,0 +1,42 @@
+// Each strip spans a full repeating world interval. The camera moves it by
+// the distance actually travelled, including partial jumps and backtracking.
+const palettes={
+ a:'52add9 fff3b8 f6b478 a3c293 558d68 255b4a 133c39 fff2a0',
+ e:'886bc9 ffc1bd ffe68f d98e92 925289 543d76 272548 ff9470',
+ i:'246ba1 99eced fff4d7 8fbad8 4b88ab 284f82 132d53 a6fffa',
+ o:'864985 ff945d ffdf93 e97d55 b34e48 73374b 392648 ffdd77',
+ u:'111645 5542ac fa92d8 8362ba 483f91 283666 121b46 82fff5'
+};
+const landmarks={
+ a:`<path fill="#fce8ad" d="M-35 1l15-112h40L35 1Z"/><path fill="#c26349" d="M-35-101L0-132l35 31Z"/><path fill="#795255" d="M-8 0v-23q8-16 16 0V0M-5-60h10v15H-5Z"/><g transform="translate(0 -95)"><g>${[0,90,180,270].map(n=>'<path transform="rotate('+n+')" fill="#fff9db" stroke="#99583d" stroke-width="3" d="M0 0V-79H19L8-23H0Z"/>').join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite"/></g><circle r="8" fill="#894a45"/></g>`,
+ e:`<path d="M-28 0Q3-61-12-108L20-111Q4-48 39 0" fill="#ffda9d"/><ellipse cy="-103" rx="75" ry="17" fill="#ffb588"/><path fill="#ed516a" d="M-82-102Q-40-202 19-170Q49-163 82-103Q0-86-82-102"/><g fill="#fff1c9"><ellipse cx="-28" cy="-136" rx="14" ry="10"/><circle cx="15" cy="-156" r="9"/><ellipse cx="40" cy="-120" rx="12" ry="8"/></g><path fill="#893975" d="M-7 0v-28q10-17 20 0V0"/><circle cy="-59" r="9" fill="#fff993"/>`,
+ i:`<path fill="#b5faff" d="M-66 0l-12-103 29-35 17 61 19-113 31-38 29 52-12 111 34-58 14 46L53 0Z"/><path fill="#4996dc" d="M-49-138L-35 0h-16l-27-103Zm67-90L3-14l44-162Zm51 105L50 0l33-77Z"/><path fill="#fff" d="M-13-190l31-38-5 61-17 34Z"/>`,
+ o:`<path fill="#a4453b" fill-rule="evenodd" d="M-96 0l14-125 31-32 99-5 36 34L99 0H55Q52-121 1-112Q-51-108-55 0Z"/><path fill="#ffad60" d="M-82-125l31-32 99-5 36 34-69-11ZM-96 0l14-125 15 16-12 109Z"/><path fill="#73304c" d="M18-111Q58-88 55 0h23l-12-90Z"/>`,
+ u:`<path fill="#211c5f" d="M-90-53L-16 8 56-22 99-53Z"/><ellipse cy="-53" rx="97" ry="12" fill="#70e7e8"/>${[-44,0,44].map(x=>`<g transform="translate(${x} -59) scale(${x?.68:1})"><path fill="#9387e5" d="M-24 0v-80h48V0Z"/><path fill="#392c87" d="M-33-78L0-147 33-78Z"/><path fill="#ffee95" d="M-5-27v-23q5-13 10 0v23Z"/></g>`).join('')}`
+};
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+export function landscape(v){
+ const sky=document.querySelector('#sky'),colors=palettes[v].split(' ').map(x=>'#'+x);
+ const [top,mid,haze,far,hill,wood,deep,light]=colors;
+ sky.style.background='linear-gradient('+top+','+mid+' 45%,'+haze+' 68%,'+wood+')';
+ const svg=body=>'<svg viewBox="0 0 1600 800" preserveAspectRatio="none" aria-hidden="true">'+body+'</svg>';
+ const strip=body=>'<div class="pan">'+svg(body).repeat(2)+'</div>';
+ const ridge=(y,h,c,k)=>'<path fill="'+c+'" d="M0 800L0 '+y+many(40,i=>'L'+(i+1)*40+' '+(y-h*(.56*Math.sin((i+1)*Math.PI/5)+.32*Math.sin((i+1)*Math.PI*k/20))))+'V800Z"/>';
+ const cloud='<path fill="#fff" opacity=".38" d="M-95 0q8-23 35-18 12-51 63-26 16-7 30 17 40-11 62 27Z"/>';
+ const tree=v==='a'||v==='e'?'<path d="M-6 0v-90h12V0Z"/><circle cy="-98" r="39"/><circle cy="-68" cx="24" r="24"/>':'<path d="M0-144L-23-84H-13L-36-45H-23L-45-9H-6V0H6V-9H45L23-45H36L13-84H23Z"/>';
+ const accents={
+  a:'<path stroke="#704136" stroke-width="13" d="M0 0v-110"/><circle cy="-105" r="62" fill="#267c54"/><circle cx="-20" cy="-128" r="40" fill="#6caa4a"/>'+many(10,j=>'<circle cx="'+(Math.sin(j*12)*46)+'" cy="'+(-90-j*5)+'" r="7" fill="#ff7351"/>'),
+  e:'<g transform="translate(-28 0) scale(.58)">'+landmarks.e+'</g><g transform="translate(42 0) scale(.36)">'+landmarks.e+'</g>',
+  i:'<g fill="#336996">'+tree+'<g transform="translate(33 0) scale(.58)">'+tree+'</g></g>',
+  o:'<path d="M0 0v-145M0-44q-48 1-48-29v-25M0-70q41 0 41-28v-22" stroke="#395e5b" stroke-width="20" stroke-linecap="round" fill="none"/><circle cy="-157" r="10" fill="#ff6687"/>',
+  u:'<path d="M-56-90L0-20 64-90Z" fill="#353985"/><ellipse cy="-90" rx="60" ry="9" fill="#94ffea"/><path d="M-18-90L0-177 26-90Z" fill="#b1aaff"/>'
+ };
+ const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
+ sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+ridge(480,74,hill,7))+
+ strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(550-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+(i%2?accents[v]:landmarks[v])+'</g>')+ridge(520,30,wood,3)+
+ '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
+ strip('<g fill="'+deep+'">'+many(51,i=>'<g transform="translate('+(30+i*30.8)+' '+(753+10*Math.sin(i*.50265))+') scale('+(v==='o'?.16:.24+i*13%11*.064)+')">'+tree+'</g>')+'</g>'+ridge(713,28,deep,8));
+ sky.style.setProperty('--glow',light);
+ const layers=[...sky.querySelectorAll('.pan')];
+ return cam=>layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
+}
