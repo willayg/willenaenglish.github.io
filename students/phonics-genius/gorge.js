@@ -96,6 +96,43 @@ async function demonstrateBlend(){
   cue('spell-word');await wait(350);
  }finally{demo.remove()}
 }
+async function demonstrateJumps(){
+ const word=combos[0];
+ let skipped=false;
+ const skip=document.createElement('button');
+ skip.textContent='Skip ›';
+ skip.style.cssText='position:absolute;right:12px;bottom:12px;z-index:9;padding:10px 18px;background:#173956;color:white;border-radius:20px';
+ field.append(skip);
+ skip.onclick=()=>{skipped=true;silence()};
+ try{
+  if(!reduced){field.animate([{translate:'0 0'},{translate:'-4px 2px'},{translate:'4px -2px'},{translate:'0 0'}],{duration:350});try{navigator.vibrate?.(80)}catch{}}
+  $('#task').textContent='Three jumps';
+  await sleep(reduced?30:350);
+  for(let j=0;j<word.length&&!skipped;j++){
+   const values=shuffle([...word]);
+   bank.classList.remove('solved');
+   bank.innerHTML=values.map(v=>'<button class="orb" tabindex="-1" aria-disabled="true" data-value="'+v+'"><span>'+v+'</span></button>').join('');
+   trail.layout({});
+   const k=values.indexOf(word[j]),b=bank.children[k];
+   await speak([sound(word[j])]);
+   if(skipped)break;
+   b.classList.add('chosen');
+   bank.classList.add('solved');
+   await trail.take(k,true);
+   bank.replaceChildren();
+   slots()[j].textContent=word[j];
+   cue(j===2?'spell-word':'spell-note');
+   await trail.advance(false);
+  }
+  if(!skipped){
+   await speak([wordAudio(word)]);
+   if(!reduced)$('#slots').animate([{scale:'1'},{scale:'1.15'},{scale:'1'}],{duration:450});
+   await sleep(reduced?30:450);
+  }
+ }finally{
+  bank.replaceChildren();bank.classList.remove('solved');skip.remove();hud();
+ }
+}
 function ask(){
  const id=++turn,item=stages[stage][index];
  hud();
@@ -213,6 +250,7 @@ async function choose(i,id){
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
   if(stage===1)await demonstrateBlend();
+  if(stage===2)await demonstrateJumps();
   if(stage===3){await trail.bankJump(false);cue('land')}
   if(!reduced)$('#hud').animate([{scale:'.85'},{scale:'1.03'},{scale:'1'}],{duration:650});
   await sleep(reduced?50:950);
