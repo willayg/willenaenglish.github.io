@@ -113,7 +113,7 @@ const catalogue = [
   ["final_blend_nths","final_blend","nθs","tenths","example_word"],
 ];
 export const sounds = Object.fromEntries(catalogue.map(([id,family,ipa,example,kind]) => [
-  id, {id, family, ipa, example, kind, audio:base+'bunny_fox_v4_phonics_'+id+'.mp3'}
+  id, {id, family, ipa, example, kind, audio:id==='consonant_r'?'https://get-audio-urls.willena.workers.dev/audio/bunny_fox_v4_phonics_consonant_r--fa63688598455d7dab9c9e7ea4c626ed19e6e8e4f77d53b1875c66ba95763ac5.mp3':base+'bunny_fox_v4_phonics_'+id+'.mp3'}
 ]));
 const spelling = {
   vowel_extra_oo_long:'oo', vowel_extra_oo_short:'oo', vowel_extra_schwa:'a',
