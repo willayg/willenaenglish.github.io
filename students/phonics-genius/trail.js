@@ -186,7 +186,23 @@ export function createTrail(field,water,reduced,renderer,pan){
    const oldX=x,oldY=y;
    await hop(p.x,p.y);
    if(dead)return;
-   if(!correct){await hop(oldX,oldY);return}
+   if(!correct){
+    const orb=p.el;
+    orb.animate([{scale:'1',opacity:1},{scale:'1.45',opacity:.8},{scale:'.1',opacity:0}],{duration:260,fill:'forwards'});
+    const burst=document.createElement('div');
+    burst.style.cssText='position:absolute;pointer-events:none;inset:0;z-index:20';
+    for(let j=0;j<9;j++){
+     const bit=document.createElement('i'),a=j*Math.PI*2/9;
+     bit.style.cssText='position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:var(--rim,#fff);box-shadow:0 0 6px var(--jewel,#fff)';
+     burst.append(bit);
+     bit.animate([{transform:'translate(0,0)',opacity:1},{transform:'translate('+Math.cos(a)*65+'px,'+Math.sin(a)*65+'px) scale(.2)',opacity:0}],{duration:380,fill:'forwards'});
+    }
+    orb.parentElement.append(burst);
+    burst.style.left=orb.offsetLeft+'px';burst.style.top=orb.offsetTop+'px';burst.style.width=orb.offsetWidth+'px';burst.style.height=orb.offsetHeight+'px';burst.style.right='auto';burst.style.bottom='auto';
+    await motion(480,u=>{y=p.y+.65*u*u;actor.style.opacity=1-clamp((u-.55)/.45)},'jump');
+    burst.remove();x=oldX;y=oldY;actor.style.opacity=1;
+    return;
+   }
    anchor(x,y,'landed',p.el.innerHTML);
   }
  }
