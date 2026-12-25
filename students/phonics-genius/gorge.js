@@ -1,5 +1,12 @@
+import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
+const effects=createBunnyAudio();
+function cue(name){
+ if(!on)return;
+ if(effects.muted){if(name.startsWith('spell-'))chime(name==='spell-word'?'complete':'star')}
+ else effects.play(name);
+}
 import {endings as locks,puzzle} from './locks.js';
-import {landscape} from './vistas.js?v=13';
+import {landscape} from './vistas.js?v=14';
 import {createTrail} from './trail.js?v=9';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
@@ -87,7 +94,7 @@ function ask(){
  last=values.indexOf(answer);
  const holder=stage===4?$('#keys'):bank;
  holder.classList.remove('solved');
- holder.innerHTML=values.map(v=>`<button class="${stage===4?'key':'orb'} ${v.length>1?'long':''}" data-value="${v}"><span class="${v.length>1?'long':''}">${v}</span></button>`).join('');
+ holder.innerHTML=values.map(v=>`<button class="${stage===4?'key':'orb'} ${v.length>1?'long':''}" data-value="${v}"><span class="${v.length>3?'wide ':''}${v.length>1?'long':''}">${v}</span></button>`).join('');
  options=[...holder.children];
  options.forEach((b,i)=>b.onclick=()=>choose(i,id));
  if(stage===4&&lock.wheel){
@@ -104,7 +111,6 @@ function ask(){
  }
  if(stage!==4)trail.layout(stage===3?{platforms:[[.46,.39],[.65,.65],[.86,.34]]}:{});
  busy=false;
- $('#help').disabled=false;
  repeat=async()=>{
   const ok=await speak(sequence());
   if(id===turn&&!busy&&ok===false)hint();
@@ -127,12 +133,13 @@ async function choose(i,id){
   return;
  }
  options.forEach(el=>el.classList.remove('pending'));
- busy=true;$('#help').disabled=true;clearTimeout(hintTimer);silence();
+ busy=true;clearTimeout(hintTimer);silence();
  const b=options[i],correct=b.dataset.value===answer;
  if(!correct){
   b.classList.add('soft');
+  cue('fall');
   if(stage!==4)await trail.take(i,false);
-  b.disabled=true;busy=false;$('#help').disabled=false;
+  b.disabled=true;busy=false;
   if(stage===2)void speak([sound(answer)]);
   else void repeat();
   hint();return;
@@ -144,7 +151,7 @@ async function choose(i,id){
   await trail.take(i,true);
   bank.replaceChildren();
  }
- chime();
+ cue(stage===3||stage===2&&part===2?'spell-word':'spell-note');
  await echo;
  if(stage===1){
   const model=document.createElement('div');
@@ -168,7 +175,7 @@ async function choose(i,id){
    if(!lock.mark)await speak([wordAudio(code)]);
    $('#lock').hidden=true;
    await trail.advance(true);
-   chime('complete');await sleep(500);
+   cue('spell-word');await sleep(500);
    $('#cover h1').textContent='Portal open!';
    $('#cover p').textContent=lock.mark?title:code.split('').join(' · ')+'  →  '+code;
    $('#go').textContent='Play again';$('#go').onclick=()=>location.reload();
@@ -178,7 +185,7 @@ async function choose(i,id){
  if(index===stages[stage].length){
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
-  if(stage===3)await trail.bankJump(false);
+  if(stage===3){await trail.bankJump(false);cue('land')}
   if(!reduced)$('#hud').animate([{scale:'.85'},{scale:'1.03'},{scale:'1'}],{duration:650});
   await sleep(reduced?50:950);
  }
@@ -187,18 +194,11 @@ async function choose(i,id){
 $('#home').innerHTML=icon('home');$('#home').onclick=()=>location.reload();
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
- if(!busy){if(on)repeat();else hint()}
+ if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
 $('#hear').onclick=()=>{if(!busy&&!intro)repeat()};
-$('#help').onclick=()=>{
- if(busy)return;
- const target=options.find(el=>el.dataset.value===answer);
- if(!target)return;
- hint();
- target.animate([{scale:1},{scale:1.14},{scale:1}],{duration:520,iterations:2});
- if(on&&!intro)repeat();
-};
 $('#go').onclick=async()=>{
+ effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
  await Promise.all([speak([guide('What is it?')]),trail.enter()]);

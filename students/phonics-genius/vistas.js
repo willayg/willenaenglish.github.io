@@ -1,4 +1,4 @@
-import {mill,orchard,canyon,relics,skyline} from './details.js?v=13';
+import {mill,orchard,canyon,relics,skyline} from './details.js?v=14';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={

@@ -37,22 +37,7 @@ export function relics(v){
 export function skyline(v,far,base){
  const beacon='<path fill="'+base+'" d="M0 0l6-71 7-8 5-33 8 30 9 3L44 0Z"/><path fill="#fff3c8" d="M14-59h5v17h-5ZM24-59h5v17h-5Z"/>';
 
- const shapes={
- a:'<path d="M-48 0Q-44-30-17-26Q0-62 23-31Q52-39 49-7Q63 0 43 0Z" fill="#fff0a2"/>',
- e:'<path d="M-50 0Q-65-20-36-32Q-28-60-7-39Q9-67 26-36Q58-43 55-17Q68 0 40 0Z" fill="#ffe8fb"/>',
- i:'<path d="M-63 0Q-48-10-50-23Q-31-35-22-15Q-12-61 1-29Q19-62 29-18Q52-38 58-13Q69 0 39 0Z" fill="#dcffff"/>',
- o:'<path d="M-51 0Q-60-33-26-30Q-12-65 8-39Q36-60 37-31Q65-38 55-14Q71 0 42 0Z" fill="#ffe4c8"/>',
- u:'<path d="M-57 0Q-51-29-31-19Q-23-58-2-33Q20-65 33-31Q54-41 59-14Q70 0 40 0Z" fill="#d5ccff"/>'
- };
- const ornaments={
- a:'<path d="M-8 0Q0-45 8 0" stroke="#b07a47" stroke-width="5" fill="none"/><circle cy="-47" r="12" fill="#ffdc74"/>',
- e:'<path d="M-8 0L0-46 8 0Z" fill="#ef999f"/><circle cy="-51" r="13" fill="#ffec91"/>',
- i:'<path d="M-8 0L0-53 8 0Z" fill="#b7f8fa"/><path d="M0-48V-68" stroke="#fff" stroke-width="4"/>',
- o:'<path d="M-12 0Q0-34 12 0Z" fill="#ef9860"/><circle cy="-43" r="15" fill="#ffdb79"/>',
- u:'<path d="M-16 0L0-58 16 0Z" fill="#9073da"/><ellipse cy="-59" rx="9" ry="20" fill="#9bfff0"/>'
- };
- const movers=repeat(9,i=>'<g class="drift d'+i+'" transform="translate('+(70+i*181)+' '+(108+(i*67)%245)+') scale('+(0.48+(i%4)*.12)+')">'+shapes[v]+ornaments[v]+'</g>');
  const constellation=v==='u'?repeat(32,i=>'<circle class="star star'+(i%4)+'" cx="'+(i*113%1500)+'" cy="'+(37+i*61%342)+'" r="'+(1+i%3)+'" fill="#fff7be"/>'):'';
- return constellation+movers+repeat(3,i=>'<g opacity=".48" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(4,k=>'<g transform="translate('+(k*24-33)+' -12) scale('+(k===1?1.44:.7)+')">'+beacon+'</g>')+'</g>');
+ return constellation+repeat(3,i=>'<g opacity=".48" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(4,k=>'<g transform="translate('+(k*24-33)+' -12) scale('+(k===1?1.44:.7)+')">'+beacon+'</g>')+'</g>');
 
 }
