@@ -6,7 +6,7 @@ function cue(name){
  else effects.play(name);
 }
 import {endings as locks,puzzle} from './locks.js';
-import {landscape} from './vistas.js?v=19';
+import {landscape} from './vistas.js?v=20';
 import {createTrail} from './trail.js?v=9';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
@@ -272,7 +272,7 @@ async function choose(i,id){
  }
  ask();
 }
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/short-a');
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
