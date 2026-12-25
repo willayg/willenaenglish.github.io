@@ -47,10 +47,10 @@ export function mountRunner(actor,avatar){
  return {
   toggle(){custom=!custom;sync();return custom},
   close(){disposed=true},
-  frame(pose,time){
+  frame(pose,time,progress){
    if(custom||!sprites)return;
    const clip=sprites.clips[pose]||sprites.clips.idle;
-   const frame=sprites.frameAt(clip,time);
+   const frame=progress==null?sprites.frameAt(clip,time):clip.frames[clip.sequence[Math.min(clip.sequence.length-1,Math.max(0,Math.floor(progress*clip.sequence.length)))]];
    if(lastFrame===frame)return;
    lastFrame=frame;
    const b=clip.boxes[clip.frames.indexOf(frame)];
