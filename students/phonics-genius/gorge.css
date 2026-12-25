@@ -1,8 +1,8 @@
-body{--zoom:1.88;--hero:27;--orb:22;--ink:#143655}
-body[data-stage="2"]{--zoom:1.55;--hero:22;--orb:20}
-body[data-stage="3"]{--zoom:1.28;--hero:17;--orb:18}
-body[data-stage="4"]{--zoom:1;--hero:11;--orb:17}
-body[data-stage="5"]{--zoom:1.14;--hero:15;--orb:18}
+body{--zoom:1.7;--hero:27;--orb:22;--ink:#143655}
+body[data-stage="2"]{--zoom:1.35;--hero:22;--orb:20}
+body[data-stage="3"]{--zoom:1.12;--hero:17;--orb:18}
+body[data-stage="4"]{--zoom:.91;--hero:7.5;--orb:17}
+body[data-stage="5"]{--zoom:.86;--hero:15;--orb:18}
 #sky{transform:scale(var(--zoom));transform-origin:50% 54%;transition:transform 1.35s,filter 1.3s,background-position-x .9s}
 [data-stage="5"] #sky{filter:brightness(.58) hue-rotate(48deg)}
 header,#hud,#meter,#slots,#keys{display:flex;align-items:center;justify-content:center}
