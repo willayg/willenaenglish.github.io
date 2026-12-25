@@ -69,6 +69,33 @@ function sequence(){
  if(stage===3)return [wordAudio(item)];
  return lock.flash?lock.audio.map((src,j)=>({src,el:options.find(b=>b.dataset.value===code[j])})):lock.audio;
 }
+async function demonstrateBlend(){
+ const item=endings[0], chars=[...item];
+ const demo=document.createElement('div');
+ demo.style.cssText='position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(ellipse,#102b4566,transparent 75%)';
+ const row=document.createElement('div');
+ row.style.cssText='display:flex;align-items:center;gap:5vmin;position:absolute;top:20%;left:50%;transform:translateX(-50%)';
+ const make=c=>{const b=document.createElement('div');b.textContent=c;b.style.cssText='display:grid;place-items:center;width:clamp(52px,15vmin,100px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#80dafa,#245b91 65%,#143453);border:2px solid #b7efff;color:white;font:bold clamp(30px,8vmin,55px) sans-serif;box-shadow:0 0 18px #6edaff88';return b};
+ const pieces=chars.map(make);row.append(...pieces);demo.append(row);
+ const skip=document.createElement('button');skip.textContent='Skip ›';skip.style.cssText='position:absolute;right:12px;bottom:12px;padding:10px 18px;background:#173956;color:white;border-radius:20px';demo.append(skip);field.append(demo);
+ let skipped=false,finish;const cancelled=new Promise(r=>finish=r);
+ skip.onclick=()=>{skipped=true;silence();finish()};
+ const wait=ms=>Promise.race([sleep(ms),cancelled]);
+ const say=src=>Promise.race([speak([src]),cancelled]);
+ try{
+  if(!reduced){field.animate([{translate:'0 0'},{translate:'-5px 2px'},{translate:'5px -2px'},{translate:'-3px 1px'},{translate:'0 0'}],{duration:420});try{navigator.vibrate?.([70,40,90])}catch{}}
+  await wait(400);
+  for(let i=0;i<chars.length&&!skipped;i++){
+   pieces[i].style.outline='4px solid #ffe671';await say(sound(chars[i]));pieces[i].style.outline='';await wait(120);
+  }
+  if(skipped)return;
+  if(!reduced)row.animate([{gap:'5vmin'},{gap:'0px'}],{duration:450,fill:'forwards'});
+  await wait(450);if(skipped)return;
+  const joined=make(item);joined.style.borderColor='#ffe671';row.replaceChildren(joined);
+  await say(wordAudio(item==='at'?'at':families[item][0]));if(skipped)return;
+  cue('spell-word');await wait(350);
+ }finally{demo.remove()}
+}
 function ask(){
  const id=++turn,item=stages[stage][index];
  hud();
@@ -185,6 +212,7 @@ async function choose(i,id){
  if(index===stages[stage].length){
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
+  if(stage===1)await demonstrateBlend();
   if(stage===3){await trail.bankJump(false);cue('land')}
   if(!reduced)$('#hud').animate([{scale:'.85'},{scale:'1.03'},{scale:'1'}],{duration:650});
   await sleep(reduced?50:950);
