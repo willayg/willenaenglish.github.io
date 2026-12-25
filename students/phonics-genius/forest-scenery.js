@@ -86,30 +86,98 @@ const barkPal=[
  ['#657b74','#4d6267','#374953']
 ];
 function depthAt(values,u){const f=u*(values.length-1),i=Math.min(values.length-2,Math.floor(f)),t=f-i;return mix(values[i],values[i+1],t*t*(3-2*t));}
-function organic(p,id,height){
+// Every playable limb belongs to an actual authored trunk. Compute the wood
+// cross-section at its height so a joint follows the real silhouette instead
+// of terminating at the collision rectangle. This is a one-time vector probe.
+const ownerFor={1:2,3:5,5:5,6:4,7:2,9:6,11:5,12:1,13:2,14:4,15:6,16:7,17:0,18:3};
+function trunkSection(g,tree,y){
+ let l=Infinity,r=-Infinity;
+ for(let x=tree.b[0];x<=tree.b[2];x+=2)if(g.isPointInPath(tree.p,x,y)){l=Math.min(l,x);r=Math.max(r,x)}
+ return Number.isFinite(l)?{l,r,c:(l+r)/2}:null;
+}
+function barkGradient(g,o){
+ const [l,,r]=o.b,grad=g.createLinearGradient(l,0,r,0);
+ grad.addColorStop(0,'#26364c');grad.addColorStop(.40,'#536f72');grad.addColorStop(.60,'#425d68');grad.addColorStop(.82,'#303f54');grad.addColorStop(1,'#26384b');return grad;
+}
+const smooth=n=>{const t=clamp(n,0,1);return t*t*(3-2*t)};
+function alphaColor(hex,alpha){return hex.slice(0,7)+Math.round(clamp(alpha,0,1)*255).toString(16).padStart(2,'0')}
+function branchTint(g,o,color,opacity=1){
+ const grad=g.createLinearGradient(o.p.a,0,o.p.b,0);
+ for(let i=0;i<=24;i++){const u=i/24,x=o.p.a+o.span*u;grad.addColorStop(u,alphaColor(color,opacity*o.free(x)))}
+ return grad;
+}
+function weldLimb(o,probe,owner){
+ const {p,d,span,top,depth}=o,rootY=top(clamp((d.join-p.a)/span,0,1));
+ const sec=trunkSection(probe,owner,rootY)||{l:d.join-20,r:d.join+20,c:d.join};
+ const welds=[],grain=[];
+ // The buttress/collar curves are tangent to the actual tree silhouette at
+ // both ends. Its edge is inside the wood, not a visible vertical cut.
+ for(const side of [-1,1]){
+  const edge=side<0?sec.l:sec.r,extent=side<0?edge-p.a:p.b-edge;
+  if(extent<7)continue;
+  const dir=-side,reach=Math.min(extent*.88,span>230?92:Math.max(21,span*.35));
+  const shoulder=clamp(edge+side*reach,p.a,p.b),u=clamp((shoulder-p.a)/span,0,1),sy=top(u),bot=sy+depth(u);
+  const rise=clamp(span*.17,19,64),fall=clamp(span*.20,22,90);
+  const upperY=rootY-rise,lowerY=rootY+depth(clamp((edge-p.a)/span,0,1))+fall;
+  const upper=trunkSection(probe,owner,upperY)||sec,lower=trunkSection(probe,owner,lowerY)||sec;
+  const upperEdge=side<0?upper.l:upper.r,lowerEdge=side<0?lower.l:lower.r;
+  const upperIn=upperEdge+dir*Math.min(15,(upper.r-upper.l)*.3),lowerIn=lowerEdge+dir*Math.min(14,(lower.r-lower.l)*.3);
+  const collar=path(`M${shoulder} ${sy}
+    C${shoulder+dir*reach*.48} ${sy-2} ${upperEdge+side*6} ${upperY+rise*.44} ${upperIn} ${upperY}
+    L${upper.c} ${upperY-4} Q${sec.c} ${rootY+fall*.3} ${lower.c} ${lowerY+5}
+    L${lowerIn} ${lowerY}
+    C${lowerEdge+side*3} ${lowerY-fall*.46} ${shoulder+dir*reach*.42} ${bot+reach*.24} ${shoulder} ${bot}Z`);
+  welds.push(collar);
+  // Follow bark flow from the bough into the upward and downward trunk
+  // grain. A vertical stroke from the old trunk is never left across a cut.
+  const upperGrain=path(`M${shoulder} ${sy+2} C${shoulder+dir*reach*.50} ${sy+1} ${upperEdge+side*1} ${upperY+rise*.42} ${upperIn} ${upperY-8}`);
+  const lowerGrain=path(`M${shoulder} ${bot-3} C${shoulder+dir*reach*.55} ${bot+reach*.16} ${lowerEdge+side*6} ${lowerY-fall*.38} ${lowerIn} ${lowerY-4}`);
+  const forkGrain=path(`M${shoulder+dir*reach*.12} ${sy+(bot-sy)*.48} C${shoulder+dir*reach*.62} ${sy+(bot-sy)*.63} ${sec.c+side*9} ${rootY+fall*.30} ${lowerIn+dir*3} ${lowerY-7}`);
+  grain.push({upperGrain,lowerGrain,forkGrain,upperY,lowerY,sy,bot});
+ }
+ const free=x=>{
+  const dist=x<sec.l?sec.l-x:x>sec.r?x-sec.r:0;
+  return smooth(dist/Math.min(95,Math.max(23,span*.25)));
+ };
+ const bounds=[Math.min(o.b[0],sec.l-25),Math.min(o.b[1],rootY-90),Math.max(o.b[2],sec.r+25),Math.max(o.b[3],rootY+Math.max(...d.depth)+125)];
+ return {...o,owner,welds,grain,free,b:bounds,sec};
+}
+function organic(p,id,height,probe){
  const d=limbs[id],span=p.b-p.a,top=u=>height(p,p.a+span*u);
  // An asymmetric collar merges the underside into the supporting trunk.
  // This is part of the SAME branch silhouette (not a separate support).
  // Bound it near its actual joint, and taper at genuinely exposed tips.
  const join=clamp((d.join-p.a)/span,0,1),radius=clamp(86/span,.16,.62);
- const depth=u=>{const z=Math.abs(u-join)/radius,collar=z<1?(1-z*z)**2:0;return depthAt(d.depth,u)+collar*(span>240?30:13)};
+ const depth=u=>{const z=Math.abs(u-join)/radius,collar=z<1?(1-z*z)**2:0;return depthAt(d.depth,u)+collar*(span>240?12:8)};
 
  const N=64,outline=new Path2D(),edge=new Path2D();
  for(let j=0;j<=N;j++){let u=j/N,x=p.a+span*u,y=top(u);if(!j){outline.moveTo(x,y);edge.moveTo(x,y)}else{outline.lineTo(x,y);edge.lineTo(x,y)}}
  for(let j=N;j>=0;j--){let u=j/N;outline.lineTo(p.a+span*u,top(u)+depth(u))}outline.closePath();
- return {p,id,d,span,top,depth,outline,edge,b:[p.a-12,p.y-45,p.b+12,p.y+Math.max(...d.depth)+118]};
+ return weldLimb({p,id,d,span,top,depth,outline,edge,b:[p.a-12,p.y-45,p.b+12,p.y+Math.max(...d.depth)+118]},probe,trunks[ownerFor[id]]);
 }
 
-function drawTree(g,o){
- const [l,t,r,b]=o.b,grad=g.createLinearGradient(l,0,r,0);grad.addColorStop(0,'#26364c');grad.addColorStop(.40,'#536f72');grad.addColorStop(.60,'#425d68');grad.addColorStop(.82,'#303f54');grad.addColorStop(1,'#26384b');
+function trunkGrain(g,o,joints,color,opacity=1){
+ const [,top,,bottom]=o.b,grad=g.createLinearGradient(0,top,0,bottom);
+ // Bark grain tapers out into every fork rather than being visibly chopped
+ // off by a collar. Use the exact same world coordinates in every tile.
+ const positions=[top,bottom];for(const j of joints)positions.push(j.upperY-32,j.upperY-16,j.upperY,j.lowerY,j.lowerY+16,j.lowerY+32);
+ for(const y of [...new Set(positions.map(v=>clamp(v,top,bottom)))].sort((a,b)=>a-b)){const u=(y-top)/(bottom-top);let a=1;
+  for(const j of joints){const d=y<j.upperY?j.upperY-y:y>j.lowerY?y-j.lowerY:0;a=Math.min(a,smooth(d/32))}
+  grad.addColorStop(u,alphaColor(color,opacity*a));
+ }
+ return grad;
+}
+function drawTree(g,o,joints=[]){
+ const grad=barkGradient(g,o);
  fill(g,o.p,grad);g.save();g.clip(o.p);
- fill(g,o.s,'#25384c');stroke(g,o.r,'#718c84',2.1);g.globalAlpha=.18;stroke(g,o.r,'#a3abab',7);g.globalAlpha=1;
+ fill(g,o.s,'#25384c');stroke(g,o.r,trunkGrain(g,o,joints,'#718c84',1),2.1);stroke(g,o.r,trunkGrain(g,o,joints,'#a3abab',.18),7);
  // Fine, discontinuous bark grooves trace the hand-shaped trunk, fading
  // rather than making every tree look like a striped column.
- g.save();g.translate(-11,0);g.globalAlpha=.33;stroke(g,o.r,'#162d41',2.8);g.restore();
- g.save();g.translate(9,0);g.globalAlpha=.29;stroke(g,o.r,'#99a89b',1.3);g.restore();
+ g.save();g.translate(-11,0);stroke(g,o.r,trunkGrain(g,o,joints,'#162d41',.33),2.8);g.restore();
+ g.save();g.translate(9,0);stroke(g,o.r,trunkGrain(g,o,joints,'#99a89b',.29),1.3);g.restore();
 
  for(const [x,y,w,h,rot] of o.knots){
+  if(joints.some(j=>y+h+12>j.upperY&&y-h-12<j.lowerY))continue;
   g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.ellipse(0,0,w,h,0,0,tau);g.fillStyle='#304651';g.fill();g.strokeStyle='#70837f';g.lineWidth=2;g.stroke();g.beginPath();g.ellipse(1,-1,w*.54,h*.58,0,0,tau);g.fillStyle='#293b4b';g.fill();// Split grain around each knot; each follows the bend of the trunk.
   vein(g,`M${-w-4} ${-h-34}Q${-w-9} ${-h*.55} ${-w-5} 1T${-w-4} ${h+29}`,'#9dad9b45',1.4);
   vein(g,`M${w+6} ${-h-20}Q${w+12} -8 ${w+6} ${h+19}`,'#21374aab',2);
@@ -118,27 +186,44 @@ function drawTree(g,o){
  g.restore();
 }
 function drawOrganic(g,o){
- const {p,d,span,top,depth,outline,edge}=o,[light,mid,dark]=barkPal[d.accent];
- const grad=g.createLinearGradient(0,p.y-29,0,p.y+Math.max(...d.depth)+50);grad.addColorStop(0,light);grad.addColorStop(.33,mid);grad.addColorStop(1,dark);
- fill(g,outline,grad);g.save();g.clip(outline);
- // Split the branch into a broad light-facing facet and a shadow belly.
- let facet=new Path2D(),rib=new Path2D();
- for(let j=0;j<=40;j++){let u=j/40,x=p.a+span*u,y=top(u)+depth(u)*(.28+.1*Math.sin(u*7+o.id));if(!j){facet.moveTo(x,y);rib.moveTo(x,y)}else{facet.lineTo(x,y);rib.lineTo(x,y)}}
- for(let j=40;j>=0;j--){let u=j/40;facet.lineTo(p.a+span*u,top(u)+depth(u))}facet.closePath();g.globalAlpha=.47;fill(g,facet,dark);g.globalAlpha=1;stroke(g,rib,'#72898366',1.6);
- // Asymmetrical bark grain, long tapered curves instead of repeated stripes.
- for(const [a,b,f,c,w] of [[.06,.58,.46,'#273e4b8f',2.2],[.35,.97,.69,'#80928a67',1.5],[.10,.39,.77,'#2e444e99',1.8]]){
-  const q=new Path2D(),X=u=>p.a+span*u,Y=u=>top(u)+depth(u)*f;
-  q.moveTo(X(a),Y(a));q.bezierCurveTo(X(mix(a,b,.32)),Y(mix(a,b,.32))-3,X(mix(a,b,.72)),Y(mix(a,b,.72))+4,X(b),Y(b));stroke(g,q,c,w);
+ const {p,d,span,top,depth,outline,edge,owner,welds,grain}=o,[light,mid,dark]=barkPal[d.accent];
+ // Identical continuous wood material across trunk and bough. Paint the
+ // joined silhouette first, then shade only the exposed portion of the limb.
+ const wood=barkGradient(g,owner);
+ for(const shape of [outline,...welds]){
+  fill(g,shape,wood);
+  g.save();g.clip(shape);fill(g,owner.s,'#25384c');g.restore()
  }
- if(span>230){const u=d.accent===1?.62:.34,xx=p.a+span*u,yy=top(u)+depth(u)*.59;g.save();g.translate(xx,yy);g.rotate(-.10);g.beginPath();g.ellipse(0,0,9+o.id%5,depth(u)*.12,0,0,tau);g.fillStyle='#384d56';g.fill();g.strokeStyle='#84978a77';g.lineWidth=1.7;g.stroke();g.restore()}
+ g.save();g.clip(outline);
+ fill(g,outline,branchTint(g,o,mid,1));
+ let face=new Path2D(),facet=new Path2D(),rib=new Path2D();
+ for(let j=0;j<=64;j++){let u=j/64,x=p.a+span*u,y=top(u);if(!j)face.moveTo(x,y);else face.lineTo(x,y)}
+ for(let j=64;j>=0;j--){let u=j/64;face.lineTo(p.a+span*u,top(u)+depth(u)*(.30+.08*Math.sin(u*7+o.id)))}face.closePath();
+ fill(g,face,branchTint(g,o,light,.86));
+ for(let j=0;j<=64;j++){let u=j/64,x=p.a+span*u,y=top(u)+depth(u)*(.34+.08*Math.sin(u*7+o.id));if(!j){facet.moveTo(x,y);rib.moveTo(x,y)}else{facet.lineTo(x,y);rib.lineTo(x,y)}}
+ for(let j=64;j>=0;j--){let u=j/64;facet.lineTo(p.a+span*u,top(u)+depth(u))}facet.closePath();
+ fill(g,facet,branchTint(g,o,dark,.84));stroke(g,rib,branchTint(g,o,'#728983',.42),1.5);
+ for(const [a,b,f,c,w] of [[.06,.58,.46,'#273e4b',2.2],[.35,.97,.69,'#80928a',1.5],[.10,.39,.77,'#2e444e',1.8]]){
+  const q=new Path2D(),X=u=>p.a+span*u,Y=u=>top(u)+depth(u)*f;
+  q.moveTo(X(a),Y(a));q.bezierCurveTo(X(mix(a,b,.32)),Y(mix(a,b,.32))-3,X(mix(a,b,.72)),Y(mix(a,b,.72))+4,X(b),Y(b));stroke(g,q,branchTint(g,o,c,.65),w);
+ }
+ if(span>230){const u=d.accent===1?.62:.34,xx=p.a+span*u,yy=top(u)+depth(u)*.59;
+  if(o.free(xx)>.6){g.save();g.translate(xx,yy);g.rotate(-.10);g.beginPath();g.ellipse(0,0,9+o.id%5,depth(u)*.12,0,0,tau);g.fillStyle='#384d56';g.fill();g.strokeStyle='#84978a77';g.lineWidth=1.7;g.stroke();g.restore()}
+ }
  g.restore();
- // The unmistakably playable rim follows the collision path exactly.
- stroke(g,edge,'#9aa78c',2.5);
+ // The playable rim remains precise on exposed wood and fades where bark
+ // turns upward into a fork, eliminating the 'shelf ending at a post' line.
+ stroke(g,edge,branchTint(g,o,'#9aa78c',.94),2.5);
+ for(const j of grain){
+  const fade=g.createLinearGradient(0,j.upperY-12,0,j.lowerY+10);
+  fade.addColorStop(0,'#849b8900');fade.addColorStop(.23,'#849b8975');fade.addColorStop(.55,'#78918568');fade.addColorStop(1,'#849b8900');
+  stroke(g,j.upperGrain,fade,2.2);stroke(g,j.lowerGrain,fade,1.7);
+  const deep=g.createLinearGradient(0,j.sy,0,j.lowerY+6);deep.addColorStop(0,'#243c4b00');deep.addColorStop(.5,'#243c4b80');deep.addColorStop(1,'#243c4b00');stroke(g,j.forkGrain,deep,2.4);
+ }
  if(d.twig!==undefined){const u=d.twig,x=p.a+span*u,y=top(u)+depth(u)-2,dir=d.join>x?-1:1;paint(g,`M${x-7},${y-4} Q${x+dir*13},${y+12} ${x+dir*24},${y+30} L${x+dir*11},${y+18} L${x+dir*7},${y+24} Q${x-3},${y+8} ${x-7},${y-4}Z`,dark)}
- // Sparse patches of desaturated lichen (future growing moss is a separate overlay).
  const marks=span>240?[.12,.46,.83]:[.29,.72];
  for(let i=0;i<marks.length;i++){const u=marks[i],x=p.a+span*u,y=top(u),w=span>240?12+((o.id+i)%3)*7:6;
-  paint(g,`M${x-w},${y+2} Q${x-w*.66},${y-3} ${x-w*.13},${y-1} Q${x+w*.4},${y-3} ${x+w},${y+2} Q${x+w*.45},${y+5} ${x-w},${y+2}Z`,'#87987e');
+  if(o.free(x)>.3)paint(g,`M${x-w},${y+2} Q${x-w*.66},${y-3} ${x-w*.13},${y-1} Q${x+w*.4},${y-3} ${x+w},${y+2} Q${x+w*.45},${y+5} ${x-w},${y+2}Z`,'#87987e');
  }
 }
 
@@ -209,9 +294,21 @@ const rootJoints=[
  ['M1934 948Q1908 976 1870 988L1823 999Q1864 1009 1905 992Q1931 981 1947 965Z','#42585b'],
  ['M2228 954Q2253 982 2292 990L2330 1000Q2298 1007 2265 996Q2238 986 2222 973Z','#40575a']
 ].map(([d,c])=>[path(d),c]);
+const masonryRoots=[
+ {b:[681,685,786,1015],owner:3,d:'M702 690C695 718 701 731 715 749C724 766 721 775 723 817C725 872 741 932 780 1004Q741 990 716 943C689 895 713 849 698 808Q690 763 690 731Q688 707 702 690Z',grain:'M699 757Q719 799 714 849T746 970'},
+ {b:[902,685,1008,1010],owner:4,d:'M938 690Q934 720 950 750Q961 770 958 817C953 885 980 949 1007 998Q966 977 949 931C929 890 948 857 936 819Q925 774 925 733Q924 710 938 690Z',grain:'M939 765Q950 813 944 859T979 972'},
+ {b:[1340,265,1448,998],owner:5,d:'M1399 269Q1390 298 1396 317Q1408 361 1391 410C1367 471 1399 533 1388 596C1377 645 1408 722 1389 780Q1377 864 1428 993Q1380 951 1368 883C1354 818 1374 776 1366 729C1357 674 1380 622 1366 566C1346 511 1378 454 1379 407Q1388 365 1379 320Q1380 287 1399 269Z',grain:'M1390 333Q1399 373 1386 412T1379 558T1376 695T1398 937'},
+ {b:[1444,660,1533,1009],owner:5,d:'M1464 665Q1458 689 1470 711Q1490 728 1493 774C1498 838 1480 921 1530 1001Q1495 982 1477 934C1451 865 1478 817 1469 773Q1464 745 1455 729Q1449 694 1464 665Z',grain:'M1473 731Q1485 774 1482 832T1500 962'},
+ {b:[1930,535,2022,1004],owner:6,d:'M1970 542Q1966 571 1981 600Q1995 622 1980 677C1964 739 2002 797 1989 859Q1980 929 2020 999Q1980 976 1963 927C1942 860 1975 825 1953 768C1933 714 1956 662 1953 625Q1952 602 1954 575Q1958 551 1970 542Z',grain:'M1969 603Q1982 642 1968 682T1971 835T1993 965'}
+].map(o=>({...o,d:path(o.d),grain:path(o.grain)}));
+function drawMasonryRoots(g,l,t,r,b){
+ for(const o of masonryRoots){if(!inside(o.b,l,t,r,b))continue;fill(g,o.d,barkGradient(g,trunks[o.owner]));stroke(g,o.grain,'#82938566',2)}
+}
 export function createForestScenery(P,height){
- const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height)]:[]);
+ const probe=document.createElement('canvas').getContext('2d');
+ const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height,probe)]:[]);
  const growth=createForestGrowth(P,height,limbs,ruins,organicItems);
+ const jointsByTree=new Map(trunks.map(o=>[o,organicItems.filter(b=>b.owner===o).flatMap(b=>b.grain)]));
  return function drawScenery(g,layer,l,t,r,b,stage=0){
   if(layer<3){
    for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
@@ -224,14 +321,16 @@ export function createForestScenery(P,height){
   for(const [id,shape] of Object.entries(ruins)){const p=P[id];if(inside([p.a-35,p.y,p.b+35,shape.base],l,t,r,b))drawRuin(g,p,+id,true)}
   growth.stone(g,stage,l,t,r,b);
   // Twigs are precompiled and rendered only in this foreground cache.
-  for(const [p,c,box] of twigs)if(inside(box,l,t,r,b))fill(g,p,c);
-  for(const o of trunks)if(inside(o.b,l,t,r,b))drawTree(g,o);
+  const twigOwners=[0,1,2,2,3,4,4,5,5,6,6,7];
+  for(let i=0;i<twigs.length;i++){const [p,c,box]=twigs[i];if(inside(box,l,t,r,b)){const owner=trunks[twigOwners[i]];fill(g,p,barkGradient(g,owner));g.save();g.globalAlpha=.22;fill(g,p,c);g.restore()}}
+  for(const o of trunks)if(inside(o.b,l,t,r,b))drawTree(g,o,jointsByTree.get(o));
   if(b>=925&&t<=1015)for(const [p,c] of rootJoints)fill(g,p,c);
   growth.canopy(g,stage,l,t,r,b);
   // Complete the floor before branches and stones, so no visible seam at roots.
   if(b>=990)ground(g,l,r);
   for(const o of organicItems)if(inside(o.b,l,t,r,b))drawOrganic(g,o);
   for(const id of Object.keys(ruins)){const p=P[id];if(inside([p.a,p.y-5,p.b,p.y+65],l,t,r,b))drawRuin(g,p,+id,false)}
+  drawMasonryRoots(g,l,t,r,b);
   growth.surface(g,stage,l,t,r,b);
  };
 }
