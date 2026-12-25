@@ -1,0 +1,219 @@
+// Dormant Sleeping Forest artwork. All silhouettes are vector paths in world
+// coordinates; the engine rasterizes them into its bounded static chunk cache.
+// Ground-contact geometry remains owned by P/height in sleeping-forest.js.
+// Tree limbs and their ornamentation are deliberately separate from future
+// grass, blossom and foliage overlay layers.
+const path=d=>new Path2D(d),tau=Math.PI*2;
+const mix=(a,b,t)=>a+(b-a)*t;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const inside=(b,l,t,r,d)=>b[0]<=r&&b[2]>=l&&b[1]<=d&&b[3]>=t;
+const fill=(g,p,c)=>{g.fillStyle=c;g.fill(p)};
+const stroke=(g,p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(p)};
+const paint=(g,d,c)=>fill(g,path(d),c);
+const vein=(g,d,c,w=2)=>stroke(g,path(d),c,w);
+
+// Three silhouettes designed as complete trees, not procedural platform props.
+const distantForms=[
+ 'M-48 0Q-23 -71 -19 -202L-27 -350Q-84 -370 -136 -449Q-79 -414 -23 -423L-17 -534Q-63 -584 -82 -684Q-27 -608 -7 -596L8 -795Q27 -688 25 -572Q82 -609 124 -693Q102 -603 37 -535L28 -413Q86 -443 113 -509Q104 -427 34 -380Q21 -180 56 0Z',
+ 'M-63 0Q-46 -97 -25 -225Q-38 -399 -21 -485Q-82 -528 -115 -612Q-53 -562 -9 -562Q6 -650 -7 -785L9 -842Q31 -744 25 -650Q76 -705 90 -782Q109 -717 38 -620Q21 -542 25 -454Q90 -470 167 -556Q143 -470 44 -412Q35 -161 63 0Z',
+ 'M-45 0Q-12 -129 -13 -259Q-49 -345 -67 -389Q-97 -414 -137 -480Q-66 -445 -32 -416L-10 -401Q16 -500 1 -614Q-29 -668 -61 -725Q-7 -699 17 -650Q31 -721 27 -832Q57 -758 45 -692Q100 -730 109 -790Q126 -723 50 -652Q44 -530 22 -428Q88 -453 131 -521Q106 -425 27 -386Q17 -147 57 0Z'
+].map(path);
+const backgroundLayouts=[
+ [[-120,1035,1,.94,0],[80,1030,.8,1.2,1],[295,1023,1.02,.98,2],[495,1020,.68,.93,0],[735,1025,1.1,1.16,1],[960,1030,.7,.93,2],[1160,1035,1.2,1.08,0],[1460,1030,.82,.96,2],[1670,1020,.72,1.12,1],[1885,1030,1.12,1.15,0],[2150,1030,.78,1,2],[2420,1030,1,.9,1]],
+ [[-150,1070,1.05,1.17,1],[145,1060,.7,1.04,2],[390,1060,1.28,1.2,0],[700,1060,.84,.96,1],[970,1060,1.1,1.25,2],[1300,1070,.94,1.17,0],[1610,1060,.85,1.1,2],[1920,1065,1.1,1.14,1],[2240,1070,1.25,1.2,0]],
+ [[-185,1045,1.28,1.4,2],[90,1075,.9,1.12,1],[445,1070,1.3,1.38,2],[795,1070,1,1.2,0],[1200,1070,.95,1.3,1],[1645,1070,1.15,1.23,0],[2080,1070,1.06,1.2,2],[2450,1070,.96,1.3,1]]
+];
+const mist=['#71899a','#516d7b','#405c67'];
+const fineTwigs=[
+ path('M-25 -423Q-92 -471 -103 -527M-84 -481l-30 -18M31 -538Q91 -567 104 -617M86 -579l28 -20'),
+ path('M-10 -562Q-55 -607 -57 -651M-40 -599l-34 -28M39 -414Q102 -416 143 -469M96 -437l21 -36'),
+ path('M-28 -400Q-95 -444 -111 -496M-89 -458l-36 -10M47 -649Q91 -671 119 -714M95 -684l31 -9')
+];
+
+// Six carefully shaped foreground silhouettes. Branch attachments below use
+// these trunk coordinates: no disconnected nearest-tree support polygons.
+const trunks=[
+ {b:[-10,-50,245,1050],p:'M18 1034Q59 995 86 961C110 910 118 760 104 646C88 528 90 411 118 315C139 230 130 146 116 54Q139 99 149 189Q164 139 175 83Q190 177 159 257C154 385 133 460 148 592C167 725 150 879 156 945Q176 1000 215 1034Q172 1026 142 1001Q106 1031 18 1034Z',r:'M127 962C141 824 120 747 123 645S99 442 132 330Q147 255 139 191',s:'M151 969Q173 1017 215 1034Q160 1034 141 1007Q112 1031 77 1031Q113 1000 119 965C129 883 124 770 120 704Q153 809 151 969Z',knots:[[128,627,7,17,-.12]]},
+ {b:[172,130,410,1050],p:'M172 1035C232 1005 263 942 273 881C288 811 280 711 287 618C293 539 275 473 285 400L306 301Q314 234 291 147Q333 213 332 298C329 390 311 453 333 553C356 638 339 740 334 822Q323 919 358 974Q377 1004 409 1032Q351 1026 323 993Q294 1017 249 1037Q273 1004 277 981Q234 1028 172 1035Z',r:'M292 939Q309 841 306 748C319 632 290 542 309 443Q326 348 318 283',s:'M320 553C348 634 322 746 326 824Q318 927 358 974L409 1032Q354 1022 324 991Q309 958 312 887C309 739 332 638 320 553Z',knots:[[314,715,8,21,.13]]},
+ {b:[365,-270,728,1055],p:'M374 1039C451 1018 487 979 508 922C541 833 513 739 529 649C544 560 517 483 506 404C495 317 514 251 526 183C540 80 516 -23 523 -106L545 -254Q557 -123 567 -13C586 82 565 163 576 238C590 316 587 393 577 470C567 561 590 627 588 705C586 806 577 898 611 949Q637 1004 724 1041Q629 1030 588 992Q559 1041 498 1052Q536 1013 539 978Q465 1032 374 1039Z',r:'M520 936C547 836 539 767 555 684C566 584 528 518 543 425C548 329 528 275 548 175C560 93 547 23 543 -49',s:'M570 243C594 337 584 422 568 491C570 570 591 662 584 729C575 850 588 933 624 985L724 1041Q637 1026 587 992Q575 952 568 894C551 772 574 712 562 625C552 546 557 513 556 473Q566 333 570 243Z',knots:[[554,503,11,27,-.13],[557,808,14,27,.1],[544,100,7,17,.12]]},
+ {b:[540,-200,820,1050],p:'M538 1037Q607 1009 651 943C681 893 666 793 677 706C687 603 669 548 689 462C708 385 688 304 706 226C720 137 710 37 708 -66L733 -190Q740 -63 739 55C756 146 732 231 746 324C756 419 724 484 730 579C743 680 717 764 734 874Q737 982 818 1032Q750 1020 721 989Q684 1022 638 1040Q660 1005 666 982Q615 1031 538 1037Z',r:'M681 938C705 815 689 774 704 674S686 546 713 460Q739 359 720 256Q724 133 724 0',s:'M738 329C759 417 723 493 730 579C743 680 717 764 734 874Q737 982 818 1032Q760 1024 720 989C711 905 711 841 709 785Q710 678 720 598Q708 519 724 456Z',knots:[[709,572,6,16,.15]]},
+ {b:[740,-240,1100,1070],p:'M741 1041Q821 1014 849 961C886 883 866 789 873 690C879 590 903 522 892 432C880 334 886 267 903 188C925 89 905 -6 916 -99L935 -230Q954 -102 956 9C972 109 948 187 954 265C967 355 947 424 963 517C973 620 947 731 960 809C976 906 971 989 1098 1044Q1008 1032 951 995Q916 1037 862 1060Q895 1016 895 980Q841 1031 741 1041Z',r:'M873 963C912 839 887 760 904 664C913 550 921 516 921 428C909 334 916 263 932 178Q944 80 937 -70',s:'M957 268C968 355 947 424 963 517C973 620 947 731 960 809C976 906 971 989 1098 1044Q1008 1032 952 995Q938 951 934 873C920 763 949 660 937 555C927 485 938 364 957 268Z',knots:[[925,433,15,29,-.12],[910,788,11,25,.12],[936,127,7,16,.25]]},
+ {b:[1120,-300,1605,1080],p:'M1117 1042Q1204 1011 1279 965C1336 930 1348 838 1351 752C1359 647 1335 573 1357 475C1378 376 1369 287 1389 205C1412 116 1403 -8 1408 -111L1440 -293C1461 -171 1459 -57 1461 49C1484 173 1447 282 1457 389C1468 473 1447 557 1471 650C1488 733 1461 831 1477 915C1490 981 1544 1021 1605 1045Q1517 1035 1453 998Q1402 1038 1329 1061Q1362 1033 1374 983Q1283 1036 1117 1042Z',r:'M1330 965C1391 870 1364 782 1387 673C1399 568 1377 524 1404 421C1422 331 1402 270 1427 174Q1446 63 1434 -82',s:'M1460 389C1473 475 1447 557 1471 650C1488 733 1461 831 1477 915C1490 981 1544 1021 1605 1045Q1517 1035 1453 998C1438 950 1431 880 1437 811C1447 717 1431 660 1429 594Q1439 491 1460 389Z',knots:[[1403,611,15,32,.12],[1424,300,12,25,-.18],[1404,855,15,24,.25]]},
+ {b:[1740,-240,2120,1070],p:'M1743 1037Q1837 1005 1880 941C1917 875 1900 787 1920 704C1940 612 1905 540 1926 456C1946 365 1921 293 1942 211Q1970 99 1951 -25L1974 -240Q1996 -132 1997 -35C2017 74 1986 166 1995 250C2005 335 1984 421 1998 504C2014 587 1985 694 2003 787C2015 882 2006 961 2056 1004Q2086 1028 2122 1045Q2054 1043 2004 1000Q1961 1038 1900 1060Q1930 1023 1935 983Q1845 1035 1743 1037Z',r:'M1908 945C1950 866 1929 787 1952 688C1969 594 1938 535 1960 443C1977 359 1950 279 1975 181Q1990 88 1978 -40',s:'M1994 251C2005 335 1984 421 1998 504C2014 587 1985 694 2003 787C2015 882 2006 961 2056 1004L2122 1045Q2054 1043 2004 1000Q1981 925 1981 850C1969 764 1986 677 1972 593Q1969 491 1985 401Z',knots:[[1966,524,10,25,-.15],[1968,839,13,25,.14]]},
+ {b:[2060,30,2330,1055],p:'M2061 1039Q2129 1001 2162 925C2194 849 2162 778 2178 694C2195 601 2173 524 2187 440C2205 347 2185 256 2200 166L2218 30Q2240 150 2233 238C2244 330 2220 416 2230 504C2248 601 2223 687 2240 775C2258 873 2250 961 2333 1037Q2263 1025 2228 993Q2193 1031 2140 1043Q2164 1007 2176 976Q2137 1029 2061 1039Z',r:'M2182 939C2217 845 2194 789 2204 707Q2220 614 2204 536Q2215 441 2214 344Q2207 240 2221 166',s:'M2230 504C2248 601 2223 687 2240 775C2258 873 2250 961 2333 1037Q2263 1025 2228 993Q2214 933 2217 869Q2212 777 2221 713Q2213 614 2223 564Z',knots:[[2206,825,8,20,.1]]}
+].map(o=>({...o,p:path(o.p),r:path(o.r),s:path(o.s)}));
+
+// Deliberately authored small broken limbs; never horizontal surfaces.
+// These are silhouette details rather than an extra set of "fake platforms".
+const twigs=[
+ ['M112 411C80 386 67 343 51 303Q74 332 87 342L76 297Q99 321 105 364L130 387Z','#394d59'],
+ ['M295 405C244 367 222 319 201 266Q238 316 262 326L249 280Q286 318 300 373Z','#344958'],
+ ['M529 240C463 210 442 153 413 114Q451 147 473 152L459 91Q489 119 502 171L557 202Z','#354958'],
+ ['M575 398C624 361 643 319 661 268Q666 333 633 372L610 400Z','#364d5a'],
+ ['M690 482C655 462 631 426 619 393Q651 429 684 439L699 461Z','#374b56'],
+ ['M916 132C864 91 838 14 828 -35Q860 17 879 40L875 -17Q906 11 926 96Z','#344653'],
+ ['M952 333C1009 301 1041 235 1053 206Q1057 268 1017 304Q994 329 957 353Z','#394e58'],
+ ['M1400 107C1331 70 1304 8 1294 -36Q1326 8 1350 15L1340 -47Q1377 -4 1421 73Z','#354754'],
+ ['M1451 375C1507 351 1536 296 1566 238Q1557 320 1523 359L1471 398Z','#364a58'],
+ ['M1947 217C1887 176 1874 106 1857 59Q1891 114 1918 124L1914 80Q1941 114 1970 195Z','#354858'],
+ ['M1995 409C2048 375 2071 313 2078 277Q2090 344 2049 388L2012 427Z','#394d58'],
+ ['M2193 558C2147 521 2136 480 2117 445Q2157 478 2203 520Z','#384e59']
+].map(([d,c])=>{const n=d.match(/-?\d+(?:\.\d+)?/g).map(Number),xs=n.filter((_,i)=>i%2===0),ys=n.filter((_,i)=>i%2===1);return [path(d),c,[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]]});
+
+// Each walkable organic platform gets its own underside silhouette. The
+// sampled upper edge is EXACTLY the existing collision profile; the depth
+// profiles below are hand chosen, with taper toward exposed tips.
+const limbs={
+ 1:{join:548,depth:[10,33,46,61,96,9],kind:'root',accent:1},
+ 3:{join:1401,depth:[7,28,48,65,96,45],kind:'root',accent:2},
+ 5:{join:1395,depth:[18,20,27,42,66,87],accent:1,twig:.27},
+ 6:{join:925,depth:[13,23,33,38,56,71],accent:2,twig:.24},
+ 7:{join:548,depth:[5,15,24,35,51,79],accent:0,twig:.42},
+ 9:{join:1965,depth:[15,22,37,44,60,76],accent:2,twig:.25},
+ 11:{join:1447,depth:[55,65,46,31,18,5],accent:1,twig:.72},
+ 12:{join:311,depth:[5,18,28,35,31,5],accent:2},
+ 13:{join:548,depth:[6,23,47,48,26,6],accent:1},
+ 14:{join:934,depth:[4,21,63,76,32,5],accent:0,twig:.76},
+ 15:{join:1970,depth:[5,17,32,48,36,5],accent:2},
+ 16:{join:2212,depth:[4,22,54,71,50,5],kind:'root',accent:0},
+ 17:{join:133,depth:[4,15,25,31,22,5],accent:1},
+ 18:{join:722,depth:[5,11,21,30,42,37],accent:0}
+};
+const barkPal=[
+ ['#5c7271','#485e63','#334652'],
+ ['#617a72','#476165','#304350'],
+ ['#657b74','#4d6267','#374953']
+];
+function depthAt(values,u){const f=u*(values.length-1),i=Math.min(values.length-2,Math.floor(f)),t=f-i;return mix(values[i],values[i+1],t*t*(3-2*t));}
+function organic(p,id,height){
+ const d=limbs[id],span=p.b-p.a,top=u=>height(p,p.a+span*u);
+ // An asymmetric collar merges the underside into the supporting trunk.
+ // This is part of the SAME branch silhouette (not a separate support).
+ // Bound it near its actual joint, and taper at genuinely exposed tips.
+ const join=clamp((d.join-p.a)/span,0,1),radius=clamp(86/span,.16,.62);
+ const depth=u=>{const z=Math.abs(u-join)/radius,collar=z<1?(1-z*z)**2:0;return depthAt(d.depth,u)+collar*(span>240?30:13)};
+
+ const N=64,outline=new Path2D(),edge=new Path2D();
+ for(let j=0;j<=N;j++){let u=j/N,x=p.a+span*u,y=top(u);if(!j){outline.moveTo(x,y);edge.moveTo(x,y)}else{outline.lineTo(x,y);edge.lineTo(x,y)}}
+ for(let j=N;j>=0;j--){let u=j/N;outline.lineTo(p.a+span*u,top(u)+depth(u))}outline.closePath();
+ return {p,id,d,span,top,depth,outline,edge,b:[p.a-12,p.y-45,p.b+12,p.y+Math.max(...d.depth)+118]};
+}
+
+function drawTree(g,o){
+ const [l,t,r,b]=o.b,grad=g.createLinearGradient(l,0,r,0);grad.addColorStop(0,'#26364c');grad.addColorStop(.40,'#536f72');grad.addColorStop(.60,'#425d68');grad.addColorStop(.82,'#303f54');grad.addColorStop(1,'#26384b');
+ fill(g,o.p,grad);g.save();g.clip(o.p);
+ fill(g,o.s,'#25384c');stroke(g,o.r,'#718c84',2.1);g.globalAlpha=.18;stroke(g,o.r,'#a3abab',7);g.globalAlpha=1;
+ // Fine, discontinuous bark grooves trace the hand-shaped trunk, fading
+ // rather than making every tree look like a striped column.
+ g.save();g.translate(-11,0);g.globalAlpha=.33;stroke(g,o.r,'#162d41',2.8);g.restore();
+ g.save();g.translate(9,0);g.globalAlpha=.29;stroke(g,o.r,'#99a89b',1.3);g.restore();
+
+ for(const [x,y,w,h,rot] of o.knots){
+  g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.ellipse(0,0,w,h,0,0,tau);g.fillStyle='#304651';g.fill();g.strokeStyle='#70837f';g.lineWidth=2;g.stroke();g.beginPath();g.ellipse(1,-1,w*.54,h*.58,0,0,tau);g.fillStyle='#293b4b';g.fill();// Split grain around each knot; each follows the bend of the trunk.
+  vein(g,`M${-w-4} ${-h-34}Q${-w-9} ${-h*.55} ${-w-5} 1T${-w-4} ${h+29}`,'#9dad9b45',1.4);
+  vein(g,`M${w+6} ${-h-20}Q${w+12} -8 ${w+6} ${h+19}`,'#21374aab',2);
+  g.restore()
+ }
+ g.restore();
+}
+function drawOrganic(g,o){
+ const {p,d,span,top,depth,outline,edge}=o,[light,mid,dark]=barkPal[d.accent];
+ const grad=g.createLinearGradient(0,p.y-29,0,p.y+Math.max(...d.depth)+50);grad.addColorStop(0,light);grad.addColorStop(.33,mid);grad.addColorStop(1,dark);
+ fill(g,outline,grad);g.save();g.clip(outline);
+ // Split the branch into a broad light-facing facet and a shadow belly.
+ let facet=new Path2D(),rib=new Path2D();
+ for(let j=0;j<=40;j++){let u=j/40,x=p.a+span*u,y=top(u)+depth(u)*(.28+.1*Math.sin(u*7+o.id));if(!j){facet.moveTo(x,y);rib.moveTo(x,y)}else{facet.lineTo(x,y);rib.lineTo(x,y)}}
+ for(let j=40;j>=0;j--){let u=j/40;facet.lineTo(p.a+span*u,top(u)+depth(u))}facet.closePath();g.globalAlpha=.47;fill(g,facet,dark);g.globalAlpha=1;stroke(g,rib,'#72898366',1.6);
+ // Asymmetrical bark grain, long tapered curves instead of repeated stripes.
+ for(const [a,b,f,c,w] of [[.06,.58,.46,'#273e4b8f',2.2],[.35,.97,.69,'#80928a67',1.5],[.10,.39,.77,'#2e444e99',1.8]]){
+  const q=new Path2D(),X=u=>p.a+span*u,Y=u=>top(u)+depth(u)*f;
+  q.moveTo(X(a),Y(a));q.bezierCurveTo(X(mix(a,b,.32)),Y(mix(a,b,.32))-3,X(mix(a,b,.72)),Y(mix(a,b,.72))+4,X(b),Y(b));stroke(g,q,c,w);
+ }
+ if(span>230){const u=d.accent===1?.62:.34,xx=p.a+span*u,yy=top(u)+depth(u)*.59;g.save();g.translate(xx,yy);g.rotate(-.10);g.beginPath();g.ellipse(0,0,9+o.id%5,depth(u)*.12,0,0,tau);g.fillStyle='#384d56';g.fill();g.strokeStyle='#84978a77';g.lineWidth=1.7;g.stroke();g.restore()}
+ g.restore();
+ // The unmistakably playable rim follows the collision path exactly.
+ stroke(g,edge,'#9aa78c',2.5);
+ if(d.twig!==undefined){const u=d.twig,x=p.a+span*u,y=top(u)+depth(u)-2,dir=d.join>x?-1:1;paint(g,`M${x-7},${y-4} Q${x+dir*13},${y+12} ${x+dir*24},${y+30} L${x+dir*11},${y+18} L${x+dir*7},${y+24} Q${x-3},${y+8} ${x-7},${y-4}Z`,dark)}
+ // Sparse patches of desaturated lichen (future growing moss is a separate overlay).
+ const marks=span>240?[.12,.46,.83]:[.29,.72];
+ for(let i=0;i<marks.length;i++){const u=marks[i],x=p.a+span*u,y=top(u),w=span>240?12+((o.id+i)%3)*7:6;
+  paint(g,`M${x-w},${y+2} Q${x-w*.66},${y-3} ${x-w*.13},${y-1} Q${x+w*.4},${y-3} ${x+w},${y+2} Q${x+w*.45},${y+5} ${x-w},${y+2}Z`,'#87987e');
+ }
+}
+
+// Four ancient masonry structures, each physically joined to the forest floor.
+// Arched negative spaces and tapered silhouette are genuine shapes, not green
+// appendages drawn back to the nearest tree.
+const ruins={
+ 2:{base:1004,legs:[710,789,920,999],arch:824,notch:22,detail:'M743 798L765 791 753 819M967 861L952 880 968 891'},
+ 4:{base:1006,legs:[1491,1570,1705,1770],arch:794,notch:34,detail:'M1518 830L1543 809 1530 856M1731 906L1758 883 1744 928'},
+ 8:{base:1001,legs:[1084,1160,1321,1390],arch:466,notch:48,detail:'M1108 488L1137 468 1119 536M1345 590L1364 564 1353 632'},
+ 10:{base:1008,legs:[1868,1939,2065,2131],arch:698,notch:30,detail:'M1890 743L1916 724 1902 780M2096 825L2118 801 2105 854'}
+};
+function drawRuin(g,p,id,back){
+ const o=ruins[id],a=p.a,b=p.b,y=p.y,[L,I,J,R]=o.legs,base=o.base,cap=y+47;
+ if(back){
+  const d=path(`M${a+12},${y+25} L${b-10},${y+25} L${R},${base-93} Q${R+9},${base-39} ${R+27},${base} L${J-10},${base} L${J},${o.arch+54} Q${(I+J)/2},${o.arch-64} ${I},${o.arch+54} L${I+7},${base} L${L-25},${base} Q${L-9},${base-47} ${L},${base-119}Z`);
+  const grad=g.createLinearGradient(a,y,b,base);grad.addColorStop(0,'#52696b');grad.addColorStop(.5,'#3c535d');grad.addColorStop(1,'#293e4d');fill(g,d,grad);g.save();g.clip(d);
+  paint(g,`M${L+11},${cap} L${L+34},${cap} L${L+35},${base} L${L+2},${base}Z`,'#7a888363');
+  paint(g,`M${R-27},${cap} L${R},${cap} L${R+26},${base} L${R-16},${base}Z`,'#26394d77');
+  for(let yy=cap+50;yy<base;yy+=73){vein(g,`M${L-3} ${yy}L${I+4} ${yy-3}M${J-3} ${yy+13}L${R+5} ${yy+9}`,'#273b4b88',2)}
+  vein(g,o.detail,'#a0ad9a55',2);
+  const courses=[cap+79,cap+167,cap+269,cap+381,cap+502];
+  for(let i=0;i<courses.length;i++){const yy=courses[i];if(yy>base-25)continue;const xx=L+18+(i%2)*19;
+   paint(g,`M${L+8} ${yy-12}L${xx+9} ${yy-17}L${xx+17} ${yy+8}L${L+8} ${yy+11}Z`,'#83978b18');
+   vein(g,`M${xx} ${yy-22}l-3 17 6 13`,'#273e4c60',1.6)
+  }
+  // Asymmetrical creeping, dormant vine hugs the masonry; thin and low contrast.
+  if(id===8||id===10)vein(g,`M${L+8} ${base}Q${L+44} ${base-96} ${L+17} ${base-178}T${L+25} ${y+66}`,'#566f65',4);
+  g.restore();
+  const arch=path(`M${I},${base-10}L${I},${o.arch+54}Q${(I+J)/2},${o.arch-64} ${J},${o.arch+54}L${J},${base-10}`);
+  stroke(g,arch,'#22384786',10);stroke(g,arch,'#80928a4d',2);
+  // Vertical inset carvings are decorative, not traversable ledges.
+  for(const x of [L+24,R-24]){const yy=y+76;vein(g,`M${x} ${yy}l8 15 -8 15 -8 -15Z M${x} ${yy+30}v35`,'#9aa9996a',2)}
+  return;
+ }
+ const capShape=path(`M${a},${y}L${b},${y}L${b-3},${y+19}L${b-17},${y+24}L${b-24},${cap}L${a+12},${cap+7}L${a+4},${y+27}Z`);
+ const grad=g.createLinearGradient(0,y,0,cap+8);grad.addColorStop(0,'#8b9d91');grad.addColorStop(.23,'#657a78');grad.addColorStop(1,'#435963');fill(g,capShape,grad);
+ g.save();g.clip(capShape);
+ const widths=[57,88,44,70,50,96];let x=a+widths[id%6],i=id;
+ while(x<b-4){vein(g,`M${x} ${y+2}l-5 17 6 10 -4 19`,'#344b5699',2.6);x+=widths[(++i)%6]}
+ vein(g,`M${a} ${y+12}Q${(a+b)/2} ${y+18} ${b} ${y+10}`,'#c3c9ad50',1.5);g.restore();
+ vein(g,`M${a} ${y}H${b}`,'#a9b69d',2.7);
+ for(const u of [.07,.79]){const x=mix(a,b,u);paint(g,`M${x-7} ${y+2}q9 -7 17 0l10 1q-12 6 -27 -1Z`,'#84967c')}
+}
+function ground(g,l,r){
+ // Use absolute world coordinates so neighbouring chunks have identical edges.
+ const y=1000,q=path('M-220 1000H2560V1280H-220Z');
+ let grad=g.createLinearGradient(0,y,0,1170);grad.addColorStop(0,'#526b65');grad.addColorStop(.24,'#3c514e');grad.addColorStop(1,'#263b44');fill(g,q,grad);
+ paint(g,'M-220 1021 Q180 1056 405 1027T880 1032T1370 1029T1900 1039T2560 1030V1280H-220Z','#2e4650');
+ vein(g,'M-220 1000H2560','#9bab90',3);
+ vein(g,'M-160 1024Q202 1050 463 1020T975 1037T1530 1032T2040 1040T2540 1027','#77908249',2);
+ // Tiny attached, downward root tips and pebbles; no detached fake ledges.
+ for(let x=Math.max(30,30+Math.floor((l-65)/90)*90);x<Math.min(2300,r+80);x+=90){
+  const z=Math.sin(x*1.7)*9;paint(g,`M${x-15} ${1000}Q${x} ${992+z*.35} ${x+18} 1000Q${x+9} 1008 ${x-15} 1000Z`,'#81927a');
+  vein(g,`M${x-3} 1011q${z} 24 ${z-2} 41`,'#70877b4a',2);
+ }
+}
+
+export function createForestScenery(P,height){
+ const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height)]:[]);
+ return function drawScenery(g,layer,l,t,r,b){
+  if(layer<3){
+   for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
+    if(!inside([x-185*sx,y-850*sy,x+185*sx,y],l,t,r,b))continue;
+    g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=[.49,.7,.78][layer];fill(g,distantForms[i],mist[layer]);g.globalAlpha*=.84;stroke(g,fineTwigs[i],mist[layer],3.5);g.restore()
+   }
+   return;
+  }
+  // Far masonry shafts behind trees, wood roots and true playable caps.
+  for(const [id,shape] of Object.entries(ruins)){const p=P[id];if(inside([p.a-35,p.y,p.b+35,shape.base],l,t,r,b))drawRuin(g,p,+id,true)}
+  // Twigs are precompiled and rendered only in this foreground cache.
+  for(const [p,c,box] of twigs)if(inside(box,l,t,r,b))fill(g,p,c);
+  for(const o of trunks)if(inside(o.b,l,t,r,b))drawTree(g,o);
+  // Complete the floor before branches and stones, so no visible seam at roots.
+  if(b>=990)ground(g,l,r);
+  for(const o of organicItems)if(inside(o.b,l,t,r,b))drawOrganic(g,o);
+  for(const id of Object.keys(ruins)){const p=P[id];if(inside([p.a,p.y-5,p.b,p.y+65],l,t,r,b))drawRuin(g,p,+id,false)}
+ };
+}

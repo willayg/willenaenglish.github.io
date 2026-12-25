@@ -1,3 +1,4 @@
+import {createForestScenery} from './forest-scenery.js?v=1';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
@@ -12,37 +13,11 @@ function resize(){W=field.clientWidth;H=field.clientHeight;S=clamp(H/650,.55,1.5
 function exits(){return links.flatMap(([a,b,ax,bx])=>a===on?[{to:b,from:ax,x:bx,y:height(P[b],bx)}]:b===on?[{to:a,from:bx,x:ax,y:height(P[a],ax)}]:[])}
 function input(e){if(!active||jump)return;const r=field.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;const hit=targets.find(t=>Math.hypot(px-t.sx,py-t.sy)<24);if(hit){pending=hit;tx=hit.from;return}pending=null;tx=clamp(cx+px/S,P[on].a+18,P[on].b-18)}
 field.addEventListener('pointerdown',e=>{field.setPointerCapture(e.pointerId);input(e)});field.addEventListener('pointermove',e=>{if(e.buttons&&!pending&&!jump)input(e)});
-function tree(x,y,h,w,c){g.fillStyle=c;g.beginPath();g.moveTo(x-w,y);g.bezierCurveTo(x-w*.25,y-h*.45,x-w*.5,y-h*.75,x+w*.1,y-h);g.lineTo(x+w*.3,y-h);g.bezierCurveTo(x+w*.15,y-h*.6,x+w*.6,y-h*.2,x+w,y);g.closePath();g.fill();g.save();g.strokeStyle='#a5b7ad';g.globalAlpha=.19;g.lineWidth=Math.max(2,w*.06);for(let j=0;j<4;j++){g.beginPath();g.moveTo(x-w*.65+j*w*.35,y-8);g.bezierCurveTo(x-w*.4+j*w*.19,y-h*.35,x-w*.2+j*w*.12,y-h*.72,x+w*.15,y-h*.96);g.stroke()}g.restore();g.strokeStyle=c;g.lineCap='round';for(let i=0;i<5;i++){let z=y-h*(.35+i*.13),dir=i%2?1:-1;g.lineWidth=w*(.23-i*.025);g.beginPath();g.moveTo(x,z);g.bezierCurveTo(x+dir*w*.9,z-h*.015,x+dir*w*(1.6+i*.2),z-h*.14,x+dir*w*(2.5+i*.3),z-h*.22);g.stroke()}}
-// Static scenery is rasterized lazily in bounded, reusable tiles.
+// Geometry is painted in world coordinates and cached in bounded reusable
+// raster chunks. Keep movement/waypoint geometry independent of artwork.
 const TILE=512,MAX_TILES=48,tiles=new Map();
-function drawStatic(layer,l,t,r,b){
-if(layer<3){for(let i=-2;i<12;i++){const x=i*(210+layer*65)+layer*83,y=1050-layer*35,h=750+(i%3)*110,w=24+layer*15;if(x+w*4<l||x-w*4>r||y<t||y-h*1.1>b)continue;tree(x,y,h,w,['#71899a','#536f80','#405e69'][layer])}return}
-for(const [x,y,h,w,c] of [[580,1020,1050,85,'#354c59'],[1390,1020,1190,110,'#303f53'],[2010,1030,850,75,'#3c5260']])if(x+w*4>=l&&x-w*4<=r&&y>=t&&y-h*1.1<=b)tree(x,y,h,w,c);
-for(const p of P){
-const id=P.indexOf(p),organic=p.k==='branch'||p.k==='root',span=p.b-p.a,anchor=[580,1390,2010].sort((a,b)=>Math.abs(a-(p.a+p.b)/2)-Math.abs(b-(p.a+p.b)/2))[0];
-const left=Math.min(p.a,anchor),right=Math.max(p.b,anchor);if(right+90<l||left-90>r||p.y+190<t||p.y-80>b)continue;
-const n=48,top=u=>height(p,p.a+span*u),rootAt=anchor>(p.a+p.b)/2?1:0,depth=p.k==='earth'?160:p.k==='stone'?52:Math.min(75,Math.max(22,span*.15));
-const thick=u=>organic?depth*(.23+.77*(rootAt?u:1-u))*(1+.13*Math.sin(u*19+id)):depth*(.85+.12*Math.sin(u*23+id));
-if(p.k!=='earth'){
-const join=rootAt?p.b:p.a,jy=height(p,join),aw=anchor===1390?70:45;
-const ax=anchor+(join<anchor?-aw*.45:aw*.45),dy=thick(rootAt),dx=join-ax;
-// A continuous narrow limb, with its upper edge entirely below the walking surface.
-const sy=jy+Math.min(42,dy*.65+15),ey=jy+dy*.42;
-const support=g.createLinearGradient(0,jy,0,jy+90);support.addColorStop(0,'#536e60');support.addColorStop(1,'#30474b');g.fillStyle=support;g.beginPath();g.moveTo(ax,sy-9);g.bezierCurveTo(ax+dx*.35,sy+6,join-dx*.25,ey+4,join,ey);g.lineTo(join,jy+dy*.95);g.bezierCurveTo(join-dx*.35,jy+dy+9,ax+dx*.25,sy+42,ax,sy+48);g.closePath();g.fill();
-g.strokeStyle='#74877a';g.lineWidth=1.5;g.beginPath();g.moveTo(ax,sy+12);g.bezierCurveTo(ax+dx*.35,sy+19,join-dx*.25,ey+12,join,ey+9);g.stroke();
-}
-const grad=g.createLinearGradient(0,p.y-40,0,p.y+depth+40);grad.addColorStop(0,organic?'#81927b':'#818d80');grad.addColorStop(.24,organic?'#536e60':'#596b69');grad.addColorStop(1,'#30474b');g.fillStyle=grad;g.beginPath();for(let i=0;i<=n;i++){let u=i/n,xx=p.a+span*u;if(i===0)g.moveTo(xx,top(u));else g.lineTo(xx,top(u))}for(let i=n;i>=0;i--){let u=i/n;g.lineTo(p.a+span*u,top(u)+thick(u))}g.closePath();g.fill();g.save();g.clip();
-if(organic||p.k==='earth'){
-for(let j=0;j<7;j++){g.strokeStyle=j%2?'#344e4c':'#819384';g.globalAlpha=.24+j%3*.08;g.lineWidth=1+j%3;g.beginPath();for(let i=0;i<=n;i++){let u=i/n,xx=p.a+span*u,yy=top(u)+thick(u)*((j+1)/9)+Math.sin(u*12+id+j)*3;if(i===0)g.moveTo(xx,yy);else g.lineTo(xx,yy)}g.stroke()}
-for(let j=0;j<Math.floor(span/105);j++){const u=(j+.55)/(Math.floor(span/105)+.3),xx=p.a+span*u,yy=top(u)+thick(u)*.53;g.globalAlpha=.55;g.strokeStyle='#304a48';g.lineWidth=2;g.beginPath();g.ellipse(xx,yy,9+id%5,3+id%3,.12,0,Math.PI*2);g.stroke()}
-}else{g.globalAlpha=.5;g.strokeStyle='#344b50';g.lineWidth=2;for(let j=1;j<span/48;j++){let xx=p.a+j*48;g.beginPath();g.moveTo(xx,p.y+3);g.lineTo(xx-9,p.y+20);g.lineTo(xx+5,p.y+depth);g.stroke()}}
-g.restore();
-g.strokeStyle=organic?'#91a58a':'#a1ad94';g.lineWidth=3;g.beginPath();for(let i=0;i<=n;i++){let u=i/n,xx=p.a+span*u;if(i===0)g.moveTo(xx,top(u));else g.lineTo(xx,top(u))}g.stroke();
-// Irregular moss patches and hanging strands are decorative, never extra platforms.
-for(let j=0;j<Math.floor(span/24);j++){const u=(j+.4)*24/span;if(u>1||Math.sin(j*7.13+id*3)<-.15)continue;const xx=p.a+span*u,yy=top(u);g.fillStyle=['#758f77','#8ba082','#617f70'][(j+id)%3];g.beginPath();g.ellipse(xx,yy+1,5+j%6,2+j%3,0,0,Math.PI*2);g.fill();if(organic&&j%5===id%5){g.strokeStyle='#658574';g.lineWidth=1.5;g.beginPath();g.moveTo(xx,yy+thick(u)-3);g.quadraticCurveTo(xx+6,yy+thick(u)+12,xx-3,yy+thick(u)+19+j%9);g.stroke()}}
-}
-
-}
+const scenery=createForestScenery(P,height);
+function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b)}
 function drawChunks(layer,x,y){const right=x+W/S,bottom=y+H/S;for(let iy=Math.floor(y/TILE);iy<=Math.floor(bottom/TILE);iy++)for(let ix=Math.floor(x/TILE);ix<=Math.floor(right/TILE);ix++){const key=layer+':'+ix+':'+iy;let tile=tiles.get(key);if(tile){tiles.delete(key);tiles.set(key,tile)}else{tile=document.createElement('canvas');tile.width=tile.height=TILE;const main=g;g=tile.getContext('2d');try{g.translate(-ix*TILE,-iy*TILE);drawStatic(layer,ix*TILE,iy*TILE,(ix+1)*TILE,(iy+1)*TILE)}finally{g=main}tiles.set(key,tile);while(tiles.size>MAX_TILES){const oldest=tiles.keys().next().value;tiles.delete(oldest)}}g.drawImage(tile,ix*TILE,iy*TILE)}}
 let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else schedule()});
 function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false;if(active){if(jump){jump.u=Math.min(1,jump.u+dt/jump.d);let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x)}else if(pending){const p=pending;pending=null;face=Math.sign(p.x-x)||face;jump={...p,ax:x,ay:y,u:0,d:clamp(.65+Math.hypot(p.x-x,p.y-y)/550,.75,1.55),h:clamp(55+Math.abs(p.x-x)*.18,65,150)}}}cx+=(clamp(x-W/S*.42,0,Math.max(0,2300-W/S))-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))-cy)*Math.min(1,dt*4)}
