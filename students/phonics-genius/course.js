@@ -1,4 +1,4 @@
-import {modules} from './modules.js?v=3';
+import {modules} from './modules.js?v=5';
 import {families} from './phonics.js?v=3';
 
 // The original six-world plan. Only curated routes are advertised to children.
@@ -18,7 +18,8 @@ export const review=(name,scene,members)=>({
   id:'review:'+scene+':'+[...members].sort().join('+'),kind:'review',text:name,scene,members
 });
 const run=review('Letter Run','garden',garden);
-const swim=review('Jewel Hunt','reef',garden);
+const swim=review('Word Hunt','reef',bay);
+export const classicSwim=review('Jewel Hunt','reef',garden);
 export const courses={
   garden:[...byLetter(worlds[0].letters.join('')),run,...bay,swim],
   // Example textbook order. Same objectives, optional early blending.
@@ -40,12 +41,12 @@ export function migrateMastery(profile) {
     if(modules[id]) mastery[id] ||= 1;
   }
   if(profile.runner===true) mastery[run.id] ||= 1;
-  if(profile.swim===true) mastery[swim.id] ||= 1;
+  if(profile.swim===true) mastery[classicSwim.id] ||= 1;
   return mastery;
 }
 export function award(profile,unit) {
   profile.mastery[unit.id]=(profile.mastery[unit.id]||0)+1;
   if(unit.kind==='letter'&&!profile.learned.includes(unit.text))profile.learned.push(unit.text);
   if(unit.id===run.id)profile.runner=true;
-  if(unit.id===swim.id)profile.swim=true;
+  if(unit.id===classicSwim.id)profile.swim=true;
 }

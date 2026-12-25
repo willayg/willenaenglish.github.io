@@ -1,0 +1,43 @@
+.explore[data-view=home] #sky:after{background:linear-gradient(#17567b57,#96f1f541 37%,#077d9899 72%,#093354e8)}
+.atlas{display:grid;grid-template-rows:1fr auto;min-height:0;padding:0 5px max(10px,2.4vmin);gap:1.5vmin}
+.archipelago{position:relative;container-type:size;width:100%;max-width:1500px;margin:auto;height:100%}
+.flight{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px #155159)}
+.tall{display:none}
+.destination{position:absolute;display:block;background:none;border-radius:26%;width:32%;height:72%;translate:-50% -50%;filter:drop-shadow(0 9px 6px #0b385553);font-size:clamp(17px,min(3.3cqw,6.5cqh),39px)}
+.atlas #adventure{left:17%;top:59%}
+.atlas #letters{left:50%;top:40%}
+.atlas #words{left:83%;top:59%}
+.diorama{position:absolute;inset:12% 0 auto;width:100%;height:72%;overflow:visible}
+.traveller{position:absolute;top:0;left:27%;width:46%;height:50%;display:grid;place-items:center;filter:drop-shadow(0 4px 1px #12364655)}
+.traveller svg{position:absolute;width:100%;height:100%}
+.placard{position:absolute;top:73%;left:50%;translate:-50%;white-space:nowrap;display:flex;flex-direction:column;align-items:center;background:#143959f5;border:.09em solid #fff8de;color:white;line-height:1;padding:.22em .67em .28em;box-shadow:0 4px 0 #102846;border-radius:1.5em;gap:.15em}
+.placard small{display:flex;gap:.24em;align-items:center;font-size:.74em;color:#ffdf7e}
+.placard .icon{width:1em;height:1em}
+#adventure .placard{background:linear-gradient(#ffef91,#ffb236);color:#412715;box-shadow:0 4px 0 #b05b24,0 0 15px #ffea80}
+#adventure small{color:#693919}
+.steps{display:flex;align-items:center;justify-content:space-between;position:relative;width:min(100%,840px,116vmin);justify-self:center;padding:8px 0}
+.steps:before{content:'';position:absolute;left:8%;right:8%;border-top:5px dotted #ffeeb2;z-index:-1}
+.steps button{width:clamp(44px,9.8vmin,82px);aspect-ratio:1;font-size:clamp(21px,4.2vmin,36px);border:2px solid white;color:#fff;background:#143959;box-shadow:0 4px #102846}
+.steps button:disabled{opacity:.45}
+.steps .icon{width:60%;height:60%}
+.steps .stop{position:relative;background:radial-gradient(ellipse at 40% 12%,#b9ffdf,#189988 65%,#105e76);text-shadow:0 2px 3px #123}
+.steps .reef{background:radial-gradient(ellipse at 40% 12%,#9aefff,#2e76ba 63%,#203682);font-size:clamp(18px,3.6vmin,32px)}
+.stop i{display:grid;place-items:center;position:absolute;right:-8%;top:-12%;width:42%;height:42%;background:#ffdc54;border-radius:50%;color:#174349;text-shadow:none}
+.steps [aria-current]{outline:4px solid #ffdc43;outline-offset:2px;box-shadow:0 0 16px #ffea63}
+@container (aspect-ratio < 6/5){
+ .wide{display:none}.tall{display:block}
+ .destination{width:55%;height:31%;font-size:clamp(17px,min(5.5cqw,4.4cqh),35px)}
+ .atlas #adventure{left:30%;top:16%}
+ .atlas #letters{left:71%;top:48%}
+ .atlas #words{left:30%;top:80%}
+}
+@media(prefers-reduced-motion:no-preference){.traveller{animation:bob 3.4s infinite ease-in-out}#words .traveller{animation-delay:-1s}}
+.explore[data-view=home] #location{font-size:clamp(17px,4vmin,38px);color:#fff3bc;text-shadow:0 3px #193353;-webkit-text-stroke:.13em #193353;paint-order:stroke fill}
+@media(max-width:600px){.explore #designer span{display:none}.explore #profile{max-width:29vw}.explore #designer{padding:0}}
+.atlas #words{background:none;color:white}
+.atlas #adventure{display:block;font-size:clamp(17px,min(3.3cqw,6.5cqh),39px)}
+@container (aspect-ratio < 6/5){.atlas #adventure{font-size:clamp(17px,min(5.5cqw,4.4cqh),35px)}}
+@media(prefers-reduced-motion:no-preference){
+ .steps [aria-current]{animation:mapArrival .52s ease-out}
+ @keyframes mapArrival{0%{translate:0 -11px}55%{translate:0 2px}78%{translate:0 -3px}100%{translate:0 0}}
+}

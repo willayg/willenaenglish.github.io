@@ -30,6 +30,7 @@ for(const route of [...paths,...families.map(f=>resolveCourse(familyIds(f)))]) {
   for(const unit of route) {
     assert.equal(nextUnit(route,player.mastery),unit);
     const rounds=challenges(unit,route,player.mastery);
+    if(unit.text==='Word Hunt')assert.ok(rounds.every(q=>q.mode==='listenWord' && q.choices.every(c=>c.kind==='word')));
     assert.ok(rounds.length>=3);
     if(unit.kind==='word') {
       assert.equal(rounds.slice(0,-1).map(q=>q.answer.text).join(''),unit.text);

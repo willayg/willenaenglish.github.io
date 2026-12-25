@@ -45,6 +45,9 @@ export function challenges(unit, route, mastery) {
   const pool=practice.some(x=>x.text!==unit.text)?practice:group;
   if (unit.kind==='review') {
     const set=unit.members.map(id=>modules[id]);
+    if(set.every(u=>u.kind==='word')){
+      return [...shuffle(set),...shuffle(set)].map((item,i)=>question(item,set,'listenWord',i<2?2:3));
+    }
     return [...shuffle(set),...shuffle(set)].map((item,i)=>
       question(item,set,i<set.length?'small':'big',i<2?2:3));
   }

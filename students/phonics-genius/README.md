@@ -2,7 +2,8 @@
 
 Open `/students/phonics-genius/` on the students site. The guest experience uses no student account, database, homework, reward or dashboard writes. Play the first world with sound enabled. The first tap starts the recordings.
 
-* Adventure follows S, A, T, P, Letter Run, at, sat, tap, pat and Jewel Hunt. It resumes at the first unfinished module. After finishing, Adventure can replay the whole route.
+* The opening map follows S, A, T, P, Letter Run, at, sat, tap, pat and Word Hunt. The avatar island resumes the next lesson or challenge. Tap any stop along the bottom to replay it. The arrows turn pages. Guided play returns to the map after each reward.
+* Letter sounds skips straight to listening practice. Words includes individual building lessons and a whole-word listening review. Earlier Jewel Hunt scores remain separate under the original letter-based review ID in classic mode.
 * Letters and Words open individual levels directly. Bunny Fox waits for a tap, leaps onto the selected orb and travels through a portal. Pigfish swims automatically and waits at each fork. Tap the guide on a selection screen to preview all visible sounds or words. Tap a letter, picture, jewel or whole word. The headphones repeat the cue. Tap the player badge in the corner to swap between Bunny Fox and the saved avatar.
 * Each child has a local profile. The device sound switch is shared. The existing `willena-phonics-genius:v1` record keeps its profile IDs, avatar settings, learned letters and runner/swim flags. Completion counts live under stable module IDs in each profile's mastery map. Reordering the course never reassigns a score. Clearing browser data removes these local profiles.
 

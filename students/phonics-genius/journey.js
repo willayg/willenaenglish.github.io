@@ -1,8 +1,8 @@
 import {createTrail} from './trail.js?v=4';
 import {mountRunner,jump,warmBunny} from './runner.js?v=3';
 import {mountSwim,swim,JEWEL,seabed} from './swim.js?v=3';
-import {challenges} from './modules.js?v=3';
-import {sceneFor} from './course.js?v=3';
+import {challenges} from './modules.js?v=5';
+import {sceneFor} from './course.js?v=5';
 import {icon} from './icons.js?v=3';
 import {mascot,picture,meadow,chest,flower} from './art.js?v=3';
 import {guide} from './phonics.js?v=3';
@@ -156,17 +156,17 @@ export function mountJourney(root,ctx){
   const blend=q.mode==='blend',image=q.mode==='picture';
   $('.prize').classList.toggle('arrival',round===rounds.length-1);
   const choices=$('.choices');
-  choices.className='choices '+q.mode;
+  choices.className='choices '+(q.mode==='listenWord'?'blend':q.mode);
   choices.replaceChildren();
   track();
-  const instruction={picture:'Find the picture',piece:'Find the next sound',big:'Find the big letter',small:'Find the little letter',blend:'Blend the sounds'};
+  const instruction={listenWord:'Find the word',picture:'Find the picture',piece:'Find the next sound',big:'Find the big letter',small:'Find the little letter',blend:'Blend the sounds'};
   feedback(instruction[q.mode]);
   function showChoices(){
    if(!alive)return;
    locked=false;
    choices.innerHTML=q.choices.map(c=>{
     const text=q.mode==='big'?c.text.toUpperCase():c.text;
-    return `<button aria-label="Choose ${text}" class="orb ${text.length>1?'long':''}">${image?picture(text):water&&!blend?JEWEL:''}${image?'':`<span>${text}</span>`}</button>`;
+    return `<button aria-label="Choose ${text}" class="orb ${text.length>1?'long':''}">${image?picture(text):water&&!blend&&q.mode!=='listenWord'?JEWEL:''}${image?'':`<span>${text}</span>`}</button>`;
    }).join('');
    [...choices.children].forEach((button,i)=>button.onclick=()=>choose(i));
    trail?.layout(q);
@@ -289,7 +289,7 @@ export function mountJourney(root,ctx){
   else if(/^[a-z]$/i.test(event.key))choose(rounds[round].choices.findIndex(c=>c.text===event.key.toLowerCase()));
  }
  document.addEventListener('keydown',key);
- if(unit.kind==='review')start();else demo();
+ if(unit.kind==='review'||ctx.direct)start();else demo();
  return {
   replay(){if(alive&&(!locked||!renderer))replay()},
   muted(){if(!locked)lightHint()},
