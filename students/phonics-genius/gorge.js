@@ -99,7 +99,7 @@ async function demonstrateBlend(){
  demo.style.cssText='position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:radial-gradient(ellipse,#102b4566,transparent 75%)';
  const row=document.createElement('div');
  row.style.cssText='display:flex;align-items:center;gap:5vmin;position:absolute;top:20%;left:50%;transform:translateX(-50%)';
- const make=c=>{const b=document.createElement('div');b.textContent=c;b.style.cssText='display:grid;place-items:center;width:clamp(52px,15vmin,100px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#80dafa,#245b91 65%,#143453);border:2px solid #b7efff;color:white;font:bold clamp(30px,8vmin,55px) sans-serif;box-shadow:0 0 18px #6edaff88';return b};
+ const make=c=>{const b=document.createElement('div');b.textContent=c;b.style.cssText='display:grid;place-items:center;width:clamp(52px,15vmin,100px);aspect-ratio:1;border-radius:50%;background:radial-gradient(ellipse at 36% 9%,#ffffffbd,transparent 48%),radial-gradient(at 47% 22%,color-mix(in srgb,var(--jewel) 60%,transparent),color-mix(in srgb,var(--base) 78%,transparent));border:2px solid color-mix(in srgb,var(--rim) 75%,#ffffff75);color:white;font:inherit;font-weight:800;font-size:clamp(30px,8vmin,55px);box-shadow:inset 0 0 14px #ffffff75,0 4px 0 color-mix(in srgb,var(--base) 65%,transparent),0 0 18px color-mix(in srgb,var(--rim) 54%,transparent);backdrop-filter:blur(3px)';return b};
  const pieces=chars.map(make);row.append(...pieces);demo.append(row);
  const skip=document.createElement('button');skip.textContent='Skip ›';skip.style.cssText='position:absolute;right:12px;bottom:12px;padding:10px 18px;background:#173956;color:white;border-radius:20px';demo.append(skip);field.append(demo);
  let skipped=false,finish;const cancelled=new Promise(r=>finish=r);
@@ -110,12 +110,12 @@ async function demonstrateBlend(){
   if(!reduced){field.animate([{translate:'0 0'},{translate:'-5px 2px'},{translate:'5px -2px'},{translate:'-3px 1px'},{translate:'0 0'}],{duration:420});try{navigator.vibrate?.([70,40,90])}catch{}}
   await wait(400);
   for(let i=0;i<chars.length&&!skipped;i++){
-   pieces[i].style.outline='4px solid #ffe671';await say(sound(chars[i]));pieces[i].style.outline='';await wait(120);
+   pieces[i].style.outline='4px solid var(--rim)';await say(sound(chars[i]));pieces[i].style.outline='';await wait(120);
   }
   if(skipped)return;
   if(!reduced)row.animate([{gap:'5vmin'},{gap:'0px'}],{duration:450,fill:'forwards'});
   await wait(450);if(skipped)return;
-  const joined=make(item);joined.style.borderColor='#ffe671';row.replaceChildren(joined);
+  const joined=make(item);joined.style.borderColor='var(--rim)';row.replaceChildren(joined);
   await say(blendAudio(item));if(skipped)return;
   cue('spell-word');await wait(350);
  }finally{demo.remove()}
