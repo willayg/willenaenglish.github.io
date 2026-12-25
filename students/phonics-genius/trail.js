@@ -156,6 +156,7 @@ export function createTrail(field,water,reduced,renderer){
    motion(950,u=>{fork.x=.71+.43*(1-u)**3;fork.waiting=u>.61},'run');
   }
   current=[...bank.children].map((el,i)=>{
+   if(!water&&q.platforms){const [dx,dy]=q.platforms[i];return {el,x:cam+dx,y:dy}}
    const pos=water?0:(n===2?[.46,.79]:[.374,.602,.835])[i];
    const high=y>.56 ? .36:.47;
    return {el,x:cam+pos,y:water ? .09+.82*(i+.5)/n:high+[0,.235,.055][i]};

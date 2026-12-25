@@ -1,0 +1,159 @@
+import {createTrail} from './trail.js?v=gorge';
+import {mountRunner} from './runner.js?v=3';
+import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
+import {letters,wordAudio,guide} from './phonics.js?v=3';
+import {icon} from './icons.js?v=3';
+import {picture} from './art.js?v=3';
+import {shuffle} from './modules.js?v=5';
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const field=$('.field'),bank=$('.choices'),runner=mountRunner($('.actor'),'');
+const trail=createTrail(field,false,reduced,runner);
+const sound=c=>letters[c].sound;
+const families={at:['sat','bat','mat','pat','cat','hat','rat'],an:['man','pan','fan','can'],am:['jam','dam'],ap:['map','cap','tap','gap','nap']};
+const all=Object.values(families).flat(),pick=a=>shuffle(a)[0];
+const endings=Object.keys(families);
+const combos=['sat',pick(['pan','man']),pick(['tap','map'])];
+const crossing=shuffle([...endings.map(e=>pick(families[e])),pick(['bat','mat']),pick(['tap','nap'])]);
+const clues={s:'sun',a:'apple',t:'tent',p:'pig'};
+const code=pick(['sat','pat','tap']);
+const stages=[[...'atnmps'],endings,combos,crossing,[...code]];
+const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
+let intro=false,queued;
+let stage=0,index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
+const slots=()=>[...$('#slots').children];
+function hud(){
+ document.body.dataset.stage=stage+1;
+ $('#meter').innerHTML=titles.map((_,i)=>`<i class="${i<=stage?'lit':''} ${i===stage?'now':''}">${i+1}</i>`).join('');
+ $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
+ $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?code[i]:'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
+}
+function hint(){
+ if(busy)return;
+ options.find(el=>el.dataset.value===answer)?.classList.add('hint');
+}
+function sequence(){
+ const item=stages[stage][index];
+ if(stage===0)return [sound(item)];
+ if(stage===1)return [...[...item].map(sound),wordAudio(item==='at'?'at':families[item][0])];
+ if(stage===2)return [...item].map((c,i)=>({src:sound(c),el:slots()[i]}));
+ if(stage===3)return [wordAudio(item)];
+ return [wordAudio(clues[item])];
+}
+function ask(){
+ const id=++turn,item=stages[stage][index];
+ hud();
+ answer=stage===2?item[part]:item;
+ let pool=[...'atnmps'],n=stage===0&&index<2?2:3;
+ if(stage===1)pool=endings;
+ if(stage===3){
+  const near=all.filter(x=>x!==item&&x.slice(1)===item.slice(1));
+  const other=all.filter(x=>x[0]===item[0]&&x!==item);
+  pool=[pick(near),pick(other.length?other:all.filter(x=>x.slice(1)!==item.slice(1)))];
+ }
+ if(stage===4){
+  $('#lock').hidden=false;
+  $('#dial').innerHTML=picture(clues[item]);
+  if(!reduced)$('#dial').animate([{transform:'rotate(-100deg) scale(.65)'},{transform:'none'}],{duration:450});
+ }
+ const values=stage===2?shuffle([...item]):shuffle([answer,...shuffle(pool.filter(x=>x!==answer)).slice(0,n-1)]);
+ if(n===3&&values.indexOf(answer)===last&&Math.random()<.5)values.push(values.shift());
+ last=values.indexOf(answer);
+ const holder=stage===4?$('#keys'):bank;
+ holder.classList.remove('solved');
+ holder.innerHTML=values.map(v=>`<button class="${stage===4?'key':'orb'} ${v.length>1?'long':''}" data-value="${v}"><span class="${v.length>1?'long':''}">${v}</span></button>`).join('');
+ options=[...holder.children];
+ options.forEach((b,i)=>b.onclick=()=>choose(i,id));
+ if(stage!==4)trail.layout(stage===3?{platforms:[[.46,.39],[.65,.65],[.86,.34]]}:{});
+ busy=false;
+ repeat=async()=>{
+  const ok=await speak(sequence());
+  if(id===turn&&!busy&&ok===false)hint();
+ };
+ clearTimeout(hintTimer);hintTimer=setTimeout(hint,stage===0?7000:12000);
+ if(stage===2&&!part&&on){
+  intro=true;queued=null;
+  repeat().then(()=>{
+   intro=false;
+   if(queued!==null&&id===turn)choose(queued,id);
+  });
+ }else if(stage!==2)repeat();
+ else if(!on)hint();
+}
+async function choose(i,id){
+ if(id!==turn||busy||options[i].disabled)return;
+ if(intro){
+  queued=i;
+  options.forEach((el,k)=>el.classList.toggle('pending',k===i));
+  return;
+ }
+ options.forEach(el=>el.classList.remove('pending'));
+ busy=true;clearTimeout(hintTimer);silence();
+ const b=options[i],correct=b.dataset.value===answer;
+ if(!correct){
+  b.classList.add('soft');
+  if(stage!==4)await trail.take(i,false);
+  b.disabled=true;busy=false;
+  if(stage===2)void speak([sound(answer)]);
+  else void repeat();
+  hint();return;
+ }
+ b.classList.add('chosen');
+ const echo=stage===1?Promise.resolve():speak([answer.length===1?sound(answer):wordAudio(answer)]);
+ if(stage!==4){
+  bank.classList.add('solved');
+  await trail.take(i,true);
+  bank.replaceChildren();
+ }
+ chime();
+ await echo;
+ if(stage===1){
+  const model=document.createElement('div');
+  model.className='model';
+  model.innerHTML=[...answer].map(c=>'<b>'+c+'</b>').join('');
+  field.append(model);
+  await sleep(reduced?30:180);model.classList.add('joined');
+  await Promise.all([sleep(reduced?50:530),speak([wordAudio(answer==='at'?'at':families[answer][0])])]);model.remove();
+ }
+ if(stage===2){
+  slots()[part].textContent=answer;
+  if(++part===3){
+   await speak([wordAudio(combos[index])]);part=0;index++;
+  }
+ }else index++;
+ if(stage===4){
+  slots()[index-1].textContent=answer;
+  await sleep(240);
+  if(index===3){
+   $('#keys').replaceChildren();$('#task').textContent='Unlocked!';
+   await speak([wordAudio(code)]);
+   $('#lock').hidden=true;
+   await trail.advance(true);
+   chime('complete');await sleep(500);
+   $('#cover h1').textContent='Portal open!';
+   $('#cover p').textContent=code.split('').join(' · ')+'  →  '+code;
+   $('#go').textContent='Play again';$('#go').onclick=()=>location.reload();
+   $('#cover').hidden=false;void speak([guide('Wonderful.')]);return;
+  }
+ }else await trail.advance(false);
+ if(index===stages[stage].length){
+  stage++;index=0;hud();
+  if(!reduced)$('#hud').animate([{scale:'.85'},{scale:'1.03'},{scale:'1'}],{duration:650});
+  await sleep(reduced?50:950);
+ }
+ ask();
+}
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.reload();
+$('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
+ on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
+ if(!busy){if(on)repeat();else hint()}
+};
+$('#hear').onclick=()=>{if(!busy&&!intro)repeat()};
+$('#help').onclick=hint;
+$('#go').onclick=async()=>{
+ $('#cover').hidden=true;hud();
+ warm([...'atnmps'].map(sound));
+ await Promise.all([speak([guide('What is it?')]),trail.enter()]);
+ ask();
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy)repeat()});
