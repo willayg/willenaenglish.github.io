@@ -36,3 +36,31 @@ body{--jewel:#268274;--rim:#fff2a2;--base:#194747;--rock:#91523b;--strata:#e1955
 
 @media(min-aspect-ratio:6/5) and (min-height:500px){body[data-stage="4"]{--zoom:.8;--hero:5.8;--orb:11}body[data-stage="5"] #sky{transform:scale(.74)}}
 [data-stage="4"] #hud,[data-stage="5"] #hud{scale:.94;transform-origin:top center}
+/* Each world uses separate scenery layers with distinct drifting landmarks. */
+.pan{overflow:visible;transform-origin:center bottom}
+.pan svg{overflow:visible}
+.float{transform-box:fill-box;transform-origin:center;animation:floatWorld 5.4s ease-in-out infinite}
+.wind{transform-box:fill-box;transform-origin:center;animation:rotateWorld 28s linear infinite}
+.drift{animation:driftWorld 7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.d1{animation-delay:-2.1s}.d2{animation-delay:-4.3s}.d3{animation-delay:-1.4s}.d4{animation-delay:-3.7s}.d5{animation-delay:-5.2s}.d6{animation-delay:-.9s}
+@keyframes floatWorld{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -14px;rotate:3deg}}
+@keyframes rotateWorld{to{rotate:360deg}}
+@keyframes driftWorld{0%,100%{translate:-7px 0;rotate:-5deg}50%{translate:9px -12px;rotate:6deg}}
+[data-vowel=e] .pan:nth-child(2){filter:hue-rotate(13deg) saturate(1.12)}
+[data-vowel=i] .pan:nth-child(2){filter:brightness(1.06) saturate(1.2)}
+[data-vowel=o] .pan:nth-child(2){filter:sepia(.12) saturate(1.16)}
+[data-vowel=u] .pan:nth-child(2){filter:hue-rotate(-15deg) saturate(1.25)}
+/* Moving details sit at separate depths in each vowel landscape. */
+.pan{overflow:visible;transform-origin:center bottom}
+.pan svg{overflow:visible}
+.drift{transform-box:fill-box;transform-origin:center;animation:driftWorld 6s ease-in-out infinite}
+.d1{animation-delay:-1.4s}.d2{animation-delay:-2.8s}.d3{animation-delay:-4.2s}.d4{animation-delay:-.8s}.d5{animation-delay:-2.3s}.d6{animation-delay:-3.5s}.d7{animation-delay:-5s}.d8{animation-delay:-1.1s}
+@keyframes driftWorld{0%,100%{translate:-7px 0;rotate:-5deg}50%{translate:9px -13px;rotate:6deg}}
+.star{animation:starWorld 3s ease-in-out infinite alternate}.star1{animation-delay:-.7s}.star2{animation-delay:-1.4s}.star3{animation-delay:-2.1s}
+@keyframes starWorld{to{opacity:.16;scale:.35}}
+.wind{transform-box:fill-box;transform-origin:center;animation:millWorld 30s linear infinite}
+@keyframes millWorld{to{rotate:360deg}}
+[data-vowel=e] .pan:nth-child(2){filter:hue-rotate(13deg) saturate(1.12)}
+[data-vowel=i] .pan:nth-child(2){filter:brightness(1.06) saturate(1.2)}
+[data-vowel=o] .pan:nth-child(2){filter:sepia(.12) saturate(1.16)}
+[data-vowel=u] .pan:nth-child(2){filter:hue-rotate(-15deg) saturate(1.25)}
