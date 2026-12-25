@@ -1,5 +1,5 @@
 import {landscape} from './vistas.js?v=22';
-import {createTrail} from './trail.js?v=5';
+import {createWalk} from './awakening-walk.js?v=1';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
 import {letters} from './phonics.js?v=r-20261225';
@@ -19,7 +19,7 @@ svg.innerHTML='<g class="reward"><path d="M520 340 Q440 390 560 435 T410 600" fi
 '<g class="reward">'+[70,160,720,950].map((x,i)=>'<g transform="translate('+x+' '+(520+i%2*35)+')"><path d="M0 0 Q-12 -50 0 -85" stroke="#428b59" stroke-width="8" fill="none"/><ellipse cx="-17" cy="-32" rx="22" ry="8" fill="#7ab66a" transform="rotate(25 -17 -32)"/>'+Array.from({length:6},(_,j)=>'<ellipse cy="-105" rx="12" ry="25" fill="'+(i%2?'#f6b46f':'#e98bb7')+'" transform="rotate('+j*60+' 0 -85)"/>').join('')+'<circle cy="-85" r="12" fill="#ffe87e"/></g>').join('')+'</g>'+
 '<g class="reward mushroom">'+[40,280,610,830,970].map((x,i)=>'<g transform="translate('+x+' '+(570-i%2*35)+')"><path d="M-6 0 L-4 -35 H5 L9 0Z" fill="#fff0c6"/><path d="M-28 -30 Q-20 -70 0 -67 Q24 -64 29 -30Z" fill="#b6f19b"/><circle cx="-9" cy="-46" r="5" fill="#fffbd5"/><circle cx="12" cy="-42" r="4" fill="#fffbd5"/></g>').join('')+'</g>';
 sky.append(svg);
-const trail=createTrail(field,false,reduced,mountRunner($('.actor'),''),cam=>{pan(cam);svg.style.transform='translateX('+(-Math.sin(cam*.3)*12)+'px)'});
+const trail=createWalk(field,mountRunner($('.actor'),''),cam=>{pan(cam);svg.style.transform='translateX('+(-Math.sin(cam*.3)*12)+'px)'});
 const effects=createBunnyAudio();
 let count=0,busy=true,on=true,answer='',hintTimer,turn=0;
 const sound=c=>letters[c].sound;
