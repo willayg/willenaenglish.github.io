@@ -40,6 +40,7 @@ export function relics(v){
  return motifs[v];
 }
 export function skyline(v,far,base){
+ if(v==='a'||v==='u')return originalSkyline(v,far,base);
  const styles={
  a:'<path fill="'+base+'" d="M-48 0V-42L0-83 48-42V0Z"/><path fill="#85534a" d="M-57-40L0-90 57-40 46-34 0-72-46-34Z"/><path fill="#f6ce8a" d="M-29-34h15v17h-15zm43 0h15v17H14zM-8 0v-25H8V0Z"/><path stroke="'+far+'" stroke-width="5" d="M-46-8L-10-42M46-8L10-42"/>',
  e:'<path fill="'+base+'" d="M-22 0Q-8-40-19-65H19Q8-40 22 0Z"/><path fill="#c4779c" d="M-57-60Q-42-118 0-112Q43-112 57-60Q0-42-57-60Z"/><g fill="#ffe3b6"><circle cx="-23" cy="-78" r="7"/><circle cx="15" cy="-91" r="8"/><path d="M-8 0v-19q8-13 16 0V0Z"/></g>',
@@ -47,5 +48,15 @@ export function skyline(v,far,base){
  o:'<path fill="'+base+'" d="M-62 0V-32H-48V-60H-30V-89H30V-60H48V-32H62V0Z"/><path fill="#e9a066" d="M-30-89H30V-81H-30ZM-48-60H48V-53H-48ZM-62-32H62V-25H-62Z"/><path fill="#542e43" d="M-12 0V-27Q0-43 12-27V0Z"/><path stroke="#e9a066" stroke-width="5" d="M-22-72V-34M22-72V-34"/>',
  u:'<path fill="'+base+'" d="M-15 0Q-45-45-25-85L0-120 25-85Q45-45 15 0Z"/><ellipse cy="-76" rx="58" ry="23" fill="#a78bd5"/><ellipse cy="-76" rx="40" ry="11" fill="#82fff5"/><path fill="none" stroke="#b18ee7" stroke-width="7" d="M-35-25Q-80-85 0-142Q80-85 35-25"/>'
  };
- return repeat(3,i=>'<g opacity=".65" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(3,k=>'<g transform="translate('+(k*70-65)+' -12) scale('+(k===1?1.12:.65)+')">'+styles[v]+'</g>')+'</g>');
+ return repeat(3,i=>'<g opacity=".65" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(3,k=>'<g transform="translate('+(k*70-65)+' 12) scale('+(k===1?1.12:.65)+')">'+styles[v]+'</g>')+'</g>');
+}
+
+function originalSkyline(v,far,base){
+ if(v==='u')return repeat(6,i=>'<g opacity=".55" transform="translate('+(110+i*280)+' '+(390+i*31%90)+')"><ellipse rx="65" ry="105" fill="none" stroke="#b18ee7" stroke-width="14" transform="rotate(28)"/><ellipse rx="48" ry="16" fill="#82fff5" opacity=".6"/><path fill="#372666" d="M-30 25L0 105 30 25 0 40Z"/></g>');
+
+ const beacon='<path fill="'+base+'" d="M0 0l6-71 7-8 5-33 8 30 9 3L44 0Z"/><path fill="#fff3c8" d="M14-59h5v17h-5ZM24-59h5v17h-5Z"/>';
+
+ const constellation=v==='u'?repeat(32,i=>'<circle class="star star'+(i%4)+'" cx="'+(i*113%1500)+'" cy="'+(37+i*61%342)+'" r="'+(1+i%3)+'" fill="#fff7be"/>'):'';
+ return constellation+repeat(3,i=>'<g opacity=".48" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(4,k=>'<g transform="translate('+(k*24-33)+' -12) scale('+(k===1?1.44:.7)+')">'+beacon+'</g>')+'</g>');
+
 }
