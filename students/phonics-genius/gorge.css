@@ -71,3 +71,15 @@ h1{font-size:clamp(34px,13vmin,110px);letter-spacing:-.04em;color:#ffed99;paint-
 @media(max-height:420px){#cover img{display:none}#cover h1{font-size:10vmin}}
 .track .orb:not(.soft):not(.taken){animation:orbLight .28s ease-out}
 @keyframes orbLight{from{opacity:.3}}
+body{height:auto;inset:0}
+/* Extend the panorama past the frame before the camera pulls back. */
+#sky{transform-origin:center;transition:transform 1.35s,inset 1.35s,filter 1.3s,background-position-x .9s}
+body[data-stage="4"] #sky{inset:-13%}
+body[data-stage="5"] #sky{inset:-18%}
+@media(min-width:700px) and (min-height:440px){
+ #lock{inset:19% 3% 5% 16%;flex-direction:row;gap:clamp(12px,3vw,42px)}
+ #lock #dial{width:min(34cqh,34vw,300px)}
+ #keys{gap:clamp(6px,1.5vmin,18px)}
+ #keys button{width:clamp(52px,11vmin,92px);font-size:clamp(28px,6vmin,48px)}
+ body[data-stage="4"] .track .orb.long{width:clamp(62px,12vmin,110px);font-size:clamp(18px,3.5vmin,34px)}
+}
