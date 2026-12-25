@@ -132,3 +132,10 @@ body[data-stage] #hud{width:min(68vw,560px)}
 #slots i{min-width:clamp(10px,2.2vw,19px)}
 @media(max-height:540px){body[data-stage] #hud{width:min(60vw,460px)}#hud>div{padding:3px 12px 5px}#slots{margin-top:3px;gap:9px}#slots b{padding:0 4px}}
 
+
+/* Transition performance */
+#sky{will-change:transform}
+#sky .pan{will-change:transform,opacity}
+.stage-transition #sky :is(.float,.wind,.drift,.star){animation-play-state:paused}
+.stage-transition #hud>div,.stage-transition .track .orb{backdrop-filter:none}
+body[data-vowel=i] #sky .pan,body[data-vowel=i] #sky #canyon{transition-duration:1.2s}
