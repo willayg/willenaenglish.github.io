@@ -98,7 +98,7 @@ async function demonstrateBlend(){
  }finally{demo.remove()}
 }
 async function demonstrateJumps(){
- const word=combos[0];
+ const word=({a:'cat',e:'net',i:'pit',o:'dot',u:'run'})[vowel];
  let skipped=false;
  const skip=document.createElement('button');
  skip.textContent='Skip ›';
