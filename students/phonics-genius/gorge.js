@@ -49,11 +49,12 @@ let lock;
 const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
 let intro=false,queued;
-let stage=0,index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
+let stage=Math.max(0,Math.min(4,Number(new URLSearchParams(location.search).get('stage'))-1||0)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
 const slots=()=>[...$('#slots').children];
 function hud(){
  document.body.dataset.stage=stage+1;
  $('#meter').innerHTML=titles.map((_,i)=>`<i class="${i<=stage?'lit':''} ${i===stage?'now':''}">${i+1}</i>`).join('');
+ $('#meter').querySelectorAll('i').forEach((el,i)=>{el.style.cursor='pointer';el.style.pointerEvents='auto';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',titles[i]);const jump=()=>{const url=new URL(location.href);url.searchParams.set('stage',i+1);location.href=url.href};el.onclick=jump;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump()}}});
  $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
  $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?(lock?.mark||code[i]):'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
 }
@@ -268,6 +269,10 @@ $('#go').onclick=async()=>{
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
  await Promise.all([speak([guide('What is it?')]),trail.enter()]);
+ if(stage===1)await demonstrateBlend();
+ if(stage===2)await demonstrateJumps();
+ if(stage===3)await trail.bankJump(false);
  ask();
 };
+if(new URLSearchParams(location.search).has('stage')){hud();$('#go').textContent='Start stage '+(stage+1);$('#go').click()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy)repeat()});
