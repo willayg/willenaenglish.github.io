@@ -64,3 +64,37 @@ body{--jewel:#268274;--rim:#fff2a2;--base:#194747;--rock:#91523b;--strata:#e1955
 [data-vowel=i] .pan:nth-child(2){filter:brightness(1.06) saturate(1.2)}
 [data-vowel=o] .pan:nth-child(2){filter:sepia(.12) saturate(1.16)}
 [data-vowel=u] .pan:nth-child(2){filter:hue-rotate(-15deg) saturate(1.25)}
+
+/* Camera framing and river reveal */
+#sky .pan{transition:opacity .85s,translate 1.3s}
+:is([data-stage="4"],[data-stage="5"]) #sky .pan{opacity:0;translate:0 -9%}
+#sky #canyon{translate:0 5%;scale:1;opacity:0;transition:opacity .95s,translate 1.3s}
+:is([data-stage="4"],[data-stage="5"]) #sky #canyon{opacity:1;translate:0 0}
+.bank.pillar div{height:3%;clip-path:none;background:linear-gradient(var(--rim),var(--strata))}
+/* Match the landing surface to the current jump targets. */
+body{--diameter:clamp(68px,min(24cqw,30cqh),154px)}
+body[data-stage="2"]{--diameter:clamp(61px,min(20cqw,26cqh),126px)}
+body[data-stage="3"]{--diameter:clamp(54px,min(16cqw,22cqh),100px)}
+body[data-stage="4"]{--diameter:clamp(49px,min(14cqw,19cqh),83px)}
+body[data-stage] .track :is(.orb,.landed,.orb.long){
+ width:var(--diameter);font-size:calc(var(--diameter)*.52);border-radius:50%
+}
+body[data-stage] .track :is(.orb.long,.landed:has(.long)){font-size:calc(var(--diameter)*.34)}
+.track .orb.hint:after{width:19px;height:18px;top:-25px}
+#help:disabled{opacity:.55}
+body[data-stage] #hud{scale:1;display:grid;grid-template-columns:1fr auto 1fr;width:min(96%,680px);padding:3px 7px}
+#hud>div{grid-area:1/1;min-width:0}
+#hud #hear{grid-area:1/2;width:clamp(54px,10.8vmin,86px);box-shadow:0 3px #b96e25}
+#hear img{width:80%;height:80%}
+#hud #help{justify-self:end;font-size:clamp(28px,6vmin,42px)}
+#task{display:block;font-size:clamp(15px,3.6vmin,28px);line-height:1.02}
+#slots{flex-wrap:wrap;gap:3px}
+#slots b{font-size:clamp(16px,3.7vmin,30px)}
+#slots i{min-width:9px}
+@media(max-height:440px){
+ body[data-stage] #hud{width:72%}
+ #hud #hear{width:48px}
+ #task{font-size:14px}
+ #slots b{font-size:15px}
+}
+@media(max-width:430px){#task{font-size:15px}#hud>div{padding-left:6px}}

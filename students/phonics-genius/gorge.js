@@ -1,9 +1,9 @@
 import {endings as locks,puzzle} from './locks.js';
-import {landscape} from './vistas.js?v=9';
+import {landscape} from './vistas.js?v=13';
 import {createTrail} from './trail.js?v=9';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
-import {wordAudio} from './voices.js';
+import {wordAudio} from './voices.js?v=13';
 import {letters,guide} from './phonics.js?v=3';
 import {icon} from './icons.js?v=3';
 import {picture} from './art.js?v=3';
@@ -104,6 +104,7 @@ function ask(){
  }
  if(stage!==4)trail.layout(stage===3?{platforms:[[.46,.39],[.65,.65],[.86,.34]]}:{});
  busy=false;
+ $('#help').disabled=false;
  repeat=async()=>{
   const ok=await speak(sequence());
   if(id===turn&&!busy&&ok===false)hint();
@@ -126,12 +127,12 @@ async function choose(i,id){
   return;
  }
  options.forEach(el=>el.classList.remove('pending'));
- busy=true;clearTimeout(hintTimer);silence();
+ busy=true;$('#help').disabled=true;clearTimeout(hintTimer);silence();
  const b=options[i],correct=b.dataset.value===answer;
  if(!correct){
   b.classList.add('soft');
   if(stage!==4)await trail.take(i,false);
-  b.disabled=true;busy=false;
+  b.disabled=true;busy=false;$('#help').disabled=false;
   if(stage===2)void speak([sound(answer)]);
   else void repeat();
   hint();return;
@@ -189,7 +190,14 @@ $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  if(!busy){if(on)repeat();else hint()}
 };
 $('#hear').onclick=()=>{if(!busy&&!intro)repeat()};
-$('#help').onclick=hint;
+$('#help').onclick=()=>{
+ if(busy)return;
+ const target=options.find(el=>el.dataset.value===answer);
+ if(!target)return;
+ hint();
+ target.animate([{scale:1},{scale:1.14},{scale:1}],{duration:520,iterations:2});
+ if(on&&!intro)repeat();
+};
 $('#go').onclick=async()=>{
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));

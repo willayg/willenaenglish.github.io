@@ -2,8 +2,24 @@ const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 export const orchard=`<path d="M-40 0Q4-46-23-115L-66-158Q-20-141-5-102Q26-198 78-191Q26-164 18-93L63-118Q6-65 34 0" fill="#46394e"/><path d="M-9-9Q8-92-11-114M8-119Q25-168 53-179" stroke="#ac7961" stroke-width="6" fill="none"/>${repeat(9,i=>`<g transform="translate(${(i*43%157)-78} ${-127-i*37%80}) rotate(${i*21-80})"><path d="M0 0Q-53-38 0-62Q34-37 0 0" fill="${['#176564','#28957c','#88bd65'][i%3]}"/><path d="M0 0L-2-51" stroke="#d4e581" stroke-width="2"/></g>`)}${repeat(5,i=>`<g transform="translate(${i*34-65} ${-133-i*41%57})"><path d="M0-21Q8-2 0 6" stroke="#244052" stroke-width="4" fill="none"/><path fill="#bd325e" d="M0 0Q-31 4-14 27L0 46 16 21Q24 4 0 0"/><path fill="#ff9842" d="M0 0Q-18 9 0 40Q20 11 0 0"/><circle cy="12" r="5" fill="#fff293"/><path d="M0 40q-9 18 4 21" stroke="#ffbf60" stroke-width="2" fill="none"/></g>`)}`;
 export const mill=`<path fill="#573c4b" d="M-65 0Q-19-61-34-137L0-222 31-147Q16-59 74 0Z"/><path fill="#c2764d" d="M-45 0Q-12-65-25-135L0-211 4-82 32 0Z"/><path fill="#185865" d="M-56-128Q-14-142 0-225Q9-150 61-136L17-120Z"/><path d="M-50-129L0-118 58-136M-41-42Q0-18 45-44" stroke="#ffcf78" stroke-width="5" fill="none"/>${repeat(3,i=>`<path transform="translate(${i*19-19} -52)" d="M-4 0v-16l4-7 4 7V0" fill="#ffe899"/>`)}<g transform="translate(0 -119)"><g>${repeat(5,i=>`<g transform="rotate(${72*i})"><path fill="#fff0bb" stroke="#6f4236" stroke-width="3" d="M0 0Q-20-36 5-107Q12-72 39-48Q6-33 0 0"/><path d="M0-78L23-51M-4-56L11-42" stroke="#c58258" stroke-width="3"/></g>`)}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="34s" repeatCount="indefinite"/></g><circle r="14" fill="#794839"/><circle r="7" fill="#ffc967"/></g>`;
 export function canyon(far,hill,wood,deep){
- const wall=(i,h,color)=>`<g transform="translate(${i} ${h})"><path fill="${color}" d="M-160 600L-115 175-71 136-56 27-39 23-34 0H43L51 39 65 41 80 162 134 222 196 600Z"/><path fill="#ffce963d" d="M-34 0H34L3 20-9 151-51 227-67 421-95 454-85 182-58 123-50 34Z"/><path fill="#180f393d" d="M22 0H43L55 52 67 64 82 167 114 210 152 480 18 450 46 167Z"/>${repeat(6,j=>`<path d="M-50 ${42+14*j}l105 -6" stroke="#ffe2a3" opacity=".27" stroke-width="${j%3+2}"/>`)}</g>`;
- return `<svg id="canyon" viewBox="0 0 1600 800" preserveAspectRatio="none"><defs><linearGradient id="mist" x2="0" y2="1"><stop stop-color="${hill}"/><stop offset="1" stop-color="${deep}"/></linearGradient></defs><path fill="url(#mist)" d="M0 446H1600V800H0Z"/>${repeat(12,i=>wall(i*150,257+i*71%109,far))}${repeat(9,i=>wall(i*208-55,355+i*67%140,hill))}${repeat(7,i=>wall(i*271,490+i*121%130,wood))}<path fill="#bdf7ef" d="M650 800Q1050 716 717 702T872 639Q492 691 749 692T888 800"/>${wall(70,361,deep)}${wall(1504,412,deep)}</svg>`;
+ // Successive shelves open towards a floodplain, leaving a clear horizon.
+ const ledge=(x,y,w,h,c)=>`<g transform="translate(${x} ${y}) scale(${w/300} ${h/300})">
+ <path fill="${c}" d="M-180 300L-104 153 -89 130 -74 36 -52 27 -48 0H64L70 45 92 62 106 160 190 300Z"/>
+ <path fill="#fff3ba" opacity=".32" d="M-48 0H64L31 12 -13 15 -40 92 -92 146 -74 36 -52 27Z"/>
+ <path fill="#251842" opacity=".32" d="M64 0L70 45 92 62 106 160 190 300H54L24 142 48 117 38 61Z"/>
+ ${repeat(5,j=>`<path stroke="#ffddb7" opacity=".22" stroke-width="${2+j%3}" d="M-74 ${55+j*16}l119 -7"/>`)}</g>`;
+ return `<svg id="canyon" viewBox="0 0 1600 800" preserveAspectRatio="none">
+ <defs><linearGradient id="floor" x2="0" y2="1"><stop stop-color="${far}"/><stop offset=".6" stop-color="${hill}"/><stop offset="1" stop-color="${wood}"/></linearGradient></defs>
+ <g opacity=".6">${repeat(9,i=>ledge(i*207,350+i*79%85,265,215,far))}</g>
+ <path fill="url(#floor)" d="M0 450L520 515 845 493 1130 511 1600 427V800H0Z"/>
+ ${ledge(280,323,400,308,hill)}${ledge(1240,370,440,265,hill)}
+ <path fill="#fff2b1" opacity=".22" d="M256 590L924 532 512 606 1200 585 427 663 759 695 0 758Z"/>
+ <path fill="#251535" opacity=".23" d="M1600 512L931 575 1370 605 947 626 1291 675 800 774 1600 800Z"/>
+ <path fill="#ffdfab" d="M860 502Q1068 536 804 568C443 613 1340 623 519 800H976C1322 603 572 617 850 573Q1072 534 860 502"/>
+ <path fill="#66bcbe" d="M860 502Q1068 536 811 569C475 613 1334 623 569 800H925C1320 609 540 618 838 572Q1072 534 860 502"/>
+ <path d="M794 575C512 619 1246 628 817 745" fill="none" stroke="#beffef" stroke-width="5"/>
+ ${ledge(10,395,540,457,wood)}${ledge(1500,442,512,395,wood)}
+ ${ledge(22,552,295,322,deep)}${ledge(1580,582,332,285,deep)}</svg>`;
 }
 export function relics(v){
  const lamp='<path stroke="#493252" stroke-width="2" d="M0 0v26"/><path fill="#ffdc78" stroke="#a14b52" stroke-width="2" d="M0 20l7 10-7 12-7-12Z"/><circle cy="30" r="3" fill="white"/>';
@@ -37,6 +53,6 @@ export function skyline(v,far,base){
  };
  const movers=repeat(9,i=>'<g class="drift d'+i+'" transform="translate('+(70+i*181)+' '+(108+(i*67)%245)+') scale('+(0.48+(i%4)*.12)+')">'+shapes[v]+ornaments[v]+'</g>');
  const constellation=v==='u'?repeat(32,i=>'<circle class="star star'+(i%4)+'" cx="'+(i*113%1500)+'" cy="'+(37+i*61%342)+'" r="'+(1+i%3)+'" fill="#fff7be"/>'):'';
- return constellation+movers+repeat(3,i=>'<g opacity=".48" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+far+'" d="M-174 159L-41-21 94-33 194 166Z"/>'+repeat(4,k=>'<g transform="translate('+(k*24-33)+' -12) scale('+(k===1?1.44:.7)+')">'+beacon+'</g>')+'</g>');
+ return constellation+movers+repeat(3,i=>'<g opacity=".48" transform="translate('+(190+i*527)+' '+(466+i*61%47)+')"><path fill="'+base+'" d="M-234 270L-94 19 -62-14 93-14 165 63 256 270Z"/>'+repeat(4,k=>'<g transform="translate('+(k*24-33)+' -12) scale('+(k===1?1.44:.7)+')">'+beacon+'</g>')+'</g>');
 
 }

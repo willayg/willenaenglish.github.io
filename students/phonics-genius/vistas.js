@@ -1,4 +1,4 @@
-import {mill,orchard,canyon,relics,skyline} from './details.js';
+import {mill,orchard,canyon,relics,skyline} from './details.js?v=13';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={
@@ -34,11 +34,25 @@ export function landscape(v){
  };
  const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
  sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+skyline(v,far,wood)+ridge(480,74,hill,7))+
- strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(550-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+(i%2?accents[v]:landmarks[v]+relics(v))+'</g>')+ridge(520,30,wood,3)+
+ strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:landmarks[v]+relics(v))+'</g>')+ridge(520,30,wood,3)+
  '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
- strip('<g fill="'+deep+'">'+many(51,i=>'<g transform="translate('+(30+i*30.8)+' '+(753+10*Math.sin(i*.50265))+') scale('+(v==='o'?.16:.24+i*13%11*.064)+')">'+tree+'</g>')+'</g>'+ridge(713,28,deep,8));
+ strip(grove(v,deep,wood,light)+ridge(733,32,deep,8));
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep));
  sky.style.setProperty('--glow',light);
  const layers=[...sky.querySelectorAll('.pan')];
  return cam=>layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
+}
+// Off-centre crowns, wind-bent branches and small groups of satellite trees.
+function grove(v,ink,leaf,light){
+ const crown=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">
+ <path fill="${ink}" d="M-62 4Q-74-6-49-10Q-43-23-22-17Q-4-32 17-20Q48-22 47-12Q67-12 72 1Q36 13 12 6Q-8 17-62 4"/>
+ <path fill="${leaf}" d="M-53-6Q-38-23-20-15Q0-29 15-19Q45-21 49-8Q19-14 2-6Q-18-12-53-6"/>
+ ${v==='e'||v==='u'?'<path stroke="'+ink+'" d="M-35 1v30M31 0v17"/><circle fill="'+light+'" cx="-35" cy="31" r="4"/>':''}</g>`;
+ return [[75,.66],[166,.33],[297,.86],[364,.34],[628,.54],[760,.91],[823,.38],[1044,.62],[1259,.36],[1342,.96],[1492,.44]].map(([x,k],i)=>{
+ const broad=(i+'aeiou'.indexOf(v))%3===0;
+ return `<g transform="translate(${x} 763) scale(${i%2?k:-k} ${k})">
+ <path fill="${ink}" d="${broad?'M-37 0Q-14-31-16-92L-68-135Q-21-118-8-104L15-167 4-97 70-137 18-81Q16-20 41 0Z':'M-36 0Q34-43-16-74Q-54-107 12-148Q-33-97 4-77L55-101 11-65Q37-24 18 0Z'}"/>
+ ${broad?crown(-61,-132,.79)+crown(55,-136,.88)+crown(4,-165,1):crown(17,-148,.92)+crown(56,-101,.58)+crown(-45,-88,.52)}
+ </g>`;
+ }).join('');
 }
