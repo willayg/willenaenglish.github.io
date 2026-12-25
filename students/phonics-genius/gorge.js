@@ -7,7 +7,7 @@ function cue(name){
 }
 import {endings as locks,puzzle} from './locks.js';
 import {landscape} from './vistas.js?v=20';
-import {createTrail} from './trail.js?v=9';
+import {createTrail} from './trail.js?v=5';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
 import {wordAudio} from './voices.js?v=13';
