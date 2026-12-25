@@ -1,3 +1,4 @@
+import {createForestGrowth,distantGrowth} from './forest-growth.js?v=1';
 // Dormant Sleeping Forest artwork. All silhouettes are vector paths in world
 // coordinates; the engine rasterizes them into its bounded static chunk cache.
 // Ground-contact geometry remains owned by P/height in sleeping-forest.js.
@@ -196,24 +197,41 @@ function ground(g,l,r){
  }
 }
 
+// Exposed roots merge trees, rubble and masonry into the same ground contact.
+// These tapering vector shapes remain below the route and never suggest an
+// additional walkable platform.
+const rootJoints=[
+ ['M584 943Q610 977 650 989Q686 1001 726 996Q699 1010 661 1004Q617 994 590 977Z','#3e5658'],
+ ['M876 947Q843 977 809 986Q777 994 745 998Q787 1008 837 990Q864 983 885 969Z','#40585b'],
+ ['M953 958Q989 978 1033 992L1103 1000Q1066 1008 1018 1002Q979 993 956 979Z','#3a5056'],
+ ['M1357 939Q1339 971 1307 985Q1265 1001 1211 997Q1264 1014 1317 995Q1353 982 1374 954Z','#40575a'],
+ ['M1454 951Q1487 980 1523 990L1568 998Q1533 1009 1494 995Q1466 985 1448 977Z','#3a5055'],
+ ['M1934 948Q1908 976 1870 988L1823 999Q1864 1009 1905 992Q1931 981 1947 965Z','#42585b'],
+ ['M2228 954Q2253 982 2292 990L2330 1000Q2298 1007 2265 996Q2238 986 2222 973Z','#40575a']
+].map(([d,c])=>[path(d),c]);
 export function createForestScenery(P,height){
  const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height)]:[]);
- return function drawScenery(g,layer,l,t,r,b){
+ const growth=createForestGrowth(P,height,limbs,ruins,organicItems);
+ return function drawScenery(g,layer,l,t,r,b,stage=0){
   if(layer<3){
    for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
     if(!inside([x-185*sx,y-850*sy,x+185*sx,y],l,t,r,b))continue;
-    g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=[.49,.7,.78][layer];fill(g,distantForms[i],mist[layer]);g.globalAlpha*=.84;stroke(g,fineTwigs[i],mist[layer],3.5);g.restore()
+    g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=[.49,.7,.78][layer];fill(g,distantForms[i],mist[layer]);g.globalAlpha*=.84;stroke(g,fineTwigs[i],mist[layer],3.5);distantGrowth(g,i,layer,stage,Math.round(x+200)*3+layer);g.restore()
    }
    return;
   }
   // Far masonry shafts behind trees, wood roots and true playable caps.
   for(const [id,shape] of Object.entries(ruins)){const p=P[id];if(inside([p.a-35,p.y,p.b+35,shape.base],l,t,r,b))drawRuin(g,p,+id,true)}
+  growth.stone(g,stage,l,t,r,b);
   // Twigs are precompiled and rendered only in this foreground cache.
   for(const [p,c,box] of twigs)if(inside(box,l,t,r,b))fill(g,p,c);
   for(const o of trunks)if(inside(o.b,l,t,r,b))drawTree(g,o);
+  if(b>=925&&t<=1015)for(const [p,c] of rootJoints)fill(g,p,c);
+  growth.canopy(g,stage,l,t,r,b);
   // Complete the floor before branches and stones, so no visible seam at roots.
   if(b>=990)ground(g,l,r);
   for(const o of organicItems)if(inside(o.b,l,t,r,b))drawOrganic(g,o);
   for(const id of Object.keys(ruins)){const p=P[id];if(inside([p.a,p.y-5,p.b,p.y+65],l,t,r,b))drawRuin(g,p,+id,false)}
+  growth.surface(g,stage,l,t,r,b);
  };
 }
