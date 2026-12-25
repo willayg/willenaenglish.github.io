@@ -1,4 +1,4 @@
-import {mill,orchard,canyon,relics,skyline} from './details.js?v=19';
+import {mill,orchard,canyon,relics,skyline} from './details.js?v=20';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={
@@ -41,7 +41,7 @@ export function landscape(v){
  };
  const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
  sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+skyline(v,far,wood)+ridge(480,74,hill,7))+
- strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:(i===2?villages[v]:landmarks[v]))+'</g>')+ridge(520,30,wood,3)+
+ strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:((v==='a'||v==='u')?landmarks[v]+relics(v):'<g transform="translate(0 8)">'+(i===2?villages[v]:landmarks[v])+'</g>'))+'</g>')+ridge(520,30,wood,3)+
  '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
  strip(grove(v,deep,wood,light)+ridge(733,32,deep,8));
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
