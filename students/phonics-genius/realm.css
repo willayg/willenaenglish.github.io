@@ -145,3 +145,6 @@ body[data-stage="4"] #sky,body[data-stage="5"] #sky{transition:transform .35s ea
 body[data-stage="4"] #sky .pan,body[data-stage="5"] #sky .pan{display:none!important}
 body[data-stage="4"] #sky #canyon,body[data-stage="5"] #sky #canyon{opacity:1;translate:0 0;transition:none!important}
 body[data-stage="4"] #sky .sun,body[data-stage="5"] #sky .sun{animation-play-state:paused}
+
+/* Overscan prevents exposed edges while gorge depth planes move. */
+body[data-stage="4"] #sky #canyon,body[data-stage="5"] #sky #canyon{scale:1.16;transform-origin:center}
