@@ -43,12 +43,12 @@ export function mountJourney(root,ctx){
    <div class="showcase">
     <div class="guide">${mascot(sceneFor(unit))}</div>
     <div class="lesson">
-     <button id="hear" class="sample activity-audio" aria-label="Hear ${unit.text}">
+     <button id="hear" class="sample activity-audio ${unit.text.length>=3&&!word?'cluster':''}"  aria-label="Hear ${unit.text}">
        <strong>${word?unit.units.map(p=>`<span>${p.text}</span>`).join(''):label(unit)}</strong>
-       <small>${icon('sound')}${word?'Listen':'Sound'}</small>
+       <small>${icon('sound')}${word?'Listen':unit.exampleOnly?'Word':'Sound'}</small>
      </button>
      ${unit.name?`<button id="name">${icon('sound')} Name</button>`:''}
-     ${unit.exampleOnly?`<b>${unit.example||''}</b>`:''}
+     ${unit.example?`<b class="context">${unit.example||''}</b>`:''}
     </div>
    </div>
    <div class="lesson-foot"><div class="examples">
@@ -59,7 +59,7 @@ export function mountJourney(root,ctx){
   const buttons=[...root.querySelectorAll('[data-example]')];
   const target={src:unit.audio,el:$('#hear')};
   const steps=buttons.map((el,i)=>({el,src:(word?unit.units:examples)[i].audio}));
-  const sequence=word?[target,...steps,target]:[...(unit.name?[{src:unit.name,el:$('#name')}]:[]),target,...steps,target];
+  const sequence=word?[...steps,target]:[...(unit.name?[{src:unit.name,el:$('#name')}]:[]),target,...steps,target];
   function hear(parts,automatic=false){
    clearTimeout(autoTimer);
    $('#hear').classList.add('has-played');
@@ -166,7 +166,7 @@ export function mountJourney(root,ctx){
    locked=false;
    choices.innerHTML=q.choices.map(c=>{
     const text=q.mode==='big'?c.text.toUpperCase():c.text;
-    return `<button aria-label="Choose ${text}" class="orb ${text.length>1?'long':''}">${image?picture(text):water&&!blend&&q.mode!=='listenWord'?JEWEL:''}${image?'':`<span>${text}</span>`}</button>`;
+    return `<button aria-label="Choose ${text}" class="orb ${!image&&text.length>3?'extra':!image&&text.length>1?'long cluster':''}">${image?picture(text):water&&!blend&&q.mode!=='listenWord'?JEWEL:''}${image?'':`<span>${text}</span>`}</button>`;
    }).join('');
    [...choices.children].forEach((button,i)=>button.onclick=()=>choose(i));
    trail?.layout(q);

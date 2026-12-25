@@ -1,10 +1,11 @@
-import {mapView} from './map.js?v=5';
+import {library,blendPage} from './library.js?v=6';
+import {mapView} from './map.js?v=6';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
 import {icon} from './icons.js?v=3';
 import {mascot,glitter,meadow,picture,chest} from './art.js?v=3';
 import {guide} from './phonics.js?v=3';
 import {classicSwim,courses,resolveCourse,sceneFor,migrateMastery,award,nextUnit} from './course.js?v=5';
-import {mountJourney,label} from './journey.js?v=5';
+import {mountJourney,label} from './journey.js?v=6';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
@@ -122,7 +123,7 @@ function home(){
  prepare(next||route[0]);
  if(explore){
   $('location').textContent='Phonics Genius';
-  current=mapView(screen,{route,next,lap:!pending(),passed,play,levels,avatar:renderAvatar(player().avatar)});
+  current=mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)});
   return;
  }
  screen.innerHTML=`<section class="welcome">
@@ -144,6 +145,9 @@ function home(){
  $('letters').onclick=()=>levels('garden');
  $('words').onclick=()=>levels('reef');
 }
+function soundMap(group=-1){
+ library({show,screen,play,levels,passed,pager},group);
+}
 function levels(scene,page=0){
  const water=scene==='reef';
  const list=route.filter(u=>sceneFor(u)===scene);
@@ -160,13 +164,14 @@ function levels(scene,page=0){
    <span>${label(unit)}</span>
    ${unit.examples?.length?picture(unit.examples[0].word):''}
    ${passed(unit)?icon('star'):''}</button>`).join('')}
-  </div><div class="level-foot">${pages>1?pager(page,pages):''}
+  </div><div class="level-foot">${explore&&water?'<button class="primary" id="blend">Blending</button>':''}${pages>1?pager(page,pages):''}
   ${review?`<button id="review" class="primary">${icon(passed(review)?'star':'play')}${review.text}</button>`:''}
   </div></div>
  </section>`;
  const go=unit=>play(unit,{scene,page,direct:explore&&!water});
  screen.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>go(choices[+b.dataset.level]));
  screen.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>levels(scene,page+Number(b.dataset.page)));
+ if($('blend'))$('blend').onclick=()=>soundMap(blendPage);
  if(review)$('review').onclick=()=>go(review);
  if(!explore)return void speak([guide(water?'There is something shiny inside.':'Off we go!')]);
  const tiles=[...screen.querySelectorAll('[data-level]')];
@@ -182,10 +187,10 @@ function levels(scene,page=0){
 function play(unit,mode){
  const p=player(),scene=sceneFor(unit),water=scene==='reef';
  const n=show('play',scene,unit.kind==='review'?unit.text:water?'Pigfish Bay':'Bunny Fox’s Garden');
- const back=mode.guided?home:()=>levels(mode.scene,mode.page);
+ const back=mode.back||(mode.guided?home:()=>levels(mode.scene,mode.page));
  const wasDone=!pending();
  current=mountJourney(screen,{
-  route,unit,direct:mode.direct,profile:p,avatar:renderAvatar(p.avatar),guided:mode.guided,paused:()=>dialog.open,back,
+  route:mode.pool||route,unit,direct:mode.direct,profile:p,avatar:renderAvatar(p.avatar),guided:mode.guided,paused:()=>dialog.open,back,
   complete(){
    if(serial!==n||p!==player())return;
    award(p,unit);save();
@@ -218,6 +223,7 @@ function reward(unit,mode,back,completed){
  $('continue').innerHTML=onward?`${next.kind==='review'?next.text:'Next '+next.text}${icon('next')}`:
    mode.guided?`${icon('home')} Home`:`${icon('map')} ${water?'Words':'Letters'}`;
  $('continue').onclick=onward?()=>play(next,mode):back;
+ if(mode.library)$('continue').innerHTML=icon('map')+' Map';
  if(explore&&mode.guided){
   $('continue').innerHTML=icon('map')+' Journey';
   $('continue').onclick=home;

@@ -1,0 +1,41 @@
+import {families,letters,words} from './phonics.js?v=3';
+import {modules} from './modules.js?v=5';
+import {icon} from './icons.js?v=3';
+
+const names={short_vowel:'Short vowels',long_vowel:'Long vowels',vowel_extra:'Other vowels',r_controlled:'R vowels',consonant:'Consonants',digraph:'Digraphs',letter_combo:'x and qu',initial_blend:'Start blends',final_blend:'End blends'};
+const alphabet=Object.keys(letters).map(c=>({...modules['letter:'+c],example:modules['sound:'+letters[c].id].example}));
+const builds=Object.values(words);
+const chunks=builds.filter(w=>w.text.length===3&&w.text.endsWith('at')).map(w=>({
+ ...w,id:'blend:'+w.text+':at',units:[w.units[0],{id:'chunk:at',text:'at',audio:words.at.audio}]
+}));
+const groups=[
+ ['Alphabet',alphabet],
+ ...Object.entries(families).map(([key,ids])=>[names[key],ids.map(id=>modules['sound:'+id])]),
+ ['Blending',[...builds,...chunks]],['First world',null]
+];
+export function library({show,screen,play,levels,passed,pager},group=-1,page=0){
+ const open=(g,p=0)=>library({show,screen,play,levels,passed,pager},g,p);
+ if(group===groups.length-1)return levels('garden');
+ const [name,list]=groups[group]||['Sound map',null];
+ const water=name==='Blending';
+ show('library',water?'reef':'garden',name);
+ const size=9,items=list?list.slice(page*size,page*size+size):groups;
+ const card=(title,caption,done)=>`<button class="topic">${done?icon('star'):''}<strong>${title}</strong><small>${caption}</small></button>`;
+ screen.innerHTML=`<div class="book ${list?'inside':''}"><div class="topics">${items.map(u=>{
+  if(!list){
+   const [title,set]=u;
+   const preview=set?[...new Set(set.map(u=>u.text))].slice(0,3).join('  '):'s a t p';
+   return card(title+'<span class="sample-set" style="display:block;margin-top:.25em">'+preview+'</span>',set?set.filter(passed).length+' / '+set.length:'Play',set?.every(passed));
+  }
+  const face=water?u.units.map(x=>x.text).join(' · '):u.kind==='letter'?u.text.toUpperCase()+' '+u.text:u.text;
+  return card(face,water?u.text:u.example,passed(u));
+ }).join('')}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
+ screen.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{
+  if(!list)return open(i);
+  const unit=items[i];
+  play(unit,{pool:water?builds:list,back:()=>open(group,page),library:true});
+ });
+ if(list)screen.querySelector('#allSounds').onclick=()=>open(-1);
+ screen.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>open(group,page+Number(b.dataset.page)));
+}
+export const blendPage=groups.length-2;

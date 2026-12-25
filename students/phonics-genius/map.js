@@ -3,7 +3,7 @@ import {mascot} from './art.js?v=3';
 import {icon} from './icons.js?v=3';
 import {sceneFor} from './course.js?v=5';
 
-export function mapView(screen,{route,next,lap,passed,play,levels,avatar}){
+export function mapView(screen,{route,next,lap,passed,play,soundMap,levels,avatar}){
  const target=next||route[0];
  const island=(id,key,title,hero,meta)=>`
   <button id="${id}" class="destination">
@@ -20,14 +20,14 @@ export function mapView(screen,{route,next,lap,passed,play,levels,avatar}){
  screen.innerHTML=`<section class="atlas" aria-label="Adventure map">
  <div class="archipelago">${trail('wide')}${trail('tall')}
  ${island('adventure','kingdom',target.kind==='review'?'Challenge':'Lesson',avatar,icon('play')+(next?target.text:'Play again'))}
- ${island('letters','jungle','Letter sounds',mascot('garden'),count('garden'))}
+ ${island('letters','jungle','Sound map',mascot('garden'),'A–Z · 96')}
  ${island('words','sunken','Words',mascot('reef'),count('reef'))}
  </div>
  <nav class="steps" aria-label="Journey stops"></nav>
  </section>`;
  const start=u=>play(u,{guided:true,lap});
  screen.querySelector('#adventure').onclick=()=>start(target);
- screen.querySelector('#letters').onclick=()=>levels('garden');
+ screen.querySelector('#letters').onclick=()=>soundMap();
  screen.querySelector('#words').onclick=()=>levels('reef');
  const nav=screen.querySelector('.steps');
  let page;
