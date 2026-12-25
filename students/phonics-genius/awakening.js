@@ -1,6 +1,6 @@
 import {landscape} from './vistas.js?v=22';
-import {createWalk} from './awakening-walk.js?v=landing3';
-import {mountRunner} from './runner.js?v=3';
+import {createWalk} from './awakening-walk.js?v=jump4';
+import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
 const $=s=>document.querySelector(s);
 document.body.dataset.vowel='a';
