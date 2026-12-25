@@ -71,6 +71,7 @@ function sequence(){
  return lock.flash?lock.audio.map((src,j)=>({src,el:options.find(b=>b.dataset.value===code[j])})):lock.audio;
 }
 async function stageSplash(){
+ document.body.classList.add('stage-transition');
  const el=document.createElement('div');
  el.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,#102a48aa,transparent 85%);opacity:1';
  const title=document.createElement('div');
@@ -78,7 +79,7 @@ async function stageSplash(){
  const label=document.createElement('div');label.textContent='STAGE '+(stage+1);label.style.cssText='font-size:clamp(12px,3vmin,20px);letter-spacing:.25em;margin-bottom:.35em';
  const name=document.createElement('div');name.textContent=['Find the Sound','Join the Sounds','Three Jumps','Cross the Gorge','Crack the Code'][stage];name.style.fontSize='clamp(26px,7vmin,60px)';
  title.append(label,name);el.append(title);document.body.append(el);
- try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await sleep(1800);if(!reduced){el.style.transition='opacity 300ms';el.style.opacity='0';await sleep(320)}}finally{el.remove()}
+ try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await sleep(reduced?350:950);if(!reduced){el.style.transition='opacity 300ms';el.style.opacity='0';await sleep(320)}}finally{el.remove();document.body.classList.remove('stage-transition')}
 }
 async function demonstrateBlend(){
  const item=endings[0], chars=[...item];
@@ -260,12 +261,14 @@ async function choose(i,id){
  if(index===stages[stage].length){
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
+  if(stage===2)warm(combos.map(wordAudio));
+  if(stage===3)warm(crossing.map(wordAudio));
   await stageSplash();
   if(stage===1)await demonstrateBlend();
   if(stage===2)await demonstrateJumps();
   if(stage===3){await trail.bankJump(false);cue('land')}
   if(!reduced)$('#hud').animate([{scale:'.85'},{scale:'1.03'},{scale:'1'}],{duration:650});
-  await sleep(reduced?50:950);
+  await sleep(reduced?30:100);
  }
  ask();
 }
@@ -279,8 +282,7 @@ $('#go').onclick=async()=>{
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
- await trail.enter();
- await stageSplash();
+ await Promise.all([trail.enter(),stageSplash()]);
  if(stage===1)await demonstrateBlend();
  if(stage===2)await demonstrateJumps();
  if(stage===3)await trail.bankJump(false);
