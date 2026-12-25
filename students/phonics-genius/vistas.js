@@ -1,3 +1,4 @@
+import {mill,orchard,canyon,relics,skyline} from './details.js';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={
@@ -8,7 +9,7 @@ const palettes={
  u:'111645 5542ac fa92d8 8362ba 483f91 283666 121b46 82fff5'
 };
 const landmarks={
- a:`<path fill="#fce8ad" d="M-35 1l15-112h40L35 1Z"/><path fill="#c26349" d="M-35-101L0-132l35 31Z"/><path fill="#795255" d="M-8 0v-23q8-16 16 0V0M-5-60h10v15H-5Z"/><g transform="translate(0 -95)"><g>${[0,90,180,270].map(n=>'<path transform="rotate('+n+')" fill="#fff9db" stroke="#99583d" stroke-width="3" d="M0 0V-79H19L8-23H0Z"/>').join('')}<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite"/></g><circle r="8" fill="#894a45"/></g>`,
+ a:mill,
  e:`<path d="M-28 0Q3-61-12-108L20-111Q4-48 39 0" fill="#ffda9d"/><ellipse cy="-103" rx="75" ry="17" fill="#ffb588"/><path fill="#ed516a" d="M-82-102Q-40-202 19-170Q49-163 82-103Q0-86-82-102"/><g fill="#fff1c9"><ellipse cx="-28" cy="-136" rx="14" ry="10"/><circle cx="15" cy="-156" r="9"/><ellipse cx="40" cy="-120" rx="12" ry="8"/></g><path fill="#893975" d="M-7 0v-28q10-17 20 0V0"/><circle cy="-59" r="9" fill="#fff993"/>`,
  i:`<path fill="#b5faff" d="M-66 0l-12-103 29-35 17 61 19-113 31-38 29 52-12 111 34-58 14 46L53 0Z"/><path fill="#4996dc" d="M-49-138L-35 0h-16l-27-103Zm67-90L3-14l44-162Zm51 105L50 0l33-77Z"/><path fill="#fff" d="M-13-190l31-38-5 61-17 34Z"/>`,
  o:`<path fill="#a4453b" fill-rule="evenodd" d="M-96 0l14-125 31-32 99-5 36 34L99 0H55Q52-121 1-112Q-51-108-55 0Z"/><path fill="#ffad60" d="M-82-125l31-32 99-5 36 34-69-11ZM-96 0l14-125 15 16-12 109Z"/><path fill="#73304c" d="M18-111Q58-88 55 0h23l-12-90Z"/>`,
@@ -25,17 +26,18 @@ export function landscape(v){
  const cloud='<path fill="#fff" opacity=".38" d="M-95 0q8-23 35-18 12-51 63-26 16-7 30 17 40-11 62 27Z"/>';
  const tree=v==='a'||v==='e'?'<path d="M-6 0v-90h12V0Z"/><circle cy="-98" r="39"/><circle cy="-68" cx="24" r="24"/>':'<path d="M0-144L-23-84H-13L-36-45H-23L-45-9H-6V0H6V-9H45L23-45H36L13-84H23Z"/>';
  const accents={
-  a:'<path stroke="#704136" stroke-width="13" d="M0 0v-110"/><circle cy="-105" r="62" fill="#267c54"/><circle cx="-20" cy="-128" r="40" fill="#6caa4a"/>'+many(10,j=>'<circle cx="'+(Math.sin(j*12)*46)+'" cy="'+(-90-j*5)+'" r="7" fill="#ff7351"/>'),
+  a:orchard,
   e:'<g transform="translate(-28 0) scale(.58)">'+landmarks.e+'</g><g transform="translate(42 0) scale(.36)">'+landmarks.e+'</g>',
   i:'<g fill="#336996">'+tree+'<g transform="translate(33 0) scale(.58)">'+tree+'</g></g>',
   o:'<path d="M0 0v-145M0-44q-48 1-48-29v-25M0-70q41 0 41-28v-22" stroke="#395e5b" stroke-width="20" stroke-linecap="round" fill="none"/><circle cy="-157" r="10" fill="#ff6687"/>',
   u:'<path d="M-56-90L0-20 64-90Z" fill="#353985"/><ellipse cy="-90" rx="60" ry="9" fill="#94ffea"/><path d="M-18-90L0-177 26-90Z" fill="#b1aaff"/>'
  };
  const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
- sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+ridge(480,74,hill,7))+
- strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(550-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+(i%2?accents[v]:landmarks[v])+'</g>')+ridge(520,30,wood,3)+
+ sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+skyline(v,far,wood)+ridge(480,74,hill,7))+
+ strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(550-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+(i%2?accents[v]:landmarks[v]+relics(v))+'</g>')+ridge(520,30,wood,3)+
  '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
  strip('<g fill="'+deep+'">'+many(51,i=>'<g transform="translate('+(30+i*30.8)+' '+(753+10*Math.sin(i*.50265))+') scale('+(v==='o'?.16:.24+i*13%11*.064)+')">'+tree+'</g>')+'</g>'+ridge(713,28,deep,8));
+ sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep));
  sky.style.setProperty('--glow',light);
  const layers=[...sky.querySelectorAll('.pan')];
  return cam=>layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');

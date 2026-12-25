@@ -1,8 +1,10 @@
-import {landscape} from './vistas.js';
-import {createTrail} from './trail.js?v=7';
+import {endings as locks,puzzle} from './locks.js';
+import {landscape} from './vistas.js?v=9';
+import {createTrail} from './trail.js?v=9';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
-import {letters,wordAudio,guide} from './phonics.js?v=3';
+import {wordAudio} from './voices.js';
+import {letters,guide} from './phonics.js?v=3';
 import {icon} from './icons.js?v=3';
 import {picture} from './art.js?v=3';
 import {shuffle} from './modules.js?v=5';
@@ -33,6 +35,10 @@ const first=endings.map(e=>pick(families[e]));
 const crossing=shuffle([...first,...shuffle(all.filter(w=>!first.includes(w))).slice(0,2)]);
 const clues={s:'sun',a:'apple',t:'tent',p:'pig'};
 const code=pick(codes);
+const requested=new URLSearchParams(location.search).get('lock');
+const kind=Object.values(locks).includes(requested)?requested:locks[vowel];
+const puzzleStep=puzzle(kind,{code,all,combos,clues,picture,icon,sound,wordAudio,shuffle});
+let lock;
 const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
 let intro=false,queued;
@@ -42,7 +48,7 @@ function hud(){
  document.body.dataset.stage=stage+1;
  $('#meter').innerHTML=titles.map((_,i)=>`<i class="${i<=stage?'lit':''} ${i===stage?'now':''}">${i+1}</i>`).join('');
  $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
- $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?code[i]:'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
+ $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?(lock?.mark||code[i]):'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
 }
 function hint(){
  if(busy)return;
@@ -54,7 +60,7 @@ function sequence(){
  if(stage===1)return [...[...item.replace('ck','k')].map(sound),wordAudio(item==='at'?'at':families[item][0])];
  if(stage===2)return [...item].map((c,i)=>({src:sound(c),el:slots()[i]}));
  if(stage===3)return [wordAudio(item)];
- return [clues[item]?wordAudio(clues[item]):sound(item)];
+ return lock.flash?lock.audio.map((src,j)=>({src,el:options.find(b=>b.dataset.value===code[j])})):lock.audio;
 }
 function ask(){
  const id=++turn,item=stages[stage][index];
@@ -69,21 +75,33 @@ function ask(){
  }
  if(stage===4){
   $('#lock').hidden=false;
-  if(!clues[item]){
-   $('#task').textContent='Listen • Crack the code';
-   pool=index===1?[...'aeiou']:[...introLetters];
-  }
-  $('#dial').innerHTML=clues[item]?picture(clues[item]):icon('sound');
+  lock=puzzleStep(index);
+  answer=lock.answer;
+  $('#lock').dataset.kind=kind;
+  $('#task').textContent=lock.title;
+  $('#dial').innerHTML=lock.face;
   if(!reduced)$('#dial').animate([{transform:'rotate(-100deg) scale(.65)'},{transform:'none'}],{duration:450});
  }
- const values=stage===2?shuffle([...item]):shuffle([answer,...shuffle(pool.filter(x=>x!==answer)).slice(0,n-1)]);
- if(n===3&&values.indexOf(answer)===last&&Math.random()<.5)values.push(values.shift());
+ const values=stage===4?lock.values:stage===2?shuffle([...item]):shuffle([answer,...shuffle(pool.filter(x=>x!==answer)).slice(0,n-1)]);
+ if(stage!==4&&n===3&&values.indexOf(answer)===last&&Math.random()<.5)values.push(values.shift());
  last=values.indexOf(answer);
  const holder=stage===4?$('#keys'):bank;
  holder.classList.remove('solved');
  holder.innerHTML=values.map(v=>`<button class="${stage===4?'key':'orb'} ${v.length>1?'long':''}" data-value="${v}"><span class="${v.length>1?'long':''}">${v}</span></button>`).join('');
  options=[...holder.children];
  options.forEach((b,i)=>b.onclick=()=>choose(i,id));
+ if(stage===4&&lock.wheel){
+  let pos=0;
+  holder.innerHTML=[...code].map((c,j)=>'<button '+(j===index?'class="wheel"':'disabled')+'>'+(j<index?c:j===index?values[0]:'?')+'</button>').join('');
+  const wheel=holder.children[index];
+  options=[wheel];wheel.dataset.value=answer;
+  wheel.onclick=()=>{
+   if(busy)return;
+   wheel.innerText=values[++pos];
+   if(values[pos]===answer)choose(0,id);
+   else void speak([sound(values[pos])]);
+  };
+ }
  if(stage!==4)trail.layout(stage===3?{platforms:[[.46,.39],[.65,.65],[.86,.34]]}:{});
  busy=false;
  repeat=async()=>{
@@ -91,7 +109,7 @@ function ask(){
   if(id===turn&&!busy&&ok===false)hint();
  };
  clearTimeout(hintTimer);hintTimer=setTimeout(hint,stage===0?7000:12000);
- if(stage===2&&!part&&on){
+ if((stage===2&&!part||stage===4&&lock.flash)&&on){
   intro=true;queued=null;
   repeat().then(()=>{
    intro=false;
@@ -142,16 +160,16 @@ async function choose(i,id){
   }
  }else index++;
  if(stage===4){
-  slots()[index-1].textContent=answer;
+  slots()[index-1].textContent=lock.mark||answer;
   await sleep(240);
   if(index===3){
    $('#keys').replaceChildren();$('#task').textContent='Unlocked!';
-   await speak([wordAudio(code)]);
+   if(!lock.mark)await speak([wordAudio(code)]);
    $('#lock').hidden=true;
    await trail.advance(true);
    chime('complete');await sleep(500);
    $('#cover h1').textContent='Portal open!';
-   $('#cover p').textContent=code.split('').join(' · ')+'  →  '+code;
+   $('#cover p').textContent=lock.mark?title:code.split('').join(' · ')+'  →  '+code;
    $('#go').textContent='Play again';$('#go').onclick=()=>location.reload();
    $('#cover').hidden=false;void speak([guide('Wonderful.')]);return;
   }

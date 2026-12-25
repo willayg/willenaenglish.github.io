@@ -219,7 +219,24 @@ export function createTrail(field,water,reduced,renderer,pan){
  }
  async function bankJump(far){
   const start=cam,tx=cam+(far ? .76 : .64);
-  anchor(tx,.61,'bank '+(far?'far':'near'),'<div></div>');
+  if(!far){
+   const sy=y,sx=x,drop=.41;
+   anchor(sx+.09,.64+drop,'bank pillar','<div></div>');
+   const ledge=anchors[anchors.length-1];
+   const old=anchors.filter(p=>p!==ledge);
+   const heights=old.map(p=>p.y);
+   await motion(1120,u=>{
+    const f=smooth(u);
+    old.forEach((p,i)=>p.y=heights[i]-drop*f);
+    ledge.y=.64+drop*(1-f);
+    cam=start+.09*f;x=sx+.09*f;
+    y=mix(sy,.64+drop,u*u)-drop*f;
+   },'jump');
+   old.forEach(p=>p.el.remove());anchors=[ledge];
+   await motion(370,u=>{y=.64-.04*Math.sin(u*Math.PI)});
+   return;
+  }
+  anchor(tx,.61,'bank far','<div></div>');
   await hop(tx,.61);
   await motion(700,u=>{cam=mix(start,tx-.16,smooth(u))});
  }
