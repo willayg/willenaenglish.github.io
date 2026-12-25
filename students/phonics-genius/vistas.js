@@ -1,4 +1,4 @@
-import {mill,orchard,canyon,relics,skyline} from './details.js?v=18';
+import {mill,orchard,canyon,relics,skyline} from './details.js?v=19';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={
@@ -14,6 +14,13 @@ const landmarks={
  i:`<path fill="#b5faff" d="M-66 0l-12-103 29-35 17 61 19-113 31-38 29 52-12 111 34-58 14 46L53 0Z"/><path fill="#4996dc" d="M-49-138L-35 0h-16l-27-103Zm67-90L3-14l44-162Zm51 105L50 0l33-77Z"/><path fill="#fff" d="M-13-190l31-38-5 61-17 34Z"/>`,
  o:`<path fill="#a4453b" fill-rule="evenodd" d="M-96 0l14-125 31-32 99-5 36 34L99 0H55Q52-121 1-112Q-51-108-55 0Z"/><path fill="#ffad60" d="M-82-125l31-32 99-5 36 34-69-11ZM-96 0l14-125 15 16-12 109Z"/><path fill="#73304c" d="M18-111Q58-88 55 0h23l-12-90Z"/>`,
  u:`<g><path fill="#39236f" d="M-105-72Q-90-125 0-135Q90-125 105-72Q60-18 0-6Q-60-18-105-72Z"/><ellipse cy="-77" rx="98" ry="30" fill="#a38ae4"/><ellipse cy="-77" rx="72" ry="19" fill="#322260"/><ellipse cy="-77" rx="48" ry="11" fill="#82fff5"/><path fill="#f5a1df" opacity=".7" d="M-16-77Q-45-155 0-198Q45-155 16-77Z"/><path fill="none" stroke="#82fff5" stroke-width="4" d="M-60-40Q-20 15 0-6Q20 15 60-40"/></g>`
+};
+const villages={
+ a:'<path fill="#b67d50" d="M-64 0V-68L0-122 64-68V0Z"/><path fill="#245b59" d="M-76-65L0-133 76-65 63-56 0-110-63-56Z"/><path stroke="#63404a" stroke-width="7" d="M-62-5L-8-65M62-5L8-65M-64-42H64"/><path fill="#ffe3a2" d="M-45-58h19v22h-19zm71 0h19v22H26z"/><path fill="#523b44" d="M-13 0v-32q13-18 26 0V0Z"/>',
+ e:'<path fill="#e7b5a0" d="M-52 0Q-35-44-45-78Q0-95 45-78Q35-44 52 0Z"/><path fill="#a64e87" d="M-82-76Q-56-140 0-151Q56-140 82-76Q0-51-82-76Z"/><g fill="#ffebaa"><circle cx="-32" cy="-103" r="12"/><circle cx="24" cy="-119" r="10"/><circle cx="0" cy="-53" r="12"/></g><path fill="#643761" d="M-15 0v-28q15-25 30 0V0Z"/>',
+ i:'<path fill="#518db7" d="M-75 0V-65L0-127 75-65V0Z"/><path fill="#d8faff" d="M-87-64L0-140 87-64 68-54 0-111-68-54Z"/><path fill="#2b567a" d="M-58-49h116v8H-58Z"/><path fill="#fff1ae" d="M-48-34h20v20h-20zm76 0h20v20H28z"/><path fill="#254e70" d="M-14 0v-33h28V0Z"/>',
+ o:'<path fill="#ad5945" d="M-83 0V-95H-59V-117H-35V-95H35V-117H59V-95H83V0Z"/><path fill="#f2a46b" d="M-83-95H83V-86H-83ZM-83-55H83V-48H-83Z"/><path fill="#633247" d="M-22 0V-38Q0-74 22-38V0Z"/><path fill="#ffd078" d="M-60-75h9v18h-9zm111 0h9v18h-9z"/>',
+ u:'<path fill="#443277" d="M-78 0Q-96-65-46-110Q0-154 46-110Q96-65 78 0Z"/><path fill="#a98be0" d="M-66-16Q-82-65-36-106Q0-132 36-106Q82-65 66-16Z"/><ellipse cy="-66" rx="46" ry="23" fill="#30265d"/><ellipse cy="-66" rx="34" ry="12" fill="#82fff5"/><path fill="#fa92d8" d="M-8 0Q-24-36 0-43Q24-36 8 0Z"/>'
 };
 const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 export function landscape(v){
@@ -34,7 +41,7 @@ export function landscape(v){
  };
  const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
  sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+skyline(v,far,wood)+ridge(480,74,hill,7))+
- strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:landmarks[v]+relics(v))+'</g>')+ridge(520,30,wood,3)+
+ strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:(i===2?villages[v]:landmarks[v]))+'</g>')+ridge(520,30,wood,3)+
  '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
  strip(grove(v,deep,wood,light)+ridge(733,32,deep,8));
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
