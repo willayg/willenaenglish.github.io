@@ -1,4 +1,4 @@
-import {mill,orchard,canyon,relics,skyline} from './details.js?v=14';
+import {mill,orchard,canyon,relics,skyline} from './details.js?v=15';
 // Each strip spans a full repeating world interval. The camera moves it by
 // the distance actually travelled, including partial jumps and backtracking.
 const palettes={
@@ -37,13 +37,14 @@ export function landscape(v){
  strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:landmarks[v]+relics(v))+'</g>')+ridge(520,30,wood,3)+
  '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
  strip(grove(v,deep,wood,light)+ridge(733,32,deep,8));
- sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep));
+ sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
  sky.style.setProperty('--glow',light);
  const layers=[...sky.querySelectorAll('.pan')];
  return cam=>layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
 }
 // Off-centre crowns, wind-bent branches and small groups of satellite trees.
 function grove(v,ink,leaf,light){
+ if(v==='i')return many(17,i=>`<g transform="translate(${35+i*96} ${765+i%3*12}) scale(${.48+(i*7%9)*.085})"><path fill="#315c72" d="M-7 0V-170H7V0Z"/><path fill="${i%2?'#174c57':'#205c66'}" d="M0-235L-36-155H-22L-56-99H-35L-76-28Q0-7 76-28L35-99H56L22-155H36Z"/><path fill="#d9faff" d="M0-235L-36-155 -12-164 0-157 15-171 36-155ZM-22-155L-56-99 -20-110 4-103 26-117 56-99 22-155 12-139 -8-143ZM-35-99L-76-28 -37-43 -9-32 19-49 44-39 76-28 35-99 20-80 -5-84Z"/></g>`);
  const crown=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})">
  <path fill="${ink}" d="M-62 4Q-74-6-49-10Q-43-23-22-17Q-4-32 17-20Q48-22 47-12Q67-12 72 1Q36 13 12 6Q-8 17-62 4"/>
  <path fill="${leaf}" d="M-53-6Q-38-23-20-15Q0-29 15-19Q45-21 49-8Q19-14 2-6Q-18-12-53-6"/>
