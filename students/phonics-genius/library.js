@@ -1,5 +1,5 @@
-import {families,letters,words} from './phonics.js?v=3';
-import {modules} from './modules.js?v=5';
+import {families,letters,words} from './phonics.js?v=r-20261225';
+import {modules} from './modules.js?v=r-20261225';
 import {icon} from './icons.js?v=3';
 
 const names={short_vowel:'Short vowels',long_vowel:'Long vowels',vowel_extra:'Other vowels',r_controlled:'R vowels',consonant:'Consonants',digraph:'Digraphs',letter_combo:'x and qu',initial_blend:'Start blends',final_blend:'End blends'};

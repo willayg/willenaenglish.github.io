@@ -1,11 +1,11 @@
 import {createTrail} from './trail.js?v=4';
 import {mountRunner,jump,warmBunny} from './runner.js?v=3';
 import {mountSwim,swim,JEWEL,seabed} from './swim.js?v=3';
-import {challenges} from './modules.js?v=5';
-import {sceneFor} from './course.js?v=5';
+import {challenges} from './modules.js?v=r-20261225';
+import {sceneFor} from './course.js?v=r-20261225';
 import {icon} from './icons.js?v=3';
 import {mascot,picture,meadow,chest,flower} from './art.js?v=3';
-import {guide} from './phonics.js?v=3';
+import {guide} from './phonics.js?v=r-20261225';
 import {speak,silence,chime,warm} from './audio.js?v=3';
 
 export function label(unit){

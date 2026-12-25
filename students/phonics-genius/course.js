@@ -1,5 +1,5 @@
-import {modules} from './modules.js?v=5';
-import {families} from './phonics.js?v=3';
+import {modules} from './modules.js?v=r-20261225';
+import {families} from './phonics.js?v=r-20261225';
 
 // The original six-world plan. Only curated routes are advertised to children.
 export const worlds=[
