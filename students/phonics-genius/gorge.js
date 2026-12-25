@@ -1,5 +1,15 @@
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
 const effects=createBunnyAudio();
+const victoryClips=["bunny-fox-victory-1--d4b30e5af398bd4e5952b57d09f05a320a6b74d64a6bbad9ab83058eeffb2722.mp3","bunny-fox-victory-2--6282a38ea5b62a768fea9b2fc4ce7635a4d3bcd32004f8aae6c4d87ef5a75313.mp3","bunny-fox-victory-3--31367dacaf77c242eb5569a2a335e37f79421b730b558441480272af86fd3e31.mp3","bunny-fox-victory-4--c27a9ab62d0b467b6bb44103b06aa1fbe70e6591c152a846e1d742149ea00124.mp3"].map(key=>'https://get-audio-urls.willena.workers.dev/audio/'+key);
+function victorySound(){
+ let previous=-1;
+ try{previous=Number(sessionStorage.getItem('phonics-victory-last')??-1)}catch{}
+ const choices=victoryClips.map((_,i)=>i).filter(i=>i!==previous);
+ const next=choices[Math.floor(Math.random()*choices.length)];
+ try{sessionStorage.setItem('phonics-victory-last',String(next))}catch{}
+ return victoryClips[next];
+}
+
 function cue(name){
  if(!on)return;
  if(effects.muted){if(name.startsWith('spell-'))chime(name==='spell-word'?'complete':'star')}
@@ -255,7 +265,7 @@ async function choose(i,id){
    $('#cover h1').textContent='Portal open!';
    $('#cover p').textContent=lock.mark?title:code.split('').join(' · ')+'  →  '+code;
    $('#go').textContent='Play again';$('#go').onclick=()=>location.reload();
-   $('#cover').hidden=false;void speak([guide('Wonderful.')]);return;
+   $('#cover').hidden=false;void speak([victorySound()]);return;
   }
  }else await trail.advance(false);
  if(index===stages[stage].length){
@@ -282,6 +292,7 @@ $('#go').onclick=async()=>{
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
+ warm(victoryClips);
  await Promise.all([trail.enter(),stageSplash()]);
  if(stage===1)await demonstrateBlend();
  if(stage===2)await demonstrateJumps();
