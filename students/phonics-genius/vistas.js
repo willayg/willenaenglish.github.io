@@ -40,7 +40,25 @@ export function landscape(v){
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
  sky.style.setProperty('--glow',light);
  const layers=[...sky.querySelectorAll('.pan')];
- return cam=>{if(Number(document.body.dataset.stage)>=4)return;layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');};
+ const gorge=sky.querySelector('#canyon');
+ const parts=gorge?[...gorge.children].filter(el=>el.tagName.toLowerCase()!=='defs'): [];
+ const groups=[0,1,2,3].map(()=>document.createElementNS('http://www.w3.org/2000/svg','g'));
+ parts.forEach((el,i)=>{
+  const depth=i===0?0:i<parts.length*.35?1:i<parts.length*.72?2:3;
+  groups[depth].append(el);
+ });
+ if(gorge)groups.forEach(g=>gorge.append(g));
+ const last=[null,null,null,null];
+ return cam=>{
+  if(Number(document.body.dataset.stage)>=4){
+   groups.forEach((g,i)=>{
+    const dx=Math.round(-Math.tanh(cam*.32)*[0,18,55,110][i]);
+    if(last[i]===dx)return;last[i]=dx;
+    g.setAttribute('transform','translate('+dx+' 0)');
+   });return;
+  }
+  layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
+ };
 }
 // Off-centre crowns, wind-bent branches and small groups of satellite trees.
 function grove(v,ink,leaf,light){
