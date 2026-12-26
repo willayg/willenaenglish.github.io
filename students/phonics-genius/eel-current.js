@@ -87,7 +87,7 @@ function drawBubble(b,t){
  g.textAlign='center';g.textBaseline='middle';g.fillText(b.text,b.x,y+1);
 }
 function drawFox(t){
- const fw=160,fh=140,frame=Math.floor(t/72)%16;
+ const fw=160,fh=140,frame=Math.floor(t/150)%16;
  const sx=(frame%4)*fw,sy=Math.floor(frame/4)*fh;
  const size=Math.min(210,W*0.34);
  g.save();g.translate(fox.x,fox.y);g.rotate(Math.max(-0.35,Math.min(0.35,fox.vy*0.0011)));
@@ -101,7 +101,7 @@ function step(t){
  drawBackground(t);
  if(!playing){fox.x=W*0.26;fox.y=H*0.52+Math.sin(t*0.002)*12;drawFox(t);return}
  fox.x=W*0.26;
- fox.vy+=((holding?-0.68:0.36)-fox.vy*0.06)*(dt/16);
+ fox.vy+=((holding?-0.34:0.2)-fox.vy*0.045)*(dt/16);
  fox.y=Math.max(90,Math.min(H-80,fox.y+fox.vy*(dt/16)));
  const speed=(reduced?2.1:3.1)*(dt/16);
  for(const b of bubbles){
