@@ -9,6 +9,7 @@
 // (proven one-tap routes), re-staged as snow-laden limbs growing from five
 // great pines above a frozen valley lake. Letter locations cover all 26
 // letters so the sequence stays configurable (see frozen-awakening.html).
+import {bankWetness,drawBankPools} from './bank-water.js?v=1';
 const W=2300,TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rand=i=>{const h=Math.sin(i*127.1+311.7)*43758.5453123;return h-Math.floor(h)};
@@ -278,6 +279,9 @@ function drawFallsStatic(g,stage){
   ellipse(g,f.x,1002,80,14,`rgba(240,250,255,${.9*(1-thaw*.65)})`);
  }
 }
+const midPines=Array.from({length:15},(_,i)=>({x:60+i*158+rand(i*29)*70,s:1.05+rand(i*31)*.75,seed:i*17+3})).filter(p=>!greatPines.some(tree=>Math.abs(tree.x-p.x)<120));
+// Exact silhouettes are repainted only over Bunny Fox's small actor canvas.
+function foregroundPines(x,y,on,to){if((on!==0&&to!==0)||y<936||y>1020)return [];return [...greatPines.filter(p=>Math.abs(p.x-x)<75).map(p=>({p,great:true})),...midPines.filter(p=>Math.abs(p.x-x)<115*p.s+30).map(p=>({p,great:false}))]}
 function drawValley(g,stage,l,r){
  const thaw=stage/13;
  // Snowfield valley floor giving way to spring meadow at the edges.
@@ -316,6 +320,7 @@ function drawValley(g,stage,l,r){
   ellipse(g,x,y,rx,10+rand(i)*7,`rgba(252,254,255,${.96*(1-thaw*.55)})`);
  }
  g.restore();
+ drawBankPools(g,'frozen',stage,l,r);
  // Spring growth along the shore and on the ledges.
  if(stage>=5)for(let i=0;i<70;i++){
   const x=rand(i*17+4)*W,y=992+rand(i*19)*16;
@@ -331,12 +336,7 @@ function createScenery(){
   drawFallsStatic(g,stage);
   for(const tree of greatPines)if(tree.x>l-240&&tree.x<r+240)drawGreatPine(g,tree,stage);
   // Mid-ground pines between the great trees, varied and snow-laden.
-  for(let i=0;i<15;i++){
-   const x=60+i*158+rand(i*29)*70;
-   if(x<l-150||x>r+150)continue;
-   if(greatPines.some(tree=>Math.abs(tree.x-x)<120))continue;
-   pine(g,x,1002,1.05+rand(i*31)*.75,i*17+3,stage);
-  }
+  for(const p of midPines){if(p.x<l-190||p.x>r+190)continue;pine(g,p.x,1002,p.s,p.seed,stage)}
   platforms.forEach((p,id)=>{
    if(id===0||p.b<l-30||p.a>r+30)return;
    if(p.k==='branch'||p.k==='root')drawLimb(g,p,id,stage);else drawLedge(g,p,id,stage);
@@ -347,7 +347,7 @@ function createScenery(){
    if(x+rx<l||x-rx>r)continue;
    ellipse(g,x,1128,rx,64*(1-thaw*.45),hexMix('#dfeef7','#7fae7c',thaw*.8));
   }
- },{coverNear:()=>false,actorForeground:()=>{}});
+ },{coverNear:(x,y,on,to)=>foregroundPines(x,y,on,to).length>0,actorForeground:(g,stage,x,y,on,to)=>{for(const {p,great} of foregroundPines(x,y,on,to)){if(great)drawGreatPine(g,p,stage);else pine(g,p.x,1002,p.s,p.seed,stage)}}});
 }
 // ---- Animated life: snowfall easing off, drips, waterfall flow, wildlife.
 const animalHits=[],animalActions=new Map();let clock=0;
@@ -495,5 +495,5 @@ function missionGrowth(stage){
  return '<g class="mission-growth" aria-hidden="true">'+groups.join('')+'</g>';
 }
 export const frozenWorld={platforms,links,locations,height,growth,sky,skyTop:'#303d74',skyMiddle:'#668aaf',
- createScenery,drawLife,interactLife,resetLife,missionGrowth};
+ createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('frozen',x,y,stage)};
 

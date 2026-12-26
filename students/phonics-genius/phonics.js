@@ -115,7 +115,7 @@ const catalogue = [
 // Individually auditionable, versioned phoneme corrections; retain original R2 keys for rollback.
 const phonemeOverrides = {
   "consonant_r": "bunny_fox_v4_phonics_consonant_r--fa63688598455d7dab9c9e7ea4c626ed19e6e8e4f77d53b1875c66ba95763ac5.mp3",
-  "short_o": "bunny_fox_v4_phonics_short_o-clear-20261226--99e08d690b213d2919fb7cd188cec469e91a4b09a9c85f78ee97f7104b6cc43f.mp3",
+  "short_o": "bunny_fox_v4_phonics_short_o-dog-rounded-20261226--40b144552d4902e2a752d50ac1f12ff34864f5cca73c0aa47942c1c576a0f886.mp3",
   "consonant_w": "bunny_fox_v4_phonics_consonant_w-clear-20261226--acd120dd613d7fa2a5e21a3cfbffcb8f9d6ed6bbd91fe84fa8e5234506b5228a.mp3",
   "consonant_b": "bunny_fox_v4_phonics_consonant_b-clear-20261226--977831ef135983a133d8635e1d7b9260e1e9d0d0870c9f4fa49a7ba11cc176c5.mp3",
   "consonant_g": "bunny_fox_v4_phonics_consonant_g-clear-20261226--d51681c2f7aaeedb8be9e42ad472d685b108ac0614acc632f5acbae07a0809d6.mp3"

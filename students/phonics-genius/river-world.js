@@ -1,5 +1,6 @@
 // The Forgotten River. All navigable surfaces are authored sandstone shelves.
 // Static vector geometry is drawn via the shared 512px chunk cache.
+import {bankWetness,drawBankPools} from './bank-water.js?v=1';
 const W=2300, GROUND=1000, TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rand=i=>{const h=Math.sin(i*127.1+311.7)*43758.5453123;return h-Math.floor(h)};
@@ -144,9 +145,10 @@ function createScenery(){
   for(let i=0;i<mesas.length;i++)if(overlaps(mesas[i].b,l,t,r,b))drawMesa(g,mesas[i],i);
   if(b>900&&t<1002)drawChannel(g,stage,l,r);
   if(b>=998)drawGround(g,l,r,stage);
+  if(b>=972&&t<=1028)drawBankPools(g,'river',stage,l,r);
   for(const o of shelves)if(overlaps(o.b,l,t,r,b))drawShelf(g,o);
   drawPlants(g,stage,l,t,r,b);
- },{coverNear:()=>false,actorForeground:()=>{}})
+ },{coverNear:(x,y,on,to)=>(on===0||to===0)&&y>=920&&y<=1020&&thornTrees.some(([xx,s])=>Math.abs(xx-x)<80*s+30),actorForeground:(g,stage,x,y,on,to)=>{if((on!==0&&to!==0)||y<920||y>1020)return;for(let i=0;i<thornTrees.length;i++){const [xx,s]=thornTrees[i];if(Math.abs(xx-x)<80*s+30)thornTree(g,xx,1000,s,i,stage)}}})
 }
 const animalHits=[],animalActions=new Map();let clock=0;
 function resetLife(){animalHits.length=0;animalActions.clear()}
@@ -188,4 +190,4 @@ function missionGrowth(stage){
  groups.push('<g class="'+(j===stage?'forest-growth-fresh':'')+'">'+art+'</g>')}
  return '<g class="mission-growth" aria-hidden="true">'+groups.join('')+'</g>'
 }
-export const riverWorld={platforms,links,locations,height,growth,sky,skyTop:'#755a67',skyMiddle:'#bb8c72',createScenery,drawLife,interactLife,resetLife,missionGrowth};
+export const riverWorld={platforms,links,locations,height,growth,sky,skyTop:'#755a67',skyMiddle:'#bb8c72',createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('river',x,y,stage)};
