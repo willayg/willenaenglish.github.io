@@ -13,7 +13,7 @@ const P=[{a:0,b:2300,y:1000,k:'earth'},{a:180,b:650,y:865,k:'root'},{a:690,b:101
 const rawLinks=[[0,1,220,350],[0,3,1010,1180],[0,4,1800,1580],[1,2,570,740],[2,3,960,1160],[2,5,960,1100],[3,4,1400,1520],[4,5,1510,1320],[5,6,1100,890],[6,7,690,490],[6,8,890,1110],[5,8,1120,1350],[8,9,1360,1560],[9,10,1780,1900],[4,10,1740,1900],[8,11,1360,1480],[9,11,1760,1500],[0,12,130,300],[12,1,300,480],[12,13,300,520],[13,6,600,820],[7,14,490,900],[14,8,1100,1300],[14,11,1100,1500],[11,15,1720,1950],[15,10,1950,2110],[10,16,2050,2200],[16,0,2180,1850],[12,17,300,135],[17,7,135,350],[7,18,490,690],[18,14,690,900],[18,6,690,890]];
 function height(p,x){if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=P.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
 const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=120,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
-let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0;
+let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastOrbPlatforms=[];
 // The level's learning sequence is separate from the growth renderer.
 const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 let soundStarted=false,nextStepSound=0,speechTimer=0,nextMissionTimer=0,missionOpenTimer=0;
@@ -23,8 +23,8 @@ const growthNames=['Sleeping Forest','Moss awakens','Grass returns','Ferns unfur
 // school accounts or the course mastery records. Never reset course progress.
 function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:forest:13:'+p.active}catch{}return 'willena:forest:13:guest'}
 const storageKey=forestSaveKey();
-function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sounds.join('')}))}catch{}}
-function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,round);finished=round===TOTAL;if(finished)stage=TOTAL}}catch{}}
+function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sounds.join(''),lastOrbPlatforms}))}catch{}}
+function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,round);finished=round===TOTAL;if(finished)stage=TOTAL;lastOrbPlatforms=Array.isArray(s.lastOrbPlatforms)?[...new Set(s.lastOrbPlatforms.filter(id=>Number.isInteger(id)&&id>0&&id<P.length))].slice(0,4):[]}}catch{}}
 restoreForest();
 const panel=document.createElement('div');panel.style.cssText='position:fixed;z-index:20;top:12px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:10px;padding:8px 12px;max-width:calc(100vw - 130px);width:max-content;background:#24384edb;border:1px solid #9ac8b9;border-radius:24px;color:white;font:600 14px Poppins,sans-serif;pointer-events:auto';panel.innerHTML='<button aria-label="Listen again" style="border:0;background:transparent;padding:4px"><img src="/students/study-v3/headphones.svg" width="36" height="36" alt=""></button><span>Find the sound</span><span class="progress"></span>';document.body.append(panel);
 // Duck music while the actual phoneme is playing. Keep educational audio
@@ -64,7 +64,7 @@ $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
 function restartForest(){
  clearTimeout(nextMissionTimer);nextMissionTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
- active=false;finished=false;stage=round=0;previous=0;wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));nextStepSound=0;tiles.clear();
+ active=false;finished=false;stage=round=0;previous=0;lastOrbPlatforms=[];wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;soundscape.startForest(0)}else soundscape.setForestGrowth(0);
  $('#cover').hidden=true;panel.style.display='flex';replay.style.display='none';panel.querySelector('button').style.display='block';saveForest();spawn();showMission()
 }
@@ -84,35 +84,22 @@ fullscreen.onclick=async()=>{try{if(isFull()){await leaveFull.call(document)}els
 if(enterFull&&leaveFull&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled)){document.body.append(fullscreen);document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);syncFull()}
 
 function spawn(){
- const target=sounds[round%sounds.length],wrong=pool.filter(c=>c!==target&&letters[c].id!==letters[target].id).sort(()=>Math.random()-.5).slice(0,2),choices=[target,...wrong].sort(()=>Math.random()-.5);
- const sets=[[1,2,12],[3,4,5],[6,7,13],[8,9,14],[10,11,15],[16,4,3],[13,17,12],[7,18,14],[5,8,6],[11,15,9],[2,5,1],[10,16,9],[14,11,8]],ids=sets[round%sets.length];
- function makeOrb(letter,id,at){const p=P[id],xx=clamp(at??(p.a+p.b)/2,p.a+23,p.b-23);return {letter,id,x:xx,y:height(p,xx)-44}}
- orbs=choices.map((letter,j)=>makeOrb(letter,ids[j]));
- // Keep the original authored routes, but make one right answer reachable
- // without travelling across the forest. Prefer the nearest one-jump branch.
- const routes=exits().sort((a,b)=>Math.abs(a.from-x)-Math.abs(b.from-x)),nearest=routes[0];
- let closeId=on,closeX=x+(x<P[on].b-140?110:-110);
- const viewX=clamp(x-W/S*.42,0,Math.max(0,2300-W/S)),viewY=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));
- if(nearest&&Math.abs(nearest.from-x)<=300){
-  const p=P[nearest.to],middle=(p.a+p.b)/2,at=clamp(nearest.x+(middle>=nearest.x?65:-65),p.a+23,p.b-23),ay=height(p,at)-44;
-  if(at>=viewX+22/S&&at<=viewX+(W-22)/S&&ay>=viewY+32/S&&ay<=viewY+(H-24)/S){closeId=nearest.to;closeX=at}
- }
- const assigned=orbs.find(o=>o.id===closeId);
- if(assigned){
-  if(assigned.letter!==target){const original=orbs.find(o=>o.letter===target);original.letter=assigned.letter;assigned.letter=target}
-  Object.assign(assigned,makeOrb(target,closeId,closeX))
- }else orbs.push(makeOrb(target,closeId,closeX));
- // Fill the remaining copies on distinct, reachable branches. Prefer a
- // different route several waypoints away rather than a cluster of orbs.
+ const target=sounds[round%sounds.length],wrong=pool.filter(c=>c!==target&&letters[c].id!==letters[target].id).sort(()=>Math.random()-.5).slice(0,2);
+ const sets=[[1,2,12],[3,4,5],[6,7,13],[8,9,14],[10,11,15],[16,4,3],[13,17,12],[7,18,14],[5,8,6],[11,15,9],[2,5,1],[10,16,9],[14,11,8]],authored=sets[round%sets.length];
+ // Force exploration: nothing spawns on the player's current platform or
+ // any platform used in the previous turn. Two answers, not three.
  const hops=new Map([[on,0]]),queue=[on];
  for(let j=0;j<queue.length;j++)for(const [a,b] of links){const n=a===queue[j]?b:b===queue[j]?a:-1;if(n>=0&&!hops.has(n)){hops.set(n,hops.get(queue[j])+1);queue.push(n)}}
- while(orbs.filter(o=>o.letter===target).length<3){
-  const used=new Set(orbs.map(o=>o.id)),candidates=queue.filter(id=>!used.has(id));
-  candidates.sort((a,b)=>{const score=id=>Math.abs(hops.get(id)-2)*500+(id===on?1000:0)+Math.hypot((P[id].a+P[id].b)/2-x,P[id].y-y)*.2;return score(a)-score(b)});
-  if(!candidates.length)break;
-  orbs.push(makeOrb(target,candidates[0]))
- }
- orbHits=[];collect=null;status('Find the sound')
+ const available=queue.filter(id=>id!==on&&id!==0&&!lastOrbPlatforms.includes(id));
+ const used=new Set(),pick=list=>{const options=list.filter(id=>!used.has(id));const id=options[Math.floor(Math.random()*options.length)];if(id!=null)used.add(id);return id};
+ const distant=available.slice().sort((a,b)=>{const score=id=>Math.abs(hops.get(id)-2)*500+Math.hypot((P[id].a+P[id].b)/2-x,P[id].y-y)*.2;return score(a)-score(b)});
+ const planned=authored.filter(id=>available.includes(id));
+ const first=pick(planned.length?planned:distant.slice(0,4));
+ const second=pick(distant.filter(id=>!used.has(id)).slice(0,3));
+ const remaining=wrong.map(()=>pick(planned.filter(id=>!used.has(id)).length?planned:distant.filter(id=>!used.has(id)).slice(0,4)));
+ const entries=[[target,first],[target,second],...wrong.map((letter,i)=>[letter,remaining[i]])];
+ orbs=entries.map(([letter,id])=>{const p=P[id],xx=clamp(p.a+(p.b-p.a)*(.36+Math.random()*.28),p.a+23,p.b-23);return {letter,id,x:xx,y:height(p,xx)-44}}).sort(()=>Math.random()-.5);
+ lastOrbPlatforms=orbs.map(o=>o.id);orbHits=[];collect=null;status('Find the sound')
 }
 function take(o){if(!orbs.includes(o)||finished)return;const correct=o.letter===sounds[round%sounds.length];previous=stage;if(correct){round++;stage=round}else stage=Math.max(0,stage-1);wave={x:o.x,y:o.y,start:performance.now(),correct};if(previous!==stage)tiles.clear();soundscape.setForestGrowth(stage);soundscape.play(correct?(round===TOTAL?'forest-complete':'forest-orb'):'forest-wither');orbs=orbs.filter(a=>a!==o);collect=null;saveForest();if(correct){if(round===TOTAL){complete(true);return}active=false;pending=null;tx=x;orbs=[];status(growthNames[stage]);nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;spawn();showMission()},950)}else{status('Try again');hear()}}
 function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,'#76e3db88');grad.addColorStop(.55,'#3fa9bb66');grad.addColorStop(1,'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
