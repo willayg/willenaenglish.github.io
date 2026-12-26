@@ -38,7 +38,7 @@ function hud(){
 function spawn(){
  const r=rounds[round],opts=r.choices;
  const lanes=opts.length===1?[1]:opts.map((_,i)=>i);
- bubbles=opts.map((text,i)=>({text,x:W+90,y:laneY(lanes[i]),r:58,
+ bubbles=opts.map((text,i)=>({text,x:W+90,y:laneY(lanes[i]),r:42,
   correct:text===r.word,hit:false,wob:Math.random()*6.28}));
  spawnAt=performance.now();
 }
@@ -125,7 +125,7 @@ function drawBubble(b,t){
   g.lineTo(sx+ss*0.55,sy+ss*0.55);g.lineTo(sx,sy+ss*2);g.lineTo(sx-ss*0.55,sy+ss*0.55);
   g.lineTo(sx-ss*2,sy);g.lineTo(sx-ss*0.55,sy-ss*0.55);g.closePath();g.fill();
  }
- g.fillStyle='#4a2f08';g.font=`800 ${b.text.length>6?21:b.text.length>4?25:32}px system-ui`;
+ g.fillStyle='#4a2f08';g.font=`800 ${b.text.length>6?15:b.text.length>4?18:23}px system-ui`;
  g.textAlign='center';g.textBaseline='middle';g.fillText(b.text,0,1);
  g.restore();
 }
