@@ -3,10 +3,11 @@ import {letters} from './phonics.js?v=r-20261225';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
+import {FOREST_OPENING} from './forest-opening.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
-const options=new URLSearchParams(location.search),directControls=options.get('controls')==='direct',storyPreview=options.get('story')==='1';
+const options=new URLSearchParams(location.search),directControls=options.get('controls')==='direct',storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
 document.body.dataset.vowel='a';
 const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
@@ -51,43 +52,79 @@ function hear(){
 listenBtn.onclick=hear;
 const fontReady=document.fonts.load('600 30px Poppins','abcdefghijklmnopqrstuvwxyz').catch(()=>[]);
 const mission=document.createElement('div');mission.style.cssText='position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#192b4066,#142338dd);touch-action:none';mission.innerHTML="<div class=\"mission-scene\" role=\"dialog\" aria-modal=\"true\" aria-label=\"New sound mission\"><svg class=\"mission-art\" viewBox=\"0 0 360 360\" aria-hidden=\"true\"><defs><radialGradient id=\"missionMist\"><stop stop-color=\"#426e70\" stop-opacity=\".55\"/><stop offset=\"1\" stop-color=\"#192b40\" stop-opacity=\"0\"/></radialGradient><radialGradient id=\"missionOrb\"><stop stop-color=\"#8adbd0\" stop-opacity=\".48\"/><stop offset=\".65\" stop-color=\"#459fa7\" stop-opacity=\".24\"/><stop offset=\"1\" stop-color=\"#75cfc5\" stop-opacity=\".06\"/></radialGradient></defs><rect width=\"360\" height=\"360\" fill=\"url(#missionMist)\"/><g class=\"mission-motes\" fill=\"#a6e6cb\"><circle cx=\"20\" cy=\"20\" r=\"1.8\" opacity=\"0.18\"/><circle cx=\"91\" cy=\"67\" r=\"0.8\" opacity=\"0.31\"/><circle cx=\"162\" cy=\"114\" r=\"0.8\" opacity=\"0.44\"/><circle cx=\"233\" cy=\"161\" r=\"1.8\" opacity=\"0.5700000000000001\"/><circle cx=\"304\" cy=\"208\" r=\"0.8\" opacity=\"0.18\"/><circle cx=\"55\" cy=\"255\" r=\"0.8\" opacity=\"0.31\"/><circle cx=\"126\" cy=\"302\" r=\"1.8\" opacity=\"0.44\"/><circle cx=\"197\" cy=\"29\" r=\"0.8\" opacity=\"0.5700000000000001\"/><circle cx=\"268\" cy=\"76\" r=\"0.8\" opacity=\"0.18\"/><circle cx=\"339\" cy=\"123\" r=\"1.8\" opacity=\"0.31\"/><circle cx=\"90\" cy=\"170\" r=\"0.8\" opacity=\"0.44\"/><circle cx=\"161\" cy=\"217\" r=\"0.8\" opacity=\"0.5700000000000001\"/><circle cx=\"232\" cy=\"264\" r=\"1.8\" opacity=\"0.18\"/><circle cx=\"303\" cy=\"311\" r=\"0.8\" opacity=\"0.31\"/><circle cx=\"54\" cy=\"38\" r=\"0.8\" opacity=\"0.44\"/><circle cx=\"125\" cy=\"85\" r=\"1.8\" opacity=\"0.5700000000000001\"/><circle cx=\"196\" cy=\"132\" r=\"0.8\" opacity=\"0.18\"/><circle cx=\"267\" cy=\"179\" r=\"0.8\" opacity=\"0.31\"/><circle cx=\"338\" cy=\"226\" r=\"1.8\" opacity=\"0.44\"/><circle cx=\"89\" cy=\"273\" r=\"0.8\" opacity=\"0.5700000000000001\"/><circle cx=\"160\" cy=\"320\" r=\"0.8\" opacity=\"0.18\"/><circle cx=\"231\" cy=\"47\" r=\"1.8\" opacity=\"0.31\"/><circle cx=\"302\" cy=\"94\" r=\"0.8\" opacity=\"0.44\"/><circle cx=\"53\" cy=\"141\" r=\"0.8\" opacity=\"0.5700000000000001\"/><circle cx=\"124\" cy=\"188\" r=\"1.8\" opacity=\"0.18\"/><circle cx=\"195\" cy=\"235\" r=\"0.8\" opacity=\"0.31\"/><circle cx=\"266\" cy=\"282\" r=\"0.8\" opacity=\"0.44\"/><circle cx=\"337\" cy=\"329\" r=\"1.8\" opacity=\"0.5700000000000001\"/></g><g class=\"mission-runes\"><circle cx=\"180\" cy=\"151\" r=\"86\" fill=\"none\" stroke=\"#9ddacb\" stroke-opacity=\".23\" stroke-dasharray=\"1 9\" stroke-width=\"2\"/><circle cx=\"180\" cy=\"151\" r=\"74\" fill=\"none\" stroke=\"#9ddacb\" stroke-opacity=\".19\"/><path d=\"M180 79l4 7-4 7-4-7ZM180 209l4 7-4 7-4-7ZM108 151l7-4 7 4-7 4ZM238 151l7-4 7 4-7 4Z\" fill=\"#b0e8d4\" opacity=\".8\"/></g><circle cx=\"180\" cy=\"151\" r=\"62\" fill=\"url(#missionOrb)\" stroke=\"#a0dfd4\" stroke-opacity=\".5\"/></svg><div class=\"mission-number\"></div><button type=\"button\" class=\"mission-letter\"></button><div class=\"mission-instruction\">Tap the letter</div><div class=\"mission-growth-caption\"></div></div>";document.body.append(mission);const magicStyle=document.createElement('style');magicStyle.textContent=".mission-scene{position:relative;width:min(360px,94vw,90dvh);aspect-ratio:1;color:#d9e9df;text-align:center;font-family:Poppins,sans-serif}.mission-art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.mission-number,.mission-letter,.mission-instruction,.mission-scene button{position:absolute;left:50%;transform:translate(-50%,-50%);white-space:nowrap}.mission-number{top:12%;font-size:clamp(10px,2.8vw,12px);letter-spacing:4px;color:#a3c7bf}.mission-letter{top:42%;font:600 clamp(55px,19vw,91px) Poppins,sans-serif;color:#dcf5e9;text-shadow:0 0 18px #9de5d655;animation:missionReveal .65s ease-out both}.mission-instruction{top:70%;font-size:clamp(15px,4vw,20px)}.mission-scene button.mission-letter{top:42%;width:36%;height:36%;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#dcf5e9;font:600 clamp(48px,min(19vw,24dvh),91px) Poppins,sans-serif;text-shadow:0 0 18px #9de5d655;cursor:pointer;touch-action:manipulation;animation:missionReveal .65s ease-out both}.mission-scene button.mission-letter:focus-visible{outline:2px solid #adecdf;outline-offset:5px}.mission-instruction{pointer-events:none;color:#d8f5dc}.mission-growth-caption{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);font:600 clamp(11px,3vw,14px) Poppins,sans-serif;color:#c7e3ba;white-space:nowrap}.forest-growth-fresh{transform-box:fill-box;transform-origin:center bottom;animation:missionGrow 1.05s cubic-bezier(.2,.83,.4,1) both}@keyframes missionGrow{from{transform:scale(.08);opacity:.08}to{transform:scale(1);opacity:1}}.mission-opening .mission-scene{transform:scale(1.14);opacity:0;transition:transform .22s ease-out,opacity .22s ease-in}.mission-opening{opacity:0;transition:opacity .22s ease-in}.mission-runes{transform-origin:180px 151px;animation:missionRotate 48s linear infinite}.mission-motes{animation:missionDrift 4s ease-in-out infinite alternate}@keyframes missionRotate{to{transform:rotate(360deg)}}@keyframes missionDrift{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(-7px)}}@keyframes missionReveal{from{opacity:0;filter:blur(5px)}to{opacity:1;filter:blur(0)}}@media(prefers-reduced-motion:reduce){.mission-scene *{animation:none!important}}";document.head.append(magicStyle);
-// The story preview uses the real forest, camera and animated Bunny Fox.
-// There is no separate illustrated card and no change to saved learning.
+// Four narrated shots using the real, cached forest artwork. Each clip
+// owns a pan and fade; the final shot brings Bunny Fox on-screen.
 const intro=document.createElement('div');intro.id='forest-intro';intro.style.display='none';
-intro.innerHTML='<div class="story-letterbox" aria-hidden="true"></div><button type="button" id="forest-intro-skip" aria-label="Skip story">Skip <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 6-7 6M11 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="forest-story-copy"><p class="story-first">The forest has fallen asleep.</p><p class="story-second">Can you wake it with sounds?</p></div>';document.body.append(intro);
+intro.innerHTML='<div class="story-letterbox" aria-hidden="true"></div><div id="forest-story-fade" aria-hidden="true"></div><div class="forest-story-copy" aria-live="polite"><p id="forest-story-en" lang="en"></p><p id="forest-story-ko" lang="ko"></p></div><button type="button" id="forest-intro-skip" aria-label="Skip story">Skip <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7 6-7 6M11 3v12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';document.body.append(intro);
 const storyStyle=document.createElement('style');storyStyle.textContent=`
 #forest-intro{position:fixed;inset:0;z-index:110;pointer-events:none;overflow:hidden}
-.story-letterbox{position:absolute;inset:0;background:linear-gradient(180deg,#101c35a0 0%,transparent 20%,transparent 70%,#101c35c0 100%);animation:storyFade .7s ease-out both}
-#forest-intro-skip{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));pointer-events:auto;display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;border:1px solid #a0c9c6;border-radius:24px;padding:8px 16px;font:600 14px Poppins,sans-serif;background:#23394ad9;color:#d9f0df;cursor:pointer}
-.forest-story-copy{position:absolute;bottom:6%;left:6%;right:6%;height:48px;display:grid;place-items:center;text-align:center;font:600 clamp(16px,4vw,23px) Poppins,sans-serif;color:#e2f1df;text-shadow:0 2px 10px #102539}.forest-story-copy p{grid-area:1/1;margin:0}.story-first{animation:storyFirst 5.3s ease-in-out both}.story-second{opacity:0;animation:storySecond 5.3s ease-in-out both}
+.story-letterbox{position:absolute;inset:0;background:linear-gradient(180deg,#101c354a 0%,transparent 17%,transparent 66%,#0e1b309c 100%)}#forest-story-fade{position:absolute;inset:0;background:#121e35;opacity:1;will-change:opacity}
+#forest-intro-skip{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));pointer-events:auto;display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;border:1px solid #a0c9c6;border-radius:24px;padding:8px 16px;font:600 14px Poppins,sans-serif;background:#23394ae8;color:#d9f0df;cursor:pointer}
+.forest-story-copy{position:absolute;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 57px);left:5%;right:5%;text-align:center;color:#f0f7e6;text-shadow:0 2px 7px #0d192a,0 0 15px #18243b;font:600 clamp(15px,4vw,22px) Poppins,sans-serif;line-height:1.4}.forest-story-copy p{margin:0}.forest-story-copy p[lang=ko]{font:500 clamp(13px,3.5vw,17px)/1.45 "Noto Sans KR",system-ui,sans-serif;color:#e2eee4;margin-top:4px}
 body.forest-story-playing header,body.forest-story-playing #forest-restart,body.forest-story-playing #forest-fullscreen{visibility:hidden}
-@keyframes storyFade{from{opacity:0}to{opacity:1}}@keyframes storyFirst{0%,12%{opacity:0}23%,40%{opacity:1}50%,100%{opacity:0}}@keyframes storySecond{0%,47%{opacity:0}60%,100%{opacity:1}}@media(prefers-reduced-motion:reduce){.story-first{display:none}.story-second{opacity:1;animation:none}.story-letterbox{animation:none}}
+@media(max-height:440px){.forest-story-copy{bottom:52px;font-size:clamp(14px,3.6dvh,17px)}.forest-story-copy p[lang=ko]{font-size:clamp(12px,3.4dvh,15px)}}
 `;document.head.append(storyStyle);
-let storyTimer=0,storyActive=false,storyStart=0,storySaved=null;
+const fadeScreen=intro.querySelector('#forest-story-fade'),storyCopy=intro.querySelector('.forest-story-copy'),storyEn=intro.querySelector('#forest-story-en'),storyKo=intro.querySelector('#forest-story-ko');
+const storyNarration=new Audio();storyNarration.preload='auto';if(storyEnabled)storyNarration.src=FOREST_OPENING[0].audio;
+const STORY_FADE=420,STORY_ENTRANCE=1850,reduceStory=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let storyTimer=0,storyActive=false,storyStart=0,storySaved=null,storyIndex=0,storyFadeStart=0,storyShotLength=0,storyGeneration=0;
+function isStoryShot(i,g){return storyActive&&storyIndex===i&&storyGeneration===g}
 function endStoryScene(){
  clearTimeout(storyTimer);storyTimer=0;intro.style.display='none';document.body.classList.remove('forest-story-playing');
- if(storyActive){storyActive=false;if(storySaved&&round>0){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x)}storySaved=null;tiles.clear()}
+ if(!storyActive)return;
+ storyGeneration++;storyActive=false;storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
+ actor.style.visibility='visible';
+ if(storySaved&&round>0){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))}
+ storySaved=null;tiles.clear();
 }
-function finishStory(){endStoryScene();showMission()}
+function finishStory(){if(!storyActive)return;endStoryScene();showMission()}
+function fadeToNext(i,g){
+ if(!isStoryShot(i,g)||storyFadeStart)return;
+ clearTimeout(storyTimer);storyFadeStart=performance.now();storyNarration.pause();
+ storyTimer=setTimeout(()=>{if(isStoryShot(i,g))startStoryShot(i+1)},STORY_FADE)
+}
+function startStoryShot(i){
+ if(!storyActive)return;clearTimeout(storyTimer);
+ storyIndex=i;storyStart=performance.now();storyFadeStart=0;fadeScreen.style.opacity='1';storyCopy.style.opacity='0';
+ const generation=storyGeneration,scene=FOREST_OPENING[i];
+ if(!scene){
+  // Only after the final narrated pan has faded out does Bunny Fox enter.
+  storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
+  storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));face=1;storyShotLength=STORY_ENTRANCE;
+  storyTimer=setTimeout(()=>{if(isStoryShot(i,generation))finishStory()},STORY_ENTRANCE);return
+ }
+ actor.style.visibility='hidden';actorCover.hidden=true;storyShotLength=scene.ms+240;storyCopy.style.visibility='visible';storyEn.textContent=scene.en;storyKo.textContent=scene.ko;
+ const fallback=ms=>{clearTimeout(storyTimer);storyTimer=setTimeout(()=>fadeToNext(i,generation),ms)};
+ storyNarration.onended=()=>fadeToNext(i,generation);
+ storyNarration.onerror=()=>{if(isStoryShot(i,generation))fallback(Math.max(200,scene.ms-(performance.now()-storyStart)))};
+ storyNarration.onplaying=()=>{if(isStoryShot(i,generation)){soundscape.setSpeechActive(true);const d=Number.isFinite(storyNarration.duration)?storyNarration.duration*1000:scene.ms;storyShotLength=performance.now()-storyStart+d+STORY_FADE;fallback(d+1200)}};
+ fallback(scene.ms+1900);
+ try{
+  if(storyNarration.src!==scene.audio)storyNarration.src=scene.audio;else storyNarration.currentTime=0;
+  soundscape.setSpeechActive(true);storyNarration.play().catch(()=>{if(isStoryShot(i,generation))fallback(scene.ms)})
+ }catch{fallback(scene.ms)}
+}
 function startStory(){
- clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyActive=true;storyStart=performance.now();x=tx=88;on=0;y=height(P[0],x);face=1;cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));tiles.clear();
- panel.style.visibility='hidden';document.body.classList.add('forest-story-playing');intro.style.display='block';storyTimer=setTimeout(finishStory,5300)
+ clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyActive=true;storyGeneration++;x=tx=120;on=0;y=height(P[0],x);face=1;tiles.clear();
+ panel.style.visibility='hidden';document.body.classList.add('forest-story-playing');intro.style.display='block';startStoryShot(0)
 }
 intro.querySelector('button').onclick=finishStory;
 function storyMotion(t){
- const elapsed=Math.max(0,t-storyStart),walk=clamp(elapsed/1550,0,1),p=clamp((elapsed-850)/2400,0,1),ease=p*p*(3-2*p);
- x=88+94*walk;y=height(P[0],x);tx=x;face=1;
- const signalX=335,signalY=height(P[1],signalX)-44,followX=clamp(x-W/S*.42,0,Math.max(0,2300-W/S)),followY=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));
- cx=followX+(clamp(signalX-W/S*.65,0,Math.max(0,2300-W/S))-followX)*ease;
- cy=followY+(clamp(signalY-H/S*.39,-160,Math.max(-160,1100-H/S))-followY)*ease;
- return walk<1
+ const elapsed=Math.max(0,t-storyStart),fadeIn=1-clamp(elapsed/STORY_FADE,0,1),fadeOut=storyFadeStart?clamp((t-storyFadeStart)/STORY_FADE,0,1):0,fade=Math.max(fadeIn,fadeOut);
+ fadeScreen.style.opacity=String(fade);storyCopy.style.opacity=String(1-fade);
+ const scene=FOREST_OPENING[storyIndex];
+ if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));return walking>0&&walking<1}
+ const p=reduceStory?.5:clamp(elapsed/Math.max(1000,storyShotLength),0,1),ease=p*p*(3-2*p);
+ const focusX=scene.from[0]+(scene.to[0]-scene.from[0])*ease,focusY=scene.from[1]+(scene.to[1]-scene.from[1])*ease;
+ cx=clamp(focusX-W/S*.5,0,Math.max(0,2300-W/S));cy=clamp(focusY-H/S*.5,-160,Math.max(-160,1100-H/S));
+ return false
 }
 function drawIntroSignal(t){
- const elapsed=t-storyStart,u=clamp((elapsed-1200)/1200,0,1);if(!u)return;
+ if(storyIndex!==3)return;const elapsed=t-storyStart,p=clamp(elapsed/Math.max(1000,storyShotLength),0,1),u=clamp((p-.22)/.45,0,1);if(!u)return;
  const xx=335,yy=height(P[1],xx)-44+Math.sin(t/700)*2,r=43+6*Math.sin(t/430);
  g.save();g.globalAlpha=u;const halo=g.createRadialGradient(xx,yy,4,xx,yy,r);halo.addColorStop(0,'#a8eee9a8');halo.addColorStop(.52,'#5fbfc34a');halo.addColorStop(1,'#69cfcb00');g.fillStyle=halo;g.beginPath();g.arc(xx,yy,r,0,Math.PI*2);g.fill();
  g.fillStyle='#6dbac04d';g.strokeStyle='#b6e9da';g.lineWidth=1.3;g.beginPath();g.arc(xx,yy,25,0,Math.PI*2);g.fill();g.stroke();
- g.globalAlpha=clamp((elapsed-1900)/700,0,1);g.fillStyle='#dcfff1';g.font='600 30px Poppins,Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('s',xx,yy);g.restore()
+ g.globalAlpha=clamp((p-.36)/.40,0,1);g.fillStyle='#dcfff1';g.font='600 30px Poppins,Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('s',xx,yy);g.restore()
 }
 function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent='AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',missionGrowth(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent);panel.style.visibility='hidden';mission.style.display='flex';hear()}
 mission.querySelector('.mission-letter').onclick=()=>{if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound')},220)};
@@ -113,7 +150,7 @@ function restartForest(){
  clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
  active=false;finished=false;stage=round=0;previous=0;lastWrongTap=null;resetForestLife();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;soundscape.startForest(0)}else soundscape.setForestGrowth(0);
- $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyPreview)startStory();else showMission()
+ $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else showMission()
 }
 
 const restart=document.createElement('button');restart.type='button';restart.id='forest-restart';restart.setAttribute('aria-label','Restart forest');restart.title='Restart forest';restart.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 10V4m0 6h6"/></svg>';
@@ -264,9 +301,9 @@ let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#25244d');bg.addColorS
 drawChunks(3,cx,cy);
 drawForestLife(g,storyActive?0:stage,t,cx,cy,W/S,H/S);
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(storyActive)drawIntroSignal(t);else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';actor.style.top=(y-cy)*S+'px';actor.style.scale=face+' 1';runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);renderActorCover();schedule()}schedule();
+if(storyActive)drawIntroSignal(t);else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';actor.style.top=(y-cy)*S+'px';actor.style.scale=face+' 1';runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(storyActive&&storyIndex<4)actorCover.hidden=true;else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
-window.addEventListener('pagehide',()=>{audio.pause();releaseSpeech();soundscape.stop()});
-window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted)soundscape.startForest(stage)});
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?'Tap a branch to jump. Tap a letter to collect.':'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(finished){complete()}else{spawn();if(storyPreview)startStory();else showMission()}};
+window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
+window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted){soundscape.startForest(stage);if(storyActive)finishStory()}});
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?'Tap a branch to jump. Tap a letter to collect.':'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else showMission()}};
