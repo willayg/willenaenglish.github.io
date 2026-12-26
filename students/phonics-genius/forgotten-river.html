@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunny Fox • The Forgotten River</title>
+<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="trail.css?v=4"><link rel="stylesheet" href="gorge.css?v=12">
+<link rel="stylesheet" href="realm.css?v=22"><style>
+#sky{filter:none;transition:filter 1.5s}
+#sky.awake{filter:saturate(1.2)}
+#awakening{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#awakening .reward{opacity:0;transform-box:fill-box;transform-origin:center bottom;transform:scale(.15);transition:opacity 1s,transform 1.4s cubic-bezier(.2,.8,.3,1)}
+#awakening .reward.live{opacity:1;transform:scale(1)}
+#awakening .water{stroke-dasharray:22 12;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-34}}
+#awakening .mushroom.live{filter:drop-shadow(0 0 7px #d9ff8c)}
+@media(prefers-reduced-motion:reduce){#awakening .reward{transition:none}#awakening .water{animation:none}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap"><style>body[data-realm=river] #cover{background:radial-gradient(ellipse at 50% 55%,#bd8d63d9,#62495be8 80%)}body[data-realm=river] #cover h1{color:#ffdfaa}body[data-realm=river] #cover .crest{color:#e7bc84}</style></head>
+<body data-stage="1" data-realm="river">
+<div id="sky"></div>
+<header><button id="home" type="button" aria-label="Home"></button><div id="meter"></div><button id="sound" aria-label="Sound"></button></header>
+<main>
+<div class="field"><div class="choices"></div><div class="actor"></div><div class="prize"></div></div>
+<section id="hud"><button id="hear" aria-label="Listen again"><img src="/students/study-v3/headphones.svg" alt=""></button><div><strong id="task"></strong><div id="slots"></div></div></section>
+<div id="lock" hidden><div id="dial"></div><div id="keys"></div></div>
+</main>
+<section id="cover"><div class="crest">BUNNY FOX</div><h1>The Forgotten River</h1><p>Touch or drag to explore</p><img src="bunny-fox.png" alt=""><button id="go" class="primary">Play</button><a href="./">Phonics Genius</a></section>
+<script type="module" src="sleeping-forest.js?v=sound-realms-v1"></script></body></html>
