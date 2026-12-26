@@ -347,6 +347,28 @@ function drawValley(g,stage,l,r){
   ellipse(g,x,y,rx,10+rand(i)*7,`rgba(252,254,255,${.96*(1-thaw*.55)})`);
  }
  g.restore();
+}
+// Paint the actual walking bank over the far rock bases. The shallow, wavy
+// crest tracks y=1000 (the collision floor) closely; below it the snow melts
+// into the lake colour without an artificial horizontal edge.
+function drawWalkingBank(g,stage,l,t,r,b){
+ if(b<984||t>1050)return;
+ const thaw=stage/13,start=Math.floor((l-36)/36)*36,end=Math.ceil((r+36)/36)*36;
+ const edge=x=>997+3.6*Math.sin(x*.025)+2.4*Math.sin(x*.057+1.4);
+ const p=new Path2D();p.moveTo(start,edge(start));
+ for(let x=start+36;x<=end;x+=36)p.lineTo(x,edge(x));
+ p.lineTo(end,1044);p.lineTo(start,1044);p.closePath();
+ const grad=g.createLinearGradient(0,992,0,1045);
+ grad.addColorStop(0,hexMix('#e9f5fa','#a8cb9b',thaw*.86));
+ grad.addColorStop(.38,hexMix('#e3f0f6','#9fc49b',thaw*.80));
+ grad.addColorStop(.65,`rgba(192,225,238,${.86*(1-thaw*.65)})`);
+ grad.addColorStop(1,'rgba(157,206,225,0)');
+ fill(g,p,grad);
+ // Snow clusters on the shoulder, reducing naturally as spring approaches.
+ for(let n=Math.floor(l/100)-1;n<=Math.ceil(r/100)+1;n++){
+  const x=n*100+rand(n+81)*37,rx=(24+rand(n+19)*27)*(1-thaw*.72);
+  if(rx<5)continue;ellipse(g,x,edge(x)+4,rx,5+rand(n+32)*5,hexMix('#f1f8fc','#b0d1aa',thaw*.86));
+ }
  drawBankPools(g,'frozen',stage,l,r);
  // Spring growth along the shore and on the ledges.
  if(stage>=5)for(let i=0;i<70;i++){
@@ -362,6 +384,7 @@ function createScenery(){
   drawValley(g,stage,l,r);
   drawRockSpurs(g,l,t,r,b,stage);
   drawFallsStatic(g,stage);
+  drawWalkingBank(g,stage,l,t,r,b);
   for(const tree of greatPines)if(tree.x>l-240&&tree.x<r+240)drawGreatPine(g,tree,stage);
   // Mid-ground pines between the great trees, varied and snow-laden.
   for(const p of midPines){if(p.x<l-190||p.x>r+190)continue;pine(g,p.x,1002,p.s,p.seed,stage)}

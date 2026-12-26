@@ -1,5 +1,5 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
-import {letters,wordAudio} from './phonics.js?v=phoneme-clarity-dog-20261226';
+import {letters,wordAudio} from './phonics.js?v=phoneme-clarity-xq-20261226';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=grounded1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
@@ -8,7 +8,7 @@ import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=1';
 import {riverWorld} from './river-world.js?v=bank-depth1';
 import {createBankSplash} from './bank-water.js?v=1';
-import {frozenWorld} from './frozen-world.js?v=grounded1';
+import {frozenWorld} from './frozen-world.js?v=shoreline1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
 import {RIVER_OPENING,RIVER_ENDING} from './river-opening.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
