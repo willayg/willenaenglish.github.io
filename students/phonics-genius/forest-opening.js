@@ -78,12 +78,12 @@ export const FOREST_ENDING = [
     "en": "You brought it back to life. Thank you, little explorer.",
     "ko": "숲에 다시 생명을 불어넣었어요. 고마워요, 작은 탐험가님.",
     "from": [
-      720,
-      650
+      465,
+      800
     ],
     "to": [
-      410,
-      845
+      915,
+      440
     ],
     "ms": 5068,
     "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_04ff99b6bda38f508955b6d79fbddded5bdccdc4.mp3"

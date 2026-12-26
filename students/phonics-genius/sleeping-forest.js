@@ -4,7 +4,7 @@ import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PO
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
-import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
+import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=3';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=2';
 import {realmFinaleEmblem} from './realm-finale.js?v=1';
 import {riverWorld} from './river-world.js?v=stone-springs1';
