@@ -284,54 +284,114 @@ function stoneArt(g,letter,seed,deck=false){
 export function drawBridgeStone(g,o,t){
  g.save();g.translate(o.x,o.y);stoneArt(g,o.letter,stoneSeed(o.brick));g.restore()
 }
-// Arch art is static after a four-stone span is laid. Bake the vector
-// masonry once per span, retaining the existing game rendering budget.
-const archCache=new Map();
-function paintBridgeArch(g,l,r){const arch=path(`M${l} 1042H${r}V1535H${r-22}V1236Q${(l+r)/2} 1050 ${l+22} 1236V1535H${l}Z`);
-  const grad=g.createLinearGradient(l,1100,r,1400);grad.addColorStop(0,'#9d6e52');grad.addColorStop(.55,'#c5956b');grad.addColorStop(1,'#80544c');fill(g,arch,grad);
-  g.save();g.clip(arch);
-  // Individually jointed sandstone courses with staggered mortar seams.
-  for(let yy=1065,row=0;yy<1535;yy+=37,row++){
-   stroke(g,path(`M${l-2} ${yy}Q${(l+r)/2} ${yy+2} ${r+2} ${yy}`),'#77543d69',1.5);
-   stroke(g,path(`M${l-2} ${yy+1.5}Q${(l+r)/2} ${yy+3.5} ${r+2} ${yy+1.5}`),'#dfb69054',.9);
-   for(let xx=l+(row%2?24:48);xx<r;xx+=48){stroke(g,path(`M${xx} ${yy-37}l${Math.sin(row+xx)*2} 37`),'#79513d50',1)}
-  }
-  const rim=path(`M${l+22} 1236Q${(l+r)/2} 1050 ${r-22} 1236`);
-  stroke(g,rim,'#78533e',22);stroke(g,rim,'#dbb58d',17);stroke(g,rim,'#e6c29b',2);
-  // Radial joints around the stone arch, nested in the silhouette.
-  for(let j=0;j<=12;j++){
-   const u=j/12,v=1-u,x=v*v*(l+22)+2*u*v*(l+r)/2+u*u*(r-22),y=v*v*1236+2*u*v*1050+u*u*1236;
-   const dx=r-l-44,dy=372*(2*u-1),len=Math.hypot(dx,dy);stroke(g,path(`M${x} ${y}l${dy/len*14} ${-dx/len*14}`),'#8b6047b0',1.5)
-  }
-  g.restore();stroke(g,rim,'#a37856',1.5);
+// Living bridge: a thick root spine binds the actual sandstone pieces.
+// Broad U-shaped hanging vines form over four stones, with branches that
+// climb back to the deck and gradually curl around each individual stone.
+const STONE_SPAN=(BRIDGE_END-BRIDGE_START)/bridgeRounds.length;
+const leafShape=path('M0 0Q-10 -11 -5 -18Q7 -17 10 -6Q6 -1 0 0Z');
+const leafVein=path('M0 0Q2 -8 -3 -14');
+const rootColors=['#6b7151','#55704f','#7a8358','#567b54','#8d9a65'];
+const leafColors=['#86a06b','#648e65','#a5b57a','#739c77','#b1bd85'];
+const sagDepth=[92,122,102,146,116];
+function sagY(i,x,offset=0){
+ const group=Math.floor(i/4),from=BRIDGE_START+group*4*STONE_SPAN,f=clamp((x-from)/(4*STONE_SPAN),0,1);
+ return 1046+sagDepth[group]*Math.sin(Math.PI*f)+8*Math.sin(2*Math.PI*f)+offset*Math.sin(Math.PI*f);
 }
-function drawCachedArch(g,l,r){
- if(typeof document==='undefined'){paintBridgeArch(g,l,r);return}
- let tile=archCache.get(l);if(!tile){
-  tile=document.createElement('canvas');tile.width=Math.ceil((r-l+4)*2);tile.height=1000;
-  const ctx=tile.getContext('2d');ctx.scale(2,2);ctx.translate(-(l-2),-1040);
-  paintBridgeArch(ctx,l,r);archCache.set(l,tile);
+function curveLine(from,to,evaluate){
+ const p=new Path2D();p.moveTo(from,evaluate(from));
+ for(let j=1;j<=14;j++){const x=from+(to-from)*j/14;p.lineTo(x,evaluate(x))}
+ return p;
+}
+const vineGeometry=bridgeRounds.map((_,i)=>{
+ const l=BRIDGE_START+i*STONE_SPAN,r=l+STONE_SPAN,m=(l+r)/2,y=sagY(i,m),a=sagY(i,l),z=sagY(i,r);
+ const sway=Math.sin(i*2.9),group=Math.floor(i/4),dir=i%2?1:-1;
+ return {l,r,m,
+  spine:path(`M${l-2} 1036Q${m-12} ${1042+sway*3} ${m} 1039T${r+2} 1036L${r+2} 1052Q${m+5} ${1059+sway*5} ${m-5} 1052T${l-2} 1052Z`),
+  bark:path(`M${l} 1043Q${m-15} 1048 ${m} 1044T${r} 1043`),
+  main:curveLine(l,r,x=>sagY(i,x)),
+  braided:curveLine(l,r,x=>sagY(i,x,13+3*Math.sin(group*2.4)+5*Math.sin((x-BRIDGE_START-group*4*STONE_SPAN)/(4*STONE_SPAN)*Math.PI))),
+  tie:path(`M${m-9} ${y+3}C${m-23*dir} ${y-14} ${m+18*dir} 1058 ${m+16*dir} 1040`),
+  seam:path(`M${l+5} 1050Q${l-8} 1034 ${l+1} 1020Q${l+8} 1011 ${l+5} 1005`),
+  foot:path(`M${l+4} 1049Q${l+14} 1040 ${l+21} 1042M${r-17} 1043Q${r-12} 1035 ${r-3} 1038`),
+  leaves:[[l+17,sagY(i,l+17),-48,0.72],[m+6,y+8,132,.84],[r-9,sagY(i,r-9)+2,66,.65],[m-8,1048,-120,.56]]
+ };
+});
+function livingLeaf(g,x,y,rotation,size,color,progress=1){
+ if(progress<=0)return;
+ g.save();g.translate(x,y);g.rotate(rotation*Math.PI/180);g.scale(size*progress,size*progress);
+ fill(g,leafShape,color);stroke(g,leafVein,'#d0d8a361',1);
+ g.restore()
+}
+const nearRoot=path('M2225 1005Q2243 995 2259 1008Q2280 1020 2305 1037L2305 1051Q2282 1038 2255 1021Q2241 1010 2225 1005Z');
+const farRoot=path('M3693 1038Q3721 1021 3741 1009Q3760 998 3783 1000Q3750 1010 3736 1031Q3722 1049 3693 1053Z');
+function continuousVineStroke(g,p,color,width){g.strokeStyle=color;g.lineWidth=width;g.lineCap='butt';g.lineJoin='round';g.stroke(p)}
+function vineBud(g,x,y,amount){if(amount<=0)return;g.save();g.translate(x,y);g.scale(amount,amount);g.fillStyle='#e9bd9a';for(let j=0;j<4;j++){g.rotate(Math.PI/2);g.beginPath();g.ellipse(0,-3.7,2.7,4.1,0,0,Math.PI*2);g.fill()}g.fillStyle='#f5d18a';g.beginPath();g.arc(0,0,2.1,0,Math.PI*2);g.fill();g.restore()}
+function drawLivingSupport(g,i,progress){
+ if(progress<=0)return;const v=vineGeometry[i],p=clamp(progress,0,1),cut=v.l+(v.r-v.l)*p;
+ g.save();
+ if(p<1){g.beginPath();g.rect(v.l-4,995,(cut-v.l)+8,220);g.clip()}
+ // Broad, irregular wooden spine holds the stone sockets together.
+ fill(g,v.spine,'#645e43');stroke(g,v.bark,'#a4a07475',1.7);
+ // Two living vines weave in a sagging U, not stone arches.
+ continuousVineStroke(g,v.main,'#51563e',13.5);continuousVineStroke(g,v.main,rootColors[Math.floor(i/4)%5],9);
+ continuousVineStroke(g,v.braided,'#536749',7.2);continuousVineStroke(g,v.braided,'#8c9d68',3.2);
+ stroke(g,v.tie,'#5b704c',5.5);stroke(g,v.tie,'#a6b16b83',1.3);
+ for(let j=0;j<v.leaves.length;j++){
+  const [x,y,rot,size]=v.leaves[j],leafProgress=p===1?1:clamp((cut-x+5)/19,0,1);
+  livingLeaf(g,x,y,rot+i%3*9,size,leafColors[(i+j)%5],leafProgress);
  }
- g.drawImage(tile,l-2,1040,tile.width/2,tile.height/2);
+ if(i%5===3)vineBud(g,v.m+7,sagY(i,v.m+7)+11,clamp((cut-v.m-6)/20,0,1));
+ g.restore();
+ if(p<1&&p>.03){
+  const yy=sagY(i,cut),halo=g.createRadialGradient(cut,yy,0,cut,yy,19);
+  halo.addColorStop(0,'#d2f6bcad');halo.addColorStop(.55,'#a6dda154');halo.addColorStop(1,'#a6dda100');g.fillStyle=halo;g.fillRect(cut-19,yy-19,38,38);
+  g.fillStyle='#d9f3b2';g.beginPath();g.arc(cut,yy,2.2,0,Math.PI*2);g.fill();
+ }
 }
-export function drawBridgeConstruction(g,placed,cx,cy,w,h,t){
- if(cx+w<BRIDGE_START-100||cx>BRIDGE_GOAL+120)return;
- const N=bridgeRounds.length,span=(BRIDGE_END-BRIDGE_START)/N,top=1000;
- // Ghost sockets on the near abutment, not a fake walkable deck. Each
- // placed piece is structural stone. The entire crossing stays inactive
- // until the final keystone locks the continuous structure together.
- g.save();g.globalAlpha=.66;stroke(g,path(`M${BRIDGE_START} ${top}h${(BRIDGE_END-BRIDGE_START)*.08}`),'#e6c39f',2);g.restore();
- for(let a=0;a<Math.floor(placed/4);a++){
-  const l=BRIDGE_START+a*4*span,r=l+4*span;if(!overlaps(cx,cx+w,l-5,r+5))continue;
-  drawCachedArch(g,l,r);
+function vineProgress(animation,t,i){
+ if(!animation||animation.index!==i)return 1;
+ const elapsed=t-animation.start,u=clamp((elapsed-animation.flight*.68)/animation.grow,0,1);
+ return u*u*(3-2*u);
+}
+// Real block travels from Bunny Fox's carried position to the next socket.
+export function bridgeStoneMotion(animation,t){
+ const u=clamp((t-animation.start)/animation.flight,0,1),ease=u*u*(3-2*u),px=animation.fromX+(animation.toX-animation.fromX)*ease;
+ return {x:px,y:animation.fromY+(1021.3-animation.fromY)*ease-68*Math.sin(Math.PI*u),scale:.56+.44*ease,rotation:.16*Math.sin(Math.PI*u)*(animation.index%2?-1:1),u};
+}
+export function drawBridgeFlight(g,animation,t){
+ if(!animation)return;
+ const p=bridgeStoneMotion(animation,t);if(p.u>=1)return;
+ g.save();g.translate(p.x,p.y);g.rotate(p.rotation);g.scale(p.scale,p.scale);
+ stoneArt(g,bridgeRounds[animation.index].team,stoneSeed(animation.brick));g.restore();
+ const halo=g.createRadialGradient(p.x,p.y,3,p.x,p.y,45);halo.addColorStop(0,'#c0e3a634');halo.addColorStop(1,'#b0e7c600');
+ g.fillStyle=halo;g.fillRect(p.x-45,p.y-45,90,90)
+}
+export function drawBridgeConstruction(g,placed,cx,cy,w,h,t,animation=null,collected=[]){
+ if(cx+w<BRIDGE_START-130||cx>BRIDGE_GOAL+120)return;
+ const N=bridgeRounds.length,span=STONE_SPAN,top=1000,supportCount=Math.min(N,Math.max(placed,animation?animation.index+1:0));
+ // Delicate rooted sockets emerge from the bank, not an artificial
+ // solid platform. Every new segment grows out of the preceding one.
+ if(supportCount>0&&overlaps(cx,cx+w,2220,2307)){
+  const p=vineProgress(animation,t,0);if(p>0){g.save();g.globalAlpha=Math.min(1,p*3);fill(g,nearRoot,'#6d6848');stroke(g,path('M2242 1006Q2270 1015 2303 1042'),'#9a9c66',2);livingLeaf(g,2278,1026,-82,.8,'#91a96d',Math.min(1,p*2));g.restore()}
+ }
+ if(placed===N&&overlaps(cx,cx+w,3690,3785)){
+  fill(g,farRoot,'#6d6848');livingLeaf(g,3741,1009,32,.7,'#9eab73');
+ }
+ for(let i=0;i<supportCount;i++){
+  const l=BRIDGE_START+i*span,r=l+span;if(!overlaps(cx,cx+w,l-12,r+12))continue;
+  drawLivingSupport(g,i,vineProgress(animation,t,i))
  }
  for(let i=0;i<placed;i++){
-  const l=BRIDGE_START+i*span,r=l+span;if(!overlaps(cx,cx+w,l-5,r+5))continue;
-  // Dark mortar joins the same sculpted stone faces into the flat deck.
-  if(i>0)fill(g,path(`M${l-4} 1008L${l+3} 1010 ${l+5} 1035 ${l-1} 1042 ${l-5} 1036Z`),'#89634f');
-  g.save();g.translate((l+r)/2,1021.3);g.scale((span-2)/64,.89);stoneArt(g,bridgeRounds[i].team,i+1,true);g.restore();
+  const v=vineGeometry[i];if(!overlaps(cx,cx+w,v.l-10,v.r+10))continue;
+  // The etched face is held in a living socket. The front-facing
+  // tendrils hug the outside edges, keeping the letters clear.
+  g.save();g.translate(v.m,1021.3);g.scale((span-2)/64,.89);stoneArt(g,bridgeRounds[i].team,stoneSeed(collected[i]||'stone-'+(i+1)),true);g.restore();
+  const p=vineProgress(animation,t,i);if(p>0){
+   g.save();g.globalAlpha=Math.min(1,p*1.6);stroke(g,v.seam,'#6c7c4c',4.1);stroke(g,v.foot,'#718c57',3.1);
+   if(p>.65)livingLeaf(g,v.l+7,1038,-28,.62,leafColors[i%5],(p-.65)/.35);g.restore()
+  }
  }
- // The east gate slowly glows once the last segment is placed.
+ // Glowing destination only after the crossing is complete.
  if(placed===N&&cx+w>BRIDGE_GOAL-90){const hglow=g.createRadialGradient(BRIDGE_GOAL,902,4,BRIDGE_GOAL,902,105);hglow.addColorStop(0,'#ffedb4cc');hglow.addColorStop(1,'#ffedb400');g.fillStyle=hglow;g.fillRect(BRIDGE_GOAL-105,797,210,210)}
  if(placed<N&&overlaps(cx,cx+w,BRIDGE_DOCK-60,BRIDGE_DOCK+50)){
   const x=BRIDGE_DOCK;g.save();g.translate(x,978);g.scale(1.18,.94);stoneArt(g,'',2);g.restore();
