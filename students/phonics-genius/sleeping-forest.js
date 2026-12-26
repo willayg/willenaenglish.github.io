@@ -1,5 +1,5 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
-import {letters,wordAudio} from './phonics.js?v=phoneme-fresh-xq-20261226';
+import {letters,wordAudio} from './phonics.js?v=bunny-words1';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';

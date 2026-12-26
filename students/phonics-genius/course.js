@@ -1,5 +1,5 @@
-import {modules} from './modules.js?v=phoneme-fresh-xq-20261226';
-import {families} from './phonics.js?v=phoneme-fresh-xq-20261226';
+import {modules} from './modules.js?v=bunny-words1';
+import {families} from './phonics.js?v=bunny-words1';
 
 // The original six-world plan. Only curated routes are advertised to children.
 export const worlds=[

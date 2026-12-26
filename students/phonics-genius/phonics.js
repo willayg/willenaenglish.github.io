@@ -1,7 +1,9 @@
 // R2 catalogue, independent of any textbook, world, game or learner.
 // The blend files pronounce WHOLE examples. Never use them as isolated units.
 const base = 'https://get-audio-urls.willena.workers.dev/audio/';
-export const wordAudio = word => base + encodeURIComponent(word) + '.mp3';
+import {wordAudio as bunnyFoxWordAudio} from './voices.js?v=bunny-words1';
+// Prefer the verified character recordings. Legacy vocabulary is a fallback only.
+export const wordAudio = bunnyFoxWordAudio;
 export const guideAudio = {
   "What is it?": "bunny_v4_bbff7b98d6da70612cb94badd2dde68a.mp3",
   "Off we go!": "pigfish_narrator_v1_5d8c7057e5107beb0c697260f94c92b0.mp3",
