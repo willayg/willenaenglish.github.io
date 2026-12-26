@@ -46,7 +46,7 @@ The distinctive transformation is what makes this fun, but creating entirely new
 
 ## 2. Twin Vowel Islands — Build the Bridge
 
-**Implemented, revised direction:** `twin-vowel-islands.html` now uses the shared `sleeping-forest.js` exploration engine and extends the Forgotten River desert with a waterfall and 1400-unit gorge. 20 fixed sandstone blocks have etched vowel teams; Bunny Fox demonstrates the first stone near the bridge; then discover a single stone using the whole-word cue, carry it to the bridge foundation, and place it before another stone appears. The far bank cannot be reached until every block is laid. The previous small stationary orb prototype was superseded. Keep the original two-orb assembly mechanic as an option for future beginner activities; this chapter is intentionally a more challenging find-and-build adventure.
+**Implemented, revised direction:** `twin-vowel-islands.html` now uses the shared `sleeping-forest.js` exploration engine and extends the Forgotten River desert with a waterfall and 1400-unit gorge. 20 fixed sandstone blocks have etched vowel teams; Bunny Fox demonstrates the first stone near the bridge; then discover a single matching stone among five distractors using the whole-word cue, carry it to the bridge foundation, and place it before the next mission appears. The far bank cannot be reached until every block is laid. The previous small stationary orb prototype was superseded. Keep the original two-orb assembly mechanic as an option for future beginner activities; this chapter is intentionally a more challenging find-and-build adventure.
 
 ### Learning objective
 
