@@ -83,7 +83,37 @@ function syncFull(){const on=isFull();fullscreen.setAttribute('aria-label',on?'E
 fullscreen.onclick=async()=>{try{if(isFull()){await leaveFull.call(document)}else if(fullRoot.requestFullscreen){await fullRoot.requestFullscreen({navigationUI:'hide'})}else{await enterFull.call(fullRoot)}syncFull()}catch{fullscreen.title='Fullscreen unavailable in this browser';if(panel.style.display!=='none'&&!finished)status('Fullscreen unavailable')}};
 if(enterFull&&leaveFull&&(document.fullscreenEnabled!==false||document.webkitFullscreenEnabled)){document.body.append(fullscreen);document.addEventListener('fullscreenchange',syncFull);document.addEventListener('webkitfullscreenchange',syncFull);syncFull()}
 
-function spawn(){const target=sounds[round%sounds.length],wrong=pool.filter(c=>c!==target&&letters[c].id!==letters[target].id).sort(()=>Math.random()-.5).slice(0,2),choices=[target,...wrong].sort(()=>Math.random()-.5);const sets=[[1,2,12],[3,4,5],[6,7,13],[8,9,14],[10,11,15],[16,4,3],[13,17,12],[7,18,14],[5,8,6],[11,15,9],[2,5,1],[10,16,9],[14,11,8]];const ids=sets[round%sets.length];orbs=choices.map((letter,j)=>{const id=ids[j],p=P[id],xx=(p.a+p.b)/2;return {letter,id,x:xx,y:height(p,xx)-44}});orbHits=[];collect=null;status('Find the sound')}
+function spawn(){
+ const target=sounds[round%sounds.length],wrong=pool.filter(c=>c!==target&&letters[c].id!==letters[target].id).sort(()=>Math.random()-.5).slice(0,2),choices=[target,...wrong].sort(()=>Math.random()-.5);
+ const sets=[[1,2,12],[3,4,5],[6,7,13],[8,9,14],[10,11,15],[16,4,3],[13,17,12],[7,18,14],[5,8,6],[11,15,9],[2,5,1],[10,16,9],[14,11,8]],ids=sets[round%sets.length];
+ function makeOrb(letter,id,at){const p=P[id],xx=clamp(at??(p.a+p.b)/2,p.a+23,p.b-23);return {letter,id,x:xx,y:height(p,xx)-44}}
+ orbs=choices.map((letter,j)=>makeOrb(letter,ids[j]));
+ // Keep the original authored routes, but make one right answer reachable
+ // without travelling across the forest. Prefer the nearest one-jump branch.
+ const routes=exits().sort((a,b)=>Math.abs(a.from-x)-Math.abs(b.from-x)),nearest=routes[0];
+ let closeId=on,closeX=x+(x<P[on].b-140?110:-110);
+ const viewX=clamp(x-W/S*.42,0,Math.max(0,2300-W/S)),viewY=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));
+ if(nearest&&Math.abs(nearest.from-x)<=300){
+  const p=P[nearest.to],middle=(p.a+p.b)/2,at=clamp(nearest.x+(middle>=nearest.x?65:-65),p.a+23,p.b-23),ay=height(p,at)-44;
+  if(at>=viewX+22/S&&at<=viewX+(W-22)/S&&ay>=viewY+32/S&&ay<=viewY+(H-24)/S){closeId=nearest.to;closeX=at}
+ }
+ const assigned=orbs.find(o=>o.id===closeId);
+ if(assigned){
+  if(assigned.letter!==target){const original=orbs.find(o=>o.letter===target);original.letter=assigned.letter;assigned.letter=target}
+  Object.assign(assigned,makeOrb(target,closeId,closeX))
+ }else orbs.push(makeOrb(target,closeId,closeX));
+ // Fill the remaining copies on distinct, reachable branches. Prefer a
+ // different route several waypoints away rather than a cluster of orbs.
+ const hops=new Map([[on,0]]),queue=[on];
+ for(let j=0;j<queue.length;j++)for(const [a,b] of links){const n=a===queue[j]?b:b===queue[j]?a:-1;if(n>=0&&!hops.has(n)){hops.set(n,hops.get(queue[j])+1);queue.push(n)}}
+ while(orbs.filter(o=>o.letter===target).length<3){
+  const used=new Set(orbs.map(o=>o.id)),candidates=queue.filter(id=>!used.has(id));
+  candidates.sort((a,b)=>{const score=id=>Math.abs(hops.get(id)-2)*500+(id===on?1000:0)+Math.hypot((P[id].a+P[id].b)/2-x,P[id].y-y)*.2;return score(a)-score(b)});
+  if(!candidates.length)break;
+  orbs.push(makeOrb(target,candidates[0]))
+ }
+ orbHits=[];collect=null;status('Find the sound')
+}
 function take(o){if(!orbs.includes(o)||finished)return;const correct=o.letter===sounds[round%sounds.length];previous=stage;if(correct){round++;stage=round}else stage=Math.max(0,stage-1);wave={x:o.x,y:o.y,start:performance.now(),correct};if(previous!==stage)tiles.clear();soundscape.setForestGrowth(stage);soundscape.play(correct?(round===TOTAL?'forest-complete':'forest-orb'):'forest-wither');orbs=orbs.filter(a=>a!==o);collect=null;saveForest();if(correct){if(round===TOTAL){complete(true);return}active=false;pending=null;tx=x;orbs=[];status(growthNames[stage]);nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;spawn();showMission()},950)}else{status('Try again');hear()}}
 function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,'#76e3db88');grad.addColorStop(.55,'#3fa9bb66');grad.addColorStop(1,'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
 function resize(){W=field.clientWidth;H=field.clientHeight;S=clamp(H/650,.55,1.5);const d=Math.min(devicePixelRatio,2);canvas.width=W*d;canvas.height=H*d;g.setTransform(d,0,0,d,0,0);actor.style.setProperty('width',54*S+'px','important');actor.style.setProperty('height',54*S+'px','important')}new ResizeObserver(resize).observe(field);resize();
