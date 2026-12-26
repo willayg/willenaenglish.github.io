@@ -2,23 +2,23 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bunny Fox • The Eel Current</title>
+<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="realm.css?v=22">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,sans-serif;background:#17415a}
+html,body{margin:0;height:100%;overflow:hidden;background:#17415a}
 #game{position:fixed;inset:0;touch-action:none}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:12px 16px;color:#fff;z-index:3;pointer-events:none}
-#word{font-size:clamp(28px,6vmin,48px);font-weight:800;letter-spacing:.12em;text-shadow:0 2px 8px #0009}
-#word .done{color:#ffe89a}#word .todo{opacity:.45}
-#hear{pointer-events:auto;border:0;border-radius:999px;padding:10px 18px;font-size:18px;font-weight:700;background:#fff3bc;color:#173956;cursor:pointer}
-#meter{margin-left:auto;font-weight:700;text-shadow:0 2px 6px #0009}
+header{position:fixed;top:0;left:0;right:0;z-index:4}
+#hud{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:4;align-items:center}
 #cover{position:fixed;inset:0;z-index:5;display:grid;place-items:center;text-align:center;color:#fff;background:linear-gradient(#2b7f96cc,#17415acc)}
 #cover h1{font-size:clamp(36px,9vmin,72px);margin:.1em 0;color:#fff3bc;text-shadow:0 3px 10px #0008}
 #cover p{font-size:clamp(16px,3.5vmin,24px);margin:.2em 1em}
 #go{border:0;border-radius:999px;padding:16px 56px;font-size:26px;font-weight:800;background:#ffd75e;color:#173956;cursor:pointer;box-shadow:0 5px 0 #c98f1b}
 #hint{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:#dff6ff;font-weight:600;text-shadow:0 2px 6px #0009;z-index:3;pointer-events:none}
 </style></head>
-<body>
+<body data-stage="1">
 <canvas id="game"></canvas>
-<div id="hud"><button id="hear" type="button">Listen</button><div id="word"></div><div id="meter"></div></div>
+<header><button id="home" type="button" aria-label="Home"></button><div id="meter"></div><button id="sound" aria-label="Sound"></button></header>
+<section id="hud"><button id="hear" aria-label="Listen again"><img src="/students/study-v3/headphones.svg" alt=""></button><div><strong id="task"></strong><div id="slots"></div></div></section>
 <div id="hint">Hold to rise · let go to sink · swim through the right bubbles</div>
 <section id="cover"><div>
 <div style="letter-spacing:.35em;font-weight:700">BUNNY FOX</div>
@@ -27,5 +27,5 @@
 <p>Hold to rise, let go to sink.<br>Swim through the bubbles that spell the word.</p>
 <button id="go" type="button">Play</button>
 </div></section>
-<script type="module" src="eel-current.js?v=16"></script>
+<script type="module" src="eel-current.js?v=17"></script>
 </body></html>

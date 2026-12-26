@@ -22,7 +22,9 @@ function makeRounds(){
 }
 let rounds=makeRounds();
 const canvas=document.querySelector('#game'),g=canvas.getContext('2d');
-const wordEl=document.querySelector('#word'),meterEl=document.querySelector('#meter');
+const wordEl=document.querySelector('#slots'),meterEl=document.querySelector('#meter'),taskEl=document.querySelector('#task');
+document.querySelector('#home').onclick=()=>location.assign('./');
+let muted=false;document.querySelector('#sound').onclick=e=>{muted=!muted;spriteAudio.muted=muted;e.currentTarget.classList.toggle('muted',muted)};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let W,H,DPR;
 function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
@@ -36,7 +38,8 @@ let holding=false,playing=false,round=0,part=0,bubbles=[],spawnAt=0,last=0,shake
 const laneY=i=>H*(0.28+0.22*i);
 function hud(){
  const r=rounds[Math.min(round,rounds.length-1)];
- wordEl.innerHTML=won||part?`<span class="done">${r.word}</span>`:`<span class="todo">${'_ '.repeat(r.word.length).trim()}</span>`;
+ taskEl.textContent=won||part?r.word:'Listen and swim!';
+ wordEl.innerHTML=[...r.word].map(c=>won||part?`<b>${c}</b>`:'<i></i>').join('');
  meterEl.textContent=`Score ${score} · Best ${best}`;
 }
 function spawn(){
