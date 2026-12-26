@@ -6,7 +6,7 @@ body.bridge-game{font-family:Poppins,system-ui,sans-serif;background:#526d89;dis
 .spring-wash{background:linear-gradient(180deg,#f8bfbf33 0%,#f3d09c24 51%,#a3e4c14e 100%);opacity:var(--bridge-progress);transition:opacity 1s}
 .island{position:absolute;top:70%;height:32%;width:21%;overflow:visible;z-index:3;pointer-events:none;filter:drop-shadow(0 8px 8px #20394c39)}
 .island-left{left:0}.island-right{right:0}
-.bridge-deck{position:absolute;left:20%;top:74%;width:60%;height:clamp(35px,9dvh,66px);display:grid;grid-template-columns:repeat(var(--segments,6),minmax(0,1fr));z-index:2;gap:0;pointer-events:none}
+.bridge-deck{position:absolute;left:20%;top:74%;width:60%;height:clamp(45px,12dvh,95px);display:grid;grid-template-columns:repeat(var(--segments,6),minmax(0,1fr));z-index:2;gap:0;pointer-events:none}
 .bridge-segment{width:100%;height:100%;min-width:0;display:block;position:relative;border-radius:0;background:none;opacity:0;transform-origin:50% 0;pointer-events:none;transition:none;touch-action:manipulation}
 .bridge-segment svg{width:100%;height:100%;overflow:visible;display:block}
 .bridge-segment.built{opacity:1}
@@ -61,14 +61,17 @@ body.bridge-game{font-family:Poppins,system-ui,sans-serif;background:#526d89;dis
 .bridge-card-actions button,.bridge-card-actions a{font:600 clamp(13px,3.6vmin,16px)/1.2 Poppins,sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:11px 15px;flex:1;min-width:0;max-width:230px;border-radius:19px;border:1px solid #ffe6b4;background:#f2d5a3;color:#3c4f58;box-shadow:0 4px 9px #25415426;text-decoration:none;cursor:pointer}
 .bridge-card-actions button.secondary{background:#527c74;border-color:#c7e8cf;color:#fff4dd}
 .bridge-card-actions svg{width:20px;height:20px}
-.bridge-card.mission{background:radial-gradient(ellipse at 50% 25%,#9adcce37,transparent 70%),linear-gradient(145deg,#395a78,#497c7a);gap:10px}
-.bridge-card.mission .bridge-card-art{display:grid;width:min(240px,78vw);height:auto;aspect-ratio:auto;place-items:center}
-.bridge-card.mission .mission-label{font-weight:600;letter-spacing:.1em;color:#d5eee1;font-size:clamp(10px,2.7vmin,15px)}
+.bridge-card.bridge-mission{background:radial-gradient(ellipse at 50% 25%,#9adcce37,transparent 70%),linear-gradient(145deg,#395a78,#497c7a);gap:10px}
+.bridge-card.bridge-mission .bridge-card-art{display:grid;width:min(240px,78vw);height:auto;aspect-ratio:auto;place-items:center}
+.bridge-card.bridge-mission .mission-label{font-weight:600;letter-spacing:.1em;color:#d5eee1;font-size:clamp(10px,2.7vmin,15px)}
 .bridge-word-reveal{font:650 clamp(40px,12vmin,77px)/1.1 Poppins,sans-serif;color:#eaf7e9;letter-spacing:-.05em;white-space:nowrap;padding:10px 5px;border:0;background:none;box-shadow:none}
 .bridge-word-reveal .team{color:#ffe5a8;text-shadow:0 0 20px #f9e6a794}
-.bridge-card.mission h1{font-size:clamp(18px,4.6vmin,25px);color:#dceee2}
-.bridge-card.victory{background:radial-gradient(ellipse at 50% 25%,#f5d6b57a,transparent 74%),linear-gradient(145deg,#a47b91,#758c89 47%,#5b876d);border-color:#ffe3bc}
+.bridge-card.bridge-mission h1{font-size:clamp(18px,4.6vmin,25px);color:#dceee2}
+.bridge-card.bridge-victory{background:radial-gradient(ellipse at 50% 25%,#f5d6b57a,transparent 74%),linear-gradient(145deg,#a47b91,#758c89 47%,#5b876d);border-color:#ffe3bc}
 @keyframes bridge-card-in{from{opacity:0;transform:scale(.94) translateY(7px)}to{opacity:1;transform:none}}
-@media(max-height:440px){.bridge-header{top:5px}.bridge-header button{width:40px;height:40px}.bridge-hud{top:5px;width:min(41vw,300px)}#bridge-meter{position:absolute;top:48px;left:8px;flex-direction:column;gap:3px}#bridge-meter i{width:16px}.bridge-card{gap:6px;padding:9px 14px}.bridge-card-art{width:25dvh}.bridge-card h1{font-size:clamp(20px,6dvh,29px)}.bridge-card-actions button,.bridge-card-actions a{min-height:41px;padding:8px}.bridge-card p{font-size:13px}.bridge-dock{top:62%}.bridge-orb{width:clamp(48px,12dvh,68px);height:clamp(48px,12dvh,68px)}.bridge-card.mission .bridge-word-reveal{font-size:clamp(32px,12dvh,62px)}}
+@media(max-height:440px){.bridge-header{top:5px}.bridge-header button{width:40px;height:40px}.bridge-hud{top:5px;width:min(41vw,300px)}#bridge-meter{position:absolute;top:48px;left:8px;flex-direction:column;gap:3px}#bridge-meter i{width:16px}.bridge-card{gap:6px;padding:9px 14px}.bridge-card-art{width:25dvh}.bridge-card h1{font-size:clamp(20px,6dvh,29px)}.bridge-card-actions button,.bridge-card-actions a{min-height:41px;padding:8px}.bridge-card p{font-size:13px}.bridge-dock{top:62%}.bridge-orb{width:clamp(48px,12dvh,68px);height:clamp(48px,12dvh,68px)}.bridge-card.bridge-mission .bridge-word-reveal{font-size:clamp(32px,12dvh,62px)}}
 @media(max-width:350px){.bridge-header{gap:5px}.bridge-header button{width:40px;height:40px}#bridge-meter{gap:2px}#bridge-meter i{width:15px}.bridge-hud{width:94vw}}
 @media(prefers-reduced-motion:reduce){.bridge-segment.fresh,.dock-orb,.bridge-card,.bridge-orb.hint,.bridge-orb.wrong,.bridge-resonance{animation:none!important}.spring-wash{transition:none}}
+
+.bridge-card{height:auto;min-height:0}.bridge-card h1{position:static;inset:auto;transform:none;margin:0;rotate:none;translate:none}.bridge-hud img{filter:brightness(0) invert(1)}#bridge-gate-light{opacity:.12;transition:opacity 1.1s;filter:drop-shadow(0 0 8px #ffecae)}body[data-bridge-complete="true"] #bridge-gate-light{opacity:.92}
+@media(max-height:440px){.bridge-header{justify-content:flex-end!important}.bridge-header #bridge-home{margin-right:auto}.bridge-header #bridge-fullscreen{margin-left:0}.bridge-hud{height:46px}}

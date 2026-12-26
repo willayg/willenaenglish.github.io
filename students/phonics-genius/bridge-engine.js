@@ -46,12 +46,12 @@ function cue(name){if(!muted){if(effects.muted)chime(name==='spell-word'?'comple
 function meter(){
  const m=$('bridge-meter');m.setAttribute('aria-valuenow',String(index));m.setAttribute('aria-valuemax',String(total));
  m.innerHTML=course.rounds.map((_,k)=>`<i class="${k<index?'lit':k===index?'current':''}" aria-hidden="true"></i>`).join('');
- document.documentElement.style.setProperty('--bridge-progress',String(index/total))
+ document.documentElement.style.setProperty('--bridge-progress',String(index/total));document.body.dataset.bridgeComplete=String(index===total)
 }
 // A bridge socket always occupies the same physical position; after
 // activation it stays there and becomes a walkable segment. No floating
 // platforms or camera tricks are needed to manufacture progress.
-const panelArt=(round,i)=>`<svg viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H100L94 12 83 27 17 27 6 12Z" fill="${i%2?'#d5d4a8':'#c3d4b2'}"/><path d="M0 5H100V13H0Z" fill="#eef0bd"/><path d="M6 13H94L83 27H66L59 43H41L34 27H17Z" fill="${i%2?'#73938d':'#678d88'}"/><path d="M6 13H51L41 43 34 27H17Z" fill="#89a99b"/><path d="M0 5H100" fill="none" stroke="#fff0c0" stroke-width="2.5"/><circle cx="50" cy="19" r="4.1" fill="#f2d5a0"/><path d="M49 33q2 4 0 8q-3-4 0-8Z" fill="#dcf8ce" opacity=".8"/></svg>`;
+const panelArt=(round,i)=>`<svg viewBox="0 0 100 72" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5H100V16H0Z" fill="#eef0bd"/><path fill-rule="evenodd" d="M0 16H100V58H0Z M18 58V43C18 20 82 20 82 43V58Z" fill="${i%2?'#85a59a':'#77998e'}"/><path d="M0 16H100V24H0Z" fill="#b6c5a2"/><path d="M0 24H13V58H0Z M87 24H100V58H87Z" fill="#577c7d"/><path d="M0 5H100" stroke="#fff1c5" stroke-width="2.5"/><path d="M18 49V43C18 20 82 20 82 43V49" fill="none" stroke="#bbd3b8" stroke-width="1.4"/><circle cx="50" cy="22" r="4.3" fill="${['#f6cf92','#f9dfab','#b0e6cb','#aee1d8','#f0bcd2','#efc4b1'][i%6]}"/><path d="M0 56H13M87 56H100" stroke="#9db9a9" stroke-width="2"/><g fill="#99bf88"><path d="M9 5q-5-7 1-10q6 4 1 10Z M89 5q2-9 7-9q2 7-5 9Z"/></g></svg>`;
 deck.style.setProperty('--segments',String(total));
 deck.innerHTML=course.rounds.map((r,i)=>`<button type="button" class="bridge-segment ${i<index?'built':''}" data-index="${i}" aria-label="Bridge section ${i+1}, ${r.word}" tabindex="-1" disabled>${panelArt(r,i)}</button>`).join('');
 const panels=[...deck.children];
@@ -60,7 +60,7 @@ function syncPanels(){panels.forEach((p,i)=>{p.classList.toggle('built',i<index)
 meter();placeActor();
 const emblem=(won=false)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="bh"><stop stop-color="#f9ebbd" stop-opacity=".7"/><stop offset="1" stop-color="#f9ebbd" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#bh)"/><circle cx="100" cy="100" r="67" fill="#698e91" stroke="#f4dfaf" stroke-width="1.9"/><path d="M37 129l25-10 15 14-9 22-24-10ZM163 129l-25-10-15 14 9 22 24-10Z" fill="#4b7080"/><path d="M34 126l27-8 17 12-12 6-27-3ZM166 126l-27-8-17 12 12 6 27-3Z" fill="#b9cf9f"/><path d="M62 132H138V140H62Z" fill="${won?'#f3daa4':'#95b9af'}"/><path d="M64 140l8 14h11l4 11h26l4-11h11l8-14Z" fill="#789d94"/><path d="M64 132h72" stroke="#fff1c6" stroke-width="2"/><g fill="#e3f3c0">${Array.from({length:24},(_,i)=>{const a=i*2.4,r=76+i%3*7,x=100+Math.cos(a)*r,y=100+Math.sin(a)*r;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i%4===0?3.7:2.5}" fill="${['#fad6a4','#a6e4ca','#e7afd2','#b6e3ec'][i%4]}"/>`}).join('')}</g></svg><img src="bunny-fox.png" alt="">`;
 function card(kind,title,sub,art,actions){
- const c=$('bridge-card');c.className='bridge-card '+kind;
+ const c=$('bridge-card');c.className='bridge-card bridge-'+kind;
  $('card-title').textContent=title;$('card-subtitle').textContent=sub||'';$('card-subtitle').hidden=!sub;
  $('bridge-card-art').innerHTML=art;$('bridge-card-actions').replaceChildren();
  for(const a of actions){const b=document.createElement('button');b.type='button';b.className=a.secondary?'secondary':'';b.innerHTML=(a.icon?icon(a.icon):'')+'<span>'+a.text+'</span>';b.onclick=a.fn;$('bridge-card-actions').append(b)}
