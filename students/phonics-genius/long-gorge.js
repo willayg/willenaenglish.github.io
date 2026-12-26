@@ -33,7 +33,7 @@ const stages=[
  {title:'Cross the wide gorge',questions:[
    {audio:[wordAudio('cake')],answer:'cake',choices:['cak','cake','caik'],long:true},
    {audio:[wordAudio('snake')],answer:'snake',choices:['snaik','snake','snak'],long:true},
-   {audio:[wordAudio('plane')],answer:'plane',choices:['plane','plain','plan'],long:true},
+   {audio:[wordAudio('name')],answer:'name',choices:['name','naym','nam'],long:true},
    {audio:[wordAudio('whale')],answer:'whale',choices:['whail','whale','whal'],long:true}]},
  {title:'Crack the code',questions:'cake'.split('').map((c,i)=>({
    audio:[i===1?longA:letters[c].sound],show:'cake'.slice(0,i)+'_'.repeat(4-i),
