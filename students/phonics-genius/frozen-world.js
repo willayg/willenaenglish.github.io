@@ -48,49 +48,63 @@ const locations={
 function height(p,x){if(p.k==='earth'||p.k==='stone')return p.y;const u=clamp((x-p.a)/(p.b-p.a),0,1),dir=platforms.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
 const growth=['The Frozen Forest','First drip','Icicles soften','Snowpack settles','Meltwater gathers','Streams awaken','Ice thins','Waterfalls return','Buds swell','Grass emerges','Flowers open','Wildlife returns','Spring light','Spring awakened!'];
 const sky=['#91b5d1','#9bbbd5','#a6c5da','#b6cddd','#bed7dd','#c7e0db','#d0e4d3','#d7e8cb','#e5e9c9','#e9dfc2','#efdfc8','#f1d6d2','#f7cbcf','#ffe4c9'];
+const skyTopStages=Array.from({length:14},(_,i)=>hexMix('#363e68','#81789f',i/13));
+const skyMiddleStages=Array.from({length:14},(_,i)=>hexMix('#6787ad','#c2b3ba',i/13));
 
 // ---- Far layers: deep snowy valleys. Peaks keep their snow at every stage;
 // only the valley floors green, so the mountain identity survives the thaw.
-const far=[
- [{b:[-420,60,860,1110],d:'M-420 1100V640L-260 520-150 560-40 330 60 250 150 330 250 210 350 300 470 190 580 330 700 470 860 600V1100Z',c:'#8fb4c9'},
-  {b:[520,30,1780,1110],d:'M520 1100V620L680 500 790 300 900 190 1010 340 1130 150 1250 320 1380 230 1500 420 1640 540 1780 630V1100Z',c:'#87adc4'},
-  {b:[1500,70,2920,1110],d:'M1500 1100V650L1660 520 1780 340 1900 240 2020 400 2140 260 2260 430 2400 560 2580 640 2920 720V1100Z',c:'#93b8cc'}],
- [{b:[-360,180,820,1110],d:'M-360 1100V700L-190 590-70 640 60 430 170 350 290 500 420 390 560 560 700 650 820 720V1100Z',c:'#6f97ad'},
-  {b:[560,150,1800,1110],d:'M560 1100V690L720 580 850 400 970 310 1090 480 1220 340 1360 520 1500 620 1660 690 1800 750V1100Z',c:'#6790a8'},
-  {b:[1560,190,2860,1110],d:'M1560 1100V720L1720 610 1850 450 1970 380 2090 540 2220 450 2360 610 2520 700 2860 790V1100Z',c:'#7198ae'}],
- [{b:[-300,330,760,1110],d:'M-300 1100V780L-140 680 0 730 140 560 270 500 400 660 540 590 670 720 760 780V1100Z',c:'#4f7d94'},
-  {b:[520,300,1720,1110],d:'M520 1100V760L690 660 830 520 960 460 1090 620 1230 520 1370 680 1520 740 1720 810V1100Z',c:'#4a7a90'},
-  {b:[1480,340,2820,1110],d:'M1480 1100V800L1640 700 1780 570 1910 520 2040 670 2180 600 2330 730 2500 800 2820 880V1100Z',c:'#527f95'}]
-].map(layer=>layer.map(o=>({...o,p:path(o.d)})));
-// Snow caps on the authored peaks, drawn as irregular drifts along the ridge.
-const caps=[
- [[-40,330,150,330,60,250],[250,210,470,190,350,300],[790,300,1010,340,900,190],[1010,340,1250,320,1130,150],[1780,340,2020,400,1900,240],[2020,400,2260,430,2140,260]],
- [[60,430,290,500,170,350],[420,390,560,560,470,450],[850,400,1090,480,970,310],[1090,480,1360,520,1220,340],[1850,450,2090,540,1970,380]],
- [[140,560,400,660,270,500],[830,520,1090,620,960,460],[1780,570,2040,670,1910,520]]];
+// Composed alpine silhouettes: broad shoulders, offset summits, a single
+// consistently lit facet and snow joined to the mountain, not floating above.
+const alpineMasses=[
+ [
+  [-420,470,190,830,1100,0], [520,1130,116,1780,1100,1], [1500,2150,220,2920,1100,2]
+ ],[
+  [-360,170,344,820,1110,1], [560,970,284,1800,1110,2], [1560,1970,350,2860,1110,0]
+ ],[
+  [-300,270,490,760,1110,2], [520,960,430,1720,1110,0], [1480,1910,490,2820,1110,1]
+ ]
+];
+const alpinePalette=[
+ ['#a6bcd7','#91a9c7','#c5d9e8','#e8eff6'],
+ ['#7899b6','#607fa2','#b8d0e0','#dbeaf3'],
+ ['#547b95','#416980','#9fbdcc','#c7dee8']
+];
+function alpineMountain(g,layer,o,stage){
+ const [left,peak,top,right,bottom,kind]=o,thaw=stage/13;
+ const [stone,shade,snow,shine]=alpinePalette[layer];
+ const lx=peak-left,rx=right-peak;
+ const p1=peak-lx*(kind===0?.42:.28),y1=top+lx*.34;
+ const p2=peak+rx*(kind===2?.38:.25),y2=top+rx*.37;
+ const footL=left+lx*.11,footR=right-rx*.1;
+ const ridge=path(`M${left} ${bottom}V${bottom-130}L${footL} ${top+lx*.8} ${p1} ${y1} ${peak-lx*.105} ${top+lx*.09} ${peak} ${top} ${peak+rx*.105} ${top+rx*.15} ${p2} ${y2} ${footR} ${top+rx*.72} ${right} ${bottom-125}V${bottom}Z`);
+ fill(g,ridge,hexMix(stone,'#809d9b',thaw*.30));
+ g.save();g.clip(ridge);
+ const fold=peak+rx*(kind===1?.14:.09),mid=peak+rx*.04;
+ fill(g,path(`M${peak} ${top}L${fold} ${top+rx*.38} ${mid} ${top+rx*.63} ${peak+rx*.30} ${bottom}H${right}V${top}Z`),hexMix(shade,'#658e84',thaw*.28));
+ // Snow is continuous with the ridge; two facets carry the same light logic.
+ const depth=(layer===2?.27:.36)*(1-thaw*.20),sy=top+Math.min(lx,rx)*depth;
+ fill(g,path(`M${left} ${top}H${peak}L${fold} ${top+rx*.38} ${peak-rx*.02} ${sy+18} ${peak-lx*.14} ${sy-24} ${p1} ${sy+15} ${left} ${sy+45}Z`),shine);
+ fill(g,path(`M${peak} ${top}H${right}V${sy+rx*.15}L${p2} ${sy+rx*.05} ${fold} ${sy+25} ${peak+rx*.08} ${sy-12} ${fold} ${top+rx*.38}Z`),snow);
+ const wash=g.createLinearGradient(0,top+100,0,bottom);
+ wash.addColorStop(0,'#c9e2f000');wash.addColorStop(1,layer===0?'#d3e2e74f':layer===1?'#b6d7df2e':'#adc8cd20');
+ g.fillStyle=wash;g.fillRect(left,top,right-left,bottom-top);g.restore()
+}
 function drawFar(g,layer,l,t,r,b,stage){
  const thaw=stage/13;
- if(layer===0){const mist=g.createLinearGradient(0,220,0,1050);mist.addColorStop(0,'#6b80b000');mist.addColorStop(.64,'#b9d9ed22');mist.addColorStop(1,'#e8f5fc55');g.fillStyle=mist;g.fillRect(l,t,r-l,b-t)}
- for(const o of far[layer])if(overlaps(o.b,l,t,r,b)){
-  fill(g,o.p,hexMix(o.c,'#5d8a72',thaw*.45));
-  g.save();g.clip(o.p);
-  // Valley shading: cool shadow on one face, dawn light on the other.
-  const grad=g.createLinearGradient(o.b[0],0,o.b[2],0);
-  grad.addColorStop(0,'rgba(38,74,104,.28)');grad.addColorStop(.55,'rgba(255,255,255,0)');grad.addColorStop(1,`rgba(255,196,140,${.05+thaw*.16})`);
-  g.fillStyle=grad;g.fillRect(o.b[0],o.b[1],o.b[2]-o.b[0],o.b[3]-o.b[1]);
-  g.restore();
+ if(layer===0){const mist=g.createLinearGradient(0,170,0,1050);mist.addColorStop(0,'#b2abd900');mist.addColorStop(.65,'#d1dbe533');mist.addColorStop(1,'#e9e3de66');g.fillStyle=mist;g.fillRect(l,t,r-l,b-t)}
+ // A quiet distant sun, warming from winter milk-blue to spring apricot.
+ if(layer===0&&overlaps([680,61,1030,411],l,t,r,b)){
+  const halo=g.createRadialGradient(855,236,20,855,236,146);halo.addColorStop(0,stage>=8?'#f9e1b44e':'#bcd9ec42');halo.addColorStop(1,'#e8f5ff00');g.fillStyle=halo;g.fillRect(695,76,320,320);
+  ellipse(g,855,236,57,57,hexMix('#d8e5f3','#f8dbac',thaw));
  }
- // Snowfields shrink a little but never leave the peaks.
- for(const [x1,y1,x2,y2,px,py] of caps[layer]){
-  if(px<l-160||px>r+160)continue;
-  const shrink=1-thaw*.22,cx=px,cy=py;
-  const p=path(`M${mix(cx,x1,shrink)} ${mix(cy,y1,shrink)}Q${mix(cx,(x1+px)/2,shrink)} ${mix(cy,(y1+py)/2-14,shrink)} ${cx} ${cy}Q${mix(cx,(x2+px)/2,shrink)} ${mix(cy,(y2+py)/2-10,shrink)} ${mix(cx,x2,shrink)} ${mix(cy,y2,shrink)}Q${cx-30} ${cy+26*shrink} ${cx} ${cy+34*shrink}Q${cx+34} ${cy+24*shrink} ${mix(cx,x1,shrink)} ${mix(cy,y1,shrink)}Z`);
-  fill(g,p,'rgba(232,244,253,.88)');
- }
- // Distant pine silhouettes along the valley shoulders.
- for(let i=0;i<46;i++){
-  const x=-260+i*62+rand(i*3+layer)*30,y=760+layer*70+Math.sin(i*1.7+layer)*46+rand(i+layer*9)*36;
-  if(x<l-50||x>r+50||y<t-90||y>b+20)continue;
-  pine(g,x,y,.34+layer*.13+rand(i*7)*.16,i*13+layer,stage,true);
+ for(const o of alpineMasses[layer])if(overlaps([o[0],o[2],o[3],o[4]],l,t,r,b))alpineMountain(g,layer,o,stage);
+ // Low contrast little ridges of trees, grouped in groves rather than an
+ // evenly spaced sawtooth. No foreground-looking obstacles on far layers.
+ for(let i=0;i<38;i++){
+  const x=-190+i*74+rand(i*3+layer)*45,y=775+layer*73+Math.sin(i*.63+layer)*46+rand(i+layer*9)*30;
+  if(x<l-72||x>r+72||y<t-130||y>b+30)continue;
+  if(rand(i*9+layer)<.16)continue;
+  pine(g,x,y,.29+layer*.13+rand(i*7)*.18,i*13+layer,stage,true);
  }
 }
 // Thin, tapered ice hangs from the actual lower contour. Once too short
@@ -107,120 +121,116 @@ function quadPoint(ax,ay,bx,by,cx,cy,t){
 // An irregular snow pine: curved trunk, drooping boughs of uneven length,
 // snow resting on top of each bough. No two seeds share a silhouette.
 function pine(g,x,y,s,seed,stage,silhouette=false){
- const thaw=stage/13;
+ const thaw=stage/13,lean=(rand(seed+1)-.5)*21;
+ const main=hexMix(silhouette?'#4c7186':'#385a68',silhouette?'#628f79':'#4b8063',thaw*.85);
+ const shadow=hexMix(silhouette?'#42677c':'#2a485a','#355d51',thaw*.8);
+ const sunny=hexMix(silhouette?'#6d8a9c':'#658893','#83ad86',thaw*.76);
  g.save();g.translate(x,y);g.scale(s*(seed%2?-1:1),s);
- const lean=(rand(seed+1)-.5)*16;
- stroke(g,path(`M0 0Q${lean*.4} -70 ${lean} -150`),silhouette?'#3d6478':'#5a4030',8);
- const tiers=5+Math.floor(rand(seed+5)*3);
+ fill(g,path(`M-8 0Q-5 -53 ${lean-4} -161L${lean+3} -169Q${lean+7} -64 8 0Z`),silhouette?shadow:'#544e5a');
+ // Three to four uneven, asymmetrical sweeping skirts, like carved alpine
+ // trees. Each has a clear lit side and a shaded fold rather than a grid of
+ // identical triangular needles.
+ const tiers=3+Math.floor(rand(seed+5)*2);
  for(let j=0;j<tiers;j++){
-  const ty=-30-j*(118/tiers)-rand(seed*3+j)*7;
-  for(const side of [-1,1]){
-   const reach=(92-j*(58/tiers))*(0.72+rand(seed*7+j*2+(side>0?1:0))*.55);
-   const droop=14+rand(seed*11+j+(side>0?3:0))*18,baseX=lean*(j/tiers)+(rand(seed+j)-.5)*7;
-   const tipX=baseX+side*reach,tipY=ty+droop;
-   const bough=path(`M${baseX} ${ty-13}Q${baseX+side*reach*.5} ${ty-18-rand(seed+j*5)*6} ${tipX} ${tipY}Q${baseX+side*reach*.46} ${ty+6} ${baseX} ${ty+5}Z`);
-   const pineColor=silhouette?hexMix('#406b7e','#477a5f',thaw*.5):hexMix('#2b525e','#426f52',thaw);
-   if(silhouette)fill(g,bough,pineColor);else{
-    const foliage=g.createLinearGradient(0,ty-22,0,tipY+4);foliage.addColorStop(0,hexMix('#547a82','#719575',thaw*.8));foliage.addColorStop(.42,pineColor);foliage.addColorStop(1,hexMix('#254753','#345c4d',thaw));
-    fill(g,bough,foliage);
-    g.save();g.clip(bough);
-    for(let k=0;k<3;k++){const u=.18+k*.24,xx=baseX+side*reach*u;stroke(g,path(`M${xx} ${ty-7+u*5}q${side*reach*.12} -1 ${side*reach*.25} ${9+u*7}`),'#a9c6b02b',.9)}
-    g.restore()
-   }
-   const snowA=(silhouette?.45:.9)*(1-thaw*.72);
-   if(snowA>.04)stroke(g,path(`M${baseX+side*7} ${ty-13}Q${baseX+side*reach*.5} ${ty-17} ${tipX-side*5} ${tipY-2}`),`rgba(252,254,255,${snowA})`,5-j*.4);
-   if(!silhouette&&j<3&&stage<9){
-    for(let k=0;k<2;k++){
-     if(rand(seed*47+j*11+k+(side>0?5:0))<.28)continue;
-     const u=.28+k*.34+rand(seed+j*13+k)*.09,[ix,iy]=quadPoint(tipX,tipY,baseX+side*reach*.46,ty+6,baseX,ty+5,u);
-     const len=(1-stage/10)*(18+rand(seed*17+j*3+k)*14);
-     iceSpike(g,ix,iy,len,2.1)
-    }
-   }
+  const f=j/(tiers-1),by=-25-f*109,tip=by-57+f*12,center=lean*(.32+f*.68);
+  const wl=(88-f*55)*(.82+rand(seed*7+j)*.28),wr=(86-f*52)*(.82+rand(seed*7+j+7)*.30);
+  const yl=by-6+rand(seed*11+j)*18,yr=by-5+rand(seed*11+j+5)*20;
+  const bough=path(`M${center} ${tip}Q${center-wl*.28} ${tip+23} ${center-wl} ${yl}Q${center-wl*.57} ${by+15} ${center-9} ${by+3}Q${center+wr*.47} ${by+14} ${center+wr} ${yr}Q${center+wr*.43} ${tip+28} ${center} ${tip}Z`);
+  fill(g,bough,main);
+  fill(g,path(`M${center} ${tip}Q${center+wr*.43} ${tip+28} ${center+wr} ${yr}Q${center+wr*.47} ${by+14} ${center-9} ${by+3}Q${center+7} ${by-14} ${center} ${tip}Z`),shadow);
+  if(!silhouette){stroke(g,path(`M${center-wl*.62} ${by-1}Q${center-9} ${by-7} ${center} ${tip+12}`),sunny,1.2);if(stage>=8){const v=(stage-7)/6;g.save();g.globalAlpha=v*.67;fill(g,path(`M${center-wl*.85} ${yl}Q${center-wl*.71} ${yl-13} ${center-wl*.53} ${yl-8}Q${center-wl*.36} ${yl-17} ${center-wl*.23} ${by-6}Q${center-wl*.45} ${by+3} ${center-wl*.85} ${yl}Z`),sunny);g.restore()}}
+  const snowAlpha=(silhouette?.64:.98)*(1-thaw*.8);
+  if(snowAlpha>.045){
+   g.save();g.globalAlpha=snowAlpha;
+   fill(g,path(`M${center} ${tip}Q${center-wl*.28} ${tip+23} ${center-wl} ${yl}Q${center-wl*.67} ${yl+1} ${center-wl*.47} ${by-9}Q${center-wl*.3} ${by-3} ${center-7} ${tip+29}Q${center+wr*.31} ${by-8} ${center+wr*.55} ${by-5}Q${center+wr*.7} ${by+1} ${center+wr} ${yr}Q${center+wr*.43} ${tip+28} ${center} ${tip}Z`),silhouette?'#cbdce8':'#e6f3f7');
+   g.restore()
+  }
+  if(!silhouette&&j<2&&stage<9){
+   for(const u of [.28,.66]){const [ix,iy]=quadPoint(center-wl,yl,center-wl*.57,by+15,center-9,by+3,u);iceSpike(g,ix,iy,(1-stage/10)*(17+rand(seed*17+j+u)*12),1.7)}
   }
  }
- fill(g,path(`M${lean-12} -148Q${lean-2} -188 ${lean+4} -198Q${lean+12} -176 ${lean+13} -148Q${lean} -137 ${lean-12} -148Z`),silhouette?'#406b7e':hexMix('#2f5d66','#2e7a52',thaw));
- fill(g,path(`M${lean-8} -157Q${lean} -196 ${lean+8} -157Q${lean} -148 ${lean-8} -157Z`),`rgba(252,254,255,${.95*(1-thaw*.55)})`);
- g.restore();
+ g.restore()
 }
 // Five great pines carry the branch platforms; every limb is drawn from a
 // trunk so nothing floats.
 const greatPines=[{x:150,s:2.15},{x:640,s:2.5},{x:1150,s:2.3},{x:1660,s:2.55},{x:2110,s:2.2}];
 const trunkFor=p=>greatPines.reduce((best,tree)=>Math.abs(tree.x-(p.a+p.b)/2)<Math.abs(best.x-(p.a+p.b)/2)?tree:best,greatPines[0]);
 function drawGreatPine(g,tree,stage){
- const thaw=stage/13,x=tree.x;
- // Buttress roots disappearing into the snowbank.
- for(const side of [-1,1])fill(g,path(`M${x+side*15} 976Q${x+side*40} 1006 ${x+side*79} 1018Q${x+side*49} 1024 ${x+side*21} 1019Z`),hexMix('#526477','#526753',thaw*.5));
- const lean=(rand(tree.x)-.5)*68;
- const trunk=path(`M${x-36} 1025Q${x-24} 1006 ${x-25} 970Q${x-20+lean*.3} 700 ${x-11+lean} 210Q${x+lean} 150 ${x+12+lean} 210Q${x+20+lean*.3} 700 ${x+28} 970Q${x+27} 1000 ${x+38} 1026Q${x+4} 1017 ${x-36} 1025Z`);
- const grad=g.createLinearGradient(x-34,0,x+34,0);
- grad.addColorStop(0,'#28374c');grad.addColorStop(.45,'#526176');grad.addColorStop(.72,'#7c8190');grad.addColorStop(1,'#29384b');
- fill(g,trunk,grad);
+ const thaw=stage/13,x=tree.x,lean=(rand(tree.x)-.5)*68;
+ // Curved buttresses are buried at the walking plane; roots and trunk share
+ // the same faces. The trunk narrows asymmetrically to its crown.
+ const dark=hexMix('#384b60','#455d58',thaw*.65),mid=hexMix('#657789','#71877b',thaw*.58),lit=hexMix('#95a2ac','#9caf94',thaw*.43);
+ for(const side of [-1,1])fill(g,path(`M${x+side*16} 949Q${x+side*26} 991 ${x+side*75} 1018Q${x+side*49} 1029 ${x+side*18} 1022Z`),side<0?mid:dark);
+ const trunk=path(`M${x-39} 1026Q${x-28} 1002 ${x-27} 970C${x-31+lean*.25} 758 ${x-11+lean*.63} 489 ${x-12+lean} 210Q${x+lean} 148 ${x+13+lean} 210C${x+23+lean*.6} 480 ${x+24+lean*.25} 745 ${x+28} 970Q${x+26} 1004 ${x+40} 1026Q${x+4} 1018 ${x-39} 1026Z`);
+ fill(g,trunk,mid);
  g.save();g.clip(trunk);
- for(let i=0;i<9;i++){const gx=x-24+i*6+rand(tree.x+i)*4;
-  stroke(g,path(`M${gx} 1025Q${gx+lean*.5+(rand(i+tree.x)-.5)*16} 620 ${gx+lean} 220`),'rgba(46,30,20,.35)',2.2);}
- // Rime ice on the windward side, fading with the thaw.
- g.fillStyle=`rgba(226,244,252,${.5*(1-thaw)})`;g.fillRect(x-36,180,15,848);
+ fill(g,path(`M${x+lean} 160Q${x+lean*.8+11} 420 ${x+6} 705Q${x+19} 880 ${x+12} 1028H${x+80}V160Z`),dark);
+ fill(g,path(`M${x-35} 1029Q${x-21} 939 ${x-20} 798Q${x-16+lean*.5} 524 ${x-8+lean} 183L${x-3+lean} 190Q${x-8+lean*.6} 550 ${x-12} 807Q${x-6} 958 ${x-26} 1028Z`),lit);
+ for(let i=0;i<4;i++){const ox=x-18+i*10+(rand(tree.x+i)-.5)*4;stroke(g,path(`M${ox} 1020Q${ox-4+lean*.4} 730 ${ox+lean*.8} 399`),'#3047594b',1.45)}
+ const ky=430+rand(x+13)*320,kx=x-8+lean*.5;
+ stroke(g,path(`M${kx} ${ky-14}Q${kx-12} ${ky} ${kx} ${ky+15}Q${kx+11} ${ky} ${kx} ${ky-14}Z`),'#354d6080',1.8);
+ if(stage<13)fill(g,path(`M${x-38} 1027Q${x-27} 978 ${x-23} 891Q${x-17} 926 ${x-21} 973L${x-30} 1027Z`),`rgba(226,244,252,${.66*(1-thaw)})`);
  g.restore();
- // A narrow snow/grass collar buries the roots below the walking plane.
- fill(g,path(`M${x-42} 1026Q${x-20} 1017 ${x-7} 1024Q${x+16} 1018 ${x+43} 1027Q${x} 1032 ${x-42} 1026Z`),hexMix('#dcecf5','#8cae85',thaw));
- pine(g,x+lean,330,tree.s*.92,tree.x,stage);
- // Snow-laden side boughs down the trunk, clear of the walking limbs.
- for(let j=0;j<6;j++){
-  const by=430+j*92+rand(tree.x+j)*30;
-  for(const side of [-1,1]){
-   if(rand(tree.x*3+j*7+(side>0?1:0))<.28)continue;
-   const reach=64+rand(tree.x+j*11+(side>0?2:0))*58;
-   fill(g,path(`M${x+lean*.6} ${by}Q${x+side*reach*.55} ${by-20} ${x+side*reach} ${by+16}Q${x+side*reach*.5} ${by+18} ${x+lean*.6} ${by+14}Z`),
-     hexMix('#2f5d66','#2e7a52',thaw));
-   stroke(g,path(`M${x+side*10} ${by-2}Q${x+side*reach*.55} ${by-19} ${x+side*(reach-5)} ${by+13}`),
-     `rgba(252,254,255,${.9*(1-thaw*.72)})`,5);
-  }
+ fill(g,path(`M${x-46} 1027Q${x-21} 1015 ${x-6} 1023Q${x+17} 1016 ${x+46} 1027Q${x} 1036 ${x-46} 1027Z`),hexMix('#dcecf5','#8cae85',thaw));
+ pine(g,x+lean,323,tree.s*.95,tree.x,stage);
+ // A handful of side shoots, connected at the approximate trunk centre.
+ // Sparse and non-walkable: no green paddles repeating down the whole trunk.
+ for(let j=0;j<4;j++){
+  const by=430+j*132+rand(tree.x+j)*18,side=(j+Math.round(tree.x/100))%2?1:-1;
+  const bx=x+lean*(1-by/1050),reach=52+rand(tree.x+j*11)*41;
+  const p=path(`M${bx} ${by}Q${bx+side*reach*.51} ${by-24} ${bx+side*reach} ${by+3}Q${bx+side*reach*.52} ${by+17} ${bx} ${by+13}Z`);
+  fill(g,p,hexMix('#456977','#627f67',thaw));
+  fill(g,path(`M${bx} ${by}Q${bx+side*reach*.51} ${by-24} ${bx+side*reach} ${by+3}Q${bx+side*reach*.47} ${by-5} ${bx} ${by+3}Z`),`rgba(237,248,251,${.87*(1-thaw*.83)})`)
  }
 }
 function drawLimb(g,p,id,stage){
- const thaw=stage/13,tree=trunkFor(p);
- const pts=[];for(let j=0;j<=14;j++){const x=p.a+(p.b-p.a)*j/14;pts.push([x,height(p,x)])}
+ const thaw=stage/13,tree=trunkFor(p),w=p.b-p.a;
+ const pts=[];for(let j=0;j<=18;j++){const x=p.a+w*j/18;pts.push([x,height(p,x)])}
  const top=pts.map(([x,y],j)=>`${j?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
- const midX=(p.a+p.b)/2,rootX=clamp(tree.x,p.a-150,p.b+150);
- // Tapered limb: thick where it leaves the trunk, fine at the far tip,
- // with a supporting lower sweep so the branch reads as grown, not placed.
- const limb=path(`${top} L${p.b} ${height(p,p.b)+7}Q${midX} ${p.y+34} ${rootX} ${p.y+52}Q${p.a+30} ${p.y+26} ${p.a} ${height(p,p.a)+8}Z`);
- const trunkX=tree.x,joinY=p.y+Math.min(143,70+Math.abs(trunkX-midX)*.32);
- const tipX=midX+(trunkX<midX?25:-25),tipY=height(p,clamp(tipX,p.a,p.b))+12;
- fill(g,path(`M${trunkX-15} ${joinY+18}Q${trunkX} ${p.y+38} ${tipX} ${tipY}L${tipX+(trunkX<midX?17:-17)} ${tipY+18}Q${trunkX+5} ${joinY-8} ${trunkX+17} ${joinY+17}Z`),'#41576a');
- stroke(g,path(`M${trunkX-5} ${joinY+10}Q${trunkX+4} ${p.y+51} ${tipX} ${tipY+8}`),'#728699',2.2);
- const grad=g.createLinearGradient(0,p.y-16,0,p.y+56);
- grad.addColorStop(0,'#65798a');grad.addColorStop(.5,'#435c70');grad.addColorStop(1,'#293c50');
- fill(g,limb,grad);
- g.save();g.clip(limb);for(let i=0;i<5;i++){const xx=p.a+rand(id*13+i)*((p.b-p.a)*.8);stroke(g,path(`M${xx} ${p.y+9+i*3}q28 -13 66 1 t90 3`),'#283c4a88',1.3+(i%2))}g.restore();
- stroke(g,path(top),'#a1afbc',2.4);
- // Snow blanket along the top, thinning and breaking up as it melts.
- const snowA=.96*(1-thaw*.82);
+ const leftY=height(p,p.a),rightY=height(p,p.b),mid=(p.a+p.b)/2;
+ const lean=(rand(tree.x)-.5)*68,rootX=tree.x+lean*clamp(1-(p.y-180)/870,0,1);
+ const near=clamp(rootX,p.a+15,p.b-15),thick=clamp(w*.17,27,73);
+ const rootY=height(p,near)+thick+10+(p.k==='root'?18:0);
+ const lowerRight=[p.b-w*.26,rightY+thick*.46],lowerLeft=[p.a+w*.25,leftY+thick*.50];
+ const limb=path(`${top}L${p.b} ${rightY+6}Q${lowerRight[0]} ${lowerRight[1]} ${rootX+10} ${rootY}Q${rootX} ${rootY+12} ${rootX-10} ${rootY}Q${lowerLeft[0]} ${lowerLeft[1]} ${p.a} ${leftY+7}Z`);
+ const core=hexMix('#526e81','#698777',thaw*.65),shade=hexMix('#344c62','#426557',thaw*.50),bark=hexMix('#8da4b0','#a0baa0',thaw*.40);
+ // A single integrated shape, splitting into the trunk rather than sitting
+ // on top of a thin, separate triangular prop. The upper surface stays
+ // exactly on the collision curve, and the tip tapers to a broken twig.
+ // Broad rounded fork emerges from the central trunk. It shares the
+ // bark colour and ends inside the limb, giving it structural continuity.
+ const armSide=mid>=rootX?1:-1,armX=clamp(rootX+armSide*w*.25,p.a+8,p.b-8),armY=height(p,armX)+10;
+ const collarY=Math.min(1008,rootY+Math.min(112,47+w*.15)),collarX=tree.x+lean*clamp(1-(collarY-180)/870,0,1);
+ const fork=path(`M${collarX-21} ${collarY}C${collarX-6} ${rootY+37} ${(rootX+armX)/2} ${armY+25} ${armX} ${armY}L${armX+armSide*15} ${armY+7}C${(rootX+armX)/2+armSide*11} ${rootY+19} ${collarX+12} ${rootY+53} ${collarX+24} ${collarY}Q${collarX} ${collarY-7} ${collarX-21} ${collarY}Z`);
+ fill(g,fork,shade);
+ stroke(g,path(`M${collarX-9} ${collarY-7}Q${rootX+armSide*18} ${rootY+14} ${armX} ${armY+7}`),bark,1.4);
+ const grad=g.createLinearGradient(0,p.y-13,0,rootY+24);
+ grad.addColorStop(0,core);grad.addColorStop(1,shade);fill(g,limb,grad);
+ g.save();g.clip(limb);
+ fill(g,path(`${top}L${p.b} ${rightY+6}Q${lowerRight[0]} ${p.y+20} ${rootX} ${rootY-13}Q${lowerLeft[0]} ${p.y+20} ${p.a} ${leftY+7}Z`),core);
+ stroke(g,path(`M${p.a+6} ${leftY+9}Q${near} ${p.y+20} ${p.b-8} ${rightY+10}`),bark,1.5);
+ for(let i=0;i<2;i++){const xx=p.a+w*(.18+rand(id*13+i)*.5);stroke(g,path(`M${xx} ${height(p,xx)+13+i*6}Q${(xx+rootX)/2} ${p.y+22+i*6} ${rootX} ${rootY-5}`),'#293f5354',1.5)}
+ g.restore();
+ const snowA=.97*(1-thaw*.86);
  if(snowA>.03){
   g.save();g.globalAlpha=snowA;
-  const snow=path(`${top} L${p.b-6} ${height(p,p.b)+3}Q${midX} ${p.y+13} ${p.a+6} ${height(p,p.a)+4}Z`);
-  fill(g,snow,'#e8f5fc');
-  g.restore();
+  const snow=path(`${top}L${p.b-2} ${rightY+4}Q${mid+w*.18} ${p.y+14} ${mid} ${height(p,mid)+6}Q${mid-w*.18} ${p.y+12} ${p.a+3} ${leftY+4}Z`);
+  fill(g,snow,'#e6f2f6');g.restore()
  }
- // Sparse icicles rooted in the two exact lower curves of the limb.
  if(stage<9){
   for(let j=0;j<3;j++){
-   const t=.23+j*.23,[ix,iy]=j%2?quadPoint(rootX,p.y+52,p.a+30,p.y+26,p.a,height(p,p.a)+8,t):quadPoint(p.b,height(p,p.b)+7,midX,p.y+34,rootX,p.y+52,t);
+   const u=.23+j*.23,[ix,iy]=j%2?quadPoint(rootX-10,rootY,lowerLeft[0],lowerLeft[1],p.a,leftY+7,u):quadPoint(p.b,rightY+6,lowerRight[0],lowerRight[1],rootX+10,rootY,u);
    if(ix<p.a+9||ix>p.b-9)continue;
-   iceSpike(g,ix,iy,(1-stage/10)*(19+rand(id*17+j)*20),2.8)
+   iceSpike(g,ix,iy,(1-stage/10)*(18+rand(id*17+j)*19),2.6)
   }
  }
- // Needle sprays tucked under the limb and at its tips, clear of the
- // walking surface; buds and blossom arrive late in the thaw.
- for(let j=0;j<4;j++){
-  const x=p.a+(p.b-p.a)*(.1+j*.27+rand(id*7+j)*.05),y=height(p,x);
-  for(const side of [-1,1]){
-   const spray=path(`M${x} ${y+10}Q${x+side*24} ${y+2} ${x+side*38} ${y+20}Q${x+side*18} ${y+24} ${x} ${y+20}Z`);
-   fill(g,spray,hexMix('#35656b','#2f7d50',thaw));
-  }
-  if(stage>=8&&j%2===0)ellipse(g,x,y-6,4,5.4,stage>=11?'#f4b8cf':'#b7d98f');
-  if(stage>=10&&j%2===1)wildflower(g,x+12,y,4.2,['#f6c4dc','#ecd5b5','#d4c5ed'][(j+id)%3],j+id);
+ // A few real sprigs emerge from the edge only during thaw, rooted in
+ // the bark. The snow cap remains readable as the walking surface.
+ if(stage>=5)for(let j=0;j<(w>240?3:1);j++){
+  const x=p.a+w*(.18+j*.30+rand(id*7+j)*.06),y=height(p,x);
+  const sprig=path(`M${x} ${y+13}Q${x-11} ${y+1} ${x-28} ${y+9}Q${x-10} ${y+17} ${x} ${y+13}Q${x+15} ${y+1} ${x+27} ${y+9}Q${x+14} ${y+18} ${x} ${y+13}Z`);
+  fill(g,sprig,hexMix('#587e78','#689e79',thaw));
+  if(stage>=9&&j%2===0){const c=['#eeb0c7','#e9cc93','#c6bee8'][(id+j)%3];wildflower(g,x+8,y,4.1,c,j+id);if(stage>=11){wildflower(g,x+17,y+2,3.2,c,j+id+3);wildflower(g,x-5,y+1,3.4,['#e5cf98','#eeb0c7','#dbc5ec'][(id+j)%3],j+id+1)}}
  }
 }
 // Four individually shaped rock spurs descend into the valley floor.
@@ -235,48 +245,40 @@ function drawRockSpurs(g,l,t,r,b,stage){
  const thaw=stage/13;
  for(let i=0;i<rockSpurs.length;i++){
   const o=rockSpurs[i];if(!overlaps(o.b,l,t,r,b))continue;
-  const [left,top,right,bottom]=o.b;
-  const grad=g.createLinearGradient(left,top,right,bottom);
-  grad.addColorStop(0,hexMix('#8ca9b9','#8da494',thaw*.6));
-  grad.addColorStop(.65,hexMix('#617e92','#637f78',thaw*.65));
-  grad.addColorStop(1,hexMix('#4d6c81','#547565',thaw*.7));
-  fill(g,o.shape,grad);
-  g.save();g.clip(o.shape);
-  fill(g,o.facet,hexMix('#526d84','#516e62',thaw*.6));
-  stroke(g,o.seam,'rgba(192,218,225,.31)',2.3);
-  // Broken strata and small rime deposits, not straight decorative platforms.
-  for(let n=0,yy=top+68;yy<bottom-25;n++,yy+=65+rand(i*31+n)*63){
-   const dx=(rand(i*71+n)-.5)*30,x0=left+22,x1=right-23,mid=(x0+x1)*.5;
-   const seam=path(`M${x0} ${yy}L${mid-24} ${yy+8+dx} ${mid+18} ${yy-3+dx} ${x1} ${yy+5}`);
-   stroke(g,seam,'rgba(38,60,78,.20)',1.6);
-   if(stage<10&&n%3===1)stroke(g,path(`M${mid-34} ${yy+5+dx}l27 4 11 -3`),`rgba(225,246,250,${.38*(1-thaw)})`,2.5);
-  }
-  g.restore();
+  const [left,top,right,bottom]=o.b,w=right-left;
+  const light=hexMix('#8fa9bc','#96ae9d',thaw*.6),dark=hexMix('#56768e','#5c8177',thaw*.67);
+  fill(g,o.shape,light);g.save();g.clip(o.shape);
+  fill(g,o.facet,dark);
+  // Recessed, vertical carved stone details: ancient mountain sanctuary
+  // rather than repeated scratch marks. They cannot be mistaken for ledges.
+  const ax=left+w*.28,ay=top+Math.min(92,(bottom-top)*.23),aw=Math.min(42,w*.15),ah=Math.min(105,(bottom-top)*.28);
+  const arch=path(`M${ax-aw/2} ${ay+ah}V${ay+aw/2}Q${ax-aw/2} ${ay} ${ax} ${ay}Q${ax+aw/2} ${ay} ${ax+aw/2} ${ay+aw/2}V${ay+ah}Z`);
+  fill(g,arch,hexMix('#667f94','#779388',thaw*.5));
+  const inner=path(`M${ax-aw*.29} ${ay+ah-5}V${ay+aw*.55}Q${ax-aw*.29} ${ay+8} ${ax} ${ay+8}Q${ax+aw*.29} ${ay+8} ${ax+aw*.29} ${ay+aw*.55}V${ay+ah-5}Z`);
+  fill(g,inner,hexMix('#4d6d85','#597a70',thaw*.5));
+  stroke(g,o.seam,'#d1e5ea39',2.2);
+  for(let n=0;n<2;n++){const xx=left+w*(.12+n*.27),yy=top+57+n*41;stroke(g,path(`M${xx} ${yy}L${xx-9} ${bottom-60}`),'#d3e2ea28',1.6)}
+  const wash=g.createLinearGradient(0,top,0,bottom);wash.addColorStop(0,'#e3eff414');wash.addColorStop(1,'#263e582b');g.fillStyle=wash;g.fillRect(left,top,w,bottom-top);
+  g.restore()
  }
 }
 function drawLedge(g,p,id,stage){
  const thaw=stage/13,w=p.b-p.a,mid=(p.a+p.b)/2;
- // Fractured shelf: flat top, stepped underside narrowing to the cliff.
- const shelf=path(`M${p.a} ${p.y}L${p.b} ${p.y}L${p.b-26} ${p.y+22}L${p.b-w*.3} ${p.y+30}L${p.b-w*.34} ${p.y+49}L${mid+13} ${p.y+57}L${p.a+w*.29} ${p.y+45}L${p.a+w*.24} ${p.y+29}L${p.a+20} ${p.y+20}Z`);
- const grad=g.createLinearGradient(0,p.y,0,p.y+66);
- grad.addColorStop(0,hexMix('#8499ab','#82957c',thaw*.6));grad.addColorStop(.5,'#61788c');grad.addColorStop(1,'#43596c');
- fill(g,shelf,grad);
- g.save();g.clip(shelf);
- for(let i=1;i<4;i++)stroke(g,path(`M${p.a} ${p.y+i*13}Q${mid} ${p.y+i*13+7} ${p.b} ${p.y+i*12}`),'rgba(30,48,66,.35)',2);
- for(let i=0;i<4;i++){const x=p.a+w*(.18+rand(id*13+i)*.64);stroke(g,path(`M${x} ${p.y+5}l6 13-8 10 7 14`),'rgba(30,48,66,.4)',1.4);}
- g.restore();
- const snowA=.97*(1-thaw*.8);
+ // Broad engineered-looking stone cap, two clear planes, a simple carved
+ // bevel. Vary the taper so every shelf looks like a deliberate part of
+ // its parent rock tower. The playable top stays exactly y=p.y.
+ const bottom=p.y+41+id%3*6,notch=p.a+w*(.40+(id%3)*.07);
+ const shelf=path(`M${p.a} ${p.y}H${p.b}L${p.b-18} ${p.y+17} ${p.b-w*.16} ${bottom-8} ${notch} ${bottom} ${p.a+w*.13} ${bottom-7} ${p.a+9} ${p.y+17}Z`);
+ fill(g,shelf,hexMix('#8ca8b9','#95ad95',thaw*.62));
+ fill(g,path(`M${p.a+9} ${p.y+17}L${p.b-18} ${p.y+17} ${p.b-w*.16} ${bottom-8} ${notch} ${bottom} ${p.a+w*.13} ${bottom-7}Z`),hexMix('#57768c','#658777',thaw*.62));
+ fill(g,path(`M${notch} ${p.y+17}H${p.b-18}L${p.b-w*.16} ${bottom-8} ${notch} ${bottom}Z`),hexMix('#496982','#56796b',thaw*.48));
+ stroke(g,path(`M${p.a+9} ${p.y+17}H${p.b-18}`),'#d4e6ed67',1.6);
+ const snowA=.98*(1-thaw*.86);
  if(snowA>.03){g.save();g.globalAlpha=snowA;
-  fill(g,path(`M${p.a-4} ${p.y+2}Q${mid} ${p.y-12} ${p.b+4} ${p.y+2}Q${mid} ${p.y+10} ${p.a-4} ${p.y+2}Z`),'#e8f5fc');g.restore();}
- if(stage<9){
-  const underside=[[p.a+20,p.y+20],[p.a+w*.24,p.y+29],[p.a+w*.29,p.y+45],[mid+13,p.y+57],[p.b-w*.34,p.y+49],[p.b-w*.3,p.y+30],[p.b-26,p.y+22]];
-  for(let j=1;j<underside.length-1;j+=2){
-   if(rand(id*12+j)<.25)continue;
-   const [ax,ay]=underside[j],[bx,by]=underside[j+1],u=.25+rand(id*17+j)*.5;
-   iceSpike(g,mix(ax,bx,u),mix(ay,by,u),(1-stage/10)*(20+rand(id*19+j)*20),2.65)
-  }
+  fill(g,path(`M${p.a-2} ${p.y+1}Q${p.a+w*.25} ${p.y-2} ${mid} ${p.y}T${p.b+3} ${p.y+1}L${p.b-5} ${p.y+7}Q${mid} ${p.y+10} ${p.a+8} ${p.y+6}Z`),'#e6f3f7');g.restore()}
+ if(stage<9){const edges=[[p.a+9,p.y+17],[p.a+w*.13,bottom-7],[notch,bottom],[p.b-w*.16,bottom-8],[p.b-18,p.y+17]];
+  for(let j=0;j<3;j++){const [ax,ay]=edges[j+1],[bx,by]=edges[j+2],u=.28+rand(id*17+j)*.48;iceSpike(g,mix(ax,bx,u),mix(ay,by,u),(1-stage/10)*(18+rand(id*19+j)*15),2.3)}
  }
-
 }
 // Alpine flowers have rooted curved stems, individual leaves and small
 // painted blossoms (primrose, crocus, and a pale mountain daisy).
@@ -315,35 +317,29 @@ const falls=[{x:452,top:300},{x:1812,top:270}];
 function drawFallsStatic(g,stage){
  const thaw=stage/13;
  for(const f of falls){
-  // Irregular rock cheeks framing the fall, tapering into the valley floor.
+  // The source is visibly cut into a high stone notch, with two broad
+  // planes following the overall sculpture of the valley.
   for(const side of [-1,1]){
-   const cliff=path(`M${f.x+side*26} ${f.top-84}L${f.x+side*58} ${f.top-30}L${f.x+side*44} ${f.top+120}L${f.x+side*62} ${f.top+300}L${f.x+side*46} ${f.top+470}L${f.x+side*70} 1000L${f.x+side*24} 1000Q${f.x+side*34} 640 ${f.x+side*26} ${f.top-84}Z`);
-   const grad=g.createLinearGradient(f.x+side*24,0,f.x+side*70,0);
-   grad.addColorStop(0,hexMix('#7d97ab','#7d9a80',thaw*.5));grad.addColorStop(1,'#546e82');
-   fill(g,cliff,grad);
-   g.save();g.clip(cliff);
-   for(let i=0;i<6;i++){const yy=f.top-40+i*150+rand(f.x+i)*40;
-    stroke(g,path(`M${f.x+side*20} ${yy}Q${f.x+side*46} ${yy+16} ${f.x+side*72} ${yy+4}`),'rgba(34,54,72,.3)',2.6);}
-   g.restore();
-   fill(g,path(`M${f.x+side*26} ${f.top-84}L${f.x+side*58} ${f.top-30}L${f.x+side*46} ${f.top-6}Q${f.x+side*32} ${f.top-44} ${f.x+side*26} ${f.top-84}Z`),
-     `rgba(251,253,255,${.95*(1-thaw*.6)})`);
+   const cliff=path(`M${f.x+side*17} ${f.top-67}L${f.x+side*62} ${f.top-36} ${f.x+side*45} ${f.top+142} ${f.x+side*59} ${f.top+310} ${f.x+side*39} ${f.top+486} ${f.x+side*63} 1010H${f.x+side*15}Q${f.x+side*28} 650 ${f.x+side*17} ${f.top-67}Z`);
+   fill(g,cliff,hexMix(side<0?'#7f9caf':'#506f88',side<0?'#93ab94':'#547b70',thaw*.62));
+   fill(g,path(`M${f.x+side*17} ${f.top-67}L${f.x+side*36} ${f.top-14} ${f.x+side*28} ${f.top+207} ${f.x+side*17} ${f.top+476} ${f.x+side*15} 1010Q${f.x+side*28} 650 ${f.x+side*17} ${f.top-67}Z`),hexMix('#506f85','#627d71',thaw*.54));
   }
-  // Ice column: broad and opaque when frozen, narrowing to side curtains.
-  const iceW=mix(26,6,thaw);
-  const ice=path(`M${f.x-iceW} ${f.top}Q${f.x} ${f.top-16} ${f.x+iceW} ${f.top}L${f.x+iceW*.72} 1000L${f.x-iceW*.72} 1000Z`);
+  const recess=path(`M${f.x-26} ${f.top+29}V${f.top-5}Q${f.x-21} ${f.top-38} ${f.x} ${f.top-40}Q${f.x+24} ${f.top-39} ${f.x+26} ${f.top-3}V${f.top+29}Z`);
+  fill(g,recess,hexMix('#39596f','#446a62',thaw*.7));
+  stroke(g,path(`M${f.x-27} ${f.top+4}Q${f.x-27} ${f.top-41} ${f.x} ${f.top-43}Q${f.x+28} ${f.top-42} ${f.x+29} ${f.top+6}`),'#c1d6df92',3);
+  // At first, angular ice sits against the stone. By late thaw, the
+  // bright ribbon opens into transparent blue meltwater with side seams.
+  const iceW=mix(23,5,thaw);
+  const ice=path(`M${f.x-iceW} ${f.top+8}Q${f.x} ${f.top-5} ${f.x+iceW} ${f.top+8}L${f.x+iceW*.68} 1000 ${f.x-iceW*.81} 1000Z`);
   const iceGrad=g.createLinearGradient(f.x-iceW,0,f.x+iceW,0);
-  iceGrad.addColorStop(0,'rgba(168,216,238,.92)');iceGrad.addColorStop(.5,'rgba(232,248,255,.96)');iceGrad.addColorStop(1,'rgba(150,205,232,.92)');
-  fill(g,ice,iceGrad);
-  for(let i=0;i<6;i++){const x=f.x-iceW+(i+.5)*iceW/3;
-   stroke(g,path(`M${x} ${f.top+16}q${(rand(i+f.x)-.5)*10} 300 ${(rand(i*3+f.x)-.5)*14} 640`),`rgba(255,255,255,${.5*(1-thaw*.6)})`,2.4);}
+  iceGrad.addColorStop(0,'#9ac8dfb0');iceGrad.addColorStop(.48,'#dbf2f8db');iceGrad.addColorStop(1,'#8cbed4c0');fill(g,ice,iceGrad);
+  if(stage<10)for(let i=0;i<3;i++){const px=f.x-iceW+(i+.8)*iceW*.55;
+   stroke(g,path(`M${px} ${f.top+18}L${px+2} ${f.top+250} ${px-2} ${f.top+420} ${px+2} 997`),`rgba(250,255,255,${.36*(1-thaw*.7)})`,1.3)}
   if(stage>=4){
-   const w=mix(3,15,(stage-4)/9);
-   const chan=path(`M${f.x-w} ${f.top+8}Q${f.x} ${f.top-6} ${f.x+w} ${f.top+8}L${f.x+w*.8} 1000L${f.x-w*.8} 1000Z`);
-   const cg=g.createLinearGradient(0,f.top,0,1000);
-   cg.addColorStop(0,'rgba(150,220,238,.9)');cg.addColorStop(.6,'rgba(84,172,205,.92)');cg.addColorStop(1,'rgba(52,132,175,.95)');
-   fill(g,chan,cg);
+   const w=mix(4,16,(stage-4)/9),chan=path(`M${f.x-w*.8} ${f.top+7}Q${f.x} ${f.top-3} ${f.x+w*.8} ${f.top+7}Q${f.x+w+3} 615 ${f.x+w*.65} 1000L${f.x-w*.65} 1000Q${f.x-w} 615 ${f.x-w*.8} ${f.top+7}Z`);
+   const cg=g.createLinearGradient(f.x-w,0,f.x+w,0);cg.addColorStop(0,'#6da5c1aa');cg.addColorStop(.52,'#b1dce5d9');cg.addColorStop(1,'#4e97b5bd');fill(g,chan,cg)
   }
-  ellipse(g,f.x,1002,80,14,`rgba(240,250,255,${.9*(1-thaw*.65)})`);
+  ellipse(g,f.x,1002,66,10,`rgba(235,249,255,${.82*(1-thaw*.65)})`);
  }
 }
 const midPines=Array.from({length:15},(_,i)=>({x:60+i*158+rand(i*29)*70,s:1.05+rand(i*31)*.75,seed:i*17+3})).filter(p=>!greatPines.some(tree=>Math.abs(tree.x-p.x)<120));
@@ -425,11 +421,11 @@ function createScenery(){
   drawRockSpurs(g,l,t,r,b,stage);
   drawFallsStatic(g,stage);
   drawWalkingBank(g,stage,l,t,r,b);
-  for(const tree of greatPines)if(tree.x>l-240&&tree.x<r+240)drawGreatPine(g,tree,stage);
+  for(const tree of greatPines)if(tree.x>l-320&&tree.x<r+320)drawGreatPine(g,tree,stage);
   // Mid-ground pines between the great trees, varied and snow-laden.
   for(const p of midPines){if(p.x<l-190||p.x>r+190)continue;pine(g,p.x,1002,p.s,p.seed,stage)}
   platforms.forEach((p,id)=>{
-   if(id===0||p.b<l-30||p.a>r+30)return;
+   if(id===0||p.b<l-230||p.a>r+230)return;
    if(p.k==='branch'||p.k==='root')drawLimb(g,p,id,stage);else drawLedge(g,p,id,stage);
   });
   // Foreground snowbank silhouettes framing the valley floor.
@@ -532,9 +528,13 @@ function drawLife(g,stage,t,cx,cy,w,h){
  if(stage>=4)for(const f of falls){
   if(!visible(f.x,640,420))continue;
   const width=mix(4,15,(stage-4)/9);
-  g.save();g.globalAlpha=.75;
-  stroke(g,path(`M${f.x} ${f.top+6}Q${f.x+7} 560 ${f.x-3} 1000`),'rgba(190,235,250,.85)',width);
-  stroke(g,path(`M${f.x} ${f.top+6}Q${f.x+7} 560 ${f.x-3} 1000`),'rgba(255,255,255,.8)',width*.4);
+  g.save();g.globalAlpha=.62;
+  // Animated highlights should remain behind the walkable shelves.
+  // Only the exposed portions of this narrow vertical channel are drawn.
+  const spans=platforms.filter(p=>p.k!=='earth'&&f.x>=p.a-8&&f.x<=p.b+8).map(p=>[height(p,clamp(f.x,p.a,p.b))-2,height(p,clamp(f.x,p.a,p.b))+Math.min(95,(p.b-p.a)*.17+28)]).sort((a,b)=>a[0]-b[0]);
+  const clear=new Path2D();let start=f.top+5;for(const [a,b] of spans){if(a>start)clear.rect(f.x-width-9,start,(width+9)*2,a-start);start=Math.max(start,b)}if(start<1004)clear.rect(f.x-width-9,start,(width+9)*2,1004-start);g.clip(clear);
+  stroke(g,path(`M${f.x} ${f.top+6}Q${f.x+7} 560 ${f.x-3} 1000`),'rgba(190,235,250,.68)',width);
+  stroke(g,path(`M${f.x} ${f.top+6}Q${f.x+7} 560 ${f.x-3} 1000`),'rgba(255,255,255,.67)',width*.27);
   for(let j=0;j<7;j++){
    const yy=f.top+((tt*.32+j*131)%(1000-f.top));
    ellipse(g,f.x+Math.sin(yy*.02)*5,yy,2,5.5,'rgba(255,255,255,.85)');
@@ -615,6 +615,6 @@ function missionGrowth(stage){
  }
  return '<g class="mission-growth" aria-hidden="true">'+groups.join('')+'</g>';
 }
-export const frozenWorld={platforms,links,locations,height,growth,sky,skyTop:'#303d74',skyMiddle:'#668aaf',
+export const frozenWorld={platforms,links,locations,height,growth,sky,skyTop:'#363e68',skyMiddle:'#6787ad',skyTopStages,skyMiddleStages,
  createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('frozen',x,y,stage),snowDepth:(on,x,y,stage)=>clamp((11-stage)/11,0,1)};
 
