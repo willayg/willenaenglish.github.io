@@ -1,6 +1,6 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
-import {bridgeWorld,bridgeRounds,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,validBridgeState,drawBridgeConstruction,drawBridgeStone} from './block-bridge-world.js?v=1';
+import {bridgeWorld,bridgeRounds,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone} from './block-bridge-world.js?v=single-stone1';
 import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=1';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
@@ -47,7 +47,11 @@ const ENVIRONMENTS={
 const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words',bridgeMode=env.learningMode==='blocks';
 const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100;
 let bridgePlaced=0,bridgeCollected=[],bridgeCrossed=false,bridgePanX=BRIDGE_DOCK;
-const bridgeReady=()=>bridgeMode&&bridgePlaced<round&&round>=Math.min(TOTAL,(Math.floor(bridgePlaced/5)+1)*5);
+const bridgeReady=()=>bridgeMode&&bridgePlaced<round;
+let bridgeTutorial='',bridgeTutorialTimer=0,bridgeTutorialSeen=false,bridgeGuideUntil=0;
+function bridgeProgressMessage(){return bridgeReady()?'Carry the stone to the bridge':round===TOTAL?'Cross the bridge':'Find the carved stone'}
+function bridgeStartAtDock(){on=0;x=tx=BRIDGE_DOCK;y=height(P[0],x);face=-1;cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+
 const platformEnabled=id=>!bridgeMode||bridgePlatformEnabled(id,bridgePlaced);
 const deliveryReady=()=>wordReady()||bridgeReady();
 const deliveryX=()=>bridgeMode?BRIDGE_DOCK:PORTAL_X;
@@ -81,15 +85,16 @@ const growthStageForRound=r=>r>=TOTAL?13:Math.floor(r*13/TOTAL),wrongStageStep=M
 const growthNames=env.world?env.world.growth:['Sleeping Forest','Moss awakens','Grass returns','Ferns unfurl','First green leaves','Young shoots','Vines climb','Hanging gardens','Flower buds','Blossoms open','Canopies flourish','Rosy leaves','Golden branches','Forest awakened!'];
 // Standalone adventure saves are scoped to the active Phonics profile, not
 // school accounts or the course mastery records. Never reset course progress.
-const saveScope=bridgeMode?'blocks-v1':wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
+const saveScope=bridgeMode?'blocks-v2':wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
 function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
-const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
+const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing','tutorial'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
 const storageKey=forestSaveKey()+(endingPreview?':ending-preview':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):directControls&&realmName==='forest'?':direct-preview':'');
 function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone}: {}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,pos:{on,x}}:{})}))}catch{}}
-function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(bridgeMode){if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(round);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(-160,y-425)}}return}if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?.length||0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
+function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(bridgeMode){if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(bridgePlaced);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(-160,y-425)}}return}if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?.length||0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
+if(bridgeMode){bridgeStartAtDock();try{bridgeTutorialSeen=localStorage.getItem(storageKey+':tutorial')==='1'}catch{}}
 restoreForest();
 // Isolated deterministic QA scenarios never affect ordinary guest progress.
-if(bridgeTest&&round===0){round=bridgeTest==='crossing'?TOTAL:5;bridgePlaced=bridgeTest==='crossing'?TOTAL:0;bridgeCollected=[];for(const q of bridgeRounds.slice(0,round)){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}stage=growthStageForRound(round);x=tx=BRIDGE_DOCK;on=0;y=height(P[0],x);cx=Math.max(0,x-200);cy=400;}
+if(bridgeTest&&bridgeTest!=='tutorial'&&round===0){round=bridgeTest==='crossing'?TOTAL:1;bridgePlaced=bridgeTest==='crossing'?TOTAL:0;bridgeCollected=[];for(const q of bridgeRounds.slice(0,round)){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}stage=growthStageForRound(bridgePlaced);x=tx=BRIDGE_DOCK;on=0;y=height(P[0],x);cx=Math.max(0,x-200);cy=400;}
 // The whole circular listening button is also the unobtrusive growth meter.
 const panel=document.createElement('div');panel.id='forest-crystal-hud';panel.style.cssText='position:fixed;z-index:20;top:7px;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;pointer-events:auto';
 const crystalColors=['#73b9f5','#61cdf1','#78d8de','#7bded3','#88d6ac','#98d78f','#b8d787','#d7dca0','#edc791','#f5b9cc','#ef8eb4','#e78093','#ec6b78'];
@@ -125,7 +130,7 @@ function hear(){if(bridgeMode){if(finished)return;if(bridgeReady())playClip(BRID
 }
 listenBtn.onclick=hear;
 let bridgeButton=null;
-if(bridgeMode){bridgeButton=document.createElement('button');bridgeButton.id='bridge-deliver';bridgeButton.type='button';bridgeButton.hidden=true;bridgeButton.setAttribute('aria-label','Return to build the bridge');bridgeButton.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h26v6H3ZM5 16v9m22-9v9M8 25v-3a8 8 0 0 1 16 0v3"/></svg>';panel.append(bridgeButton);bridgeButton.onclick=goPortal;const style=document.createElement('style');style.textContent='#bridge-deliver{display:grid;place-items:center;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);width:45px;height:45px;border:1px solid #f0d6a8;background:#48676be8;color:#ffedc5;border-radius:50%;box-shadow:0 0 14px #efce9b66}#bridge-deliver[hidden]{display:none!important}#bridge-deliver svg{width:28px;height:28px}.block-hunt .mission-scene button.mission-letter{width:72%;font-size:clamp(34px,12vw,57px);text-shadow:0 0 14px #a9edce}.block-hunt .mission-letter .team{color:#ffe4a7}.block-hunt .forest-crystal .gem-body{stroke-width:.6}';document.head.append(style)}
+if(bridgeMode){bridgeButton=document.createElement('button');bridgeButton.id='bridge-deliver';bridgeButton.type='button';bridgeButton.hidden=true;bridgeButton.setAttribute('aria-label','Show the way back to the bridge');bridgeButton.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h26v6H3ZM5 16v9m22-9v9M8 25v-3a8 8 0 0 1 16 0v3"/></svg>';panel.append(bridgeButton);bridgeButton.onclick=()=>{if(!active||!bridgeReady()||jump||portalDeposit||bridgeTutorial)return;if(on===0&&Math.abs(x-BRIDGE_DOCK)<45)depositBridge();else{playClip(BRIDGE_DELIVERY);status(bridgeProgressMessage());bridgeGuideUntil=performance.now()+5000}};const style=document.createElement('style');style.textContent='#bridge-deliver{display:grid;place-items:center;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);width:45px;height:45px;border:1px solid #f0d6a8;background:#48676be8;color:#ffedc5;border-radius:50%;box-shadow:0 0 14px #efce9b66}#bridge-deliver[hidden]{display:none!important}#bridge-deliver svg{width:28px;height:28px}.block-hunt .mission-scene button.mission-letter{width:72%;font-size:clamp(34px,12vw,57px);text-shadow:0 0 14px #a9edce}.block-hunt .mission-letter .team{color:#ffe4a7}.block-hunt .forest-crystal .gem-body{stroke-width:.6}';document.head.append(style)}
 const wordHud=document.createElement('div');wordHud.id='word-hud';wordHud.hidden=true;
 if(wordMode){wordHud.innerHTML='<div class="word-slots" aria-label="Letters to collect"></div><button type="button" class="portal-home" aria-label="Return to the magic portal"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 28V13L16 3L26 13V28Z"/><path d="M12 28V16Q16 10 20 16V28"/></svg><span>Portal</span></button>';panel.append(wordHud);wordHud.querySelector('.portal-home').onclick=()=>goPortal();}
 function drawWordHud(){
@@ -163,10 +168,10 @@ function endStoryScene(){
  if(!storyActive)return;
  storyGeneration++;storyActive=false;storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
  actor.style.visibility='visible';
- if(storySaved&&(storyKind==='outro'||round>0)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+ if(storySaved&&(storyKind==='outro'||round>0||bridgeMode)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
  storySaved=null;tiles.clear();
 }
-function finishStory(){if(!storyActive)return;const outro=storyKind==='outro';endStoryScene();if(outro)showCelebration();else showMission()}
+function finishStory(){if(!storyActive)return;const outro=storyKind==='outro';endStoryScene();if(outro)showCelebration();else if(bridgeMode)beginBridgeRound();else showMission()}
 function fadeToNext(i,g){
  if(!isStoryShot(i,g)||storyFadeStart)return;
  clearTimeout(storyTimer);storyFadeStart=performance.now();storyNarration.pause();
@@ -177,7 +182,7 @@ function startStoryShot(i){
  storyIndex=i;storyStart=performance.now();storyFadeStart=0;fadeScreen.style.opacity='1';storyCopy.style.opacity='0';
  const generation=storyGeneration,scene=storyScenes()[i];
  if(!scene){
-  if(storyKind==='outro'){finishStory();return}
+  if(storyKind==='outro'||bridgeMode){finishStory();return}
   // Only after the final narrated pan has faded out does Bunny Fox enter.
   storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
   storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));face=1;storyShotLength=STORY_ENTRANCE;
@@ -195,7 +200,7 @@ function startStoryShot(i){
  }catch{fallback(scene.ms)}
 }
 function startStory(kind='intro'){
- clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyKind=kind;storyActive=true;storyGeneration++;if(kind==='intro'){x=tx=120;on=0;y=height(P[0],x);face=1}tiles.clear();
+ clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyKind=kind;storyActive=true;storyGeneration++;if(kind==='intro'){if(bridgeMode)bridgeStartAtDock();else{x=tx=120;on=0;y=height(P[0],x);face=1}}tiles.clear();
  panel.style.visibility='hidden';document.body.classList.add('forest-story-playing');intro.style.display='block';startStoryShot(0)
 }
 intro.querySelector('button').onclick=finishStory;
@@ -218,8 +223,42 @@ function drawIntroSignal(t){
 }
 function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=bridgeMode?'STONE '+(round+1)+' / '+TOTAL:wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(bridgeMode){const q=bridgeRounds[round];letter.innerHTML='<span>'+q.word.replace(q.team,'<span class="team">'+q.team+'</span>')+'</span>';letter.setAttribute('aria-label','Start stone hunt: '+q.word);mission.querySelector('.mission-instruction').textContent='Find the carved stone'}else if(wordMode){letter.textContent=currentWord();letter.setAttribute('aria-label','Start word hunt: '+currentWord());mission.querySelector('.mission-instruction').textContent='Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent)}panel.style.visibility='hidden';mission.style.display='flex';hear()}
 mission.querySelector('.mission-letter').onclick=()=>{if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound');if(bridgeMode)hear();else if(wordMode){if(wordReady())goPortal();else hearSound()}},220)};
-function status(msg){const note=msg+' · '+(bridgeMode?round+' of '+TOTAL+' stones found · '+bridgePlaced+' laid':wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=bridgeMode?i<round:wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud();if(bridgeButton){bridgeButton.hidden=!bridgeReady()||finished;bridgeButton.disabled=portalRoute||portalDeposit;bridgeButton.setAttribute('aria-label',portalRoute?'Returning to the bridge':'Return to build the bridge')}}
+function status(msg){const note=msg+' · '+(bridgeMode?round+' of '+TOTAL+' stones found · '+bridgePlaced+' laid':wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=bridgeMode?i<bridgePlaced:wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud();if(bridgeButton){bridgeButton.hidden=!bridgeReady()||finished||!!bridgeTutorial;bridgeButton.disabled=portalRoute||portalDeposit;bridgeButton.setAttribute('aria-label',on===0&&Math.abs(x-BRIDGE_DOCK)<45?'Place the stone':'Show the way back to the bridge')}}
 
+let bridgeTutorialCard=null;
+if(bridgeMode){
+ bridgeTutorialCard=document.createElement('div');bridgeTutorialCard.id='bridge-tutorial';bridgeTutorialCard.hidden=true;
+ bridgeTutorialCard.innerHTML='<div role="status"><strong></strong><small lang="ko"></small></div><button type="button">Skip</button>';
+ document.body.append(bridgeTutorialCard);
+ const style=document.createElement('style');style.textContent='#bridge-tutorial{position:fixed;z-index:45;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:10px 16px;background:#263c49e8;border:1px solid #a0d5c4;border-radius:16px;color:#e5f4df;max-width:90vw;font:600 clamp(13px,3.5vw,18px) Poppins,sans-serif;pointer-events:none;text-align:center}#bridge-tutorial[hidden]{display:none}#bridge-tutorial small{font:500 13px system-ui,sans-serif;display:block;color:#cadfd4;margin-top:2px}#bridge-tutorial button{pointer-events:auto;color:#ffedc5;border:1px solid #e8c99c;background:#536b6b;border-radius:22px;padding:8px 15px;min-height:44px;font:inherit;cursor:pointer}';document.head.append(style);
+ bridgeTutorialCard.querySelector('button').onclick=skipBridgeTutorial;
+}
+function bridgeTutorialCaption(en,ko){if(!bridgeTutorialCard)return;bridgeTutorialCard.hidden=false;bridgeTutorialCard.querySelector('strong').textContent=en;bridgeTutorialCard.querySelector('small').textContent=ko}
+function rememberBridgeTutorial(){bridgeTutorialSeen=true;try{localStorage.setItem(storageKey+':tutorial','1')}catch{}}
+function clearBridgeTutorial(){clearTimeout(bridgeTutorialTimer);bridgeTutorialTimer=0;bridgeTutorial='';if(bridgeTutorialCard)bridgeTutorialCard.hidden=true}
+function skipBridgeTutorial(){
+ if(!bridgeTutorial||portalDeposit)return;
+ rememberBridgeTutorial();const carrying=bridgeReady();clearBridgeTutorial();portalRoute=false;pending=collect=jump=null;tx=x;
+ if(carrying){active=true;status(bridgeProgressMessage());return}
+ bridgeStartAtDock();spawn();showMission()
+}
+// The first real piece is placed by Bunny Fox herself, using normal movement,
+// inventory and placement. Subsequent rounds are entirely player-controlled.
+function beginBridgeRound(){
+ if(!bridgeMode)return;
+ if(round===0&&!bridgeTutorialSeen&&(!bridgeTest||bridgeTest==='tutorial')){
+  bridgeStartAtDock();spawn();bridgeTutorial='find';active=true;panel.style.visibility='visible';status('Watch Bunny Fox');
+  bridgeTutorialCaption('Watch Bunny Fox find a stone','버니폭스가 돌을 찾는 모습을 보세요');hear();
+  bridgeTutorialTimer=setTimeout(()=>{if(bridgeTutorial!=='find')return;const o=orbs[0];if(!o){skipBridgeTutorial();return}collect=o;tx=o.x},1450);
+ }else if(bridgeReady()||round===TOTAL){spawn();active=true;panel.style.visibility='visible';status(bridgeProgressMessage())}else showMission()
+}
+function drawBridgeGuide(t){
+ if(!bridgeMode||!bridgeReady()||bridgeTutorial||finished||portalDeposit)return;
+ const dx=(BRIDGE_DOCK-cx)*S,dy=(970-cy)*S;
+ if(dx>=50&&dx<=W-50&&dy>=100&&dy<=H-50){g.save();const r=26+4*Math.sin(t/240);g.translate(dx,dy);g.strokeStyle='#ffe8ac';g.lineWidth=2;g.globalAlpha=.55+.2*Math.sin(t/240);g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke();g.restore();return}
+ if(t>bridgeGuideUntil)return;g.save();const xx=clamp(dx,32,W-32),yy=clamp(dy,118,H-32),ang=Math.atan2(dy-yy,dx-xx);
+ g.translate(xx,yy);g.rotate(ang);g.fillStyle='#346b70e6';g.strokeStyle='#f6d5a1';g.lineWidth=2;g.beginPath();g.arc(0,0,21,0,Math.PI*2);g.fill();g.stroke();g.beginPath();g.moveTo(-5,-8);g.lineTo(7,0);g.lineTo(-5,8);g.stroke();g.restore()
+}
 const celebration=document.createElement('div');celebration.id='forest-celebration';celebration.dataset.realm=bridgeMode?'river':realmName;celebration.style.display='none';
 celebration.innerHTML=`<section class="forest-finale" role="dialog" aria-modal="true" aria-labelledby="forest-finale-title">
 <div class="finale-emblem">${realmFinaleEmblem(bridgeMode?'bridge':realmName,`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="finaleHalo"><stop stop-color="#e5c885" stop-opacity=".48"/><stop offset="1" stop-color="#e5c885" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#finaleHalo)"/><circle cx="100" cy="100" r="65" fill="#4c746275" stroke="#f3dfab" stroke-width="1.5"/><circle cx="100" cy="100" r="75" fill="none" stroke="#e6c58e" stroke-opacity=".7" stroke-dasharray="1 6" stroke-width="2"/><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(173.0 100.0) rotate(0)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(38.8 156.1) rotate(47)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(108.1 7.4) rotate(94)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(144.4 157.9) rotate(141)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(18.3 85.5) rotate(188)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(178.5 50.1) rotate(235)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(81.0 170.5) rotate(282)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(61.7 26.3) rotate(329)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(187.4 131.9) rotate(376)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(32.5 127.9) rotate(423)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(135.2 24.8) rotate(470)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(127.8 188.7) rotate(517)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(36.8 63.4) rotate(564)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(181.1 82.2) rotate(611)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(46.5 176.1) rotate(658)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(90.6 27.6) rotate(705)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(163.5 153.5) rotate(752)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(7.1 103.8) rotate(799)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(151.7 48.5) rotate(846)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(96.2 182.9) rotate(893)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(40.4 28.6) rotate(940)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(172.3 109.7) rotate(987)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(31.9 147.4) rotate(1034)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(120.4 9.3) rotate(1081)" fill="#eeae97" opacity=".9" /><path d="M47 139Q24 113 40 79M153 139Q176 113 160 79" fill="none" stroke="#b7d3a7" stroke-width="2.2" stroke-linecap="round"/><path d="M39 90q-17 -2 -16 -14q16 -1 16 14M40 112q-19 3 -23 -9q18 -7 23 9M161 90q17 -2 16 -14q-16 -1 -16 14M160 112q19 3 23 -9q-18 -7 -23 9" fill="#b8c794"/></svg>`)}<img src="bunny-fox.png" alt=""></div>
@@ -274,10 +313,10 @@ function complete(animate=false){if(bridgeMode)bridgeCrossed=true;finished=true;
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
 function restartForest(){
- resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
- active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));nextStepSound=0;tiles.clear();
+ clearBridgeTutorial();resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
+ active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));if(bridgeMode)bridgeStartAtDock();nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;startRealmAudio(0)}else soundscape.setForestGrowth(0);
- $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else showMission()
+ $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else if(bridgeMode)beginBridgeRound();else showMission()
 }
 
 const restart=document.createElement('button');restart.type='button';restart.id='forest-restart';restart.setAttribute('aria-label','Restart '+env.label);restart.title='Restart '+env.label;restart.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 10V4m0 6h6"/></svg>';
@@ -303,7 +342,7 @@ const FOREST_LETTER_LOCATIONS={
  e:[[8,1145],[11,1500]]
 };
 function spawn(){
- if(bridgeMode){orbs=bridgeReady()?[]:bridgeStones.filter(b=>!bridgeCollected.includes(b.brick)).map(b=>({...b,y:height(P[b.id],b.x)-23}));orbHits=[];collect=null;lastWrongTap=null;status(bridgeReady()?'Bring the stones to the bridge':round===TOTAL?'Cross the bridge':'Find the carved stone');return}
+ if(bridgeMode){const b=currentBridgeStone(round,bridgeCollected,bridgePlaced);orbs=b?[{...b,y:height(P[b.id],b.x)-23}]:[];orbHits=[];collect=null;lastWrongTap=null;status(bridgeProgressMessage());return}
  if(wordMode){orbs=wordReady()?[]:wordOrbs(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());wordHintUntil=0;wordHintNext=performance.now()+15000;returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
  const remaining=[...new Set(sounds.slice(round))];
  orbs=remaining.flatMap(letter=>(env.world?env.world.locations:FOREST_LETTER_LOCATIONS)[letter].map(([id,xx])=>({letter,id,x:xx,y:height(P[id],xx)-44})));
@@ -336,19 +375,19 @@ function takeBridgeStone(o){
  if(!correct&&lastWrongTap?.orb===o&&now-lastWrongTap.time<1000)return;
  wave={x:o.x,y:o.y,start:now,correct,extent:570};
  if(!correct){lastWrongTap={orb:o,time:now};soundscape.play('forest-wither');try{navigator.vibrate?.([45,30,60])}catch{}status('Try another stone');clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hear,430);return}
- bridgeCollected.push(o.brick);round++;stage=growthStageForRound(round);lastWrongTap=null;orbs=orbs.filter(a=>a.brick!==o.brick);soundscape.setForestGrowth(stage);soundscape.play('forest-orb');saveForest();
- if(bridgeReady()){orbs=[];status('Bring the stones to the bridge');playClip(BRIDGE_DELIVERY);return}
- active=false;pending=null;tx=x;status('Stone collected');nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;spawn();showMission()},950)
+ bridgeCollected.push(o.brick);round++;lastWrongTap=null;orbs=[];pending=null;tx=x;soundscape.play('forest-orb');saveForest();
+ if(bridgeTutorial==='find'){bridgeTutorial='carry';bridgeTutorialCaption('Carry it to the bridge','돌을 다리로 가져가요');status(bridgeProgressMessage());playClip(BRIDGE_DELIVERY);goPortal();return}
+ bridgeGuideUntil=performance.now()+5000;status(bridgeProgressMessage());playClip(BRIDGE_DELIVERY)
 }
 function depositBridge(){
  if(!bridgeReady()||portalDeposit||on!==0||Math.abs(x-BRIDGE_DOCK)>45)return;
- portalDeposit=true;portalRoute=false;active=false;tx=x;pending=collect=null;bridgePanX=BRIDGE_DOCK;status('Laying the stones');
+ portalDeposit=true;portalRoute=false;active=false;tx=x;pending=collect=null;bridgePanX=BRIDGE_DOCK;if(bridgeTutorial){bridgeTutorial='place';bridgeTutorialCaption('Place the stone','돌을 다리에 놓아요')}status('Laying the stone');
  function lay(){
   if(!portalDeposit)return;
-  bridgePlaced++;const pos=BRIDGE_START+(BRIDGE_END-BRIDGE_START)*(bridgePlaced-.5)/TOTAL;bridgePanX=pos;
+  bridgePlaced++;stage=growthStageForRound(bridgePlaced);tiles.clear();soundscape.setForestGrowth(stage);const pos=BRIDGE_START+(BRIDGE_END-BRIDGE_START)*(bridgePlaced-.5)/TOTAL;bridgePanX=pos;
   wave={x:pos,y:1000,start:performance.now(),correct:true,extent:300};soundscape.play('forest-orb');saveForest();status('Laying the stones');
   if(bridgePlaced<round){nextMissionTimer=setTimeout(lay,440);return}
-  nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;portalDeposit=false;active=true;spawn();if(bridgePlaced===TOTAL){status('Cross the bridge');playClip(BRIDGE_READY)}else showMission()},750)
+  nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;portalDeposit=false;active=true;if(bridgeTutorial){rememberBridgeTutorial();clearBridgeTutorial()}spawn();if(bridgePlaced===TOTAL){status('Cross the bridge');playClip(BRIDGE_READY)}else showMission()},750)
  }
  nextMissionTimer=setTimeout(lay,350)
 }
@@ -375,7 +414,7 @@ function goPortal(){
 }
 function advancePortal(){
  if(!portalRoute||jump||pending||Math.abs(tx-x)>1)return;
- if(on===0){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
+ if(on===0){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;if(bridgeTutorial==='carry'){depositBridge();return}status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
  const edge=routeToGround(on,links)[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
  pending={...edge,y:height(P[edge.to],edge.x)};tx=edge.from;
 }
@@ -447,7 +486,7 @@ function directSurfaceVisible(){
  return false
 }
 function input(e){
- if(!active||jump||portalRoute||portalDeposit)return;
+ if(!active||jump||portalRoute||portalDeposit||bridgeTutorial)return;
  const r=field.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,dist=q=>Math.hypot(px-q.sx,py-q.sy);
  const hit=targets.filter(t=>dist(t)<24).sort((a,b)=>dist(a)-dist(b))[0];
  if(e.type==='pointerdown'){
@@ -458,12 +497,12 @@ function input(e){
   if(!hit){
    const dest=branchDestination(px,py,hitOrb?.o);
    if(directControls){
-    if(dest&&(hitOrb?dest.to===hitOrb.o.id:dest.distance+5<currentBranchDistance(px,py))){beginJump(dest);if(!finished)status('Find the sound');return}
+    if(dest&&(hitOrb?dest.to===hitOrb.o.id:dest.distance+5<currentBranchDistance(px,py))){beginJump(dest);if(!finished)status(bridgeMode?bridgeProgressMessage():'Find the sound');return}
     if(hitOrb){if(!finished)status('Move closer');return}
     const down=dropDestination(px,py);if(down){beginJump(down);if(!finished)status('Jumping down');return}
     // Other empty-space taps walk along the current branch.
    }else if(dest){
-    if(lastBranchTap&&lastBranchTap.to===dest.to&&now-lastBranchTap.time<=650&&Math.hypot(px-lastBranchTap.px,py-lastBranchTap.py)<=48){beginJump(dest);if(!finished)status('Find the sound');return}
+    if(lastBranchTap&&lastBranchTap.to===dest.to&&now-lastBranchTap.time<=650&&Math.hypot(px-lastBranchTap.px,py-lastBranchTap.py)<=48){beginJump(dest);if(!finished)status(bridgeMode?bridgeProgressMessage():'Find the sound');return}
     lastBranchTap={to:dest.to,px,py,time:now};pending=collect=null;tx=x;if(!finished)status('Tap twice to jump');return
    }
    if(hitOrb){lastBranchTap=null;status(env.surface);return}
@@ -556,12 +595,12 @@ const wet=on===0?(env.world?.bankWetness?.(x,y,stage)||0):0,snow=env.world?.snow
 bankSplash.update(dt,{x,y,depth:wet,snow,walking,landed,face,enabled:!!env.world&&active&&!storyActive&&!jump&&(on===0||snow>.12)});
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
-if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t);if(active&&round>bridgePlaced&&!storyActive){for(let i=0;i<Math.min(5,round-bridgePlaced);i++){g.save();g.translate(x-face*34,y-17-i*8);g.fillStyle='#b88963';g.fillRect(-7,-7,14,9);g.fillStyle='#e2c49c';g.fillRect(-7,-7,14,2);g.restore()}}}
+if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t);if(active&&bridgeReady()&&!storyActive){g.save();g.translate(x-face*30,y-39+(walking?Math.sin(t/90)*2:0));g.scale(.56,.56);drawBridgeStone(g,{x:0,y:0,letter:bridgeRounds[round-1].team},t);g.restore()}}
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
+if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);drawBridgeGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted){startRealmAudio(stage);if(storyActive)finishStory()}});
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?env.prompt:'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=bridgeStones.map(b=>b.brick);bridgeCrossed=true;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL}else{on=8;x=tx=1145}y=height(P[on],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode&&(bridgeReady()||round===TOTAL)){active=true;status(bridgeReady()?'Bring the stones to the bridge':'Cross the bridge')}else if(wordMode&&wordReady()){active=true;status('Bring the word to the portal')}else showMission()}};
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?env.prompt:'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=bridgeStones.map(b=>b.brick);bridgeCrossed=true;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL}else{on=8;x=tx=1145}y=height(P[on],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(wordMode&&wordReady()){active=true;status('Bring the word to the portal')}else showMission()}};
 

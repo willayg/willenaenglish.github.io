@@ -106,7 +106,7 @@ export const bridgeRounds=[
 ];
 const teamOrder=[2,0,5,1,4,3,8,6,11,7,9,10,14,12,15,13,17,16,19,18];
 const stonePositions=[
- [0,195],[1,345],[7,225],[17,162],[12,429],
+ [0,195],[0,2025],[7,225],[17,162],[12,429],
  [18,557],[13,570],[2,750],[6,786],[14,958],
  [0,1080],[3,1240],[5,1200],[8,1335],[4,1555],
  [9,1715],[11,1800],[15,2000],[10,2130],[16,2200]
@@ -115,9 +115,13 @@ export const bridgeStones=stonePositions.map(([platform,x],i)=>({brick:'stone-'+
 const platforms=[...riverWorld.platforms,{a:BRIDGE_START-23,b:BRIDGE_END+15,y:1000,k:'bridge'},{a:BRIDGE_END,b:4440,y:1000,k:'earth'}];
 const links=[...riverWorld.links,[0,BRIDGE_DECK_ID,2180,2380],[BRIDGE_DECK_ID,BRIDGE_BANK_ID,3630,3810]];
 const height=(p,x)=>riverWorld.platforms.includes(p)?riverWorld.height(p,x):p.y;
+export function currentBridgeStone(round,collected,placed){
+ if(round!==placed||round<0||round>=bridgeRounds.length)return null;
+ return bridgeStones.find(b=>b.letter===bridgeRounds[round].team&&!collected.includes(b.brick))||null;
+}
 export function bridgePlatformEnabled(id,placed){return id<BRIDGE_DECK_ID||placed===bridgeRounds.length}
 export function validBridgeState(round,placed,collected){
- if(!Number.isInteger(round)||round<0||round>bridgeRounds.length||!Number.isInteger(placed)||placed<0||placed>round||!Array.isArray(collected)||collected.length!==round||new Set(collected).size!==round)return false;
+ if(!Number.isInteger(round)||round<0||round>bridgeRounds.length||!Number.isInteger(placed)||placed<0||placed>round||round-placed>1||!Array.isArray(collected)||collected.length!==round||new Set(collected).size!==round)return false;
  const count={};for(const brick of collected){const s=bridgeStones.find(b=>b.brick===brick);if(!s)return false;count[s.letter]=(count[s.letter]||0)+1}
  const required={};for(const r of bridgeRounds.slice(0,round))required[r.team]=(required[r.team]||0)+1;
  return Object.keys({...count,...required}).every(k=>count[k]===required[k])
