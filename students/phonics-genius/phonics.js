@@ -114,8 +114,8 @@ const catalogue = [
 ];
 // Individually auditionable, versioned phoneme corrections; retain original R2 keys for rollback.
 const phonemeOverrides = {
-  "letter_combo_x": "bunny_fox_v4_phonics_x_isolated--065d2a6d32ef7b69ac14927801de9e2176ae03282f11db52a242d7ca1cc621fc.mp3",
-  "letter_combo_qu": "bunny_fox_v4_phonics_qu_isolated--6025bd2b358c58157a948b1ffbaa57e95e3fd8b04c7637ebadacc14f8fb127f9.mp3",
+  "letter_combo_x": "bunny_fox_v4_phonics_x_fresh--1648fa103fa2e1a35528df06878677955e32dd51b5d8ea6953f9672ff3af4689.mp3",
+  "letter_combo_qu": "bunny_fox_v4_phonics_qu_fresh--f49d292cc06e2846b1aa8418b195995b11b3b48868642b6f68f65f68de1f36de.mp3",
   "consonant_r": "bunny_fox_v4_phonics_consonant_r--fa63688598455d7dab9c9e7ea4c626ed19e6e8e4f77d53b1875c66ba95763ac5.mp3",
   "short_o": "bunny_fox_v4_phonics_short_o-dog-rounded-20261226--40b144552d4902e2a752d50ac1f12ff34864f5cca73c0aa47942c1c576a0f886.mp3",
   "consonant_w": "bunny_fox_v4_phonics_consonant_w-clear-20261226--acd120dd613d7fa2a5e21a3cfbffcb8f9d6ed6bbd91fe84fa8e5234506b5228a.mp3",
