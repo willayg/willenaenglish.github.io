@@ -83,6 +83,15 @@ function makeBed(){
  const p=new Path2D();p.moveTo(-100,916);for(let x=-100;x<=2400;x+=22)p.lineTo(x,906+Math.sin(x*.007)*17+Math.sin(x*.015+1)*8);p.lineTo(2400,1000);p.lineTo(-100,1000);p.closePath();return p
 }
 const bed=makeBed(),waterPaths=new Map();
+// The channel is painted behind the sandstone shelves. Animated reflections
+// must use the same visible water region rather than covering the rocks.
+const channelOccluders=shelves.filter(o=>o.b[3]>=900).map(o=>{
+ const mask=new Path2D();mask.rect(-200,-200,W+400,1500);mask.addPath(o.cap);return mask
+});
+function clipVisibleChannel(g,stage){
+ g.clip(bed);g.clip(waterPath(stage));
+ for(const mask of channelOccluders)g.clip(mask,'evenodd');
+}
 function waterTop(x,stage){return 997-(75+Math.sin(x*.007)*15+Math.sin(x*.013+2)*8)*clamp((stage-3)/10,.13,1)}
 function waterPath(stage){
  if(waterPaths.has(stage))return waterPaths.get(stage);const p=new Path2D();
@@ -204,7 +213,7 @@ function drawLife(g,stage,t,cx,cy,w,h){
  clock=t;animalHits.length=0;const visible=(x,y,m=45)=>x>=cx-m&&x<=cx+w+m&&y>=cy-m&&y<=cy+h+m;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,tt=reduced?0:t;
  if(stage<5){for(let i=0;i<16;i++){const x=(rand(i+5)*W+tt*.015)%W,y=350+rand(i+9)*580+Math.sin(tt/900+i)*11;if(visible(x,y))ellipse(g,x,y,1.1+rand(i)*1.7,1.4,'#e5c79d40')}}
- if(stage>0){g.save();g.clip(waterPath(stage));for(let i=0;i<38;i++){const x=(i*61+tt*.022)%W,y=937+rand(i+33)*56; if(!visible(x,y))continue;g.globalAlpha=.23+.10*Math.sin(tt/500+i);stroke(g,path(`M${x} ${y}q12 -2 25 0t22 0`),'#d6f4e2',1.5)}g.restore()}
+ if(stage>0){g.save();clipVisibleChannel(g,stage);for(let i=0;i<38;i++){const x=(i*61+tt*.022)%W,y=937+rand(i+33)*56; if(!visible(x,y))continue;g.globalAlpha=.23+.10*Math.sin(tt/500+i);stroke(g,path(`M${x} ${y}q12 -2 25 0t22 0`),'#d6f4e2',1.5)}g.restore()}
  if(stage>=4){
   for(const [x,top,min] of [[1284,553,4],[1843,640,9]])if(stage>=min&&visible(x,(top+950)/2,390)){
    const width=stage<6?3:stage<10?9:16;g.save();g.globalAlpha=.55;stroke(g,path(`M${x} ${top}Q${x+9} ${top+95} ${x-3} ${top+178}T${x+4} 958`),'#91d5c280',width+5);stroke(g,path(`M${x} ${top}Q${x+9} ${top+95} ${x-3} ${top+178}T${x+4} 958`),'#bfe9d7',width);
