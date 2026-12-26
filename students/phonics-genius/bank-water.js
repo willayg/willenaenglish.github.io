@@ -43,7 +43,7 @@ export function drawBankPools(g,theme,stage,l,r){
  }
 }
 export function createBankSplash(){
- let drops=[],rings=[],clock=0,lastStep=-1,wasWet=false,sequence=0;
+ let drops=[],rings=[],powder=[],clock=0,lastStep=-1,lastSurface='',sequence=0;
  const random=()=>{const n=Math.sin(++sequence*78.233)*43758.5453;return n-Math.floor(n)};
  function emit(x,y,depth,dir,impact){
   const count=impact?12:5+Math.floor(depth*3);
@@ -55,22 +55,45 @@ export function createBankSplash(){
   if(drops.length>90)drops.splice(0,drops.length-90);
   if(rings.length>14)rings.splice(0,rings.length-14);
  }
- function update(dt,{x,y,depth,walking,landed,face,enabled}){
+ function snowBurst(x,y,depth,dir,impact){
+  // Small ice crystals arc out from the paws; softer clouds hang low.
+  const count=impact?10+Math.floor(depth*12):4+Math.floor(depth*6);
+  for(let i=0;i<count;i++){
+   const side=impact?(i%2?1:-1):-dir;
+   powder.push({x:x+(random()-.5)*12,y:y-2,floor:y+2,vx:side*(24+random()*54)*(impact?1.45:1),vy:-(25+random()*65)*(impact?1.4:1),life:.34+random()*.34,age:0,r:1.2+random()*2.6,soft:i%3===0,depth});
+  }
+  if(powder.length>104)powder.splice(0,powder.length-104)
+ }
+ function update(dt,{x,y,depth,walking,landed,face,enabled,snow=0}){
   dt=clamp(dt,0,.05);clock+=dt;
   for(const d of drops){d.age+=dt;d.x+=d.vx*dt;d.vy+=330*dt;d.y+=d.vy*dt}
   drops=drops.filter(d=>d.age<d.life&&!(d.y>1004&&d.vy>0));
   for(const r of rings)r.age+=dt;rings=rings.filter(r=>r.age<r.life);
-  const wet=enabled&&depth>.18;
-  if(wet&&landed){emit(x,y,depth,face,true);lastStep=clock;}
-  else if(wet&&walking&&(!wasWet||clock-lastStep>.19)){emit(x-face*7,y,depth,face,false);lastStep=clock;}
-  wasWet=wet;
+  for(const p of powder){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=145*dt;p.vx*=Math.pow(.48,dt)}
+  powder=powder.filter(p=>p.age<p.life&&(p.y<p.floor+6||p.vy<0));
+  const surface=enabled?(depth>.18?'wet':snow>.12?'snow':''):'';
+  if(surface&&(landed||(walking&&(surface!==lastSurface||clock-lastStep>.19)))){
+    const xx=landed?x:x-face*7;
+    if(surface==='wet')emit(xx,y,depth,face,landed);
+    else snowBurst(xx,y,snow,face,landed);
+    lastStep=clock
+  }
+  if(!walking&&!landed)lastSurface='';
+  else lastSurface=surface;
  }
  function draw(g,l,t,r,b){
   g.save();g.lineWidth=1.3;
   for(const p of rings){if(p.x<l-60||p.x>r+60||p.y<t-60||p.y>b+60)continue;const u=p.age/p.life,rx=5+u*(p.impact?43:29);g.globalAlpha=(1-u)*.8;g.strokeStyle='#d6fff5';g.beginPath();g.ellipse(p.x,p.y,rx,rx*.24,0,0,TAU);g.stroke()}
   for(const p of drops){if(p.x<l-10||p.x>r+10||p.y<t-10||p.y>b+10)continue;g.globalAlpha=clamp(1-p.age/p.life,0,1)*.9;g.fillStyle='#c9f6f7';g.strokeStyle='#91cfd9';g.lineWidth=.6;g.beginPath();g.ellipse(p.x,p.y,p.r*.65,p.r*1.5,Math.atan2(-p.vx,p.vy),0,TAU);g.fill();g.stroke()}
+  for(const p of powder){
+   if(p.x<l-22||p.x>r+22||p.y<t-22||p.y>b+22)continue;
+   const u=p.age/p.life,fade=(1-u)*(.50+.45*p.depth);
+   g.globalAlpha=fade;g.fillStyle=p.soft?'#edf7fc':'#fbfeff';
+   const rx=p.soft?p.r*(1.5+u*2.2):p.r*(1+u*.35);
+   g.beginPath();g.ellipse(p.x,p.y,rx,p.soft?rx*.72:rx*.85,0,0,TAU);g.fill()
+  }
   g.restore()
  }
- function reset(){drops=[];rings=[];lastStep=-1;wasWet=false;clock=0}
- return {update,draw,reset,snapshot:()=>({drops:drops.length,rings:rings.length})}
+ function reset(){drops=[];rings=[];powder=[];lastStep=-1;lastSurface='';clock=0}
+ return {update,draw,reset,snapshot:()=>({drops:drops.length+powder.length,rings:rings.length})}
 }

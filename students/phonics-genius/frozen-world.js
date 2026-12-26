@@ -9,7 +9,7 @@
 // (proven one-tap routes), re-staged as snow-laden limbs growing from five
 // great pines above a frozen valley lake. Letter locations cover all 26
 // letters so the sequence stays configurable (see frozen-awakening.html).
-import {bankWetness,drawBankPools} from './bank-water.js?v=1';
+import {bankWetness,drawBankPools} from './bank-water.js?v=powder1';
 import {PORTAL_X} from './word-portal.js?v=grounded1';
 const W=2300,TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -93,6 +93,17 @@ function drawFar(g,layer,l,t,r,b,stage){
   pine(g,x,y,.34+layer*.13+rand(i*7)*.16,i*13+layer,stage,true);
  }
 }
+// Thin, tapered ice hangs from the actual lower contour. Once too short
+// to read as ice, it melts away rather than leaving decorative triangles.
+function iceSpike(g,x,y,len,halfWidth){
+ if(len<8)return;
+ const w=Math.min(halfWidth,len*.15),a=w*.6;
+ fill(g,path(`M${x-w} ${y-1.5}Q${x-w*.85} ${y+len*.35} ${x-.5} ${y+len*.77}L${x+.3} ${y+len}Q${x+w*.7} ${y+len*.25} ${x+w} ${y-1.5}Z`),'#bde7f4dd');
+ stroke(g,path(`M${x-a} ${y+1}Q${x-a*.65} ${y+len*.4} ${x} ${y+len*.8}`),'#f5fcffba',Math.max(.6,w*.45))
+}
+function quadPoint(ax,ay,bx,by,cx,cy,t){
+ const v=1-t;return [v*v*ax+2*v*t*bx+t*t*cx,v*v*ay+2*v*t*by+t*t*cy]
+}
 // An irregular snow pine: curved trunk, drooping boughs of uneven length,
 // snow resting on top of each bough. No two seeds share a silhouette.
 function pine(g,x,y,s,seed,stage,silhouette=false){
@@ -108,13 +119,23 @@ function pine(g,x,y,s,seed,stage,silhouette=false){
    const droop=14+rand(seed*11+j+(side>0?3:0))*18,baseX=lean*(j/tiers)+(rand(seed+j)-.5)*7;
    const tipX=baseX+side*reach,tipY=ty+droop;
    const bough=path(`M${baseX} ${ty-13}Q${baseX+side*reach*.5} ${ty-18-rand(seed+j*5)*6} ${tipX} ${tipY}Q${baseX+side*reach*.46} ${ty+6} ${baseX} ${ty+5}Z`);
-   fill(g,bough,silhouette?hexMix('#406b7e','#477a5f',thaw*.5):hexMix('#2f5d66','#2e7a52',thaw));
+   const pineColor=silhouette?hexMix('#406b7e','#477a5f',thaw*.5):hexMix('#2b525e','#426f52',thaw);
+   if(silhouette)fill(g,bough,pineColor);else{
+    const foliage=g.createLinearGradient(0,ty-22,0,tipY+4);foliage.addColorStop(0,hexMix('#547a82','#719575',thaw*.8));foliage.addColorStop(.42,pineColor);foliage.addColorStop(1,hexMix('#254753','#345c4d',thaw));
+    fill(g,bough,foliage);
+    g.save();g.clip(bough);
+    for(let k=0;k<3;k++){const u=.18+k*.24,xx=baseX+side*reach*u;stroke(g,path(`M${xx} ${ty-7+u*5}q${side*reach*.12} -1 ${side*reach*.25} ${9+u*7}`),'#a9c6b02b',.9)}
+    g.restore()
+   }
    const snowA=(silhouette?.45:.9)*(1-thaw*.72);
    if(snowA>.04)stroke(g,path(`M${baseX+side*7} ${ty-13}Q${baseX+side*reach*.5} ${ty-17} ${tipX-side*5} ${tipY-2}`),`rgba(252,254,255,${snowA})`,5-j*.4);
-   if(!silhouette&&j<3&&thaw<.92){
-    const len=(1-thaw)*(13+rand(seed+j*3)*12);
-    for(let k=1;k<=3;k++){const ix=baseX+side*reach*k/3.7,iy=ty+4+k*3;
-     fill(g,path(`M${ix-3} ${iy}L${ix+3} ${iy}L${ix} ${iy+len}Z`),'rgba(196,236,252,.88)');}
+   if(!silhouette&&j<3&&stage<9){
+    for(let k=0;k<2;k++){
+     if(rand(seed*47+j*11+k+(side>0?5:0))<.28)continue;
+     const u=.28+k*.34+rand(seed+j*13+k)*.09,[ix,iy]=quadPoint(tipX,tipY,baseX+side*reach*.46,ty+6,baseX,ty+5,u);
+     const len=(1-stage/10)*(18+rand(seed*17+j*3+k)*14);
+     iceSpike(g,ix,iy,len,2.1)
+    }
    }
   }
  }
@@ -182,13 +203,12 @@ function drawLimb(g,p,id,stage){
   fill(g,snow,'#e8f5fc');
   g.restore();
  }
- // Icicles along the underside.
- if(thaw<.94){
-  const n=Math.max(3,Math.floor((p.b-p.a)/64));
-  for(let j=0;j<n;j++){
-   const x=p.a+(p.b-p.a)*(j+.5)/n,len=(1-thaw)*(16+rand(id*17+j)*22);
-   fill(g,path(`M${x-4} ${height(p,x)+13}L${x+4} ${height(p,x)+13}L${x} ${height(p,x)+13+len}Z`),'rgba(198,238,253,.9)');
-   stroke(g,path(`M${x-1.4} ${height(p,x)+15}L${x} ${height(p,x)+11+len}`),'rgba(255,255,255,.75)',1.2);
+ // Sparse icicles rooted in the two exact lower curves of the limb.
+ if(stage<9){
+  for(let j=0;j<3;j++){
+   const t=.23+j*.23,[ix,iy]=j%2?quadPoint(rootX,p.y+52,p.a+30,p.y+26,p.a,height(p,p.a)+8,t):quadPoint(p.b,height(p,p.b)+7,midX,p.y+34,rootX,p.y+52,t);
+   if(ix<p.a+9||ix>p.b-9)continue;
+   iceSpike(g,ix,iy,(1-stage/10)*(19+rand(id*17+j)*20),2.8)
   }
  }
  // Needle sprays tucked under the limb and at its tips, clear of the
@@ -200,7 +220,7 @@ function drawLimb(g,p,id,stage){
    fill(g,spray,hexMix('#35656b','#2f7d50',thaw));
   }
   if(stage>=8&&j%2===0)ellipse(g,x,y-6,4,5.4,stage>=11?'#f4b8cf':'#b7d98f');
-  if(stage>=11&&j%2===1)flower(g,x+12,y-8,4.2,['#f6c4dc','#f1bba9','#e3dbb3'][j%3]);
+  if(stage>=10&&j%2===1)wildflower(g,x+12,y,4.2,['#f6c4dc','#ecd5b5','#d4c5ed'][(j+id)%3],j+id);
  }
 }
 // Four individually shaped rock spurs descend into the valley floor.
@@ -248,25 +268,45 @@ function drawLedge(g,p,id,stage){
  const snowA=.97*(1-thaw*.8);
  if(snowA>.03){g.save();g.globalAlpha=snowA;
   fill(g,path(`M${p.a-4} ${p.y+2}Q${mid} ${p.y-12} ${p.b+4} ${p.y+2}Q${mid} ${p.y+10} ${p.a-4} ${p.y+2}Z`),'#e8f5fc');g.restore();}
- if(thaw<.94)for(let j=0;j<Math.floor(w/70);j++){
-  const x=p.a+w*(j+.6)/Math.max(1,Math.floor(w/70)),len=(1-thaw)*(16+rand(id*19+j)*22);
-  fill(g,path(`M${x-4} ${p.y+22}L${x+4} ${p.y+22}L${x} ${p.y+22+len}Z`),'rgba(198,238,253,.88)');
+ if(stage<9){
+  const underside=[[p.a+20,p.y+20],[p.a+w*.24,p.y+29],[p.a+w*.29,p.y+45],[mid+13,p.y+57],[p.b-w*.34,p.y+49],[p.b-w*.3,p.y+30],[p.b-26,p.y+22]];
+  for(let j=1;j<underside.length-1;j+=2){
+   if(rand(id*12+j)<.25)continue;
+   const [ax,ay]=underside[j],[bx,by]=underside[j+1],u=.25+rand(id*17+j)*.5;
+   iceSpike(g,mix(ax,bx,u),mix(ay,by,u),(1-stage/10)*(20+rand(id*19+j)*20),2.65)
+  }
  }
+
 }
-function flower(g,x,y,s,c){
+// Alpine flowers have rooted curved stems, individual leaves and small
+// painted blossoms (primrose, crocus, and a pale mountain daisy).
+function wildflower(g,x,y,s,c,seed){
+ const v=seed%3,stem=12+v*3+rand(seed*17)*5,lean=(rand(seed*11)-.5)*7;
  g.save();g.translate(x,y);
- for(let j=0;j<5;j++){g.save();g.rotate(j*TAU/5);
-  fill(g,path(`M0 0Q${-s} ${-s*.65} ${-s*.42} ${-s*1.22}Q0 ${-s*1.7} ${s*.6} ${-s*1.1}Q${s*1.05} ${-s*.6} 0 0Z`),c);g.restore();}
- ellipse(g,0,0,s*.33,s*.33,'#f2d791');g.restore();
+ stroke(g,path(`M0 0Q${lean*.6+1} -${stem*.55} ${lean} -${stem}`),'#659070',1.15);
+ for(const [side,dy] of [[-1,5],[1,9]]){
+  fill(g,path(`M${lean*.25} -${dy}Q${side*7} -${dy+6} ${side*9} -${dy+5}Q${side*6} -${dy+1} ${lean*.25} -${dy}Z`),side===1?'#8aaf86':'#6e9978')
+ }
+ g.translate(lean,-stem);
+ if(v===1){ // Crocus: slender petals cupped above the calyx.
+  fill(g,path(`M0 ${s*.64}Q${-s*1.2} 0 ${-s*.86} ${-s*1.2}Q${-s*.12} ${-s*.95} 0 ${-s*.36}Q${s*.12} ${-s*.95} ${s*.86} ${-s*1.2}Q${s*1.2} 0 0 ${s*.64}Z`),c);
+  fill(g,path(`M0 ${s*.58}Q${-s*.57} ${-s*.3} 0 ${-s*1.23}Q${s*.57} ${-s*.3} 0 ${s*.58}Z`),'#f0e1f0');ellipse(g,0,s*.1,s*.2,s*.37,'#f1cf8a');
+ }else{
+  const n=v===0?5:7;
+  for(let j=0;j<n;j++){g.save();g.rotate(j*TAU/n+seed*.17);
+   ellipse(g,0,-s*.58,v===0?s*.52:s*.3,s*.74,c);
+   ellipse(g,0,-s*.81,s*.19,s*.27,'#fff5f096');g.restore()}
+  ellipse(g,0,0,s*.36,s*.34,'#d9ae68');ellipse(g,-s*.08,-s*.08,s*.2,s*.16,'#f5e5aa')
+ }
+ g.restore();
 }
 function tuft(g,x,y,seed,stage){
  const thaw=stage/13,s=.7+rand(seed*7)*.9;
  g.save();g.translate(x,y);g.scale(s,s);
- const color=hexMix('#8fae9d','#4d9a5f',thaw);
- for(let i=0;i<5;i++){const dx=(i-2)*5,L=9+rand(seed*9+i)*15;
-  fill(g,path(`M0 0Q${dx*.55} ${-L*.55} ${dx} ${-L}Q${dx+3} ${-L*.38} 1 0Z`),color);}
- if(stage>=10&&seed%3===0){stroke(g,path('M0 0Q2 -10 4 -19'),'#5d9a68',1.2);
-  flower(g,4,-19,4,['#f6c4dc','#f1bba9','#e3dbb3','#dca6aa'][seed%4]);}
+ const colors=['#779d85','#9cba88','#649979'];
+ for(let i=0;i<4;i++){const dx=(i-1.5)*6,L=8+rand(seed*9+i)*12;
+  fill(g,path(`M0 0Q${dx*.45} -${L*.64} ${dx} -${L}Q${dx+2.5} -${L*.35} 1 0Z`),hexMix('#8fae9d',colors[(seed+i)%3],thaw));}
+ if(stage>=9&&seed%4===0)wildflower(g,3,0,4,['#f6c4dc','#f0dbb7','#d4c5ed','#ddadb9'][seed%4],seed);
  g.restore();
 }
 // Two frozen waterfalls in cliff notches. Static scenery shows the ice
@@ -404,15 +444,38 @@ function createScenery(){
 const animalHits=[],animalActions=new Map();let clock=0;
 function resetLife(){animalHits.length=0;animalActions.clear()}
 function interactLife(x,y,stage){const hit=animalHits.find(q=>Math.hypot(q.x-x,q.y-y)<30);if(!hit)return false;animalActions.set(hit.id,clock);return true}
+// The little red squirrel has a genuine fluffy tail, expressive face and
+// articulated paws. It remains the same small tappable woodland creature.
 function squirrel(g,x,y,t,dir,squat=0){
+ const hop=Math.max(0,squat),bob=Math.sin(t/170)*.8,step=Math.sin(t/105)*2.2;
  g.save();g.translate(x,y);g.scale(dir,1);
- const bob=Math.sin(t/180)*1.2-squat*3;
- ellipse(g,0,-8+bob,10,7,'#a9744f');ellipse(g,9,-14+bob,6,5.5,'#bb855a');
- fill(g,path(`M6 -19L8 -27 12 -20Z`),'#a9744f');fill(g,path(`M11 -19L15 -26 16 -18Z`),'#a9744f');
- ellipse(g,11,-15+bob,1.4,1.4,'#3c2c20');ellipse(g,3,-5+bob,5,4,'#e8d3b8');
- stroke(g,path(`M-8 -10Q-22 -26 -14 -40Q-6 -30 -4 -16`),'#96653f',6);
- stroke(g,path(`M-8 -10Q-22 -26 -14 -40`),'rgba(252,254,255,.75)',2.4);
- g.restore();
+ g.save();g.translate(0,bob);g.scale(1+hop*.07,1-hop*.09);
+ const cocoa='#704b3d',rust='#bd7244',light='#e5a46c',cream='#ffe5c4';
+ // Bushy tail sways independently of the body.
+ g.save();g.translate(-8,-8);g.rotate(.08*Math.sin(t/260)+hop*.10);
+ const tail=path('M2 3C-5 6-17 0-20-12C-27-26-22-38-11-39C-4-40 1-34-2-27Q-4-22-10-22C-3-20 4-12 2 3Z');
+ fill(g,tail,cocoa);g.save();g.translate(-.5,-.7);g.scale(.92,.96);
+ fill(g,path('M2 3C-5 6-17 0-20-12C-27-26-22-38-11-39C-4-40 1-34-2-27Q-4-22-10-22C-3-20 4-12 2 3Z'),rust);g.restore();
+ fill(g,path('M-18 -33Q-13 -39 -8 -35Q-2 -31 -7 -27Q-11 -26 -12 -22Q-19 -25 -18 -33Z'),light);
+ stroke(g,path('M-17 -8Q-22 -16 -18 -22M-11 -12Q-14 -20 -9 -22'),'#eab282a0',1.2);g.restore();
+ // Back leg, torso, belly, forearm and feet.
+ ellipse(g,-7,-4,5,3,cocoa,-.15);ellipse(g,1,-5,4.8,2.4,cocoa,.1);
+ fill(g,path('M-10 -5Q-14 -15 -5 -19Q4 -22 11 -13Q14 -5 8 -2Q1 2-10 -5Z'),cocoa);
+ fill(g,path('M-9 -6Q-12 -14 -4 -18Q4 -20 10 -12Q12 -5 7 -3Q1 0-9 -6Z'),rust);
+ ellipse(g,5,-7,5.7,5.1,cream,-.2);
+ ellipse(g,-7+step,-1.6,5,2.8,light,-.06);ellipse(g,5-step,-1.6,4.3,2.4,rust,.1);
+ stroke(g,path('M8 -10Q12 -7 10 -4'),cocoa,2.1);
+ // Rounded cheek and small upright ears, with soft dark outline.
+ fill(g,path('M4 -21Q0 -29 5 -32Q9 -33 10 -25Q13 -27 17 -33Q22 -30 18 -21Z'),cocoa);
+ fill(g,path('M5 -23Q2 -29 5 -30Q8 -30 8 -23M14 -23Q16 -30 18 -30L16 -22Z'),light);
+ fill(g,path('M3 -20Q4 -26 12 -25Q20 -24 21 -18Q22 -14 25 -12Q23 -8 17 -8Q11 -7 7 -10Q2 -14 3 -20Z'),cocoa);
+ fill(g,path('M4 -20Q5 -25 12 -24Q19 -23 20 -17Q21 -14 24 -12Q22 -9 16 -9Q10 -8 7 -11Q3 -14 4 -20Z'),light);
+ ellipse(g,19,-12,5.5,3.8,cream,-.12);
+ ellipse(g,24,-13,1.5,1.15,'#543b36');const blink=(t%4300)>4170;
+ ellipse(g,15,-18,blink?2.2:2.35,blink?.4:2.65,'#392f30');
+ if(!blink)ellipse(g,15.7,-19,.7,.7,'#fff7e6');
+ stroke(g,path('M20 -10q2 1 3 -1'),'#90604b',.7);
+ g.restore();g.restore();
 }
 function owl(g,x,y,t,blink){
  g.save();g.translate(x,y);
@@ -528,23 +591,30 @@ function drawLife(g,stage,t,cx,cy,w,h){
    ellipse(g,0,0,3.2,5,['#f6c4dc','#f1bba9','#e3dbb3'][i%3]+'b0');g.restore();}
  }
 }
+// A little alpine garland blossoms along the outside of the mission orb.
+// Keep it away from the word and instructions, and vary the flowers.
+function missionSprig(x,y,scale,variant,col,mirror){
+ const stem=28+variant*4;
+ let blossom='';
+ if(variant===1)blossom='<path d="M0 7Q-10 1-8-10Q-2-9 0-2Q2-9 8-10Q10 1 0 7Z" fill="'+col+'"/><path d="M0 6Q-5-2 0-11Q5-2 0 6Z" fill="#f2e1ef"/>';
+ else{const n=variant===0?5:7;for(let j=0;j<n;j++)blossom+='<ellipse cx="0" cy="-5.7" rx="'+(variant===0?4.4:2.9)+'" ry="6.8" transform="rotate('+(j*360/n)+')" fill="'+col+'"/>';blossom+='<circle r="3.3" fill="#e4c47d"/><circle cx="-.7" cy="-1" r="1.6" fill="#fff0b4"/>'}
+ return '<g transform="translate('+x+' '+y+') scale('+(mirror?-scale:scale)+' '+scale+')"><path d="M0 0Q4 -15 1 -'+stem+'" fill="none" stroke="#9abe91" stroke-width="2.2" stroke-linecap="round"/><path d="M1 -9Q-13 -20-15 -16Q-12 -9 1 -9ZM2 -17Q13 -27 15 -20Q11 -14 2 -17Z" fill="#84ad8b"/><g transform="translate(1 -'+stem+')">'+blossom+'</g></g>'
+}
 function missionGrowth(stage){
  const groups=[];
  for(let j=1;j<=Math.min(stage,13);j++){
   let art='';
   if(j===1)art='<path d="M180 206q-9 20 0 30q9 -10 0 -30Z" fill="#bfe9fa"/><path d="M158 248q22 9 44 0" fill="none" stroke="#a8dff2" stroke-width="2.5" stroke-linecap="round"/>';
-  else if(j<5){const width=26+j*12,yy=250-j*2;
-   art='<path d="M'+(180-width)+' '+yy+'q'+width+' 13 '+(width*2)+' 0" fill="none" stroke="#8fd0ea" stroke-width="'+(2.2+j*.35)+'" stroke-linecap="round"/>';}
-  else if(j<8){const x=112-(j-5)*9;
-   art=[x,360-x].map((xx,i)=>'<g transform="translate('+xx+' 236) scale('+(i?-1:1)+' 1)"><path d="M0 0Q-4 -22 2 -40M0 0Q-12 -16 -19 -24M0 0Q10 -15 15 -27" stroke="#93c48d" stroke-width="2.7" stroke-linecap="round" fill="none"/><path d="M2 -40q-8 -8 2 -13q7 6 -2 13Z" fill="#c4e3ae"/></g>').join('');}
-  else if(j<11){const x=92-(j-8)*7;
-   art=[x,360-x].map(xx=>'<g transform="translate('+xx+' 222)"><path d="M0 16q-4 -8 0 -16q4 8 0 16" fill="#88b88c"/><path d="M0 0C-13 -5 -8 -16 0 -12C8 -16 13 -5 0 0Z" fill="#f4c9d8"/><circle r="2.4" fill="#f8dd9b"/></g>').join('');}
-  else{const x=70+(j-11)*13,y=186-(j-11)*10,col=['#f6c4dc','#f1bba9','#e3dbb3'][j-11];
-   art=[x,360-x].map(xx=>'<g transform="translate('+xx+' '+y+')"><path d="M0 17q-5 -9 0 -17q5 8 0 17" fill="#7fb87f"/><path d="M0 0C-14 -6 -9 -18 0 -13C9 -18 14 -6 0 0Z" fill="'+col+'"/><circle r="2.5" fill="#f8dd9b"/></g>').join('');}
+  else if(j<5){const width=26+j*12,yy=250-j*2;art='<path d="M'+(180-width)+' '+yy+'q'+width+' 13 '+(width*2)+' 0" fill="none" stroke="#8fd0ea" stroke-width="'+(2.2+j*.35)+'" stroke-linecap="round"/>';}
+  else if(j<8){const x=107-(j-5)*13;
+   art=[x,360-x].map((xx,i)=>'<g transform="translate('+xx+' 236) scale('+(i?-1:1)+' 1)"><path d="M0 0Q-3 -19 4 -34" stroke="#91b791" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M1 -12Q-14 -27-17 -20Q-12 -12 1 -12ZM2 -19Q12 -32 16 -25Q11 -18 2 -19Z" fill="#a0c396"/><path d="M4 -34Q-2 -40 4 -44Q10 -40 4 -34Z" fill="#c4e3ae"/></g>').join('');}
+  else{const i=j-8,xs=[77,105,63,94,49,116],ys=[227,241,211,218,193,205],cs=['#efc0d5','#e9d7ae','#d8c2ed','#f0d5dc','#f2dcb8','#cfbee6'];
+   art=missionSprig(xs[i],ys[i],.86+(i%2)*.13,i%3,cs[i],false)+missionSprig(360-xs[i]+(i%2?4:-2),ys[i]-5,.78+(i%3)*.11,(i+1)%3,cs[(i+2)%6],true);
+  }
   groups.push('<g class="'+(j===stage?'forest-growth-fresh':'')+'">'+art+'</g>');
  }
  return '<g class="mission-growth" aria-hidden="true">'+groups.join('')+'</g>';
 }
 export const frozenWorld={platforms,links,locations,height,growth,sky,skyTop:'#303d74',skyMiddle:'#668aaf',
- createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('frozen',x,y,stage)};
+ createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('frozen',x,y,stage),snowDepth:(on,x,y,stage)=>clamp((11-stage)/11,0,1)};
 

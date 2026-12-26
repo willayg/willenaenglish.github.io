@@ -7,8 +7,8 @@ import {drawForestResonance} from './forest-resonance.js?v=1';
 import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=1';
 import {riverWorld} from './river-world.js?v=stone-springs1';
-import {createBankSplash} from './bank-water.js?v=1';
-import {frozenWorld} from './frozen-world.js?v=shoreline1';
+import {createBankSplash} from './bank-water.js?v=powder1';
+import {frozenWorld} from './frozen-world.js?v=powder1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
 import {RIVER_OPENING,RIVER_ENDING} from './river-opening.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
@@ -227,7 +227,11 @@ function finaleLift(t){
  return 0
 }
 function layoutFinalBubble(t,lift){
- if(finalePhase!=='bubble')return;const size=Math.max(84,120*S);finalBubble.style.width=finalBubble.style.height=size+'px';finalBubble.style.left=(x-cx)*S+'px';finalBubble.style.top=(y-cy-27-lift)*S+'px'
+ if(finalePhase!=='bubble')return;
+ const elapsed=t-finaleStarted,swell=reduceStory?0:clamp((elapsed-3000)/650,0,1);
+ const size=Math.max(84,120*S)*(1+.42*swell*swell);
+ finalBubble.style.width=finalBubble.style.height=size+'px';finalBubble.style.left=(x-cx)*S+'px';finalBubble.style.top=(y-cy-27-lift)*S+'px';
+ if(elapsed>=(reduceStory?3000:3650))burstFinalBubble()
 }
 function startBubble(){
  nextMissionTimer=0;finalePhase='bubble';finaleStarted=performance.now();actor.style.visibility='visible';finalBubble.style.display='grid';layoutFinalBubble(finaleStarted,0)
@@ -235,12 +239,13 @@ function startBubble(){
 function startOutro(){
  resetFinale();startStory('outro')
 }
-finalBubble.onclick=()=>{
+function burstFinalBubble(){
  if(finalePhase!=='bubble')return;
  const now=performance.now(),lift=finaleLift(now);finalePhase='burst';finaleBurst={x,y:y-27-lift,start:now,lift,extent:clamp(Math.max(W/S,H/S)*.60,240,450)};
  finalBubble.style.display='none';wave=null;soundscape.play('forest-burst');
  nextMissionTimer=setTimeout(startOutro,1800)
-};
+}
+finalBubble.onclick=burstFinalBubble;
 function showCelebration(){resetFinale();panel.style.visibility='visible';celebration.style.display='flex'}
 function complete(animate=false){finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
@@ -498,8 +503,8 @@ let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFram
 function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(active){if(jump){jump.u=Math.min(1,jump.u+dt/jump.d);let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if(wordMode&&portalRoute){advancePortal()}}cx+=(clamp(x-W/S*.42,0,Math.max(0,2300-W/S))-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))-cy)*Math.min(1,dt*4)}
 let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,env.world?env.world.skyTop:'#25244d');bg.addColorStop(.48,env.world?env.world.skyMiddle:'#416d80');bg.addColorStop(1,(env.world?env.world.sky:skyColors)[storyActive&&storyKind==='intro'?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
 drawChunks(3,cx,cy);
-const wet=env.world?.bankWetness?.(x,y,stage)||0;
-bankSplash.update(dt,{x,y,depth:wet,walking,landed,face,enabled:!!env.world?.bankWetness&&active&&!storyActive&&!jump&&on===0});
+const wet=on===0?(env.world?.bankWetness?.(x,y,stage)||0):0,snow=env.world?.snowDepth?.(on,x,y,stage)||0;
+bankSplash.update(dt,{x,y,depth:wet,snow,walking,landed,face,enabled:!!env.world&&active&&!storyActive&&!jump&&(on===0||snow>.12)});
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
