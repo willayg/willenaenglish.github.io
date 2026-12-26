@@ -169,13 +169,43 @@ function createScenery(){
 }
 function drawLife(g,stage,t,cx,cy,w,h){
  if(cx<2300){g.save();g.beginPath();g.rect(cx,cy,Math.max(0,Math.min(cx+w,2300)-cx),h);g.clip();riverWorld.drawLife(g,13,t,cx,cy,w,h);g.restore()}
- // The restored river spills over its eastern edge into the deep gorge.
- if(cx-w>2300||cx+w<2200||cy>1540)return;
- const body=path('M2270 951Q2291 944 2301 958C2314 1030 2300 1115 2334 1225Q2351 1337 2372 1500L2306 1500Q2290 1350 2256 1244C2250 1158 2277 1037 2267 970Z');
- const water=g.createLinearGradient(2265,950,2370,1500);water.addColorStop(0,'#d2efe1cd');water.addColorStop(.27,'#77c6c5b8');water.addColorStop(.76,'#87d6c7a2');water.addColorStop(1,'#b1e0d92b');fill(g,body,water);
+ // The river's back waterline reaches the brink around y=924, while
+ // the shallow foreground bank reaches y=1000. Carry BOTH edges over
+ // the cut (x=2300). No disconnected, rounded waterfall cap.
+ if(cx-w>2450||cx+w<2240||cy>1540)return;
+ const body=path('M2296 924C2315 924 2329 936 2330 958C2334 1014 2317 1055 2330 1110C2344 1235 2371 1400 2400 1540L2312 1540C2280 1404 2248 1260 2256 1140C2259 1074 2272 1027 2296 1000Z');
+ // At the source use exactly the river channel gradient. Below the lip
+ // the water aerates gradually and picks up the pale turquoise of the
+ // existing spring falls. The small overlap prevents a hairline seam.
+ const water=g.createLinearGradient(0,900,0,1540);
+ water.addColorStop(0,'#7fc8bc');water.addColorStop(28/640,'#69b5ac');water.addColorStop(68/640,'#4b999d');water.addColorStop(100/640,'#337b87');
+ water.addColorStop(.22,'#70b9b4');water.addColorStop(.47,'#83c8bd');water.addColorStop(.82,'#83c8b9d8');water.addColorStop(1,'#a7ddd5a0');
+ fill(g,body,water);
+ // The foreground shallows visibly spill over the same lip. A soft
+ // upstream edge matches the existing bank pools instead of starting as
+ // a new solid pillar on top of the river.
+ const shallow=path('M2266 987Q2284 984 2297 989C2311 995 2318 1013 2315 1036C2311 1088 2293 1138 2302 1216Q2317 1365 2355 1535L2321 1535Q2289 1375 2277 1253C2266 1148 2280 1091 2288 1043Q2294 1018 2284 1007Q2274 1002 2266 1000Z');
+ const pool=g.createLinearGradient(2266,990,2317,990);pool.addColorStop(0,'#9ed5bd00');pool.addColorStop(.38,'#9ed5bd5c');pool.addColorStop(1,'#bae8dac9');fill(g,shallow,pool);
+ // Surface current lines turn continuously down the lip. Keep them
+ // clipped to the actual fall after the curve so they never cross rock.
  g.save();g.clip(body);
- for(let i=0;i<9;i++){const f=((t*.00024+i/9)%1),y=955+f*535,x=2280+Math.pow(f,2)*74+Math.sin(i*2.8)*12;stroke(g,path(`M${x} ${y}q4 12 4 30`),'#e1f6e1b5',2.1)}
- g.restore()
+ for(let i=0;i<8;i++){
+  const f=((t*.00021+i/8)%1),yy=969+f*565,xx=2309+Math.pow(f,2)*53+Math.sin(i*2.8)*13;
+  const len=13+f*31;stroke(g,path(`M${xx} ${yy}q-2 ${len*.35} 3 ${len}`),i%3===0?'#e7f7e9b0':'#b8e4d58a',i%3===0?2.1:1.15)
+ }
+ g.restore();
+ // Sweeping curves at the lip, not a white outline around a new shape.
+ stroke(g,path('M2264 950Q2288 950 2300 955Q2315 961 2318 979'),'#b7e4d58a',1.5);
+ stroke(g,path('M2270 989Q2285 988 2299 994Q2311 1005 2308 1027'),'#e2f4db9c',1.6);
+ stroke(g,path('M2283 1001Q2296 1005 2299 1021L2297 1040'),'#daefdf7f',1.15);
+ if(cy+h>1430){
+  // A small plunge pool at the foot of the canyon receives the falling
+  // water and the rejected blocks; leave it below the walking plane.
+  const basin=path('M2195 1494Q2240 1467 2308 1464Q2370 1449 2432 1471Q2488 1480 2530 1535H2207Z');
+  const deep=g.createLinearGradient(0,1460,0,1540);deep.addColorStop(0,'#72b9b4');deep.addColorStop(.42,'#50999b');deep.addColorStop(1,'#326f78');fill(g,basin,deep);
+  g.save();g.clip(basin);
+  for(let j=0;j<3;j++){const u=(t*.00054+j/3)%1;g.globalAlpha=(1-u)*.58;g.strokeStyle='#dbf3df';g.lineWidth=1.4;g.beginPath();g.ellipse(2334,1472,13+u*79,4+u*17,0,0,Math.PI*2);g.stroke()}g.restore()
+ }
 }
 const etch=['#cc9d76','#e0b189','#c78d64','#d7a87c'];
 export function drawBridgeStone(g,o,t){
