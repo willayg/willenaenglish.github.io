@@ -212,17 +212,20 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
    case 'forest-orb':{
-    // The collected sound belongs to the harmony currently playing.
-    const c=forestChord,n=c[2]+24,second=forestStage<3?n+1:c[3]+24;
-    celesta(t,n,.17);
-    celesta(t+.15,second,.11);
-    if(forestStage>=6)celesta(t+.30,c[4]+24,.08);
+    // A clear harmonic bell and two increasingly quiet echoes mirror the ripples.
+    const c=forestChord,n=c[2]+24;
+    celesta(t,n,.17);celesta(t+.14,n+12,.10);celesta(t+.32,n+7,.065);
+    tone(fx,t+.025,n-12,.45,.026,'sine',null,.035,.22);
+    if(forestStage>=6)celesta(t+.46,c[4]+24,.045);
     break;
    }
    case 'forest-wither':{
-    // Soft descending minor second, never a punitive buzzer.
-    tone(fx,t,65,.25,.075,'sine',64,.035,.26);
-    tone(fx,t+.13,60,.26,.045,'triangle',59,.035,.26);
+    // A simultaneous minor second beats against a quieter tritone;
+    // both slide down together as the reverse energy wave contracts.
+    tone(fx,t,64,.39,.082,'sine',59,.024,.17,8);
+    tone(fx,t,65,.39,.061,'triangle',60,.024,.17,11);
+    tone(fx,t+.055,70,.36,.032,'sine',54,.035,.16);
+    noise(t,.39,.027,2400,'bandpass',360);
     break;
    }
    case 'forest-complete':{
