@@ -1,13 +1,14 @@
-import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=forest2';
+import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=forest3';
 import {letters} from './phonics.js?v=r-20261225';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
-import {FOREST_OPENING} from './forest-opening.js?v=1';
+import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
+import {drawForestFinaleBurst} from './forest-finale-effects.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
-const options=new URLSearchParams(location.search),directControls=options.get('controls')==='direct',storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0';
+const options=new URLSearchParams(location.search),directControls=options.get('controls')==='direct',storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
 document.body.dataset.vowel='a';
 const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
@@ -26,7 +27,7 @@ const growthNames=['Sleeping Forest','Moss awakens','Grass returns','Ferns unfur
 // Standalone adventure saves are scoped to the active Phonics profile, not
 // school accounts or the course mastery records. Never reset course progress.
 function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:forest:13:'+p.active}catch{}return 'willena:forest:13:guest'}
-const storageKey=forestSaveKey()+(directControls?':direct-preview':'');
+const storageKey=forestSaveKey()+(endingPreview?':ending-preview':directControls?':direct-preview':'');
 function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sounds.join('')}))}catch{}}
 function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,round);finished=round===TOTAL;if(finished)stage=TOTAL}}catch{}}
 restoreForest();
@@ -67,17 +68,18 @@ body.forest-story-playing header,body.forest-story-playing #forest-restart,body.
 const fadeScreen=intro.querySelector('#forest-story-fade'),storyCopy=intro.querySelector('.forest-story-copy'),storyEn=intro.querySelector('#forest-story-en'),storyKo=intro.querySelector('#forest-story-ko');
 const storyNarration=new Audio();storyNarration.preload='auto';if(storyEnabled)storyNarration.src=FOREST_OPENING[0].audio;
 const STORY_FADE=420,STORY_ENTRANCE=1850,reduceStory=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let storyTimer=0,storyActive=false,storyStart=0,storySaved=null,storyIndex=0,storyFadeStart=0,storyShotLength=0,storyGeneration=0;
+let storyTimer=0,storyActive=false,storyStart=0,storySaved=null,storyIndex=0,storyFadeStart=0,storyShotLength=0,storyGeneration=0,storyKind='intro';
+const storyScenes=()=>storyKind==='outro'?FOREST_ENDING:FOREST_OPENING;
 function isStoryShot(i,g){return storyActive&&storyIndex===i&&storyGeneration===g}
 function endStoryScene(){
  clearTimeout(storyTimer);storyTimer=0;intro.style.display='none';document.body.classList.remove('forest-story-playing');
  if(!storyActive)return;
  storyGeneration++;storyActive=false;storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
  actor.style.visibility='visible';
- if(storySaved&&round>0){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))}
+ if(storySaved&&(storyKind==='outro'||round>0)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))}
  storySaved=null;tiles.clear();
 }
-function finishStory(){if(!storyActive)return;endStoryScene();showMission()}
+function finishStory(){if(!storyActive)return;const outro=storyKind==='outro';endStoryScene();if(outro)showCelebration();else showMission()}
 function fadeToNext(i,g){
  if(!isStoryShot(i,g)||storyFadeStart)return;
  clearTimeout(storyTimer);storyFadeStart=performance.now();storyNarration.pause();
@@ -86,8 +88,9 @@ function fadeToNext(i,g){
 function startStoryShot(i){
  if(!storyActive)return;clearTimeout(storyTimer);
  storyIndex=i;storyStart=performance.now();storyFadeStart=0;fadeScreen.style.opacity='1';storyCopy.style.opacity='0';
- const generation=storyGeneration,scene=FOREST_OPENING[i];
+ const generation=storyGeneration,scene=storyScenes()[i];
  if(!scene){
+  if(storyKind==='outro'){finishStory();return}
   // Only after the final narrated pan has faded out does Bunny Fox enter.
   storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
   storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));face=1;storyShotLength=STORY_ENTRANCE;
@@ -104,15 +107,15 @@ function startStoryShot(i){
   soundscape.setSpeechActive(true);storyNarration.play().catch(()=>{if(isStoryShot(i,generation))fallback(scene.ms)})
  }catch{fallback(scene.ms)}
 }
-function startStory(){
- clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyActive=true;storyGeneration++;x=tx=120;on=0;y=height(P[0],x);face=1;tiles.clear();
+function startStory(kind='intro'){
+ clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyKind=kind;storyActive=true;storyGeneration++;if(kind==='intro'){x=tx=120;on=0;y=height(P[0],x);face=1}tiles.clear();
  panel.style.visibility='hidden';document.body.classList.add('forest-story-playing');intro.style.display='block';startStoryShot(0)
 }
 intro.querySelector('button').onclick=finishStory;
 function storyMotion(t){
  const elapsed=Math.max(0,t-storyStart),fadeIn=1-clamp(elapsed/STORY_FADE,0,1),fadeOut=storyFadeStart?clamp((t-storyFadeStart)/STORY_FADE,0,1):0,fade=Math.max(fadeIn,fadeOut);
  fadeScreen.style.opacity=String(fade);storyCopy.style.opacity=String(1-fade);
- const scene=FOREST_OPENING[storyIndex];
+ const scene=storyScenes()[storyIndex];
  if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));return walking>0&&walking<1}
  const p=reduceStory?.5:clamp(elapsed/Math.max(1000,storyShotLength),0,1),ease=p*p*(3-2*p);
  const focusX=scene.from[0]+(scene.to[0]-scene.from[0])*ease,focusY=scene.from[1]+(scene.to[1]-scene.from[1])*ease;
@@ -120,7 +123,7 @@ function storyMotion(t){
  return false
 }
 function drawIntroSignal(t){
- if(storyIndex!==3)return;const elapsed=t-storyStart,p=clamp(elapsed/Math.max(1000,storyShotLength),0,1),u=clamp((p-.22)/.45,0,1);if(!u)return;
+ if(storyKind!=='intro'||storyIndex!==3)return;const elapsed=t-storyStart,p=clamp(elapsed/Math.max(1000,storyShotLength),0,1),u=clamp((p-.22)/.45,0,1);if(!u)return;
  const xx=335,yy=height(P[1],xx)-44+Math.sin(t/700)*2,r=43+6*Math.sin(t/430);
  g.save();g.globalAlpha=u;const halo=g.createRadialGradient(xx,yy,4,xx,yy,r);halo.addColorStop(0,'#a8eee9a8');halo.addColorStop(.52,'#5fbfc34a');halo.addColorStop(1,'#69cfcb00');g.fillStyle=halo;g.beginPath();g.arc(xx,yy,r,0,Math.PI*2);g.fill();
  g.fillStyle='#6dbac04d';g.strokeStyle='#b6e9da';g.lineWidth=1.3;g.beginPath();g.arc(xx,yy,25,0,Math.PI*2);g.fill();g.stroke();
@@ -142,12 +145,40 @@ const finaleStyle=document.createElement('style');finaleStyle.textContent=`
 .finale-emblem{width:min(168px,29dvh);aspect-ratio:1;position:relative;flex:none}.finale-emblem svg{position:absolute;inset:0;width:100%;height:100%;animation:finaleGlow 3s ease-in-out infinite alternate}.finale-emblem img{position:absolute;width:46%;height:49%;object-fit:contain;top:26%;left:27%;filter:drop-shadow(0 0 9px #e3c99099)}
 .finale-kicker{color:#f1d79d;font-size:clamp(10px,1.8dvh,12px);font-weight:600;letter-spacing:2px}.forest-finale h1{position:static;inset:auto;transform:none;translate:none;rotate:none;max-width:100%;color:#f6e9b8;letter-spacing:-.025em;-webkit-text-stroke:0;paint-order:normal;font-size:clamp(22px,4.9dvh,34px);line-height:1.1;margin:0;font-weight:600;text-shadow:0 2px 16px #f5cf8850}.forest-finale p{font-size:clamp(12px,2.5dvh,15px);line-height:1.3;color:#dcebe0;margin:0}.finale-actions{display:flex;flex-direction:column;gap:7px;width:100%;margin-top:4px}.finale-actions button{border:1px solid #bcdbb7;background:#627d63;color:#fffbe3;border-radius:20px;font:600 clamp(12px,2.8dvh,15px) Poppins,sans-serif;padding:10px 12px;min-height:44px;cursor:pointer}.finale-actions #finale-replay{background:#213b45;border-color:#a5c6bb;color:#dcece4}.finale-actions button:focus-visible{outline:2px solid #f1d79d;outline-offset:3px}@media(max-height:440px){.finale-actions{flex-direction:row}.finale-actions button{flex:1}.forest-finale{gap:5px}.finale-emblem{width:min(120px,28dvh)}}@keyframes finaleReveal{from{opacity:0;transform:scale(.91) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}@keyframes finaleGlow{from{filter:drop-shadow(0 0 3px #e3c99045)}to{filter:drop-shadow(0 0 13px #e3c9908c)}}@media(prefers-reduced-motion:reduce){.forest-finale,.finale-emblem svg{animation:none}.mission-opening,.mission-opening .mission-scene{transition:none}}
 `;document.head.append(finaleStyle);
-function showCelebration(){nextMissionTimer=0;celebration.style.display='flex'}
-function complete(animate=false){finished=true;active=false;pending=null;collect=null;tx=x;orbs=[];status(growthNames[TOTAL]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(showCelebration,1050);else showCelebration()}
+const finalBubble=document.createElement('button');finalBubble.id='forest-final-bubble';finalBubble.type='button';finalBubble.setAttribute('aria-label','Tap Bunny Fox’s magical bubble');finalBubble.style.display='none';
+finalBubble.innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="finalBubbleTint" cx="33%" cy="23%" r="76%"><stop stop-color="#edfff2" stop-opacity=".28"/><stop offset=".58" stop-color="#9bdacb" stop-opacity=".10"/><stop offset="1" stop-color="#e9c9a0" stop-opacity=".18"/></radialGradient><linearGradient id="finalBubbleRim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c7f8e8"/><stop offset=".4" stop-color="#83cce2"/><stop offset=".72" stop-color="#f6c2d4"/><stop offset="1" stop-color="#f2d59a"/></linearGradient></defs><circle class="bubble-halo" cx="60" cy="60" r="54" fill="none" stroke="#a4e3d3" stroke-opacity=".24" stroke-width="1.8"/><circle cx="60" cy="60" r="49" fill="url(#finalBubbleTint)" stroke="url(#finalBubbleRim)" stroke-width="2.7"/><path d="M24 45Q29 25 48 19M85 98Q100 89 106 74" stroke="#e8ffed" stroke-opacity=".83" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M29 52Q34 36 44 30" stroke="#fff" stroke-opacity=".37" stroke-width="1.8" stroke-linecap="round" fill="none"/><g class="bubble-sparks" fill="#f8e4c1"><path d="M18 23l3 6 6 3-6 3-3 6-3-6-6-3 6-3Z M101 29l2 4 4 2-4 2-2 4-2-4-4-2 4-2Z M98 87l3 7 7 3-7 3-3 7-3-7-7-3 7-3Z"/><circle cx="24" cy="84" r="2.2"/><circle cx="79" cy="13" r="1.8"/></g></svg>';document.body.append(finalBubble);
+const bubbleStyle=document.createElement('style');bubbleStyle.textContent=`
+#forest-final-bubble{position:fixed;z-index:30;place-items:center;border:0;padding:0;background:none;border-radius:50%;box-shadow:none;transform:translate(-50%,-50%);cursor:pointer;touch-action:manipulation;animation:bubbleAppear .7s cubic-bezier(.12,.7,.25,1.2) both}#forest-final-bubble svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 13px #a6e5da66)}#forest-final-bubble:focus-visible{outline:2px solid #f9dca1;outline-offset:4px}.bubble-halo{transform-box:fill-box;transform-origin:center;animation:bubbleBreathe 1.45s ease-in-out infinite}.bubble-sparks{animation:bubbleSparkle 1.5s ease-in-out infinite alternate}
+@keyframes bubbleAppear{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes bubbleBreathe{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.08);opacity:1}}@keyframes bubbleSparkle{from{opacity:.35}to{opacity:1}}@media(prefers-reduced-motion:reduce){#forest-final-bubble,.bubble-halo,.bubble-sparks{animation:none}}
+`;document.head.append(bubbleStyle);
+let finalePhase='',finaleStarted=0,finaleBurst=null;
+function resetFinale(){clearTimeout(nextMissionTimer);nextMissionTimer=0;finalePhase='';finaleStarted=0;finaleBurst=null;finalBubble.style.display='none'}
+function finaleLift(t){
+ if(finalePhase==='bubble'){const u=clamp((t-finaleStarted)/700,0,1);return (reduceStory?0:26*u+Math.sin(t/450)*2)}
+ if(finalePhase==='burst'&&finaleBurst)return finaleBurst.lift*(1-clamp((t-finaleBurst.start)/650,0,1));
+ return 0
+}
+function layoutFinalBubble(t,lift){
+ if(finalePhase!=='bubble')return;const size=Math.max(84,120*S);finalBubble.style.width=finalBubble.style.height=size+'px';finalBubble.style.left=(x-cx)*S+'px';finalBubble.style.top=(y-cy-27-lift)*S+'px'
+}
+function startBubble(){
+ nextMissionTimer=0;finalePhase='bubble';finaleStarted=performance.now();actor.style.visibility='visible';finalBubble.style.display='grid';layoutFinalBubble(finaleStarted,0)
+}
+function startOutro(){
+ resetFinale();startStory('outro')
+}
+finalBubble.onclick=()=>{
+ if(finalePhase!=='bubble')return;
+ const now=performance.now(),lift=finaleLift(now);finalePhase='burst';finaleBurst={x,y:y-27-lift,start:now,lift,extent:clamp(Math.max(W/S,H/S)*.60,240,450)};
+ finalBubble.style.display='none';wave=null;soundscape.play('forest-burst');
+ nextMissionTimer=setTimeout(startOutro,1800)
+};
+function showCelebration(){resetFinale();panel.style.visibility='visible';celebration.style.display='flex'}
+function complete(animate=false){finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[TOTAL]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
 function restartForest(){
- clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
+ resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
  active=false;finished=false;stage=round=0;previous=0;lastWrongTap=null;resetForestLife();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;soundscape.startForest(0)}else soundscape.setForestGrowth(0);
  $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else showMission()
@@ -290,20 +321,20 @@ function renderActorCover(){
  actorCover.style.left=(left-cx)*S+'px';actorCover.style.top=(top-cy)*S+'px';
  coverG.setTransform(1,0,0,1,0,0);coverG.clearRect(0,0,pixels,pixels);
  const k=pixels/54;coverG.setTransform(k,0,0,k,-left*k,-top*k);
- scenery.actorForeground(coverG,storyActive?0:stage,x,y,on,to);
+ scenery.actorForeground(coverG,storyActive&&storyKind==='intro'?0:stage,x,y,on,to);
 }
 
-function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive?0:stage)}
+function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive&&storyKind==='intro'?0:stage)}
 function drawChunks(layer,x,y){const right=x+W/S,bottom=y+H/S;for(let iy=Math.floor(y/TILE);iy<=Math.floor(bottom/TILE);iy++)for(let ix=Math.floor(x/TILE);ix<=Math.floor(right/TILE);ix++){const key=layer+':'+ix+':'+iy;let tile=tiles.get(key);if(tile){tiles.delete(key);tiles.set(key,tile)}else{tile=document.createElement('canvas');tile.width=tile.height=TILE;const main=g;g=tile.getContext('2d');try{g.translate(-ix*TILE,-iy*TILE);drawStatic(layer,ix*TILE,iy*TILE,(ix+1)*TILE,(iy+1)*TILE)}finally{g=main}tiles.set(key,tile);while(tiles.size>MAX_TILES){const oldest=tiles.keys().next().value;tiles.delete(oldest)}}g.drawImage(tile,ix*TILE,iy*TILE)}}
 let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else schedule()});
 function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false;if(storyActive){walking=storyMotion(t)}else if(active){if(jump){jump.u=Math.min(1,jump.u+dt/jump.d);let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;soundscape.play('land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}}cx+=(clamp(x-W/S*.42,0,Math.max(0,2300-W/S))-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))-cy)*Math.min(1,dt*4)}
-let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#25244d');bg.addColorStop(.48,'#416d80');bg.addColorStop(1,skyColors[storyActive?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
+let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#25244d');bg.addColorStop(.48,'#416d80');bg.addColorStop(1,skyColors[storyActive&&storyKind==='intro'?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
 drawChunks(3,cx,cy);
-drawForestLife(g,storyActive?0:stage,t,cx,cy,W/S,H/S);
+drawForestLife(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(storyActive)drawIntroSignal(t);else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';actor.style.top=(y-cy)*S+'px';actor.style.scale=face+' 1';runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(storyActive&&storyIndex<4)actorCover.hidden=true;else renderActorCover();schedule()}schedule();
+if(storyActive)drawIntroSignal(t);else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.scale=face+' 1';layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<4))||finalePhase)actorCover.hidden=true;else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted){soundscape.startForest(stage);if(storyActive)finishStory()}});
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?'Tap a branch to jump. Tap a letter to collect.':'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else showMission()}};
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?'Tap a branch to jump. Tap a letter to collect.':'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=stage=TOTAL;finished=true;on=8;x=tx=1145;y=height(P[8],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));soundscape.setForestGrowth(TOTAL);tiles.clear();complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else showMission()}};

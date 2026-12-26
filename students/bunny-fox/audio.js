@@ -228,6 +228,12 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
     noise(t,.39,.027,2400,'bandpass',360);
     break;
    }
+   case 'forest-burst':{
+    // Blooming leaves and flowers, an original harmonic celebration.
+    [67,74,79,83,86].forEach((n,i)=>celesta(t+i*.095,n,.16-i*.014));
+    tone(fx,t+.08,55,.65,.033,'sine',null,.025,.25);noise(t,.23,.023,2900,'bandpass',1200);
+    break;
+   }
    case 'forest-complete':{
     [67,71,74,81,79].forEach((n,i)=>celesta(t+i*.16,n,.15-i*.013));
     break;

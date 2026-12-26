@@ -57,3 +57,35 @@ export const FOREST_OPENING = [
     "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_633963aad832e3a57b015c82b206769586456d5e.mp3"
   }
 ];
+
+// The awakened forest's closing narration, same Turtle King voice.
+export const FOREST_ENDING = [
+  {
+    "en": "The forest is awake now...",
+    "ko": "이제 숲이 깨어났어요...",
+    "from": [
+      1680,
+      250
+    ],
+    "to": [
+      1430,
+      410
+    ],
+    "ms": 2847,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_ca05e871633288a826ca09c267ec364cde5ba36e.mp3"
+  },
+  {
+    "en": "You brought it back to life. Thank you, little explorer.",
+    "ko": "숲에 다시 생명을 불어넣었어요. 고마워요, 작은 탐험가님.",
+    "from": [
+      720,
+      650
+    ],
+    "to": [
+      410,
+      845
+    ],
+    "ms": 5068,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_04ff99b6bda38f508955b6d79fbddded5bdccdc4.mp3"
+  }
+];
