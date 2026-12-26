@@ -1,7 +1,7 @@
 // R2 catalogue, independent of any textbook, world, game or learner.
 // The blend files pronounce WHOLE examples. Never use them as isolated units.
 const base = 'https://get-audio-urls.willena.workers.dev/audio/';
-import {wordAudio as bunnyFoxWordAudio} from './voices.js?v=bunny-words1';
+import {wordAudio as bunnyFoxWordAudio} from './voices.js?v=vowel-words2';
 // Prefer the verified character recordings. Legacy vocabulary is a fallback only.
 export const wordAudio = bunnyFoxWordAudio;
 export const guideAudio = {
@@ -125,7 +125,7 @@ const phonemeOverrides = {
   "consonant_g": "bunny_fox_v4_phonics_consonant_g-clear-20261226--d51681c2f7aaeedb8be9e42ad472d685b108ac0614acc632f5acbae07a0809d6.mp3"
 };
 export const sounds = Object.fromEntries(catalogue.map(([id,family,ipa,example,kind]) => [
-  id, {id, family, ipa, example, kind, audio:base+(phonemeOverrides[id] || 'bunny_fox_v4_phonics_'+id+'.mp3')}
+  id, {id, family, ipa, example, kind, ...(family==='short_vowel'||family==='long_vowel'?{exampleAudio:wordAudio(example)}:{}), audio:base+(phonemeOverrides[id] || 'bunny_fox_v4_phonics_'+id+'.mp3')}
 ]));
 const spelling = {
   vowel_extra_oo_long:'oo', vowel_extra_oo_short:'oo', vowel_extra_schwa:'a',

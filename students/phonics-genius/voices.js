@@ -1,5 +1,13 @@
 // Verified Bunny Fox v4 readings. Keep the shared vocabulary files intact.
 const clips={
+ "cake": "bunny-fox-phonics-word-cake--413dce0cb316373f94007d54939b238ef3185b727b7eb69537230308da30bd2a.mp3",
+ "feet": "bunny-fox-phonics-word-feet--ab2523ee0196626ffa06f0fb096185a0e3012b681a5280f53b5b7662a3033c75.mp3",
+ "kite": "bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3",
+ "home": "bunny-fox-phonics-word-home--a2e8d3cd7ab412a6043a02ba5c87d16c1542f8802a50244479056762a84cb335.mp3",
+ "cube": "bunny-fox-phonics-word-cube--9a775dfc925c8286087b5b8fd3364dc2713832fb553ed25563150fbc532b956d.mp3",
+ "snake": "bunny-fox-phonics-word-snake--9898f80e1ec674afdec802292dddb728d430049bfde082c3772d16128035fee8.mp3",
+ "ant": "bunny-fox-phonics-word-ant--8dcff368dbd30ef1ce5e20da88fa0e9565196381098315142777c13cc3e9e1a7.mp3",
+ "tiger": "bunny-fox-phonics-word-tiger--86d51cc2cc7342cd35655558a481c7268a526f739f585885e63664c5411051cb.mp3",
  "bat": "game_voice_worlds_beyond_d95840af3aa74127550b2a6c2bae041539916475.mp3",
  "mat": "game_voice_worlds_beyond_7dcafd3f9af8346ed8d48a89255a7548dc820c44.mp3",
  "pat": "game_voice_worlds_beyond_9e5fd94e70405b7f0342bfd3b4d752b4f53e4fd7.mp3",

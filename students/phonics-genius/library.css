@@ -24,3 +24,5 @@
 .book:not(.inside) .topic{gap:clamp(2px,1.1vmin,10px)}
 @media(max-height:410px){.topic .sample-set{display:none}}
 .track .landed:has(span){font-size:clamp(14px,min(5vw,7cqh),31px)}
+
+.lesson .vowel-example{display:inline-flex;align-items:center;justify-content:center;gap:.4em;color:inherit;border:1px solid #e2d3a1;cursor:pointer;min-height:44px;font-family:inherit;font-weight:600}.lesson .vowel-example svg{width:1em;height:1em;flex:none}

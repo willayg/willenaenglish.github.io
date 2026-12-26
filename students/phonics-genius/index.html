@@ -8,7 +8,7 @@
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./app.js?v=bunny-words1">
+<link rel="modulepreload" href="./app.js?v=vowel-words2">
 <link rel="preload" href="/students/bunny-fox/opening-green-valley.webp" as="image">
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
 <link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="./style.css?v=3">
 <link rel="stylesheet" href="./trail.css?v=4">
 <link rel="stylesheet" href="./map.css?v=5">
-<link rel="stylesheet" href="./library.css?v=6">
+<link rel="stylesheet" href="./library.css?v=7">
 </head>
 <body class="study-v2-practice-mode" data-view="loading">
 <style>
@@ -46,7 +46,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>location.reload();
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./app.js?v=bunny-words1').then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
+import('./app.js?v=vowel-words2').then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
 });
 </script>

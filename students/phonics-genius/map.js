@@ -1,7 +1,7 @@
 import {islands} from './islands.js?v=5';
 import {mascot} from './art.js?v=3';
 import {icon} from './icons.js?v=3';
-import {sceneFor} from './course.js?v=bunny-words1';
+import {sceneFor} from './course.js?v=vowel-words2';
 
 export function mapView(screen,{route,next,lap,passed,play,soundMap,levels,avatar}){
  const target=next||route[0];

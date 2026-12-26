@@ -1,4 +1,4 @@
-import {letters,sounds,words} from './phonics.js?v=bunny-words1';
+import {letters,sounds,words} from './phonics.js?v=vowel-words2';
 
 // One id per learning objective. A letter-name lesson and a sound with
 // multiple possible spellings have independent records.
@@ -11,7 +11,7 @@ for (const [text,data] of Object.entries(letters)) {
 for (const sound of Object.values(sounds)) {
   const id='sound:'+sound.id;
   modules[id]={id,kind:'sound',text:sound.text,audio:sound.audio,soundId:sound.id,
-    exampleOnly:sound.kind==='example_word',examples:[],example:sound.example};
+    exampleOnly:sound.kind==='example_word',examples:[],example:sound.example,exampleAudio:sound.exampleAudio};
 }
 for (const word of Object.values(words)) modules[word.id]=word;
 

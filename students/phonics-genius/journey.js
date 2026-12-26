@@ -1,11 +1,11 @@
 import {createTrail} from './trail.js?v=4';
 import {mountRunner,jump,warmBunny} from './runner.js?v=3';
 import {mountSwim,swim,JEWEL,seabed} from './swim.js?v=3';
-import {challenges} from './modules.js?v=bunny-words1';
-import {sceneFor} from './course.js?v=bunny-words1';
+import {challenges} from './modules.js?v=vowel-words2';
+import {sceneFor} from './course.js?v=vowel-words2';
 import {icon} from './icons.js?v=3';
 import {mascot,picture,meadow,chest,flower} from './art.js?v=3';
-import {guide} from './phonics.js?v=bunny-words1';
+import {guide} from './phonics.js?v=vowel-words2';
 import {speak,silence,chime,warm} from './audio.js?v=3';
 
 export function label(unit){
@@ -48,7 +48,7 @@ export function mountJourney(root,ctx){
        <small>${icon('sound')}${word?'Listen':unit.exampleOnly?'Word':'Sound'}</small>
      </button>
      ${unit.name?`<button id="name">${icon('sound')} Name</button>`:''}
-     ${unit.example?`<b class="context">${unit.example||''}</b>`:''}
+     ${unit.exampleAudio?`<button type="button" class="context vowel-example" id="vowel-example" aria-label="Hear example word ${unit.example}">${icon('sound')}${unit.example}</button>`:unit.example?`<b class="context">${unit.example||''}</b>`:''}
     </div>
    </div>
    <div class="lesson-foot"><div class="examples">
@@ -59,7 +59,8 @@ export function mountJourney(root,ctx){
   const buttons=[...root.querySelectorAll('[data-example]')];
   const target={src:unit.audio,el:$('#hear')};
   const steps=buttons.map((el,i)=>({el,src:(word?unit.units:examples)[i].audio}));
-  const sequence=word?[...steps,target]:[...(unit.name?[{src:unit.name,el:$('#name')}]:[]),target,...steps,target];
+  const exampleStep=unit.exampleAudio?{src:unit.exampleAudio,el:$('#vowel-example')}:null;
+  const sequence=word?[...steps,target]:[...(unit.name?[{src:unit.name,el:$('#name')}]:[]),target,...(exampleStep?[exampleStep]:[]),...steps,target];
   function hear(parts,automatic=false){
    clearTimeout(autoTimer);
    $('#hear').classList.add('has-played');
@@ -72,6 +73,7 @@ export function mountJourney(root,ctx){
   replay=()=>hear(sequence);
   $('#hear').onclick=()=>hear(word?[...steps,target]:[target]);
   if($('#name'))$('#name').onclick=()=>hear([sequence[0]]);
+  if(exampleStep)exampleStep.el.onclick=()=>hear([exampleStep]);
   buttons.forEach((b,i)=>b.onclick=()=>hear([steps[i]]));
   $('#start').onclick=start;
   hear(sequence,true);
