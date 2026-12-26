@@ -283,7 +283,7 @@ const bubbleStyle=document.createElement('style');bubbleStyle.textContent=`
 @keyframes bubbleAppear{from{opacity:0;transform:translate(-50%,-50%) scale(.3)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes bubbleBreathe{0%,100%{transform:scale(.94);opacity:.7}50%{transform:scale(1.08);opacity:1}}@keyframes bubbleSparkle{from{opacity:.35}to{opacity:1}}@media(prefers-reduced-motion:reduce){#forest-final-bubble,.bubble-halo,.bubble-sparks{animation:none}}
 `;document.head.append(bubbleStyle);
 let finalePhase='',finaleStarted=0,finaleBurst=null;
-function resetFinale(){clearTimeout(nextMissionTimer);nextMissionTimer=0;finalePhase='';finaleStarted=0;finaleBurst=null;finalBubble.style.display='none'}
+function resetFinale(){clearTimeout(nextMissionTimer);nextMissionTimer=0;finalePhase='';finaleStarted=0;finaleBurst=null;finalBubble.style.display='none';setBridgeFade(0)}
 function finaleLift(t){
  if(finalePhase==='bubble'){const u=clamp((t-finaleStarted)/700,0,1);return (reduceStory?0:26*u+Math.sin(t/450)*2)}
  if(finalePhase==='burst'&&finaleBurst)return finaleBurst.lift*(1-clamp((t-finaleBurst.start)/650,0,1));
@@ -311,8 +311,26 @@ function burstFinalBubble(){
 finalBubble.onclick=burstFinalBubble;
 function showCelebration(){resetFinale();panel.style.visibility='visible';celebration.style.display='flex'}
 // Crossing leads into a real garden. Open the gate first, then let Bunny Fox walk through it.
-function beginBridgeEntrance(){if(bridgeEntrance||bridgeCrossed)return;active=false;pending=collect=jump=null;tx=x;on=BRIDGE_BANK_ID;face=1;bridgeEntrance={start:performance.now(),from:x,openMs:reduceStory?350:1050,walkMs:reduceStory?650:Math.max(1600,(OASIS_ARRIVAL-x)/195*1000)};status('The secret gate is opening');soundscape.play('forest-orb')}
-function bridgeEntranceMotion(t){const a=bridgeEntrance;if(!a)return false;const elapsed=t-a.start,u=clamp((elapsed-a.openMs)/a.walkMs,0,1);x=tx=a.from+(OASIS_ARRIVAL-a.from)*u;y=height(P[on],x);face=1;if(u>=1){bridgeEntrance=null;complete(true);return false}return u>0}
+const bridgeFade=bridgeMode?document.createElement('div'):null;
+if(bridgeFade){bridgeFade.id='bridge-door-fade';bridgeFade.setAttribute('aria-hidden','true');bridgeFade.style.cssText='position:fixed;inset:0;background:#000;opacity:0;visibility:hidden;pointer-events:none;z-index:130;will-change:opacity';document.body.append(bridgeFade)}
+function setBridgeFade(amount){if(!bridgeFade)return;bridgeFade.style.opacity=String(amount);bridgeFade.style.visibility=amount>0?'visible':'hidden'}
+function beginBridgeEntrance(){if(bridgeEntrance||bridgeCrossed)return;active=false;pending=collect=jump=null;tx=x;on=BRIDGE_BANK_ID;face=1;setBridgeFade(0);bridgeEntrance={start:performance.now(),from:Math.min(x,BRIDGE_GOAL-18),openMs:reduceStory?350:920,inMs:reduceStory?400:730,blackMs:reduceStory?180:300,outFadeMs:reduceStory?400:720,walkMs:reduceStory?950:Math.max(1900,(OASIS_ARRIVAL-BRIDGE_GOAL)/195*1000),reframed:false};status('The secret gate is opening');soundscape.play('forest-orb')}
+function bridgeEntranceMotion(t){
+ const a=bridgeEntrance;if(!a)return false;
+ const elapsed=t-a.start,into=elapsed-a.openMs;
+ if(into<=0){setBridgeFade(0);return false}
+ if(into<a.inMs){
+  const u=clamp(into/a.inMs,0,1);x=tx=a.from+(BRIDGE_GOAL-a.from)*u;y=height(P[on],x);face=1;
+  setBridgeFade(clamp((u-.36)/.64,0,1));return true
+ }
+ // Reframe only while the screen is completely black. Reveal the fox emerging on the other side.
+ const after=into-a.inMs-a.blackMs,u=clamp(after/a.walkMs,0,1);
+ x=tx=BRIDGE_GOAL+(OASIS_ARRIVAL-BRIDGE_GOAL)*u;y=height(P[on],x);face=1;
+ if(!a.reframed){a.reframed=true;cx=clamp(BRIDGE_GOAL+75-W/S*.27,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+ setBridgeFade(1-clamp(after/a.outFadeMs,0,1));
+ if(u>=1){setBridgeFade(0);bridgeEntrance=null;complete(true);return false}
+ return after>0
+}
 function bridgeGateAmount(t){if(bridgeCrossed)return 1;if(!bridgeEntrance)return 0;const u=clamp((t-bridgeEntrance.start)/bridgeEntrance.openMs,0,1);return u*u*(3-2*u)}
 function complete(animate=false){if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
