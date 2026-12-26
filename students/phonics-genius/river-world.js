@@ -231,18 +231,19 @@ const desertAnchors=platforms.flatMap((p,i)=>{
  })
 });
 const nearBank=[{x:275,seed:4},{x:585,seed:0},{x:975,seed:2},{x:1340,seed:1},{x:1680,seed:4},{x:2050,seed:0}];
+// The near bank is physically in front of the walking plane. The same
+// shapes and transforms are used to mask Bunny Fox, not to repaint scenery.
+function bankPlants(stage){
+ const roots=sparse.map((x,i)=>({x,y:1030,seed:i+5,scale:.64+rand(i)*.48}));
+ return roots.concat(nearBank.filter(p=>stage>=5+p.seed).map(p=>({...p,y:1034,scale:.72})))
+}
 function drawPlants(g,stage,l,t,r,b){
- for(let i=0;i<sparse.length;i++){
-  const x=sparse[i],y=1030;
-  if(x<l-45||x>r+45||b<y-40||t>y+5)continue;
-  drySpecies(g,x,y,i+5,stage,.64+rand(i)*.48)
+ for(const p of bankPlants(stage)){
+  if(p.x<l-45||p.x>r+45||b<p.y-55||t>p.y+5)continue;
+  drySpecies(g,p.x,p.y,p.seed,stage,p.scale)
  }
  if(t<1000&&b>895)for(let i=0;i<thornTrees.length;i++){
   const [x,scale]=thornTrees[i];if(x>=l-70&&x<=r+70)thornTree(g,x,1000,scale,i,stage)
- }
- if(stage>=5)for(const p of nearBank){
-  if(p.x<l-40||p.x>r+40||b<995||t>1038||stage<5+p.seed)continue;
-  drySpecies(g,p.x,1034,p.seed,stage,.72)
  }
  for(const q of desertAnchors){
   if(stage<q.threshold||q.x<l-45||q.x>r+45||q.y<t-15||q.y>b+55)continue;
@@ -275,6 +276,50 @@ function drawWaterPlants(g,stage,l,t,r,b){
 function drawFar(g,layer,l,t,r,b){
  for(const o of far[layer])if(overlaps(o.b,l,t,r,b)){fill(g,o.p,o.c);if(layer===2){g.save();g.clip(o.p);for(let i=0;i<10;i++){const yy=o.b[1]+i*92;stroke(g,path(`M${o.b[0]} ${yy}Q${(o.b[0]+o.b[2])/2} ${yy-14} ${o.b[2]} ${yy+9}`),'#e7b78b22',3)}g.restore()}}
 }
+// Dry spring mouths are visible from the first stage. Each is a chipped
+// recess carved into the existing sandstone, with a small sill below it.
+const springs=[{x:1284,y:561,min:4,lean:1,s:1.03},{x:1843,y:648,min:9,lean:-1,s:1.12}];
+function drawSpringMouth(g,p,stage){
+ const wet=stage>=p.min-1;
+ g.save();g.translate(p.x,p.y);g.scale(p.lean*p.s,p.s);
+ if(wet)fill(g,path('M-8 5Q-15 20 -10 39L-5 57Q0 63 4 51L10 21 8 5Z'),'#795b4761');
+ // Weathered sandstone rim: an uneven, beveled shape rather than a pipe.
+ const rim=path('M-23 8L-21 -5 -13 -17 -4 -22 7 -20 19 -12 23 -2 22 9 13 15 -9 15Z');
+ const stone=g.createLinearGradient(-18,-20,17,14);stone.addColorStop(0,'#d7a679');stone.addColorStop(.45,'#bc835b');stone.addColorStop(1,'#815141');fill(g,rim,stone);
+ const inner=path('M-15 7L-14 -5 -8 -13 -1 -16 10 -12 15 -5 16 5 11 10 -10 10Z');
+ const pocket=g.createRadialGradient(2,-5,1,1,0,20);pocket.addColorStop(0,'#392e32');pocket.addColorStop(.72,wet?'#4a5350':'#58392f');pocket.addColorStop(1,'#7f5644');fill(g,inner,pocket);
+ stroke(g,path('M-22 7L-21 -4 -13 -16 -4 -21 7 -19 19 -11 22 -2'),'#e7b78b9c',1.8);
+ stroke(g,path('M-13 8Q-6 10 0 9L13 8'),'#d09b73',2.7);
+ stroke(g,path('M-11 -19l-3 -8 -8 -7M18 -9l10 -3 5 -6M22 9l7 5'),'#80513f88',1.3);
+ if(wet){stroke(g,path('M-9 8Q0 6 9 8'),'#86b5ab',1.7);ellipse(g,1,9,4,1.4,'#bde1ce')}
+ g.restore()
+}
+function drawSpringFlow(g,p,stage,time){
+ const life=clamp((stage-p.min+1)/(14-p.min),0,1);
+ const x=p.x,top=p.y+7,end=Math.min(988,Math.max(waterTop(x,stage)+12,stage>=10?953:970)),h=end-top;
+ if(h<=0)return;
+ const w=1.4+life*9,sway=p.lean*(4+life*5),xx=u=>x+Math.sin(u*Math.PI*1.3)*sway+p.lean*u*3;
+ // Two tapered translucent ribbons merge with a foamy impact, not a round
+ // ended line. Highlights follow the ribbon and terminate in the water.
+ const body=path(`M${x-w*.65} ${top}C${x+sway-w} ${top+h*.25} ${xx(.7)-w*.8} ${top+h*.7} ${xx(1)-w*1.4} ${end}Q${xx(1)} ${end+3} ${xx(1)+w*1.3} ${end}C${xx(.7)+w*.6} ${top+h*.7} ${x+sway+w*.55} ${top+h*.25} ${x+w*.65} ${top}Z`);
+ const wash=g.createLinearGradient(0,top,0,end+4);wash.addColorStop(0,'#d0ecdbd6');wash.addColorStop(.1,'#a8dfd0ae');wash.addColorStop(.74,'#92d2c59f');wash.addColorStop(1,'#c2eadd24');fill(g,body,wash);
+ g.save();g.clip(body);
+ for(let j=0;j<3;j++){
+  const off=(j-1)*w*.55;
+  stroke(g,path(`M${x+off*.5} ${top}Q${x+sway+off} ${top+h*.3} ${xx(.6)+off} ${top+h*.6}T${xx(1)+off} ${end}`),j===1?'#dcf4e3a1':'#77bcbf6c',j===1?Math.max(.8,w*.24):Math.max(.5,w*.16))
+ }
+ for(let i=0;i<7;i++){const u=((time*.00019*(1+i%2*.4)+i/7)%1),yy=top+u*h,z=xx(u)+(rand(i*23+p.x)-.5)*w;
+  ellipse(g,z,yy,.7+life*.45,2+life*5,'#ebfae8a0')
+ }
+ g.restore();
+ // Restrict water impact ripples to the actual visible channel.
+ g.save();clipVisibleChannel(g,stage);
+ for(let j=0;j<3;j++){
+  const u=(time*.00065+j/3)%1,rx=3+w*(.6+u*2.2);g.globalAlpha=(1-u)*(.30+life*.35);
+  g.strokeStyle='#d7f5e5';g.lineWidth=1;g.beginPath();g.ellipse(xx(1),end,rx,rx*.22,0,0,TAU);g.stroke()
+ }
+ g.restore();
+}
 function createScenery(){
  return Object.assign(function(g,layer,l,t,r,b,stage=0){
   if(layer<3){drawFar(g,layer,l,t,r,b);return}
@@ -284,8 +329,14 @@ function createScenery(){
   if(b>=972&&t<=1028)drawBankPools(g,'river',stage,l,r);
   drawWaterPlants(g,stage,l,t,r,b);
   for(const o of shelves)if(overlaps(o.b,l,t,r,b))drawShelf(g,o,stage);
+  for(const spring of springs)if(spring.x>=l-45&&spring.x<=r+45&&spring.y>=t-70&&spring.y<=b+40)drawSpringMouth(g,spring,stage);
   drawPlants(g,stage,l,t,r,b);
- },{coverNear:(x,y,on,to)=>(on===0||to===0)&&y>=920&&y<=1020&&thornTrees.some(([xx,s])=>Math.abs(xx-x)<80*s+30),actorForeground:(g,stage,x,y,on,to)=>{if((on!==0&&to!==0)||y<920||y>1020)return;for(let i=0;i<thornTrees.length;i++){const [xx,s]=thornTrees[i];if(Math.abs(xx-x)<80*s+30)thornTree(g,xx,1000,s,i,stage)}}})
+ },{coverNear:(x,y,on,to)=>(on===0||to===0)&&y>=920&&y<=1020&&(thornTrees.some(([xx,s])=>Math.abs(xx-x)<80*s+30)||sparse.some(xx=>Math.abs(xx-x)<45)||nearBank.some(p=>Math.abs(p.x-x)<45)),
+ actorForeground:(g,stage,x,y,on,to)=>{
+  if((on!==0&&to!==0)||y<920||y>1020)return;
+  for(let i=0;i<thornTrees.length;i++){const [xx,s]=thornTrees[i];if(Math.abs(xx-x)<80*s+30)thornTree(g,xx,1000,s,i,stage)}
+  for(const p of bankPlants(stage))if(Math.abs(p.x-x)<45)drySpecies(g,p.x,p.y,p.seed,stage,p.scale)
+ }})
 }
 const animalHits=[],animalActions=new Map();let clock=0;
 function resetLife(){animalHits.length=0;animalActions.clear()}
@@ -342,13 +393,7 @@ function drawLife(g,stage,t,cx,cy,w,h){
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,tt=reduced?0:t;
  if(stage<5){for(let i=0;i<16;i++){const x=(rand(i+5)*W+tt*.015)%W,y=350+rand(i+9)*580+Math.sin(tt/900+i)*11;if(visible(x,y))ellipse(g,x,y,1.1+rand(i)*1.7,1.4,'#e5c79d40')}}
  if(stage>0){g.save();clipVisibleChannel(g,stage);for(let i=0;i<38;i++){const x=(i*61+tt*.022)%W,y=937+rand(i+33)*56; if(!visible(x,y))continue;g.globalAlpha=.23+.10*Math.sin(tt/500+i);stroke(g,path(`M${x} ${y}q12 -2 25 0t22 0`),'#d6f4e2',1.5)}g.restore()}
- if(stage>=4){
-  for(const [x,top,min] of [[1284,553,4],[1843,640,9]])if(stage>=min&&visible(x,(top+950)/2,390)){
-   const width=stage<6?3:stage<10?9:16;g.save();g.globalAlpha=.55;stroke(g,path(`M${x} ${top}Q${x+9} ${top+95} ${x-3} ${top+178}T${x+4} 958`),'#91d5c280',width+5);stroke(g,path(`M${x} ${top}Q${x+9} ${top+95} ${x-3} ${top+178}T${x+4} 958`),'#bfe9d7',width);
-   for(let j=0;j<5;j++){const yy=top+(tt*.1+j*103)%(958-top);ellipse(g,x+Math.sin(yy*.04)*5,yy,1.5,4,'#e4f5dd88')}
-   g.restore()
-  }
- }
+ for(const spring of springs)if(stage>=spring.min&&visible(spring.x,(spring.y+957)/2,400))drawSpringFlow(g,spring,stage,tt);
  if(stage>=2){const d=clock-(animalActions.get(0)??-1e6);if(d>800)animalActions.delete(0);const hop=d>=0&&d<800?Math.sin(d/800*Math.PI):0,lx=292+Math.sin(tt/1800)*78+hop*30,ly=997-hop*12;if(visible(lx,ly)){lizard(g,lx,ly,tt,Math.cos(tt/1800)>0?1:-1);animalHits.push({id:0,x:lx,y:ly-4})}}
  if(stage>=6){for(let i=0;i<(stage>=10?5:3);i++){const x=360+i*370+Math.sin(tt/2700+i)*125,y=250+Math.cos(tt/1900+i)*75+80*(i%2);if(visible(x,y))bird(g,x,y,tt,i)}}
  if(stage>=7){for(let i=0;i<3;i++){const x=[455,1190,2040][i]+Math.sin(tt/2400+i)*15,y=997;let d=clock-(animalActions.get(i+1)??-1e6);if(d>650)animalActions.delete(i+1);if(visible(x,y)){frog(g,x,y,tt,d<600?d:0);animalHits.push({id:i+1,x,y:y-5})}}}
