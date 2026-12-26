@@ -141,7 +141,7 @@ function drawFox(t){
  if(foxImg.complete&&foxImg.naturalWidth)
   g.drawImage(foxImg,sx,sy,fw,fh,-size/2,-size*0.44,size,size*0.875);
  // Air bubble helmet — Bunny Fox is not an aquatic lifeform.
- const bx=size*0.27,by=-size*0.2,br=size*0.36;
+ const bx=size*0.22,by=-size*0.11,br=size*0.3;
  const grad=g.createRadialGradient(bx-br*0.35,by-br*0.4,br*0.1,bx,by,br);
  grad.addColorStop(0,'rgba(220,245,255,0.05)');grad.addColorStop(0.75,'rgba(170,225,255,0.10)');grad.addColorStop(1,'rgba(200,240,255,0.28)');
  g.beginPath();g.arc(bx,by,br,0,7);g.fillStyle=grad;g.fill();
