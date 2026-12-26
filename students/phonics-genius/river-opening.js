@@ -62,12 +62,12 @@ export const RIVER_ENDING=[
     "en": "The river flows again...",
     "ko": "강물이 다시 흐르고 있어요...",
     "from": [
-      1720,
-      620
+      1180,
+      825
     ],
     "to": [
-      1430,
-      835
+      780,
+      825
     ],
     "ms": 2038,
     "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_29016fbb3c258958f8c06c780f5d26691e2c23ab.mp3"
@@ -76,12 +76,12 @@ export const RIVER_ENDING=[
     "en": "Life has returned to the valley. Well done, little explorer.",
     "ko": "계곡에 생명이 돌아왔어요. 정말 잘했어요, 작은 탐험가님.",
     "from": [
-      865,
-      650
+      1450,
+      825
     ],
     "to": [
-      390,
-      850
+      1850,
+      455
     ],
     "ms": 5068,
     "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_9f907c001fe2f63ac2575f885349710d47a66175.mp3"
