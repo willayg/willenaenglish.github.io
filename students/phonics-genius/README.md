@@ -27,3 +27,8 @@ Open Sound map to explore the alphabet, nine recording families, blending and fi
 ## Future long-vowel adventures
 
 See [Long Vowel Adventure Concepts](./LONG_VOWEL_ADVENTURES.md) for Magic E transformations and the reusable vowel-team bridge mechanic, including existing audio assets.
+
+
+## Twin Vowel Islands
+
+Open `twin-vowel-islands.html` or Sound map → Long vowels → Twin Vowel Islands. Six words teach ai/ay, ee/ea and oa/ow. The learner taps a letter to collect it, joins the grapheme as one vowel sound, and builds one real bridge section for each word. `bridge-course.js` owns the data and validation; `bridge-engine.js` uses the shared runner, jump arc and audio helpers. Progress is local to each child profile and resumes at the last completed bridge section. The finished bridge can be explored or replayed. Use `qa.html?game=bridge` to test phone/tablet/rotation with a separate local QA save. See `LONG_VOWEL_ADVENTURES.md` for pedagogical scope and future Magic E design.

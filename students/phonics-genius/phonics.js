@@ -1,7 +1,7 @@
 // R2 catalogue, independent of any textbook, world, game or learner.
 // The blend files pronounce WHOLE examples. Never use them as isolated units.
 const base = 'https://get-audio-urls.willena.workers.dev/audio/';
-import {wordAudio as bunnyFoxWordAudio} from './voices.js?v=vowel-words2';
+import {wordAudio as bunnyFoxWordAudio} from './voices.js?v=bridge-words1';
 // Prefer the verified character recordings. Legacy vocabulary is a fallback only.
 export const wordAudio = bunnyFoxWordAudio;
 export const guideAudio = {

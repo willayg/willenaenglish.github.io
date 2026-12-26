@@ -1,5 +1,11 @@
 // Verified Bunny Fox v4 readings. Keep the shared vocabulary files intact.
 const clips={
+ "rain": "bunny-fox-phonics-word-rain--66bad10dda303fe2faf21c849303c7ed848311fa083d73841f8df6be56801adb.mp3",
+ "play": "bunny-fox-phonics-word-play--12423179f3ad127141beec427c3d23dd1bda4b05f3392a8c966cb24e6782f031.mp3",
+ "tree": "bunny-fox-phonics-word-tree--c06aef87ce63bdf95ce1907805111a3e56328fd30e629502bc83f732acef3900.mp3",
+ "leaf": "bunny-fox-phonics-word-leaf--a89dc8de061f89e288e38bbec64d84b7fc6fa4c15c9c1f73e6fac0e5dac75875.mp3",
+ "boat": "bunny-fox-phonics-word-boat--53d2a214f0e8688a5da9515a85d0fb480a634ed3dee896b1a1dbfc7f7941902e.mp3",
+ "snow": "bunny-fox-phonics-word-snow--d7cea470ba3299c8e17cc38ec897a8de9afc062b3e157dab54091d39d1d399c9.mp3",
  "cake": "bunny-fox-phonics-word-cake--413dce0cb316373f94007d54939b238ef3185b727b7eb69537230308da30bd2a.mp3",
  "feet": "bunny-fox-phonics-word-feet--ab2523ee0196626ffa06f0fb096185a0e3012b681a5280f53b5b7662a3033c75.mp3",
  "kite": "bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3",

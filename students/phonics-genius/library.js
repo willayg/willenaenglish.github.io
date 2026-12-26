@@ -29,8 +29,9 @@ export function library({show,screen,play,levels,passed,pager},group=-1,page=0){
   }
   const face=water?u.units.map(x=>x.text).join(' · '):u.kind==='letter'?u.text.toUpperCase()+' '+u.text:u.text;
   return card(face,water?u.text:u.example,passed(u));
- }).join('')}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
+ }).join('')}${name==='Long vowels'?'<button class="topic" id="bridge-link"><strong>Twin Vowel Islands</strong><small>Build the bridge</small></button>':''}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
  screen.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{
+  if(b.id==='bridge-link'){location.assign('./twin-vowel-islands.html');return}
   if(!list)return open(i);
   const unit=items[i];
   play(unit,{pool:water?builds:list,back:()=>open(group,page),library:true});
