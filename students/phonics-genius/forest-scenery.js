@@ -1,5 +1,5 @@
-import {createForestTunnels} from './forest-tunnels.js?v=2';
-import {createForestGrowth,distantGrowth} from './forest-growth.js?v=2';
+import {createForestTunnels} from './forest-tunnels.js?v=3';
+import {createForestGrowth,distantGrowth} from './forest-growth.js?v=3';
 // Dormant Sleeping Forest artwork. All silhouettes are vector paths in world
 // coordinates; the engine rasterizes them into its bounded static chunk cache.
 // Ground-contact geometry remains owned by P/height in sleeping-forest.js.

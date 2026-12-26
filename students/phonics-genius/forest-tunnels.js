@@ -2,7 +2,7 @@
 // and roots growing out of existing trunks. They are painted on the near
 // plane so Bunny Fox occasionally passes behind them; the original horizontal
 // routes remain exactly as they were. No enclosed silhouette or portal.
-import {foregroundSprig} from './forest-growth.js?v=2';
+import {foregroundSprig} from './forest-growth.js?v=3';
 const path=d=>new Path2D(d);
 const intersects=(a,l,t,r,b)=>a[0]<=r&&a[2]>=l&&a[1]<=b&&a[3]>=t;
 const stroke=(g,p,c,w)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(p)};
@@ -66,7 +66,7 @@ export function createForestTunnels(P,height,woodGradient){
   fill(g,o.shadePath,fade('#253b4b','70'));
   for(let i=0;i<o.lines.length;i++)stroke(g,o.lines[i],i%2?fade('#21394c','99'):fade('#718a7e','88'),i%2?2.2:1.6);
   g.restore();
-  if(stage>=2)for(let i=0;i<o.tips.length;i++){const [x,y,ang,len]=o.tips[i];foregroundSprig(g,x,y,ang,len,stage,9451+o.index*127+i*17)}
+  if(stage>=5)for(let i=0;i<o.tips.length;i++){const [x,y,ang,len]=o.tips[i];foregroundSprig(g,x,y,ang,len,stage,9451+o.index*127+i*17)}
  }
  function near(o,x,y,from,to){
   return (from===o.id||to===o.id)&&intersects(o.b,x-28,y-54,x+28,y+3)&&Math.abs(y-height(P[o.id],x))<115
