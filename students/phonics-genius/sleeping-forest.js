@@ -44,9 +44,9 @@ const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,
 const directControls=env.directDefault?options.get('controls')!=='classic':options.get('controls')==='direct',storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
 document.body.dataset.vowel='a';
-const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
+const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain;transform:scaleX(var(--fox-facing,1));transform-origin:center}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
 const canvas=document.createElement('canvas');canvas.className='world';field.prepend(canvas);let g=canvas.getContext('2d');
-const actorCover=document.createElement('canvas');actorCover.className='actor-cover';actorCover.hidden=true;field.append(actorCover);const coverG=actorCover.getContext('2d');
+const actorCover=document.createElement('canvas');actorCover.className='actor-cover';actorCover.hidden=true;field.append(actorCover);const coverG=actorCover.getContext('2d');const depthMask=document.createElement('canvas'),depthG=depthMask.getContext('2d');
 const P=env.world?env.world.platforms:[{a:0,b:2300,y:1000,k:'earth'},{a:180,b:650,y:865,k:'root'},{a:690,b:1010,y:730,k:'stone'},{a:1050,b:1460,y:850,k:'root'},{a:1470,b:1790,y:700,k:'stone'},{a:900,b:1450,y:570,k:'branch'},{a:640,b:940,y:450,k:'branch'},{a:35,b:560,y:315,k:'branch'},{a:1060,b:1410,y:310,k:'stone'},{a:1480,b:1960,y:440,k:'branch'},{a:1850,b:2150,y:580,k:'stone'},{a:1390,b:1840,y:170,k:'branch'},{a:255,b:345,y:730,k:'branch'},{a:480,b:640,y:585,k:'branch'},{a:760,b:1200,y:185,k:'branch'},{a:1900,b:2010,y:300,k:'branch'},{a:2140,b:2260,y:820,k:'root'},{a:90,b:175,y:510,k:'branch'},{a:650,b:735,y:300,k:'branch'}];
 const rawLinks=env.world?env.world.links:[[0,1,220,350],[0,3,1010,1180],[0,4,1800,1580],[1,2,570,740],[2,3,960,1160],[2,5,960,1100],[3,4,1400,1520],[4,5,1510,1320],[5,6,1100,890],[6,7,690,490],[6,8,890,1110],[5,8,1120,1350],[8,9,1360,1560],[9,10,1780,1900],[4,10,1740,1900],[8,11,1360,1480],[9,11,1760,1500],[0,12,130,300],[12,1,300,480],[12,13,300,520],[13,6,600,820],[7,14,490,900],[14,8,1100,1300],[14,11,1100,1500],[11,15,1720,1950],[15,10,1950,2110],[10,16,2050,2200],[16,0,2180,1850],[12,17,300,135],[17,7,135,350],[7,18,490,690],[18,14,690,900],[18,6,690,890]];
 function height(p,x){if(env.world)return env.world.height(p,x);if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=P.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
@@ -396,20 +396,36 @@ function drawEdgeWaypoint(){
 // raster chunks. Keep movement/waypoint geometry independent of artwork.
 const TILE=512,MAX_TILES=48,tiles=new Map(),bankSplash=createBankSplash();
 const scenery=env.world?env.world.createScenery():createForestScenery(P,height);
-// A tiny local foreground depth canvas is the size of Bunny Fox, not a
-// second full-screen world. Repaint only when she intersects an occluder.
+// Foreground art is a mask on the sprite, not a rectangular repaint
+// of the scene. Orbs, ripples, particles and foliage already drawn behind
+// the sprite therefore stay intact even when all three intersect.
+function clearActorCover(){actorCover.hidden=true;actor.style.opacity=''}
 function renderActorCover(){
  const to=jump?.to;
- if(!scenery.coverNear(x,y,on,to)){actorCover.hidden=true;return}
- actorCover.hidden=false;
+ if(!soundStarted||!scenery.coverNear(x,y,on,to)){clearActorCover();return}
+ const source=actor.querySelector('canvas:not([hidden]),img:not([hidden])');
+ const sw=source?.naturalWidth??source?.width,sh=source?.naturalHeight??source?.height;
+ if(!source||!sw||!sh||!coverG||!depthG){clearActorCover();return}
  const size=54*S,d=Math.min(devicePixelRatio,2),pixels=Math.ceil(size*d);
- if(actorCover.width!==pixels||actorCover.height!==pixels){actorCover.width=actorCover.height=pixels}
+ if(actorCover.width!==pixels||actorCover.height!==pixels){actorCover.width=actorCover.height=pixels;depthMask.width=depthMask.height=pixels}
+ if(depthMask.width!==pixels||depthMask.height!==pixels){depthMask.width=depthMask.height=pixels}
  actorCover.style.width=actorCover.style.height=size+'px';
  const left=x-27,top=y-54*.9656;
  actorCover.style.left=(left-cx)*S+'px';actorCover.style.top=(top-cy)*S+'px';
- coverG.setTransform(1,0,0,1,0,0);coverG.clearRect(0,0,pixels,pixels);
- const k=pixels/54;coverG.setTransform(k,0,0,k,-left*k,-top*k);
- scenery.actorForeground(coverG,storyActive&&storyKind==='intro'?0:stage,x,y,on,to);
+ const k=pixels/54;
+ // Render the original foreground silhouettes into the tiny alpha mask.
+ depthG.setTransform(1,0,0,1,0,0);depthG.globalCompositeOperation='source-over';depthG.clearRect(0,0,pixels,pixels);
+ depthG.setTransform(k,0,0,k,-left*k,-top*k);
+ scenery.actorForeground(depthG,storyActive&&storyKind==='intro'?0:stage,x,y,on,to);
+ // Draw the current frame at its exact DOM size, mirrored around its own
+ // center. Subtract ONLY the foreground alpha from this frame.
+ coverG.setTransform(1,0,0,1,0,0);coverG.globalCompositeOperation='source-over';coverG.clearRect(0,0,pixels,pixels);
+ const fit=Math.min(pixels/sw,pixels/sh),dw=sw*fit,dh=sh*fit;
+ coverG.save();if(face<0){coverG.translate(pixels,0);coverG.scale(-1,1)}
+ coverG.drawImage(source,(pixels-dw)/2,(pixels-dh)/2,dw,dh);coverG.restore();
+ coverG.globalCompositeOperation='destination-out';coverG.drawImage(depthMask,0,0);
+ coverG.globalCompositeOperation='source-over';
+ actor.style.opacity='0';actorCover.hidden=false;
 }
 
 function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive&&storyKind==='intro'?0:stage)}
@@ -423,7 +439,7 @@ bankSplash.update(dt,{x,y,depth:wet,walking,landed,face,enabled:!!env.world?.ban
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.scale=face+' 1';layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)actorCover.hidden=true;else renderActorCover();schedule()}schedule();
+if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
