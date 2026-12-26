@@ -33,6 +33,7 @@ const art={
   particle:'M0 -7L3 -3 7 0 3 3 0 7 -3 3 -7 0 -3 -3Z'
  }
 };
+art.bridge={...art.river,scene:`<g clip-path="url(#finaleSceneClip)"><circle cx="100" cy="100" r="65" fill="#f2c18a"/><circle cx="145" cy="55" r="17" fill="#f9e7b9"/><path d="M35 115L46 78 68 51 88 72 111 55 154 82 170 115V167H28Z" fill="#bb805e"/><path d="M28 126L55 103 81 117 100 110 125 125 166 112V169H28Z" fill="#5baeb0"/><path d="M33 115H167V122H33Z" fill="#f3d0a1"/><path fill-rule="evenodd" d="M33 122H167V157H33Z M43 157V139Q43 128 54 128Q65 128 65 139V157Z M89 157V139Q89 128 100 128Q111 128 111 139V157Z M135 157V139Q135 128 146 128Q157 128 157 139V157Z" fill="#b98c62"/><path d="M33 115H167" stroke="#fff0c0" stroke-width="2"/></g>`};
 export function realmFinaleEmblem(realm,forest){
  const a=art[realm];if(!a)return forest;
  const lights=Array.from({length:26},(_,i)=>{

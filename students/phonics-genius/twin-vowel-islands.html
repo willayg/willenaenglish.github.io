@@ -1,46 +1,26 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Bunny Fox • Twin Vowel Islands</title><link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="bridge.css?v=2"></head>
-<body class="bridge-game">
-<div id="bridge-scene" class="bridge-scene" aria-label="Twin Vowel Islands">
-<svg class="bridge-sky" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<defs><linearGradient id="sky" x2=".4" y2="1"><stop stop-color="#343f70"/><stop offset=".60" stop-color="#759dbc"/><stop offset="1" stop-color="#d6c6b8"/></linearGradient><linearGradient id="fog" x2="0" y2="1"><stop stop-color="#b2dfe2" stop-opacity="0"/><stop offset="1" stop-color="#d4eee5" stop-opacity=".85"/></linearGradient><radialGradient id="sun"><stop stop-color="#fde2ad" stop-opacity=".85"/><stop offset="1" stop-color="#f9d7b3" stop-opacity="0"/></radialGradient></defs>
-<rect width="1000" height="700" fill="url(#sky)"/><circle cx="695" cy="160" r="150" fill="url(#sun)"/><circle cx="695" cy="160" r="58" fill="#f4dcb9" opacity=".94"/>
-<g fill="#9ab9cf" opacity=".86"><path d="M0 700V245L60 185 135 118 213 226 281 177 355 318 410 241 490 315 550 241 589 269 682 187 736 259 790 237 850 114 913 228 1000 187V700Z"/></g>
-<g fill="#748eac"><path d="M0 700V358L78 297 158 220 227 300 279 258 344 340 407 302 480 402 532 388 592 345 646 306 702 332 777 245 832 292 882 264 1000 347V700Z"/></g>
-<g fill="#526d88"><path d="M0 700V443L79 398 130 346 208 432 263 388 338 458 385 420 439 516 505 478 558 525 598 474 667 406 715 425 759 353 814 394 879 327 947 422 1000 390V700Z"/></g>
-<path d="M0 540Q89 501 181 540 272 590 360 542T540 541T720 542T1000 530V700H0Z" fill="#759ca9" opacity=".4"/>
-<path d="M0 484Q120 444 242 501T510 493T770 480T1000 495V700H0Z" fill="url(#fog)"/>
-<g opacity=".6" fill="#eef4e9"><path d="M70 138Q100 122 135 138Q162 129 179 138Q127 148 70 143Z"/><path d="M403 102Q435 83 473 103Q501 98 522 106Q479 120 403 111Z"/><path d="M797 203Q833 184 873 206Q903 199 941 213Q857 227 797 215Z"/></g>
-<g fill="#e8ece5" opacity=".2"><path d="M0 512Q109 483 206 517T417 515Q312 545 209 533T0 533Z"/><path d="M550 494Q663 462 799 494T1000 488V509Q902 521 799 512T550 506Z"/></g>
-</svg>
-<div class="spring-wash" aria-hidden="true"></div>
-<svg class="island island-left" viewBox="0 0 260 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rockL" x2=".8" y2="1"><stop stop-color="#779294"/><stop offset="1" stop-color="#3c5872"/></linearGradient></defs>
-<path d="M0 42Q45 40 88 43L128 39 168 42 213 38 260 42L247 79 220 117 183 132 156 197 114 218 88 270 55 300H0Z" fill="url(#rockL)"/>
-<path d="M168 42L260 42 247 79 220 117 183 132 156 197 114 218 88 270 55 300 142 143Z" fill="#3f6074"/><path d="M0 42L88 43 128 39 168 42 213 38 260 42 246 55 206 57 164 54 127 57 80 54 0 58Z" fill="#a8be9b"/><path d="M0 42Q98 27 128 39L168 42 213 38 260 42" fill="none" stroke="#d1e2b3" stroke-width="3"/>
-<path d="M11 41V19h37l0 18M13 20L29 8l19 12" stroke="#cfdbbd" stroke-width="3" fill="#6f948c"/><path d="M21 39V27q7-9 14 0v12" fill="#506f7a"/>
-<g fill="#689e84"><path d="M89 42Q76 21 87 11Q96 17 93 31Q107 18 112 25Q105 37 89 42Z"/><path d="M142 40Q130 23 140 17Q151 22 146 32Q162 26 164 33Q158 39 142 40Z"/></g>
-<path d="M196 97L156 119 137 152" fill="none" stroke="#aec8c936" stroke-width="2"/>
-</svg>
-<svg class="island island-right" viewBox="0 0 260 300" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="rockR" x2=".6" y2="1"><stop stop-color="#89a4a1"/><stop offset="1" stop-color="#425e77"/></linearGradient></defs>
-<path d="M0 42L43 39 89 44 132 38 169 42 215 36 260 40V300H215L191 267 152 244 127 202 89 178 70 135 35 106 18 72Z" fill="url(#rockR)"/>
-<path d="M0 42L43 39 89 44 132 38 109 105 127 202 89 178 70 135 35 106 18 72Z" fill="#58778a"/>
-<path d="M0 42L43 39 89 44 132 38 169 42 215 36 260 40V54L216 51 167 56 130 52 87 57 43 54 10 57Z" fill="#b5cc9c"/><path d="M0 42L43 39 89 44 132 38 169 42 215 36 260 40" stroke="#dee6ac" stroke-width="3" fill="none"/>
-<path id="bridge-gate-light" d="M151 38V8Q151-13 170-21Q189-13 189 8V38Z" fill="#ffe2a9"/><path d="M140 38V8Q140-25 170-34Q200-25 200 8V38H190V8Q190-15 170-22Q150-15 150 8V38Z" fill="#c9b99b" stroke="#f4dfb9" stroke-width="2"/><path d="M170-34L176-22 170-17 164-22Z" fill="#f6db99"/>
-<g fill="#7fbb85"><path d="M54 40Q46 21 52 14Q63 21 58 33Q70 24 78 30Q66 43 54 40Z"/><path d="M102 41Q95 23 103 20Q114 26 107 35Q122 26 125 32Q118 39 102 41Z"/></g>
-</svg>
-<div id="bridge-deck" class="bridge-deck"></div>
-<div id="bridge-orbs" class="bridge-orbs"></div>
-<div id="bridge-dock" class="bridge-dock" hidden><div class="dock-rim"></div><div id="dock-letters"></div></div>
-<div id="bridge-fx" class="bridge-fx" aria-hidden="true"></div>
-<div id="bridge-actor" class="bridge-actor" aria-hidden="true"></div>
-</div>
-<header class="bridge-header"><button id="bridge-home" type="button" aria-label="Home"></button><div id="bridge-meter" role="progressbar" aria-label="Bridge completed" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"></div><button id="bridge-fullscreen" type="button" aria-label="Enter fullscreen"></button><button id="bridge-mute" type="button" aria-label="Mute sound"></button></header>
-<section class="bridge-hud" id="bridge-hud" hidden aria-live="polite"><button id="bridge-hear" type="button" aria-label="Listen to the word"><img src="/students/study-v3/headphones.svg" alt=""></button><div class="bridge-word" id="bridge-word"></div><span id="bridge-status" class="visually-hidden"></span></section>
-<div id="bridge-overlay" class="bridge-overlay">
-<section class="bridge-card" id="bridge-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
-<div id="bridge-card-art" class="bridge-card-art"></div><h1 id="card-title">Twin Vowel Islands</h1><p id="card-subtitle">Build the bridge</p>
-<div id="bridge-card-actions" class="bridge-card-actions"></div>
-</section>
-</div>
-<script type="module" src="bridge-engine.js?v=2"></script></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunny Fox • The Broken Bridge</title>
+<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="trail.css?v=4"><link rel="stylesheet" href="gorge.css?v=12">
+<link rel="stylesheet" href="realm.css?v=22"><style>
+#sky{filter:none;transition:filter 1.5s}
+#sky.awake{filter:saturate(1.2)}
+#awakening{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#awakening .reward{opacity:0;transform-box:fill-box;transform-origin:center bottom;transform:scale(.15);transition:opacity 1s,transform 1.4s cubic-bezier(.2,.8,.3,1)}
+#awakening .reward.live{opacity:1;transform:scale(1)}
+#awakening .water{stroke-dasharray:22 12;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-34}}
+#awakening .mushroom.live{filter:drop-shadow(0 0 7px #d9ff8c)}
+@media(prefers-reduced-motion:reduce){#awakening .reward{transition:none}#awakening .water{animation:none}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap"><style>body[data-realm=bridge] #cover{background:radial-gradient(ellipse at 50% 55%,#bd8d63d9,#62495be8 80%)}body[data-realm=bridge] #cover h1{color:#ffdfaa}body[data-realm=bridge] #cover .crest{color:#e7bc84}</style></head>
+<body data-stage="1" data-realm="bridge">
+<div id="sky"></div>
+<header><button id="home" type="button" aria-label="Home"></button><div id="meter"></div><button id="sound" aria-label="Sound"></button></header>
+<main>
+<div class="field"><div class="choices"></div><div class="actor"></div><div class="prize"></div></div>
+<section id="hud"><button id="hear" aria-label="Listen again"><img src="/students/study-v3/headphones.svg" alt=""></button><div><strong id="task"></strong><div id="slots"></div></div></section>
+<div id="lock" hidden><div id="dial"></div><div id="keys"></div></div>
+</main>
+<section id="cover"><div class="crest">BUNNY FOX</div><h1>The Broken Bridge</h1><p>Find twenty carved stones</p><img src="bunny-fox.png" alt=""><button id="go" class="primary">Play</button><a href="./">Phonics Genius</a></section>
+<script type="module" src="sleeping-forest.js?v=bridge-hunt1"></script></body></html>

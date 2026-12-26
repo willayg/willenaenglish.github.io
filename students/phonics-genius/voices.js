@@ -1,5 +1,18 @@
 // Verified Bunny Fox v4 readings. Keep the shared vocabulary files intact.
 const clips={
+ "train": "game_voice_worlds_beyond_02f65abee29468168575722f89a445622e8a2bde.mp3",
+ "green": "game_voice_worlds_beyond_cd6ec2b3c39c9634459374d0a406c9205b23899d.mp3",
+ "coat": "game_voice_worlds_beyond_a6998cf26b72789cd5cc884651d1e230e93ffad1.mp3",
+ "day": "game_voice_worlds_beyond_2e80db59a2f3de4a78f7ffdeee533000d8754757.mp3",
+ "sea": "game_voice_worlds_beyond_09f58b14b77c5aadcb97b9837bafabc07aafab56.mp3",
+ "grow": "game_voice_worlds_beyond_843114df1d2df2d23e8f8317b2aced7ef76b1551.mp3",
+ "sail": "game_voice_worlds_beyond_739a784798ace978e1f082c5755651eba6355dc4.mp3",
+ "sheep": "game_voice_worlds_beyond_c9cf5a8b7aa22c504e4e9413e153bc186c55069e.mp3",
+ "road": "game_voice_worlds_beyond_ce4cf27023ed1c7fbaacbe5c18ca185df2769270.mp3",
+ "stay": "game_voice_worlds_beyond_d318ab76f230553b550d57c308fcc9cf00715118.mp3",
+ "beach": "game_voice_worlds_beyond_457aa569ddb9153052e7a97b35966ec662dfc6c6.mp3",
+ "show": "game_voice_worlds_beyond_488ac1fadb3e53f08bdd28a0ca2b7a8b2f993c0d.mp3",
+ "eat": "game_voice_worlds_beyond_2834ea29b77cc64a6699f7e00c2fb6a8a9183018.mp3",
  "rain": "bunny-fox-phonics-word-rain--66bad10dda303fe2faf21c849303c7ed848311fa083d73841f8df6be56801adb.mp3",
  "play": "bunny-fox-phonics-word-play--12423179f3ad127141beec427c3d23dd1bda4b05f3392a8c966cb24e6782f031.mp3",
  "tree": "bunny-fox-phonics-word-tree--c06aef87ce63bdf95ce1907805111a3e56328fd30e629502bc83f732acef3900.mp3",

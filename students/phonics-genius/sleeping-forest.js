@@ -1,12 +1,14 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
-import {letters,wordAudio} from './phonics.js?v=vowel-words2';
+import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
+import {bridgeWorld,bridgeRounds,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,validBridgeState,drawBridgeConstruction,drawBridgeStone} from './block-bridge-world.js?v=1';
+import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=1';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
 import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=3';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=2';
-import {realmFinaleEmblem} from './realm-finale.js?v=1';
+import {realmFinaleEmblem} from './realm-finale.js?v=2';
 import {riverWorld} from './river-world.js?v=stone-springs1';
 import {createBankSplash} from './bank-water.js?v=powder1';
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
@@ -37,10 +39,20 @@ const ENVIRONMENTS={
   opening:FROZEN_OPENING,ending:FROZEN_ENDING,signalX:335,surface:'Jump to its branch',
   prompt:'Find letters. Bring the word to the magic portal.',
   finaleTitle:'Spring is here!',
-  awakened:'The valley has awakened, all words restored'}
+  awakened:'The valley has awakened, all words restored'},
+ bridge:{name:'bridge',label:'stone bridge',world:bridgeWorld,sequence:'vowel-blocks-20',learningMode:'blocks',directDefault:true,
+  opening:BRIDGE_OPENING,ending:BRIDGE_ENDING,signalX:335,surface:'Jump to the stone',
+  prompt:'Find the carved stones. Build a bridge across the river gorge.',finaleTitle:'Bridge restored!',awakened:'Bridge restored and crossed'}
 };
-const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words';
+const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words',bridgeMode=env.learningMode==='blocks';
+const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100;
+let bridgePlaced=0,bridgeCollected=[],bridgeCrossed=false,bridgePanX=BRIDGE_DOCK;
+const bridgeReady=()=>bridgeMode&&bridgePlaced<round&&round>=Math.min(TOTAL,(Math.floor(bridgePlaced/5)+1)*5);
+const platformEnabled=id=>!bridgeMode||bridgePlatformEnabled(id,bridgePlaced);
+const deliveryReady=()=>wordReady()||bridgeReady();
+const deliveryX=()=>bridgeMode?BRIDGE_DOCK:PORTAL_X;
 if(wordMode)document.body.classList.add('word-hunt');
+if(bridgeMode)document.body.classList.add('block-hunt');
 const words=wordMode?readWords(options.get('words')):[];let wordDone=0,returning=false,portalRoute=false,portalDeposit=false;
 const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+w.length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentWord().length;
 const directControls=options.get('controls')==='classic'?false:options.get('controls')==='direct'?true:env.directDefault!==false,storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
@@ -56,11 +68,12 @@ const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,
 let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastWrongTap=null;
 let wordHintUntil=0,wordHintNext=0;
 // The level's learning sequence is separate from the growth renderer.
-const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,realmName);
+const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode?'river':realmName);
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
 const requestedSequence=(options.get('letters')||document.body.dataset.letters||'').toLowerCase();
 const sequenceUsable=/^[a-z]{1,26}$/.test(requestedSequence)&&[...requestedSequence].every(letter=>!env.world||env.world.locations[letter]);
-const sounds=[...(wordMode?words.join(''):sequenceUsable?requestedSequence:env.sequence)],pool=[...sounds],TOTAL=sounds.length,audio=new Audio();
+const sounds=[...(bridgeMode?bridgeRounds.map(q=>q.team):wordMode?words.join(''):sequenceUsable?requestedSequence:env.sequence)],pool=[...sounds],TOTAL=sounds.length,audio=new Audio();
+const sequenceKey=bridgeMode?sounds.join('|'):sounds.join('');
 // Growth stage stays on the shared 0..13 scale whatever the sequence length,
 // so scenery, music and mission art need no per-sequence variants. A wrong
 // answer steps the stage back (the thaw reverses); a correct one restores it.
@@ -68,12 +81,15 @@ const growthStageForRound=r=>r>=TOTAL?13:Math.floor(r*13/TOTAL),wrongStageStep=M
 const growthNames=env.world?env.world.growth:['Sleeping Forest','Moss awakens','Grass returns','Ferns unfurl','First green leaves','Young shoots','Vines climb','Hanging gardens','Flower buds','Blossoms open','Canopies flourish','Rosy leaves','Golden branches','Forest awakened!'];
 // Standalone adventure saves are scoped to the active Phonics profile, not
 // school accounts or the course mastery records. Never reset course progress.
-const saveScope=wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
+const saveScope=bridgeMode?'blocks-v1':wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
 function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
-const storageKey=forestSaveKey()+(endingPreview?':ending-preview':directControls&&realmName==='forest'?':direct-preview':'');
-function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sounds.join(''),...(wordMode?{wordDone}: {})}))}catch{}}
-function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?.length||0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
+const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
+const storageKey=forestSaveKey()+(endingPreview?':ending-preview':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):directControls&&realmName==='forest'?':direct-preview':'');
+function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone}: {}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,pos:{on,x}}:{})}))}catch{}}
+function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(bridgeMode){if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(round);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(-160,y-425)}}return}if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?.length||0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
 restoreForest();
+// Isolated deterministic QA scenarios never affect ordinary guest progress.
+if(bridgeTest&&round===0){round=bridgeTest==='crossing'?TOTAL:5;bridgePlaced=bridgeTest==='crossing'?TOTAL:0;bridgeCollected=[];for(const q of bridgeRounds.slice(0,round)){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}stage=growthStageForRound(round);x=tx=BRIDGE_DOCK;on=0;y=height(P[0],x);cx=Math.max(0,x-200);cy=400;}
 // The whole circular listening button is also the unobtrusive growth meter.
 const panel=document.createElement('div');panel.id='forest-crystal-hud';panel.style.cssText='position:fixed;z-index:20;top:7px;left:50%;transform:translateX(-50%);display:none;align-items:center;justify-content:center;pointer-events:auto';
 const crystalColors=['#73b9f5','#61cdf1','#78d8de','#7bded3','#88d6ac','#98d78f','#b8d787','#d7dca0','#edc791','#f5b9cc','#ef8eb4','#e78093','#ec6b78'];
@@ -100,14 +116,16 @@ audio.onplaying=()=>soundscape.setSpeechActive(true);
 audio.onended=audio.onerror=releaseSpeech;
 audio.onpause=()=>{if(audio.paused)releaseSpeech()};
 function playClip(src){if(!src)return;clearTimeout(wrongHearTimer);audio.pause();soundscape.unlock();soundscape.setSpeechActive(true);clearTimeout(speechTimer);speechTimer=setTimeout(releaseSpeech,10000);audio.src=src;audio.play().catch(releaseSpeech)}
-function hearSound(){if(!finished&&!wordReady())playClip(letters[sounds[round%sounds.length]].sound)}
-function hear(){if(wordMode){if(!finished)playClip(wordAudio(currentWord()));return}
+function hearSound(){if(bridgeMode){if(!finished&&round<TOTAL)playClip(phonemeSounds[bridgeRounds[round].sound].audio);return}if(!finished&&!wordReady())playClip(letters[sounds[round%sounds.length]].sound)}
+function hear(){if(bridgeMode){if(finished)return;if(bridgeReady())playClip(BRIDGE_DELIVERY);else if(round===TOTAL)playClip(BRIDGE_READY);else playClip(wordAudio(bridgeRounds[round].word));return}if(wordMode){if(!finished)playClip(wordAudio(currentWord()));return}
  if(finished)return;clearTimeout(wrongHearTimer);wrongHearTimer=0;audio.pause();soundscape.unlock();soundscape.setSpeechActive(true);
  clearTimeout(speechTimer);speechTimer=setTimeout(releaseSpeech,10000);
  audio.src=letters[sounds[round%sounds.length]].sound;
  audio.play().catch(releaseSpeech)
 }
 listenBtn.onclick=hear;
+let bridgeButton=null;
+if(bridgeMode){bridgeButton=document.createElement('button');bridgeButton.id='bridge-deliver';bridgeButton.type='button';bridgeButton.hidden=true;bridgeButton.setAttribute('aria-label','Return to build the bridge');bridgeButton.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h26v6H3ZM5 16v9m22-9v9M8 25v-3a8 8 0 0 1 16 0v3"/></svg>';panel.append(bridgeButton);bridgeButton.onclick=goPortal;const style=document.createElement('style');style.textContent='#bridge-deliver{display:grid;place-items:center;position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);width:45px;height:45px;border:1px solid #f0d6a8;background:#48676be8;color:#ffedc5;border-radius:50%;box-shadow:0 0 14px #efce9b66}#bridge-deliver[hidden]{display:none!important}#bridge-deliver svg{width:28px;height:28px}.block-hunt .mission-scene button.mission-letter{width:72%;font-size:clamp(34px,12vw,57px);text-shadow:0 0 14px #a9edce}.block-hunt .mission-letter .team{color:#ffe4a7}.block-hunt .forest-crystal .gem-body{stroke-width:.6}';document.head.append(style)}
 const wordHud=document.createElement('div');wordHud.id='word-hud';wordHud.hidden=true;
 if(wordMode){wordHud.innerHTML='<div class="word-slots" aria-label="Letters to collect"></div><button type="button" class="portal-home" aria-label="Return to the magic portal"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 28V13L16 3L26 13V28Z"/><path d="M12 28V16Q16 10 20 16V28"/></svg><span>Portal</span></button>';panel.append(wordHud);wordHud.querySelector('.portal-home').onclick=()=>goPortal();}
 function drawWordHud(){
@@ -145,7 +163,7 @@ function endStoryScene(){
  if(!storyActive)return;
  storyGeneration++;storyActive=false;storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
  actor.style.visibility='visible';
- if(storySaved&&(storyKind==='outro'||round>0)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))}
+ if(storySaved&&(storyKind==='outro'||round>0)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
  storySaved=null;tiles.clear();
 }
 function finishStory(){if(!storyActive)return;const outro=storyKind==='outro';endStoryScene();if(outro)showCelebration();else showMission()}
@@ -162,7 +180,7 @@ function startStoryShot(i){
   if(storyKind==='outro'){finishStory();return}
   // Only after the final narrated pan has faded out does Bunny Fox enter.
   storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
-  storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));face=1;storyShotLength=STORY_ENTRANCE;
+  storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));face=1;storyShotLength=STORY_ENTRANCE;
   storyTimer=setTimeout(()=>{if(isStoryShot(i,generation))finishStory()},STORY_ENTRANCE);return
  }
  actor.style.visibility='hidden';actorCover.hidden=true;storyShotLength=scene.ms+240;storyCopy.style.visibility='visible';storyEn.textContent=scene.en;storyKo.textContent=scene.ko;
@@ -185,10 +203,10 @@ function storyMotion(t){
  const elapsed=Math.max(0,t-storyStart),fadeIn=1-clamp(elapsed/STORY_FADE,0,1),fadeOut=storyFadeStart?clamp((t-storyFadeStart)/STORY_FADE,0,1):0,fade=Math.max(fadeIn,fadeOut);
  fadeScreen.style.opacity=String(fade);storyCopy.style.opacity=String(1-fade);
  const scene=storyScenes()[storyIndex];
- if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));return walking>0&&walking<1}
+ if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));return walking>0&&walking<1}
  const p=reduceStory?.5:clamp(elapsed/Math.max(1000,storyShotLength),0,1),ease=p*p*(3-2*p);
  const focusX=scene.from[0]+(scene.to[0]-scene.from[0])*ease,focusY=scene.from[1]+(scene.to[1]-scene.from[1])*ease;
- cx=clamp(focusX-W/S*.5,0,Math.max(0,2300-W/S));cy=clamp(focusY-H/S*.5,-160,Math.max(-160,1100-H/S));
+ cx=clamp(focusX-W/S*.5,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(focusY-H/S*.5,-160,Math.max(-160,WORLD_HEIGHT-H/S));
  return false
 }
 function drawIntroSignal(t){
@@ -198,13 +216,13 @@ function drawIntroSignal(t){
  g.fillStyle='#6dbac04d';g.strokeStyle='#b6e9da';g.lineWidth=1.3;g.beginPath();g.arc(xx,yy,25,0,Math.PI*2);g.fill();g.stroke();
  g.globalAlpha=clamp((p-.36)/.40,0,1);g.fillStyle='#dcfff1';g.font='600 30px Poppins,Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(sounds[0],xx,yy);g.restore()
 }
-function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(wordMode){letter.textContent=currentWord();letter.setAttribute('aria-label','Start word hunt: '+currentWord());mission.querySelector('.mission-instruction').textContent='Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent)}panel.style.visibility='hidden';mission.style.display='flex';hear()}
-mission.querySelector('.mission-letter').onclick=()=>{if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound');if(wordMode){if(wordReady())goPortal();else hearSound()}},220)};
-function status(msg){const note=msg+' · '+(wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud()}
+function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=bridgeMode?'STONE '+(round+1)+' / '+TOTAL:wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(bridgeMode){const q=bridgeRounds[round];letter.innerHTML='<span>'+q.word.replace(q.team,'<span class="team">'+q.team+'</span>')+'</span>';letter.setAttribute('aria-label','Start stone hunt: '+q.word);mission.querySelector('.mission-instruction').textContent='Find the carved stone'}else if(wordMode){letter.textContent=currentWord();letter.setAttribute('aria-label','Start word hunt: '+currentWord());mission.querySelector('.mission-instruction').textContent='Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent)}panel.style.visibility='hidden';mission.style.display='flex';hear()}
+mission.querySelector('.mission-letter').onclick=()=>{if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound');if(bridgeMode)hear();else if(wordMode){if(wordReady())goPortal();else hearSound()}},220)};
+function status(msg){const note=msg+' · '+(bridgeMode?round+' of '+TOTAL+' stones found · '+bridgePlaced+' laid':wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=bridgeMode?i<round:wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud();if(bridgeButton){bridgeButton.hidden=!bridgeReady()||finished;bridgeButton.disabled=portalRoute||portalDeposit;bridgeButton.setAttribute('aria-label',portalRoute?'Returning to the bridge':'Return to build the bridge')}}
 
-const celebration=document.createElement('div');celebration.id='forest-celebration';celebration.dataset.realm=realmName;celebration.style.display='none';
+const celebration=document.createElement('div');celebration.id='forest-celebration';celebration.dataset.realm=bridgeMode?'river':realmName;celebration.style.display='none';
 celebration.innerHTML=`<section class="forest-finale" role="dialog" aria-modal="true" aria-labelledby="forest-finale-title">
-<div class="finale-emblem">${realmFinaleEmblem(realmName,`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="finaleHalo"><stop stop-color="#e5c885" stop-opacity=".48"/><stop offset="1" stop-color="#e5c885" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#finaleHalo)"/><circle cx="100" cy="100" r="65" fill="#4c746275" stroke="#f3dfab" stroke-width="1.5"/><circle cx="100" cy="100" r="75" fill="none" stroke="#e6c58e" stroke-opacity=".7" stroke-dasharray="1 6" stroke-width="2"/><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(173.0 100.0) rotate(0)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(38.8 156.1) rotate(47)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(108.1 7.4) rotate(94)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(144.4 157.9) rotate(141)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(18.3 85.5) rotate(188)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(178.5 50.1) rotate(235)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(81.0 170.5) rotate(282)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(61.7 26.3) rotate(329)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(187.4 131.9) rotate(376)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(32.5 127.9) rotate(423)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(135.2 24.8) rotate(470)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(127.8 188.7) rotate(517)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(36.8 63.4) rotate(564)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(181.1 82.2) rotate(611)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(46.5 176.1) rotate(658)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(90.6 27.6) rotate(705)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(163.5 153.5) rotate(752)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(7.1 103.8) rotate(799)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(151.7 48.5) rotate(846)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(96.2 182.9) rotate(893)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(40.4 28.6) rotate(940)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(172.3 109.7) rotate(987)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(31.9 147.4) rotate(1034)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(120.4 9.3) rotate(1081)" fill="#eeae97" opacity=".9" /><path d="M47 139Q24 113 40 79M153 139Q176 113 160 79" fill="none" stroke="#b7d3a7" stroke-width="2.2" stroke-linecap="round"/><path d="M39 90q-17 -2 -16 -14q16 -1 16 14M40 112q-19 3 -23 -9q18 -7 23 9M161 90q17 -2 16 -14q-16 -1 -16 14M160 112q19 3 23 -9q-18 -7 -23 9" fill="#b8c794"/></svg>`)}<img src="bunny-fox.png" alt=""></div>
+<div class="finale-emblem">${realmFinaleEmblem(bridgeMode?'bridge':realmName,`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><radialGradient id="finaleHalo"><stop stop-color="#e5c885" stop-opacity=".48"/><stop offset="1" stop-color="#e5c885" stop-opacity="0"/></radialGradient></defs><circle cx="100" cy="100" r="98" fill="url(#finaleHalo)"/><circle cx="100" cy="100" r="65" fill="#4c746275" stroke="#f3dfab" stroke-width="1.5"/><circle cx="100" cy="100" r="75" fill="none" stroke="#e6c58e" stroke-opacity=".7" stroke-dasharray="1 6" stroke-width="2"/><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(173.0 100.0) rotate(0)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(38.8 156.1) rotate(47)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(108.1 7.4) rotate(94)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(144.4 157.9) rotate(141)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(18.3 85.5) rotate(188)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(178.5 50.1) rotate(235)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(81.0 170.5) rotate(282)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(61.7 26.3) rotate(329)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(187.4 131.9) rotate(376)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(32.5 127.9) rotate(423)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(135.2 24.8) rotate(470)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(127.8 188.7) rotate(517)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(36.8 63.4) rotate(564)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(181.1 82.2) rotate(611)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(46.5 176.1) rotate(658)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(90.6 27.6) rotate(705)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(163.5 153.5) rotate(752)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(7.1 103.8) rotate(799)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(151.7 48.5) rotate(846)" fill="#eeae97" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(96.2 182.9) rotate(893)" fill="#a6d7b5" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(40.4 28.6) rotate(940)" fill="#dcab77" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(172.3 109.7) rotate(987)" fill="#e2bd6b" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(31.9 147.4) rotate(1034)" fill="#e596a9" opacity=".9" /><path class="celebration-leaf" d="M-4 0Q-1 -8 7 -5Q8 3 0 6Z" transform="translate(120.4 9.3) rotate(1081)" fill="#eeae97" opacity=".9" /><path d="M47 139Q24 113 40 79M153 139Q176 113 160 79" fill="none" stroke="#b7d3a7" stroke-width="2.2" stroke-linecap="round"/><path d="M39 90q-17 -2 -16 -14q16 -1 16 14M40 112q-19 3 -23 -9q18 -7 23 9M161 90q17 -2 16 -14q-16 -1 -16 14M160 112q19 3 23 -9q-18 -7 -23 9" fill="#b8c794"/></svg>`)}<img src="bunny-fox.png" alt=""></div>
 <h1 id="forest-finale-title">${env.finaleTitle}</h1>
 <div class="finale-actions"><button type="button" id="finale-explore" aria-label="Explore the ${env.label}">${icon('map')}<span>Explore</span></button><button type="button" id="finale-replay">${icon('again')}<span>Play again</span></button></div>
 </section>`;document.body.append(celebration);
@@ -252,12 +270,12 @@ function burstFinalBubble(){
 }
 finalBubble.onclick=burstFinalBubble;
 function showCelebration(){resetFinale();panel.style.visibility='visible';celebration.style.display='flex'}
-function complete(animate=false){finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
+function complete(animate=false){if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
 function restartForest(){
  resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
- active=false;finished=false;stage=round=0;wordDone=0;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));nextStepSound=0;tiles.clear();
+ active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;startRealmAudio(0)}else soundscape.setForestGrowth(0);
  $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else showMission()
 }
@@ -285,6 +303,7 @@ const FOREST_LETTER_LOCATIONS={
  e:[[8,1145],[11,1500]]
 };
 function spawn(){
+ if(bridgeMode){orbs=bridgeReady()?[]:bridgeStones.filter(b=>!bridgeCollected.includes(b.brick)).map(b=>({...b,y:height(P[b.id],b.x)-23}));orbHits=[];collect=null;lastWrongTap=null;status(bridgeReady()?'Bring the stones to the bridge':round===TOTAL?'Cross the bridge':'Find the carved stone');return}
  if(wordMode){orbs=wordReady()?[]:wordOrbs(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());wordHintUntil=0;wordHintNext=performance.now()+15000;returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
  const remaining=[...new Set(sounds.slice(round))];
  orbs=remaining.flatMap(letter=>(env.world?env.world.locations:FOREST_LETTER_LOCATIONS)[letter].map(([id,xx])=>({letter,id,x:xx,y:height(P[id],xx)-44})));
@@ -292,6 +311,7 @@ function spawn(){
 }
 function take(o){
  if(!orbs.includes(o)||finished)return;
+ if(bridgeMode){takeBridgeStone(o);return}
  if(wordMode){takeWordLetter(o);return}
  const target=sounds[round],correct=o.letter===target,now=performance.now();
  collect=null;
@@ -310,6 +330,29 @@ function take(o){
  }else{status('Try again');try{navigator.vibrate?.([45,30,65])}catch{}clearTimeout(wrongHearTimer);const missedRound=round;wrongHearTimer=setTimeout(()=>{wrongHearTimer=0;if(active&&!finished&&round===missedRound)hear()},430)}
 }
 
+function takeBridgeStone(o){
+ if(bridgeReady()||portalRoute||finished||round>=TOTAL||bridgeCollected.includes(o.brick))return;
+ const now=performance.now(),correct=o.letter===sounds[round];collect=null;
+ if(!correct&&lastWrongTap?.orb===o&&now-lastWrongTap.time<1000)return;
+ wave={x:o.x,y:o.y,start:now,correct,extent:570};
+ if(!correct){lastWrongTap={orb:o,time:now};soundscape.play('forest-wither');try{navigator.vibrate?.([45,30,60])}catch{}status('Try another stone');clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hear,430);return}
+ bridgeCollected.push(o.brick);round++;stage=growthStageForRound(round);lastWrongTap=null;orbs=orbs.filter(a=>a.brick!==o.brick);soundscape.setForestGrowth(stage);soundscape.play('forest-orb');saveForest();
+ if(bridgeReady()){orbs=[];status('Bring the stones to the bridge');playClip(BRIDGE_DELIVERY);return}
+ active=false;pending=null;tx=x;status('Stone collected');nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;spawn();showMission()},950)
+}
+function depositBridge(){
+ if(!bridgeReady()||portalDeposit||on!==0||Math.abs(x-BRIDGE_DOCK)>45)return;
+ portalDeposit=true;portalRoute=false;active=false;tx=x;pending=collect=null;bridgePanX=BRIDGE_DOCK;status('Laying the stones');
+ function lay(){
+  if(!portalDeposit)return;
+  bridgePlaced++;const pos=BRIDGE_START+(BRIDGE_END-BRIDGE_START)*(bridgePlaced-.5)/TOTAL;bridgePanX=pos;
+  wave={x:pos,y:1000,start:performance.now(),correct:true,extent:300};soundscape.play('forest-orb');saveForest();status('Laying the stones');
+  if(bridgePlaced<round){nextMissionTimer=setTimeout(lay,440);return}
+  nextMissionTimer=setTimeout(()=>{nextMissionTimer=0;portalDeposit=false;active=true;spawn();if(bridgePlaced===TOTAL){status('Cross the bridge');playClip(BRIDGE_READY)}else showMission()},750)
+ }
+ nextMissionTimer=setTimeout(lay,350)
+}
+
 function takeWordLetter(o){
  if(wordReady()||portalRoute||finished)return;
  const target=sounds[round],idx=round-wordStart(),now=performance.now();
@@ -326,13 +369,13 @@ function takeWordLetter(o){
  else {status('Find the next sound');clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hearSound,500)}
 }
 function goPortal(){
- if(!active||finished||!wordReady()||jump||portalDeposit)return;
- if(on===0&&Math.abs(x-PORTAL_X)<45){depositWord();return}
- portalRoute=true;pending=collect=null;tx=x;status('Returning to the portal');advancePortal()
+ if(!active||finished||!deliveryReady()||jump||portalDeposit||portalRoute)return;
+ if(on===0&&Math.abs(x-deliveryX())<45){if(bridgeMode)depositBridge();else depositWord();return}
+ portalRoute=true;pending=collect=null;tx=x;status(bridgeMode?'Returning to the bridge':'Returning to the portal');advancePortal()
 }
 function advancePortal(){
  if(!portalRoute||jump||pending||Math.abs(tx-x)>1)return;
- if(on===0){if(Math.abs(x-PORTAL_X)>2)tx=PORTAL_X;else{portalRoute=false;status('Tap the portal to open it')}return}
+ if(on===0){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
  const edge=routeToGround(on,links)[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
  pending={...edge,y:height(P[edge.to],edge.x)};tx=edge.from;
 }
@@ -344,9 +387,9 @@ function depositWord(){
  status('Word restored');playClip(wordAudio(spoken));saveForest();
  nextMissionTimer=setTimeout(()=>{portalDeposit=false;if(wordDone===words.length){complete(true)}else{spawn();showMission()}},1700)
 }
-function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,wordMode?'#3b9caedc':'#76e3db88');grad.addColorStop(.55,wordMode?'#286a8cdb':'#3fa9bb66');grad.addColorStop(1,wordMode?'#1b5976ba':'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
+function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=bridgeMode?o.y:o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;if(bridgeMode){drawBridgeStone(g,o,t);orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S});continue}g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,wordMode?'#3b9caedc':'#76e3db88');grad.addColorStop(.55,wordMode?'#286a8cdb':'#3fa9bb66');grad.addColorStop(1,wordMode?'#1b5976ba':'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
 function resize(){W=field.clientWidth;H=field.clientHeight;S=clamp(H/650,.55,1.5);const d=Math.min(devicePixelRatio,2);canvas.width=W*d;canvas.height=H*d;g.setTransform(d,0,0,d,0,0);actor.style.setProperty('width',54*S+'px','important');actor.style.setProperty('height',54*S+'px','important')}new ResizeObserver(resize).observe(field);resize();
-function exits(){return links.flatMap(([a,b,ax,bx])=>a===on?[{to:b,from:ax,x:bx,y:height(P[b],bx)}]:b===on?[{to:a,from:bx,x:ax,y:height(P[a],ax)}]:[])}
+function exits(){return links.filter(([a,b])=>platformEnabled(a)&&platformEnabled(b)).flatMap(([a,b,ax,bx])=>a===on?[{to:b,from:ax,x:bx,y:height(P[b],bx)}]:b===on?[{to:a,from:bx,x:ax,y:height(P[a],ax)}]:[])}
 // Double-tap a real, visible walkable surface to jump directly there.
 // A single tap still walks/collects/uses the existing glowing waypoints.
 let lastBranchTap=null;
@@ -357,7 +400,7 @@ function beginJump(p){
 function branchDestination(px,py,orb){
  const wx=cx+px/S,wy=cy+py/S,candidates=[];
  for(let id=0;id<P.length;id++){
-  if(id===on)continue;
+  if(id===on||!platformEnabled(id))continue;
   const p=P[id],xx=clamp(orb?.id===id?orb.x:wx,p.a+18,p.b-18),yy=height(p,xx),dx=xx-x,dy=yy-y;
   if(Math.abs(dx)>520||dy< -405||dy>560)continue;
   const sx=(xx-cx)*S,sy=(yy-cy)*S;
@@ -370,13 +413,13 @@ function branchDestination(px,py,orb){
 // A tap in the space underneath the current ledge means "go down."
 // Search real reachable surfaces even beyond the camera, not just visible
 // landing points. Prefer the first ledge in the requested vertical column.
-function findDropSurface(platforms,height,on,x,y,wx,wy,threshold){
+function findDropSurface(platforms,height,on,x,y,wx,wy,threshold,enabled=()=>true){
  if(on===0||!platforms[on]||Math.abs(wx-x)>520)return null;
  const p=platforms[on],at=Math.max(p.a+18,Math.min(p.b-18,wx));
  if(wy-height(p,at)<threshold)return null;
  const candidates=[];
  for(let id=0;id<platforms.length;id++){
-  if(id===on)continue;
+  if(id===on||!enabled(id))continue;
   const shelf=platforms[id],xx=Math.max(shelf.a+18,Math.min(shelf.b-18,wx)),yy=height(shelf,xx);
   const dy=yy-y,dx=Math.abs(xx-x),miss=Math.abs(xx-wx);
   if(dy<38||dy>560||dx>520||miss>220)continue;
@@ -388,12 +431,12 @@ function findDropSurface(platforms,height,on,x,y,wx,wy,threshold){
  return candidates.sort((a,b)=>a.distance-b.distance)[0]||null;
 }
 function dropDestination(px,py){
- return findDropSurface(P,height,on,x,y,cx+px/S,cy+py/S,Math.max(38,48/S));
+ return findDropSurface(P,height,on,x,y,cx+px/S,cy+py/S,Math.max(38,48/S),platformEnabled);
 }
 function currentBranchDistance(px,py){const p=P[on],xx=clamp(cx+px/S,p.a+18,p.b-18);return Math.hypot((xx-cx)*S-px,(height(p,xx)-cy)*S-py)}
 function directSurfaceVisible(){
  for(let id=0;id<P.length;id++){
-  if(id===on)continue;
+  if(id===on||!platformEnabled(id))continue;
   const p=P[id],l=Math.max(p.a+18,cx+22/S,x-520),r=Math.min(p.b-18,cx+(W-22)/S,x+520);
   if(r<l)continue;
   for(const xx of [l,(l+r)/2,r]){
@@ -408,8 +451,8 @@ function input(e){
  const r=field.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,dist=q=>Math.hypot(px-q.sx,py-q.sy);
  const hit=targets.filter(t=>dist(t)<24).sort((a,b)=>dist(a)-dist(b))[0];
  if(e.type==='pointerdown'){
-  if(wordMode&&wordReady()&&Math.hypot(cx+px/S-PORTAL_X,cy+py/S-(PORTAL_Y-75))<85){goPortal();return}
-  const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,27*S)).sort((a,b)=>dist(a)-dist(b))[0];
+  if(deliveryReady()&&Math.hypot(cx+px/S-deliveryX(),cy+py/S-(bridgeMode?980:PORTAL_Y-75))<85){goPortal();return}
+  const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,(bridgeMode?34:27)*S)).sort((a,b)=>dist(a)-dist(b))[0];
   if(hitOrb&&hitOrb.o.id===on&&(!hit||dist(hitOrb)<dist(hit))){lastBranchTap=null;pending=null;collect=hitOrb.o;tx=collect.x;return}
   if(!hit&&(!directControls||!hitOrb)&&(env.world?env.world.interactLife:interactForestLife)(cx+px/S,cy+py/S,stage)){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play('tap',.7);return}
   if(!hit){
@@ -505,18 +548,20 @@ function renderActorCover(){
 function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive&&storyKind==='intro'?0:stage)}
 function drawChunks(layer,x,y){const right=x+W/S,bottom=y+H/S;for(let iy=Math.floor(y/TILE);iy<=Math.floor(bottom/TILE);iy++)for(let ix=Math.floor(x/TILE);ix<=Math.floor(right/TILE);ix++){const key=layer+':'+ix+':'+iy;let tile=tiles.get(key);if(tile){tiles.delete(key);tiles.set(key,tile)}else{tile=document.createElement('canvas');tile.width=tile.height=TILE;const main=g;g=tile.getContext('2d');try{g.translate(-ix*TILE,-iy*TILE);drawStatic(layer,ix*TILE,iy*TILE,(ix+1)*TILE,(iy+1)*TILE)}finally{g=main}tiles.set(key,tile);while(tiles.size>MAX_TILES){const oldest=tiles.keys().next().value;tiles.delete(oldest)}}g.drawImage(tile,ix*TILE,iy*TILE)}}
 let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else schedule()});
-function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(active){if(jump){jump.u=Math.min(1,jump.u+dt/jump.d);let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if(wordMode&&portalRoute){advancePortal()}}cx+=(clamp(x-W/S*.42,0,Math.max(0,2300-W/S))-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S))-cy)*Math.min(1,dt*4)}
+function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(active){if(jump){jump.u=Math.min(1,jump.u+dt/jump.d);let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if((wordMode||bridgeMode)&&portalRoute){advancePortal()}}if(bridgeMode&&bridgePlaced===TOTAL&&on===BRIDGE_BANK_ID&&x>=BRIDGE_GOAL-65&&!jump&&!finished){complete(true)}cx+=(clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S))-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}
+if(bridgeMode&&portalDeposit&&!storyActive){cx+=(clamp(bridgePanX-W/S*.57,0,Math.max(0,WORLD_WIDTH-W/S))-cx)*Math.min(1,dt*5)}
 let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,env.world?(env.world.skyTopStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyTop):'#25244d');bg.addColorStop(.48,env.world?(env.world.skyMiddleStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyMiddle):'#416d80');bg.addColorStop(1,(env.world?env.world.sky:skyColors)[storyActive&&storyKind==='intro'?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
 drawChunks(3,cx,cy);
 const wet=on===0?(env.world?.bankWetness?.(x,y,stage)||0):0,snow=env.world?.snowDepth?.(on,x,y,stage)||0;
 bankSplash.update(dt,{x,y,depth:wet,snow,walking,landed,face,enabled:!!env.world&&active&&!storyActive&&!jump&&(on===0||snow>.12)});
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
+if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t);if(active&&round>bridgePlaced&&!storyActive){for(let i=0;i<Math.min(5,round-bridgePlaced);i++){g.save();g.translate(x-face*34,y-17-i*8);g.fillStyle='#b88963';g.fillRect(-7,-7,14,9);g.fillStyle='#e2c49c';g.fillRect(-7,-7,14,2);g.restore()}}}
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
+if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted){startRealmAudio(stage);if(storyActive)finishStory()}});
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?env.prompt:'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;on=8;x=tx=1145;y=height(P[8],x);cx=clamp(x-W/S*.42,0,Math.max(0,2300-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,1100-H/S));soundscape.setForestGrowth(13);tiles.clear();complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(wordMode&&wordReady()){active=true;status('Bring the word to the portal')}else showMission()}};
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?env.prompt:'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=bridgeStones.map(b=>b.brick);bridgeCrossed=true;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL}else{on=8;x=tx=1145}y=height(P[on],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode&&(bridgeReady()||round===TOTAL)){active=true;status(bridgeReady()?'Bring the stones to the bridge':'Cross the bridge')}else if(wordMode&&wordReady()){active=true;status('Bring the word to the portal')}else showMission()}};
 

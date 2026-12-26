@@ -46,7 +46,7 @@ The distinctive transformation is what makes this fun, but creating entirely new
 
 ## 2. Twin Vowel Islands — Build the Bridge
 
-**Implemented:** `twin-vowel-islands.html`, `bridge-engine.js`, `bridge-course.js`, `bridge.css`. Accessible directly or via Sound map → Long vowels → Twin Vowel Islands. HTML uses the shared Sprite Studio Bunny Fox runner and jump arc; the course is independent of rendering, and progress uses a separate local per-profile save. Test with `qa.html?game=bridge` (isolated QA save). The prototype builds six actual bridge sections, then allows exploration/replay. All six word recordings and the introduction are verified Bunny Fox v4 in R2; the six words are registered in `voices.js` and reused through the shared word catalogue. The bridge intro clip is `bunny-fox-phonics-bridge-intro--82762270016bf2f58d790522edc66cdb23317e353645cb26b89828d0f1954945.mp3`. Provider-reported cost: 46 credits.
+**Implemented, revised direction:** `twin-vowel-islands.html` now uses the shared `sleeping-forest.js` exploration engine and extends the Forgotten River desert with a waterfall and 1400-unit gorge. 20 fixed sandstone blocks have etched vowel teams; discover them using whole-word cues, carry groups of five to the bridge foundation, and lay the stones in the widening crossing. The far bank cannot be reached until every block is laid. The previous small stationary orb prototype was superseded. Keep the original two-orb assembly mechanic as an option for future beginner activities; this chapter is intentionally a more challenging find-and-build adventure.
 
 ### Learning objective
 

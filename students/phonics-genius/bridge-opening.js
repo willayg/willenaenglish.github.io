@@ -1,0 +1,4 @@
+export const BRIDGE_OPENING=[{en:'The bridge is broken! Find the stone blocks that match the sounds.',ko:'다리가 무너졌어요! 소리에 맞는 돌을 찾아 주세요.',from:[2180,740],to:[2870,930],ms:4300,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_aee689087180536c75a7c767c7488ecbca2e7363.mp3'}];
+export const BRIDGE_ENDING=[{en:'Life has returned to the valley. Well done, little explorer.',ko:'계곡에 생명이 돌아왔어요. 정말 잘했어요, 작은 탐험가님.',from:[2550,1070],to:[4080,835],ms:5068,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_9f907c001fe2f63ac2575f885349710d47a66175.mp3'}];
+export const BRIDGE_DELIVERY='https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_91e0dbf780fcbb6adeb51790039ff565167bd14b.mp3';
+export const BRIDGE_READY='https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_4d70fd1eeb25670ef42984d68b34d43dddf5d411.mp3';
