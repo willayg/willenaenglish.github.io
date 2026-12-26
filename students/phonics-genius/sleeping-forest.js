@@ -5,6 +5,7 @@ import {missionGrowth} from './forest-mission-growth.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
+const directControls=new URLSearchParams(location.search).get('controls')==='direct';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
 document.body.dataset.vowel='a';
 const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
@@ -23,7 +24,7 @@ const growthNames=['Sleeping Forest','Moss awakens','Grass returns','Ferns unfur
 // Standalone adventure saves are scoped to the active Phonics profile, not
 // school accounts or the course mastery records. Never reset course progress.
 function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:forest:13:'+p.active}catch{}return 'willena:forest:13:guest'}
-const storageKey=forestSaveKey();
+const storageKey=forestSaveKey()+(directControls?':direct-preview':'');
 function saveForest(){try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sounds.join('')}))}catch{}}
 function restoreForest(){try{const s=JSON.parse(localStorage.getItem(storageKey));if(s?.sequence===sounds.join('')&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,round);finished=round===TOTAL;if(finished)stage=TOTAL}}catch{}}
 restoreForest();
@@ -139,6 +140,19 @@ function branchDestination(px,py,orb){
  }
  return candidates.sort((a,b)=>a.distance-b.distance)[0]
 }
+function currentBranchDistance(px,py){const p=P[on],xx=clamp(cx+px/S,p.a+18,p.b-18);return Math.hypot((xx-cx)*S-px,(height(p,xx)-cy)*S-py)}
+function directSurfaceVisible(){
+ for(let id=0;id<P.length;id++){
+  if(id===on)continue;
+  const p=P[id],l=Math.max(p.a+18,cx+22/S,x-520),r=Math.min(p.b-18,cx+(W-22)/S,x+520);
+  if(r<l)continue;
+  for(const xx of [l,(l+r)/2,r]){
+   const yy=height(p,xx),sy=(yy-cy)*S;
+   if(yy-y>=-405&&yy-y<=560&&sy>=95&&sy<=H-24)return true
+  }
+ }
+ return false
+}
 function input(e){
  if(!active||jump)return;
  const r=field.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,dist=q=>Math.hypot(px-q.sx,py-q.sy);
@@ -146,10 +160,14 @@ function input(e){
  if(e.type==='pointerdown'){
   const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,27*S)).sort((a,b)=>dist(a)-dist(b))[0];
   if(hitOrb&&hitOrb.o.id===on&&(!hit||dist(hitOrb)<dist(hit))){lastBranchTap=null;pending=null;collect=hitOrb.o;tx=collect.x;return}
-  if(!hit&&interactForestLife(cx+px/S,cy+py/S,stage)){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play('tap',.7);return}
+  if(!hit&&(!directControls||!hitOrb)&&interactForestLife(cx+px/S,cy+py/S,stage)){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play('tap',.7);return}
   if(!hit){
    const dest=branchDestination(px,py,hitOrb?.o);
-   if(dest){
+   if(directControls){
+    if(dest&&(hitOrb?dest.to===hitOrb.o.id:dest.distance+5<currentBranchDistance(px,py))){beginJump(dest);if(!finished)status('Find the sound');return}
+    if(hitOrb){if(!finished)status('Move closer');return}
+    // Empty-space taps can still walk along the current branch, never jump.
+   }else if(dest){
     if(lastBranchTap&&lastBranchTap.to===dest.to&&now-lastBranchTap.time<=650&&Math.hypot(px-lastBranchTap.px,py-lastBranchTap.py)<=48){beginJump(dest);if(!finished)status('Find the sound');return}
     lastBranchTap={to:dest.to,px,py,time:now};pending=collect=null;tx=x;if(!finished)status('Tap twice to jump');return
    }
@@ -167,7 +185,7 @@ field.addEventListener('pointercancel',()=>lastBranchTap=null);
 // Portrait cameras can hide every authored jump destination. If that
 // happens, show one neutral edge arrow to the nearest ordinary waypoint.
 function drawEdgeWaypoint(){
- if(!active||jump||pending||collect||targets.some(t=>t.sx>=23&&t.sx<=W-23&&t.sy>=95&&t.sy<=H-23))return;
+ if(!active||jump||pending||collect||(directControls?directSurfaceVisible():targets.some(t=>t.sx>=23&&t.sx<=W-23&&t.sy>=95&&t.sy<=H-23)))return;
  const route=exits().sort((a,b)=>(Math.abs(a.from-x)+.32*Math.hypot(a.x-x,a.y-y))-(Math.abs(b.from-x)+.32*Math.hypot(b.x-x,b.y-y)))[0];if(!route)return;
  const ax=(route.x-cx)*S,ay=(route.y-17-cy)*S,sx=clamp(ax,28,W-28),sy=clamp(ay,116,H-28),angle=Math.atan2(ay-sy,ax-sx);
  g.save();g.translate(sx,sy);g.shadowBlur=9;g.shadowColor='#78d7cb';g.fillStyle='#223e50dd';g.strokeStyle='#a8e9d6';g.lineWidth=1.6;g.beginPath();g.arc(0,0,20,0,Math.PI*2);g.fill();g.stroke();g.rotate(angle);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-7,-8);g.lineTo(3,0);g.lineTo(-7,8);g.stroke();g.restore();
@@ -200,9 +218,10 @@ function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walk
 let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#25244d');bg.addColorStop(.48,'#416d80');bg.addColorStop(1,skyColors[stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
 drawChunks(3,cx,cy);
 drawForestLife(g,stage,t,cx,cy,W/S,H/S);
-if(soundStarted&&!finished)drawOrbs(t);if(wave){const u=(t-wave.start)/1400;if(u>=1)wave=null;else if(u>=0){g.save();g.globalAlpha=(1-u)*.65;g.strokeStyle=wave.correct?'#e7ffd2':'#a6a4d5';g.lineWidth=9;g.beginPath();g.arc(wave.x,wave.y,u*1100+10,0,Math.PI*2);g.stroke();g.restore()}}targets=[];if(active&&!jump){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';actor.style.top=(y-cy)*S+'px';actor.style.scale=face+' 1';runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);renderActorCover();schedule()}schedule();
+if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
+if(soundStarted&&!finished)drawOrbs(t);if(wave){const u=(t-wave.start)/1400;if(u>=1)wave=null;else if(u>=0){g.save();g.globalAlpha=(1-u)*.65;g.strokeStyle=wave.correct?'#e7ffd2':'#a6a4d5';g.lineWidth=9;g.beginPath();g.arc(wave.x,wave.y,u*1100+10,0,Math.PI*2);g.stroke();g.restore()}}targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';actor.style.top=(y-cy)*S+'px';actor.style.scale=face+' 1';runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{audio.pause();releaseSpeech();soundscape.stop()});
 window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted)soundscape.startForest(stage)});
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent='Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(finished){complete()}else{spawn();showMission()}};
+$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?'Tap a branch to jump. Tap a letter to collect.':'Tap to walk, double-tap a branch to jump, and find the matching letter';$('#go').onclick=()=>{soundStarted=true;soundscape.startForest(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(finished){complete()}else{spawn();showMission()}};
