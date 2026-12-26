@@ -222,16 +222,97 @@ function drawLife(g,stage,t,cx,cy,w,h){
   riverBankForeground(g,13,2260,1000,0,0);
  }
 }
-const etch=['#cc9d76','#e0b189','#c78d64','#d7a87c'];
+// Weathered ashlar: softly chipped hand-cut sandstone shapes, muted
+// strata, and incised glyphs. The exact same stone artist is used for
+// collectable blocks, carried blocks and masonry in the bridge.
+const stonePalettes=[
+ ['#d8b68d','#c6a078','#aa805e','#e2c39b','#8d684f'],
+ ['#d9bb9a','#cbaa83','#ae8768','#e7cba6','#936e54'],
+ ['#cfa786','#b99271','#9c7257','#d9b997','#88624e'],
+ ['#dfbd93','#caa47e','#af855f','#e8cba3','#947053']
+];
+const stoneShapes=[
+ {outer:'M-31 -12L-25 -20Q-19 -24 -12 -23L9 -24 23 -21Q30 -18 32 -11L31 10 27 19 19 23 -12 23 -25 20 -31 14Z',
+  front:'M-30 -11L-22 -14 -10 -13 7 -14 24 -11 26 0 24 16 19 22 -12 23 -25 20 -31 14Z',
+  cap:'M-31 -12L-25 -20Q-19 -24 -12 -23L9 -24 23 -21Q30 -18 32 -11L24 -11 7 -14 -10 -13 -22 -14Z',
+  side:'M24 -11L32 -11 31 10 27 19 19 23 24 16 26 0Z'},
+ {outer:'M-32 -10L-30 -16 -22 -22 -5 -24 15 -23 27 -18 31 -10 30 15 23 21 7 23 -14 22 -28 18 -32 9Z',
+  front:'M-32 -10L-20 -13 -4 -14 12 -12 24 -12 26 -3 24 15 23 21 7 23 -14 22 -28 18 -32 9Z',
+  cap:'M-32 -10L-30 -16 -22 -22 -5 -24 15 -23 27 -18 31 -10 24 -12 12 -12 -4 -14 -20 -13Z',
+  side:'M24 -12L31 -10 30 15 23 21 24 15 26 -3Z'},
+ {outer:'M-32 -9L-27 -19 -18 -24 2 -22 20 -24 29 -17 32 -8 30 11 24 20 10 23 -15 22 -25 19 -32 11Z',
+  front:'M-32 -9L-20 -14 -6 -13 6 -12 22 -13 26 -7 25 13 24 20 10 23 -15 22 -25 19 -32 11Z',
+  cap:'M-32 -9L-27 -19 -18 -24 2 -22 20 -24 29 -17 32 -8 26 -7 22 -13 6 -12 -6 -13 -20 -14Z',
+  side:'M26 -7L32 -8 30 11 24 20 25 13Z'},
+ {outer:'M-32 -8L-28 -17 -20 -22 -4 -24 14 -24 25 -20 31 -13 32 3 29 16 21 23 3 22 -16 23 -27 18 -30 12Z',
+  front:'M-32 -8L-23 -13 -8 -13 8 -14 22 -12 26 -5 25 12 21 23 3 22 -16 23 -27 18 -30 12Z',
+  cap:'M-32 -8L-28 -17 -20 -22 -4 -24 14 -24 25 -20 31 -13 32 3 26 -5 22 -12 8 -14 -8 -13 -23 -13Z',
+  side:'M26 -5L32 3 29 16 21 23 25 12Z'}
+].map(v=>Object.fromEntries(Object.entries(v).map(([k,d])=>[k,path(d)])));
+const stoneGrain=[path('M-30 -9Q-14 -13 -2 -9T27 -11'),path('M-30 19Q-14 15 -2 19T27 17')];
+const stoneDetails=[
+ path('M-29 -7q6 2 10 1M13 -10l8 2 4 3M-28 15l6 2 6 -1M13 19l7 -3 5 1'),
+ path('M-27 -7l5 1 3 3M18 -10l4 3 -1 4M-26 12l4 3 5 0M10 20l8 -2'),
+ path('M-28 -8q6 4 12 3M17 -9l5 1 2 3M-28 13l5 4 7 -1M14 19l5 -4 3 1'),
+ path('M-28 -6l6 -2 5 3M18 -10l3 3 1 5M-26 15l8 1 3 4M11 20l10 -3')
+];
+function stoneSeed(id){const n=Number(String(id||'0').split('-').at(-1));return Number.isFinite(n)?Math.abs(Math.floor(n)):0}
+function stoneArt(g,letter,seed,deck=false){
+ const i=seed%stoneShapes.length,shape=stoneShapes[i],[light,mid,dark,highlight,shade]=stonePalettes[i];
+ const front=g.createLinearGradient(-14,-14,12,23);front.addColorStop(0,light);front.addColorStop(.55,mid);front.addColorStop(1,dark);
+ fill(g,shape.outer,shade);fill(g,shape.front,front);
+ const top=g.createLinearGradient(0,-24,0,-7);top.addColorStop(0,highlight);top.addColorStop(1,light);fill(g,shape.cap,top);
+ fill(g,shape.side,shade);stroke(g,shape.outer,'#79553c88',.8);
+ g.save();g.clip(shape.front);
+ // Broad sediment traces and small worn pits stay outside the glyph.
+ for(const line of stoneGrain)stroke(g,line,'#f4d7ac42',.9);
+ stroke(g,stoneDetails[i],'#76513a62',.95);
+ for(let j=0;j<8;j++){
+  const q=Math.sin((j+1)*13.7+seed*4.1),u=Math.sin((j+2)*9.8+seed*1.7),xx=q*(j%2?4:5)+(j%2?20:-21),yy=u*11+4;
+  g.fillStyle=j%3===0?'#ebcfa65e':'#72513b43';g.beginPath();g.ellipse(xx,yy,.55+(j%3)*.23,.5,0,0,Math.PI*2);g.fill()
+ }
+ g.restore();
+ // The lower edge catches light, while the upper wall of the incision
+ // is dark. Avoid an outlined printed-letter look.
+ if(letter){
+  g.font='600 '+(deck?20:23)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.fillStyle='#f0d6ae';g.fillText(letter,-2,6.4);
+  g.fillStyle='#674a38';g.fillText(letter,-2,5);
+  g.fillStyle='#785740';g.globalAlpha=.46;g.fillText(letter,-2,4.55);g.globalAlpha=1;
+ }
+}
 export function drawBridgeStone(g,o,t){
- const xx=o.x,yy=o.y;g.save();g.translate(xx,yy);
- const a=etch[Number(o.brick?.split('-').at(-1)||0)%etch.length];
- const top=path('M-29 -14L-20 -22 18 -22 30 -15 22 -6 -22 -7Z'),face=path('M-29 -14L-22 -7 22 -6 30 -15 28 15 21 22 -24 21 -30 14Z');
- fill(g,face,a);fill(g,top,'#efcda3');fill(g,path('M22 -6L30 -15 28 15 21 22 22 -8Z'),'#94664e');
- stroke(g,path('M-29 -14L-22 -7 22 -6M-29 14l7 7 43 1'),'#ead0ad',1.5);
- stroke(g,path('M-26 -11L-21 -16M23 14l4 -3M-24 18l5 -4'),'#9a6b5488',1.15);
- g.fillStyle='#76513f';g.font='600 23px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,-2,5);g.strokeStyle='#f9dab6a0';g.lineWidth=.55;g.strokeText(o.letter,-2,5);
- g.restore()
+ g.save();g.translate(o.x,o.y);stoneArt(g,o.letter,stoneSeed(o.brick));g.restore()
+}
+// Arch art is static after a four-stone span is laid. Bake the vector
+// masonry once per span, retaining the existing game rendering budget.
+const archCache=new Map();
+function paintBridgeArch(g,l,r){const arch=path(`M${l} 1042H${r}V1535H${r-22}V1236Q${(l+r)/2} 1050 ${l+22} 1236V1535H${l}Z`);
+  const grad=g.createLinearGradient(l,1100,r,1400);grad.addColorStop(0,'#9d6e52');grad.addColorStop(.55,'#c5956b');grad.addColorStop(1,'#80544c');fill(g,arch,grad);
+  g.save();g.clip(arch);
+  // Individually jointed sandstone courses with staggered mortar seams.
+  for(let yy=1065,row=0;yy<1535;yy+=37,row++){
+   stroke(g,path(`M${l-2} ${yy}Q${(l+r)/2} ${yy+2} ${r+2} ${yy}`),'#77543d69',1.5);
+   stroke(g,path(`M${l-2} ${yy+1.5}Q${(l+r)/2} ${yy+3.5} ${r+2} ${yy+1.5}`),'#dfb69054',.9);
+   for(let xx=l+(row%2?24:48);xx<r;xx+=48){stroke(g,path(`M${xx} ${yy-37}l${Math.sin(row+xx)*2} 37`),'#79513d50',1)}
+  }
+  const rim=path(`M${l+22} 1236Q${(l+r)/2} 1050 ${r-22} 1236`);
+  stroke(g,rim,'#78533e',22);stroke(g,rim,'#dbb58d',17);stroke(g,rim,'#e6c29b',2);
+  // Radial joints around the stone arch, nested in the silhouette.
+  for(let j=0;j<=12;j++){
+   const u=j/12,v=1-u,x=v*v*(l+22)+2*u*v*(l+r)/2+u*u*(r-22),y=v*v*1236+2*u*v*1050+u*u*1236;
+   const dx=r-l-44,dy=372*(2*u-1),len=Math.hypot(dx,dy);stroke(g,path(`M${x} ${y}l${dy/len*14} ${-dx/len*14}`),'#8b6047b0',1.5)
+  }
+  g.restore();stroke(g,rim,'#a37856',1.5);
+}
+function drawCachedArch(g,l,r){
+ if(typeof document==='undefined'){paintBridgeArch(g,l,r);return}
+ let tile=archCache.get(l);if(!tile){
+  tile=document.createElement('canvas');tile.width=Math.ceil((r-l+4)*2);tile.height=1000;
+  const ctx=tile.getContext('2d');ctx.scale(2,2);ctx.translate(-(l-2),-1040);
+  paintBridgeArch(ctx,l,r);archCache.set(l,tile);
+ }
+ g.drawImage(tile,l-2,1040,tile.width/2,tile.height/2);
 }
 export function drawBridgeConstruction(g,placed,cx,cy,w,h,t){
  if(cx+w<BRIDGE_START-100||cx>BRIDGE_GOAL+120)return;
@@ -242,22 +323,18 @@ export function drawBridgeConstruction(g,placed,cx,cy,w,h,t){
  g.save();g.globalAlpha=.66;stroke(g,path(`M${BRIDGE_START} ${top}h${(BRIDGE_END-BRIDGE_START)*.08}`),'#e6c39f',2);g.restore();
  for(let a=0;a<Math.floor(placed/4);a++){
   const l=BRIDGE_START+a*4*span,r=l+4*span;if(!overlaps(cx,cx+w,l-5,r+5))continue;
-  const arch=path(`M${l} 1042H${r}V1535H${r-22}V1236Q${(l+r)/2} 1050 ${l+22} 1236V1535H${l}Z`);
-  const grad=g.createLinearGradient(l,1100,r,1400);grad.addColorStop(0,'#9d6e52');grad.addColorStop(.55,'#c5956b');grad.addColorStop(1,'#80544c');fill(g,arch,grad);
-  stroke(g,path(`M${l+22} 1236Q${(l+r)/2} 1050 ${r-22} 1236`),'#e1b783',4);
-  for(let y=1280;y<1510;y+=58){stroke(g,path(`M${l} ${y}h22M${r-22} ${y}h22`),'#d2a6766b',2)}
+  drawCachedArch(g,l,r);
  }
  for(let i=0;i<placed;i++){
   const l=BRIDGE_START+i*span,r=l+span;if(!overlaps(cx,cx+w,l-5,r+5))continue;
-  fill(g,path(`M${l} 1000H${r}V1041H${l}Z`),etch[i%etch.length]);fill(g,path(`M${l} 1000H${r}V1009H${l}Z`),'#edcb9f');
-  fill(g,path(`M${l+span*.82} 1009H${r}V1041H${l+span*.82}Z`),'#9d6c55');stroke(g,path(`M${l} 1040H${r}`),'#815b49',2);
-  g.save();g.fillStyle='#74503c';g.font='600 17px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(bridgeRounds[i].team,(l+r)/2,1024);g.restore()
+  // Dark mortar joins the same sculpted stone faces into the flat deck.
+  if(i>0)fill(g,path(`M${l-4} 1008L${l+3} 1010 ${l+5} 1035 ${l-1} 1042 ${l-5} 1036Z`),'#89634f');
+  g.save();g.translate((l+r)/2,1021.3);g.scale((span-2)/64,.89);stoneArt(g,bridgeRounds[i].team,i+1,true);g.restore();
  }
  // The east gate slowly glows once the last segment is placed.
  if(placed===N&&cx+w>BRIDGE_GOAL-90){const hglow=g.createRadialGradient(BRIDGE_GOAL,902,4,BRIDGE_GOAL,902,105);hglow.addColorStop(0,'#ffedb4cc');hglow.addColorStop(1,'#ffedb400');g.fillStyle=hglow;g.fillRect(BRIDGE_GOAL-105,797,210,210)}
  if(placed<N&&overlaps(cx,cx+w,BRIDGE_DOCK-60,BRIDGE_DOCK+50)){
-  const x=BRIDGE_DOCK;fill(g,path(`M${x-39} 1000L${x-29} 968 ${x-17} 963 ${x+18} 963 ${x+29} 971 ${x+37} 1000Z`),'#977159');
-  fill(g,path(`M${x-29} 968L${x-17} 961H${x+17}L${x+29} 969  ${x+20} 980H${x-20}Z`),'#e1ba8c');
+  const x=BRIDGE_DOCK;g.save();g.translate(x,978);g.scale(1.18,.94);stoneArt(g,'',2);g.restore();
   g.save();g.shadowBlur=10;g.shadowColor='#e9c88e';stroke(g,path(`M${x-17} 970h34M${x-11} 964v12M${x+11} 964v12`),'#faf0b7',2);g.restore()
  }
 }
