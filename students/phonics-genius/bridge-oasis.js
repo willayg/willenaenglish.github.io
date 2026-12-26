@@ -44,6 +44,7 @@ const courtyardBack=path('M4290 935Q4340 860 4400 872L4432 793 4500 796 4560 690
 const pool=path('M4400 953Q4530 912 4686 925Q4815 946 4910 922Q5150 892 5375 932Q5460 953 5442 975Q5280 994 5090 982Q4860 971 4670 985Q4490 988 4400 966Z');
 export function drawOasis(g,l,t,r,b){
  if(r<4290||l>OASIS_END||b<620)return;
+ g.save();g.beginPath();g.rect(4290,-200,OASIS_END-4290+5,1200);g.clip();
  // Sheltered sunlit canyon behind the doorway, with layered warm rock.
  const sandstone=g.createLinearGradient(0,620,0,1040);sandstone.addColorStop(0,'#c69369');sandstone.addColorStop(.53,'#d3aa7e');sandstone.addColorStop(1,'#c5986c');fill(g,courtyardBack,sandstone);
  g.save();g.clip(courtyardBack);
@@ -65,17 +66,12 @@ export function drawOasis(g,l,t,r,b){
  fill(g,'M4330 977Q4450 951 4570 958Q4790 984 4930 951Q5200 931 5380 955L5560 980V1045H4330Z','#a3ae81');
  const wp=g.createLinearGradient(0,916,0,986);wp.addColorStop(0,'#a3d6b8');wp.addColorStop(.5,'#5faaa5');wp.addColorStop(1,'#377e81');fill(g,pool,wp);
  stroke(g,'M4400 953Q4530 912 4686 925Q4815 946 4910 922Q5150 892 5375 932','#d4e6b9',2.4);
- // Walkable garden path in FRONT of the water, one continuous ground line.
- const ground=g.createLinearGradient(0,1000,0,1520);ground.addColorStop(0,'#c7ab7e');ground.addColorStop(.18,'#b99a72');ground.addColorStop(1,'#8b6b59');
- fill(g,'M4290 1000Q4445 997 4600 1000T4910 1000T5240 1000T5565 1000V1535H4290Z',ground);
- stroke(g,'M4290 1000Q4445 997 4600 1000T4910 1000T5240 1000T5565 1000','#e5d0a8',3);
- // Broad shaded sediment and stone remnants, under rather than over the path.
- for(let yy=1045;yy<1490;yy+=56)stroke(g,`M4290 ${yy}Q4555 ${yy-20} 4860 ${yy+2}T5565 ${yy-9}`,'#85694e48',2.6);
+ // The shared far-bank stone and path continue beneath the garden without a seam.
  for(const q of beds)gardenBed(g,...q);
  // Tiny ruins on the edge of the path, no misleading floating platforms.
  fill(g,'M5475 1000V905L5491 889H5530L5544 905V1000Z','#bea17a');
  fill(g,'M5484 1000V910L5495 898H5526L5535 910V1000Z','#a98d6b');
- stroke(g,'M5484 935H5535M5484 972H5535','#e4bf8d',2.1);
+ stroke(g,'M5484 935H5535M5484 972H5535','#e4bf8d',2.1);g.restore();
 }
 export function drawOasisLife(g,t,l,top,r,b){
  if(r<4290||l>OASIS_END||b<800)return;

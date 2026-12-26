@@ -1,7 +1,7 @@
 // The second river chapter uses the exact Forgotten River artwork and route.
 // Ten deliveries across the original 1400-unit gap, with twenty reusable stone locations.
 import {riverWorld} from './river-world.js?v=stone-springs1';
-import {OASIS_END,drawOasis,drawOasisLife} from './bridge-oasis.js?v=1';
+import {OASIS_END,drawOasis,drawOasisLife} from './bridge-oasis.js?v=2';
 export const BRIDGE_START=2300,BRIDGE_END=3700,BRIDGE_DOCK=2228,BRIDGE_GOAL=4210,BRIDGE_DECK_ID=riverWorld.platforms.length,BRIDGE_BANK_ID=BRIDGE_DECK_ID+1;
 const allBridgeRounds=[
  {
@@ -144,15 +144,15 @@ function drawCliff(g,l,t,r,b){
  fill(g,path('M2245 1010L2300 1000 2287 1090 2262 1120 2273 1175 2231 1220 2241 1290 2198 1340 2207 1430 2160 1530 2104 1530 2186 1331 2176 1265 2221 1157Z'),'#794f4b72');g.restore()
 }
 function drawFarBank(g,l,t,r,b){
- if(!overlaps(l,r,3670,4490))return;
- const plateau=path('M3690 1000L3732 977 3789 981 3819 944 3873 949 3895 876 3968 863 3982 909 4056 899 4090 855 4150 862 4170 923 4238 908 4300 940 4445 923 4490 1535H3835L3793 1441 3813 1382 3762 1320 3780 1257 3739 1194 3757 1133 3710 1074Z');
- const stone=g.createLinearGradient(3670,0,4460,0);stone.addColorStop(0,'#8c574a');stone.addColorStop(.45,'#b67d58');stone.addColorStop(.72,'#d4a16d');stone.addColorStop(1,'#9d6851');
+ if(!overlaps(l,r,3670,OASIS_END+5))return;
+ const plateau=path('M3690 1000L3732 977 3789 981 3819 944 3873 949 3895 876 3968 863 3982 909 4056 899 4090 855 4150 862 4170 923 4238 908 4300 940 4445 923 4650 946 4920 923 5180 941 5565 945V1535H3835L3793 1441 3813 1382 3762 1320 3780 1257 3739 1194 3757 1133 3710 1074Z');
+ const stone=g.createLinearGradient(3670,0,5565,0);stone.addColorStop(0,'#8c574a');stone.addColorStop(.188,'#b67d58');stone.addColorStop(.30,'#d4a16d');stone.addColorStop(.48,'#bf9d73');stone.addColorStop(.78,'#b69b73');stone.addColorStop(1,'#ad8c68');
  fill(g,plateau,stone);g.save();g.clip(plateau);
- for(let y=900;y<1530;y+=42)stroke(g,path(`M3650 ${y}Q4045 ${y-17} 4510 ${y+7}`),'#68464065',2.5);
+ for(let y=900;y<1530;y+=42)stroke(g,path(`M3650 ${y}Q4045 ${y-17} 4510 ${y+7}T5565 ${y-6}`),'#68464065',2.5);
  g.restore();
  // The walking plane is the same height as the completed bridge.
- fill(g,path('M3700 1000Q3850 997 3960 1000T4200 1000L4440 1000 4440 1039Q4140 1031 3950 1044L3730 1036Z'),'#c8a477');
- stroke(g,path('M3700 1000Q3850 997 3960 1000T4200 1000L4440 1000'),'#ecd0a0',3);
+ fill(g,path('M3700 1000Q3850 997 3960 1000T4200 1000L5565 1000V1039Q5150 1033 4900 1044T4140 1031Q3950 1044 3730 1036Z'),'#c8a477');
+ stroke(g,path('M3700 1000Q3850 997 3960 1000T4200 1000L5565 1000'),'#ecd0a0',3);
  for(const [x,y] of [[3760,998],[3880,997],[4030,999],[4340,999]]){
   fill(g,path(`M${x} ${y}Q${x-21} ${y-15} ${x-26} ${y-37}Q${x-6} ${y-30} ${x} ${y-8}Q${x+8} ${y-41} ${x+28} ${y-38}Q${x+21} ${y-7} ${x} ${y}Z`),'#799c79')
  }
