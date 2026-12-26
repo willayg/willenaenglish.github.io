@@ -1,6 +1,6 @@
 # Phonics Genius — Long Vowel Adventure Concepts
 
-**Status:** agreed design direction, not implemented. Recorded audio listed below exists in production R2; no new level was deployed. December 26, 2026.
+**Status:** Magic E is an agreed design direction, not yet deployed. Twin Vowel Islands was implemented and deployed December 27, 2026 (KST). Its initial six-word adventure was completed in real browser QA on portrait phone, landscape phone and tablet layouts; reload/resume, repeated E, explore, and the finale passed.
 
 The aim is to teach reading through a physical change in the world, rather than placing phonics quiz choices on an unrelated platformer. These are two separate adventures that can share one learning and movement engine. Bunny Fox is the lead character.
 
@@ -45,6 +45,8 @@ The distinctive transformation is what makes this fun, but creating entirely new
 - Start with one polished encounter, preferably *cap → cape*, then use the same architecture to add *kit → kite*, *pin → pine* and the other pairs.
 
 ## 2. Twin Vowel Islands — Build the Bridge
+
+**Implemented:** `twin-vowel-islands.html`, `bridge-engine.js`, `bridge-course.js`, `bridge.css`. Accessible directly or via Sound map → Long vowels → Twin Vowel Islands. HTML uses the shared Sprite Studio Bunny Fox runner and jump arc; the course is independent of rendering, and progress uses a separate local per-profile save. Test with `qa.html?game=bridge` (isolated QA save). The prototype builds six actual bridge sections, then allows exploration/replay. All six word recordings and the introduction are verified Bunny Fox v4 in R2; the six words are registered in `voices.js` and reused through the shared word catalogue. The bridge intro clip is `bunny-fox-phonics-bridge-intro--82762270016bf2f58d790522edc66cdb23317e353645cb26b89828d0f1954945.mp3`. Provider-reported cost: 46 credits.
 
 ### Learning objective
 
