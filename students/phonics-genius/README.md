@@ -22,3 +22,8 @@ Use `node course.test.mjs` for catalogue, route, word segmentation and save regr
 ## Sound map
 
 Open Sound map to explore the alphabet, nine recording families, blending and first-world practice. The map uses the catalogue family IDs and reports each child's saved mastery independently from the guided route. Example-word entries play complete recorded words. In Words → Blending, the individual sound sequence and the onset plus “at” sequence use separate objectives. The latter plays the existing “at” recording as a whole chunk. No recording is synthesized or sliced.
+
+
+## Future long-vowel adventures
+
+See [Long Vowel Adventure Concepts](./LONG_VOWEL_ADVENTURES.md) for Magic E transformations and the reusable vowel-team bridge mechanic, including existing audio assets.
