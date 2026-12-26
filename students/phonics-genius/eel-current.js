@@ -150,7 +150,7 @@ function step(t){
  fox.x=W*0.26;
  fox.vy+=((holding?-0.34:0.2)-fox.vy*0.045)*(dt/16);
  fox.y=Math.max(90,Math.min(H-80,fox.y+fox.vy*(dt/16)));
- const speed=(reduced?2.1:1.86+Math.min(3.84,score*0.154))*(dt/16);
+ const speed=(reduced?2.1:2.48+Math.min(3.22,score*0.129))*(dt/16);
  for(const b of bubbles){
   b.x-=speed;
   const y=b.y+Math.sin(t*0.002+b.wob)*7;
