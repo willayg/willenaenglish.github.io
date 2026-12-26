@@ -351,7 +351,7 @@ function bridgeMissionStones(round,collected,placed,demo=false){
  const decoys=teams.map((team,i)=>{
   const candidates=bridgeStones.filter(b=>b.letter===team&&b.brick!==target.brick);
   const b=candidates[(round*7+i*3)%candidates.length];
-  return {...b,brick:'decoy-'+round+'-'+team,decoy:true};
+  return {...b,brick:'decoy-'+round+'-'+b.brick.split('-').at(-1),decoy:true};
  });
  return [target,...decoys];
 }
