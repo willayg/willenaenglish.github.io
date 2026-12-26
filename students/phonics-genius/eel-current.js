@@ -39,12 +39,12 @@ addEventListener('resize',resize);resize();
 
 const foxImg=new Image();foxImg.src=SWIM_SHEET;
 const fox={x:0,y:0,vy:0,r:44,frame:0};
-let holding=false,playing=false,round=0,part=0,bubbles=[],spawnAt=0,last=0,shake=0,won=false;
+let holding=false,playing=false,round=0,part=0,bubbles=[],spawnAt=0,last=0,shake=0,won=false,score=0,best=Number(localStorage.getItem('eel-best')||0);
 const laneY=i=>H*(0.28+0.22*i);
 function hud(){
  const r=rounds[Math.min(round,rounds.length-1)];
  wordEl.innerHTML=won||part?`<span class="done">${r.word}</span>`:`<span class="todo">${'_ '.repeat(r.word.length).trim()}</span>`;
- meterEl.textContent=won?'Portal open!':`Word ${Math.min(round+1,rounds.length)} / ${rounds.length}`;
+ meterEl.textContent=`Score ${score} · Best ${best}`;
 }
 function spawn(){
  const r=rounds[round],opts=r.choices;
@@ -57,14 +57,9 @@ function prompt(){if(round<rounds.length)speak([wordAudio(rounds[round].word)])}
 function nextPart(){
  part=1;hud();
  speak([wordAudio(rounds[round].word)]);
+ score++;best=Math.max(best,score);localStorage.setItem('eel-best',best);
  round++;part=0;
- if(round>=rounds.length){won=true;hud();
-  document.querySelector('#cover h1').textContent='Portal open!';
-  document.querySelector('#cover p').textContent='20 long e words · well done!';
-  const go=document.querySelector('#go');go.textContent='Play again';
-  go.onclick=()=>location.reload();
-  setTimeout(()=>document.querySelector('#cover').style.display='grid',900);
-  return;}
+ if(round>=rounds.length){round=0;rounds.sort(()=>Math.random()-0.5);}
  setTimeout(()=>{hud();spawn();prompt()},650);
 }
 function drawBackground(t){
@@ -162,16 +157,21 @@ function step(t){
  fox.x=W*0.26;
  fox.vy+=((holding?-0.34:0.2)-fox.vy*0.045)*(dt/16);
  fox.y=Math.max(90,Math.min(H-80,fox.y+fox.vy*(dt/16)));
- const speed=(reduced?2.1:3.1)*(dt/16);
+ const speed=(reduced?2.1:3.1+Math.min(2.6,score*0.09))*(dt/16);
  for(const b of bubbles){
   b.x-=speed;
   const y=b.y+Math.sin(t*0.002+b.wob)*7;
   if(!b.hit&&Math.hypot(b.x-fox.x,y-fox.y)<b.r+30){
    b.hit=true;
    if(b.correct){bubbles=[];nextPart();break}
-   shake=8;speak([sounds.short_e.audio]);
-   b.x+=130; // bounce the wrong bubble away, current pushes fox back
-   fox.vy+=2.2;
+   shake=14;playing=false;bubbles=[];
+   document.querySelector('#cover h1').textContent='Game over';
+   document.querySelector('#cover p').innerHTML=
+    `That was <b>${rounds[round].word}</b>.<br>Score ${score} · Best ${best}`;
+   const go=document.querySelector('#go');go.textContent='Play again';
+   go.onclick=()=>location.reload();
+   setTimeout(()=>document.querySelector('#cover').style.display='grid',650);
+   speak([wordAudio(rounds[round].word)]);
   }
  }
  if(bubbles.length&&bubbles.every(b=>b.x<-90))spawn(); // missed: loop round again
