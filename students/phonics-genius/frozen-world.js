@@ -10,6 +10,7 @@
 // great pines above a frozen valley lake. Letter locations cover all 26
 // letters so the sequence stays configurable (see frozen-awakening.html).
 import {bankWetness,drawBankPools} from './bank-water.js?v=1';
+import {PORTAL_X} from './word-portal.js?v=grounded1';
 const W=2300,TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rand=i=>{const h=Math.sin(i*127.1+311.7)*43758.5453123;return h-Math.floor(h)};
@@ -128,18 +129,20 @@ const trunkFor=p=>greatPines.reduce((best,tree)=>Math.abs(tree.x-(p.a+p.b)/2)<Ma
 function drawGreatPine(g,tree,stage){
  const thaw=stage/13,x=tree.x;
  // Buttress roots disappearing into the snowbank.
- for(const side of [-1,1])fill(g,path(`M${x+side*10} 1000Q${x+side*86} 972 ${x+side*128} 1004L${x+side*20} 1006Z`),hexMix('#e8f3f8','#b9d6a8',thaw*.7));
+ for(const side of [-1,1])fill(g,path(`M${x+side*15} 976Q${x+side*40} 1006 ${x+side*79} 1018Q${x+side*49} 1024 ${x+side*21} 1019Z`),hexMix('#526477','#526753',thaw*.5));
  const lean=(rand(tree.x)-.5)*68;
- const trunk=path(`M${x-30} 1004Q${x-20+lean*.3} 700 ${x-11+lean} 210Q${x+lean} 150 ${x+12+lean} 210Q${x+20+lean*.3} 700 ${x+31} 1004Q${x} 982 ${x-30} 1004Z`);
+ const trunk=path(`M${x-36} 1025Q${x-24} 1006 ${x-25} 970Q${x-20+lean*.3} 700 ${x-11+lean} 210Q${x+lean} 150 ${x+12+lean} 210Q${x+20+lean*.3} 700 ${x+28} 970Q${x+27} 1000 ${x+38} 1026Q${x+4} 1017 ${x-36} 1025Z`);
  const grad=g.createLinearGradient(x-34,0,x+34,0);
  grad.addColorStop(0,'#28374c');grad.addColorStop(.45,'#526176');grad.addColorStop(.72,'#7c8190');grad.addColorStop(1,'#29384b');
  fill(g,trunk,grad);
  g.save();g.clip(trunk);
  for(let i=0;i<9;i++){const gx=x-24+i*6+rand(tree.x+i)*4;
-  stroke(g,path(`M${gx} 1000Q${gx+lean*.5+(rand(i+tree.x)-.5)*16} 620 ${gx+lean} 220`),'rgba(46,30,20,.35)',2.2);}
+  stroke(g,path(`M${gx} 1025Q${gx+lean*.5+(rand(i+tree.x)-.5)*16} 620 ${gx+lean} 220`),'rgba(46,30,20,.35)',2.2);}
  // Rime ice on the windward side, fading with the thaw.
- g.fillStyle=`rgba(226,244,252,${.5*(1-thaw)})`;g.fillRect(x-32,180,15,824);
+ g.fillStyle=`rgba(226,244,252,${.5*(1-thaw)})`;g.fillRect(x-36,180,15,848);
  g.restore();
+ // A narrow snow/grass collar buries the roots below the walking plane.
+ fill(g,path(`M${x-42} 1026Q${x-20} 1017 ${x-7} 1024Q${x+16} 1018 ${x+43} 1027Q${x} 1032 ${x-42} 1026Z`),hexMix('#dcecf5','#8cae85',thaw));
  pine(g,x+lean,330,tree.s*.92,tree.x,stage);
  // Snow-laden side boughs down the trunk, clear of the walking limbs.
  for(let j=0;j<6;j++){
@@ -200,17 +203,41 @@ function drawLimb(g,p,id,stage){
   if(stage>=11&&j%2===1)flower(g,x+12,y-8,4.2,['#f6c4dc','#f1bba9','#e3dbb3'][j%3]);
  }
 }
+// Four individually shaped rock spurs descend into the valley floor.
+// They sit behind the trunks and every walkable shelf. No dangling skirts.
+const rockSpurs=[
+ {b:[676,730,1034,1023],outline:'M714 732L987 732 970 779 937 807 953 841 940 884 978 930 1005 952 1034 1019Q850 1030 676 1017L701 973 727 922 715 887 746 840 733 794Z',ridge:'M841 741L858 813 833 865 854 925 835 1019',face:'M841 741L987 732 970 779 937 807 953 841 940 884 978 930 1005 952 1034 1019L835 1019 854 925 833 865 858 813Z'},
+ {b:[1050,310,1460,1025],outline:'M1094 312L1390 312 1358 363 1339 411 1368 466 1350 519 1383 586 1362 633 1396 704 1374 783 1410 855 1397 905 1460 1022L1050 1022 1093 929 1076 870 1111 811 1100 757 1138 698 1118 632 1142 572 1134 505 1154 445 1120 389Z',ridge:'M1244 319L1228 399 1260 465 1238 553 1267 634 1244 727 1280 807 1258 902 1282 1022',face:'M1244 319L1390 312 1358 363 1339 411 1368 466 1350 519 1383 586 1362 633 1396 704 1374 783 1410 855 1397 905 1460 1022L1282 1022 1258 902 1280 807 1244 727 1267 634 1238 553 1260 465 1228 399Z'},
+ {b:[1455,700,1808,1022],outline:'M1492 704L1770 704 1743 761 1753 797 1725 843 1751 893 1740 928 1808 1020L1455 1020 1481 963 1511 920 1498 872 1524 826 1511 780Z',ridge:'M1631 711L1606 779 1641 835 1612 911 1636 1020',face:'M1631 711L1770 704 1743 761 1753 797 1725 843 1751 893 1740 928 1808 1020L1636 1020 1612 911 1641 835 1606 779Z'},
+ {b:[1830,580,2203,1022],outline:'M1874 582L2131 582 2114 628 2094 685 2125 731 2107 782 2151 840 2133 895 2181 958 2203 1019L1830 1019 1866 959 1854 893 1901 838 1884 778 1910 722 1890 669Z',ridge:'M1996 590L2018 655 1989 720 2011 798 1984 870 2022 947 2010 1019',face:'M1996 590L2131 582 2114 628 2094 685 2125 731 2107 782 2151 840 2133 895 2181 958 2203 1019L2010 1019 2022 947 1984 870 2011 798 1989 720 2018 655Z'}
+].map(o=>({...o,shape:path(o.outline),facet:path(o.face),seam:path(o.ridge)}));
+function drawRockSpurs(g,l,t,r,b,stage){
+ const thaw=stage/13;
+ for(let i=0;i<rockSpurs.length;i++){
+  const o=rockSpurs[i];if(!overlaps(o.b,l,t,r,b))continue;
+  const [left,top,right,bottom]=o.b;
+  const grad=g.createLinearGradient(left,top,right,bottom);
+  grad.addColorStop(0,hexMix('#8ca9b9','#8da494',thaw*.6));
+  grad.addColorStop(.65,hexMix('#617e92','#637f78',thaw*.65));
+  grad.addColorStop(1,hexMix('#4d6c81','#547565',thaw*.7));
+  fill(g,o.shape,grad);
+  g.save();g.clip(o.shape);
+  fill(g,o.facet,hexMix('#526d84','#516e62',thaw*.6));
+  stroke(g,o.seam,'rgba(192,218,225,.31)',2.3);
+  // Broken strata and small rime deposits, not straight decorative platforms.
+  for(let n=0,yy=top+68;yy<bottom-25;n++,yy+=65+rand(i*31+n)*63){
+   const dx=(rand(i*71+n)-.5)*30,x0=left+22,x1=right-23,mid=(x0+x1)*.5;
+   const seam=path(`M${x0} ${yy}L${mid-24} ${yy+8+dx} ${mid+18} ${yy-3+dx} ${x1} ${yy+5}`);
+   stroke(g,seam,'rgba(38,60,78,.20)',1.6);
+   if(stage<10&&n%3===1)stroke(g,path(`M${mid-34} ${yy+5+dx}l27 4 11 -3`),`rgba(225,246,250,${.38*(1-thaw)})`,2.5);
+  }
+  g.restore();
+ }
+}
 function drawLedge(g,p,id,stage){
  const thaw=stage/13,w=p.b-p.a,mid=(p.a+p.b)/2;
- // Cliff face rising behind the shelf so it grows out of the valley wall.
- const cliff=path(`M${p.a+w*.16} ${p.y+150}L${p.a+w*.3} ${p.y+18}Q${mid} ${p.y-26} ${p.b-w*.28} ${p.y+14}L${p.b-w*.14} ${p.y+150}Q${mid} ${p.y+118} ${p.a+w*.16} ${p.y+150}Z`);
- fill(g,cliff,hexMix('#6b8598','#6d8a74',thaw*.55));
- g.save();g.clip(cliff);
- for(let i=0;i<5;i++){const x=p.a+w*(.24+rand(id*7+i)*.52);
-  stroke(g,path(`M${x} ${p.y-8}l${(rand(id+i)-.5)*22} 70 ${(rand(id*3+i)-.5)*18} 62`),'rgba(34,54,72,.32)',2.4);}
- g.restore();
  // Fractured shelf: flat top, stepped underside narrowing to the cliff.
- const shelf=path(`M${p.a} ${p.y}L${p.b} ${p.y}L${p.b-26} ${p.y+22}L${p.b-w*.3} ${p.y+30}L${p.b-w*.42} ${p.y+52}Q${mid} ${p.y+66} ${p.a+w*.4} ${p.y+50}L${p.a+w*.26} ${p.y+28}L${p.a+20} ${p.y+20}Z`);
+ const shelf=path(`M${p.a} ${p.y}L${p.b} ${p.y}L${p.b-26} ${p.y+22}L${p.b-w*.3} ${p.y+30}L${p.b-w*.34} ${p.y+49}L${mid+13} ${p.y+57}L${p.a+w*.29} ${p.y+45}L${p.a+w*.24} ${p.y+29}L${p.a+20} ${p.y+20}Z`);
  const grad=g.createLinearGradient(0,p.y,0,p.y+66);
  grad.addColorStop(0,hexMix('#8499ab','#82957c',thaw*.6));grad.addColorStop(.5,'#61788c');grad.addColorStop(1,'#43596c');
  fill(g,shelf,grad);
@@ -281,7 +308,7 @@ function drawFallsStatic(g,stage){
 }
 const midPines=Array.from({length:15},(_,i)=>({x:60+i*158+rand(i*29)*70,s:1.05+rand(i*31)*.75,seed:i*17+3})).filter(p=>!greatPines.some(tree=>Math.abs(tree.x-p.x)<120));
 // Exact silhouettes are repainted only over Bunny Fox's small actor canvas.
-function foregroundPines(x,y,on,to){if((on!==0&&to!==0)||y<936||y>1020)return [];return [...greatPines.filter(p=>Math.abs(p.x-x)<75).map(p=>({p,great:true})),...midPines.filter(p=>Math.abs(p.x-x)<115*p.s+30).map(p=>({p,great:false}))]}
+function foregroundPines(x,y,on,to){if((on!==0&&to!==0)||y<936||y>1020)return [];return [...greatPines.filter(p=>Math.abs(p.x-x)<75).map(p=>({p,great:true})),...midPines.filter(p=>Math.abs(p.x-PORTAL_X)>190&&Math.abs(p.x-x)<115*p.s+30).map(p=>({p,great:false}))]}
 function drawValley(g,stage,l,r){
  const thaw=stage/13;
  // Snowfield valley floor giving way to spring meadow at the edges.
@@ -333,6 +360,7 @@ function createScenery(){
  return Object.assign(function(g,layer,l,t,r,b,stage=0){
   if(layer<3){drawFar(g,layer,l,t,r,b,stage);return}
   drawValley(g,stage,l,r);
+  drawRockSpurs(g,l,t,r,b,stage);
   drawFallsStatic(g,stage);
   for(const tree of greatPines)if(tree.x>l-240&&tree.x<r+240)drawGreatPine(g,tree,stage);
   // Mid-ground pines between the great trees, varied and snow-laden.

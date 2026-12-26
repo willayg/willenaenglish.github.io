@@ -1,6 +1,6 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio} from './phonics.js?v=phoneme-clarity-dog-20261226';
-import {readWords,wordOrbs,routeToGround,drawPortal,PORTAL_X,PORTAL_Y} from './word-portal.js?v=1';
+import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=grounded1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
@@ -8,7 +8,7 @@ import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=1';
 import {riverWorld} from './river-world.js?v=bank-depth1';
 import {createBankSplash} from './bank-water.js?v=1';
-import {frozenWorld} from './frozen-world.js?v=bank-depth1';
+import {frozenWorld} from './frozen-world.js?v=grounded1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
 import {RIVER_OPENING,RIVER_ENDING} from './river-opening.js?v=1';
 import {createForestScenery} from './forest-scenery.js?v=6';
@@ -417,6 +417,7 @@ function renderActorCover(){
  depthG.setTransform(1,0,0,1,0,0);depthG.globalCompositeOperation='source-over';depthG.clearRect(0,0,pixels,pixels);
  depthG.setTransform(k,0,0,k,-left*k,-top*k);
  scenery.actorForeground(depthG,storyActive&&storyKind==='intro'?0:stage,x,y,on,to);
+ if(wordMode&&Math.abs(x-PORTAL_X)<125&&y>=PORTAL_Y-210)clearPortalDepth(depthG);
  // Draw the current frame at its exact DOM size, mirrored around its own
  // center. Subtract ONLY the foreground alpha from this frame.
  coverG.setTransform(1,0,0,1,0,0);coverG.globalCompositeOperation='source-over';coverG.clearRect(0,0,pixels,pixels);

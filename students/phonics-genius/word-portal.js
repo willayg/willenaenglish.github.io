@@ -4,6 +4,14 @@ export const DEFAULT_WORDS=['cat','bed','pig','dog','sun'];
 export const WORD_BANK=['cat','bed','pig','dog','sun','map','hat','pen','sit','hot','cup','bat','red','fan','net','pot','run','bug'];
 export const PORTAL_X=300;
 export const PORTAL_Y=1000;
+// The portal is drawn in front of the distant trees, behind the fox's approach.
+const PORTAL_OUTLINE='M-75 0L-68 -11 -55 -14 -49 -127 -16 -172 0 -181 18 -172 49 -127 55 -14 68 -11 75 0Z';
+export function clearPortalDepth(g){
+ g.save();g.globalCompositeOperation='destination-out';g.translate(PORTAL_X,PORTAL_Y);
+ g.fillStyle='#000';g.fill(new Path2D(PORTAL_OUTLINE));
+ // Ground approach and base are one unobstructed foreground plane.
+ g.fillRect(-82,-49,164,69);g.restore();
+}
 const zones=[
  [[0,425],[1,380],[12,300],[0,770],[1,540],[13,560],[0,940]],
  [[1,480],[2,760],[3,1170],[2,920],[0,930],[3,1380],[5,1080]],
@@ -39,7 +47,7 @@ export function drawPortal(g,t,stage,ready,word){
  const halo=g.createRadialGradient(0,-85,10,0,-85,122);
  halo.addColorStop(0,'rgba(144,222,255,'+(.33*glow)+')');halo.addColorStop(1,'#85d9fb00');g.fillStyle=halo;g.fillRect(-130,-220,260,225);
  const p=d=>new Path2D(d),fill=(d,c)=>{g.fillStyle=c;g.fill(p(d))};
- fill('M-75 0L-68 -11 -55 -14 -49 -127 -16 -172 0 -181 18 -172 49 -127 55 -14 68 -11 75 0Z','#354966');
+ fill(PORTAL_OUTLINE,'#354966');
  fill('M-56 -10L-44 -124 -13 -162 0 -169 13 -162 44 -124 56 -10Z','#7798bb');
  fill('M-37 -13L-33 -117Q0 -164 33 -117L37 -13Z','#132d4e');
  const light=g.createLinearGradient(0,-146,0,-15);light.addColorStop(0,ready?'#dbf8ff':'#557faa');light.addColorStop(.45,ready?'#80f3de':'#345f89');light.addColorStop(1,'#153b58');
