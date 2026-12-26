@@ -167,6 +167,8 @@ function createScenery(){
   drawCliff(g,l,t,r,b);drawFarBank(g,l,t,r,b);
  },{coverNear:(x,y,on,to)=>x<2300&&base.coverNear(x,y,on,to),actorForeground:(g,stage,x,y,on,to)=>{if(x<2300)base.actorForeground(g,13,x,y,on,to)}})
 }
+// Repaint the complete edge tree after water; its canopy extends past the river clip.
+const riverBankForeground=riverWorld.createScenery().actorForeground;
 function drawLife(g,stage,t,cx,cy,w,h){
  if(cx<2300){g.save();g.beginPath();g.rect(cx,cy,Math.max(0,Math.min(cx+w,2300)-cx),h);g.clip();riverWorld.drawLife(g,13,t,cx,cy,w,h);g.restore()}
  // The river's back waterline reaches the brink around y=924, while
@@ -179,25 +181,34 @@ function drawLife(g,stage,t,cx,cy,w,h){
  // existing spring falls. The small overlap prevents a hairline seam.
  const water=g.createLinearGradient(0,900,0,1540);
  water.addColorStop(0,'#7fc8bc');water.addColorStop(28/640,'#69b5ac');water.addColorStop(68/640,'#4b999d');water.addColorStop(100/640,'#337b87');
- water.addColorStop(.22,'#70b9b4');water.addColorStop(.47,'#83c8bd');water.addColorStop(.82,'#83c8b9d8');water.addColorStop(1,'#a7ddd5a0');
+ // Aerated water turns nearly white across the entire width of the sheet.
+ water.addColorStop(.205,'#b9e0d7');water.addColorStop(.32,'#e1f2e9');water.addColorStop(.53,'#c8e6df');water.addColorStop(.78,'#bcded9');water.addColorStop(1,'#e6f3e7');
  fill(g,body,water);
  // The foreground shallows visibly spill over the same lip. A soft
  // upstream edge matches the existing bank pools instead of starting as
  // a new solid pillar on top of the river.
  const shallow=path('M2266 987Q2284 984 2297 989C2311 995 2318 1013 2315 1036C2311 1088 2293 1138 2302 1216Q2317 1365 2355 1535L2321 1535Q2289 1375 2277 1253C2266 1148 2280 1091 2288 1043Q2294 1018 2284 1007Q2274 1002 2266 1000Z');
- const pool=g.createLinearGradient(2266,990,2317,990);pool.addColorStop(0,'#9ed5bd00');pool.addColorStop(.38,'#9ed5bd5c');pool.addColorStop(1,'#bae8dac9');fill(g,shallow,pool);
+ const pool=g.createLinearGradient(2266,990,2317,990);pool.addColorStop(0,'#9ed5bd00');pool.addColorStop(.38,'#9ed5bd5c');pool.addColorStop(1,'#d0e9df9c');fill(g,shallow,pool);
  // Surface current lines turn continuously down the lip. Keep them
  // clipped to the actual fall after the curve so they never cross rock.
  g.save();g.clip(body);
- for(let i=0;i<8;i++){
-  const f=((t*.00021+i/8)%1),yy=969+f*565,xx=2309+Math.pow(f,2)*53+Math.sin(i*2.8)*13;
-  const len=13+f*31;stroke(g,path(`M${xx} ${yy}q-2 ${len*.35} 3 ${len}`),i%3===0?'#e7f7e9b0':'#b8e4d58a',i%3===0?2.1:1.15)
+ // Irregular, milky whitewater ribbons follow the sheet's curves.
+ const spray=g.createLinearGradient(0,980,0,1540);
+ spray.addColorStop(0,'#f5fff000');spray.addColorStop(.12,'#f5fff0ac');spray.addColorStop(.46,'#effbf0b8');spray.addColorStop(.8,'#f5fff091');spray.addColorStop(1,'#ffffff45');
+ fill(g,path('M2298 986C2311 1014 2281 1091 2282 1151S2295 1320 2344 1540H2361C2317 1360 2299 1240 2301 1160S2322 1026 2306 986Z'),spray);
+ fill(g,path('M2322 973Q2330 1009 2317 1070T2333 1240Q2353 1391 2390 1539L2378 1539Q2335 1405 2325 1260T2307 1073Q2310 1017 2322 973Z'),spray);
+ const soft=g.createLinearGradient(0,1000,0,1540);soft.addColorStop(0,'#ffffff00');soft.addColorStop(.18,'#f7ffef8f');soft.addColorStop(.55,'#ffffff77');soft.addColorStop(1,'#e2f4ead0');
+ stroke(g,path('M2297 1012C2280 1080 2272 1140 2287 1255S2322 1410 2346 1536'),soft,3.8);
+ stroke(g,path('M2322 1010C2319 1080 2321 1158 2339 1250S2365 1410 2381 1528'),soft,3);
+ for(let i=0;i<13;i++){
+  const f=((t*.00027*(1+i%3*.065)+i/13)%1),yy=969+f*565,xx=2307+Math.pow(f,2)*53+Math.sin(i*2.8)*26;
+  const len=9+f*32;stroke(g,path(`M${xx} ${yy}q-2 ${len*.35} 3 ${len}`),i%3===0?'#ffffffca':'#f8ffef85',i%3===0?2.2:1.15)
  }
  g.restore();
  // Sweeping curves at the lip, not a white outline around a new shape.
  stroke(g,path('M2264 950Q2288 950 2300 955Q2315 961 2318 979'),'#b7e4d58a',1.5);
  stroke(g,path('M2270 989Q2285 988 2299 994Q2311 1005 2308 1027'),'#e2f4db9c',1.6);
- stroke(g,path('M2283 1001Q2296 1005 2299 1021L2297 1040'),'#daefdf7f',1.15);
+ stroke(g,path('M2283 1001Q2296 1005 2299 1021L2297 1040'),'#f3fff1ac',1.15);
  if(cy+h>1430){
   // A small plunge pool at the foot of the canyon receives the falling
   // water and the rejected blocks; leave it below the walking plane.
@@ -205,6 +216,10 @@ function drawLife(g,stage,t,cx,cy,w,h){
   const deep=g.createLinearGradient(0,1460,0,1540);deep.addColorStop(0,'#72b9b4');deep.addColorStop(.42,'#50999b');deep.addColorStop(1,'#326f78');fill(g,basin,deep);
   g.save();g.clip(basin);
   for(let j=0;j<3;j++){const u=(t*.00054+j/3)%1;g.globalAlpha=(1-u)*.58;g.strokeStyle='#dbf3df';g.lineWidth=1.4;g.beginPath();g.ellipse(2334,1472,13+u*79,4+u*17,0,0,Math.PI*2);g.stroke()}g.restore()
+ }
+ if(cx+w>=2160&&cx<=2360&&cy+h>=895&&cy<=1020){
+  // Full, uninterrupted leaf silhouettes in front of the spillway.
+  riverBankForeground(g,13,2260,1000,0,0);
  }
 }
 const etch=['#cc9d76','#e0b189','#c78d64','#d7a87c'];
