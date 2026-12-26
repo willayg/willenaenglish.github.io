@@ -112,8 +112,16 @@ const catalogue = [
   ["final_blend_lch","final_blend","ltʃ","belch","example_word"],
   ["final_blend_nths","final_blend","nθs","tenths","example_word"],
 ];
+// Individually auditionable, versioned phoneme corrections; retain original R2 keys for rollback.
+const phonemeOverrides = {
+  "consonant_r": "bunny_fox_v4_phonics_consonant_r--fa63688598455d7dab9c9e7ea4c626ed19e6e8e4f77d53b1875c66ba95763ac5.mp3",
+  "short_o": "bunny_fox_v4_phonics_short_o-clear-20261226--99e08d690b213d2919fb7cd188cec469e91a4b09a9c85f78ee97f7104b6cc43f.mp3",
+  "consonant_w": "bunny_fox_v4_phonics_consonant_w-clear-20261226--acd120dd613d7fa2a5e21a3cfbffcb8f9d6ed6bbd91fe84fa8e5234506b5228a.mp3",
+  "consonant_b": "bunny_fox_v4_phonics_consonant_b-clear-20261226--977831ef135983a133d8635e1d7b9260e1e9d0d0870c9f4fa49a7ba11cc176c5.mp3",
+  "consonant_g": "bunny_fox_v4_phonics_consonant_g-clear-20261226--d51681c2f7aaeedb8be9e42ad472d685b108ac0614acc632f5acbae07a0809d6.mp3"
+};
 export const sounds = Object.fromEntries(catalogue.map(([id,family,ipa,example,kind]) => [
-  id, {id, family, ipa, example, kind, audio:id==='consonant_r'?'https://get-audio-urls.willena.workers.dev/audio/bunny_fox_v4_phonics_consonant_r--fa63688598455d7dab9c9e7ea4c626ed19e6e8e4f77d53b1875c66ba95763ac5.mp3':base+'bunny_fox_v4_phonics_'+id+'.mp3'}
+  id, {id, family, ipa, example, kind, audio:base+(phonemeOverrides[id] || 'bunny_fox_v4_phonics_'+id+'.mp3')}
 ]));
 const spelling = {
   vowel_extra_oo_long:'oo', vowel_extra_oo_short:'oo', vowel_extra_schwa:'a',

@@ -1,5 +1,5 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=forest-river1';
-import {letters} from './phonics.js?v=r-20261225';
+import {letters} from './phonics.js?v=phoneme-clarity-20261226';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';

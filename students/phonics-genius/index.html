@@ -8,7 +8,7 @@
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./app.js?v=r-20261225">
+<link rel="modulepreload" href="./app.js?v=phoneme-clarity-20261226">
 <link rel="preload" href="/students/bunny-fox/opening-green-valley.webp" as="image">
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
 <link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
@@ -46,7 +46,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>location.reload();
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./app.js?v=r-20261225').then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
+import('./app.js?v=phoneme-clarity-20261226').then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
 });
 </script>

@@ -1,4 +1,4 @@
-import {letters,sounds,words} from './phonics.js?v=r-20261225';
+import {letters,sounds,words} from './phonics.js?v=phoneme-clarity-20261226';
 
 // One id per learning objective. A letter-name lesson and a sound with
 // multiple possible spellings have independent records.
