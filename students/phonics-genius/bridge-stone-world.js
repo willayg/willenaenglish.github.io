@@ -1,8 +1,8 @@
 // The second river chapter uses the exact Forgotten River artwork and route.
-// Twenty fixed stone addresses plus a long bridge over a real 1400-unit gap.
+// Ten deliveries across the original 1400-unit gap, with twenty reusable stone locations.
 import {riverWorld} from './river-world.js?v=stone-springs1';
 export const BRIDGE_START=2300,BRIDGE_END=3700,BRIDGE_DOCK=2228,BRIDGE_GOAL=4210,BRIDGE_DECK_ID=riverWorld.platforms.length,BRIDGE_BANK_ID=BRIDGE_DECK_ID+1;
-export const bridgeRounds=[
+const allBridgeRounds=[
  {
   "word": "rain",
   "team": "ai",
@@ -104,6 +104,9 @@ export const bridgeRounds=[
   "sound": "long_e"
  }
 ];
+// Keep the old addresses and sequence for existing saves and varied distractors.
+export const bridgeRounds=allBridgeRounds.slice(0,10);
+export const legacyBridgeSequence=allBridgeRounds.map(q=>q.team).join('|');
 const teamOrder=[2,0,5,1,4,3,8,6,11,7,9,10,14,12,15,13,17,16,19,18];
 const stonePositions=[
  [0,195],[0,2025],[7,225],[17,162],[12,429],
@@ -111,7 +114,7 @@ const stonePositions=[
  [0,1080],[3,1240],[5,1200],[8,1335],[4,1555],
  [9,1715],[11,1800],[15,2000],[10,2130],[16,2200]
 ];
-export const bridgeStones=stonePositions.map(([platform,x],i)=>({brick:'stone-'+(i+1),id:platform,x,letter:bridgeRounds[teamOrder[i]].team}));
+export const bridgeStones=stonePositions.map(([platform,x],i)=>({brick:'stone-'+(i+1),id:platform,x,letter:allBridgeRounds[teamOrder[i]].team}));
 const platforms=[...riverWorld.platforms,{a:BRIDGE_START-23,b:BRIDGE_END+15,y:1000,k:'bridge'},{a:BRIDGE_END,b:4440,y:1000,k:'earth'}];
 const links=[...riverWorld.links,[0,BRIDGE_DECK_ID,2180,2380],[BRIDGE_DECK_ID,BRIDGE_BANK_ID,3630,3810]];
 const height=(p,x)=>riverWorld.platforms.includes(p)?riverWorld.height(p,x):p.y;
@@ -128,7 +131,7 @@ export function validBridgeState(round,placed,collected){
 }
 const path=d=>new Path2D(d),fill=(g,p,c)=>{g.fillStyle=c;g.fill(p)},stroke=(g,p,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(p)};
 const overlaps=(l,r,a,b)=>l<=b&&r>=a,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const growth=['The broken crossing','First stones','Sandstone blocks','Carved runes','Foundation stones','The first arch','A growing bridge','The ravine sings','The ancient crossing','Golden mortar','More arches','Almost there','Bridge nearly ready','Bridge restored'];
+const growth=['The broken crossing','First stones','Sandstone blocks','Carved runes','Foundation stones','Vines take root','A growing bridge','The ravine sings','The ancient crossing','Woven roots','Flowering vines','Almost there','Bridge nearly ready','Bridge restored'];
 function drawCliff(g,l,t,r,b){
  if(b<998||!overlaps(l,r,0,2300))return;
  // Continue the desert bank into the gorge, rather than ending the lake in
@@ -257,7 +260,7 @@ const stoneDetails=[
  path('M-28 -6l6 -2 5 3M18 -10l3 3 1 5M-26 15l8 1 3 4M11 20l10 -3')
 ];
 function stoneSeed(id){const n=Number(String(id||'0').split('-').at(-1));return Number.isFinite(n)?Math.abs(Math.floor(n)):0}
-function stoneArt(g,letter,seed,deck=false){
+function stoneArt(g,letter,seed,glyphScale=1){
  const i=seed%stoneShapes.length,shape=stoneShapes[i],[light,mid,dark,highlight,shade]=stonePalettes[i];
  const front=g.createLinearGradient(-14,-14,12,23);front.addColorStop(0,light);front.addColorStop(.55,mid);front.addColorStop(1,dark);
  fill(g,shape.outer,shade);fill(g,shape.front,front);
@@ -275,7 +278,8 @@ function stoneArt(g,letter,seed,deck=false){
  // The lower edge catches light, while the upper wall of the incision
  // is dark. Avoid an outlined printed-letter look.
  if(letter){
-  g.font='600 '+(deck?20:23)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
+  g.scale(glyphScale,1);
+  g.font='600 23px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
   g.fillStyle='#f0d6ae';g.fillText(letter,-2,6.4);
   g.fillStyle='#674a38';g.fillText(letter,-2,5);
   g.fillStyle='#785740';g.globalAlpha=.46;g.fillText(letter,-2,4.55);g.globalAlpha=1;
@@ -285,7 +289,7 @@ export function drawBridgeStone(g,o,t){
  g.save();g.translate(o.x,o.y);stoneArt(g,o.letter,stoneSeed(o.brick));g.restore()
 }
 // Living bridge: a thick root spine binds the actual sandstone pieces.
-// Broad U-shaped hanging vines form over four stones, with branches that
+// Broad U-shaped hanging vines form over two stones, with branches that
 // climb back to the deck and gradually curl around each individual stone.
 const STONE_SPAN=(BRIDGE_END-BRIDGE_START)/bridgeRounds.length;
 const leafShape=path('M0 0Q-10 -11 -5 -18Q7 -17 10 -6Q6 -1 0 0Z');
@@ -294,7 +298,7 @@ const rootColors=['#6b7151','#55704f','#7a8358','#567b54','#8d9a65'];
 const leafColors=['#86a06b','#648e65','#a5b57a','#739c77','#b1bd85'];
 const sagDepth=[92,122,102,146,116];
 function sagY(i,x,offset=0){
- const group=Math.floor(i/4),from=BRIDGE_START+group*4*STONE_SPAN,f=clamp((x-from)/(4*STONE_SPAN),0,1);
+ const group=Math.floor(i/2),from=BRIDGE_START+group*2*STONE_SPAN,f=clamp((x-from)/(2*STONE_SPAN),0,1);
  return 1046+sagDepth[group]*Math.sin(Math.PI*f)+8*Math.sin(2*Math.PI*f)+offset*Math.sin(Math.PI*f);
 }
 function curveLine(from,to,evaluate){
@@ -304,12 +308,12 @@ function curveLine(from,to,evaluate){
 }
 const vineGeometry=bridgeRounds.map((_,i)=>{
  const l=BRIDGE_START+i*STONE_SPAN,r=l+STONE_SPAN,m=(l+r)/2,y=sagY(i,m),a=sagY(i,l),z=sagY(i,r);
- const sway=Math.sin(i*2.9),group=Math.floor(i/4),dir=i%2?1:-1;
+ const sway=Math.sin(i*2.9),group=Math.floor(i/2),dir=i%2?1:-1;
  return {l,r,m,
   spine:path(`M${l-2} 1036Q${m-12} ${1042+sway*3} ${m} 1039T${r+2} 1036L${r+2} 1052Q${m+5} ${1059+sway*5} ${m-5} 1052T${l-2} 1052Z`),
   bark:path(`M${l} 1043Q${m-15} 1048 ${m} 1044T${r} 1043`),
   main:curveLine(l,r,x=>sagY(i,x)),
-  braided:curveLine(l,r,x=>sagY(i,x,13+3*Math.sin(group*2.4)+5*Math.sin((x-BRIDGE_START-group*4*STONE_SPAN)/(4*STONE_SPAN)*Math.PI))),
+  braided:curveLine(l,r,x=>sagY(i,x,13+3*Math.sin(group*2.4)+5*Math.sin((x-BRIDGE_START-group*2*STONE_SPAN)/(2*STONE_SPAN)*Math.PI))),
   tie:path(`M${m-9} ${y+3}C${m-23*dir} ${y-14} ${m+18*dir} 1058 ${m+16*dir} 1040`),
   seam:path(`M${l+5} 1050Q${l-8} 1034 ${l+1} 1020Q${l+8} 1011 ${l+5} 1005`),
   foot:path(`M${l+4} 1049Q${l+14} 1040 ${l+21} 1042M${r-17} 1043Q${r-12} 1035 ${r-3} 1038`),
@@ -333,7 +337,7 @@ function drawLivingSupport(g,i,progress){
  // Broad, irregular wooden spine holds the stone sockets together.
  fill(g,v.spine,'#645e43');stroke(g,v.bark,'#a4a07475',1.7);
  // Two living vines weave in a sagging U, not stone arches.
- continuousVineStroke(g,v.main,'#51563e',13.5);continuousVineStroke(g,v.main,rootColors[Math.floor(i/4)%5],9);
+ continuousVineStroke(g,v.main,'#51563e',13.5);continuousVineStroke(g,v.main,rootColors[Math.floor(i/2)%5],9);
  continuousVineStroke(g,v.braided,'#536749',7.2);continuousVineStroke(g,v.braided,'#8c9d68',3.2);
  stroke(g,v.tie,'#5b704c',5.5);stroke(g,v.tie,'#a6b16b83',1.3);
  for(let j=0;j<v.leaves.length;j++){
@@ -356,13 +360,13 @@ function vineProgress(animation,t,i){
 // Real block travels from Bunny Fox's carried position to the next socket.
 export function bridgeStoneMotion(animation,t){
  const u=clamp((t-animation.start)/animation.flight,0,1),ease=u*u*(3-2*u),px=animation.fromX+(animation.toX-animation.fromX)*ease;
- return {x:px,y:animation.fromY+(1021.3-animation.fromY)*ease-68*Math.sin(Math.PI*u),scale:.56+.44*ease,rotation:.16*Math.sin(Math.PI*u)*(animation.index%2?-1:1),u};
+ return {x:px,y:animation.fromY+(1021.3-animation.fromY)*ease-68*Math.sin(Math.PI*u),scale:.56+(.89-.56)*ease,scaleX:.56+((STONE_SPAN-2)/64-.56)*ease,rotation:.16*Math.sin(Math.PI*u)*(animation.index%2?-1:1),u};
 }
 export function drawBridgeFlight(g,animation,t){
  if(!animation)return;
  const p=bridgeStoneMotion(animation,t);if(p.u>=1)return;
- g.save();g.translate(p.x,p.y);g.rotate(p.rotation);g.scale(p.scale,p.scale);
- stoneArt(g,bridgeRounds[animation.index].team,stoneSeed(animation.brick));g.restore();
+ g.save();g.translate(p.x,p.y);g.rotate(p.rotation);g.scale(p.scaleX,p.scale);
+ stoneArt(g,bridgeRounds[animation.index].team,stoneSeed(animation.brick),p.scale/p.scaleX);g.restore();
  const halo=g.createRadialGradient(p.x,p.y,3,p.x,p.y,45);halo.addColorStop(0,'#c0e3a634');halo.addColorStop(1,'#b0e7c600');
  g.fillStyle=halo;g.fillRect(p.x-45,p.y-45,90,90)
 }
@@ -385,7 +389,7 @@ export function drawBridgeConstruction(g,placed,cx,cy,w,h,t,animation=null,colle
   const v=vineGeometry[i];if(!overlaps(cx,cx+w,v.l-10,v.r+10))continue;
   // The etched face is held in a living socket. The front-facing
   // tendrils hug the outside edges, keeping the letters clear.
-  g.save();g.translate(v.m,1021.3);g.scale((span-2)/64,.89);stoneArt(g,bridgeRounds[i].team,stoneSeed(collected[i]||'stone-'+(i+1)),true);g.restore();
+  g.save();g.translate(v.m,1021.3);g.scale((span-2)/64,.89);stoneArt(g,bridgeRounds[i].team,stoneSeed(collected[i]||'stone-'+(i+1)),.89*64/(span-2));g.restore();
   const p=vineProgress(animation,t,i);if(p>0){
    g.save();g.globalAlpha=Math.min(1,p*1.6);stroke(g,v.seam,'#6c7c4c',4.1);stroke(g,v.foot,'#718c57',3.1);
    if(p>.65)livingLeaf(g,v.l+7,1038,-28,.62,leafColors[i%5],(p-.65)/.35);g.restore()
