@@ -7,7 +7,7 @@ const sprig=(x,y,dir,leaves,col)=>`<g transform="translate(${x} ${y}) scale(${di
 const nodes=[[-9,-19,-62,.8],[-14,-36,63,.78],[-17,-51,-65,.74],[-13,-67,56,.65],[-7,-85,12,.65]];
 const stageArt=[
  '',
- '<path d="M112 227Q132 212 153 222Q181 208 205 221Q232 213 249 230Q221 241 183 235Q151 243 112 227Z" fill="#8aa66d" stroke="#c2d09a" stroke-width="1.4"/><path d="M127 227q16 -11 27 -1m37 2q17 -11 34 -3" fill="none" stroke="#bfd291" stroke-linecap="round" stroke-width="3"/>',
+ [[119,231,.72,-8],[145,234,.95,6],[173,232,.65,-13],[201,231,1.04,7],[234,233,.78,-5]].map(([x,y,z,a],i)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><path d="M0 0Q-9 -9 -12 -18Q-3 -14 0 -4Q-1 -19 5 -26Q6 -13 2 -1Q9 -15 16 -16Q8 -6 5 0Z" fill="${i%2?'#a6bf85':'#83ad79'}"/><path d="M1 -2Q2 -11 5 -19" stroke="#c9d79c" stroke-width=".7" fill="none"/></g>`).join(''),
  [112,130,149,211,230,250].map((x,i)=>`<path d="M${x} 229q-11 -16 -15 -24q14 9 15 20q0 -20 7 -32q1 14 -1 28q7 -13 17 -16q-10 11 -17 25Z" fill="${i%2?'#9fbd84':'#759f77'}"/>`).join(''),
  fern(120,220,1)+fern(241,219,-1),
  '<path d="M117 223Q89 192 100 167Q105 139 92 122M243 223Q271 192 260 167Q255 139 268 122" fill="none" stroke="#7a9d77" stroke-width="2.2"/>'+leaf(100,168,-35,.72,'#9abb84')+leaf(92,124,12,.55,'#b4c994')+leaf(260,168,35,.72,'#9abb84')+leaf(268,124,-12,.55,'#b4c994'),
