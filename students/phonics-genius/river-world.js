@@ -72,12 +72,41 @@ const shelves=platforms.slice(1).map((p,i)=>{
  const cap=path(top+` L${p.b-4} ${height(p,p.b)+10} L${right} ${p.y+22} L${right-12} ${p.y+39+rand(id)*10} L${shoulder+w*.13} ${bottom-12} Q${shoulder} ${bottom+7} ${shoulder-w*.17} ${bottom-5} L${left+9} ${p.y+42} L${left} ${p.y+26} L${p.a+7} ${height(p,p.a)+14}Z`);
  return {p,id,top:path(top),cap,c,b:[p.a-3,t,p.b+3,bottom+10],bottom}
 });
-function drawShelf(g,o){
+function drawShelf(g,o,stage){
  const {p,id,bottom}=o,grad=g.createLinearGradient(0,p.y-14,0,bottom);grad.addColorStop(0,'#e1b180');grad.addColorStop(.18,'#b98359');grad.addColorStop(.45,'#a76d4d');grad.addColorStop(1,'#80503e');
  fill(g,o.cap,grad);g.save();g.clip(o.cap);
  for(let i=1;i<5;i++){const yy=p.y+8+i*10,dy=rand(id*33+i)*8;stroke(g,path(`M${p.a-5} ${yy}Q${o.c} ${yy+dy+6} ${p.b+6} ${yy-4}`),i%2?'#784a3b65':'#dfaf7952',i===3?2.5:1.4)}
  for(let i=0;i<3;i++){const xx=p.a+(p.b-p.a)*(.15+rand(id*13+i)*.7);stroke(g,path(`M${xx} ${p.y+7}l4 10-5 7 6 13`),'#70473766',1)}
- g.restore();stroke(g,o.top,'#f0cf9a',2.2);stroke(g,o.top,'#b87e52',.6)
+ g.restore();stroke(g,o.top,'#f0cf9a',2.2);stroke(g,o.top,'#b87e52',.6);
+ if(stage>=4)drawShelfGrowth(g,o,stage)
+}
+// Living edges follow the authored sandstone surfaces, never add collision geometry.
+function drawShelfGrowth(g,o,stage){
+ const {p,id}=o,w=p.b-p.a,life=clamp((stage-3)/10,0,1),n=Math.ceil(w/42);
+ g.save();g.clip(o.cap);
+ for(let i=0;i<n;i++){
+  if(rand(id*97+i*11)>life*.97)continue;
+  const x=p.a+(i+.5)*w/n,span=Math.min(w/n*(.65+life*.65),x-p.a,p.b-x),y=height(p,x),d=4+life*(7+rand(i+id*21)*10);
+  const a=x-span,b=x+span,ya=height(p,a),yb=height(p,b);
+  fill(g,path(`M${a} ${ya-2}Q${x} ${y-5} ${b} ${yb-2}Q${x+span*.5} ${y+d*.7} ${x} ${y+d}Q${x-span*.53} ${y+d*.6} ${a} ${ya+1}Z`),life>.55?'#527c48':'#718451');
+ }
+ g.restore();
+ // Small trailing vines grow out of real shelf edges. No floating decorations,
+ // and no growth through the river's water surface.
+ if(stage<7)return;
+ const count=stage<10?1:2;
+ for(let i=0;i<count;i++){
+  const x=p.a+w*(.21+i*.55+rand(id*37+i)*.13),y=height(p,x)+2,len=Math.min(25+life*(45+rand(id*24+i)*43),895-y);
+  if(len<16)continue;
+  const sway=(rand(id*9+i)>.5?1:-1)*(8+rand(id*11+i)*11);
+  const vx=u=>x+Math.sin(u*Math.PI*1.55)*sway;
+  stroke(g,path(`M${x} ${y}Q${x+sway} ${y+len*.35} ${vx(.6)} ${y+len*.6}T${vx(1)} ${y+len}`),'#537744',2);
+  for(let j=1;j<=Math.floor(len/9);j++){
+   const u=j*9/len,xx=vx(u),yy=y+j*9,dir=j%2?1:-1,L=6+life*5+rand(id*j+i)*4;
+   fill(g,path(`M${xx} ${yy}q${dir*L*.5} -${L*.7} ${dir*L} -${L*.35}q${-dir*L*.2} ${L*.8} ${-dir*L} ${L*.35}Z`),['#457a4c','#7ca560','#9ab96b'][(j+id)%3]);
+   if(stage>=11&&j%5===2)flower(g,xx+dir*L,yy-L*.35,3.1,colors[(id+j)%5])
+  }
+ }
 }
 function makeBed(){
  const p=new Path2D();p.moveTo(-100,916);for(let x=-100;x<=2400;x+=22)p.lineTo(x,906+Math.sin(x*.007)*17+Math.sin(x*.015+1)*8);p.lineTo(2400,1000);p.lineTo(-100,1000);p.closePath();return p
@@ -110,6 +139,15 @@ function drawGround(g,l,r,stage){
  const grad=g.createLinearGradient(0,1000,0,1100);grad.addColorStop(0,'#d6ac76');grad.addColorStop(.12,'#b48155');grad.addColorStop(.48,'#a5704e');grad.addColorStop(1,'#80523e');g.fillStyle=grad;g.fillRect(l,1000,r-l,125);
  stroke(g,path(`M${l} 1000H${r}`),stage>=6?'#c8c397':'#e9c38c',3);
  for(let i=Math.floor(l/76)-1;i<=Math.ceil(r/76)+1;i++){const x=i*76+rand(i+42)*26,yy=1012+rand(i+7)*36;stroke(g,path(`M${x} ${yy}l19 8 12-3 11 10 M${x+19} ${yy+8}l-7 11`),'#754b3950',1.4);ellipse(g,x+26,1007+rand(i+15)*8,4+rand(i)*6,2.2,'#987151')}
+ if(stage>=3){
+  const life=(stage-2)/11;
+  for(let i=Math.floor(l/47)-2;i<=Math.ceil(r/47)+2;i++){
+   if(rand(i*23+18)>life*.99)continue;
+   const x=i*47,d=7+life*(15+rand(i*41)*18),w=17+life*22;
+   fill(g,path(`M${x-w} 1000Q${x-9} ${1000+d*.6} ${x} ${1000+d}Q${x+12} ${1000+d*.72} ${x+w} 1000Z`),life>.6?'#648a4e':'#92915c');
+   stroke(g,path(`M${x-w*.8} 1002Q${x} ${1000+d*.6} ${x+w*.75} 1002`),'#a4bc7777',1.8);
+  }
+ }
 }
 function desertPlant(g,x,y,s,seed,stage){
  g.save();g.translate(x,y);g.scale(s,s);const col=stage>=5?greens[seed%greens.length]:'#9e9a66';
@@ -130,14 +168,47 @@ function thornTree(g,x,y,scale,seed,stage){
  const wood=path('M-7 0Q-3 -14 -6 -34L-1 -57 -9 -84 -4 -88 5 -62 12 -75 24 -88 28 -83 16 -67 7 -49 10 -36 26 -48 35 -61 38 -57 32 -42 15 -24 8 -11 10 0Z');
  fill(g,wood,'#986944');stroke(g,path('M-2 -7Q2 -23 -2 -42L3 -58M8 -30L26 -48M2 -61L-4 -80'),'#d2a275',1.6);
  for(const [xx,yy,dx] of [[-5,-75,-20],[12,-65,22],[30,-51,17]])stroke(g,path(`M${xx} ${yy}q${dx*.55} -10 ${dx} -14l${dx*.3} -8`),'#9b704b',2.6);
- if(stage>=6){for(let i=0;i<5;i++){const xx=[-22,-8,16,31,44][i],yy=[-87,-96,-82,-70,-72][i];if(stage<9&&i%2===0)continue;ellipse(g,xx,yy,11+stage*.65,5+stage*.25,greens[(i+seed)%4],-.15);if(stage>=11&&i%2)flower(g,xx+4,yy-5,3.5,colors[(i+seed)%5])}}
+ if(stage>=5){
+  const life=clamp((stage-4)/9,0,1),clusters=[[-22,-87],[-8,-96],[16,-82],[31,-70],[44,-72],[-32,-78],[7,-89],[26,-86],[43,-62]];
+  for(let i=0;i<clusters.length;i++){
+   if(i>2&&rand(seed*33+i)>.18+life*.85)continue;
+   const [xx,yy]=clusters[i],rx=8+life*(12+rand(seed+i*31)*8),ry=4+life*(6+rand(i*21+seed)*5);
+   ellipse(g,xx,yy,rx,ry,['#4b7652','#648e57','#83a665','#a5bb75'][(i+seed)%4],-.17+(i%3)*.14);
+   if(stage>=9){ellipse(g,xx-rx*.2,yy-ry*.45,rx*.48,ry*.35,'#b6ce8770',-.18);if(i%3===0)flower(g,xx+4,yy-ry*.7,3.2+life*1.8,colors[(i+seed)%5])}
+  }
+ }
  g.restore()
 }
 const sparse=[145,410,850,1030,1470,1840,2140];const plantAnchors=platforms.flatMap((p,i)=>{const n=i===0?28:Math.max(1,Math.floor((p.b-p.a)/80));return Array.from({length:n},(_,j)=>{const x=p.a+(p.b-p.a)*(j+.22+rand(i*31+j)*.55)/n;return {x,y:height(p,x),seed:i*71+j,shore:i===0}})});
+// Low, layered plant colonies rooted in soil and in shelf tops.
+function oasisClump(g,x,y,seed,stage,shore){
+ const life=clamp((stage-3)/10,0,1),s=(shore?1.05:.72)*(0.8+rand(seed*31)*.5);
+ g.save();g.translate(x,y);g.scale(s,s);
+ // A soft moss cushion and individual lanceolate fronds keep the silhouettes readable.
+ ellipse(g,0,-1,10+life*12,2+life*3,'#75984c');
+ const n=3+Math.floor(life*5);
+ for(let j=0;j<n;j++){
+  const dx=(j-(n-1)/2)*(3.4+life*1.9),len=8+life*(11+rand(seed*7+j)*17),c=['#4c8056','#6d9e58','#8daf64','#a2b974'][(seed+j)%4];
+  fill(g,path(`M0 0Q${dx*.35} -${len*.68} ${dx} -${len}Q${dx+5} -${len*.43} 0 0Z`),c);
+ }
+ if(stage>=8&&seed%4===0){const dx=(rand(seed*9)-.5)*18,yy=-17-life*14;stroke(g,path(`M0 0Q${dx*.8} -10 ${dx} ${yy}`),'#608d52',1.6);flower(g,dx,yy,3.8+life*2.6,colors[seed%5])}
+ g.restore()
+}
+const oasisAnchors=platforms.flatMap((p,i)=>{
+ const shore=i===0,n=Math.floor((p.b-p.a)/(shore?34:48));
+ return Array.from({length:n},(_,j)=>{
+  const x=p.a+(j+.42+rand(i*293+j)*.24)*(p.b-p.a)/n;
+  return {x,y:height(p,x),shore,seed:i*173+j,threshold:3+Math.floor(rand(i*71+j*13)*10)}
+ })
+});
 function drawPlants(g,stage,l,t,r,b){
  for(let i=0;i<sparse.length;i++){const x=sparse[i];if(x<l-40||x>r+40||b<950||t>1000)continue;desertPlant(g,x,1000,.72+rand(i)*.7,i,stage)}
  if(t<1000&&b>895)for(let i=0;i<thornTrees.length;i++){const [x,scale]=thornTrees[i];if(x>=l-70&&x<=r+70)thornTree(g,x,1000,scale,i,stage)}
  if(stage<2)return;
+ for(const q of oasisAnchors){
+  if(stage<q.threshold||q.x<l-45||q.x>r+45||q.y<t-12||q.y>b+44)continue;
+  oasisClump(g,q.x,q.y,q.seed,stage,q.shore)
+ }
  for(const q of plantAnchors){if(q.x<l-40||q.x>r+40||q.y<t-20||q.y>b+50)continue;
   const threshold=q.shore?2+Math.floor(rand(q.seed+54)*8):4+Math.floor(rand(q.seed+43)*8);
   if(stage>=threshold)tuft(g,q.x,q.y,q.seed,stage)
@@ -155,7 +226,7 @@ function createScenery(){
   if(b>900&&t<1002)drawChannel(g,stage,l,r);
   if(b>=998)drawGround(g,l,r,stage);
   if(b>=972&&t<=1028)drawBankPools(g,'river',stage,l,r);
-  for(const o of shelves)if(overlaps(o.b,l,t,r,b))drawShelf(g,o);
+  for(const o of shelves)if(overlaps(o.b,l,t,r,b))drawShelf(g,o,stage);
   drawPlants(g,stage,l,t,r,b);
  },{coverNear:(x,y,on,to)=>(on===0||to===0)&&y>=920&&y<=1020&&thornTrees.some(([xx,s])=>Math.abs(xx-x)<80*s+30),actorForeground:(g,stage,x,y,on,to)=>{if((on!==0&&to!==0)||y<920||y>1020)return;for(let i=0;i<thornTrees.length;i++){const [xx,s]=thornTrees[i];if(Math.abs(xx-x)<80*s+30)thornTree(g,xx,1000,s,i,stage)}}})
 }

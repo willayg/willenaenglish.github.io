@@ -1,12 +1,12 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio} from './phonics.js?v=phoneme-fresh-xq-20261226';
-import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=grounded1';
+import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
 import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=2';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=1';
-import {riverWorld} from './river-world.js?v=river-mask1';
+import {riverWorld} from './river-world.js?v=oasis-hint1';
 import {createBankSplash} from './bank-water.js?v=1';
 import {frozenWorld} from './frozen-world.js?v=shoreline1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
@@ -52,6 +52,7 @@ const rawLinks=env.world?env.world.links:[[0,1,220,350],[0,3,1010,1180],[0,4,180
 function height(p,x){if(env.world)return env.world.height(p,x);if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=P.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
 const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=120,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
 let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastWrongTap=null;
+let wordHintUntil=0,wordHintNext=0;
 // The level's learning sequence is separate from the growth renderer.
 const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,realmName);
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
@@ -98,7 +99,7 @@ if(wordMode){wordHud.innerHTML='<div class="word-slots" aria-label="Letters to c
 function drawWordHud(){
  if(!wordMode)return;
  wordHud.hidden=finished;const slots=wordHud.querySelector('.word-slots'),collected=round-wordStart();
- slots.replaceChildren(...[...currentWord()].map((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.className=(i<collected?'collected':i===collected?'needed':'');b.setAttribute('aria-label',c+(i<collected?' collected':''));b.onclick=()=>playClip(letters[c].sound);return b}));
+ slots.replaceChildren(...[...currentWord()].map((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.className=(i<collected?'collected':i===collected?'needed':'');b.setAttribute('aria-label',c+(i<collected?' collected':''));b.onclick=()=>{playClip(letters[c].sound);if(i===collected){wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}};return b}));
  const btn=wordHud.querySelector('.portal-home');btn.classList.toggle('ready',wordReady());btn.hidden=!wordReady();btn.querySelector('span').textContent=portalRoute?'Returning…':on===0&&Math.abs(x-PORTAL_X)<45?'Open':'Portal';
 }
 
@@ -258,7 +259,7 @@ const FOREST_LETTER_LOCATIONS={
  e:[[8,1145],[11,1500]]
 };
 function spawn(){
- if(wordMode){orbs=wordReady()?[]:wordOrbs(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
+ if(wordMode){orbs=wordReady()?[]:wordOrbs(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());wordHintUntil=0;wordHintNext=performance.now()+15000;returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
  const remaining=[...new Set(sounds.slice(round))];
  orbs=remaining.flatMap(letter=>(env.world?env.world.locations:FOREST_LETTER_LOCATIONS)[letter].map(([id,xx])=>({letter,id,x:xx,y:height(P[id],xx)-44})));
  orbHits=[];collect=null;lastWrongTap=null;status('Find the sound')
@@ -293,7 +294,7 @@ function takeWordLetter(o){
   soundscape.play('forest-wither');try{navigator.vibrate?.([35,25,45])}catch{}status('Try again');
   clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hearSound,420);return
  }
- round++;orbs=orbs.filter(a=>a!==o);lastWrongTap=null;
+ round++;orbs=orbs.filter(a=>a!==o);lastWrongTap=null;wordHintUntil=0;wordHintNext=now+15000;
  wave={x:o.x,y:o.y,start:now,correct:true,extent:430};soundscape.play('forest-orb');saveForest();
  if(wordReady()){returning=true;orbs=[];status('Bring the word to the portal');playClip(wordAudio(currentWord()));}
  else {status('Find the next sound');clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hearSound,500)}
@@ -317,7 +318,7 @@ function depositWord(){
  status('Word restored');playClip(wordAudio(spoken));saveForest();
  nextMissionTimer=setTimeout(()=>{portalDeposit=false;if(wordDone===words.length){complete(true)}else{spawn();showMission()}},1700)
 }
-function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,'#76e3db88');grad.addColorStop(.55,'#3fa9bb66');grad.addColorStop(1,'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
+function drawOrbs(t){orbHits=[];for(const o of orbs){const yy=o.y+Math.sin(t/620+o.x)*3;if(o.x<cx-50||o.x>cx+W/S+50||yy<cy-50||yy>cy+H/S+50)continue;g.save();const halo=g.createRadialGradient(o.x,yy,8,o.x,yy,48);halo.addColorStop(0,'#65e5df35');halo.addColorStop(.5,'#53d6db20');halo.addColorStop(1,'#55f5ff00');g.fillStyle=halo;g.beginPath();g.arc(o.x,yy,48,0,Math.PI*2);g.fill();const grad=g.createRadialGradient(o.x,yy+5,2,o.x,yy,26);grad.addColorStop(0,wordMode?'#3b9caedc':'#76e3db88');grad.addColorStop(.55,wordMode?'#286a8cdb':'#3fa9bb66');grad.addColorStop(1,wordMode?'#1b5976ba':'#70d7df33');g.fillStyle=grad;g.beginPath();g.arc(o.x,yy,25,0,Math.PI*2);g.fill();g.strokeStyle='#9be9e77a';g.lineWidth=1.2;g.stroke();for(let j=0;j<7;j++){const angle=t/2200+j*2.399+o.x,rr=29+j%3*5;g.globalAlpha=.25+.35*(.5+.5*Math.sin(t/650+j));g.fillStyle='#b8fff0';g.beginPath();g.arc(o.x+Math.cos(angle)*rr,yy+Math.sin(angle)*rr,1+j%2*.65,0,Math.PI*2);g.fill()}g.globalAlpha=1;g.fillStyle='#d9fff3';g.shadowColor='#65e5df';g.shadowBlur=5;g.font='600 30px Poppins, Nunito, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,o.x,yy);g.restore();orbHits.push({o,sx:(o.x-cx)*S,sy:(yy-cy)*S})}}
 function resize(){W=field.clientWidth;H=field.clientHeight;S=clamp(H/650,.55,1.5);const d=Math.min(devicePixelRatio,2);canvas.width=W*d;canvas.height=H*d;g.setTransform(d,0,0,d,0,0);actor.style.setProperty('width',54*S+'px','important');actor.style.setProperty('height',54*S+'px','important')}new ResizeObserver(resize).observe(field);resize();
 function exits(){return links.flatMap(([a,b,ax,bx])=>a===on?[{to:b,from:ax,x:bx,y:height(P[b],bx)}]:b===on?[{to:a,from:bx,x:ax,y:height(P[a],ax)}]:[])}
 // Double-tap a real, visible walkable surface to jump directly there.
@@ -416,6 +417,28 @@ function drawEdgeWaypoint(){
  g.save();g.translate(sx,sy);g.shadowBlur=9;g.shadowColor='#78d7cb';g.fillStyle='#223e50dd';g.strokeStyle='#a8e9d6';g.lineWidth=1.6;g.beginPath();g.arc(0,0,20,0,Math.PI*2);g.fill();g.stroke();g.rotate(angle);g.lineWidth=2.6;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-7,-8);g.lineTo(3,0);g.lineTo(-7,8);g.stroke();g.restore();
  targets.push({...route,sx,sy,edge:true})
 }
+// When the target is off-screen, a brief directional hint helps children
+// recover from a narrow viewport. Nothing is moved or automatically collected.
+function drawWordHint(t){
+ if(!wordMode||!active||finished||wordReady()||storyActive||jump||portalRoute)return;
+ const o=orbs.find(a=>a.slot===round-wordStart());
+ if(!o)return;
+ const sx=(o.x-cx)*S,sy=(o.y+Math.sin(t/620+o.x)*3-cy)*S;
+ const margin=Math.max(30,30*S),top=Math.min(148,H*.38),bottom=H-margin;
+ const visible=sx>=margin&&sx<=W-margin&&sy>=top&&sy<=bottom;
+ if(t>=wordHintNext){if(!visible){wordHintUntil=t+3500}wordHintNext=t+16000}
+ if(t>=wordHintUntil)return;
+ g.save();g.shadowColor='#a4efd7';g.shadowBlur=8;g.strokeStyle='#c1ffdf';g.lineWidth=2;
+ if(visible){
+  g.globalAlpha=.65+.3*Math.sin(t/190);g.beginPath();g.arc(sx,sy,(30+3*Math.sin(t/190))*S,0,Math.PI*2);g.stroke()
+ }else{
+  const px=clamp(sx,margin,W-margin),py=clamp(sy,top,bottom),a=Math.atan2(sy-py,sx-px);
+  g.translate(px,py);g.fillStyle='#204153ef';g.beginPath();g.arc(0,0,22,0,Math.PI*2);g.fill();g.stroke();
+  g.fillStyle='#eafff2';g.font='600 18px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,0,0);
+  g.rotate(a);g.fillStyle='#c1ffdf';g.beginPath();g.moveTo(29,0);g.lineTo(17,-8);g.lineTo(17,8);g.closePath();g.fill()
+ }
+ g.restore()
+}
 // Geometry is painted in world coordinates and cached in bounded reusable
 // raster chunks. Keep movement/waypoint geometry independent of artwork.
 const TILE=512,MAX_TILES=48,tiles=new Map(),bankSplash=createBankSplash();
@@ -464,7 +487,7 @@ bankSplash.update(dt,{x,y,depth:wet,walking,landed,face,enabled:!!env.world?.ban
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
+if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
