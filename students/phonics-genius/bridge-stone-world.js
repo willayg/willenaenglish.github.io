@@ -1,6 +1,7 @@
 // The second river chapter uses the exact Forgotten River artwork and route.
 // Ten deliveries across the original 1400-unit gap, with twenty reusable stone locations.
 import {riverWorld} from './river-world.js?v=stone-springs1';
+import {OASIS_END,drawOasis,drawOasisLife} from './bridge-oasis.js?v=1';
 export const BRIDGE_START=2300,BRIDGE_END=3700,BRIDGE_DOCK=2228,BRIDGE_GOAL=4210,BRIDGE_DECK_ID=riverWorld.platforms.length,BRIDGE_BANK_ID=BRIDGE_DECK_ID+1;
 const allBridgeRounds=[
  {
@@ -115,7 +116,7 @@ const stonePositions=[
  [9,1715],[11,1800],[15,2000],[10,2130],[16,2200]
 ];
 export const bridgeStones=stonePositions.map(([platform,x],i)=>({brick:'stone-'+(i+1),id:platform,x,letter:allBridgeRounds[teamOrder[i]].team}));
-const platforms=[...riverWorld.platforms,{a:BRIDGE_START-23,b:BRIDGE_END+15,y:1000,k:'bridge'},{a:BRIDGE_END,b:4440,y:1000,k:'earth'}];
+const platforms=[...riverWorld.platforms,{a:BRIDGE_START-23,b:BRIDGE_END+15,y:1000,k:'bridge'},{a:BRIDGE_END,b:OASIS_END,y:1000,k:'earth'}];
 const links=[...riverWorld.links,[0,BRIDGE_DECK_ID,2180,2380],[BRIDGE_DECK_ID,BRIDGE_BANK_ID,3630,3810]];
 const height=(p,x)=>riverWorld.platforms.includes(p)?riverWorld.height(p,x):p.y;
 export function currentBridgeStone(round,collected,placed){
@@ -155,24 +156,24 @@ function drawFarBank(g,l,t,r,b){
  for(const [x,y] of [[3760,998],[3880,997],[4030,999],[4340,999]]){
   fill(g,path(`M${x} ${y}Q${x-21} ${y-15} ${x-26} ${y-37}Q${x-6} ${y-30} ${x} ${y-8}Q${x+8} ${y-41} ${x+28} ${y-38}Q${x+21} ${y-7} ${x} ${y}Z`),'#799c79')
  }
- // Destination gate is rooted on the far bank and has a carved inset.
- fill(g,path(`M${BRIDGE_GOAL-63} 1000V875Q${BRIDGE_GOAL-63} 817 ${BRIDGE_GOAL} 792Q${BRIDGE_GOAL+63} 817 ${BRIDGE_GOAL+63} 875V1000Z`),'#9a644f');
- fill(g,path(`M${BRIDGE_GOAL-47} 1000V875Q${BRIDGE_GOAL-47} 831 ${BRIDGE_GOAL} 811Q${BRIDGE_GOAL+47} 831 ${BRIDGE_GOAL+47} 875V1000Z`),'#60494b');
- stroke(g,path(`M${BRIDGE_GOAL-47} 1000V875Q${BRIDGE_GOAL-47} 831 ${BRIDGE_GOAL} 811Q${BRIDGE_GOAL+47} 831 ${BRIDGE_GOAL+47} 875V1000`),'#e0ac78',4);
- // Low plant and desert-rock silhouettes at the portal's feet.
- fill(g,path(`M${BRIDGE_GOAL-81} 1000L${BRIDGE_GOAL-71} 976 ${BRIDGE_GOAL-50} 985 ${BRIDGE_GOAL-43} 1000Z`),'#b68962')
+ // A pair of weathered ruin walls makes the gate a passage, not a floating arch.
+ fill(g,path('M4048 1000V914L4062 910 4062 872 4092 872 4092 851 4146 851V1000ZM4274 1000V851H4318V877H4352V901H4382V1000Z'),'#ad805e');
+ fill(g,path('M4058 1000V919L4072 917V881H4101V860H4138V1000ZM4282 1000V860H4309V885H4344V909H4373V1000Z'),'#c79b70');
+ stroke(g,path('M4060 927h80M4074 891h66M4059 964h79M4280 927h88M4280 895h66M4280 965h90'),'#956c50',2.1);
+ // The animated gateway is drawn separately, over this walkable bank.
 }
 function createScenery(){
  const base=riverWorld.createScenery();
  return Object.assign((g,layer,l,t,r,b,stage)=>{
   if(layer<3){base(g,layer,l,t,r,b,13);return}
   if(l<2300){g.save();g.beginPath();g.rect(l,t,Math.max(0,Math.min(2300,r)-l),b-t);g.clip();base(g,layer,l,t,Math.min(2300,r),b,13);g.restore()}
-  drawCliff(g,l,t,r,b);drawFarBank(g,l,t,r,b);
+  drawCliff(g,l,t,r,b);drawFarBank(g,l,t,r,b);drawOasis(g,l,t,r,b);
  },{coverNear:(x,y,on,to)=>x<2300&&base.coverNear(x,y,on,to),actorForeground:(g,stage,x,y,on,to)=>{if(x<2300)base.actorForeground(g,13,x,y,on,to)}})
 }
 // Repaint the complete edge tree after water; its canopy extends past the river clip.
 const riverBankForeground=riverWorld.createScenery().actorForeground;
 function drawLife(g,stage,t,cx,cy,w,h){
+ drawOasisLife(g,t,cx,cy,cx+w,cy+h);
  if(cx<2300){g.save();g.beginPath();g.rect(cx,cy,Math.max(0,Math.min(cx+w,2300)-cx),h);g.clip();riverWorld.drawLife(g,13,t,cx,cy,w,h);g.restore()}
  // The river's back waterline reaches the brink around y=924, while
  // the shallow foreground bank reaches y=1000. Carry BOTH edges over
@@ -395,11 +396,10 @@ export function drawBridgeConstruction(g,placed,cx,cy,w,h,t,animation=null,colle
    if(p>.65)livingLeaf(g,v.l+7,1038,-28,.62,leafColors[i%5],(p-.65)/.35);g.restore()
   }
  }
- // Glowing destination only after the crossing is complete.
- if(placed===N&&cx+w>BRIDGE_GOAL-90){const hglow=g.createRadialGradient(BRIDGE_GOAL,902,4,BRIDGE_GOAL,902,105);hglow.addColorStop(0,'#ffedb4cc');hglow.addColorStop(1,'#ffedb400');g.fillStyle=hglow;g.fillRect(BRIDGE_GOAL-105,797,210,210)}
+
  if(placed<N&&overlaps(cx,cx+w,BRIDGE_DOCK-60,BRIDGE_DOCK+50)){
   const x=BRIDGE_DOCK;g.save();g.translate(x,978);g.scale(1.18,.94);stoneArt(g,'',2);g.restore();
   g.save();g.shadowBlur=10;g.shadowColor='#e9c88e';stroke(g,path(`M${x-17} 970h34M${x-11} 964v12M${x+11} 964v12`),'#faf0b7',2);g.restore()
  }
 }
-export const bridgeWorld={...riverWorld,platforms,links,height,growth,width:4440,worldHeight:1500,createScenery,drawLife,interactLife:(x,y)=>x<2300&&riverWorld.interactLife(x,y,13),bankWetness:(x,y)=>x<2260?riverWorld.bankWetness(x,y,13):0};
+export const bridgeWorld={...riverWorld,platforms,links,height,growth,width:OASIS_END,worldHeight:1500,createScenery,drawLife,interactLife:(x,y)=>x<2300&&riverWorld.interactLife(x,y,13),bankWetness:(x,y)=>x<2260?riverWorld.bankWetness(x,y,13):0};
