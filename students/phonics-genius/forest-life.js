@@ -1,5 +1,8 @@
 // Locally animated wildlife and falling leaves, distinct from the cached forest.
-// None of these objects participates in collision, collection or input.
+// Animals can react to taps without affecting collision, learning or progress.
+const squirrelHits=[],squirrelActions=new Map();let lifeClock=0;
+export function resetForestLife(){squirrelHits.length=0;squirrelActions.clear()}
+export function interactForestLife(x,y,stage){if(stage<6)return false;const hit=squirrelHits.find(o=>Math.hypot(x-o.x,y-(o.y-13))<28);if(!hit)return false;if(!squirrelActions.has(hit.i))squirrelActions.set(hit.i,{start:lifeClock,x:hit.x,y:hit.y,dir:hit.dir});return true}
 export const skyColors=['#9bb9a5','#9fbba2','#a4bfa2','#a8c2a2','#aec7a5','#b5caa5','#b7cba7','#bccdac','#c3cdb2','#cfcdb6','#d5c9b6','#ddc1b7','#e2b9ac','#e5b7a3'];
 const rand=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const TAU=2*Math.PI;
@@ -29,8 +32,8 @@ function bird(g,x,y,t,seed,dir){
  P(g,'M1 1Q-5 -5 -13 -9Q-19 -7 -14 -1Q-8 7 1 1Z','#688b98');g.restore();
  g.restore();
 }
-function squirrel(g,x,y,t,seed,dir){
- g.save();g.translate(x,y);g.scale(dir,1);
+function squirrel(g,x,y,t,seed,dir,squat=0){
+ g.save();g.translate(x,y);g.scale(dir*(1+.12*squat),1-.19*squat);
  // A broad curling tail, ears, head and little paws in silhouette.
  P(g,'M-6 -7C-12 -6 -24 -12 -23 -25C-22 -35 -10 -36 -9 -26Q-9 -19 -15 -18Q-9 -13 -5 -15Z','#a27874');
  P(g,'M-8 -9Q-17 -19 -17 -26Q-15 -31 -12 -26Q-13 -17 -8 -13Z','#d09d8b');
@@ -42,6 +45,7 @@ function squirrel(g,x,y,t,seed,dir){
  ell(g,2+step,-2,4,2,'#9d786b');ell(g,-7-step,-2,4,2,'#a78372');g.restore();
 }
 export function drawForestLife(g,stage,t,cx,cy,w,h){
+ lifeClock=t;squirrelHits.length=0;if(stage<6)squirrelActions.clear();
  if(stage<3)return;
  // Use world coordinates. A visible margin avoids creatures popping at edges.
  const visible=(x,y,m=40)=>x>cx-m&&x<cx+w+m&&y>cy-m&&y<cy+h+m;
@@ -58,8 +62,18 @@ export function drawForestLife(g,stage,t,cx,cy,w,h){
  // Squirrels explore the real forest floor, never open air or the platforms.
  if(stage>=6){
   for(let i=0;i<(stage>=10?3:2);i++){const start=[320,1172,2040][i],phase=t/2400+i*1.6;
-   const x=start+Math.sin(phase)*90,y=1000-Math.abs(Math.sin(t/170+i))*3;
-   if(visible(x,y)) squirrel(g,x,y,t,i,Math.cos(phase)>=0?1:-1)
+   let x=start+Math.sin(phase)*90,y=1000-Math.abs(Math.sin(t/170+i))*3,dir=Math.cos(phase)>=0?1:-1,squat=0;
+   const action=squirrelActions.get(i);
+   if(action){
+    const elapsed=lifeClock-action.start;
+    if(elapsed>=2600)squirrelActions.delete(i);
+    else{
+     if(elapsed<800){x=action.x;dir=action.dir;const hop=elapsed<360?Math.sin(Math.PI*elapsed/360)*17:0;y=1000-(reduced?0:hop);squat=elapsed>390?Math.max(0,1-Math.abs(elapsed-620)/210):0}
+     else if(elapsed<1450){const u=(elapsed-800)/650;x=action.x+(x-action.x)*u;y=1000-Math.abs(Math.sin(u*8))*3;dir=action.dir}
+     if(elapsed>=650){const px=action.x-15*action.dir,py=998,alpha=Math.min(1,(2600-elapsed)/550);if(visible(px,py)){g.save();g.globalAlpha=alpha;ell(g,px,py,7,2.7,'#594339');ell(g,px-2,py-2,4.1,3.3,'#805a45');ell(g,px+3,py-3.6,2.6,2.3,'#906449');if(elapsed<950&&!reduced){const u=(elapsed-650)/300;g.globalAlpha=(1-u)*.35;ell(g,px-5-u*9,py-4-u*8,2+u*3,2+u*3,'#dec5a0');ell(g,px+1+u*8,py-6-u*5,2.5+u*3,2.5+u*3,'#dec5a0')}g.restore()}}
+    }
+   }
+   if(visible(x,y)){squirrel(g,x,y,t,i,dir,squat);squirrelHits.push({i,x,y,dir})}
   }
  }
  // Birds fly between the actual crowns. Their paths drift slowly.
