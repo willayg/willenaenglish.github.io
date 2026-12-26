@@ -161,7 +161,45 @@ function lizard(g,x,y,t,dir){
 }
 function bird(g,x,y,t,i){g.save();g.translate(x,y);g.rotate(Math.sin(t/420+i)*.1);fill(g,path('M-13 1Q-6 -5 3 -3L10 0 3 4Q-7 7-13 1Z'),'#e4c2a0');fill(g,path('M3 -3L11 -7 10 0Z'),'#bb9167');g.save();g.rotate(Math.sin(t/100+i)*.75);fill(g,path('M0 0Q-8 -16 -18 -8Q-14 5 0 0Z'),'#c49a7b');g.restore();g.restore()}
 function dragonfly(g,x,y,t,i){g.save();g.translate(x,y);g.rotate(Math.sin(t/320+i)*.45);ellipse(g,0,0,1.4,8,'#527e81');const w=.28+.72*Math.abs(Math.sin(t/55+i));for(const side of [-1,1]){g.save();g.scale(side*w,1);ellipse(g,9,-4,10,2.6,'#c6e7db9a',-.23);ellipse(g,8,3,9,2.5,'#c6e7db8c',.19);g.restore()}g.restore()}
-function otter(g,x,y,t){g.save();g.translate(x,y);ellipse(g,-6,0,15,6,'#987354');ellipse(g,10,-5,8,6.5,'#b48b66');ellipse(g,13,-3,4,2.8,'#dec3a2');ellipse(g,13,-7,1.2,1.2,'#4b5247');ellipse(g,7,-11,2.5,2.5,'#986f57');stroke(g,path('M-17 0Q-23 -3 -27 1'),'#8c6449',4);g.restore()}
+// Animated river otter, painted in small rounded vector shapes.  Direction
+// follows swimming velocity, body undulates and limbs stroke in opposition.
+function otter(g,x,y,t,dir=1,hop=0){
+ const phase=t/230,swim=Math.sin(phase),kick=Math.sin(phase*1.8),bob=Math.sin(phase*.8)*1.8;
+ const dark='#805c49',cocoa='#a57855',warm='#c29a71',cream='#edcfab',ink='#503e37';
+ g.save();g.translate(x,y);
+ // Water wake stays at the waterline, including when she jumps a little.
+ g.save();g.scale(dir,1);
+ if(hop<.7){
+  g.globalAlpha=.55*(1-hop);g.strokeStyle='#d7f4df';g.lineWidth=1.15;
+  for(let i=0;i<3;i++){const q=(t*.014+i*9)%26;g.beginPath();g.ellipse(-12-q,4+q*.13,5+q*.37,1.8+q*.115,0,.15,Math.PI*1.87);g.stroke()}
+  g.globalAlpha=1;
+ }
+ g.translate(0,bob-hop*15);g.rotate(Math.sin(phase*.6)*.055-hop*.13);
+ // Tapered swimming tail with a moving bend, rather than a stiff stick.
+ fill(g,path(`M-15 -4C-22 -4 -25 ${-2+swim*4} -32 ${-4+swim*5}Q-38 ${-8+swim*6} -42 ${-3+swim*7}Q-36 ${3+swim*6} -29 ${4+swim*4}L-15 3Z`),dark);
+ // Far hind foot and forepaw paddle underneath.
+ for(const [xx,yy,angle] of [[-10,3,kick*.46-.4],[9,1,-kick*.52+.3]]){
+  g.save();g.translate(xx,yy);g.rotate(angle);
+  fill(g,path('M-2 -2Q-7 -1 -8 5Q-5 8 0 5L4 1Q1 -3 -2 -2Z'),'#8a624e');g.restore()
+ }
+ // Plush long body with a rounded chest and a lighter belly crescent.
+ const body=path(`M-21 -3Q-15 -11 -5 -10Q6 -10 11 -5Q15 0 8 5Q-2 9 -13 6Q-21 4 -21 -3Z`);
+ const grad=g.createLinearGradient(0,-12,0,9);grad.addColorStop(0,warm);grad.addColorStop(.56,cocoa);grad.addColorStop(1,'#875f49');fill(g,body,grad);
+ fill(g,path('M-15 3Q-8 0 2 1Q9 0 10 4Q0 8 -10 6Z'),'#dcc09a');
+ // Near forepaw, motion alternates with the far legs.
+ g.save();g.translate(7,1);g.rotate(kick*.58);fill(g,path('M-2 -3Q3 -4 4 1L2 6Q-2 8 -5 5L-4 1Z'),dark);g.restore();
+ // The head lags slightly behind the stroke and lifts on an interactive hop.
+ g.save();g.translate(12,-7-hop*3);g.rotate(Math.sin(phase+.7)*.075);
+ ellipse(g,-3,-6,3.3,3.9,dark);ellipse(g,-3,-6,1.8,2.1,'#d3a58b');
+ fill(g,path('M-8 -4Q-5 -11 2 -10Q9 -9 11 -2Q14 2 8 6Q2 10 -5 6Q-10 3 -8 -4Z'),warm);
+ ellipse(g,4,4,6.2,4.5,cream,.08);ellipse(g,9,1,2.1,1.65,ink,-.13);
+ const blink=(t%5100)>4940;ellipse(g,3,-3,blink?1.7:1.65,blink?.3:1.9,ink);
+ if(!blink)ellipse(g,3.5,-3.7,.48,.57,'#fff5de');
+ stroke(g,path('M9 2Q7 4 5 3.6'),ink,.8);
+ for(const [dx,dy] of [[5,-2],[6,0],[5,2]])stroke(g,path(`M10 3l${dx} ${dy}`),'#72594b',.68);
+ g.restore();g.restore();g.restore();
+}
+
 function drawLife(g,stage,t,cx,cy,w,h){
  clock=t;animalHits.length=0;const visible=(x,y,m=45)=>x>=cx-m&&x<=cx+w+m&&y>=cy-m&&y<=cy+h+m;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,tt=reduced?0:t;
@@ -178,7 +216,7 @@ function drawLife(g,stage,t,cx,cy,w,h){
  if(stage>=6){for(let i=0;i<(stage>=10?5:3);i++){const x=360+i*370+Math.sin(tt/2700+i)*125,y=250+Math.cos(tt/1900+i)*75+80*(i%2);if(visible(x,y))bird(g,x,y,tt,i)}}
  if(stage>=7){for(let i=0;i<3;i++){const x=[455,1190,2040][i]+Math.sin(tt/2400+i)*15,y=997;let d=clock-(animalActions.get(i+1)??-1e6);if(d>650)animalActions.delete(i+1);if(visible(x,y)){frog(g,x,y,tt,d<600?d:0);animalHits.push({id:i+1,x,y:y-5})}}}
  if(stage>=9){for(let i=0;i<(stage>=13?12:7);i++){const x=190+i*177+Math.sin(tt/650+i)*33,y=913+Math.cos(tt/530+i)*32;if(visible(x,y))dragonfly(g,x,y,tt,i)}}
- if(stage>=11){const d=clock-(animalActions.get(5)??-1e6);if(d>800)animalActions.delete(5);const hop=d>=0&&d<800?Math.sin(d/800*Math.PI):0,x=1800+Math.sin(tt/2400)*180,y=waterTop(x,stage)+13;if(visible(x,y)){if(hop){g.save();g.globalAlpha=hop*.7;stroke(g,path(`M${x-23-hop*10} ${y+2}q${23+hop*10} 10 ${46+hop*20} 0`),'#c7ebe0',2);g.restore()}otter(g,x,y-hop*15,tt);animalHits.push({id:5,x,y:y-5})}}
+ if(stage>=11){const d=clock-(animalActions.get(5)??-1e6);if(d>800)animalActions.delete(5);const hop=d>=0&&d<800?Math.sin(d/800*Math.PI):0,x=1800+Math.sin(tt/2400)*180,y=waterTop(x,stage)+13;if(visible(x,y)){if(hop){g.save();g.globalAlpha=hop*.7;stroke(g,path(`M${x-23-hop*10} ${y+2}q${23+hop*10} 10 ${46+hop*20} 0`),'#c7ebe0',2);g.restore()}otter(g,x,y,tt,Math.cos(tt/2400)>=0?1:-1,hop);animalHits.push({id:5,x,y:y-5-hop*15})}}
  if(stage>=9)for(let i=0;i<18;i++){const x=rand(i*7+21)*W+Math.sin(tt/1400+i)*15,y=150+(tt*.022+rand(i+47)*850)%843;if(visible(x,y)){g.save();g.translate(x,y);g.rotate(tt/1500+i);ellipse(g,0,0,3.3,5,colors[i%5]+'a0');g.restore()}}
 }
 function missionGrowth(stage){
