@@ -340,6 +340,29 @@ function branchDestination(px,py,orb){
  }
  return candidates.sort((a,b)=>a.distance-b.distance)[0]
 }
+// A tap in the space underneath the current ledge means "go down."
+// Search real reachable surfaces even beyond the camera, not just visible
+// landing points. Prefer the first ledge in the requested vertical column.
+function findDropSurface(platforms,height,on,x,y,wx,wy,threshold){
+ if(on===0||!platforms[on]||Math.abs(wx-x)>520)return null;
+ const p=platforms[on],at=Math.max(p.a+18,Math.min(p.b-18,wx));
+ if(wy-height(p,at)<threshold)return null;
+ const candidates=[];
+ for(let id=0;id<platforms.length;id++){
+  if(id===on)continue;
+  const shelf=platforms[id],xx=Math.max(shelf.a+18,Math.min(shelf.b-18,wx)),yy=height(shelf,xx);
+  const dy=yy-y,dx=Math.abs(xx-x),miss=Math.abs(xx-wx);
+  if(dy<38||dy>560||dx>520||miss>220)continue;
+  // Prefer a ledge straight below the finger; choose the nearest lower
+  // ledge in that column rather than falling past several stories.
+  const score=dy+miss*3.5+Math.abs(yy-wy)*.06;
+  candidates.push({to:id,from:x,x:xx,y:yy,distance:score,drop:true});
+ }
+ return candidates.sort((a,b)=>a.distance-b.distance)[0]||null;
+}
+function dropDestination(px,py){
+ return findDropSurface(P,height,on,x,y,cx+px/S,cy+py/S,Math.max(38,48/S));
+}
 function currentBranchDistance(px,py){const p=P[on],xx=clamp(cx+px/S,p.a+18,p.b-18);return Math.hypot((xx-cx)*S-px,(height(p,xx)-cy)*S-py)}
 function directSurfaceVisible(){
  for(let id=0;id<P.length;id++){
@@ -367,7 +390,8 @@ function input(e){
    if(directControls){
     if(dest&&(hitOrb?dest.to===hitOrb.o.id:dest.distance+5<currentBranchDistance(px,py))){beginJump(dest);if(!finished)status('Find the sound');return}
     if(hitOrb){if(!finished)status('Move closer');return}
-    // Empty-space taps can still walk along the current branch, never jump.
+    const down=dropDestination(px,py);if(down){beginJump(down);if(!finished)status('Jumping down');return}
+    // Other empty-space taps walk along the current branch.
    }else if(dest){
     if(lastBranchTap&&lastBranchTap.to===dest.to&&now-lastBranchTap.time<=650&&Math.hypot(px-lastBranchTap.px,py-lastBranchTap.py)<=48){beginJump(dest);if(!finished)status('Find the sound');return}
     lastBranchTap={to:dest.to,px,py,time:now};pending=collect=null;tx=x;if(!finished)status('Tap twice to jump');return
