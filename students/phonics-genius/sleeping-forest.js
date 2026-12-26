@@ -22,7 +22,7 @@ const options=new URLSearchParams(location.search);
 // ?letters=... overrides the page's data-letters, which overrides the realm
 // default, so a realm can serve words or other phonics modules later.
 const ENVIRONMENTS={
- forest:{name:'forest',label:'forest',world:null,sequence:'satpmindgocke',directDefault:false,
+ forest:{name:'forest',label:'forest',world:null,sequence:'satpmindgocke',directDefault:true,
   opening:FOREST_OPENING,ending:FOREST_ENDING,signalX:335,surface:'Jump to its branch',
   prompt:'Tap a branch to jump. Tap a letter to collect.',
   finaleTitle:'The forest is awake!',finaleText:'You brought the forest back to life.',
@@ -32,16 +32,17 @@ const ENVIRONMENTS={
   prompt:'Tap a rock ledge to jump. Tap a letter to collect.',
   finaleTitle:'The river flows again!',finaleText:'You brought water and life back to the valley.',
   awakened:'River awakened, all thirteen letters found'},
- frozen:{name:'frozen',label:'frozen forest',world:frozenWorld,sequence:'snowmelt',directDefault:true,
+ frozen:{name:'frozen',label:'frozen forest',world:frozenWorld,sequence:'snowmelt',learningMode:'words',directDefault:true,
   opening:FROZEN_OPENING,ending:FROZEN_ENDING,signalX:335,surface:'Jump to its branch',
   prompt:'Find letters. Bring the word to the magic portal.',
   finaleTitle:'Spring has come to the forest!',finaleText:'You melted the ice and brought spring back to the valley.',
   awakened:'The valley has awakened, all words restored'}
 };
-const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=realmName==='frozen';
+const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words';
+if(wordMode)document.body.classList.add('word-hunt');
 const words=wordMode?readWords(options.get('words')):[];let wordDone=0,returning=false,portalRoute=false,portalDeposit=false;
 const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+w.length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentWord().length;
-const directControls=env.directDefault?options.get('controls')!=='classic':options.get('controls')==='direct',storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
+const directControls=options.get('controls')==='classic'?false:options.get('controls')==='direct'?true:env.directDefault!==false,storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
 document.body.dataset.vowel='a';
 const css=document.createElement('style');css.textContent='#sky{display:none}.field.forest{position:fixed;inset:0;overflow:hidden;touch-action:none;background:#24383e;container-type:size}.forest canvas.world{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.forest .actor{position:absolute!important;width:54px!important;height:54px!important;bottom:auto!important;right:auto!important;transform:translate(-50%,-96.56%)!important;translate:none!important;transition:none!important;z-index:5;pointer-events:none}.forest .actor-cover{position:absolute;pointer-events:none;z-index:6;display:block}.forest .actor-cover[hidden]{display:none!important}.forest .actor canvas,.forest .actor img{width:100%;height:100%;object-fit:contain;transform:scaleX(var(--fox-facing,1));transform-origin:center;animation:none}.forest .choices,.forest .prize{display:none}header{position:fixed!important;z-index:10!important;pointer-events:none}header button{pointer-events:auto}#hud,#meter{display:none!important}#sound{position:fixed!important;right:10px;top:10px;display:grid!important;place-items:center;width:44px;height:44px;border:1px solid #9ac8b9;background:#24384eea;color:#e1f5ef;border-radius:50%;pointer-events:auto}#sound svg{width:25px;height:25px}';document.head.append(css);field.classList.add('forest');
@@ -78,6 +79,18 @@ const crystalColors=['#73b9f5','#61cdf1','#78d8de','#7bded3','#88d6ac','#98d78f'
 const gemCount=wordMode?words.length:TOTAL;const gems=Array.from({length:gemCount},(_,i)=>{const color=crystalColors[Math.round(i*12/Math.max(1,gemCount-1))%crystalColors.length],a=(i/gemCount*2*Math.PI)-Math.PI/2,xx=50+39*Math.cos(a),yy=50+39*Math.sin(a);return '<g class="forest-crystal" data-index="'+i+'" style="--gem:'+color+'" transform="translate('+xx.toFixed(2)+' '+yy.toFixed(2)+') rotate('+(i*360/gemCount)+')"><path class="gem-body" d="M0 -6.2L4 -2.7L3.9 2.9L0 6.1L-3.9 2.9L-4 -2.7Z"/><path class="gem-facet" d="M0 -6.2L1 0L-3.9 2.9L0 6.1L3.9 2.9L1 0L4 -2.7Z"/></g>'}).join('');
 panel.innerHTML='<button type="button" id="forest-listen" aria-label="Listen again"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4" stroke-width="1"/><circle cx="50" cy="50" r="30" fill="#253b4a" stroke="#629d9a" stroke-width=".9"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1z"/><path d="M6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg></button><span class="forest-sr" aria-live="polite"></span>';document.body.append(panel);
 const hudStyle=document.createElement('style');hudStyle.textContent=`#forest-listen{display:block;width:96px;height:96px;border:0;border-radius:50%;background:none;padding:0;touch-action:manipulation;cursor:pointer;box-shadow:none}#forest-listen svg{display:block;width:100%;height:100%;overflow:visible}#forest-listen:focus-visible{outline:2px solid #b6f1de;outline-offset:2px}#forest-listen:disabled{opacity:1;cursor:default}.forest-crystal .gem-body{fill:#435b6e;stroke:#83b3b3;stroke-width:.7;opacity:.66;transition:fill .45s,opacity .45s}.forest-crystal .gem-facet{fill:#bcdde0;opacity:.08;transition:opacity .45s}.forest-crystal.is-lit .gem-body{fill:var(--gem);stroke:var(--gem);opacity:1;filter:drop-shadow(0 0 3px var(--gem))}.forest-crystal.is-lit .gem-facet{fill:#fff;opacity:.32}.forest-crystal.is-lit.new-gem .gem-body{animation:gemGlow .65s ease-out}@keyframes gemGlow{0%{opacity:.18}55%{opacity:1;filter:drop-shadow(0 0 6px var(--gem))}100%{opacity:1}}.forest-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}@media(max-height:440px){#forest-listen{width:84px;height:84px}}@media(prefers-reduced-motion:reduce){.forest-crystal *{animation:none!important;transition:none!important}}`;document.head.append(hudStyle);
+if(wordMode){const wordStyle=document.createElement('style');wordStyle.textContent=`#word-hud{display:flex;align-items:center;gap:7px;pointer-events:auto}#word-hud[hidden],#word-hud .portal-home[hidden]{display:none!important}
+#forest-crystal-hud{gap:7px;top:max(7px,env(safe-area-inset-top))!important;padding:3px 7px 3px 2px;background:#182e49b5;border:1px solid #bce2fd65;border-radius:50px;box-shadow:0 3px 15px #122a444a}
+#forest-listen{width:66px!important;height:66px!important;flex:0 0 auto}
+.word-slots{display:flex;gap:4px}.word-slots button{display:grid;place-items:center;width:38px;height:40px;border-radius:12px;background:#213a58cc;border:1px solid #9dd0ef55;color:#d7eafa88;font:600 26px Poppins,sans-serif;padding:0;min-width:0;box-shadow:none}
+.word-slots .needed{border:2px solid #9be9f1;color:#e7faff;box-shadow:0 0 12px #69e9f15a}.word-slots .collected{background:#82c9bd;color:#133b49;box-shadow:0 0 9px #b5ffdb66;border-color:#d9ffef}
+.portal-home{border:1px solid #d5f8ff;background:#1e6476;color:#e6fff6;border-radius:18px;display:flex;align-items:center;gap:3px;min-height:42px;font:600 12px Poppins,sans-serif;padding:4px 8px;box-shadow:0 0 16px #a0fbdf77}.portal-home svg{width:24px;height:24px}.portal-home.ready{animation:portal-glow 1.7s ease-in-out infinite alternate}@keyframes portal-glow{to{box-shadow:0 0 22px #9bffe7c9}}
+body.word-hunt .mission-scene button.mission-letter{width:36%;text-shadow:0 0 14px #9bfff7}
+@media(max-width:540px) and (orientation:portrait){#forest-crystal-hud{top:65px!important}#forest-listen{width:58px!important;height:58px!important}.word-slots button{width:34px;height:38px;font-size:24px}.portal-home{padding:3px 6px}.portal-home span{display:none}.portal-home svg{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.portal-home.ready{animation:none}}
+
+.word-slots .uncollected{opacity:.7;cursor:default}.word-slots .needed svg{width:18px;height:18px;opacity:.85}.word-hunt .mission-scene button.mission-letter svg{width:56%;height:56%;filter:drop-shadow(0 0 10px #9bfff744)}
+`;document.head.append(wordStyle)}
 const listenBtn=panel.querySelector('#forest-listen'),crystals=[...panel.querySelectorAll('.forest-crystal')],srStatus=panel.querySelector('.forest-sr');
 // Duck music while the actual phoneme is playing. Keep educational audio
 // available even when the optional background music/effects are muted.
@@ -99,7 +112,10 @@ if(wordMode){wordHud.innerHTML='<div class="word-slots" aria-label="Letters to c
 function drawWordHud(){
  if(!wordMode)return;
  wordHud.hidden=finished;const slots=wordHud.querySelector('.word-slots'),collected=round-wordStart();
- slots.replaceChildren(...[...currentWord()].map((c,i)=>{const b=document.createElement('button');b.type='button';b.textContent=c;b.className=(i<collected?'collected':i===collected?'needed':'');b.setAttribute('aria-label',c+(i<collected?' collected':''));b.onclick=()=>{playClip(letters[c].sound);if(i===collected){wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}};return b}));
+ slots.replaceChildren(...[...currentWord()].map((c,i)=>{const b=document.createElement('button');b.type='button';const found=i<collected,next=i===collected;b.className=found?'collected':next?'needed':'uncollected';
+   if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>playClip(letters[c].sound)}
+   else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label','Listen to the next sound');b.onclick=()=>{hearSound();wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}
+   else{b.textContent='';b.disabled=true;b.setAttribute('aria-label','Uncollected letter '+(i+1))};return b}));
  const btn=wordHud.querySelector('.portal-home');btn.classList.toggle('ready',wordReady());btn.hidden=!wordReady();btn.querySelector('span').textContent=portalRoute?'Returning…':on===0&&Math.abs(x-PORTAL_X)<45?'Open':'Portal';
 }
 
@@ -181,7 +197,7 @@ function drawIntroSignal(t){
  g.fillStyle='#6dbac04d';g.strokeStyle='#b6e9da';g.lineWidth=1.3;g.beginPath();g.arc(xx,yy,25,0,Math.PI*2);g.fill();g.stroke();
  g.globalAlpha=clamp((p-.36)/.40,0,1);g.fillStyle='#dcfff1';g.font='600 30px Poppins,Nunito,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(sounds[0],xx,yy);g.restore()
 }
-function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');letter.textContent=wordMode?currentWord():sounds[round%sounds.length];if(wordMode)mission.querySelector('.mission-instruction').textContent='Find the letters';letter.setAttribute('aria-label','Explore letter '+letter.textContent);panel.style.visibility='hidden';mission.style.display='flex';hear()}
+function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(wordMode){letter.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><path d="M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></svg>';letter.setAttribute('aria-label','Start word hunt');mission.querySelector('.mission-instruction').textContent='Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent)}panel.style.visibility='hidden';mission.style.display='flex';hear()}
 mission.querySelector('.mission-letter').onclick=()=>{if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound');if(wordMode){if(wordReady())goPortal();else hearSound()}},220)};
 function status(msg){const note=msg+' · '+(wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud()}
 
@@ -434,7 +450,7 @@ function drawWordHint(t){
  }else{
   const px=clamp(sx,margin,W-margin),py=clamp(sy,top,bottom),a=Math.atan2(sy-py,sx-px);
   g.translate(px,py);g.fillStyle='#204153ef';g.beginPath();g.arc(0,0,22,0,Math.PI*2);g.fill();g.stroke();
-  g.fillStyle='#eafff2';g.font='600 18px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.letter,0,0);
+  g.fillStyle='#eafff2';g.beginPath();g.moveTo(0,-8);g.lineTo(6,0);g.lineTo(0,8);g.lineTo(-6,0);g.closePath();g.fill();
   g.rotate(a);g.fillStyle='#c1ffdf';g.beginPath();g.moveTo(29,0);g.lineTo(17,-8);g.lineTo(17,8);g.closePath();g.fill()
  }
  g.restore()
