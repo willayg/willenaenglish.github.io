@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunny Fox • The Frozen Portal</title>
+<link rel="stylesheet" href="style.css?v=3"><link rel="stylesheet" href="trail.css?v=4"><link rel="stylesheet" href="gorge.css?v=12"><link rel="stylesheet" href="realm.css?v=22">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&display=swap">
+<style>
+body{overflow:hidden}#cover{background:radial-gradient(ellipse at 50% 46%,#789cc48c,#172a50f5 80%)}#cover h1{color:#edfaff;text-shadow:0 0 25px #9ce8fd75}#cover .crest{color:#b7d5fa}
+#word-hud{display:flex;align-items:center;gap:7px;pointer-events:auto}#word-hud[hidden],#word-hud .portal-home[hidden]{display:none!important}
+#forest-crystal-hud{gap:7px;top:max(7px,env(safe-area-inset-top))!important;padding:3px 7px 3px 2px;background:#182e49b5;border:1px solid #bce2fd65;border-radius:50px;box-shadow:0 3px 15px #122a444a}
+#forest-listen{width:66px!important;height:66px!important;flex:0 0 auto}
+.word-slots{display:flex;gap:4px}.word-slots button{display:grid;place-items:center;width:38px;height:40px;border-radius:12px;background:#213a58cc;border:1px solid #9dd0ef55;color:#d7eafa88;font:600 26px Poppins,sans-serif;padding:0;min-width:0;box-shadow:none}
+.word-slots .needed{border:2px solid #9be9f1;color:#e7faff;box-shadow:0 0 12px #69e9f15a}.word-slots .collected{background:#82c9bd;color:#133b49;box-shadow:0 0 9px #b5ffdb66;border-color:#d9ffef}
+.portal-home{border:1px solid #d5f8ff;background:#1e6476;color:#e6fff6;border-radius:18px;display:flex;align-items:center;gap:3px;min-height:42px;font:600 12px Poppins,sans-serif;padding:4px 8px;box-shadow:0 0 16px #a0fbdf77}.portal-home svg{width:24px;height:24px}.portal-home.ready{animation:portal-glow 1.7s ease-in-out infinite alternate}@keyframes portal-glow{to{box-shadow:0 0 22px #9bffe7c9}}
+body[data-realm=frozen] .mission-scene button.mission-letter{width:65%;font-size:clamp(34px,12vw,56px);text-shadow:0 0 14px #9bfff7}
+@media(max-width:540px) and (orientation:portrait){#forest-crystal-hud{top:65px!important}#forest-listen{width:58px!important;height:58px!important}.word-slots button{width:34px;height:38px;font-size:24px}.portal-home{padding:3px 6px}.portal-home span{display:none}.portal-home svg{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.portal-home.ready{animation:none}}
+</style></head><body data-stage="1" data-realm="frozen"><div id="sky"></div>
+<header><button id="home" type="button" aria-label="Home"></button><div id="meter"></div><button id="sound" aria-label="Sound"></button></header>
+<main><div class="field"><div class="choices"></div><div class="actor"></div><div class="prize"></div></div>
+<section id="hud"><button id="hear" aria-label="Listen again"><img src="/students/study-v3/headphones.svg" alt=""></button><div><strong id="task"></strong><div id="slots"></div></div></section><div id="lock" hidden><div id="dial"></div><div id="keys"></div></div></main>
+<section id="cover"><div class="crest">BUNNY FOX</div><h1>The Frozen Portal</h1><p>Find letters. Bring the word to the magic portal.</p><img src="bunny-fox.png" alt=""><button id="go" class="primary">Play</button><a href="./">Phonics Genius</a></section>
+<script type="module" src="sleeping-forest.js?v=ice-portal1"></script></body></html>
