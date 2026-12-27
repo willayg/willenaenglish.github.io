@@ -1,10 +1,10 @@
 // Hand-drawn vector environment and props. All geometry is in a 1000×700
 // logical viewport; hit targets and the Bunny Fox sprite stay screen-sized.
 const TAU=2*Math.PI;
-let propMetric={x:1,y:1};
+let propMetric={x:1,y:1},choiceMagnify=1;
 // Logical positions are responsive, but individual prop geometry and text
 // retain a single physical scale on portrait and landscape screens.
-export function setPropMetric(x,y){propMetric={x,y}}
+export function setPropMetric(x,y,unit=1){propMetric={x,y};choiceMagnify=Math.max(1,.65/unit)}
 const path=(g,d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
 const stroke=(g,d,c,w=2)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(d))};
 const oval=(g,x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()};
@@ -230,18 +230,25 @@ export function drawPassage(g,camera,t,selected=null,hidden=null){
 }
 export function drawDescentChoice(g,x,y,label,scale,col,lit=false,alpha=1){
  g.save();g.globalAlpha=alpha;
- // The luminous crystal is anchored to the actual stone surface.
- crystal(g,x,y,scale,col,lit);g.translate(x,y);g.scale(propMetric.x,propMetric.y);g.font='600 '+Math.round(29*scale)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillStyle='#142b43';g.fillText(label,0,-39*scale);g.restore()
+ // Keep the crystal aspect ratio, but give the child a full-size inscription.
+ scale*=choiceMagnify;
+ crystal(g,x,y,scale,col,lit);g.translate(x,y);g.scale(propMetric.x,propMetric.y);
+ g.font='700 '+Math.round(40*scale)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';
+ g.lineJoin='round';g.lineWidth=3.6*scale;g.strokeStyle='#e1fff1';g.strokeText(label,0,-39*scale);
+ g.fillStyle='#10283e';g.fillText(label,0,-39*scale);g.restore()
 }
 export function drawAscentChoice(g,x,y,value,selected=false){
- g.save();g.translate(x,y);g.scale(propMetric.x,propMetric.y);
- const glowColor=selected?'#e8d3a778':'#98d8e92d';
- glow(g,0,-13,87,glowColor);
- path(g,'M-55 -12L-45 -39 -14 -48 38 -40 58 -12 39 5 -41 5Z',selected?'#b1c7ba':'#849dab');
- path(g,'M-55 -12L-45 -39 -14 -48 -8 -15Z','#b1cad0');
- path(g,'M-8 -15L38 -40 58 -12 39 5Z','#526e82');
- stroke(g,'M-44 -32L-15 -41 34 -34','#e0edef90',2);
- g.font='600 27px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#243e50';g.fillText(value,0,-21);g.restore()
+ g.save();g.translate(x,y);g.scale(propMetric.x*choiceMagnify,propMetric.y*choiceMagnify);
+ // A broad, deliberately smooth carved face makes the answer readable.
+ // Keep facets at the edges, not underneath the letter.
+ glow(g,0,-26,103,selected?'#eae1ab80':'#a2e6df42');
+ path(g,'M-76 -9L-62 -52 -32 -68 32 -68 63 -53 76 -9 49 9 -53 9Z','#557680');
+ path(g,'M-76 -9L-62 -52 -32 -68 32 -68 63 -53 70 -15 49 -3 -53 -3Z',selected?'#d9edbb':'#c0dedb');
+ path(g,'M-76 -9L-62 -52 -32 -68 -45 -49 -58 -14 -53 -3Z','#e9f4df');
+ path(g,'M32 -68L63 -53 70 -15 49 -3 52 -47Z','#91b2b5');
+ stroke(g,'M-57 -48L-31 -62 30 -62 58 -49','#f2fff1c0',2.2);
+ g.font='700 42px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#163142';g.fillText(value,0,-30);g.restore()
 }
 export function paintCauseway(g,progress){
  // Ruined bridges stand on stone piers rather than hovering.

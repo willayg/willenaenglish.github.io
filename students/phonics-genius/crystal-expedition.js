@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=4';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,routeCamera,passageCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=4';
+import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=5';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,routeCamera,passageCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=5';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=5';
@@ -56,7 +56,8 @@ function poseFor(c,t=time){
 }
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
-  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?37:23)*metric.y:p.y)/7+'%';b.style.width=Math.max(44,(route?126:156)*propUnit)+'px';b.style.height=Math.max(48,(route?100:79)*propUnit)+'px';
+  const unit=route?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y;
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(route?156:156)*unit)+'px';b.style.height=Math.max(52,(route?100:79)*unit)+'px';
  }
 }
 function renderChoices(){
@@ -172,7 +173,7 @@ $('#model').hidden=stage!==1;document.querySelectorAll('[data-phoneme]').forEach
 $('#start').textContent=row?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=resetThis;
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
- W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);propUnit=Math.min(W/790,H/700);metric={x:propUnit/(W/1000),y:propUnit/(H/700)};setPropMetric(metric.x,metric.y);foxSize=clamp(Math.min(W*.085,H*.135),46,82);fox.style.width=fox.style.height=foxSize+'px';placeButtons()
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);propUnit=Math.min(W/790,H/700);metric={x:propUnit/(W/1000),y:propUnit/(H/700)};setPropMetric(metric.x,metric.y,propUnit);foxSize=clamp(Math.min(W*.085,H*.135),46,82);fox.style.width=fox.style.height=foxSize+'px';placeButtons()
 }
 function tile(i){if(cached.has(i))return cached.get(i);const c=document.createElement('canvas');c.width=1000;c.height=700;const ctx=c.getContext('2d');c.lights=paintLakeJourney(ctx,1000,700,i*800,5);cached.set(i,c);for(const k of cached.keys())if(Math.abs(k-i)>2)cached.delete(k);return c}
 function lake(origin){
@@ -183,15 +184,15 @@ function light(x,y,origin){return lakeLight(lights,origin+x,y,time)}
 function timber(x,y,v,scale,origin,alpha=1,full=false){
  g.save();g.translate(x,y);g.scale(scale*metric.x,scale*metric.y);g.globalAlpha=alpha;
  const lit=light(x,y,origin);
- if(full){g.save();g.translate(-31,0);drawWood(g,'',2,0,.50,lit);g.restore();g.save();g.translate(31,0);drawWood(g,'',1,1,.50,lit);g.restore();label(0,-2,fmt(v),24,litColor('#302522',lit));}
+ if(full){g.save();g.translate(-31,0);drawWood(g,'',2,0,.50,lit);g.restore();g.save();g.translate(31,0);drawWood(g,'',1,1,.50,lit);g.restore();label(0,-2,fmt(v),Math.max(35,20/(propUnit*scale)), '#172e35');}
  else drawWood(g,fmt(v),v.charCodeAt(0),0,.52,lit);
  g.restore()
 }
 function stone(x,y,v,glowing=false){
  g.save();g.translate(x,y);g.scale(metric.x,metric.y);const w=84;
  path('M-84 -10L-69 -24 -15 -28 72 -23 84 -4 73 29 31 35 -63 28Z',glowing?'#586c66':'#455563');
- path('M-84 -10L-69 -24 -15 -28 72 -23 84 -4 64 9 -65 9Z',glowing?'#95bfb4':'#71828d');stroke('M-71 -17L-15 -23 67 -18','#c9e3d74f',2);
- label(0,-4,v,25,'#172e41');g.restore()
+ path('M-84 -10L-69 -24 -15 -28 72 -23 84 -4 64 9 -65 9Z',glowing?'#c5e0ca':'#a6c8ca');stroke('M-71 -17L-15 -23 67 -18','#c9e3d74f',2);
+ label(0,-4,v,Math.max(34,20/propUnit),'#102c3e');g.restore()
 }
 function frame(t){
  time=t;g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
