@@ -4,7 +4,7 @@ import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=1';
-import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=4';
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=5';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 const longACourse=new URLSearchParams(location.search).get('course')==='long-a';
 const rounds=validateCrossings(longACourse?LONG_A_CROSSINGS:CROSSINGS);
