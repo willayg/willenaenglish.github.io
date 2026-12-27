@@ -230,19 +230,21 @@ export const FALL_DROP=490;
 export function drawCascade(g,x,y,t){
  g.save();g.translate(x,y);
  // Flowing water follows carved rock strata and blends into the upstream river.
- const rock=g.createLinearGradient(-70,-110,125,620);rock.addColorStop(0,'#203849');rock.addColorStop(.45,'#293f52');rock.addColorStop(1,'#182b3e');
+ const rock=g.createLinearGradient(0,-110,0,610);rock.addColorStop(0,'#203849');rock.addColorStop(.45,'#293f52');rock.addColorStop(.76,'#182b3e');rock.addColorStop(1,'#182b3e00');
  path(g,'M-7 -115Q14 -69 17 -16Q33 88 51 150L39 219 86 302 78 379 123 481 191 590H-265L-203 491 -174 365 -139 259 -97 162 -72 53Z',rock);
- path(g,'M-7 -115Q14 -69 17 -16Q33 88 51 150L39 219 86 302 78 379 123 481 191 590L147 566 85 474 40 375 51 300 3 223 17 149 -19 25Z','#668c9a43');
+ path(g,'M-7 -115Q14 -69 17 -16Q33 88 51 150L39 219 86 302 78 379 123 481 191 590L134 506 85 474 40 375 51 300 3 223 17 149 -19 25Z','#668c9a34');
  stroke(g,'M-74 74Q-28 82 -19 98M-104 175Q-44 193 -17 183M-137 275L-91 284 -62 314M-166 395Q-108 380 -77 400M-191 479L-144 480 -88 511','#789baa38',3);
  const upstream=g.createLinearGradient(-420,0,15,0);upstream.addColorStop(0,'#1d415800');upstream.addColorStop(.37,'#2b5d7170');upstream.addColorStop(.8,'#6ba9b8af');upstream.addColorStop(1,'#92cad4');
  path(g,'M-420 -112Q-248 -89 -132 -67Q-50 -56 -8 -28Q21 -12 24 37Q-16 59 -49 49Q-119 21 -205 34Q-333 67 -420 86Z',upstream);
  const spill='M-43 -47Q-4 -48 16 -24Q37 -8 38 61Q41 177 66 271Q91 377 118 478Q125 507 147 528Q92 566 40 531Q18 495 2 426Q-13 338 -31 273Q-56 164 -44 57Q-40 15 -63 -9Z';
- const water=g.createLinearGradient(-32,-55,85,540);water.addColorStop(0,'#7bb9c5');water.addColorStop(.14,'#b6dfe4');water.addColorStop(.35,'#8cbbc7');water.addColorStop(.69,'#c0dfe1d9');water.addColorStop(.91,'#ddf6eedc');water.addColorStop(1,'#86bdc3a0');
+ const water=g.createLinearGradient(-32,-55,85,540);water.addColorStop(0,'#7bb9c5');water.addColorStop(.14,'#b6dfe4');water.addColorStop(.35,'#8cbbc7');water.addColorStop(.69,'#c0dfe1d9');water.addColorStop(.91,'#ddf6eedc');water.addColorStop(1,'#86bdc350');
  path(g,spill,water);g.save();g.clip(new Path2D(spill));
+ const edgeLight=g.createLinearGradient(-48,0,116,0);edgeLight.addColorStop(0,'#325a7680');edgeLight.addColorStop(.22,'#d9f7f247');edgeLight.addColorStop(.48,'#a8dce000');edgeLight.addColorStop(.7,'#e3fff54d');edgeLight.addColorStop(1,'#396a865a');g.fillStyle=edgeLight;g.fillRect(-80,-60,250,620);
  for(let j=0;j<28;j++){const u=(t*.001*(.56+j%4*.13)+j*.137)%1,yy=-46+u*580,xx=-20+u*u*102+Math.sin(j*2.1)*40;stroke(g,'M'+xx+' '+yy+'q'+(u*14-2)+' 25 '+(u*17+3)+' '+(30+j%6*15),j%4===0?'#edffffb0':'#5c9baa83',1+j%4*.55)}
  g.restore();
  for(let j=0;j<7;j++){const u=(t*.00065+j/7)%1,xx=-360+u*342,yy=-43+Math.sin(u*3.1+j)*16;stroke(g,'M'+(xx-35)+' '+yy+'q29 -4 57 3','#bbf3eb6e',1.5)}
  glow(g,87,529,138,'#9fdedd48');for(let i=0;i<16;i++){const u=(t*.0008+i/16)%1;oval(g,83+Math.sin(i*2.4)*118*u,532+Math.cos(i*4.1)*21-u*52,10+u*34,3+u*12,'#c1ebe7'+Math.round((1-u)*93).toString(16).padStart(2,'0'))}
+ for(let j=0;j<24;j++){const u=(t*.0011+j*.137)%1,x=82+Math.cos(j*2.4)*124*u,yy=536+Math.sin(j*3.2)*21*u;oval(g,x,yy,3+u*10,1+u*3,'#e4fff2'+Math.round((1-u)*133).toString(16).padStart(2,'0'))}
  for(let i=0;i<4;i++){const u=(t*.0006+i*.25)%1;g.save();g.globalAlpha=.35*(1-u);g.strokeStyle='#c6e9e3';g.lineWidth=1.7;g.beginPath();g.ellipse(87,538,26+u*128,6+u*24,0,0,Math.PI*2);g.stroke();g.restore()}
  g.restore()
 }

@@ -51,4 +51,4 @@ export function getJourney(){try{const r=JSON.parse(localStorage.getItem(key()))
 export function saveStage(stage){const r=getJourney();r.stage=stage;try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function resetJourney(){try{localStorage.removeItem(key());localStorage.removeItem('willena:crystal-lake-long-a-raft:v1:'+profileId())}catch{}}
-export function stageHref(stage,flow=false){return './crystal-lake.html?stage='+stage+'&v=12'+(flow?'&flow=1':'')}
+export function stageHref(stage,flow=false){return './crystal-lake.html?stage='+stage+'&v=13'+(flow?'&flow=1':'')}

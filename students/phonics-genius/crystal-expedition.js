@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=12';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=11';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=13';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=12';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=8';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=2';
@@ -316,8 +316,8 @@ function frame(t){
    // final moving boards and become visible before the stage changes.
    if(origin+1000>FALL_X-200){
      // Bedrock behind the same continuous river, not a pasted cliff card.
-     g.save();g.translate(FALL_X-origin,-camera);const rock=g.createLinearGradient(0,0,150,FALL_DROP+440);rock.addColorStop(0,'#101827');rock.addColorStop(.38,'#263f52');rock.addColorStop(1,'#172d42');path('M-18 0H1100V490H190Q150 448 123 393L63 304 41 212 8 155 -18 72Z',rock);path('M-18 0L8 155 41 212 63 304 123 393 190 490H260L201 394 134 309 103 205 68 82 47 0Z','#39576b46');stroke('M19 91Q41 136 56 178M76 286Q92 347 133 375M157 421L189 466','#6b9eab39',3);g.restore();
     g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();
+     g.save();g.translate(FALL_X-origin,-camera);const rock=g.createLinearGradient(0,0,0,620);rock.addColorStop(0,'#101827');rock.addColorStop(.42,'#263f52');rock.addColorStop(.72,'#263f52');rock.addColorStop(1,'#263f5200');path('M-18 0H1100V620L970 605 850 624 760 599 550 613 340 589 212 578Q150 448 123 393L63 304 41 212 8 155 -18 72Z',rock);path('M-18 0L8 155 41 212 63 304 123 393 190 490H260L201 394 134 309 103 205 68 82 47 0Z','#39576b46');stroke('M19 91Q41 136 56 178M76 286Q92 347 133 375M157 421L189 466','#6b9eab39',3);g.restore();
     drawCascade(g,FALL_X-origin,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore();
    }
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
