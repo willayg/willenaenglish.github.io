@@ -285,12 +285,20 @@ export function drawOasisLife(g,t,l,top,r,b){
  drawEnchantedLife(g,t,l,top,r,b);
 }
 // The gate physically opens: two leaves slide into the sandstone jambs.
-export function drawOasisGate(g,x,amount,t,ready){
+export function drawOasisGate(g,x,amount,t,ready,fromOasis=false){
  g.save();g.translate(x,1000);const arch=path('M-49 0V-125Q-49 -167 0 -189Q49 -167 49 -125V0Z');
  // A warm opening, framed by the stone arch in the static world.
  const inner=g.createLinearGradient(0,-189,0,0);inner.addColorStop(0,'#f5d5a3');inner.addColorStop(.6,'#99be90');inner.addColorStop(1,'#d8c39b');
  fill(g,arch,amount>0?inner:'#69564c');g.save();g.clip(arch);
- if(amount>0){fill(g,'M-55 -108Q-19 -129 1 -105Q29 -134 55 -117V0H-55Z','#90a887');fill(g,'M-55 -89Q-28 -105 0 -91Q23 -106 55 -89V0H-55Z','#789e82');fill(g,'M-12 -55H13L36 0H-38Z','#dccc9e');stroke(g,'M-36 -2Q-38 -52 -26 -65M41 0Q38 -45 26 -63','#a1b886',5)}
+ if(amount>0){
+ if(fromOasis){
+  // Looking out of the secret garden shows the sandstone valley and its river.
+  fill(g,'M-55 -116L-32 -144 -13 -128 -2 -93 21 -109 55 -135V0H-55Z','#cd9a71');
+  fill(g,'M-55 -86L-36 -96 -25 -83 -8 -69 15 -92 41 -104 55 -76V0H-55Z','#9f7157');
+  fill(g,'M-55 -39Q-24 -53 9 -39L55 -44V0H-55Z','#82b6a9');
+  fill(g,'M-55 -7L-23 -30H16L55 -5V0H-55Z','#dccc9e');
+ }else{fill(g,'M-55 -108Q-19 -129 1 -105Q29 -134 55 -117V0H-55Z','#90a887');fill(g,'M-55 -89Q-28 -105 0 -91Q23 -106 55 -89V0H-55Z','#789e82');fill(g,'M-12 -55H13L36 0H-38Z','#dccc9e');stroke(g,'M-36 -2Q-38 -52 -26 -65M41 0Q38 -45 26 -63','#a1b886',5)}
+ }
  for(const dir of [-1,1]){g.save();g.translate(dir*amount*53,0);const a=dir===-1?-50:0;const wood=g.createLinearGradient(a,-180,a+50,0);wood.addColorStop(0,'#c0a27e');wood.addColorStop(1,'#927452');fill(g,`M${a} -192h50V0h-50Z`,wood);stroke(g,`M${a+4} -183v178M${a+46} -183v178M${a} -48h50M${a} -110h50`,'#795d46',2.6);stroke(g,`M${a+25} -102l11 13-11 13-11 -13Z`,ready?'#e8d28b':'#aa926f',2.5);g.restore()}
  g.restore();
  const frame=path('M-67 0V-125Q-67 -187 0 -211Q67 -187 67 -125V0H49V-125Q49 -167 0 -189Q-49 -167 -49 -125V0Z');

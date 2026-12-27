@@ -1,7 +1,7 @@
 // The second river chapter uses the exact Forgotten River artwork and route.
 // Ten deliveries across the original 1400-unit gap, with twenty reusable stone locations.
 import {riverWorld} from './river-world.js?v=stone-springs1';
-import {OASIS_END,drawOasis,drawOasisLife,interactOasis,resetOasisLife} from './bridge-oasis.js?v=4';
+import {OASIS_END,drawOasis,drawOasisLife,interactOasis,resetOasisLife} from './bridge-oasis.js?v=5';
 export const BRIDGE_START=2300,BRIDGE_END=3700,BRIDGE_DOCK=2228,BRIDGE_GOAL=4210,BRIDGE_DECK_ID=riverWorld.platforms.length,BRIDGE_BANK_ID=BRIDGE_DECK_ID+1;
 const allBridgeRounds=[
  {
