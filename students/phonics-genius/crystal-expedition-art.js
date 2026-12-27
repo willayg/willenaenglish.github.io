@@ -258,11 +258,50 @@ export function drawCascade(g,x,y,t){
  stroke(g,flowEdge,'#d9fff0bb',4);
  for(let i=0;i<18;i++){const u=(i+.5)/18,p=lip(u),phase=(t*.00054+i*.16)%1;stroke(g,'M'+(p.x-12-phase*105)+' '+(p.y+17)+'q'+(15+phase*24)+' -3 '+(30+phase*24)+' -1','#d1f1e57d',1.3)}
  // Foam follows the full diagonal impact, with wider ripples in foreground.
- const impact='M-152 615Q-120 632 -91 589L166 250Q157 238 142 252L-138 595Z';path(g,impact,'#c7f4e6a6');
+ const impact='M-152 615Q-120 632 -91 589L166 250Q157 238 142 252L-138 595Z';path(g,impact,'#ddf9eb75');
  for(let i=0;i<12;i++){const u=(i+.45)/12,p=foot(u),w=18+16*(1-u);
   glow(g,p.x,p.y+3,w*1.6,'#c0ebe83c');
   for(let j=0;j<5;j++){const f=(t*.00066+j/5+i*.13)%1;oval(g,p.x+f*(26+34*(1-u)),p.y+Math.sin(j*2.2)*8-f*12,4+f*14,2+f*5,'#e6fff4'+Math.round((1-f)*112).toString(16).padStart(2,'0'))}
   for(let j=0;j<3;j++){const f=(t*.00049+j/3+i*.13)%1;g.save();g.globalAlpha=(1-f)*.38;g.strokeStyle='#d8fff0';g.lineWidth=1.3;g.beginPath();g.ellipse(p.x+f*20,p.y+8,w*.38+f*w*1.7,4+f*12,0,0,Math.PI*2);g.stroke();g.restore()}
+ }
+ g.restore()
+}
+// Aerated whitewater spreads from the entire diagonal base of the
+// waterfall. The same world coordinates are used in the live descent and
+// lower basin; perspective widens the near-end turbulence naturally.
+let whitewaterApron=null;
+function drawPlungeWhitewater(g,t,shore){
+ g.save();g.clip(new Path2D(shore));
+ const edge=u=>({x:-80+270*u,y:525-355*u});
+ function haze(x,y,rx,ry,strength,ctx=g){
+  ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const m=ctx.createRadialGradient(0,0,0,0,0,1);
+  const alpha=a=>Math.round(a*strength).toString(16).padStart(2,'0');
+  m.addColorStop(0,'#e9fff4'+alpha(174));m.addColorStop(.24,'#c4f4e9'+alpha(137));m.addColorStop(.56,'#b2e5e0'+alpha(72));m.addColorStop(1,'#9bd4dc00');ctx.fillStyle=m;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
+ // A soft continuous turbulent apron, broad and pale at the cliff, then
+ // diminishing into the quieter gate-side pool instead of a narrow decal.
+ const paintApron=ctx=>{for(let i=0;i<12;i++){
+  const u=i/11,{x,y}=edge(u),depth=1-u*.42,w=105+110*depth,ry=30+44*depth;
+  haze(x+26*depth,y+12*depth,w*.87,ry,.90,ctx);
+  haze(x+90*depth,y+24*depth,w,ry*1.26,.54,ctx);
+ }};
+ if(!whitewaterApron&&typeof document!=='undefined'){try{const canvas=document.createElement('canvas');canvas.width=760;canvas.height=720;const c=canvas.getContext('2d');c.translate(270,0);paintApron(c);whitewaterApron=canvas}catch{}}
+ if(whitewaterApron)g.drawImage(whitewaterApron,-270,0);else paintApron(g);
+ // The boiling surface is broken, not a single flat white slab. The
+ // foam clusters drift away from the base and dissolve in the darker water.
+ for(let j=0;j<46;j++){
+  const u=(j*.618033)%1,phase=(t*.00018+j*.137)%1,{x,y}=edge(u),depth=1-u*.42,d=phase*(105+135*depth);
+  const xx=x+14+d,yy=y+depth*(8+phase*34)+Math.sin(j*2.399+phase*3)*25*depth;
+  const opacity=(1-phase)*(.55+.45*Math.sin(j*1.9)**2);
+  if(j%3===0)haze(xx,yy,(18+j%5*5)*depth,(7+j%3*4)*depth,opacity*.72);
+  if(j%2===0){g.globalAlpha=opacity*.67;g.strokeStyle='#effff1';g.lineWidth=(.8+depth)*1.15;g.beginPath();g.ellipse(xx,yy,(8+phase*22)*depth,(3+phase*6)*depth,0,Math.PI*.18,Math.PI*(.83+(j%4)*.17));g.stroke();g.globalAlpha=1}
+  if(j%3===0){const r=(2.3+j%4*.85)*depth;oval(g,xx+5,yy-2,r,r*.5,'#eafff0'+Math.round(opacity*120).toString(16).padStart(2,'0'))}
+ }
+ // Wider eddies carry the wash laterally; their incomplete rings are
+ // more organic than repeated concentric circles along a straight line.
+ for(let k=0;k<14;k++){
+   const u=(k*.381966)%1,phase=(t*.00023+k*.19)%1,{x,y}=edge(u),depth=1-u*.45,xx=x+32+phase*(115+125*depth),yy=y+20*depth+phase*29+Math.sin(k*2.4)*22;
+   g.save();g.globalAlpha=(1-phase)*.5;g.strokeStyle='#d9ffef';g.lineWidth=1.25+depth*.65;g.beginPath();g.ellipse(xx,yy,(17+phase*44)*depth,(5+phase*14)*depth,0,.5+k*.42,4.1+k*.42);g.stroke();g.restore()
  }
  g.restore()
 }
@@ -283,6 +322,7 @@ export function drawPlungePool(g,t){
  const water=g.createLinearGradient(0,355,0,700);water.addColorStop(0,'#315e70');water.addColorStop(.26,'#254b62');water.addColorStop(.58,'#1b3c51');water.addColorStop(1,'#0e2138');path(g,shore,water);
  stroke(g,'M-270 340Q-100 330 30 320Q130 290 230 314Q360 331 490 306Q655 285 760 312Q900 324 1130 288','#82acb073',2.5);
  for(const [x,y,rx,ry] of [[65,390,72,15],[240,394,55,10],[902,403,83,17],[170,680,53,8],[820,672,52,9]])oval(g,x,y,rx,ry,'#102c3f9c');
+ drawPlungeWhitewater(g,t,shore);
  // Broken stones and luminous mineral clusters belong to the bank rather
  // than floating over the water, with light that spills down onto ripples.
  for(const [x,y,s,c] of [[73,353,.66,'#aab9e9'],[205,365,.48,'#a9d9c7'],[930,351,.86,'#e9be86'],[810,351,.56,'#b3e0c9']]){
