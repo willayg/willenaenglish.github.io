@@ -100,7 +100,15 @@ canvas.addEventListener('pointerdown',ev=>{
  if(!playing||won)return;
  const S=viewScale(),wx=(ev.clientX-W/2)/S,wy=camY+(ev.clientY-H*0.62)/S;
  // tap E?
- if(Math.hypot(wx-ePal.x,wy-(ePal.y-26))<64){transform();return}
+ if(Math.hypot(wx-ePal.x,wy-(ePal.y-26))<80){transform();return}
+ // tap Bunny Fox = leap/soar to the next platform she can reach
+ if(!jump&&Math.hypot(wx-fox.x,wy-(fox.y-40))<110){
+  const linked=LINKS.filter(([a,b])=>a===fox.plat||b===fox.plat)
+   .map(([a,b])=>a===fox.plat?b:a)
+   .sort((a,b)=>PLATFORMS[a].y-PLATFORMS[b].y);
+  for(const i of linked){if(canJump(fox.plat,i)){startJump(i,(PLATFORMS[i].a+PLATFORMS[i].b)/2);return}}
+  return;
+ }
  // tap cube to push
  const cub=OBJECTS[1];
  if(cub.longOn&&fox.plat===2&&Math.abs(wx-cub.x)<80&&Math.abs(wy-(platY(2)-40))<90){
