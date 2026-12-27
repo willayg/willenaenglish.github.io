@@ -1,6 +1,6 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=21';
-import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose} from './crystal-garden-art.js?v=3';
+import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=4';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -30,7 +30,7 @@ let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
 let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
-let garden=false,gardenEffects={},gardenTarget=null,gardenEntry=false,gateLit=0,gateOpening=0,gatePulse=null;
+let garden=false,gardenEffects={},gardenTarget=null,gardenCamera=0,gardenEntry=false,gateLit=0,gateOpening=0,gatePulse=null;
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
@@ -225,14 +225,17 @@ async function enterGarden(){
  setMode('garden-entry');gardenEntry=true;pose='run';face=1;
  const fade=$('#garden-fade'),from={...actor};fade.hidden=false;fade.style.opacity='0';
  await animate(800,u=>{actor={x:mix(from.x,850,u),y:from.y};fade.style.opacity=String(clamp(u*1.35-.2,0,1));foxOpacity=1-u*.88});fade.style.opacity='1';
- garden=true;gatePulse=null;gateOpening=1;actor={x:35,y:gardenPath(35)};foxOpacity=1;gardenEffects={};gardenTarget=null;pose='run';setMode('garden');music.setForestGrowth(13);
+ garden=true;gatePulse=null;gateOpening=1;actor={x:35,y:gardenPath(35)};foxOpacity=1;gardenEffects={};gardenTarget=null;gardenCamera=0;pose='run';setMode('garden');music.setForestGrowth(13);
  $('#garden-controls').hidden=false;$('#garden-targets').replaceChildren();
  for(const obj of GARDEN_OBJECTS){const b=document.createElement('button');b.type='button';b.className='garden-target';b.setAttribute('aria-label',obj.name);b.dataset.gardenObject=obj.id;if(obj.id==='snake'){b.style.zIndex='3';b.style.width='clamp(44px,6vw,82px)';b.style.height='clamp(44px,8vh,70px)'}b.style.left=obj.x/10+'%';b.style.top=obj.y/7+'%';b.onclick=e=>{e.stopPropagation();touchGarden(obj.id)};$('#garden-targets').append(b)}
  await animate(950,u=>{actor={x:mix(35,151,ease(u)),y:gardenPath(mix(35,151,ease(u)))};fade.style.opacity=String(1-u)});fade.hidden=true;pose='idle';gardenEntry=false;busy=false;touchGarden('tree',false);
 }
-function touchGarden(id,move=true){if(!garden||gardenEntry)return;const base=GARDEN_OBJECTS.find(o=>o.id===id);if(!base)return;const obj=gardenObjectPose(base,performance.now());gardenEffects[id]=performance.now();music.play(id==='pool'?'splash':'forest-orb',.45);if(move)gardenTarget=clamp(obj.x,38,962)}
-$('#world').addEventListener('pointerdown',e=>{if(!garden||gardenEntry||e.target.closest('button'))return;const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/W*1000,y=(e.clientY-rect.top)/H*700;const nearby=GARDEN_OBJECTS.map(base=>{const o=gardenObjectPose(base,performance.now());return {o,d:Math.hypot((x-o.x),y-o.y)}}).sort((a,b)=>a.d-b.d)[0];if(nearby?.d<78){touchGarden(nearby.o.id);return}gardenTarget=clamp(x,38,962)},{passive:true});
+function touchGarden(id,move=true){if(!garden||gardenEntry)return;const base=GARDEN_OBJECTS.find(o=>o.id===id);if(!base)return;const obj=gardenObjectPose(base,performance.now());gardenEffects[id]=performance.now();music.play(id==='pool'?'splash':'forest-orb',.45);if(move)gardenTarget=clamp(obj.x,38,GARDEN_WIDTH-38)}
+$('#world').addEventListener('pointerdown',e=>{if(!garden||gardenEntry||e.target.closest('button'))return;const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/W*1000+gardenCamera,y=(e.clientY-rect.top)/H*700;const nearby=GARDEN_OBJECTS.map(base=>{const o=gardenObjectPose(base,performance.now());return {o,d:Math.hypot((x-o.x),y-o.y)}}).sort((a,b)=>a.d-b.d)[0];if(nearby?.d<78){touchGarden(nearby.o.id);return}gardenTarget=clamp(x,38,GARDEN_WIDTH-38)},{passive:true});
 $('#garden-replay').onclick=()=>$('#replay').click();
+$('#garden-left').onclick=()=>{if(garden&&!gardenEntry)gardenTarget=clamp(actor.x-620,38,GARDEN_WIDTH-38)};
+$('#garden-right').onclick=()=>{if(garden&&!gardenEntry)gardenTarget=clamp(actor.x+620,38,GARDEN_WIDTH-38)};
+$('#garden-return').onclick=()=>{if(garden&&!gardenEntry)gardenTarget=150};
 
 function enterRaft(fresh=false){
  raftController=mountRaftCrossing({runner,music,fresh,worldCount:WORLD_COUNT,bankCount:LAKE_END,
@@ -327,8 +330,11 @@ function frame(t){
  const origin=stage===4?cameraX:stage===5?GATE_ORIGIN:0;
  if(garden){
   if(!gardenEntry&&gardenTarget!=null){const d=gardenTarget-actor.x;if(Math.abs(d)<2){gardenTarget=null;pose='idle'}else{face=Math.sign(d);pose='run';actor.x+=face*Math.min(Math.abs(d),dt*190);actor.y=gardenPath(actor.x)}}
-  drawCrystalGarden(g,t,gardenEffects);const target=$('[data-garden-object="snake"]');if(target){const sp=gardenObjectPose(GARDEN_OBJECTS.find(o=>o.id==='snake'),t);target.style.left=sp.x/10+'%';target.style.top=sp.y/7+'%'}
-  const size=foxSize;fox.style.opacity=String(foxOpacity);fox.style.width=fox.style.height=size+'px';fox.style.left=actor.x/10+'%';fox.style.top=actor.y/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate='0deg';if(matrix)matrix.setAttribute('values','1.05 0 0 0 0 0 1.01 0 0 0 0 0 .98 0 0 0 0 0 1 0');runner.frame(pose,t/1000,clipProgress);requestAnimationFrame(frame);return
+  const wanted=clamp(actor.x-440,0,GARDEN_WIDTH-1000);gardenCamera=mix(gardenCamera,wanted,Math.min(1,dt*5.2));if(Math.abs(gardenCamera-wanted)<.4)gardenCamera=wanted;
+  drawCrystalGarden(g,t,gardenEffects,gardenCamera);
+  for(const base of GARDEN_OBJECTS){const obj=gardenObjectPose(base,t),target=$('[data-garden-object="'+obj.id+'"]');if(target){const x=obj.x-gardenCamera;target.style.left=x/10+'%';target.style.top=obj.y/7+'%';target.hidden=x<20||x>980}}
+  $('#garden-left').hidden=actor.x<=42;$('#garden-right').hidden=actor.x>=GARDEN_WIDTH-42;
+  const size=foxSize;fox.style.opacity=String(foxOpacity);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-gardenCamera)/10+'%';fox.style.top=actor.y/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate='0deg';if(matrix)matrix.setAttribute('values','1.05 0 0 0 0 0 1.01 0 0 0 0 0 .98 0 0 0 0 0 1 0');runner.frame(pose,t/1000,clipProgress);requestAnimationFrame(frame);return
  }
  if(route){
   const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);

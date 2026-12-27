@@ -34,7 +34,13 @@ const GARDEN_OBJECTS=[
  {id:'pool',name:'Moon pool',x:555,y:521,k:'blue',type:'pool'},
  {id:'moth',name:'Crystal butterfly',x:726,y:438,k:'violet',type:'moth'},
  {id:'beetle',name:'Crystal beetle',x:855,y:537,k:'gold',type:'beetle'},
- {id:'spire',name:'Singing crystals',x:916,y:454,k:'blue',type:'spire'}
+ {id:'spire',name:'Singing crystals',x:916,y:454,k:'blue',type:'spire'},
+ {id:'arch',name:'Singing quartz arch',x:1265,y:380,k:'gold'},
+ {id:'tortoise',name:'Crystal tortoise',x:1460,y:530,k:'mint'},
+ {id:'lotus',name:'Crystal lotus fountain',x:1660,y:460,k:'rose'},
+ {id:'dragonfly',name:'Crystal dragonfly',x:1870,y:425,k:'violet'},
+ {id:'spirefall',name:'Crystal waterfall',x:2120,y:370,k:'blue'},
+ {id:'bird',name:'Crystal bird',x:2360,y:465,k:'gold'}
 ];
 export {GARDEN_OBJECTS};
 export function gardenPath(x){return 587-24*Math.sin(x/180)+7*Math.cos(x/76)}
@@ -97,7 +103,7 @@ function tree(g,t,u){
 
  for(let i=0;i<12;i++){const x=(i%6-2.5)*15,y=-63-(i*37%89);if(i%3!==0||u){e(g,x,y,1.5+u*2,1.5+u*2,'#fff6bc')}}g.restore()
 }
-export function drawCrystalGarden(g,t,actions={}){
+function drawFirstGarden(g,t,actions={}){
  const age=id=>cl(1-(t-(actions[id]||-1e8))/1600);const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#090f25');bg.addColorStop(.45,'#14283d');bg.addColorStop(1,'#112d39');g.fillStyle=bg;g.fillRect(0,0,1000,700);
  light(g,500,250,300,'#9b91d7',.48);light(g,234,375,160,'#69c7cf',.42);light(g,815,390,190,'#b9a4df',.45);
  // Cavern folds and long crystalline stalactites frame the jewel-tree opening.
@@ -142,4 +148,74 @@ export function drawCrystalGarden(g,t,actions={}){
  // bright; keep the shoreline centre and Bunny Fox free of the shadow.
  const shade=g.createRadialGradient(500,350,220,500,350,690);shade.addColorStop(0,'#080f2500');shade.addColorStop(.63,'#080f2515');shade.addColorStop(1,'#080f2577');g.fillStyle=shade;g.fillRect(0,0,1000,700);
  for(let j=0;j<25;j++){const x=(j*127+Math.sin(t*.0008+j)*13)%1000,y=110+j*79%430,alpha=.12+.30*(.5+.5*Math.sin(t*.002+j));g.globalAlpha=alpha;e(g,x,y,1.3,1.3,'#f5e2bb');g.globalAlpha=1}
+}
+
+// Beyond the moon pool are a quartz arch and a cavern spring. Terrain spans
+// the full width; the inner camera, not the page, reveals the next landmarks.
+export const GARDEN_WIDTH=2500;
+function tortoise(g,x,y,t,u){
+ g.save();g.translate(x+Math.sin(t*.001)*8,y);light(g,0,-14,63+u*28,'#a6f3bf',.8);e(g,0,7,34,8,'#0718276d');
+ for(let i=0;i<4;i++){const xx=-23+i*13,dy=Math.sin(t*.005+i)*4;g.save();g.translate(xx,dy);p(g,'M-5 -8L9 -7 10 3 2 8 -6 3Z','#74bdac');g.restore()}
+ p(g,'M-32 -6L-25 -28 -3 -41 20 -34 32 -13 23 1 -21 2Z','#70b6ae');p(g,'M-25 -28L-3 -41 11 -24 -7 -9Z','#c7f8cb');p(g,'M11 -24L20 -34 32 -13 23 1 -7 -9Z','#468a9b');p(g,'M-32 -6L-25 -28 -7 -9 -21 2Z','#93d6bd');st(g,'M-3 -41L11 -24 -7 -9 -25 -28M11 -24L32 -13M-7 -9L-21 2','#ecffdb8a',1.8);
+ g.translate(29,-8);p(g,'M-6 -4L0 -14 12 -12 19 -4 14 4 0 7Z','#9ed8ba');e(g,12,-6,2.6,3,'#142e44');e(g,13,-7,.9,1,'#fff9ce');g.restore()
+}
+function bird(g,x,y,t,u){g.save();g.translate(x,y-Math.sin(Math.PI*u)*45-Math.sin(t*.0017)*4);light(g,0,-12,58+u*35,'#ffe6ab',.85);const flap=u?Math.sin(t*.017)*.7:0;g.save();g.rotate(-flap);p(g,'M0 1L-28 -25 -37 -11 -10 9Z','#d7caa1');p(g,'M0 1L-28 -25 -18 -8 -10 9Z','#ffe5bb');g.restore();p(g,'M-9 11L-16 -6 -6 -22 10 -23 21 -8 12 10 0 17Z','#e3bd80');p(g,'M-16 -6L-6 -22 10 -23 1 -7Z','#fff5ce');p(g,'M1 -7L21 -8 12 10 0 17Z','#aa856a');p(g,'M18 -11L30 -5 18 -1Z','#f7c88d');e(g,12,-12,2.7,3,'#203249');e(g,12.6,-13,.9,1,'#fff9df');st(g,'M-3 15l-3 8m10 -7 3 7','#e5bb82',2.2);g.restore()}
+function drawFurtherGarden(g,t,actions,viewX){
+ const age=id=>cl(1-(t-(actions[id]||-1e8))/1600);
+ const bg=g.createLinearGradient(1000,0,1000,700);bg.addColorStop(0,'#090f25');bg.addColorStop(.46,'#14283d');bg.addColorStop(1,'#112d39');g.fillStyle=bg;g.fillRect(1000,0,1500,700);
+ light(g,1280,270,230,'#bfa9dc',.48);light(g,1660,410,180,'#e2a7ca',.57);light(g,2120,330,260,'#73d6d9',.65);light(g,2360,370,150,'#f0ce91',.46);
+ // One sculpted vault with receding rock folds rather than separate cards.
+ p(g,'M1000 0H2500V162L2430 213 2320 136 2215 187 2133 101 2030 147 1945 78 1827 126 1710 70 1610 148 1524 90 1420 153 1322 66 1180 127 1070 76 1000 123Z','#11192e');
+ p(g,'M1000 0H2500V42L2429 90 2350 127 2288 57 2190 37 2108 93 2030 45 1960 32 1840 78 1760 37 1690 99 1615 45 1510 35 1410 89 1302 45 1210 65 1120 138 1000 85Z','#24364e');
+ p(g,'M1000 275L1085 229 1180 175 1285 259 1387 203 1470 282 1580 200 1660 287 1780 233 1880 320 1990 230 2060 275 2170 165 2240 221 2360 178 2500 245V438H1000Z','#25394f');
+ p(g,'M1000 337L1120 295 1220 335 1325 286 1420 352 1533 288 1630 340 1720 302 1810 348 1940 288 2050 359 2170 295 2270 346 2370 288 2500 338V461H1000Z','#2c4660');
+ for(const [x,y,h,w,k] of [[1080,41,115,31,'blue'],[1340,23,75,20,'rose'],[1555,49,120,29,'gold'],[1790,34,101,27,'violet'],[1980,20,63,20,'mint'],[2250,25,147,34,'blue'],[2450,34,105,26,'rose']]){p(g,'M'+(x-w*1.4)+' 0h'+(w*2.8)+'l'+(-w*.5)+' '+(y+13)+' -'+(w*1.5)+' -2Z','#2d435b');gem(g,x,y,h,w,Math.PI,k,.65);light(g,x,y+h*.6,w*2.8,palettes[k][0],.65)}
+ // Quartz arch: split rock columns support the high crystalline keystone.
+ const archU=age('arch');g.save();g.translate(1265,415);light(g,0,-110,170+archU*40,'#eec997',.85);
+ p(g,'M-145 15L-132 -74 -111 -153 -66 -214 1 -235 71 -214 118 -155 137 -73 145 15H88L80 -77 58 -131 24 -165 -13 -170 -51 -152 -77 -112 -88 -58 -91 15Z','#334a63');
+ p(g,'M-145 15L-132 -74 -111 -153 -66 -214 1 -235 0 -198 -54 -180 -87 -131 -102 -65 -107 15Z','#50647d');
+ p(g,'M1 -235L71 -214 118 -155 137 -73 145 15H112L99 -80 69 -153 34 -187Z','#233851');
+ st(g,'M-132 -75L-101 -89 -84 -132M-66 -214L-46 -191 -6 -204M71 -214L63 -186 86 -162M120 -151L96 -139 110 -112','#9aadb47a',3);
+ for(const [x,y,h,w,r,k] of [[-100,-106,48,20,-.8,'rose'],[-64,-173,65,24,-.55,'violet'],[0,-232,75,28,0,'gold'],[69,-172,65,24,.55,'mint'],[106,-108,51,20,.75,'blue']]){gem(g,x,y,h,w,r,k,archU+.3);light(g,x,y-h*.3,47, palettes[k][0],.65)}
+ g.restore();
+ // Contoured crystal terraces and the springs along the same walkable bank.
+ p(g,'M1000 423Q1090 402 1190 422Q1330 443 1460 421Q1585 397 1725 427Q1885 448 2040 418Q2225 400 2500 425V700H1000Z','#244353');
+ p(g,'M1000 430Q1108 449 1230 442Q1370 424 1490 452Q1590 436 1730 450Q1910 423 2060 448Q2250 431 2500 454V700H1000Z','#2a4c5b');
+ p(g,'M1490 470Q1530 436 1620 433Q1720 424 1770 461Q1810 499 1730 523Q1625 548 1530 520Q1470 501 1490 470Z','#16455a');
+ st(g,'M1490 470Q1530 436 1620 433Q1720 424 1770 461Q1810 499 1730 523Q1625 548 1530 520Q1470 501 1490 470Z','#8dd2ce8a',2);
+ for(let j=0;j<12;j++){const x=1530+(j*41)%230,y=458+(j*13)%60;st(g,'M'+x+' '+y+'q14 -3 27 0','#a8e1db66',1.2)}
+ // A many-petalled crystal lotus cradles a glowing fountain.
+ const lu=age('lotus');g.save();g.translate(1660,470);light(g,0,-26,102+lu*40,'#f2b9d9',.95);
+ e(g,0,8,64,14,'#1b4255');for(let i=0;i<9;i++){g.save();g.rotate(i*TAU/9);g.scale(1,.60);p(g,'M0 4L-20 -16 -13 -40 2 -51 17 -32 18 -13Z',palettes.rose[i%2]);p(g,'M0 4L2 -51 17 -32 18 -13Z','#a569a5');st(g,'M0 4L2 -51','#ffdfedaf',1.4);g.restore()}
+ gem(g,0,-5,45,18,0,'gold',.85);for(let i=0;i<12;i++){const u=(t*.001+i/12)%1,x=Math.sin(i*2.4)*(u*18+lu*36),y=-15-u*60;e(g,x,y,1.7+lu,2.4+lu,'#e7ffeea8')}g.restore();
+ // The cavern spring emerges from an actual rock cavity and descends into
+ // a shining second pool; broad sheet, fine ribbons, bubbles and ripples.
+ const fu=age('spirefall');g.save();g.translate(2118,440);light(g,0,-128,185+fu*60,'#81e5dd',.86);
+ p(g,'M-155 -5L-138 -132 -92 -213 -58 -254 32 -265 102 -230 156 -144 145 -18 99 12 -99 14Z','#263e56');
+ p(g,'M-155 -5L-138 -132 -92 -213 -58 -254 -15 -254 -41 -204 -68 -140 -83 -45 -90 14Z','#405a6b');
+ p(g,'M-75 -185L-54 -216 -19 -232 34 -228 63 -199 70 -166 48 -141 -42 -143Z','#101c35');
+ const falls=g.createLinearGradient(0,-192,0,50);falls.addColorStop(0,'#78c3cf');falls.addColorStop(.45,'#b2f7e8');falls.addColorStop(1,'#83d2db');
+ p(g,'M-42 -187Q-2 -196 45 -184L49 19Q4 41 -47 19Z',falls);
+ for(let j=0;j<10;j++){const x=-39+j*9,y=-185+(t*.13+j*41)%204;st(g,'M'+x+' '+y+'v'+(23+j%3*8),'#f1fff5a8',1.9)}
+ e(g,0,33,112,27,'#24556b');e(g,0,25,77,15,'#79cfd28a');for(let j=0;j<5;j++)ripple(g,0,26,(t*.0008+j*.2)%1,2+fu);
+ for(const [x,y,s,k] of [[-115,-35,1.05,'mint'],[112,-22,.95,'blue'],[-70,-146,.63,'violet'],[72,-158,.6,'rose']])cluster(g,x,y,s,k,t,fu);
+ g.restore();
+ // The bedrock path spans the connected area. Its upper edge follows the
+ // same ground function as Bunny Fox, making every visible landing safe.
+ let path='M1000 553';for(let x=1050;x<=2500;x+=50)path+='L'+x+' '+(gardenPath(x)-15);p(g,path+'V700H1000Z','#294953');
+ let walk='M1000 553';for(let x=1050;x<=2500;x+=50)walk+='L'+x+' '+(gardenPath(x)-15);let far='';for(let x=2500;x>=1000;x-=50)far+='L'+x+' '+(gardenPath(x)+55);p(g,walk+far+'Z','#3a5f65');st(g,walk,'#b9c9af66',2);
+ for(let j=0;j<30;j++){const x=1015+j*50,y=gardenPath(x)+18+(j%2)*14;st(g,'M'+x+' '+y+'l18 -3 12 4','#91b6ac54',1.3)}
+ for(const [x,y,s,k] of [[1110,530,.8,'mint'],[1183,461,.63,'rose'],[1370,490,.75,'gold'],[1450,480,.72,'violet'],[1550,532,.68,'mint'],[1790,505,.92,'rose'],[1880,530,.8,'gold'],[1980,535,.7,'violet'],[2275,516,.9,'mint'],[2410,505,1.05,'gold'],[2470,517,.75,'rose']]){cluster(g,x,y,s,k,t);flower(g,x+35,y+8,s*.85,k,t)}
+ for(const [x,y,s,k] of [[1030,713,.7,'mint'],[1140,715,1.1,'violet'],[1420,715,.8,'rose'],[1720,710,1.1,'blue'],[1920,719,.85,'mint'],[2200,709,1.35,'rose'],[2435,715,1.15,'gold']])cluster(g,x,y,s,k,t);
+ for(const [x,y,r,k] of [[1100,575,80,'mint'],[1330,575,85,'gold'],[1650,583,120,'rose'],[1850,580,85,'violet'],[2130,575,110,'blue'],[2360,575,90,'gold']])light(g,x,y,r,palettes[k][0],.3);
+ tortoise(g,1460,530,t,age('tortoise'));moth(g,1870,425,t,age('dragonfly'));bird(g,2360,465,t,age('bird'));
+ for(const obj of GARDEN_OBJECTS.filter(o=>o.x>1000)){const u=age(obj.id);if(!u)continue;const c=palettes[obj.k][0];light(g,obj.x,obj.y-24,70+(1-u)*95,c,.85);for(let i=0;i<13;i++){const a=i*2.4,rad=(1-u)*(35+i%4*15),x=obj.x+Math.cos(a)*rad,y=obj.y-28+Math.sin(a)*rad*.65;g.globalAlpha=u;st(g,'M'+(x-3)+' '+y+'h6m-3 -3v6',c,1.7);g.globalAlpha=1}}
+ // Natural mineral buttress hides the transition between contiguous vaults.
+ p(g,'M1000 0L1030 0 1043 97 1025 165 1039 248 1018 329 1000 370Z','#253a50');st(g,'M1023 40L1033 101 1018 166 1030 236 1015 314','#66859a46',2);
+}
+export function drawCrystalGarden(g,t,actions={},viewX=0){
+ const x=Math.max(0,Math.min(GARDEN_WIDTH-1000,viewX));g.save();g.translate(-x,0);
+ if(x<1000){g.save();g.beginPath();g.rect(0,0,1000,700);g.clip();drawFirstGarden(g,t,actions);g.restore()}
+ if(x+1000>1000){g.save();g.beginPath();g.rect(1000,0,1500,700);g.clip();drawFurtherGarden(g,t,actions,x);g.restore()}
+ g.restore();
 }
