@@ -59,22 +59,42 @@ function snakeAt(s,t){
  const d=((s%snakeLength)+snakeLength)%snakeLength;let lo=0,hi=snakeTrack.length-1;while(hi-lo>1){const mid=(hi+lo)>>1;if(snakeTrack[mid].d<d)lo=mid;else hi=mid}const a=snakeTrack[lo],b=snakeTrack[hi],f=(d-a.d)/Math.max(.001,b.d-a.d),x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,wet=a.wet+(b.wet-a.wet)*f,theta=Math.atan2(b.y-a.y,b.x-a.x),wave=Math.sin(s*.065-t*.0032)*(5+wet*4);
  return {x:x-Math.sin(theta)*wave,y:y+Math.cos(theta)*wave+wet*4,wet,theta}
 }
-export function gardenObjectPose(obj,t){if(obj.id!=='snake')return obj;const h=snakeAt(t*.065+115,t);return {...obj,x:h.x,y:h.y-5}}
+export function gardenObjectPose(obj,t){if(obj.id!=='snake')return obj;const h=snakeAt(t*.065+115,t);return {...obj,x:h.x,y:h.y-5,wet:h.wet}}
 function ripple(g,x,y,u,r=1){g.save();g.globalAlpha=(1-u)*.68;g.strokeStyle='#bafdf2';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,(6+u*24)*r,(2+u*7)*r,0,0,TAU);g.stroke();g.restore()}
-function snake(g,t,u){
- const k='mint',dist=t*.065+115,head=snakeAt(dist,t),points=[];
+// A segment is above or beneath the surface independently. Underwater
+// drawing goes between the water bed and its translucent surface layer;
+// dry drawing goes over the bank only. Both layers use precisely one route.
+const POOL_PATH='M325 438Q413 406 518 432Q620 405 720 439Q815 465 756 503Q704 547 603 554Q477 561 397 536Q318 527 296 491Q275 458 325 438Z';
+function snake(g,t,u,pass='dry'){
+ const dist=t*.065+115,head=snakeAt(dist,t),points=[];
  for(let i=0;i<15;i++){const v=i/14,q=snakeAt(dist-(1-v)*111,t),amp=Math.sin(Math.PI*u)*Math.sin(v*TAU)*4;points.push({...q,x:q.x-Math.sin(q.theta)*amp,y:q.y+Math.cos(q.theta)*amp})}
- // The wake is on the surface; body facets become translucent and shifted
- // under the water rather than drawing as a solid creature over the pool.
- for(let i=0;i<points.length;i+=3){const q=points[i];if(q.wet>.07){const age=(t*.001+i*.13)%1;ripple(g,q.x,q.y+2-q.wet*4,age,.54+q.wet*.35)}else e(g,q.x,q.y+3,7,2.3,'#07132160')}
- for(let i=0;i<points.length;i++){const q=points[i],r=3.5+i*.41,wet=q.wet;g.save();g.translate(q.x,q.y);g.rotate(q.theta);g.globalAlpha=1-wet*.52;
-  p(g,'M'+(-r)+' 0L'+(-r*.45)+' '+(-r)+' '+(r*.7)+' '+(-r*.7)+' '+r+' 0 '+(r*.6)+' '+r+' '+(-r*.55)+' '+(r*.7)+'Z',wet>.5?'#74d8cd':palettes[k][i%2]);
-  p(g,'M'+(-r)+' 0H'+r+'L'+(r*.6)+' '+r+' '+(-r*.55)+' '+(r*.7)+'Z',wet>.5?'#207b9b':'#438f9f');g.restore()
+ const underwater=pass==='underwater',surface=pass==='surface';
+ const smooth=v=>{const a=cl(v);return a*a*(3-2*a)};
+ const immersed=q=>smooth((q.wet-.01)/.29);
+ if(surface){
+  // Each crossing section pushes a tiny wake through the water. A deep
+  // swimming head produces only faint circles and occasional rising air.
+  g.save();g.clip(new Path2D(POOL_PATH));
+  for(let i=0;i<points.length;i+=3){const q=points[i];if(q.wet>.025&&q.wet<.49){const phase=(t*.001+i*.13)%1;ripple(g,q.x,q.y+2,phase,.53+q.wet*.5)}}
+  if(head.wet>.03){const shallow=1-smooth((head.wet-.35)/.55);if(shallow>.03){g.globalAlpha=shallow;ripple(g,head.x,head.y,(t*.00145)%1,1.15);ripple(g,head.x,head.y,(t*.00145+.5)%1,.85);g.globalAlpha=1}
+   for(let j=0;j<4;j++){const f=(t*.0016+j*.25)%1,xx=head.x+Math.sin(j*2.4+f*2)*8,yy=head.y-f*(7+head.wet*15),r=.7+1.7*f;g.globalAlpha=(1-f)*(.5+head.wet*.3);g.strokeStyle='#c4fff1';g.lineWidth=.7;g.beginPath();g.arc(xx,yy,r,0,TAU);g.stroke();g.globalAlpha=1}
+   if(head.wet<.34&&head.wet>.05)for(let j=0;j<3;j++){const f=(t*.002+j/3)%1;e(g,head.x+Math.cos(j*2.4)*f*12,head.y-7*f,1.6*(1-f)+.7,1.2*(1-f)+.5,'#c5fff5b0')}
+  }g.restore();return
  }
- const h=head;light(g,h.x,h.y-5,43+u*30,'#9bf7bd',h.wet>.5?.38:.67);
- g.save();g.translate(h.x,h.y);g.rotate(h.theta);g.globalAlpha=1-h.wet*.5;
- p(g,'M-10 0L-9 -12 4 -16 17 -7 15 4 0 10Z',h.wet>.5?'#9be6d8':'#a6eac9');p(g,'M-9 -12L4 -16 17 -7 2 -4Z','#d9ffe6');e(g,9,-5,2.5,3,'#182f46');e(g,10,-6,1,1,'#fffde1');if(u>.2&&h.wet<.55)st(g,'M15 4l9 2 4 -3m-4 3 3 4','#f0a5bd',1.2);g.restore();
- if(h.wet>.05){ripple(g,h.x,h.y-h.wet*4,(t*.0014)%1,1.15);ripple(g,h.x,h.y-h.wet*4,(t*.0014+.5)%1,.9);if(h.wet>.15&&h.wet<.5){for(let j=0;j<3;j++){const f=(t*.002+j/3)%1;e(g,h.x+Math.cos(j*2.4)*f*15,h.y-12*f,1.6*(1-f)+.8,1.3*(1-f)+.5,'#c5fff5b0')}}}
+ g.save();if(underwater)g.clip(new Path2D(POOL_PATH));
+ for(let i=0;i<points.length;i++){const q=points[i],r=3.5+i*.41,sub=immersed(q),deep=smooth((q.wet-.3)/.58),alpha=underwater?sub*(.48-.35*deep):1-sub;if(alpha<.015)continue;
+  if(!underwater)e(g,q.x,q.y+3,6,2,'#07132156');
+  g.save();g.translate(q.x+(underwater?Math.sin(t*.004+i)*q.wet*2.7:0),q.y+(underwater?3+q.wet*12:0));g.rotate(q.theta);if(underwater)g.scale(1,.76);g.globalAlpha=alpha;
+  p(g,'M'+(-r)+' 0L'+(-r*.45)+' '+(-r)+' '+(r*.7)+' '+(-r*.7)+' '+r+' 0 '+(r*.6)+' '+r+' '+(-r*.55)+' '+(r*.7)+'Z',underwater?'#6cb9bc':palettes.mint[i%2]);
+  p(g,'M'+(-r)+' 0H'+r+'L'+(r*.6)+' '+r+' '+(-r*.55)+' '+(r*.7)+'Z',underwater?'#245669':'#438f9f');g.restore()
+ }
+ const h=head,sub=immersed(h),deep=smooth((h.wet-.3)/.58),alpha=underwater?sub*(.48-.35*deep):1-sub;
+ if(alpha>.015){
+  if(!underwater)light(g,h.x,h.y-5,43+u*30,'#9bf7bd',.67*alpha);
+  g.save();g.translate(h.x+(underwater?Math.sin(t*.004)*h.wet*2.7:0),h.y+(underwater?3+h.wet*12:0));g.rotate(h.theta);if(underwater)g.scale(1,.76);g.globalAlpha=alpha;
+  p(g,'M-10 0L-9 -12 4 -16 17 -7 15 4 0 10Z',underwater?'#6cb9bc':'#a6eac9');p(g,'M-9 -12L4 -16 17 -7 2 -4Z',underwater?'#a0d6cc':'#d9ffe6');
+  if(!underwater){e(g,9,-5,2.5,3,'#182f46');e(g,10,-6,1,1,'#fffde1');if(u>.2)st(g,'M15 4l9 2 4 -3m-4 3 3 4','#f0a5bd',1.2)}g.restore()
+ }g.restore()
 }
 function moth(g,x,y,t,u){
  y-=12+Math.sin(t*.002+x)*6+Math.sin(Math.PI*u)*40;g.save();g.translate(x,y);light(g,0,0,52+u*30,'#f5b9e3');const f=.38+.62*Math.abs(Math.sin(t*.005+u*8));for(const side of [-1,1]){g.save();g.scale(side*f,1);p(g,'M2 1L9 -27 31 -34 29 -11 12 0 26 18 10 22 0 6Z','#d9a9e2');p(g,'M2 1L9 -27 31 -34 15 -16 12 0Z','#f5c6e8');p(g,'M2 1L12 0 26 18 10 22Z','#8c78ca');st(g,'M2 1L15 -16 31 -34M12 0L26 18','#fff0fa',1);g.restore()}p(g,'M-3 -6L0 -13 4 -6 4 9 0 13 -4 9Z','#eaf9dc');st(g,'M-2 -10l-5 -6M2 -10l5 -6','#f8edc2',1.2);g.restore()
@@ -121,7 +141,12 @@ function drawFirstGarden(g,t,actions={}){
  for(const [d,c] of [['M0 427L102 411 136 427 106 448 39 446 0 460Z','#152f46'],['M188 433L278 451 330 437 300 473 233 472Z','#395965'],['M754 426L842 409 872 427 824 458 781 451Z','#1c3c50'],['M919 409L1000 423 1000 462 957 443Z','#1b344c']])p(g,d,c);
  st(g,'M34 438L103 423 133 431M191 445L269 461 310 449M764 442L812 429 832 437M941 432L983 441','#a2c7bd46',1.5);
  const water=g.createLinearGradient(0,415,0,635);water.addColorStop(0,'#32657a');water.addColorStop(.22,'#245269');water.addColorStop(.58,'#164858');water.addColorStop(1,'#10283e');
- p(g,'M325 438Q413 406 518 432Q620 405 720 439Q815 465 756 503Q704 547 603 554Q477 561 397 536Q318 527 296 491Q275 458 325 438Z',water);
+ p(g,POOL_PATH,water);
+ // A genuine separate surface layer covers the underwater animal. The
+ // refracted body is dimmer beneath this water; all reflections and ripples
+ // are painted after that layer, never behind its submerged facets.
+ snake(g,t,age('snake'),'underwater');
+ const surface=g.createLinearGradient(0,432,0,556);surface.addColorStop(0,'#4c98b13b');surface.addColorStop(.45,'#1c4a6480');surface.addColorStop(1,'#14394c4b');p(g,POOL_PATH,surface);
  st(g,'M325 438Q413 406 518 432Q620 405 720 439Q815 465 756 503Q704 547 603 554Q477 561 397 536Q318 527 296 491Q275 458 325 438Z','#a5d5d4b0',3);
  for(let j=0;j<19;j++){const y=446+j*5,x=500+Math.sin(j*2.16)*135,w=10+j%5*10+Math.sin(t*.002+j)*6;st(g,'M'+(x-w)+' '+y+'q'+w+' -3 '+2*w+' 0',j%4===0?'#e9dcbb7a':'#d2f9e86c',1.4)}
  // Irregular vertical shards of the tree's reflection are visible between ripples.
@@ -140,7 +165,7 @@ function drawFirstGarden(g,t,actions={}){
  // Shallow coloured pools of light wash across the walkable mineral floor.
  for(const [x,y,r,k] of [[104,567,90,'rose'],[280,575,100,'mint'],[500,585,90,'gold'],[760,577,95,'violet'],[915,563,105,'blue']])light(g,x,y,r,palettes[k][0],.29);
  for(let j=0;j<18;j++){const x=20+j*57,y=gardenPath(x)+20+(j%2)*14;st(g,'M'+x+' '+y+'l19 -4 14 5','#abc8b451',1.3)}
- snake(g,t,age('snake'));moth(g,726,438,t,age('moth'));beetle(g,855,537,t,age('beetle'));
+ snake(g,t,age('snake'),'dry');snake(g,t,age('snake'),'surface');moth(g,726,438,t,age('moth'));beetle(g,855,537,t,age('beetle'));
  // Near foliage creates depth without obstructing the player or targets.
  for(const [x,y,s,k] of [[10,708,1.45,'blue'],[72,709,.86,'rose'],[193,719,.65,'gold'],[800,722,.8,'violet'],[918,707,.9,'mint'],[991,714,1.35,'rose']])cluster(g,x,y,s,k,t);
  for(const base of GARDEN_OBJECTS){const obj=gardenObjectPose(base,t),u=age(obj.id);if(u){const c=palettes[obj.k][0];light(g,obj.x,obj.y-27,90+100*(1-u),c);for(let j=0;j<14;j++){const a=j*2.399,rad=(1-u)*(30+j%5*11),xx=obj.x+Math.cos(a)*rad,yy=obj.y-30+Math.sin(a)*rad*.6-30*(1-u);g.globalAlpha=u;st(g,'M'+(xx-4)+' '+yy+'h8m-4 -4v8',c,1.8);g.globalAlpha=1}}}

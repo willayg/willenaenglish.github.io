@@ -1,6 +1,6 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=21';
-import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=4';
+import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -332,7 +332,7 @@ function frame(t){
   if(!gardenEntry&&gardenTarget!=null){const d=gardenTarget-actor.x;if(Math.abs(d)<2){gardenTarget=null;pose='idle'}else{face=Math.sign(d);pose='run';actor.x+=face*Math.min(Math.abs(d),dt*190);actor.y=gardenPath(actor.x)}}
   const wanted=clamp(actor.x-440,0,GARDEN_WIDTH-1000);gardenCamera=mix(gardenCamera,wanted,Math.min(1,dt*5.2));if(Math.abs(gardenCamera-wanted)<.4)gardenCamera=wanted;
   drawCrystalGarden(g,t,gardenEffects,gardenCamera);
-  for(const base of GARDEN_OBJECTS){const obj=gardenObjectPose(base,t),target=$('[data-garden-object="'+obj.id+'"]');if(target){const x=obj.x-gardenCamera;target.style.left=x/10+'%';target.style.top=obj.y/7+'%';target.hidden=x<20||x>980}}
+  for(const base of GARDEN_OBJECTS){const obj=gardenObjectPose(base,t),target=$('[data-garden-object="'+obj.id+'"]');if(target){const x=obj.x-gardenCamera;target.style.left=x/10+'%';target.style.top=obj.y/7+'%';target.hidden=x<20||x>980;if(obj.id==='snake')target.dataset.depth=obj.wet>.65?'submerged':obj.wet>.03?'surface':'bank'}}
   $('#garden-left').hidden=actor.x<=42;$('#garden-right').hidden=actor.x>=GARDEN_WIDTH-42;
   const size=foxSize;fox.style.opacity=String(foxOpacity);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-gardenCamera)/10+'%';fox.style.top=actor.y/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate='0deg';if(matrix)matrix.setAttribute('values','1.05 0 0 0 0 0 1.01 0 0 0 0 0 .98 0 0 0 0 0 1 0');runner.frame(pose,t/1000,clipProgress);requestAnimationFrame(frame);return
  }
