@@ -83,23 +83,3 @@ body[data-stage="5"] #sky{inset:-18%}
  #keys button{width:clamp(52px,11vmin,92px);font-size:clamp(28px,6vmin,48px)}
  body[data-stage="4"] .track .orb.long{width:clamp(62px,12vmin,110px);font-size:clamp(18px,3.5vmin,34px)}
 }
-
-/* Crystal headphone HUD shared with realm levels */
-#hud{background:none;flex-direction:column;gap:2px;width:max-content}
-#hud #hear{width:clamp(84px,15vmin,118px);background:none;border:0;box-shadow:none;padding:0}
-#hear svg{display:block;width:100%;height:100%;overflow:visible}
-#hear .ring-bg{fill:#182e49d9;stroke:#bce2fd65}
-#hear .ring-inner{fill:#102f4e;stroke:#bce2fd40}
-.gorge-crystal .gem-body{fill:#435b6e;stroke:#83b3b3;stroke-width:.7;opacity:.66;transition:fill .45s,opacity .45s}
-.gorge-crystal .gem-facet{fill:#bcdde0;opacity:.08;transition:opacity .45s}
-.gorge-crystal.is-lit .gem-body{fill:var(--gem);stroke:var(--gem);opacity:1;filter:drop-shadow(0 0 3px var(--gem))}
-.gorge-crystal.is-lit .gem-facet{fill:#fff;opacity:.32}
-#hud>div{display:none}
-@media(max-height:540px){#hud #hear{width:72px}}
-
-/* Letter-build slots shared with Crystal Caves word-slots (stages 3 & 5 only) */
-body[data-stage="3"] #hud>div,body[data-stage="5"] #hud>div{display:block;background:none;padding:0}
-body[data-stage="3"] #task,body[data-stage="5"] #task{display:none}
-#slots{gap:4px}
-#slots b{display:grid;place-items:center;width:38px;height:40px;border-radius:12px;background:#213a58cc;border:1px solid #9dd0ef55;color:#d7eafa;font:600 26px Poppins,sans-serif;min-width:0}
-@media(max-width:540px) and (orientation:portrait){#slots b{width:34px;height:38px;font-size:24px}}

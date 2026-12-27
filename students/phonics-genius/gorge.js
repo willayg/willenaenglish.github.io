@@ -62,21 +62,7 @@ const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge'
 let intro=false,queued;
 let stage=Math.max(0,Math.min(4,Number(new URLSearchParams(location.search).get('stage'))-1||0)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
 const slots=()=>[...$('#slots').children];
-
-// Shared crystal headphone HUD (same ring as realm levels): gems = items in
-// this stage, lit as each is completed. Tap = listen again (existing #hear).
-const crystalColors=['#73b9f5','#61cdf1','#78d8de','#7bded3','#88d6ac','#98d78f','#b8d787','#d7dca0','#edc791','#f5b9cc','#ef8eb4','#e78093','#ec6b78'];
-function crystalRing(){
- const total=stages[stage].length;
- const gems=Array.from({length:total},(_,i)=>{
-  const color=crystalColors[Math.round(i*12/Math.max(1,total-1))%crystalColors.length];
-  const a=(i/total*2*Math.PI)-Math.PI/2,xx=50+39*Math.cos(a),yy=50+39*Math.sin(a);
-  return `<g class="gorge-crystal${i<index?' is-lit':''}" style="--gem:${color}" transform="translate(${xx.toFixed(2)} ${yy.toFixed(2)}) rotate(${i*360/total})"><path class="gem-body" d="M0 -6.2L4 -2.7L3.9 2.9L0 6.1L-3.9 2.9L-4 -2.7Z"/><path class="gem-facet" d="M0 -6.2L1 0L-3.9 2.9L0 6.1L3.9 2.9L1 0L4 -2.7Z"/></g>`;
- }).join('');
- $('#hear').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" class="ring-bg"/><circle cx="50" cy="50" r="30" class="ring-inner"/>${gems}<g class="ring-phones" fill="none" stroke="#b6f1de" stroke-width="4.4" stroke-linecap="round"><path d="M35 58v-6a15 15 0 0 1 30 0v6"/><rect x="31" y="55" width="8" height="14" rx="3.5" fill="#b6f1de" stroke="none"/><rect x="61" y="55" width="8" height="14" rx="3.5" fill="#b6f1de" stroke="none"/></g></svg>`;
-}
 function hud(){
- crystalRing();
  document.body.dataset.stage=stage+1;
  $('#meter').innerHTML=titles.map((_,i)=>`<i class="${i<=stage?'lit':''} ${i===stage?'now':''}">${i+1}</i>`).join('');
  $('#meter').querySelectorAll('i').forEach((el,i)=>{el.style.cursor='pointer';el.style.pointerEvents='auto';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',titles[i]);const jump=()=>{const url=new URL(location.href);url.searchParams.set('stage',i+1);location.href=url.href};el.onclick=jump;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump()}}});
