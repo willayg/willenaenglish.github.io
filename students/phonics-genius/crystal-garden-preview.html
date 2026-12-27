@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Crystal Garden · reward preview</title><style>html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#141a39}canvas{display:block;width:100%;height:100%;touch-action:none}</style><canvas id="scene" aria-label="Interactive crystal garden: tap the plants and creatures"></canvas><script type="module">
-import {drawCrystalGarden,GARDEN_OBJECTS} from './crystal-garden-art.js?v=2';
+import {drawCrystalGarden,GARDEN_OBJECTS,gardenObjectPose} from './crystal-garden-art.js?v=3';
 const c=document.querySelector('#scene'),g=c.getContext('2d'),hits={};let W=1,H=1,D=1,scale=1,left=0,top=0;
 function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);c.width=Math.round(W*D);c.height=Math.round(H*D);scale=Math.min(W/1000,H/700);left=(W-1000*scale)/2;top=(H-700*scale)/2}
 function frame(t){g.setTransform(D,0,0,D,0,0);g.fillStyle='#141a39';g.fillRect(0,0,W,H);g.translate(left,top);g.scale(scale,scale);drawCrystalGarden(g,t,hits);requestAnimationFrame(frame)}
-c.addEventListener('pointerdown',ev=>{const x=(ev.clientX-left)/scale,y=(ev.clientY-top)/scale;const obj=GARDEN_OBJECTS.map(o=>({o,d:Math.hypot(x-o.x,y-o.y)})).sort((a,b)=>a.d-b.d)[0];if(obj.d<130)hits[obj.o.id]=performance.now()});size();addEventListener('resize',size);requestAnimationFrame(frame);
+c.addEventListener('pointerdown',ev=>{const x=(ev.clientX-left)/scale,y=(ev.clientY-top)/scale;const obj=GARDEN_OBJECTS.map(base=>{const o=gardenObjectPose(base,performance.now());return {o,d:Math.hypot(x-o.x,y-o.y)}}).sort((a,b)=>a.d-b.d)[0];if(obj.d<130)hits[obj.o.id]=performance.now()});size();addEventListener('resize',size);requestAnimationFrame(frame);
 </script></html>
