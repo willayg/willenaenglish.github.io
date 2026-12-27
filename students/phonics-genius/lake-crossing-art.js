@@ -55,48 +55,44 @@ export function drawLakeBank(g,w,h,left){
  crystals(g,17,457,.60,left?1:2);crystals(g,45,470,.42,left?3:4);
  g.restore()
 }
-// Four separate salvaged timbers. Each has chipped ends, a weathered top
-// surface, irregular grain and damp lower edge. The carved word stays clear.
-const boards=[
- ['M-31 -13L-23 -16 -7 -14 5 -16 26 -14 33 -10 29 -5 34 0 28 8 19 10 0 9 -17 12 -28 8 -35 4 -31 -2 -35 -6Z','M-35 4L-28 8 -17 12 0 9 19 10 28 8 34 0 33 7 28 15 19 18 0 17 -17 20 -30 15 -35 12Z'],
- ['M-34 -10L-23 -14 -12 -13 0 -16 16 -14 31 -15 34 -6 30 -2 35 5 23 11 9 9 -4 13 -20 10 -32 8 -35 0 -28 -4Z','M-35 0L-32 8 -20 10 -4 13 9 9 23 11 35 5 34 12 22 19 9 17 -4 21 -20 18 -33 16 -36 9Z'],
- ['M-32 -15L-17 -13 -4 -16 10 -14 22 -15 34 -9 30 -4 34 2 29 9 17 12 5 9 -9 11 -24 9 -34 11 -30 2 -35 -3Z','M-34 11L-24 9 -9 11 5 9 17 12 29 9 34 2 32 10 29 18 17 20 5 18 -9 20 -24 17 -34 19 -36 15Z'],
- ['M-34 -11L-24 -15 -9 -14 4 -16 18 -14 24 -10 34 -12 31 -5 35 -1 29 7 33 11 13 10 -1 13 -16 11 -30 9 -35 4 -29 -1Z','M-35 4L-30 9 -16 11 -1 13 13 10 33 11 29 7 35 -1 34 7 31 18 13 18 -1 21 -16 19 -30 17 -35 12Z']
-].map(b=>b.map(d=>new Path2D(d)));
+// Each carved piece is half of a weathered circular raft. The two straight
+// radial cuts always match; the exterior curves have different chipped edges.
+const discShapes=[
+ 'M32 -25 C10 -27 -8 -25 -22 -19Q-30 -15 -31 -9L-35 -5 -32 2Q-34 10 -25 15L-21 19 -14 20Q6 27 32 25Z',
+ 'M32 -25C8 -26 -10 -23 -23 -18L-28 -12 -27 -9 -34 -4Q-35 8 -26 16L-18 19 -16 22Q8 27 32 25Z',
+ 'M32 -25Q6 -28 -12 -22L-22 -18Q-31 -12 -34 -3L-30 0 -35 6Q-29 16 -21 17L-12 23Q7 26 32 25Z',
+ 'M32 -25C8 -27 -10 -24 -23 -18L-26 -12 -32 -9 -30 -5Q-37 3 -27 13L-25 17 -18 18Q5 27 32 25Z'
+].map(d=>new Path2D(d));
 const grain=[
- 'M-35 -9Q-19 -14 -6 -9T17 -12T35 -7M-35 2Q-23 6 -12 3T10 5T35 2',
- 'M-34 -10Q-18 -5 -6 -11T18 -10T35 -12M-35 6Q-20 1 -5 6T15 4T35 8',
- 'M-35 -7Q-18 -12 -1 -10T17 -10T34 -9M-35 6Q-20 0 -7 5T11 6T34 4',
- 'M-35 -8Q-20 -10 -3 -13T15 -10T34 -8M-35 4Q-19 7 -3 3T16 6T35 3'
+ 'M-34 -9Q-20 -15 -6 -11T17 -13T33 -10M-34 8Q-21 12 -7 6T13 8T33 7',
+ 'M-34 -10Q-18 -5 -6 -13T18 -12T33 -12M-34 12Q-20 3 -5 8T15 8T33 9',
+ 'M-34 -7Q-18 -14 -1 -12T17 -13T33 -9M-35 9Q-20 3 -7 8T11 10T33 8',
+ 'M-34 -8Q-20 -12 -3 -16T15 -12T33 -8M-34 8Q-19 11 -3 7T16 9T33 6'
 ];
-export function drawWood(g,label,seed=0){
- g.save();const i=Math.abs(seed)%boards.length,[top,side]=boards[i];
+export function drawWood(g,label,seed=0,half=0){
+ g.save();const i=Math.abs(seed)%discShapes.length,top=discShapes[i],hand=half%2?-1:1;g.scale(hand,1);
  const colors=[['#b8a07d','#826d58'],['#ab9272','#756854'],['#c3a680','#8b7258'],['#ad9478','#786451']],c=colors[i];
- const edge=g.createLinearGradient(0,4,0,21);edge.addColorStop(0,'#6b5448');edge.addColorStop(.72,'#514c43');edge.addColorStop(1,'#315b5a');
- const face=g.createLinearGradient(-9,-20,12,13);face.addColorStop(0,c[0]);face.addColorStop(.48,c[0]);face.addColorStop(1,c[1]);
- g.fillStyle=edge;g.fill(side);g.fillStyle=face;g.fill(top);
- g.save();g.clip(top);
- // Thin stained longitudinal growth rings, surface splits and old knots.
+ const side=g.createLinearGradient(0,8,0,33);side.addColorStop(0,'#6b5448');side.addColorStop(.66,'#514c43');side.addColorStop(1,'#315b5a');
+ const face=g.createLinearGradient(-12,-26,9,25);face.addColorStop(0,c[0]);face.addColorStop(.44,c[0]);face.addColorStop(1,c[1]);
+ // The wet end-grain is the same silhouette, offset beneath the face.
+ g.save();g.translate(0,6);g.fillStyle=side;g.fill(top);g.restore();
+ g.fillStyle=face;g.fill(top);g.save();g.clip(top);
  line(g,grain[i],'#64534495',.75);
- line(g,'M-35 -13Q-20 -11 -9 -13T14 -12T35 -14M-35 8Q-17 7 -4 10T16 8T35 7','#dfc29a75',.65);
- const kx=i%2?24:-24,ky=i<2?-4:4;g.save();g.translate(kx,ky);g.strokeStyle='#5d4d447f';g.lineWidth=.7;g.rotate(i%2?.25:-.18);
+ line(g,'M-30 -16Q-4 -22 19 -19L32 -20M-27 17Q-4 22 18 19L32 20','#e7cba075',.8);
+ line(g,'M-25 -15l7 2 5 -3M-31 8l9 -4 7 1M21 23l-3 -6 4 -3M30 -24l-4 6 -3 2','#654a3d',.85);
+ const kx=-21,ky=i<2?-5:6;g.save();g.translate(kx,ky);g.strokeStyle='#5d4d447f';g.lineWidth=.7;g.rotate(i%2?.25:-.18);
  for(let j=1;j<=4;j++){g.beginPath();g.ellipse(0,0,j*1.35,j*.6,0,0,TAU);g.stroke()}g.restore();
- line(g, i%2?'M-35 4l8 -1 4 3M34 -8l-9 3 -3 -2':'M-34 -8l9 3 3 -1M34 7l-10 -3 -4 2','#5f4940',1.05);
- line(g,'M-25 -14l5 3 6 -1M18 9l3 -4 6 1','#f2d6aa75',.75);
- for(let j=0;j<13;j++){const xx=(Math.sin((j+1)*17.1+seed*4.2)*.5+.5)*66-33,yy=(Math.cos((j+2)*13.9+seed)*.5+.5)*25-14;if(Math.abs(xx)>18||Math.abs(yy)>9)ellipse(g,xx,yy,.4+(j%3)*.25,.55,j%3?'#604c3e5e':'#d4b88c80')}
- // Subtle dark water stains on the ends.
- g.fillStyle='#4b665a35';g.beginPath();g.ellipse(-31,4,6,16,.2,0,TAU);g.ellipse(32,-3,5,16,-.1,0,TAU);g.fill();
- g.restore();
- g.save();g.clip(side);line(g,'M-36 13Q-18 14 -5 16T16 15T36 11M-36 17Q-14 17 3 19T35 16','#9d866855',1);line(g,'M-23 11l2 7M24 10l-3 9','#37393499',1);g.restore();
- g.strokeStyle='#d7bd9780';g.lineWidth=.7;g.stroke(top);
- // Incised letters with a light lower lip for high readability on phones.
- g.font='600 '+(label.length>3?15:label.length>2?20:22)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#e4c99d';g.fillText(label,.4,-.7);g.fillStyle='#40382c';g.fillText(label,0,-2);
+ for(let j=0;j<13;j++){const xx=(Math.sin((j+1)*17.1+seed*4.2)*.5+.5)*66-33,yy=(Math.cos((j+2)*13.9+seed)*.5+.5)*45-24;if(Math.abs(xx)>17||Math.abs(yy)>12)ellipse(g,xx,yy,.4+(j%3)*.25,.55,j%3?'#604c3e5e':'#d4b88c80')}
+ // A softer damp edge, an obvious straight cut, and actual growth rings.
+ g.fillStyle='#4b665a35';g.beginPath();g.ellipse(-30,4,7,24,.2,0,TAU);g.fill();line(g,'M30 -25V25','#6f554b',1.1);
+ g.restore();g.strokeStyle='#d7bd9780';g.lineWidth=.75;g.stroke(top);
+ g.scale(hand,1);g.font='600 '+(label.length>3?15:label.length>2?20:22)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#e4c99d';g.fillText(label,.4,-1);g.fillStyle='#40382c';g.fillText(label,0,-2);
  g.restore()
 }
 export function woodWake(g,x,y,scale,t,strength=1){
  g.save();g.lineWidth=Math.max(.7,scale*.8);g.strokeStyle='rgba(158,242,228,'+(.20*strength)+')';
- for(let i=0;i<2;i++){const a=1+((t/900+i*.5)%1)*.25;g.beginPath();g.ellipse(x,y+12*scale,36*scale*a,(4+3*i)*scale,0,0,TAU);g.stroke()}g.restore()
+ for(let i=0;i<2;i++){const a=1+((t/900+i*.5)%1)*.25;g.beginPath();g.ellipse(x,y+25*scale,36*scale*a,(4+3*i)*scale,0,0,TAU);g.stroke()}g.restore()
 }
 export function drawLakeWaves(g,w,h,t){
  g.save();g.lineCap='round';
