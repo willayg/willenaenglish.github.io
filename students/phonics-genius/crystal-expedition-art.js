@@ -1,12 +1,16 @@
 // Hand-drawn vector environment and props. All geometry is in a 1000×700
 // logical viewport; hit targets and the Bunny Fox sprite stay screen-sized.
 const TAU=2*Math.PI;
+let propMetric={x:1,y:1};
+// Logical positions are responsive, but individual prop geometry and text
+// retain a single physical scale on portrait and landscape screens.
+export function setPropMetric(x,y){propMetric={x,y}}
 const path=(g,d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
 const stroke=(g,d,c,w=2)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(d))};
 const oval=(g,x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()};
 function glow(g,x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
 export function crystal(g,x,y,s=1,col='#7bcde6',lit=false){
- g.save();g.translate(x,y);g.scale(s,s);if(lit)glow(g,0,-28,105,col+'60');
+ g.save();g.translate(x,y);g.scale(s*propMetric.x,s*propMetric.y);if(lit)glow(g,0,-28,105,col+'60');
  oval(g,0,2,53,9,'#06142388');
  path(g,'M-44 0L-38 -24 -24 -34 -15 -10 -11 0Z','#263e56');
  path(g,'M-38 -24L-24 -34 -25 0 -44 0Z',col+'9a');
@@ -41,28 +45,22 @@ export const DESCENT_PATH=[
  [[167,1632],[434,1693],[752,1588]],
  [[256,1832],[540,1785],[827,1860]]
 ];
-export const ASCENT_PATH=[
- [[202,2140],[505,2184],[790,2112]],
- [[159,1985],[459,2031],[750,1954]],
- [[261,1874],[574,1819],[836,1888]],
- [[168,1704],[472,1752],[756,1683]],
- [[243,1565],[562,1607],[835,1532]],
- [[161,1401],[455,1453],[746,1381]],
- [[257,1289],[548,1230],[815,1306]],
- [[171,1110],[470,1156],[769,1090]],
- [[268,977],[565,1016],[838,951]],
- [[164,826],[464,866],[755,802]],
- [[261,683],[557,729],[826,661]],
- [[181,554],[483,513],[783,572]]
-];
-export const ROUTE_START={1:{x:485,y:375},2:{x:485,y:2328}};
-export const LAKE_SHORE={x:830,y:422};
-export const routeCamera=(stage,y)=>Math.max(0,y-(stage===1?335:493));
+// Each new choice is further to the right; the three candidate stones
+// sit at different elevations in the same continuous passage.
+export const ASCENT_PATH=Array.from({length:12},(_,i)=>{
+ const x=560+425*i,shift=[0,24,-18,32,-28,12][i%6];
+ return [[x-72,344+shift],[x+42,454-shift],[x-15,570+shift*.5]];
+});
+export const ROUTE_START={1:{x:485,y:375},2:{x:165,y:479}};
+export const DESCENT_EXIT={x:885,y:1965};
+export const LAKE_SHORE={x:560+425*11+390,y:479};
+export const routeCamera=(stage,y)=>stage===1?Math.max(0,y-335):0;
+export const passageCamera=x=>Math.max(0,x-268);
 const rockColors=['#40556c','#4e5577','#34566d','#4f597a','#365e68'];
 const topColors=['#8498a0','#a28eae','#789fa6','#9da8bf','#7daea7'];
 function rockStep(g,x,y,i,j,selected=false){
  const w=73+(i*29+j*17)%28,h=37+(i*13+j*27)%39,slant=((i+j)%3-1)*14;
- g.save();g.translate(x,y);
+ g.save();g.translate(x,y);g.scale(propMetric.x,propMetric.y);
  const top='M'+(-w)+' -4L'+(-w*.64)+' -19 '+(-w*.17)+' -23 '+(w*.44)+' -18 '+w+' -5 '+(w*.68)+' 8 '+(-w*.65)+' 9Z';
  const face='M'+(-w)+' -4L'+(-w*.65)+' 9 '+(w*.68)+' 8 '+w+' -5 '+(w*.74+slant)+' '+(h*.72)+' '+(w*.21)+' '+h+' '+(-w*.21+slant)+' '+(h-7)+' '+(-w*.75)+' '+(h*.52)+'Z';
  path(g,face,rockColors[(i+j)%5]);path(g,top,selected?'#b8dfd0':topColors[(i+j)%5]);
@@ -162,6 +160,7 @@ export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
  const start=ROUTE_START[stage];
  if(descent)path(g,'M362 353L411 352 453 360 485 365 559 371 566 394 500 417 472 486 418 442 357 414Z','#4f6871');
  rockStep(g,start.x,start.y,-1,2,true);
+ if(descent){path(g,'M745 1954L833 1929 905 1940 1000 1917V2134L926 2075 852 2090 795 2041Z','#3b5666');rockStep(g,DESCENT_EXIT.x,DESCENT_EXIT.y,4,1,true);}
  if(descent){if(camera+700>1850){const pool=g.createLinearGradient(0,1950,0,2200);pool.addColorStop(0,'#3d8999');pool.addColorStop(1,'#102b48');path(g,'M0 2040Q170 2000 330 2051Q530 1989 720 2031L1000 2002V2460H0Z',pool);for(let i=0;i<8;i++){const x=(i*159+t/50)%1100-50;stroke(g,'M'+x+' '+(2054+i*18)+'q40 -4 80 0','#8ed9dd55',2)}}}
  else if(camera<570){
   // The final opening looks out over the same crystal-lit lake reached in stage 3.
@@ -178,13 +177,64 @@ export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
  }
  g.restore()
 }
+// A rightward cave corridor connecting the shaft to the underground lake.
+// The rocky floor, pillars and wall ribs are world-anchored; no mirrored ascent.
+export function drawPassage(g,camera,t,selected=null,hidden=null){
+ g.save();g.translate(-camera,0);
+ const start=Math.max(0,Math.floor(camera/400)-1),end=Math.ceil((camera+1000)/400)+1;
+ const colors=['#253b53','#393650','#30516a','#304b50','#3e3b5a'];
+ const lights=['#7bd6e0','#c2a9f4','#d4b776','#8ae3ca','#8da8ff'];
+ const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#17283e');bg.addColorStop(.52,'#263b52');bg.addColorStop(1,'#192c3f');
+ g.fillStyle=bg;g.fillRect(camera,0,1000,700);
+ for(let i=start;i<=end;i++){
+  const x=i*400,col=colors[Math.floor(i/3)%colors.length],lit=lights[Math.floor(i/3)%lights.length],n=(i*43)%80;
+  // Interlocking, angular mineral curtains and distant columns.
+  path(g,'M'+x+' 0H'+(x+400)+'V'+(108+n)+'L'+(x+335)+' '+(144+n)+' '+(x+290)+' 99 '+(x+255)+' 270 '+(x+212)+' 185 '+(x+168)+' 233 '+(x+114)+' 100 '+(x+62)+' '+(156+n)+' '+x+' '+(110+n)+'Z',col);
+  path(g,'M'+(x+114)+' 100L'+(x+168)+' 233 '+(x+184)+' 141 '+(x+155)+' 0Z','#7895a02b');
+  path(g,'M'+(x+255)+' 270L'+(x+290)+' 99 '+(x+331)+' 0 '+(x+295)+' 145Z','#67839930');
+  path(g,'M'+(x+33)+' 650L'+(x+72)+' 374 '+(x+116)+' 288 '+(x+153)+' 447 '+(x+199)+' 640Z','#1b30454a');
+  path(g,'M'+(x+213)+' 677L'+(x+247)+' 480 '+(x+280)+' 329 '+(x+317)+' 462 '+(x+356)+' 655Z','#67839725');
+  // Continuous lower rock strata meet at tile boundaries.
+  path(g,'M'+x+' 630L'+(x+72)+' 600 '+(x+150)+' 638 '+(x+221)+' 590 '+(x+310)+' 615 '+(x+400)+' 630V700H'+x+'Z',col);
+  path(g,'M'+x+' 650L'+(x+72)+' 623 '+(x+150)+' 662 '+(x+221)+' 612 '+(x+310)+' 637 '+(x+400)+' 650V700H'+x+'Z','#3c5667');
+  stroke(g,'M'+x+' 650L'+(x+72)+' 623 '+(x+150)+' 662 '+(x+221)+' 612 '+(x+310)+' 637 '+(x+400)+' 650','#9dc2c13b',3);
+  crystal(g,x+71,614,.74,lit,true);if(i%2)crystal(g,x+335,629,.46,lit,true);
+  if(i%3===1){
+   glow(g,x+210,310,135,lit+'25');
+   path(g,'M'+(x+150)+' 367L'+(x+160)+' 272 '+(x+205)+' 223 '+(x+240)+' 289 '+(x+241)+' 370Z',lit+'27');
+   stroke(g,'M'+(x+205)+' 223L'+(x+199)+' 352',lit+'66',2)
+  }
+  for(let k=0;k<4;k++){const xx=x+45+k*83,yy=246+(i*73+k*67)%310+Math.sin(t/1500+k)*4;oval(g,xx,yy,1.7*propMetric.x,1.7*propMetric.y,lit+'88')}
+ }
+ // Each platform is an actual ledge on a rock column extending to the floor.
+ for(let i=0;i<ASCENT_PATH.length;i++){
+  const points=ASCENT_PATH[i]; if(points[0][0]<camera-220||points[0][0]>camera+1200)continue;
+  points.forEach(([x,y],j)=>{
+   const w=(24+(i+j)%3*7)*propMetric.x,foot=x+(j-1)*34;
+   path(g,'M'+(x-w)+' '+y+'L'+(x+w)+' '+y+' '+(x+w*1.2)+' '+(y+(650-y)*.55)+' '+(foot+w*1.65)+' 656 '+(foot-w*1.7)+' 671 '+(x-w*.9)+' '+(y+(650-y)*.47)+'Z',rockColors[(i+j)%5]);
+   path(g,'M'+(x-w)+' '+y+'L'+(x-w*.9)+' '+(y+(650-y)*.47)+' '+(foot-w*1.7)+' 671 '+(foot-w*.45)+' 652 '+(x-4)+' '+(y+8)+'Z','#1d354b78');
+   if(!hidden||hidden.x!==x||hidden.y!==y)rockStep(g,x,y,i,j,selected?.x===x&&Math.abs(selected.y-y)<4)
+  })
+ }
+ if(camera<600){path(g,'M0 467L97 454 168 472 251 460 298 481 265 550 201 589 169 690H0Z','#44606b');rockStep(g,ROUTE_START[2].x,ROUTE_START[2].y,4,1,true)}
+ if(camera+1150>LAKE_SHORE.x-160){
+  const x=LAKE_SHORE.x;
+  glow(g,x+60,345,245,'#93e6d852');
+  path(g,'M'+(x-150)+' 490Q'+(x+35)+' 461 '+(x+365)+' 479V700H'+(x-150)+'Z','#4e919f');
+  for(let k=0;k<9;k++){const q=x-100+(k*91+t/55)%480;stroke(g,'M'+q+' '+(510+k*18)+'q26 -3 53 0','#d0eee166',2)}
+  path(g,'M'+(x-103)+' 486L'+(x-63)+' 465 '+(x+33)+' 469 '+(x+117)+' 458 '+(x+190)+' 473  '+(x+178)+' 530 '+(x+105)+' 551 '+(x+25)+' 598 '+(x-44)+' 540Z','#516e77');
+  path(g,'M'+(x-103)+' 486L'+(x-63)+' 465 '+(x+33)+' 469 '+(x+117)+' 458 '+(x+190)+' 473 '+(x+120)+' 493 '+(x+25)+' 482 '+(x-54)+' 501Z','#9cc5b5');
+  crystal(g,x+115,466,.88,'#c5e9d7',true);
+ }
+ g.restore()
+}
 export function drawDescentChoice(g,x,y,label,scale,col,lit=false,alpha=1){
  g.save();g.globalAlpha=alpha;
  // The luminous crystal is anchored to the actual stone surface.
- crystal(g,x,y-8,scale,col,lit);g.font='600 '+Math.round(28*scale)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillStyle='#142b43';g.fillText(label,x,y-36*scale);g.restore()
+ crystal(g,x,y,scale,col,lit);g.translate(x,y);g.scale(propMetric.x,propMetric.y);g.font='600 '+Math.round(29*scale)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.fillStyle='#142b43';g.fillText(label,0,-39*scale);g.restore()
 }
 export function drawAscentChoice(g,x,y,value,selected=false){
- g.save();g.translate(x,y);
+ g.save();g.translate(x,y);g.scale(propMetric.x,propMetric.y);
  const glowColor=selected?'#e8d3a778':'#98d8e92d';
  glow(g,0,-13,87,glowColor);
  path(g,'M-55 -12L-45 -39 -14 -48 38 -40 58 -12 39 5 -41 5Z',selected?'#b1c7ba':'#849dab');

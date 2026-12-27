@@ -1,3 +1,4 @@
+import {showStageSplash} from './stage-transition.js?v=1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
 const effects=createBunnyAudio();
 const victoryClips=["bunny-fox-victory-1--d4b30e5af398bd4e5952b57d09f05a320a6b74d64a6bbad9ab83058eeffb2722.mp3","bunny-fox-victory-2--6282a38ea5b62a768fea9b2fc4ce7635a4d3bcd32004f8aae6c4d87ef5a75313.mp3","bunny-fox-victory-3--31367dacaf77c242eb5569a2a335e37f79421b730b558441480272af86fd3e31.mp3","bunny-fox-victory-4--c27a9ab62d0b467b6bb44103b06aa1fbe70e6591c152a846e1d742149ea00124.mp3"].map(key=>'https://get-audio-urls.willena.workers.dev/audio/'+key);
@@ -82,17 +83,7 @@ function sequence(){
  if(stage===3)return [wordAudio(item)];
  return lock.flash?lock.audio.map((src,j)=>({src,el:options.find(b=>b.dataset.value===code[j])})):lock.audio;
 }
-async function stageSplash(){
- document.body.classList.add('stage-transition');
- const el=document.createElement('div');
- el.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;pointer-events:none;background:radial-gradient(ellipse,#102a48aa,transparent 85%);opacity:1';
- const title=document.createElement('div');
- title.style.cssText='text-align:center;color:#fff3bc;text-shadow:0 3px 8px #10263c;font-weight:800;padding:1em 1.5em;background:linear-gradient(90deg,transparent,#153653ed 18%,#153653ed 82%,transparent);width:min(100%,720px);border-block:1px solid #ffe6a866';
- const label=document.createElement('div');label.textContent='STAGE '+(stage+1);label.style.cssText='font-size:clamp(12px,3vmin,20px);letter-spacing:.25em;margin-bottom:.35em';
- const name=document.createElement('div');name.textContent=['Find the Sound','Join the Sounds','Three Jumps','Cross the Gorge','Crack the Code'][stage];name.style.fontSize='clamp(26px,7vmin,60px)';
- title.append(label,name);el.append(title);document.body.append(el);
- try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await sleep(reduced?350:950);if(!reduced){el.style.transition='opacity 300ms';el.style.opacity='0';await sleep(320)}}finally{el.remove();document.body.classList.remove('stage-transition')}
-}
+function stageSplash(){return showStageSplash(stage+1,['Find the Sound','Join the Sounds','Three Jumps','Cross the Gorge','Crack the Code'][stage],{reduced})}
 async function demonstrateBlend(){
  const item=endings[0], chars=[...item];
  const demo=document.createElement('div');
