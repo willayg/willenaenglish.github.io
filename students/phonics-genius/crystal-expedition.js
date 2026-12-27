@@ -1,8 +1,8 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=13';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=12';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=14';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=13';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
-import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=8';
-import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=2';
+import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=9';
+import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=3';
 import {mountRaftCrossing} from './stone-crossing.js?v=17';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
@@ -14,7 +14,8 @@ let stage=Math.max(1,Math.min(5,Number(q.get('stage'))||getJourney().stage));
 // Stage 3 mounts the proven raft controller into this same canvas and HUD.
 const RAPIDS_START=STRIDE*LONG_A_CROSSINGS.length,RAPIDS_STEP=780,LAKE_END=LONG_A_CROSSINGS.length;
 const FALL_X=RAPIDS_START+RAPIDS_STEP*RAPIDS.length+625,GATE_ORIGIN=FALL_X-40,WORLD_COUNT=Math.ceil((FALL_X+1100)/STRIDE);
-let raftController=null,perched=null,departingBoard=null,retiredPlanks=[],riverArrival=null,lastFrame=0,riverWave=0;
+let raftController=null,perched=null,departingBoard=null,retiredPlanks=[],riverArrival=null,lastFrame=0,riverWave=0,lastRapidLanes=[];
+const rapidUnit=()=>Math.max(.60,propUnit)*.8;
 const rapidLimit=r=>RAPIDS_START+(r+1)*RAPIDS_STEP+265;
 const roundsFor=n=>n===1?DESCENT:n===2?BLENDS:n===3?LONG_A_CROSSINGS:n===4?RAPIDS:GATE;
 let meta=STAGES[stage-1],rounds=roundsFor(stage);
@@ -31,7 +32,7 @@ let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(s
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
-function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:230,y:550};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
+function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:350,y:550};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
@@ -67,12 +68,12 @@ function poseFor(c,t=time){
 function riverPose(c,t=time){return rapidPose(c,t)}
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
-  const unit=route||stage===4?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y,depth=stage===4?riverPose(c).scale:1;
-  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(stage===4?164:156)*unit*depth)+'px';b.style.height=Math.max(52,(stage===2?86:route?100:79)*unit*depth)+'px';if(route)b.disabled=busy||(!reduceCrystalMotion&&time-c.start<180+c.i*65);if(stage===4){b.style.visibility=c.sunk||p.x<55||p.x>875?'hidden':'visible';b.disabled=busy||c.sunk||!canCatchRapid(riverPose(c),actor.x,cameraX,rapidLimit(row));}
+  const unit=stage===4?rapidUnit():route?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y,depth=stage===4?riverPose(c).scale:1;
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(36,(stage===4?164:156)*unit*depth)+'px';b.style.height=stage===4?Math.min(H/700*59,Math.max(22,63*unit*depth))+'px':Math.max(52,(stage===2?86:route?100:79)*unit*depth)+'px';if(route)b.disabled=busy||(!reduceCrystalMotion&&time-c.start<180+c.i*65);if(stage===4){b.style.visibility=c.sunk||p.x<55||p.x>875?'hidden':'visible';b.disabled=busy||c.sunk||!canCatchRapid(riverPose(c),actor.x,cameraX,rapidLimit(row));}
  }
 }
 function renderChoices(){
- buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
+ buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));if(stage===4){b.onpointerdown=e=>{e.preventDefault();choose(c)};b.onclick=e=>{if(e.detail===0)choose(c)}}else b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
 }
 function updateButtons(){for(const c of choices)if(c.button)c.button.disabled=busy}
 function makeChoices(){
@@ -80,8 +81,8 @@ function makeChoices(){
  const item=rounds[row];let vals,ys,xs;
  if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
  else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
- else if(stage===4){choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,Math.max(255,196*Math.max(1,.65/propUnit)*metric.x*1.24));renderChoices();hud();return}
- else{vals=shuffle(item);xs=[260,500,740];ys=[595,595,595]}
+ else if(stage===4){const trailing=retiredPlanks.map(({board})=>({lane:board.lane,x:riverPose(board,time).x}));choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,{cameraX,previousLanes:lastRapidLanes,occupiedLane:perched?.lane??-1,trailing,clearance:Math.max(155,194*rapidUnit()/(W/1000)*1.24)});lastRapidLanes=choices.map(c=>c.lane);renderChoices();hud();return}
+ else{vals=shuffle(item);xs=[365,590,815];ys=[595,595,595]}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
 }
 function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
@@ -131,7 +132,7 @@ async function blend(c){
 // flows in immediately. There is no ferry animation or reset to the left.
 async function ride(c){
  setMode('jump');picked=c;effectSound(true);const former=perched;departingBoard=former;perched=null;
- await leapRiver(c,620);perched=boardRapid(c,riverPose(c,performance.now()),performance.now(),RAPIDS_START+(row+1)*RAPIDS_STEP+245);if(former)retiredPlanks.push({board:releaseRapid(former,time),start:time});departingBoard=null;choices=[];buttons.replaceChildren();music.play('splash',.35);
+ await leapRiver(c,620);perched=boardRapid(c,riverPose(c,performance.now()),performance.now(),RAPIDS_START+(row+1)*RAPIDS_STEP+245);if(former)retiredPlanks.push({board:releaseRapid(former,time),start:time});for(const other of choices)if(other!==c&&!other.sunk)retiredPlanks.push({board:other,start:time});departingBoard=null;choices=[];buttons.replaceChildren();music.play('splash',.35);
  const p=riverPose(perched,time);trail.push({x:p.x,y:p.y,start:time});picked=null;
  if(row===rounds.length-1){await rushToFalls();await advance();return}
  await advance()
@@ -142,7 +143,7 @@ async function rushToFalls(){
  currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X-32,y:405};
  await animate(2600,u=>{const v=ease(u);currentRaft={x:mix(from.x,lip.x,v),y:mix(from.y,lip.y,v)+Math.sin(u*TAU*5)*9,value:rounds[row][0]};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*7)*.095;trail.push({x:currentRaft.x-60,y:currentRaft.y,start:time});if(trail.length>40)trail.shift()});
  setMode('plunge');hud();pose='jump';music.play('jump');const cam={x:cameraX,y:camera};
- const landing={x:GATE_ORIGIN+112,y:FALL_DROP+500},shore={x:GATE_ORIGIN+230,y:FALL_DROP+550},fromFox={...actor};
+ const landing={x:GATE_ORIGIN+112,y:FALL_DROP+500},shore={x:GATE_ORIGIN+350,y:FALL_DROP+550},fromFox={...actor};
  await animate(2300,u=>{
   const fall=u*u,travel=ease(u);currentRaft={x:mix(lip.x,FALL_X+100,travel),y:lip.y+fall*(FALL_DROP+95),value:rounds[row][0]};raftBob=.95*travel;
   actor={x:mix(fromFox.x,landing.x,travel),y:mix(fromFox.y,landing.y,fall)-Math.sin(Math.PI*u)*52};clipProgress=u;
@@ -154,7 +155,7 @@ async function rushToFalls(){
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
  effect={kind:'pulse',x:p.x,y:p.y,start:time};await Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]);await sleep(180);effect=null;picked=null;
- if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:500,y:515},730);await sleep(900)}
+ if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:590,y:515},730);await sleep(900)}
  // Stay on the last correct stone; no teleport back to the left.
  await advance()
 }
@@ -204,7 +205,7 @@ function enterRaft(fresh=false){
 function switchStage(n){
  stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
+ journeyOffset=0;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -232,15 +233,15 @@ function light(x,y,origin){return lakeLight(lights,origin+x,y,time)}
 function timber(x,y,v,scale,origin,alpha=1,full=false,rotation=0){
  g.save();g.translate(x,y);g.scale(scale*metric.x,scale*metric.y);g.globalAlpha=alpha;
  const lit=light(x,y,origin);
- if(full){const k=Math.max(1,.65/propUnit);g.scale(k,k);drawRapidsPlank(g,fmt(v),v.charCodeAt(0),lit,rotation)}
+ if(full){const k=rapidUnit()/propUnit;g.scale(k,k);drawRapidsPlank(g,fmt(v),v.charCodeAt(0),lit,rotation,[light(x-80,y-18,origin),light(x+80,y-18,origin)])}
  else drawWood(g,fmt(v),v.charCodeAt(0),0,.52,lit);
  g.restore()
 }
 function drawCurrentBoard(x,y,v,depth,origin,rotation=0,alpha=1){
- if(x<-180||x>1180)return;const k=Math.max(1,.65/propUnit),sx=metric.x*k*depth,sy=metric.y*k*depth,lit=light(x,y,origin);
+ if(x<-180||x>1180)return;const k=rapidUnit()/propUnit,sx=metric.x*k*depth,sy=metric.y*k*depth,lit=light(x,y,origin);
  // Bow wave and two trailing lines are drawn in the water plane from
  // the actual position of this plank. They inherit nearby crystal light.
- g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=alpha*.64;g.strokeStyle=litColor('#c8f8ed',lit);g.lineWidth=1.25;g.beginPath();g.moveTo(62,1);g.quadraticCurveTo(89,4,77,12);g.quadraticCurveTo(63,20,24,19);g.stroke();
+ g.save();g.translate(x,y);g.scale(sx,sy);const shimmer=g.createRadialGradient(0,12,5,0,18,102);shimmer.addColorStop(0,litColor('#c9fff3',lit)+'45');shimmer.addColorStop(1,litColor('#c9fff3',lit)+'00');g.globalAlpha=alpha*.72;g.fillStyle=shimmer;g.beginPath();g.ellipse(0,18,100,23,0,0,TAU);g.fill();g.globalAlpha=alpha*.64;g.strokeStyle=litColor('#c8f8ed',lit);g.lineWidth=1.25;g.beginPath();g.moveTo(62,1);g.quadraticCurveTo(89,4,77,12);g.quadraticCurveTo(63,20,24,19);g.stroke();
  for(let j=0;j<3;j++){const drift=(time*.07+j*31)%92;g.globalAlpha=alpha*.36*(1-drift/105);g.beginPath();g.moveTo(-42-drift,8);g.quadraticCurveTo(-64-drift,2,-89-drift,-4-j*3);g.moveTo(-46-drift,15);g.quadraticCurveTo(-68-drift,24,-92-drift,28+j*3);g.stroke()}
  g.restore();timber(x,y,v,depth,origin,alpha,true,rotation)
 }
@@ -271,8 +272,8 @@ function frame(t){
  const dt=Math.min(.06,Math.max(0,(t-lastFrame)/1000||0));lastFrame=t;time=t;
  if(stage===4){if(perched&&mode==='choose'){const p=riverPose(perched,t);actor={x:p.x,y:p.y-13};if(t%95<dt*1000)trail.push({x:p.x-45,y:p.y,start:t})}
   if(mode!=='plunge'&&mode!=='transition'){const safeX=mode==='wrong'?(departingBoard?riverPose(departingBoard,t).x:cameraX+235):actor.x;cameraX=Math.max(cameraX,mix(cameraX,Math.max(RAPIDS_START,Math.min(GATE_ORIGIN,safeX-235)),Math.min(1,dt*4)))}
-  if(active&&!busy&&mode==='choose'&&missedRapidWave(choices,t,cameraX,rapidLimit(row))){riverWave++;makeChoices();hear()}
-  trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<800&&riverPose(p.board,t).x>cameraX-160)}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
+  if(active&&!busy&&mode==='choose'&&missedRapidWave(choices,t,cameraX,rapidLimit(row))){for(const old of choices)if(!old.sunk)retiredPlanks.push({board:old,start:time});riverWave++;makeChoices();hear()}
+  trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<20000&&riverPose(p.board,t).x<cameraX+1400)}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  const origin=stage===4?cameraX:stage===5?GATE_ORIGIN:0;
  if(route){
   const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);
@@ -326,7 +327,7 @@ function frame(t){
    if(stage===5)stone(p.x,p.y,c.value,c===picked);
    else if(stage===4){const q=riverPose(c,t);drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
   }
-  if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t),u=clamp((t-r.start)/800,0,1);drawCurrentBoard(p.x-cameraX,p.y-camera+u*24,r.board.value,p.scale,origin,p.rot,1-u)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
+  if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t);drawCurrentBoard(p.x-cameraX,p.y-camera,perched.value,p.scale,origin,p.rot,1)}
   if(currentRaft){const x=currentRaft.x-cameraX,y=currentRaft.y-camera;drawCurrentBoard(x,y,currentRaft.value,rapidsDepth(currentRaft.y),origin,raftBob,1)}
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;splashRing(g,x,y,1.2,u,light(x,y,origin));timber(x,y+u*45,effect.value,stage===4?rapidsDepth(effect.y):1.1,origin,1-u,stage===4,u*.8)}

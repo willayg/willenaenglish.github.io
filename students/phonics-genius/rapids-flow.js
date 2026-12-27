@@ -1,31 +1,36 @@
-// River motion lives in world-space. The player can miss a moving plank;
-// the next wave repeats the unanswered word without taking learning credit.
+// Each wave enters the same six river lanes from upstream. The active
+// choices occupy three distinct, randomly selected lanes; all free timber
+// shares one current speed, so successive boards cannot catch each other.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export const RAPID_LANES=[305,370,435,500,565,630];
+export const RAPID_SPEED=205;
 export const rapidsDepth=y=>.78+.46*clamp((y-345)/275,0,1);
-export function makeRapidWave(values,base,foxX,t,wave=0,clearance=280){
- // A wave arrives in three separate channels, with enough room between the
- // occupied plank and the next wave even on a portrait phone. Shared
- // downstream velocity prevents the choices from catching one another.
- const start=Math.min(Math.max(base-80,foxX+clearance),foxX+clearance+85);
- return values.map((value,i)=>({
-  value,i,x:start+i*22,y:[335,474,615][i]+Math.sin(wave*1.8+i)*4,start:t,
-  speed:105+(wave%3)*4,phase:i*1.91+wave*.39
- }));
+export function makeRapidWave(values,base,foxX,t,wave=0,{cameraX=foxX-235,previousLanes=[],occupiedLane=-1,trailing=[],clearance=180,random=Math.random}={}){
+ const lanes=RAPID_LANES.map((_,i)=>i).filter(i=>i!==occupiedLane);
+ for(let i=lanes.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[lanes[i],lanes[j]]=[lanes[j],lanes[i]]}
+ // Prefer lanes that were not used by the last group; if necessary,
+ // reuse a lane only behind the rearmost already-moving board.
+ lanes.sort((a,b)=>Number(previousLanes.includes(a))-Number(previousLanes.includes(b)));
+ return values.map((value,i)=>{
+  const lane=lanes[i],near=trailing.filter(p=>p.lane===lane).reduce((x,p)=>Math.min(x,p.x-clearance),Infinity);
+  const x=Math.min(cameraX-clearance*.65-i*42,near);
+  return {value,i,lane,x,y:RAPID_LANES[lane],start:t,speed:RAPID_SPEED,phase:lane*.83+wave*.39}
+ });
 }
 export function rapidPose(c,t){
  const elapsed=Math.max(0,t-c.start)/1000,phase=c.phase??c.i*1.91;
- // A ridden plank continues forward until it meets a natural slack-water
- // eddy. Other planks keep passing; none waits for the player to tap.
  let x;if(c.ridden){const span=Math.max(0,c.limit-c.x);x=c.x+(span?span*(1-Math.exp(-elapsed*c.speed/span)):0)}
  else x=c.x+elapsed*c.speed;
- const y=c.y+Math.sin(t/470+phase)*6.8+Math.sin(t/920+phase)*3.2;
- return {x,y,rot:Math.sin(t/510+phase)*.045,scale:rapidsDepth(y)};
+ // Subtle vertical buoyancy within the lane, not enough to collide.
+ const y=c.y+Math.sin(t/470+phase)*2.7+Math.sin(t/920+phase)*1.1;
+ return {x,y,rot:Math.sin(t/510+phase)*.028,scale:rapidsDepth(y)};
 }
 export function boardRapid(c,p,t,limit){
- return {value:c.value,i:c.i,x:p.x,y:c.y,start:t,speed:94,phase:c.phase,ridden:true,limit:Math.max(p.x+35,limit)};
+ const lane=c.lane??RAPID_LANES.reduce((best,y,i)=>Math.abs(y-c.y)<Math.abs(RAPID_LANES[best]-c.y)?i:best,0);
+ return {value:c.value,i:c.i,lane,x:p.x,y:RAPID_LANES[lane],start:t,speed:94,phase:c.phase,ridden:true,limit:Math.max(p.x+35,limit)};
 }
 export function releaseRapid(c,t){
- const p=rapidPose(c,t);return {value:c.value,i:c.i,x:p.x,y:c.y,start:t,speed:-35,phase:c.phase};
+ const p=rapidPose(c,t);return {value:c.value,i:c.i,lane:c.lane,x:p.x,y:c.y,start:t,speed:RAPID_SPEED,phase:c.phase};
 }
 export function canCatchRapid(p,foxX,cameraX,limit){
  const x=p.x-cameraX;
