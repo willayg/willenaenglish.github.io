@@ -1,6 +1,7 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=21';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
+import {mountStoneRotationLock} from './stone-rotation-lock.js?v=1';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -25,7 +26,7 @@ const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=u=>u*u*(3-2*u);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
 const keyFor=n=>'willena:crystal-lake-stage-'+n+':v1:'+profileId();
-let stateKey=keyFor(stage);
+let stateKey=keyFor(stage);const GLYPH_TABLETS=[[365,580],[455,500],[550,568],[645,478],[735,530],[818,408]];let lockState=null,activeTablet=null;
 let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=58,face=1;
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
@@ -36,9 +37,10 @@ const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
 function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:330,y:545};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
-function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
+function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
-const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x}))}catch{}};
+const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x,y:actor.y,...(stage===5&&lockState?{lock:lockState}:{})}))}catch{}};
+const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
 function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
@@ -52,13 +54,13 @@ function hud(){
  $('#stage-meter').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='transition')return;const n=Number(b.dataset.stageJump);if(n!==stage){busy=true;void navigateStage(stageHref(n,true))}});
  const gems=rounds.map((_,i)=>{const a=i*TAU/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<row?'#c6eeb8':i===row?'#9ed4dc':'#42596b')+'" stroke="#a1d4cc" stroke-width=".6"/></g>'}).join('');
  $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="29" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?'Down the waterfall!':mode==='ferry'?'Wonderful!':meta.caption;
+ $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?'Down the waterfall!':mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':meta.caption;
  const parts=$('#parts');parts.replaceChildren();
  if(stage===2&&row<rounds.length){
   const r=rounds[row],arr=[r.onset,modelVowel?'a':'·',modelEnd||'·',modelVowel==='a_e'?'e':''];
   arr.filter(Boolean).forEach((c,i)=>{const b=document.createElement('span');b.textContent=c;b.className=i===3?'silent chosen':(i===1&&modelVowel||i===2&&modelEnd)?'chosen':'';parts.append(b)})
  }
- const picture=$('#picture');if(stage===5&&row<rounds.length&&active&&mode!=='finished'){picture.hidden=false;picture.innerHTML=PICTURES[rounds[row][0]]}else{picture.hidden=true}
+ $('#picture').hidden=true;
 }
 function setMode(s){mode=s;document.body.dataset.mode=s;document.body.dataset.round=row;document.body.dataset.part=part}
 function aria(v){return v==='a_e'?'a-e':v}
@@ -75,7 +77,7 @@ function placeButtons(){
  }
 }
 function renderChoices(){
- buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));if(stage===4){b.onclick=e=>{if(e.detail===0)choose(c)}}else b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
+ buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',stage===5?'Discover ancient tablet '+(row+1):aria(c.value));if(stage===4){b.onclick=e=>{if(e.detail===0)choose(c)}}else b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
 }
 function updateButtons(){for(const c of choices)if(c.button)c.button.disabled=busy}
 // Hit-test the current moving wood at pointer-down, including a generous
@@ -100,7 +102,7 @@ function makeChoices(){
  if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
  else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
  else if(stage===4){const trailing=retiredPlanks.map(({board})=>({lane:board.lane,x:riverPose(board,time).x}));choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,{cameraX,previousLanes:lastRapidLanes,occupiedLane:perched?.lane??-1,trailing,clearance:Math.max(155,194*rapidUnit()/(W/1000)*1.24)});lastRapidLanes=choices.map(c=>c.lane);renderChoices();hud();return}
- else{vals=shuffle(item);xs=[365,590,815];ys=[580,520,460]}
+ else if(stage===5){const [x,y]=GLYPH_TABLETS[row];choices=[{value:'tablet',i:row,x,y,start:time}];renderChoices();hud();return}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
 }
 function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
@@ -178,8 +180,11 @@ async function rushToFalls(){
  // then emerge before jumping to the gate's dry shore.
  await animate(340,u=>{actor={x:landing.x,y:landing.y+68*u};foxOpacity=1-u});await sleep(360);foxOpacity=0;await animate(460,u=>{actor={x:landing.x+45*u,y:landing.y+68*(1-u)};foxOpacity=u});foxOpacity=1;effect={kind:'plunge',x:actor.x,y:actor.y,start:time};music.play('splash',.35);await leap(shore,680);effect=null;riverArrival={x:shore.x-GATE_ORIGIN,y:shore.y-FALL_DROP};
 }
+async function discoverGlyph(c){
+ if(!active||busy||mode!=='choose'||stage!==5||c!==choices[0])return;busy=true;updateButtons();activeTablet=c;setMode('glyph-jump');if(Math.hypot(actor.x-c.x,actor.y-(c.y-13))>2)await leap({x:c.x,y:c.y-13},460);setMode('lock');glyphLock.open(rounds[row][0],{alternatives:rounds[row].slice(1),saved:lockState,fallbackSvg:PICTURES[rounds[row][0]]})
+}
 async function unlock(c){
- effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
+ effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);if(Math.hypot(actor.x-p.x,actor.y-(p.y-13))>2)await leap({x:p.x,y:p.y-13},390);
  effect={kind:'pulse',x:p.x,y:p.y,start:time};gatePulse={x:p.x,y:p.y,index:row,start:time};const answered=row;
  await Promise.all([Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]),(async()=>{await sleep(390);gateLit=Math.max(gateLit,answered+1);music.play('forest-orb');await sleep(700)})()]);effect=null;picked=null;gatePulse=null;
  if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;music.play('forest-complete');await animate(1750,u=>{gateOpening=ease(u)});await leap({x:825,y:313},860);await sleep(280)}
@@ -187,7 +192,7 @@ async function unlock(c){
  await advance()
 }
 async function choose(c){
- if(!active||busy||mode!=='choose'||c.sunk)return;if(stage===4&&!canCatchRapid(riverPose(c,performance.now()),actor.x,cameraX,rapidLimit(row)))return;
+ if(!active||busy||mode!=='choose'||c.sunk)return;if(stage===5){await discoverGlyph(c);return}if(stage===4&&!canCatchRapid(riverPose(c,performance.now()),actor.x,cameraX,rapidLimit(row)))return;
  busy=true;updateButtons();silence();music.setSpeechActive(false);
  if(c.value!==getAnswer()){await wrong(c);return}
  if(stage===1)await descend(c);else if(stage===2)await blend(c);else if(stage===4)await ride(c);else await unlock(c)
@@ -248,7 +253,7 @@ function enterRaft(fresh=false){
 function switchStage(n){
  stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
+ journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -259,9 +264,9 @@ async function start(withSplash=false){
 $('#home').innerHTML=icon('home');$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
 $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
 setSound(!music.muted);bindBunnyMute($('#mute'),music,muted=>setSound(!muted));$('#listen').onclick=hear;
-$('#stage-label').textContent='Crystal Lake • Long A • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=meta.story;$('#story-ko').textContent=meta.ko;
+$('#stage-label').textContent='Crystal Lake • Long A • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=stage===5?'Find six ancient pictures. Turn the stones to unlock the gate.':meta.story;$('#story-ko').textContent=stage===5?'그림을 찾고 돌을 돌려 문을 열어요.':meta.ko;
 $('#model').hidden=stage!==1;document.querySelectorAll('[data-phoneme]').forEach(b=>b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(b.dataset.phoneme==='short_a'?'cap':'cape')])});
-$('#start').textContent=row?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}location.assign(stageHref(1))};
+$('#start').textContent=row||lockState?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}location.assign(stageHref(1))};
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
  if(raftController)return;
@@ -296,6 +301,20 @@ function drawBreakingBoard(x,y,v,depth,origin,rot,u){
  for(let j=0;j<3;j++){const p=clamp(u*1.33-j*.13,0,1);g.globalAlpha=.65*(1-p);g.strokeStyle=litColor('#d0fff3',lit);g.lineWidth=1.3;g.beginPath();g.ellipse(0,12,16+p*59,3+p*14,0,0,TAU);g.stroke()}
  for(let j=0;j<11;j++){const p=(u*1.5+j*.11)%1;g.globalAlpha=.50*(1-p)*Math.sin(Math.PI*u);g.strokeStyle=litColor('#dbfffa',lit);g.lineWidth=.9;g.beginPath();g.arc((j-5)*8+Math.sin(j*2+p)*7,15-p*18,1.5+p*2,0,TAU);g.stroke()}
  g.restore();
+}
+// A real series of mineral tablets is discovered across the pool. The
+// active one reflects warm golden light; the still sleeping tablets remain
+// visible as quiet stone, without writing the answer on any surface.
+function drawGlyphTablet(x,y,index,lit,t){
+ const active=index===row&&row<rounds.length&&!gateOpen,done=index<lit;g.save();g.translate(x,y);g.scale(metric.x,metric.y);
+ if(active||done){const q=g.createRadialGradient(0,-12,5,0,-12,83);q.addColorStop(0,active?'#f9d89785':'#c5e9be45');q.addColorStop(1,'#f9d89700');g.fillStyle=q;g.fillRect(-85,-100,170,180)}
+ path('M-65 -11L-51 -25 -6 -29 54 -22 66 -4 55 24 -42 29 -60 17Z','#394e5b');
+ path('M-65 -11L-51 -25 -6 -29 54 -22 66 -4 50 11 -54 12Z',active?'#c0aa7b':done?'#8ebcac':'#78949a');path('M-54 12L50 11 55 24 -42 29 -60 17Z',active?'#867c66':'#4c6970');
+ stroke('M-50 -18L-6 -25 49 -18','#d6dfbe83',2);
+ const c=active?'#fdf0b4':done?'#d0f0c0':'#3e666e';stroke('M0 -20L11 -6 0 7 -11 -6Z',c,2.6);stroke('M-23 -4h8m30 0h8M-6 -7l6 -5 6 5m-6 -5v11',c,1.7);
+ if(active){g.globalAlpha=.45+.3*Math.sin(t/160);g.strokeStyle='#ffe9a4';g.lineWidth=2;g.beginPath();g.ellipse(0,0,74,26,0,0,TAU);g.stroke();g.globalAlpha=1}
+ if(done){g.fillStyle='#dcf4c6';g.beginPath();g.arc(0,-6,3,0,TAU);g.fill()}
+ g.restore()
 }
 function stone(x,y,v,glowing=false){
  g.save();g.translate(x,y);g.scale(metric.x,metric.y);const w=84;
@@ -382,12 +401,13 @@ function frame(t){
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
   }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
-   if(stage===5)stone(p.x,p.y,c.value,c===picked);
+   if(stage===5)continue;
    else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
   }
   if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);if(r.breaking)drawBreakingBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,clamp((t-r.start)/1150,0,1));else drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t);drawCurrentBoard(p.x-cameraX,p.y-camera,perched.value,p.scale,origin,p.rot,1)}
   if(currentRaft){const x=currentRaft.x-cameraX,y=currentRaft.y-camera;drawCurrentBoard(x,y,currentRaft.value,rapidsDepth(currentRaft.y),origin,raftBob,1)}
+  if(stage===5&&!garden){for(let i=0;i<GLYPH_TABLETS.length;i++){const [x,y]=GLYPH_TABLETS[i];drawGlyphTablet(x,y,i,Math.max(row,gateLit),t)}}
   if(stage===5&&gatePulse)drawGateMagic(g,gatePulse,t);
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;splashRing(g,x,y,1.2,u,light(x,y,origin));timber(x,y+u*45,effect.value,stage===4?rapidsDepth(effect.y):1.1,origin,1-u,stage===4,u*.8)}
   if(effect?.kind==='plunge'){const u=clamp((t-effect.start)/850,0,1),x=effect.x-cameraX,y=effect.y-camera;splashRing(g,x,y,3,u,[1,1,1]);for(let j=0;j<22;j++){const xx=x+Math.cos(j*2.4)*95*u,yy=y-Math.sin(j*2.4)*70*u-150*u*(1-u);oval(xx,yy,2.2*(1-u)+.7,3*(1-u)+.7,'#d8ffffb9')}}

@@ -1,0 +1,37 @@
+
+/* Stone rotation lock. Self-contained, responsive in both phone orientations.
+   The central engraving is the selected letter; ghosted adjacent faces are
+   actual neighbouring wheel positions rather than extra answer buttons. */
+#stone-lock[hidden]{display:none!important}
+#stone-lock{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:radial-gradient(ellipse at 64% 40%,#65807945,#111c2cde 68%);padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;overflow:hidden;touch-action:none}
+.stone-lock-chamber{width:min(630px,95vw);max-height:94dvh;box-sizing:border-box;padding:clamp(8px,2vw,16px);border-radius:27px;background:linear-gradient(145deg,#71898e 0%,#445e66 12%,#3a535f 45%,#253c4e 100%);border:1px solid #9eb7b4;box-shadow:0 22px 80px #061823b5,0 2px 0 #b0c5ba inset,0 -5px 0 #263c4a inset;position:relative}
+.stone-lock-border{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px);padding:clamp(7px,2vh,15px);border:1px solid #d9d0a657;border-radius:20px;background:radial-gradient(ellipse at 50% 15%,#4f746e33,#21384c8f 65%);box-shadow:0 1px 5px #112a3d inset;position:relative}
+.stone-lock-border:before,.stone-lock-border:after{content:"";position:absolute;width:14px;height:14px;border:2px solid #bda776;transform:rotate(45deg);opacity:.6;top:12px;pointer-events:none}
+.stone-lock-border:before{left:12px}.stone-lock-border:after{right:12px}
+.lock-glyph-frame{position:relative;width:clamp(106px,30vh,218px);aspect-ratio:1;box-sizing:border-box;padding:8px;border:2px solid #a69c79;border-radius:12px;background:linear-gradient(150deg,#d1c5a5,#6f827c 45%,#778b80);box-shadow:0 4px 12px #0e223dbf,0 0 19px #d9b77338;flex-shrink:0}
+.lock-glyph,.lock-glyph-fallback{display:block;width:100%;height:100%;object-fit:contain;border-radius:4px;background:#183149;box-shadow:0 0 0 1px #a6c8c5a0 inset}
+.lock-glyph[hidden],.lock-glyph-fallback[hidden]{display:none!important}.lock-glyph-fallback svg{width:100%;height:100%}
+.lock-hear{position:absolute!important;bottom:-7px;right:-8px;border-radius:50%!important;width:43px;height:43px;padding:10px!important;border:1px solid #f7df9a!important;box-shadow:0 4px 11px #142538aa!important;background:linear-gradient(145deg,#f3e4a8,#b29253)!important;color:#39474d!important}
+.lock-hear svg,.lock-try svg{width:100%;height:100%;display:block}
+.lock-puzzle{width:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.1vh,9px)}
+.lock-puzzle h2{font:600 clamp(15px,3.4vw,20px) Poppins,sans-serif;color:#e8e3c6;margin:0;text-align:center;text-shadow:0 2px #183246}
+.lock-wheels{display:grid;grid-template-columns:repeat(var(--columns),minmax(30px,1fr));gap:clamp(5px,1.4vw,12px);width:min(100%,420px);padding:0 6px;box-sizing:border-box;perspective:600px}
+.lock-wheel{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;gap:2px}
+.lock-wheel button{font-family:Poppins,sans-serif;border-radius:7px;box-shadow:none;text-transform:none;touch-action:none;cursor:pointer}
+.lock-up,.lock-down{height:clamp(25px,5.4vh,32px);width:100%;padding:0 4px!important;background:linear-gradient(#566e78,#30485c)!important;color:#eedca9!important;border:1px solid #80918c!important;display:grid;place-items:center}
+.lock-up svg,.lock-down svg{width:27px;height:24px}
+.lock-drum{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;overflow:hidden;width:100%;height:clamp(79px,21.5vh,143px);padding:0!important;color:#263b43!important;border:1px solid #b9c4b3!important;background:linear-gradient(180deg,#435660 0%,#738b87 14%,#b8c5af 39%,#c2cbb7 49%,#8a9d93 66%,#405b68 100%)!important;box-shadow:inset 4px 0 5px #273c4e66,inset -4px 0 5px #273c4e66,0 3px 3px #0e2839a0!important;transform-style:preserve-3d;isolation:isolate}
+.lock-drum:before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(165deg,transparent 27%,#3955651a 27.5%,transparent 29%,transparent 68%,#edf5d833 69%,transparent 70%);z-index:-1}
+.lock-prev-char,.lock-next-char{font:600 clamp(12px,4vw,21px)/1.05 Poppins,sans-serif;color:#2b424a9b;text-shadow:0 1px #afbeb1;flex:1;display:grid;place-items:center;width:100%;opacity:.68}
+.lock-current-char{font:700 clamp(30px,9vw,49px)/1.05 Poppins,sans-serif;color:#243b45;text-shadow:0 1px 0 #d7e4cb,0 -1px #152d39;display:grid;place-items:center;width:100%;border-top:1px solid #e1e8cd99;border-bottom:1px solid #2b485d8a;min-height:clamp(35px,8.2vh,56px)}
+.lock-bottom{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;width:100%;gap:5px}
+.lock-try{display:flex!important;align-items:center;justify-content:center;gap:7px;min-height:43px;min-width:116px;padding:9px 16px!important;border-radius:14px!important;background:linear-gradient(155deg,#f9eab7,#daa85f 60%,#af844c)!important;border:1px solid #fff1b7!important;color:#30434a!important;box-shadow:0 4px 0 #785638,0 0 18px #dbb86544!important;font:700 clamp(13px,3vw,17px) Poppins,sans-serif!important}
+.lock-try svg{width:23px;height:23px}
+.lock-feedback{position:absolute;right:0;bottom:1px;color:#f4a9b0;font:600 11px Poppins,sans-serif;text-shadow:0 1px #263245}
+.lock-wrong .stone-lock-chamber{animation:lock-shake .38s ease-in-out;border-color:#e5a2a2;box-shadow:0 0 28px #d66a7855,0 14px 45px #061823bd}
+.lock-right .lock-drum{background:linear-gradient(180deg,#74724b,#d2c185 37%,#fff0b9 52%,#9e9666 78%,#566a68)!important;box-shadow:0 0 20px #ffe29d90!important;border-color:#fff5b6!important}
+.lock-right .stone-lock-chamber{box-shadow:0 0 60px #f8d98194,0 14px 55px #061823ad}
+@keyframes lock-shake{0%,100%{transform:translateX(0)}25%,75%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+@media(max-height:445px) and (orientation:landscape){.stone-lock-chamber{width:min(690px,94vw)}.stone-lock-border{flex-direction:row;justify-content:center;gap:16px;padding:10px}.lock-puzzle{width:min(56vw,420px)}.lock-glyph-frame{width:clamp(110px,44vh,194px)}.lock-drum{height:clamp(80px,28vh,120px)}.lock-up,.lock-down{height:25px}.lock-puzzle h2{font-size:16px}.lock-current-char{font-size:35px;min-height:37px}.lock-bottom{min-height:41px}}
+@media(max-width:360px) and (orientation:portrait){.lock-glyph-frame{width:min(36vh,148px)}.stone-lock-border{padding:9px}.lock-current-char{font-size:33px}.lock-wheels{gap:5px}.lock-hear{width:40px;height:40px}.lock-feedback{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.lock-wrong .stone-lock-chamber{animation:none}}
