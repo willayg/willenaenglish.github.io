@@ -306,10 +306,11 @@ const homophonePair=(a,b)=>HOMOPHONES.has(a.toLowerCase()+'|'+b.toLowerCase());
 async function loadStudentWords(){
  const status=document.querySelector('#coverStatus');
  try{
-  const who=await fetch('/.netlify/functions/supabase_auth?action=whoami&_='+Date.now(),{credentials:'include',cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+  const apiFetch=(window.WillenaAPI&&typeof window.WillenaAPI.fetch==='function')?window.WillenaAPI.fetch.bind(window.WillenaAPI):window.fetch.bind(window);
+  const who=await apiFetch('/.netlify/functions/supabase_auth?action=whoami&_='+Date.now(),{credentials:'include',cache:'no-store'}).then(r=>r.json()).catch(()=>null);
   let className=String(who?.class||'').trim();
   if(!className){
-   const own=await fetch('/.netlify/functions/supabase_auth?action=get_profile_name&_='+Date.now(),{credentials:'include',cache:'no-store'}).then(r=>r.json()).catch(()=>null);
+   const own=await apiFetch('/.netlify/functions/supabase_auth?action=get_profile_name&_='+Date.now(),{credentials:'include',cache:'no-store'}).then(r=>r.json()).catch(()=>null);
    className=String(own?.class||'').trim();
   }
   if(!className)throw Error('no class');
