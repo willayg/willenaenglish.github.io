@@ -83,3 +83,16 @@ body[data-stage="5"] #sky{inset:-18%}
  #keys button{width:clamp(52px,11vmin,92px);font-size:clamp(28px,6vmin,48px)}
  body[data-stage="4"] .track .orb.long{width:clamp(62px,12vmin,110px);font-size:clamp(18px,3.5vmin,34px)}
 }
+
+/* Crystal headphone HUD shared with realm levels */
+#hud{background:none;flex-direction:column;gap:2px;width:max-content}
+#hud #hear{width:clamp(84px,15vmin,118px);background:none;border:0;box-shadow:none;padding:0}
+#hear svg{display:block;width:100%;height:100%;overflow:visible}
+#hear .ring-bg{fill:#182e49d9;stroke:#bce2fd65}
+#hear .ring-inner{fill:#102f4e;stroke:#bce2fd40}
+.gorge-crystal .gem-body{fill:#435b6e;stroke:#83b3b3;stroke-width:.7;opacity:.66;transition:fill .45s,opacity .45s}
+.gorge-crystal .gem-facet{fill:#bcdde0;opacity:.08;transition:opacity .45s}
+.gorge-crystal.is-lit .gem-body{fill:var(--gem);stroke:var(--gem);opacity:1;filter:drop-shadow(0 0 3px var(--gem))}
+.gorge-crystal.is-lit .gem-facet{fill:#fff;opacity:.32}
+#hud>div{background:#102f4ef5;border-radius:32px;padding:5px 20px 8px;text-align:center}
+@media(max-height:540px){#hud #hear{width:72px}}
