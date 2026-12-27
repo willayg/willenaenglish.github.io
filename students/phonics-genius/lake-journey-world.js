@@ -39,8 +39,8 @@ function castCrystal(g,q){
  const {x,y,s,col}=q,scale=Math.max(.55,s),r=100+scale*100;
  g.save();g.globalCompositeOperation='screen';
  glow(g,x,y-27*scale,r,shade(col,.24));glow(g,x,y-19*scale,53*scale,shade(col,.18));
- if(y<310){g.save();g.beginPath();g.rect(x-150,y+1,300,240);g.clip();
-  const reflect=g.createRadialGradient(x,y+29,0,x,y+40,122*scale);reflect.addColorStop(0,shade(col,.23));reflect.addColorStop(1,shade(col,0));g.fillStyle=reflect;g.fillRect(x-160,y,320,220);
+ if(y<310){const rr=122*scale;g.save();g.beginPath();g.rect(x-rr-2,y+1,2*rr+4,rr+48);g.clip();
+  const reflect=g.createRadialGradient(x,y+29,0,x,y+40,rr);reflect.addColorStop(0,shade(col,.23));reflect.addColorStop(1,shade(col,0));g.fillStyle=reflect;g.fillRect(x-rr-2,y,2*rr+4,rr+48);
   for(let k=0;k<8;k++){const width=(10+k*4)*scale,yy=y+10+k*9*scale;ellipse(g,x+Math.sin(k*2.4+x)*7*scale,yy,width,1.0+k*.19,shade(col,.12*(1-k/9)))}
   g.restore()
  }else{glow(g,x,y+14,46*scale,shade(col,.14))}

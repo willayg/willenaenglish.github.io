@@ -1,5 +1,5 @@
 import {drawWood,woodWake,drawLakeWaves,splashRing} from './lake-crossing-art.js?v=3';
-import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife} from './lake-journey-world.js?v=3';
+import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife} from './lake-journey-world.js?v=4';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
