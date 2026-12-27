@@ -171,6 +171,52 @@ export function drawAscentChoice(g,x,y,value,selected=false){
  stroke(g,'M-68 7L-53 12 -19 8 15 13 60 7','#b4d1c780',1.6);
  g.font='600 41px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e6f4e6a0';g.fillText(value,1,-25+2);g.fillStyle='#19394a';g.fillText(value,0,-25);g.restore()
 }
+// Feedback travels through the mineral rather than flashing the whole screen.
+export function drawCrystalFeedback(g,x,y,stage,type,u,t,seed=0,reduced=false){
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));u=clamp(u,0,1);
+ g.save();g.translate(x,y);g.scale(propMetric.x*choiceMagnify,propMetric.y*choiceMagnify);
+ const cy=stage===1?-42:-29,alpha=1-u;
+ if(type==='growth'){
+  // Fresh facets gather light as their upper edge emerges from the stone.
+  const yy=-105*u,light=Math.sin(Math.PI*u);g.globalAlpha=light*.6;
+  for(let j=0;j<5;j++){const xx=(j-2)*20+Math.sin(j*2.3+t*4)*7,py=yy-Math.abs(j-2)*4;oval(g,xx,py,1.2+j%2*.6,1.2+j%2*.6,'#dcfff0')}
+  g.restore();return
+ }
+ if(type==='correct'){
+  const peak=reduced?.45:Math.sin(Math.PI*Math.min(1,u*1.25)),r=56+u*68;
+  const q=g.createRadialGradient(0,cy,23,0,cy,r);q.addColorStop(0,'#dafff000');q.addColorStop(.36,'#b8ffe1'+Math.round(82*peak).toString(16).padStart(2,'0'));q.addColorStop(.72,'#d6ffbe'+Math.round(43*alpha).toString(16).padStart(2,'0'));q.addColorStop(1,'#d7fff000');g.fillStyle=q;g.fillRect(-r,cy-r,r*2,r*2);
+  g.globalAlpha=alpha*.85;g.strokeStyle='#d7ffd8';g.lineWidth=2.1;g.beginPath();g.ellipse(0,cy,45+u*58,31+u*37,0,0,TAU);g.stroke();
+  if(!reduced){for(let j=0;j<7;j++){const angle=j*TAU/7+seed*.77,dist=45+u*51,xx=Math.cos(angle)*dist,yy=cy+Math.sin(angle)*dist*.77;g.globalAlpha=alpha*.78;path(g,'M'+xx+' '+(yy-4)+'l2 4 -2 4 -2 -4Z','#f7ffd4')}}
+ }else if(type==='wrong'){
+  // A local, red-violet charge spreads down the cracks. Deterministic
+  // branches slide and curl; no full-screen or high-frequency flashing.
+  const strength=reduced?.38:Math.sin(Math.PI*Math.min(1,.10+u*.90)),r=86+13*u;
+  const q=g.createRadialGradient(0,cy,22,0,cy,r);q.addColorStop(0,'#d8559e00');q.addColorStop(.46,'#d34b9b'+Math.round(73*strength).toString(16).padStart(2,'0'));q.addColorStop(1,'#e0578500');g.fillStyle=q;g.fillRect(-r,cy-r,r*2,r*2);
+  if(reduced){g.strokeStyle='#f2a3b9';g.globalAlpha=alpha*.7;g.lineWidth=2;g.beginPath();g.ellipse(0,cy,62,39,0,0,TAU);g.stroke()}else{
+   for(let b=0;b<5;b++){const a=b*TAU/5+seed*.9+Math.sin(t*3+b)*.10;let d='',last=null;
+    for(let j=0;j<=6;j++){const rad=32+j*(7+4*u),w=j===0?0:Math.sin(j*4.3+b*2.6+t*6)*8,xx=Math.cos(a)*rad-Math.sin(a)*w,yy=cy+Math.sin(a)*rad*.78+Math.cos(a)*w;d+=(j?'L':'M')+xx.toFixed(1)+' '+yy.toFixed(1)+' ';last={xx,yy}}
+    g.globalAlpha=strength*.66;stroke(g,d,'#e4519b',5);g.globalAlpha=strength*.92;stroke(g,d,'#ffd0dc',1.45);
+    if(last){const ang=a+(b%2?.65:-.65);g.globalAlpha=alpha*.65;stroke(g,'M'+last.xx+' '+last.yy+'l'+(Math.cos(ang)*13)+' '+(Math.sin(ang)*12)+' '+(Math.cos(ang+.5)*9)+' '+(Math.sin(ang+.5)*8),'#ef8eb8',1.3)}
+   }
+  }
+ }
+ g.restore()
+}
+// A shaped limestone mouth masks the meeting point without extending into
+// the first island's viewport. Colors, water and strata lead into the lake.
+export function drawLakeMouth(g,t){
+ g.save();const dark=g.createLinearGradient(-245,0,0,220);dark.addColorStop(0,'#2c455b');dark.addColorStop(.63,'#304e60');dark.addColorStop(1,'#1a2c40');
+ path(g,'M-255 0H-12Q-61 64 -111 102Q-159 137 -163 191Q-187 162 -204 174L-220 232Q-239 175 -255 168Z',dark);
+ path(g,'M-255 0H-12Q-61 64 -111 102Q-159 137 -163 191L-186 145Q-161 95 -101 58L-75 0Z','#64838c52');
+ stroke(g,'M-249 93Q-180 103 -137 72L-85 26M-231 125Q-189 133 -162 111','#9dbdbc40',2.5);
+ // The step shelf becomes a tapering wet bank; lake reflections travel
+ // across the same exposed mineral veins as the water comes through.
+ const bank=g.createLinearGradient(-260,430,0,700);bank.addColorStop(0,'#516f77');bank.addColorStop(.41,'#405d6d');bank.addColorStop(1,'#1d3c50');
+ path(g,'M-258 475Q-211 454 -180 472L-142 465 -103 481Q-62 494 -42 548L-6 700H-258Z',bank);
+ path(g,'M-258 475Q-211 454 -180 472L-142 465 -103 481Q-62 494 -42 548L-99 527 -148 507 -192 499 -258 509Z','#82a6a1a0');
+ stroke(g,'M-253 481Q-210 469 -179 482L-144 474 -107 489','#b0d1c37b',2);
+ for(let j=0;j<4;j++){const x=-122+j*20,yy=544+j*20;g.globalAlpha=.18+.12*Math.sin(t/790+j);stroke(g,'M'+(x-16)+' '+yy+'q15 -3 31 0','#a7e8dc',2)}g.restore()
+}
 // Rapids are painted in the downstream channel, with white foam and
 // eddies. The moving plank art is the same wet, rough-cut wood as stage 3.
 export function paintRapids(g,t,offset){

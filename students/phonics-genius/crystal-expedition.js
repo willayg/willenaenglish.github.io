@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=9';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=9';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=10';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=10';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=6';
 import {mountRaftCrossing} from './stone-crossing.js?v=17';
@@ -27,6 +27,8 @@ const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
 let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0;
+const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
 function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:230,y:550};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched={x:actor.x,y:actor.y,value:rounds[row-1][0],i:0,start:performance.now()-730};}}}catch{}}
@@ -64,7 +66,7 @@ function riverPose(c,t=time){const elapsed=Math.max(0,t-c.start),arrival=-(1-Mat
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
   const unit=route||stage===4?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y;
-  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(route?156:156)*unit)+'px';b.style.height=Math.max(52,(stage===2?86:route?100:79)*unit)+'px';if(stage===4)b.style.visibility=p.x<-90||p.x>1090?'hidden':'visible';
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(route?156:156)*unit)+'px';b.style.height=Math.max(52,(stage===2?86:route?100:79)*unit)+'px';if(route)b.disabled=busy||(!reduceCrystalMotion&&time-c.start<180+c.i*65);if(stage===4)b.style.visibility=p.x<-90||p.x>1090?'hidden':'visible';
  }
 }
 function renderChoices(){
@@ -89,7 +91,7 @@ function promptClips(){const r=rounds[row];if(!r)return [];
 }
 async function say(urls){if(!urls.length)return;music.setSpeechActive(true);try{await speak(urls)}finally{music.setSpeechActive(false)}}
 function hear(){if(stage===3&&raftController){raftController.hear();return}if(active&&row<rounds.length&&stage!==5){music.unlock();void say(promptClips())}}
-function effectSound(ok){music.play(ok?'forest-orb':'forest-wither');if(!ok){try{navigator.vibrate?.(36)}catch{}}}
+function effectSound(ok){music.play(ok?'forest-orb':'forest-wither');if(!ok){try{navigator.vibrate?.(route?[45,25,60]:36)}catch{}}}
 function animate(ms,fn){
  return new Promise(resolve=>{const start=performance.now();function step(t){const u=clamp((t-start)/ms,0,1);fn(u);if(u<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})
 }
@@ -100,21 +102,21 @@ async function leap(to,duration=520,follow=false){
 }
 async function leapRiver(c,duration=600){const from={...actor};pose='jump';face=1;music.play('jump');await animate(duration,u=>{const p=riverPose(c,performance.now()),v=ease(u);actor={x:mix(from.x,p.x,v),y:mix(from.y,p.y-13,v)-Math.sin(Math.PI*u)*104};clipProgress=u});const p=riverPose(c,performance.now());actor={x:p.x,y:p.y-13};pose='idle';clipProgress=undefined;music.play('land')}
 async function wrong(c){
- effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:'sink',x:route?c.x:p.x,y:route?c.y:p.y,value:c.value,start:time,scale:1};c.sunk=true;
+ effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:route?'electric':'sink',x:route?c.x:p.x,y:route?c.y:p.y,value:c.value,i:c.i,start:performance.now(),duration:stage===2?1040:720};c.sunk=true;
  if(stage===2){const previous={...actor};await leap({x:c.x,y:c.y-1},400,true);await sleep(160);await leap(previous,480,true)}
  else if(stage===4){const old={...actor},safe=perched;departingBoard=safe;perched=null;effect=null;c.sunk=false;await leapRiver(c,530);const wet=riverPose(c,performance.now());c.sunk=true;effect={kind:'sink',x:wet.x,y:wet.y,value:c.value,start:time};music.play('splash');await animate(390,u=>{actor={x:wet.x,y:wet.y-13+u*35}});if(safe){await leapRiver(safe,630);perched=safe}else await leap(old,560);departingBoard=null;}
- else await sleep(630);
+ else await sleep(720);
  effect=null;c.sunk=false;busy=false;setMode('choose');updateButtons();hud();hear()
 }
 async function descend(c){
  setMode('jump');picked=c;effectSound(true);await leap({x:c.x,y:c.y-1},600,true);
- effect={kind:'pulse',x:c.x,y:c.y,start:time};await sleep(260);effect=null;picked=null;if(row===rounds.length-1){choices=[];buttons.replaceChildren();await leap(DESCENT_EXIT,680,true);await sleep(180)}await advance()
+ effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:520};await sleep(520);effect=null;picked=null;if(row===rounds.length-1){choices=[];buttons.replaceChildren();await leap(DESCENT_EXIT,680,true);await sleep(180)}await advance()
 }
 async function blend(c){
  const r=rounds[row];effectSound(true);setMode('jump');picked=c;
  await leap({x:c.x,y:c.y-1},620,true);
- effect={kind:'pulse',x:c.x,y:c.y,start:time};
- if(part===0){modelVowel=c.value;hud();await sleep(240);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
+ effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:520};
+ if(part===0){modelVowel=c.value;hud();await sleep(520);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
  modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('bridge');
  // Hear the assembled word, with silent e kept silent. The next cluster
  // lies to the right, in the same continuous passage.
@@ -246,7 +248,13 @@ function connectedCave(t,selected,sinking){
  const left=Math.max(0,1000-wx),right=Math.min(1000,LAKE_OFFSET.x-wx);
  if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
  if(wx<1100&&wx+1000>920&&wy+700>PASSAGE_OFFSET.y){g.save();g.translate(1000-wx,PASSAGE_OFFSET.y-wy);path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382 28 310 19 204 42 100 70 -40 35 -167Z','#314c5d');path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382L-3 268 1 151 30 79 21 -67Z','#5a76825e');stroke('M-25 -66Q-10 12 -22 87L-39 154M-16 230L0 285','#97b9bb45',2.8);g.restore()}
- if(wx+1000>LAKE_OFFSET.x){g.save();g.beginPath();g.rect(Math.max(0,LAKE_OFFSET.x-wx),Math.max(0,LAKE_OFFSET.y-wy),1000,700);g.clip();g.translate(0,LAKE_OFFSET.y-wy);lake(wx-LAKE_OFFSET.x);g.restore()}
+ if(wx+1000>LAKE_OFFSET.x-245){
+  // The chamber opens along a winding stone lip. By the time the
+  // camera reaches the first island the join is fully behind the player.
+  const edge=LAKE_OFFSET.x-wx,yy=LAKE_OFFSET.y-wy;
+  g.save();g.beginPath();g.moveTo(edge-28,yy);g.bezierCurveTo(edge-87,yy+80,edge-190,yy+113,edge-176,yy+218);g.bezierCurveTo(edge-242,yy+300,edge-193,yy+392,edge-122,yy+466);g.bezierCurveTo(edge-100,yy+526,edge-39,yy+599,edge-6,yy+700);g.lineTo(edge+1400,yy+700);g.lineTo(edge+1400,yy);g.closePath();g.clip();g.translate(0,yy);lake(wx-LAKE_OFFSET.x);g.restore();
+  g.save();g.translate(edge,yy);drawLakeMouth(g,t);g.restore();
+ }
 }
 function frame(t){
  if(raftController){requestAnimationFrame(frame);return}
@@ -257,16 +265,35 @@ function frame(t){
   const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);
   connectedCave(t,selected,sinking);
   g.save();g.translate(-cameraX,-camera);
-  choices.forEach(c=>{if(c.sunk)return;
-   if(stage===1){drawDescentChoice(g,c.x,c.y,fmt(c.value),1.06,['#9edce1','#b8abef','#a9e4d0'][c.i],true,1)}
-   else drawAscentChoice(g,c.x,c.y,fmt(c.value),c===picked)
-  });
-  if(effect?.kind==='sink'){
-   let u=clamp((t-effect.start)/650,0,1);
-   if(stage===1){drawDescentChoice(g,effect.x,effect.y+u*65*metric.y,fmt(effect.value),1.06,'#f3969b',false,1-u)}
-   else {g.globalAlpha=1-u;for(let k=0;k<9;k++){const x=effect.x+(k-4)*15+(k-4)*u*9,y=effect.y-23+(k%3)*12+u*u*(60+k*7);g.save();g.translate(x,y);g.rotate(u*(k-4)*.4);path('M-13 -8L5 -12 15 5 1 12 -14 4Z',k%2?'#72929a':'#a3b4bb');g.restore()}g.globalAlpha=1}
+  const drawOption=(c,t)=>{
+   const age=Math.max(0,t-c.start-65*c.i),growth=reduceCrystalMotion?1:1-Math.pow(1-clamp(age/550,0,1),3);
+   // Reveal facets from the bedrock upwards, retaining the crystal's
+   // proportions. The inscription becomes visible with its mineral face.
+   const k=Math.max(1,.65/propUnit),sx=metric.x*k,sy=metric.y*k;
+   g.save();g.translate(c.x,c.y);
+   if(growth<1){g.beginPath();g.rect(-175*sx,-135*sy*growth,350*sx,(135*growth+34)*sy);g.clip()}
+   if(stage===1)drawDescentChoice(g,0,0,fmt(c.value),1.06,choiceColors[c.i]||choiceColors[0],true,1);
+   else drawAscentChoice(g,0,0,fmt(c.value),c===picked);
+   g.restore();
+   if(growth<1&&growth>.04&&!reduceCrystalMotion)drawCrystalFeedback(g,c.x,c.y,stage,'growth',growth,age/550,c.i);
+  };
+  choices.forEach(c=>{if(!c.sunk)drawOption(c,t)});
+  if(effect?.kind==='electric'){
+   const u=clamp((t-effect.start)/effect.duration,0,1);
+   if(stage===1)drawDescentChoice(g,effect.x,effect.y,fmt(effect.value),1.06,'#d88a9d',true,1);
+   else drawAscentChoice(g,effect.x,effect.y,fmt(effect.value),false);
+   drawCrystalFeedback(g,effect.x,effect.y,stage,'wrong',u,(t-effect.start)/1000,effect.i,reduceCrystalMotion);
   }
-  if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1);g.strokeStyle='#d9ffe0';g.globalAlpha=1-u;g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y-20,20+u*75,0,TAU);g.stroke();g.globalAlpha=1}
+  if(effect?.kind==='pulse'){
+   const u=clamp((t-effect.start)/effect.duration,0,1);
+   if(u<1){
+    if(!choices.some(c=>c.x===effect.x&&c.y===effect.y)){
+     if(stage===1)drawDescentChoice(g,effect.x,effect.y,fmt(effect.value),1.06,choiceColors[effect.i]||choiceColors[0],true,1);
+     else drawAscentChoice(g,effect.x,effect.y,fmt(effect.value),true);
+    }
+    drawCrystalFeedback(g,effect.x,effect.y,stage,'correct',u,(t-effect.start)/1000,effect.i,reduceCrystalMotion)
+   }
+  }
   if(stage===2&&mode==='bridge'){g.save();g.translate(actor.x,actor.y-125*metric.y);g.scale(metric.x,metric.y);label(0,0,rounds[Math.min(row,rounds.length-1)].word,38,'#eaf8cb');g.restore()}
   g.restore()
  }else{
