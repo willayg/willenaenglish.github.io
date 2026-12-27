@@ -55,23 +55,43 @@ export function drawLakeBank(g,w,h,left){
  crystals(g,17,457,.60,left?1:2);crystals(g,45,470,.42,left?3:4);
  g.restore()
 }
-const shape=new Path2D('M-33 -11Q-31 -15 -24 -16L24 -16Q32 -15 34 -9L29 7 23 12 -25 12 -34 6Z');
-const top=new Path2D('M-33 -11Q-31 -15 -24 -16L24 -16Q32 -15 34 -9L29 5 23 10 -25 10 -34 4Z');
-const side=new Path2D('M-34 4L-25 10 23 10 29 5 34 -9 34 1 29 15 23 19 -25 19 -34 13Z');
+// Four separate salvaged timbers. Each has chipped ends, a weathered top
+// surface, irregular grain and damp lower edge. The carved word stays clear.
+const boards=[
+ ['M-31 -13L-23 -16 -7 -14 5 -16 26 -14 33 -10 29 -5 34 0 28 8 19 10 0 9 -17 12 -28 8 -35 4 -31 -2 -35 -6Z','M-35 4L-28 8 -17 12 0 9 19 10 28 8 34 0 33 7 28 15 19 18 0 17 -17 20 -30 15 -35 12Z'],
+ ['M-34 -10L-23 -14 -12 -13 0 -16 16 -14 31 -15 34 -6 30 -2 35 5 23 11 9 9 -4 13 -20 10 -32 8 -35 0 -28 -4Z','M-35 0L-32 8 -20 10 -4 13 9 9 23 11 35 5 34 12 22 19 9 17 -4 21 -20 18 -33 16 -36 9Z'],
+ ['M-32 -15L-17 -13 -4 -16 10 -14 22 -15 34 -9 30 -4 34 2 29 9 17 12 5 9 -9 11 -24 9 -34 11 -30 2 -35 -3Z','M-34 11L-24 9 -9 11 5 9 17 12 29 9 34 2 32 10 29 18 17 20 5 18 -9 20 -24 17 -34 19 -36 15Z'],
+ ['M-34 -11L-24 -15 -9 -14 4 -16 18 -14 24 -10 34 -12 31 -5 35 -1 29 7 33 11 13 10 -1 13 -16 11 -30 9 -35 4 -29 -1Z','M-35 4L-30 9 -16 11 -1 13 13 10 33 11 29 7 35 -1 34 7 31 18 13 18 -1 21 -16 19 -30 17 -35 12Z']
+].map(b=>b.map(d=>new Path2D(d)));
+const grain=[
+ 'M-35 -9Q-19 -14 -6 -9T17 -12T35 -7M-35 2Q-23 6 -12 3T10 5T35 2',
+ 'M-34 -10Q-18 -5 -6 -11T18 -10T35 -12M-35 6Q-20 1 -5 6T15 4T35 8',
+ 'M-35 -7Q-18 -12 -1 -10T17 -10T34 -9M-35 6Q-20 0 -7 5T11 6T34 4',
+ 'M-35 -8Q-20 -10 -3 -13T15 -10T34 -8M-35 4Q-19 7 -3 3T16 6T35 3'
+];
 export function drawWood(g,label,seed=0){
- g.save();
- const colors=[['#c69d72','#8e684d'],['#d1b08a','#9d795b'],['#b78d64','#815e48'],['#d2a276','#976c50']],c=colors[Math.abs(seed)%colors.length];
- const face=g.createLinearGradient(-5,-16,7,13);face.addColorStop(0,c[0]);face.addColorStop(1,c[1]);
- g.fillStyle='#4b3940';g.fill(side);g.fillStyle=face;g.fill(top);
+ g.save();const i=Math.abs(seed)%boards.length,[top,side]=boards[i];
+ const colors=[['#b8a07d','#826d58'],['#ab9272','#756854'],['#c3a680','#8b7258'],['#ad9478','#786451']],c=colors[i];
+ const edge=g.createLinearGradient(0,4,0,21);edge.addColorStop(0,'#6b5448');edge.addColorStop(.72,'#514c43');edge.addColorStop(1,'#315b5a');
+ const face=g.createLinearGradient(-9,-20,12,13);face.addColorStop(0,c[0]);face.addColorStop(.48,c[0]);face.addColorStop(1,c[1]);
+ g.fillStyle=edge;g.fill(side);g.fillStyle=face;g.fill(top);
  g.save();g.clip(top);
- line(g,'M-33 -10Q-20 -7 -9 -11T10 -9T31 -11M-34 5Q-17 2 -5 7T14 5T32 3','#654a3f80',.8);
- line(g,'M-32 -12Q-16 -10 -3 -13T17 -11T32 -13M-30 7L-11 8 2 7 17 8 28 6','#f5d4a377',.7);
- const kx=seed%2?23:-24;g.save();g.translate(kx,-4);g.strokeStyle='#6f55497d';g.lineWidth=.6;for(let i=1;i<=3;i++){g.beginPath();g.ellipse(0,0,i*1.5,i*.65,-.15,0,TAU);g.stroke()}g.restore();
+ // Thin stained longitudinal growth rings, surface splits and old knots.
+ line(g,grain[i],'#64534495',.75);
+ line(g,'M-35 -13Q-20 -11 -9 -13T14 -12T35 -14M-35 8Q-17 7 -4 10T16 8T35 7','#dfc29a75',.65);
+ const kx=i%2?24:-24,ky=i<2?-4:4;g.save();g.translate(kx,ky);g.strokeStyle='#5d4d447f';g.lineWidth=.7;g.rotate(i%2?.25:-.18);
+ for(let j=1;j<=4;j++){g.beginPath();g.ellipse(0,0,j*1.35,j*.6,0,0,TAU);g.stroke()}g.restore();
+ line(g, i%2?'M-35 4l8 -1 4 3M34 -8l-9 3 -3 -2':'M-34 -8l9 3 3 -1M34 7l-10 -3 -4 2','#5f4940',1.05);
+ line(g,'M-25 -14l5 3 6 -1M18 9l3 -4 6 1','#f2d6aa75',.75);
+ for(let j=0;j<13;j++){const xx=(Math.sin((j+1)*17.1+seed*4.2)*.5+.5)*66-33,yy=(Math.cos((j+2)*13.9+seed)*.5+.5)*25-14;if(Math.abs(xx)>18||Math.abs(yy)>9)ellipse(g,xx,yy,.4+(j%3)*.25,.55,j%3?'#604c3e5e':'#d4b88c80')}
+ // Subtle dark water stains on the ends.
+ g.fillStyle='#4b665a35';g.beginPath();g.ellipse(-31,4,6,16,.2,0,TAU);g.ellipse(32,-3,5,16,-.1,0,TAU);g.fill();
  g.restore();
- line(g,'M-32 -10L-24 -15 24 -15 33 -9M-34 4L-25 10 23 10 29 5','#f0d2ab9b',.9);
- line(g,'M-25 14L23 14M-28 17L17 17','#a27f5e88',1);
+ g.save();g.clip(side);line(g,'M-36 13Q-18 14 -5 16T16 15T36 11M-36 17Q-14 17 3 19T35 16','#9d866855',1);line(g,'M-23 11l2 7M24 10l-3 9','#37393499',1);g.restore();
+ g.strokeStyle='#d7bd9780';g.lineWidth=.7;g.stroke(top);
+ // Incised letters with a light lower lip for high readability on phones.
  g.font='600 '+(label.length>3?15:label.length>2?20:22)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#f0d2ad';g.fillText(label,.4,-1);g.fillStyle='#45362f';g.fillText(label,0,-2);
+ g.fillStyle='#e4c99d';g.fillText(label,.4,-.7);g.fillStyle='#40382c';g.fillText(label,0,-2);
  g.restore()
 }
 export function woodWake(g,x,y,scale,t,strength=1){
