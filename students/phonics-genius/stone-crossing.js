@@ -1,21 +1,21 @@
 import {drawWood,woodWake,drawLakeWaves,splashRing} from './lake-crossing-art.js?v=2';
-import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife} from './lake-journey-world.js?v=1';
+import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife} from './lake-journey-world.js?v=2';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=1';
 const rounds=validateCrossings(CROSSINGS);
 const $=s=>document.querySelector(s),canvas=$('#scene'),g=canvas.getContext('2d'),buttons=$('#stones'),fox=$('#fox'),runner=mountRunner(fox,'');
-const backgrounds=new Map();
+const backgrounds=new Map(),TILE=800;
 const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'}),speech=new Audio();
 let W=1,H=1,D=1,stoneScale=1,foxSize=54,round=0,step=0,active=false,mode='cover',stones=[],selected=[],broken=new Set(),motion=null,particles=[],camera=0,face=1;
 let position={x:.09,y:.69},lastSafe=position,lastTime=0,seed=0,sinking=null,pass=0;
-let perched=null,lastPerched=null,raftCenter=null,joinOrigins=[],impacts=new Map(),ripples=[],raftWrong=false,raftImpactAt=-1e9,gathered=new Map();
+let perched=null,lastPerched=null,raftCenter=null,joinOrigins=[],impacts=new Map(),ripples=[],raftWrong=false,raftImpactAt=-1e9,gathered=new Map(),wakeRings=[],lastWake=0;
 const assembleFirst=new URLSearchParams(location.search).get('assemble')!=='0';
 let storage='willena:crystal-lake-journey:v1:guest';try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))storage='willena:crystal-lake-journey:v1:'+p.active}catch{}
 function save(){try{localStorage.setItem(storage,JSON.stringify({round}))}catch{}}
 try{const s=JSON.parse(localStorage.getItem(storage));if(Number.isInteger(s?.round)&&s.round>=0&&s.round<=rounds.length)round=s.round}catch{}
-const start={x:.085,y:.695},end={x:.915,y:.695};
+const start={x:.085,y:.695},end={x:(STRIDE+85)/1000,y:.695};
 const mix=(a,b,u)=>a+(b-a)*u,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=u=>u*u*(3-2*u),pt=(a,b,u)=>({x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)});
 const path=(ctx,d,col)=>{ctx.fillStyle=col;ctx.fill(new Path2D(d))};
 const px=p=>p.x*W,py=p=>p.y*H;
@@ -63,8 +63,9 @@ function joinRaft(t){
 function raftPose(i,t){
  const k=stoneScale*.87,sep=64*k,mid=(selected.length-1)/2,center=raftCenter||position;
  const elapsed=(t-raftImpactAt)/1000,decay=elapsed>=0&&elapsed<1.45?Math.exp(-elapsed*4.1):0;
- const dip=decay*Math.sin(elapsed*13)*13*k,tilt=decay*Math.sin(elapsed*11)*.12;
- const p={x:center.x+(i-mid)*sep/W,y:center.y+(Math.sin(t/650)*2.1*k+dip+(i-mid)*sep*tilt)/H,rot:Math.sin(t/650+i*.3)*.025+tilt,scale:k};
+ const sailing=mode==='ferry',swell=sailing?Math.sin(t/410)*4.8*k+Math.sin(t/870)*2.3*k:Math.sin(t/650)*2.1*k;
+ const dip=decay*Math.sin(elapsed*13)*13*k,tilt=decay*Math.sin(elapsed*11)*.12+(sailing?Math.sin(t/420)*.075+Math.sin(t/950)*.025:0);
+ const p={x:center.x+(i-mid)*sep/W,y:center.y+(swell+dip+(i-mid)*sep*tilt)/H,rot:Math.sin(t/650+i*.3)*.025+tilt,scale:k};
  if(mode==='join'&&motion){
   const u=clamp((t-motion.start)/motion.duration,0,1),q=joinOrigins[i]||p;
   const v=ease(clamp((u-(i===selected.length-1?.15:0))/.85,0,1));
@@ -75,7 +76,7 @@ function raftPose(i,t){
  return p
 }
 function loadRound(){
- step=0;selected=[];broken.clear();particles=[];ripples=[];impacts.clear();sinking=null;motion=null;raftCenter=null;joinOrigins=[];raftWrong=false;raftImpactAt=-1e9;gathered.clear();perched=lastPerched=null;camera=0;position={...start};lastSafe=position;
+ step=0;selected=[];broken.clear();particles=[];ripples=[];impacts.clear();sinking=null;motion=null;raftCenter=null;joinOrigins=[];raftWrong=false;raftImpactAt=-1e9;wakeRings=[];lastWake=0;gathered.clear();perched=lastPerched=null;camera=0;position={...start};lastSafe=position;
  if(round>=rounds.length){finish();return}
  const r=rounds[round];seed=(round+1)*19+pass;stones=r.parts.flatMap((_,i)=>makeStones(r,i,seed));
  mode='choose';update();hear();
@@ -140,10 +141,10 @@ window.addEventListener('pagehide',()=>{speech.pause();music.stop()});
 function resize(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
  stoneScale=clamp(Math.min(W*.135/64,H*.135/46),.63,1.9);foxSize=clamp(stoneScale*47,38,80);fox.style.width=fox.style.height=foxSize+'px';
- backgrounds.clear();cacheBackground(Math.min(round,rounds.length-1));update()
+ backgrounds.clear();cacheBackground(Math.floor(Math.min(round,rounds.length-1)*STRIDE/TILE));update()
 }
 function cacheBackground(i){
- if(backgrounds.has(i))return backgrounds.get(i);const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext('2d');ctx.setTransform(D,0,0,D,0,0);paintLakeJourney(ctx,W,H,i*STRIDE,rounds.length);backgrounds.set(i,c);for(const k of backgrounds.keys())if(Math.abs(k-i)>1)backgrounds.delete(k);return c
+ if(backgrounds.has(i))return backgrounds.get(i);const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext('2d');ctx.setTransform(D,0,0,D,0,0);paintLakeJourney(ctx,W,H,i*TILE,rounds.length);backgrounds.set(i,c);for(const k of backgrounds.keys())if(Math.abs(k-i)>2)backgrounds.delete(k);return c
 }
 function etched(ctx,s,pos,scale=stoneScale,alpha=1,glow=false,rotation=0){
  ctx.save();ctx.translate(px(pos),py(pos));ctx.rotate(rotation);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
@@ -151,37 +152,55 @@ function etched(ctx,s,pos,scale=stoneScale,alpha=1,glow=false,rotation=0){
  const seed=Number(String(s.brick||'0').split('-').at(-1))||0;drawWood(ctx,s.letter,seed);ctx.restore()
 }
 function waves(t){drawLakeWaves(g,W,H,t)}
+// A moving raft leaves expanding travelling ripples behind it in world
+// space. They stay in the water while the camera and raft move onward.
+function drawTrail(t){
+ for(const q of wakeRings){const u=clamp((t-q.t)/1850,0,1);if(u>=1)continue;const r=4+u*25*q.k;
+  g.save();g.globalAlpha=(1-u)*(1-u)*.40;g.strokeStyle='#a9f6e6';g.lineWidth=Math.max(.7,1.2*q.k);
+  g.beginPath();g.ellipse(q.x-u*10*q.k,q.y,r*2.35,r*.42,0,0,2*Math.PI);g.stroke();g.restore()
+ }wakeRings=wakeRings.filter(q=>t-q.t<1850)
+}
+function emitWake(t){
+ if(!raftCenter||t-lastWake<95)return;lastWake=t;
+ const k=stoneScale*.87,half=selected.length*31*k;const p=raftPose(0,t);wakeRings.push({x:px(raftCenter)-half-4*k,y:py(p)+14*k,t,k})
+}
 function drawFerry(t){
  if(!selected.length||!raftCenter)return;
  const poses=selected.map((s,i)=>raftPose(i,t)),k=stoneScale*.87;
- // Draw water wakes separately: the raft casts its own soft wake.
- for(const p of poses)woodWake(g,px(p),py(p),p.scale,t,1);
- // Only lash pieces once their ends approach each other; the binding
- // grows/wraps around each timber rather than suddenly appearing beneath it.
  const u=mode==='join'?clamp((t-motion.start)/motion.duration,0,1):1;
  const fade=mode==='raft-sink'?1-clamp((t-motion.start)/motion.duration,0,1):1;
- g.save();g.globalAlpha=fade;
- if(u>.65){
-  const a=poses[0],b=poses.at(-1),amount=ease(clamp((u-.65)/.35,0,1)),x1=px(a)-24*k,y1=py(a)+12*k,x2=px(b)+24*k,y2=py(b)+12*k;
-  g.save();g.globalAlpha=amount;g.strokeStyle='#466c55';g.lineCap='round';g.lineWidth=5*k;
-  g.beginPath();g.moveTo(x1,y1);g.quadraticCurveTo((x1+x2)/2,Math.max(y1,y2)+20*k,x2,y2);g.stroke();g.strokeStyle='#b6c69a';g.lineWidth=1.5*k;g.stroke();g.restore();
+ const sailing=mode==='ferry',breath=.55+.25*Math.sin(t/240);
+ if(!sailing)for(const p of poses)woodWake(g,px(p),py(p),p.scale,t,1);
+ if(sailing){
+  // A bow wave curls around the wet wood and V-shaped wakes trail behind.
+  const first=poses[0],last=poses.at(-1),nose=px(last)+35*k,back=px(first)-34*k,y=(py(first)+py(last))/2+13*k;
+  g.save();g.lineCap='round';g.lineWidth=1.5*k;g.strokeStyle='#d4fff3a5';
+  g.beginPath();g.moveTo(nose-17*k,y-6*k);g.quadraticCurveTo(nose+16*k,y-5*k,nose+6*k,y+5*k);g.quadraticCurveTo(nose-3*k,y+11*k,nose-25*k,y+10*k);g.stroke();
+  for(let j=0;j<3;j++){const sh=(t*.04+j*18)%58;g.globalAlpha=.38*(1-sh/70);g.strokeStyle='#b5f5e9';
+   g.beginPath();g.moveTo(back-sh*k,y-3*k);g.quadraticCurveTo(back-(sh+21)*k,y-(8+j*2)*k,back-(sh+41)*k,y-(13+j*3)*k);g.moveTo(back-sh*k,y+5*k);g.quadraticCurveTo(back-(sh+21)*k,y+(12+j*3)*k,back-(sh+41)*k,y+(18+j*4)*k);g.stroke()
+  }g.restore()
  }
+ // The timber faces stay visible. The join is a narrow luminous seam in
+ // their contact point, not ropes, vines or grass.
  selected.forEach((s,i)=>{const p=poses[i];etched(g,s,p,p.scale,fade,!raftWrong,p.rot+(mode==='raft-sink'?(i%2?-.35:.35)*(1-fade):0))});
- if(u>.72){
-  const amount=ease(clamp((u-.72)/.28,0,1));
+ if(u>.58){
+  const amount=ease(clamp((u-.58)/.42,0,1))*fade;
   for(let i=1;i<poses.length;i++){
    const a=poses[i-1],b=poses[i],x=(px(a)+px(b))/2,y=(py(a)+py(b))/2;
-   g.save();g.translate(x,y);g.scale(k,k);g.globalAlpha=amount;
-   for(const j of [-6,0,6]){g.strokeStyle='#4d6b53';g.lineWidth=2.8;g.beginPath();g.moveTo(-7,j-11);g.quadraticCurveTo(0,j-4,7,j+9);g.stroke();g.strokeStyle='#c1d0a9';g.lineWidth=.85;g.stroke()}g.restore()
+   g.save();g.translate(x,y);g.rotate((a.rot+b.rot)*.5);g.scale(k,k);g.globalAlpha=amount;
+   const grad=g.createRadialGradient(0,0,1,0,0,20);grad.addColorStop(0,raftWrong?'#a7bfce70':'#fff1abbd');grad.addColorStop(1,'#aff5d900');g.fillStyle=grad;g.fillRect(-20,-20,40,40);
+   g.lineCap='round';g.strokeStyle=raftWrong?'#9fbcca9c':'#ffeea7';g.lineWidth=1.8;g.beginPath();g.moveTo(0,-12);g.quadraticCurveTo(-2,-2,1,8);g.lineTo(0,16);g.stroke();
+   if(!raftWrong){g.strokeStyle='#b4ffe7';g.lineWidth=.8;g.beginPath();g.moveTo(0,-10);g.lineTo(1,11);g.stroke();
+    for(let j=0;j<4;j++){const q=(t/550+j*.25)%1,angle=j*1.8;g.globalAlpha=amount*(1-q)*breath;g.fillStyle=j%2?'#f9dd9e':'#d2fcdf';g.beginPath();g.arc(Math.cos(angle)*q*15,Math.sin(angle)*q*17,1.1,0,2*Math.PI);g.fill()}
+   }g.restore()
   }
  }
- if(mode==='ferry'){g.save();g.strokeStyle='#dafaf077';g.lineWidth=1.5;for(let i=0;i<3;i++){g.beginPath();g.ellipse(px(raftCenter)-30-i*23,py(raftCenter)+25*k,23+i*9,4+i*2,0,0,2*Math.PI);g.stroke()}g.restore()}g.restore();
 }
 function beginFerry(t){
  // The player stays on the same board as the timbers lock together.
  // Stop off the far bank and make a real disembark jump.
- const dest={x:clamp(.865-(selected.length-1)*32*stoneScale*.87/W,.67,.84),y:.695};
- motion={from:{...raftCenter},to:dest,start:t,duration:2300,kind:'ferry'};mode='ferry';face=1;update()
+ const dest={x:end.x-.14-(selected.length-1)*32*stoneScale*.87/W,y:.695};
+ motion={from:{...raftCenter},to:dest,start:t,duration:5300,kind:'ferry'};mode='ferry';face=1;update()
 }
 function frame(t){
  const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;
@@ -198,8 +217,8 @@ function frame(t){
   else if(m.kind==='join'){if(!assembleFirst)position=raftPose(selected.length-1,t)}
   else if(m.kind==='raft-sink'){raftCenter=pt(m.from,m.to,ease(u))}
   else if(m.kind==='raft-land'){position=raftPose(selected.length-1,t)}
-  else if(m.kind==='ferry'){raftCenter=pt(m.from,m.to,v);position=raftPose(selected.length-1,t)}
-  else if(m.kind==='pan'){camera=v;position={...end}}
+  else if(m.kind==='ferry'){raftCenter=pt(m.from,m.to,v);position=raftPose(selected.length-1,t);emitWake(t)}
+  else if(m.kind==='pan'){camera=mix(m.cameraFrom,1,v);position={...end}}
   if(u>=1){
    motion=null;
    if(m.kind==='jump')land(m.stone,t);
@@ -219,15 +238,16 @@ function frame(t){
    else if(m.kind==='board'){raftLanding(t)}
    else if(m.kind==='raft-land'){beginFerry(t)}
    else if(m.kind==='ferry'){perched=null;music.play('jump');jumpTo(end,550,'dock')}
-   else if(m.kind==='dock'){music.play('land');position={...end};if(round===rounds.length-1){round++;save();finish()}else{mode='pan';motion={start:t,duration:750,kind:'pan',from:end,to:end};update()}}
+   else if(m.kind==='dock'){music.play('land');position={...end};if(round===rounds.length-1){round++;save();finish()}else{mode='pan';motion={start:t,duration:1050,kind:'pan',cameraFrom:camera,from:end,to:end};update()}}
    else if(m.kind==='pan'){round++;save();music.setForestGrowth(Math.floor(round*13/rounds.length));loadRound()}
   }
  }else if(perched&&mode==='choose')position=floatPose(perched,t);
- g.clearRect(0,0,W,H);const view=Math.min(round,rounds.length-1),offset=camera*W*STRIDE/1000;
- g.drawImage(cacheBackground(view),-offset,0,W,H);if(camera>0&&view+1<rounds.length)g.drawImage(cacheBackground(view+1),W*STRIDE/1000-offset,0,W,H);
- drawJourneyLife(g,W,H,(view+camera)*STRIDE,t,rounds.length);waves(t);
- g.save();g.translate(-offset,0);
- if(mode==='pan'&&round+1<rounds.length){
+ if(['ferry','dock'].includes(mode))camera=Math.max(camera,clamp((position.x-.46)*1000/STRIDE,0,1));
+ g.clearRect(0,0,W,H);const view=Math.min(round,rounds.length-1),origin=(view+camera)*STRIDE,offset=camera*W*STRIDE/1000;
+ const tile=Math.floor(origin/TILE);g.drawImage(cacheBackground(tile),(tile*TILE-origin)*W/1000,0,W,H);g.drawImage(cacheBackground(tile+1),((tile+1)*TILE-origin)*W/1000,0,W,H);
+ drawJourneyLife(g,W,H,origin,t,rounds.length);
+ g.save();g.translate(-offset,0);drawTrail(t);
+ if(camera>.30&&round+1<rounds.length){
   const next=round+1,nextSeed=(next+1)*19+pass,ns=rounds[next].parts.flatMap((_,j)=>makeStones(rounds[next],j,nextSeed));
   for(const s of ns){const q=floatPose(s,t,next),p={...q,x:q.x+STRIDE/1000};const alpha=s.step? .6:1;woodWake(g,px(p),py(p),stoneScale,t,alpha);etched(g,s,p,stoneScale,alpha,false,p.rot)}
  }
@@ -251,7 +271,7 @@ function frame(t){
  g.restore();
  const bankPose=mode==='cover'||mode==='finished'||(!perched&&mode==='choose')||mode==='pan'||(assembleFirst&&['settle','gather','join','sink','raft-sink'].includes(mode));
  const footOffset=bankPose?Math.min(15,stoneScale*12):['ferry','dock','board','raft-land'].includes(mode)?13*stoneScale*.87:mode==='join'?13*raftPose(selected.length-1,t).scale:13*stoneScale;
- fox.style.left=px(position)-camera*W*STRIDE/1000+'px';fox.style.top=py(position)-footOffset+'px';fox.style.setProperty('--facing',face);// Sprite Studio expects seconds; play each jump as a single normalized clip.
+ fox.style.left=px(position)-camera*W*STRIDE/1000+'px';fox.style.top=py(position)-footOffset+'px';fox.style.rotate=mode==='ferry'?((raftPose(selected.length-1,t).rot||0)*14)+'deg':'0deg';fox.style.setProperty('--facing',face);// Sprite Studio expects seconds; play each jump as a single normalized clip.
  const airborne=['jump','return','dock','board'].includes(mode)||(!assembleFirst&&mode==='sink');
  const progress=airborne&&motion?clamp((t-motion.start)/motion.duration,0,1):undefined;
  runner.frame(airborne?'jump':'idle',t/1000,progress);

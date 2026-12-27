@@ -1,7 +1,7 @@
 // One connected underground lake. World-space x is measured in 1000 units
-// per screen; adjacent shores are 830 units apart. The camera never rebuilds
+// per screen; adjacent shores are 1450 units apart. The camera never rebuilds
 // the geography or moves the character to a different bank.
-export const STRIDE=830;
+export const STRIDE=1450;
 export const LAKE_CHAMBERS=[
  {name:'Crystal Grotto',layout:[[0,.145,0,.145,.073],[.415,.49,.635,.755,.88]]},
  {name:'Falling Springs',layout:[[.012,.145,0,.145,.075],[.49,.415,.70,.645,.86]]},
@@ -27,13 +27,21 @@ function mushroom(g,x,y,s,c){
  for(let i=0;i<5;i++)ellipse(g,-16+i*8,-24-Math.sin(i*1.2)*7,2,1.1,'#d6dad29a');g.restore()
 }
 function roof(g,end){
- // A single jagged vault spanning all rooms; the distant silhouettes
- // cross room boundaries and are never mirrored on a camera transition.
- let d='M0 0H'+end+'V';
- const points=[];
- for(let x=0,i=0;x<=end+100;x+=95,i++){const y=50+Math.sin(i*1.91)*19+Math.sin(i*.79)*26;points.push([x,y+(i%4===1?105:i%4===2?36:8)])}
- d+=points.at(-1)[1]+points.reverse().map(q=>'L'+q.join(' ')).join('')+'L0 0Z';path(g,d,'#142236');
- for(let j=0;j<Math.ceil(end/195);j++){const x=65+j*195,y=46+(j%4)*8,l=75+(j%5)*17;path(g,'M'+(x-16)+' '+y+'Q'+(x-4)+' '+(y+39)+' '+x+' '+(y+l)+'L'+(x+25)+' '+(y+7)+'Z','#223448');path(g,'M'+x+' '+y+'L'+x+' '+(y+l)+'L'+(x+25)+' '+(y+7)+'Z','#31495b')}
+ // Hand-cut silhouettes with soft bevel bands and broad cave vaults.
+ // Curves and cracked facets share the same world-space rock ceiling.
+ let d='M0 0H'+end+'V',rim=[];
+ for(let x=0,i=0;x<=end+160;x+=130,i++){const y=55+Math.sin(i*1.71)*23+Math.sin(i*.58)*27;rim.push([x,y+(i%5===1?90:i%5===2?51:9)])}
+ d+=rim.at(-1)[1];const reversed=rim.slice().reverse();for(let i=1;i<reversed.length;i++){const a=reversed[i-1],b=reversed[i],mx=(a[0]+b[0])/2;d+='Q'+mx+' '+(a[1]+(b[1]-a[1])*.36)+' '+b[0]+' '+b[1]}d+='L0 0Z';
+ const grad=g.createLinearGradient(0,0,0,210);grad.addColorStop(0,'#10172c');grad.addColorStop(.65,'#17283d');grad.addColorStop(1,'#26354c');path(g,d,grad);
+ for(let j=0;j<Math.ceil(end/195);j++){
+  const x=60+j*195,y=40+(j%4)*9,l=53+(j%5)*20,r=12+(j%3)*8;
+  // Stalactites taper and split naturally; warmish quartz veins in the lip.
+  path(g,'M'+(x-r-10)+' '+y+'Q'+(x-r)+' '+(y+34)+' '+(x-3)+' '+(y+l*.88)+'Q'+x+' '+(y+l+9)+' '+(x+5)+' '+(y+l*.82)+'L'+(x+r)+' '+(y+9)+'Z','#213247');
+  path(g,'M'+(x-2)+' '+y+'Q'+(x+3)+' '+(y+27)+' '+(x+2)+' '+(y+l)+'Q'+(x+11)+' '+(y+l*.60)+' '+(x+r)+' '+(y+9)+'Z','#405161');
+  stroke(g,'M'+(x-9)+' '+(y+3)+'q5 20 8 38','#66798544',1.5);
+ }
+ // Arcing strata and small distant glimmers on the vault.
+ for(let j=0;j<Math.ceil(end/145);j++){const x=35+j*145,y=25+Math.sin(j*1.2)*11;stroke(g,'M'+(x-45)+' '+y+'q31 17 65 9t75 3','#677a8a23',2)}
 }
 function pillars(g,left,index){
  // Asymmetrical bedrock forms frame different caverns.
@@ -69,6 +77,32 @@ function pillars(g,left,index){
  }
  g.restore()
 }
+function passage(g,left,index){
+ const x=left+1120;g.save();g.translate(x,0);
+ let grd=g.createLinearGradient(0,75,0,280);grd.addColorStop(0,'#28364f');grd.addColorStop(.72,'#36586a');grd.addColorStop(1,'#253f50');
+ path(g,'M-310 282Q-260 267 -228 213L-188 184Q-161 191 -152 249L-116 267Q-70 242 -51 179L-24 142Q-4 149 12 222L35 269Q70 239 97 183L139 155 163 194 178 253 241 273 310 280V322H-310Z',grd);
+ // Chiseled faces continue into the rock below the waterline.
+ path(g,'M-228 213L-188 184 -174 231 -188 271 -220 264Z','#4b6b7970');
+ path(g,'M-51 179L-24 142 -5 224 12 253 -14 265Z','#56768266');
+ path(g,'M97 183L139 155 135 233 163 263 115 267Z','#476d7f92');
+ stroke(g,'M-233 226Q-198 215 -171 230M-65 209Q-31 195 -3 214M92 221L140 206 161 234','#8ca8ad34',2);
+ if(index===0){
+  glow(g,-35,232,156,'#72ded04d');for(const [a,b,s] of [[-235,279,.65],[-125,273,.85],[-38,264,1.55],[45,280,.95],[145,273,1.1],[246,280,.65]])crystal(g,a,b,s);
+ }else if(index===1){
+  glow(g,35,239,155,'#84e3dd48');for(const [a,b,s] of [[-210,277,.6],[-72,266,.8],[48,276,1.25],[209,278,.8]])crystal(g,a,b,s);
+  // Hollow wind-carved arcade with a shallow pool beneath it.
+  path(g,'M-155 276L-147 217Q-126 119 -28 119Q73 123 108 220L119 279H85L75 228Q54 151 -28 153Q-108 151 -118 230L-119 276Z','#314f61');
+  stroke(g,'M-144 214Q-122 130 -28 130Q58 133 91 219','#7399a04c',3)
+ }else if(index===2){
+  glow(g,-20,225,180,'#c3a4d143');
+  for(const [a,dir] of [[-190,1],[45,-1],[240,1]]){g.save();g.translate(a,0);g.scale(dir,1);path(g,'M-23 -10Q-57 91 9 159Q40 191 17 278L52 280Q83 188 37 139Q-19 69 8 -10Z','#374e52');stroke(g,'M-8 9Q-33 75 23 150T35 275','#8a9f8b50',4);g.restore()}
+  for(const [a,s] of [[-255,.6],[-134,1.0],[-50,.75],[75,.83],[174,1.05],[260,.52]])mushroom(g,a,278,s,a>0);
+ }else{
+  glow(g,-30,215,170,'#b1e7bb36');path(g,'M-145 276L-142 139 -106 117 -77 139 -77 276Z','#435e6d');path(g,'M77 276V135L110 117 146 140 149 276Z','#435e6d');path(g,'M-165 139L-139 112 -107 95 -78 114 -66 139Z','#6a8890');path(g,'M66 139L81 115 111 95 143 113 166 139Z','#6a8890');stroke(g,'M-108 151v119M113 151v119','#a6c6bd44',3);
+  for(const [a,s] of [[-240,.7],[-52,.92],[27,.7],[225,1.05]])crystal(g,a,278,s,1)
+ }
+ g.restore()
+}
 function island(g,x,i,last){
  g.save();g.translate(x,0);
  const colors=[['#465d68','#24394e'],['#526b75','#2d475a'],['#576d63','#304a4d'],['#666e7d','#374456'],['#577b72','#314c57']],c=colors[i%colors.length];
@@ -85,18 +119,18 @@ function island(g,x,i,last){
  g.restore()
 }
 export function paintLakeJourney(g,w,h,origin,count=4){
- const maxX=STRIDE*(count-1)+1000;
+ const maxX=STRIDE*count+1000;
  g.save();g.scale(w/1000,h/700);g.translate(-origin,0);
- const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,'#10192d');sky.addColorStop(.4,'#274b5a');sky.addColorStop(1,'#163b48');g.fillStyle=sky;g.fillRect(origin,0,1000,700);
+ const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,'#10172d');sky.addColorStop(.20,'#1d314a');sky.addColorStop(.43,'#345b6b');sky.addColorStop(1,'#183c4c');g.fillStyle=sky;g.fillRect(origin,0,1000,700);
  // Broad continuous distant silhouette behind all four hand-designed rooms.
  let d='M0 280';for(let x=0,i=0;x<maxX+130;x+=110,i++)d+='L'+x+' '+(210+Math.sin(i*2.7)*47+Math.sin(i*.81)*25);d+='L'+maxX+' 350H0Z';path(g,d,'#243f52');
- for(let i=0;i<count;i++)if(i*STRIDE+1000>origin-150&&i*STRIDE<origin+1150)pillars(g,i*STRIDE,i%LAKE_CHAMBERS.length);
+ for(let i=0;i<count;i++)if(i*STRIDE+STRIDE>origin-300&&i*STRIDE<origin+1300){pillars(g,i*STRIDE,i%LAKE_CHAMBERS.length);passage(g,i*STRIDE,i%LAKE_CHAMBERS.length)}
  roof(g,maxX+100);
- const water=g.createLinearGradient(0,260,0,700);water.addColorStop(0,'#397f86');water.addColorStop(.2,'#286c78');water.addColorStop(.59,'#205765');water.addColorStop(1,'#102b43');
+ const water=g.createLinearGradient(0,260,0,700);water.addColorStop(0,'#377c82');water.addColorStop(.16,'#2b707c');water.addColorStop(.53,'#215e70');water.addColorStop(.83,'#1b3f58');water.addColorStop(1,'#101c39');
  // Unbroken lake surface runs the length of the map.
  path(g,'M0 279Q125 264 250 278'+Array.from({length:Math.ceil(maxX/250)},()=> 't250 0').join('')+'V700H0Z',water);
- for(let i=0;i<count;i++){const x=i*STRIDE+415;if(x>origin-350&&x<origin+1350)glow(g,x,358,230,i%4===2?'#b3a7c62c':'#56ccca31')}
- for(let j=0;j<Math.ceil(maxX/38);j++){const x=j*38,y=315+(j*71)%365;if(x<origin-40||x>origin+1040)continue;stroke(g,'M'+(x-15)+' '+y+'q15 -2 31 0',j%4===0?'#9fdbd729':'#8bc6c518',j%4===0?1.6:.8)}
+ for(let i=0;i<count;i++)for(const offset of [415,1120]){const x=i*STRIDE+offset;if(x>origin-400&&x<origin+1400){glow(g,x,356,240,i%4===2?'#c2a6d240':i%4===3?'#badcb536':'#69ebd65a');for(let j=0;j<9;j++){const yy=290+j*14,ww=28+j*9;ellipse(g,x+Math.sin(j*2.1)*19,yy,ww,2+j*.29,i%4===2?'#c9aedd18':'#a2f3e321')}}}
+ for(let j=0;j<Math.ceil(maxX/38);j++){const x=j*38,y=306+(j*71)%380;if(x<origin-40||x>origin+1040)continue;const len=12+(j%5)*8;stroke(g,'M'+(x-len)+' '+y+'q'+len+' -2 '+2*len+' 0',j%4===0?'#b0f3e33b':'#8bc6c520',j%4===0?1.6:.8)}
  // Each bank is one physical island. End of chamber i equals start of i+1.
  for(let i=0;i<=count;i++){const x=85+i*STRIDE;if(x>origin-105&&x<origin+1105)island(g,x,i,i===count)}
  g.restore()
@@ -114,7 +148,10 @@ export function drawJourneyLife(g,w,h,origin,t,count=4){
    for(let j=0;j<3;j++){const u=(t/1000+j*.33)%1;g.save();g.globalAlpha=(1-u)*.45;g.strokeStyle='#c8fff1';g.lineWidth=1;g.beginPath();g.ellipse(x,282,8+u*30*s,2+u*6*s,0,0,TAU);g.stroke();g.restore()}
   }
  }
- const root=2*STRIDE+415;if(root>origin-500&&root<origin+1500)for(let i=0;i<17;i++){const x=root-355+(i*53)%710+Math.sin(t/1600+i)*12,y=180+(i*43)%97+Math.cos(t/1300+i)*8;if(x<origin||x>origin+1000)continue;ellipse(g,x,y,1.3,1.3,i%3?'#e6cfe7bb':'#bce6a4bd')}
+ const root=2*STRIDE+415;if(root>origin-900&&root<origin+1500)for(let i=0;i<17;i++){const x=root-355+(i*53)%710+Math.sin(t/1600+i)*12,y=180+(i*43)%97+Math.cos(t/1300+i)*8;if(x<origin||x>origin+1000)continue;ellipse(g,x,y,1.3,1.3,i%3?'#e6cfe7bb':'#bce6a4bd')}
  const gate=3*STRIDE+415;if(gate>origin-100&&gate<origin+1100){glow(g,gate,226,65+Math.sin(t/850)*8,'#9ce9d130');glow(g,gate,308,68,'#82cdb52c')}
+ // Suspended firefly-like specks and wandering bands of reflected light.
+ for(let i=0;i<30;i++){const x=Math.floor(origin/600)*600+(i*109)%1700+Math.sin(t/2400+i)*13,y=90+(i*73)%180+Math.cos(t/1900+i)*6;if(x<origin-10||x>origin+1010)continue;ellipse(g,x,y,.8+(i%4)*.24,.9,i%4===0?'#e2fad4c6':'#9bede66a')}
+ for(let i=0;i<19;i++){const x=Math.floor(origin/500)*500+(i*147)%1600+Math.sin(t/2200+i)*13,y=310+(i*59)%353;const width=12+(i%5)*13;if(x<origin-60||x>origin+1060)continue;stroke(g,'M'+(x-width)+' '+y+'Q'+x+' '+(y-2-Math.sin(t/800+i)*2)+' '+(x+width)+' '+y,'#a8f2e2'+(i%3===0?'30':'17'),i%3===0?1.4:.8)}
  g.restore()
 }
