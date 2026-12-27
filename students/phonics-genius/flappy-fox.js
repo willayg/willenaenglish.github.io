@@ -46,7 +46,7 @@ function hud(){
 function spawn(){
  const r=rounds[round],opts=r.choices;
  const lanes=opts.length===1?[1]:opts.map((_,i)=>i);
- bubbles=opts.map((text,i)=>({text,x:W+90,y:laneY(lanes[i]),r:42,
+ bubbles=opts.map((text,i)=>({text,x:W+280,y:laneY(lanes[i]),r:42,
   correct:text===r.word,hit:false,wob:Math.random()*6.28}));
  spawnAt=performance.now();
 }
