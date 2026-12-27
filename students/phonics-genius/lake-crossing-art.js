@@ -121,7 +121,7 @@ export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0,sideLigh
  const top=g.createLinearGradient(-12,-23,14,19);top.addColorStop(0,litColor('#b9a181',light));top.addColorStop(.35,litColor('#d8ba91',light));top.addColorStop(.66,litColor('#b99a72',light));top.addColorStop(1,litColor('#987654',light));path(g,edge,top);
  // The two ends receive different crystal light. A restrained specular
  // streak follows the grain and responds continuously to the local cast.
- g.save();g.clip(new Path2D(edge));g.globalCompositeOperation='screen';const cast=g.createLinearGradient(-80,-20,80,18);cast.addColorStop(0,litColor('#8bcaca',sideLights[0])+'85');cast.addColorStop(.5,litColor('#b2c0ae',light)+'18');cast.addColorStop(1,litColor('#b4b9ef',sideLights[1])+'78');g.globalAlpha=.58;g.fillStyle=cast;g.fillRect(-85,-28,170,58);g.restore();
+ g.save();g.clip(new Path2D(edge));g.globalCompositeOperation='screen';const cast=g.createLinearGradient(-80,-20,80,18);cast.addColorStop(0,litColor('#8bcaca',sideLights[0])+'85');cast.addColorStop(.5,litColor('#b2c0ae',light)+'18');cast.addColorStop(1,litColor('#b4b9ef',sideLights[1])+'78');g.globalAlpha*=.58;g.fillStyle=cast;g.fillRect(-85,-28,170,58);g.restore();
  // Broken grain, a narrow wet edge and reflected cave colour. The
  // brighter lit edge follows the actual emissive crystal light field.
  line(g,'M-59 -17Q-36 -23 -14 -19T31 -18L56 -16',litColor('#e6d5b682',light),1.35);
@@ -133,4 +133,24 @@ export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0,sideLigh
  // floating over the world. Keep the main reading surface uncluttered.
  g.fillStyle=litColor('#ffebcc',light.map(v=>Math.max(.82,v)));g.fillText(value,1,1.8,136);g.fillStyle='#231b19';g.fillText(value,0,0,136);g.restore();
  g.restore()
+}
+
+// A departed board splits along irregular grain lines. The letter carving
+// is clipped into the moving pieces rather than left floating above them.
+const FRACTURES=[
+ {d:'M-91 -40H-35L-29 -19 -43 -2 -28 15 -34 42H-91Z',cx:-60,dx:-24,dy:32,rot:-.54},
+ {d:'M-35 -40H8L1 -21 13 -7 1 10 5 42H-34L-28 15 -43 -2 -29 -19Z',cx:-14,dx:-9,dy:47,rot:.38},
+ {d:'M8 -40H48L40 -19 50 -1 34 19 44 42H5L1 10 13 -7 1 -21Z',cx:26,dx:13,dy:39,rot:-.35},
+ {d:'M48 -40H94V42H44L34 19 50 -1 40 -19Z',cx:65,dx:28,dy:28,rot:.67}
+];
+export function drawBrokenRapidsPlank(g,value,seed,light,rotation,u,sideLights=[light,light]){
+ const open=Math.min(1,u*3),fall=u*u,fade=Math.max(0,1-Math.pow(u,2.4));
+ g.save();g.rotate(rotation);
+ for(const p of FRACTURES){
+  g.save();g.globalAlpha*=fade;g.translate(p.dx*open,p.dy*fall-Math.sin(Math.PI*u)*7);g.translate(p.cx,0);g.rotate(p.rot*open);g.translate(-p.cx,0);g.clip(new Path2D(p.d));
+  drawRapidsPlank(g,value,seed,light,0,sideLights);g.restore();
+ }
+ // Splinter tips flick off the fracture and disappear under the surface.
+ for(let i=0;i<7;i++){const x=(i-3)*12+(i%2?1:-1)*u*36,y=4+u*u*(22+i%3*12)-Math.sin(Math.PI*u)*12;g.save();g.globalAlpha*=fade*.8;g.translate(x,y);g.rotate((i%3-1)*u*2);path(g,'M-5 -2L6 -1 0 3Z',litColor('#bd9d74',light));g.restore()}
+ g.restore();
 }
