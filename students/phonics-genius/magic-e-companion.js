@@ -72,7 +72,7 @@ function transform(){
  if(current){note(`E is busy being <b>${current.long}</b>. Tap E there first!`);return}
  near.longOn=true;ePal.attached=near.id;chime(true);say(near.long);
  burst(near.x,platY(near.plat)-60,'#ffd75e');
- note(near.id==='cap'?'<b>cap → CAPE!</b> Tap the ledge across the chasm — hold to glide!'
+ note(near.id==='cap'?'<b>cap → CAPE!</b> Tap Bunny Fox to soar — hold to glide higher!'
   :near.id==='cub'?'<b>cub → CUBE!</b> Tap the cube to push it aside.'
   :near.id==='pin'?'<b>pin → PINE!</b> Tap the top ledge to climb.'
   :'<b>kit → KITE!</b> Tap the high ledge — hold to ride the wind!');
@@ -99,16 +99,16 @@ function startJump(to,tx){
 canvas.addEventListener('pointerdown',ev=>{
  if(!playing||won)return;
  const S=viewScale(),wx=(ev.clientX-W/2)/S,wy=camY+(ev.clientY-H*0.62)/S;
- // tap E?
- if(Math.hypot(wx-ePal.x,wy-(ePal.y-26))<80){transform();return}
- // tap Bunny Fox = leap/soar to the next platform she can reach
- if(!jump&&Math.hypot(wx-fox.x,wy-(fox.y-40))<110){
+ // tap Bunny Fox = leap/soar (priority over E, they stand close)
+ if(!jump&&OBJECTS.some(o=>o.longOn)&&Math.hypot(wx-fox.x,wy-(fox.y-40))<120){
   const linked=LINKS.filter(([a,b])=>a===fox.plat||b===fox.plat)
    .map(([a,b])=>a===fox.plat?b:a)
    .sort((a,b)=>PLATFORMS[a].y-PLATFORMS[b].y);
   for(const i of linked){if(canJump(fox.plat,i)){startJump(i,(PLATFORMS[i].a+PLATFORMS[i].b)/2);return}}
   return;
  }
+ // tap E?
+ if(Math.hypot(wx-ePal.x,wy-(ePal.y-26))<62){transform();return}
  // tap cube to push
  const cub=OBJECTS[1];
  if(cub.longOn&&fox.plat===2&&Math.abs(wx-cub.x)<80&&Math.abs(wy-(platY(2)-40))<90){
