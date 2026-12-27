@@ -93,7 +93,7 @@ function bank(ctx,left){
  path(ctx,'M0 '+(yy-9)+' Q'+xx*.6+' '+(yy-16)+' '+xx+' '+yy+' L'+xx*.7+' '+H*.87+' Q'+xx*.4+' '+H*.92+' '+xx*.15+' '+H+' L0 '+H+'Z','#a46e55');
  path(ctx,'M0 '+(yy-16)+' Q'+xx*.53+' '+(yy-22)+' '+xx+' '+(yy-4)+' L'+xx*.82+' '+(yy+7)+' Q'+xx*.3+' '+(yy+1)+' 0 '+(yy+8)+'Z','#e3be8a');
  path(ctx,'M0 '+(yy+27)+' Q'+xx*.7+' '+(yy+14)+' '+xx*.80+' '+(yy+29)+' L'+xx*.64+' '+(yy+38)+' Q'+xx*.2+' '+(yy+30)+' 0 '+(yy+48)+'Z','#c59069');
- for(let i=0;i<3;i++){const x=xx*(.20+i*.21),y=yy-13;b.fillStyle='#9cb185';ctx.strokeStyle='#83956d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-7,y-16,x-9,y-22-i*2);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+7,y-19,x+13,y-20);ctx.stroke()}
+ for(let i=0;i<3;i++){const x=xx*(.20+i*.21),y=yy-13;ctx.strokeStyle='#83956d';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x-7,y-16,x-9,y-22-i*2);ctx.moveTo(x,y);ctx.quadraticCurveTo(x+7,y-19,x+13,y-20);ctx.stroke()}
  ctx.restore();
 }
 function etched(ctx,s,pos,scale=stoneScale,alpha=1,glow=false,rotation=0){
@@ -146,7 +146,9 @@ function frame(t){
  particles=particles.filter(p=>p.life>0);
  if(crumble&&mode==='crumble'&&t-crumble.start<350){const s=crumble.stone,p=crumble.pos,fade=1-(t-crumble.start)/350;etched(g,s,{...p,y:p.y+(1-fade)*.11},stoneScale*fade,fade,false,(1-fade)*.5)}
  g.restore();
- fox.style.left=px(position)-camera*W*.83+'px';fox.style.top=py(position)-stoneScale*18+'px';fox.style.setProperty('--facing',face);runner.frame(['jump','return','crumble'].includes(mode)?'jump':'idle',t);
+ const bankPose=mode==='cover'||mode==='finished'||(mode==='choose'&&step===0)||mode==='pan';
+ const footOffset=bankPose?Math.min(15,stoneScale*12):mode==='ferry'?-15*stoneScale*.83+22*stoneScale*.83:mode==='join'?mix(22*stoneScale,7*stoneScale*.83,ease(clamp((t-motion.start)/motion.duration,0,1))):22*stoneScale;
+ fox.style.left=px(position)-camera*W*.83+'px';fox.style.top=py(position)-footOffset+'px';fox.style.setProperty('--facing',face);runner.frame(['jump','return','crumble'].includes(mode)?'jump':'idle',t);
  requestAnimationFrame(frame)
 }
 resize();window.addEventListener('resize',resize);listenArt();requestAnimationFrame(frame);
