@@ -7,7 +7,7 @@ export const CROSSINGS=[
       "cap",
       "e"
     ],
-    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_23928a51f2997df1472ead0cdd4f386b515a4ffc.mp3",
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_41554ffac628e56ebba5a6b8af48394586b279e9.mp3",
     "decoys": [
       [
         "cat",

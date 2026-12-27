@@ -36,7 +36,7 @@ const OBJECTS=[
 ];
 const AUDIO='https://get-audio-urls.willena.workers.dev/audio/';
 let audioEl=null;
-function say(word){try{audioEl=audioEl||new Audio();audioEl.src=AUDIO+(word==='cape'?'game_voice_worlds_beyond_23928a51f2997df1472ead0cdd4f386b515a4ffc.mp3':word+'.mp3');audioEl.play().catch(()=>{})}catch(e){}}
+function say(word){try{audioEl=audioEl||new Audio();audioEl.src=AUDIO+(word==='cape'?'game_voice_worlds_beyond_41554ffac628e56ebba5a6b8af48394586b279e9.mp3':word+'.mp3');audioEl.play().catch(()=>{})}catch(e){}}
 let actx=null;
 function chime(up=true){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
  const t0=actx.currentTime,o=actx.createOscillator(),gn=actx.createGain();

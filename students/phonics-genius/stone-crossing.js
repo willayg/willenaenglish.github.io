@@ -3,8 +3,8 @@ import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectL
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
-import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=cape1';
-import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=cape1';
+import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=cape2';
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=cape2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 export function mountRaftCrossing(host=null){
 const longACourse=!!host||new URLSearchParams(location.search).get('course')==='long-a';

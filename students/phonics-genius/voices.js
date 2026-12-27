@@ -1,6 +1,6 @@
 // Verified Bunny Fox v4 readings. Keep the shared vocabulary files intact.
 const clips={
- "cape": "game_voice_worlds_beyond_23928a51f2997df1472ead0cdd4f386b515a4ffc.mp3",
+ "cape": "game_voice_worlds_beyond_41554ffac628e56ebba5a6b8af48394586b279e9.mp3",
  "train": "game_voice_worlds_beyond_02f65abee29468168575722f89a445622e8a2bde.mp3",
  "green": "game_voice_worlds_beyond_cd6ec2b3c39c9634459374d0a406c9205b23899d.mp3",
  "coat": "game_voice_worlds_beyond_a6998cf26b72789cd5cc884651d1e230e93ffad1.mp3",
