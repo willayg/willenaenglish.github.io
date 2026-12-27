@@ -1,0 +1,209 @@
+import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=1';
+import {drawDescent,drawDescentChoice,paintCauseway,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=1';
+import {drawWood,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=5';
+import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=5';
+import {mountRunner} from './runner.js?v=jump4';
+import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
+import {speak,silence,setSound,warm} from './audio.js?v=3';
+import {icon} from './icons.js?v=3';
+const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
+const stage=Math.max(1,Math.min(5,Number(q.get('stage'))||getJourney().stage));
+if(stage===3)location.replace(stageHref(3));
+const meta=STAGES[stage-1],rounds=stage===1?DESCENT:stage===2?BLENDS:stage===4?RAPIDS:GATE;
+const g=$('#scene').getContext('2d'),canvas=g.canvas,fox=$('#fox'),runner=mountRunner(fox,''),matrix=$('#fox-light-matrix'),buttons=$('#stones');
+const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=u=>u*u*(3-2*u);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
+const stateKey='willena:crystal-lake-stage-'+stage+':v1:'+profileId();
+let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=58,face=1;
+let actor={x:stage===1?480:110,y:stage===1?395:475},camera=0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
+let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0;
+try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===1&&row){actor={x:clamp(Number(s.x)||480,150,850),y:395+row*180};camera=Math.max(0,actor.y-310)}}}catch{}
+const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x}))}catch{}};
+function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
+function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
+function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
+function label(x,y,value,size=30,color='#e7f6f0'){g.font='600 '+size+'px Poppins,sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(value,x,y)}
+const fmt=v=>v==='a_e'?'a·e':v;
+function shuffle(values,salt=0){let a=values.slice(),n=(row+2)*9131+stage*721+salt*131;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function hud(){
+ document.body.dataset.stage=stage;document.body.dataset.round=row;document.body.dataset.part=part;document.body.dataset.mode=mode;
+ const done=getJourney().done;
+ $('#stage-meter').innerHTML=STAGES.map(s=>'<button class="'+(s.id===stage?'current ':'')+(done.includes(s.id)?'done':'')+'" aria-label="Stage '+s.id+': '+s.title+'" data-stage-jump="'+s.id+'">'+s.id+'</button>').join('');
+ $('#stage-meter').querySelectorAll('button').forEach(b=>b.onclick=()=>location.assign(stageHref(Number(b.dataset.stageJump))));
+ const gems=rounds.map((_,i)=>{const a=i*TAU/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<row?'#c6eeb8':i===row?'#9ed4dc':'#42596b')+'" stroke="#a1d4cc" stroke-width=".6"/></g>'}).join('');
+ $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="29" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
+ $('#instruction').textContent=mode==='wrong'?'Try again':mode==='ferry'?'Wonderful!':meta.caption;
+ const parts=$('#parts');parts.replaceChildren();
+ if(stage===2&&row<rounds.length){
+  const r=rounds[row],arr=[r.onset,modelVowel?'a':'·',modelEnd||'·',modelVowel==='a_e'?'e':''];
+  arr.filter(Boolean).forEach((c,i)=>{const b=document.createElement('span');b.textContent=c;b.className=i===3?'silent chosen':(i===1&&modelVowel||i===2&&modelEnd)?'chosen':'';parts.append(b)})
+ }
+ const picture=$('#picture');if(stage===5&&row<rounds.length&&active&&mode!=='finished'){picture.hidden=false;picture.innerHTML=PICTURES[rounds[row][0]]}else{picture.hidden=true}
+}
+function setMode(s){mode=s;document.body.dataset.mode=s;document.body.dataset.round=row;document.body.dataset.part=part}
+function aria(v){return v==='a_e'?'a-e':v}
+function poseFor(c,t=time){
+ if(stage===1)return {x:c.x,y:c.y-camera};
+ if(stage===4){return {x:c.x+Math.sin((t-c.start)/560+c.i*1.9)*36,y:c.y+Math.sin(t/330+c.i)*5}}
+ return {x:c.x,y:c.y}
+}
+function placeButtons(){
+ for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
+  b.style.left=p.x/10+'%';b.style.top=(stage===1?p.y-27:p.y)/7+'%';b.style.width=Math.max(44,W*(stage===1?.118:.172))+'px';b.style.height=Math.max(48,H*(stage===1?.135:.105))+'px';
+ }
+}
+function renderChoices(){
+ buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
+}
+function updateButtons(){for(const c of choices)if(c.button)c.button.disabled=busy}
+function makeChoices(){
+ if(row>=rounds.length)return;
+ const item=rounds[row];let vals,ys,xs;
+ if(stage===1){vals=shuffle(item.options);xs=vals.length===2?[245,755]:[245,500,755];ys=xs.map(()=>395+(row+1)*180)}
+ else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);xs=[260,500,740];ys=[360,460,360]}
+ else if(stage===4){vals=shuffle(item);xs=[255,500,745];ys=[390,500,600]}
+ else{vals=shuffle(item);xs=[260,500,740];ys=[595,595,595]}
+ choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
+}
+function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
+function promptClips(){const r=rounds[row];if(!r)return [];
+ if(stage===1)return [phoneme(r.sound)];
+ if(stage===2)return part===0?[phoneme(r.vowel==='a_e'?'long_a':'short_a')]:[letterClip(r.end)];
+ if(stage===4)return [wordClip(r[0])];
+ return [];
+}
+async function say(urls){if(!urls.length)return;music.setSpeechActive(true);try{await speak(urls)}finally{music.setSpeechActive(false)}}
+function hear(){if(active&&row<rounds.length&&stage!==5){music.unlock();void say(promptClips())}}
+function effectSound(ok){music.play(ok?'forest-orb':'forest-wither');if(!ok){try{navigator.vibrate?.(36)}catch{}}}
+function animate(ms,fn){
+ return new Promise(resolve=>{const start=performance.now();function step(t){const u=clamp((t-start)/ms,0,1);fn(u);if(u<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})
+}
+async function leap(to,duration=520,follow=false){
+ const from={...actor},cam=camera;face=Math.sign(to.x-from.x)||face;pose='jump';music.play('jump');
+ await animate(duration,u=>{const v=ease(u);actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-Math.sin(Math.PI*u)*(stage===1?68:105)};if(follow)camera=mix(cam,Math.max(0,to.y-310),v);clipProgress=u});
+ actor={...to};pose='idle';clipProgress=undefined;music.play('land')
+}
+async function wrong(c){
+ effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:'sink',x:p.x,y:stage===1?c.y:p.y,value:c.value,start:time,scale:1};c.sunk=true;
+ if(stage===4){const old={...actor};await leap({x:p.x,y:p.y-13},360);music.play('splash');await sleep(150);await leap(old,390)}
+ else await sleep(630);
+ effect=null;c.sunk=false;busy=false;setMode('choose');updateButtons();hud();hear()
+}
+async function descend(c){
+ setMode('jump');picked=c;effectSound(true);await leap({x:c.x,y:c.y-1},600,true);
+ effect={kind:'pulse',x:c.x,y:c.y,start:time};await sleep(260);effect=null;picked=null;await advance()
+}
+async function blend(c){
+ const r=rounds[row],p=poseFor(c);effectSound(true);setMode('join');picked=c;
+ if(part===0){
+  modelVowel=c.value;hud();await animate(470,u=>{effect={kind:'carry',value:c.value,x:mix(p.x,410,ease(u)),y:mix(p.y,482,ease(u)),start:time}});
+  effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return
+ }
+ modelEnd=c.value;hud();await animate(470,u=>{effect={kind:'carry',value:c.value,x:mix(p.x,570,ease(u)),y:mix(p.y,482,ease(u)),start:time}});
+ effect=null;choices=[];buttons.replaceChildren();picked=null;setMode('bridge');
+ // Long A is one sound: the letter e never gets a separate speech clip.
+ await Promise.race([say([letterClip(r.onset),phoneme(r.vowel==='a_e'?'long_a':'short_a'),letterClip(r.end),wordClip(r.word)]),sleep(3000)]);
+ await leap({x:500,y:477},450);await leap({x:890,y:477},530);await sleep(170);actor={x:110,y:475};modelVowel=modelEnd='';part=0;await advance()
+}
+async function ride(c){
+ setMode('jump');picked=c;effectSound(true);const p=poseFor(c);currentRaft={x:p.x,y:p.y,value:c.value};c.sunk=true;
+ await leap({x:p.x,y:p.y-12},360);music.play('splash');
+ setMode('ferry');choices=[];buttons.replaceChildren();const a={...currentRaft};
+ await animate(1750,u=>{const v=ease(u);journeyOffset=590*v;currentRaft={x:mix(a.x,850,v),y:mix(a.y,495,v)+Math.sin(u*TAU*3)*7,value:c.value};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*4)*.05;trail.push({x:currentRaft.x-65,y:currentRaft.y,start:time});if(trail.length>35)trail.shift()});
+ await leap({x:920,y:475},350);currentRaft=null;actor={x:110,y:475};journeyOffset=0;trail=[];picked=null;await advance()
+}
+async function unlock(c){
+ effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
+ effect={kind:'pulse',x:p.x,y:p.y,start:time};await Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]);await sleep(180);effect=null;picked=null;
+ if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:500,y:515},730);await sleep(900)}
+ else actor={x:110,y:475};
+ await advance()
+}
+async function choose(c){
+ if(!active||busy||mode!=='choose'||c.sunk)return;
+ busy=true;updateButtons();silence();music.setSpeechActive(false);
+ if(c.value!==getAnswer()){await wrong(c);return}
+ if(stage===1)await descend(c);else if(stage===2)await blend(c);else if(stage===4)await ride(c);else await unlock(c)
+}
+async function advance(){
+ row++;save();if(row>=rounds.length){finish();return}
+ music.setForestGrowth(Math.floor(row*13/rounds.length));busy=false;setMode('choose');makeChoices();hear()
+}
+function finish(){
+ completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}active=false;busy=true;setMode('finished');choices=[];buttons.replaceChildren();hud();music.play('forest-complete');
+ $('#end-title').textContent=stage===5?'The golden light is free!':stage===1?'Into the cavern!':stage===2?'The path is open!':'Through the rapids!';
+ $('#next').textContent=stage===5?'Adventure complete':'Continue';$('#next').onclick=()=>stage===5?location.assign('./'):location.assign(stageHref(stage+1));$('#ending').hidden=false;
+}
+function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
+async function start(){
+ if(active)return;active=true;busy=true;$('#cover').hidden=true;music.unlock();music.startForest(0,'frozen');setMode('choose');busy=false;makeChoices();warm(rounds.flatMap(x=>stage===1?[phoneme(x.sound)]:stage===2?[phoneme(x.vowel==='a_e'?'long_a':'short_a'),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]));hear()
+}
+$('#home').innerHTML=icon('home');$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+$('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
+setSound(!music.muted);bindBunnyMute($('#mute'),music,muted=>setSound(!muted));$('#listen').onclick=hear;
+$('#stage-label').textContent='Crystal Lake • Long A • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=meta.story;$('#story-ko').textContent=meta.ko;
+$('#model').hidden=stage!==1;document.querySelectorAll('[data-phoneme]').forEach(b=>b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(b.dataset.phoneme==='short_a'?'cap':'cape')])});
+$('#start').textContent=row?'Continue':'Play';$('#start').onclick=start;$('#restart').hidden=!row&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=resetThis;
+addEventListener('pagehide',()=>{silence();music.stop()});
+function resize(){
+ W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);foxSize=clamp(Math.min(W*.085,H*.135),46,82);fox.style.width=fox.style.height=foxSize+'px';placeButtons()
+}
+function tile(i){if(cached.has(i))return cached.get(i);const c=document.createElement('canvas');c.width=1000;c.height=700;const ctx=c.getContext('2d');c.lights=paintLakeJourney(ctx,1000,700,i*800,5);cached.set(i,c);for(const k of cached.keys())if(Math.abs(k-i)>2)cached.delete(k);return c}
+function lake(origin){
+ let i=Math.floor(origin/800),a=tile(i),b=tile(i+1);g.drawImage(a,i*800-origin,0);g.drawImage(b,(i+1)*800-origin,0);
+ if(i!==lightTile){lights=collectLakeLights(a.lights,b.lights);lightTile=i}drawJourneyLife(g,1000,700,origin,time,5);
+}
+function light(x,y,origin){return lakeLight(lights,origin+x,y,time)}
+function timber(x,y,v,scale,origin,alpha=1,full=false){
+ g.save();g.translate(x,y);g.scale(scale,scale);g.globalAlpha=alpha;
+ const lit=light(x,y,origin);
+ if(full){g.save();g.translate(-31,0);drawWood(g,'',2,0,.50,lit);g.restore();g.save();g.translate(31,0);drawWood(g,'',1,1,.50,lit);g.restore();label(0,-2,fmt(v),24,litColor('#302522',lit));}
+ else drawWood(g,fmt(v),v.charCodeAt(0),0,.52,lit);
+ g.restore()
+}
+function stone(x,y,v,glowing=false){
+ g.save();g.translate(x,y);const w=84;
+ path('M-84 -10L-69 -24 -15 -28 72 -23 84 -4 73 29 31 35 -63 28Z',glowing?'#586c66':'#455563');
+ path('M-84 -10L-69 -24 -15 -28 72 -23 84 -4 64 9 -65 9Z',glowing?'#95bfb4':'#71828d');stroke('M-71 -17L-15 -23 67 -18','#c9e3d74f',2);
+ label(0,-4,v,25,'#172e41');g.restore()
+}
+function frame(t){
+ time=t;g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
+ const origin=stage===4?STRIDE+row*590+journeyOffset:stage===5?3*STRIDE:0;
+ if(stage===1){
+  drawDescent(g,camera,t,DESCENT.length);
+  g.save();g.translate(0,-camera);
+  // Only the current row has letters. The selected stepping stone glows,
+  // and previous ledges remain where they were rather than re-spawning.
+  choices.forEach(c=>{if(c.sunk)return;drawDescentChoice(g,c.x,c.y,'',1.12,'#9ad5e1',c===picked||mode==='choose',1);/* label is separate from the crystal silhouette */
+   label(c.x,c.y-34,fmt(c.value),27,'#23344e')});
+  if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1);drawDescentChoice(g,effect.x,effect.y+u*65,'',1.12,'#f3969b',false,1-u);g.globalAlpha=1-u;label(effect.x,effect.y-32+u*65,fmt(effect.value),27,'#732c4f');g.globalAlpha=1}
+  if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/500,0,1);g.strokeStyle='#c8ffe4';g.globalAlpha=1-u;g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y-30,20+u*70,0,TAU);g.stroke();g.globalAlpha=1}
+  g.restore()
+ }else{
+  lake(origin);
+  if(stage===2){paintCauseway(g,mode==='bridge'?4:1);
+   stone(180,482,rounds[Math.min(row,rounds.length-1)].onset,true);
+   if(modelVowel){timber(410,482,'a',1.2,origin,1);if(modelVowel==='a_e')timber(720,482,'e',.98,origin,1)}
+   if(modelEnd)timber(570,482,modelEnd,1.16,origin,1);
+   if(mode==='bridge'){stroke('M130 476Q310 474 500 477T910 476','#ffe5aeaa',6);label(500,290,rounds[Math.min(row,rounds.length-1)].word,52,'#fff1bd')}
+  }
+  if(stage===4){paintRapids(g,t,journeyOffset/590);for(const q of trail){let u=clamp((t-q.start)/700,0,1);if(u===1)continue;g.globalAlpha=(1-u)*.45;g.strokeStyle='#c9fff5';g.lineWidth=2;g.beginPath();g.ellipse(q.x-u*48,q.y+9,15+u*65,4+u*10,0,0,TAU);g.stroke();g.globalAlpha=1}}
+  if(stage===5)drawGate(g,row,t,gateOpen);
+  for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
+   if(stage===5)stone(p.x,p.y,c.value,c===picked);
+   else if(stage===4){woodWake(g,p.x,p.y,1.15,t,.7,light(p.x,p.y,origin));timber(p.x,p.y,c.value,1.15,origin,1,true)}
+   else timber(p.x,p.y,c.value==='i_e'?'i·e':c.value,1.25,origin,c===picked?.55:1);
+  }
+  if(currentRaft){g.save();g.translate(currentRaft.x,currentRaft.y);g.rotate(raftBob);g.translate(-currentRaft.x,-currentRaft.y);woodWake(g,currentRaft.x,currentRaft.y,1.25,t,1,light(currentRaft.x,currentRaft.y,origin));timber(currentRaft.x,currentRaft.y,currentRaft.value,1.25,origin,1,true);g.restore()}
+  if(effect?.kind==='carry')timber(effect.x,effect.y,effect.value,1.15,origin,1);
+  if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1);splashRing(g,effect.x,effect.y,1.2,u,light(effect.x,effect.y,origin));timber(effect.x,effect.y+u*45,effect.value,1.15,origin,1-u,stage===4)}
+  if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1);g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
+ }
+ const sy=actor.y-(stage===1?camera:0);fox.style.left=actor.x/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';
+ const illum=stage===1?[1-Math.min(.28,camera/2200),1-Math.min(.15,camera/3000),1]:light(actor.x,actor.y-36,origin).map(x=>Math.min(1.15,x+.14));
+ if(matrix){const [r,b,c]=illum.map(v=>v.toFixed(3));matrix.setAttribute('values',r+' 0 0 0 0 0 '+b+' 0 0 0 0 0 '+c+' 0 0 0 0 0 1 0')}
+ runner.frame(pose,t/1000,clipProgress);placeButtons();requestAnimationFrame(frame)
+}
+resize();addEventListener('resize',resize);hud();requestAnimationFrame(frame);

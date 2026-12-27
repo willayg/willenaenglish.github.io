@@ -4,7 +4,9 @@ import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=1';
-const rounds=validateCrossings(CROSSINGS);
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=1';
+const longACourse=new URLSearchParams(location.search).get('course')==='long-a';
+const rounds=validateCrossings(longACourse?LONG_A_CROSSINGS:CROSSINGS);
 const $=s=>document.querySelector(s),canvas=$('#scene'),g=canvas.getContext('2d'),buttons=$('#stones'),fox=$('#fox'),runner=mountRunner(fox,'');
 const backgrounds=new Map(),TILE=800;
 let sceneLights=[],lightTile=-1,lightTime=0;
@@ -15,6 +17,7 @@ let position={x:.09,y:.69},lastSafe=position,lastTime=0,seed=0,sinking=null,pass
 let perched=null,lastPerched=null,raftCenter=null,joinOrigins=[],impacts=new Map(),ripples=[],raftWrong=false,raftImpactAt=-1e9,gathered=new Map(),wakeRings=[],lastWake=0,discarded=[];
 const assembleFirst=new URLSearchParams(location.search).get('assemble')!=='0';
 let storage='willena:crystal-lake-journey:v1:guest';try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))storage='willena:crystal-lake-journey:v1:'+p.active}catch{}
+if(longACourse)storage='willena:crystal-lake-long-a-raft:v1:'+profileId();
 function save(){try{localStorage.setItem(storage,JSON.stringify({round}))}catch{}}
 try{const s=JSON.parse(localStorage.getItem(storage));if(Number.isInteger(s?.round)&&s.round>=0&&s.round<=rounds.length)round=s.round}catch{}
 const start={x:.085,y:.695},end={x:(STRIDE+85)/1000,y:.695};
@@ -92,7 +95,9 @@ function loadRound(){
 }
 function hear(){if(round>=rounds.length)return;music.unlock();speech.pause();speech.src=rounds[round].audio;music.setSpeechActive(true);speech.play().catch(()=>music.setSpeechActive(false))}
 speech.onended=speech.onerror=()=>music.setSpeechActive(false);speech.onplaying=()=>music.setSpeechActive(true);
-$('#home').innerHTML=icon('home');$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+$('#home').innerHTML=icon('home');
+if(longACourse){document.title='Bunny Fox · Crystal Lake — Long A';$('#cover h1').textContent='Crystal Lake';const progress=$('#progress');const nav=document.createElement('nav');nav.id='course-stages';nav.setAttribute('aria-label','Expedition stages');nav.innerHTML=STAGES.map(s=>'<a href="'+stageHref(s.id)+'" aria-label="Stage '+s.id+': '+s.title+'" class="'+(s.id===3?'active ':'')+(getJourney().done.includes(s.id)?'done':'')+'">'+s.id+'</a>').join('');progress.after(nav);document.body.classList.add('long-a-course')}
+$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
 $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
 bindBunnyMute($('#mute'),music);$('#listen').onclick=hear;
 const colors=['#73b9f5','#85d7d0','#aad78b','#f3c797','#ee8fa6'];
@@ -154,7 +159,7 @@ function land(s,t){
  if(a.complete){hear();mode='settle';motion={from:{...position},to:{...position},start:t,duration:480,kind:'settle'};update();return}
  mode='choose';motion=null;update()
 }
-function finish(){mode='finished';active=false;motion=null;position={...end};music.play('forest-complete');$('#ending').hidden=false;update()}
+function finish(){mode='finished';active=false;motion=null;position={...end};music.play('forest-complete');if(longACourse){completeStage(3);$('#ending h1').textContent='Across the lake!';$('#replay').textContent='Continue';$('#replay').onclick=()=>location.assign(stageHref(4));$('#ending .card a').textContent='Play again';$('#ending .card a').href=stageHref(3);$('#ending .card a').onclick=e=>{e.preventDefault();location.assign(stageHref(3))}}$('#ending').hidden=false;update()}
 function startGame(replay=false){
  if(replay||round>=rounds.length){round=0;pass++;save()}
  $('#cover').hidden=true;$('#ending').hidden=true;active=true;music.startForest(Math.floor(round*13/rounds.length),'frozen');loadRound()
