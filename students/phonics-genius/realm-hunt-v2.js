@@ -1,7 +1,7 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
-import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=8';
-import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=2';
+import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=9';
+import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=3';
 import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=2';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
@@ -579,7 +579,8 @@ function input(e){
   if(deliveryReady()&&Math.hypot(cx+px/S-deliveryX(),cy+py/S-(bridgeMode?980:PORTAL_Y-75))<85){goPortal();return}
   const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,(bridgeMode?34:27)*S)).sort((a,b)=>dist(a)-dist(b))[0];
   if(hitOrb&&hitOrb.o.id===on&&(!hit||dist(hitOrb)<dist(hit))){lastBranchTap=null;pending=null;collect=hitOrb.o;tx=collect.x;return}
-  if(!hit&&(!directControls||!hitOrb)&&(env.world?env.world.interactLife:interactForestLife)(cx+px/S,cy+py/S,stage)){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play('tap',.7);return}
+  const lifeHit=!hit&&(!directControls||!hitOrb)&&(env.world?env.world.interactLife:interactForestLife)(cx+px/S,cy+py/S,stage);
+  if(lifeHit){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play(bridgeMode&&typeof lifeHit==='string'?lifeHit:'tap',.7);return}
   if(!hit){
    const dest=branchDestination(px,py,hitOrb?.o);
    if(directControls){

@@ -1,7 +1,7 @@
 // The second river chapter uses the exact Forgotten River artwork and route.
 // Ten deliveries across the original 1400-unit gap, with twenty reusable stone locations.
 import {riverWorld} from './river-world.js?v=stone-springs1';
-import {OASIS_END,drawOasis,drawOasisLife} from './bridge-oasis.js?v=2';
+import {OASIS_END,drawOasis,drawOasisLife,interactOasis,resetOasisLife} from './bridge-oasis.js?v=3';
 export const BRIDGE_START=2300,BRIDGE_END=3700,BRIDGE_DOCK=2228,BRIDGE_GOAL=4210,BRIDGE_DECK_ID=riverWorld.platforms.length,BRIDGE_BANK_ID=BRIDGE_DECK_ID+1;
 const allBridgeRounds=[
  {
@@ -402,4 +402,4 @@ export function drawBridgeConstruction(g,placed,cx,cy,w,h,t,animation=null,colle
   g.save();g.shadowBlur=10;g.shadowColor='#e9c88e';stroke(g,path(`M${x-17} 970h34M${x-11} 964v12M${x+11} 964v12`),'#faf0b7',2);g.restore()
  }
 }
-export const bridgeWorld={...riverWorld,platforms,links,height,growth,width:OASIS_END,worldHeight:1500,createScenery,drawLife,interactLife:(x,y)=>x<2300&&riverWorld.interactLife(x,y,13),bankWetness:(x,y)=>x<2260?riverWorld.bankWetness(x,y,13):0};
+export const bridgeWorld={...riverWorld,platforms,links,height,growth,width:OASIS_END,worldHeight:1500,createScenery,drawLife,interactLife:(x,y)=>x>=4290?interactOasis(x,y):x<2300&&riverWorld.interactLife(x,y,13),resetLife:()=>{riverWorld.resetLife();resetOasisLife()},bankWetness:(x,y)=>x<2260?riverWorld.bankWetness(x,y,13):0};
