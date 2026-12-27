@@ -222,7 +222,7 @@ function drawLife(g,stage,t,cx,cy,w,h){
  if(cx+w>3750&&cx<4800)tree(g,stage,t);
  for(let i=0;i<MAGIC_PAIRS.length;i++){const q=MAGIC_PAIRS[i],yy=platforms[q.platform].y;if(overlap(cx,cx+w,q.x-92,q.x+92)&&overlap(cy,cy+h,yy-155,yy+30))station(g,q,i,stage,t)}
  for(let j=0;j<36;j++){const xx=(j*173.3+40)%6300+Math.sin(t/1900+j)*12,yy=80+(j*137.4)%1040;if(xx<cx-20||xx>cx+w+20||yy<cy||yy>cy+h)continue;g.save();g.globalAlpha=.23+.36*(.5+.5*Math.sin(t/650+j));g.fillStyle=j%3?'#ffe0ab':'#b6f5dc';g.beginPath();g.arc(xx,yy,1.6+j%2,0,Math.PI*2);g.fill();g.restore()}
- if(stage>=3)for(let i=0;i<STARS.length;i++){
+ for(let i=0;i<STARS.length;i++){
   const st=STARS[i];if(starGot.has(i)||!overlap(cx,cx+w,st.x-40,st.x+40))continue;
   const bob=Math.sin(t/380+i*1.7)*5,spin=t/700+i;
   halo(g,st.x,st.y+bob,34,'#ffe9a877',.8);
@@ -247,10 +247,10 @@ export function magicQuestObjects(round,phase){
 function beacon(g,x,y,t){
  const bob=Math.sin(t/300)*6;
  const grad=g.createLinearGradient(0,y-190,0,y);
- grad.addColorStop(0,'rgba(255,240,190,0)');grad.addColorStop(1,'rgba(255,240,190,.34)');
- g.fillStyle=grad;g.fillRect(x-16,y-190,32,190);
+ grad.addColorStop(0,'rgba(255,240,190,0)');grad.addColorStop(1,'rgba(255,240,190,.55)');
+ g.fillStyle=grad;g.fillRect(x-26,y-230,52,230);
  halo(g,x,y-58,52,'#fff0bc88',.75+.2*Math.sin(t/360));
- g.save();g.translate(x,y-138+bob);
+ g.save();g.translate(x,y-168+bob);g.scale(1.7,1.7);
  fill(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#ffd75e');
  stroke(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#fff3c4',1.6);
  g.restore();
