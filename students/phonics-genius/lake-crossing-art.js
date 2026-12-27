@@ -113,16 +113,21 @@ export function splashRing(g,x,y,scale,u,light=[1,1,1]){g.save();g.globalAlpha=(
 // in one continuous surface, not written across two decorative log disks.
 export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0){
  g.save();g.rotate(rotation);
- const n=seed%4,edge='M-76 -9L-68 -18 -49 -19 -39 -23 -12 -21 8 -24 33 -20 56 -21 76 -13 79 2 68 12 43 14 24 11 0 16 -19 12 -45 16 -70 9Z';
- const side=g.createLinearGradient(0,2,0,25);side.addColorStop(0,litColor('#9a7251',light));side.addColorStop(.6,litColor('#654c44',light));side.addColorStop(1,litColor('#3e514c',light));
- g.save();g.translate(0,8);path(g,edge,side);g.restore();
- const top=g.createLinearGradient(0,-21,0,17);top.addColorStop(0,litColor('#ddc093',light));top.addColorStop(.55,litColor('#c69f6c',light));top.addColorStop(1,litColor('#ac825c',light));path(g,edge,top);
- line(g,'M-68 -13Q-42 -18 -15 -15T36 -14L70 -10',litColor('#fff0c18a',light),1.2);
- line(g,'M-64 10Q-41 4 -23 10M-52 -10q8 8 14 3M47 -14q-15 8 7 11m10 5l7 -2M-19 15l10 -4M35 12q9 -6 19 -3',litColor('#74563a8d',light),1.2);
- for(let j=0;j<3;j++){const x=-60+((j*49+n*7)%124);line(g,'M'+x+' -17q9 1 16 0',litColor('#895c3d70',light),.8)}
- g.font='600 '+(value.length>4?29:35)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
- // The carved groove's warm illuminated lower edge keeps contrasting
- // letters readable even at a small phone's physical scale.
- g.fillStyle=litColor('#ffdfa9',light);g.fillText(value,0,-1+1.7,137);g.fillStyle=litColor('#302a26',light);g.fillText(value,0,-2,137);
+ // An aged irregular split timber in oblique projection: the far edge
+ // is shorter and the near edge wide. Side and waterline are distinct.
+ const n=seed%4,edge='M-73 -8L-58 -23 -39 -25 -27 -22 -4 -25 19 -22 47 -24 63 -17 78 -2 83 8 69 15 43 17 23 14 0 19 -21 16 -50 18 -76 9Z';
+ const wet=g.createLinearGradient(0,-9,0,30);wet.addColorStop(0,litColor('#9e7f5c',light));wet.addColorStop(.38,litColor('#715345',light));wet.addColorStop(1,litColor('#344c4c',light));
+ g.save();g.translate(-1,9);path(g,edge,wet);g.restore();
+ const top=g.createLinearGradient(-12,-23,14,19);top.addColorStop(0,litColor('#b9a181',light));top.addColorStop(.35,litColor('#d8ba91',light));top.addColorStop(.66,litColor('#b99a72',light));top.addColorStop(1,litColor('#987654',light));path(g,edge,top);
+ // Broken grain, a narrow wet edge and reflected cave colour. The
+ // brighter lit edge follows the actual emissive crystal light field.
+ line(g,'M-59 -17Q-36 -23 -14 -19T31 -18L56 -16',litColor('#e6d5b682',light),1.35);
+ line(g,'M-74 9Q-46 19 -21 15L0 19 23 14 43 17 69 15 81 8',litColor('#b2d5cb8f',light),1.5);
+ line(g,'M-65 -7Q-37 -12 -23 -7M-51 11l12 -5 14 2M47 -13q-15 8 7 11m11 4l7 -2M-19 16l10 -4M35 13q9 -6 20 -3',litColor('#644b3d90',light),1.2);
+ for(let j=0;j<3;j++){const x=-55+((j*49+n*7)%116);line(g,'M'+x+' -17q9 1 16 0',litColor('#895c3d70',light),.8)}
+ g.save();g.translate(0,-1);g.transform(1,0,-.10,.91,0,0);g.font='600 '+(value.length>4?30:37)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
+ // Engraving has a highlighted lower bevel and a dark cut, not a label
+ // floating over the world. Keep the main reading surface uncluttered.
+ g.fillStyle=litColor('#ead6b4',light);g.fillText(value,.7,1.5,136);g.fillStyle=litColor('#3b3028',light);g.fillText(value,0,0,136);g.restore();
  g.restore()
 }
