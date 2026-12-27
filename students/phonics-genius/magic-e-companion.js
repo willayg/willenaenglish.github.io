@@ -72,7 +72,7 @@ function transform(){
  if(current){note(`E is busy being <b>${current.long}</b>. Tap E there first!`);return}
  near.longOn=true;ePal.attached=near.id;chime(true);say(near.long);
  burst(near.x,platY(near.plat)-60,'#ffd75e');
- note(near.id==='cap'?'<b>cap → CAPE!</b> Tap Bunny Fox to soar — hold to glide higher!'
+ note(near.id==='cap'?'<b>cap → CAPE!</b> Tap Bunny Fox, then touch where she should fly!'
   :near.id==='cub'?'<b>cub → CUBE!</b> Tap the cube to push it aside.'
   :near.id==='pin'?'<b>pin → PINE!</b> Tap the top ledge to climb.'
   :'<b>kit → KITE!</b> Tap the high ledge — hold to ride the wind!');
@@ -139,9 +139,10 @@ canvas.addEventListener('pointerdown',ev=>{
  }
  fox.tx=clamp(wx,PLATFORMS[fox.plat].a+26,PLATFORMS[fox.plat].b-26);
 });
-let holding=false;
-addEventListener('pointerdown',()=>holding=true);
-addEventListener('pointerup',()=>holding=false);
+let holding=false,touchX=null,touchY=null;
+addEventListener('pointerdown',ev=>{holding=true;touchX=ev.clientX;touchY=ev.clientY});
+addEventListener('pointermove',ev=>{if(holding){touchX=ev.clientX;touchY=ev.clientY}});
+addEventListener('pointerup',()=>{holding=false;touchX=touchY=null});
 addEventListener('pointercancel',()=>holding=false);
 
 // ---------- art ----------
@@ -393,9 +394,13 @@ function step(t){
    if(glide||kite){
     // Controlled flight: hold to rise, release to sink, steer to the ledge.
     jump.vy=jump.vy??-260;jump.vx=jump.vx??(jump.bx>jump.ax?190:-190);
-    jump.vy+=(holding?-620:340)*dt;
-    jump.vy=clamp(jump.vy,-330,300);
-    const steer=clamp((jump.bx-fox.x)*(Math.abs(fox.y-PLATFORMS[jump.to].y)<260?2.6:1.4),-280,280);
+    // She flies toward your finger: touch left/right/up/down to steer.
+    const S=viewScale();
+    const txw=touchX===null?jump.bx:(touchX-W/2)/S;
+    const tyw=touchY===null?PLATFORMS[jump.to].y:camY+(touchY-H*0.62)/S;
+    jump.vy+=(holding?clamp((tyw-fox.y)*3.2,-680,420):340)*dt;
+    jump.vy=clamp(jump.vy,-360,320);
+    const steer=clamp((txw-fox.x)*2.4,-320,320);
     jump.vx+=(steer-jump.vx)*Math.min(1,dt*2.2);
     fox.x+=jump.vx*dt;fox.y+=jump.vy*dt;
     fox.face=jump.vx>=0?1:-1;
