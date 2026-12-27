@@ -260,8 +260,13 @@ export function drawMagicAirRing(g,x,y,t,kind){
 export function drawMagicTravel(g,x,y,face,jump,t,finished,held=false){
  if(finished)return;
  if(jump?.magicPower==='glide'){
-  g.save();g.translate(x-face*9,y-37);g.scale(face,1);const flap=Math.sin(t/90)*5;
-  fill(g,`M-5 -4Q-33 -6 -63 ${6+flap}Q-52 24 -69 27Q-29 23 -5 11Z`,'#db8eaf');stroke(g,`M-6 1Q-35 0 -60 ${8+flap}`,'#ffe2bd',2);g.restore()
+  // Cape anchored at her neck/shoulders so it reads as worn, not floating behind.
+  g.save();g.translate(x+face*3,y-44);g.scale(face,1);const flap=Math.sin(t/90)*5;
+  fill(g,`M10 -6Q-6 -12 -22 -4Q-46 0 -68 ${8+flap}Q-56 26 -72 30Q-34 27 -12 16Q2 10 10 4Z`,'#db8eaf');
+  fill(g,`M10 -6Q-4 -11 -18 -5Q-8 2 4 3Q9 0 10 -6Z`,'#f9ca86');
+  stroke(g,`M2 0Q-30 -2 -62 ${10+flap}`,'#ffe2bd',2);
+  g.fillStyle='#ffd75e';g.beginPath();g.arc(6,-2,3.4,0,6.283);g.fill();
+  g.restore()
  }else if(jump?.magicPower==='lift'){
   g.save();g.translate(x+Math.sin(t/250)*5,y-100);stroke(g,`M0 27L${x-(x+Math.sin(t/250)*5)} 67`,'#fff0be',1.7);objectArt(g,'lift',true,.46);g.restore()
  }else if(jump?.magicPower==='grow'){halo(g,x,y-20,33,'#aff3ca54',.75)}

@@ -18,7 +18,7 @@ import {RIVER_OPENING,RIVER_ENDING} from './river-opening.js?v=2';
 import {createForestScenery} from './forest-scenery.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {icon} from './icons.js?v=3';
-import {magicWorld,MAGIC_PAIRS,MAGIC_INTRO,MAGIC_GOAL,MAGIC_FINAL_PLATFORM,MAGIC_CUBE_X,MAGIC_SOCKETS,magicPlatformEnabled,magicCanTraverse,magicPowerForJump,magicAction,magicQuestObjects,triggerMagicTransform,drawMagicTravel,drawMagicQuest,drawMagicAirRing} from './magic-e-world.js?v=2';
+import {magicWorld,MAGIC_PAIRS,MAGIC_INTRO,MAGIC_GOAL,MAGIC_FINAL_PLATFORM,MAGIC_CUBE_X,MAGIC_SOCKETS,magicPlatformEnabled,magicCanTraverse,magicPowerForJump,magicAction,magicQuestObjects,triggerMagicTransform,drawMagicTravel,drawMagicQuest,drawMagicAirRing} from './magic-e-world.js?v=3';
 const options=new URLSearchParams(location.search);
 // One shared engine, three environments. Each realm supplies its world module
 // (platforms/links/locations/scenery/life), narration scenes, growth names,
