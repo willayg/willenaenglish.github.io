@@ -96,3 +96,10 @@ body[data-stage="5"] #sky{inset:-18%}
 .gorge-crystal.is-lit .gem-facet{fill:#fff;opacity:.32}
 #hud>div{display:none}
 @media(max-height:540px){#hud #hear{width:72px}}
+
+/* Letter-build slots shared with Crystal Caves word-slots (stages 3 & 5 only) */
+body[data-stage="3"] #hud>div,body[data-stage="5"] #hud>div{display:block;background:none;padding:0}
+body[data-stage="3"] #task,body[data-stage="5"] #task{display:none}
+#slots{gap:4px}
+#slots b{display:grid;place-items:center;width:38px;height:40px;border-radius:12px;background:#213a58cc;border:1px solid #9dd0ef55;color:#d7eafa;font:600 26px Poppins,sans-serif;min-width:0}
+@media(max-width:540px) and (orientation:portrait){#slots b{width:34px;height:38px;font-size:24px}}
