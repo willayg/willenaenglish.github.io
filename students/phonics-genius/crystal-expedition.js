@@ -1,7 +1,7 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=21';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
-import {mountStoneRotationLock} from './stone-rotation-lock.js?v=1';
+import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -40,7 +40,7 @@ setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x,y:actor.y,...(stage===5&&lockState?{lock:lockState}:{})}))}catch{}};
-const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
+const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onCancel:()=>{activeTablet=null;busy=false;setMode('choose');updateButtons();hud()},onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
 function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
@@ -257,7 +257,7 @@ function switchStage(n){
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
-function warmStage(){warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(x.vowel==='a_e'?'long_a':'short_a'),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
+function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(x.vowel==='a_e'?'long_a':'short_a'),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
  if(active)return;active=true;busy=true;$('#cover').hidden=true;music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}busy=false;setMode('choose');makeChoices();hear()
 }

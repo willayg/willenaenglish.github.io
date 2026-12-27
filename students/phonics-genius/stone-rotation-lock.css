@@ -35,3 +35,6 @@
 @media(max-height:445px) and (orientation:landscape){.stone-lock-chamber{width:min(690px,94vw)}.stone-lock-border{flex-direction:row;justify-content:center;gap:16px;padding:10px}.lock-puzzle{width:min(56vw,420px)}.lock-glyph-frame{width:clamp(110px,44vh,194px)}.lock-drum{height:clamp(80px,28vh,120px)}.lock-up,.lock-down{height:25px}.lock-puzzle h2{font-size:16px}.lock-current-char{font-size:35px;min-height:37px}.lock-bottom{min-height:41px}}
 @media(max-width:360px) and (orientation:portrait){.lock-glyph-frame{width:min(36vh,148px)}.stone-lock-border{padding:9px}.lock-current-char{font-size:33px}.lock-wheels{gap:5px}.lock-hear{width:40px;height:40px}.lock-feedback{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.lock-wrong .stone-lock-chamber{animation:none}}
+
+.lock-close{position:absolute!important;z-index:3;top:8px;right:8px;width:35px;height:35px;border-radius:50%!important;padding:8px!important;border:1px solid #bfcbb3!important;background:#314c5f!important;color:#ece5c0!important;box-shadow:0 2px 7px #17293693!important}
+.lock-close svg{width:100%;height:100%;display:block}
