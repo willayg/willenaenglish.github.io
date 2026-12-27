@@ -45,13 +45,13 @@ function render(){
   const item=document.createElement('div');item.className='tm-person';
   const details=document.createElement('div');details.className='tm-person-details';
   const title=document.createElement('strong');title.textContent=teacher.name||teacher.username||'Teacher';
-  const sub=document.createElement('small');sub.textContent=[teacher.username,teacher.email,teacher.is_owner?'Owner':teacher.role==='admin'?'Admin':'Teacher'].filter(Boolean).join(' · ');
+  const sub=document.createElement('small');sub.textContent=[teacher.username,teacher.email,teacher.is_owner?'Owner':teacher.role==='admin'?'Admin':teacher.role==='agents'?'Agents':'Teacher'].filter(Boolean).join(' · ');
   details.append(title,sub);
   const status=document.createElement('span');status.className='tm-state '+(teacher.approved?'active':'retired');status.textContent=teacher.approved?'Active':'Retired';
   item.append(details,status);
   if(teacher.is_owner){const badge=document.createElement('span');badge.className='tm-state';badge.textContent='Owner';badge.style.cssText='background:#fff1c6;color:#93660a';item.append(badge)}
   const edit=document.createElement('button');edit.type='button';edit.className='control';edit.textContent='Edit';edit.onclick=()=>editTeacher(teacher);if(actorCanEdit&&(teacher.role==='teacher'||actorIsOwner||String(teacher.id)===String(actorId)))item.append(edit);
-  if(actorCanEdit&&teacher.role==='teacher'&&!teacher.is_owner){
+  if(actorCanEdit&&(teacher.role==='teacher'||(teacher.role==='agents'&&actorIsOwner))&&!teacher.is_owner){
    const action=document.createElement('button');action.type='button';action.className='control';
    action.textContent=teacher.approved?'Retire':'Reactivate';
    action.onclick=async()=>{
@@ -73,7 +73,7 @@ function roleField(value,locked=false){
  const label=document.createElement('label');label.textContent='Role';
  const select=document.createElement('select');select.className='control';select.setAttribute('aria-label','Role');
  select.style.cssText='width:100%;min-height:42px;box-sizing:border-box;background:#fff;color:#294b58;border:1px solid #d4e3e8;border-radius:10px;padding:10px;font:inherit';
- for(const [id,name] of [['teacher','Teacher'],['admin','Admin']]){const option=document.createElement('option');option.value=id;option.textContent=name;select.append(option)}
+ for(const [id,name] of [['teacher','Teacher'],['admin','Admin'],['agents','Agents']]){const option=document.createElement('option');option.value=id;option.textContent=name;select.append(option)}
  select.value=value;select.disabled=locked;label.append(select);
  const hint=document.createElement('small');hint.textContent=locked?'Role changes are restricted.':'Admin grants administrative access.';label.append(hint);
  return {label,select};
@@ -106,7 +106,7 @@ function editTeacher(teacher){
  const password=document.createElement('input');password.type='password';password.minLength=8;password.required=true;password.autocomplete='new-password';pwLabel.append(password);
  const pwNote=document.createElement('small');pwNote.textContent='Optional. Reset separately only when the teacher needs a new password.';
  const reset=button('Reset password','submit');passwordForm.append(pwLabel,pwNote,reset);
- dialog.append(title,form);if(teacher.role==='teacher')dialog.append(divider,passwordForm);dialog.append(feedback);root.append(dialog);
+ dialog.append(title,form);if(teacher.role==='teacher'||(teacher.role==='agents'&&actorIsOwner))dialog.append(divider,passwordForm);dialog.append(feedback);root.append(dialog);
  let busy=false;
  const lock=value=>{busy=value;[name,username,password,save,cancel,reset].forEach(el=>el.disabled=value);role.disabled=value||roleLocked};
  const tell=(value,error=false)=>{feedback.textContent=value;feedback.style.color=error?'#b83d64':'#28785d'};
@@ -124,8 +124,8 @@ function editTeacher(teacher){
    payload.username=nextUsername;
   }
   if(!roleLocked&&role.value!==teacher.role){
-   if(!['teacher','admin'].includes(role.value)){tell('Select a valid role.',true);return}
-   if(!confirm('Change '+(teacher.name||teacher.username)+' to '+(role.value==='admin'?'Admin? This grants administrative access.':'Teacher? This removes administrative access.')))return;
+   if(!['teacher','admin','agents'].includes(role.value)){tell('Select a valid role.',true);return}
+   if(!confirm('Change '+(teacher.name||teacher.username)+' to '+(role.value==='admin'?'Admin? This grants administrative access.':role.value==='agents'?'Agents? This grants operational access, not owner or private staff access.':'Teacher? This removes administrative access.')))return;
    payload.role=role.value;
   }
   if(Object.keys(payload).length===1){dialog.close();return}
@@ -150,7 +150,7 @@ function editTeacher(teacher){
  dialog.showModal();
 }
 
-async function refresh(){const data=await request('list');people=data.teachers||[];actorId=data.actor_id||null;actorIsOwner=data.actor_is_owner===true;actorCanEdit=actorIsOwner||(await loadStaffPermissions(true)).staff_management===2;$('#tmPermissionsTab').hidden=!actorIsOwner;loaded=true;if(createRole){createRole.options[1].disabled=!actorIsOwner;if(!actorIsOwner)createRole.value='teacher'}render();}
+async function refresh(){const data=await request('list');people=data.teachers||[];actorId=data.actor_id||null;actorIsOwner=data.actor_is_owner===true;actorCanEdit=actorIsOwner||(await loadStaffPermissions(true)).staff_management===2;$('#tmPermissionsTab').hidden=!actorIsOwner;loaded=true;if(createRole){createRole.options[1].disabled=createRole.options[2].disabled=!actorIsOwner;if(!actorIsOwner)createRole.value='teacher'}render();}
 export async function checkAccess(){
  if(!root||!nav)return;
  try{await refresh();nav.hidden=false;nav.style.removeProperty('display');}
@@ -165,14 +165,14 @@ root.querySelectorAll('[data-tm-tab]').forEach(button=>button.addEventListener('
 $('#tmRefresh')?.addEventListener('click',()=>refresh().catch(e=>message(e.message,true)));
 const createForm=$('#tmCreateForm');
 let createRole;
-if(createForm){const field=roleField('teacher');createRole=field.select;createRole.options[1].disabled=true;createForm.insertBefore(field.label,$('#tmPassword').closest('label'));}
+if(createForm){const field=roleField('teacher');createRole=field.select;createRole.options[1].disabled=createRole.options[2].disabled=true;createForm.insertBefore(field.label,$('#tmPassword').closest('label'));}
 createForm?.addEventListener('submit',async e=>{
  e.preventDefault();const form=e.currentTarget;const button=$('#tmCreate');button.disabled=true;message('Creating teacher…');
  try{
   const payload={name:$('#tmName').value.trim(),email:$('#tmEmail').value.trim(),username:$('#tmUsername').value.trim(),password:$('#tmPassword').value,role:createRole?.value||'teacher'};
   if(!payload.name||!payload.email||payload.password.length<8)throw Error('Provide a name, email and password of at least 8 characters.');
-  if(payload.role==='admin'&&!actorIsOwner)throw Error('Only owners can create admin accounts.');
-  if(payload.role==='admin'&&!confirm('Create an Admin account with administrative access?'))return;
+  if(['admin','agents'].includes(payload.role)&&!actorIsOwner)throw Error('Only owners can create admin accounts.');
+  if(['admin','agents'].includes(payload.role)&&!confirm('Create a '+payload.role+' account?'))return;
   await request('create',payload);form.reset();if(createRole)createRole.value='teacher';await refresh();message('Teacher added successfully.');
  }catch(err){message(err.message,true)}
  finally{button.disabled=false}
@@ -189,12 +189,12 @@ function renderPermissions(){
  const area=$('#tmMatrix');area.replaceChildren();const {features,staff}=permissionMatrix;
  const table=document.createElement('table');table.className='tm-permission-table';
  const head=table.createTHead().insertRow();const label=document.createElement('th');label.textContent='Feature';head.append(label);
- for(const person of staff){const th=document.createElement('th');th.textContent=person.name||'Staff';const small=document.createElement('small');small.textContent=person.is_owner?'Owner':person.role==='admin'?'Admin':'Teacher';th.append(small);head.append(th)}
+ for(const person of staff){const th=document.createElement('th');th.textContent=person.name||'Staff';const small=document.createElement('small');small.textContent=person.is_owner?'Owner':person.role==='admin'?'Admin':person.role==='agents'?'Agents':'Teacher';th.append(small);head.append(th)}
  const body=table.createTBody();
  const groups=[['Academy operations',['staff_management','class_setup','scheduler','library','staff_calendar','admissions','enquiries']],['Teaching & activities',['level_test_review','naesin_groups','genius_live','teacher_resources']],['Reporting & analytics',['monthly_ai_reports','biweekly_reports','genius_analytics','monthly_leaderboard']]];
  const order=groups.flatMap(([title,keys])=>[{section:title},...keys.map(key=>features.find(f=>f.key===key)).filter(Boolean)]);for(const feature of features)if(!groups.some(g=>g[1].includes(feature.key)))order.push(feature);
  for(const feature of order){if(feature.section){const row=body.insertRow(),cell=row.insertCell();cell.colSpan=staff.length+1;cell.className='tm-permission-section';cell.textContent=feature.section;continue}const tr=body.insertRow();const title=tr.insertCell();title.textContent=feature.label;
-  for(const person of staff){const td=tr.insertCell(),button=document.createElement('button');button.type='button';button.className='tm-permission-cell';const level=person.levels[feature.key];button.dataset.level=String(level);button.textContent=person.is_owner?'Full access':levels[level];button.disabled=person.is_owner||(feature.key==='staff_management'&&person.role!=='admin');button.title=person.name+' · '+feature.label+(person.is_owner?' · Protected owner':' · Click to change');
+  for(const person of staff){const td=tr.insertCell(),button=document.createElement('button');button.type='button';button.className='tm-permission-cell';const level=person.levels[feature.key];button.dataset.level=String(level);button.textContent=person.is_owner?'Full access':levels[level];button.disabled=person.is_owner||(feature.key==='staff_management'&&person.role!=='admin')||(person.role==='agents'&&feature.key==='staff_calendar');button.title=person.name+' · '+feature.label+(person.is_owner?' · Protected owner':' · Click to change');
    button.onclick=async()=>{const next=(person.levels[feature.key]+1)%(['genius_analytics','monthly_leaderboard'].includes(feature.key)?2:3);if(!confirm(person.name+' — '+feature.label+': '+levels[next]+'?'))return;button.disabled=true;message('Saving permission…');try{await staffPermissionRpc('willena_staff_permission_set_v1',{p_profile:person.id,p_feature:feature.key,p_level:next});person.levels[feature.key]=next;renderPermissions();message('Permission saved. Server access is updated.')}catch(e){message(e.message,true);button.disabled=false}};
    td.append(button);
   }

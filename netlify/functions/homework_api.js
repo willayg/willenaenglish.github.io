@@ -121,7 +121,7 @@ async function createAssignmentRun(event) {
   if (profErr || !prof) {
     return _json(403, { success: false, error: 'Profile not found' });
   }
-  if (!['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if ((!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can create run tokens' });
   }
   const assignmentId = event.queryStringParameters?.assignment_id || event.queryStringParameters?.id || null;
@@ -241,7 +241,7 @@ async function createAssignment(event) {
   if (profErr || !prof) {
     return _json(403, { success: false, error: 'Profile not found' });
   }
-  if (!['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if ((!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can create assignments' });
   }
   if (prof.approved === false) {
@@ -328,7 +328,7 @@ async function updateAssignmentMeta(event) {
     .eq('id', authUserId)
     .single();
 
-  if (!prof || !['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if (!prof || (!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can update assignments' });
   }
 
@@ -456,8 +456,8 @@ async function endAssignment(event) {
   const assignmentId = body.id || body.assignment_id || null;
   if (!assignmentId) return _json(400,{ success:false, error:'Missing assignment id'});
   // Verify teacher role
-  const { data: prof, error: profErr } = await supabase.from('profiles').select('id, role').eq('id', authUserId).single();
-  if (profErr || !prof || !['teacher','admin'].includes(String(prof.role||'').toLowerCase())) {
+  const { data: prof, error: profErr } = await supabase.from('profiles').select('id, role, approved').eq('id', authUserId).single();
+  if (profErr || !prof || (!['teacher','admin','agents'].includes(String(prof.role||'').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403,{ success:false, error:'Only teachers can end assignments'});
   }
   const { data, error } = await supabase.from('homework_assignments').update({ active:false, ended_at:new Date().toISOString() }).eq('id', assignmentId).select().single();
@@ -472,7 +472,7 @@ async function authorizedAssignmentChange(event) {
   if (!userId) return { response: _json(401, { success: false, error: 'Not signed in' }) };
   const { data: profile, error } = await supabase.from('profiles')
     .select('id, role, approved').eq('id', userId).single();
-  if (error || !profile || !['teacher', 'admin'].includes(String(profile.role || '').toLowerCase()) || profile.approved === false) {
+  if (error || !profile || !['teacher', 'admin', 'agents'].includes(String(profile.role || '').toLowerCase()) || profile.approved === false) {
     return { response: _json(403, { success: false, error: 'Only approved teachers can restore assignments' }) };
   }
   if (event.httpMethod !== 'POST') {
@@ -722,7 +722,7 @@ async function sentenceGeniusAssignmentProgress(assignment,event){
   const viewer=await getProfileForEvent(event);
   if(!viewer)return _json(401,{success:false,error:'Not signed in'});
   const role=String(viewer.role||'').toLowerCase();
-  const staff=['teacher','admin'].includes(role)&&viewer.approved!==false;
+  const staff=['teacher','admin','agents'].includes(role)&&viewer.approved!==false;
   if(!staff&&!(role==='student'&&viewer.class===assignment.class))
     return _json(403,{success:false,error:'This homework does not belong to you'});
   const requested=event.queryStringParameters?.class;
@@ -1372,7 +1372,7 @@ async function linkSessionsToAssignment(event) {
     .eq('id', authUserId)
     .single();
 
-  if (profErr || !prof || !['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if (profErr || !prof || (!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can link sessions' });
   }
 
@@ -1546,7 +1546,7 @@ async function teacherNotifications(event) {
     .eq('id', authUserId)
     .single();
   if (profErr || !prof) return _json(403, { success: false, error: 'Profile not found' });
-  if (!['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if ((!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can view notifications' });
   }
 
@@ -1716,7 +1716,7 @@ async function teacherHomeworkStatus(event) {
     .eq('id', authUserId)
     .single();
   if (profErr || !prof) return _json(403, { success: false, error: 'Profile not found' });
-  if (!['teacher', 'admin'].includes(String(prof.role || '').toLowerCase())) {
+  if ((!['teacher', 'admin', 'agents'].includes(String(prof.role || '').toLowerCase()) || (prof.role==='agents' && prof.approved!==true))) {
     return _json(403, { success: false, error: 'Only teachers can view homework status' });
   }
 

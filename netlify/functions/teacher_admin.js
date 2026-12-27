@@ -95,6 +95,7 @@ exports.handler = async (event) => {
   let actorRole = null;
   let isAdmin = false;
   let isTeacher = false;
+  let isAgent = false;
 
   // AuthZ: require teacher/admin role unless this is an internal warm ping limited to list_students
   if (!skipAuth) {
@@ -104,11 +105,12 @@ exports.handler = async (event) => {
       const { data, error } = await admin.auth.getUser(access);
       if (error || !data?.user) return respond(event, 401, { success:false, error:'Not signed in' });
       const userId = data.user.id;
-      const { data: prof, error: perr } = await db.from('profiles').select('role').eq('id', userId).single();
+      const { data: prof, error: perr } = await db.from('profiles').select('role, approved').eq('id', userId).single();
       if (perr || !prof) return respond(event, 403, { success:false, error:'Profile missing' });
       actorRole = String(prof.role || '').toLowerCase();
       isAdmin = actorRole === 'admin';
-      isTeacher = actorRole === 'teacher';
+      isAgent = actorRole === 'agents' && prof.approved === true;
+      isTeacher = actorRole === 'teacher' || isAgent;
       if (!isAdmin && !isTeacher) return respond(event, 403, { success:false, error:'Forbidden' });
     } catch {
       return respond(event, 401, { success:false, error:'Not signed in' });
@@ -121,7 +123,7 @@ exports.handler = async (event) => {
   if (!skipAuth) {
     // Admin-only: rename_class
     if (action === 'rename_class' && event.httpMethod === 'POST') {
-      if (!isAdmin) return respond(event, 403, { success:false, error:'Admins only' });
+      if (!isAdmin && !isAgent) return respond(event, 403, { success:false, error:'Admins only' });
       const body = JSON.parse(event.body || '{}');
       const { old_class, new_class } = body;
       if (!old_class || !new_class) return respond(event, 400, { success:false, error:'Both class names required' });
@@ -133,7 +135,7 @@ exports.handler = async (event) => {
 
     // Admin-only: update_student
     if (action === 'update_student' && event.httpMethod === 'POST') {
-      if (!isAdmin) return respond(event, 403, { success:false, error:'Admins only' });
+      if (!isAdmin && !isAgent) return respond(event, 403, { success:false, error:'Admins only' });
       const body = JSON.parse(event.body || '{}');
       const { user_id, name, username, korean_name, class: className, grade, school, phone } = body;
       if (!user_id) return respond(event, 400, { success:false, error:'Missing user_id' });
@@ -451,7 +453,7 @@ exports.handler = async (event) => {
     }
 
     if (action === 'set_approved' && event.httpMethod === 'POST') {
-      if (!isAdmin) return respond(event, 403, { success:false, error:'Admins only' });
+      if (!isAdmin && !isAgent) return respond(event, 403, { success:false, error:'Admins only' });
       const body = JSON.parse(event.body || '{}');
       const idOrUsername = (body.user_id || body.username || '').trim();
       const approved = !!body.approved;

@@ -1513,7 +1513,7 @@ async function auth(){
       await wait(700*(attempt+1));
     }
   }
-  if(!['teacher','admin'].includes(String(role.role||'').toLowerCase())){
+  if(!['teacher','admin','agents'].includes(String(role.role||'').toLowerCase())){
     location.href='/Teachers/access-student.html?next='+encodeURIComponent(location.pathname+location.search);
     return false;
   }

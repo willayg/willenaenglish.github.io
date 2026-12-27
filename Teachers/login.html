@@ -346,7 +346,7 @@
         ]);
 
         const normalizedRole = String(role || '').toLowerCase();
-        if (!['teacher', 'admin'].includes(normalizedRole)) {
+        if (!['teacher', 'admin', 'agents'].includes(normalizedRole)) {
           localStorage.removeItem('userId');
           localStorage.removeItem('profile_id');
           localStorage.removeItem('userRole');
@@ -398,7 +398,7 @@
             console.warn('Could not resolve active session role:', roleError);
           }
 
-          if (['teacher', 'admin'].includes(activeRole)) {
+          if (['teacher', 'admin', 'agents'].includes(activeRole)) {
             const profileId = await getProfileId(activeUserId).catch(() => activeUserId);
             localStorage.setItem('userId', activeUserId);
             localStorage.setItem('profile_id', profileId);
