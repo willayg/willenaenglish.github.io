@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=17';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=16';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=17';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -119,11 +119,16 @@ async function leap(to,duration=520,follow=false){
  await animate(duration,u=>{const v=ease(u);actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-Math.sin(Math.PI*u)*(route?(stage===1?66:95):105)};if(follow){camera=mix(cam,routeCamera(stage,to.y),v);if(stage===2)cameraX=mix(camX,passageCamera(to.x),v)}clipProgress=u});
  actor={...to};pose='idle';clipProgress=undefined;music.play('land')
 }
-async function leapRiver(c,duration=600){const from={...actor};pose='jump';face=Math.sign(riverPose(c,performance.now()).x-from.x)||1;music.play('jump');await animate(duration,u=>{const p=riverPose(c,performance.now()),v=ease(u);actor={x:mix(from.x,p.x,v),y:mix(from.y,p.y-13,v)-Math.sin(Math.PI*u)*104};clipProgress=u});const p=riverPose(c,performance.now());actor={x:p.x,y:p.y-13};pose='idle';clipProgress=undefined;music.play('land')}
+async function awaitForwardBoard(c,duration){
+ // The pointer registers immediately. An incoming plank is selected and
+ // highlighted, then BF waits just long enough for a forward landing.
+ while(riverPose(c,performance.now()+duration).x<actor.x+16)await new Promise(requestAnimationFrame);
+}
+async function leapRiver(c,duration=600,allowBack=false){const from={...actor};pose='jump';face=1;music.play('jump');await animate(duration,u=>{const p=riverPose(c,performance.now()),v=ease(u);actor={x:allowBack?mix(from.x,p.x,v):Math.max(actor.x,from.x,mix(from.x,p.x,v)),y:mix(from.y,p.y-13,v)-Math.sin(Math.PI*u)*104};clipProgress=u});const p=riverPose(c,performance.now());actor={x:p.x,y:p.y-13};pose='idle';clipProgress=undefined;music.play('land')}
 async function wrong(c){
  effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:route?'electric':'sink',x:route?c.x:p.x,y:route?c.y:p.y,value:c.value,i:c.i,start:performance.now(),duration:stage===2?1040:720};c.sunk=true;
  if(stage===2){const previous={...actor};await leap({x:c.x,y:c.y-1},400,true);await sleep(160);await leap(previous,480,true)}
- else if(stage===4){const old={...actor},safe=perched;departingBoard=safe;perched=null;effect=null;c.sunk=false;await leapRiver(c,530);const wet=riverPose(c,performance.now());c.sunk=true;effect={kind:'sink',x:wet.x,y:wet.y,value:c.value,start:time};music.play('splash');await animate(390,u=>{actor={x:wet.x,y:wet.y-13+u*35}});if(safe){await leapRiver(safe,630);perched=safe}else await leap(old,560);departingBoard=null;}
+ else if(stage===4){const safe=perched;effect=null;c.sunk=false;picked=c;await awaitForwardBoard(c,530);const old={...actor};departingBoard=safe;perched=null;await leapRiver(c,530);const wet=riverPose(c,performance.now());c.sunk=true;effect={kind:'sink',x:wet.x,y:wet.y,value:c.value,start:time};music.play('splash');await animate(390,u=>{actor={x:wet.x,y:wet.y-13+u*35}});if(safe){await leapRiver(safe,630,true);perched=safe}else await leap(old,560);departingBoard=null;picked=null;face=1;}
  else await sleep(720);
  effect=null;if(stage!==4)c.sunk=false;busy=false;setMode('choose');updateButtons();hud();hear()
 }
@@ -147,7 +152,7 @@ async function blend(c){
 // Keep the selected board alive and moving after landing. The next group
 // flows in immediately. There is no ferry animation or reset to the left.
 async function ride(c){
- setMode('jump');picked=c;effectSound(true);const spoken=say([wordClip(c.value)]);const former=perched;departingBoard=null;perched=null;if(former){retiredPlanks.push({board:releaseRapid(former,time),start:time+110,breaking:true});music.play('splash',.22);}
+ setMode('jump');picked=c;face=1;effectSound(true);const spoken=say([wordClip(c.value)]);await awaitForwardBoard(c,620);const former=perched;departingBoard=null;perched=null;if(former){retiredPlanks.push({board:releaseRapid(former,time),start:time+110,breaking:true});music.play('splash',.22);}
  await leapRiver(c,620);perched=boardRapid(c,riverPose(c,performance.now()),performance.now(),RAPIDS_START+(row+1)*RAPIDS_STEP+245);for(const other of choices)if(other!==c&&!other.sunk)retiredPlanks.push({board:other,start:time});departingBoard=null;choices=[];buttons.replaceChildren();music.play('splash',.35);
  const p=riverPose(perched,time);trail.push({x:p.x,y:p.y,start:time});picked=null;await Promise.race([spoken,sleep(1300)]);
  if(row===rounds.length-1){await rushToFalls();await advance();return}
@@ -298,8 +303,9 @@ function connectedCave(t,selected,sinking){
 function frame(t){
  if(raftController){requestAnimationFrame(frame);return}
  const dt=Math.min(.06,Math.max(0,(t-lastFrame)/1000||0));lastFrame=t;time=t;
- if(stage===4){if(perched&&mode==='choose'){const p=riverPose(perched,t);actor={x:p.x,y:p.y-13};if(t%95<dt*1000)trail.push({x:p.x-45,y:p.y,start:t})}
-  if(mode!=='plunge'&&mode!=='transition'){const safeX=mode==='wrong'?(departingBoard?riverPose(departingBoard,t).x:cameraX+235):actor.x;cameraX=Math.max(cameraX,mix(cameraX,Math.max(RAPIDS_START,Math.min(GATE_ORIGIN,safeX-235)),Math.min(1,dt*4)))}
+ if(stage===4){face=1;if(perched&&pose==='idle'&&mode!=='plunge'&&mode!=='transition'){const p=riverPose(perched,t);actor={x:p.x,y:p.y-13};if(t%95<dt*1000)trail.push({x:p.x-45,y:p.y,start:t})}
+  if(mode!=='plunge'&&mode!=='transition'){const safeX=mode==='wrong'?(departingBoard?riverPose(departingBoard,t).x:cameraX+235):actor.x;// Track the actual world coordinate, not a lagging eased camera that catches up after landing.
+   cameraX=Math.max(cameraX,Math.max(RAPIDS_START,Math.min(GATE_ORIGIN,safeX-235)))}
   if(active&&!busy&&mode==='choose'&&missedRapidWave(choices,t,cameraX,rapidLimit(row))){for(const old of choices)if(!old.sunk)retiredPlanks.push({board:old,start:time});riverWave++;makeChoices();hear()}
   trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<(p.breaking?1250:20000)&&riverPose(p.board,t).x<cameraX+1400)}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  const origin=stage===4?cameraX:stage===5?GATE_ORIGIN:0;
@@ -346,14 +352,14 @@ function frame(t){
    if(origin+1000>FALL_X-200){
      // Bedrock behind the same continuous river, not a pasted cliff card.
     g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();
-     g.save();g.translate(FALL_X-origin,-camera);const rock=g.createLinearGradient(0,0,0,620);rock.addColorStop(0,'#101827');rock.addColorStop(.42,'#263f52');rock.addColorStop(.72,'#263f52');rock.addColorStop(1,'#263f5200');path('M-18 0H1100V620L970 605 850 624 760 599 550 613 340 589 212 578Q150 448 123 393L63 304 41 212 8 155 -18 72Z',rock);path('M-18 0L8 155 41 212 63 304 123 393 190 490H260L201 394 134 309 103 205 68 82 47 0Z','#39576b46');stroke('M19 91Q41 136 56 178M76 286Q92 347 133 375M157 421L189 466','#6b9eab39',3);g.restore();
+    drawFallCliff(g,FALL_X-origin,-camera);
     drawCascade(g,FALL_X-origin,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore();
    }
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
   }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,row,t,gateOpen)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
    if(stage===5)stone(p.x,p.y,c.value,c===picked);
-   else if(stage===4){const q=riverPose(c,t);drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
+   else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
   }
   if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);if(r.breaking)drawBreakingBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,clamp((t-r.start)/1150,0,1));else drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t);drawCurrentBoard(p.x-cameraX,p.y-camera,perched.value,p.scale,origin,p.rot,1)}

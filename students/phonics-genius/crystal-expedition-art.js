@@ -315,3 +315,8 @@ export const PICTURES={
  gate:svg('<path d="M18 103V27H27V103M101 103V27H110V103" stroke="#8f789a" stroke-width="7" fill="none"/><path d="M27 99V47Q63 13 101 47V99Z" fill="#6d8a91" stroke="#d2b1a2" stroke-width="4"/><path d="M44 38V99M62 31V99M80 37V99M28 70H100" stroke="#b7d1c9" stroke-width="5"/><circle cx="56" cy="76" r="3.5" fill="#f7d082"/><circle cx="69" cy="76" r="3.5" fill="#f7d082"/>'),
  lake:svg('<path d="M9 70Q27 42 48 64Q69 27 89 51Q113 61 119 78V105H9Z" fill="#6d938a"/><path d="M13 75Q37 61 57 76Q80 53 111 77Q129 91 104 108Q64 119 23 106Q0 98 13 75Z" fill="#6cbdcf" stroke="#acdcd5" stroke-width="3"/><path d="M27 87Q49 83 58 88M65 100Q84 94 103 98M50 74L7 73" stroke="#e2f1df" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M21 78L16 53 25 73 35 51 29 78M94 81L97 57 102 77" fill="#73976e"/>')
 };
+
+// Shared geometry used by the live rapids and isolated waterfall preview.
+export function drawFallCliff(g,x,y){
+ g.save();g.translate(x,y);const rock=g.createLinearGradient(0,0,0,620);rock.addColorStop(0,'#101827');rock.addColorStop(.42,'#263f52');rock.addColorStop(.72,'#263f52');rock.addColorStop(1,'#263f5200');path(g,'M-18 0H1100V620L970 605 850 624 760 599 550 613 340 589 212 578Q150 448 123 393L63 304 41 212 8 155 -18 72Z',rock);path(g,'M-18 0L8 155 41 212 63 304 123 393 190 490H260L201 394 134 309 103 205 68 82 47 0Z','#39576b46');stroke(g,'M19 91Q41 136 56 178M76 286Q92 347 133 375M157 421L189 466','#6b9eab39',3);g.restore();
+}
