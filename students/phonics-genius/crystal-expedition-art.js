@@ -227,55 +227,48 @@ export function paintRapids(g,t,offset){
 // The cascade's source appears upstream, and the falling water, carved rock
 // lip, mist and plunge pool are one connected geographic landmark.
 export const FALL_DROP=490;
+// Screen-space depth: far side is high/right; near side low/left. The lip
+// and impact share the same perspective line, with one continuous water sheet.
 export function drawCascade(g,x,y,t){
  g.save();g.translate(x,y);
- // The upper channel actually turns over a curved, stepped spill lip. Its
- // far and near edges fall at different depths; the five overlapping
- // streams converge in one lower pool rather than one opaque blue decal.
- const bed=g.createLinearGradient(0,-140,0,620);bed.addColorStop(0,'#243e52');bed.addColorStop(.45,'#263b4e');bed.addColorStop(.77,'#183140');bed.addColorStop(1,'#18314000');
- path(g,'M-30 -137L25 -128 42 -98 14 -53 51 -15 25 62 1 110 -23 148 -38 193 -75 235 -100 257 -113 317 -91 383 -72 442 -25 506 37 584 -165 584 -212 517 -233 454 -205 398 -214 349 -193 282 -152 198 -126 119 -94 21Z',bed);
- path(g,'M-87 -70L-46 -79 -24 -34 -58 40 -82 99 -102 85Z','#526e7c6b');
- path(g,'M-153 208L-107 187 -79 220 -101 289 -144 309 -189 287Z','#48677778');
- path(g,'M-197 365L-157 349 -124 366 -105 416 -144 428 -194 409Z','#4c6c7860');
- for(const [d,c,w] of [['M-107 102L-79 75 -60 36 -49 3','#7895a133',2.5],['M-171 282L-134 255 -109 263M-189 347L-163 332 -145 343','#7895a150',2],['M-169 413Q-146 425 -113 420M-142 476L-110 485 -79 466','#7895a13b',2]])stroke(g,d,c,w);
- const inlet=g.createLinearGradient(-580,0,65,0);inlet.addColorStop(0,'#527c9100');inlet.addColorStop(.45,'#365c7060');inlet.addColorStop(.78,'#659baa9a');inlet.addColorStop(1,'#bddde4d4');
- path(g,'M-580 -126Q-375 -133 -185 -133L-54 -139Q-30 -127 -10 -102Q25 -61 42 -25Q76 26 92 54Q119 105 147 148Q155 180 168 230L-102 265Q-301 271 -580 282Z',inlet);
- // Pale aerated water at the rocky rim, thin turbulent tongues and darker
- // transparent gaps. Each tongue starts on the common diagonal waterline.
- const streams=Array.from({length:12},(_,i)=>{const u=i/11,sx=-75+221*u;return {sx,sy:-131+297*u,ex:sx+3+Math.sin(i*2.1)*2,ey:497+100*u,w:27+8*u,c:['#54899f','#6c9aab','#759eac','#80a9b5'][i%4]}});
- for(let i=0;i<streams.length;i++){
-  const {sx,sy,ex,ey,w,c}=streams[i],mid=sy+(ey-sy)*.43,curve=sx+(ex-sx)*.24;
-  const d='M'+(sx-w*.50)+' '+(sy-6)+'Q'+sx+' '+(sy-21)+' '+(sx+w*.50)+' '+sy+'C'+(curve+w*.48)+' '+mid+' '+(ex+w*.49)+' '+(ey-130)+' '+(ex+w*.50)+' '+ey+'Q'+ex+' '+(ey+4)+' '+(ex-w*.50)+' '+(ey+2)+'C'+(ex-w*.50)+' '+(ey-135)+' '+(curve-w*.52)+' '+mid+' '+(sx-w*.50)+' '+(sy-6)+'Z';
-  const sheet=g.createLinearGradient(sx,sy,ex,ey);sheet.addColorStop(0,'#d5f3ecce');sheet.addColorStop(.14,c+'e6');sheet.addColorStop(.41,'#93bec9dc');sheet.addColorStop(.73,'#b9dfe0e8');sheet.addColorStop(.91,'#e8fff1e7');sheet.addColorStop(1,'#a3cacc42');path(g,d,sheet);
-  g.save();g.clip(new Path2D(d));
-  const rim=g.createLinearGradient(sx-w/2,sy,sx+w/2,sy);rim.addColorStop(0,'#36668067');rim.addColorStop(.32,'#e4fff64d');rim.addColorStop(.55,'#dfefed00');rim.addColorStop(.8,'#d1f7ec45');rim.addColorStop(1,'#365e7b55');g.fillStyle=rim;g.fillRect(sx-w-30,sy-25,ex-sx+w*2+80,ey-sy+55);
-  for(let j=0;j<10;j++){
-   const u=(t*.00096*(.8+j%4*.13)+j*.165+i*.113)%1,yy=sy+(ey-sy)*u,xx=sx+(ex-sx)*Math.pow(u,1.65)+(j%7-3)*w*.12;
-   stroke(g,'M'+xx+' '+yy+'q'+(Math.sin(j)*1.7)+' '+(15+j%3*5)+' '+(Math.sin(j)*2.4)+' '+(31+j%5*7),j%3===0?'#e7fff5b0':'#426f8765',j%3===0?2.1:1.1)
-  }
-  g.restore();
-  // Water curls over the mineral rim and pulls ripples off the upstream face.
-  stroke(g,'M'+(sx-w*.7-70)+' '+(sy-17)+'Q'+(sx-w*.69)+' '+(sy-21)+' '+(sx-w*.20)+' '+(sy-10)+'Q'+(sx+w*.45)+' '+(sy+3)+' '+(sx+w*.38)+' '+(sy+32),'#c7ecde85',2.1);
- }
- for(let j=0;j<24;j++){const u=(t*.00036+j*.071)%1,xx=-520+u*450,yy=-112+(j*37)%352;stroke(g,'M'+(xx-34)+' '+yy+'q30 -3 66 2','#d5fff15e',1.25)}
- // Turbulent whitewater spreads sideways along the actual basin's surface;
- // spray and bubbles fade into the water rather than crossing into rock.
- for(let i=0;i<streams.length;i++){const {ex,ey,w}=streams[i];glow(g,ex,ey+6,w*1.25,'#a8d8db38');
-  for(let j=0;j<7;j++){const u=(t*.00074+j/7+i*.13)%1,angle=j*2.41+i*.7,xx=ex+Math.cos(angle)*(w*.8+u*w),yy=ey+Math.sin(angle)*17*u-u*16;oval(g,xx,yy,5+u*19,1.8+u*6,'#dcf8ed'+Math.round((1-u)*112).toString(16).padStart(2,'0'))}
-  for(let j=0;j<3;j++){const u=(t*.00057+j/3+i*.15)%1;g.save();g.globalAlpha=(1-u)*.35;g.strokeStyle='#defff0';g.lineWidth=1.5;g.beginPath();g.ellipse(ex,ey+8,w*.38+u*w*1.65,5+u*18,0,0,Math.PI*2);g.stroke();g.restore()}
+ const lip=(u)=>({x:-120+270*u,y:230-355*u});
+ const foot=(u)=>({x:-120+270*u,y:610-355*u});
+ const l=lip(0),r=lip(1),b=foot(0),q=foot(1);
+ const flowEdge='M-120 230L150 -125';
+ const inlet=g.createLinearGradient(-480,0,110,0);inlet.addColorStop(0,'#527c9100');inlet.addColorStop(.42,'#527c9133');inlet.addColorStop(.82,'#75aab49e');inlet.addColorStop(1,'#b6dce4bf');
+ path(g,'M-580 -126L150 -125 -120 230Q-310 260 -580 282Z',inlet);
+ // Continuous aerated curtain: twelve fine moving ribbons inside the one
+ // volume, rather than twelve upright cylindrical pillars.
+ const curtain='M-135 235Q-119 227 -120 222L150 -125Q160 -125 161 -118L161 255 150 255 -120 610Q-132 622 -137 610Z';
+ const sheet=g.createLinearGradient(-60,-130,45,610);sheet.addColorStop(0,'#d7f8edeb');sheet.addColorStop(.23,'#a5d9e2e8');sheet.addColorStop(.57,'#78b4c8e3');sheet.addColorStop(.83,'#b7e8e6f4');sheet.addColorStop(1,'#ecfff0e8');path(g,curtain,sheet);
+ g.save();g.clip(new Path2D(curtain));
+ for(let i=0;i<12;i++){
+  const u=(i+.5)/12,p=lip(u),f=foot(u),width=10+10*(1-u);
+  const tone=g.createLinearGradient(p.x-width/2,p.y,p.x+width/2,p.y);tone.addColorStop(0,'#eafff37a');tone.addColorStop(.36,'#d5f7ec56');tone.addColorStop(1,'#397d9c36');
+  path(g,'M'+(p.x-width/2)+' '+(p.y-8)+'L'+(p.x+width/2)+' '+(p.y-14)+' '+(f.x+width/2)+' '+(f.y+20)+' '+(f.x-width/2)+' '+(f.y+18)+'Z',tone);
+  for(let j=0;j<8;j++){const phase=(t*.00115+j*.17+i*.11)%1,yy=p.y+(f.y-p.y)*phase,xx=p.x+(j%5-2)*width*.19;stroke(g,'M'+xx+' '+yy+'v'+(28+j%4*14),j%3?'#d6fcf070':'#edfef6ac',1.5+(1-u)*1.2)}
+ }g.restore();
+ stroke(g,flowEdge,'#d9fff0bb',4);
+ for(let i=0;i<18;i++){const u=(i+.5)/18,p=lip(u),phase=(t*.00054+i*.16)%1;stroke(g,'M'+(p.x-12-phase*105)+' '+(p.y+17)+'q'+(15+phase*24)+' -3 '+(30+phase*24)+' -1','#d1f1e57d',1.3)}
+ // Foam follows the full diagonal impact, with wider ripples in foreground.
+ const impact='M-152 615Q-120 632 -91 589L166 250Q157 238 142 252L-138 595Z';path(g,impact,'#c7f4e6a6');
+ for(let i=0;i<12;i++){const u=(i+.45)/12,p=foot(u),w=18+16*(1-u);
+  glow(g,p.x,p.y+3,w*1.6,'#c0ebe83c');
+  for(let j=0;j<5;j++){const f=(t*.00066+j/5+i*.13)%1;oval(g,p.x+f*(26+34*(1-u)),p.y+Math.sin(j*2.2)*8-f*12,4+f*14,2+f*5,'#e6fff4'+Math.round((1-f)*112).toString(16).padStart(2,'0'))}
+  for(let j=0;j<3;j++){const f=(t*.00049+j/3+i*.13)%1;g.save();g.globalAlpha=(1-f)*.38;g.strokeStyle='#d8fff0';g.lineWidth=1.3;g.beginPath();g.ellipse(p.x+f*20,p.y+8,w*.38+f*w*1.7,4+f*12,0,0,Math.PI*2);g.stroke();g.restore()}
  }
  g.restore()
 }
 export function drawPlungePool(g,t){
  // Continue the lake's slate vault and irregular mineral banks into the
  // lower cavern. The visible shoreline and the pool surface are one shape.
- const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#101b2d');bg.addColorStop(.48,'#253e50');bg.addColorStop(1,'#0c1a2b');g.fillStyle=bg;g.fillRect(0,0,1000,700);
+ const bg=g.createLinearGradient(0,-490,0,700);bg.addColorStop(0,'#182d40');bg.addColorStop(.5,'#253e50');bg.addColorStop(1,'#0c1a2b');g.fillStyle=bg;g.fillRect(-270,-490,1400,1210);
  path(g,'M0 0H1000V267L942 241 897 259 832 202 787 233 735 150 672 191 627 120 569 164 512 94 453 143 403 117 335 210 281 169 226 253 179 206 122 265 66 222 0 244Z','#243c50');
  path(g,'M0 230Q79 219 141 282L209 265 259 316 312 299 375 326 437 285 489 309 551 284 616 335 674 302 743 342 814 290 871 315 921 279 1000 315V451H0Z','#365767');
  path(g,'M0 333L77 297 119 316 159 307 202 336 269 326 312 349 357 333 415 352 490 335 545 353 617 339 682 366 751 343 808 362 870 334 927 356 1000 335V415H0Z','#4f6d7a7a');
- const shore='M-40 376Q72 357 151 374Q244 389 319 368Q380 356 430 373Q515 391 612 365Q695 345 782 369Q883 389 1040 359V720H-40Z';
+ const shore='M-270 430Q-100 310 -20 265Q80 145 190 153Q250 196 300 290Q390 331 490 306Q655 285 760 312Q900 324 1130 288V720H-270Z';
  const water=g.createLinearGradient(0,355,0,700);water.addColorStop(0,'#315e70');water.addColorStop(.26,'#254b62');water.addColorStop(.58,'#1b3c51');water.addColorStop(1,'#0e2138');path(g,shore,water);
- stroke(g,'M0 374Q72 357 151 374Q244 389 319 368Q380 356 430 373Q515 391 612 365Q695 345 782 369Q883 389 1000 364','#82acb073',2.5);
+ stroke(g,'M-270 340Q-100 330 30 320Q130 290 230 314Q360 331 490 306Q655 285 760 312Q900 324 1130 288','#82acb073',2.5);
  for(const [x,y,rx,ry] of [[65,390,72,15],[240,394,55,10],[902,403,83,17],[170,680,53,8],[820,672,52,9]])oval(g,x,y,rx,ry,'#102c3f9c');
  // Broken stones and luminous mineral clusters belong to the bank rather
  // than floating over the water, with light that spills down onto ripples.
@@ -285,13 +278,15 @@ export function drawPlungePool(g,t){
   for(let j=0;j<5;j++){const yy=y+12+j*9,width=7+j*5+Math.sin(t/600+j)*3;stroke(g,'M'+(x-width)+' '+yy+'q'+width+' -2 '+(2*width)+' 0',c+'46',1.4)}
  }
  for(let j=0;j<34;j++){const x=((j*153+t*.018)%1110)-50,y=386+(j*47)%299,len=9+(y-386)*.11+(j%4)*6;stroke(g,'M'+(x-len)+' '+y+'q'+len+' -3 '+2*len+' 0',j%5===0?'#bad8d17a':'#6f9da75a',1.1+(y-386)*.002)}
+ // A broad landing rock emerges from the plunge pool before the stepping-stone trail.
+ path(g,'M240 553L270 529 327 526 359 535 398 566 377 588 301 599 259 581Z','#375b6c');path(g,'M240 553L270 529 327 526 359 535 398 566 363 569 306 567 270 572Z','#66858a');stroke(g,'M252 552L277 536 326 533 357 541','#95b8b88a',2);
  // A broad submerged shelf and near bank make the pool visibly deep.
  path(g,'M0 680L44 661 91 672 128 650 176 657 205 694 272 704V720H0Z','#183549');
  stroke(g,'M3 679L44 665 90 675 127 654 176 661 205 696','#628a9640',2.2)
 }
 // Hammered gold, recessed panels, glowing inlay, and a bedrock pedestal.
 export function drawGate(g,unlocked,t,complete=false){
- g.save();g.translate(150,65);g.scale(.88,.88);glow(g,505,345,complete?390:290,complete?'#fff1b298':'#d9b46b45');
+ g.save();g.translate(540,82);g.scale(.51,.51);glow(g,505,345,complete?390:290,complete?'#fff1b298':'#d9b46b45');
  path(g,'M132 538L159 291Q174 131 290 61L333 50 500 24 674 48 822 112 864 280 888 538 801 653 212 650Z','#3a5964');
  path(g,'M170 524L193 303Q201 163 309 94L349 80 500 51 658 80 789 154 828 301 847 524Z','#587675');
  const metal=g.createLinearGradient(220,95,764,460);metal.addColorStop(0,'#fff1aa');metal.addColorStop(.18,'#d5a74e');metal.addColorStop(.43,'#8d5c2e');metal.addColorStop(.62,'#efc96e');metal.addColorStop(.82,'#fce2a0');metal.addColorStop(1,'#99703d');
@@ -318,5 +313,11 @@ export const PICTURES={
 
 // Shared geometry used by the live rapids and isolated waterfall preview.
 export function drawFallCliff(g,x,y){
- g.save();g.translate(x,y);const rock=g.createLinearGradient(0,0,0,620);rock.addColorStop(0,'#101827');rock.addColorStop(.42,'#263f52');rock.addColorStop(.72,'#263f52');rock.addColorStop(1,'#263f5200');path(g,'M-18 0H1100V620L970 605 850 624 760 599 550 613 340 589 212 578Q150 448 123 393L63 304 41 212 8 155 -18 72Z',rock);path(g,'M-18 0L8 155 41 212 63 304 123 393 190 490H260L201 394 134 309 103 205 68 82 47 0Z','#39576b46');stroke(g,'M19 91Q41 136 56 178M76 286Q92 347 133 375M157 421L189 466','#6b9eab39',3);g.restore();
+ g.save();g.translate(x,y);
+ const rock=g.createLinearGradient(-200,0,125,850);rock.addColorStop(0,'#233c51');rock.addColorStop(.48,'#2c4b5c');rock.addColorStop(1,'#153044');
+ path(g,'M-390 660L-120 635 150 280Q137 390 114 515L72 645 -25 800 -115 1010 -274 1060 -400 875Z',rock);
+ path(g,'M-395 692L-235 660 -120 635 -135 779 -196 880 -285 950 -390 888Z','#36596b8c');
+ path(g,'M-190 804L-135 779 -115 791 -144 891 -225 977 -258 955Z','#40657966');
+ stroke(g,'M-385 720L-270 692 -200 684 -165 651M-316 850L-255 821 -218 829M-238 920L-201 896 -174 902','#7496a349',2.5);
+ g.restore()
 }

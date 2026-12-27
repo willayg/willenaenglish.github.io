@@ -1,5 +1,5 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=17';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=19';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -32,7 +32,7 @@ let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(s
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
-function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:350,y:550};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
+function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:330,y:545};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
@@ -98,7 +98,7 @@ function makeChoices(){
  if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
  else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
  else if(stage===4){const trailing=retiredPlanks.map(({board})=>({lane:board.lane,x:riverPose(board,time).x}));choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,{cameraX,previousLanes:lastRapidLanes,occupiedLane:perched?.lane??-1,trailing,clearance:Math.max(155,194*rapidUnit()/(W/1000)*1.24)});lastRapidLanes=choices.map(c=>c.lane);renderChoices();hud();return}
- else{vals=shuffle(item);xs=[365,590,815];ys=[595,595,595]}
+ else{vals=shuffle(item);xs=[365,590,815];ys=[580,520,460]}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
 }
 function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
@@ -161,10 +161,10 @@ async function ride(c){
 async function rushToFalls(){
  setMode('ferry');busy=true;choices=[];buttons.replaceChildren();hud();
  const p=riverPose(perched,time),from={x:p.x,y:p.y};perched=null;
- currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X-32,y:405};
+ currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X+8,y:470};
  await animate(2600,u=>{const v=ease(u);currentRaft={x:mix(from.x,lip.x,v),y:mix(from.y,lip.y,v)+Math.sin(u*TAU*5)*9,value:rounds[row][0]};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*7)*.095;trail.push({x:currentRaft.x-60,y:currentRaft.y,start:time});if(trail.length>40)trail.shift()});
  setMode('plunge');hud();pose='jump';music.play('jump');const cam={x:cameraX,y:camera};
- const landing={x:GATE_ORIGIN+112,y:FALL_DROP+500},shore={x:GATE_ORIGIN+350,y:FALL_DROP+550},fromFox={...actor};
+ const landing={x:GATE_ORIGIN+64,y:FALL_DROP+440},shore={x:GATE_ORIGIN+330,y:FALL_DROP+545},fromFox={...actor};
  await animate(2300,u=>{
   const fall=u*u,travel=ease(u);currentRaft={x:mix(lip.x,FALL_X+100,travel),y:lip.y+fall*(FALL_DROP+95),value:rounds[row][0]};raftBob=.95*travel;
   actor={x:mix(fromFox.x,landing.x,travel),y:mix(fromFox.y,landing.y,fall)-Math.sin(Math.PI*u)*52};clipProgress=u;
@@ -179,7 +179,7 @@ async function rushToFalls(){
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
  effect={kind:'pulse',x:p.x,y:p.y,start:time};await Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]);await sleep(180);effect=null;picked=null;
- if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:590,y:515},730);await sleep(900)}
+ if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:805,y:355},860);await sleep(900)}
  // Stay on the last correct stone; no teleport back to the left.
  await advance()
 }
@@ -346,15 +346,12 @@ function frame(t){
   g.restore()
  }else{
   if(stage===4){
-   g.save();g.translate(0,-camera);g.beginPath();g.rect(0,0,Math.max(0,Math.min(1000,FALL_X-origin+10)),FALL_DROP+250);g.clip();lake(origin);paintRapids(g,t,origin);g.restore();
-   // The waterfall and its lower basin occupy fixed locations beyond the
-   // final moving boards and become visible before the stage changes.
-   if(origin+1000>FALL_X-200){
-     // Bedrock behind the same continuous river, not a pasted cliff card.
-    g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();
-    drawFallCliff(g,FALL_X-origin,-camera);
-    drawCascade(g,FALL_X-origin,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore();
-   }
+   const falling=origin+1000>FALL_X-200,fx=FALL_X-origin;
+   if(falling){g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();drawFallCliff(g,fx,-camera)}
+   g.save();g.translate(0,-camera);g.beginPath();
+   if(falling){g.moveTo(-1200,0);g.lineTo(fx+150,0);g.lineTo(fx+150,280);g.lineTo(fx-120,635);g.lineTo(-1200,700);g.closePath()}else g.rect(0,0,1000,700);
+   g.clip();lake(origin);paintRapids(g,t,origin);g.restore();
+   if(falling){drawCascade(g,fx,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore()}
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
   }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,row,t,gateOpen)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
