@@ -329,10 +329,10 @@ function drawE(t){
  const grad=g.createLinearGradient(0,-78,0,0);
  grad.addColorStop(0,'#a8f0c0');grad.addColorStop(.6,'#5fd68f');grad.addColorStop(1,'#35a868');
  g.strokeStyle=grad;g.lineCap='round';g.lineJoin='round';
- g.lineWidth=21;
+ g.lineWidth=25;
  g.beginPath();
- g.moveTo(17,-46);
- g.lineTo(-15,-46);
+ g.moveTo(20,-46);
+ g.lineTo(-17,-46);
  g.arc(0,-40,16,Math.PI,Math.PI*2.02);
  g.arc(1,-34,21,Math.PI*1.02,Math.PI*0.62,true);
  g.stroke();
@@ -395,12 +395,12 @@ function step(t){
     jump.vy=jump.vy??-260;jump.vx=jump.vx??(jump.bx>jump.ax?190:-190);
     jump.vy+=(holding?-620:340)*dt;
     jump.vy=clamp(jump.vy,-330,300);
-    const steer=clamp((jump.bx-fox.x)*1.4,-240,240);
+    const steer=clamp((jump.bx-fox.x)*(Math.abs(fox.y-PLATFORMS[jump.to].y)<260?2.6:1.4),-280,280);
     jump.vx+=(steer-jump.vx)*Math.min(1,dt*2.2);
     fox.x+=jump.vx*dt;fox.y+=jump.vy*dt;
     fox.face=jump.vx>=0?1:-1;
     const tp=PLATFORMS[jump.to];
-    if(fox.x>tp.a+16&&fox.x<tp.b-16&&fox.y>=tp.y-6&&jump.vy>-40)landed=true;
+    if(fox.x>tp.a-30&&fox.x<tp.b+30&&fox.y>=tp.y-26&&fox.y<tp.y+70&&jump.vy>-60)landed=true;
     if(fox.y>jump.ay+420){ // fell too low: gentle reset to launch platform
      fox.plat=jump.from;fox.x=jump.ax;fox.y=jump.ay;fox.tx=fox.x;jump=null;
      note('Down you go! Tap <b>Bunny Fox</b> and hold to soar higher.');landed=false;
