@@ -39,8 +39,8 @@ let holding=false,playing=false,round=0,part=0,bubbles=[],spawnAt=0,last=0,shake
 const laneY=i=>H*(0.28+0.22*i);
 function hud(){
  const r=rounds[Math.min(round,rounds.length-1)];
- taskEl.textContent=won||part?r.word:'Listen and swim!';
- wordEl.innerHTML=[...r.word].map(c=>won||part?`<b>${c}</b>`:'<i></i>').join('');
+ taskEl.textContent='Listen and swim!';
+ wordEl.innerHTML=[...r.word].map(()=>'<i></i>').join('');
  meterEl.textContent=`Score ${score} · Best ${best}`;
 }
 function spawn(){
