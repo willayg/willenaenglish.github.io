@@ -94,5 +94,5 @@ body[data-stage="5"] #sky{inset:-18%}
 .gorge-crystal .gem-facet{fill:#bcdde0;opacity:.08;transition:opacity .45s}
 .gorge-crystal.is-lit .gem-body{fill:var(--gem);stroke:var(--gem);opacity:1;filter:drop-shadow(0 0 3px var(--gem))}
 .gorge-crystal.is-lit .gem-facet{fill:#fff;opacity:.32}
-#hud>div{background:#102f4ef5;border-radius:32px;padding:5px 20px 8px;text-align:center}
+#hud>div{display:none}
 @media(max-height:540px){#hud #hear{width:72px}}
