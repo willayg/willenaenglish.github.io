@@ -298,13 +298,20 @@ function step(t){
   if(!b.hit&&Math.hypot(b.x-fox.x,y-fox.y)<b.r+30){
    b.hit=true;
    if(b.correct){burst(b.x,y);sfx('pop');bubbles=[];nextPart();break}
-   burst(b.x,y);sfx('wrong');shake=14;playing=false;bubbles=[];
-   document.querySelector('#cover h1').textContent='Game over';
-   document.querySelector('#cover p').innerHTML=
-    `That was <b>${rounds[round].word}</b>.<br>Score ${score} · Best ${best}`;
-   const go=document.querySelector('#go');go.textContent='Play again';
-   go.onclick=()=>location.reload();
-   setTimeout(()=>document.querySelector('#cover').style.display='grid',650);
+   burst(b.x,y);sfx('wrong');const missed=rounds[round].word;
+   const isBest=score>=best&&score>0;
+   document.querySelector('#rewardTitle').textContent=
+    score>=25?'Legendary swim!':score>=15?'Amazing!':score>=8?'Great swim!':score>=3?'Good try!':'Keep swimming!';
+   const starCount=score>=15?3:score>=8?2:score>=3?1:0;
+   document.querySelector('#stars').innerHTML=
+    [0,1,2].map(i=>`<span class="${i<starCount?'':'off'}">★</span>`).join('');
+   document.querySelector('#finalScore').textContent=score;
+   document.querySelector('#newBest').style.display=isBest?'block':'none';
+   document.querySelector('#rewardLine').innerHTML=
+    `That bubble was <span id="missedWord">${missed}</span>`+(KO[missed]?` · ${KO[missed]}`:'');
+   document.querySelector('#rewardBest').textContent=`Best score: ${best}`;
+   document.querySelector('#again').onclick=()=>location.reload();
+   setTimeout(()=>{document.querySelector('#reward').style.display='grid';sfx('pop')},700);
    playWord(rounds[round].word);
   }
  }
@@ -320,6 +327,17 @@ addEventListener('pointerdown',press);addEventListener('pointerup',release);
 addEventListener('pointercancel',release);
 addEventListener('keydown',e=>{if(e.code==='Space'){holding=true;e.preventDefault()}});
 addEventListener('keyup',e=>{if(e.code==='Space')holding=false});
+document.querySelector('#coverBest').textContent=best?`Best score: ${best}`:'';
+for(const sec of ['#cover','#reward']){
+ const el=document.querySelector(sec);
+ for(let i=0;i<22;i++){
+  const b=document.createElement('div');b.className='bub';
+  const size=8+Math.random()*46;
+  b.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;bottom:-12vh;`+
+   `animation-duration:${7+Math.random()*9}s;animation-delay:${-Math.random()*12}s;opacity:${0.35+Math.random()*0.5}`;
+  el.appendChild(b);
+ }
+}
 document.querySelector('#hear').onclick=prompt;
 document.querySelector('#go').onclick=()=>{
  document.querySelector('#cover').style.display='none';
