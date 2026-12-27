@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=2';
-import {drawRoute,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,LAKE_SHORE,routeCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=2';
+import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=3';
+import {drawRoute,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,LAKE_SHORE,routeCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=3';
 import {drawWood,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=5';
 import {mountRunner} from './runner.js?v=jump4';
