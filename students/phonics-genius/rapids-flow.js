@@ -2,11 +2,14 @@
 // the next wave repeats the unanswered word without taking learning credit.
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const rapidsDepth=y=>.78+.46*clamp((y-345)/275,0,1);
-export function makeRapidWave(values,base,foxX,t,wave=0){
- const start=Math.max(base,foxX);
+export function makeRapidWave(values,base,foxX,t,wave=0,clearance=280){
+ // A wave arrives in three separate channels, with enough room between the
+ // occupied plank and the next wave even on a portrait phone. Shared
+ // downstream velocity prevents the choices from catching one another.
+ const start=Math.min(Math.max(base-80,foxX+clearance),foxX+clearance+85);
  return values.map((value,i)=>({
-  value,i,x:start-188-i*70,y:[350,478,608][i]+Math.sin(wave*1.8+i)*9,start:t,
-  speed:[145,162,181][i]+(wave%3)*6,phase:i*1.91+wave*.39
+  value,i,x:start+i*22,y:[335,474,615][i]+Math.sin(wave*1.8+i)*4,start:t,
+  speed:105+(wave%3)*4,phase:i*1.91+wave*.39
  }));
 }
 export function rapidPose(c,t){
@@ -22,12 +25,12 @@ export function boardRapid(c,p,t,limit){
  return {value:c.value,i:c.i,x:p.x,y:c.y,start:t,speed:94,phase:c.phase,ridden:true,limit:Math.max(p.x+35,limit)};
 }
 export function releaseRapid(c,t){
- const p=rapidPose(c,t);return {value:c.value,i:c.i,x:p.x,y:c.y,start:t,speed:105,phase:c.phase};
+ const p=rapidPose(c,t);return {value:c.value,i:c.i,x:p.x,y:c.y,start:t,speed:-35,phase:c.phase};
 }
 export function canCatchRapid(p,foxX,cameraX,limit){
  const x=p.x-cameraX;
- return x>=55&&x<=940&&p.x>=foxX+35&&p.x<=limit-105;
+ return x>=55&&x<=875&&p.x>=foxX+35&&p.x<=limit-105;
 }
-export function missedRapidWave(choices,t,cameraX){
- return choices.length>0&&choices.every(c=>c.sunk||rapidPose(c,t).x>cameraX+1160);
+export function missedRapidWave(choices,t,cameraX,limit=Infinity){
+ return choices.length>0&&choices.every(c=>c.sunk||rapidPose(c,t).x>Math.min(cameraX+875,limit-105));
 }

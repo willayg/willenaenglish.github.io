@@ -128,6 +128,6 @@ export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0){
  g.save();g.translate(0,-1);g.transform(1,0,-.10,.91,0,0);g.font='600 '+(value.length>4?30:37)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
  // Engraving has a highlighted lower bevel and a dark cut, not a label
  // floating over the world. Keep the main reading surface uncluttered.
- g.fillStyle=litColor('#ead6b4',light);g.fillText(value,.7,1.5,136);g.fillStyle=litColor('#3b3028',light);g.fillText(value,0,0,136);g.restore();
+ g.fillStyle=litColor('#ffebcc',light.map(v=>Math.max(.82,v)));g.fillText(value,1,1.8,136);g.fillStyle='#231b19';g.fillText(value,0,0,136);g.restore();
  g.restore()
 }

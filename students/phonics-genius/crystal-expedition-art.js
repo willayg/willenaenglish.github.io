@@ -229,21 +229,28 @@ export function paintRapids(g,t,offset){
 export const FALL_DROP=490;
 export function drawCascade(g,x,y,t){
  g.save();g.translate(x,y);
- const rock=g.createLinearGradient(0,-290,70,650);rock.addColorStop(0,'#2c495e');rock.addColorStop(.55,'#416375');rock.addColorStop(1,'#1e3d53');
- path(g,'M-120 -290Q-64 -160 -57 -42L-27 16 -6 68 -13 220 42 333 60 470 128 620H-290V-290Z',rock);
- path(g,'M-120 -290Q-64 -160 -57 -42L-27 16 -6 68 -13 220 42 333 60 470 128 620L-11 565 -61 413 -60 257 -49 111 -78 -7Z','#6b99a35c');
- // Water curls over a lip, broadens, turns white, then plunges into its pool.
- const water=g.createLinearGradient(0,-18,80,510);water.addColorStop(0,'#8ed7e0');water.addColorStop(.18,'#c8f6f6');water.addColorStop(.72,'#e5fff5de');water.addColorStop(1,'#a9e7e2b0');
- path(g,'M-160 -27Q-64 -29 -9 -12Q35 -2 43 71Q51 180 66 291Q81 397 114 504Q77 533 24 504Q-3 377 -12 289Q-26 168 -18 63Q-21 23 -82 16L-160 12Z',water);
- for(let j=0;j<19;j++){const u=((t*.001*(.74+j%4*.12)+j*.137)%1),yy=-5+u*493,xx=8+u*66+Math.sin(j*2.1)*25;stroke(g,'M'+xx+' '+yy+'q'+(u*4+1)+' 17 3 '+(28+j%6*10),j%3===0?'#f9ffffc0':'#7ec5d6a3',1.4+j%4*.5)}
- glow(g,73,514,146,'#c7fff375');for(let i=0;i<12;i++){const u=(t*.0008+i/12)%1;oval(g,70+Math.sin(i*2.4)*92*u,518+Math.cos(i*4.1)*35-u*72,12+u*26,5+u*13,'#ddfff2'+Math.round((1-u)*100).toString(16).padStart(2,'0'))}
+ // Flowing water follows carved rock strata and blends into the upstream river.
+ const rock=g.createLinearGradient(-70,-110,125,620);rock.addColorStop(0,'#203849');rock.addColorStop(.45,'#293f52');rock.addColorStop(1,'#182b3e');
+ path(g,'M-7 -115Q14 -69 17 -16Q33 88 51 150L39 219 86 302 78 379 123 481 191 590H-265L-203 491 -174 365 -139 259 -97 162 -72 53Z',rock);
+ path(g,'M-7 -115Q14 -69 17 -16Q33 88 51 150L39 219 86 302 78 379 123 481 191 590L147 566 85 474 40 375 51 300 3 223 17 149 -19 25Z','#668c9a43');
+ stroke(g,'M-74 74Q-28 82 -19 98M-104 175Q-44 193 -17 183M-137 275L-91 284 -62 314M-166 395Q-108 380 -77 400M-191 479L-144 480 -88 511','#789baa38',3);
+ const upstream=g.createLinearGradient(-420,0,15,0);upstream.addColorStop(0,'#1d415800');upstream.addColorStop(.37,'#2b5d7170');upstream.addColorStop(.8,'#6ba9b8af');upstream.addColorStop(1,'#92cad4');
+ path(g,'M-420 -112Q-248 -89 -132 -67Q-50 -56 -8 -28Q21 -12 24 37Q-16 59 -49 49Q-119 21 -205 34Q-333 67 -420 86Z',upstream);
+ const spill='M-43 -47Q-4 -48 16 -24Q37 -8 38 61Q41 177 66 271Q91 377 118 478Q125 507 147 528Q92 566 40 531Q18 495 2 426Q-13 338 -31 273Q-56 164 -44 57Q-40 15 -63 -9Z';
+ const water=g.createLinearGradient(-32,-55,85,540);water.addColorStop(0,'#7bb9c5');water.addColorStop(.14,'#b6dfe4');water.addColorStop(.35,'#8cbbc7');water.addColorStop(.69,'#c0dfe1d9');water.addColorStop(.91,'#ddf6eedc');water.addColorStop(1,'#86bdc3a0');
+ path(g,spill,water);g.save();g.clip(new Path2D(spill));
+ for(let j=0;j<28;j++){const u=(t*.001*(.56+j%4*.13)+j*.137)%1,yy=-46+u*580,xx=-20+u*u*102+Math.sin(j*2.1)*40;stroke(g,'M'+xx+' '+yy+'q'+(u*14-2)+' 25 '+(u*17+3)+' '+(30+j%6*15),j%4===0?'#edffffb0':'#5c9baa83',1+j%4*.55)}
+ g.restore();
+ for(let j=0;j<7;j++){const u=(t*.00065+j/7)%1,xx=-360+u*342,yy=-43+Math.sin(u*3.1+j)*16;stroke(g,'M'+(xx-35)+' '+yy+'q29 -4 57 3','#bbf3eb6e',1.5)}
+ glow(g,87,529,138,'#9fdedd48');for(let i=0;i<16;i++){const u=(t*.0008+i/16)%1;oval(g,83+Math.sin(i*2.4)*118*u,532+Math.cos(i*4.1)*21-u*52,10+u*34,3+u*12,'#c1ebe7'+Math.round((1-u)*93).toString(16).padStart(2,'0'))}
+ for(let i=0;i<4;i++){const u=(t*.0006+i*.25)%1;g.save();g.globalAlpha=.35*(1-u);g.strokeStyle='#c6e9e3';g.lineWidth=1.7;g.beginPath();g.ellipse(87,538,26+u*128,6+u*24,0,0,Math.PI*2);g.stroke();g.restore()}
  g.restore()
 }
 export function drawPlungePool(g,t){
- const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#21394d');bg.addColorStop(.5,'#2e5b63');bg.addColorStop(1,'#0d2437');g.fillStyle=bg;g.fillRect(0,0,1000,700);
+ const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#182b3e');bg.addColorStop(.5,'#2a4657');bg.addColorStop(1,'#101e31');g.fillStyle=bg;g.fillRect(0,0,1000,700);
  path(g,'M0 0H1000V242Q844 186 762 254L704 193 654 243 591 137 512 187 451 94 401 170 335 137 281 237 203 174 141 239 0 215Z','#21394d');
  path(g,'M0 213Q119 170 211 267L295 235 394 295 496 223 578 269 668 229 782 304 869 244 1000 274V480H0Z','#395c67');
- const water=g.createLinearGradient(0,400,0,700);water.addColorStop(0,'#416e77');water.addColorStop(.38,'#285565');water.addColorStop(1,'#102d44');g.fillStyle=water;g.fillRect(0,425,1000,275);
+ const water=g.createLinearGradient(0,400,0,700);water.addColorStop(0,'#315b6a');water.addColorStop(.38,'#244b5d');water.addColorStop(1,'#101e31');g.fillStyle=water;g.fillRect(0,425,1000,275);
  for(let j=0;j<24;j++){const x=((j*153+t*.021)%1110)-50,y=445+(j*43)%245;stroke(g,'M'+(x-23)+' '+y+'q23 -3 46 0','#a2dad85b',1.6)}
  for(const [x,y,s,c] of [[90,407,.74,'#c3b2f0'],[916,412,.95,'#f0cc91'],[790,398,.76,'#acdfc5']])mineral(g,x,y,s,c,'',true);
 }
