@@ -11,7 +11,7 @@ const WORD_OFFSETS={"abandon": [0.0, 0.859], "achievement": [1.039, 0.871], "adv
 const spriteAudio=new Audio(WORD_AUDIO_SPRITE);let spriteTimer;
 function playWord(word){const o=WORD_OFFSETS[word.toLowerCase().replace(/[^a-z]+/g,'_')];if(!o){speak([wordAudio(word.toLowerCase().replace(/[^a-z]+/g,'_'))]);return}spriteAudio.pause();spriteAudio.currentTime=o[0];spriteAudio.play().catch(()=>{});clearTimeout(spriteTimer);spriteTimer=setTimeout(()=>spriteAudio.pause(),o[1]*1000+60)}
 const WORDS=["angry", "apple", "baby", "bag", "ball", "banana", "big", "bike", "bird", "blue", "boat", "book", "brother", "brown", "bus", "car", "cat", "chair", "chicken", "cloud", "cow", "dance", "desk", "doll", "door", "draw", "duck", "ear", "eat", "elephant", "eye", "face", "fast", "father", "fish", "fly", "foot", "four", "frog", "garden", "grape", "gray", "green", "happy", "head", "home", "hot", "house", "hungry", "jump", "king", "kitchen", "leg", "lemon", "lion", "milk", "monkey", "moon", "mouse", "mouth", "nose", "one", "orange", "peach", "pear", "pen", "pig", "pink", "pizza", "play", "purple", "rabbit", "read", "red", "rice", "robot", "room", "run", "school", "sea", "sing", "sister", "six", "slow", "small", "snake", "star", "sun", "swim", "ten", "three", "tiger", "today", "tomorrow", "train", "two", "water", "white", "window", "write"];
-let POOL=[...WORDS];
+let POOL=[...WORDS];let KO={};
 function makeRounds(){
  const pool=[...POOL].sort(()=>Math.random()-0.5);
  return pool.map(word=>{
@@ -46,9 +46,48 @@ function hud(){
 function spawn(){
  const r=rounds[round],opts=r.choices;
  const lanes=opts.length===1?[1]:opts.map((_,i)=>i);
- bubbles=opts.map((text,i)=>({text,x:W+280,y:laneY(lanes[i]),r:42,
+ bubbles=opts.map((text,i)=>({text:r.ko?KO[text]:text,x:W+280,y:laneY(lanes[i]),r:42,
   correct:text===r.word,hit:false,wob:Math.random()*6.28}));
  spawnAt=performance.now();
+}
+let actx=null;
+function sfx(kind){
+ if(muted)return;
+ try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const t0=actx.currentTime;
+  const tone=(f0,f1,dur,type,vol,delay=0)=>{
+   const o=actx.createOscillator(),gn=actx.createGain();
+   o.type=type;o.frequency.setValueAtTime(f0,t0+delay);
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t0+delay+dur);
+   gn.gain.setValueAtTime(vol,t0+delay);
+   gn.gain.exponentialRampToValueAtTime(0.001,t0+delay+dur);
+   o.connect(gn).connect(actx.destination);o.start(t0+delay);o.stop(t0+delay+dur+0.02);
+  };
+  if(kind==='pop'){tone(520,140,0.14,'sine',0.5);tone(880,1320,0.18,'triangle',0.22,0.05);tone(1174,1568,0.22,'triangle',0.16,0.12)}
+  else if(kind==='wrong'){tone(220,90,0.45,'sawtooth',0.18);tone(160,70,0.5,'square',0.08,0.05)}
+ }catch(e){}
+}
+let particles=[];
+function burst(x,y){
+ for(let i=0;i<26;i++){
+  const a=Math.random()*6.28,v=1+Math.random()*3.4;
+  particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-0.6,r:1.5+Math.random()*4.5,life:1,decay:0.02+Math.random()*0.025});
+ }
+ // expanding ring
+ particles.push({x,y,vx:0,vy:0,r:10,life:1,decay:0.045,ring:true});
+}
+function drawParticles(){
+ particles=particles.filter(p=>p.life>0);
+ for(const p of particles){
+  p.life-=p.decay;p.x+=p.vx;p.y+=p.vy;p.vy-=0.03;
+  if(p.ring){p.r+=3.2;g.beginPath();g.arc(p.x,p.y,p.r,0,6.29);
+   g.strokeStyle=`rgba(190,250,255,${p.life*0.8})`;g.lineWidth=3;g.stroke();continue}
+  g.beginPath();g.arc(p.x,p.y,p.r*p.life+0.5,0,6.29);
+  g.fillStyle=`rgba(200,250,255,${p.life*0.75})`;g.fill();
+  g.beginPath();g.arc(p.x-p.r*0.3,p.y-p.r*0.3,p.r*0.35*p.life,0,6.29);
+  g.fillStyle=`rgba(255,255,255,${p.life*0.9})`;g.fill();
+ }
 }
 function prompt(){if(round<rounds.length)playWord(rounds[round].word)}
 function nextPart(){
@@ -248,7 +287,7 @@ function step(t){
  requestAnimationFrame(step);
  const dt=Math.min(40,t-last||16);last=t;
  drawBackground(t);
- if(!playing){fox.x=W*0.26;fox.y=H*0.52+Math.sin(t*0.002)*12;drawFox(t);return}
+ if(!playing){fox.x=W*0.26;fox.y=H*0.52+Math.sin(t*0.002)*12;drawParticles();drawFox(t);return}
  fox.x=W*0.26;
  fox.vy+=((holding?-0.34:0.2)-fox.vy*0.045)*(dt/16);
  fox.y=Math.max(90,Math.min(H-80,fox.y+fox.vy*(dt/16)));
@@ -258,8 +297,8 @@ function step(t){
   const y=b.y+Math.sin(t*0.002+b.wob)*7;
   if(!b.hit&&Math.hypot(b.x-fox.x,y-fox.y)<b.r+30){
    b.hit=true;
-   if(b.correct){bubbles=[];nextPart();break}
-   shake=14;playing=false;bubbles=[];
+   if(b.correct){burst(b.x,y);sfx('pop');bubbles=[];nextPart();break}
+   burst(b.x,y);sfx('wrong');shake=14;playing=false;bubbles=[];
    document.querySelector('#cover h1').textContent='Game over';
    document.querySelector('#cover p').innerHTML=
     `That was <b>${rounds[round].word}</b>.<br>Score ${score} · Best ${best}`;
@@ -270,7 +309,7 @@ function step(t){
   }
  }
  if(bubbles.length&&bubbles.every(b=>b.x<-90))spawn(); // missed: loop round again
- for(const b of bubbles)drawBubble(b,t);
+ for(const b of bubbles)drawBubble(b,t);drawParticles();
  if(shake>0){g.translate((Math.random()-0.5)*shake,(Math.random()-0.5)*shake);shake*=0.85}
  drawFox(t);
 }
@@ -327,16 +366,20 @@ async function loadStudentWords(){
   const targets=await content('unit_vocab_targets?select=lexical_entry_id,priority&unit_id=in.('+units.map(u=>u.id).join(',')+')&active=eq.true&order=priority.desc&limit=2000');
   const ids=[...new Set(targets.map(t=>t.lexical_entry_id))];
   if(ids.length<4)throw Error('few words');
-  const rows=await content('lexical_entries?select=id,canonical_text&id=in.('+ids.join(',')+')&status=in.(review,published)');
+  const rows=await content('lexical_entries?select=id,canonical_text,translation_ko&id=in.('+ids.join(',')+')&status=in.(review,published)');
   const by={};rows.forEach(r=>by[r.id]=r);
   const words=ids.map(id=>String(by[id]?.canonical_text||'').trim()).filter(w=>/^[A-Za-z][A-Za-z' -]*$/.test(w));
+  KO={};ids.forEach(id=>{const r=by[id];if(r&&r.translation_ko)KO[String(r.canonical_text).trim().toLowerCase()]=String(r.translation_ko).trim()});
   const clean=[...new Set(words.map(w=>w.toLowerCase()))];
   if(clean.length<4)throw Error('few clean words');
   POOL=clean;
   // rebuild rounds with unit words; homophone-safe distractors
   rounds=POOL.map(word=>{
    const opts=POOL.filter(w=>w!==word&&!homophonePair(word,w)).sort(()=>Math.random()-0.5);
-   return{word,choices:[word,...opts.slice(0,2)].sort(()=>Math.random()-0.5)};
+   const choices=[word,...opts.slice(0,2)].sort(()=>Math.random()-0.5);
+   // mix it up: half the rounds show Korean meanings in the bubbles
+   const ko=KO[word]&&choices.every(c=>KO[c])&&new Set(choices.map(c=>KO[c])).size===3&&Math.random()<0.5;
+   return{word,choices,ko:!!ko};
   }).sort(()=>Math.random()-0.5);
   round=0;score=0;part=0;won=false;
   const title=String(assignment.book_title||assignment.title||'Your book');
