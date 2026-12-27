@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=5';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,routeCamera,passageCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=5';
+import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=6';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,routeCamera,passageCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=6';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=5';
@@ -57,7 +57,7 @@ function poseFor(c,t=time){
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
   const unit=route?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y;
-  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(route?156:156)*unit)+'px';b.style.height=Math.max(52,(route?100:79)*unit)+'px';
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(route?156:156)*unit)+'px';b.style.height=Math.max(52,(stage===2?86:route?100:79)*unit)+'px';
  }
 }
 function renderChoices(){

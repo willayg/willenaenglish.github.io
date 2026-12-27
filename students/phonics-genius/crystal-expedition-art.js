@@ -49,7 +49,7 @@ export const DESCENT_PATH=[
 // sit at different elevations in the same continuous passage.
 export const ASCENT_PATH=Array.from({length:12},(_,i)=>{
  const x=560+425*i,shift=[0,24,-18,32,-28,12][i%6];
- return [[x-72,344+shift],[x+42,454-shift],[x-15,570+shift*.5]];
+ return [[x-72,320+shift*.28],[x+42,449+shift*.2],[x-15,579+shift*.28]];
 });
 export const ROUTE_START={1:{x:485,y:375},2:{x:165,y:479}};
 export const DESCENT_EXIT={x:885,y:1965};
