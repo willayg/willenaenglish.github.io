@@ -3,21 +3,21 @@
 const BASE='https://get-audio-urls.willena.workers.dev/audio/';
 export const MAGIC_INTRO=BASE+'bunny-fox-phonics-magic-e-intro--607972338deba989aa6db91abeb162777736127a67d2f3d0206ab6baba6afb8.mp3';
 export const MAGIC_PAIRS=[
- {short:'cap',long:'cape',power:'glide',platform:0,x:400,choices:[['cat',-830],['cap',400],['cup',665]],letters:[['a',-480],['o',110],['e',705]],shortAudio:BASE+'game_voice_worlds_beyond_15065d78fb525a774667be9d05a964615617d620.mp3',longAudio:BASE+'bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3'},
- {short:'kit',long:'kite',power:'lift',platform:2,x:2540,choices:[['kid',2020],['cut',2290],['kit',2540]],letters:[['e',1995],['i',2265],['a',2620]],shortAudio:BASE+'game_voice_worlds_beyond_0a188cb09d748e61ddfcb19a82d100f115067cfd.mp3',longAudio:BASE+'bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3'},
- {short:'pin',long:'pine',power:'grow',platform:4,x:3380,choices:[['pin',3380],['pen',3620],['pan',3850]],letters:[['i',3390],['e',3580],['o',3880]],shortAudio:BASE+'game_voice_worlds_beyond_a8f3d37f7d464342b4be438f0e277df3dd1a54e1.mp3',longAudio:BASE+'bunny-fox-phonics-word-pine--ca15958fbb9639945c1e2f2df639d431cec7d2f1efdea833eb77d3b37584c016.mp3'},
- {short:'cub',long:'cube',power:'push',platform:8,x:5280,choices:[['cup',4980],['cub',5280],['cab',5500]],letters:[['o',4970],['a',5270],['e',5580]],shortAudio:BASE+'game_voice_worlds_beyond_f7b78141b5e7398459834d33d6251affe5947e1d.mp3',longAudio:BASE+'bunny-fox-phonics-word-cube--9a775dfc925c8286087b5b8fd3364dc2713832fb553ed25563150fbc532b956d.mp3'}
+ {short:'cap',long:'cape',power:'glide',platform:0,x:60,choices:[['cat',-380],['cap',60],['cup',420]],letters:[['a',-210],['o',250],['e',455]],shortAudio:BASE+'game_voice_worlds_beyond_15065d78fb525a774667be9d05a964615617d620.mp3',longAudio:BASE+'bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3'},
+ {short:'kit',long:'kite',power:'lift',platform:2,x:1600,choices:[['kid',1150],['cut',1380],['kit',1600]],letters:[['e',1120],['i',1490],['a',1680]],shortAudio:BASE+'game_voice_worlds_beyond_0a188cb09d748e61ddfcb19a82d100f115067cfd.mp3',longAudio:BASE+'bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3'},
+ {short:'pin',long:'pine',power:'grow',platform:4,x:2350,choices:[['pin',2350],['pen',2550],['pan',2750]],letters:[['i',2360],['e',2560],['o',2780]],shortAudio:BASE+'game_voice_worlds_beyond_a8f3d37f7d464342b4be438f0e277df3dd1a54e1.mp3',longAudio:BASE+'bunny-fox-phonics-word-pine--ca15958fbb9639945c1e2f2df639d431cec7d2f1efdea833eb77d3b37584c016.mp3'},
+ {short:'cub',long:'cube',power:'push',platform:8,x:3750,choices:[['cup',3500],['cub',3750],['cab',3980]],letters:[['o',3490],['a',3760],['e',4020]],shortAudio:BASE+'game_voice_worlds_beyond_f7b78141b5e7398459834d33d6251affe5947e1d.mp3',longAudio:BASE+'bunny-fox-phonics-word-cube--9a775dfc925c8286087b5b8fd3364dc2713832fb553ed25563150fbc532b956d.mp3'}
 ];
 const platforms=[
- {a:-1180,b:780,y:1000,k:'earth'}, {a:1260,b:1430,y:890,k:'stone'},
- {a:1950,b:2700,y:1000,k:'earth'}, {a:2860,b:3050,y:735,k:'stone'},
- {a:3230,b:3950,y:465,k:'stone'}, {a:4050,b:4230,y:350,k:'branch'},
- {a:4320,b:4510,y:240,k:'branch'}, {a:4600,b:4750,y:125,k:'branch'},
- {a:4870,b:5720,y:125,k:'stone'}, {a:5870,b:6300,y:125,k:'stone'}
+ {a:-520,b:520,y:1450,k:'earth'}, {a:700,b:950,y:1160,k:'stone'},
+ {a:1080,b:1750,y:1330,k:'earth'}, {a:1880,b:2080,y:950,k:'stone'},
+ {a:2180,b:2880,y:740,k:'stone'}, {a:2980,b:3160,y:560,k:'branch'},
+ {a:3260,b:3440,y:400,k:'branch'}, {a:3540,b:3690,y:260,k:'branch'},
+ {a:3400,b:4120,y:180,k:'stone'}, {a:4280,b:4680,y:90,k:'stone'}
 ];
-const links=[[0,1,720,1320],[1,2,1370,2010],[2,3,2640,2955],[3,4,3005,3290],[4,5,3880,4130],[5,6,4180,4380],[6,7,4450,4650],[7,8,4695,4930],[8,9,5660,5930]];
+const links=[[0,1,470,760],[1,2,900,1140],[2,3,1690,1960],[3,4,2030,2240],[4,5,2820,3060],[5,6,3120,3340],[6,7,3400,3600],[7,8,3620,3660],[8,9,4060,4340]];
 const unlock=[0,1,1,2,2,3,3,3,3,4];
-export const MAGIC_GOAL=6170,MAGIC_FINAL_PLATFORM=9,MAGIC_CUBE_X=5280,MAGIC_SOCKETS=[{x:5435,correct:false},{x:5640,correct:true}];
+export const MAGIC_GOAL=4520,MAGIC_FINAL_PLATFORM=9,MAGIC_CUBE_X=3750,MAGIC_SOCKETS=[{x:3905,correct:false},{x:4050,correct:true}];
 export function magicPlatformEnabled(id,round,solved=false){return unlock[id]!==undefined&&round>=unlock[id]&&(id!==9||solved)}
 export function magicCanTraverse(from,to,round,solved=false){return magicPlatformEnabled(from,round,solved)&&magicPlatformEnabled(to,round,solved)&&links.some(([a,b])=>a===from&&b===to||a===to&&b===from)}
 export function magicPowerForJump(from,to,round){
@@ -209,8 +209,8 @@ function objectArt(g,kind,long,scale=1){g.save();g.scale(scale,scale);const peac
 }
 const fxTimes=[-Infinity,-Infinity,-Infinity,-Infinity];
 const STARS=[
- {x:1020,y:905},{x:1220,y:855},{x:1400,y:880},{x:1680,y:905},{x:1880,y:935},
- {x:2720,y:900},{x:2920,y:800},{x:3120,y:700},{x:3260,y:600}
+ {x:600,y:1280},{x:760,y:1200},{x:920,y:1220},{x:1040,y:1280},
+ {x:1800,y:1180},{x:1920,y:1040},{x:2020,y:920},{x:2140,y:820}
 ];
 const starGot=new Set();
 export function magicStarsGot(){return starGot.size}
@@ -331,16 +331,19 @@ export function drawMagicTravel(g,x,y,face,jump,t,finished,held=false){
   }
  }
  if(jump?.magicPower==='glide'){
-  // Cape anchored at her neck/shoulders so it reads as worn, not floating behind.
-  g.save();g.translate(x+face*3,y-44);g.scale(face,1);const flap=Math.sin(t/90)*5;
-  fill(g,`M10 -6Q-6 -12 -22 -4Q-46 0 -68 ${8+flap}Q-56 26 -72 30Q-34 27 -12 16Q2 10 10 4Z`,'#db8eaf');
-  fill(g,`M10 -6Q-4 -11 -18 -5Q-8 2 4 3Q9 0 10 -6Z`,'#f9ca86');
-  stroke(g,`M2 0Q-30 -2 -62 ${10+flap}`,'#ffe2bd',2);
-  g.fillStyle='#ffd75e';g.beginPath();g.arc(6,-2,3.4,0,6.283);g.fill();
+  // Cape worn from her neck: collar at the throat, cloth hanging
+  // down her back and trailing below her body as she glides.
+  g.save();g.translate(x,y);g.scale(face,1);const flap=Math.sin(t/90)*4;
+  fill(g,`M14 -34Q2 -40 -12 -34Q-30 -20 -52 ${-6+flap}Q-66 8 -78 ${16+flap}Q-44 14 -26 4Q-14 -4 -4 -2Q8 -8 14 -20Z`,'#db8eaf');
+  fill(g,`M14 -34Q2 -40 -12 -34Q-6 -26 4 -24Q12 -27 14 -34Z`,'#f9ca86');
+  stroke(g,`M-8 -26Q-34 -16 -62 ${4+flap}`,'#ffe2bd',2);
+  stroke(g,`M-4 -14Q-28 -6 -52 ${10+flap}`,'#c4749a',2);
+  g.fillStyle='#ffd75e';g.beginPath();g.arc(11,-29,3.6,0,6.283);g.fill();
+  g.strokeStyle='#c98f1b';g.lineWidth=1.2;g.stroke();
   g.restore()
  }else if(jump?.magicPower==='lift'){
   g.save();g.translate(x+Math.sin(t/250)*5,y-100);stroke(g,`M0 27L${x-(x+Math.sin(t/250)*5)} 67`,'#fff0be',1.7);objectArt(g,'lift',true,.46);g.restore()
  }else if(jump?.magicPower==='grow'){halo(g,x,y-20,33,'#aff3ca54',.75)}
  if(!held)return;const xx=x-face*40,yy=y-59+Math.sin(t/420)*5;halo(g,xx,yy,26,'#c0ffdf85',.85);g.fillStyle='#579f9b';g.beginPath();g.arc(xx,yy,12,0,Math.PI*2);g.fill();stroke(g,`M${xx-8} ${yy-5}q8 -8 16 0`,'#e1fff0',1.1);g.fillStyle='#f4fff1';g.font='600 18px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('e',xx,yy)
 }
-export const magicWorld={platforms,links,locations:{},height:p=>p.y,growth,width:6300,worldHeight:1550,sky,skyTop:'#59405f',skyMiddle:'#b96e63',createScenery,drawLife,interactLife:()=>false,resetLife:resetMagicWorld,bankWetness:()=>0};
+export const magicWorld={platforms,links,locations:{},height:p=>p.y,growth,width:4750,worldHeight:1750,sky,skyTop:'#59405f',skyMiddle:'#b96e63',createScenery,drawLife,interactLife:()=>false,resetLife:resetMagicWorld,bankWetness:()=>0};
