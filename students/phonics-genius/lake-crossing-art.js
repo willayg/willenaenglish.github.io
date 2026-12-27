@@ -69,13 +69,15 @@ const grain=[
  'M-34 -7Q-18 -14 -1 -12T17 -13T33 -9M-35 9Q-20 3 -7 8T11 10T33 8',
  'M-34 -8Q-20 -12 -3 -16T15 -12T33 -8M-34 8Q-19 11 -3 7T16 9T33 6'
 ];
-export function drawWood(g,label,seed=0,half=0){
- g.save();const i=Math.abs(seed)%discShapes.length,top=discShapes[i],hand=half%2?-1:1;g.scale(hand,1);
+export function drawWood(g,label,seed=0,half=0,perspective=.48){
+ // Project the horizontal surface into the lake plane, not a vertical sign.
+ const pitch=Math.max(.40,Math.min(.56,perspective));
+ g.save();const i=Math.abs(seed)%discShapes.length,top=discShapes[i],hand=half%2?-1:1;g.scale(hand,pitch);
  const colors=[['#b8a07d','#826d58'],['#ab9272','#756854'],['#c3a680','#8b7258'],['#ad9478','#786451']],c=colors[i];
  const side=g.createLinearGradient(0,8,0,33);side.addColorStop(0,'#6b5448');side.addColorStop(.66,'#514c43');side.addColorStop(1,'#315b5a');
  const face=g.createLinearGradient(-12,-26,9,25);face.addColorStop(0,c[0]);face.addColorStop(.44,c[0]);face.addColorStop(1,c[1]);
  // The wet end-grain is the same silhouette, offset beneath the face.
- g.save();g.translate(0,6);g.fillStyle=side;g.fill(top);g.restore();
+ g.save();g.translate(0,10);g.fillStyle=side;g.fill(top);g.restore();
  g.fillStyle=face;g.fill(top);g.save();g.clip(top);
  line(g,grain[i],'#64534495',.75);
  line(g,'M-30 -16Q-4 -22 19 -19L32 -20M-27 17Q-4 22 18 19L32 20','#e7cba075',.8);
@@ -86,13 +88,13 @@ export function drawWood(g,label,seed=0,half=0){
  // A softer damp edge, an obvious straight cut, and actual growth rings.
  g.fillStyle='#4b665a35';g.beginPath();g.ellipse(-30,4,7,24,.2,0,TAU);g.fill();line(g,'M30 -25V25','#6f554b',1.1);
  g.restore();g.strokeStyle='#d7bd9780';g.lineWidth=.75;g.stroke(top);
- g.scale(hand,1);g.font='600 '+(label.length>3?15:label.length>2?20:22)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.scale(hand,.78/pitch);g.font='600 '+(label.length>3?16:label.length>2?21:23)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
  g.fillStyle='#e4c99d';g.fillText(label,.4,-1);g.fillStyle='#40382c';g.fillText(label,0,-2);
  g.restore()
 }
 export function woodWake(g,x,y,scale,t,strength=1){
  g.save();g.lineWidth=Math.max(.7,scale*.8);g.strokeStyle='rgba(158,242,228,'+(.20*strength)+')';
- for(let i=0;i<2;i++){const a=1+((t/900+i*.5)%1)*.25;g.beginPath();g.ellipse(x,y+25*scale,36*scale*a,(4+3*i)*scale,0,0,TAU);g.stroke()}g.restore()
+ for(let i=0;i<2;i++){const a=1+((t/900+i*.5)%1)*.25;g.beginPath();g.ellipse(x,y+9*scale,36*scale*a,(4+3*i)*scale,0,0,TAU);g.stroke()}g.restore()
 }
 export function drawLakeWaves(g,w,h,t){
  g.save();g.lineCap='round';
