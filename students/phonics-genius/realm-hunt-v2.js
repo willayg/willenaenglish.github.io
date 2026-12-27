@@ -1,8 +1,8 @@
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
-import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=9';
-import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=3';
-import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=2';
+import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=10';
+import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=4';
+import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=3';
 import {readWords,wordOrbs,routeToGround,drawPortal,clearPortalDepth,PORTAL_X,PORTAL_Y} from './word-portal.js?v=oasis-hint1';
 import {drawForestLife,skyColors,interactForestLife,resetForestLife} from './forest-life.js?v=2';
 import {missionGrowth} from './forest-mission-growth.js?v=2';

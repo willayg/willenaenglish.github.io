@@ -4,26 +4,39 @@ const path=d=>new Path2D(d);
 const fill=(g,d,c)=>{g.fillStyle=c;g.fill(typeof d==='string'?path(d):d)};
 const stroke=(g,d,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke(typeof d==='string'?path(d):d)};
 export const OASIS_END=5560,OASIS_ARRIVAL=4745;
-const palmFan=[
- 'M0 0C-31 -31 -80 -54 -111 -32C-68 -30 -40 -15 0 0Z',
- 'M0 0C-55 -5 -97 19 -107 45C-70 25 -39 11 0 0Z',
- 'M0 0C-7 -50 -50 -93 -80 -82C-43 -58 -25 -29 0 0Z',
- 'M0 0C6 -48 34 -85 58 -84C39 -59 21 -24 0 0Z',
- 'M0 0C41 -46 86 -45 111 -20C67 -26 35 -11 0 0Z',
- 'M0 0C60 -4 95 19 99 53C61 29 28 14 0 0Z',
- 'M0 0Q-13 39 -39 66Q-29 19 0 0Z',
- 'M0 0Q24 20 42 60Q7 35 0 0Z'
-].map(path);
+// Each date palm uses curved rachises and tapering leaflets, not a star of
+// broad flat leaves. The silhouette and shade vary naturally with the crown.
+const fronds=[
+ [-104,-32,-66,-48],[-99,32,-62,-8],[-60,-81,-48,-55],[-12,-97,-28,-68],
+ [62,-79,27,-66],[106,-28,67,-51],[102,39,69,-4],[39,61,24,7],[-39,59,-20,15]
+];
 function palm(g,x,y,h,lean){
  g.save();g.translate(x,y);g.scale(h/180,h/180);
- fill(g,`M-13 0Q${lean*.3-16} -83 ${lean-7} -179L${lean+5} -179Q${lean*.55+11} -79 12 0Z`,'#806c50');
- stroke(g,`M-7 -5Q${lean*.35-7} -82 ${lean-3} -173`,'#c0a67b',4);
- for(let i=1;i<9;i++){const a=i/9,xx=lean*a*a,yy=-180*a;stroke(g,`M${xx-8} ${yy}q9 5 18 -2`,'#b79b70a0',1.7)}
+ const bark=g.createLinearGradient(-13,0,lean+16,0);bark.addColorStop(0,'#827054');bark.addColorStop(.55,'#b29a71');bark.addColorStop(1,'#8d7459');
+ fill(g,`M-11 0Q${lean*.22-15} -81 ${lean-6} -179L${lean+6} -179Q${lean*.5+12} -80 11 0Z`,bark);
+ for(let j=1;j<13;j++){const t=j/13,xx=lean*t*t,yy=-180*t;stroke(g,`M${xx-8+t*3} ${yy-1}q7 6 ${15-t*5} -2`,'#75634c60',1.5)}
  g.translate(lean,-180);
- const colors=['#4d8267','#63936a','#577f66','#75a877','#45846e','#699d79','#88ad78','#7da573'];
- for(let i=0;i<palmFan.length;i++){g.save();g.rotate((Math.sin(lean*.15+i*1.7))*.09);g.scale(.93+.16*Math.sin(h*.07+i*2.1),.96+.12*Math.cos(lean*.13+i*2.3));fill(g,palmFan[i],colors[(i+(lean>0?2:0))%colors.length]);g.restore()}
- // The fronds retain clean, uninterrupted silhouettes without detached vein lines.
- for(const [a,b] of [[-7,4],[0,9],[6,3]]){g.fillStyle='#aa8355';g.beginPath();g.ellipse(a,b,4,6,0,0,Math.PI*2);g.fill()}
+ for(let i=0;i<fronds.length;i++){
+  const [ex,ey,qx,qy]=fronds[i],v=.84+.20*Math.sin(h*.13+i*2.1),k=.88+.16*Math.cos(lean*.17+i*1.5);
+  g.save();g.scale(v,k);g.rotate(Math.sin(i*2.2+lean)*.09);
+  const color=['#426f60','#527f63','#6b956d','#83a477','#70956e','#4d8269','#658c65','#85a273','#799569'][i];
+  // Quadratic leaf centerline. Each paired leaflet emerges at its own point.
+  stroke(g,`M0 0Q${qx} ${qy} ${ex} ${ey}`,color,2.5);
+  for(let j=1;j<11;j++){
+   const t=j/11,mt=1-t,px=2*mt*t*qx+t*t*ex,py=2*mt*t*qy+t*t*ey;
+   const dx=2*mt*qx+2*t*(ex-qx),dy=2*mt*qy+2*t*(ey-qy),ang=Math.atan2(dy,dx);
+   const length=(14+10*Math.sin(Math.PI*t))*(1-.67*t);
+   for(const side of [-1,1]){
+    g.save();g.translate(px,py);g.rotate(ang+side*.76);g.scale(length/20,1);
+    fill(g,'M-1 0Q5 -4 13 -2L22 0Q12 4 5 3Z',side===1?color:'#8aab79');
+    g.restore()
+   }
+  }
+  g.restore()
+ }
+ // Older leaf bases gather at the crown rather than floating.
+ fill(g,'M-14 0Q-6 -6 0 -5Q12 -4 17 3L7 14 0 9 -7 14Z','#a5a16f');
+ for(const [a,b] of [[-7,4],[0,8],[6,3]]){g.fillStyle='#be9360';g.beginPath();g.ellipse(a,b,3.2,5,0,0,Math.PI*2);g.fill()}
  g.restore()
 }
 function bloom(g,x,y,s,color){
@@ -33,35 +46,53 @@ function bloom(g,x,y,s,color){
 }
 const beds=[[4387,999,1],[4520,985,.8],[4660,998,1],[4825,991,.94],[5050,999,1.2],[5270,991,1],[5490,998,.9]];
 const palms=[[4415,957,150,-20],[4590,943,211,-27],[4775,934,246,23],[5130,945,205,-16],[5510,983,145,-8]];
+function leaf(g,x,y,angle,size,c){
+ g.save();g.translate(x,y);g.rotate(angle);g.scale(size,size);
+ fill(g,'M0 0Q-13 -15 -3 -34Q10 -22 0 0Z',c);stroke(g,'M0 -2Q-2 -17 -3 -29','#d3d9a268',.75);g.restore()
+}
 function gardenBed(g,x,y,s){
  g.save();g.translate(x,y);g.scale(s,s);
- fill(g,'M-43 0Q-34 -14 -19 -19Q-6 -42 12 -24Q35 -31 44 0Z','#5e8969');
- fill(g,'M-37 -1Q-33 -30 -21 -39Q-11 -23 -13 -7Q-10 -40 1 -50Q16 -27 8 -13Q26 -42 40 -39Q39 -13 19 -1Z','#86a778');
- stroke(g,'M-24 -2Q-30 -17 -21 -33M5 -2Q-1 -18 1 -44M18 -2Q31 -11 37 -32','#b4ca8a',1.3);
- for(const [a,b,c] of [[-25,-16,'#e6a2ae'],[-7,-34,'#e9b2b5'],[18,-20,'#f0be96'],[37,-8,'#d87f9e']])bloom(g,a,b,.85,c);
+ const seed=Math.floor(x/40);
+ fill(g,'M-44 0Q-30 -12 -15 -9Q3 -19 17 -8Q33 -12 44 0Z','#6c8965');
+ for(let j=0;j<11;j++){
+  const p=-35+j*7,angle=Math.sin(seed+j*2.1)*.75,size=.36+.55*(.5+.5*Math.sin(j*3.1+seed));
+  leaf(g,p,-1,angle,size,j%3===0?'#9cb68a':j%3===1?'#739971':'#527e67')
+ }
+ // A few long wildflower stems, instead of repeated identical bushes.
+ for(let j=0;j<4;j++){
+  const px=-28+j*19,h=17+8*(1+Math.sin(j*1.7+seed)),off=3*Math.sin(j+seed);
+  stroke(g,`M${px} 0Q${px-4} ${-h*.55} ${px+off} ${-h}`,'#779557',1.6);
+  leaf(g,px-1,-h*.34,-1.1,.32,'#99af78');
+  bloom(g,px+off,-h,.68+.12*(j%2),['#efb49e','#df9eb0','#f1cf9b','#dca7ba'][(seed+j)%4]);
+ }
  g.restore()
 }
-// The ancient wish tree is the visual reward: irregular, layered hand-drawn
-// canopy silhouettes, a curled trunk, flowering branches and trailing vines.
-const wishTrunk=path('M5270 949Q5323 920 5306 870Q5289 827 5311 788Q5346 750 5336 696L5353 661Q5379 728 5343 789Q5324 832 5349 874Q5371 921 5404 949Q5353 932 5338 939L5306 944Z');
-const wishCanopies=[
- ['M5168 719Q5103 682 5124 624Q5144 581 5197 594Q5221 549 5278 573Q5303 524 5368 548Q5408 521 5450 555Q5510 554 5526 605Q5552 639 5503 676Q5492 725 5439 717Q5399 753 5355 722Q5317 747 5273 723Q5211 754 5168 719Z','#b16c81'],
- ['M5134 665Q5108 622 5151 609Q5177 571 5224 589Q5247 553 5292 583Q5325 542 5376 569Q5416 538 5453 580Q5508 569 5522 610Q5544 645 5496 667Q5477 704 5430 691Q5397 719 5352 694Q5311 721 5264 690Q5201 719 5165 685Z','#d58796'],
- ['M5153 634Q5140 600 5187 600Q5215 568 5254 601Q5302 578 5325 601Q5364 556 5406 588Q5446 565 5470 602Q5499 595 5510 624Q5490 657 5448 641Q5417 678 5376 649Q5315 675 5282 645Q5229 674 5194 645Z','#efb1ae'],
- ['M5210 608Q5237 579 5274 604Q5295 578 5330 601Q5361 564 5403 601Q5437 580 5461 607Q5427 634 5392 617Q5362 645 5323 625Q5275 645 5244 622Z','#f7c8af']
-].map(([d,c])=>[path(d),c]);
+// An old, windswept flowering tree. Its open crown is built from interlocking
+// branch shapes and small leaf masses, with coral blossoms only at the tips.
+const wishTrunk=path('M5267 949Q5308 932 5313 897Q5316 872 5305 851Q5291 811 5310 775Q5326 741 5329 699L5341 663Q5356 710 5339 758Q5318 809 5344 852Q5361 882 5354 904Q5351 930 5398 949Q5357 939 5335 941Q5303 949 5267 949Z');
+const wishClusters=[
+ [5207,700,1.15,.68,-.18,'#718c76','#9ca783'],[5258,663,1.10,.75,-.12,'#7c9476','#b8b28a'],
+ [5311,630,1.02,.77,-.12,'#7c9271','#bac193'],[5374,620,1.14,.72,.12,'#859375','#c2b68b'],
+ [5435,651,1.07,.69,.14,'#758e75','#a6ad85'],[5492,689,.81,.58,.18,'#72957b','#9db28d'],
+ [5357,688,1.02,.69,.24,'#819878','#adb78c'],[5248,734,.80,.55,-.22,'#718f79','#a5ad86']
+];
+const leafMass=path('M-61 7Q-78 -8 -57 -24Q-40 -41 -18 -31Q-2 -50 21 -32Q48 -37 60 -16Q82 -6 66 15Q48 39 20 29Q-1 40 -26 27Q-49 34 -61 7Z');
 function wishTree(g){
- fill(g,wishTrunk,'#8b6957');stroke(g,'M5310 938Q5340 892 5324 860Q5304 816 5338 766T5350 694','#c69a78',3.6);
- // Emerging limbs curve into the outer contours rather than floating.
- stroke(g,'M5335 793Q5292 755 5230 710Q5204 685 5190 660M5342 776Q5382 739 5440 700Q5470 687 5489 656M5335 743Q5302 698 5309 645','#916b62',9);
- for(const [d,c] of wishCanopies)fill(g,d,c);
- // Scattered smaller clusters soften the broad silhouette, with warm light along the crown.
- for(const [x,y,s,c] of [[5187,627,.75,'#ed9d9f'],[5240,590,.95,'#f2b4a7'],[5308,579,.85,'#efb09f'],[5371,565,.68,'#f6c8a9'],[5435,582,.9,'#f6c6ae'],[5488,616,.82,'#e1a0a0'],[5440,675,.92,'#d88fa2'],[5352,685,.84,'#d78da1'],[5258,672,.76,'#e09ca4'],[5190,692,.74,'#c68199']]){g.save();g.translate(x,y);g.scale(s,s);fill(g,'M-31 5Q-39 -15 -14 -17Q-8 -35 12 -22Q31 -26 37 -7Q49 7 26 19Q10 28 -8 17Q-30 22 -31 5Z',c);g.restore()}
- for(const [x,y,sz,c] of [[5160,650,1.2,'#ffd2b3'],[5208,617,.9,'#fce7ba'],[5265,595,1.1,'#ffe0bd'],[5356,584,1.2,'#fff0c2'],[5436,601,1,'#ffe1bd'],[5492,630,.95,'#f8d4b0'],[5395,659,.9,'#ffd4ba'],[5294,665,1.1,'#f9c7aa'],[5210,687,.9,'#f9d0ac']]){
-  bloom(g,x,y,sz,c);bloom(g,x+12,y-8,sz*.65,'#f7d1b4')
+ const trunk=g.createLinearGradient(5294,0,5363,0);trunk.addColorStop(0,'#755f55');trunk.addColorStop(.5,'#ac886e');trunk.addColorStop(1,'#815f54');fill(g,wishTrunk,trunk);
+ stroke(g,'M5310 939Q5340 892 5324 860Q5304 816 5339 766T5345 696','#c8a080',2.6);
+ stroke(g,'M5328 833Q5280 766 5229 730Q5197 707 5179 683M5339 786Q5384 735 5444 701Q5474 687 5494 678M5335 744Q5311 699 5311 633M5340 724Q5370 685 5380 629','#8b6e61',8);
+ stroke(g,'M5328 833Q5280 766 5229 730Q5197 707 5179 683M5339 786Q5384 735 5444 701Q5474 687 5494 678','#bb9575',2.1);
+ for(let i=0;i<wishClusters.length;i++){
+  const [x,y,sx,sy,rot,dark,light]=wishClusters[i];g.save();g.translate(x,y);g.rotate(rot);g.scale(sx,sy);const grad=g.createLinearGradient(0,-44,14,45);grad.addColorStop(0,light);grad.addColorStop(1,dark);fill(g,leafMass,grad);
+  // Loose foliage strokes and little sunlit leaf groups follow the branch contour.
+  for(let j=0;j<9;j++){const xx=-46+j*11,yy=-11+7*Math.sin(j*1.8+i);leaf(g,xx,yy,-.75+.7*Math.sin(j+i),.25,light)}
+  g.restore();
+  const colors=['#f2b8ac','#e5a4a6','#f9d6ab','#d68fa2'];
+  for(let j=0;j<7;j++){const xx=x+Math.sin(j*2.39+i)*41*sx,yy=y+Math.cos(j*1.75+i)*20*sy;bloom(g,xx,yy,.60+.22*Math.sin(j+i)**2,colors[(i+j)%4]);if(j%3===0)bloom(g,xx+6,yy-5,.42,'#f6d7ae')}
  }
- stroke(g,'M5252 708Q5225 749 5243 779Q5255 806 5238 835M5473 687Q5485 724 5463 753Q5449 772 5467 795','#7d956e',3.6);
- for(const [x,y,s] of [[5237,752,.8],[5249,790,.65],[5240,825,.7],[5471,721,.8],[5459,758,.8],[5466,789,.65]]){bloom(g,x,y,s,'#f2b7a7');g.fillStyle='#e2d69b';g.beginPath();g.ellipse(x-7,y-6,7,3,-.7,0,Math.PI*2);g.fill()}
+ // Small flowering tendrils grow from two lower branches.
+ stroke(g,'M5250 739Q5232 768 5245 789Q5252 809 5240 831M5470 709Q5488 735 5468 759Q5459 775 5471 797','#718d71',2.7);
+ for(const [x,y,s] of [[5240,766,.7],[5248,793,.58],[5240,824,.6],[5472,734,.65],[5465,759,.65],[5470,791,.55]]){bloom(g,x,y,s,'#eab6aa');leaf(g,x,y,-.8,.28,'#a5b987')}
 }
 function trailingVine(g,x,y,n,flip){
  g.save();g.translate(x,y);g.scale(flip,1);
@@ -69,7 +100,7 @@ function trailingVine(g,x,y,n,flip){
  for(let i=0;i<n;i++){const yy=12+i*15,xx=-13+7*Math.sin(i*1.65);fill(g,`M${xx} ${yy}q-17 -14 -20 -4q7 13 20 4Z`,i%2?'#9fbb85':'#77a078');fill(g,`M${xx+2} ${yy+4}q17 -9 18 3q-10 10 -18 -3Z`,'#86a87a');if(i%2===0)bloom(g,xx+8,yy+4,.9,i%4?'#e9a29b':'#f4caab')}
  g.restore()
 }
-const courtyardBack=path('M4290 935Q4340 860 4400 872L4432 793 4500 796 4560 690 4630 681 4678 745 4740 740 4800 625 4880 626 4930 711 5060 710 5115 792 5194 773 5257 692 5380 710 5420 780 5560 785V1050H4290Z');
+const courtyardBack=path('M4290 935Q4330 881 4398 865L4410 818Q4423 792 4470 790L4500 788 4536 719Q4576 680 4624 684Q4653 681 4685 744L4740 740 4785 652Q4820 617 4870 629Q4900 642 4930 711L5055 710Q5082 713 5115 792L5194 773 5243 710Q5267 683 5311 694L5380 710 5420 780 5560 785V1050H4290Z');
 const pool=path('M4400 953Q4530 912 4686 925Q4815 946 4910 922Q5150 892 5375 932Q5460 953 5442 975Q5280 994 5090 982Q4860 971 4670 985Q4490 988 4400 966Z');
 export function drawOasis(g,l,t,r,b){
  if(r<4290||l>OASIS_END||b<350)return;
@@ -83,23 +114,34 @@ export function drawOasis(g,l,t,r,b){
  fill(g,'M4410 875L4560 690 4630 681 4678 745 4638 791 4596 806 4530 904 4490 965Z','#ad795b');
  fill(g,'M4760 738L4800 625 4880 626 4930 711 4895 771 4820 784 4794 866Z','#b88967');
  fill(g,'M5210 789L5257 692 5380 710 5420 780 5367 804 5310 922 5227 920Z','#ae7d61');
- for(let y=730;y<1000;y+=45)stroke(g,`M4320 ${y}Q4600 ${y-19} 4840 ${y+4}T5580 ${y-13}`,'#8d67514a',2.3);
+ for(let y=730;y<1000;y+=48)stroke(g,`M4320 ${y}Q4480 ${y-12} 4620 ${y+3}T4890 ${y-7}T5190 ${y+8}T5580 ${y-13}`,'#8d67513b',1.4);
+ // Darker recesses and worn shelves give the canyon depth without visual clutter.
+ for(const [d,c] of [['M4450 880L4480 855 4536 850 4548 872 4515 887 4450 889Z','#a77d60'],['M4615 797L4655 783 4702 795 4690 812 4637 818Z','#b58a67'],['M5150 856L5201 836 5240 841 5257 861 5211 869Z','#a87e61'],['M5410 857L5456 845 5508 856 5490 875 5420 879Z','#ad8463']])fill(g,d,c);
  g.restore();
- // Spring shrine, carved from the cliff, with two narrow water outlets.
- fill(g,'M4855 925V812L4895 768H5035L5078 812V925Z','#b59470');
- fill(g,'M4871 925V821L4907 784H5024L5061 821V925Z','#e4bf88');
- fill(g,'M4911 925V841Q4911 801 4966 789Q5021 801 5021 841V925Z','#88765b');
- fill(g,'M4927 925V841Q4927 817 4966 807Q5005 817 5005 841V925Z','#516e61');
- stroke(g,'M4875 829H4906M5026 829H5058M4872 883H4907M5025 883H5060','#a78b67',2.7);
- fill(g,'M4905 903Q4966 891 5027 903L5041 925H4893Z','#c8ad83');
+ // An ancient spring is carved directly in the sandstone face: a recessed
+ // scalloped arch, weathered columns and a broad stone sill.
+ fill(g,'M4838 925V827Q4858 781 4896 763L5035 763Q5071 785 5090 827V925Z','#a38266');
+ fill(g,'M4850 925V828Q4870 795 4905 778H5024Q5058 795 5078 828V925Z','#d4b488');
+ fill(g,'M4864 925V833Q4864 811 4890 801L4897 925Z','#e6c89d');
+ fill(g,'M5033 925L5040 801Q5066 811 5066 833V925Z','#be9b75');
+ fill(g,'M4904 925V843Q4904 816 4928 802Q4964 765 5000 802Q5027 816 5027 843V925Z','#a68a6e');
+ fill(g,'M4918 925V843Q4918 819 4942 808L4965 789 4989 808Q5013 819 5013 843V925Z','#4e6e67');
+ stroke(g,'M4877 920V837M5054 920V837M4856 828h42M5032 828h42M4860 874h37M5034 874h38','#9b7b5f',2);
+ stroke(g,'M4904 925V843Q4904 816 4928 802Q4964 765 5000 802Q5027 816 5027 843V925','#efd5ad',3);
+ fill(g,'M4939 846Q4964 834 4991 846L5000 859H4930Z','#9eac8d');
+ fill(g,'M4900 916Q4966 907 5030 916L5045 932H4887Z','#d5b891');
+ stroke(g,'M4893 924Q4966 918 5040 924','#edcfa8',2);
  // Date palms and low stone terraces grow out of the far shore.
  for(const q of palms)palm(g,...q);
  wishTree(g);
  // Flowering creepers cling to the carved spring and side crevices.
- trailingVine(g,4880,786,10,1);trailingVine(g,5050,792,9,-1);trailingVine(g,4550,753,8,-1);trailingVine(g,5215,804,6,1);
+ trailingVine(g,4880,786,8,1);trailingVine(g,5050,792,7,-1);trailingVine(g,4550,753,7,-1);trailingVine(g,5215,804,5,1);
  fill(g,'M4300 972Q4420 947 4550 949Q4760 961 4900 927Q5100 930 5270 913L5560 958V1045H4300Z','#81977a');
  fill(g,'M4330 977Q4450 951 4570 958Q4790 984 4930 951Q5200 931 5380 955L5560 980V1045H4330Z','#a3ae81');
- const wp=g.createLinearGradient(0,916,0,986);wp.addColorStop(0,'#a3d6b8');wp.addColorStop(.5,'#5faaa5');wp.addColorStop(1,'#377e81');fill(g,pool,wp);
+ const wp=g.createLinearGradient(0,916,0,986);wp.addColorStop(0,'#a1caa9');wp.addColorStop(.28,'#75b9ab');wp.addColorStop(.7,'#4b9690');wp.addColorStop(1,'#6ba99c');fill(g,pool,wp);
+ // Shallow sand and submerged rocks along the near shore.
+ g.save();g.clip(pool);fill(g,'M4410 968Q4530 974 4680 971Q4850 977 5060 965Q5290 976 5450 964V993H4410Z','#a5bf9d60');
+ for(const [xx,yy,s] of [[4503,973,.7],[4560,979,.5],[4690,981,.9],[4854,976,.65],[5100,974,.8],[5203,978,.54],[5400,972,.7]]){g.save();g.translate(xx,yy);g.scale(s,s);fill(g,'M-16 0Q-12 -7 -4 -8L9 -5 15 2Q0 7 -16 0Z','#c9c1a250');g.restore()}g.restore();
  stroke(g,'M4400 953Q4530 912 4686 925Q4815 946 4910 922Q5150 892 5375 932','#d4e6b9',2.4);
  // Water lilies nestle into the pool on its far and near shoreline.
  for(const [xx,yy,s] of [[4478,958,.85],[4635,942,.75],[4740,974,1.2],[4870,955,.95],[5118,931,.78],[5292,972,1.1]]){g.save();g.translate(xx,yy);g.scale(s,s);fill(g,'M-21 1Q-20 -10 1 -11Q23 -9 22 1Q12 12 -21 1Z','#739b87');stroke(g,'M0 0l12 -5','#b9d4ab',1.2);fill(g,'M-13 -1Q-12 -11 -4 -9Q-8 -17 0 -24Q9 -17 6 -9Q14 -12 15 -2Q1 6 -13 -1Z','#ec9ead');fill(g,'M-7 -2Q-6 -14 0 -18Q6 -10 7 -2Z','#f8c9b4');g.restore()}
@@ -220,7 +262,7 @@ function drawEnchantedLife(g,t,l,top,r,b){
   if(xx<l-20||xx>r+20||yy<top-20||yy>b+20)continue;const alpha=.25+.45*(.5+.5*Math.sin(t/660+j*2));if(j%3===0)glow(g,xx,yy,9,'#fff1b899',alpha);spark(g,xx,yy,.35+j%3*.17,'#fff1ca',alpha)}
  for(let j=0;j<12;j++){const f=(t*.00013+j*.087)%1,xx=5220+j*23+Math.sin(f*7+j)*17,yy=663+270*f;g.save();g.globalAlpha=Math.sin(Math.PI*f)*.7;g.translate(xx,yy);g.rotate(f*7+j);fill(g,'M0 0Q-5 -7 0 -10Q8 -7 0 0Z',petalPalette[j%4]);g.restore()}
  g.save();g.clip(pool);
- for(let i=0;i<fish.length;i++){const q=fish[i],[x,y]=currentFish(q,t),dir=Math.cos(t/2350+q.p)>0?1:-1;koi(g,x,y,dir,.8+(i%2)*.2,i)}
+ for(let i=0;i<fish.length;i++){const q=fish[i],[x,y]=currentFish(q,t),dir=Math.cos(t/2350+q.p)>0?1:-1;g.globalAlpha=.69;koi(g,x,y,dir,.75+(i%2)*.15,i)}
  g.restore();
  const frogActive=reactions.some(r=>r.kind==='frog');if(!frogActive){g.fillStyle='#739d80';g.beginPath();g.ellipse(frog.x,frog.y+5,22,7,0,0,Math.PI*2);g.fill();frogArt(g,frog.x,frog.y,t)}
  for(let i=0;i<moths.length;i++){if(reactions.some(r=>r.kind==='butterfly'&&r.id===i))continue;const [x,y]=currentMoth(moths[i],t);butterfly(g,x,y,t,.7,i+1)}
@@ -231,9 +273,10 @@ function drawEnchantedLife(g,t,l,top,r,b){
 export function drawOasisLife(g,t,l,top,r,b){
  if(r<4290||l>OASIS_END||b<500)return;
  // Water emerges from the shrine and falls into the existing pool.
- const water=g.createLinearGradient(0,840,0,950);water.addColorStop(0,'#90c4bd');water.addColorStop(.45,'#b7e0ce');water.addColorStop(1,'#e6f7dd');
- fill(g,'M4942 841Q4966 833 4990 841L4995 895Q4986 914 4988 934Q4966 942 4942 934Q4946 915 4937 895Z',water);
- for(let i=0;i<5;i++){const f=(t*.00038+i/5)%1,yy=846+f*83,xx=4945+i*10+Math.sin(f*3+i)*3;stroke(g,`M${xx} ${yy}v${8+f*9}`,'#f4fff0a0',1.6)}
+ const water=g.createLinearGradient(0,853,0,948);water.addColorStop(0,'#88bcb4');water.addColorStop(.30,'#b0d9cb');water.addColorStop(.76,'#e2f2dd');water.addColorStop(1,'#c5e6d6');
+ fill(g,'M4949 854Q4965 850 4982 854Q4978 871 4986 890Q4995 916 4987 935Q4967 946 4944 936Q4947 917 4941 892Q4938 871 4949 854Z',water);
+ stroke(g,'M4954 858Q4946 878 4957 901T4955 934M4975 858Q4970 884 4980 908Q4982 920 4976 934','#f7fff0b8',2.7);
+ for(let i=0;i<7;i++){const f=(t*.00038+i/7)%1,yy=858+f*77,xx=4950+i*4.5+Math.sin(f*3+i)*3;stroke(g,`M${xx} ${yy}q-1 4 0 ${6+f*7}`,'#f4fff080',1.3)}
  g.save();g.clip(pool);
  for(let i=0;i<12;i++){const xx=4450+i*81,yy=944+Math.sin(i*2.7)*12,u=(t*.00025+i*.13)%1;stroke(g,`M${xx-22*u} ${yy}q15 -3 36 0`,'rgba(230,249,218,'+(.2+.20*Math.sin(u*Math.PI))+')',1.5)}
  for(let i=0;i<3;i++){const u=(t*.00055+i/3)%1;g.globalAlpha=(1-u)*.75;g.strokeStyle='#e0f6df';g.lineWidth=1.6;g.beginPath();g.ellipse(4966,939,8+u*57,2+u*10,0,0,Math.PI*2);g.stroke()}g.restore();
