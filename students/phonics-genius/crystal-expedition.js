@@ -1,8 +1,8 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=7';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=7';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=8';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=8';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=6';
-import {mountRaftCrossing} from './stone-crossing.js?v=16';
+import {mountRaftCrossing} from './stone-crossing.js?v=17';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
@@ -12,7 +12,7 @@ const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
 let stage=Math.max(1,Math.min(5,Number(q.get('stage'))||getJourney().stage));
 // Stage 3 mounts the proven raft controller into this same canvas and HUD.
 const RAPIDS_START=STRIDE*LONG_A_CROSSINGS.length,RAPIDS_STEP=440,LAKE_END=LONG_A_CROSSINGS.length;
-const FALL_X=RAPIDS_START+RAPIDS_STEP*RAPIDS.length+625,GATE_ORIGIN=FALL_X-175,WORLD_COUNT=Math.ceil((FALL_X+1100)/STRIDE);
+const FALL_X=RAPIDS_START+RAPIDS_STEP*RAPIDS.length+625,GATE_ORIGIN=FALL_X-40,WORLD_COUNT=Math.ceil((FALL_X+1100)/STRIDE);
 let raftController=null,perched=null,departingBoard=null,retiredPlanks=[],riverArrival=null,lastFrame=0;
 const roundsFor=n=>n===1?DESCENT:n===2?BLENDS:n===3?LONG_A_CROSSINGS:n===4?RAPIDS:GATE;
 let meta=STAGES[stage-1],rounds=roundsFor(stage);
@@ -138,14 +138,14 @@ async function rushToFalls(){
  currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X-32,y:405};
  await animate(2600,u=>{const v=ease(u);currentRaft={x:mix(from.x,lip.x,v),y:mix(from.y,lip.y,v)+Math.sin(u*TAU*5)*9,value:rounds[row][0]};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*7)*.095;trail.push({x:currentRaft.x-60,y:currentRaft.y,start:time});if(trail.length>40)trail.shift()});
  setMode('plunge');hud();pose='jump';music.play('jump');const cam={x:cameraX,y:camera};
- const landing={x:GATE_ORIGIN+230,y:FALL_DROP+550},fromFox={...actor};
+ const landing={x:GATE_ORIGIN+112,y:FALL_DROP+500},shore={x:GATE_ORIGIN+230,y:FALL_DROP+550},fromFox={...actor};
  await animate(2300,u=>{
   const fall=u*u,travel=ease(u);currentRaft={x:mix(lip.x,FALL_X+100,travel),y:lip.y+fall*(FALL_DROP+95),value:rounds[row][0]};raftBob=.95*travel;
   actor={x:mix(fromFox.x,landing.x,travel),y:mix(fromFox.y,landing.y,fall)-Math.sin(Math.PI*u)*52};clipProgress=u;
   cameraX=mix(cam.x,GATE_ORIGIN,travel);camera=mix(cam.y,FALL_DROP,fall)
  });
  currentRaft=null;pose='idle';clipProgress=undefined;actor=landing;cameraX=GATE_ORIGIN;camera=FALL_DROP;
- music.play('splash');effect={kind:'pulse',x:landing.x,y:landing.y,start:time};await sleep(400);effect=null;riverArrival={x:landing.x-GATE_ORIGIN,y:landing.y-FALL_DROP};
+ music.play('splash');effect={kind:'plunge',x:landing.x,y:landing.y,start:time};await sleep(650);effect=null;await leap(shore,680);riverArrival={x:shore.x-GATE_ORIGIN,y:shore.y-FALL_DROP};
 }
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
@@ -177,7 +177,7 @@ async function finish(){
  if(stage===2){
   setMode('transition');silence();music.setSpeechActive(false);
   const cam=cameraX,dest=LAKE_SHORE.x-85;await animate(1100,u=>{cameraX=mix(cam,dest,ease(u))});
-  switchStage(3);enterRaft();return
+  switchStage(3);enterRaft(true);return
  }
  if(stage===4){
   // The pool was already visible during the waterfall descent; changing
@@ -189,8 +189,8 @@ async function finish(){
  $('#end-title').textContent='The golden light is free!';
  $('#next').textContent='Adventure complete';$('#next').onclick=()=>location.assign('./');$('#ending').hidden=false;
 }
-function enterRaft(){
- raftController=mountRaftCrossing({runner,music,worldCount:WORLD_COUNT,bankCount:LAKE_END,
+function enterRaft(fresh=false){
+ raftController=mountRaftCrossing({runner,music,fresh,worldCount:WORLD_COUNT,bankCount:LAKE_END,
  onUpdate:(r,p,m)=>{row=r;part=p;mode=m;},
  onFinish:p=>{completeStage(3);raftController=null;switchStage(4);resize();actor={x:p.actorX,y:p.actorY};cameraX=p.cameraX;camera=0;
  // Continue from the last island, panning downstream in the actual lake.
@@ -200,7 +200,7 @@ function enterRaft(){
 function switchStage(n){
  stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);restore();
+ journeyOffset=0;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -213,7 +213,7 @@ $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFul
 setSound(!music.muted);bindBunnyMute($('#mute'),music,muted=>setSound(!muted));$('#listen').onclick=hear;
 $('#stage-label').textContent='Crystal Lake • Long A • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=meta.story;$('#story-ko').textContent=meta.ko;
 $('#model').hidden=stage!==1;document.querySelectorAll('[data-phoneme]').forEach(b=>b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(b.dataset.phoneme==='short_a'?'cap':'cape')])});
-$('#start').textContent=row?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=resetThis;
+$('#start').textContent=row?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}location.assign(stageHref(1))};
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
  if(raftController)return;
@@ -245,6 +245,7 @@ function connectedCave(t,selected,sinking){
  if(wx<1000){g.save();g.beginPath();g.rect(0,0,Math.min(1000,1000-wx),700);g.clip();g.translate(-wx,0);drawRoute(g,wy,t,1,stage===1?selected:null,stage===1?sinking:null);g.restore()}
  const left=Math.max(0,1000-wx),right=Math.min(1000,LAKE_OFFSET.x-wx);
  if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
+ if(wx<1100&&wx+1000>920&&wy+700>PASSAGE_OFFSET.y){g.save();g.translate(1000-wx,PASSAGE_OFFSET.y-wy);path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382 28 310 19 204 42 100 70 -40 35 -167Z','#314c5d');path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382L-3 268 1 151 30 79 21 -67Z','#5a76825e');stroke('M-25 -66Q-10 12 -22 87L-39 154M-16 230L0 285','#97b9bb45',2.8);g.restore()}
  if(wx+1000>LAKE_OFFSET.x){g.save();g.beginPath();g.rect(Math.max(0,LAKE_OFFSET.x-wx),Math.max(0,LAKE_OFFSET.y-wy),1000,700);g.clip();g.translate(0,LAKE_OFFSET.y-wy);lake(wx-LAKE_OFFSET.x);g.restore()}
 }
 function frame(t){
@@ -288,6 +289,7 @@ function frame(t){
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t),sx=p.x-cameraX,sy=p.y-camera;woodWake(g,sx,sy,1.3,t,1,light(sx,sy,origin));timber(sx,sy,perched.value,1.1,origin,1,true,p.rot)}
   if(currentRaft){const x=currentRaft.x-cameraX,y=currentRaft.y-camera;woodWake(g,x,y,1.25,t,1,light(x,y,origin));timber(x,y,currentRaft.value,1.1,origin,1,true,raftBob)}
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;splashRing(g,x,y,1.2,u,light(x,y,origin));timber(x,y+u*45,effect.value,1.1,origin,1-u,stage===4,u*.8)}
+  if(effect?.kind==='plunge'){const u=clamp((t-effect.start)/850,0,1),x=effect.x-cameraX,y=effect.y-camera;splashRing(g,x,y,3,u,[1,1,1]);for(let j=0;j<22;j++){const xx=x+Math.cos(j*2.4)*95*u,yy=y-Math.sin(j*2.4)*70*u-150*u*(1-u);oval(xx,yy,2.2*(1-u)+.7,3*(1-u)+.7,'#d8ffffb9')}}
   if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(x,y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
  }
  const sy=actor.y-(route||stage===4?camera:0);fox.style.left=(actor.x-cameraX)/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';

@@ -95,7 +95,7 @@ export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
   path(g,'M0 307Q127 219 259 266L378 211 522 280 665 220 817 267 1000 205V440H0Z','#537c88');
   path(g,'M0 347Q159 291 299 339L428 309 572 348Q764 277 1000 320V457H0Z','#729b89');
   for(const [x,y,s] of [[33,350,.88],[144,331,1.10],[265,351,.56],[788,337,1.0],[937,326,.84]])tree(g,x,y,s);
-  for(const [x,y] of [[70,352],[212,349],[309,352],[702,343],[889,338]])fern(g,x,y,.64,'#b1cda0')
+  for(const [x,y] of [[70,352],[212,349],[309,352],[702,343],[889,338]])fern(g,x,y,.64,'#b1cda0');const fade=g.createLinearGradient(0,373,0,650);fade.addColorStop(0,'#1e394500');fade.addColorStop(1,'#21394ac0');g.fillStyle=fade;g.fillRect(0,373,1000,300)
  }
  for(let j=0;j<11;j++){const y=415+j*179;if(y<camera-310||y>camera+900)continue;
   const l=120+hash(j+17)*145,r=1000-115-hash(j+52)*135,mid=478+Math.sin(j*.83)*72;
@@ -142,10 +142,10 @@ export function drawPassage(g,camera,t,selected=null,hidden=null){
   mineral(g,x+77,621,.64,m,'',true);if(i%2)mineral(g,x+338,641,.47,m,'',true);
  }
  for(let i=0;i<ASCENT_PATH.length;i++){const points=ASCENT_PATH[i];if(points[0][0]<camera-250||points[0][0]>camera+1250)continue;
-  for(let j=0;j<points.length;j++){const [x,y]=points[j],w=(46+hash(i*7+j)*20)*Math.max(.85,propMetric.x),foot=x+(j-1)*43;
+  for(let j=0;j<points.length;j++){const [x,y]=points[j],w=(63+hash(i*7+j)*16)*Math.max(.85,propMetric.x*choiceMagnify),foot=x+(j-1)*43;
    // Broad floor-rooted shapes and stratified edges share the stone color.
-   const d='M'+(x-w)+' '+(y-3)+'Q'+(x-w*.83)+' '+(y-34)+' '+(x-w*.35)+' '+(y-40)+'L'+(x+w*.24)+' '+(y-41)+' '+(x+w)+' '+(y-5)+'Q'+(x+w*.68)+' '+(y+44)+' '+(foot+w*.88)+' 655L'+(foot-w*1.6)+' 680Q'+(x-w*.87)+' '+(y+60)+' '+(x-w)+' '+(y-3)+'Z';
-   bedrock(g,d,y,rockColors[(i+j)%5],'#829fa5');path(g,'M'+(x-w)+' '+(y-3)+'Q'+(x-w*.87)+' '+(y+60)+' '+(foot-w*1.6)+' 680L'+(foot-w*.5)+' 660 '+(x-w*.25)+' '+(y+30)+'Z','#192f475c');
+   const d='M'+(x-w)+' '+(y-3)+'Q'+(x-w*.83)+' '+(y-34)+' '+(x-w*.35)+' '+(y-40)+'L'+(x+w*.24)+' '+(y-41)+' '+(x+w)+' '+(y-5)+'Q'+(x+w*.70)+' '+(y+60)+' '+(foot+w*1.1)+' 700L'+(foot-w*1.9)+' 700Q'+(x-w*.87)+' '+(y+60)+' '+(x-w)+' '+(y-3)+'Z';
+   bedrock(g,d,y,rockColors[(i+j)%5],'#829fa5');path(g,'M'+(x-w)+' '+(y-3)+'Q'+(x-w*.87)+' '+(y+60)+' '+(foot-w*1.9)+' 700L'+(foot-w*.5)+' 700 '+(x-w*.25)+' '+(y+30)+'Z','#192f475c');
    strata(g,x-w*.69,y+19,1,w*1.3);strata(g,foot-w*.9,620,1,w*1.65);
    if(!hidden||hidden.x!==x||hidden.y!==y){if(selected?.x===x&&Math.abs(selected.y-y)<4)stroke(g,'M'+(x-w*.56)+' '+y+'L'+(x+w*.56)+' '+y,'#d0efe0bf',3)}
   }
@@ -213,8 +213,8 @@ export function drawGate(g,unlocked,t,complete=false){
  path(g,'M335 522V287Q335 171 500 169Q665 171 665 287V522Z',complete?'#eed68f':'#191f2e');
  if(!complete){const doors=g.createLinearGradient(349,0,651,0);doors.addColorStop(0,'#9b7138');doors.addColorStop(.37,'#cfa656');doors.addColorStop(.5,'#f1ce7b');doors.addColorStop(.52,'#ad8246');doors.addColorStop(1,'#7d582e');path(g,'M349 522V295Q352 187 500 184Q648 187 651 295V522Z',doors);stroke(g,'M500 190V522','#5d452e',4);for(let j=0;j<6;j++)stroke(g,'M'+(365+j*51)+' 305V514','#fff0a75f',2.2);stroke(g,'M369 362Q435 299 485 367M515 367Q565 299 631 362','#fff1af9a',4);oval(g,482,391,5,7,'#fdf0b1');oval(g,518,391,5,7,'#fdf0b1')}
  for(let i=0;i<6;i++){const a=Math.PI+(i+1)*Math.PI/7,x=500+237*Math.cos(a),y=305+205*Math.sin(a);g.save();g.translate(x,y);g.rotate(a+Math.PI/2);path(g,'M-21 0L0 -32 21 0 0 30Z',i<unlocked?'#fff3b1':'#785b36');stroke(g,'M-21 0L0 -32 21 0 0 30Z','#f4d590',2.2);if(i<unlocked)glow(g,0,0,66,'#ffebb67f');g.restore()}
- path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 554 851 619 775 663H229L142 612 100 555Z','#4d777a');
- path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 554 755 574H249L100 555Z','#9db7a0');
+ path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 540 1000 531V700H207L173 671 144 620 100 555Z','#4d777a');path(g,'M173 671L207 700H1000V657L780 664 650 650 512 668 390 649 292 668Z','#2c5261');
+ path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 540 1000 531V610L867 631 730 626 530 640 353 627 193 621 100 555Z','#8daaa0');stroke(g,'M142 576Q230 599 359 588L590 606 795 589 993 580','#c4d5bc70',3);
  stroke(g,'M180 526Q260 512 350 535H650Q740 511 820 529','#d3dfb19a',2.6);stroke(g,'M260 557H740','#d9c69a88',3);g.restore()
 }
 const svg=(inside)=>'<svg viewBox="0 0 128 128" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>';
