@@ -320,35 +320,51 @@ function drawFox(t){
 }
 function drawE(t){
  const sx=W/2+ePal.x,sy=ePal.y-camY+H*.62;
- const hop=Math.abs(Math.sin(t/240))*9;
+ const hop=Math.abs(Math.sin(t/240))*8;
  g.save();g.translate(sx,sy-hop);
- const halo=g.createRadialGradient(0,-26,2,0,-26,52);
+ const halo=g.createRadialGradient(0,-34,2,0,-34,58);
  halo.addColorStop(0,'rgba(255,215,94,.55)');halo.addColorStop(1,'rgba(255,215,94,0)');
- g.fillStyle=halo;g.beginPath();g.arc(0,-26,52,0,6.283);g.fill();
- // little alien body
- const grad=g.createRadialGradient(-8,-44,4,0,-28,34);
- grad.addColorStop(0,'#d9ffd0');grad.addColorStop(.65,'#7fe0a8');grad.addColorStop(1,'#3fae72');
- g.fillStyle=grad;g.beginPath();g.ellipse(0,-26,24,27,0,0,6.283);g.fill();
- // antenna with crystal
- g.strokeStyle='#3fae72';g.lineWidth=4;g.lineCap='round';
- g.beginPath();g.moveTo(0,-50);g.quadraticCurveTo(6,-64,2,-74);g.stroke();
- g.fillStyle='#ff9de2';g.save();g.translate(2,-80);g.rotate(Math.sin(t/500)*.3);
- g.beginPath();g.moveTo(0,-11);g.lineTo(7,0);g.lineTo(0,11);g.lineTo(-7,0);g.closePath();g.fill();g.restore();
- // eyes + smile
- g.fillStyle='#241a2e';
- g.beginPath();g.arc(-8,-32,3.6,0,6.283);g.arc(8,-32,3.6,0,6.283);g.fill();
- g.fillStyle='#fff';
- g.beginPath();g.arc(-9,-33.5,1.3,0,6.283);g.arc(7,-33.5,1.3,0,6.283);g.fill();
- g.strokeStyle='#241a2e';g.lineWidth=2.4;
- g.beginPath();g.arc(0,-22,7,.25,Math.PI-.25);g.stroke();
- g.fillStyle='rgba(255,157,226,.65)';
- g.beginPath();g.arc(-15,-22,4.6,0,6.283);g.arc(15,-22,4.6,0,6.283);g.fill();
+ g.fillStyle=halo;g.beginPath();g.arc(0,-34,58,0,6.283);g.fill();
+ // body: a plump lowercase e, drawn as a thick rounded stroke
+ const grad=g.createLinearGradient(0,-78,0,0);
+ grad.addColorStop(0,'#a8f0c0');grad.addColorStop(.6,'#5fd68f');grad.addColorStop(1,'#35a868');
+ g.strokeStyle=grad;g.lineCap='round';g.lineJoin='round';
+ g.lineWidth=21;
+ g.beginPath();
+ g.moveTo(17,-46);
+ g.lineTo(-15,-46);
+ g.arc(0,-40,16,Math.PI,Math.PI*2.02);
+ g.arc(1,-34,21,Math.PI*1.02,Math.PI*0.62,true);
+ g.stroke();
+ // belly highlight
+ g.strokeStyle='rgba(255,255,255,.4)';g.lineWidth=6;
+ g.beginPath();g.arc(-3,-38,19,Math.PI*1.15,Math.PI*1.55);g.stroke();
+ // eye in the loop of the e
+ const look=clamp((fox.x-ePal.x)/160,-1,1)*3;
+ g.fillStyle='#fff';g.beginPath();g.arc(1,-52,10.5,0,6.283);g.fill();
+ g.fillStyle='#241a2e';g.beginPath();g.arc(1+look,-51,5.4,0,6.283);g.fill();
+ g.fillStyle='#fff';g.beginPath();g.arc(-1+look,-53.5,1.9,0,6.283);g.fill();
+ // smile under the crossbar
+ g.strokeStyle='#1e6b44';g.lineWidth=2.6;
+ g.beginPath();g.arc(4,-30,6.5,.3,Math.PI-.7);g.stroke();
+ // blush
+ g.fillStyle='rgba(255,157,226,.7)';
+ g.beginPath();g.arc(17,-34,4.6,0,6.283);g.fill();
+ // little arms
+ const wave=Math.sin(t/300)*4;
+ g.strokeStyle='#35a868';g.lineWidth=6;
+ g.beginPath();g.moveTo(-19,-34);g.quadraticCurveTo(-30,-28,-32,-18+wave);g.stroke();
+ g.beginPath();g.moveTo(20,-28);g.quadraticCurveTo(31,-34,33,-44-wave);g.stroke();
  // feet
- g.fillStyle='#3fae72';
- g.beginPath();g.ellipse(-11,-1,8,4.4,0,0,6.283);g.ellipse(11,-1,8,4.4,0,0,6.283);g.fill();
- // the letter
- g.font='800 21px Poppins,sans-serif';g.textAlign='center';
- g.fillStyle='#3b174a';g.fillText('e',0,-6);
+ g.fillStyle='#2c8f5a';
+ g.beginPath();g.ellipse(-11,-2,8.5,4.6,0,0,6.283);g.ellipse(12,-2,8.5,4.6,0,0,6.283);g.fill();
+ // crystal sprout on top
+ g.save();g.translate(-4,-76);g.rotate(Math.sin(t/500)*.28);
+ g.fillStyle='#ff9de2';g.beginPath();
+ g.moveTo(0,-12);g.lineTo(7.5,0);g.lineTo(0,12);g.lineTo(-7.5,0);g.closePath();g.fill();
+ g.fillStyle='rgba(255,255,255,.75)';g.beginPath();
+ g.moveTo(0,-12);g.lineTo(3.5,0);g.lineTo(0,5);g.lineTo(-3.5,0);g.closePath();g.fill();
+ g.restore();
  g.restore();
 }
 function drawPortal(t){
@@ -373,12 +389,30 @@ function step(t){
  if(playing&&!won){
   if(jump){
    const glide=jump.from===0&&jump.to===1,kite=jump.from===5&&jump.to===6;
-   const speed=(glide||kite)?(holding?1.5:.85):1.15;
-   jump.u=Math.min(1,jump.u+dt/jump.d*speed);
-   const u=jump.u;
-   fox.x=jump.ax+(jump.bx-jump.ax)*u;
-   fox.y=jump.ay+(jump.by-jump.ay)*u-Math.sin(u*Math.PI)*((glide?300:kite?230:130)+(holding&&(glide||kite)?130:0));
-   if(u>=1){fox.plat=jump.to;fox.tx=fox.x;fox.y=platY(jump.to);jump=null;chime(true);
+   let landed=false;
+   if(glide||kite){
+    // Controlled flight: hold to rise, release to sink, steer to the ledge.
+    jump.vy=jump.vy??-260;jump.vx=jump.vx??(jump.bx>jump.ax?190:-190);
+    jump.vy+=(holding?-620:340)*dt;
+    jump.vy=clamp(jump.vy,-330,300);
+    const steer=clamp((jump.bx-fox.x)*1.4,-240,240);
+    jump.vx+=(steer-jump.vx)*Math.min(1,dt*2.2);
+    fox.x+=jump.vx*dt;fox.y+=jump.vy*dt;
+    fox.face=jump.vx>=0?1:-1;
+    const tp=PLATFORMS[jump.to];
+    if(fox.x>tp.a+16&&fox.x<tp.b-16&&fox.y>=tp.y-6&&jump.vy>-40)landed=true;
+    if(fox.y>jump.ay+420){ // fell too low: gentle reset to launch platform
+     fox.plat=jump.from;fox.x=jump.ax;fox.y=jump.ay;fox.tx=fox.x;jump=null;
+     note('Down you go! Tap <b>Bunny Fox</b> and hold to soar higher.');landed=false;
+    }
+   }else{
+    jump.u=Math.min(1,jump.u+dt/jump.d*1.15);
+    const u=jump.u;
+    fox.x=jump.ax+(jump.bx-jump.ax)*u;
+    fox.y=jump.ay+(jump.by-jump.ay)*u-Math.sin(u*Math.PI)*130;
+    landed=u>=1;
+   }
+   if(landed){fox.plat=jump.to;fox.tx=fox.x;fox.y=platY(jump.to);jump=null;chime(true);
     if(fox.plat===8){won=true;note('You reached <b>hope</b>! The crystal planet wakes up! ✿',9000);
      for(let i=0;i<5;i++)burst(710+(i-2)*70,90-i*24,['#ffd75e','#ff9de2','#b388ff'][i%3]);}
     else if(fox.plat===1)note('You glided! Now find the sleepy <b>cub</b>.');
