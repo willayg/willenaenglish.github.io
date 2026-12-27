@@ -324,7 +324,7 @@ async function loadStudentWords(){
   const hint=saved||assignment.current_unit||assignment.starting_unit||'';
   const n=(String(hint).match(/\d+/)||[])[0];
   const unit=units.find(u=>String(u.id)===String(hint)||String(u.unit_number)===String(n))||units[0];
-  const targets=await content('unit_vocab_targets?select=lexical_entry_id,priority&unit_id=eq.'+encodeURIComponent(unit.id)+'&active=eq.true&order=priority.desc');
+  const targets=await content('unit_vocab_targets?select=lexical_entry_id,priority&unit_id=in.('+units.map(u=>u.id).join(',')+')&active=eq.true&order=priority.desc&limit=2000');
   const ids=[...new Set(targets.map(t=>t.lexical_entry_id))];
   if(ids.length<4)throw Error('few words');
   const rows=await content('lexical_entries?select=id,canonical_text&id=in.('+ids.join(',')+')&status=in.(review,published)');
@@ -340,7 +340,7 @@ async function loadStudentWords(){
   }).sort(()=>Math.random()-0.5);
   round=0;score=0;part=0;won=false;
   const title=String(assignment.book_title||assignment.title||'Your book');
-  if(status)status.textContent=title+' · Unit '+(unit.unit_number??'')+' · '+clean.length+' words';
+  if(status)status.textContent=title+' · '+clean.length+' words';
   hud();
  }catch(e){
   console.warn('[Flappy Fox] student words unavailable, using starter words',e);
