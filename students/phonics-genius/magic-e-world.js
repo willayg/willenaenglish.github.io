@@ -244,27 +244,8 @@ export function magicQuestObjects(round,phase){
  const data=phase==='fetch'?q.letters:phase==='return'?[[q.short,q.x]]:q.choices;
  return data.map(([label,x])=>({label,x,y:yy-(phase==='fetch'?67:72),platform:q.platform,kind:phase==='fetch'?'rune':'word'}))
 }
-function beacon(g,x,y,t){
- const bob=Math.sin(t/300)*6;
- const grad=g.createLinearGradient(0,y-190,0,y);
- grad.addColorStop(0,'rgba(255,240,190,0)');grad.addColorStop(1,'rgba(255,240,190,.55)');
- g.fillStyle=grad;g.fillRect(x-26,y-230,52,230);
- halo(g,x,y-58,52,'#fff0bc88',.75+.2*Math.sin(t/360));
- g.save();g.translate(x,y-168+bob);g.scale(1.7,1.7);
- fill(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#ffd75e');
- stroke(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#fff3c4',1.6);
- g.restore();
- for(let i=0;i<5;i++){
-  const yy=y-20-((t/9+i*37)%150),xx=x+Math.sin(t/500+i*2.1)*22;
-  g.save();g.globalAlpha=.35+.5*((yy-(y-170))/150);
-  g.fillStyle='#ffe9a8';g.beginPath();g.arc(xx,yy,2.2,0,6.283);g.fill();g.restore();
- }
-}
 export function drawMagicQuest(g,round,phase,t,cx,cy,w,h,held,cubeX,solved,selected){
  if(round<4){
-  const q0=MAGIC_PAIRS[round],yy0=platforms[q0.platform].y;
-  const target=phase==='fetch'?q0.letters.find(([l])=>l==='e'):[q0.short,q0.x];
-  if(target&&overlap(cx,cx+w,target[1]-70,target[1]+70))beacon(g,target[1],yy0,t);
   const q=MAGIC_PAIRS[round];
   for(const o of magicQuestObjects(round,phase)){if(!overlap(cx,cx+w,o.x-65,o.x+65)||!overlap(cy,cy+h,o.y-80,o.y+85))continue;
    if(o.kind==='rune'){rune(g,o.label,o.x,o.y,t);continue}
