@@ -109,7 +109,7 @@ export function drawOasis(g,l,t,r,b){
  const sun=g.createRadialGradient(4935,624,10,4935,624,250);sun.addColorStop(0,'#ffdfaa95');sun.addColorStop(.46,'#ffc99143');sun.addColorStop(1,'#ffc99100');g.fillStyle=sun;g.fillRect(4685,374,500,500);
  g.fillStyle='#f7d4aaa6';g.beginPath();g.arc(4935,624,32,0,Math.PI*2);g.fill();
  // Sheltered sunlit canyon behind the doorway, with layered warm rock.
- const sandstone=g.createLinearGradient(0,620,0,1040);sandstone.addColorStop(0,'#c69369');sandstone.addColorStop(.53,'#d3aa7e');sandstone.addColorStop(1,'#c5986c');fill(g,courtyardBack,sandstone);
+ const sandstone=g.createLinearGradient(0,620,0,1040);sandstone.addColorStop(0,'#99748a');sandstone.addColorStop(.44,'#bc907e');sandstone.addColorStop(.75,'#c7a081');sandstone.addColorStop(1,'#b69078');fill(g,courtyardBack,sandstone);
  g.save();g.clip(courtyardBack);
  fill(g,'M4410 875L4560 690 4630 681 4678 745 4638 791 4596 806 4530 904 4490 965Z','#ad795b');
  fill(g,'M4760 738L4800 625 4880 626 4930 711 4895 771 4820 784 4794 866Z','#b88967');
@@ -138,7 +138,7 @@ export function drawOasis(g,l,t,r,b){
  trailingVine(g,4880,786,8,1);trailingVine(g,5050,792,7,-1);trailingVine(g,4550,753,7,-1);trailingVine(g,5215,804,5,1);
  fill(g,'M4300 972Q4420 947 4550 949Q4760 961 4900 927Q5100 930 5270 913L5560 958V1045H4300Z','#81977a');
  fill(g,'M4330 977Q4450 951 4570 958Q4790 984 4930 951Q5200 931 5380 955L5560 980V1045H4330Z','#a3ae81');
- const wp=g.createLinearGradient(0,916,0,986);wp.addColorStop(0,'#a1caa9');wp.addColorStop(.28,'#75b9ab');wp.addColorStop(.7,'#4b9690');wp.addColorStop(1,'#6ba99c');fill(g,pool,wp);
+ const wp=g.createLinearGradient(0,916,0,986);wp.addColorStop(0,'#b9dfbb');wp.addColorStop(.28,'#7ccbc1');wp.addColorStop(.66,'#498c9c');wp.addColorStop(1,'#7ab7a9');fill(g,pool,wp);
  // Shallow sand and submerged rocks along the near shore.
  g.save();g.clip(pool);fill(g,'M4410 968Q4530 974 4680 971Q4850 977 5060 965Q5290 976 5450 964V993H4410Z','#a5bf9d60');
  for(const [xx,yy,s] of [[4503,973,.7],[4560,979,.5],[4690,981,.9],[4854,976,.65],[5100,974,.8],[5203,978,.54],[5400,972,.7]]){g.save();g.translate(xx,yy);g.scale(s,s);fill(g,'M-16 0Q-12 -7 -4 -8L9 -5 15 2Q0 7 -16 0Z','#c9c1a250');g.restore()}g.restore();
@@ -177,7 +177,7 @@ function currentMoth(m,t){return [m.x+Math.sin(t/1100+m.p)*25,m.y+Math.cos(t/780
 function addReaction(kind,x,y,id){
  const now=performance.now(),same=reactions.find(r=>r.kind===kind&&r.id===id&&now-r.start<280);
  if(same)return 'tap';
- const lifetime=kind==='tree'||kind==='crystal'?3400:kind==='spring'?3000:kind==='palm'?2400:kind==='frog'?1400:1900;
+ const lifetime=kind==='tree'||kind==='crystal'?4100:kind==='spring'?3600:kind==='palm'?2900:kind==='flowers'?2600:kind==='frog'?1550:2200;
  reactions.push({kind,x,y,id,start:now,duration:lifetime});if(reactions.length>maxReactions)reactions.shift();
  return ['tree','spring','crystal','flowers','butterfly'].includes(kind)?'forest-orb':'tap'
 }
@@ -196,7 +196,7 @@ export function interactOasis(x,y){
  return false
 }
 function glow(g,x,y,r,color,alpha=1){
- if(alpha<=0)return;g.save();g.globalAlpha=alpha;const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,color);q.addColorStop(1,'#f7eac800');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
+ if(alpha<=0||r<=0)return;g.save();g.globalAlpha=alpha;const q=g.createRadialGradient(x,y,0,x,y,r),hue=color.slice(0,7);q.addColorStop(0,color);q.addColorStop(.36,hue+'42');q.addColorStop(1,hue+'00');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);g.restore()
 }
 function butterfly(g,x,y,t,size=1,p=0){
  g.save();g.translate(x,y);g.rotate(Math.sin(t/450+p)*.3);g.scale(size,size);
@@ -216,57 +216,92 @@ function ripple(g,x,y,r,alpha,color='#e1fff2'){
 function spark(g,x,y,s,c,alpha){
  if(alpha<=0)return;g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha=alpha;fill(g,'M0 -5Q1 -1 5 0Q1 1 0 5Q-1 1 -5 0Q-1 -1 0 -5Z',c);g.restore()
 }
-const petalPalette=['#f4adbe','#f4c19a','#eed98c','#b6dfad','#f8e5be'];
+const petalPalette=['#ff9dbf','#ffc1a1','#ffe394','#b9f7bf','#fff3d0'];
+const tinyPetal=path('M0 0C-6 -3 -8 -9 -2 -12Q7 -13 8 -5Q5 0 0 0Z');
+const luminousStar=path('M0 -7Q1 -1 6 0Q1 1 0 7Q-1 1 -6 0Q-1 -1 0 -7Z');
+function litSpark(g,x,y,s,c,alpha){if(alpha<=0)return;g.save();g.translate(x,y);g.scale(s,s);g.globalAlpha=alpha;g.shadowBlur=7;g.shadowColor=c;fill(g,luminousStar,c);g.restore()}
+function lightRing(g,x,y,u,radius,color,flatten=.38){if(u<=0||u>=1)return;const rr=8+radius*u,alpha=(1-u)*(1-u*.4);g.save();g.globalAlpha=alpha*.20;g.strokeStyle=color;g.lineWidth=8*(1-u)+1;g.beginPath();g.ellipse(x,y,rr,rr*flatten,0,0,Math.PI*2);g.stroke();g.globalAlpha=alpha*.86;g.lineWidth=1.5;g.stroke();g.restore()}
+function radiantFlower(g,x,y,size,color,amount){if(amount<=0)return;glow(g,x,y,20*size,color+'aa',amount*.72);g.save();g.translate(x,y);g.scale(size,size);g.globalAlpha=amount;const petal=g.createRadialGradient(0,-5,0,0,-5,9);petal.addColorStop(0,'#fff2c7');petal.addColorStop(.35,color);petal.addColorStop(1,color+'aa');g.fillStyle=petal;for(let j=0;j<5;j++){g.rotate(Math.PI*2/5);g.beginPath();g.ellipse(0,-5.7,4.0,6.4,0,0,Math.PI*2);g.fill()}g.fillStyle='#fff2b1';g.shadowBlur=9;g.shadowColor='#ffe4a1';g.beginPath();g.arc(0,0,2.9,0,Math.PI*2);g.fill();g.restore()}
 function magicBurst(g,r,u,t){
- const n=reduce()?12:r.kind==='tree'?34:22;
+ const n=reduce()?14:r.kind==='tree'?42:24;
  for(let j=0;j<n;j++){
-  const f=clamp((u-j*.012)/.9,0,1);if(f<=0||f>=1)continue;
-  const angle=j*2.399+r.id*.5,spread=r.kind==='tree'?140:88;
-  const xx=r.x+Math.cos(angle)*spread*f+Math.sin(f*7+j)*11,yy=r.y+Math.sin(angle)*spread*f+(r.kind==='tree'?155:28)*f*f;
-  const alpha=Math.sin(Math.PI*f)*.92;
-  if(j%3===0)spark(g,xx,yy,.65+f*.5,petalPalette[j%5],alpha);else{g.save();g.globalAlpha=alpha;g.translate(xx,yy);g.rotate(angle+f*7);fill(g,'M0 0Q-5 -7 0 -10Q8 -7 0 0Z',petalPalette[j%5]);g.restore()}
+  const f=clamp((u-j*.006)/.92,0,1);if(f<=0||f>=1)continue;
+  const angle=j*2.399+r.id*.5,spread=r.kind==='tree'?155:r.kind==='crystal'?110:78;
+  const ease=1-Math.pow(1-f,2),xx=r.x+Math.cos(angle)*spread*ease+Math.sin(f*7+j)*12;
+  const yy=r.y+Math.sin(angle)*spread*ease+(r.kind==='tree'?170:25)*f*f;
+  const alpha=Math.sin(Math.PI*f)*.96,color=petalPalette[j%5],scale=.58+.48*Math.sin(f*Math.PI);
+  if(j%3===0)litSpark(g,xx,yy,scale,color,alpha);else{g.save();g.globalAlpha=alpha;g.translate(xx,yy);g.rotate(angle+f*7);g.scale(scale,scale);fill(g,tinyPetal,color);stroke(g,'M0 0Q1 -5 -2 -10','#fff1d08a',.65);g.restore()}
  }
 }
 function reactionDraw(g,t,l,top,r,b){
  for(let i=reactions.length-1;i>=0;i--)if(t-reactions[i].start>=reactions[i].duration)reactions.splice(i,1);
  for(const a of reactions){
-  if(a.x<l-220||a.x>r+220||a.y<top-240||a.y>b+240)continue;
-  const u=clamp((t-a.start)/a.duration,0,1),alpha=Math.sin(Math.PI*u);
+  if(a.x<l-250||a.x>r+250||a.y<top-260||a.y>b+260)continue;
+  const u=clamp((t-a.start)/a.duration,0,1),alpha=Math.sin(Math.PI*u),pulse=Math.pow(1-u,.65);
   if(a.kind==='pond'||a.kind==='spring'||a.kind==='frog'){
-   for(let j=0;j<3;j++){const z=u*1.5-j*.18;if(z>0&&z<1)ripple(g,a.x,a.y,5+z*(a.kind==='spring'?105:61),(1-z)*.9)}
+   glow(g,a.x,a.y,a.kind==='spring'?95:62,'#a5fff0bb',alpha*.82);
+   for(let j=0;j<3;j++){const z=u*1.7-j*.18;if(z>0&&z<1)lightRing(g,a.x,a.y,z,a.kind==='spring'?118:72,'#c5fff0',.25)}
    if(a.kind==='spring'){
-    for(let j=0;j<15;j++){const f=(u*2.5+j/15)%1,angle=(j%7-3)*.18,x=a.x+Math.sin(angle)*(36+f*100),y=a.y-120*Math.sin(Math.PI*f)-f*12;glow(g,x,y,11,'#efffee90',alpha*.55);g.fillStyle='#e8fff1';g.globalAlpha=alpha*(1-f*.55);g.beginPath();g.arc(x,y,2+(j%3),0,Math.PI*2);g.fill();g.globalAlpha=1}
+    // An arc of luminous droplets rises and falls back into the actual basin.
+    for(let k=0;k<7;k++){
+     const off=(k-3)*13,zz=alpha*(1-Math.abs(k-3)*.085);
+     const d=`M${a.x+off*.26} ${a.y-10}Q${a.x+off*1.15} ${a.y-140*zz} ${a.x+off*1.85} ${a.y-2}`;
+     g.save();g.globalAlpha=zz*.26;stroke(g,d,'#baffea',6);g.globalAlpha=zz*.77;stroke(g,d,'#ddfff2',1.3);g.restore()
+    }
+    for(let j=0;j<20;j++){const f=(u*3+j/20)%1,angle=(j%9-4)*.24,x=a.x+Math.sin(angle)*(25+f*110),y=a.y-110*Math.sin(Math.PI*f)-f*12;const c=j%6===0?'#ffe7af':'#c8fff2';if(j%3===0)glow(g,x,y,13,c+'80',alpha*.72);litSpark(g,x,y,.5+j%3*.18,c,alpha*(1-f*.5))}
    }
-   if(a.kind==='pond'&&u<.7){const f=u/.7,xx=a.x+Math.sin(f*Math.PI)*30,yy=a.y-42*Math.sin(f*Math.PI);koi(g,xx,yy,1,1.05,a.id)}
-   if(a.kind==='frog'){frogArt(g,a.x+42*Math.sin(u*Math.PI),a.y-44*Math.sin(u*Math.PI),t)}
+   if(a.kind==='pond'&&u<.82){const f=u/.82,xx=a.x+Math.sin(f*Math.PI)*35,yy=a.y-55*Math.sin(f*Math.PI);glow(g,xx,yy,25,'#ffe9c8aa',alpha*.6);koi(g,xx,yy,1,1.1,a.id);for(let k=0;k<4;k++)litSpark(g,a.x+(k-1.5)*10,a.y-22*Math.sin(f*Math.PI)-k*3,.5,'#e7fff4',alpha)}
+   if(a.kind==='frog'){const fx=a.x+42*Math.sin(u*Math.PI),fy=a.y-44*Math.sin(u*Math.PI);glow(g,fx,fy,30,'#d2ffa3a0',alpha*.65);frogArt(g,fx,fy,t);for(let k=0;k<5;k++)litSpark(g,fx+(k-2)*9,fy-20+Math.sin(k*3)*6,.46,'#f9f5ba',alpha)}
   }else if(a.kind==='palm'){
-   for(let j=0;j<3;j++){const f=clamp((u-j*.11)/.76,0,1);if(f<=0||f>=1)continue;const h=palms[a.id][2],fall=clamp(f/.79,0,1),bounce=f>.79?16*Math.sin((f-.79)/.21*Math.PI):0,y=a.y+h*fall*fall-bounce,x=a.x+(j-1)*17+14*Math.sin(f*5+j);g.fillStyle='#e6ba7d';g.beginPath();g.ellipse(x,y,4,5,f*5,0,Math.PI*2);g.fill()}
+   glow(g,a.x,a.y,92,'#ffdf98aa',alpha*.78);
+   for(let j=0;j<3;j++){const f=clamp((u-j*.09)/.79,0,1);if(f<=0||f>=1)continue;const h=palms[a.id][2],fall=clamp(f/.79,0,1),bounce=f>.79?16*Math.sin((f-.79)/.21*Math.PI):0,y=a.y+h*fall*fall-bounce,x=a.x+(j-1)*17+14*Math.sin(f*5+j);glow(g,x,y,15,'#ffdf91b0',alpha*.8);g.fillStyle='#f6cc89';g.beginPath();g.ellipse(x,y,4,5,f*5,0,Math.PI*2);g.fill();litSpark(g,x+5,y-3,.55,'#fff1b4',alpha)}
    magicBurst(g,a,u,t)
   }else if(a.kind==='flowers'){
-   glow(g,a.x,a.y,60,'#f7d4a0aa',alpha*.7);
-   for(let j=0;j<5;j++){const x=a.x+(j-2)*12,y=a.y-8-Math.sin(j*2)*10;bloom(g,x,y,1.05+alpha*.8,petalPalette[j%5])}
+   glow(g,a.x,a.y,83,'#ffd6a6b0',alpha*.9);
+   lightRing(g,a.x,a.y+27,u*1.25,65,'#ffe6ac',.16);
+   for(let j=0;j<5;j++){
+    const f=clamp((u-j*.055)/.26,0,1),fade=clamp((1-u)/.22,0,1),amt=f*fade;if(!amt)continue;
+    const xx=a.x+(j-2)*13,yy=a.y-6-Math.sin(j*2)*8-9*f;
+    g.save();g.globalAlpha=amt*.83;stroke(g,`M${xx} ${a.y+28}Q${xx+6} ${a.y+6} ${xx} ${yy}`,'#a9d69a',2);g.restore();
+    radiantFlower(g,xx,yy,1.0+f*.70,petalPalette[j%5],amt);
+   }
    magicBurst(g,a,u,t)
   }else if(a.kind==='butterfly'){
-   for(let j=0;j<5;j++){const angle=u*5.6+j*Math.PI*.4;butterfly(g,a.x+Math.cos(angle)*60*u,a.y-60*u+Math.sin(angle)*30,u*900+j*100,.75,j+1)}
+   for(let j=0;j<5;j++){const angle=u*5.6+j*Math.PI*.4,xx=a.x+Math.cos(angle)*65*u,yy=a.y-64*u+Math.sin(angle)*32;glow(g,xx,yy,21,j%2?'#ffbdce9c':'#ffe7a09c',alpha*.65);butterfly(g,xx,yy,t+j*100,.79,j+1)}
    magicBurst(g,a,u,t)
-  }else{
-   glow(g,a.x,a.y,a.kind==='tree'?180:78,'#ffe6ac9c',alpha*.72);magicBurst(g,a,u,t);
-   if(a.kind==='crystal')for(let j=0;j<4;j++){const z=(u*1.25+j*.2)%1;ripple(g,a.x,a.y,12+90*z,(1-z)*alpha,'#c9fff0')}
+  }else if(a.kind==='tree'){
+   // Light moves through the crown's real silhouette instead of a single flat flash.
+   for(let k=0;k<wishClusters.length;k++){
+    const [xx,yy]=wishClusters[k],delay=k*.035,amt=Math.sin(Math.PI*clamp((u-delay)/.72,0,1));if(amt<=0)continue;
+    const c=petalPalette[k%5];glow(g,xx,yy,70,c+'9c',amt*.79);
+    for(let j=0;j<3;j++){const ang=j*2.399+k,fx=xx+Math.cos(ang)*25,fy=yy+Math.sin(ang)*14;radiantFlower(g,fx,fy,.8+amt*.48,c,amt)}
+   }
+   magicBurst(g,a,u,t)
+  }else if(a.kind==='crystal'){
+   glow(g,a.x,a.y,100,'#9efef2d0',alpha*.92);glow(g,a.x,a.y,37,'#effff1e0',pulse*.86);
+   for(let j=0;j<3;j++){const z=u*1.4-j*.18;if(z>0&&z<1)lightRing(g,a.x,a.y,z,100,'#c7fff0',.7)}
+   for(let j=0;j<8;j++){const ang=j*2.399+u*1.8,dist=15+68*Math.sin(Math.PI*u);litSpark(g,a.x+Math.cos(ang)*dist,a.y+Math.sin(ang)*dist,.75,j%2?'#eafff6':'#ffd9b0',alpha)}
+   magicBurst(g,a,u,t)
   }
  }
 }
 function drawEnchantedLife(g,t,l,top,r,b){
  lastOasisFrame=t;
- // Subtle luminous pollen, falling petals and creatures make the reward feel alive even untouched.
+ // Soft, localized light: the spring, warm flower beds, tree and crystal breathe at different rates.
+ const visible=(x,y,radius)=>x+radius>=l&&x-radius<=r&&y+radius>=top&&y-radius<=b;
+ if(visible(4966,908,130)){glow(g,4966,910,105,'#b2fff0a0',.55+.08*Math.sin(t/1100));glow(g,4966,939,58,'#b5f9d7ae',.7)}
+ for(let i=0;i<beds.length;i++){const [x,y,s]=beds[i];if(!visible(x,y-19,45))continue;glow(g,x,y-16,36*s,i%2?'#ffc1d17a':'#ffe1a47a',.65+.12*Math.sin(t/900+i));for(let j=0;j<2;j++){const xx=x+(j?11:-16),yy=y-23-4*Math.sin(i+j);litSpark(g,xx,yy,.37,'#fff3c6',.43+.25*Math.sin(t/700+i+j))}}
+ for(let k=0;k<wishClusters.length;k++){const [x,y]=wishClusters[k];if(!visible(x,y,65))continue;glow(g,x,y,49,k%2?'#ffd1a57c':'#ffbbb97c',.44+.13*Math.sin(t/1600+k));litSpark(g,x+8,y-9,.54,'#fff1c7',.55+.26*Math.sin(t/820+k))}
+ // Luminous pollen, falling petals and creatures make the reward feel alive even untouched.
  for(let j=0;j<28;j++){const xx=4310+(j*97.7)%1200+Math.sin(t/3200+j)*16,yy=720+(j*43.7)%240+Math.sin(t/1700+j*1.3)*13;
-  if(xx<l-20||xx>r+20||yy<top-20||yy>b+20)continue;const alpha=.25+.45*(.5+.5*Math.sin(t/660+j*2));if(j%3===0)glow(g,xx,yy,9,'#fff1b899',alpha);spark(g,xx,yy,.35+j%3*.17,'#fff1ca',alpha)}
+  if(xx<l-20||xx>r+20||yy<top-20||yy>b+20)continue;const alpha=.35+.55*(.5+.5*Math.sin(t/660+j*2));if(j%3===0)glow(g,xx,yy,14,'#fff1b8a8',alpha);litSpark(g,xx,yy,.37+j%3*.19,'#fff1ca',alpha)}
  for(let j=0;j<12;j++){const f=(t*.00013+j*.087)%1,xx=5220+j*23+Math.sin(f*7+j)*17,yy=663+270*f;g.save();g.globalAlpha=Math.sin(Math.PI*f)*.7;g.translate(xx,yy);g.rotate(f*7+j);fill(g,'M0 0Q-5 -7 0 -10Q8 -7 0 0Z',petalPalette[j%4]);g.restore()}
  g.save();g.clip(pool);
  for(let i=0;i<fish.length;i++){const q=fish[i],[x,y]=currentFish(q,t),dir=Math.cos(t/2350+q.p)>0?1:-1;g.globalAlpha=.69;koi(g,x,y,dir,.75+(i%2)*.15,i)}
  g.restore();
  const frogActive=reactions.some(r=>r.kind==='frog');if(!frogActive){g.fillStyle='#739d80';g.beginPath();g.ellipse(frog.x,frog.y+5,22,7,0,0,Math.PI*2);g.fill();frogArt(g,frog.x,frog.y,t)}
  for(let i=0;i<moths.length;i++){if(reactions.some(r=>r.kind==='butterfly'&&r.id===i))continue;const [x,y]=currentMoth(moths[i],t);butterfly(g,x,y,t,.7,i+1)}
- glow(g,5508,881,32,'#b8ffdf85',.55+.19*Math.sin(t/650));spark(g,5508,865,.7,'#dcfff0',.8);
+ glow(g,5508,881,53,'#b8ffdfba',.65+.18*Math.sin(t/650));litSpark(g,5508,865,.82,'#dcfff0',.9);
  reactionDraw(g,t,l,top,r,b)
 }
 
@@ -282,6 +317,8 @@ export function drawOasisLife(g,t,l,top,r,b){
  for(let i=0;i<3;i++){const u=(t*.00055+i/3)%1;g.globalAlpha=(1-u)*.75;g.strokeStyle='#e0f6df';g.lineWidth=1.6;g.beginPath();g.ellipse(4966,939,8+u*57,2+u*10,0,0,Math.PI*2);g.stroke()}g.restore();
  // A few drifting blossoms on the pond.
  for(let i=0;i<5;i++){const xx=4550+i*172+Math.sin(t/2400+i)*8,yy=960+Math.sin(i*1.9)*7;g.fillStyle='#658b73';g.beginPath();g.ellipse(xx,yy,8,3,0,0,Math.PI*2);g.fill();bloom(g,xx,yy-2,.53,i%2?'#e6a6b1':'#f3cfad')}
+ // Soft lily lanterns float on the water. Their reflected light follows the water surface.
+ for(const [i,xx,yy] of [[0,4478,958],[1,4635,942],[2,4740,974],[3,4870,955],[4,5118,931],[5,5292,972]]){if(xx<l-50||xx>r+50||yy<top-50||yy>b+50)continue;const u=.58+.2*Math.sin(t/1000+i*1.4);glow(g,xx,yy-7,24,i%2?'#ffbfd1aa':'#ffdfa3aa',u);litSpark(g,xx,yy-12,.46,'#fff3cd',u);ripple(g,xx,yy+4,16+3*Math.sin(t/1700+i),u*.27,'#ffe5b2')}
  drawEnchantedLife(g,t,l,top,r,b);
 }
 // The gate physically opens: two leaves slide into the sandstone jambs.
