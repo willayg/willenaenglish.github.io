@@ -148,7 +148,10 @@ function frame(t){
  g.restore();
  const bankPose=mode==='cover'||mode==='finished'||(mode==='choose'&&step===0)||mode==='pan';
  const footOffset=bankPose?Math.min(15,stoneScale*12):mode==='ferry'?-15*stoneScale*.83+22*stoneScale*.83:mode==='join'?mix(22*stoneScale,7*stoneScale*.83,ease(clamp((t-motion.start)/motion.duration,0,1))):22*stoneScale;
- fox.style.left=px(position)-camera*W*.83+'px';fox.style.top=py(position)-footOffset+'px';fox.style.setProperty('--facing',face);runner.frame(['jump','return','crumble'].includes(mode)?'jump':'idle',t);
+ fox.style.left=px(position)-camera*W*.83+'px';fox.style.top=py(position)-footOffset+'px';fox.style.setProperty('--facing',face);// Sprite Studio expects seconds; play each jump as a single normalized clip.
+ const airborne=['jump','return','crumble'].includes(mode);
+ const progress=airborne&&motion?clamp((t-motion.start)/motion.duration,0,1):undefined;
+ runner.frame(airborne?'jump':'idle',t/1000,progress);
  requestAnimationFrame(frame)
 }
 resize();window.addEventListener('resize',resize);listenArt();requestAnimationFrame(frame);
