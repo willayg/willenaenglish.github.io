@@ -109,3 +109,8 @@ Provider-reported usage was **42 credits total**. No further generation is neede
 
 - **Trickster Forest:** useful for later spelling and reading, where words that share letters may have different sounds or the same sound may have different spellings. Not a core beginner game.
 - **R-controlled vowels:** a later teaching module for *car*, *her*, *bird*, *fork*, *turn*. No specific adventure mechanic agreed yet.
+
+
+### Alien Planet: four physical set pieces (prototype 2)
+
+The original two-button contrast is now an in-world listening hunt: three similar short words, three loose letter runes, carry silent E to the correct object, and hear the long-vowel result. The child must actually cross two gliding chasms with a wind pulse, hold to ride two kite updrafts, climb three real growing alien-pine limbs, and move a transformed cube onto its matching socket. The triangle socket repels the cube; only the square socket opens the final route. The previous prototype save is independent; this new layout uses its own profile save. Existing recordings are reused.
