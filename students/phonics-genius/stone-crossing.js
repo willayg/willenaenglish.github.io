@@ -1,18 +1,21 @@
 import {drawWood,woodWake,drawLakeWaves,splashRing,litColor} from './lake-crossing-art.js?v=5';
-import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=5';
+import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=1';
-import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=6';
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref} from './long-a-data.js?v=7';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
-const longACourse=new URLSearchParams(location.search).get('course')==='long-a';
+export function mountRaftCrossing(host=null){
+const longACourse=!!host||new URLSearchParams(location.search).get('course')==='long-a';
+let disposed=false;
+const worldCount=host?.worldCount||null,bankCount=host?.bankCount||null;
 const rounds=validateCrossings(longACourse?LONG_A_CROSSINGS:CROSSINGS);
-const $=s=>document.querySelector(s),canvas=$('#scene'),g=canvas.getContext('2d'),buttons=$('#stones'),fox=$('#fox'),runner=mountRunner(fox,'');
+const $=s=>document.querySelector(s),canvas=$('#scene'),g=canvas.getContext('2d'),buttons=$('#stones'),fox=$('#fox'),runner=host?.runner||mountRunner(fox,'');
 const backgrounds=new Map(),TILE=800;
 let sceneLights=[],lightTile=-1,lightTime=0;
 const matrix=$('#fox-light-matrix');
-const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'}),speech=new Audio();
+const music=host?.music||createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'}),speech=new Audio();
 let W=1,H=1,D=1,stoneScale=1,foxSize=54,round=0,step=0,active=false,mode='cover',stones=[],selected=[],broken=new Set(),motion=null,particles=[],camera=0,face=1;
 let position={x:.09,y:.69},lastSafe=position,lastTime=0,seed=0,sinking=null,pass=0;
 let perched=null,lastPerched=null,raftCenter=null,joinOrigins=[],impacts=new Map(),ripples=[],raftWrong=false,raftImpactAt=-1e9,gathered=new Map(),wakeRings=[],lastWake=0,discarded=[];
@@ -96,19 +99,21 @@ function loadRound(){
 }
 function hear(){if(round>=rounds.length)return;music.unlock();speech.pause();speech.src=rounds[round].audio;music.setSpeechActive(true);speech.play().catch(()=>music.setSpeechActive(false))}
 speech.onended=speech.onerror=()=>music.setSpeechActive(false);speech.onplaying=()=>music.setSpeechActive(true);
+if(!host){
 $('#home').innerHTML=icon('home');
 if(longACourse){document.title='Bunny Fox · Crystal Lake — Long A';$('#cover h1').textContent='Crystal Lake';const progress=$('#progress');const nav=document.createElement('nav');nav.id='course-stages';nav.setAttribute('aria-label','Expedition stages');nav.innerHTML=STAGES.map(s=>'<a href="'+stageHref(s.id,true)+'" aria-label="Stage '+s.id+': '+s.title+'" class="'+(s.id===3?'active ':'')+(getJourney().done.includes(s.id)?'done':'')+'">'+s.id+'</a>').join('');progress.after(nav);document.body.classList.add('long-a-course')}
 $('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
 $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
 bindBunnyMute($('#mute'),music);$('#listen').onclick=hear;
+}
 const colors=['#73b9f5','#85d7d0','#aad78b','#f3c797','#ee8fa6'];
 function listenArt(){
  const gems=rounds.map((_,i)=>{const a=i*2*Math.PI/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<round?colors[i%colors.length]:'#435b6e')+'" stroke="#a1d4cc" stroke-width=".7"/></g>'}).join('');
  $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="30" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#progress').innerHTML=rounds.map((_,i)=>'<i class="'+(i<round?'done':'')+'"></i>').join('');
+ if(!host)$('#progress').innerHTML=rounds.map((_,i)=>'<i class="'+(i<round?'done':'')+'"></i>').join('');
 }
 function update(){
- document.body.dataset.mode=mode;document.body.dataset.round=round;document.body.dataset.step=step;document.body.dataset.chamber=LAKE_CHAMBERS[Math.min(round,LAKE_CHAMBERS.length-1)].name;
+ document.body.dataset.mode=mode;document.body.dataset.round=round;document.body.dataset.step=step;if(host)host.onUpdate?.(round,step,mode);document.body.dataset.chamber=LAKE_CHAMBERS[Math.min(round,LAKE_CHAMBERS.length-1)].name;
  listenArt();const r=rounds[round];$('#parts').replaceChildren();
  if(r)r.parts.forEach((p,i)=>{const x=document.createElement('span');x.textContent=i<step?(assembleFirst?selected[i]?.letter||'·':p):'·';x.className=i<step?'filled':i===step?'current':'';$('#parts').append(x)});
  $('#instruction').textContent=mode==='sink'||mode==='return'||mode==='raft-sink'?'Try again':assembleFirst&&mode==='join'?'Joining the wood…':mode==='gather'?'Bringing it closer…':['ferry','join','settle','board','raft-land','dock'].includes(mode)?'Wonderful!':step?'Find the next piece':assembleFirst?'Listen and choose':'Listen and jump';
@@ -162,6 +167,7 @@ function land(s,t){
 }
 function finish(){
  mode='finished';active=false;motion=null;position={...end};
+ if(host){music.play('forest-orb');update();const p={actorX:(rounds.length-1)*STRIDE+position.x*1000,actorY:position.y*700,cameraX:(rounds.length-1+camera)*STRIDE};dispose();host.onFinish(p);return}
  if(longACourse){completeStage(3);music.play('forest-orb');update();void navigateStage(stageHref(4,true));return}
  music.play('forest-complete');$('#ending').hidden=false;update()
 }
@@ -169,16 +175,16 @@ function startGame(replay=false){
  if(replay||round>=rounds.length){round=0;pass++;save()}
  $('#cover').hidden=true;$('#ending').hidden=true;active=true;music.startForest(Math.floor(round*13/rounds.length),'frozen');loadRound()
 }
-if(assembleFirst)$('#cover p').textContent='Listen. Build a raft, then jump aboard.';
+if(!host){if(assembleFirst)$('#cover p').textContent='Listen. Build a raft, then jump aboard.';
 $('#start').onclick=()=>startGame();$('#replay').onclick=()=>startGame(true);if(round>0&&round<rounds.length)$('#start').textContent='Continue';
-window.addEventListener('pagehide',()=>{speech.pause();music.stop()});
+window.addEventListener('pagehide',()=>{speech.pause();music.stop()});}
 function resize(){
  W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);
  const baseScale=clamp(Math.min(W*.135/64,H*.135/46),.63,1.9);stoneScale=Math.max(.78,baseScale*.88);foxSize=clamp(baseScale*47,38,80);fox.style.width=fox.style.height=foxSize+'px';
  backgrounds.clear();lightTile=-1;cacheBackground(Math.floor(Math.min(round,rounds.length-1)*STRIDE/TILE));update()
 }
 function cacheBackground(i){
- if(backgrounds.has(i))return backgrounds.get(i);const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext('2d');ctx.setTransform(D,0,0,D,0,0);c.lakeLights=paintLakeJourney(ctx,W,H,i*TILE,rounds.length);backgrounds.set(i,c);for(const k of backgrounds.keys())if(Math.abs(k-i)>2)backgrounds.delete(k);return c
+ if(backgrounds.has(i))return backgrounds.get(i);const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const ctx=c.getContext('2d');ctx.setTransform(D,0,0,D,0,0);c.lakeLights=paintLakeJourney(ctx,W,H,i*TILE,worldCount||rounds.length,bankCount||rounds.length);backgrounds.set(i,c);for(const k of backgrounds.keys())if(Math.abs(k-i)>2)backgrounds.delete(k);return c
 }
 function etched(ctx,s,pos,scale=stoneScale,alpha=1,glow=false,rotation=0){
  ctx.save();ctx.translate(px(pos),py(pos));ctx.rotate(rotation);ctx.scale(scale,scale);ctx.globalAlpha=alpha;
@@ -238,6 +244,7 @@ function beginFerry(t){
  motion={from:{...raftCenter},to:dest,start:t,duration:5300,kind:'ferry'};mode='ferry';face=1;update()
 }
 function frame(t){
+ if(disposed)return;
  const dt=Math.min((t-lastTime)/1000||0,.05);lastTime=t;
  if(motion){
   const m=motion,u=clamp((t-m.start)/m.duration,0,1),v=ease(u);
@@ -278,10 +285,11 @@ function frame(t){
   }
  }else if(perched&&mode==='choose')position=floatPose(perched,t);
  if(['ferry','dock'].includes(mode))camera=Math.max(camera,clamp((position.x-.46)*1000/STRIDE,0,1));
+ if(disposed)return;
  g.clearRect(0,0,W,H);const view=Math.min(round,rounds.length-1),origin=(view+camera)*STRIDE,offset=camera*W*STRIDE/1000;
  const tile=Math.floor(origin/TILE),a=cacheBackground(tile),b=cacheBackground(tile+1);g.drawImage(a,(tile*TILE-origin)*W/1000,0,W,H);g.drawImage(b,((tile+1)*TILE-origin)*W/1000,0,W,H);
  if(lightTile!==tile){sceneLights=collectLakeLights(a.lakeLights,b.lakeLights);lightTile=tile}lightTime=t;
- drawJourneyLife(g,W,H,origin,t,rounds.length);waves(t);
+ drawJourneyLife(g,W,H,origin,t,worldCount||rounds.length);waves(t);
  g.save();g.translate(-offset,0);drawTrail(t);
  if(camera>.30&&round+1<rounds.length){
   const next=round+1,nextSeed=(next+1)*19+pass,ns=rounds[next].parts.flatMap((_,j)=>makeStones(rounds[next],j,nextSeed));
@@ -316,5 +324,12 @@ function frame(t){
  runner.frame(airborne?'jump':'idle',t/1000,progress);
  requestAnimationFrame(frame)
 }
+function dispose(){disposed=true;speech.pause();music.setSpeechActive(false);window.removeEventListener('resize',resize);buttons.replaceChildren()}
 resize();window.addEventListener('resize',resize);listenArt();requestAnimationFrame(frame);
-if(longACourse&&new URLSearchParams(location.search).get('flow')==='1'){$('#cover').hidden=true;void showStageSplash(3,STAGES[2].title).then(()=>startGame())}
+if(host)startGame();else if(longACourse&&new URLSearchParams(location.search).get('flow')==='1'){$('#cover').hidden=true;void showStageSplash(3,STAGES[2].title).then(()=>startGame())}
+return {hear,dispose};
+}
+if(location.pathname.includes('stone-crossing')){
+ const q=new URLSearchParams(location.search);
+ if(q.get('course')==='long-a')location.replace(stageHref(3,q.get('flow')==='1'));else mountRaftCrossing();
+}

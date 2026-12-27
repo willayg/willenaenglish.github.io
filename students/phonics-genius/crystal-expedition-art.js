@@ -9,32 +9,32 @@ const path=(g,d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
 const stroke=(g,d,c,w=2)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.stroke(new Path2D(d))};
 const oval=(g,x,y,rx,ry,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()};
 function glow(g,x,y,r,c){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.slice(0,7)+'00');g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)}
-export function crystal(g,x,y,s=1,col='#7bcde6',lit=false){
- g.save();g.translate(x,y);g.scale(s*propMetric.x,s*propMetric.y);if(lit)glow(g,0,-28,105,col+'60');
- oval(g,0,2,53,9,'#06142388');
- path(g,'M-44 0L-38 -24 -24 -34 -15 -10 -11 0Z','#263e56');
- path(g,'M-38 -24L-24 -34 -25 0 -44 0Z',col+'9a');
- path(g,'M-28 0L-29 -49 0 -80 28 -48 25 0Z','#385475');
- path(g,'M-29 -49L0 -80 -6 0 -28 0Z',col);
- path(g,'M0 -80L28 -48 25 0 -6 0Z',col+'ae');
- path(g,'M0 -80L6 -50 -6 0 -29 -49Z','#dff8f7a8');
- path(g,'M25 0L28 -22 41 -38 54 -20 49 0Z',col+'c5');
- stroke(g,'M-25 -46L0 -75M-34 -22L-25 -30M30 -20L41 -34','#f0ffff90',1.6);
+// Continuous mineral surfaces: quartz grows out of fissures in bedrock.
+function mineral(g,x,y,s,col,marked='',lit=true){
+ g.save();g.translate(x,y);g.scale(s*propMetric.x,s*propMetric.y);
+ const t=marked?-94:-76,w=marked?76:29;
+ if(lit)glow(g,0,t*.45,marked?110:78,col+'42');
+ // The small veins join the major crystal where it emerges from the rock.
+ path(g,'M-49 6L-48 -15 -34 -34 -16 -17 -10 5Z',col+'98');
+ path(g,'M23 5L28 -23 44 -39 54 -21 47 7Z',col+'b0');
+ const d='M'+(-w)+' 5L'+(-w*.92)+' '+(t*.61)+' 0 '+t+' '+(w*.89)+' '+(t*.62)+' '+w+' 5 '+(w*.42)+' 11 '+(-w*.64)+' 11Z';
+ const fill=g.createLinearGradient(-w,t,w,8);fill.addColorStop(0,'#e2fff1');fill.addColorStop(.30,col);fill.addColorStop(1,'#435a83');path(g,d,fill);
+ path(g,'M'+(-w)+' 5L'+(-w*.92)+' '+(t*.61)+' 0 '+t+' '+(-w*.66)+' '+(t*.46)+' '+(-w*.62)+' 7Z',col+'d0');
+ path(g,'M0 '+t+'L'+(w*.89)+' '+(t*.62)+' '+w+' 5 '+(w*.42)+' 11 '+(w*.64)+' '+(t*.40)+'Z','#526e98aa');
+ path(g,'M0 '+t+'L'+(-w*.27)+' '+(t*.69)+' '+(w*.60)+' '+(t*.44)+' '+(w*.89)+' '+(t*.62)+'Z','#effffb75');
+ stroke(g,'M'+(-w*.86)+' '+(t*.58)+'L0 '+(t+3)+' '+(w*.80)+' '+(t*.61),'#edfffbb0',1.7);
+ if(marked){g.font='600 '+(marked.length>1?33:40)+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  // Incised dark crystal lettering with a thin illuminated lower bevel.
+  g.fillStyle='#effff7b5';g.fillText(marked,1,-39+2);g.fillStyle='#193c50';g.fillText(marked,0,-39);
+ }
+ // Crystal base is embedded in the surrounding mineral bed, never on a black disk.
+ path(g,'M-58 8L-45 1 -33 7 -17 3 -6 10 13 4 33 8 45 1 61 9 33 16 -33 16Z','#355565');
+ stroke(g,'M-42 6L-22 11 2 9 24 12 45 6',col+'88',2);
  g.restore()
 }
-function ledge(g,x,y,w=155,light=false){
- g.save();g.translate(x,y);const d='M'+(-w/2)+' 0Q'+(-w*.3)+' -13 0 -8Q'+(w*.32)+' -17 '+(w/2)+' 0L'+(w*.32)+' 36 '+(w*.10)+' 53 '+(-w*.18)+' 46 '+(-w*.39)+' 28Z';
- path(g,d,light?'#46757f':'#34475d');path(g,'M'+(-w/2)+' 0Q'+(-w*.3)+' -13 0 -8Q'+(w*.32)+' -17 '+(w/2)+' 0L'+(w*.25)+' 9 '+(-w*.27)+' 12Z',light?'#8cbdb6':'#58717d');
- stroke(g,'M'+(-w*.34)+' 20l28 6 20 -5m15 22l28 -9','#a7ccd02c',2);g.restore()
-}
-function tree(g,x,y,s){
- g.save();g.translate(x,y);g.scale(s,s);path(g,'M-8 0Q-5 -18 -8 -40L-3 -53 5 -52Q5 -20 11 0Z','#594956');
- path(g,'M-43 -42Q-57 -64 -39 -82Q-23 -110 2 -99Q26 -124 47 -86Q65 -71 42 -48Q25 -29 -2 -43Q-27 -26 -43 -42Z','#467b79');
- path(g,'M-43 -62Q-24 -104 2 -99Q25 -114 41 -86Q18 -82 -3 -64T-43 -62Z','#77aa93');g.restore()
-}
-// Authored routes: each cluster has a distinct silhouette and elevation, not
-// a repeated row of stepping stones. Coordinates are shared with collision,
-// camera, buttons and checkpoints. All stones stay in place.
+export function crystal(g,x,y,s=1,col='#7bcde6',lit=false){mineral(g,x,y,s,col,'',lit)}
+function fern(g,x,y,s,col){g.save();g.translate(x,y);g.scale(s,s);stroke(g,'M0 0Q-7 -19 0 -46M0 0Q14 -18 24 -34M0 0Q-16 -14 -29 -24',col,2);for(let k=0;k<5;k++){const yy=-9-k*7;path(g,'M0 '+yy+'q-14 -3 -15 -12q14 2 15 12q11 -14 15 -11q-1 11 -15 11Z',col)}g.restore()}
+function tree(g,x,y,s){g.save();g.translate(x,y);g.scale(s,s);path(g,'M-17 4Q-4 -14 -9 -53L1 -64 7 -55Q4 -21 16 4L4 0Z','#465558');path(g,'M-53 -60Q-63 -89 -34 -106Q-11 -124 9 -110Q36 -131 53 -96Q72 -67 42 -49Q14 -36 -4 -52Q-39 -38 -53 -60Z','#3c7275');path(g,'M-53 -79Q-27 -117 8 -110Q36 -124 48 -97Q22 -104 3 -79T-53 -79Z','#729f91');g.restore()}
 export const DESCENT_PATH=[
  [[296,537],[689,586]],
  [[178,707],[561,765]],
@@ -56,224 +56,166 @@ export const DESCENT_EXIT={x:885,y:1965};
 export const LAKE_SHORE={x:560+425*11+390,y:479};
 export const routeCamera=(stage,y)=>stage===1?Math.max(0,y-335):0;
 export const passageCamera=x=>Math.max(0,x-268);
-const rockColors=['#40556c','#4e5577','#34566d','#4f597a','#365e68'];
-const topColors=['#8498a0','#a28eae','#789fa6','#9da8bf','#7daea7'];
-function rockStep(g,x,y,i,j,selected=false){
- const w=73+(i*29+j*17)%28,h=37+(i*13+j*27)%39,slant=((i+j)%3-1)*14;
- g.save();g.translate(x,y);g.scale(propMetric.x,propMetric.y);
- const top='M'+(-w)+' -4L'+(-w*.64)+' -19 '+(-w*.17)+' -23 '+(w*.44)+' -18 '+w+' -5 '+(w*.68)+' 8 '+(-w*.65)+' 9Z';
- const face='M'+(-w)+' -4L'+(-w*.65)+' 9 '+(w*.68)+' 8 '+w+' -5 '+(w*.74+slant)+' '+(h*.72)+' '+(w*.21)+' '+h+' '+(-w*.21+slant)+' '+(h-7)+' '+(-w*.75)+' '+(h*.52)+'Z';
- path(g,face,rockColors[(i+j)%5]);path(g,top,selected?'#b8dfd0':topColors[(i+j)%5]);
- path(g,'M'+(-w*.65)+' 9L'+(-w*.21+slant)+' '+(h-7)+' '+(w*.21)+' '+h+' '+(w*.02)+' 8Z','#172d4147');
- stroke(g,'M'+(-w*.68)+' -10L'+(-w*.17)+' -17L'+(w*.41)+' -12','#d6eeea72',2);
- stroke(g,'M'+(-w*.63)+' 17L'+(-w*.28)+' 23 '+(w*.05)+' 16m'+(w*.2)+' 14l'+(w*.3)+' -8','#a4c4d044',2);
+// The shaft, passage, lake and river are geographic zones of one cave.
+export const PASSAGE_OFFSET={x:DESCENT_EXIT.x-ROUTE_START[2].x,y:DESCENT_EXIT.y-ROUTE_START[2].y};
+export const LAKE_OFFSET={x:PASSAGE_OFFSET.x+LAKE_SHORE.x-85,y:PASSAGE_OFFSET.y};
+const rockColors=['#344e63','#464a64','#315566','#4a506c','#36565c'];
+const minerals=['#90dbd9','#b6a5e6','#9baede','#e6c68e','#8cd8bf'];
+const hash=(i)=>{let n=Math.sin(i*128.1+31.7)*43758.5453;return n-Math.floor(n)};
+function bedrock(g,d,top,base,hi){
+ const q=g.createLinearGradient(0,top-30,0,top+210);q.addColorStop(0,hi);q.addColorStop(.18,base);q.addColorStop(1,'#1b3044');path(g,d,q)
+}
+function strata(g,x,y,dir=1,w=180,col='#81a7b54a'){
+ g.save();g.translate(x,y);g.scale(dir,1);stroke(g,'M0 0Q'+(w*.23)+' -13 '+(w*.46)+' 3T'+w+' 18M-17 15Q'+(w*.32)+' 4 '+(w*.59)+' 24L'+(w*.88)+' 30',col,2);g.restore()
+}
+// A shelf is an outgrowth of a deeper rock mass. Its flank tapers into
+// that mass, so even a central ledge is not a pasted-on polygon.
+function rootedShelf(g,x,y,i,j,anchor,chosen=false,short=false){
+ const w=(72+hash(i*7+j)*21)*Math.max(.83,propMetric.x),a=anchor-x,dir=Math.sign(a)||1,base=rockColors[(i+j+50)%5];
+ const dx=Math.abs(a)<w*.7?dir*w*.75:a;
+ g.save();g.translate(x,y);
+ let d='M'+(-w)+' -3Q'+(-w*.67)+' -17 '+(-w*.29)+' -12L'+(w*.08)+' -17Q'+(w*.59)+' -15 '+w+' -3L'+(w*.78)+' 19 '+(w*.44)+' 38Q'+(dx*.62)+' 69 '+(dx+w*.48*dir)+' '+(short?126:210)+'L'+(dx-w*.62*dir)+' '+(short?180:255)+'Q'+(dx*.30)+' 112 '+(-w*.48)+' 46L'+(-w*.79)+' 23Z';
+ bedrock(g,d,0,base,'#7897a0');
+ path(g,'M'+(-w)+' -3Q'+(-w*.67)+' -17 '+(-w*.29)+' -12L'+(w*.08)+' -17Q'+(w*.59)+' -15 '+w+' -3L'+(w*.58)+' 8 '+(-w*.57)+' 10Z',chosen?'#8cbcb2':'#6e929c');
+ path(g,'M'+(-w*.57)+' 10L'+(-w*.48)+' 46Q'+(dx*.30)+' 112 '+(dx-w*.62*dir)+' '+(short?180:255)+'L'+(dx-w*.25*dir)+' '+(short?136:210)+'L'+(-w*.12)+' 42L'+(-w*.03)+' 10Z','#1a334951');
+ stroke(g,'M'+(-w*.76)+' -3Q'+(-w*.18)+' -12 '+(w*.17)+' -9L'+(w*.71)+' -2','#d5e7d971',2.1);
+ strata(g,-w*.55,24,1,w*1.06,'#a2bcba43');strata(g,-w*.31,50,dir,Math.min(105,Math.abs(dx)*.7),'#9bc9c433');
+ // Crystal seams run through the shelf itself.
+ if(i%3===0){stroke(g,'M'+(-w*.45)+' 22L'+(-w*.16)+' 30 '+(-w*.09)+' 45 '+(w*.23)+' 60',minerals[(i+j+50)%5]+'68',2.7)}
  g.restore()
 }
-function cavernRib(g,x,y,w,h,flip,col){
- g.save();g.translate(x,y);g.scale(flip,1);
- path(g,'M0 '+(-h*.55)+'Q'+(w*.64)+' '+(-h*.42)+' '+w+' 0L'+(w*.78)+' '+(h*.54)+' '+(w*.38)+' '+(h*.72)+' 0 '+h+'Z',col);
- path(g,'M0 '+(-h*.55)+'Q'+(w*.64)+' '+(-h*.42)+' '+w+' 0L'+(w*.79)+' '+(h*.18)+' '+(w*.53)+' '+(h*.12)+' 0 '+(-h*.14)+'Z','#8aa2b329');
- stroke(g,'M0 '+(-h*.21)+'L'+(w*.43)+' '+(-h*.04)+' '+(w*.69)+' '+(h*.18),'#b1d6d32d',3);
- g.restore()
+function backdrop(g,y,depth){
+ let q=g.createLinearGradient(0,0,0,depth);q.addColorStop(0,'#b7d6bb');q.addColorStop(.17,'#476d78');q.addColorStop(.40,'#1f374c');q.addColorStop(.72,'#252b42');q.addColorStop(1,'#142d40');g.fillStyle=q;g.fillRect(0,y,1000,700)
 }
-function fern(g,x,y,s,col){
- g.save();g.translate(x,y);g.scale(s,s);
- stroke(g,'M0 0Q-7 -19 0 -46M0 0Q14 -18 24 -34M0 0Q-16 -14 -29 -24',col,2);
- for(let k=0;k<5;k++){const yy=-9-k*7,xx=Math.sin(k)*3;path(g,'M'+xx+' '+yy+'q-14 -3 -15 -12q14 2 15 12q11 -14 15 -11q-1 11 -15 11Z',col)}
- g.restore()
-}
+// The descent is carved from a continuous central spine and two rock walls.
 export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
- const descent=stage===1,route=descent?DESCENT_PATH:ASCENT_PATH,depth=descent?2180:2480;
- g.save();g.translate(0,-camera);
- // Deep background, with different mineral seams and chambers at successive heights.
- const bg=g.createLinearGradient(0,0,0,depth);
- if(descent){bg.addColorStop(0,'#badcc8');bg.addColorStop(.20,'#596e79');bg.addColorStop(.42,'#24394e');bg.addColorStop(.72,'#302d4d');bg.addColorStop(1,'#112e40')}
- else{bg.addColorStop(0,'#385b75');bg.addColorStop(.22,'#254761');bg.addColorStop(.45,'#332d53');bg.addColorStop(.70,'#243c57');bg.addColorStop(1,'#122a3e')}
- g.fillStyle=bg;g.fillRect(0,0,1000,depth+300);
- if(descent&&camera<700){
-  // Daylight above a broken ridge; the entrance is a real cleft in the hillside.
-  path(g,'M0 224Q108 126 184 153L269 68 358 183 435 131 514 230 640 143 727 91 850 203 1000 119V420H0Z','#94b7ad');
-  path(g,'M0 291Q129 199 260 269L379 214 522 285 664 214 817 260 1000 205V445H0Z','#638f98');
-  path(g,'M0 336Q160 288 295 342L430 313 570 347Q761 274 1000 314V410H0Z','#80ac90');
-  for(const [x,y,s] of [[44,349,.85],[135,331,1.15],[249,353,.54],[779,337,1.1],[925,321,.81]])tree(g,x,y,s);
-  path(g,'M0 366Q129 332 272 358L370 342 424 372 455 410 395 459 354 523 236 484 106 551 0 519Z','#4b7472');
-  path(g,'M532 417L582 358 673 338 779 355 1000 331V528L888 507 812 564 732 486 657 507 603 449Z','#4b7472');
-  path(g,'M0 361Q129 330 272 353L370 339 424 367 455 403 532 410 582 353 673 332 779 349 1000 326V341Q770 363 672 347L588 365 538 429 449 422 419 381 371 354 272 369Q129 347 0 377Z','#adc69a');
-  for(const [x,y] of [[94,354],[203,353],[320,350],[678,343],[742,351],[889,341]])fern(g,x,y,.60,'#bbd6a4');
+ g.save();g.translate(0,-camera);backdrop(g,camera,2300);
+ if(camera<630){
+  path(g,'M0 245Q92 120 184 157L277 76 358 176 437 125 520 223 630 145 724 83 846 190 1000 110V410H0Z','#87aba4');
+  path(g,'M0 307Q127 219 259 266L378 211 522 280 665 220 817 267 1000 205V440H0Z','#537c88');
+  path(g,'M0 347Q159 291 299 339L428 309 572 348Q764 277 1000 320V457H0Z','#729b89');
+  for(const [x,y,s] of [[33,350,.88],[144,331,1.10],[265,351,.56],[788,337,1.0],[937,326,.84]])tree(g,x,y,s);
+  for(const [x,y] of [[70,352],[212,349],[309,352],[702,343],[889,338]])fern(g,x,y,.64,'#b1cda0')
  }
- // Layered, irregular wall contours. Far pillars are soft against the central shaft.
- for(let j=0;j<9;j++){const y=340+j*242;if(y<camera-280||y>camera+1000)continue;
-  const color=['#698695','#5d7088','#565674','#617a89'][j%4]+'35';
-  cavernRib(g,0,y,230+(j*73)%145,240,1,color);cavernRib(g,1000,y+96,215+(j*37)%148,260,-1,color);
+ for(let j=0;j<11;j++){const y=415+j*179;if(y<camera-310||y>camera+900)continue;
+  const l=120+hash(j+17)*145,r=1000-115-hash(j+52)*135,mid=478+Math.sin(j*.83)*72;
+  path(g,'M0 '+(y-95)+'Q'+(l*.7)+' '+(y-120)+' '+l+' '+(y-12)+'Q'+(l+29)+' '+(y+45)+' '+(l*.73)+' '+(y+104)+'L0 '+(y+176)+'Z','#50687948');
+  path(g,'M1000 '+(y-72)+'Q'+(r+68)+' '+(y-118)+' '+r+' '+(y-10)+'Q'+(r-28)+' '+(y+66)+' '+(r+50)+' '+(y+142)+'L1000 '+(y+205)+'Z','#6f718640');
+  path(g,'M'+(mid-90)+' '+(y-95)+'Q'+(mid-33)+' '+(y-140)+' '+(mid+42)+' '+(y-74)+'L'+(mid+99)+' '+(y+123)+' '+(mid-79)+' '+(y+193)+'Z','#142a4080');
  }
- const wallStart=descent?370:105;
- path(g,'M0 '+wallStart+'L'+(descent?'369 344 405 390 365 464':'185 112 252 197 145 275')+'Q210 515 152 613L198 731 93 840 145 985 67 1130 176 1295 91 1435 212 1570 125 1736 196 1870 87 2045 142 2290 75 2600H0Z','#293c51');
- path(g,'M1000 '+(descent?335:120)+'L'+(descent?'661 334 586 376 627 455':'836 130 768 210 862 300')+'Q794 524 838 608L925 727 818 835 892 966 792 1129 929 1300 833 1439 946 1597 817 1742 910 1869 805 2040 931 2300 866 2600H1000Z','#293c51');
- // Sculpted shelves, arch remnants, crystal seams and small dripping springs.
- for(let j=0;j<13;j++){
-  let y=445+j*145;if(y<camera-240||y>camera+930)continue;
-  const l=72+37*Math.sin(j*1.9),r=928+38*Math.cos(j*1.6),col=['#81dce2','#b8a1e8','#8aa8e8','#edc590','#83dcc2'][j%5];
-  cavernRib(g,0,y+20,145+j%3*28,118,1,rockColors[j%5]);cavernRib(g,1000,y+82,139+(j+1)%3*33,135,-1,rockColors[(j+1)%5]);
-  stroke(g,'M0 '+(y-21)+'Q'+l+' '+(y-18)+' '+(l+70)+' '+(y+30),'#b2d9d133',3);
-  stroke(g,'M1000 '+(y+43)+'Q'+r+' '+(y+29)+' '+(r-70)+' '+(y+74),'#b2d9d12f',3);
-  if(j%2===0)crystal(g,l+36,y+18,.58+(j%3)*.12,col,true);
-  if(j%3!==1)crystal(g,r-37,y+80,.48+(j%4)*.08,col,true);
-  if(j%4===1){const wx=l+16;glow(g,wx,y+92, 80,'#85dfeb28');for(let k=0;k<4;k++){let u=((t/1700)+k*.26)%1;stroke(g,'M'+(wx+k*4)+' '+(y+22+u*110)+'v17','#94dbea64',1.4)}oval(g,wx+8,y+145,28,3,'#9de2e23d')}
-  for(let k=0;k<3;k++){const x=210+(j*173+k*193)%585,yy=y+12+Math.sin(t/1600+k*3)*8;oval(g,x,yy,1.8,1.8,col+'90')}
+ // Cut, irregular wall profiles flow into the fissure. A deliberate opening
+ // in the lower right leads physically to the passage.
+ path(g,'M0 365Q170 323 338 354L397 390Q352 455 270 478L246 565 174 631 218 726 135 855 180 963 102 1115 216 1282 145 1404 250 1580 159 1730 232 1866 119 2043 214 2200 0 2320Z','#293e50');
+ path(g,'M1000 329Q848 311 688 351L602 394Q646 470 733 514L769 614 894 735 795 839 863 958 752 1119 865 1261 798 1414 916 1550 845 1710 963 1803 1000 1820Z','#293e50');
+ path(g,'M0 376Q175 342 335 369L378 390Q293 432 244 484L219 550 154 621 193 713 108 852 158 970 80 1112 175 1286 122 1418 210 1581 136 1733 191 1868 96 2059 170 2200 0 2280Z','#3c586777');
+ path(g,'M1000 340Q838 327 689 365L628 394 725 473 785 596 925 735 821 842 899 967 786 1117 911 1278 837 1415 946 1550 881 1712 1000 1812Z','#4a5d7270');
+ const spine='M459 373Q503 408 544 472L520 623 569 782 527 946 585 1102 528 1290 581 1460 527 1642 580 1805 526 1973 597 2160 665 2400H328L420 2160 396 1975 446 1802 402 1640 452 1455 403 1283 453 1095 413 946 451 783 399 624 450 475Z';
+ bedrock(g,spine,400,'#354a5d','#668a8c');path(g,'M459 373L502 490 477 632 522 790 481 945 543 1102 487 1290 533 1460 482 1645 535 1810 482 1975 542 2160 580 2400H421L420 2160 396 1975 446 1802 402 1640 452 1455 403 1283 453 1095 413 946 451 783 399 624 450 475Z','#557a8944');
+ for(let j=0;j<12;j++){let y=430+j*147;if(y<camera-190||y>camera+810)continue;const x=138+(j%3)*14,l=865-(j%4)*10,c=minerals[j%5];strata(g,20,y,1,198,c+'42');strata(g,980,y+47,-1,174,c+'36');strata(g,453,y+24,1,90,c+'28');
+  // Clusters nest into natural wall cavities, not individual black discs.
+  if(j%2===0){path(g,'M70 '+(y+14)+'Q149 '+(y-6)+' 207 '+(y+8)+'L178 '+(y+39)+' 95 '+(y+66)+' 0 '+(y+61)+'Z','#405a6a');mineral(g,x,y+12,.50+(j%3)*.11,c,'',true)}
+  if(j%3!==1){path(g,'M1000 '+(y+65)+'Q917 '+(y+38)+' 808 '+(y+64)+'L854 '+(y+99)+' 1000 '+(y+122)+'Z','#45566b');mineral(g,l,y+67,.49,c,'',true)}
+  if(j%3===1){for(let k=0;k<3;k++){const yy=y+((t*.085+k*37)%122);stroke(g,'M'+(x+j%4*4)+' '+yy+'v12','#a3e6e86c',1.2)}}
  }
- function eighty(){return 80}
- // Large silhouette features distinguish the chambers along the route:
- // broken limestone curtains, mineral arches and ancient half-buried masonry.
- if(camera<1040&&camera+700>560){
-  path(g,'M282 565Q326 533 371 547L348 618 328 631 310 698 304 637Z','#26374799');
-  path(g,'M644 492Q691 517 720 533L706 635 688 685 677 596Z','#293b5099');
-  path(g,'M307 557L343 548 328 631 310 698 316 610Z','#64839251');
-  stroke(g,'M647 503L669 555 688 685','#afcada40',2);
- }
- if(camera<1560&&camera+700>1010){
-  // Huge amethyst seam partly buried in the back wall.
-  glow(g,504,1150,300,'#aa8dee32');
-  path(g,'M340 1358L366 1198 417 1123 439 1008 481 1062 525 1180 561 1127 612 1069 656 1222 639 1395Z','#514d7954');
-  path(g,'M417 1123L439 1008 481 1062 464 1237Z','#a39bd334');
-  path(g,'M525 1180L612 1069 656 1222 601 1375Z','#8296cd38');
-  stroke(g,'M439 1012L464 1237 481 1307M612 1075L601 1375','#d6c7f44b',2);
- }
- if(camera<2070&&camera+700>1420){
-  path(g,'M327 1948V1704Q334 1540 500 1528Q666 1540 673 1704V1948H607V1708Q600 1608 500 1604Q400 1608 393 1708V1948Z','#54708735');
-  stroke(g,'M341 1948V1703Q343 1563 500 1549Q657 1563 659 1703V1948','#94b3b73e',6);
-  for(let n=0;n<6;n++){const angle=Math.PI+(n+1)*Math.PI/7,x=500+143*Math.cos(angle),y=1706+145*Math.sin(angle);g.save();g.translate(x,y);g.rotate(angle+Math.PI/2);path(g,'M-12 0L0 -22 12 0 0 22Z','#b7d4cc38');g.restore()}
- }
- // A continuous shadowed mineral fin underpins the central stepping stones.
- path(g,'M453 378Q500 407 523 471L486 637 544 785 508 944 553 1100 497 1289 559 1460 507 1640 569 1805 522 1980 609 2170 665 2600H330L424 2180 393 1965 452 1797 402 1635 462 1451 411 1281 466 1092 411 929 459 781 398 625 453 471Z','#182d4352');
- path(g,'M453 378L481 487 448 635 499 789 459 946 500 1100 456 1290 516 1460 464 1650 524 1810 480 1982 536 2170 560 2600H420L424 2180 393 1965 452 1797 402 1635 462 1451 411 1281 466 1092 411 929 459 781 398 625 453 471Z','#66839922');
- // Basalt columns link the route to the surrounding rock, extending behind
- // the playable ledges; foreground surfaces remain legible.
- route.forEach((row,i)=>{
-  row.forEach(([x,y],j)=>{
-   if(y<camera-170||y>camera+850)return;
-   const w=31+(i+j)%3*9,foot=x+(j===0?-86:j===2?86:((i%2)?54:-56));
-   path(g,'M'+(x-w)+' '+(y+8)+'L'+(x+w)+' '+(y+8)+' '+(x+w*1.16)+' '+(y+62)+' '+(foot+24)+' '+(y+153)+' '+(foot-19)+' '+(y+187)+' '+(x-w*.82)+' '+(y+80)+'Z','#263b51');
-   path(g,'M'+(x-w)+' '+(y+8)+'L'+(x-w*.82)+' '+(y+80)+' '+(foot-19)+' '+(y+187)+' '+(foot-3)+' '+(y+104)+' '+(x-9)+' '+(y+12)+'Z','#465974');
-   if(!hidden||hidden.x!==x||hidden.y!==y)rockStep(g,x,y,i,j,selected?.x===x&&Math.abs(selected.y-y)<4)
-  })
- });
- const start=ROUTE_START[stage];
- if(descent)path(g,'M362 353L411 352 453 360 485 365 559 371 566 394 500 417 472 486 418 442 357 414Z','#4f6871');
- rockStep(g,start.x,start.y,-1,2,true);
- if(descent){path(g,'M745 1954L833 1929 905 1940 1000 1917V2134L926 2075 852 2090 795 2041Z','#3b5666');rockStep(g,DESCENT_EXIT.x,DESCENT_EXIT.y,4,1,true);}
- if(descent){if(camera+700>1850){const pool=g.createLinearGradient(0,1950,0,2200);pool.addColorStop(0,'#3d8999');pool.addColorStop(1,'#102b48');path(g,'M0 2040Q170 2000 330 2051Q530 1989 720 2031L1000 2002V2460H0Z',pool);for(let i=0;i<8;i++){const x=(i*159+t/50)%1100-50;stroke(g,'M'+x+' '+(2054+i*18)+'q40 -4 80 0','#8ed9dd55',2)}}}
- else if(camera<570){
-  // The final opening looks out over the same crystal-lit lake reached in stage 3.
-  glow(g,788,275,230,'#9ce6dd55');path(g,'M561 389Q641 323 690 342L765 256 836 315 900 247 1000 302V485H561Z','#507488');
-  path(g,'M533 405Q663 361 765 393L1000 372V466Q904 492 810 456Q709 480 613 443Q572 439 533 405Z','#477f8b');
-  path(g,'M562 415Q736 398 1000 405V448Q900 465 824 442Q701 469 616 439Z','#70b5bd');
-  for(let i=0;i<6;i++){const x=580+(i*91+t/65)%392;stroke(g,'M'+x+' '+(415+i*4)+'q19 -2 39 0','#bcf2df72',1.7)}
-  // A bank connected into the rock wall, not a floating platform in a rectangle of water.
-  path(g,'M676 430L710 411 768 407 822 418 876 405 934 413 1000 392V662L949 630 922 551 848 575 800 531 732 515Z','#344f63');
-  path(g,'M676 430L710 411 768 407 822 418 876 405 934 413 1000 392V426L936 447 872 434 815 442 764 428 706 444Z','#96b9af');
-  path(g,'M706 444L764 428 815 442 872 434 849 575 800 531 732 515Z','#597482');
-  stroke(g,'M706 439L764 419 815 432 872 420 936 433','#c0e1c9a0',2.5);
-  crystal(g,922,411,.72,'#b4e4d3',true)
- }
+ DESCENT_PATH.forEach((row,i)=>row.forEach(([x,y],j)=>{if(y<camera-150||y>camera+840)return;let anchor=x<390?Math.max(25,x-230):x>630?Math.min(1000,x+250):500+Math.sin(i)*45;rootedShelf(g,x,y,i,j,anchor,selected?.x===x&&Math.abs(selected.y-y)<4)}));
+ rootedShelf(g,ROUTE_START[1].x,ROUTE_START[1].y,0,2,500,true);
+ // Exit shelf continues into the eastward mineral corridor.
+ path(g,'M745 1957Q788 1938 847 1949L898 1943 958 1952 1000 1945V2180L920 2129 852 2072 795 2038Z','#3b5968');
+ rootedShelf(g,DESCENT_EXIT.x,DESCENT_EXIT.y,6,1,1000,true);
  g.restore()
 }
-// A rightward cave corridor connecting the shaft to the underground lake.
-// The rocky floor, pillars and wall ribs are world-anchored; no mirrored ascent.
+// The passage continues from the shaft into a low vaulted gorge; the
+// walkway stones are cut into tall, irregular ribs that grow out of the floor.
 export function drawPassage(g,camera,t,selected=null,hidden=null){
  g.save();g.translate(-camera,0);
+ const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#15273a');bg.addColorStop(.48,'#2c455b');bg.addColorStop(1,'#142e3d');g.fillStyle=bg;g.fillRect(camera,0,1000,700);
  const start=Math.max(0,Math.floor(camera/400)-1),end=Math.ceil((camera+1000)/400)+1;
- const colors=['#253b53','#393650','#30516a','#304b50','#3e3b5a'];
- const lights=['#7bd6e0','#c2a9f4','#d4b776','#8ae3ca','#8da8ff'];
- const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#17283e');bg.addColorStop(.52,'#263b52');bg.addColorStop(1,'#192c3f');
- g.fillStyle=bg;g.fillRect(camera,0,1000,700);
- for(let i=start;i<=end;i++){
-  const x=i*400,col=colors[Math.floor(i/3)%colors.length],lit=lights[Math.floor(i/3)%lights.length],n=(i*43)%80;
-  // Interlocking, angular mineral curtains and distant columns.
-  path(g,'M'+x+' 0H'+(x+400)+'V'+(108+n)+'L'+(x+335)+' '+(144+n)+' '+(x+290)+' 99 '+(x+255)+' 270 '+(x+212)+' 185 '+(x+168)+' 233 '+(x+114)+' 100 '+(x+62)+' '+(156+n)+' '+x+' '+(110+n)+'Z',col);
-  path(g,'M'+(x+114)+' 100L'+(x+168)+' 233 '+(x+184)+' 141 '+(x+155)+' 0Z','#7895a02b');
-  path(g,'M'+(x+255)+' 270L'+(x+290)+' 99 '+(x+331)+' 0 '+(x+295)+' 145Z','#67839930');
-  path(g,'M'+(x+33)+' 650L'+(x+72)+' 374 '+(x+116)+' 288 '+(x+153)+' 447 '+(x+199)+' 640Z','#1b30454a');
-  path(g,'M'+(x+213)+' 677L'+(x+247)+' 480 '+(x+280)+' 329 '+(x+317)+' 462 '+(x+356)+' 655Z','#67839725');
-  // Continuous lower rock strata meet at tile boundaries.
-  path(g,'M'+x+' 630L'+(x+72)+' 600 '+(x+150)+' 638 '+(x+221)+' 590 '+(x+310)+' 615 '+(x+400)+' 630V700H'+x+'Z',col);
-  path(g,'M'+x+' 650L'+(x+72)+' 623 '+(x+150)+' 662 '+(x+221)+' 612 '+(x+310)+' 637 '+(x+400)+' 650V700H'+x+'Z','#3c5667');
-  stroke(g,'M'+x+' 650L'+(x+72)+' 623 '+(x+150)+' 662 '+(x+221)+' 612 '+(x+310)+' 637 '+(x+400)+' 650','#9dc2c13b',3);
-  crystal(g,x+71,614,.74,lit,true);if(i%2)crystal(g,x+335,629,.46,lit,true);
-  if(i%3===1){
-   glow(g,x+210,310,135,lit+'25');
-   path(g,'M'+(x+150)+' 367L'+(x+160)+' 272 '+(x+205)+' 223 '+(x+240)+' 289 '+(x+241)+' 370Z',lit+'27');
-   stroke(g,'M'+(x+205)+' 223L'+(x+199)+' 352',lit+'66',2)
+ for(let i=start;i<=end;i++){const x=i*400,m=minerals[Math.floor(i/3)%5],r=hash(i+12)*65;
+  path(g,'M'+x+' 0H'+(x+400)+'V'+(130+r)+'Q'+(x+320)+' '+(118+r)+' '+(x+283)+' '+(198+r)+'L'+(x+251)+' '+(244+r)+' '+(x+213)+' '+(161+r)+'Q'+(x+162)+' '+(94+r)+' '+(x+113)+' '+(138+r)+'L'+(x+60)+' '+(176+r)+' '+x+' '+(130+r)+'Z','#34495d');
+  path(g,'M'+(x+24)+' 0H'+(x+144)+'L'+(x+116)+' 118 '+(x+80)+' 179Z','#637f8d30');
+  path(g,'M'+(x+246)+' '+(241+r)+'L'+(x+282)+' '+(198+r)+' '+(x+327)+' 0 '+(x+304)+' 120Z','#75949d37');
+  path(g,'M'+(x+52)+' 657Q'+(x+70)+' 478 '+(x+106)+' 333L'+(x+151)+' 260Q'+(x+177)+' 401 '+(x+206)+' 657Z','#182e425a');
+  path(g,'M'+(x+220)+' 668L'+(x+247)+' 397 '+(x+303)+' 286Q'+(x+334)+' 369 '+(x+369)+' 660Z','#6b83942c');
+  path(g,'M'+x+' 631Q'+(x+70)+' 594 '+(x+141)+' 631T'+(x+285)+' 622L'+(x+400)+' 631V700H'+x+'Z','#314f60');
+  path(g,'M'+x+' 654Q'+(x+70)+' 617 '+(x+141)+' 654T'+(x+285)+' 645L'+(x+400)+' 654V700H'+x+'Z','#486879');
+  strata(g,x+1,646,1,210,'#b1d4cf40');
+  mineral(g,x+77,621,.64,m,'',true);if(i%2)mineral(g,x+338,641,.47,m,'',true);
+ }
+ for(let i=0;i<ASCENT_PATH.length;i++){const points=ASCENT_PATH[i];if(points[0][0]<camera-250||points[0][0]>camera+1250)continue;
+  for(let j=0;j<points.length;j++){const [x,y]=points[j],w=(46+hash(i*7+j)*20)*Math.max(.85,propMetric.x),foot=x+(j-1)*43;
+   // Broad floor-rooted shapes and stratified edges share the stone color.
+   const d='M'+(x-w)+' '+(y-3)+'Q'+(x-w*.83)+' '+(y-34)+' '+(x-w*.35)+' '+(y-40)+'L'+(x+w*.24)+' '+(y-41)+' '+(x+w)+' '+(y-5)+'Q'+(x+w*.68)+' '+(y+44)+' '+(foot+w*.88)+' 655L'+(foot-w*1.6)+' 680Q'+(x-w*.87)+' '+(y+60)+' '+(x-w)+' '+(y-3)+'Z';
+   bedrock(g,d,y,rockColors[(i+j)%5],'#829fa5');path(g,'M'+(x-w)+' '+(y-3)+'Q'+(x-w*.87)+' '+(y+60)+' '+(foot-w*1.6)+' 680L'+(foot-w*.5)+' 660 '+(x-w*.25)+' '+(y+30)+'Z','#192f475c');
+   strata(g,x-w*.69,y+19,1,w*1.3);strata(g,foot-w*.9,620,1,w*1.65);
+   if(!hidden||hidden.x!==x||hidden.y!==y){if(selected?.x===x&&Math.abs(selected.y-y)<4)stroke(g,'M'+(x-w*.56)+' '+y+'L'+(x+w*.56)+' '+y,'#d0efe0bf',3)}
   }
-  for(let k=0;k<4;k++){const xx=x+45+k*83,yy=246+(i*73+k*67)%310+Math.sin(t/1500+k)*4;oval(g,xx,yy,1.7*propMetric.x,1.7*propMetric.y,lit+'88')}
  }
- // Each platform is an actual ledge on a rock column extending to the floor.
- for(let i=0;i<ASCENT_PATH.length;i++){
-  const points=ASCENT_PATH[i]; if(points[0][0]<camera-220||points[0][0]>camera+1200)continue;
-  points.forEach(([x,y],j)=>{
-   const w=(24+(i+j)%3*7)*propMetric.x,foot=x+(j-1)*34;
-   path(g,'M'+(x-w)+' '+y+'L'+(x+w)+' '+y+' '+(x+w*1.2)+' '+(y+(650-y)*.55)+' '+(foot+w*1.65)+' 656 '+(foot-w*1.7)+' 671 '+(x-w*.9)+' '+(y+(650-y)*.47)+'Z',rockColors[(i+j)%5]);
-   path(g,'M'+(x-w)+' '+y+'L'+(x-w*.9)+' '+(y+(650-y)*.47)+' '+(foot-w*1.7)+' 671 '+(foot-w*.45)+' 652 '+(x-4)+' '+(y+8)+'Z','#1d354b78');
-   if(!hidden||hidden.x!==x||hidden.y!==y)rockStep(g,x,y,i,j,selected?.x===x&&Math.abs(selected.y-y)<4)
-  })
- }
- if(camera<600){path(g,'M0 467L97 454 168 472 251 460 298 481 265 550 201 589 169 690H0Z','#44606b');rockStep(g,ROUTE_START[2].x,ROUTE_START[2].y,4,1,true)}
- if(camera+1150>LAKE_SHORE.x-160){
-  const x=LAKE_SHORE.x;
-  glow(g,x+60,345,245,'#93e6d852');
-  path(g,'M'+(x-150)+' 490Q'+(x+35)+' 461 '+(x+365)+' 479V700H'+(x-150)+'Z','#4e919f');
-  for(let k=0;k<9;k++){const q=x-100+(k*91+t/55)%480;stroke(g,'M'+q+' '+(510+k*18)+'q26 -3 53 0','#d0eee166',2)}
-  path(g,'M'+(x-103)+' 486L'+(x-63)+' 465 '+(x+33)+' 469 '+(x+117)+' 458 '+(x+190)+' 473  '+(x+178)+' 530 '+(x+105)+' 551 '+(x+25)+' 598 '+(x-44)+' 540Z','#516e77');
-  path(g,'M'+(x-103)+' 486L'+(x-63)+' 465 '+(x+33)+' 469 '+(x+117)+' 458 '+(x+190)+' 473 '+(x+120)+' 493 '+(x+25)+' 482 '+(x-54)+' 501Z','#9cc5b5');
-  crystal(g,x+115,466,.88,'#c5e9d7',true);
+ if(camera<570){path(g,'M0 466L85 455 168 468 242 461 300 481 263 550 201 589 168 700H0Z','#3c596a');rootedShelf(g,ROUTE_START[2].x,ROUTE_START[2].y,4,1,0,true)}
+ const endX=LAKE_SHORE.x;if(camera+1150>endX-210){
+  const x=endX;glow(g,x+60,345,260,'#8eddd652');path(g,'M'+(x-190)+' 484Q'+(x+30)+' 444 '+(x+310)+' 479V700H'+(x-190)+'Z','#24495e');
+  path(g,'M'+(x-220)+' 478L'+(x-123)+' 462 '+(x-51)+' 469 '+(x+54)+' 463 '+(x+104)+' 484  '+(x+37)+' 540 '+(x-110)+' 585 '+(x-220)+' 660Z','#3b5969');
+  stroke(g,'M'+(x-205)+' 478L'+(x-123)+' 465 '+(x-51)+' 473 '+(x+54)+' 467','#adcfc0a0',2.2)
  }
  g.restore()
 }
-export function drawDescentChoice(g,x,y,label,scale,col,lit=false,alpha=1){
- g.save();g.globalAlpha=alpha;
- // Keep the crystal aspect ratio, but give the child a full-size inscription.
- scale*=choiceMagnify;
- crystal(g,x,y,scale,col,lit);g.translate(x,y);g.scale(propMetric.x,propMetric.y);
- g.font='700 '+Math.round(40*scale)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';
- g.lineJoin='round';g.lineWidth=3.6*scale;g.strokeStyle='#e1fff1';g.strokeText(label,0,-39*scale);
- g.fillStyle='#10283e';g.fillText(label,0,-39*scale);g.restore()
-}
+export function drawDescentChoice(g,x,y,label,scale,col,lit=false,alpha=1){g.save();g.globalAlpha=alpha;mineral(g,x,y,scale*choiceMagnify,col,label,lit);g.restore()}
 export function drawAscentChoice(g,x,y,value,selected=false){
  g.save();g.translate(x,y);g.scale(propMetric.x*choiceMagnify,propMetric.y*choiceMagnify);
- // A broad, deliberately smooth carved face makes the answer readable.
- // Keep facets at the edges, not underneath the letter.
- glow(g,0,-26,103,selected?'#eae1ab80':'#a2e6df42');
- path(g,'M-76 -9L-62 -52 -32 -68 32 -68 63 -53 76 -9 49 9 -53 9Z','#557680');
- path(g,'M-76 -9L-62 -52 -32 -68 32 -68 63 -53 70 -15 49 -3 -53 -3Z',selected?'#d9edbb':'#c0dedb');
- path(g,'M-76 -9L-62 -52 -32 -68 -45 -49 -58 -14 -53 -3Z','#e9f4df');
- path(g,'M32 -68L63 -53 70 -15 49 -3 52 -47Z','#91b2b5');
- stroke(g,'M-57 -48L-31 -62 30 -62 58 -49','#f2fff1c0',2.2);
- g.font='700 42px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#163142';g.fillText(value,0,-30);g.restore()
+ // Mineral inscription carved into a continuous broad stone face.
+ glow(g,0,-24,104,selected?'#e7d99c60':'#89d5d92b');
+ const top=g.createLinearGradient(-55,-55,68,12);top.addColorStop(0,'#d5e5d4');top.addColorStop(.52,'#abc9c3');top.addColorStop(1,'#759ba9');
+ path(g,'M-79 4Q-76 -28 -60 -43L-29 -57 22 -59 57 -47Q74 -30 79 2L62 13 -52 14Z','#587983');
+ path(g,'M-79 4Q-76 -28 -60 -43L-29 -57 22 -59 57 -47Q74 -30 75 -4L60 4 -52 4Z',top);
+ path(g,'M-79 4Q-76 -28 -60 -43L-29 -57 -44 -38 -58 -2Z','#d3e9d2bb');path(g,'M22 -59L57 -47Q74 -30 75 -4L60 4 52 -36Z','#7799a9ae');
+ stroke(g,'M-50 -40L-28 -52 22 -53 53 -42','#dcefe297',2);
+ stroke(g,'M-68 7L-53 12 -19 8 15 13 60 7','#b4d1c780',1.6);
+ g.font='600 41px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#e6f4e6a0';g.fillText(value,1,-25+2);g.fillStyle='#19394a';g.fillText(value,0,-25);g.restore()
 }
-export function paintCauseway(g,progress){
- // Ruined bridges stand on stone piers rather than hovering.
- for(let i=0;i<5;i++){const x=100+i*205,y=480-(i%2)*34;path(g,'M'+(x-70)+' '+y+'L'+(x-42)+' '+(y-15)+' '+(x+51)+' '+(y-10)+' '+(x+70)+' '+y+'L'+(x+34)+' 632 '+(x-26)+' 655Z','#2e4354');ledge(g,x,y,145,i<=progress);if(i<=progress)crystal(g,x-43,y-5,.38,'#8ee2e4',true)}
-}
+// Rapids are painted in the downstream channel, with white foam and
+// eddies. The moving plank art is the same wet, rough-cut wood as stage 3.
 export function paintRapids(g,t,offset){
- // Long turbulent streaks, circular eddies and bright foam travel in world
- // space under the raft. The falls do not cover the navigable foreground.
- g.save();
- for(let j=0;j<44;j++){const speed=95+(j%4)*50,x=((j*157-t*.001*speed-offset*130)%1170+1170)%1170-85,y=306+(j*67)%345,len=15+(j%5)*14;stroke(g,'M'+(x-len)+' '+y+'Q'+x+' '+(y+Math.sin(j)*5)+' '+(x+len)+' '+(y+2),j%6===0?'#dffdf68b':'#8fd9e154',1+(j%3)*.6)}
- for(const [x,y,s] of [[895,282,1],[940,290,.7]]){glow(g,x,y,110*s,'#93dcf12f');for(let j=0;j<5;j++){const u=(t*.001*(.9+j*.2))%1;oval(g,x+Math.sin(j*4)*34*s,y+u*95*s,(15+u*34)*s,2+s,'#d3fff3'+Math.round((1-u)*95).toString(16).padStart(2,'0'))}}
+ g.save();for(let j=0;j<55;j++){const speed=100+(j%5)*38,x=((j*151+t*.001*speed-offset*1.3)%1170+1170)%1170-85,y=302+(j*73)%365,len=15+(j%5)*15;
+ stroke(g,'M'+(x-len)+' '+y+'Q'+x+' '+(y+Math.sin(j)*4)+' '+(x+len)+' '+(y+2),j%7===0?'#e4fff3a0':'#89d5e15b',1+(j%3)*.55)}
  g.restore()
 }
-export function drawGate(g,unlocked,t,complete=false){
- g.save();
- // Actual arch and opening. The walls carry the six inlaid glyphs.
- path(g,'M220 512L220 288Q220 91 500 78Q780 91 780 288V512H669V290Q669 171 500 169Q331 171 331 290V512Z','#52606d');
- path(g,'M220 512L220 288Q220 91 500 78Q780 91 780 288V512H747V286Q747 117 500 105Q253 117 253 286V512Z','#6e8791');
- path(g,'M331 512V290Q331 171 500 169Q669 171 669 290V512Z',complete?'#e1bd7b':'#101d30');
- glow(g,500,330,complete?260:112,complete?'#fff0ba95':'#e7ab5c18');
- if(!complete){path(g,'M349 512V295Q352 187 500 184Q649 187 651 295V512Z','#273548');stroke(g,'M500 186V512','#69949b70',3);for(let j=0;j<6;j++)stroke(g,'M'+(358+j*47)+' 308V506','#8299a52b',3)}
- for(let i=0;i<6;i++){const a=Math.PI+(i+1)*Math.PI/7,x=500+236*Math.cos(a),y=305+205*Math.sin(a);g.save();g.translate(x,y);g.rotate(a+Math.PI/2);path(g,'M-19 0L0 -29 19 0 0 28Z',i<unlocked?'#ffe5a0':'#344757');stroke(g,'M-19 0L0 -29 19 0 0 28Z',i<unlocked?'#fff6ce':'#849cac',2);if(i<unlocked)glow(g,0,0,57,'#ffe5a065');g.restore()}
- ledge(g,500,524,545,true);
- for(const [x,s] of [[165,.8],[835,.88]])crystal(g,x,510,s,'#bf9ded',true);
+// The cascade's source appears upstream, and the falling water, carved rock
+// lip, mist and plunge pool are one connected geographic landmark.
+export const FALL_DROP=490;
+export function drawCascade(g,x,y,t){
+ g.save();g.translate(x,y);
+ const rock=g.createLinearGradient(0,-290,70,650);rock.addColorStop(0,'#2c495e');rock.addColorStop(.55,'#416375');rock.addColorStop(1,'#1e3d53');
+ path(g,'M-120 -290Q-64 -160 -57 -42L-27 16 -6 68 -13 220 42 333 60 470 128 620H-290V-290Z',rock);
+ path(g,'M-120 -290Q-64 -160 -57 -42L-27 16 -6 68 -13 220 42 333 60 470 128 620L-11 565 -61 413 -60 257 -49 111 -78 -7Z','#6b99a35c');
+ // Water curls over a lip, broadens, turns white, then plunges into its pool.
+ const water=g.createLinearGradient(0,-18,80,510);water.addColorStop(0,'#8ed7e0');water.addColorStop(.18,'#c8f6f6');water.addColorStop(.72,'#e5fff5de');water.addColorStop(1,'#a9e7e2b0');
+ path(g,'M-160 -27Q-64 -29 -9 -12Q35 -2 43 71Q51 180 66 291Q81 397 114 477Q76 512 24 477Q-3 377 -12 289Q-26 168 -18 63Q-21 23 -82 16L-160 12Z',water);
+ for(let j=0;j<19;j++){const u=((t*.001*(.74+j%4*.12)+j*.137)%1),yy=-5+u*493,xx=8+u*66+Math.sin(j*2.1)*25;stroke(g,'M'+xx+' '+yy+'q'+(u*4+1)+' 17 3 '+(28+j%6*10),j%3===0?'#f9ffffc0':'#7ec5d6a3',1.4+j%4*.5)}
+ glow(g,73,490,146,'#c7fff375');for(let i=0;i<12;i++){const u=(t*.0008+i/12)%1;oval(g,70+Math.sin(i*2.4)*92*u,494+Math.cos(i*4.1)*35-u*72,12+u*26,5+u*13,'#ddfff2'+Math.round((1-u)*100).toString(16).padStart(2,'0'))}
  g.restore()
+}
+export function drawPlungePool(g,t){
+ const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#172c40');bg.addColorStop(.5,'#2e5b63');bg.addColorStop(1,'#0d2437');g.fillStyle=bg;g.fillRect(0,0,1000,700);
+ path(g,'M0 0H1000V242Q844 186 762 254L704 193 654 243 591 137 512 187 451 94 401 170 335 137 281 237 203 174 141 239 0 215Z','#21394d');
+ path(g,'M0 213Q119 170 211 267L295 235 394 295 496 223 578 269 668 229 782 304 869 244 1000 274V480H0Z','#395c67');
+ const water=g.createLinearGradient(0,400,0,700);water.addColorStop(0,'#416e77');water.addColorStop(.38,'#285565');water.addColorStop(1,'#102d44');g.fillStyle=water;g.fillRect(0,425,1000,275);
+ for(let j=0;j<24;j++){const x=((j*153+t*.021)%1110)-50,y=445+(j*43)%245;stroke(g,'M'+(x-23)+' '+y+'q23 -3 46 0','#a2dad85b',1.6)}
+ for(const [x,y,s,c] of [[90,407,.74,'#c3b2f0'],[916,412,.95,'#f0cc91'],[790,398,.76,'#acdfc5']])mineral(g,x,y,s,c,'',true);
+}
+// Hammered gold, recessed panels, glowing inlay, and a bedrock pedestal.
+export function drawGate(g,unlocked,t,complete=false){
+ g.save();glow(g,505,345,complete?390:290,complete?'#fff1b298':'#d9b46b45');
+ path(g,'M132 538L159 291Q174 131 290 61L333 50 500 24 674 48 822 112 864 280 888 538 801 653 212 650Z','#3a5964');
+ path(g,'M170 524L193 303Q201 163 309 94L349 80 500 51 658 80 789 154 828 301 847 524Z','#587675');
+ const metal=g.createLinearGradient(220,95,764,460);metal.addColorStop(0,'#fff1aa');metal.addColorStop(.18,'#d5a74e');metal.addColorStop(.43,'#8d5c2e');metal.addColorStop(.62,'#efc96e');metal.addColorStop(.82,'#fce2a0');metal.addColorStop(1,'#99703d');
+ path(g,'M220 522V287Q220 91 500 78Q780 91 780 287V522H665V287Q665 171 500 169Q335 171 335 287V522Z',metal);
+ stroke(g,'M247 515V288Q247 117 500 110Q753 117 753 288V515','#ffebae',5);
+ stroke(g,'M324 516V287Q324 155 500 151Q676 155 676 287V516','#6c482c',5);
+ path(g,'M335 522V287Q335 171 500 169Q665 171 665 287V522Z',complete?'#eed68f':'#191f2e');
+ if(!complete){const doors=g.createLinearGradient(349,0,651,0);doors.addColorStop(0,'#9b7138');doors.addColorStop(.37,'#cfa656');doors.addColorStop(.5,'#f1ce7b');doors.addColorStop(.52,'#ad8246');doors.addColorStop(1,'#7d582e');path(g,'M349 522V295Q352 187 500 184Q648 187 651 295V522Z',doors);stroke(g,'M500 190V522','#5d452e',4);for(let j=0;j<6;j++)stroke(g,'M'+(365+j*51)+' 305V514','#fff0a75f',2.2);stroke(g,'M369 362Q435 299 485 367M515 367Q565 299 631 362','#fff1af9a',4);oval(g,482,391,5,7,'#fdf0b1');oval(g,518,391,5,7,'#fdf0b1')}
+ for(let i=0;i<6;i++){const a=Math.PI+(i+1)*Math.PI/7,x=500+237*Math.cos(a),y=305+205*Math.sin(a);g.save();g.translate(x,y);g.rotate(a+Math.PI/2);path(g,'M-21 0L0 -32 21 0 0 30Z',i<unlocked?'#fff3b1':'#785b36');stroke(g,'M-21 0L0 -32 21 0 0 30Z','#f4d590',2.2);if(i<unlocked)glow(g,0,0,66,'#ffebb67f');g.restore()}
+ path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 554 851 619 775 663H229L142 612 100 555Z','#4d777a');
+ path(g,'M158 515Q252 497 352 520L648 520Q739 499 842 516L902 554 755 574H249L100 555Z','#9db7a0');
+ stroke(g,'M180 526Q260 512 350 535H650Q740 511 820 529','#d3dfb19a',2.6);stroke(g,'M260 557H740','#d9c69a88',3);g.restore()
 }
 const svg=(inside)=>'<svg viewBox="0 0 128 128" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">'+inside+'</svg>';
 // Purpose-drawn transparent pictograms, not emoji or word hints.

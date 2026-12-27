@@ -108,3 +108,21 @@ export function drawLakeWaves(g,w,h,t,lightAt=()=>[1,1,1]){
  g.restore()
 }
 export function splashRing(g,x,y,scale,u,light=[1,1,1]){g.save();g.globalAlpha=(1-u)*.7;g.strokeStyle=litColor('#e1fff8',light);g.lineWidth=1.3*scale;for(let i=0;i<2;i++){g.beginPath();g.ellipse(x,y+4*scale,(13+u*40+i*8)*scale,(2+u*9+i*2)*scale,0,0,TAU);g.stroke()}g.restore()}
+
+// Wide rough split planks for the fast current; the inscription is recessed
+// in one continuous surface, not written across two decorative log disks.
+export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0){
+ g.save();g.rotate(rotation);
+ const n=seed%4,edge='M-76 -9L-68 -18 -49 -19 -39 -23 -12 -21 8 -24 33 -20 56 -21 76 -13 79 2 68 12 43 14 24 11 0 16 -19 12 -45 16 -70 9Z';
+ const side=g.createLinearGradient(0,2,0,25);side.addColorStop(0,litColor('#9a7251',light));side.addColorStop(.6,litColor('#654c44',light));side.addColorStop(1,litColor('#3e514c',light));
+ g.save();g.translate(0,8);path(g,edge,side);g.restore();
+ const top=g.createLinearGradient(0,-21,0,17);top.addColorStop(0,litColor('#ddc093',light));top.addColorStop(.55,litColor('#c69f6c',light));top.addColorStop(1,litColor('#ac825c',light));path(g,edge,top);
+ line(g,'M-68 -13Q-42 -18 -15 -15T36 -14L70 -10',litColor('#fff0c18a',light),1.2);
+ line(g,'M-64 10Q-41 4 -23 10M-52 -10q8 8 14 3M47 -14q-15 8 7 11m10 5l7 -2M-19 15l10 -4M35 12q9 -6 19 -3',litColor('#74563a8d',light),1.2);
+ for(let j=0;j<3;j++){const x=-60+((j*49+n*7)%124);line(g,'M'+x+' -17q9 1 16 0',litColor('#895c3d70',light),.8)}
+ g.font='600 '+(value.length>4?29:35)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
+ // The carved groove's warm illuminated lower edge keeps contrasting
+ // letters readable even at a small phone's physical scale.
+ g.fillStyle=litColor('#ffdfa9',light);g.fillText(value,0,-1+1.7,137);g.fillStyle=litColor('#302a26',light);g.fillText(value,0,-2,137);
+ g.restore()
+}

@@ -147,7 +147,7 @@ function island(g,x,i,last){
  else{crystal(g,-48,466,.65,1);crystal(g,48,468,.8);path(g,'M39 461L42 431 50 423 57 433 57 463Z','#658e87');}
  g.restore()
 }
-export function paintLakeJourney(g,w,h,origin,count=4){
+export function paintLakeJourney(g,w,h,origin,count=4,bankCount=count){
  const maxX=STRIDE*count+1000;
  g.save();g.scale(w/1000,h/700);g.translate(-origin,0);collector=[];inverseWorld=g.getTransform().inverse();
  const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,'#070d1b');sky.addColorStop(.25,'#101827');sky.addColorStop(.43,'#182b3e');sky.addColorStop(1,'#101c2e');g.fillStyle=sky;g.fillRect(origin,0,1000,700);
@@ -162,7 +162,7 @@ export function paintLakeJourney(g,w,h,origin,count=4){
  path(g,'M0 279Q125 264 250 278'+Array.from({length:Math.ceil(maxX/250)},()=> 't250 0').join('')+'V700H0Z',water);
  for(let j=0;j<Math.ceil(maxX/38);j++){const x=j*38,y=306+(j*71)%380;if(x<origin-40||x>origin+1040)continue;const len=12+(j%5)*8;stroke(g,'M'+(x-len)+' '+y+'q'+len+' -2 '+2*len+' 0','#8bc6c50d',.8)}
  // Each bank is one physical island. End of chamber i equals start of i+1.
- for(let i=0;i<=count;i++){const x=85+i*STRIDE;if(x>origin-240&&x<origin+1240)island(g,x,i,i===count)}
+ for(let i=0;i<=bankCount;i++){const x=85+i*STRIDE;if(x>origin-240&&x<origin+1240)island(g,x,i,i===bankCount)}
  const lights=collector;collector=null;inverseWorld=null;
  for(const q of lights)if(q.x>origin-270&&q.x<origin+1270)castCrystal(g,q);
  for(const q of lights)if(q.x>origin-90&&q.x<origin+1090)crystal(g,q.x,q.y,q.s,q.alt,q.theme,false);
