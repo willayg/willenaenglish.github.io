@@ -1,13 +1,13 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=16';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=15';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=17';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=16';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
-import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=10';
-import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=3';
-import {mountRaftCrossing} from './stone-crossing.js?v=17';
+import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
+import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
+import {mountRaftCrossing} from './stone-crossing.js?v=18';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
-import {speak,silence,setSound,warm} from './audio.js?v=3';
+import {speak,silence,setSound,warm} from './audio.js?v=4';
 import {icon} from './icons.js?v=3';
 const $=s=>document.querySelector(s),q=new URLSearchParams(location.search);
 let stage=Math.max(1,Math.min(5,Number(q.get('stage'))||getJourney().stage));
@@ -16,7 +16,7 @@ const RAPIDS_START=STRIDE*LONG_A_CROSSINGS.length,RAPIDS_STEP=780,LAKE_END=LONG_
 const FALL_X=RAPIDS_START+RAPIDS_STEP*RAPIDS.length+625,GATE_ORIGIN=FALL_X-40,WORLD_COUNT=Math.ceil((FALL_X+1100)/STRIDE);
 let raftController=null,perched=null,departingBoard=null,retiredPlanks=[],riverArrival=null,lastFrame=0,riverWave=0,lastRapidLanes=[];
 const rapidUnit=()=>Math.max(.60,propUnit)*.8;
-const rapidLimit=r=>RAPIDS_START+(r+1)*RAPIDS_STEP+265;
+const rapidLimit=()=>FALL_X-160;
 const roundsFor=n=>n===1?DESCENT:n===2?BLENDS:n===3?LONG_A_CROSSINGS:n===4?RAPIDS:GATE;
 let meta=STAGES[stage-1],rounds=roundsFor(stage);
 const g=$('#scene').getContext('2d'),canvas=g.canvas,fox=$('#fox'),runner=mountRunner(fox,''),matrix=$('#fox-light-matrix'),buttons=$('#stones');
@@ -29,7 +29,7 @@ let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
 let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
-let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0;
+let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
 function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:350,y:550};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
@@ -69,13 +69,29 @@ function riverPose(c,t=time){return rapidPose(c,t)}
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
   const unit=stage===4?rapidUnit():route?Math.max(.65,propUnit):propUnit,activeY=route?metric.y*unit/propUnit:metric.y,depth=stage===4?riverPose(c).scale:1;
-  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(36,(stage===4?164:156)*unit*depth)+'px';b.style.height=stage===4?Math.min(H/700*59,Math.max(22,63*unit*depth))+'px':Math.max(52,(stage===2?86:route?100:79)*unit*depth)+'px';if(route)b.disabled=busy||(!reduceCrystalMotion&&time-c.start<180+c.i*65);if(stage===4){b.style.visibility=c.sunk||p.x<55||p.x>875?'hidden':'visible';b.disabled=busy||c.sunk||!canCatchRapid(riverPose(c),actor.x,cameraX,rapidLimit(row));}
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?42:31)*activeY:p.y)/7+'%';b.style.width=Math.max(52,(stage===4?188:156)*unit*depth)+'px';b.style.height=stage===4?Math.max(36,Math.min(H/700*65,68*unit*depth))+'px':Math.max(52,(stage===2?86:route?100:79)*unit*depth)+'px';if(route)b.disabled=busy||(!reduceCrystalMotion&&time-c.start<180+c.i*65);if(stage===4){b.style.visibility=c.sunk||p.x<-130||p.x>1130?'hidden':'visible';b.disabled=busy||c.sunk||!canCatchRapid(riverPose(c),actor.x,cameraX,rapidLimit(row));}
  }
 }
 function renderChoices(){
- buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));if(stage===4){b.onpointerdown=e=>{e.preventDefault();choose(c)};b.onclick=e=>{if(e.detail===0)choose(c)}}else b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
+ buttons.replaceChildren();for(const c of choices){let b=document.createElement('button');b.className='stone';b.dataset.value=c.value;b.setAttribute('aria-label',aria(c.value));if(stage===4){b.onclick=e=>{if(e.detail===0)choose(c)}}else b.onclick=()=>choose(c);b.disabled=busy;c.button=b;buttons.append(b)}placeButtons()
 }
 function updateButtons(){for(const c of choices)if(c.button)c.button.disabled=busy}
+// Hit-test the current moving wood at pointer-down, including a generous
+// margin outside the artwork. Shared nearest-lane arbitration prevents
+// an expanded touch zone from choosing the neighbouring plank.
+$('#world').addEventListener('pointerdown',e=>{
+ if(stage!==4||mode!=='choose'||busy||!active)return;
+ const rect=canvas.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;
+ let best=null,score=Infinity;
+ for(const c of choices){if(c.sunk)continue;const p=riverPose(c,performance.now());
+  if(!canCatchRapid(p,actor.x,cameraX,rapidLimit(row)))continue;
+  const sx=(p.x-cameraX)*W/1000,sy=(p.y-camera)*H/700,dx=Math.abs(x-sx),dy=Math.abs(y-sy);
+  const rx=Math.max(34,92*rapidUnit()*p.scale+13),ry=Math.max(21,H/700*32);
+  if(dx>rx||dy>ry)continue;const distance=(dx/rx)**2+(dy/ry)**2;
+  if(distance<score){score=distance;best=c}
+ }
+ if(best){e.preventDefault();e.stopPropagation();void choose(best)}
+},{capture:true,passive:false});
 function makeChoices(){
  if(row>=rounds.length)return;
  const item=rounds[row];let vals,ys,xs;
@@ -92,7 +108,7 @@ function promptClips(){const r=rounds[row];if(!r)return [];
  if(stage===4)return [wordClip(r[0])];
  return [];
 }
-async function say(urls){if(!urls.length)return;music.setSpeechActive(true);try{await speak(urls)}finally{music.setSpeechActive(false)}}
+async function say(urls){if(!urls.length)return;const serial=++speechSerial;music.setSpeechActive(true);try{await speak(urls)}finally{if(serial===speechSerial)music.setSpeechActive(false)}}
 function hear(){if(stage===3&&raftController){raftController.hear();return}if(active&&row<rounds.length&&stage!==5){music.unlock();void say(promptClips())}}
 function effectSound(ok){music.play(ok?'forest-orb':'forest-wither');if(!ok){try{navigator.vibrate?.(route?[45,25,60]:36)}catch{}}}
 function animate(ms,fn){
@@ -131,9 +147,9 @@ async function blend(c){
 // Keep the selected board alive and moving after landing. The next group
 // flows in immediately. There is no ferry animation or reset to the left.
 async function ride(c){
- setMode('jump');picked=c;effectSound(true);const former=perched;departingBoard=null;perched=null;if(former){retiredPlanks.push({board:releaseRapid(former,time),start:time+110,breaking:true});music.play('splash',.22);}
+ setMode('jump');picked=c;effectSound(true);const spoken=say([wordClip(c.value)]);const former=perched;departingBoard=null;perched=null;if(former){retiredPlanks.push({board:releaseRapid(former,time),start:time+110,breaking:true});music.play('splash',.22);}
  await leapRiver(c,620);perched=boardRapid(c,riverPose(c,performance.now()),performance.now(),RAPIDS_START+(row+1)*RAPIDS_STEP+245);for(const other of choices)if(other!==c&&!other.sunk)retiredPlanks.push({board:other,start:time});departingBoard=null;choices=[];buttons.replaceChildren();music.play('splash',.35);
- const p=riverPose(perched,time);trail.push({x:p.x,y:p.y,start:time});picked=null;
+ const p=riverPose(perched,time);trail.push({x:p.x,y:p.y,start:time});picked=null;await Promise.race([spoken,sleep(1300)]);
  if(row===rounds.length-1){await rushToFalls();await advance();return}
  await advance()
 }
@@ -150,7 +166,10 @@ async function rushToFalls(){
   cameraX=mix(cam.x,GATE_ORIGIN,travel);camera=mix(cam.y,FALL_DROP,fall)
  });
  currentRaft=null;pose='idle';clipProgress=undefined;actor=landing;cameraX=GATE_ORIGIN;camera=FALL_DROP;
- music.play('splash');effect={kind:'plunge',x:landing.x,y:landing.y,start:time};await sleep(650);effect=null;await leap(shore,680);riverArrival={x:shore.x-GATE_ORIGIN,y:shore.y-FALL_DROP};
+ music.play('splash');effect={kind:'plunge',x:landing.x,y:landing.y,start:time};
+ // Enter the water feet-first, vanish fully beneath the turbulent surface,
+ // then emerge before jumping to the gate's dry shore.
+ await animate(340,u=>{actor={x:landing.x,y:landing.y+68*u};foxOpacity=1-u});await sleep(360);foxOpacity=0;await animate(460,u=>{actor={x:landing.x+45*u,y:landing.y+68*(1-u)};foxOpacity=u});foxOpacity=1;effect={kind:'plunge',x:actor.x,y:actor.y,start:time};music.play('splash',.35);await leap(shore,680);effect=null;riverArrival={x:shore.x-GATE_ORIGIN,y:shore.y-FALL_DROP};
 }
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
@@ -160,7 +179,7 @@ async function unlock(c){
  await advance()
 }
 async function choose(c){
- if(!active||busy||mode!=='choose'||c.sunk)return;if(stage===4&&!canCatchRapid(riverPose(c),actor.x,cameraX,rapidLimit(row)))return;
+ if(!active||busy||mode!=='choose'||c.sunk)return;if(stage===4&&!canCatchRapid(riverPose(c,performance.now()),actor.x,cameraX,rapidLimit(row)))return;
  busy=true;updateButtons();silence();music.setSpeechActive(false);
  if(c.value!==getAnswer()){await wrong(c);return}
  if(stage===1)await descend(c);else if(stage===2)await blend(c);else if(stage===4)await ride(c);else await unlock(c)
@@ -205,7 +224,7 @@ function enterRaft(fresh=false){
 function switchStage(n){
  stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
+ journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -343,7 +362,7 @@ function frame(t){
   if(effect?.kind==='plunge'){const u=clamp((t-effect.start)/850,0,1),x=effect.x-cameraX,y=effect.y-camera;splashRing(g,x,y,3,u,[1,1,1]);for(let j=0;j<22;j++){const xx=x+Math.cos(j*2.4)*95*u,yy=y-Math.sin(j*2.4)*70*u-150*u*(1-u);oval(xx,yy,2.2*(1-u)+.7,3*(1-u)+.7,'#d8ffffb9')}}
   if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(x,y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
  }
- const sy=actor.y-(route||stage===4?camera:0);const size=stage===4?foxSize*rapidsDepth(actor.y):foxSize;fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-cameraX)/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';
+ const sy=actor.y-(route||stage===4?camera:0);const size=stage===4?foxSize*rapidsDepth(actor.y):foxSize;fox.style.opacity=String(foxOpacity);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-cameraX)/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';
  const illum=route?[1-Math.min(.28,Math.max(0,camera)/2200),1-Math.min(.15,Math.max(0,camera)/3000),1]:stage===5?[1.08,.99,.78]:light(actor.x-cameraX,actor.y-camera-36,origin).map(x=>Math.min(1.15,x+.14));
  if(matrix){const [r,b,c]=illum.map(v=>v.toFixed(3));matrix.setAttribute('values',r+' 0 0 0 0 0 '+b+' 0 0 0 0 0 '+c+' 0 0 0 0 0 1 0')}
  runner.frame(pose,t/1000,clipProgress);placeButtons();requestAnimationFrame(frame)

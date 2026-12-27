@@ -128,7 +128,7 @@ export function drawRapidsPlank(g,value,seed=0,light=[1,1,1],rotation=0,sideLigh
  line(g,'M-74 9Q-46 19 -21 15L0 19 23 14 43 17 69 15 81 8',litColor('#b2d5cb8f',light),1.5);
  line(g,'M-65 -7Q-37 -12 -23 -7M-51 11l12 -5 14 2M47 -13q-15 8 7 11m11 4l7 -2M-19 16l10 -4M35 13q9 -6 20 -3',litColor('#644b3d90',light),1.2);
  for(let j=0;j<3;j++){const x=-55+((j*49+n*7)%116);line(g,'M'+x+' -17q9 1 16 0',litColor('#895c3d70',light),.8)}
- g.save();g.translate(0,-1);g.transform(1,0,-.10,.91,0,0);g.font='600 '+(value.length>4?36:42)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
+ g.save();g.translate(0,-1);g.transform(1,0,-.10,.91,0,0);g.font='600 '+(value.length>4?27:31)+'px Poppins,sans-serif';g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';
  // Engraving has a highlighted lower bevel and a dark cut, not a label
  // floating over the world. Keep the main reading surface uncluttered.
  g.fillStyle=litColor('#ffebcc',light.map(v=>Math.max(.82,v)));g.fillText(value,1,1.8,136);g.fillStyle='#231b19';g.fillText(value,0,0,136);g.restore();

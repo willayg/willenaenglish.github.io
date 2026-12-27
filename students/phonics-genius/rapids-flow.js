@@ -34,8 +34,10 @@ export function releaseRapid(c,t){
 }
 export function canCatchRapid(p,foxX,cameraX,limit){
  const x=p.x-cameraX;
- return x>=55&&x<=875&&p.x>=foxX+35&&p.x<=limit-105;
+ // Any visible part of the current board is a valid first tap. A board
+ // approaching from behind is still safe: the jump tracks it as it moves.
+ return x>=-130&&x<=1130&&p.x<=limit;
 }
 export function missedRapidWave(choices,t,cameraX,limit=Infinity){
- return choices.length>0&&choices.every(c=>c.sunk||rapidPose(c,t).x>Math.min(cameraX+875,limit-105));
+ return choices.length>0&&choices.every(c=>c.sunk||rapidPose(c,t).x>Math.min(cameraX+1130,limit));
 }

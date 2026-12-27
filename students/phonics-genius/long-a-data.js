@@ -4,6 +4,7 @@ import {sounds,letters} from './phonics.js?v=vowel-words2';
 import {registeredWordAudio,wordAudio} from './voices.js?v=vowel-words2';
 const base='https://get-audio-urls.willena.workers.dev/audio/';
 const dedicated={
+ lake:'game_voice_worlds_beyond_13f795def9cff09076290f86f809d0e2499d50a6.mp3',
  cape:'bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3',
  tape:'bunny-fox-phonics-word-tape--517cce5353c30cecbf4c6f88c4a4a0b7a515e2c09a22faff16c701ad72d721ff.mp3',
  snake:'bunny-fox-phonics-word-snake--9898f80e1ec674afdec802292dddb728d430049bfde082c3772d16128035fee8.mp3'
@@ -51,4 +52,4 @@ export function getJourney(){try{const r=JSON.parse(localStorage.getItem(key()))
 export function saveStage(stage){const r=getJourney();r.stage=stage;try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function resetJourney(){try{localStorage.removeItem(key());localStorage.removeItem('willena:crystal-lake-long-a-raft:v1:'+profileId())}catch{}}
-export function stageHref(stage,flow=false){return './crystal-lake.html?stage='+stage+'&v=16'+(flow?'&flow=1':'')}
+export function stageHref(stage,flow=false){return './crystal-lake.html?stage='+stage+'&v=17'+(flow?'&flow=1':'')}
