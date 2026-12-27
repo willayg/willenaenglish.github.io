@@ -7,7 +7,7 @@ export const CROSSINGS=[
       "cap",
       "e"
     ],
-    "audio": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3",
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_23928a51f2997df1472ead0cdd4f386b515a4ffc.mp3",
     "decoys": [
       [
         "cat",
