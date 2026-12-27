@@ -110,7 +110,7 @@ canvas.addEventListener('pointerdown',ev=>{
  // tap a platform?
  for(let i=0;i<PLATFORMS.length;i++){
   const p=PLATFORMS[i];
-  if(wx>p.a-30&&wx<p.b+30&&Math.abs(wy-p.y)<95){
+  if(wx>p.a-60&&wx<p.b+60&&Math.abs(wy-p.y)<150){
    if(i===fox.plat){fox.tx=clamp(wx,p.a+26,p.b-26)}
    else if(!jump&&canJump(fox.plat,i))startJump(i,wx);
    return;
@@ -352,11 +352,11 @@ function step(t){
  if(playing&&!won){
   if(jump){
    const glide=jump.from===0&&jump.to===1,kite=jump.from===5&&jump.to===6;
-   const speed=(glide||kite)?(holding?1.25:.55):1;
+   const speed=(glide||kite)?(holding?1.5:.85):1.15;
    jump.u=Math.min(1,jump.u+dt/jump.d*speed);
    const u=jump.u;
    fox.x=jump.ax+(jump.bx-jump.ax)*u;
-   fox.y=jump.ay+(jump.by-jump.ay)*u-Math.sin(u*Math.PI)*(glide?190:kite?150:120);
+   fox.y=jump.ay+(jump.by-jump.ay)*u-Math.sin(u*Math.PI)*((glide?300:kite?230:130)+(holding&&(glide||kite)?130:0));
    if(u>=1){fox.plat=jump.to;fox.tx=fox.x;fox.y=platY(jump.to);jump=null;chime(true);
     if(fox.plat===8){won=true;note('You reached <b>hope</b>! The crystal planet wakes up! ✿',9000);
      for(let i=0;i<5;i++)burst(710+(i-2)*70,90-i*24,['#ffd75e','#ff9de2','#b388ff'][i%3]);}
