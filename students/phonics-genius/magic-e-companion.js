@@ -108,6 +108,18 @@ canvas.addEventListener('pointerdown',ev=>{
    note('Cube pushed! The path is clear — but E is still on it…')}
   return;
  }
+ // tap above/below toward a linked platform = jump there (forgiving)
+ if(!jump){
+  const linked=LINKS.filter(([a,b])=>a===fox.plat||b===fox.plat)
+   .map(([a,b])=>a===fox.plat?b:a);
+  for(const i of linked){
+   const p=PLATFORMS[i];
+   const cx=(p.a+p.b)/2;
+   if(Math.sign(wx-fox.x)===Math.sign(cx-fox.x)&&Math.abs(wy-p.y)<340&&Math.abs(wx-cx)<520){
+    if(canJump(fox.plat,i)){startJump(i,cx);return}
+   }
+  }
+ }
  // tap a platform?
  for(let i=0;i<PLATFORMS.length;i++){
   const p=PLATFORMS[i];
