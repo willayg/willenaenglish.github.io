@@ -3,13 +3,13 @@
 const BASE='https://get-audio-urls.willena.workers.dev/audio/';
 export const MAGIC_INTRO=BASE+'bunny-fox-phonics-magic-e-intro--607972338deba989aa6db91abeb162777736127a67d2f3d0206ab6baba6afb8.mp3';
 export const MAGIC_PAIRS=[
- {short:'cap',long:'cape',power:'glide',platform:0,x:400,choices:[['cat',145],['cap',400],['cup',665]],letters:[['a',120],['o',365],['e',700]],shortAudio:BASE+'game_voice_worlds_beyond_15065d78fb525a774667be9d05a964615617d620.mp3',longAudio:BASE+'bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3'},
- {short:'kit',long:'kite',power:'lift',platform:2,x:2540,choices:[['kid',2050],['cut',2300],['kit',2540]],letters:[['e',2035],['i',2275],['a',2585]],shortAudio:BASE+'game_voice_worlds_beyond_0a188cb09d748e61ddfcb19a82d100f115067cfd.mp3',longAudio:BASE+'bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3'},
+ {short:'cap',long:'cape',power:'glide',platform:0,x:400,choices:[['cat',-830],['cap',400],['cup',665]],letters:[['a',-480],['o',110],['e',705]],shortAudio:BASE+'game_voice_worlds_beyond_15065d78fb525a774667be9d05a964615617d620.mp3',longAudio:BASE+'bunny-fox-phonics-word-cape--67deffe3b46e566c5c18ed4fd39b2e03f9757dfc04ffd48ab43da571676e735d.mp3'},
+ {short:'kit',long:'kite',power:'lift',platform:2,x:2540,choices:[['kid',2020],['cut',2290],['kit',2540]],letters:[['e',1995],['i',2265],['a',2620]],shortAudio:BASE+'game_voice_worlds_beyond_0a188cb09d748e61ddfcb19a82d100f115067cfd.mp3',longAudio:BASE+'bunny-fox-phonics-word-kite--3591a5f42988663e7622cfe68d9ddeae432b56d733cf287278b794df671a67f4.mp3'},
  {short:'pin',long:'pine',power:'grow',platform:4,x:3380,choices:[['pin',3380],['pen',3620],['pan',3850]],letters:[['i',3390],['e',3580],['o',3880]],shortAudio:BASE+'game_voice_worlds_beyond_a8f3d37f7d464342b4be438f0e277df3dd1a54e1.mp3',longAudio:BASE+'bunny-fox-phonics-word-pine--ca15958fbb9639945c1e2f2df639d431cec7d2f1efdea833eb77d3b37584c016.mp3'},
  {short:'cub',long:'cube',power:'push',platform:8,x:5280,choices:[['cup',4980],['cub',5280],['cab',5500]],letters:[['o',4970],['a',5270],['e',5580]],shortAudio:BASE+'game_voice_worlds_beyond_f7b78141b5e7398459834d33d6251affe5947e1d.mp3',longAudio:BASE+'bunny-fox-phonics-word-cube--9a775dfc925c8286087b5b8fd3364dc2713832fb553ed25563150fbc532b956d.mp3'}
 ];
 const platforms=[
- {a:0,b:780,y:1000,k:'earth'}, {a:1260,b:1430,y:890,k:'stone'},
+ {a:-1180,b:780,y:1000,k:'earth'}, {a:1260,b:1430,y:890,k:'stone'},
  {a:1950,b:2700,y:1000,k:'earth'}, {a:2860,b:3050,y:735,k:'stone'},
  {a:3230,b:3950,y:465,k:'stone'}, {a:4050,b:4230,y:350,k:'branch'},
  {a:4320,b:4510,y:240,k:'branch'}, {a:4600,b:4750,y:125,k:'branch'},
@@ -110,6 +110,7 @@ function relic(g,x,y,s){
  stroke(g,'M-20-113L-7-130 17-121M-16-96H16M-16-76H16','#be968b',2.2);g.restore()
 }
 const landmarks=[
+ [-1080,1000,.9,'relic',0],[-640,1000,.62,'plant',1],[-240,1000,.55,'spire',2],
  [55,1000,.80,'spire',0],[752,1000,.52,'plant',1],
  [1285,890,.48,'spire',1],[1980,1000,.58,'plant',0],[2680,1000,.8,'relic',0],
  [2910,735,.63,'spire',2],[3244,465,.58,'plant',1],[3910,465,.54,'spire',0],
@@ -125,6 +126,26 @@ function createScenery(){
     g.fillStyle='#9b84aa';g.beginPath();g.arc(1060,172,39,0,Math.PI*2);g.fill();g.fillStyle='#cfacb1';g.beginPath();g.ellipse(1051,159,10,5,.5,0,Math.PI*2);g.fill()
    }
    if(overlap(l,r,1610,2420)&&overlap(top,b,-30,450)){g.save();g.translate(2010,220);g.rotate(-.28);stroke(g,'M-207 0Q0 53 207 0','#d8b5b66b',7);g.fillStyle='#cb9c97';g.beginPath();g.arc(0,0,87,0,6.283);g.fill();g.save();g.beginPath();g.arc(0,0,87,0,6.283);g.clip();fill(g,'M-96-18Q0-30 96-15V15Q0-4-96 20Z','#edc1a1');g.restore();stroke(g,'M-207 0Q0-53 207 0','#f0d0b47b',6);g.restore()}
+   // Floating isles with upward waterfalls — this planet does not do gravity properly.
+   for(const [ix,iy,iw] of [[-700,420,210],[300,300,150],[1500,380,190],[2450,290,140],[3600,340,200],[5100,260,160]]){
+    if(!overlap(l,r,ix-iw,ix+iw)||!overlap(top,b,iy-90,iy+260))continue;
+    const bobY=iy+Math.sin(performance.now()/2400+ix)*7;
+    fill(g,`M${ix-iw} ${bobY}Q${ix} ${bobY-34} ${ix+iw} ${bobY}L${ix+iw*.55} ${bobY+52}Q${ix} ${bobY+96} ${ix-iw*.55} ${bobY+52}Z`,'#a86a72');
+    fill(g,`M${ix-iw} ${bobY}Q${ix} ${bobY-34} ${ix+iw} ${bobY}L${ix+iw*.8} ${bobY+12}Q${ix} ${bobY-12} ${ix-iw*.8} ${bobY+12}Z`,'#7fb9a3');
+    for(const wx of [ix-iw*.4,ix+iw*.25]){
+     g.save();g.globalAlpha=.5;
+     stroke(g,`M${wx} ${bobY+40}Q${wx+8} ${bobY+120} ${wx-4} ${bobY+205}`,'#bdf3e6',5);
+     stroke(g,`M${wx+14} ${bobY+36}Q${wx+20} ${bobY+105} ${wx+10} ${bobY+175}`,'#e6fff6',2.4);
+     g.restore();
+    }
+    // eyeball flower watching from the isle
+    const ex=ix+iw*.45,ey=bobY-38;
+    stroke(g,`M${ex} ${bobY-8}Q${ex+6} ${ey+16} ${ex} ${ey+8}`,'#688f8f',5);
+    g.fillStyle='#f6ecd8';g.beginPath();g.arc(ex,ey,15,0,6.283);g.fill();
+    g.fillStyle='#7a4a72';g.beginPath();g.arc(ex+3,ey+1,7,0,6.283);g.fill();
+    g.fillStyle='#241a2e';g.beginPath();g.arc(ex+4,ey+1,3.4,0,6.283);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(ex+1,ey-4,2.2,0,6.283);g.fill();
+   }
    return
   }
   if(layer===1||layer===2){
@@ -136,6 +157,31 @@ function createScenery(){
   }
   for(const [x,y,s,type,variant] of landmarks){if(!overlap(l,r,x-140*s,x+140*s)||!overlap(top,b,y-300*s,y+35))continue;if(type==='spire')spire(g,x,y,s,variant);else if(type==='plant')alienPlant(g,x,y,s,variant);else relic(g,x,y,s)}
   for(const q of rockForms)if(overlap(l,r,q.a-100,q.b+100)&&b>=q.y)rock(g,q);
+  // Tentacle arches curling out of the ground, suckers glowing.
+  for(const [ax,ay,ah] of [[-950,1000,300],[-120,1000,240],[900,1000,0],[2150,1000,280],[3450,465,220],[5050,125,200]]){
+   if(!ah||!overlap(l,r,ax-160,ax+260)||!overlap(top,b,ay-ah-60,ay+20))continue;
+   const sway=Math.sin(performance.now()/1900+ax)*9;
+   stroke(g,`M${ax} ${ay}Q${ax-30} ${ay-ah*.62} ${ax+70+sway} ${ay-ah}Q${ax+150+sway} ${ay-ah*.9} ${ax+165+sway} ${ay-ah*.55}`,'#8a5f83',26);
+   stroke(g,`M${ax} ${ay}Q${ax-30} ${ay-ah*.62} ${ax+70+sway} ${ay-ah}`,'#b98bb0',9);
+   for(let i=1;i<=5;i++){
+    const u=i/6,sx=ax-30*u+100*u*u+sway*u,sy=ay-ah*(u*1.55-u*u*.62);
+    g.fillStyle='#ffd9ec';g.beginPath();g.arc(sx+12,sy,5.5-u*2,0,6.283);g.fill();
+   }
+  }
+  // Giant glowing mushrooms.
+  for(const [mx,my,ms] of [[-420,1000,1.15],[560,1000,.8],[1850,1000,1.0],[2620,1000,.75],[3320,465,.9],[4950,125,.8]]){
+   if(!overlap(l,r,mx-120*ms,mx+120*ms)||!overlap(top,b,my-190*ms,my+20))continue;
+   g.save();g.translate(mx,my);g.scale(ms,ms);
+   fill(g,'M-17 0Q-12-70-7-118H9Q14-66 19 0Z','#e8d3c0');
+   const capGrad=g.createRadialGradient(-24,-150,8,0,-118,105);
+   capGrad.addColorStop(0,'#c98bb8');capGrad.addColorStop(.65,'#9a5f92');capGrad.addColorStop(1,'#6f4470');
+   fill(g,'M-104-112Q-92-176 0-184Q94-176 104-112Q52-92 0-98Q-54-92-104-112Z',capGrad);
+   for(const [dx,dy,dr] of [[-56,-140,13],[-12,-162,17],[38,-146,12],[68,-124,9],[-82,-120,8]]){
+    g.fillStyle='rgba(190,255,230,.9)';g.beginPath();g.arc(dx,dy,dr,0,6.283);g.fill();
+   }
+   halo(g,0,-128,120,'#bdf8e633',.8);
+   g.restore();
+  }
   for(const [a,z] of [[780,1260],[1430,1950]])if(overlap(l,r,a,z)&&b>1300){fill(g,'M'+(a-20)+' 1365Q'+((a+z)/2)+' 1331 '+(z+20)+' 1365V1500H'+(a-20)+'Z','#b45a4b');stroke(g,'M'+a+' 1365Q'+((a+z)/2)+' 1331 '+z+' 1365','#f7a773',4)}
   for(let i=0;i<platforms.length;i++){const p=platforms[i];if(p.k==='branch')continue;for(const [x,sz] of [[p.a+46,.76],[p.b-42,.95]])if(overlap(l,r,x-45,x+48)&&overlap(top,b,p.y-90,p.y+5)){crystal(g,x,p.y,sz,stage>8);alienGrass(g,x-26,p.y,sz*.75)}}
   if(overlap(l,r,MAGIC_GOAL-75,MAGIC_GOAL+75)&&overlap(top,b,-60,126))drawRockGate(g,MAGIC_GOAL,125,stage>=13);
