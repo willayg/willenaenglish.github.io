@@ -1,6 +1,6 @@
 # Phonics Genius — Long Vowel Adventure Concepts
 
-**Status:** Magic E is an agreed design direction, not yet deployed. Twin Vowel Islands was implemented and deployed December 27, 2026 (KST). Its initial six-word adventure was completed in real browser QA on portrait phone, landscape phone and tablet layouts; reload/resume, repeated E, explore, and the finale passed.
+**Status:** Magic E Planet is a three-encounter prototype on the shared exploration engine, with cap→cape gliding across a real gorge, kit→kite lifting to an upper ledge, and pin→pine growing a traversable alien branch. It uses existing Bunny Fox recordings and explicitly tests the short and long spellings before each power is unlocked. Twin Vowel Islands was implemented and deployed December 27, 2026 (KST). Its initial six-word adventure was completed in real browser QA on portrait phone, landscape phone and tablet layouts; reload/resume, repeated E, explore, and the finale passed.
 
 The aim is to teach reading through a physical change in the world, rather than placing phonics quiz choices on an unrelated platformer. These are two separate adventures that can share one learning and movement engine. Bunny Fox is the lead character.
 
