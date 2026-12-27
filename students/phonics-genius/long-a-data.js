@@ -13,7 +13,7 @@ export const phoneme=id=>sounds[id].audio;
 export const letterClip=c=>letters[c].sound;
 export const STAGES=[
  {id:1,title:'Crystal descent',caption:'Find the sounds',ko:'소리를 찾아 동굴 속으로',story:'A golden light is calling from deep inside the mountain.'},
- {id:2,title:'The sound bridge',caption:'Join the sounds',ko:'소리를 이어 다리를 만들어요',story:'Join the sounds to repair the broken path.'},
+ {id:2,title:'The crystal climb',caption:'Join the sounds',ko:'소리를 이어 호수까지 올라가요',story:'Jump from stone to stone. Join the sounds and climb to the hidden lake.'},
  {id:3,title:'Crystal Lake',caption:'Build a raft',ko:'뗏목을 만들어 호수를 건너요',story:'The underground lake is too wide to jump.'},
  {id:4,title:'The rushing river',caption:'Ride the rapids',ko:'급류를 타고 내려가요',story:'The water is moving faster now.'},
  {id:5,title:'The golden gate',caption:'Read and unlock',ko:'단어를 읽어 문을 열어요',story:'Six pictures hold the secret of the golden light.'}
@@ -51,4 +51,4 @@ export function getJourney(){try{const r=JSON.parse(localStorage.getItem(key()))
 export function saveStage(stage){const r=getJourney();r.stage=stage;try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function resetJourney(){try{localStorage.removeItem(key());localStorage.removeItem('willena:crystal-lake-long-a-raft:v1:'+profileId())}catch{}}
-export function stageHref(stage){return stage===3?'./stone-crossing.html?course=long-a&v=12':'./crystal-lake.html?stage='+stage+'&v=1'}
+export function stageHref(stage){return stage===3?'./stone-crossing.html?course=long-a&v=12':'./crystal-lake.html?stage='+stage+'&v=2'}

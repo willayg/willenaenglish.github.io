@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=1';
-import {drawDescent,drawDescentChoice,paintCauseway,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=1';
+import {STAGES,DESCENT,BLENDS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=2';
+import {drawRoute,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,LAKE_SHORE,routeCamera,paintRapids,drawGate,PICTURES} from './crystal-expedition-art.js?v=2';
 import {drawWood,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=5';
 import {mountRunner} from './runner.js?v=jump4';
@@ -16,15 +16,16 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=u=>u*
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
 const stateKey='willena:crystal-lake-stage-'+stage+':v1:'+profileId();
 let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=58,face=1;
-let actor={x:stage===1?480:110,y:stage===1?395:475},camera=0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
+const route=stage===1?DESCENT_PATH:stage===2?ASCENT_PATH:null;
+let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0;
-try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===1&&row){actor={x:clamp(Number(s.x)||480,150,850),y:395+row*180};camera=Math.max(0,actor.y-310)}}}catch{}
+try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y)}}}catch{}
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x}))}catch{}};
 function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
 function label(x,y,value,size=30,color='#e7f6f0'){g.font='600 '+size+'px Poppins,sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(value,x,y)}
-const fmt=v=>v==='a_e'?'a·e':v;
+const fmt=v=>v==='a_e'?'a·e':v==='i_e'?'i·e':v;
 function shuffle(values,salt=0){let a=values.slice(),n=(row+2)*9131+stage*721+salt*131;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function hud(){
  document.body.dataset.stage=stage;document.body.dataset.round=row;document.body.dataset.part=part;document.body.dataset.mode=mode;
@@ -44,13 +45,13 @@ function hud(){
 function setMode(s){mode=s;document.body.dataset.mode=s;document.body.dataset.round=row;document.body.dataset.part=part}
 function aria(v){return v==='a_e'?'a-e':v}
 function poseFor(c,t=time){
- if(stage===1)return {x:c.x,y:c.y-camera};
+ if(route)return {x:c.x,y:c.y-camera};
  if(stage===4){return {x:c.x+Math.sin((t-c.start)/560+c.i*1.9)*36,y:c.y+Math.sin(t/330+c.i)*5}}
  return {x:c.x,y:c.y}
 }
 function placeButtons(){
  for(const c of choices){const p=poseFor(c),b=c.button;if(!b)continue;
-  b.style.left=p.x/10+'%';b.style.top=(stage===1?p.y-27:p.y)/7+'%';b.style.width=Math.max(44,W*(stage===1?.118:.172))+'px';b.style.height=Math.max(48,H*(stage===1?.135:.105))+'px';
+  b.style.left=p.x/10+'%';b.style.top=(route?p.y-(stage===1?37:23):p.y)/7+'%';b.style.width=Math.max(44,W*(route?.135:.172))+'px';b.style.height=Math.max(48,H*(route?.116:.105))+'px';
  }
 }
 function renderChoices(){
@@ -60,8 +61,8 @@ function updateButtons(){for(const c of choices)if(c.button)c.button.disabled=bu
 function makeChoices(){
  if(row>=rounds.length)return;
  const item=rounds[row];let vals,ys,xs;
- if(stage===1){vals=shuffle(item.options);xs=vals.length===2?[245,755]:[245,500,755];ys=xs.map(()=>395+(row+1)*180)}
- else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);xs=[260,500,740];ys=[360,460,360]}
+ if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
+ else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
  else if(stage===4){vals=shuffle(item);xs=[255,500,745];ys=[390,500,600]}
  else{vals=shuffle(item);xs=[260,500,740];ys=[595,595,595]}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
@@ -81,12 +82,13 @@ function animate(ms,fn){
 }
 async function leap(to,duration=520,follow=false){
  const from={...actor},cam=camera;face=Math.sign(to.x-from.x)||face;pose='jump';music.play('jump');
- await animate(duration,u=>{const v=ease(u);actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-Math.sin(Math.PI*u)*(stage===1?68:105)};if(follow)camera=mix(cam,Math.max(0,to.y-310),v);clipProgress=u});
+ await animate(duration,u=>{const v=ease(u);actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-Math.sin(Math.PI*u)*(route?(stage===1?66:95):105)};if(follow)camera=mix(cam,routeCamera(stage,to.y),v);clipProgress=u});
  actor={...to};pose='idle';clipProgress=undefined;music.play('land')
 }
 async function wrong(c){
- effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:'sink',x:p.x,y:stage===1?c.y:p.y,value:c.value,start:time,scale:1};c.sunk=true;
- if(stage===4){const old={...actor};await leap({x:p.x,y:p.y-13},360);music.play('splash');await sleep(150);await leap(old,390)}
+ effectSound(false);setMode('wrong');const p=poseFor(c);effect={kind:'sink',x:p.x,y:route?c.y:p.y,value:c.value,start:time,scale:1};c.sunk=true;
+ if(stage===2){const previous={...actor};await leap({x:c.x,y:c.y-1},400,true);await sleep(160);await leap(previous,480,true)}
+ else if(stage===4){const old={...actor};await leap({x:p.x,y:p.y-13},360);music.play('splash');await sleep(150);await leap(old,390)}
  else await sleep(630);
  effect=null;c.sunk=false;busy=false;setMode('choose');updateButtons();hud();hear()
 }
@@ -95,16 +97,17 @@ async function descend(c){
  effect={kind:'pulse',x:c.x,y:c.y,start:time};await sleep(260);effect=null;picked=null;await advance()
 }
 async function blend(c){
- const r=rounds[row],p=poseFor(c);effectSound(true);setMode('join');picked=c;
- if(part===0){
-  modelVowel=c.value;hud();await animate(470,u=>{effect={kind:'carry',value:c.value,x:mix(p.x,410,ease(u)),y:mix(p.y,482,ease(u)),start:time}});
-  effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return
- }
- modelEnd=c.value;hud();await animate(470,u=>{effect={kind:'carry',value:c.value,x:mix(p.x,570,ease(u)),y:mix(p.y,482,ease(u)),start:time}});
- effect=null;choices=[];buttons.replaceChildren();picked=null;setMode('bridge');
- // Long A is one sound: the letter e never gets a separate speech clip.
+ const r=rounds[row];effectSound(true);setMode('jump');picked=c;
+ await leap({x:c.x,y:c.y-1},620,true);
+ effect={kind:'pulse',x:c.x,y:c.y,start:time};
+ if(part===0){modelVowel=c.value;hud();await sleep(240);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
+ modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('bridge');
+ // Hear the assembled word, with silent e kept silent. The next row is
+ // physically higher up the same cave, not a reset to the previous bank.
  await Promise.race([say([letterClip(r.onset),phoneme(r.vowel==='a_e'?'long_a':'short_a'),letterClip(r.end),wordClip(r.word)]),sleep(3000)]);
- await leap({x:500,y:477},450);await leap({x:890,y:477},530);await sleep(170);actor={x:110,y:475};modelVowel=modelEnd='';part=0;await advance()
+ effect=null;picked=null;
+ if(row===rounds.length-1){await leap(LAKE_SHORE,780,true);await sleep(350)}
+ modelVowel=modelEnd='';part=0;await advance()
 }
 async function ride(c){
  setMode('jump');picked=c;effectSound(true);const p=poseFor(c);currentRaft={x:p.x,y:p.y,value:c.value};c.sunk=true;
@@ -132,7 +135,7 @@ async function advance(){
 }
 function finish(){
  completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}active=false;busy=true;setMode('finished');choices=[];buttons.replaceChildren();hud();music.play('forest-complete');
- $('#end-title').textContent=stage===5?'The golden light is free!':stage===1?'Into the cavern!':stage===2?'The path is open!':'Through the rapids!';
+ $('#end-title').textContent=stage===5?'The golden light is free!':stage===1?'Into the cavern!':stage===2?'The lake is just ahead!':'Through the rapids!';
  $('#next').textContent=stage===5?'Adventure complete':'Continue';$('#next').onclick=()=>stage===5?location.assign('./'):location.assign(stageHref(stage+1));$('#ending').hidden=false;
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -171,24 +174,25 @@ function stone(x,y,v,glowing=false){
 function frame(t){
  time=t;g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  const origin=stage===4?STRIDE+row*590+journeyOffset:stage===5?3*STRIDE:0;
- if(stage===1){
-  drawDescent(g,camera,t,DESCENT.length);
+ if(route){
+  const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);
+  drawRoute(g,camera,t,stage,selected,sinking);
   g.save();g.translate(0,-camera);
-  // Only the current row has letters. The selected stepping stone glows,
-  // and previous ledges remain where they were rather than re-spawning.
-  choices.forEach(c=>{if(c.sunk)return;drawDescentChoice(g,c.x,c.y,'',1.12,'#9ad5e1',c===picked||mode==='choose',1);/* label is separate from the crystal silhouette */
-   label(c.x,c.y-34,fmt(c.value),27,'#23344e')});
-  if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1);drawDescentChoice(g,effect.x,effect.y+u*65,'',1.12,'#f3969b',false,1-u);g.globalAlpha=1-u;label(effect.x,effect.y-32+u*65,fmt(effect.value),27,'#732c4f');g.globalAlpha=1}
-  if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/500,0,1);g.strokeStyle='#c8ffe4';g.globalAlpha=1-u;g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y-30,20+u*70,0,TAU);g.stroke();g.globalAlpha=1}
+  choices.forEach(c=>{if(c.sunk)return;
+   if(stage===1){drawDescentChoice(g,c.x,c.y,'',1.06,['#9edce1','#b8abef','#a9e4d0'][c.i],true,1);
+    label(c.x,c.y-43,fmt(c.value),29,'#183b4c')}
+   else drawAscentChoice(g,c.x,c.y,fmt(c.value),c===picked)
+  });
+  if(effect?.kind==='sink'){
+   let u=clamp((t-effect.start)/650,0,1);
+   if(stage===1){drawDescentChoice(g,effect.x,effect.y+u*65,'',1.06,'#f3969b',false,1-u);g.globalAlpha=1-u;label(effect.x,effect.y-43+u*65,fmt(effect.value),29,'#732c4f');g.globalAlpha=1}
+   else {g.globalAlpha=1-u;for(let k=0;k<9;k++){const x=effect.x+(k-4)*15+(k-4)*u*9,y=effect.y-23+(k%3)*12+u*u*(60+k*7);g.save();g.translate(x,y);g.rotate(u*(k-4)*.4);path('M-13 -8L5 -12 15 5 1 12 -14 4Z',k%2?'#72929a':'#a3b4bb');g.restore()}g.globalAlpha=1}
+  }
+  if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1);g.strokeStyle='#d9ffe0';g.globalAlpha=1-u;g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y-20,20+u*75,0,TAU);g.stroke();g.globalAlpha=1}
+  if(stage===2&&mode==='bridge'){label(actor.x,actor.y-125,rounds[Math.min(row,rounds.length-1)].word,38,'#eaf8cb')}
   g.restore()
  }else{
   lake(origin);
-  if(stage===2){paintCauseway(g,mode==='bridge'?4:1);
-   stone(180,482,rounds[Math.min(row,rounds.length-1)].onset,true);
-   if(modelVowel){timber(410,482,'a',1.2,origin,1);if(modelVowel==='a_e')timber(720,482,'e',.98,origin,1)}
-   if(modelEnd)timber(570,482,modelEnd,1.16,origin,1);
-   if(mode==='bridge'){stroke('M130 476Q310 474 500 477T910 476','#ffe5aeaa',6);label(500,290,rounds[Math.min(row,rounds.length-1)].word,52,'#fff1bd')}
-  }
   if(stage===4){paintRapids(g,t,journeyOffset/590);for(const q of trail){let u=clamp((t-q.start)/700,0,1);if(u===1)continue;g.globalAlpha=(1-u)*.45;g.strokeStyle='#c9fff5';g.lineWidth=2;g.beginPath();g.ellipse(q.x-u*48,q.y+9,15+u*65,4+u*10,0,0,TAU);g.stroke();g.globalAlpha=1}}
   if(stage===5)drawGate(g,row,t,gateOpen);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
@@ -201,8 +205,8 @@ function frame(t){
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1);splashRing(g,effect.x,effect.y,1.2,u,light(effect.x,effect.y,origin));timber(effect.x,effect.y+u*45,effect.value,1.15,origin,1-u,stage===4)}
   if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1);g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(effect.x,effect.y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
  }
- const sy=actor.y-(stage===1?camera:0);fox.style.left=actor.x/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';
- const illum=stage===1?[1-Math.min(.28,camera/2200),1-Math.min(.15,camera/3000),1]:light(actor.x,actor.y-36,origin).map(x=>Math.min(1.15,x+.14));
+ const sy=actor.y-(route?camera:0);fox.style.left=actor.x/10+'%';fox.style.top=sy/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate=stage===4&&currentRaft?raftBob*180/Math.PI+'deg':'0deg';
+ const illum=route?[1-Math.min(.28,camera/2200),1-Math.min(.15,camera/3000),1]:light(actor.x,actor.y-36,origin).map(x=>Math.min(1.15,x+.14));
  if(matrix){const [r,b,c]=illum.map(v=>v.toFixed(3));matrix.setAttribute('values',r+' 0 0 0 0 0 '+b+' 0 0 0 0 0 '+c+' 0 0 0 0 0 1 0')}
  runner.frame(pose,t/1000,clipProgress);placeButtons();requestAnimationFrame(frame)
 }
