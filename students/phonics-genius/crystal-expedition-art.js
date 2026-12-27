@@ -239,25 +239,25 @@ export function drawCascade(g,x,y,t){
  path(g,'M-197 365L-157 349 -124 366 -105 416 -144 428 -194 409Z','#4c6c7860');
  for(const [d,c,w] of [['M-107 102L-79 75 -60 36 -49 3','#7895a133',2.5],['M-171 282L-134 255 -109 263M-189 347L-163 332 -145 343','#7895a150',2],['M-169 413Q-146 425 -113 420M-142 476L-110 485 -79 466','#7895a13b',2]])stroke(g,d,c,w);
  const inlet=g.createLinearGradient(-580,0,65,0);inlet.addColorStop(0,'#527c9100');inlet.addColorStop(.45,'#365c7060');inlet.addColorStop(.78,'#659baa9a');inlet.addColorStop(1,'#bddde4d4');
- path(g,'M-580 -126Q-375 -133 -185 -133L-30 -137Q18 -131 31 -99Q25 -34 2 21Q-15 50 -29 89Q-48 139 -75 179Q-95 231 -116 257Q-301 271 -580 282Z',inlet);
+ path(g,'M-580 -126Q-375 -133 -185 -133L-54 -139Q-30 -127 -10 -102Q25 -61 42 -25Q76 26 92 54Q119 105 147 148Q155 180 168 230L-102 265Q-301 271 -580 282Z',inlet);
  // Pale aerated water at the rocky rim, thin turbulent tongues and darker
  // transparent gaps. Each tongue starts on the common diagonal waterline.
  const streams=[
-  {sx:10,sy:-131,ex:92,ey:497,w:71,c:'#54899f'},
-  {sx:-12,sy:-88,ex:134,ey:526,w:77,c:'#6c9aab'},
-  {sx:-35,sy:-21,ex:169,ey:551,w:83,c:'#759eac'},
-  {sx:-60,sy:67,ex:196,ey:574,w:89,c:'#80a9b5'},
-  {sx:-89,sy:160,ex:225,ey:597,w:93,c:'#89b2b9'}
+  {sx:-75,sy:-131,ex:-38,ey:497,w:75,c:'#54899f'},
+  {sx:-25,sy:-78,ex:5,ey:526,w:80,c:'#6c9aab'},
+  {sx:29,sy:0,ex:66,ey:551,w:84,c:'#759eac'},
+  {sx:90,sy:82,ex:130,ey:574,w:90,c:'#80a9b5'},
+  {sx:146,sy:166,ex:192,ey:597,w:95,c:'#89b2b9'}
  ];
  for(let i=0;i<streams.length;i++){
-  const {sx,sy,ex,ey,w,c}=streams[i],mid=sy+(ey-sy)*.43,curve=sx+(ex-sx)*.18;
+  const {sx,sy,ex,ey,w,c}=streams[i],mid=sy+(ey-sy)*.43,curve=sx+(ex-sx)*.24;
   const d='M'+(sx-w*.50)+' '+(sy-6)+'Q'+sx+' '+(sy-21)+' '+(sx+w*.50)+' '+sy+'C'+(curve+w*.48)+' '+mid+' '+(ex+w*.38)+' '+(ey-130)+' '+(ex+w*.68)+' '+ey+'Q'+ex+' '+(ey+14)+' '+(ex-w*.65)+' '+(ey+2)+'C'+(ex-w*.45)+' '+(ey-135)+' '+(curve-w*.52)+' '+mid+' '+(sx-w*.50)+' '+(sy-6)+'Z';
-  const sheet=g.createLinearGradient(sx,sy,ex,ey);sheet.addColorStop(0,'#d5f3ecce');sheet.addColorStop(.14,c+'da');sheet.addColorStop(.41,'#7cabb9bd');sheet.addColorStop(.73,'#b3d8d9d5');sheet.addColorStop(.91,'#e0f6e8cf');sheet.addColorStop(1,'#a3cacc42');path(g,d,sheet);
+  const sheet=g.createLinearGradient(sx,sy,ex,ey);sheet.addColorStop(0,'#d5f3ecce');sheet.addColorStop(.14,c+'e6');sheet.addColorStop(.41,'#93bec9dc');sheet.addColorStop(.73,'#b9dfe0e8');sheet.addColorStop(.91,'#e8fff1e7');sheet.addColorStop(1,'#a3cacc42');path(g,d,sheet);
   g.save();g.clip(new Path2D(d));
   const rim=g.createLinearGradient(sx-w/2,sy,sx+w/2,sy);rim.addColorStop(0,'#36668067');rim.addColorStop(.32,'#e4fff64d');rim.addColorStop(.55,'#dfefed00');rim.addColorStop(.8,'#d1f7ec45');rim.addColorStop(1,'#365e7b55');g.fillStyle=rim;g.fillRect(sx-w-30,sy-25,ex-sx+w*2+80,ey-sy+55);
-  for(let j=0;j<13;j++){
+  for(let j=0;j<19;j++){
    const u=(t*.00096*(.8+j%4*.13)+j*.165+i*.113)%1,yy=sy+(ey-sy)*u,xx=sx+(ex-sx)*Math.pow(u,1.65)+(j%7-3)*w*.12;
-   stroke(g,'M'+xx+' '+yy+'q'+(u*13+2)+' '+(15+j%3*5)+' '+(u*23+4)+' '+(31+j%5*7),j%4===0?'#e7fff5a3':'#426f8770',j%4===0?2.1:1.1)
+   stroke(g,'M'+xx+' '+yy+'q'+(u*13+2)+' '+(15+j%3*5)+' '+(u*23+4)+' '+(31+j%5*7),j%3===0?'#e7fff5b0':'#426f8765',j%3===0?2.1:1.1)
   }
   g.restore();
   // Water curls over the mineral rim and pulls ripples off the upstream face.
@@ -267,7 +267,7 @@ export function drawCascade(g,x,y,t){
  // Turbulent whitewater spreads sideways along the actual basin's surface;
  // spray and bubbles fade into the water rather than crossing into rock.
  for(let i=0;i<streams.length;i++){const {ex,ey,w}=streams[i];glow(g,ex,ey+6,w*1.25,'#a8d8db38');
-  for(let j=0;j<9;j++){const u=(t*.00074+j/9+i*.13)%1,angle=j*2.41+i*.7,xx=ex+Math.cos(angle)*(w*.8+u*w),yy=ey+Math.sin(angle)*17*u-u*16;oval(g,xx,yy,5+u*19,1.8+u*6,'#dcf8ed'+Math.round((1-u)*112).toString(16).padStart(2,'0'))}
+  for(let j=0;j<13;j++){const u=(t*.00074+j/13+i*.13)%1,angle=j*2.41+i*.7,xx=ex+Math.cos(angle)*(w*.8+u*w),yy=ey+Math.sin(angle)*17*u-u*16;oval(g,xx,yy,5+u*19,1.8+u*6,'#dcf8ed'+Math.round((1-u)*112).toString(16).padStart(2,'0'))}
   for(let j=0;j<3;j++){const u=(t*.00057+j/3+i*.15)%1;g.save();g.globalAlpha=(1-u)*.35;g.strokeStyle='#defff0';g.lineWidth=1.5;g.beginPath();g.ellipse(ex,ey+8,w*.38+u*w*1.65,5+u*18,0,0,Math.PI*2);g.stroke();g.restore()}
  }
  g.restore()
