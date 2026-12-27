@@ -46,6 +46,7 @@ export function createLetterTrace(scene,{onComplete,onHear}){
  const hear=document.createElement('button');hear.type='button';hear.className='trace-hear';hear.setAttribute('aria-label','Hear the letter sound');hear.innerHTML='<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 16v-3a9 9 0 0 1 18 0v3 M5 16h4v7H5q-2 0-2-2v-3q0-2 2-2 M23 16h-4v7h4q2 0 2-2v-3q0-2-2-2"/></svg>';hear.onclick=onHear;
  scene.append(shell,hear);
  const style=document.createElement('style');style.textContent=`
+ div:has(>.mission-scene.trace-mode){background:radial-gradient(ellipse at center,#203f50e6,#142338f5)!important}
  .mission-scene.trace-mode{width:min(420px,96vw,94dvh)}
  .trace-mode .mission-art{opacity:.76}
  .trace-mode button.mission-letter{display:none!important}
@@ -69,17 +70,17 @@ export function createLetterTrace(scene,{onComplete,onHear}){
   stop();const strokes=glyphs[letter];if(!strokes)return false;
   scene.classList.add('trace-mode');shell.classList.remove('done');group.replaceChildren();svg.setAttribute('aria-label','Trace lowercase '+letter);
   tracks=strokes.map(d=>{
-   const path=el('path',{d,fill:'none',stroke:'#d7fff2','stroke-opacity':'.23','stroke-width':17,'stroke-linecap':'round','stroke-linejoin':'round'});
+   const path=el('path',{d,fill:'none',stroke:'#d7fff2','stroke-opacity':'.34','stroke-width':17,'stroke-linecap':'round','stroke-linejoin':'round'});
    group.append(path);const len=path.getTotalLength(),n=Math.max(1,Math.ceil(len/4));
    const points=Array.from({length:n+1},(_,i)=>path.getPointAtLength(len*i/n));
    const ink=el('path',{d,fill:'none',stroke:'#a7ffdc','stroke-width':10,'stroke-linecap':'round','stroke-linejoin':'round',class:'trace-ink',opacity:0,'stroke-dasharray':len+' '+(len+1),'stroke-dashoffset':len});
    group.append(ink);return{path,ink,len,n,points}
   });
   guide=el('circle',{r:6,fill:'#e9fff2',stroke:'#7de4c0','stroke-width':2});dot=el('circle',{r:8,fill:'#ffe6a5',stroke:'#f5ffef','stroke-width':1.4});group.append(guide,dot);
-  step=index=0;started=false;shown=true;startTime=performance.now();status.textContent='Trace from the glowing start point';frame=requestAnimationFrame(animate);return true
+  step=index=0;started=false;shown=true;position(dot,tracks[0].points[0]);position(guide,tracks[0].points[0]);startTime=performance.now();status.textContent='Trace from the glowing start point';frame=requestAnimationFrame(animate);return true
  }
  function position(node,p){node.setAttribute('cx',p.x);node.setAttribute('cy',p.y)}
- function animate(t){if(!shown||index>=tracks.length)return;const tr=tracks[index];position(dot,tr.points[step]);const n=started?Math.min(tr.n,step+Math.max(1,Math.floor((t%650)/110))):Math.min(tr.n,Math.floor(((t-startTime)%Math.max(1000,tr.len*13))/Math.max(1000,tr.len*13)*tr.n));position(guide,tr.points[n]);frame=requestAnimationFrame(animate)}
+ function animate(t){if(!shown||index>=tracks.length)return;const tr=tracks[index];position(dot,tr.points[step]);const n=started?Math.min(tr.n,step+Math.max(1,Math.floor((t%650)/110))):Math.min(tr.n,Math.floor(((Math.max(0,t-startTime))%Math.max(1000,tr.len*13))/Math.max(1000,tr.len*13)*tr.n));position(guide,tr.points[n]);frame=requestAnimationFrame(animate)}
  function local(e){const m=svg.getScreenCTM();return m?new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse()):null}
  function advance(p){
   const tr=tracks[index];if(!shown||!tr)return false;

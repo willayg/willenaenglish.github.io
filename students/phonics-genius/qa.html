@@ -19,6 +19,11 @@ iframe{display:block;position:absolute;inset:50% auto auto 50%;transform-origin:
 <script>
 const stage=document.querySelector('section'),frame=document.querySelector('iframe'),sizes=document.querySelector('select');
 const params=new URLSearchParams(location.search);
+if(params.get('game')==='forest'||params.get('game')==='river'){
+ const realm=params.get('game')==='river'?'forgotten-river':'sound-awakening';
+ const letters=params.get('letters');
+ frame.src='./'+realm+'.html?traceqa=1&story=0&v=18'+(letters&&/^[a-z]{1,26}$/.test(letters)?'&letters='+letters:'');
+}
 if(params.get('game')==='bridge')frame.src='./twin-vowel-islands.html?qa=1';
 if(params.get('game')==='crystal'){
  const n=Math.max(1,Math.min(5,Number(params.get('stage'))||2));
