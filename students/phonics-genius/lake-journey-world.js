@@ -36,11 +36,11 @@ function crystal(g,x,y,s,c=0,theme=crystalTheme,record=true){
 function castCrystal(g,q){
  // Three layers: diffuse color on the rock, the brighter inner glow near
  // the emitter, and a broken reflection that widens toward the viewer.
- const {x,y,s,col}=q,scale=Math.max(.55,s),r=100+scale*100;
+ const {x,y,s,col}=q,scale=Math.max(.55,s),r=145+scale*125;
  g.save();g.globalCompositeOperation='screen';
- glow(g,x,y-27*scale,r,shade(col,.24));glow(g,x,y-19*scale,53*scale,shade(col,.18));
- if(y<310){const rr=122*scale;g.save();g.beginPath();g.rect(x-rr-2,y+1,2*rr+4,rr+48);g.clip();
-  const reflect=g.createRadialGradient(x,y+29,0,x,y+40,rr);reflect.addColorStop(0,shade(col,.23));reflect.addColorStop(1,shade(col,0));g.fillStyle=reflect;g.fillRect(x-rr-2,y,2*rr+4,rr+48);
+ glow(g,x,y-27*scale,r,shade(col,.32));glow(g,x,y-19*scale,65*scale,shade(col,.22));
+ if(y<310){const rr=150*scale;g.save();g.beginPath();g.rect(x-rr-2,y+1,2*rr+4,rr+48);g.clip();
+  const reflect=g.createRadialGradient(x,y+29,0,x,y+40,rr);reflect.addColorStop(0,shade(col,.34));reflect.addColorStop(1,shade(col,0));g.fillStyle=reflect;g.fillRect(x-rr-2,y,2*rr+4,rr+48);
   for(let k=0;k<8;k++){const width=(10+k*4)*scale,yy=y+10+k*9*scale;ellipse(g,x+Math.sin(k*2.4+x)*7*scale,yy,width,1.0+k*.19,shade(col,.12*(1-k/9)))}
   g.restore()
  }else{glow(g,x,y+14,46*scale,shade(col,.14))}
@@ -166,7 +166,24 @@ export function paintLakeJourney(g,w,h,origin,count=4){
  const lights=collector;collector=null;inverseWorld=null;
  for(const q of lights)if(q.x>origin-270&&q.x<origin+1270)castCrystal(g,q);
  for(const q of lights)if(q.x>origin-90&&q.x<origin+1090)crystal(g,q.x,q.y,q.s,q.alt,q.theme,false);
- g.restore()
+ g.restore();return lights
+}
+// A shared world-space light field for floating timber, the character and
+// moving water effects. Each source is the actual painted crystal cluster.
+export function lakeLight(lights,x,y,t=0){
+ let red=0,green=0,blue=0,total=0;
+ for(const q of lights){
+  const dx=(x-q.x)/(325+q.s*95),dy=(y-(q.y-15*q.s))/(220+q.s*70);
+  const d=dx*dx+dy*dy;if(d>3.0)continue;
+  const w=Math.exp(-d*1.6)*q.s*(.92+.08*Math.sin(t/1050+q.x*.013));
+  const rgb=q.rgb;red+=rgb[0]*w;green+=rgb[1]*w;blue+=rgb[2]*w;total+=w;
+ }
+ const a=Math.min(1,total*.77),n=Math.max(.001,total);
+ return [.54+a*(.18+.72*red/n),.57+a*(.18+.72*green/n),.65+a*(.16+.68*blue/n)];
+}
+export function collectLakeLights(...tiles){
+ const unique=new Map();for(const q of tiles.flat())if(q)unique.set(q.x.toFixed(2)+':'+q.y.toFixed(2)+':'+q.col,{...q,rgb:[1,3,5].map(i=>parseInt(q.col.slice(i,i+2),16)/255)});
+ return [...unique.values()];
 }
 // Live waterfalls, drifting cave-lantern spores and the exit's reflected
 // pulse use the same world coordinates as their cached set pieces.

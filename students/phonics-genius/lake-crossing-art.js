@@ -69,38 +69,42 @@ const grain=[
  'M-34 -7Q-18 -14 -1 -12T17 -13T33 -9M-35 9Q-20 3 -7 8T11 10T33 8',
  'M-34 -8Q-20 -12 -3 -16T15 -12T33 -8M-34 8Q-19 11 -3 7T16 9T33 6'
 ];
-export function drawWood(g,label,seed=0,half=0,perspective=.48){
+// Apply illumination to the material, retaining the grain and etched text.
+export function litColor(hex,light=[1,1,1]){
+ const h=hex.slice(1);return '#'+[0,2,4].map((i,j)=>Math.round(clamp(parseInt(h.slice(i,i+2),16)*light[j],0,255)).toString(16).padStart(2,'0')).join('')+h.slice(6);
+}
+export function drawWood(g,label,seed=0,half=0,perspective=.48,light=[1,1,1]){
  // Project the horizontal surface into the lake plane, not a vertical sign.
- const pitch=Math.max(.40,Math.min(.56,perspective));
+ const pitch=Math.max(.38,Math.min(.60,perspective));
  g.save();const i=Math.abs(seed)%discShapes.length,top=discShapes[i],hand=half%2?-1:1;g.scale(hand,pitch);
- const colors=[['#b8a07d','#826d58'],['#ab9272','#756854'],['#c3a680','#8b7258'],['#ad9478','#786451']],c=colors[i];
- const side=g.createLinearGradient(0,8,0,33);side.addColorStop(0,'#6b5448');side.addColorStop(.66,'#514c43');side.addColorStop(1,'#315b5a');
+ const colors=[[litColor('#b8a07d',light),litColor('#826d58',light)],[litColor('#ab9272',light),litColor('#756854',light)],[litColor('#c3a680',light),litColor('#8b7258',light)],[litColor('#ad9478',light),litColor('#786451',light)]],c=colors[i];
+ const side=g.createLinearGradient(0,8,0,33);side.addColorStop(0,litColor('#6b5448',light));side.addColorStop(.66,litColor('#514c43',light));side.addColorStop(1,litColor('#315b5a',light));
  const face=g.createLinearGradient(-12,-26,9,25);face.addColorStop(0,c[0]);face.addColorStop(.44,c[0]);face.addColorStop(1,c[1]);
  // The wet end-grain is the same silhouette, offset beneath the face.
  g.save();g.translate(0,10);g.fillStyle=side;g.fill(top);g.restore();
  g.fillStyle=face;g.fill(top);g.save();g.clip(top);
- line(g,grain[i],'#64534495',.75);
- line(g,'M-30 -16Q-4 -22 19 -19L32 -20M-27 17Q-4 22 18 19L32 20','#e7cba075',.8);
- line(g,'M-25 -15l7 2 5 -3M-31 8l9 -4 7 1M21 23l-3 -6 4 -3M30 -24l-4 6 -3 2','#654a3d',.85);
- const kx=-21,ky=i<2?-5:6;g.save();g.translate(kx,ky);g.strokeStyle='#5d4d447f';g.lineWidth=.7;g.rotate(i%2?.25:-.18);
+ line(g,grain[i],litColor('#64534495',light),.75);
+ line(g,'M-30 -16Q-4 -22 19 -19L32 -20M-27 17Q-4 22 18 19L32 20',litColor('#e7cba075',light),.8);
+ line(g,'M-25 -15l7 2 5 -3M-31 8l9 -4 7 1M21 23l-3 -6 4 -3M30 -24l-4 6 -3 2',litColor('#654a3d',light),.85);
+ const kx=-21,ky=i<2?-5:6;g.save();g.translate(kx,ky);g.strokeStyle=litColor('#5d4d447f',light);g.lineWidth=.7;g.rotate(i%2?.25:-.18);
  for(let j=1;j<=4;j++){g.beginPath();g.ellipse(0,0,j*1.35,j*.6,0,0,TAU);g.stroke()}g.restore();
- for(let j=0;j<13;j++){const xx=(Math.sin((j+1)*17.1+seed*4.2)*.5+.5)*66-33,yy=(Math.cos((j+2)*13.9+seed)*.5+.5)*45-24;if(Math.abs(xx)>17||Math.abs(yy)>12)ellipse(g,xx,yy,.4+(j%3)*.25,.55,j%3?'#604c3e5e':'#d4b88c80')}
+ for(let j=0;j<13;j++){const xx=(Math.sin((j+1)*17.1+seed*4.2)*.5+.5)*66-33,yy=(Math.cos((j+2)*13.9+seed)*.5+.5)*45-24;if(Math.abs(xx)>17||Math.abs(yy)>12)ellipse(g,xx,yy,.4+(j%3)*.25,.55,j%3?litColor('#604c3e5e',light):litColor('#d4b88c80',light))}
  // A softer damp edge, an obvious straight cut, and actual growth rings.
- g.fillStyle='#4b665a35';g.beginPath();g.ellipse(-30,4,7,24,.2,0,TAU);g.fill();line(g,'M30 -25V25','#6f554b',1.1);
- g.restore();g.strokeStyle='#d7bd9780';g.lineWidth=.75;g.stroke(top);
+ g.fillStyle=litColor('#4b665a35',light);g.beginPath();g.ellipse(-30,4,7,24,.2,0,TAU);g.fill();line(g,'M30 -25V25',litColor('#6f554b',light),1.1);
+ g.restore();g.strokeStyle=litColor('#d7bd9780',light);g.lineWidth=.75;g.stroke(top);
  g.scale(hand,.78/pitch);g.font='600 '+(label.length>3?16:label.length>2?21:23)+'px Poppins, sans-serif';g.textAlign='center';g.textBaseline='middle';
- g.fillStyle='#e4c99d';g.fillText(label,.4,-1);g.fillStyle='#40382c';g.fillText(label,0,-2);
+ g.fillStyle=litColor('#e4c99d',light);g.fillText(label,.4,-1);g.fillStyle=litColor('#40382c',light);g.fillText(label,0,-2);
  g.restore()
 }
-export function woodWake(g,x,y,scale,t,strength=1){
- g.save();g.lineWidth=Math.max(.7,scale*.8);g.strokeStyle='rgba(158,242,228,'+(.20*strength)+')';
+export function woodWake(g,x,y,scale,t,strength=1,light=[1,1,1]){
+ g.save();g.lineWidth=Math.max(.7,scale*.8);g.globalAlpha=.20*strength;g.strokeStyle=litColor('#d2eceb',light);
  for(let i=0;i<2;i++){const a=1+((t/900+i*.5)%1)*.25;g.beginPath();g.ellipse(x,y+9*scale,36*scale*a,(4+3*i)*scale,0,0,TAU);g.stroke()}g.restore()
 }
-export function drawLakeWaves(g,w,h,t){
+export function drawLakeWaves(g,w,h,t,lightAt=()=>[1,1,1]){
  g.save();g.lineCap='round';
- for(let i=0;i<35;i++){const x=((i*139+t*.008)%w),y=h*(.42+(i%9)*.063),len=(8+(i%5)*8)*Math.min(1.3,w/600+.4);g.strokeStyle=i%4===0?'#b5f2e83c':'#86ceca20';g.lineWidth=i%4===0?1.5:.8;g.beginPath();g.moveTo(x-len,y);g.quadraticCurveTo(x,y-1.8,x+len,y);g.stroke()}
+ for(let i=0;i<35;i++){const x=((i*139+t*.008)%w),y=h*(.42+(i%9)*.063),len=(8+(i%5)*8)*Math.min(1.3,w/600+.4);g.strokeStyle=litColor(i%4===0?'#b5f2e83c':'#86ceca20',lightAt(x,y));g.lineWidth=i%4===0?1.5:.8;g.beginPath();g.moveTo(x-len,y);g.quadraticCurveTo(x,y-1.8,x+len,y);g.stroke()}
  // A few motes above the lake.
- for(let i=0;i<14;i++){const x=(i*159+w*.15)%w+Math.sin(t/2500+i)*9,y=h*(.2+(i%5)*.05)+Math.cos(t/1700+i)*4;ellipse(g,x,y,.7+(i%3)*.3,.7+(i%3)*.3,i%3?'#7ddbd966':'#b9fbdf9b')}
+ for(let i=0;i<14;i++){const x=(i*159+w*.15)%w+Math.sin(t/2500+i)*9,y=h*(.2+(i%5)*.05)+Math.cos(t/1700+i)*4;ellipse(g,x,y,.7+(i%3)*.3,.7+(i%3)*.3,litColor(i%3?'#7ddbd966':'#b9fbdf9b',lightAt(x,y)))}
  g.restore()
 }
-export function splashRing(g,x,y,scale,u){g.save();g.globalAlpha=(1-u)*.7;g.strokeStyle='#ccfff0';g.lineWidth=1.3*scale;for(let i=0;i<2;i++){g.beginPath();g.ellipse(x,y+4*scale,(13+u*40+i*8)*scale,(2+u*9+i*2)*scale,0,0,TAU);g.stroke()}g.restore()}
+export function splashRing(g,x,y,scale,u,light=[1,1,1]){g.save();g.globalAlpha=(1-u)*.7;g.strokeStyle=litColor('#e1fff8',light);g.lineWidth=1.3*scale;for(let i=0;i<2;i++){g.beginPath();g.ellipse(x,y+4*scale,(13+u*40+i*8)*scale,(2+u*9+i*2)*scale,0,0,TAU);g.stroke()}g.restore()}
