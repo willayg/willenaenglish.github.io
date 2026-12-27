@@ -12,6 +12,7 @@ function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
  g.setTransform(DPR,0,0,DPR,0,0)}
 addEventListener('resize',resize);resize();
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const viewScale=()=>Math.min(1.15,W/980);
 const rnd=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
 
 // World: y grows downward; summit at y=0, base camp y=2400.
@@ -97,7 +98,7 @@ function startJump(to,tx){
 }
 canvas.addEventListener('pointerdown',ev=>{
  if(!playing||won)return;
- const wx=ev.clientX-W/2,wy=ev.clientY+camY-H*0.62;
+ const S=viewScale(),wx=(ev.clientX-W/2)/S,wy=camY+(ev.clientY-H*0.62)/S;
  // tap E?
  if(Math.hypot(wx-ePal.x,wy-(ePal.y-26))<64){transform();return}
  // tap cube to push
@@ -382,6 +383,8 @@ function step(t){
   }
  }
  drawBackground(t);
+ const S=viewScale();
+ g.save();g.translate(W/2,H*.62);g.scale(S,S);g.translate(-W/2,-H*.62);
  for(const p of PLATFORMS)drawPlatform(p,t);
  drawPortal(t);
  for(const o of OBJECTS)drawObject(o,t);
@@ -392,6 +395,7 @@ function step(t){
   g.save();g.globalAlpha=Math.max(0,p.life);g.fillStyle=p.color;
   g.beginPath();g.arc(W/2+p.x,p.y-camY+H*.62,p.r*p.life+0.6,0,6.283);g.fill();g.restore();
  }
+ g.restore();
 }
 requestAnimationFrame(step);
 document.querySelector('#go').onclick=()=>{
