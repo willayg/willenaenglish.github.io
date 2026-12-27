@@ -1,5 +1,6 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=20';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=21';
+import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath} from './crystal-garden-art.js?v=1';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -29,6 +30,7 @@ let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
 let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
+let garden=false,gardenEffects={},gardenTarget=null,gardenEntry=false,gateLit=0,gateOpening=0,gatePulse=null;
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
@@ -178,8 +180,9 @@ async function rushToFalls(){
 }
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
- effect={kind:'pulse',x:p.x,y:p.y,start:time};await Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]);await sleep(180);effect=null;picked=null;
- if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:825,y:313},860);await sleep(900)}
+ effect={kind:'pulse',x:p.x,y:p.y,start:time};gatePulse={x:p.x,y:p.y,index:row,start:time};const answered=row;
+ await Promise.all([Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]),(async()=>{await sleep(390);gateLit=Math.max(gateLit,answered+1);music.play('forest-orb');await sleep(700)})()]);effect=null;picked=null;gatePulse=null;
+ if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;music.play('forest-complete');await animate(1750,u=>{gateOpening=ease(u)});await leap({x:825,y:313},860);await sleep(280)}
  // Stay on the last correct stone; no teleport back to the left.
  await advance()
 }
@@ -214,10 +217,23 @@ async function finish(){
   setMode('transition');silence();music.setSpeechActive(false);switchStage(5);
   if(riverArrival)actor={...riverArrival};busy=false;setMode('choose');makeChoices();return
  }
- active=false;setMode('finished');hud();music.play('forest-complete');
- $('#end-title').textContent='The golden light is free!';
- $('#next').textContent='Adventure complete';$('#next').onclick=()=>location.assign('./');$('#ending').hidden=false;
+ active=false;setMode('finished');hud();await enterGarden();
 }
+
+// The garden is a separate visual room, never another homework/mastery task.
+async function enterGarden(){
+ setMode('garden-entry');gardenEntry=true;pose='run';face=1;
+ const fade=$('#garden-fade'),from={...actor};fade.hidden=false;fade.style.opacity='0';
+ await animate(800,u=>{actor={x:mix(from.x,850,u),y:from.y};fade.style.opacity=String(clamp(u*1.35-.2,0,1));foxOpacity=1-u*.88});fade.style.opacity='1';
+ garden=true;gatePulse=null;gateOpening=1;actor={x:35,y:gardenPath(35)};foxOpacity=1;gardenEffects={};gardenTarget=null;pose='run';setMode('garden');music.setForestGrowth(13);
+ $('#garden-controls').hidden=false;$('#garden-targets').replaceChildren();
+ for(const obj of GARDEN_OBJECTS){const b=document.createElement('button');b.type='button';b.className='garden-target';b.setAttribute('aria-label',obj.name);b.dataset.gardenObject=obj.id;b.style.left=obj.x/10+'%';b.style.top=obj.y/7+'%';b.onclick=e=>{e.stopPropagation();touchGarden(obj.id)};$('#garden-targets').append(b)}
+ await animate(950,u=>{actor={x:mix(35,151,ease(u)),y:gardenPath(mix(35,151,ease(u)))};fade.style.opacity=String(1-u)});fade.hidden=true;pose='idle';gardenEntry=false;busy=false;touchGarden('tree',false);
+}
+function touchGarden(id,move=true){if(!garden||gardenEntry)return;const obj=GARDEN_OBJECTS.find(o=>o.id===id);if(!obj)return;gardenEffects[id]=performance.now();music.play(id==='pool'?'splash':'forest-orb',.45);if(move)gardenTarget=clamp(obj.x,38,962)}
+$('#world').addEventListener('pointerdown',e=>{if(!garden||gardenEntry||e.target.closest('button'))return;const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)/W*1000,y=(e.clientY-rect.top)/H*700;const nearby=GARDEN_OBJECTS.map(o=>({o,d:Math.hypot((x-o.x),y-o.y)})).sort((a,b)=>a.d-b.d)[0];if(nearby?.d<78){touchGarden(nearby.o.id);return}gardenTarget=clamp(x,38,962)},{passive:true});
+$('#garden-replay').onclick=()=>$('#replay').click();
+
 function enterRaft(fresh=false){
  raftController=mountRaftCrossing({runner,music,fresh,worldCount:WORLD_COUNT,bankCount:LAKE_END,
  onUpdate:(r,p,m)=>{row=r;part=p;mode=m;},
@@ -229,7 +245,7 @@ function enterRaft(fresh=false){
 function switchStage(n){
  stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
+ journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
@@ -309,6 +325,11 @@ function frame(t){
   if(active&&!busy&&mode==='choose'&&missedRapidWave(choices,t,cameraX,rapidLimit(row))){for(const old of choices)if(!old.sunk)retiredPlanks.push({board:old,start:time});riverWave++;makeChoices();hear()}
   trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<(p.breaking?1250:20000)&&riverPose(p.board,t).x<cameraX+1400)}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  const origin=stage===4?cameraX:stage===5?GATE_ORIGIN:0;
+ if(garden){
+  if(!gardenEntry&&gardenTarget!=null){const d=gardenTarget-actor.x;if(Math.abs(d)<2){gardenTarget=null;pose='idle'}else{face=Math.sign(d);pose='run';actor.x+=face*Math.min(Math.abs(d),dt*190);actor.y=gardenPath(actor.x)}}
+  drawCrystalGarden(g,t,gardenEffects);
+  const size=foxSize;fox.style.opacity=String(foxOpacity);fox.style.width=fox.style.height=size+'px';fox.style.left=actor.x/10+'%';fox.style.top=actor.y/7+'%';fox.style.setProperty('--facing',face);fox.style.rotate='0deg';if(matrix)matrix.setAttribute('values','1.05 0 0 0 0 0 1.01 0 0 0 0 0 .98 0 0 0 0 0 1 0');runner.frame(pose,t/1000,clipProgress);requestAnimationFrame(frame);return
+ }
  if(route){
   const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);
   connectedCave(t,selected,sinking);
@@ -353,7 +374,7 @@ function frame(t){
    g.clip();lake(origin);paintRapids(g,t,origin);g.restore();
    if(falling){drawCascade(g,fx,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore()}
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
-  }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,row,t,gateOpen)}else lake(0);
+  }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
    if(stage===5)stone(p.x,p.y,c.value,c===picked);
    else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
@@ -361,6 +382,7 @@ function frame(t){
   if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);if(r.breaking)drawBreakingBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,clamp((t-r.start)/1150,0,1));else drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t);drawCurrentBoard(p.x-cameraX,p.y-camera,perched.value,p.scale,origin,p.rot,1)}
   if(currentRaft){const x=currentRaft.x-cameraX,y=currentRaft.y-camera;drawCurrentBoard(x,y,currentRaft.value,rapidsDepth(currentRaft.y),origin,raftBob,1)}
+  if(stage===5&&gatePulse)drawGateMagic(g,gatePulse,t);
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;splashRing(g,x,y,1.2,u,light(x,y,origin));timber(x,y+u*45,effect.value,stage===4?rapidsDepth(effect.y):1.1,origin,1-u,stage===4,u*.8)}
   if(effect?.kind==='plunge'){const u=clamp((t-effect.start)/850,0,1),x=effect.x-cameraX,y=effect.y-camera;splashRing(g,x,y,3,u,[1,1,1]);for(let j=0;j<22;j++){const xx=x+Math.cos(j*2.4)*95*u,yy=y-Math.sin(j*2.4)*70*u-150*u*(1-u);oval(xx,yy,2.2*(1-u)+.7,3*(1-u)+.7,'#d8ffffb9')}}
   if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(x,y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
