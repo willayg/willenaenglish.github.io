@@ -162,8 +162,15 @@ function objectArt(g,kind,long,scale=1){g.save();g.scale(scale,scale);const peac
  }g.restore()
 }
 const fxTimes=[-Infinity,-Infinity,-Infinity,-Infinity];
+const STARS=[
+ {x:1020,y:905},{x:1220,y:855},{x:1400,y:880},{x:1680,y:905},{x:1880,y:935},
+ {x:2720,y:900},{x:2920,y:800},{x:3120,y:700},{x:3260,y:600}
+];
+const starGot=new Set();
+export function magicStarsGot(){return starGot.size}
+export function magicStarsTotal(){return STARS.length}
 export function triggerMagicTransform(index,t=performance.now()){if(index>=0&&index<4)fxTimes[index]=t}
-export function resetMagicWorld(){fxTimes.fill(-Infinity)}
+export function resetMagicWorld(){fxTimes.fill(-Infinity);starGot.clear()}
 function unlocked(stage,i){return stage>=[3,6,9,13][i]}
 function phase(stage,i,t){return unlocked(stage,i)?clamp((t-fxTimes[i])/1100,0,1):0}
 function decoy(g,name){
@@ -215,6 +222,17 @@ function drawLife(g,stage,t,cx,cy,w,h){
  if(cx+w>3750&&cx<4800)tree(g,stage,t);
  for(let i=0;i<MAGIC_PAIRS.length;i++){const q=MAGIC_PAIRS[i],yy=platforms[q.platform].y;if(overlap(cx,cx+w,q.x-92,q.x+92)&&overlap(cy,cy+h,yy-155,yy+30))station(g,q,i,stage,t)}
  for(let j=0;j<36;j++){const xx=(j*173.3+40)%6300+Math.sin(t/1900+j)*12,yy=80+(j*137.4)%1040;if(xx<cx-20||xx>cx+w+20||yy<cy||yy>cy+h)continue;g.save();g.globalAlpha=.23+.36*(.5+.5*Math.sin(t/650+j));g.fillStyle=j%3?'#ffe0ab':'#b6f5dc';g.beginPath();g.arc(xx,yy,1.6+j%2,0,Math.PI*2);g.fill();g.restore()}
+ if(stage>=3)for(let i=0;i<STARS.length;i++){
+  const st=STARS[i];if(starGot.has(i)||!overlap(cx,cx+w,st.x-40,st.x+40))continue;
+  const bob=Math.sin(t/380+i*1.7)*5,spin=t/700+i;
+  halo(g,st.x,st.y+bob,34,'#ffe9a877',.8);
+  g.save();g.translate(st.x,st.y+bob);g.rotate(Math.sin(spin)*.35);
+  g.beginPath();
+  for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?7:16;
+   const px=Math.cos(a)*r,py=Math.sin(a)*r;k?g.lineTo(px,py):g.moveTo(px,py)}
+  g.closePath();g.fillStyle='#ffd75e';g.fill();
+  g.strokeStyle='#fff3c4';g.lineWidth=1.6;g.stroke();g.restore();
+ }
  if(stage>=13&&overlap(cx,cx+w,MAGIC_GOAL-100,MAGIC_GOAL+100))halo(g,MAGIC_GOAL,45,95,'#aff9d06e',.55+.12*Math.sin(t/780))
  // Visible wind paths through the canyon, and updraft columns for the kite.
  if(stage>=3){for(const [a,b,y] of [[780,1260,1000],[1430,1950,890]]){if(!overlap(cx,cx+w,a,b))continue;g.save();g.globalAlpha=.42;for(let j=0;j<3;j++){const xx=a+((t*.08+j*150)%(b-a));stroke(g,'M'+(xx-24)+' '+(y-70-j*21)+'q24 -15 52 -4','#f6d7a7',2)}g.restore()}}
@@ -226,8 +244,27 @@ export function magicQuestObjects(round,phase){
  const data=phase==='fetch'?q.letters:phase==='return'?[[q.short,q.x]]:q.choices;
  return data.map(([label,x])=>({label,x,y:yy-(phase==='fetch'?67:72),platform:q.platform,kind:phase==='fetch'?'rune':'word'}))
 }
+function beacon(g,x,y,t){
+ const bob=Math.sin(t/300)*6;
+ const grad=g.createLinearGradient(0,y-190,0,y);
+ grad.addColorStop(0,'rgba(255,240,190,0)');grad.addColorStop(1,'rgba(255,240,190,.34)');
+ g.fillStyle=grad;g.fillRect(x-16,y-190,32,190);
+ halo(g,x,y-58,52,'#fff0bc88',.75+.2*Math.sin(t/360));
+ g.save();g.translate(x,y-138+bob);
+ fill(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#ffd75e');
+ stroke(g,'M0 16L-13 -4H-5V-18H5V-4H13Z','#fff3c4',1.6);
+ g.restore();
+ for(let i=0;i<5;i++){
+  const yy=y-20-((t/9+i*37)%150),xx=x+Math.sin(t/500+i*2.1)*22;
+  g.save();g.globalAlpha=.35+.5*((yy-(y-170))/150);
+  g.fillStyle='#ffe9a8';g.beginPath();g.arc(xx,yy,2.2,0,6.283);g.fill();g.restore();
+ }
+}
 export function drawMagicQuest(g,round,phase,t,cx,cy,w,h,held,cubeX,solved,selected){
  if(round<4){
+  const q0=MAGIC_PAIRS[round],yy0=platforms[q0.platform].y;
+  const target=phase==='fetch'?q0.letters.find(([l])=>l==='e'):[q0.short,q0.x];
+  if(target&&overlap(cx,cx+w,target[1]-70,target[1]+70))beacon(g,target[1],yy0,t);
   const q=MAGIC_PAIRS[round];
   for(const o of magicQuestObjects(round,phase)){if(!overlap(cx,cx+w,o.x-65,o.x+65)||!overlap(cy,cy+h,o.y-80,o.y+85))continue;
    if(o.kind==='rune'){rune(g,o.label,o.x,o.y,t);continue}
@@ -259,6 +296,13 @@ export function drawMagicAirRing(g,x,y,t,kind){
 // E is a constant small companion. Each unlocked traversal visibly uses its power.
 export function drawMagicTravel(g,x,y,face,jump,t,finished,held=false){
  if(finished)return;
+ if(jump&&(jump.magicPower==='glide'||jump.magicPower==='lift')){
+  for(let i=0;i<STARS.length;i++){
+   if(!starGot.has(i)&&Math.hypot(STARS[i].x-x,STARS[i].y-(y-30))<58){
+    starGot.add(i);halo(g,STARS[i].x,STARS[i].y,60,'#ffe9a8aa',1);
+   }
+  }
+ }
  if(jump?.magicPower==='glide'){
   // Cape anchored at her neck/shoulders so it reads as worn, not floating behind.
   g.save();g.translate(x+face*3,y-44);g.scale(face,1);const flap=Math.sin(t/90)*5;
