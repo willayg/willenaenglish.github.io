@@ -235,6 +235,13 @@ export function drawCascade(g,x,y,t){
  const foot=(u)=>({x:-120+270*u,y:610-355*u});
  const l=lip(0),r=lip(1),b=foot(0),q=foot(1);
  const flowEdge='M-120 230L150 -125';
+ // The far cave jamb overlaps the join between the upper and lower vault.
+ // It tapers into the rear shoreline at the lip instead of ending in a
+ // screen-height rectangular seam.
+ const jamb=g.createLinearGradient(100,0,245,0);jamb.addColorStop(0,'#22384b');jamb.addColorStop(.55,'#22384b');jamb.addColorStop(1,'#233a4b00');
+ path(g,'M88 -550L210 -550 221 -429 208 -338 231 -278 201 -209 196 -166 155 -125 128 -160 136 -231 113 -302 128 -382 102 -471Z',jamb);
+ path(g,'M96 -550L127 -550 144 -469 139 -400 167 -351 148 -271 170 -202 155 -125 128 -160 136 -231 113 -302 128 -382 102 -471Z','#35536678');
+ stroke(g,'M130 -477L151 -404 158 -350 141 -282M151 -221L157 -167','#7999a847',2.5);
  const inlet=g.createLinearGradient(-480,0,110,0);inlet.addColorStop(0,'#527c9100');inlet.addColorStop(.42,'#527c9133');inlet.addColorStop(.82,'#75aab49e');inlet.addColorStop(1,'#b6dce4bf');
  path(g,'M-580 -126L150 -125 -120 230Q-310 260 -580 282Z',inlet);
  // Continuous aerated curtain: twelve fine moving ribbons inside the one
@@ -263,6 +270,12 @@ export function drawPlungePool(g,t){
  // Continue the lake's slate vault and irregular mineral banks into the
  // lower cavern. The visible shoreline and the pool surface are one shape.
  const bg=g.createLinearGradient(0,-490,0,700);bg.addColorStop(0,'#182d40');bg.addColorStop(.5,'#253e50');bg.addColorStop(1,'#0c1a2b');g.fillStyle=bg;g.fillRect(-270,-490,1400,1210);
+ // A receding vaulted cave wall ties the upper spillway to the chamber.
+ path(g,'M-270 -490H1130V-120L1020 -179 951 -242 804 -241 720 -162 608 -211 510 -153 418 -177 369 -79 298 -113 228 -43 164 -124 66 -156 -50 -225 -270 -142Z','#192d40');
+ path(g,'M132 -490L238 -490 221 -356 252 -264 286 -204 259 -123 310 -42 283 46 216 111 185 153 172 43 209 -49 181 -140 151 -262Z','#34526664');
+ path(g,'M540 -490L714 -490 671 -357 739 -266 668 -163 708 -86 638 28 588 124 521 157 549 34 608 -72 574 -168 604 -265 558 -351Z','#35536838');
+ path(g,'M950 -490H1130V100L1004 52 970 -51 1009 -170 941 -258 994 -359Z','#31496191');
+ stroke(g,'M244 -290L280 -216 255 -135 287 -62M650 -338L688 -267 629 -170M1008 -251L1050 -173 1020 -79','#668d9c25',3);
  path(g,'M0 0H1000V267L942 241 897 259 832 202 787 233 735 150 672 191 627 120 569 164 512 94 453 143 403 117 335 210 281 169 226 253 179 206 122 265 66 222 0 244Z','#243c50');
  path(g,'M0 230Q79 219 141 282L209 265 259 316 312 299 375 326 437 285 489 309 551 284 616 335 674 302 743 342 814 290 871 315 921 279 1000 315V451H0Z','#365767');
  path(g,'M0 333L77 297 119 316 159 307 202 336 269 326 312 349 357 333 415 352 490 335 545 353 617 339 682 366 751 343 808 362 870 334 927 356 1000 335V415H0Z','#4f6d7a7a');
@@ -278,6 +291,11 @@ export function drawPlungePool(g,t){
   for(let j=0;j<5;j++){const yy=y+12+j*9,width=7+j*5+Math.sin(t/600+j)*3;stroke(g,'M'+(x-width)+' '+yy+'q'+width+' -2 '+(2*width)+' 0',c+'46',1.4)}
  }
  for(let j=0;j<34;j++){const x=((j*153+t*.018)%1110)-50,y=386+(j*47)%299,len=9+(y-386)*.11+(j%4)*6;stroke(g,'M'+(x-len)+' '+y+'q'+len+' -3 '+2*len+' 0',j%5===0?'#bad8d17a':'#6f9da75a',1.1+(y-386)*.002)}
+ // A far ledge reaches around the golden gate into the cave wall; this
+ // makes the gate a destination on the distant shore, not a floating island.
+ path(g,'M660 318Q731 292 789 301L867 294 952 303 1003 282 1130 263V352L1041 369 956 360 871 369 790 355 719 357Z','#405e6b');
+ path(g,'M660 318Q731 292 789 301L867 294 952 303 1003 282 1130 263V307L1034 328 954 321 875 335 795 325 721 338Z','#587a80');
+ stroke(g,'M676 318Q737 303 791 309L867 301 952 311 1003 289 1120 271','#97b7b352',2);
  // A broad landing rock emerges from the plunge pool before the stepping-stone trail.
  path(g,'M240 553L270 529 327 526 359 535 398 566 377 588 301 599 259 581Z','#375b6c');path(g,'M240 553L270 529 327 526 359 535 398 566 363 569 306 567 270 572Z','#66858a');stroke(g,'M252 552L277 536 326 533 357 541','#95b8b88a',2);
  // A broad submerged shelf and near bank make the pool visibly deep.
@@ -286,7 +304,7 @@ export function drawPlungePool(g,t){
 }
 // Hammered gold, recessed panels, glowing inlay, and a bedrock pedestal.
 export function drawGate(g,unlocked,t,complete=false){
- g.save();g.translate(540,82);g.scale(.51,.51);glow(g,505,345,complete?390:290,complete?'#fff1b298':'#d9b46b45');
+ g.save();g.translate(610,75);g.scale(.43,.43);glow(g,505,345,complete?390:290,complete?'#fff1b298':'#d9b46b45');
  path(g,'M132 538L159 291Q174 131 290 61L333 50 500 24 674 48 822 112 864 280 888 538 801 653 212 650Z','#3a5964');
  path(g,'M170 524L193 303Q201 163 309 94L349 80 500 51 658 80 789 154 828 301 847 524Z','#587675');
  const metal=g.createLinearGradient(220,95,764,460);metal.addColorStop(0,'#fff1aa');metal.addColorStop(.18,'#d5a74e');metal.addColorStop(.43,'#8d5c2e');metal.addColorStop(.62,'#efc96e');metal.addColorStop(.82,'#fce2a0');metal.addColorStop(1,'#99703d');

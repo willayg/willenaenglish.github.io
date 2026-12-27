@@ -1,5 +1,5 @@
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=18';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=19';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,PICTURES} from './crystal-expedition-art.js?v=20';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
@@ -179,7 +179,7 @@ async function rushToFalls(){
 async function unlock(c){
  effectSound(true);setMode('unlock');picked=c;const p=poseFor(c);await leap({x:p.x,y:p.y-13},390);
  effect={kind:'pulse',x:p.x,y:p.y,start:time};await Promise.race([say([wordClip(rounds[row][0])]),sleep(1800)]);await sleep(180);effect=null;picked=null;
- if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:805,y:355},860);await sleep(900)}
+ if(row===rounds.length-1){gateOpen=true;choices=[];buttons.replaceChildren();$('#picture').hidden=true;await leap({x:825,y:313},860);await sleep(900)}
  // Stay on the last correct stone; no teleport back to the left.
  await advance()
 }
