@@ -91,11 +91,11 @@ function backdrop(g,y,depth){
 export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
  g.save();g.translate(0,-camera);backdrop(g,camera,2300);
  if(camera<630){
-  path(g,'M0 245Q92 120 184 157L277 76 358 176 437 125 520 223 630 145 724 83 846 190 1000 110V410H0Z','#87aba4');
-  path(g,'M0 307Q127 219 259 266L378 211 522 280 665 220 817 267 1000 205V440H0Z','#537c88');
-  path(g,'M0 347Q159 291 299 339L428 309 572 348Q764 277 1000 320V457H0Z','#729b89');
+  path(g,'M0 245Q92 120 184 157L277 76 358 176 437 125 520 223 630 145 724 83 846 190 1000 110V1000H0Z','#87aba4');
+  path(g,'M0 307Q127 219 259 266L378 211 522 280 665 220 817 267 1000 205V1000H0Z','#537c88');
+  path(g,'M0 347Q159 291 299 339L428 309 572 348Q764 277 1000 320V1000H0Z','#729b89');
   for(const [x,y,s] of [[33,350,.88],[144,331,1.10],[265,351,.56],[788,337,1.0],[937,326,.84]])tree(g,x,y,s);
-  for(const [x,y] of [[70,352],[212,349],[309,352],[702,343],[889,338]])fern(g,x,y,.64,'#b1cda0');const fade=g.createLinearGradient(0,373,0,650);fade.addColorStop(0,'#1e394500');fade.addColorStop(1,'#21394ac0');g.fillStyle=fade;g.fillRect(0,373,1000,300)
+  for(const [x,y] of [[70,352],[212,349],[309,352],[702,343],[889,338]])fern(g,x,y,.64,'#b1cda0');const fade=g.createLinearGradient(0,373,0,1000);fade.addColorStop(0,'#21394a00');fade.addColorStop(.42,'#21394afa');fade.addColorStop(1,'#23384b');g.fillStyle=fade;g.fillRect(0,373,1000,627)
  }
  for(let j=0;j<11;j++){const y=415+j*179;if(y<camera-310||y>camera+900)continue;
   const l=120+hash(j+17)*145,r=1000-115-hash(j+52)*135,mid=478+Math.sin(j*.83)*72;
@@ -188,13 +188,13 @@ export function drawCascade(g,x,y,t){
  path(g,'M-120 -290Q-64 -160 -57 -42L-27 16 -6 68 -13 220 42 333 60 470 128 620L-11 565 -61 413 -60 257 -49 111 -78 -7Z','#6b99a35c');
  // Water curls over a lip, broadens, turns white, then plunges into its pool.
  const water=g.createLinearGradient(0,-18,80,510);water.addColorStop(0,'#8ed7e0');water.addColorStop(.18,'#c8f6f6');water.addColorStop(.72,'#e5fff5de');water.addColorStop(1,'#a9e7e2b0');
- path(g,'M-160 -27Q-64 -29 -9 -12Q35 -2 43 71Q51 180 66 291Q81 397 114 477Q76 512 24 477Q-3 377 -12 289Q-26 168 -18 63Q-21 23 -82 16L-160 12Z',water);
+ path(g,'M-160 -27Q-64 -29 -9 -12Q35 -2 43 71Q51 180 66 291Q81 397 114 504Q77 533 24 504Q-3 377 -12 289Q-26 168 -18 63Q-21 23 -82 16L-160 12Z',water);
  for(let j=0;j<19;j++){const u=((t*.001*(.74+j%4*.12)+j*.137)%1),yy=-5+u*493,xx=8+u*66+Math.sin(j*2.1)*25;stroke(g,'M'+xx+' '+yy+'q'+(u*4+1)+' 17 3 '+(28+j%6*10),j%3===0?'#f9ffffc0':'#7ec5d6a3',1.4+j%4*.5)}
- glow(g,73,490,146,'#c7fff375');for(let i=0;i<12;i++){const u=(t*.0008+i/12)%1;oval(g,70+Math.sin(i*2.4)*92*u,494+Math.cos(i*4.1)*35-u*72,12+u*26,5+u*13,'#ddfff2'+Math.round((1-u)*100).toString(16).padStart(2,'0'))}
+ glow(g,73,514,146,'#c7fff375');for(let i=0;i<12;i++){const u=(t*.0008+i/12)%1;oval(g,70+Math.sin(i*2.4)*92*u,518+Math.cos(i*4.1)*35-u*72,12+u*26,5+u*13,'#ddfff2'+Math.round((1-u)*100).toString(16).padStart(2,'0'))}
  g.restore()
 }
 export function drawPlungePool(g,t){
- const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#172c40');bg.addColorStop(.5,'#2e5b63');bg.addColorStop(1,'#0d2437');g.fillStyle=bg;g.fillRect(0,0,1000,700);
+ const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#21394d');bg.addColorStop(.5,'#2e5b63');bg.addColorStop(1,'#0d2437');g.fillStyle=bg;g.fillRect(0,0,1000,700);
  path(g,'M0 0H1000V242Q844 186 762 254L704 193 654 243 591 137 512 187 451 94 401 170 335 137 281 237 203 174 141 239 0 215Z','#21394d');
  path(g,'M0 213Q119 170 211 267L295 235 394 295 496 223 578 269 668 229 782 304 869 244 1000 274V480H0Z','#395c67');
  const water=g.createLinearGradient(0,400,0,700);water.addColorStop(0,'#416e77');water.addColorStop(.38,'#285565');water.addColorStop(1,'#102d44');g.fillStyle=water;g.fillRect(0,425,1000,275);

@@ -1,5 +1,5 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=8';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=8';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=9';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,PICTURES} from './crystal-expedition-art.js?v=9';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=6';
 import {mountRaftCrossing} from './stone-crossing.js?v=17';
@@ -275,7 +275,7 @@ function frame(t){
    // The waterfall and its lower basin occupy fixed locations beyond the
    // final moving boards and become visible before the stage changes.
    if(origin+1000>FALL_X-200){
-    g.save();g.translate(FALL_X-origin,-camera);const cliff=g.createLinearGradient(0,0,320,FALL_DROP);cliff.addColorStop(0,'#1a2e43');cliff.addColorStop(.55,'#263e50');cliff.addColorStop(1,'#385766');path('M20 0H1250V'+(FALL_DROP+15)+'H170L113 420 125 322 77 249 90 185 51 98Z',cliff);path('M20 0L51 98 90 185 77 249 125 322 113 420 170 '+(FALL_DROP+15)+'H235L178 406 191 310 138 238 155 157 97 0Z','#59778550');stroke('M55 81Q101 90 129 143L158 199M107 273L152 302 171 379','#8aaaac39',3);g.restore();
+    g.save();g.translate(FALL_X-origin,-camera);const cliff=g.createLinearGradient(0,0,0,FALL_DROP);cliff.addColorStop(0,'#1a2e43');cliff.addColorStop(.55,'#263e50');cliff.addColorStop(1,'#21394d');path('M20 0H1250V'+(FALL_DROP+15)+'H170L113 420 125 322 77 249 90 185 51 98Z',cliff);path('M20 0L51 98 90 185 77 249 125 322 113 420 170 '+(FALL_DROP+15)+'H235L178 406 191 310 138 238 155 157 97 0Z','#59778550');stroke('M55 81Q101 90 129 143L158 199M107 273L152 302 171 379','#8aaaac39',3);g.restore();
     g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();
     drawCascade(g,FALL_X-origin,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore();
    }
