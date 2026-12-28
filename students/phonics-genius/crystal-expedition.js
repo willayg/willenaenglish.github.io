@@ -1,12 +1,13 @@
+import {createMagicBlendPresenter,buildBlendPlan} from './magic-e-blend.js?v=1';
 import {steam,geyser} from './cave-life.js?v=2';
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=wildlife1';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=blend1';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=wildlife1';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=wildlife1';
+import {mountRaftCrossing} from './stone-crossing.js?v=blend1';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
@@ -42,6 +43,7 @@ function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&
 restore();
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x,y:actor.y,...(stage===5&&lockState?{lock:lockState}:{})}))}catch{}};
 const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onCancel:()=>{activeTablet=null;busy=false;setMode('choose');updateButtons();hud()},onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
+const blendPresenter=createMagicBlendPresenter({speak:say,wordClip,phoneme,letterClip,blendSound,playCue:kind=>music.play(kind==='join'?'forest-orb':'forest-orb',kind==='join'?.23:.32)});
 function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
@@ -55,7 +57,7 @@ function hud(){
  $('#stage-meter').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='transition')return;const n=Number(b.dataset.stageJump);if(n!==stage){busy=true;void navigateStage(stageHref(n,true))}});
  const gems=rounds.map((_,i)=>{const a=i*TAU/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<row?'#c6eeb8':i===row?'#9ed4dc':'#42596b')+'" stroke="#a1d4cc" stroke-width=".6"/></g>'}).join('');
  $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="29" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?(REALM.ending==='geyser'?'Up the geyser!':'Down the waterfall!'):mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':meta.caption;
+ $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?(REALM.ending==='geyser'?'Up the geyser!':'Down the waterfall!'):mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':stage===2?(part===0?'Choose the vowel':'Choose the last sound'):meta.caption;
  const parts=$('#parts');parts.replaceChildren();
  if(stage===2&&row<rounds.length){
   const r=rounds[row],arr=[r.onset,modelVowel?VOWEL:'·',modelEnd||'·',modelVowel===longSymbol?'e':''];
@@ -114,7 +116,7 @@ function promptClips(){const r=rounds[row];if(!r)return [];
  return [];
 }
 async function say(urls){if(!urls.length)return;const serial=++speechSerial;music.setSpeechActive(true);try{await speak(urls)}finally{if(serial===speechSerial)music.setSpeechActive(false)}}
-function hear(){if(stage===3&&raftController){raftController.hear();return}if(active&&row<rounds.length&&stage!==5){music.unlock();void say(promptClips())}}
+function hear(){if(stage===2&&busy)return;if(stage===3&&raftController){raftController.hear();return}if(active&&row<rounds.length&&stage!==5){music.unlock();void say(promptClips())}}
 function effectSound(ok){music.play(ok?'forest-orb':'forest-wither');if(!ok){try{navigator.vibrate?.(route?[45,25,60]:36)}catch{}}}
 function animate(ms,fn){
  return new Promise(resolve=>{const start=performance.now();function step(t){const u=clamp((t-start)/ms,0,1);fn(u);if(u<1)requestAnimationFrame(step);else resolve()}requestAnimationFrame(step)})
@@ -141,15 +143,24 @@ async function descend(c){
  setMode('jump');picked=c;effectSound(true);await leap({x:c.x,y:c.y-1},600,true);
  effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:520};await sleep(520);effect=null;picked=null;if(row===rounds.length-1){choices=[];buttons.replaceChildren();await leap(DESCENT_EXIT,680,true);await sleep(180)}await advance()
 }
+async function beginBlendRound(){
+ if(stage!==2||row>=rounds.length||!active)return;
+ busy=true;choices=[];buttons.replaceChildren();modelVowel=modelEnd='';part=0;setMode('blend-demo');hud();
+ const r=rounds[row],plan=buildBlendPlan(r);
+ warm([wordClip(r.word),...(plan.long&&plan.baseIsWord?[wordClip(plan.base)]:[]),letterClip(r.onset),phoneme('short_'+plan.vowel),phoneme(blendSound(r)),letterClip(r.end)]);
+ await blendPresenter.present(r,'preview');
+ if(stage!==2||!active)return;
+ busy=false;setMode('choose');makeChoices();hear();
+}
 async function blend(c){
  const r=rounds[row];effectSound(true);setMode('jump');picked=c;
  await leap({x:c.x,y:c.y-1},620,true);
- effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:520};
- if(part===0){modelVowel=c.value;hud();await sleep(520);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
- modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('bridge');
- // Hear the assembled word, with silent e kept silent. The next cluster
- // lies to the right, in the same continuous passage.
- await Promise.race([say([letterClip(r.onset),phoneme(blendSound(r)),letterClip(r.end),wordClip(r.word)]),sleep(3000)]);
+ effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:650};
+ if(part===0){modelVowel=c.value;hud();await sleep(650);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
+ modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('blend-result');
+ // Reward the two correct jumps with the whole word and its actual glyph.
+ // The full recording finishes before the next model starts, even on mobile.
+ await blendPresenter.present(r,'result');
  effect=null;picked=null;
  if(row===rounds.length-1){await leap(LAKE_SHORE,780,true);await sleep(350)}
  modelVowel=modelEnd='';part=0;await advance()
@@ -211,7 +222,7 @@ async function choose(c){
 }
 async function advance(){
  row++;riverWave=0;save();if(row>=rounds.length){await finish();return}
- music.setForestGrowth(Math.floor(row*13/rounds.length));busy=false;setMode('choose');makeChoices();hear()
+ music.setForestGrowth(Math.floor(row*13/rounds.length));if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
 }
 async function finish(){
  completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
@@ -221,7 +232,7 @@ async function finish(){
   // Same global coordinate at the shaft exit and passage entrance.
   cameraX=from.x;camera=from.y;actor={...ROUTE_START[2]};
   await animate(1300,u=>{const v=ease(u);cameraX=mix(from.x,0,v);camera=mix(from.y,0,v)});
-  busy=false;setMode('choose');makeChoices();hear();return
+  await beginBlendRound();return
  }
  if(stage===2){
   setMode('transition');silence();music.setSpeechActive(false);
@@ -273,17 +284,17 @@ function enterRaft(fresh=false){
  });
 }
 function switchStage(n){
- stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
+ blendPresenter.hide();stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
  journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
-function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
+function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
  if(active)return;active=true;busy=true;$('#cover').hidden=true;
  if(q.get('door')==='1'){const fade=$('#garden-fade');fade.hidden=false;fade.style.opacity='1';await animate(700,u=>{fade.style.opacity=String(1-u)});fade.hidden=true}
- music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}busy=false;setMode('choose');makeChoices();hear()
+ music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
 }
 $('#home').innerHTML=icon('home');$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
 $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};

@@ -22,3 +22,42 @@ body[data-mode="garden"] #garden-navigation{display:block}
 #garden-left{left:max(12px,env(safe-area-inset-left))}#garden-right{right:max(12px,env(safe-area-inset-right))}
 #garden-return{border-radius:999px;width:34px;height:34px;padding:7px;display:grid;place-items:center;background:#d4e8d0;color:#294659;border:0;box-shadow:none}
 #garden-return svg,#garden-navigation svg{width:100%;height:100%}
+
+/* Shared teaching card: fixed viewport geometry, no scrolling or tiny text.
+   The game stays visible in the background and resumes in the same cave. */
+.magic-blend-card[hidden],.magic-blend-card [hidden]{display:none!important}
+.magic-blend-card{position:fixed;inset:0;z-index:24;display:grid;place-items:center;padding:env(safe-area-inset-top) max(12px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 46%,#131f37bc 0%,#101b2ba0 46%,#14243b09 100%);pointer-events:none}
+.magic-blend-panel{position:relative;width:min(590px,92vw);max-height:64dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vmin,22px);padding:clamp(14px,3.5vmin,28px);box-sizing:border-box;border-radius:28px;background:linear-gradient(150deg,#243d54f0,#172b40f5 75%);border:1.5px solid color-mix(in srgb,var(--realm-gem,#9bdce0) 60%,#7899ac);box-shadow:inset 0 1px 0 #ffffff1f,0 16px 65px #0d142bb3,0 0 33px color-mix(in srgb,var(--realm-gem,#a7e4d9) 22%,transparent);animation:blend-panel-in .32s ease-out both}
+.magic-blend-caption{display:flex;align-items:center;gap:7px;color:#c5e2df;font:600 clamp(12px,2.4vmin,16px) Poppins,sans-serif}
+.magic-blend-caption svg{width:22px;height:22px}
+.magic-blend-layout{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vmin,20px);width:100%;min-height:clamp(90px,18vmin,148px)}
+.magic-blend-equation{display:flex;align-items:center;justify-content:center;gap:clamp(6px,2vmin,14px);min-width:0;transition:gap .6s cubic-bezier(.2,.75,.25,1);color:#e9faf2;font:600 clamp(34px,8.3vmin,69px)/1.15 Poppins,sans-serif;white-space:nowrap}
+.magic-blend-base{display:flex;align-items:center;gap:.13em;transition:gap .55s ease,background .55s ease;border-radius:16px;padding:.07em .10em}
+.magic-blend-letter{display:grid;place-items:center;min-width:.66em;height:1.25em;border-radius:.36em;transition:transform .3s ease,color .4s ease,background .5s ease,border .5s ease;background:#36596d91;border:1px solid #a2d4d33b;text-shadow:0 0 8px #e2f9e326}
+.magic-blend-card[data-long="true"][data-phase="pieces"] .magic-blend-base{gap:.035em;padding:.10em .15em;background:#36596d91;border:1px solid #a2d4d33b}
+.magic-blend-card[data-long="true"][data-phase="pieces"] .magic-blend-letter{background:none;border-color:transparent;min-width:0;height:1.1em}
+.magic-blend-plus{font-size:.62em;color:#93b9bc;overflow:hidden;transition:width .55s,opacity .55s;width:.75em;text-align:center}
+.magic-blend-e{display:grid;place-items:center;color:#fff5ba;min-width:.93em;height:1.2em;border:1.5px solid #f9dda0;border-radius:.45em;background:radial-gradient(ellipse at 45% 20%,#edba6b66,#48708766);box-shadow:0 0 18px #f5d8927c;text-shadow:0 0 12px #ffdda6;transition:background .55s,border-color .55s,min-width .55s,box-shadow .55s,height .55s}
+.magic-blend-card[data-phase="joined"] .magic-blend-equation{gap:0;padding:.13em .20em;border-radius:20px;background:#25475b80;box-shadow:inset 0 0 20px color-mix(in srgb,var(--realm-gem,#a7e4d9) 17%,transparent)}
+.magic-blend-card[data-phase="joined"] .magic-blend-base{gap:0;padding:0}
+.magic-blend-card[data-phase="joined"] .magic-blend-letter{background:none;border-color:transparent;min-width:0;height:1.05em}
+.magic-blend-card[data-phase="joined"] .magic-blend-plus{width:0;opacity:0}
+.magic-blend-card[data-phase="joined"] .magic-blend-e{height:1.05em;min-width:0;border-color:transparent;background:transparent;box-shadow:none}
+.magic-blend-card[data-long="true"][data-phase="joined"] .vowel{color:#fff0ad;text-shadow:0 0 15px color-mix(in srgb,var(--realm-gem,#cce7bd) 65%,transparent);animation:magic-vowel-glow .85s ease-out}
+.magic-blend-card .speaking{color:#fff1b0!important;filter:drop-shadow(0 0 6px #fbe3adcc);transform:translateY(-.035em)}
+.magic-blend-clue{flex:0 0 auto;width:clamp(72px,18vmin,123px);aspect-ratio:1;overflow:hidden;border:2px solid color-mix(in srgb,var(--realm-gem,#9bdce0) 60%,#d2cbae);border-radius:16px;box-shadow:0 0 17px color-mix(in srgb,var(--realm-gem,#a7e4d9) 25%,transparent);animation:magic-glyph-in .48s cubic-bezier(.23,.75,.32,1.08) both}
+.magic-blend-clue img{display:block;width:100%;height:100%;object-fit:contain;background:#44555d}
+.magic-blend-card[data-kind="result"] .magic-blend-panel{border-color:#c3efcf;box-shadow:0 16px 65px #10132a90,0 0 45px #a8edbd50}
+.magic-blend-rays{position:absolute;inset:0;pointer-events:none;opacity:0}
+.magic-blend-rays i{position:absolute;width:5px;height:12px;background:#daf7c8;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 5px #fff7bd);top:20%;left:12%}
+.magic-blend-rays i:nth-child(2){left:85%;top:14%}.magic-blend-rays i:nth-child(3){top:83%;left:20%}.magic-blend-rays i:nth-child(4){top:76%;left:91%}
+.magic-blend-card[data-phase="joined"] .magic-blend-rays{animation:blend-rays 1.1s ease-out both}
+body[data-mode="blend-demo"] #prompt,body[data-mode="blend-result"] #prompt{visibility:hidden}
+body[data-mode="blend-demo"] #stones,body[data-mode="blend-result"] #stones{pointer-events:none}
+@keyframes blend-panel-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes magic-glyph-in{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+@keyframes magic-vowel-glow{0%,100%{transform:scale(1)}45%{transform:translateY(-3px) scale(1.12)}}
+@keyframes blend-rays{0%{opacity:0;transform:scale(.75)}40%{opacity:.9}100%{opacity:.1;transform:scale(1.2)}}
+@media(max-width:420px){.magic-blend-panel{padding:16px 12px;gap:12px;border-radius:21px}.magic-blend-equation{font-size:clamp(30px,9.4vw,49px)}.magic-blend-clue{width:clamp(65px,21vw,92px);border-radius:12px}.magic-blend-layout{gap:10px;min-height:96px}}
+@media(max-height:420px){.magic-blend-panel{max-height:68dvh;padding:10px 18px;gap:7px}.magic-blend-layout{min-height:74px}.magic-blend-equation{font-size:clamp(30px,10.5vh,52px)}.magic-blend-clue{width:clamp(59px,21vh,90px)}}
+@media(prefers-reduced-motion:reduce){.magic-blend-panel,.magic-blend-letter,.magic-blend-equation,.magic-blend-base,.magic-blend-plus,.magic-blend-e,.magic-blend-clue,.magic-blend-rays{animation:none!important;transition:none!important}}
