@@ -1,85 +1,97 @@
-// Mobile-friendly rendering of the editable Living Tree. The four tiles are
-// a deterministic 1.5x bake of living-tree-tall.js, with a 2-world-pixel bleed.
-// Only one small SVG iris and one capped-DPR particle canvas can animate.
-import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple,doorOverlayGeometry} from './living-tree-tall.js?v=2';
+// A single opaque viewport canvas. Samsung/Android can drop independently
+// composited image layers when resizing or switching windows. Draw the same
+// small cached tiles onto the canvas that already works for the effects.
+// The editable vectors stay in living-tree-tall.js; the embedded poster
+// guarantees an initial scene even while individual tile requests are pending.
+import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=2';
+import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;
-const tiles=[];
+const descriptors=[];
 for(let row=0;row<2;row++)for(let col=0;col<2;col++){
  const x=Math.max(0,col*TILE-BLEED),y=Math.max(0,row*TH-BLEED),right=Math.min(TEMPLE_W,(col+1)*TILE+BLEED),bottom=Math.min(TEMPLE_H,(row+1)*TH+BLEED);
- tiles.push({x,y,w:right-x,h:bottom-y,src:'./tree-cache/tree-'+col+'-'+row+'.webp?v=1'})
+ descriptors.push({x,y,w:right-x,h:bottom-y,src:'./tree-cache/tree-'+col+'-'+row+'.webp?v=2'})
 }
 const R=n=>{const v=Math.sin(n*72.61+3.74)*47849.234;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
-const ns='http://www.w3.org/2000/svg';
+const radx=[69,76,86,79,65,47,48],rady=[73,75,83,76,67,48,48];
+const colors=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#b7b4cb','#efc999','#a1e7b7'];
+const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','···','',''];
 function glow(col){const c=document.createElement('canvas');c.width=c.height=36;const g=c.getContext('2d');if(!g)return c;const grad=g.createRadialGradient(18,18,0,18,18,18);grad.addColorStop(0,col);grad.addColorStop(.2,col+'80');grad.addColorStop(1,col+'00');g.fillStyle=grad;g.fillRect(0,0,36,36);return c}
 export function mountCachedTree(view,anchor,{reduced=false}={}){
- const layer=document.createElement('div');layer.className='tree-cached-scene';layer.setAttribute('aria-hidden','true');layer.dataset.ready='loading';
- const canvas=document.createElement('canvas');canvas.className='tree-ambient-canvas';canvas.setAttribute('aria-hidden','true');
- view.insertBefore(layer,anchor);view.insertBefore(canvas,anchor);
- const ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});
- const glowMint=glow('#a9f5da'),glowGold=glow('#ffd9a6');
+ const canvas=document.createElement('canvas');canvas.className='tree-ambient-canvas tree-cached-scene';canvas.setAttribute('aria-hidden','true');
+ // Critical positioning is inline so a stale stylesheet cannot hide the tree.
+ canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:1;visibility:visible;';
+ canvas.dataset.ready='loading';view.insertBefore(canvas,anchor);
+ const ctx=canvas.getContext('2d',{alpha:false});
+ const buffer=document.createElement('canvas'),bg=buffer.getContext('2d',{alpha:false});
  const constrained=(navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||4)<=3;
- const spriteDpr=Math.min(devicePixelRatio||1,constrained?1:1.3);
- let nodes=[],loaded=0,fallback=false,visible=true,disposed=false,blobURL=null,overlay=null,overlayPart=null,gateIndex=-1,openingIndex=null,nearIndex=null,oldCam='',oldSize='',lastPaint=-Infinity,overlayBox=null,lastFrameArgs=null;
- const particles=Array.from({length:constrained?19:31},(_,i)=>({x:R(i*7+11)*TEMPLE_W,y:40+R(i*3+7)*(TEMPLE_H-85),size:5+R(i+21)*6,phase:R(i+12)*Math.PI*2,period:5+R(i+99)*6,warm:i%3===0}));
- const petals=Array.from({length:constrained?8:15},(_,i)=>({x:40+R(i*17+3)*(TEMPLE_W-80),y:35+R(i*11+5)*880,dx:(R(i+33)-.38)*120,dy:95+R(i+8)*205,phase:R(i+70),period:8+R(i+51)*9,col:['#f3b58c','#e99eb0','#c8dac1','#91d5bc'][i%4]}));
- function addImage(tile,done,failed){
-  const img=document.createElement('img');img.alt='';img.className='tree-cache-tile';img.draggable=false;img.decoding='async';img.loading='eager';img.onload=done;img.onerror=failed;img.src=tile.src;layer.append(img);return {...tile,img,visible:true,last:''}
- }
- function staticFallback(){
-  if(disposed||fallback)return;fallback=true;loaded=0;for(const t of nodes){t.img.onload=t.img.onerror=null;t.img.remove()}nodes=[];
+ const phone=matchMedia('(pointer:coarse)').matches||devicePixelRatio>1.7;
+ const dpr=Math.min(devicePixelRatio||1,constrained?1:phone?1.15:1.3);
+ const glowMint=glow('#a9f5da'),glowGold=glow('#ffd9a6');
+ let nodes=[],poster=null,posterReady=false,fallback=false,blobURL=null,visible=true,disposed=false,dirty=true,oldCam='',lastPaint=-Infinity,openingIndex=null,openingStart=0,loaded=0,failed=0,svgFallback=false,loadTimer=0;
+ const particles=Array.from({length:constrained?16:25},(_,i)=>({x:R(i*7+11)*TEMPLE_W,y:40+R(i*3+7)*(TEMPLE_H-85),size:5+R(i+21)*6,phase:R(i+12)*Math.PI*2,period:5+R(i+99)*6,warm:i%3===0}));
+ const petals=Array.from({length:constrained?7:12},(_,i)=>({x:40+R(i*17+3)*(TEMPLE_W-80),y:35+R(i*11+5)*880,dx:(R(i+33)-.38)*120,dy:95+R(i+8)*205,phase:R(i+70),period:8+R(i+51)*9,col:['#f3b58c','#e99eb0','#c8dac1','#91d5bc'][i%4]}));
+ function setReady(){canvas.dataset.ready=loaded===descriptors.length?'tiles':posterReady?(fallback?'vector-image':'poster'):loaded?'partial':'loading';dirty=true}
+ function vectorFallback(){
+  if(disposed||fallback||posterReady||loaded===descriptors.length)return;fallback=true;
   const vector='<svg xmlns="http://www.w3.org/2000/svg" width="'+TEMPLE_W+'" height="'+TEMPLE_H+'" viewBox="0 0 '+TEMPLE_W+' '+TEMPLE_H+'">'+paintTemple({bake:true})+'</svg>';
-  blobURL=URL.createObjectURL(new Blob([vector],{type:'image/svg+xml'}));
-  nodes.push(addImage({x:0,y:0,w:TEMPLE_W,h:TEMPLE_H,src:blobURL},()=>{if(disposed)return;layer.dataset.ready='fallback';if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}},()=>{layer.dataset.ready='error'}));
-  // New image uses the same camera, even if its decode finishes asynchronously.
-  oldCam='';oldSize='';if(lastFrameArgs)render(lastFrameArgs);
+  try{blobURL=URL.createObjectURL(new Blob([vector],{type:'image/svg+xml'}));poster.src=blobURL}catch{poster.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector)}
  }
- for(const tile of tiles)nodes.push(addImage(tile,()=>{if(disposed||fallback)return;if(++loaded===tiles.length)layer.dataset.ready='tiles'},staticFallback));
- function updateCache(cameraX,cameraY,scale,vw,vh){
-  const sig=[cameraX.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':');if(sig===oldCam)return;oldCam=sig;
-  const sizeSig=scale.toFixed(5),resize=sizeSig!==oldSize;oldSize=sizeSig;let count=0;
-  for(const n of nodes){
-   const x=(n.x-cameraX)*scale,y=(n.y-cameraY)*scale,w=n.w*scale,h=n.h*scale,show=x+w>=-14&&y+h>=-14&&x<=vw+14&&y<=vh+14;
-   if(resize||!n.img.style.width){n.img.style.width=w+'px';n.img.style.height=h+'px'}
-   if(n.visible!==show){n.img.hidden=!show;n.visible=show}
-   if(show){count++;const move='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)';if(n.last!==move){n.img.style.transform=move;n.last=move}}
+ function useStaticSVG(){
+  if(svgFallback||disposed)return;svgFallback=true;canvas.style.display='none';canvas.dataset.ready='svg-fallback';
+  anchor.hidden=false;anchor.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
+  anchor.setAttribute('preserveAspectRatio','none');anchor.innerHTML=paintTemple({bake:true})
+ }
+ poster=new Image();poster.onload=()=>{if(disposed)return;posterReady=poster.naturalWidth>0;setReady();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}};
+ poster.onerror=()=>{if(disposed)return;if(!fallback)vectorFallback();else if(loaded===0)useStaticSVG()};poster.src=POSTER;
+ for(const d of descriptors){const img=new Image();const n={...d,img,ok:false};nodes.push(n);img.onload=()=>{if(disposed)return;n.ok=img.naturalWidth>0;if(n.ok)loaded++;setReady()};img.onerror=()=>{if(disposed)return;failed++;if(!posterReady&&failed===descriptors.length)vectorFallback()};img.src=d.src}
+ loadTimer=setTimeout(()=>{if(loaded===0&&!posterReady)vectorFallback()},3200);
+ if(!ctx||!bg)useStaticSVG();
+ function inView(x,y,w,h,vw,vh){return x+w>=-2&&y+h>=-2&&x<=vw+2&&y<=vh+2}
+ function drawBackground(cameraX,cameraY,scale,vw,vh){
+  bg.setTransform(dpr,0,0,dpr,0,0);bg.imageSmoothingEnabled=true;
+  const grad=bg.createLinearGradient(0,0,0,vh);grad.addColorStop(0,'#655774');grad.addColorStop(.48,'#b78d91');grad.addColorStop(1,'#2d5466');bg.fillStyle=grad;bg.fillRect(0,0,vw,vh);
+  // Embedded poster is always underneath partial tile loads: no blank quadrants.
+  if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length){bg.drawImage(poster,-cameraX*scale,-cameraY*scale,TEMPLE_W*scale,TEMPLE_H*scale)}
+  let count=0;
+  for(const n of nodes){const x=(n.x-cameraX)*scale,y=(n.y-cameraY)*scale,w=n.w*scale,h=n.h*scale;if(!n.ok||!n.img.naturalWidth||!inView(x,y,w,h,vw,vh))continue;bg.drawImage(n.img,x,y,w,h);count++}
+  canvas.dataset.visibleTiles=String(count);
+ }
+ function drawDoor(i,t,cameraX,cameraY,scale,actor,opening){
+  if(i<0||i===4)return;
+  const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale,col=colors[i];ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  if(opening!==i){
+   ctx.globalAlpha=.3;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(0,0,rx*.99,ry*.99,0,0,Math.PI*2);ctx.stroke();ctx.restore();return;
   }
-  layer.dataset.visibleTiles=String(count);
+  const u=clamp((t-openingStart)/490,0,1),ease=u*u*(3-2*u);
+  // The opaque interior covers the baked closed iris. Everything is clipped
+  // inside the wooden ring so the surrounding branches never disappear.
+  ctx.beginPath();ctx.ellipse(0,0,rx*.91,ry*.91,0,0,Math.PI*2);ctx.clip();
+  let h=ctx.createRadialGradient(0,0,0,0,0,Math.max(rx,ry));h.addColorStop(0,u<.4?'#314d5d':col);h.addColorStop(.45,'#3b5968');h.addColorStop(1,'#203348');ctx.fillStyle=h;ctx.fillRect(-rx,-ry,rx*2,ry*2);
+  const rr=(rx+ry)/2;
+  for(let j=0;j<6;j++){ctx.save();ctx.rotate(j*Math.PI/3);ctx.translate(0,-rr*.92*ease);ctx.scale(1-.28*ease,1-.28*ease);ctx.globalAlpha=(1-u)*.86;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-rr*.22,-rr*.19,-rr*.47,-rr*.76);ctx.quadraticCurveTo(0,-rr*1.03,rr*.47,-rr*.76);ctx.quadraticCurveTo(rr*.38,-rr*.19,0,1);ctx.fill();ctx.strokeStyle='#fff0c6';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-rr*.1,-rr*.39,0,-rr*.87);ctx.stroke();ctx.restore()}
+  if(glyphs[i]&&u<.55){ctx.globalAlpha=Math.max(0,1-u*1.9);ctx.fillStyle='#fff2d3';ctx.font='650 '+(i===0?30:Math.min(25,rx*1.55/glyphs[i].length*1.74))+'px Poppins,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[i],0,0)}
+  ctx.restore();
  }
- function updateDoor(gate,cameraX,cameraY,scale,near,opening){
-  if(gate!==gateIndex){
-   gateIndex=gate;if(overlay){overlay.remove();overlay=null;overlayPart=null;overlayBox=null}
-   if(gate>=0){overlayBox=doorOverlayGeometry(gate);if(overlayBox){overlay=document.createElementNS(ns,'svg');overlay.classList.add('tree-iris-overlay');overlay.setAttribute('aria-hidden','true');overlay.setAttribute('viewBox',[overlayBox.x,overlayBox.y,overlayBox.w,overlayBox.h].join(' '));overlay.setAttribute('preserveAspectRatio','none');overlay.innerHTML=overlayBox.markup;overlayPart=overlay.querySelector('[data-tree-door]');layer.append(overlay)}}
-   nearIndex=null;openingIndex=null;
-  }
-  if(!overlay||!overlayBox)return;
-  const t='translate3d('+((overlayBox.x-cameraX)*scale).toFixed(2)+'px,'+((overlayBox.y-cameraY)*scale).toFixed(2)+'px,0)';
-  if(overlay.style.transform!==t)overlay.style.transform=t;
-  const ww=(overlayBox.w*scale).toFixed(2)+'px',hh=(overlayBox.h*scale).toFixed(2)+'px';if(overlay.style.width!==ww)overlay.style.width=ww;if(overlay.style.height!==hh)overlay.style.height=hh;
-  if(nearIndex!==near){nearIndex=near;overlayPart?.classList.toggle('tree-door-near',near)}
-  if(openingIndex!==opening){openingIndex=opening;overlayPart?.classList.toggle('tree-door-opening',opening)}
- }
- function ambient(t,cameraX,cameraY,scale,vw,vh,paused){
-  if(!ctx||reduced||paused){if(!canvas.hidden)canvas.hidden=true;return}
-  if(canvas.hidden){canvas.hidden=false;lastPaint=-Infinity}
-  // A separate, low-resolution, independently paced effect layer. No full-scene invalidation.
-  const ww=Math.max(1,Math.round(vw*spriteDpr)),hh=Math.max(1,Math.round(vh*spriteDpr));
-  if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;lastPaint=-Infinity}
-  if(t-lastPaint<(constrained?1000/20:1000/28))return;lastPaint=t;
-  ctx.setTransform(spriteDpr,0,0,spriteDpr,0,0);ctx.clearRect(0,0,vw,vh);
+ function drawAmbient(t,cameraX,cameraY,scale,vw,vh){
+  if(reduced)return;
   for(const p of particles){const phase=t/1000/p.period*2*Math.PI+p.phase,x=(p.x+Math.sin(phase)*19-cameraX)*scale,y=(p.y+Math.cos(phase)*24-cameraY)*scale,r=clamp(p.size*scale,2.5,12);if(x< -r||y< -r||x>vw+r||y>vh+r)continue;ctx.globalAlpha=.3+.37*(Math.sin(phase)+1)/2;ctx.drawImage(p.warm?glowGold:glowMint,x-r,y-r,r*2,r*2);ctx.globalAlpha=.76;ctx.fillStyle=p.warm?'#ffe1b3':'#c8f6e1';ctx.beginPath();ctx.arc(x,y,Math.max(.65,r*.18),0,Math.PI*2);ctx.fill()}
-  for(const p of petals){const u=(t/1000/p.period+p.phase)%1,x=(p.x+p.dx*u+Math.sin(u*6.28)*13-cameraX)*scale,y=(p.y+p.dy*u-cameraY)*scale,sz=clamp(scale*4.5,2,7);if(x< -8||y< -8||x>vw+8||y>vh+8)continue;ctx.globalAlpha=.8*Math.min(1,u*10,(1-u)*5);ctx.fillStyle=p.col;ctx.save();ctx.translate(x,y);ctx.rotate(u*5.6);ctx.beginPath();ctx.moveTo(-sz,0);ctx.quadraticCurveTo(0,-sz*.9,sz,0);ctx.quadraticCurveTo(sz*.2,sz*.9,-sz,0);ctx.fill();ctx.restore()}
-  ctx.globalAlpha=1;
-  // A few understated ripples only when the deep pool is in the viewport.
-  if(cameraY+vh/scale>1115){ctx.lineWidth=1;for(let i=0;i<8;i++){const x=(R(i+180)*TEMPLE_W-cameraX)*scale,y=(1120+R(i+185)*46-cameraY)*scale;if(x<0||x>vw||y<0||y>vh)continue;ctx.globalAlpha=.14+.07*Math.sin(t/750+i);ctx.strokeStyle='#92d5cb';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+20*scale,y);ctx.stroke()}}
-  ctx.globalAlpha=1;
+  for(const p of petals){const u=(t/1000/p.period+p.phase)%1,x=(p.x+p.dx*u+Math.sin(u*6.28)*13-cameraX)*scale,y=(p.y+p.dy*u-cameraY)*scale,sz=clamp(scale*4.5,2,7);if(x< -8||y< -8||x>vw+8||y>vh+8)continue;ctx.globalAlpha=.8*Math.min(1,u*10,(1-u)*5);ctx.fillStyle=p.col;ctx.save();ctx.translate(x,y);ctx.rotate(u*5.6);ctx.beginPath();ctx.moveTo(-sz,0);ctx.quadraticCurveTo(0,-sz*.9,sz,0);ctx.quadraticCurveTo(sz*.2,sz*.9,-sz,0);ctx.fill();ctx.restore()}ctx.globalAlpha=1;
  }
- function render(args){if(disposed||!visible)return;lastFrameArgs=args;const {cameraX,cameraY,scale,vw,vh,actor,opening,t,paused=false}=args;updateCache(cameraX,cameraY,scale,vw,vh);
-  let near=-1,best=155;if(!reduced&&actor)for(let i=0;i<TEMPLE_POINTS.length;i++){if(i===4)continue;const p=TEMPLE_POINTS[i],d=Math.hypot(p.x-actor.x,p.y-actor.y);if(d<best){best=d;near=i}}
-  const gate=opening!=null&&opening!==4?opening:near;
-  updateDoor(gate,cameraX,cameraY,scale,gate>=0&&gate===near,gate>=0&&opening===gate);ambient(t,cameraX,cameraY,scale,vw,vh,paused)
+ function render(args){
+  if(disposed||!visible)return;const {cameraX,cameraY,scale,vw,vh,actor,opening,t,paused=false}=args;
+  if(svgFallback){const vb=[cameraX,cameraY,vw/scale,vh/scale].map(n=>Math.round(n*10)/10).join(' ');if(anchor.getAttribute('viewBox')!==vb)anchor.setAttribute('viewBox',vb);return}
+  const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=buffer.width=ww;canvas.height=buffer.height=hh;dirty=true}
+  const cam=[cameraX.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':'),changed=dirty||cam!==oldCam;
+  if(changed){drawBackground(cameraX,cameraY,scale,vw,vh);oldCam=cam;dirty=false}
+  if(openingIndex!==opening){openingIndex=opening;openingStart=t;lastPaint=-Infinity}
+  const animate=opening!=null||(!paused&&!reduced);
+  if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
+  lastPaint=t;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);
+  ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){if(i===4)continue;const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
+  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
  }
- function show(on){if(disposed)return;if(visible===on)return;visible=on;layer.hidden=!on;canvas.hidden=!on;if(!on){lastFrameArgs=null;gateIndex=-1;if(overlay){overlay.remove();overlay=null;overlayBox=null;overlayPart=null}lastPaint=-Infinity}else oldCam=''}
- function dispose(){disposed=true;for(const t of nodes){t.img.onload=t.img.onerror=null;t.img.remove()}if(blobURL)URL.revokeObjectURL(blobURL);layer.remove();canvas.width=canvas.height=1;canvas.remove();nodes=[];overlay=null;lastFrameArgs=null}
+ function show(on){if(disposed||visible===on)return;visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback)anchor.hidden=!on;if(on){dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
+ function dispose(){disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);canvas.width=canvas.height=buffer.width=buffer.height=1;canvas.remove();nodes=[];poster=null}
  return {render,show,dispose}
 }

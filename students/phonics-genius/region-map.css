@@ -109,3 +109,7 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 .tall-tree-hub .region-targets{z-index:2}
 .tall-tree-hub .region-fox{transform-origin:bottom center}
 .tree-cache-tile[hidden],.tree-cached-scene[hidden],.tree-ambient-canvas[hidden]{display:none!important}
+
+/* One opaque canvas for the entire cached scene, including its ambient effects. */
+.tall-tree-hub canvas.tree-cached-scene.tree-ambient-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:1;visibility:visible;z-index:1;pointer-events:none;contain:none;backface-visibility:visible}
+.tall-tree-hub canvas.tree-cached-scene.tree-ambient-canvas[hidden]{display:none!important}

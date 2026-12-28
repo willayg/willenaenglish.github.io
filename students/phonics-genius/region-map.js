@@ -7,7 +7,7 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=2';
-import {mountCachedTree} from './living-tree-render.js?v=1';
+import {mountCachedTree} from './living-tree-render.js?v=2';
 import {mountRunner} from './runner.js?v=jump4';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
@@ -40,7 +40,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);const runner=temple&&!classic?mountRunner(side,''):null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const atlas=new Image();atlas.onload=()=>sprite.classList.add('atlas');let atlasStarted=false;function ensureAtlas(){if(!atlasStarted){atlasStarted=true;atlas.src='./bunny-fox-iso-atlas.webp'}}
- let treePath=[],treeLeg=null,treeOpening=null,cameraY=0,treeScene=null,treeViewKey='',lastFoxTransform='',lastSideTransform='',lastRunnerDraw=0;
+ let treePath=[],treeLeg=null,treeOpening=null,cameraY=0,treeScene=null,treeViewKey='',lastFoxTransform='',lastSideTransform='',lastRunnerDraw=0,lastTreeFrame=0;
+ const touchDisplay=matchMedia('(pointer:coarse)').matches||devicePixelRatio>1.7;
  let geo=null,stops=[],buttons=[],selected=0,armed=null,follow=true,camera=0,pos=0,target=0,frame=0,dir=3,scale=1,ox=0,oy=0,vw=1,vh=1,active=true,last=performance.now(),raf=0,leaving=false,arrival=null,hubActor=null,hubGoal=null,hubTarget=null,drag=null,suppress=false,timer=0;
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(stored))}catch{}}
  function setHint(){hint.textContent=hub?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
@@ -85,6 +86,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(panning&&!tall){const vb=[camera,top,vw/scale,hub&&temple&&!classic?vh/scale:geo.H].map(n=>Math.round(n*10)/10).join(' ');if(svg.getAttribute('viewBox')!==vb)svg.setAttribute('viewBox',vb)}
   const coords=p=>({x:ox+(p.x-(panning?camera:0))*scale,y:oy+p.y*scale});
   if(tall){
+   lastTreeFrame=t;
    // The tiles and the seven hit targets move only when the camera moves.
    treeScene?.render({cameraX:camera,cameraY,scale,vw,vh,actor:hubActor,opening:treeOpening,t,paused:!pop.hidden||leaving&&treeOpening==null});
    const sig=[camera.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':');
@@ -154,7 +156,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
    const delta=target-pos;if(Math.abs(delta)>.001){const a=routePoint(geo.points,pos);pos+=Math.sign(delta)*Math.min(Math.abs(delta),dt*(Math.abs(delta)>3?3.5:1.35));const b=routePoint(geo.points,pos);dir=direction(b.x-a.x,b.y-a.y);frame=(frame+dt*17)%24}else{pos=target;frame=0;if(arrival){const cb=arrival;arrival=null;cb()}}
    if(follow)camera+=(cameraAt(pos)-camera)*Math.min(1,dt*9)
   }
-  render(t);raf=requestAnimationFrame(tick)
+  if(!(hub&&temple&&tallTree&&touchDisplay)||t-lastTreeFrame>=1000/30-1)render(t);raf=requestAnimationFrame(tick)
  }
  function close(){pop.hidden=true;treeOpening=null;render()}
  function open(title,body){pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
