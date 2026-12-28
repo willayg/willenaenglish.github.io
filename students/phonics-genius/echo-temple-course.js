@@ -44,3 +44,18 @@ export function getOptions(row,part){
  const spacing=[0,3,5,7,9];return all.map((value,i)=>({...SITES[(spacing[i]+row*2+part*3)%SITES.length],value}))
 }
 export function validateSave(s,start=0){if(!s||!Number.isInteger(s.row)||s.row<start||s.row>WORDS.length)return {row:start,part:0};const n=WORDS[s.row]?.pieces.length||0;return {row:s.row,part:Math.max(0,Math.min(n,Number.isInteger(s.part)?s.part:0))}}
+
+// Full-word recognition: all five choices are real words, distributed over rooms.
+const CONTRASTS={
+ cake:['cape','lake','cane','cap'],tree:['three','free','tray','tea'],boat:['coat','goat','boot','bat'],kite:['kit','bite','cute','site'],rain:['train','ran','road','pain'],cube:['cub','cute','tube','cup'],hope:['hop','home','rope','hip'],leaf:['leave','loaf','life','left'],play:['clay','pay','plow','place'],pine:['pin','fine','pain','pane'],snow:['slow','show','now','sow'],tube:['tub','tune','cube','tape'],
+ cat:['cap','cut','cot','can'],ship:['shop','chip','sheep','sip'],frog:['fog','flag','from','frock'],brush:['rush','brash','blush','crush'],train:['rain','trail','trick','drain']
+};
+export const SEARCH_SITES=[[-2,-5],[3,-3],[5,1],[3,5],[-2,5],[-5,2]].map(([x,y],id)=>({x,y,id}));
+export const ROOM_ORDER=[0,3,4,1,2,5];
+export function getTowerOptions(row){
+ const target=WORDS[row].word,area=ROOM_ORDER[row%ROOM_ORDER.length],near=area^1,far=(area+2)%6;
+ const decoys=CONTRASTS[target];if(!decoys||decoys.length!==4||new Set([target,...decoys]).size!==5)throw Error('Invalid contrasts for '+target);
+ const order=[target,...decoys];const places=[area,area,near,near,far],loc=[0,3,2,5,4];
+ return order.map((value,i)=>({...SEARCH_SITES[(loc[i]+row*5+i%2)%6],area:places[i],value,target:value===target}));
+}
+export function savedTower(s,start=0){const w=validateSave(s,start);return {row:w.row,area:Math.max(0,Math.min(5,Number.isInteger(s?.area)?s.area:0))}}

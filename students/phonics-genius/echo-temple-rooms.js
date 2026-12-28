@@ -5,6 +5,8 @@ export const ROOMS=[
  {name:'Amber Gardens',sky:['#5b3d51','#b57568','#f0c096'],floor:['#b28c77','#bd9980','#c6a78a','#b79a86'],road:['#d4ad8b','#ddb999','#cfa988'],center:['#e8c6a0','#d9bba1','#e1c09b'],wall:['#d6ab91','#b18476','#8c675e'],trim:'#f0cfaa',joint:'#714d4f55',gem:'#ffccab',base:['#b5967a','#7a5f58','#957567'],height:3.1,kind:'garden'},
  {name:'Moonwater Halls',sky:['#163942','#326b76','#99bfab'],floor:['#6d9c9d','#80aaaa','#80b1ad','#729fa4'],road:['#adcbbe','#bad1bd','#a8c6bf'],center:['#d3e4c9','#c0d4c7','#b8d2c9'],wall:['#8ac0c2','#548e9a','#376c7b'],trim:'#cde6cf',joint:'#35647066',gem:'#97fff1',base:['#73a1a4','#38646f','#54838b'],height:3.25,kind:'water'},
  {name:'Amethyst Sanctuary',sky:['#262440','#5c4168','#aa8199'],floor:['#777491','#817994','#827d97','#8a819b'],road:['#a6a0b1','#b3a8b6','#b7aebd'],center:['#d6c9c6','#cec2c3','#c1b4c1'],wall:['#a498ba','#7d739f','#585675'],trim:'#e1d3c8',joint:'#483f6659',gem:'#f6c6ec',base:['#8e839e','#514c6e','#6a617f'],height:3.65,kind:'crystal'},
+ {name:'Sunlit Archive',sky:['#5c536e','#aaa3bc','#e8d4af'],floor:['#a9a4b5','#b5abb9','#aeb0c2','#bdb7c4'],road:['#d9c9ba','#d1c9c8','#c6c5d2'],center:['#efe0bd','#dcd2cb','#d8d1d0'],wall:['#c5bccb','#9e94b0','#7e7899'],trim:'#f3ddb3',joint:'#66557b56',gem:'#ffdba7',base:['#ac9eb7','#706886','#8b829d'],height:3.1,kind:'ruin'},
+ {name:'Starlight Observatory',sky:['#20263f','#4e5480','#c7b2dc'],floor:['#777fa2','#8a90ac','#8188a8','#9495b6'],road:['#b4b7cd','#c1bfd0','#b5b1d2'],center:['#e1d9d6','#d6cfe0','#ccc8dd'],wall:['#b4b4d2','#858caf','#5d6895'],trim:'#e5d6bd',joint:'#43516f77',gem:'#c8eaff',base:['#9196b9','#4f577c','#707d9f'],height:3.7,kind:'crystal'},
  {name:'The Living Sanctuary',sky:['#38605f','#8ac2a4','#f8d9ab'],floor:['#83b79d','#98c5a0','#91c1a2','#a2c6a3'],road:['#c5d7af','#d6ddb0','#c7d6af'],center:['#f0e6bc','#e3e3b4','#d8dfb1'],wall:['#a5c9af','#7dada1','#588b83'],trim:'#ebdfb7',joint:'#4f817050',gem:'#fff0a5',base:['#9cbda1','#53877c','#71a28f'],height:1.4,kind:'final'}
 ];
 const pt=(api,x,y,z=0)=>{const p=api.screen(x,y);return [p.x,p.y-z*api.scale*43]};
@@ -86,4 +88,33 @@ export function roomDecor(api,p,t){
    const c=['#e6adba','#f2ce93','#a5ddc8'][i%3];oval(q.x-11*s,q.y-45*s,16*s,12*s,p.kind==='final'?c:'#91bf93');oval(q.x+10*s,q.y-41*s,16*s,12*s,p.kind==='final'?p.gem:'#a7cc9b');oval(q.x,q.y-56*s,16*s,14*s,p.kind==='final'?c:'#b8d8aa');glow(q.x,q.y-47*s,30*s,c+'40')
   }
  }}))
+}
+
+// Each storey has two wings. Only the connecting doorway is open; stairs are
+// actual stacked treads, with their own rise/descent in the same world projection.
+export const STAIR_UP={x:-5.2,y:-3.5,endX:-5.2,endY:-6.12,z:1.85};
+export const STAIR_DOWN={x:5.2,y:-3.5,endX:5.2,endY:-6.12,z:-1.45};
+export function connectingDoor(wing){return wing===0?{x:0,y:-6.65,axis:'x'}:{x:-6.65,y:0,axis:'y'}}
+export function towerRear(api,p,wing,t,final=false){
+ if(final){rearWalls(api,p,false,t,true);return}
+ const axis=wing===0?'x':'y',other=axis==='x'?'y':'x';
+ wallDoor(api,p,axis,true,t);blockWall(api,p,other,-7.15,7.15,0,p.height);
+ for(const u of [-5,-3,3,5]){pilaster(api,p,axis,u,Math.max(2,p.height-.18));pilaster(api,p,other,u,Math.max(2,p.height-.18))}
+}
+export function towerStair(api,p,up,t){
+ const stair=up?STAIR_UP:STAIR_DOWN,{x,y,endY,z}=stair;
+ const width=1.22,depth=(y-endY)/8,base=y-depth*8,trim={wall:[p.trim,p.wall[1],p.wall[2]]};
+ if(up){
+  // Treads rise toward the rear wall, with a landing and solid side stringers.
+  for(let k=7;k>=0;k--){const yy=y-(k+1)*depth,hh=(k+1)*z/8;prism(api,x-width/2,yy,width,depth+.025,0,hh,p);prism(api,x-width/2-.03,yy,width+.06,.05,hh-.035,hh,trim)}
+  prism(api,x-width/2-.06,base-.33,width+.12,.34,0,z,trim);
+  for(const side of [-1,1]){const xx=x+side*.67;for(let k=0;k<7;k++){const yy=y-k*depth,zz=k*z/8;prism(api,xx-.03,yy-.035,.06,.07,zz,zz+.30,trim)}edge(api,[[xx,y,.31],[xx,endY,z+.31]],p.trim,2.8)}
+ }else{
+  // A shaded opening descends through the floor; negative-z treads sit in its cutout.
+  face(api,[[x-width*.66,y+.12,0],[x+width*.66,y+.12,0],[x+width*.66,base-.15,0],[x-width*.66,base-.15,0]],'#203b4a');
+  for(let i=7;i>=0;i--){const yy=y-(i+1)*depth,hh=(i+1)*z/8;prism(api,x-width/2,yy,width,depth+.035,hh-.15,hh,{wall:[p.wall[0],p.wall[2],'#224655']})}
+  for(const side of [-1,1]){const xx=x+side*.73;prism(api,xx-.055,base-.1,.11,y-base+.2,0,.20,trim);edge(api,[[xx,y+.12,.45],[xx,base-.1,.45]],p.trim,3)}
+ }
+ // Little crystals on the landing make the real stair target easy to read.
+ const a=pt(api,x,y+.15,.22);api.glow(a[0],a[1],22*api.scale,p.gem+'55');api.diamond(a[0],a[1],5*api.scale,9*api.scale,p.gem)
 }
