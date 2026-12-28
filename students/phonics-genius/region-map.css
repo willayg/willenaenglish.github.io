@@ -99,3 +99,13 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 @keyframes treeHaze{0%,100%{transform:translateX(-12px);opacity:.56}50%{transform:translateX(22px);opacity:.82}}
 @keyframes treeRipple{0%,100%{opacity:.14}50%{opacity:.43}}
 @media(prefers-reduced-motion:reduce){.tree-fairy-dust,.tree-falling-petal,.tree-haze-drift,.tree-water-ripple{animation:none}.tree-door-aura,.tree-door-core,.tree-door-sign,.tree-door-veil,.tree-iris-petal{transition:none}}
+
+/* Cache tiles in independent, clipped compositor layers. No full SVG viewport redraw. */
+.tree-cached-scene,.tree-ambient-canvas{position:absolute;inset:0;pointer-events:none;overflow:hidden;width:100%;height:100%;contain:layout paint style}
+.tree-cached-scene{z-index:0;background:linear-gradient(#655774,#b78d91 48%,#2d5466)}
+.tree-cache-tile{display:block;position:absolute;left:0;top:0;max-width:none!important;max-height:none!important;object-fit:fill;pointer-events:none;user-select:none;-webkit-user-drag:none;backface-visibility:hidden}
+.tree-iris-overlay{display:block;position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.tree-ambient-canvas{z-index:1}
+.tall-tree-hub .region-targets{z-index:2}
+.tall-tree-hub .region-fox{transform-origin:bottom center}
+.tree-cache-tile[hidden],.tree-cached-scene[hidden],.tree-ambient-canvas[hidden]{display:none!important}

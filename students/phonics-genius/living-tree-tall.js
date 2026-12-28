@@ -412,7 +412,7 @@ export function routeTree(from,to){
 }
 
 
-export function paintTemple(){
+export function paintTemple({bake=false,onlyDoor=null}={}){
 const path=(d,f,a='')=>`<path d="${d}" fill="${f}" ${a}/>`;
 const stroke=(d,c,w=1,a='')=>path(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${a}`);
 const ell=(x,y,rx,ry,c,o=1,a='')=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}" ${a}/>`;
@@ -427,6 +427,7 @@ const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','···','
 const accent=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#b7b4cb','#efc999','#a1e7b7'];
 const radx=[69,76,86,79,65,47,48],rady=[73,75,83,76,67,48,48];
 let s=`<defs>${grad('treeSky',[[0,'#584e71'],[.36,'#a77789'],[.72,'#e8ad93'],[1,'#f2cead']])}${grad('treeTrunk',[[0,'#42726f'],[.28,'#68928a'],[.46,'#436c72'],[.74,'#31495d'],[1,'#263951']],'x1="0" y1="0" x2=".95" y2=".38"')}${grad('treeBranch',[[0,'#739c88'],[.22,'#548780'],[.58,'#355967'],[1,'#263e55']])}${grad('treeGrain',[[0,'#b7bb9a'],[.37,'#75a595'],[1,'#385e6d']],'x1="0" y1="0" x2="1" y2=".7"')}${grad('treePool',[[0,'#6b9e9b'],[.27,'#417683'],[.63,'#294e68'],[1,'#26374e']])}${grad('leafCoral',[[0,'#feb68c'],[.35,'#e89577'],[.74,'#c25f79'],[1,'#785270']])}${grad('leafAmber',[[0,'#ffe1a7'],[.36,'#f0b075'],[.74,'#ce796a'],[1,'#946274']])}${grad('leafTeal',[[0,'#b4e8ce'],[.36,'#69c7b4'],[.74,'#429397'],[1,'#416d80']])}${grad('leafRose',[[0,'#ffb4b2'],[.44,'#dd889d'],[1,'#8f617d']])}${grad('doorVoid',[[0,'#212e44'],[.6,'#30485b'],[1,'#47616e']])}${rad('treeSun','#ffe3ae',.76)}${rad('treeHaze','#ffd6b4',.49)}${rad('treeMint','#a0f6db',.64)}${rad('treePeach','#ffca99',.64)}${rad('treeRose','#ffadc4',.64)}${accent.map((c,i)=>rad('treeGateGlow'+i,c,.77)).join('')}${accent.map((c,i)=>grad('treePetal'+i,[[0,c],[.48,['#529897','#b88479','#a56b94','#508b9d','#74738f','#9b8271','#6ea58b'][i]],[1,'#2d4258']])).join('')}</defs>`;
+if(Number.isInteger(onlyDoor)&&onlyDoor>=0&&onlyDoor<TEMPLE_POINTS.length)return s+door(TEMPLE_POINTS[onlyDoor],onlyDoor,true);
 s+=rect(0,0,1900,1180,'url(#treeSky)')+circ(1555,406,343,'url(#treeSun)')+circ(1555,406,91,'#ffe4b2',.58);
 // Hand-drawn distant mountain profiles, each softer than the foreground.
 s+=path('M0 555Q74 404 140 425Q230 510 313 379Q372 342 460 435Q583 548 682 439Q783 331 892 440T1130 472Q1230 343 1355 441T1615 445Q1764 357 1900 439V1180H0Z','#ae8498');
@@ -485,7 +486,7 @@ for(let i=0;i<stemShapes.length;i++){s+=path(stemShapes[i],'url(#treeTrunk)')+st
 s+=path('M470 985Q553 967 568 919Q582 872 624 857Q680 831 721 876Q745 916 752 944Q773 969 837 984Q777 990 726 964Q678 950 631 960Q569 985 470 985Z','url(#treeTrunk)')
 +path('M1025 993Q1103 964 1124 925Q1138 867 1185 857Q1243 841 1289 883Q1314 911 1314 944Q1341 974 1404 983Q1353 992 1292 963Q1234 951 1190 968Q1112 992 1025 993Z','url(#treeTrunk)');
 // Round living doors. The rim is wood, the surface a soft iris of overlapping leaves.
-function door(p,i){
+function door(p,i,overlayOnly=false){
  const {x,y}=p,rx=radx[i],ry=rady[i],cy=y-ry-6,c=accent[i];
  let b=path(`M${x-rx*1.71} ${y+7}Q${x-rx*1.29} ${y-12} ${x-rx*1.13} ${cy+ry*.15}Q${x-rx*1.24} ${cy-ry*.89} ${x-rx*.5} ${cy-ry*1.15}Q${x-rx*.05} ${cy-ry*1.33} ${x+rx*.43} ${cy-ry*1.14}Q${x+rx*1.12} ${cy-ry*.96} ${x+rx*1.13} ${cy+ry*.07}Q${x+rx*1.2} ${y-14} ${x+rx*1.67} ${y+6}Q${x} ${y+16} ${x-rx*1.71} ${y+7}Z`,'url(#treeTrunk)');
  b+=path(`M${x-rx*1.64} ${y+5}Q${x-rx*1.24} ${y-13} ${x-rx*1.13} ${cy+ry*.1}Q${x-rx*1.25} ${cy-ry*.85} ${x-rx*.57} ${cy-ry*1.12}Q${x-rx*.3} ${cy-ry*1.19} ${x-rx*.08} ${cy-ry*1.2}Q${x-rx*.98} ${cy-ry*.7} ${x-rx*.94} ${cy+ry*.02}Q${x-rx*.85} ${y-10} ${x-rx*.93} ${y+8}Z`,'#82ab95','opacity=".53"');
@@ -493,6 +494,7 @@ function door(p,i){
  b+=path(rim,'#293e50','stroke="#b4b092" stroke-width="3.2"')+ell(x,cy,rx*.94,ry*.94,'url(#doorVoid)');
  b+=stroke(`M${x-rx*.94} ${cy+ry*.23}Q${x-rx*1.06} ${cy-ry*.65} ${x-rx*.24} ${cy-ry*1.02}Q${x+rx*.45} ${cy-ry*1.1} ${x+rx*.86} ${cy-ry*.49}`,'#e1c89e',2,'opacity=".62"');
  // animation lives on seven independent, clipped translucent petal groups. 
+ if(overlayOnly)b='';
  b+=`<g data-tree-door="${i}" transform="translate(${x} ${cy})"><defs><clipPath id="treeIris${i}"><ellipse rx="${rx*.91}" ry="${ry*.91}"/></clipPath></defs><ellipse class="tree-door-aura" rx="${rx*1.52}" ry="${ry*1.54}" fill="url(#treeGateGlow${i})" opacity=".32"/><g clip-path="url(#treeIris${i})"><ellipse rx="${rx}" ry="${ry}" fill="url(#doorVoid)"/><ellipse class="tree-door-core" rx="${rx*.94}" ry="${ry*.94}" fill="url(#treeGateGlow${i})" opacity=".52"/>`;
  if(i!==4){
   for(let j=0;j<6;j++){const rr=(rx+ry)/2;b+=`<g transform="rotate(${j*60})"><g class="tree-iris-petal" style="--petal-rise:${rr*.9}px;--petal-delay:${j*.025}s">${path(`M0 1Q${-rr*.22} ${-rr*.19} ${-rr*.47} ${-rr*.76}Q0 ${-rr*1.03} ${rr*.47} ${-rr*.76}Q${rr*.38} ${-rr*.19} 0 1Z`,'url(#treePetal'+i+')','opacity=".71"')}${stroke(`M0 0Q${-rr*.1} ${-rr*.39} 0 ${-rr*.87}`,c,1.2,'opacity=".58"')}${stroke(`M0 ${-rr*.36}q${rr*.16} ${-rr*.07} ${rr*.26} ${-rr*.23}M0 ${-rr*.36}q${-rr*.18} ${-rr*.05} ${-rr*.28} ${-rr*.22}`,c,.85,'opacity=".35"')}</g></g>`}
@@ -543,8 +545,10 @@ function mushroom(x,y,sc,k){let c=k%2?'#dfa1ac':'#e7b284';let b=stroke('M0 0Q-3-
 for(const surf of SURFACES){for(let j=0;j<surf.points.length-1;j++){let x=surf.points[j][0]+(surf.points[j+1][0]-surf.points[j][0])*.41;if(TEMPLE_POINTS.some(p=>p.p===surf.id&&Math.abs(p.x-x)<105))continue;let p=surfacePoint(surf.id,x);s+=tuft(x,p.y-2,.52+R(x)*.47,j);if(j%3===0)s+=mushroom(x+19,p.y-2,.49+R(x+j)*.43,j)}}
 for(const [x,y,sc,k] of [[90,1158,1.3,2],[335,1150,.9,7],[599,1141,1,2],[1257,1150,1.2,3],[1588,1156,1,5]])s+=tuft(x,y,sc,k)+mushroom(x+28,y,sc,k);
 // Floating pollen and individually falling petals. Transform is on an inner group, not the world-coordinate wrapper.
-for(let i=0;i<48;i++){let x=R(i*7+11)*1900,y=40+R(i*3+7)*1060,rr=1.45+R(i+21)*1.7;if(TEMPLE_POINTS.some(p=>Math.abs(p.x-x)<86&&Math.abs(p.y-75-y)<80))continue;let color=i%3?'#b7f3d9':'#ffdbac';s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="tree-fairy-dust" style="--dust-x:${(R(i+58)*52-26).toFixed(1)}px;--dust-y:${(R(i+72)*65-48).toFixed(1)}px;animation-delay:-${(R(i+12)*8).toFixed(1)}s;animation-duration:${(5+R(i+99)*6).toFixed(1)}s">${circ(0,0,rr*6,i%3?'url(#treeMint)':'url(#treePeach)',.62)}${circ(0,0,rr,color,.86)}</g></g>`}
-for(let i=0;i<24;i++){let x=40+R(i*17+3)*1820,y=33+R(i*11+5)*840,dy=80+R(i+8)*200,dx=(R(i+33)-.37)*130,col=['#f3b58c','#e99eb0','#c8dac1','#91d5bc'][i%4];s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="tree-falling-petal" style="--fall-x:${dx.toFixed(1)}px;--fall-y:${dy.toFixed(1)}px;animation-delay:-${(R(i+70)*13).toFixed(1)}s;animation-duration:${(8+R(i+51)*9).toFixed(1)}s">${path('M0-4Q9-5 10 0Q5 6 0 3Q-4 0 0-4Z',col)}${stroke('M0 0q3-1 6 0','#fff1c8',.6,'opacity=".5"')}</g></g>`}
+if(!bake)for(let i=0;i<48;i++){let x=R(i*7+11)*1900,y=40+R(i*3+7)*1060,rr=1.45+R(i+21)*1.7;if(TEMPLE_POINTS.some(p=>Math.abs(p.x-x)<86&&Math.abs(p.y-75-y)<80))continue;let color=i%3?'#b7f3d9':'#ffdbac';s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="tree-fairy-dust" style="--dust-x:${(R(i+58)*52-26).toFixed(1)}px;--dust-y:${(R(i+72)*65-48).toFixed(1)}px;animation-delay:-${(R(i+12)*8).toFixed(1)}s;animation-duration:${(5+R(i+99)*6).toFixed(1)}s">${circ(0,0,rr*6,i%3?'url(#treeMint)':'url(#treePeach)',.62)}${circ(0,0,rr,color,.86)}</g></g>`}
+if(!bake)for(let i=0;i<24;i++){let x=40+R(i*17+3)*1820,y=33+R(i*11+5)*840,dy=80+R(i+8)*200,dx=(R(i+33)-.37)*130,col=['#f3b58c','#e99eb0','#c8dac1','#91d5bc'][i%4];s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="tree-falling-petal" style="--fall-x:${dx.toFixed(1)}px;--fall-y:${dy.toFixed(1)}px;animation-delay:-${(R(i+70)*13).toFixed(1)}s;animation-duration:${(8+R(i+51)*9).toFixed(1)}s">${path('M0-4Q9-5 10 0Q5 6 0 3Q-4 0 0-4Z',col)}${stroke('M0 0q3-1 6 0','#fff1c8',.6,'opacity=".5"')}</g></g>`}
 for(let i=0;i<44;i++){let x=R(i*4+14)*1900,y=1120+R(i*5+93)*57,w=16+R(i+9)*63;s+=stroke(`M${x} ${y}q${w*.4} -2 ${w} 0`,i%4===0?'#eeb49d':'#74c6b9',1.4,`opacity=".29" class="tree-water-ripple" style="animation-delay:-${R(i+3)*8}s"`)}
 return s.replace(/-?\d+\.\d{4,}/g,n=>String(Math.round(Number(n)*100)/100))
 }
+
+export function doorOverlayGeometry(i){const p=TEMPLE_POINTS[i],rx=[69,76,86,79,65,47,48][i],ry=[73,75,83,76,67,48,48][i];if(!p)return null;const cx=p.x,cy=p.y-ry-6,w=rx*3.2,h=ry*3.2;return {x:cx-w/2,y:cy-h/2,w,h,markup:paintTemple({onlyDoor:i})}}
