@@ -18,6 +18,7 @@ export const COURSE=CHAPTERS.flatMap((s,chapter)=>s.rounds.map((r)=>({...r,chapt
 export const countParts=r=>r.mode==='pair'?2:1;
 export const wordClip=r=>registeredWordAudio(r.word)||sounds[r.clip]?.audio;
 export const phoneme=c=>letters[c].sound;
+export {blendClip} from './blend-audio.js?v=1';
 const consonants=['b','d','f','g','h','l','m','n','p','r','s','t','w','c','k'];
 export function targets(r,part){
  if(r.mode!=='pair')return {answer:r.mode==='recognize'?r.blend:r.word,options:r.options};
