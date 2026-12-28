@@ -1,7 +1,7 @@
 // Whispering Woods: one grapheme can have two letters but still be one sound.
 // th has two pronunciations; ck shares /k/ and is never tested against c/k by ear.
 import {sounds,letters} from './phonics.js?v=bridge-hunt1';
-import {wordAudio} from './voices.js?v=wind-mp1';
+import {wordAudio} from './voices.js?v=woods-voice1';
 export const DIGRAPHS={
  sh:{text:'sh',id:'digraph_sh',example:'ship'},ch:{text:'ch',id:'digraph_ch',example:'chin'},
  thin:{text:'th',id:'digraph_th_voiceless',example:'thin'},this:{text:'th',id:'digraph_th_voiced',example:'this'},

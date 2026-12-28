@@ -21,3 +21,10 @@ body[data-mode="explore"] #wind-prompt{visibility:hidden}
 @media(max-width:360px){#wind-pieces.word-pieces{gap:4px}#wind-pieces.word-pieces .sound-bit{min-width:0;width:56px}#wind-pieces.word-pieces .digraph{width:82px}}
 
 #wind-pieces.word-pieces.joined .sound-bit:first-child{transform:translateX(38%)}#wind-pieces.word-pieces.joined .sound-bit:nth-child(2){transform:none}#wind-pieces.word-pieces.joined .sound-bit:nth-child(3){transform:translateX(-38%)}
+
+body[data-mode="story"] #wind-fox{visibility:hidden}
+#wind-story.woods-fade::before{content:"";position:absolute;inset:0;background:#111121;pointer-events:none;animation:woodsSceneIn .65s ease-out forwards;z-index:0}
+#wind-story.woods-out::before{animation:woodsSceneOut .42s ease-in forwards}
+#wind-story .wind-subtitles,#wind-story #wind-skip{z-index:1}
+@keyframes woodsSceneIn{from{opacity:1}to{opacity:0}}@keyframes woodsSceneOut{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#wind-story.woods-fade::before{animation-duration:.12s}#wind-story.woods-out::before{animation-duration:.12s}}

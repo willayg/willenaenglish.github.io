@@ -1,9 +1,10 @@
-import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=1';
+import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=2';
 import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=2';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
 import {icon} from './icons.js?v=3';
+const NARRATION=[{"en":"Beyond the cliffs, deep in a strange forest, the trees speak a language of their own.","ko":"절벽 너머 깊은 숲에서는 나무들이 저마다의 신비한 언어로 이야기해요.","src":"https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_3f850a79cc25f688f424401534204ea18c5c2840.mp3"},{"en":"Two letters can make one sound. Listen closely to the creatures of the woods.","ko":"두 글자가 한 소리를 만들 수 있어요. 숲속 생물들의 소리를 잘 들어 보세요.","src":"https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_ba4f5f863496c3218e19069930847d0f986dd988.mp3"},{"en":"Find their sounds, and bring the forest's voice back to life.","ko":"소리를 찾아 숲의 목소리를 다시 깨워 주세요.","src":"https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_a489e148017943e31b53cc9c3aa0c2e13ad61264.mp3"},{"en":"You have found the hidden sounds. Now, even this strange forest can sing.","ko":"숨겨진 소리를 모두 찾았어요. 이제 이 신비한 숲도 노래할 수 있어요.","src":"https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_87fa783a99715fe6ab81f0017c1d1991f2a619d1.mp3"}];
 const $=s=>document.querySelector(s),param=new URLSearchParams(location.search),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=$('#wind-scene'),g=canvas.getContext('2d'),board=$('#wind-stones'),fox=$('#wind-fox'),runner=mountRunner(fox,''),music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=u=>u*u*(3-2*u),mix=(a,b,u)=>a+(b-a)*u,wait=ms=>new Promise(r=>setTimeout(r,ms)),motion=ms=>reduced?Math.min(180,ms):ms,TAU=Math.PI*2;
@@ -11,7 +12,7 @@ function profile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-
 let preview=clamp(Number(param.get('stage'))||0,0,5),startRow=preview?STARTS[preview-1]:0;
 let key='willena:whispering-woods:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=startRow;try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=startRow&&s.row<=COURSE.length)row=s.row}else localStorage.removeItem(key)}catch{}
-let part=0,chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,actor=berth(row),camera=origin(row),mode='cover',active=false,busy=true,choices=[],chosen=[],trail=[],carried=null,riding=null,travel=null,bloom=Math.max(0,row-STARTS[4]),bursts=[],pose='idle',progress,face=1,W=1,H=1,D=1,U=1,metric={x:1,y:1},serial=0,roundTime=0,storySkip=null,storyPan=false,storyStart=0,storyBase=0;
+let part=0,chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,actor=berth(row),camera=origin(row),mode='cover',active=false,busy=true,choices=[],chosen=[],trail=[],carried=null,riding=null,travel=null,bloom=Math.max(0,row-STARTS[4]),bursts=[],pose='idle',progress,face=1,W=1,H=1,D=1,U=1,metric={x:1,y:1},serial=0,roundTime=0,storySkip=null,storyPan=false,storyStart=0,storyBase=0,storyShot=0,storyChapter=0;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;U=Math.max(.5,Math.min(1.05,W/1000,H/700));metric={x:U/(W/1000),y:U/(H/700)}}
@@ -32,10 +33,10 @@ function optionMetric(){return metric}
 function positions(t){const ret=$('#wind-return');if(!ret.hidden){const b=berth(row);ret.style.left=(b.x-camera)*W/1000+'px';ret.style.top=b.y*H/700-55*U+'px';ret.style.width=ret.style.height=Math.max(69,145*U)+'px'}
  const r=COURSE[row];for(const c of choices){const p=choicePose(r,part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-25*U+'px';b.style.width=Math.max(50,143*U)+'px';b.style.height=Math.max(44,104*U)+'px';b.disabled=busy||t<c.born+200}}
 function frame(t){
- if(storyPan){camera=storyBase+Math.sin(Math.min(1,(t-storyStart)/6500)*Math.PI)*180}
+ if(storyPan){const u=Math.min(1,(t-storyStart)/7000);camera=storyBase+(storyShot%2?-1:1)*u*240;}
  if(riding&&mode==='ride')actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime);
  g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);bursts=bursts.filter(b=>t-b.t<850);
- paintWoods(g,{camera,time:t,chapter,metric,activeRow:row,part,choices,actor,trail,travel,carried,charge:seedCharge(row)+(chosen[0]&&inBrood(row)?1:0),bloom,explore:mode==='explore',bursts,roundTime});
+ paintWoods(g,{camera,time:t,chapter:storyPan?storyChapter:chapter,metric,activeRow:row,part,choices,actor,trail,travel,carried,charge:seedCharge(row)+(chosen[0]&&inBrood(row)?1:0),bloom,explore:mode==='explore',bursts,roundTime});
  positions(t);
  const size=clamp(Math.min(W,H)*.135,46,91);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,progress);
  const held=$('#wind-carried');held.hidden=!carried;if(carried){held.textContent=carried;held.style.left=(actor.x-camera)*W/1000+'px';held.style.top=actor.y*H/700-size*.85+'px'}
@@ -96,14 +97,17 @@ async function choose(c){
  row++;save();part=0;chosen=[];chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;setMode('transition');hud();await beginRound()
 }
 async function opening(){
- busy=true;storyPan=true;storyStart=performance.now();storyBase=camera;setMode('story');const el=$('#wind-story');el.hidden=false;
- $('#wind-story-en').textContent='The woods speak in strange sounds…';$('#wind-story-ko').textContent='신비한 숲에서 이상한 소리가 들려요.';
+ busy=true;storyPan=true;setMode('story');const el=$('#wind-story');el.hidden=false;const homeCamera=camera;
  let done,introCancelled=false;const skip=new Promise(r=>done=r);storySkip=()=>{introCancelled=true;silence();done()};
- await Promise.race([(async()=>{for(const k of ['sh','ng','thin']){if(introCancelled)break;await say(prompt({mode:'sound',key:k},0));if(introCancelled)break;await wait(motion(550))}})(),skip]);storySkip=null;el.hidden=true;storyPan=false;camera=storyBase
+ await Promise.race([(async()=>{for(let i=0;i<3;i++){
+   if(introCancelled)break;storyShot=i;storyChapter=i;storyBase=origin(STARTS[i])+180;storyStart=performance.now();
+   $('#wind-story-en').textContent=NARRATION[i].en;$('#wind-story-ko').textContent=NARRATION[i].ko;el.classList.remove('woods-fade');void el.offsetWidth;el.classList.add('woods-fade');
+   await say([NARRATION[i].src]);if(introCancelled)break;await wait(motion(400));if(introCancelled)break;el.classList.add('woods-out');await wait(motion(430));el.classList.remove('woods-out')
+ }})(),skip]);storySkip=null;el.hidden=true;el.classList.remove('woods-fade','woods-out');storyPan=false;camera=homeCamera
 }
-async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false}
+async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false;void say([NARRATION[3].src])}
 function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
-function explore(){if(row!==COURSE.length)return;$('#wind-finish').hidden=true;mode='explore';setMode('explore');hud();busy=false;active=true}
+function explore(){if(row!==COURSE.length)return;silence();$('#wind-finish').hidden=true;mode='explore';setMode('explore');hud();busy=false;active=true}
 canvas.addEventListener('pointerdown',e=>{if(mode!=='explore'||busy)return;const b=berth(row),dest={x:clamp(camera+e.clientX/W*1000,b.x-30,b.x+365),y:b.y};busy=true;const from={...actor};face=dest.x>from.x?1:-1;pose='jump';music.play('wind-jump');animate(motion(620),u=>{actor={x:mix(from.x,dest.x,ease(u)),y:mix(from.y,dest.y,ease(u))-Math.sin(Math.PI*u)*65};progress=u}).then(()=>{actor=dest;pose='idle';progress=undefined;busy=false;bursts.push({x:dest.x,y:dest.y-60,t:performance.now()});music.play('wind-fusion')})});
 async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
 async function jumpStage(n){if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');location.assign(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');history.replaceState(null,'',u);save();setMode('transition');await beginRound()}
