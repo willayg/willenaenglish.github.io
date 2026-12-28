@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=2';
-import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=2';
+import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=3';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';

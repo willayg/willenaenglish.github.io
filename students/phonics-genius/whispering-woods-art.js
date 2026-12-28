@@ -145,11 +145,13 @@ export function paintWoods(g,{camera,time,chapter,metric,activeRow,part,choices,
   if(r.mode==='hear'){if(i!==activeRow||!travel)skyJelly(g,s.x,s.y,metric,q,t,l)}
   else rootShelf(g,s.x,s.y,Math.max(104,142*metric.x),q,i*19+k*9+l)
  }}
- if(inBrood(i)&&activeRow>=STARTS[2]&&activeRow<STARTS[3])fungusNest(g,b.x,b.y,metric,q,charge,t,carried);
+ // Permanent structures are part of the map, not spawned at the active question.
+ if(inBrood(i))fungusNest(g,b.x,b.y,metric,q,charge,t,inBrood(activeRow)?carried:null);
+ if(r.mode==='read')voiceTree(g,b.x,b.y,metric,q,bloom,t);
  }
  if(trail.length>1){for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];line(g,`M${a.x} ${a.y+8}Q${(a.x+b.x)/2} ${Math.max(a.y,b.y)+65} ${b.x} ${b.y+8}`,'#597e78',12);line(g,`M${a.x} ${a.y+5}Q${(a.x+b.x)/2} ${Math.max(a.y,b.y)+60} ${b.x} ${b.y+5}`,p.glow+'a0',3.1)}}
  for(const c of choices){const r=COURSE[activeRow],s=choicePose(r,part,c.i,t,activeRow,roundTime);if(r.mode==='hear')wordOrb(g,s.x,s.y,c.value,metric,p,c.state,t,t-c.start,t-c.born);else seedPod(g,s.x,s.y,c.value,metric,p,c.state,t,t-c.start,t-c.born,r.mode==='seed'?'seed':'flower')}
- if(chapter===4&&activeRow<COURSE.length){const b=berth(activeRow);voiceTree(g,b.x,b.y,metric,p,bloom,t)}
+ 
  if(END>camera-350&&END<camera+1300){const b=berth(COURSE.length);rootShelf(g,b.x+160,b.y,460,PAL[4],900);voiceTree(g,b.x+210,b.y,metric,PAL[4],4,t);if(explore){for(let i=0;i<3;i++)fungus(g,b.x+40+i*160,b.y+32,105,160+i*30,PAL[4],32+i*7)}}
  if(travel){const u=clamp((t-travel.start)/travel.duration,0,1);if(travel.kind==='jelly')skyJelly(g,actor.x,actor.y,metric,p,t,travel.variant,true);
    else{halo(g,actor.x,actor.y-35,120,p.glow+'53');for(let i=0;i<10;i++){const a=t/250+i*2.4;oval(g,actor.x-20+Math.cos(a)*(20+i*7),actor.y-10+Math.sin(a)*35,2.6,2.6,p.glow)}}}
