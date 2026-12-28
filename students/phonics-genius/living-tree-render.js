@@ -3,7 +3,8 @@
 // small cached tiles onto the canvas that already works for the effects.
 // The editable vectors stay in living-tree-tall.js; the embedded poster
 // guarantees an initial scene even while individual tile requests are pending.
-import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=2';
+import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=3';
+import {paintAwakenedPortal,paintPortalLabel} from './awakened-portal.js?v=1';
 import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;
 const descriptors=[];
@@ -70,16 +71,24 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   let h=ctx.createRadialGradient(0,0,0,0,0,Math.max(rx,ry));h.addColorStop(0,u<.4?'#314d5d':col);h.addColorStop(.45,'#3b5968');h.addColorStop(1,'#203348');ctx.fillStyle=h;ctx.fillRect(-rx,-ry,rx*2,ry*2);
   const rr=(rx+ry)/2;
   for(let j=0;j<6;j++){ctx.save();ctx.rotate(j*Math.PI/3);ctx.translate(0,-rr*.92*ease);ctx.scale(1-.28*ease,1-.28*ease);ctx.globalAlpha=(1-u)*.86;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-rr*.22,-rr*.19,-rr*.47,-rr*.76);ctx.quadraticCurveTo(0,-rr*1.03,rr*.47,-rr*.76);ctx.quadraticCurveTo(rr*.38,-rr*.19,0,1);ctx.fill();ctx.strokeStyle='#fff0c6';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-rr*.1,-rr*.39,0,-rr*.87);ctx.stroke();ctx.restore()}
-  if(glyphs[i]&&u<.55){ctx.globalAlpha=Math.max(0,1-u*1.9);ctx.fillStyle='#fff2d3';ctx.font='650 '+(i===0?30:Math.min(25,rx*1.55/glyphs[i].length*1.74))+'px Poppins,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[i],0,0)}
+  if(glyphs[i]&&u<.55)paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.8,{alpha:Math.max(0,1-u*1.9),large:i===2||i===3});
   ctx.restore();
  }
+ // Paint large, two-line pattern labels over the old pre-baked lettering.
+ // The frame and wood stay exactly as they are, with no new raster tiles.
+ function paintClosedLabel(i,rx,ry){
+  ctx.save();ctx.beginPath();ctx.ellipse(0,0,rx*.76,ry*.76,0,Math.PI*2);ctx.clip();
+  let tone=ctx.createRadialGradient(0,-ry*.12,1,0,0,Math.max(rx,ry)*.8);tone.addColorStop(0,i===2?'#74516f':'#3f647c');tone.addColorStop(.62,i===2?'#57445f':'#365569');tone.addColorStop(1,i===2?'#3d3a51':'#2d4159');ctx.fillStyle=tone;ctx.fillRect(-rx,-ry,rx*2,ry*2);
+  for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.strokeStyle=colors[i]+'28';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a+.15)*rx*.36,-Math.cos(a+.15)*ry*.36,Math.sin(a)*rx*.77,-Math.cos(a)*ry*.77);ctx.stroke()}
+  paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.76,{large:true});ctx.restore()
+ }
  function drawProgress(cameraX,cameraY,scale,vw,vh){
-  // Each cleared world grows a flower on its region's branch. All worlds
-  // complete: the doorway gains a bright wreath. This uses the child ledger.
-  for(let i=0;i<5;i++){const d=progress[i];if(!d?.done||!d.total)continue;const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
+  const ids=['alphabet','short','long','clusters','more'];
+  for(let i=0;i<5;i++){const d=progress[i]||{done:0,total:0};const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-   if(d.done===d.total){ctx.strokeStyle=colors[i]+'bf';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,rx*1.16,ry*1.12,0,0,Math.PI*2);ctx.stroke()}
-   for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);ctx.save();ctx.translate(xx,yy);for(let k=0;k<5;k++){ctx.rotate(Math.PI*2/5);ctx.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];ctx.beginPath();ctx.ellipse(0,-5,4.6,6.8,0,0,6.283);ctx.fill()}ctx.fillStyle='#ffedbd';ctx.beginPath();ctx.arc(0,0,3,0,6.283);ctx.fill();ctx.restore()}
+   if(d.done>0&&d.done===d.total){paintAwakenedPortal(ctx,ids[i],glyphs[i],rx*.89,ry*.89)}
+   else if(i===2||i===3)paintClosedLabel(i,rx,ry);
+   for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);ctx.save();ctx.translate(xx,yy);for(let k=0;k<5;k++){ctx.rotate(Math.PI*2/5);ctx.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];ctx.beginPath();ctx.ellipse(0,-5,4.6,6.8,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#ffedbd';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore()}
    ctx.restore()
   }
  }

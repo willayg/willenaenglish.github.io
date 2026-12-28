@@ -6,6 +6,7 @@ import * as riverArt from './river-world.js?v=chamberbotany2';
 import * as woodsArt from './whispering-woods-art.js?v=chamber2';
 import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
+import {paintAwakenedPortal} from './awakened-portal.js?v=1';
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -87,11 +88,8 @@ function rock(g,x,y,s,p,seed,cave){g.save();g.translate(x,y);g.scale(s,s);
  g.restore();g.restore()
 }
 // The large mark lives in the door itself, not in a tiny corner badge.
-export function paintClearedSeal(g,label,color,u=0){
- g.save();g.globalAlpha=1-u;oval(g,0,-15,47,47,glow(g,0,-15,60,'#ffe8aa'));oval(g,0,-15,35,35,'#315e55');g.strokeStyle='#f7dc9f';g.lineWidth=3;g.beginPath();g.arc(0,-15,36,0,Math.PI*2);g.stroke();
- line(g,'M-19 -15l14 15 25 -31','#fff4cb',9);
- g.font='700 '+(label.length>6?22:30)+'px Poppins,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff1cd';g.fillText(label,0,50);g.restore();
-}
+// Compatibility for an older cached ABC module. It now paints a world, too.
+export function paintClearedSeal(g,label,color,u=0){paintAwakenedPortal(g,label==='2'?'river':'forest',label,79,89,u)}
 function door(g,p,earned,u=0){
  let x=p.x,y=p.y,c=p.theme||themes.home,magic=c[5],isHome=p.home;
  g.save();g.translate(x,y-102);
@@ -102,7 +100,7 @@ function door(g,p,earned,u=0){
  let a=g.createRadialGradient(0,0,0,0,0,95);a.addColorStop(0,u>.28?magic:mix(c[3],magic,.34));a.addColorStop(1,'#233047');g.fillStyle=a;g.fillRect(-92,-101,184,202);
  for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);g.translate(0,-85*u);g.globalAlpha=(1-u)*(earned?.66:.36);fill(g,'M0 0Q-24 -32 -43 -74Q0 -103 43 -74Q30 -28 0 0Z',magic);line(g,'M0 0Q-7 -42 0 -84','#f6eac0',1);g.restore()}
  g.globalAlpha=1-u;if(isHome){line(g,'M0 32V-27M0 -9Q-15 -25 -36 -27M0 -2Q16 -21 35 -25M0 13Q-20 0 -36 4M0 16Q19 4 34 3M0 32l-20 10m20-10 20 10','#f2eace',4);for(const [xx,yy] of [[0,-33],[-36,-27],[35,-25],[-36,4],[34,3]])oval(g,xx,yy,4.8,4.8,'#a8f4cd');}
- else if(earned){paintClearedSeal(g,p.glyph,magic,u)}else{g.fillStyle='#fff1dc';g.textAlign='center';g.textBaseline='middle';g.font='700 '+(p.glyph.length>6?26:p.glyph.length>3?32:46)+'px Poppins,Arial,sans-serif';g.fillText(p.glyph,0,0)}
+ else if(earned){g.globalAlpha=1;paintAwakenedPortal(g,p.id,p.glyph,79,89,u)}else{g.fillStyle='#fff1dc';g.textAlign='center';g.textBaseline='middle';g.font='700 '+(p.glyph.length>6?26:p.glyph.length>3?32:46)+'px Poppins,Arial,sans-serif';g.fillText(p.glyph,0,0)}
  g.globalAlpha=1;g.restore();
  if(earned){for(let j=0;j<7;j++){let a=Math.PI+Math.PI*j/6;forestFlower(g,Math.cos(a)*107,Math.sin(a)*113,8+j%3,j*13,true)}}
  g.restore()

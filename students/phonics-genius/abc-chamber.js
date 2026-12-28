@@ -3,7 +3,8 @@
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
 import * as forestArt from './forest-growth.js?v=chamberbotany2';
-import {paintHomeDoor,paintClearedSeal} from './regional-chamber.js?v=3';
+import {paintHomeDoor} from './regional-chamber.js?v=4';
+import {paintAwakenedPortal} from './awakened-portal.js?v=1';
 import * as riverArt from './river-world.js?v=chamberbotany2';
 const {riverWorld}=riverArt;
 const forestFlower=forestArt.forestFlower||((g,x,y,r,seed)=>forestArt.foregroundSprig(g,x,y,0,r*3,13,seed));
@@ -107,7 +108,7 @@ function paintDoor(g,i,done,u=0){
  g.save();g.beginPath();g.ellipse(0,0,rx*.91,ry*.91,0,0,Math.PI*2);g.clip();
  const fillg=g.createRadialGradient(0,0,0,0,0,ry);fillg.addColorStop(0,u>.25?col:i===0?'#457d85':'#8f705e');fillg.addColorStop(1,'#26374c');g.fillStyle=fillg;g.fillRect(-rx,-ry,rx*2,ry*2);
  for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);g.translate(0,-ry*.9*u);g.globalAlpha=.42*(1-u);fill(g,`M0 0Q-17 -27 -41 -72Q0 -101 41 -72Q32 -25 0 0Z`,col);line(g,'M0 0Q-7-39 0-83','#f5e0bd',1);g.restore()}
- if(u<.68){if(earned)paintClearedSeal(g,String(i+1),col,u);else{g.globalAlpha=1-u;g.font='700 38px Poppins,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(String(i+1),0,0);g.globalAlpha=1}}
+ if(earned){paintAwakenedPortal(g,p.id,String(i+1),rx*.91,ry*.91,u)}else if(u<.68){g.globalAlpha=1-u;g.font='700 38px Poppins,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(String(i+1),0,0);g.globalAlpha=1}
  g.restore();
  if(earned){g.strokeStyle='#e9d7a1';g.lineWidth=3.5;g.beginPath();g.ellipse(0,0,rx*1.02,ry,0,0,Math.PI*2);g.stroke()}
  g.restore()

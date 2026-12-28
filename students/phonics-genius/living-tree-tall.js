@@ -503,6 +503,8 @@ function door(p,i,overlayOnly=false){
  b+='<g class="tree-door-sign">';
  if(i===5)b+=path('M-20-14Q-10-18 0-10Q10-18 20-14V12Q10 9 0 15Q-10 9-20 12Z','none','stroke="#ffdfb6" stroke-width="2.5" stroke-linejoin="round"')+stroke('M0-10V14','#ffdfb6',2);
  else if(i===6)b+=path('M0 3Q-22-2-22-23Q0-22 0 3ZM0 8Q2-14 22-18Q22 3 0 8Z','#caf2cc')+stroke('M0 20V-4','#caf2cc',2.8);
+ else if(i===2)b+=txt(0,-10,'a–e',30,'#fff2d3')+txt(0,22,'ee · oa',26,'#fff2d3');
+ else if(i===3)b+=txt(0,-10,'sh · bl',26,'#fff2d3')+txt(0,22,'str',30,'#fff2d3');
  else b+=txt(0,8,glyphs[i],i===0?30:i===4?28:Math.min(25,rx*1.55/glyphs[i].length*1.74),i===4?'#c7bdc0':'#fff2d3');
  b+='</g></g></g>';
  return b;
