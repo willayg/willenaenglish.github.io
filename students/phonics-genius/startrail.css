@@ -47,3 +47,31 @@ body[data-phonics-trail="1"] #location{font:650 clamp(15px,3.4vmin,24px)/1.1 Pop
 .startrail-alternates a{color:#54766f}
 @media(max-height:520px) and (orientation:landscape){.startrail{--controls:58px}.startrail-top{padding:5px 12px}.startrail-top strong{font-size:19px}.startrail-top small{display:none}.startrail-viewport{top:40px}.startrail-fox{transform:translate(-50%,-100%) scale(.85);transform-origin:bottom center}}
 @media(prefers-reduced-motion:reduce){.startrail-node.current::before{animation:none}.startrail-world{transition:none}}
+
+/* Child-first map: the route is the navigation. Adult tools stay tucked away. */
+body[data-phonics-trail="1"] #designer{display:none!important}
+body[data-phonics-trail="1"] .toolbar{padding-block:5px}
+.startrail{--controls:69px}
+.startrail-top{justify-content:center;padding:7px 8px;pointer-events:none}
+.startrail-top strong{font:700 clamp(22px,5.2vmin,34px)/1 Poppins,system-ui,sans-serif;letter-spacing:.16em;color:#fff5d6;text-shadow:0 1px 3px #34594b}
+.startrail-viewport{top:48px;bottom:var(--controls);mask-image:none;cursor:grab}
+.startrail-viewport:active{cursor:grabbing}
+.startrail-label{font:700 clamp(18px,5vmin,27px)/1 Poppins,system-ui,sans-serif;padding:5px 10px;border-radius:14px;white-space:nowrap;letter-spacing:.04em;min-width:37px;background:#36594dda;color:#fff3d9}
+.startrail-label svg{width:23px;height:23px;vertical-align:middle}
+.startrail-node.current .startrail-label{background:#3d6351;color:#f8edbb;border:1px solid #e6d5a1}
+.startrail-node.armed .startrail-label{background:#f6db89;color:#35584e;text-shadow:none;border-color:#fff6d7}
+.startrail-play{display:none;position:absolute;right:3%;top:6%;width:37px;height:37px;border-radius:50%;background:#fff0b4;color:#426c59;border:2px solid #fff9e2;place-items:center;pointer-events:none;animation:trailPlay 1.8s ease-in-out infinite}
+.startrail-node.armed .startrail-play{display:grid}
+.startrail-play svg{width:22px;height:22px;margin-left:2px}
+.startrail-node.armed .startrail-done{top:60%}
+@keyframes trailPlay{0%,100%{transform:scale(.95)}50%{transform:scale(1.08)}}
+.startrail-bottom{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));z-index:4}
+.startrail-hint{display:flex;align-items:center;gap:6px;font:600 clamp(11px,3vmin,15px)/1.18 Poppins,system-ui,sans-serif;color:#fff3d2;text-shadow:0 1px 3px #31594f}
+.startrail-hint svg{width:21px;height:21px;flex:none}
+.startrail-tools{display:flex;gap:7px}
+.startrail-tools button{width:43px;height:43px;display:grid;place-items:center;border:1px solid #c1d1a85c;border-radius:50%;background:#345c50;color:#ecf0d0;box-shadow:none;padding:0}
+.startrail-tools svg{width:22px;height:22px}
+@media(max-height:520px) and (orientation:landscape){.startrail{--controls:56px}.startrail-top strong{font-size:20px}.startrail-viewport{top:34px}.startrail-bottom{padding-top:4px;padding-bottom:5px}.startrail-tools button{width:40px;height:40px}}
+@media(prefers-reduced-motion:reduce){.startrail-play{animation:none}}
+
+.startrail-label,.startrail-play{pointer-events:auto}
