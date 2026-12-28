@@ -1,0 +1,115 @@
+import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=1';
+import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=1';
+import {mountRunner} from './runner.js?v=jump4';
+import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
+import {speak,silence,setSound,warm} from './audio.js?v=4';
+import {icon} from './icons.js?v=3';
+const $=s=>document.querySelector(s),param=new URLSearchParams(location.search),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas=$('#wind-scene'),g=canvas.getContext('2d'),board=$('#wind-stones'),fox=$('#wind-fox'),runner=mountRunner(fox,''),music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=u=>u*u*(3-2*u),mix=(a,b,u)=>a+(b-a)*u,wait=ms=>new Promise(r=>setTimeout(r,ms)),motion=ms=>reduced?Math.min(180,ms):ms,TAU=Math.PI*2;
+function profile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
+let preview=clamp(Number(param.get('stage'))||0,0,5),startRow=preview?STARTS[preview-1]:0;
+let key='willena:whispering-woods:v1:'+profile()+(preview?':preview-'+preview:'');
+let row=startRow;try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=startRow&&s.row<=COURSE.length)row=s.row}else localStorage.removeItem(key)}catch{}
+let part=0,chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,actor=berth(row),camera=origin(row),mode='cover',active=false,busy=true,choices=[],chosen=[],trail=[],carried=null,riding=null,travel=null,bloom=Math.max(0,row-STARTS[4]),bursts=[],pose='idle',progress,face=1,W=1,H=1,D=1,U=1,metric={x:1,y:1},serial=0,roundTime=0,storySkip=null,storyPan=false,storyStart=0,storyBase=0;
+function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
+function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
+function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;U=Math.max(.5,Math.min(1.05,W/1000,H/700));metric={x:U/(W/1000),y:U/(H/700)}}
+new ResizeObserver(resize).observe(canvas);resize();
+function shuffle(values,salt){const a=[...values];let seed=(row+1)*7547+part*137+salt*97;for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+function hud(){
+ const r=COURSE[row];setMode(mode);$('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<button type="button" data-stage="'+(i+1)+'" aria-label="Stage '+(i+1)+': '+s.title+'" class="'+(i<chapter?'done':i===chapter?'current':'')+'">'+(i+1)+'</button>').join('');
+ const dots=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-PIHALF,c=i<row?'#fbdfa5':i===row?'#d6ffeb':'#626083';return '<path d="M0 -4.2L3 -1.8 3 1.8 0 4.2 -3 1.8 -3 -1.8Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#c4b6d4" stroke-width=".6"/>'}).join('');
+ $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#332b47e8" stroke="#d8bcc7"/><circle cx="50" cy="50" r="29" fill="#3e455b" stroke="#a0a8c4"/>'+dots+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e7fff1" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
+ if(r?.mode==='build')$('#wind-slots').innerHTML=r.units.map((u,i)=>'<span class="'+(chosen[i]?'filled':'')+(u.text.length===2?' digraph':'')+'">'+(chosen[i]||'·')+'</span>').join('');
+ else if(r?.mode==='seed'){const m=mask(r);$('#wind-slots').innerHTML='<span class="seed-mask"><b>'+m.left+'</b><em>'+(chosen[0]||'··')+'</em><b>'+m.right+'</b></span>'}
+ else $('#wind-slots').replaceChildren();
+ $('#wind-charge').hidden=chapter!==2;$('#wind-charge').innerHTML=Array.from({length:6},(_,i)=>'<i class="'+(i<seedCharge(row)+(chosen[0]?1:0)?'lit':'')+'"></i>').join('');
+ $('#wind-clue').hidden=r?.mode!=='read'||mode==='travel';$('#wind-clue').innerHTML=r?.mode==='read'?(CLUES[r.word]||''):'';
+}
+const PIHALF=Math.PI/2;
+function optionMetric(){return metric}
+function positions(t){const ret=$('#wind-return');if(!ret.hidden){const b=berth(row);ret.style.left=(b.x-camera)*W/1000+'px';ret.style.top=b.y*H/700-55*U+'px';ret.style.width=ret.style.height=Math.max(69,145*U)+'px'}
+ const r=COURSE[row];for(const c of choices){const p=choicePose(r,part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-25*U+'px';b.style.width=Math.max(50,143*U)+'px';b.style.height=Math.max(44,104*U)+'px';b.disabled=busy||t<c.born+200}}
+function frame(t){
+ if(storyPan){camera=storyBase+Math.sin(Math.min(1,(t-storyStart)/6500)*Math.PI)*180}
+ if(riding&&mode==='ride')actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime);
+ g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);bursts=bursts.filter(b=>t-b.t<850);
+ paintWoods(g,{camera,time:t,chapter,metric,activeRow:row,part,choices,actor,trail,travel,carried,charge:seedCharge(row)+(chosen[0]&&inBrood(row)?1:0),bloom,explore:mode==='explore',bursts,roundTime});
+ positions(t);
+ const size=clamp(Math.min(W,H)*.135,46,91);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,progress);
+ const held=$('#wind-carried');held.hidden=!carried;if(carried){held.textContent=carried;held.style.left=(actor.x-camera)*W/1000+'px';held.style.top=actor.y*H/700-size*.85+'px'}
+ requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+async function say(steps){const token=++serial;music.setSpeechActive(true);try{return await speak(steps)}finally{if(token===serial)music.setSpeechActive(false)}}
+function hear(){if(active&&!busy&&row<COURSE.length){music.unlock();void say(prompt(COURSE[row],part))}}
+function clearChoices(){choices=[];board.replaceChildren();$('#wind-return').hidden=true;riding=null}
+function makeChoices(){const r=COURSE[row];clearChoices();if(!r)return;roundTime=performance.now();const {options}=optionsFor(r,part,row);
+ choices=shuffle(options,0).map((value,i)=>{const el=document.createElement('button');el.className='wind-stone';el.type='button';el.dataset.value=value;el.setAttribute('aria-label',value);const c={value,i,el,state:'idle',born:performance.now()+i*36,start:performance.now()};el.onclick=()=>choose(c);board.append(el);return c});
+ busy=false;setMode('choose');hud();positions(performance.now());music.play('wind-crystal');if(r.mode!=='read')hear()
+}
+async function teach(r){
+ if(r.mode!=='sound'&&r.mode!=='build')return;
+ busy=true;setMode('teaching');hud();const lesson=$('#wind-lesson'),pieces=$('#wind-pieces'),word=$('#wind-model-word');pieces.classList.remove('joined','fused','word-pieces');pieces.replaceChildren();word.textContent='';
+ lesson.hidden=false;
+ if(r.mode==='sound'){
+   $('#wind-model-label').textContent='One sound · 한 소리';
+   for(const l of DIGRAPHS[r.key].text){const e=document.createElement('span');e.className='sound-bit';e.textContent=l;pieces.append(e)}
+   await wait(motion(530));const fused=document.createElement('span');fused.className='fused-rune';fused.textContent=DIGRAPHS[r.key].text;pieces.append(fused);pieces.classList.add('joined');await wait(motion(360));pieces.classList.add('fused');music.play('wind-fusion');await wait(motion(150));
+   await say([{src:prompt(r,0)[0],el:fused}]);word.innerHTML=r.word.replace(DIGRAPHS[r.key].text,'<b>'+DIGRAPHS[r.key].text+'</b>');await say([{src:wordClip(r.word),el:word}]);await wait(motion(550))
+ }else{
+   $('#wind-model-label').textContent='Blend the sounds';
+   pieces.classList.add('word-pieces');for(const u of r.units){const e=document.createElement('span');e.className='sound-bit';e.textContent=u.text;if(u.text.length===2)e.classList.add('digraph');pieces.append(e)}
+   await wait(motion(300));const cells=[...pieces.children];await say(r.units.map((u,i)=>({src:u.audio,el:cells[i]})));const fused=document.createElement('span');fused.className='fused-rune full-word';fused.textContent=r.word;pieces.append(fused);pieces.classList.add('joined');await wait(motion(340));pieces.classList.add('fused');music.play('wind-fusion');await wait(motion(180));await say([{src:wordClip(r.word),el:fused}]);await wait(motion(650))
+ }
+ lesson.hidden=true
+}
+async function beginRound(){if(row>=COURSE.length){await finish();return}busy=true;chosen=[];part=0;trail=[{...actor}];chapter=COURSE[row].chapter;clearChoices();hud();const r=COURSE[row];warm([wordClip(r.word),...prompt(r,0),...(r.units||[]).map(u=>u.audio)].filter(Boolean));await teach(r);makeChoices()}
+function animate(ms,onFrame){return new Promise(resolve=>{const t0=performance.now();function tick(t){const u=clamp((t-t0)/Math.max(1,ms),0,1);onFrame(u,t);if(u<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)})}
+async function leap(c){const from={...actor},r=COURSE[row];pose='jump';music.play('wind-jump');await animate(motion(690),(u,t)=>{const dest=choicePose(r,part,c.i,t,row,roundTime),v=ease(u);face=dest.x>=from.x?1:-1;actor={x:mix(from.x,dest.x,v),y:mix(from.y,dest.y,v)-Math.sin(Math.PI*u)*100};progress=u});actor=choicePose(r,part,c.i,performance.now(),row,roundTime);pose='idle';progress=undefined;music.play(r.mode==='hear'?'wind-carpet-land':'wind-land')}
+async function carrySeed(c){
+ carried=c.value;setMode('carry');hud();const ret=$('#wind-return'),first=seedCharge(row)===0;ret.hidden=false;ret.classList.toggle('unguided',!first);ret.textContent=first?'여기':'';ret.setAttribute('aria-label','Return seed to the nest');positions(performance.now());
+ await new Promise(resolve=>{ret.onclick=()=>{if(mode!=='carry')return;ret.hidden=true;resolve()}});
+ const from={...actor},to=berth(row);pose='jump';face=-1;music.play('wind-jump');await animate(motion(800),u=>{actor={x:mix(from.x,to.x,ease(u)),y:mix(from.y,to.y,ease(u))-Math.sin(u*Math.PI)*95};progress=u});actor=to;face=1;pose='idle';progress=undefined;carried=null;bursts.push({...actor,y:actor.y-45,t:performance.now()});music.play('wind-rune-charge',seedCharge(row)+1);await wait(motion(230))
+}
+async function advance(r){
+ const from={...actor},to=berth(row+1),cam=camera,nextCam=origin(row+1),isJelly=r.mode==='hear';
+ const duration=motion(isJelly?2200:inBrood(row)?1870:1350);
+ setMode('travel');hud();travel={kind:isJelly?'jelly':'spore',variant:chosen[0]||0,start:performance.now(),duration};pose=isJelly?'idle':'jump';face=1;music.play(isJelly?'wind-carpet-flight':inBrood(row)?'wind-ravine-gust':'wind-flight');
+ await animate(duration,u=>{const v=ease(u);actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-(isJelly?Math.sin(u*TAU*2)*8:Math.sin(Math.PI*u)*149)};camera=mix(cam,nextCam,v);progress=isJelly?undefined:clamp(u,.1,.9)});
+ actor=to;camera=nextCam;travel=null;pose='idle';progress=undefined;music.play('wind-land')
+}
+async function choose(c){
+ const r=COURSE[row];if(!active||busy||!choices.includes(c)||!r)return;busy=true;silence();const a=optionsFor(r,part,row).answer;
+ if(c.value!==a){c.state='wrong';c.start=performance.now();setMode('wrong');music.play('wind-wrong');try{navigator.vibrate?.([45,35,55])}catch{}await wait(motion(680));c.state='idle';busy=false;setMode('choose');hud();if(r.mode!=='read')hear();return}
+ c.state='correct';c.start=performance.now();setMode('jump');hud();music.play('wind-select');if(r.mode!=='hear')await wait(motion(420));await leap(c);
+ if(r.mode==='seed'){await carrySeed(c);chosen[0]=a;hud();await say([DIGRAPHS[r.key].id?prompt({mode:'sound',key:r.key},0)[0]:null,wordClip(r.word)].filter(Boolean))}
+ else if(r.mode==='build'){chosen[part]=a;trail.push({...actor});hud();await say([r.units[part].audio])}
+ else if(r.mode==='sound'){await say([prompt(r,0)[0],wordClip(r.word)])}
+ else if(r.mode==='hear'){riding=c;setMode('ride');await say([wordClip(r.word)]);await wait(motion(820))}
+ else{bloom=Math.max(bloom,row-STARTS[4]+1);bursts.push({x:berth(row).x,y:berth(row).y-85,t:performance.now()});music.play('wind-vent');await say([wordClip(r.word)]);await wait(motion(420))}
+ if(part<countParts(r)-1){const cam=camera;clearChoices();part++;setMode('transition');await animate(motion(480),u=>{camera=mix(cam,origin(row,part),ease(u))});makeChoices();return}
+ if(r.mode==='build')await say([wordClip(r.word)]);
+ clearChoices();music.setForestGrowth(Math.round((row+1)/COURSE.length*13));
+ if(inBrood(row)&&row<STARTS[3]-1){await wait(motion(450))}else await advance(r);
+ row++;save();part=0;chosen=[];chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;setMode('transition');hud();await beginRound()
+}
+async function opening(){
+ busy=true;storyPan=true;storyStart=performance.now();storyBase=camera;setMode('story');const el=$('#wind-story');el.hidden=false;
+ $('#wind-story-en').textContent='The woods speak in strange sounds…';$('#wind-story-ko').textContent='신비한 숲에서 이상한 소리가 들려요.';
+ let done;const skip=new Promise(r=>done=r);storySkip=()=>{silence();done()};
+ await Promise.race([(async()=>{for(const k of ['sh','ng','thin']){await say(prompt({mode:'sound',key:k},0));await wait(motion(550))}})(),skip]);storySkip=null;el.hidden=true;storyPan=false;camera=storyBase
+}
+async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false}
+function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
+function explore(){if(row!==COURSE.length)return;$('#wind-finish').hidden=true;mode='explore';setMode('explore');hud();busy=false;active=true}
+canvas.addEventListener('pointerdown',e=>{if(mode!=='explore'||busy)return;const b=berth(row),dest={x:clamp(camera+e.clientX/W*1000,b.x-30,b.x+365),y:b.y};busy=true;const from={...actor};face=dest.x>from.x?1:-1;pose='jump';music.play('wind-jump');animate(motion(620),u=>{actor={x:mix(from.x,dest.x,ease(u)),y:mix(from.y,dest.y,ease(u))-Math.sin(Math.PI*u)*65};progress=u}).then(()=>{actor=dest;pose='idle';progress=undefined;busy=false;bursts.push({x:dest.x,y:dest.y-60,t:performance.now()});music.play('wind-fusion')})});
+async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
+async function jumpStage(n){if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');location.assign(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');history.replaceState(null,'',u);save();setMode('transition');await beginRound()}
+$('#wind-home').innerHTML=icon('home');$('#wind-fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
+$('#wind-fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
+$('#wind-listen').onclick=hear;$('#wind-skip').onclick=()=>storySkip?.();$('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;$('#wind-explore').onclick=explore;
+$('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
+setSound(!music.muted);bindBunnyMute($('#wind-mute'),music,m=>setSound(!m));if(row>startRow){$('#wind-start').textContent=row===COURSE.length?'Visit the woods':'Continue';$('#wind-restart').hidden=false}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(COURSE[row]?.mode!=='read')hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});hud();

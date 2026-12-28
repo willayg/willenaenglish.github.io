@@ -37,3 +37,8 @@ Open `twin-vowel-islands.html` or Sound map → Long vowels → Twin Vowel Islan
 ## Windcliff Peaks — consonant blends
 
 Open `windcliff-peaks.html` or Sound map → Start blends / End blends → Windcliff Peaks. Five connected sections (19 missions, 27 choices): hear the initial blend, jump onto each of two initial consonants, build final blends, recognize complete spoken words, and open the summit gate from picture clues. An animated wind lift moves Bunny Fox to each new cliff after correct answers. The separate `windcliff-data.js` course uses the existing isolated consonant recordings and complete example-word recordings without treating the latter as isolated blends. `windcliff-art.js` draws the bounded vector world; `windcliff-peaks.js` uses the shared published Bunny Fox sprite and audio engine. Progress is local to the active guest profile; `?stage=1..5` enters a separately saved stage preview. No production learning records are modified.
+
+
+## Whispering Woods — digraphs
+
+Open `whispering-woods.html` or Sound map → Digraphs. Five continuous sections: six isolated grapheme sounds (both pronunciations of th and ck as /k/), three-phoneme word construction, missing-digraph seed carrying, floating alien spore word rides, and picture-first reading at the voice tree. Uses the existing shared sprite, HUD, speech engine and guest save. Stages can be previewed independently with `?stage=1..5`. The six isolated prompts reuse the phonics catalogue; full words prefer known Bunny Fox entries and otherwise use existing Word Genius audio. No production learning records are modified.

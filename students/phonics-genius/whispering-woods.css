@@ -1,0 +1,23 @@
+:root{--wind:#d9cced;background:#332b46}html,body{background:#332b46}
+#wind-header a,#wind-header button{background:#392c46ed;border-color:#cab8d0;color:#f0ffe9}
+#wind-header #wind-chapters button{background:#4a3b59;color:#c6d7dd;border-color:#aa98bc}#wind-header #wind-chapters button.done{background:#c5ebc7;color:#394a55}#wind-header #wind-chapters button.current{color:#ffe7b4;border-color:#f6deae;box-shadow:0 0 16px #f3cfa780}
+.wind-card{background:linear-gradient(145deg,#594460e8,#3c344bec);border-color:#d8b8d0;box-shadow:0 15px 65px #202031a0,inset 0 0 28px #ffcfa521}.wind-card h1{font-size:clamp(29px,7.7vmin,50px);color:#ffe5bf}.wind-card p{color:#d9e9d7}
+.woods-emblem{width:clamp(84px,26vmin,150px);height:clamp(84px,26vmin,150px);background:radial-gradient(ellipse,#efa6bb55,transparent 70%);filter:drop-shadow(0 0 12px #f7cfb35a)}.woods-emblem svg{height:100%;width:100%}
+#wind-pieces span{background:linear-gradient(145deg,#f4f6da,#b8d8ca 35%,#9f95bd 65%,#68577e);color:#304556}#wind-pieces .fused-rune{background:linear-gradient(140deg,#fff2ce,#aee7d5,#c6b2db 56%,#897aa5);color:#304556}
+#wind-pieces.word-pieces{gap:10px}#wind-pieces.word-pieces .digraph{width:clamp(80px,22vmin,133px);color:#4c335b;background:linear-gradient(120deg,#fff0bf,#e6c5dd,#b395d2)}
+#wind-pieces.word-pieces .sound-bit:first-child{transform:none}#wind-pieces.word-pieces.joined{gap:1px}
+#wind-pieces.word-pieces .full-word{width:clamp(145px,45vmin,260px);font-size:clamp(30px,8vmin,57px)}
+#wind-model-word b{color:#ffe8ab}#wind-slots span.digraph{min-width:62px;color:#ffe4af}#wind-slots .seed-mask{display:flex;gap:4px;font-size:clamp(23px,6vmin,38px);padding:4px 12px;color:#f2f8d9}
+.seed-mask em{font-style:normal;color:#ffdfbc;background:#615470;border-radius:6px;min-width:2ch;text-align:center;padding:0 4px}
+#wind-charge i{background:#7c648e}#wind-charge i.lit{background:#fff0c0}#wind-charge{background:#41384fdd;border-color:#d2bdd45d}
+#wind-return{transform:translate(-50%,-50%);font:700 clamp(20px,5vmin,29px) Poppins,sans-serif}
+#wind-return.unguided{background:transparent;box-shadow:none;border:0}
+#wind-return.unguided:focus-visible{outline:2px solid #f6ceff}
+#wind-carried{background:linear-gradient(145deg,#ffe6b8,#c6b6e6 50%,#6b7c9d)}
+#wind-clue{background:#44364de8;border-color:#ebc7b1}
+#wind-prompt{top:clamp(112px,22vmin,130px)}
+body[data-mode="explore"] #wind-prompt{visibility:hidden}
+@media(max-height:440px){#wind-prompt{top:86px}#wind-clue{width:49px;height:49px;padding:3px}.woods-emblem{width:68px;height:68px}.wind-card{gap:6px}#wind-pieces.word-pieces span{height:55px;min-height:0}}
+@media(max-width:360px){#wind-pieces.word-pieces{gap:4px}#wind-pieces.word-pieces .sound-bit{min-width:0;width:56px}#wind-pieces.word-pieces .digraph{width:82px}}
+
+#wind-pieces.word-pieces.joined .sound-bit:first-child{transform:translateX(38%)}#wind-pieces.word-pieces.joined .sound-bit:nth-child(2){transform:none}#wind-pieces.word-pieces.joined .sound-bit:nth-child(3){transform:translateX(-38%)}
