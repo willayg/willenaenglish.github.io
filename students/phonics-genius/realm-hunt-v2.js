@@ -1,5 +1,5 @@
 import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
-import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
+import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=word-hunt-score1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
 import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=12';
 import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=6';
@@ -14,7 +14,7 @@ import {drawForestFinaleBurst} from './forest-finale-effects.js?v=2';
 import {realmFinaleEmblem} from './realm-finale.js?v=3';
 import {riverWorld} from './river-world.js?v=stone-springs1';
 import {createBankSplash} from './bank-water.js?v=powder1';
-import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_END} from './word-hunt-worlds.js?v=3b';
+import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_END} from './word-hunt-worlds.js?v=4';
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
@@ -99,7 +99,7 @@ let wordHintUntil=0,wordHintNext=0;
 const WORD_GUIDE_DELAY=8000;let wordGuideAfter=Infinity;
 const resetWordGuide=()=>{wordGuideAfter=performance.now()+WORD_GUIDE_DELAY};
 // The level's learning sequence is separate from the growth renderer.
-const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode||magicMode?'river':env.wordSet?'frozen':realmName);
+const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode||magicMode?'river':realmName);
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
 const requestedSequence=(options.get('letters')||document.body.dataset.letters||'').toLowerCase();
 const sequenceUsable=/^[a-z]{1,26}$/.test(requestedSequence)&&[...requestedSequence].every(letter=>!env.world||env.world.locations[letter]);

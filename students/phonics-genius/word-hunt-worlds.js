@@ -111,7 +111,96 @@ export function huntWordOrbs(word,index,height,platforms){
  // Spread targets and distractors, while guaranteeing valid and unique locations.
  return [...word,...decoys.slice(index%6,index%6+4)].map((letter,i)=>{const [id,x]=sites[(offset+i*3)%sites.length];return {letter,id,x,y:height(platforms[id],x)-44,slot:i}})
 }
-export const TOMB_INTRO=[{en:'The ancient tombs have gone dark.',ko:'고대 무덤의 불빛이 사라졌어요.',from:[300,850],to:[840,470],ms:3200},{en:'Find the letters. Bring the words back to the gate.',ko:'글자를 찾아 단어를 문으로 가져오세요.',from:[1290,440],to:[300,880],ms:3800}];
-export const TOMB_END=[{en:'The fairy lights are dancing again!',ko:'요정의 불빛이 다시 춤춰요!',from:[1780,420],to:[650,730],ms:4200}];
-export const ALIEN_INTRO=[{en:'On a strange world, the giant spores are asleep.',ko:'신기한 행성의 거대한 포자들이 잠들었어요.',from:[1460,340],to:[1940,650],ms:3300},{en:'Find the letters. Bring the words back to the gate.',ko:'글자를 찾아 단어를 문으로 가져오세요.',from:[970,650],to:[300,880],ms:3800}];
-export const ALIEN_END=[{en:'The strange world is alive again!',ko:'신기한 행성이 다시 살아났어요!',from:[310,850],to:[1320,420],ms:4200}];
+// Turtle King narration, generated and verified in production R2.
+export const TOMB_INTRO=[
+  {
+    "en": "Long ago, these ancient tombs were filled with fairy light.",
+    "ko": "오래전, 이 고대 무덤은 요정의 불빛으로 가득했어요.",
+    "from": [
+      250,
+      850
+    ],
+    "to": [
+      830,
+      470
+    ],
+    "ms": 4500,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_6d670264248c0b82560384127750b14337d65c09.mp3"
+  },
+  {
+    "en": "The lights have faded. Find the letters, and bring each word back to the gate.",
+    "ko": "불빛이 사라졌어요. 글자를 찾아 단어를 문으로 가져오세요.",
+    "from": [
+      1290,
+      440
+    ],
+    "to": [
+      300,
+      880
+    ],
+    "ms": 6000,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_c7b0c53196fe5585f43d518a3192c14bf1a28854.mp3"
+  }
+];
+export const TOMB_END=[
+  {
+    "en": "Look! The fairy lights are dancing again. You have brought their magic home.",
+    "ko": "보세요! 요정의 불빛이 다시 춤춰요. 여러분이 마법을 되찾아 주었어요.",
+    "from": [
+      1780,
+      420
+    ],
+    "to": [
+      650,
+      730
+    ],
+    "ms": 5700,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_6cded165814e6d9fcf581349ddd460b0017d1416.mp3"
+  }
+];
+export const ALIEN_INTRO=[
+  {
+    "en": "Far away, a strange world sleeps. Even its giant spores have stopped glowing.",
+    "ko": "아주 먼 곳에 신기한 세상이 잠들어 있어요. 거대한 포자마저 빛을 잃었어요.",
+    "from": [
+      1460,
+      340
+    ],
+    "to": [
+      1940,
+      650
+    ],
+    "ms": 6000,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_d4c134dd1bd2488f9a46e9a58545907b3c126463.mp3"
+  },
+  {
+    "en": "Find the letters, build the words, and bring them to the living gate.",
+    "ko": "글자를 찾아 단어를 만들고 살아 있는 문으로 가져오세요.",
+    "from": [
+      970,
+      650
+    ],
+    "to": [
+      300,
+      880
+    ],
+    "ms": 5300,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_4320a08df4e87de0247cd9b9589fda22e57dedf7.mp3"
+  }
+];
+export const ALIEN_END=[
+  {
+    "en": "The sporelands are awake. Look how the whole world glows!",
+    "ko": "포자의 세계가 깨어났어요. 온 세상이 빛나는 모습을 보세요!",
+    "from": [
+      310,
+      850
+    ],
+    "to": [
+      1320,
+      420
+    ],
+    "ms": 5000,
+    "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_6c7b4b58e91d95bd8dba9094de06bbf67166f062.mp3"
+  }
+];
