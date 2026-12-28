@@ -1,4 +1,4 @@
-import {library,blendPage} from './library.js?v=crystal-lake1';
+import {library,blendPage} from './library.js?v=realms1';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
 import {icon} from './icons.js?v=3';
@@ -252,3 +252,4 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',silence);
 setSound(state.sound);save();home();
+

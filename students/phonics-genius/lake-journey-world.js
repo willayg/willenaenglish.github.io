@@ -1,3 +1,5 @@
+import {VOWEL,REALM} from './magic-e-realms.js?v=1';
+import {caveCreature,heatFissure,steam} from './cave-life.js?v=1';
 // One connected underground lake. World-space x is measured in 1000 units
 // per screen; adjacent shores are 1450 units apart. The camera never rebuilds
 // the geography or moves the character to a different bank.
@@ -24,7 +26,9 @@ const MINERALS=[
 let crystalTheme=0,collector=null,inverseWorld=null;
 function shade(c,alpha){return c+Math.round(Math.max(0,Math.min(1,alpha))*255).toString(16).padStart(2,'0')}
 function crystal(g,x,y,s,c=0,theme=crystalTheme,record=true){
- const mineral=MINERALS[(theme+MINERALS.length)%MINERALS.length],variant=record?(Boolean(c)||Math.abs(Math.round(x))%4===1):Boolean(c),alt=variant?1:0,pal=variant?mineral.alt:mineral.main,col=variant?mineral.other:mineral.light;
+ if(record&&VOWEL==='o'&&Math.abs(Math.round(x/13+y))%3===0)return;
+ if(record&&VOWEL==='u')s*=1.26;
+ const mineral=MINERALS[(theme+({a:0,i:1,o:2,u:0}[VOWEL])+MINERALS.length)%MINERALS.length],variant=record?(Boolean(c)||Math.abs(Math.round(x))%4===1):Boolean(c),alt=variant?1:0,pal=variant?mineral.alt:mineral.main,col=variant?mineral.other:mineral.light;
  if(record&&collector&&inverseWorld){const matrix=g.getTransform(),p=inverseWorld.transformPoint(matrix.transformPoint(new DOMPoint(x,y)));collector.push({x:p.x,y:p.y,s,alt,theme,col})}
  g.save();g.translate(x,y);g.scale(s,s);glow(g,0,-17,52,shade(col,.35));
  path(g,'M-19 0L-25 -18 -18 -28 -10 -17 -5 0Z',pal[0]);path(g,'M-18 -28L-16 -10 -10 -17Z',pal[2]);
@@ -155,14 +159,16 @@ export function paintLakeJourney(g,w,h,origin,count=4,bankCount=count){
  let d='M0 280';for(let x=0,i=0;x<maxX+130;x+=110,i++)d+='L'+x+' '+(210+Math.sin(i*2.7)*47+Math.sin(i*.81)*25);d+='L'+maxX+' 350H0Z';path(g,d,'#243f52');
  for(let i=0;i<count;i++)if(i*STRIDE+STRIDE>origin-300&&i*STRIDE<origin+1300){pillars(g,i*STRIDE,i%LAKE_CHAMBERS.length);passage(g,i*STRIDE,i%LAKE_CHAMBERS.length)}
  roof(g,maxX+100);
+ if(VOWEL==='o'){for(let i=Math.floor(origin/300);i<Math.ceil((origin+1000)/300)+1;i++)heatFissure(g,i*300+75,130+(i%3)*35,.9)}
  // No unmotivated daylight: the cave remains in shadow between luminous crystals.
- g.fillStyle='#070b17a6';g.fillRect(origin,0,1000,700);
- const water=g.createLinearGradient(0,260,0,700);water.addColorStop(0,'#182d40');water.addColorStop(.16,'#152e40');water.addColorStop(.53,'#102438');water.addColorStop(.83,'#101b30');water.addColorStop(1,'#080f20');
+ g.fillStyle=VOWEL==='o'?'#14090dc3':'#070b17a6';g.fillRect(origin,0,1000,700);
+ const water=g.createLinearGradient(0,260,0,700);[0,.16,.53,.83,1].forEach((v,i)=>water.addColorStop(v,REALM.water[i]));
  // Unbroken lake surface runs the length of the map.
  path(g,'M0 279Q125 264 250 278'+Array.from({length:Math.ceil(maxX/250)},()=> 't250 0').join('')+'V700H0Z',water);
  for(let j=0;j<Math.ceil(maxX/38);j++){const x=j*38,y=306+(j*71)%380;if(x<origin-40||x>origin+1040)continue;const len=12+(j%5)*8;stroke(g,'M'+(x-len)+' '+y+'q'+len+' -2 '+2*len+' 0','#8bc6c50d',.8)}
  // Each bank is one physical island. End of chamber i equals start of i+1.
  for(let i=0;i<=bankCount;i++){const x=85+i*STRIDE;if(x>origin-240&&x<origin+1240)island(g,x,i,i===bankCount)}
+ if(VOWEL==='u')for(let i=Math.floor(origin/220);i<=Math.ceil((origin+1000)/220);i++)crystal(g,i*220,274+(i%3)*5,1.0+(i%3)*.25,i%2,1);
  const lights=collector;collector=null;inverseWorld=null;
  for(const q of lights)if(q.x>origin-270&&q.x<origin+1270)castCrystal(g,q);
  for(const q of lights)if(q.x>origin-90&&q.x<origin+1090)crystal(g,q.x,q.y,q.s,q.alt,q.theme,false);
@@ -209,5 +215,16 @@ export function drawJourneyLife(g,w,h,origin,t,count=4){
   const col=j%2?mineral.other:mineral.light,pulse=.035+.025*Math.sin(t/850+j*1.7+i);
   g.save();g.globalCompositeOperation='screen';glow(g,x,ay-22,72,shade(col,pulse));for(let k=0;k<5;k++){const yy=ay+15+k*15,phase=t/700+k*.9+j;const width=8+k*5+Math.sin(phase)*4;stroke(g,'M'+(x-width+Math.sin(phase)*7)+' '+yy+'q'+width+' -2 '+2*width+' 0',shade(col,.10+.07*Math.sin(phase)),1.3)}g.restore()
  }}
+ if(REALM.animals){
+  for(let i=Math.max(0,Math.floor((origin-80)/270));i<=Math.ceil((origin+1080)/270);i++){
+   for(let k=0;k<REALM.animals-1;k++){
+    const x=i*270+95+k*65+Math.sin(t*.0006+i+k)*48;
+    const y=k%3===0?205+Math.sin(t*.001+i)*22:k%3===1?272:345+Math.sin(t*.0014+i)*10;
+    if(x<origin-50||x>origin+1050)continue;caveCreature(g,x,y,.64+(i%3)*.13,t,i%3===0?1:k%2===0?0:2,REALM.light);
+   }
+   if(VOWEL==='o')steam(g,i*270+170,298,t,1.25,i);
+  }
+ }
  g.restore()
 }
+

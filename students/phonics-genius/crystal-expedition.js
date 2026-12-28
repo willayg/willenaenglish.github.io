@@ -1,12 +1,13 @@
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref} from './long-a-data.js?v=cape2';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=28';
+import {caveCreature,steam,geyser} from './cave-life.js?v=1';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=realms1';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=realms1';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=cape2';
-import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=6';
+import {mountRaftCrossing} from './stone-crossing.js?v=realms1';
+import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=realms1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -25,7 +26,7 @@ const g=$('#scene').getContext('2d'),canvas=g.canvas,fox=$('#fox'),runner=mountR
 const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,t)=>a+(b-a)*t,ease=u=>u*u*(3-2*u);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
-const keyFor=n=>'willena:crystal-lake-stage-'+n+':v1:'+profileId();
+const keyFor=n=>stageKey(n);
 let stateKey=keyFor(stage);const GLYPH_TABLETS=[[365,580],[455,500],[550,568],[645,478],[735,530],[818,408]];let lockState=null,activeTablet=null;
 let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=58,face=1;
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
@@ -34,7 +35,7 @@ let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(s
 let garden=false,gardenEffects={},gardenTarget=null,gardenCamera=0,gardenEntry=false,gateLit=0,gateOpening=0,gatePulse=null;
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const choiceColors=['#9edce1','#b8abef','#a9e4d0'];
+const choiceColors=VOWEL==='a'?['#9edce1','#b8abef','#a9e4d0']:[REALM.gem[4],REALM.gem[1],REALM.gem[0]];
 function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:330,y:545};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
@@ -45,7 +46,7 @@ function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
 function label(x,y,value,size=30,color='#e7f6f0'){g.font='600 '+size+'px Poppins,sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(value,x,y)}
-const fmt=v=>v==='a_e'?'a·e':v==='i_e'?'i·e':v;
+const fmt=formatVowel;
 function shuffle(values,salt=0){let a=values.slice(),n=(row+2)*9131+stage*721+salt*131;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function hud(){
  document.body.dataset.stage=stage;document.body.dataset.round=row;document.body.dataset.part=part;document.body.dataset.mode=mode;
@@ -54,16 +55,16 @@ function hud(){
  $('#stage-meter').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='transition')return;const n=Number(b.dataset.stageJump);if(n!==stage){busy=true;void navigateStage(stageHref(n,true))}});
  const gems=rounds.map((_,i)=>{const a=i*TAU/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<row?'#c6eeb8':i===row?'#9ed4dc':'#42596b')+'" stroke="#a1d4cc" stroke-width=".6"/></g>'}).join('');
  $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="29" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?'Down the waterfall!':mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':meta.caption;
+ $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?(REALM.ending==='geyser'?'Up the geyser!':'Down the waterfall!'):mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':meta.caption;
  const parts=$('#parts');parts.replaceChildren();
  if(stage===2&&row<rounds.length){
-  const r=rounds[row],arr=[r.onset,modelVowel?'a':'·',modelEnd||'·',modelVowel==='a_e'?'e':''];
+  const r=rounds[row],arr=[r.onset,modelVowel?VOWEL:'·',modelEnd||'·',modelVowel===longSymbol?'e':''];
   arr.filter(Boolean).forEach((c,i)=>{const b=document.createElement('span');b.textContent=c;b.className=i===3?'silent chosen':(i===1&&modelVowel||i===2&&modelEnd)?'chosen':'';parts.append(b)})
  }
  $('#picture').hidden=true;
 }
 function setMode(s){mode=s;document.body.dataset.mode=s;document.body.dataset.round=row;document.body.dataset.part=part}
-function aria(v){return v==='a_e'?'a-e':v}
+function aria(v){return fmt(v).replace('·','-')}
 function poseFor(c,t=time){
  if(route)return {x:c.x-cameraX,y:c.y-camera};
  if(stage===4){const p=riverPose(c,t);return {x:p.x-cameraX,y:p.y-camera}}
@@ -100,7 +101,7 @@ function makeChoices(){
  if(row>=rounds.length)return;
  const item=rounds[row];let vals,ys,xs;
  if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
- else if(stage===2){vals=shuffle(part===0?['a','a_e','i_e']:[item.end,...['p','t','n','k','m'].filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
+ else if(stage===2){vals=shuffle(part===0?[VOWEL,longSymbol,VOWEL==='a'?'i_e':'a_e']:[item.end,...(VOWEL==='a'?['p','t','n','k','m']:['p','t','n','k','m','b','d','s','l']).filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
  else if(stage===4){const trailing=retiredPlanks.map(({board})=>({lane:board.lane,x:riverPose(board,time).x}));choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,{cameraX,previousLanes:lastRapidLanes,occupiedLane:perched?.lane??-1,trailing,clearance:Math.max(155,194*rapidUnit()/(W/1000)*1.24)});lastRapidLanes=choices.map(c=>c.lane);renderChoices();hud();return}
  else if(stage===5){const [x,y]=GLYPH_TABLETS[row];choices=[{value:'tablet',i:row,x,y,start:time}];renderChoices();hud();return}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
@@ -108,7 +109,7 @@ function makeChoices(){
 function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
 function promptClips(){const r=rounds[row];if(!r)return [];
  if(stage===1)return [phoneme(r.sound)];
- if(stage===2)return part===0?[phoneme(r.vowel==='a_e'?'long_a':'short_a')]:[letterClip(r.end)];
+ if(stage===2)return part===0?[phoneme(blendSound(r))]:[letterClip(r.end)];
  if(stage===4)return [wordClip(r[0])];
  return [];
 }
@@ -148,7 +149,7 @@ async function blend(c){
  modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('bridge');
  // Hear the assembled word, with silent e kept silent. The next cluster
  // lies to the right, in the same continuous passage.
- await Promise.race([say([letterClip(r.onset),phoneme(r.vowel==='a_e'?'long_a':'short_a'),letterClip(r.end),wordClip(r.word)]),sleep(3000)]);
+ await Promise.race([say([letterClip(r.onset),phoneme(blendSound(r)),letterClip(r.end),wordClip(r.word)]),sleep(3000)]);
  effect=null;picked=null;
  if(row===rounds.length-1){await leap(LAKE_SHORE,780,true);await sleep(350)}
  modelVowel=modelEnd='';part=0;await advance()
@@ -167,6 +168,17 @@ async function rushToFalls(){
  const p=riverPose(perched,time),from={x:p.x,y:p.y};perched=null;
  currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X+8,y:470};
  await animate(2600,u=>{const v=ease(u);currentRaft={x:mix(from.x,lip.x,v),y:mix(from.y,lip.y,v)+Math.sin(u*TAU*5)*9,value:rounds[row][0]};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*7)*.095;trail.push({x:currentRaft.x-60,y:currentRaft.y,start:time});if(trail.length>40)trail.shift()});
+ if(REALM.ending==='rapids'){
+  const fromFox={...actor},fromCam=cameraX;const shore={x:GATE_ORIGIN+330,y:545};
+  await animate(1900,u=>{const v=ease(u);cameraX=mix(fromCam,GATE_ORIGIN,v);actor={x:mix(fromFox.x,shore.x,v),y:mix(fromFox.y,shore.y,v)-Math.sin(Math.PI*u)*28};currentRaft={x:actor.x,y:actor.y+13,value:rounds[row][0]};raftBob=.08*Math.sin(u*TAU*4)});
+  currentRaft=null;pose='idle';cameraX=GATE_ORIGIN;camera=0;riverArrival={x:330,y:545};return;
+ }
+ if(REALM.ending==='geyser'){
+  const fromFox={...actor},fromCam=cameraX;
+  setMode('geyser');pose='jump';music.play('splash');currentRaft=null;
+  await animate(2300,u=>{const v=ease(u);actor={x:mix(fromFox.x,GATE_ORIGIN+330,v),y:mix(fromFox.y,545,v)-Math.sin(Math.PI*u)*245};cameraX=mix(fromCam,GATE_ORIGIN,v);clipProgress=u;effect={kind:'geyser',x:actor.x,y:540,start:time,power:.3+Math.sin(Math.PI*u)*1.35}});
+  effect=null;pose='idle';clipProgress=undefined;camera=0;cameraX=GATE_ORIGIN;riverArrival={x:330,y:545};return;
+ }
  setMode('plunge');hud();pose='jump';music.play('jump');const cam={x:cameraX,y:camera};
  const landing={x:GATE_ORIGIN+64,y:FALL_DROP+440},shore={x:GATE_ORIGIN+330,y:FALL_DROP+545},fromFox={...actor};
  await animate(2300,u=>{
@@ -222,9 +234,19 @@ async function finish(){
   setMode('transition');silence();music.setSpeechActive(false);switchStage(5);
   if(riverArrival)actor={...riverArrival};busy=false;setMode('choose');makeChoices();return
  }
- active=false;setMode('finished');hud();await enterGarden();
+ active=false;setMode('finished');hud();
+ if(allRealmsDone()&&VOWEL==='u'){await enterGarden();return}
+ const incomplete=firstIncompleteRealm();
+ if(!incomplete&&VOWEL!=='u'){await walkThroughDoor('u',5,true);return}
+ const destination=REALM.next||incomplete;
+ await walkThroughDoor(destination,1);
 }
 
+async function walkThroughDoor(v,stage=1,garden=false){
+ setMode('garden-entry');gardenEntry=true;pose='run';face=1;const fade=$('#garden-fade'),from={...actor};fade.hidden=false;fade.style.opacity='0';
+ await animate(850,u=>{actor={x:mix(from.x,850,u),y:from.y};fade.style.opacity=String(clamp(u*1.35-.2,0,1));foxOpacity=1-u*.88});
+ location.assign(stageHref(stage,true,v)+'&door=1'+(garden?'&garden=1':''));
+}
 // The garden is a separate visual room, never another homework/mastery task.
 async function enterGarden(){
  setMode('garden-entry');gardenEntry=true;pose='run';face=1;
@@ -256,17 +278,26 @@ function switchStage(n){
  journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
-function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem('willena:crystal-lake-stage-'+n+':v1:'+profileId())}catch{}}location.assign(stageHref(stage))}
-function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(x.vowel==='a_e'?'long_a':'short_a'),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
+function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
+function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
- if(active)return;active=true;busy=true;$('#cover').hidden=true;music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}busy=false;setMode('choose');makeChoices();hear()
+ if(active)return;active=true;busy=true;$('#cover').hidden=true;
+ if(q.get('door')==='1'){const fade=$('#garden-fade');fade.hidden=false;fade.style.opacity='1';await animate(700,u=>{fade.style.opacity=String(1-u)});fade.hidden=true}
+ music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}busy=false;setMode('choose');makeChoices();hear()
 }
 $('#home').innerHTML=icon('home');$('#fullscreen').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>';
 $('#fullscreen').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()?.catch(()=>{});else document.documentElement.requestFullscreen?.()?.catch(()=>{})}catch{}};
 setSound(!music.muted);bindBunnyMute($('#mute'),music,muted=>setSound(!muted));$('#listen').onclick=hear;
-$('#stage-label').textContent='Crystal Lake • Long A • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=stage===5?'Find six ancient pictures. Turn the stones to unlock the gate.':meta.story;$('#story-ko').textContent=stage===5?'그림을 찾고 돌을 돌려 문을 열어요.':meta.ko;
-$('#model').hidden=stage!==1;document.querySelectorAll('[data-phoneme]').forEach(b=>b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(b.dataset.phoneme==='short_a'?'cap':'cape')])});
-$('#start').textContent=row||lockState?'Continue':'Play';$('#start').onclick=()=>start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}location.assign(stageHref(1))};
+document.title='Bunny Fox · '+REALM.title+' — Long '+VOWEL.toUpperCase();
+document.body.dataset.realm=VOWEL;document.documentElement.style.setProperty('--realm-gem',REALM.light);
+$('#stage-label').textContent=REALM.title+' • Long '+VOWEL.toUpperCase()+' • '+stage+'/5';$('#stage-name').textContent=meta.title;$('#story').textContent=stage===5?'Find six ancient pictures. Turn the stones to unlock the gate.':meta.story;$('#story-ko').textContent=stage===5?'그림을 찾고 돌을 돌려 문을 열어요.':meta.ko;
+$('#model').hidden=stage!==1;
+const modelButtons=[...document.querySelectorAll('[data-phoneme]')];
+modelButtons.forEach((b,i)=>{b.dataset.phoneme=(i?'long_':'short_')+VOWEL;b.textContent=i?fmt(longSymbol):VOWEL;b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(REALM.examples[i])])}});
+
+const canExplore=q.get('garden')==='1'&&VOWEL==='u'&&allRealmsDone();
+async function exploreCompleted(){if(!canExplore||garden)return;$('#cover').hidden=true;music.unlock();music.startForest(13,'frozen');actor={x:825,y:313};await enterGarden()}
+$('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetAllRealms();location.assign(stageHref(1,false,'a'))};
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
  if(raftController)return;
@@ -307,12 +338,12 @@ function drawBreakingBoard(x,y,v,depth,origin,rot,u){
 // visible as quiet stone, without writing the answer on any surface.
 function drawGlyphTablet(x,y,index,lit,t){
  const active=index===row&&row<rounds.length&&!gateOpen,done=index<lit;g.save();g.translate(x,y);g.scale(metric.x,metric.y);
- if(active||done){const q=g.createRadialGradient(0,-12,5,0,-12,83);q.addColorStop(0,active?'#f9d89785':'#c5e9be45');q.addColorStop(1,'#f9d89700');g.fillStyle=q;g.fillRect(-85,-100,170,180)}
+ if(active||done){const q=g.createRadialGradient(0,-12,5,0,-12,83);q.addColorStop(0,active?REALM.gem[4]+'85':'#c5e9be45');q.addColorStop(1,REALM.gem[4]+'00');g.fillStyle=q;g.fillRect(-85,-100,170,180)}
  path('M-65 -11L-51 -25 -6 -29 54 -22 66 -4 55 24 -42 29 -60 17Z','#394e5b');
- path('M-65 -11L-51 -25 -6 -29 54 -22 66 -4 50 11 -54 12Z',active?'#c0aa7b':done?'#8ebcac':'#78949a');path('M-54 12L50 11 55 24 -42 29 -60 17Z',active?'#867c66':'#4c6970');
+ path('M-65 -11L-51 -25 -6 -29 54 -22 66 -4 50 11 -54 12Z',active?REALM.gem[1]:done?'#8ebcac':'#78949a');path('M-54 12L50 11 55 24 -42 29 -60 17Z',active?REALM.gem[2]:'#4c6970');
  stroke('M-50 -18L-6 -25 49 -18','#d6dfbe83',2);
- const c=active?'#fdf0b4':done?'#d0f0c0':'#3e666e';stroke('M0 -20L11 -6 0 7 -11 -6Z',c,2.6);stroke('M-23 -4h8m30 0h8M-6 -7l6 -5 6 5m-6 -5v11',c,1.7);
- if(active){g.globalAlpha=.45+.3*Math.sin(t/160);g.strokeStyle='#ffe9a4';g.lineWidth=2;g.beginPath();g.ellipse(0,0,74,26,0,0,TAU);g.stroke();g.globalAlpha=1}
+ const c=active?REALM.gem[0]:done?'#d0f0c0':'#3e666e';stroke('M0 -20L11 -6 0 7 -11 -6Z',c,2.6);stroke('M-23 -4h8m30 0h8M-6 -7l6 -5 6 5m-6 -5v11',c,1.7);
+ if(active){g.globalAlpha=.45+.3*Math.sin(t/160);g.strokeStyle=REALM.gem[4];g.lineWidth=2;g.beginPath();g.ellipse(0,0,74,26,0,0,TAU);g.stroke();g.globalAlpha=1}
  if(done){g.fillStyle='#dcf4c6';g.beginPath();g.arc(0,-6,3,0,TAU);g.fill()}
  g.restore()
 }
@@ -326,9 +357,9 @@ function stone(x,y,v,glowing=false){
 // region when the camera reaches an edge instead of changing backdrops.
 function connectedCave(t,selected,sinking){
  const wx=stage===1?cameraX:PASSAGE_OFFSET.x+cameraX,wy=stage===1?camera:PASSAGE_OFFSET.y+camera;
- if(wx<1000){g.save();g.beginPath();g.rect(0,0,Math.min(1000,1000-wx),700);g.clip();g.translate(-wx,0);drawRoute(g,wy,t,1,stage===1?selected:null,stage===1?sinking:null);g.restore()}
+ if(wx<1000){g.save();g.beginPath();g.rect(0,0,Math.min(1000,1000-wx),700);g.clip();g.translate(-wx,0);g.filter=REALM.filter;drawRoute(g,wy,t,1,stage===1?selected:null,stage===1?sinking:null);g.restore()}
  const left=Math.max(0,1000-wx),right=Math.min(1000,LAKE_OFFSET.x-wx);
- if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
+ if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);g.filter=REALM.filter;drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
  if(wx<1100&&wx+1000>920&&wy+700>PASSAGE_OFFSET.y){g.save();g.translate(1000-wx,PASSAGE_OFFSET.y-wy);path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382 28 310 19 204 42 100 70 -40 35 -167Z','#314c5d');path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382L-3 268 1 151 30 79 21 -67Z','#5a76825e');stroke('M-25 -66Q-10 12 -22 87L-39 154M-16 230L0 285','#97b9bb45',2.8);g.restore()}
  if(wx+1000>LAKE_OFFSET.x-245){
   // The chamber opens along a winding stone lip. By the time the
@@ -392,14 +423,16 @@ function frame(t){
   g.restore()
  }else{
   if(stage===4){
-   const falling=origin+1000>FALL_X-200,fx=FALL_X-origin;
+   const falling=REALM.ending==='falls'&&origin+1000>FALL_X-200,fx=FALL_X-origin;
+   const flatDoor=REALM.ending!=='falls'&&origin+1000>GATE_ORIGIN;
    if(falling){g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawPlungePool(g,t);g.restore();drawFallCliff(g,fx,-camera)}
    g.save();g.translate(0,-camera);g.beginPath();
    if(falling){g.moveTo(-1200,0);g.lineTo(fx+150,0);g.lineTo(fx+150,280);g.lineTo(fx-120,635);g.lineTo(-1200,700);g.closePath()}else g.rect(0,0,1000,700);
    g.clip();lake(origin);paintRapids(g,t,origin);g.restore();
+   if(flatDoor){g.save();g.translate(GATE_ORIGIN-origin,0);g.beginPath();g.moveTo(70,0);g.bezierCurveTo(190,135,-24,270,110,390);g.bezierCurveTo(150,460,30,570,170,700);g.lineTo(1150,700);g.lineTo(1150,0);g.closePath();g.clip();g.filter=REALM.filter;drawPlungePool(g,t);g.filter='none';drawGate(g,0,t,false);g.restore()}
    if(falling){drawCascade(g,fx,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore()}
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
-  }else if(stage===5){drawPlungePool(g,t);drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
+  }else if(stage===5){g.save();g.filter=REALM.filter;drawPlungePool(g,t);g.restore();if(REALM.ending==='falls')drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);if(VOWEL==='o')for(let j=0;j<5;j++)steam(g,70+j*130,560,t,1.4,j);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
    if(stage===5)continue;
    else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
@@ -410,6 +443,7 @@ function frame(t){
   if(stage===5&&!garden){for(let i=0;i<GLYPH_TABLETS.length;i++){const [x,y]=GLYPH_TABLETS[i];drawGlyphTablet(x,y,i,Math.max(row,gateLit),t)}}
   if(stage===5&&gatePulse)drawGateMagic(g,gatePulse,t);
   if(effect?.kind==='sink'){let u=clamp((t-effect.start)/650,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;splashRing(g,x,y,1.2,u,light(x,y,origin));timber(x,y+u*45,effect.value,stage===4?rapidsDepth(effect.y):1.1,origin,1-u,stage===4,u*.8)}
+  if(effect?.kind==='geyser')geyser(g,effect.x-cameraX,effect.y,t,effect.power);
   if(effect?.kind==='plunge'){const u=clamp((t-effect.start)/850,0,1),x=effect.x-cameraX,y=effect.y-camera;splashRing(g,x,y,3,u,[1,1,1]);for(let j=0;j<22;j++){const xx=x+Math.cos(j*2.4)*95*u,yy=y-Math.sin(j*2.4)*70*u-150*u*(1-u);oval(xx,yy,2.2*(1-u)+.7,3*(1-u)+.7,'#d8ffffb9')}}
   if(effect?.kind==='pulse'){let u=clamp((t-effect.start)/600,0,1),x=stage===4?effect.x-cameraX:effect.x,y=stage===4?effect.y-camera:effect.y;g.globalAlpha=1-u;g.strokeStyle='#ffe6a6';g.lineWidth=3;g.beginPath();g.arc(x,y,20+u*100,0,TAU);g.stroke();g.globalAlpha=1}
  }
@@ -418,4 +452,5 @@ function frame(t){
  if(matrix){const [r,b,c]=illum.map(v=>v.toFixed(3));matrix.setAttribute('values',r+' 0 0 0 0 0 '+b+' 0 0 0 0 0 '+c+' 0 0 0 0 0 1 0')}
  runner.frame(pose,t/1000,clipProgress);placeButtons();requestAnimationFrame(frame)
 }
-resize();addEventListener('resize',resize);hud();requestAnimationFrame(frame);if(q.get('flow')==='1')void start(true);
+resize();addEventListener('resize',resize);hud();requestAnimationFrame(frame);if(q.get('flow')==='1')void (canExplore?exploreCompleted():start(q.get('door')!=='1'));
+

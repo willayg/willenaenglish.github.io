@@ -1,3 +1,4 @@
+import {firstIncompleteRealm,getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=realms1';
 import {families,letters,words} from './phonics.js?v=vowel-words2';
 import {modules} from './modules.js?v=vowel-words2';
 import {icon} from './icons.js?v=3';
@@ -29,11 +30,11 @@ export function library({show,screen,play,levels,passed,pager},group=-1,page=0){
   }
   const face=water?u.units.map(x=>x.text).join(' · '):u.kind==='letter'?u.text.toUpperCase()+' '+u.text:u.text;
   return card(face,water?u.text:u.example,passed(u));
- }).join('')}${name==='Long vowels'?'<button class="topic" id="bridge-link"><strong>Twin Vowel Islands</strong><small>Build the bridge</small></button><button class="topic" id="magic-e-link"><strong>Magic E Planet</strong><small>Unlock powers</small></button><button class="topic" id="crystal-lake-link"><strong>Crystal Lake</strong><small>Long A • 5 stages</small></button>':''}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
+ }).join('')}${name==='Long vowels'?'<button class="topic" id="bridge-link"><strong>Twin Vowel Islands</strong><small>Build the bridge</small></button><button class="topic" id="magic-e-link"><strong>Magic E Planet</strong><small>Unlock powers</small></button><button class="topic" id="crystal-lake-link"><strong>Crystal Caverns</strong><small>Magic E • 20 stages</small></button>':''}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
  screen.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{
   if(b.id==='bridge-link'){location.assign('./twin-vowel-islands.html');return}
   if(b.id==='magic-e-link'){location.assign('./magic-e.html');return}
-  if(b.id==='crystal-lake-link'){location.assign('./crystal-lake.html');return}
+  if(b.id==='crystal-lake-link'){const v=firstIncompleteRealm()||'u';location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''));return}
   if(!list)return open(i);
   const unit=items[i];
   play(unit,{pool:water?builds:list,back:()=>open(group,page),library:true});
@@ -42,3 +43,4 @@ export function library({show,screen,play,levels,passed,pager},group=-1,page=0){
  screen.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>open(group,page+Number(b.dataset.page)));
 }
 export const blendPage=groups.length-2;
+
