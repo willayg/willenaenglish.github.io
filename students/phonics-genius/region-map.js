@@ -1,0 +1,117 @@
+import {STOPS} from './garden-data.js?v=1';
+import {gardenIcons as icons} from './garden.js?v=3';
+import {achievementsFor} from './observatory-achievements.js?v=1';
+import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
+import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=1';
+const groups=[
+ {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
+ {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
+ {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','tombs','echo-long'],color:'#bea3d7'},
+ {id:'clusters',label:'sh · bl · str',title:'Consonant clusters',ids:['whisper','windcliff','alien','echo-review'],color:'#96c6ce'},
+ {id:'more',label:'···',title:'More adventures',ids:[],color:'#d7c397'}
+];
+const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
+const all=Object.fromEntries(STOPS.map(p=>[p.id,p]));
+const byId=id=>groups.find(g=>g.id===id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
+function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return dirs.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-dirs[best]+540)%360-180)?i:best,3)}
+const backIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 4 12l7 7M4 12h16"/></svg>';
+export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer}){
+ document.body.dataset.phonicsRegions='1';
+ const stats=achievementsFor(profile),done=new Set(stats.worldIds);
+ const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
+ let stored={};try{stored=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
+ let returnRegion=null;try{if(q.get('regions')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
+ let group=byId(returnRegion),hub=!group?.ids.length;
+ screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="Achievements">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
+ const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const atlas=new Image();atlas.onload=()=>sprite.classList.add('atlas');atlas.src='./bunny-fox-iso-atlas.webp';
+ let geo=null,stops=[],buttons=[],selected=0,armed=null,follow=true,camera=0,pos=0,target=0,frame=0,dir=3,scale=1,ox=0,oy=0,vw=1,vh=1,active=true,last=performance.now(),raf=0,leaving=false,arrival=null,hubActor=null,hubGoal=null,hubTarget=null,drag=null,suppress=false,timer=0;
+ function save(){try{localStorage.setItem(saveKey,JSON.stringify(stored))}catch{}}
+ function setHint(){hint.textContent=hub?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
+ function setup(to){
+  group=to;hub=!to;arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
+  root.classList.toggle('hub',hub);back.hidden=hub;setHint();
+  if(hub){
+   buttons=groups.map((g,i)=>{const b=document.createElement('button');b.className='region-gate';b.style.setProperty('--accent',g.color);b.setAttribute('aria-label',g.title);b.innerHTML='<span>'+g.label+'</span>';if(!g.ids.length)b.classList.add('dormant');b.onclick=e=>{if(suppress&&e.detail!==0)return;walkGate(i)};targets.append(b);return b});
+  }else{
+   stops=group.ids.map(id=>all[id]);selected=Number.isInteger(stored[group.id])?clamp(stored[group.id],0,stops.length-1):Math.max(0,stops.findIndex(s=>!done.has(s.id)));
+   pos=target=selected;
+   buttons=stops.map((p,i)=>{const b=document.createElement('button');b.className='region-node';b.style.setProperty('--accent',p.color);b.dataset.world=p.id;b.setAttribute('aria-label','Visit '+p.title);b.innerHTML='<span class="region-rune">'+(marks[p.id]||p.glyph)+'</span><span class="region-play" aria-hidden="true">'+icons.play+'</span>'+(done.has(p.id)?'<span class="region-check" aria-label="Cleared">✓</span>':'');b.onclick=e=>{if(suppress&&e.detail!==0)return;if(armed===i&&selected===i)launch();else{armed=i;choose(i)}};targets.append(b);return b});
+  }
+  fit();update();render()
+ }
+ function fit(){
+  vw=view.clientWidth||1;vh=view.clientHeight||1;
+  if(hub){
+   geo=hubGeometry(vw,vh);scale=Math.min(vw/geo.W,vh/geo.H);ox=(vw-geo.W*scale)/2;oy=(vh-geo.H*scale)/2;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.innerHTML=paintHub(geo);
+   if(!hubActor)hubActor={...geo.center};if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};
+  }else{
+   geo=regionGeometry(stops.length);scale=vh/geo.H;const extra=Math.max(0,vw/scale-geo.W);geo.W+=extra;for(const p of geo.points)p.x+=extra/2;ox=oy=0;svg.setAttribute('preserveAspectRatio','none');svg.innerHTML=paintRegion(stops,geo,done);camera=follow?cameraAt(pos):clamp(camera,0,maxCamera())
+  }
+  render()
+ }
+ function maxCamera(){return Math.max(0,geo.W-vw/scale)}
+ function cameraAt(t){return clamp(routePoint(geo.points,t).x-vw/(2*scale),0,maxCamera())}
+ function update(){
+  setHint();if(hub){buttons.forEach((b,i)=>b.classList.toggle('current',i===hubTarget));return}
+  buttons.forEach((b,i)=>{b.classList.toggle('current',i===selected);b.classList.toggle('armed',i===armed);b.setAttribute('aria-label',(i===armed?'Play ':'Visit ')+stops[i].title)});
+  stored[group.id]=selected;save();
+ }
+ function render(){
+  if(!geo)return;
+  if(!hub)svg.setAttribute('viewBox',camera+' 0 '+vw/scale+' '+geo.H);
+  const coords=p=>({x:ox+(p.x-(hub?0:camera))*scale,y:oy+p.y*scale});
+  buttons.forEach((b,i)=>{const p=coords(geo.points[i]);b.hidden=!hub&&(p.x< -100||p.x>vw+100);b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.setProperty('--map-scale',String(clamp(scale,.45,1.5)))});
+  const p=coords(hub?hubActor:routePoint(geo.points,pos));fox.style.left=p.x+'px';fox.style.top=p.y+'px';
+  fox.style.setProperty('--fox-x',(-Math.floor(frame)*40)+'px');fox.style.setProperty('--fox-y',(-dir*54.53)+'px');
+ }
+ function walkGate(i){
+  if(!hub||leaving)return;
+  if(!groups[i].ids.length){open('더 많은 모험','<p>More adventures are coming.</p>');return}
+  hubTarget=i;hubGoal={...geo.points[i]};update();
+  if(reduced){hubActor={...hubGoal};enterRegion(i)}
+ }
+ function enterRegion(i){if(leaving)return;leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;setup(groups[i]);fade.classList.remove('dark');leaving=false},reduced?0:220)}
+ function choose(i,cb=null){if(hub||leaving)return;follow=true;selected=clamp(i,0,stops.length-1);if(armed!==selected)armed=null;target=selected;arrival=cb;update();
+  if(reduced){pos=target;camera=cameraAt(pos);if(arrival){let x=arrival;arrival=null;x()}render()}
+ }
+ function launch(){const p=stops[selected];choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home','regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
+ function tick(t){
+  if(!active)return;const dt=clamp((t-last)/1000,0,.06);last=t;
+  if(geo&&hub&&hubGoal&&!leaving){
+   const dx=hubGoal.x-hubActor.x,dy=hubGoal.y-hubActor.y,d=Math.hypot(dx,dy);if(d>2){dir=direction(dx,dy);const q=Math.min(d,dt*430)/d;hubActor.x+=dx*q;hubActor.y+=dy*q;frame=(frame+dt*17)%24}else{hubActor={...hubGoal};hubGoal=null;frame=0;enterRegion(hubTarget)}
+  }else if(geo&&!hub){
+   const delta=target-pos;if(Math.abs(delta)>.001){const a=routePoint(geo.points,pos);pos+=Math.sign(delta)*Math.min(Math.abs(delta),dt*(Math.abs(delta)>3?3.5:1.35));const b=routePoint(geo.points,pos);dir=direction(b.x-a.x,b.y-a.y);frame=(frame+dt*17)%24}else{pos=target;frame=0;if(arrival){const cb=arrival;arrival=null;cb()}}
+   if(follow)camera+=(cameraAt(pos)-camera)*Math.min(1,dt*9)
+  }
+  render();raf=requestAnimationFrame(tick)
+ }
+ function close(){pop.hidden=true}
+ function open(title,body){pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
+ function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
+  pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
+ }
+ function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+STOPS.length],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
+ back.onclick=()=>{if(leaving)return;setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
+ // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
+ function begin(id,x,y,kind){suppress=false;if(hub||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,moved:false}}
+ function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;update()}camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
+ function end(id,kind){if(!drag||drag.id!==id||drag.kind!==kind)return false;const m=drag.moved;if(m)suppress=true;drag=null;return m}
+ view.addEventListener('touchstart',e=>{if(e.touches.length!==1){drag=null;suppress=true;return}const t=e.changedTouches[0];begin(t.identifier,t.clientX,t.clientY,'touch')},{passive:true});
+ const find=(list,id)=>Array.from(list).find(t=>t.identifier===id);
+ view.addEventListener('touchmove',e=>{if(!drag||drag.kind!=='touch')return;const t=find(e.touches,drag.id);if(t&&move(t.identifier,t.clientX,t.clientY,'touch')&&e.cancelable)e.preventDefault()},{passive:false});
+ view.addEventListener('touchend',e=>{if(!drag||drag.kind!=='touch')return;const t=find(e.changedTouches,drag.id);if(t&&end(t.identifier,'touch')&&e.cancelable)e.preventDefault()},{passive:false});
+ view.addEventListener('touchcancel',()=>{drag=null;suppress=true},{passive:true});
+ view.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0)begin(e.pointerId,e.clientX,e.clientY,'pointer')});
+ view.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const m=drag?.moved;if(move(e.pointerId,e.clientX,e.clientY,'pointer')&&!m)view.setPointerCapture?.(e.pointerId)});
+ const stopPointer=e=>{if(e.pointerType==='touch')return;end(e.pointerId,'pointer');if(view.hasPointerCapture?.(e.pointerId))view.releasePointerCapture(e.pointerId)};
+ view.addEventListener('pointerup',stopPointer);view.addEventListener('pointercancel',stopPointer);
+ view.addEventListener('wheel',e=>{if(hub||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;armed=null;arrival=null;camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
+ function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
+ document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
+ setup(hub?null:group);raf=requestAnimationFrame(tick);
+ return {cancel(){active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
+}

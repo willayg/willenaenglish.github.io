@@ -2,6 +2,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
+import {mountRegionMap} from './region-map.js?v=1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -127,10 +128,10 @@ function home(){
  prepare(next||route[0]);
  if(explore){
   $('location').textContent='Phonics Genius';
-  const query=new URLSearchParams(location.search),explicit=query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
+  const query=new URLSearchParams(location.search),explicit=query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'observatory';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
   const args={profile:player(),route,next,passed,play,soundMap,levels,designer};
-  current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
+  current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):mode==='regions'?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;
  }
  screen.innerHTML=`<section class="welcome">
