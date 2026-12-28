@@ -17,7 +17,7 @@ const radx=[69,76,86,79,65,47,48],rady=[73,75,83,76,67,48,48];
 const colors=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#b7b4cb','#efc999','#a1e7b7'];
 const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','···','',''];
 function glow(col){const c=document.createElement('canvas');c.width=c.height=36;const g=c.getContext('2d');if(!g)return c;const grad=g.createRadialGradient(18,18,0,18,18,18);grad.addColorStop(0,col);grad.addColorStop(.2,col+'80');grad.addColorStop(1,col+'00');g.fillStyle=grad;g.fillRect(0,0,36,36);return c}
-export function mountCachedTree(view,anchor,{reduced=false}={}){
+export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  const canvas=document.createElement('canvas');canvas.className='tree-ambient-canvas tree-cached-scene';canvas.setAttribute('aria-hidden','true');
  // Critical positioning is inline so a stale stylesheet cannot hide the tree.
  canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:1;visibility:visible;';
@@ -73,6 +73,16 @@ export function mountCachedTree(view,anchor,{reduced=false}={}){
   if(glyphs[i]&&u<.55){ctx.globalAlpha=Math.max(0,1-u*1.9);ctx.fillStyle='#fff2d3';ctx.font='650 '+(i===0?30:Math.min(25,rx*1.55/glyphs[i].length*1.74))+'px Poppins,Arial,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(glyphs[i],0,0)}
   ctx.restore();
  }
+ function drawProgress(cameraX,cameraY,scale,vw,vh){
+  // Each cleared world grows a flower on its region's branch. All worlds
+  // complete: the doorway gains a bright wreath. This uses the child ledger.
+  for(let i=0;i<5;i++){const d=progress[i];if(!d?.done||!d.total)continue;const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
+   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+   if(d.done===d.total){ctx.strokeStyle=colors[i]+'bf';ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(0,0,rx*1.16,ry*1.12,0,0,Math.PI*2);ctx.stroke()}
+   for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);ctx.save();ctx.translate(xx,yy);for(let k=0;k<5;k++){ctx.rotate(Math.PI*2/5);ctx.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];ctx.beginPath();ctx.ellipse(0,-5,4.6,6.8,0,0,6.283);ctx.fill()}ctx.fillStyle='#ffedbd';ctx.beginPath();ctx.arc(0,0,3,0,6.283);ctx.fill();ctx.restore()}
+   ctx.restore()
+  }
+ }
  function drawAmbient(t,cameraX,cameraY,scale,vw,vh){
   if(reduced)return;
   for(const p of particles){const phase=t/1000/p.period*2*Math.PI+p.phase,x=(p.x+Math.sin(phase)*19-cameraX)*scale,y=(p.y+Math.cos(phase)*24-cameraY)*scale,r=clamp(p.size*scale,2.5,12);if(x< -r||y< -r||x>vw+r||y>vh+r)continue;ctx.globalAlpha=.3+.37*(Math.sin(phase)+1)/2;ctx.drawImage(p.warm?glowGold:glowMint,x-r,y-r,r*2,r*2);ctx.globalAlpha=.76;ctx.fillStyle=p.warm?'#ffe1b3':'#c8f6e1';ctx.beginPath();ctx.arc(x,y,Math.max(.65,r*.18),0,Math.PI*2);ctx.fill()}
@@ -89,7 +99,7 @@ export function mountCachedTree(view,anchor,{reduced=false}={}){
   if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
   lastPaint=t;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);
   ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){if(i===4)continue;const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
-  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
+  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
  }
  function show(on){if(disposed||visible===on)return;visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback)anchor.hidden=!on;if(on){dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
  function dispose(){disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);canvas.width=canvas.height=buffer.width=buffer.height=1;canvas.remove();nodes=[];poster=null}

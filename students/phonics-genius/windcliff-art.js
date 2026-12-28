@@ -181,3 +181,5 @@ function drawCarpetOrb(g,x,y,word,m,state,age,birth,t,i){
  if(state==='wrong')stroke(g,'M-47 -21l15 -3 -8 16 13 -4M40 -27l-11 12 14 5 -12 10','#ff8aae',2.6);
  g.restore()
 }
+
+export {mountain as chamberMountain,cloud as chamberCloud};

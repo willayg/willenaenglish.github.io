@@ -2,12 +2,14 @@
 // actual Sleeping Forest/Forgotten River distant scenery. The two authored
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
-import {riverWorld} from './river-world.js?v=stone-springs1';
+import {forestFlower,forestTuft,forestShoot} from './forest-growth.js?v=chamberbotany1';
+import {paintHomeDoor,paintClearedSeal} from './regional-chamber.js?v=2';
+import {riverWorld,riverPlant,riverFlower} from './river-world.js?v=chamberbotany1';
 export const ABC_W=1500,ABC_H=760;
 const ground=[[0,583],[125,575],[245,562],[405,562],[510,576],[630,584],[730,571],[830,578],[950,564],[1060,553],[1220,553],[1375,572],[1500,582]];
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 export function abcHeight(x){x=clamp(x,0,ABC_W);for(let i=1;i<ground.length;i++)if(x<=ground[i][0]){const [a,b]=ground[i-1],[c,d]=ground[i];return b+(d-b)*(x-a)/(c-a)}return 582}
-export const ABC_PORTALS=[{x:326,y:abcHeight(326),id:'forest',href:'sound-awakening.html'},{x:1142,y:abcHeight(1142),id:'river',href:'forgotten-river.html'}];
+export const ABC_PORTALS=[{x:326,y:abcHeight(326),id:'forest',href:'sound-awakening.html'},{x:1142,y:abcHeight(1142),id:'river',href:'forgotten-river.html'},{x:740,y:abcHeight(740),id:'home',title:'Living Tree',home:true}];
 export const ABC_START={x:740,y:abcHeight(740)};
 const R=n=>{let z=Math.sin(n*127.1+311.7)*43758.5453;return z-Math.floor(z)};
 const P=d=>new Path2D(d);
@@ -17,16 +19,16 @@ const ell=(g,x,y,rx,ry,c)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.f
 const grad=(g,x,y,X,Y,stops)=>{let a=g.createLinearGradient(x,y,X,Y);for(const [n,c] of stops)a.addColorStop(n,c);return a};
 const radial=(g,x,y,r,col)=>{const a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,col.slice(0,7)+'00');return a};
 const strokeGround=(g,c,w)=>line(g,ground.map((a,i)=>(i?'L':'M')+a.join(' ')).join(' '),c,w);
-function flower(g,x,y,sc,col){g.save();g.translate(x,y);g.scale(sc,sc);for(let i=0;i<5;i++){g.save();g.rotate(i*Math.PI*2/5);ell(g,0,-5,3.8,5.8,col);g.restore()}ell(g,0,0,2.7,2.7,'#f2d797');g.restore()}
-function leaf(g,x,y,len,w,angle,color,mid){g.save();g.translate(x,y);g.rotate(angle);fill(g,`M0 0Q${-w} ${-len*.4} ${-w*.44} ${-len*.78}Q${-w*.2} ${-len*.92} 0 ${-len}Q${w*.83} ${-len*.81} ${w*.77} ${-len*.54}Q${w*.65} ${-len*.24} 0 0Z`,color);line(g,`M0 0Q${w*.18} ${-len*.5} 0 ${-len*.86}`,mid,1);g.restore()}
-function grass(g,x,y,sc,seed,col){g.save();g.translate(x,y);g.scale(sc,sc);for(let i=0;i<5;i++){const xx=(i-2)*8,ln=17+R(seed+i)*16;fill(g,`M0 0Q${xx*.45} ${-ln*.77} ${xx} ${-ln}Q${xx+3} ${-ln*.48} 0 0Z`,i%2?col:'#acd098')}g.restore()}
+function flower(g,x,y,sc,col){forestFlower(g,x,y,sc*8,Math.floor(x*5+y*11),true)}
+function leaf(g,x,y,len,w,angle,color,mid){for(let j=0;j<3;j++)forestShoot(g,x,y,angle+(j-1)*.55,len*(.65+j*.14),Math.floor(x+len*12+j*37),13,{flower:j===1,small:false})}
+function grass(g,x,y,sc,seed,col){forestTuft(g,x,y,sc*1.8,seed,13);if(seed%3===0)forestShoot(g,x,y,.1,29,seed+54,13,{flower:true,small:true})}
 function bough(g,x,y,sc,seed,live){g.save();g.translate(x,y);g.scale(sc,sc);
  fill(g,'M-112 18Q-47-19-35-91Q-48-155-48-217Q-53-271-29-338L-36-400-15-392Q8-322 23-330Q48-380 86-412L103-401Q61-351 45-302Q71-259 63-209Q43-148 56-92Q75-19 124 19Q61 15 28 4Q-19 27-61 18Z',grad(g,-110,0,120,-80,[[0,'#24354b'],[.4,'#526f73'],[.67,'#405a65'],[1,'#273b4e']]));
  line(g,'M-81 12Q-31-35-20-88Q-32-163-24-214Q-18-295-18-337','#91a795',2.2);
  line(g,'M26 10Q50-41 36-96Q31-173 49-212Q59-267 43-302','#243c50',5);
  fill(g,'M-33-204Q-76-222-102-272L-132-306-115-311Q-81-277-42-265Q-30-240-19-222Z','#425b68');
  fill(g,'M48-209Q86-245 106-293L128-320 139-311Q123-271 83-234L55-200Z','#3c5966');
- if(live){for(const [xx,yy,ll,a] of [[-102,-270,112,-.7],[-31,-342,128,-.29],[40,-306,113,.27],[104,-281,96,.83],[-66,-249,82,-1.15]])leaf(g,xx,yy,ll,42,a,['#ce839b','#dca981','#86b89d','#85c8b5'][(seed+Math.round(xx+120))%4],'#b8cfad');for(let j=0;j<6;j++)flower(g,-45+j*17,-304+R(j+seed)*60,.64,['#e1a2b1','#edbe8b','#ecc0bd'][j%3])}
+ if(live){for(const [xx,yy,ll,a] of [[-102,-270,112,-.7],[-31,-342,128,-.29],[40,-306,113,.27],[104,-281,96,.83],[-66,-249,82,-1.15]])leaf(g,xx,yy,ll,42,a,['#ce839b','#dca981','#86b89d','#85c8b5'][(seed+Math.round(xx+120))%4],'#b8cfad');}
  g.restore()}
 function buildStatic(done){
  const c=document.createElement('canvas');const ratio=1.35;c.width=Math.round(ABC_W*ratio);c.height=Math.round(ABC_H*ratio);const g=c.getContext('2d',{alpha:false});if(!g)return c;g.scale(ratio,ratio);
@@ -77,12 +79,13 @@ function buildStatic(done){
  // Grown foliage and desert flora are conditional on that actual lesson's earned clear.
  if(forestLive){
   for(const [x,y,len,angle,k] of [[194,208,140,-.9,0],[247,135,150,-.42,1],[307,111,161,.1,2],[410,175,140,.55,3],[498,185,116,.77,4],[129,292,96,-.82,5]])leaf(g,x,y,len,58,angle,['#e6a0aa','#99c7a9','#edbf91','#73bfb3','#d38db0'][k%5],'#e4c8a9');
-  for(let i=0;i<19;i++){let x=25+i*35,y=abcHeight(x)-2;if(Math.abs(x-326)<103)continue;grass(g,x,y,.55+R(i)*.5,i,'#73aa88');if(i%2===0)flower(g,x+5,y-19,.65,['#e6a0b7','#f4c393','#e8bcc3'][i%3])}
+  for(let i=0;i<19;i++){let x=25+i*35,y=abcHeight(x)-2;if(Math.abs(x-326)<103)continue;grass(g,x,y,.55+R(i)*.5,i,'#73aa88');}
  }else{for(let i=0;i<8;i++){let x=22+i*83,y=abcHeight(x)-1;if(Math.abs(x-326)>102){line(g,`M${x} ${y}q-4-13 -13-20m13 20 6-17`,'#718777',2);ell(g,x+7,y,6,2.5,'#88938a')}}}
- if(riverLive){for(let i=0;i<18;i++){let x=868+i*33,y=abcHeight(x)-3;if(Math.abs(x-1142)<106)continue;grass(g,x,y,.58+R(i+44)*.45,i+48,'#85b88b');if(i%3===0)flower(g,x+4,y-23,.74,['#e4a2b4','#f9cf91','#d9b5ad'][i%3])}}
+ if(riverLive){for(let i=0;i<18;i++){let x=868+i*33,y=abcHeight(x)-3;if(Math.abs(x-1142)<106)continue;riverPlant(g,x,y,i+48,13,.82+R(i+44)*.47)}}
  else{for(let i=0;i<10;i++){let x=865+i*60,y=abcHeight(x)-1;if(Math.abs(x-1142)<104)continue;line(g,`M${x} ${y}l3-16m-3 16-9-10m9 10 13-6`,'#a18a65',1.9);ell(g,x+15,y,8,3,'#a7826b')}}
  // Door frames are part of each surface; one carved root hollow, one eroded stone iris.
  for(let i=0;i<2;i++)paintDoor(g,i,done,0);
+ paintHomeDoor(g,ABC_PORTALS[2].x,ABC_PORTALS[2].y,0);
  // Foreground shadows and small flora stay below the walking plane.
  fill(g,'M0 724Q100 671 200 714Q254 733 340 721L340 760H0Z','#20364c');fill(g,'M1500 710Q1423 683 1350 718Q1286 742 1210 721V760H1500Z','#38424c');
  return c;
@@ -99,9 +102,9 @@ function paintDoor(g,i,done,u=0){
  g.save();g.beginPath();g.ellipse(0,0,rx*.91,ry*.91,0,0,Math.PI*2);g.clip();
  const fillg=g.createRadialGradient(0,0,0,0,0,ry);fillg.addColorStop(0,u>.25?col:i===0?'#457d85':'#8f705e');fillg.addColorStop(1,'#26374c');g.fillStyle=fillg;g.fillRect(-rx,-ry,rx*2,ry*2);
  for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);g.translate(0,-ry*.9*u);g.globalAlpha=.42*(1-u);fill(g,`M0 0Q-17 -27 -41 -72Q0 -101 41 -72Q32 -25 0 0Z`,col);line(g,'M0 0Q-7-39 0-83','#f5e0bd',1);g.restore()}
- if(u<.68){g.globalAlpha=1-u;g.font='700 38px Poppins,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(String(i+1),0,0);g.globalAlpha=1}
+ if(u<.68){if(earned)paintClearedSeal(g,String(i+1),col,u);else{g.globalAlpha=1-u;g.font='700 38px Poppins,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff2d5';g.fillText(String(i+1),0,0);g.globalAlpha=1}}
  g.restore();
- if(earned){ell(g,rx*.76,-ry*.71,12,12,'#47896b');line(g,`M${rx*.76-5} ${-ry*.71}l4 4 7-9`,'#f5f5cc',2.4)}
+ if(earned){g.strokeStyle='#e9d7a1';g.lineWidth=3.5;g.beginPath();g.ellipse(0,0,rx*1.02,ry,0,0,Math.PI*2);g.stroke()}
  g.restore()
 }
 export function mountAlphabetChamber(view,anchor,{done,reduced=false}={}){
@@ -111,6 +114,6 @@ export function mountAlphabetChamber(view,anchor,{done,reduced=false}={}){
  const sig=[cameraX.toFixed(2),scale.toFixed(4),ox,oy,vw,vh].join(':');const moving=sig!==last;const effects=!reduced&&(door!==null||done.has('river')||done.has('forest'));if(!resized&&!moving&&(!effects||t-lastDraw<42))return;last=sig;lastDraw=t;
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#314458';g.fillRect(0,0,vw,vh);g.drawImage(world,ox-cameraX*scale,oy,ABC_W*scale,ABC_H*scale);
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
- if(!reduced){if(done.has('river'))for(let j=0;j<8;j++){const u=(t*.00065+j*.16)%1,x=1375+R(j+82)*28,y=285+u*278;g.globalAlpha=.3*(1-u);line(g,`M${x} ${y}l2 18`,'#ffffe9',1.6)}g.globalAlpha=1;if(done.has('forest'))for(let j=0;j<14;j++){let x=40+R(j+14)*630+18*Math.sin(t/900+j),y=120+(t*.028+j*97)%430;g.globalAlpha=.7;ell(g,x,y,2.7,4.5,['#efb3c4','#edd5a0','#95d8c2'][j%3])}g.globalAlpha=1;if(door!==null)paintDoor(g,door,done,clamp((t-openedAt)/460,0,1))}
+ if(!reduced){if(done.has('river'))for(let j=0;j<8;j++){const u=(t*.00065+j*.16)%1,x=1375+R(j+82)*28,y=285+u*278;g.globalAlpha=.3*(1-u);line(g,`M${x} ${y}l2 18`,'#ffffe9',1.6)}g.globalAlpha=1;if(done.has('forest'))for(let j=0;j<14;j++){let x=40+R(j+14)*630+18*Math.sin(t/900+j),y=120+(t*.028+j*97)%430;g.globalAlpha=.7;ell(g,x,y,2.7,4.5,['#efb3c4','#edd5a0','#95d8c2'][j%3])}g.globalAlpha=1;if(door!==null){const u=clamp((t-openedAt)/460,0,1);if(door===2)paintHomeDoor(g,ABC_PORTALS[2].x,ABC_PORTALS[2].y,u);else paintDoor(g,door,done,u)}}
  g.restore();canvas.dataset.ready='cached';},show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';if(on)last=''},dispose(){closed=true;canvas.remove();canvas.width=canvas.height=world.width=world.height=1}};
 }

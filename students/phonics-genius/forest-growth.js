@@ -207,3 +207,6 @@ export function distantGrowth(g,index,layer,stage,seed){
 export function foregroundSprig(g,x,y,ang,len,stage,seed){
  if(stage>=5)shoot(g,x,y,ang,len,seed,stage,{small:true,flower:seed%3===1});
 }
+
+// The portal chambers use the same rooted botanical art as Sleeping Forest.
+export {petalFlower as forestFlower,tuft as forestTuft,shoot as forestShoot};

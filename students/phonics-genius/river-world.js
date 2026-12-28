@@ -411,3 +411,6 @@ function missionGrowth(stage){
  return '<g class="mission-growth" aria-hidden="true">'+groups.join('')+'</g>'
 }
 export const riverWorld={platforms,links,locations,height,growth,sky,skyTop:'#755a67',skyMiddle:'#bb8c72',createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('river',x,y,stage)};
+
+// Share the real desert species with the regional entrance scene.
+export {drySpecies as riverPlant,flower as riverFlower};

@@ -7,9 +7,10 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=2';
-import {mountCachedTree} from './living-tree-render.js?v=2';
+import {mountCachedTree} from './living-tree-render.js?v=3';
 import {mountRunner} from './runner.js?v=jump4';
-import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=1';
+import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=3';
+import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=2';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
@@ -35,28 +36,30 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  let temple=q.get('temple')==='1';try{if(q.get('regions')!=='1'&&sessionStorage.getItem('willena:phonics-home')==='temple')temple=true}catch{}
  let stored={};try{stored=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
  let returnRegion=null;try{if(q.get('regions')!=='1'&&q.get('temple')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
- let group=byId(returnRegion),hub=!group?.ids.length;
+ const explicit=byId(q.get('region'));if(explicit)returnRegion=explicit.id;
+ let group=byId(returnRegion),hub=!group;
  screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="Achievements">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
  const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);let runner=temple&&!classic?mountRunner(side,''):null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const atlas=new Image();atlas.onload=()=>sprite.classList.add('atlas');let atlasStarted=false;function ensureAtlas(){if(!atlasStarted){atlasStarted=true;atlas.src='./bunny-fox-iso-atlas.webp'}}
  let treePath=[],treeLeg=null,treeOpening=null,cameraY=0,treeScene=null,treeViewKey='',lastFoxTransform='',lastSideTransform='',lastRunnerDraw=0,lastTreeFrame=0;
- let abcScene=null,abcX=ABC_START.x,abcTarget=null,abcDoor=null,abcOpening=null,abcEdges=[],abcFresh=true;
- const isABC=()=>!hub&&group?.id==='alphabet';
+ let abcScene=null,abcX=ABC_START.x,abcTarget=null,abcDoor=null,abcOpening=null,abcEdges=[],abcFresh=true,chamber=null,returnHubGate=null;
+ const isABC=()=>!hub;
+ const isAlphabet=()=>!hub&&group?.id==='alphabet';
  const touchDisplay=matchMedia('(pointer:coarse)').matches||devicePixelRatio>1.7;
  let geo=null,stops=[],buttons=[],selected=0,armed=null,follow=true,camera=0,pos=0,target=0,frame=0,dir=3,scale=1,ox=0,oy=0,vw=1,vh=1,active=true,last=performance.now(),raf=0,leaving=false,arrival=null,hubActor=null,hubGoal=null,hubTarget=null,drag=null,suppress=false,timer=0;
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(stored))}catch{}}
  function setHint(){hint.textContent=(hub||isABC())?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
  function setup(to){
-  group=to;hub=!to;abcX=ABC_START.x;abcTarget=null;abcDoor=null;abcOpening=null;abcEdges=[];abcFresh=true;treePath=[];treeLeg=null;treeOpening=null;cameraY=0;treeViewKey='';lastFoxTransform='';lastSideTransform='';arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
+  if(abcScene){abcScene.dispose();abcScene=null}group=to;hub=!to;chamber=to?(to.id==='alphabet'?{W:ABC_W,H:ABC_H,points:ABC_PORTALS.map((p,i)=>({...p,...(p.home?{}:{title:all[p.id].title,lessonIndex:i})})),height:abcHeight,start:{x:ABC_START.x+125,y:ABC_START.y}}:chamberLayout(to.id,to.ids.map(id=>all[id]))):null;abcX=chamber?.start.x??ABC_START.x;abcTarget=null;abcDoor=null;abcOpening=null;abcEdges=[];abcFresh=true;treePath=[];treeLeg=null;treeOpening=null;cameraY=0;treeViewKey='';lastFoxTransform='';lastSideTransform='';arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
   root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);root.classList.toggle('lantern-hub',hub&&temple&&!classic);root.classList.toggle('living-tree-hub',hub&&temple&&tree);root.classList.toggle('tall-tree-hub',hub&&temple&&tallTree);root.classList.toggle('abc-chamber',isABC());if(!isABC())abcScene?.show(false);if(isABC()&&!runner)runner=mountRunner(side,'');if(!(hub&&temple&&!classic)&&!isABC())ensureAtlas();if(!(hub&&temple&&tallTree)){treeScene?.show(false);svg.hidden=false;fox.style.transform='';}back.hidden=hub;setHint();
   if(hub){
    buttons=(temple&&tree?treeGates:groups).map((g,i)=>{const b=document.createElement('button');b.className='region-gate';b.style.setProperty('--accent',g.color);b.setAttribute('aria-label',g.title);b.innerHTML='<span>'+g.label+'</span>';if(i===4)b.classList.add('dormant');if(i>=5)b.classList.add('utility-door');b.dataset.gate=g.id;b.onclick=e=>{if(suppress&&e.detail!==0)return;walkGate(i)};targets.append(b);return b});
   }else if(isABC()){
    stops=group.ids.map(id=>all[id]);selected=0;pos=target=0;
-   buttons=stops.map((p,i)=>{const b=document.createElement('button');b.className='region-gate abc-portal';b.dataset.world=p.id;b.setAttribute('aria-label','Enter '+p.title);b.onclick=e=>{if(suppress&&e.detail!==0)return;goABC(i,true)};targets.append(b);return b});
-   abcEdges=stops.map((p,i)=>{const b=document.createElement('button');b.className='abc-edge '+(i?'right':'left');b.setAttribute('aria-label','Walk toward '+p.title);b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+(i?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'"/></svg>';b.onclick=e=>{if(suppress&&e.detail!==0)return;goABC(i,false)};targets.append(b);return b});
+   buttons=chamber.points.map((p,i)=>{const b=document.createElement('button');b.className='region-gate abc-portal';b.dataset.world=p.id;b.setAttribute('aria-label',p.home?'Return to Living Tree':p.dormant?'Future adventures':'Enter '+p.title);b.onclick=e=>{if(suppress&&e.detail!==0)return;goABC(i,true)};targets.append(b);return b});
+   abcEdges=[0,1].map(i=>{const b=document.createElement('button');b.className='abc-edge '+(i?'right':'left');b.setAttribute('aria-label',i?'Walk right':'Walk left');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="'+(i?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'"/></svg>';b.onclick=e=>{if(suppress&&e.detail!==0)return;const index=Number(b.dataset.index);if(Number.isInteger(index))goABC(index,false)};targets.append(b);return b});
   }else{
    stops=group.ids.map(id=>all[id]);selected=Number.isInteger(stored[group.id])?clamp(stored[group.id],0,stops.length-1):Math.max(0,stops.findIndex(s=>!done.has(s.id)));
    pos=target=selected;
@@ -67,15 +70,14 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function fit(){
   vw=view.clientWidth||1;vh=view.clientHeight||1;
   if(isABC()){
-   const previousX=abcX;
-   geo={W:ABC_W,H:ABC_H,points:ABC_PORTALS,pan:true};scale=Math.max(vh/ABC_H,vw/ABC_W);ox=0;oy=(vh-ABC_H*scale)*.64;
-   if(abcFresh){if(returnRegion==='alphabet'&&Number.isInteger(stored.alphabet)){abcX=ABC_PORTALS[clamp(stored.alphabet,0,1)].x+(stored.alphabet===0?78:-78)}else if(vw/vh<1.05)abcX=ABC_PORTALS[0].x+95;abcFresh=false}
-   if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!abcScene)abcScene=mountAlphabetChamber(view,svg,{done,reduced});else abcScene.show(true);
+   geo={W:chamber.W,H:chamber.H,points:chamber.points,pan:true};scale=Math.max(vh/geo.H,vw/Math.min(geo.W,1500));ox=0;oy=(vh-geo.H*scale)*.64;
+   if(abcFresh){let previous=returnRegion===group.id&&chamber.points.find(p=>p.lessonIndex===stored[group.id]);if(previous)abcX=previous.x+95;else if(isAlphabet()&&vw/vh<1.05)abcX=chamber.points[0].x+95;abcFresh=false;returnRegion=null}
+   if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!abcScene)abcScene=isAlphabet()?mountAlphabetChamber(view,svg,{done,reduced}):mountRegionalChamber(view,svg,{layout:chamber,done,reduced});else abcScene.show(true);
    camera=clamp(abcX-vw/(2*scale),0,maxCamera());treeViewKey='';
   }else if(hub&&temple){
    const pan=classic?vw/vh<1.42:true;
-   geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};scale=classic?(pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H)):Math.max(vh/geo.H,vw/geo.W,Math.min(.55,vh/(tallTree?710:tree?640:500)));geo.cropY=classic?0:clamp((geo.H-vh/scale)*.59,0,geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?-geo.cropY*scale:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');if(tallTree){if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!treeScene)treeScene=mountCachedTree(view,svg,{reduced});else treeScene.show(true);treeViewKey=''}else{svg.hidden=false;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple()}
-   if(!hubActor){if(tree)hubActor={...TEMPLE_START};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};camera=pan?clamp(hubActor.x-vw/(2*scale),0,maxCamera()):0;if(tallTree)cameraY=treeCameraY(hubActor.y);
+   geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};scale=classic?(pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H)):Math.max(vh/geo.H,vw/geo.W,Math.min(.55,vh/(tallTree?710:tree?640:500)));geo.cropY=classic?0:clamp((geo.H-vh/scale)*.59,0,geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?-geo.cropY*scale:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');if(tallTree){if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!treeScene)treeScene=mountCachedTree(view,svg,{reduced,progress:groups.map(g=>({done:g.ids.filter(id=>done.has(id)).length,total:g.ids.length}))});else treeScene.show(true);treeViewKey=''}else{svg.hidden=false;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple()}
+   if(!hubActor){if(tree)hubActor={...(returnHubGate!==null&&geo.points[returnHubGate]?geo.points[returnHubGate]:TEMPLE_START)};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};returnHubGate=null;camera=pan?clamp(hubActor.x-vw/(2*scale),0,maxCamera()):0;if(tallTree)cameraY=treeCameraY(hubActor.y);
   }else if(hub){
    geo=hubGeometry(vw,vh);scale=Math.min(vw/geo.W,vh/geo.H);ox=(vw-geo.W*scale)/2;oy=(vh-geo.H*scale)/2;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.innerHTML=paintHub(geo);
    if(!hubActor)hubActor={...geo.center};if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};
@@ -97,8 +99,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(!geo||document.hidden)return;
   if(isABC()){
    lastTreeFrame=t;abcScene?.render({cameraX:camera,scale,ox,oy,vw,vh,t,door:abcOpening});
-   const sig=[camera.toFixed(2),scale.toFixed(5),vw,vh,oy.toFixed(2)].join(':');if(sig!==treeViewKey){treeViewKey=sig;buttons.forEach((b,i)=>{const p=ABC_PORTALS[i],x=(p.x-camera)*scale,y=oy+p.y*scale,hide=x< -110||x>vw+110;b.hidden=hide;if(!hide){b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--map-scale',String(scale))}if(abcEdges[i])abcEdges[i].hidden=i===0?x>=39:x<=vw-39})}
-   const x=(abcX-camera)*scale,y=oy+abcHeight(abcX)*scale,z=clamp(scale*1.24,.62,1.35),move='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-100%) scale('+z.toFixed(4)+')';
+   const sig=[camera.toFixed(2),scale.toFixed(5),vw,vh,oy.toFixed(2)].join(':');if(sig!==treeViewKey){treeViewKey=sig;buttons.forEach((b,i)=>{const p=chamber.points[i],x=(p.x-camera)*scale,y=oy+p.y*scale,hide=x< -110||x>vw+110;b.hidden=hide;if(!hide){b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--map-scale',String(scale))}});const xs=chamber.points.map((p,i)=>({i,x:(p.x-camera)*scale}));const left=xs.filter(p=>p.x<35).sort((a,b)=>b.x-a.x)[0],right=xs.filter(p=>p.x>vw-35).sort((a,b)=>a.x-b.x)[0];[left,right].forEach((p,i)=>{const b=abcEdges[i];b.hidden=!p;if(p){b.dataset.index=String(p.i);b.setAttribute('aria-label','Walk toward '+chamber.points[p.i].title)}})}
+   const x=(abcX-camera)*scale,y=oy+chamber.height(abcX)*scale,z=clamp(scale*1.24,.62,1.35),move='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-100%) scale('+z.toFixed(4)+')';
    if(move!==lastFoxTransform){lastFoxTransform=move;fox.style.left='0px';fox.style.top='0px';fox.style.transform=move}
    const face='translateX(-50%) scaleX('+(dir===9?-1:1)+')';if(face!==lastSideTransform){side.style.transform=face;lastSideTransform=face}
    if(pop.hidden&&(abcTarget!==null||t-lastRunnerDraw>=65)){lastRunnerDraw=t;runner?.frame(abcTarget!==null?'run':'idle',t/1000)}
@@ -126,12 +128,12 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   fox.style.setProperty('--fox-x',(-Math.floor(frame)*40)+'px');fox.style.setProperty('--fox-y',(-dir*54.53)+'px');
  }
  function goABC(i,enter){
-  if(!isABC()||leaving||!pop.hidden)return;abcDoor=enter?i:null;abcTarget=ABC_PORTALS[i].x;follow=true;
-  if(enter){selected=i;stored.alphabet=i;save()}update();
+  if(!isABC()||leaving||!pop.hidden)return;abcDoor=enter?i:null;const p=chamber.points[i];if(!p)return;abcTarget=p.x;follow=true;
+  if(enter&&Number.isInteger(p.lessonIndex)){selected=p.lessonIndex;stored[group.id]=selected;save()}update();
   if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());if(abcDoor!==null)enterABC(abcDoor);render()}
  }
  function enterABC(i){
-  if(leaving||!isABC())return;abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return','alphabet')}catch{}location.assign('./'+ABC_PORTALS[i].href)},reduced?0:220)},reduced?0:500)
+  if(leaving||!isABC())return;const p=chamber.points[i];if(!p)return;if(p.dormant){abcDoor=null;open('더 많은 모험','<p>More adventures are coming.</p>');return}abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;if(p.home){returnHubGate=groups.indexOf(group);setup(null);fade.classList.remove('dark');leaving=false;return}try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}else{leaving=false;fade.classList.remove('dark')}},reduced?0:220)},reduced?0:500)
  }
  function goTree(dest){
   hubGoal={...dest};follow=true;
@@ -142,20 +144,20 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function cancelTreeMove(){if(!tree||!temple||!hub)return;hubGoal=null;hubTarget=null;treePath=[];treeLeg=null;hubActor=livingTree.nearestSurface(hubActor.x,hubActor.y);frame=0}
  function walkGate(i){
   if(!hub||leaving)return;
-  if(i===4&&(!tree||!temple)){open('더 많은 모험','<p>More adventures are coming.</p>');return}
+  
   if(i>=5&&!tree)return;
   hubTarget=i;
   if(tree&&temple){goTree(geo.points[i]);update();return}
-  if(!groups[i]?.ids.length){open('더 많은 모험','<p>More adventures are coming.</p>');return}
+  if(!groups[i])return;
   hubGoal={...geo.points[i]};follow=true;update();
   if(reduced){hubActor={...hubGoal};enterRegion(i)}
  }
  function enterRegion(i){
-  if(leaving)return;if(hub&&temple&&tallTree&&i!==4&&!reduced){leaving=true;treeOpening=i;render();timer=setTimeout(()=>{if(!active)return;leaving=false;enterRegionNow(i)},530);return}enterRegionNow(i)
+  if(leaving)return;if(hub&&temple&&tallTree&&!reduced){leaving=true;treeOpening=i;render();timer=setTimeout(()=>{if(!active)return;leaving=false;enterRegionNow(i)},530);return}enterRegionNow(i)
  }
  function enterRegionNow(i){
   if(leaving)return;
-  if(i===4){hubTarget=null;update();open('더 많은 모험','<p>More adventures are coming.</p>');return}
+  
   if(i===5){hubTarget=null;update();openWall();return}
   if(i===6){hubTarget=null;update();openGardens();return}
   leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;setup(groups[i]);fade.classList.remove('dark');leaving=false},reduced?0:220)
@@ -203,7 +205,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  pop.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=gardenDestinations.find(x=>x[0]===b.dataset.garden);if(!d)return;try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}location.assign(d[2])}})
  }
  function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+STOPS.length],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
- back.onclick=()=>{if(leaving)return;setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
+ back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
  function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}if(isABC()){abcTarget=null;abcDoor=null}update()}if(hub&&temple&&tallTree){camera=clamp(drag.camera-dx/scale,0,maxCamera());cameraY=clamp(drag.cameraY-dy/scale,0,maxCameraY())}else camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
@@ -218,8 +220,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  const stopPointer=e=>{if(e.pointerType==='touch')return;end(e.pointerId,'pointer');if(view.hasPointerCapture?.(e.pointerId))view.releasePointerCapture(e.pointerId)};
  view.addEventListener('pointerup',stopPointer);view.addEventListener('pointercancel',stopPointer);
  view.addEventListener('wheel',e=>{if(hub&&!temple||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}if(isABC()){abcTarget=null;abcDoor=null}armed=null;arrival=null;if(hub&&temple&&tallTree){if(e.shiftKey||maxCameraY()===0){camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera())}else{camera=clamp(camera+e.deltaX/scale,0,maxCamera());cameraY=clamp(cameraY+e.deltaY/scale,0,maxCameraY())}}else camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
- view.addEventListener('click',e=>{if(isABC()&&geo&&!leaving&&!suppress&&pop.hidden&&!e.target.closest('button')){const box=view.getBoundingClientRect();abcTarget=clamp((e.clientX-box.left-ox)/scale+camera,45,ABC_W-45);abcDoor=null;follow=true;if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());render()}return}if(!hub||!temple||!geo||leaving||suppress||!pop.hidden||e.target.closest('button'))return;const box=view.getBoundingClientRect(),x=clamp((e.clientX-box.left-ox)/scale+(geo.pan?camera:0),55,geo.W-55);hubTarget=null;follow=true;if(tree){const wy=(e.clientY-box.top-oy)/scale;goTree(livingTree.nearestSurface(x,wy));update();return}hubGoal={x,y:templeHeight(x)};update();if(reduced){hubActor={...hubGoal};hubGoal=null;render()}});
- function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();goABC(e.key==='ArrowRight'?1:0,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
+ view.addEventListener('click',e=>{if(isABC()&&geo&&!leaving&&!suppress&&pop.hidden&&!e.target.closest('button')){const box=view.getBoundingClientRect();abcTarget=clamp((e.clientX-box.left-ox)/scale+camera,45,chamber.W-45);abcDoor=null;follow=true;if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());render()}return}if(!hub||!temple||!geo||leaving||suppress||!pop.hidden||e.target.closest('button'))return;const box=view.getBoundingClientRect(),x=clamp((e.clientX-box.left-ox)/scale+(geo.pan?camera:0),55,geo.W-55);hubTarget=null;follow=true;if(tree){const wy=(e.clientY-box.top-oy)/scale;goTree(livingTree.nearestSurface(x,wy));update();return}hubGoal={x,y:templeHeight(x)};update();if(reduced){hubActor={...hubGoal};hubGoal=null;render()}});
+ function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const direction=e.key==='ArrowRight'?1:-1,nearest=chamber.points.map((p,i)=>({i,x:p.x})).filter(p=>direction*(p.x-abcX)>10).sort((a,b)=>direction*(a.x-b.x))[0];if(nearest)goABC(nearest.i,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
  setup(hub?null:group);raf=requestAnimationFrame(tick);
  return {cancel(){treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}

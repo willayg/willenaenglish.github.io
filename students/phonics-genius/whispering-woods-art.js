@@ -185,3 +185,6 @@ export const CLUES={
  ring:'<svg viewBox="0 0 120 120"><circle cx="59" cy="70" r="34" stroke="#dca15e" stroke-width="13" fill="none"/><circle cx="59" cy="70" r="34" stroke="#ffdf92" stroke-width="4" fill="none"/><path d="M41 27 50 10H70L80 27 60 47Z" fill="#a3e9e8" stroke="#6d9fbc" stroke-width="3"/><path d="M50 10 60 47 70 10M41 27h39" fill="none" stroke="#f3ffff" stroke-width="2"/></svg>',
  duck:'<svg viewBox="0 0 120 120"><path d="M23 64Q4 49 6 39Q23 53 41 52" fill="#f1cb79"/><ellipse cx="58" cy="76" rx="43" ry="25" fill="#f8d889" stroke="#a56f6b" stroke-width="3"/><circle cx="83" cy="40" r="24" fill="#f8e4a1" stroke="#a56f6b" stroke-width="3"/><path d="M102 38 119 45 102 53Z" fill="#ec986e"/><circle cx="91" cy="34" r="4" fill="#59475c"/><path d="M38 71Q60 61 69 78Q50 88 38 71Z" fill="#e8b874"/></svg>'
 };
+
+// Shared static ecology for the side-view doors, without gameplay props.
+export function drawChamberFungus(g,x,y,w,h,seed,live,alien=false){const p=PAL[alien?3:0]||PAL[0];if(alien){if(seed%2)trumpet(g,x,y,w,h,p,seed);else shell(g,x,y,w,h,p,seed)}else fungus(g,x,y,w,h,p,seed,false,1);if(live)halo(g,x,y-h,w*.55,p.glow+'45')}

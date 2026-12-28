@@ -618,3 +618,5 @@ function missionGrowth(stage){
 export const frozenWorld={platforms,links,locations,height,growth,sky,skyTop:'#363e68',skyMiddle:'#6787ad',skyTopStages,skyMiddleStages,
  createScenery,drawLife,interactLife,resetLife,missionGrowth,bankWetness:(x,y,stage)=>bankWetness('frozen',x,y,stage),snowDepth:(on,x,y,stage)=>clamp((11-stage)/11,0,1)};
 
+
+export {pine as chamberPine};
