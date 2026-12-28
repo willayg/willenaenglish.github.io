@@ -1,5 +1,5 @@
-import {firstIncompleteRealm,getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=blend2';
-import {families,letters,words} from './phonics.js?v=vowel-words2';
+import {firstIncompleteRealm,getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
+import {families,letters,words} from './phonics.js?v=magic-words1';
 import {modules} from './modules.js?v=vowel-words2';
 import {icon} from './icons.js?v=3';
 
