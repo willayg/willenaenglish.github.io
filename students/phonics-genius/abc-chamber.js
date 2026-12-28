@@ -3,8 +3,8 @@
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
 import * as forestArt from './forest-growth.js?v=chamberbotany2';
-import {paintHomeDoor} from './regional-chamber.js?v=6';
-import * as portalArt from './awakened-portal.js?v=3';
+import {paintHomeDoor} from './regional-chamber.js?v=stars1';
+import * as portalArt from './awakened-portal.js?v=stars1';
 const {paintAwakenedPortal}=portalArt;
 import * as riverArt from './river-world.js?v=chamberbotany2';
 const {riverWorld}=riverArt;
@@ -114,7 +114,7 @@ function paintDoor(g,i,done,u=0){
  if(earned){g.strokeStyle='#e9d7a1';g.lineWidth=3.5;g.beginPath();g.ellipse(0,0,rx*1.02,ry,0,0,Math.PI*2);g.stroke()}
  g.restore()
 }
-export function mountAlphabetChamber(view,anchor,{done,reduced=false}={}){
+export function mountAlphabetChamber(view,anchor,{done,stars={},reduced=false}={}){
  const canvas=document.createElement('canvas');canvas.className='abc-chamber-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';view.insertBefore(canvas,anchor);
  const g=canvas.getContext('2d',{alpha:false}),world=buildStatic(done);const dpr=Math.min(devicePixelRatio||1,1.3);let visible=true,closed=false,last='',lastDraw=-1000,opening=null,openedAt=0;
  return {render({cameraX,scale,ox=0,oy=0,vw,vh,t,door=null}){if(!visible||closed||!g)return;let resized=false,ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;resized=true}if(door!==opening){opening=door;openedAt=t;resized=true}
@@ -122,6 +122,6 @@ export function mountAlphabetChamber(view,anchor,{done,reduced=false}={}){
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#314458';g.fillRect(0,0,vw,vh);g.drawImage(world,ox-cameraX*scale,oy,ABC_W*scale,ABC_H*scale);
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
  if(!reduced){if(done.has('river'))for(let j=0;j<8;j++){const u=(t*.00065+j*.16)%1,x=1375+R(j+82)*28,y=285+u*278;g.globalAlpha=.3*(1-u);line(g,`M${x} ${y}l2 18`,'#ffffe9',1.6)}g.globalAlpha=1;if(done.has('forest'))for(let j=0;j<14;j++){let x=40+R(j+14)*630+18*Math.sin(t/900+j),y=120+(t*.028+j*97)%430;g.globalAlpha=.7;ell(g,x,y,2.7,4.5,['#efb3c4','#edd5a0','#95d8c2'][j%3])}g.globalAlpha=1;if(door!==null){const u=clamp((t-openedAt)/460,0,1);if(door===2)paintHomeDoor(g,ABC_PORTALS[2].x,ABC_PORTALS[2].y,u);else paintDoor(g,door,done,u)}}
- for(let i=0;i<2;i++){const p=ABC_PORTALS[i];if(done.has(p.id)&&(p.x-cameraX)*scale>-200&&(p.x-cameraX)*scale<vw+200)portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced)}
+ for(let i=0;i<2;i++){const p=ABC_PORTALS[i];if((p.x-cameraX)*scale>-200&&(p.x-cameraX)*scale<vw+200){if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0)}}
  g.restore();canvas.dataset.ready='cached';},show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';if(on)last=''},dispose(){closed=true;canvas.remove();canvas.width=canvas.height=world.width=world.height=1}};
 }

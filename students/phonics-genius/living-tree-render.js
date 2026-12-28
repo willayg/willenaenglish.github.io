@@ -4,7 +4,7 @@
 // The editable vectors stay in living-tree-tall.js; the embedded poster
 // guarantees an initial scene even while individual tile requests are pending.
 import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=3';
-import * as portalArt from './awakened-portal.js?v=3';
+import * as portalArt from './awakened-portal.js?v=stars1';
 const {paintAwakenedPortal,paintPortalLabel}=portalArt;
 import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;

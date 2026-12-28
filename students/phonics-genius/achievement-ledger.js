@@ -10,8 +10,9 @@ export function readPractice(profile=activeProfile()){
  for(const [k,p] of Object.entries(s.progress||{}))if(p&&Number.isFinite(p.done)&&Number.isFinite(p.total)&&p.total>0)progress[k]={done:Math.max(0,Math.min(p.done,p.total)),total:p.total};
  return {letters:uniq(s.letters,26),words:uniq(s.words),worlds:uniq(s.worlds,100),stages:uniq(s.stages,300),progress};
 }
-export function recordPractice({realm,letters=[],words=[],stages=[],done=false,progress=0,total=0,totalStages=0},profile=activeProfile()){
+export function recordPractice({realm,letters=[],words=[],stages=[],done=false,progress=0,total=0,totalStages=0,stars},profile=activeProfile()){
  if(typeof realm!=='string'||!realm)return;
+ if(Number.isInteger(stars))recordStars(realm,stars,profile);
  const data=readPractice(profile),previous=JSON.stringify(data);
  data.letters=uniq([...data.letters,...letters.filter(x=>typeof x==='string'&&/^[a-z]$/.test(x))],26);
  data.words=uniq([...data.words,...words.filter(x=>typeof x==='string'&&/^[a-z]{2,15}$/i.test(x)).map(x=>x.toLowerCase())]);
@@ -21,4 +22,18 @@ export function recordPractice({realm,letters=[],words=[],stages=[],done=false,p
   const old=data.progress[realm],value={done:Math.max(0,Math.min(progress,total)),total};if(!old||value.done/value.total>=old.done/old.total)data.progress[realm]=value;
  }
  if(previous!==JSON.stringify(data))try{localStorage.setItem(prefix+profile,JSON.stringify(data))}catch{}
+}
+
+// Scores are separate from historical practice/completion records, so an
+// older game tab cannot erase them when it saves progress. No guessed
+// rating is backfilled from an old completed lesson.
+const starsPrefix='willena:phonics-stars:v1:';
+export function readStars(profile=activeProfile()){
+ let raw={};try{raw=JSON.parse(localStorage.getItem(starsPrefix+profile))||{}}catch{}
+ return Object.fromEntries(Object.entries(raw).filter(([id,n])=>typeof id==='string'&&id.length<100&&Number.isInteger(n)&&n>=0&&n<=5))
+}
+export function recordStars(realm,stars,profile=activeProfile()){
+ if(typeof realm!=='string'||!realm||realm.length>=100||!Number.isInteger(stars)||stars<0||stars>5)return false;
+ const all=readStars(profile);if(Object.hasOwn(all,realm)&&all[realm]>=stars)return false;
+ all[realm]=stars;try{localStorage.setItem(starsPrefix+profile,JSON.stringify(all));return true}catch{return false}
 }

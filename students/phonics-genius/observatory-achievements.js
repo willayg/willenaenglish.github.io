@@ -1,4 +1,5 @@
-import {readPractice,recordPractice} from './achievement-ledger.js?v=1';
+import * as ledger from './achievement-ledger.js?v=stars1';
+const {readPractice,recordPractice}=ledger;
 import {WORLD_IDS} from './observatory-data.js?v=1';
 import {COURSE as wind} from './windcliff-data.js?v=5';
 import {COURSE as woods} from './whispering-woods-data.js?v=2';
@@ -40,5 +41,5 @@ export function achievementsFor(profile){
  const letters=[...new Set([...data.letters,...(profile.learned||[]),...mastery.filter(k=>/^letter:[a-z]$/.test(k)).map(k=>k.slice(7))])].filter(x=>/^[a-z]$/.test(x));
  const words=[...new Set([...data.words,...mastery.filter(k=>/^word:[a-z]+$/.test(k)).map(k=>k.slice(5))])];
  const worldIds=data.worlds.filter(k=>WORLD_IDS.includes(k));
- return {letters,words,mastery,soundLessons:mastery.filter(k=>k.startsWith('sound:')).length,worldIds,totalWorlds:WORLD_IDS.length,stages:data.stages.filter(k=>WORLD_IDS.includes(k.split(':')[0])),progress:data.progress}
+ return {letters,words,mastery,soundLessons:mastery.filter(k=>k.startsWith('sound:')).length,worldIds,totalWorlds:WORLD_IDS.length,stages:data.stages.filter(k=>WORLD_IDS.includes(k.split(':')[0])),progress:data.progress,stars:ledger.readStars?.(id)||{}}
 }

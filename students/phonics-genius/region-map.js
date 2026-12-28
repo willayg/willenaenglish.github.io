@@ -1,16 +1,16 @@
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
-import {achievementsFor} from './observatory-achievements.js?v=1';
+import {achievementsFor} from './observatory-achievements.js?v=stars1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=abc-chamber1';
 import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=3';
-import {mountCachedTree} from './living-tree-render.js?v=6';
+import {mountCachedTree} from './living-tree-render.js?v=stars1';
 import {mountRunner} from './runner.js?v=jump4';
-import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=7';
-import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=6';
+import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=stars1';
+import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=stars1';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
@@ -27,7 +27,7 @@ function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return
 const backIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 4 12l7 7M4 12h16"/></svg>';
 export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer}){
  document.body.dataset.phonicsRegions='1';
- const stats=achievementsFor(profile),done=new Set(stats.worldIds);
+ const stats=achievementsFor(profile),done=new Set(stats.worldIds),stars=stats.stars||{};
  const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
  const classic=q.get('classic')==='1',tree=!classic&&q.get('lantern')!=='1',tallTree=tree&&q.get('treeclassic')!=='1';
  const livingTree=tallTree?tallTreeArt:originalTree;
@@ -72,7 +72,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(isABC()){
    geo={W:chamber.W,H:chamber.H,points:chamber.points,pan:true};scale=Math.max(vh/geo.H,vw/Math.min(geo.W,1500));ox=0;oy=(vh-geo.H*scale)*.64;
    if(abcFresh){let previous=returnRegion===group.id&&chamber.points.find(p=>p.lessonIndex===stored[group.id]);if(previous)abcX=previous.x+95;else if(isAlphabet()&&vw/vh<1.05)abcX=chamber.points[0].x+95;abcFresh=false;returnRegion=null}
-   if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!abcScene)abcScene=isAlphabet()?mountAlphabetChamber(view,svg,{done,reduced}):mountRegionalChamber(view,svg,{layout:chamber,done,reduced});else abcScene.show(true);
+   if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!abcScene)abcScene=isAlphabet()?mountAlphabetChamber(view,svg,{done,stars,reduced}):mountRegionalChamber(view,svg,{layout:chamber,done,stars,reduced});else abcScene.show(true);
    camera=clamp(abcX-vw/(2*scale),0,maxCamera());treeViewKey='';
   }else if(hub&&temple){
    const pan=classic?vw/vh<1.42:true;

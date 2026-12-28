@@ -103,18 +103,40 @@ export function paintPortalLabel(g,label,rx,ry,{y=0,large=false,alpha=1,outline=
  g.restore()
 }
 // rx/ry are the actual inside dimensions; no separate badge covers the art.
+// An actual closed iris, illuminated when the world is completed.
+// The miniature realm artwork is retained for future previews but is
+// deliberately not shown on the door itself.
 export function paintAwakenedPortal(g,id,label,rx,ry,u=0){
- const image=artFor(id),p=palette[id]||palette.forest;
- g.save();g.beginPath();g.ellipse(0,0,rx,ry,0,0,6.283);g.clip();
- g.drawImage(image,-rx,-ry,rx*2,ry*2);
- // Glass catches the portal's own light, not an opaque white wash.
- g.save();g.scale(rx,ry);const edge=g.createRadialGradient(0,0,0,0,0,1);edge.addColorStop(0,p[5]+'00');edge.addColorStop(.58,p[5]+'00');edge.addColorStop(.85,p[5]+'38');edge.addColorStop(1,p[2]+'c0');g.globalCompositeOperation='screen';g.fillStyle=edge;g.fillRect(-1,-1,2,2);g.restore();
- g.fillStyle=gradient(g,0,ry*.2,0,ry,[[0,'#17304400'],[.52,'#21394a7a'],[1,'#203549e8']]);g.fillRect(-rx,ry*.2,rx*2,ry*.8);
- const rows=portalLabelRows(label);paintPortalLabel(g,label,rx*.92,ry,{y:rows.length>1?ry*.34:ry*.60,alpha:1-u,outline:true});
- if(u>0){g.fillStyle='#fff3c9';g.globalAlpha=Math.min(1,u*u);g.fillRect(-rx,-ry,rx*2,ry*2)}
+ const p=palette[id]||palette.forest;
+ g.save();g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.clip();
+ g.scale(rx,ry);
+ const inner=g.createRadialGradient(0,0,.03,0,0,1);inner.addColorStop(0,p[5]);inner.addColorStop(.32,p[4]);inner.addColorStop(.77,p[3]);inner.addColorStop(1,p[6]);g.fillStyle=inner;g.fillRect(-1,-1,2,2);
+ // Bright living iris leaves, as in the original round doors.
+ for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);g.translate(0,-.86*u);g.globalAlpha=.66*(1-u);const shade=gradient(g,0,-1,0,0,[[0,p[2]],[.45,p[5]],[1,p[6]]]);path(g,'M0 0Q-.23 -.29 -.46 -.76Q0 -1.02 .46 -.76Q.35 -.27 0 0Z',shade);line(g,'M0 0Q-.07 -.39 0 -.86',p[2]+'bd',.015);g.restore()}
+ const veil=g.createRadialGradient(0,0,.03,0,0,1);veil.addColorStop(0,p[6]+'68');veil.addColorStop(.56,p[6]+'34');veil.addColorStop(.88,p[5]+'19');veil.addColorStop(1,p[2]+'b0');g.fillStyle=veil;g.fillRect(-1,-1,2,2);
  g.restore();
- // Jewel-like border is brighter than the closed iris, showing it is awake.
- g.save();g.strokeStyle=p[2];g.lineWidth=3.5;g.beginPath();g.ellipse(0,0,rx+.7,ry+.7,0,0,6.283);g.stroke();g.globalAlpha=.45;g.strokeStyle=p[5];g.lineWidth=2;g.beginPath();g.ellipse(0,0,rx+4,ry+4,0,0,6.283);g.stroke();g.restore()
+ g.save();paintPortalLabel(g,label,rx*.91,ry*.91,{alpha:1-u,large:true,outline:true});
+ if(u>0){g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.clip();g.fillStyle='#fff3c9';g.globalAlpha=Math.min(1,u*u);g.fillRect(-rx,-ry,rx*2,ry*2)}g.restore();
+ g.save();g.strokeStyle=p[2];g.lineWidth=3;g.beginPath();g.ellipse(0,0,rx+.7,ry+.7,0,0,Math.PI*2);g.stroke();g.restore()
+}
+
+// Small five-star impressions carved along the crown of each lesson door.
+// Unawarded impressions are dark recessed stone; only earned stars emit gold.
+const starCanvas=new Map();
+function starImpression(lit){
+ if(starCanvas.has(lit))return starCanvas.get(lit);
+ const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.translate(48,48);
+ if(lit){let halo=g.createRadialGradient(0,0,1,0,0,48);halo.addColorStop(0,'#ffe9afad');halo.addColorStop(.44,'#fbc67c79');halo.addColorStop(1,'#ffc36d00');g.fillStyle=halo;g.fillRect(-48,-48,96,96)}
+ const points=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12.2:25;points.push([Math.cos(a)*r,Math.sin(a)*r])}const d='M'+points.map(p=>p.join(' ')).join('L')+'Z';
+ path(g,d,lit?gradient(g,-16,-25,17,24,[[0,'#fff6cc'],[.38,'#ffe3a0'],[.7,'#e9b15e'],[1,'#b77a47']]):gradient(g,-13,-24,16,20,[[0,'#334858'],[.4,'#254253'],[1,'#304858']]));
+ line(g,d,lit?'#795d46':'#243847',4);line(g,d,lit?'#fff0b8':'#849b986e',1.6);
+ if(lit){line(g,'M0 -19l-5 11 -12 1','#fff9d9',2)}else{line(g,'M-17 11l6 0 -3 8','#d2d0a23d',1.5)}
+ starCanvas.set(lit,cv);return cv
+}
+export function paintDoorStars(g,x,y,rx,ry,count=0){
+ const score=Number.isInteger(count)?Math.max(0,Math.min(5,count)):0;
+ // Avoid a rounded badge; each star is visibly set into the arch itself.
+ for(let j=0;j<5;j++){const a=Math.PI+(j+1)*Math.PI/6,xx=x+Math.cos(a)*(rx+8),yy=y+Math.sin(a)*(ry+8),size=Math.max(28,rx*.54);g.drawImage(starImpression(j<score),xx-size/2,yy-size/2,size,size)}
 }
 
 // Pre-rendered annular bloom: the centre stays clear, and coloured light
