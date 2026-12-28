@@ -1,0 +1,63 @@
+/* The alternate garden uses one visible route, never a maze or page scroll. */
+body[data-phonics-garden="1"]{background:#7da78b;font-family:Poppins,system-ui,sans-serif}
+body[data-phonics-garden="1"] #sky{background:#bed7bc;opacity:1}
+body[data-phonics-garden="1"] #sky::after{display:none}
+body[data-phonics-garden="1"] .toolbar{background:#f5efdb;border-bottom:1px solid #b2c9a9;padding-bottom:6px;z-index:8}
+body[data-phonics-garden="1"] #location{font:650 clamp(15px,3.4vmin,24px)/1.1 Poppins,system-ui,sans-serif;color:#426b64;text-shadow:none;-webkit-text-stroke:0;paint-order:normal}
+.garden-journey{position:absolute;inset:0;overflow:hidden;isolation:isolate;touch-action:none;background:#6a9d83;color:#3c625b;font:600 14px/1.15 Poppins,system-ui,sans-serif;--controls:104px}
+.garden-journey canvas{position:absolute;inset:0 0 var(--controls);width:100%;height:calc(100% - var(--controls));touch-action:none}
+.garden-haze{position:absolute;left:0;right:0;bottom:var(--controls);height:14px;background:linear-gradient(0deg,#6a9d83,transparent);pointer-events:none}
+.garden-heading{position:absolute;top:clamp(8px,3vh,26px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;min-width:240px;color:#456a65;display:grid;justify-items:center;gap:3px;text-shadow:0 1px 0 #fff9dbaa}
+.garden-heading>span{font-size:clamp(8px,1.8vmin,11px);letter-spacing:.26em;font-weight:650;color:#6c8b7c}
+.garden-heading strong{font:650 clamp(21px,4.6vmin,36px)/1.16 Poppins,system-ui,sans-serif;letter-spacing:-.035em}
+.garden-heading small{font-size:clamp(11px,2.1vmin,15px);font-weight:500}
+.garden-portals{position:absolute;inset:0 0 var(--controls);pointer-events:none}
+.garden-gate{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:6px;min-height:34px;max-width:150px;border:1px solid #fff8e7;background:#fff7dfe8;color:#42635d;box-shadow:0 3px 0 #6c917b52,0 5px 12px #374d4220;border-radius:22px;padding:4px 8px 4px 4px;font:650 11px/1.1 Poppins,system-ui,sans-serif;text-align:left;white-space:normal}
+.garden-gate b{display:grid;place-items:center;flex:none;border-radius:50%;width:23px;height:23px;color:#315e55;background:var(--gate);box-shadow:inset 0 0 0 1px #ffffffb0;font-size:11px}
+.garden-gate b svg{width:16px;height:16px}
+.garden-gate.current{border:2px solid #fff8ce;box-shadow:0 0 0 2px var(--gate),0 4px 14px #405b4770}
+.garden-gate.cleared b{background:#5d9778;color:#fffde9}
+.garden-step{position:absolute;bottom:49px;left:50%;transform:translateX(-50%);display:grid;grid-template-columns:46px minmax(140px,280px) 46px;gap:8px;width:min(94%,390px);height:53px}
+.garden-step>button,.garden-nav>button{border:0;background:#f5efdc;color:#3d665d;cursor:pointer;box-shadow:0 3px 0 #416b5c60;border-radius:20px;display:grid;place-items:center;min-height:44px}
+.garden-step>button[disabled]{opacity:.38;cursor:default}
+.garden-step>button svg{width:23px;height:23px}
+#garden-enter{display:flex;align-items:center;justify-content:space-between;text-align:left;background:linear-gradient(140deg,#fff7df,#f7e6be);border:1px solid #e0c797;padding:6px 14px;border-radius:16px}
+#garden-enter>span{display:grid;gap:2px;min-width:0}
+#garden-enter small{font:600 10px/1.1 Poppins,system-ui,sans-serif;color:#658477}
+#garden-enter b{font:650 clamp(12px,3.15vw,15px)/1.15 Poppins,system-ui,sans-serif;color:#375d55}
+#garden-enter svg{color:#4c8474;flex:none}
+.garden-nav{position:absolute;bottom:max(3px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,390px);display:flex;gap:7px;align-items:center;justify-content:center}
+.garden-nav>button{display:flex;gap:5px;flex:1;justify-content:center;align-items:center;min-height:38px;padding:6px 5px;background:#dce9c9;font:600 clamp(10px,2.7vw,12px)/1.15 Poppins,system-ui,sans-serif;border-radius:13px}
+.garden-nav svg{width:18px;height:18px;flex:none}
+.garden-pop{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);z-index:10;width:min(94%,450px);background:#fcf4dfee;color:#38665b;border:2px solid #ffefca;box-shadow:0 12px 45px #173f375f,0 0 0 200vmax #1f463e60;border-radius:22px;padding:12px 15px;max-height:97%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.garden-pop>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.garden-pop h2{font-size:clamp(19px,4vmin,25px);margin:0;letter-spacing:-.02em}
+.garden-close{border:0;border-radius:50%;background:#e1e9cd;color:#436e61;width:35px;height:35px;display:grid;place-items:center}
+.garden-close svg{width:22px;height:22px}
+.garden-route-list{display:grid;gap:5px}
+.garden-route-row{display:grid;grid-template-columns:minmax(86px,118px) 1fr;align-items:center;gap:5px;border-top:1px solid #ccdbc0;padding-top:5px}
+.garden-route-row>strong{font:650 11px/1.2 Poppins,system-ui,sans-serif}
+.garden-route-row>strong small{display:block;font:500 10px/1.2 Poppins,system-ui,sans-serif;color:#668674}
+.garden-route-row>div{display:flex;gap:4px}
+.garden-route-row button{width:clamp(26px,7.8vw,42px);aspect-ratio:1;border:1px solid #fffcf0;border-radius:50%;background:var(--gate);color:#325b53;font:700 12px/1 Poppins,system-ui,sans-serif;box-shadow:0 2px 0 #4b796344}
+.garden-route-row button.done{box-shadow:inset 0 0 0 2px #3c8268;color:#2d5b48}
+.garden-route-row button.here{outline:2px solid #4b806f;outline-offset:1px}
+.garden-wide,.garden-practice-grid button{border:0;background:#6d9e88;color:white;border-radius:12px;font:650 13px/1.15 Poppins,system-ui,sans-serif;min-height:42px;padding:8px 12px}
+.garden-wide{display:block;margin:10px auto 4px;width:100%}
+.garden-alternate{display:block;text-align:center;padding:5px;font:500 11px/1.2 Poppins,system-ui,sans-serif;color:#4a7869}
+.garden-practice-grid,.garden-achievement-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.garden-achievement-grid article{border-radius:14px;background:#e8eace;padding:12px 5px;display:grid;justify-items:center;gap:3px;text-align:center}
+.garden-achievement-grid strong{font-size:clamp(22px,5vw,33px);color:#4e8571}
+.garden-achievement-grid article span{font-size:11px}
+.garden-pop p{text-align:center;color:#7b917b;font-size:11px;margin:11px 0 0}
+.garden-fade{position:absolute;inset:0;background:#1c3e35;opacity:0;pointer-events:none;transition:opacity .29s;z-index:20}
+.garden-fade.dark{opacity:1;pointer-events:auto}
+.garden-journey button:focus-visible{outline:3px solid #ffeb97;outline-offset:2px}
+.garden-journey [hidden]{display:none!important}
+@media(max-height:520px) and (orientation:landscape){
+ .garden-journey{--controls:58px}.garden-step{bottom:7px;left:32%;height:45px;width: min(57%,390px);grid-template-columns:42px minmax(100px,1fr) 42px;gap:5px}
+ .garden-nav{width:37%;left:auto;right:6px;transform:none;bottom:9px;gap:4px}.garden-nav>button{flex-direction:column;gap:2px;font-size:9px;padding:4px 3px;min-height:40px}.garden-nav svg{width:15px;height:15px}
+ .garden-heading{top:5px;gap:1px}.garden-heading>span{font-size:8px}.garden-heading strong{font-size:19px}.garden-heading small{font-size:10px}
+ .garden-pop{width:min(92%,650px);padding:6px 12px}.garden-route-list{grid-template-columns:1fr 1fr;gap:4px 12px}.garden-route-row{grid-template-columns:76px 1fr;gap:4px}.garden-route-row>strong{font-size:10px}.garden-route-row button{width:27px}.garden-wide{min-height:32px;margin:6px auto 3px}.garden-achievement-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.garden-fade{transition:none}}
