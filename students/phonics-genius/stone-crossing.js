@@ -1,10 +1,10 @@
 import {drawWood,woodWake,drawLakeWaves,splashRing,litColor} from './lake-crossing-art.js?v=5';
-import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=realms1';
+import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=cape2';
-import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref,raftKey,REALM,VOWEL} from './long-a-data.js?v=realms2';
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref,raftKey,REALM,VOWEL} from './long-a-data.js?v=wildlife1';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 export function mountRaftCrossing(host=null){
 const longACourse=!!host||new URLSearchParams(location.search).get('course')==='long-a';
@@ -289,7 +289,7 @@ function frame(t){
  g.clearRect(0,0,W,H);const view=Math.min(round,rounds.length-1),origin=(view+camera)*STRIDE,offset=camera*W*STRIDE/1000;
  const tile=Math.floor(origin/TILE),a=cacheBackground(tile),b=cacheBackground(tile+1);g.drawImage(a,(tile*TILE-origin)*W/1000,0,W,H);g.drawImage(b,((tile+1)*TILE-origin)*W/1000,0,W,H);
  if(lightTile!==tile){sceneLights=collectLakeLights(a.lakeLights,b.lakeLights);lightTile=tile}lightTime=t;
- drawJourneyLife(g,W,H,origin,t,worldCount||rounds.length);waves(t);
+ drawJourneyLife(g,W,H,origin,t,worldCount||rounds.length,bankCount||rounds.length,sceneLights);waves(t);
  g.save();g.translate(-offset,0);drawTrail(t);
  if(camera>.30&&round+1<rounds.length){
   const next=round+1,nextSeed=(next+1)*19+pass,ns=rounds[next].parts.flatMap((_,j)=>makeStones(rounds[next],j,nextSeed));

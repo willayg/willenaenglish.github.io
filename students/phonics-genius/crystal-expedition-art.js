@@ -1,5 +1,5 @@
-import {VOWEL,REALM} from './magic-e-realms.js?v=1';
-import {caveCreature,heatFissure,steam} from './cave-life.js?v=1';
+import {VOWEL,REALM} from './magic-e-realms.js?v=2';
+import {caveFlight,caveCrawler,heatFissure,steam} from './cave-life.js?v=2';
 // Hand-drawn vector environment and props. All geometry is in a 1000×700
 // logical viewport; hit targets and the Bunny Fox sprite stay screen-sized.
 const TAU=2*Math.PI;
@@ -124,7 +124,17 @@ export function drawRoute(g,camera,t,stage,selected=null,hidden=null){
   if(j%3!==1&&(VOWEL!=='o'||j%5===0)){path(g,'M1000 '+(y+65)+'Q917 '+(y+38)+' 808 '+(y+64)+'L854 '+(y+99)+' 1000 '+(y+122)+'Z','#45566b');mineral(g,l,y+67,.49,c,'',true)}
   if(j%3===1){for(let k=0;k<3;k++){const yy=y+((t*.085+k*37)%122);stroke(g,'M'+(x+j%4*4)+' '+yy+'v12','#a3e6e86c',1.2)}}
  }
- if(REALM.animals)for(let j=0;j<12;j++){const y=485+j*143;if(y<camera-80||y>camera+760)continue;if(VOWEL==='o'){heatFissure(g,85,y,.75);steam(g,934,y,t,.7,j)}if(VOWEL==='u')mineral(g,508+Math.sin(j*2)*54,y,.48,REALM.light,'',true);caveCreature(g,100+Math.sin(t*.0009+j)*30,y,.56,t,j,REALM.light);if(REALM.animals>2)caveCreature(g,920+Math.sin(t*.001+j)*35,y-55,.58,t,j+1,REALM.light)}
+ // These accents are independent of wildlife. Keep the hot cave empty.
+ for(let j=0;j<12;j++){
+  const y=485+j*143;if(y<camera-120||y>camera+800)continue;
+  if(VOWEL==='o'){heatFissure(g,85,y,.75);steam(g,934,y,t,.7,j)}
+  if(VOWEL==='u')mineral(g,508+Math.sin(j*2)*54,y,.48,REALM.light,'',true);
+  if(!REALM.animals)continue;
+  // Rock-crawlers cling to the solid walls; flying species occupy the fissure.
+  if(j%3===0)caveCrawler(g,j%2?951:58,y,t,j+6,REALM.light,{wall:true,scale:.62});
+  else if(j%3===1)caveFlight(g,145+(j%2)*650,y-46,t,j+8,REALM.light,j%2?'moth':'bat',.62,53);
+  if(VOWEL==='u'&&j%3===2)caveCrawler(g,948,y-29,t,j+15,REALM.light,{wall:true,scale:.58});
+ }
  DESCENT_PATH.forEach((row,i)=>row.forEach(([x,y],j)=>{if(y<camera-150||y>camera+840)return;let anchor=x<390?Math.max(25,x-230):x>630?Math.min(1000,x+250):500+Math.sin(i)*45;rootedShelf(g,x,y,i,j,anchor,selected?.x===x&&Math.abs(selected.y-y)<4)}));
  rootedShelf(g,ROUTE_START[1].x,ROUTE_START[1].y,0,2,500,true);
  // Exit shelf continues into the eastward mineral corridor.
@@ -148,7 +158,9 @@ export function drawPassage(g,camera,t,selected=null,hidden=null){
   path(g,'M'+x+' 654Q'+(x+70)+' 617 '+(x+141)+' 654T'+(x+285)+' 645L'+(x+400)+' 654V700H'+x+'Z','#486879');
   strata(g,x+1,646,1,210,'#b1d4cf40');
   if(VOWEL!=='o'||i%3===0)mineral(g,x+77,621,.64,VOWEL==='a'?m:REALM.light,'',true);if(VOWEL==='u'||(VOWEL==='a'||VOWEL==='i')&&i%2)mineral(g,x+338,641,.62,VOWEL==='a'?m:REALM.light,'',true);
-  if(REALM.animals){caveCreature(g,x+100+Math.sin(t*.001+i)*48,255,.65,t,i,REALM.light);if(REALM.animals>2)caveCreature(g,x+309+Math.sin(t*.0008+i)*40,645,.60,t,i+1,REALM.light);}
+  if(REALM.animals&&i%2===0)caveFlight(g,x+217,245,t,i+17,REALM.light,i%4?'moth':'bat',.72,86);
+  if(REALM.animals&&i%3===1)caveCrawler(g,x+123,633,t,i+4,REALM.light,{scale:.62});
+  if(VOWEL==='u'&&i%3===2)caveFlight(g,x+260,155,t,i+39,REALM.light,'moth',.55,65);
   if(VOWEL==='o'){heatFissure(g,x+275,160,.85);steam(g,x+145,630,t,1.2,i)}
  }
  for(let i=0;i<ASCENT_PATH.length;i++){const points=ASCENT_PATH[i];if(points[0][0]<camera-250||points[0][0]>camera+1250)continue;

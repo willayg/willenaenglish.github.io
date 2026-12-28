@@ -1,13 +1,13 @@
-import {caveCreature,steam,geyser} from './cave-life.js?v=1';
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=realms2';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=realms2';
+import {steam,geyser} from './cave-life.js?v=2';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=wildlife1';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=wildlife1';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=realms1';
-import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=realms1';
+import {mountRaftCrossing} from './stone-crossing.js?v=wildlife1';
+import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -306,7 +306,7 @@ function resize(){
 function tile(i){if(cached.has(i))return cached.get(i);const c=document.createElement('canvas');c.width=1000;c.height=700;const ctx=c.getContext('2d');c.lights=paintLakeJourney(ctx,1000,700,i*800,WORLD_COUNT,LAKE_END);cached.set(i,c);for(const k of cached.keys())if(Math.abs(k-i)>2)cached.delete(k);return c}
 function lake(origin){
  let i=Math.floor(origin/800),a=tile(i),b=tile(i+1);g.drawImage(a,i*800-origin,0);g.drawImage(b,(i+1)*800-origin,0);
- if(i!==lightTile){lights=collectLakeLights(a.lights,b.lights);lightTile=i}drawJourneyLife(g,1000,700,origin,time,WORLD_COUNT);
+ if(i!==lightTile){lights=collectLakeLights(a.lights,b.lights);lightTile=i}drawJourneyLife(g,1000,700,origin,time,WORLD_COUNT,LAKE_END,lights);
 }
 function light(x,y,origin){return lakeLight(lights,origin+x,y,time)}
 function timber(x,y,v,scale,origin,alpha=1,full=false,rotation=0){

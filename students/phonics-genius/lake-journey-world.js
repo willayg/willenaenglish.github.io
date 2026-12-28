@@ -1,5 +1,5 @@
-import {VOWEL,REALM} from './magic-e-realms.js?v=1';
-import {caveCreature,heatFissure,steam} from './cave-life.js?v=1';
+import {VOWEL,REALM} from './magic-e-realms.js?v=2';
+import {caveFlight,caveCrawler,caveSwimmer,heatFissure,steam} from './cave-life.js?v=2';
 // One connected underground lake. World-space x is measured in 1000 units
 // per screen; adjacent shores are 1450 units apart. The camera never rebuilds
 // the geography or moves the character to a different bank.
@@ -193,7 +193,7 @@ export function collectLakeLights(...tiles){
 }
 // Live waterfalls, drifting cave-lantern spores and the exit's reflected
 // pulse use the same world coordinates as their cached set pieces.
-export function drawJourneyLife(g,w,h,origin,t,count=4){
+export function drawJourneyLife(g,w,h,origin,t,count=4,bankCount=count,lights=[]){
  g.save();g.scale(w/1000,h/700);g.translate(-origin,0);
  const springs=[[-130,153,1],[42,113,1.2],[225,190,.8]];
  if(origin<STRIDE+1080&&origin+1000>STRIDE){
@@ -215,14 +215,28 @@ export function drawJourneyLife(g,w,h,origin,t,count=4){
   const col=j%2?mineral.other:mineral.light,pulse=.035+.025*Math.sin(t/850+j*1.7+i);
   g.save();g.globalCompositeOperation='screen';glow(g,x,ay-22,72,shade(col,pulse));for(let k=0;k<5;k++){const yy=ay+15+k*15,phase=t/700+k*.9+j;const width=8+k*5+Math.sin(phase)*4;stroke(g,'M'+(x-width+Math.sin(phase)*7)+' '+yy+'q'+width+' -2 '+2*width+' 0',shade(col,.10+.07*Math.sin(phase)),1.3)}g.restore()
  }}
+ // A hot cave is intentionally lifeless; steam is environmental, not wildlife.
+ if(VOWEL==='o')for(let i=Math.max(0,Math.floor((origin-100)/340));i<=Math.ceil((origin+1100)/340);i++)steam(g,i*340+170,298,t,1.25,i);
  if(REALM.animals){
-  for(let i=Math.max(0,Math.floor((origin-80)/270));i<=Math.ceil((origin+1080)/270);i++){
-   for(let k=0;k<REALM.animals-1;k++){
-    const x=i*270+95+k*65+Math.sin(t*.0006+i+k)*48;
-    const y=k%3===0?205+Math.sin(t*.001+i)*22:k%3===1?272:345+Math.sin(t*.0014+i)*10;
-    if(x<origin-50||x>origin+1050)continue;caveCreature(g,x,y,.64+(i%3)*.13,t,i%3===0?1:k%2===0?0:2,REALM.light);
-   }
-   if(VOWEL==='o')steam(g,i*270+170,298,t,1.25,i);
+  const hueAt=(x,y)=>{const c=lakeLight(lights,x,y,t),raw=[1,3,5].map((p,i)=>Math.min(255,Math.round(parseInt(REALM.light.slice(p,p+2),16)*(.64+.36*c[i]))));return '#'+raw.map(n=>n.toString(16).padStart(2,'0')).join('')};
+  // A handful of moths and bats glide in the high space, never at choice height.
+  for(let i=Math.max(0,Math.floor((origin-180)/520));i<=Math.ceil((origin+1180)/520);i++){
+   const x=i*520+180+(i%3)*34,y=145+(i*37)%70;
+   caveFlight(g,x,y,t,i+2,hueAt(x,y),i%3===1?'bat':'moth',.68+(i%3)*.09,105);
+   if(VOWEL==='u'&&i%2===0)caveFlight(g,x+185,y-54,t,i+25,hueAt(x+185,y),'moth',.56,60);
+  }
+  // Fish live beneath the water surface, at varying depths; they are drawn
+  // before all moving planks, so their soft silhouettes cannot obscure words.
+  for(let i=Math.max(0,Math.floor((origin-200)/690));i<=Math.ceil((origin+1180)/690);i++){
+   const x=i*690+280,y=351+(i%3)*22,seed=i+11;
+   caveSwimmer(g,x,y,t,seed,hueAt(x,y),.68,0);
+   if(VOWEL==='u')caveSwimmer(g,x,y+10,t,seed,hueAt(x,y),.51,1);
+  }
+  // Salamanders patrol actual islands, not empty air or open water.
+  for(let i=Math.max(0,Math.floor((origin-150)/STRIDE));i<=Math.min(bankCount,Math.ceil((origin+1100)/STRIDE));i++){
+   if(VOWEL==='i'&&i%2===1)continue;const x=85+i*STRIDE;
+   if(x<origin-100||x>origin+1100)continue;
+   caveCrawler(g,x+7,465,t,i+3,hueAt(x,465),{scale:.56});
   }
  }
  g.restore()

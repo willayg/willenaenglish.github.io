@@ -3,7 +3,7 @@
 export const REALMS={
  a:{title:'Crystal Lake',door:'Amethyst',next:'i',entry:'surface',ending:'falls',filter:'none',crystals:1,animals:0,water:['#182d40','#152e40','#102438','#101b30','#080f20'],gem:['#f0d9ff','#b88bed','#694292','#9b72cb','#e1c6fc','#46316b'],light:'#b888ff',examples:['cap','cape']},
  i:{title:'Amethyst Depths',door:'Emerald',next:'o',entry:'cave',ending:'rapids',filter:'hue-rotate(32deg) saturate(1.18)',crystals:1.1,animals:2,water:['#293450','#24394f','#1b2b47','#151d36','#0e152a'],gem:['#e2ffe2','#76dca4','#287653','#4daa85','#b8f9d2','#1f5547'],light:'#69efa9',examples:['kit','kite']},
- o:{title:'Ember Hollows',door:'Ruby',next:'u',entry:'cave',ending:'geyser',filter:'sepia(.45) saturate(1.25) hue-rotate(325deg) brightness(.69)',crystals:.45,animals:4,water:['#544044','#40333d','#2c2832','#201b2b','#100e1c'],gem:['#ffe0d8','#f37487','#962c44','#c94563','#ffb4b7','#571a33'],light:'#ff6b67',examples:['hop','hope']},
+ o:{title:'Ember Hollows',door:'Ruby',next:'u',entry:'cave',ending:'geyser',filter:'sepia(.45) saturate(1.25) hue-rotate(325deg) brightness(.69)',crystals:.45,animals:0,water:['#544044','#40333d','#2c2832','#201b2b','#100e1c'],gem:['#ffe0d8','#f37487','#962c44','#c94563','#ffb4b7','#571a33'],light:'#ff6b67',examples:['hop','hope']},
  u:{title:'Sapphire Sanctuary',door:'Sapphire',next:null,entry:'cave',ending:'falls',filter:'hue-rotate(345deg) saturate(1.35)',crystals:1.65,animals:3,water:['#163c60','#12405d','#102b50','#101d40','#080f29'],gem:['#d7f4ff','#65b9ff','#235caa','#467dd1','#b0d9ff','#193d79'],light:'#67c6ff',examples:['cub','cube']}
 };
 export const VOWEL=(()=>{try{const v=new URLSearchParams(globalThis.location?.search||'').get('vowel');return Object.hasOwn(REALMS,v)?v:'a'}catch{return 'a'}})();
