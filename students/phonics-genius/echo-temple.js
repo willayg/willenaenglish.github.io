@@ -1,4 +1,4 @@
-import {WORDS,CHAPTERS,STARTS,ROUTE,SITES,getOptions,validateSave} from './echo-temple-course.js?v=1';
+import {WORDS,CHAPTERS,STARTS,ROUTE,SITES,getOptions,validateSave} from './echo-temple-course.js?v=2';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
@@ -128,7 +128,7 @@ function pick(choice){
 }
 function returnWord(){if(!active||busy||mode!=='return')return;busy=true;silence();moveTo(0,1,async()=>{const r=WORDS[row];music.play('wind-rune-charge',row+1);bursts.push({x:0,y:0,t:performance.now(),c:'#ffeaaa'});row++;part=0;persist();board.replaceChildren();music.setForestGrowth(Math.round(13*row/WORDS.length));hud();await say(r.audio);await wait(400*motion);if(row>=WORDS.length){mode='finished';hud();music.play('wind-finale');$('#echo-end').hidden=false;return}makeTargets()})}
 function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-intro').hidden=true;music.unlock();music.startForest(Math.round(row/WORDS.length*13),'forest');if(row===WORDS.length){mode='finished';hud();$('#echo-end').hidden=false;return}makeTargets()}
-$('#echo-play').onclick=()=>{music.unlock();if(!saved&&row===start){mode='intro';hud();$('#echo-cover').hidden=true;$('#echo-intro').hidden=false;void say(WORDS[row].audio)}else begin()};
+$('#echo-play').onclick=()=>{music.unlock();if(!saved&&row===start){mode='intro';hud();$('.intro-stones').replaceChildren(...WORDS[row].pieces.map(v=>{const s=document.createElement('span');s.textContent=v;return s}));$('#echo-cover').hidden=true;$('#echo-intro').hidden=false;void say(WORDS[row].audio)}else begin()};
 $('#echo-intro-ok').onclick=begin;
 function reset(){try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#echo-reset').onclick=reset;$('#echo-again').onclick=reset;$('#echo-explore').onclick=()=>{silence();$('#echo-end').hidden=true;mode='explore';busy=false;hud()};

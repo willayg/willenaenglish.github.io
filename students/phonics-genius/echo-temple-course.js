@@ -35,7 +35,9 @@ const choose=(xs,salt,n)=>Array.from({length:n},(_,i)=>xs[(i+salt)%xs.length]);
 export function getOptions(row,part){
  const w=WORDS[row],answer=w.pieces[part],pool=(groups.find(a=>a.includes(answer))||letters).filter(x=>x!==answer);
  const extras=answer.length===1?letters.filter(x=>x!==answer&&!pool.includes(x)):groups.flat().filter(x=>x!==answer&&!pool.includes(x)&&x.length===answer.length);
- const decoys=[...choose(pool,(row*3+part*7)%pool.length,Math.min(3,pool.length)),...choose(extras,(row+part*5)%extras.length,1)];
+ const decoys=choose(pool,(row*3+part*7)%pool.length,Math.min(3,pool.length));
+ const spare=(extras.length?extras:pool).filter(x=>x!==answer&&!decoys.includes(x));
+ if(spare.length)decoys.push(spare[(row+part*5)%spare.length]);
  const all=[answer,...new Set(decoys)].slice(0,5),target=(row*7+part*3+1)%all.length;
  all.splice(all.indexOf(answer),1);all.splice(target,0,answer);
  // A deterministic different site per choice; no immediate target reappearance.
