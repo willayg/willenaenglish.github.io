@@ -1,4 +1,4 @@
-import {library,blendPage} from './library.js?v=echo-temple1';
+import {library,blendPage} from './library.js?v=word-worlds1';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
 import {icon} from './icons.js?v=3';

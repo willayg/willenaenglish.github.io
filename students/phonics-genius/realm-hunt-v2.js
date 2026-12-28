@@ -11,9 +11,10 @@ import {missionGrowth} from './forest-mission-growth.js?v=2';
 import {drawForestResonance} from './forest-resonance.js?v=1';
 import {FOREST_OPENING,FOREST_ENDING} from './forest-opening.js?v=3';
 import {drawForestFinaleBurst} from './forest-finale-effects.js?v=2';
-import {realmFinaleEmblem} from './realm-finale.js?v=2';
+import {realmFinaleEmblem} from './realm-finale.js?v=3';
 import {riverWorld} from './river-world.js?v=stone-springs1';
 import {createBankSplash} from './bank-water.js?v=powder1';
+import {tombWorld,alienWorld,TOMB_WORDS,ALIEN_WORDS,huntWordOrbs,huntWords,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_END} from './word-hunt-worlds.js?v=1';
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
 import {RIVER_OPENING,RIVER_ENDING} from './river-opening.js?v=2';
@@ -44,6 +45,8 @@ const ENVIRONMENTS={
   prompt:'Find letters. Bring the word to the magic portal.',
   finaleTitle:'Spring is here!',
   awakened:'The valley has awakened, all words restored'},
+ tombs:{name:'tombs',label:'fairy light tombs',world:tombWorld,learningMode:'words',wordSet:TOMB_WORDS,wordOrbs:huntWordOrbs,letterNames:true,directDefault:true,opening:TOMB_INTRO,ending:TOMB_END,sequence:'fairy-tombs',signalX:335,surface:'Jump to its stone ledge',prompt:'Find letters. Bring each word to the enchanted gate.',finaleTitle:'The lights are awake!',awakened:'All words restored, the fairy lights are dancing'},
+ alien:{name:'alien',label:'alien sporelands',world:alienWorld,learningMode:'words',wordSet:ALIEN_WORDS,wordOrbs:huntWordOrbs,letterNames:true,directDefault:true,opening:ALIEN_INTRO,ending:ALIEN_END,sequence:'alien-sporelands',signalX:335,surface:'Jump to its living shelf',prompt:'Find letters. Bring each word to the living gate.',finaleTitle:'The world is alive!',awakened:'All words restored, the sporelands are awake'},
  bridge:{name:'bridge',label:'stone bridge',world:bridgeWorld,sequence:'vowel-blocks-10',learningMode:'blocks',directDefault:true,
   opening:BRIDGE_OPENING,ending:BRIDGE_ENDING,signalX:335,surface:'Jump to the stone',
   prompt:'Find ten carved stones. Build a bridge across the river gorge.',finaleTitle:'Secret garden!',awakened:'The secret garden is open'},
@@ -65,7 +68,7 @@ const deliveryX=()=>bridgeMode?BRIDGE_DOCK:PORTAL_X;
 if(wordMode)document.body.classList.add('word-hunt');
 if(bridgeMode)document.body.classList.add('block-hunt');
 if(magicMode)document.body.classList.add('magic-e-hunt');
-const words=wordMode?readWords(options.get('words')):[];let wordDone=0,returning=false,portalRoute=false,portalDeposit=false;
+const words=wordMode?(env.wordSet?huntWords(options.get('words'),env.wordSet):readWords(options.get('words'))):[];let wordDone=0,returning=false,portalRoute=false,portalDeposit=false;
 const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+w.length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentWord().length;
 const directControls=options.get('controls')==='classic'?false:options.get('controls')==='direct'?true:env.directDefault!==false,storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
 const $=s=>document.querySelector(s),field=$('.field'),actor=$('.actor'),runner=mountRunner(actor,'');
@@ -80,7 +83,7 @@ const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,
 let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastWrongTap=null;
 let wordHintUntil=0,wordHintNext=0;
 // The level's learning sequence is separate from the growth renderer.
-const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode||magicMode?'river':realmName);
+const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode||magicMode?'river':env.wordSet?'frozen':realmName);
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
 const requestedSequence=(options.get('letters')||document.body.dataset.letters||'').toLowerCase();
 const sequenceUsable=/^[a-z]{1,26}$/.test(requestedSequence)&&[...requestedSequence].every(letter=>!env.world||env.world.locations[letter]);
@@ -129,7 +132,7 @@ audio.onplaying=()=>soundscape.setSpeechActive(true);
 audio.onended=audio.onerror=releaseSpeech;
 audio.onpause=()=>{if(audio.paused)releaseSpeech()};
 function playClip(src){if(!src)return;clearTimeout(wrongHearTimer);audio.pause();soundscape.unlock();soundscape.setSpeechActive(true);clearTimeout(speechTimer);speechTimer=setTimeout(releaseSpeech,10000);audio.src=src;audio.play().catch(releaseSpeech)}
-function hearSound(){if(magicMode){hearMagicWord();return}if(bridgeMode){if(!finished&&round<TOTAL)playClip(phonemeSounds[bridgeRounds[round].sound].audio);return}if(!finished&&!wordReady())playClip(letters[sounds[round%sounds.length]].sound)}
+function hearSound(){if(magicMode){hearMagicWord();return}if(bridgeMode){if(!finished&&round<TOTAL)playClip(phonemeSounds[bridgeRounds[round].sound].audio);return}if(!finished&&!wordReady())playClip(letters[sounds[round%sounds.length]][env.letterNames?'name':'sound'])}
 function hear(){if(magicMode){hearMagicWord();return}if(bridgeMode){if(finished)return;if(bridgeReady())playClip(BRIDGE_DELIVERY);else if(round===TOTAL)playClip(BRIDGE_READY);else playClip(wordAudio(bridgeRounds[round].word));return}if(wordMode){if(!finished)playClip(wordAudio(currentWord()));return}
  if(finished)return;clearTimeout(wrongHearTimer);wrongHearTimer=0;audio.pause();soundscape.unlock();soundscape.setSpeechActive(true);
  clearTimeout(speechTimer);speechTimer=setTimeout(releaseSpeech,10000);
@@ -145,8 +148,8 @@ function drawWordHud(){
  if(!wordMode)return;
  wordHud.hidden=finished;const slots=wordHud.querySelector('.word-slots'),collected=round-wordStart();
  slots.replaceChildren(...[...currentWord()].map((c,i)=>{const b=document.createElement('button');b.type='button';const found=i<collected,next=i===collected;b.className=found?'collected':next?'needed':'uncollected';
-   if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>playClip(letters[c].sound)}
-   else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label','Listen to the next sound');b.onclick=()=>{hearSound();wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}
+   if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>playClip(letters[c][env.letterNames?'name':'sound'])}
+   else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label',env.letterNames?'Listen to the next letter':'Listen to the next sound');b.onclick=()=>{hearSound();wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}
    else{b.textContent='';b.disabled=true;b.setAttribute('aria-label','Uncollected letter '+(i+1))};return b}));
  syncReturnButton();
 }
@@ -166,7 +169,7 @@ body.forest-story-playing header,body.forest-story-playing #forest-restart,body.
 @media(max-height:440px){.forest-story-copy{bottom:52px;font-size:clamp(14px,3.6dvh,17px)}.forest-story-copy p[lang=ko]{font-size:clamp(12px,3.4dvh,15px)}}
 `;document.head.append(storyStyle);
 const fadeScreen=intro.querySelector('#forest-story-fade'),storyCopy=intro.querySelector('.forest-story-copy'),storyEn=intro.querySelector('#forest-story-en'),storyKo=intro.querySelector('#forest-story-ko');
-const storyNarration=new Audio();storyNarration.preload='auto';if(storyEnabled)storyNarration.src=env.opening[0].audio;
+const storyNarration=new Audio();storyNarration.preload='auto';if(storyEnabled&&env.opening[0]?.audio)storyNarration.src=env.opening[0].audio;
 const STORY_FADE=420,STORY_ENTRANCE=1850,reduceStory=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storyTimer=0,storyActive=false,storyStart=0,storySaved=null,storyIndex=0,storyFadeStart=0,storyShotLength=0,storyGeneration=0,storyKind='intro';
 const storyScenes=()=>storyKind==='outro'?env.ending:env.opening;
@@ -201,6 +204,7 @@ function startStoryShot(i){
  storyNarration.onended=()=>fadeToNext(i,generation);
  storyNarration.onerror=()=>{if(isStoryShot(i,generation))fallback(Math.max(200,scene.ms-(performance.now()-storyStart)))};
  storyNarration.onplaying=()=>{if(isStoryShot(i,generation)){soundscape.setSpeechActive(true);const d=Number.isFinite(storyNarration.duration)?storyNarration.duration*1000:scene.ms;storyShotLength=performance.now()-storyStart+d+STORY_FADE;fallback(d+1200)}};
+ if(!scene.audio){storyNarration.pause();soundscape.setSpeechActive(false);fallback(scene.ms);return}
  fallback(scene.ms+1900);
  try{
   if(storyNarration.src!==scene.audio)storyNarration.src=scene.audio;else storyNarration.currentTime=0;
@@ -304,7 +308,7 @@ function magicCheckArrival(){
 
 const traceEnabled=realmName==='forest'||realmName==='river';
 const trace=traceEnabled?createLetterTrace(mission.querySelector('.mission-scene'),{onHear:hear,onComplete:()=>{hear();openMission()}}):null;
-function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=bridgeMode?'STONE '+(round+1)+' / '+TOTAL:wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(bridgeMode){const q=bridgeRounds[round];letter.innerHTML='<span>'+q.word.replace(q.team,'<span class="team">'+q.team+'</span>')+'</span>';letter.setAttribute('aria-label','Start stone hunt: '+q.word);mission.querySelector('.mission-instruction').textContent='Find the carved stone'}else if(wordMode){letter.textContent=currentWord();letter.setAttribute('aria-label','Start word hunt: '+currentWord());mission.querySelector('.mission-instruction').textContent='Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent);if(trace?.show(letter.textContent)){mission.querySelector('.mission-instruction').textContent='Trace the letter';}else mission.querySelector('.mission-instruction').textContent='Tap the letter'}panel.style.visibility='hidden';mission.style.display='flex';hear()}
+function showMission(){endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;lastBranchTap=null;clearTimeout(missionOpenTimer);mission.classList.remove('mission-opening');active=false;pending=null;collect=null;tx=x;mission.querySelector('.mission-number').textContent=bridgeMode?'STONE '+(round+1)+' / '+TOTAL:wordMode?'WORD '+(wordDone+1)+' / '+words.length:'AWAKENING '+(round+1)+' / '+TOTAL;const art=mission.querySelector('.mission-art');art.querySelector('.mission-growth')?.remove();art.insertAdjacentHTML('beforeend',(env.world?env.world.missionGrowth:missionGrowth)(stage));mission.querySelector('.mission-growth-caption').textContent=stage===1&&realmName==='forest'?'First grass shoots':stage?growthNames[stage]:'';const letter=mission.querySelector('.mission-letter');if(bridgeMode){const q=bridgeRounds[round];letter.innerHTML='<span>'+q.word.replace(q.team,'<span class="team">'+q.team+'</span>')+'</span>';letter.setAttribute('aria-label','Start stone hunt: '+q.word);mission.querySelector('.mission-instruction').textContent='Find the carved stone'}else if(wordMode){letter.textContent=currentWord();letter.setAttribute('aria-label','Start word hunt: '+currentWord());mission.querySelector('.mission-instruction').textContent=env.letterNames?'Find the letters':'Find the sounds'}else{letter.textContent=sounds[round%sounds.length];letter.setAttribute('aria-label','Explore letter '+letter.textContent);if(trace?.show(letter.textContent)){mission.querySelector('.mission-instruction').textContent='Trace the letter';}else mission.querySelector('.mission-instruction').textContent='Tap the letter'}panel.style.visibility='hidden';mission.style.display='flex';hear()}
 function openMission(){if(mission.classList.contains('mission-opening'))return;mission.classList.add('mission-opening');soundscape.play('tap',1);missionOpenTimer=setTimeout(()=>{missionOpenTimer=0;mission.style.display='none';mission.classList.remove('mission-opening');panel.style.visibility='visible';active=true;status('Find the sound');if(bridgeMode)hear();else if(wordMode){if(wordReady())goPortal();else hearSound()}},220)}
 mission.querySelector('.mission-letter').onclick=()=>{if(!traceEnabled)openMission()};
 function status(msg){const note=msg+' · '+(magicMode?round+' of '+TOTAL+' powers unlocked':bridgeMode?round+' of '+TOTAL+' stones found · '+bridgePlaced+' laid':wordMode?wordDone+' of '+words.length+' words':round+' of '+TOTAL+' letters found')+' · '+growthNames[stage];srStatus.textContent=note;listenBtn.setAttribute('aria-label',finished?env.awakened:'Listen again; '+note);listenBtn.title=note;for(let i=0;i<crystals.length;i++){const el=crystals[i],lit=bridgeMode?i<bridgePlaced:wordMode?i<wordDone:i<stage*TOTAL/13,was=el.classList.contains('is-lit');el.classList.toggle('is-lit',lit);if(lit&&!was){el.classList.remove('new-gem');void el.getBoundingClientRect();el.classList.add('new-gem')}else if(!lit)el.classList.remove('new-gem')}drawWordHud();if(bridgeButton)syncReturnButton()}
@@ -507,7 +511,7 @@ function bridgeMissionStones(round,collected,placed,demo=false){
 function spawn(){
  if(magicMode){orbs=[];orbHits=[];collect=null;lastWrongTap=null;status('Find the word');return}
  if(bridgeMode){const demo=!bridgeTutorialSeen&&round===0&&(!bridgeTest||bridgeTest==='tutorial');orbs=(bridgeReady()?[]:bridgeMissionStones(round,bridgeCollected,bridgePlaced,demo)).map(b=>({...b,y:height(P[b.id],b.x)-23}));orbHits=[];collect=null;lastWrongTap=null;status(bridgeProgressMessage());return}
- if(wordMode){orbs=wordReady()?[]:wordOrbs(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());wordHintUntil=0;wordHintNext=performance.now()+15000;returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
+ if(wordMode){orbs=wordReady()?[]:(env.wordOrbs||wordOrbs)(currentWord(),wordDone,height,P).filter(o=>o.slot>=round-wordStart());wordHintUntil=0;wordHintNext=performance.now()+15000;returning=wordReady();orbHits=[];collect=null;lastWrongTap=null;status(returning?'Return to the portal':'Find the sound');return}
  const remaining=[...new Set(sounds.slice(round))];
  orbs=remaining.flatMap(letter=>(realmName==='river'?RIVER_LETTER_LOCATIONS:env.world?env.world.locations:FOREST_LETTER_LOCATIONS)[letter].map(([id,xx])=>({letter,id,x:xx,y:height(P[id],xx)-44})));
  orbHits=[];collect=null;lastWrongTap=null;status('Find the sound')
@@ -817,7 +821,7 @@ bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 if(magicMode&&soundStarted&&!storyActive){drawMagicQuest(g,round,magicPhase,t,cx,cy,W/S,H/S,magicHeld,magicCubeX,magicCubeSolved,magicCubeSelected||!!magicPush);if(jump&&(jump.magicPower==='glide'||jump.magicPower==='lift')&&!jump.charged&&jump.u>=(jump.magicPower==='lift'?.34:.5)&&!finished)drawMagicAirRing(g,x,y-77,t,jump.magicPower);drawMagicTravel(g,x,y,face,jump,t,finished,magicHeld)}
 if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t,bridgeBuildAnim,bridgeCollected);drawBridgeFlight(g,bridgeBuildAnim,t);drawBridgeCrumble(g,t);if(cx+W/S>BRIDGE_GOAL-75&&cx<BRIDGE_GOAL+75)drawOasisGate(g,BRIDGE_GOAL,bridgeGateAmount(t),t,bridgePlaced===TOTAL,bridgeArea==='oasis');if(active&&bridgeReady()&&!storyActive){g.save();g.translate(x-face*30,y-39+(walking?Math.sin(t/90)*2:0));g.scale(.56,.56);drawBridgeStone(g,{x:0,y:0,letter:bridgeHeldWrong?.letter||bridgeRounds[round-1].team,brick:bridgeHeldWrong?.brick||bridgeCollected.at(-1)},t);g.restore()}}
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)drawPortal(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
+if(wordMode)(env.world?.drawPortal||drawPortal)(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if((storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});

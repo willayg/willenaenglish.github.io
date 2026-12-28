@@ -1,0 +1,12 @@
+/* Only new word-hunt skins; no shared layout changes. */
+body[data-realm=tombs]{--realm-light:#ffd9a1;--realm-base:#322941;--realm-wash:#b38cbd}
+body[data-realm=alien]{--realm-light:#d3ffb1;--realm-base:#412942;--realm-wash:#d69177}
+body:is([data-realm=tombs],[data-realm=alien]) #cover{background:radial-gradient(ellipse at 50% 40%,var(--realm-wash),var(--realm-base) 82%)}
+body:is([data-realm=tombs],[data-realm=alien]) #cover h1{color:var(--realm-light);text-shadow:0 0 22px var(--realm-wash)}
+body:is([data-realm=tombs],[data-realm=alien]) #cover .crest{color:var(--realm-light)}
+body:is([data-realm=tombs],[data-realm=alien]) #forest-celebration{background:radial-gradient(ellipse at 50% 40%,var(--realm-wash),var(--realm-base) 83%)}
+body:is([data-realm=tombs],[data-realm=alien]) .forest-finale{background:radial-gradient(ellipse at 50% 12%,var(--realm-wash),var(--realm-base) 75%)!important;border-color:var(--realm-light)!important}
+body:is([data-realm=tombs],[data-realm=alien]) .forest-finale h1{color:var(--realm-light)!important}
+body:is([data-realm=tombs],[data-realm=alien]) .word-slots button{border-color:var(--realm-light);background:var(--realm-base)}
+body:is([data-realm=tombs],[data-realm=alien]) .word-slots .collected{color:var(--realm-light);text-shadow:0 0 10px var(--realm-light)}
+body:is([data-realm=tombs],[data-realm=alien]) .mission-number{color:var(--realm-light)}
