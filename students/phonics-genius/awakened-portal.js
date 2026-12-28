@@ -3,7 +3,7 @@
 // The cached tile is independent of label, animation and child profile.
 import * as forest from './forest-growth.js?v=chamberbotany2';
 import * as river from './river-world.js?v=chamberbotany2';
-const cache=new Map(),W=220,H=250;
+const cache=new Map(),radianceCache=new Map(),W=220,H=250;
 const rng=n=>{const v=Math.sin(n*123.71+3.91)*43758.5453;return v-Math.floor(v)};
 const path=(g,d,c)=>{g.fillStyle=c;g.fill(new Path2D(d))};
 const line=(g,d,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.lineCap='round';g.stroke(new Path2D(d))};
@@ -107,10 +107,27 @@ export function paintAwakenedPortal(g,id,label,rx,ry,u=0){
  const image=artFor(id),p=palette[id]||palette.forest;
  g.save();g.beginPath();g.ellipse(0,0,rx,ry,0,0,6.283);g.clip();
  g.drawImage(image,-rx,-ry,rx*2,ry*2);
+ // Glass catches the portal's own light, not an opaque white wash.
+ g.save();g.scale(rx,ry);const edge=g.createRadialGradient(0,0,0,0,0,1);edge.addColorStop(0,p[5]+'00');edge.addColorStop(.58,p[5]+'00');edge.addColorStop(.85,p[5]+'38');edge.addColorStop(1,p[2]+'c0');g.globalCompositeOperation='screen';g.fillStyle=edge;g.fillRect(-1,-1,2,2);g.restore();
  g.fillStyle=gradient(g,0,ry*.2,0,ry,[[0,'#17304400'],[.52,'#21394a7a'],[1,'#203549e8']]);g.fillRect(-rx,ry*.2,rx*2,ry*.8);
  const rows=portalLabelRows(label);paintPortalLabel(g,label,rx*.92,ry,{y:rows.length>1?ry*.34:ry*.60,alpha:1-u,outline:true});
  if(u>0){g.fillStyle='#fff3c9';g.globalAlpha=Math.min(1,u*u);g.fillRect(-rx,-ry,rx*2,ry*2)}
  g.restore();
  // Jewel-like border is brighter than the closed iris, showing it is awake.
  g.save();g.strokeStyle=p[2];g.lineWidth=3.5;g.beginPath();g.ellipse(0,0,rx+.7,ry+.7,0,0,6.283);g.stroke();g.globalAlpha=.45;g.strokeStyle=p[5];g.lineWidth=2;g.beginPath();g.ellipse(0,0,rx+4,ry+4,0,0,6.283);g.stroke();g.restore()
+}
+
+// Pre-rendered annular bloom: the centre stays clear, and coloured light
+// spills onto the surrounding bark/stone. One small cached sprite per hue
+// avoids per-frame blur/filter work on phones.
+function radianceFor(id){
+ if(radianceCache.has(id))return radianceCache.get(id);
+ const p=palette[id]||palette.forest,cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),x=128,y=128;
+ const r=g.createRadialGradient(x,y,0,x,y,128);
+ for(const [at,color] of [[0,p[5]+'00'],[.29,p[5]+'00'],[.39,p[5]+'16'],[.454,p[5]+'58'],[.49,p[2]+'de'],[.51,'#fff8dfdc'],[.535,p[2]+'a3'],[.57,p[5]+'76'],[.65,p[5]+'39'],[.79,p[5]+'17'],[1,p[5]+'00']])r.addColorStop(at,color);
+ g.fillStyle=r;g.fillRect(0,0,256,256);radianceCache.set(id,cv);return cv
+}
+export function paintPortalRadiance(g,id,x,y,rx,ry,t=0,reduced=false){
+ const cv=radianceFor(id),pulse=reduced?1:.91+.09*Math.sin(t/950+x*.015);
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=pulse;g.drawImage(cv,x-rx*2.0,y-ry*2.0,rx*4,ry*4);g.restore()
 }

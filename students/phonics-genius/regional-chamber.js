@@ -6,7 +6,8 @@ import * as riverArt from './river-world.js?v=chamberbotany2';
 import * as woodsArt from './whispering-woods-art.js?v=chamber2';
 import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
-import {paintAwakenedPortal} from './awakened-portal.js?v=2';
+import * as portalArt from './awakened-portal.js?v=3';
+const {paintAwakenedPortal}=portalArt;
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -143,6 +144,6 @@ export function mountRegionalChamber(view,anchor,{layout,done,reduced=false}){
  for(let i=lo;i<=hi;i++){g.drawImage(tile(i),ox+(i*STEP-cameraX)*scale,oy,STEP*scale+.5,CHAMBER_H*scale)}
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
  if(animate)for(let i=lo;i<=hi;i++){const p=layout.points[i],live=done.has(p.id)||p.home;for(let j=0;j<(live?15:6);j++){const x=i*STEP+40+R(i*27+j)*530+12*Math.sin(t/1450+j),y=90+(R(j*13+i)*410+t*.014)%450,a=.22+.34*(1+Math.sin(t/830+j))/2;g.globalAlpha=a;oval(g,x,y,3+R(j)*2,3+R(j)*2,glow(g,x,y,7,p.theme[5]));g.globalAlpha=1}}
- if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;
+ if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));for(let i=lo;i<=hi;i++){const p=layout.points[i];if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced)}g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;
  },show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';last=''},dispose(){closed=true;for(const c of cache.values())c.width=c.height=1;cache.clear();canvas.width=canvas.height=1;canvas.remove()}};
 }

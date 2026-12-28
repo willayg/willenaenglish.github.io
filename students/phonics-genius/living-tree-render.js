@@ -4,7 +4,8 @@
 // The editable vectors stay in living-tree-tall.js; the embedded poster
 // guarantees an initial scene even while individual tile requests are pending.
 import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=3';
-import {paintAwakenedPortal,paintPortalLabel} from './awakened-portal.js?v=2';
+import * as portalArt from './awakened-portal.js?v=3';
+const {paintAwakenedPortal,paintPortalLabel}=portalArt;
 import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;
 const descriptors=[];
@@ -82,11 +83,11 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.strokeStyle=colors[i]+'28';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a+.15)*rx*.36,-Math.cos(a+.15)*ry*.36,Math.sin(a)*rx*.77,-Math.cos(a)*ry*.77);ctx.stroke()}
   paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.76,{large:true});ctx.restore()
  }
- function drawProgress(cameraX,cameraY,scale,vw,vh){
+ function drawProgress(cameraX,cameraY,scale,vw,vh,t){
   const ids=['alphabet','short','long','clusters','more'];
   for(let i=0;i<5;i++){const d=progress[i]||{done:0,total:0};const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
    ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
-   if(d.done>0&&d.done===d.total){paintAwakenedPortal(ctx,ids[i],glyphs[i],rx*.89,ry*.89)}
+   if(d.done>0&&d.done===d.total){paintAwakenedPortal(ctx,ids[i],glyphs[i],rx*.89,ry*.89);portalArt.paintPortalRadiance?.(ctx,ids[i],0,0,rx*.99,ry*.99,t,reduced)}
    else if(i===2||i===3)paintClosedLabel(i,rx,ry);
    for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);ctx.save();ctx.translate(xx,yy);for(let k=0;k<5;k++){ctx.rotate(Math.PI*2/5);ctx.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];ctx.beginPath();ctx.ellipse(0,-5,4.6,6.8,0,0,Math.PI*2);ctx.fill()}ctx.fillStyle='#ffedbd';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();ctx.restore()}
    ctx.restore()
@@ -108,7 +109,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
   lastPaint=t;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);
   ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){if(i===4)continue;const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
-  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
+  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
  }
  function show(on){if(disposed||visible===on)return;visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback)anchor.hidden=!on;if(on){dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
  function dispose(){disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);canvas.width=canvas.height=buffer.width=buffer.height=1;canvas.remove();nodes=[];poster=null}
