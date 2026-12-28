@@ -10,7 +10,7 @@ const img=new Image();img.src='data:image/webp;base64,UklGRj7aMgBXRUJQVlA4WAoAAA
 const FW=256,FH=349,DIRS=['n','nne','ne','e','se','sse','s','ssw','sw','w','nw','nnw'];
 const ANG={e:0,se:30,sse:60,s:90,ssw:120,sw:150,w:180,nw:210,nnw:240,n:270,nne:300,ne:330};
 const WORDS=[['cat','🐱'],['dog','🐶'],['sun','☀️'],['pig','🐷'],['hat','🎩'],['bus','🚌'],['egg','🥚'],['fox','🦊']];
-let wi=0,letters=[],got=0,px,py,tx=null,ty=null,dir='se',frame=0,last=performance.now(),bursts=[];
+let wi=0,letters=[],got=0,px,py,tx=null,ty=null,dir='se',frame=0,last=performance.now(),bursts=[],wrongCd=0;
 px=innerWidth/2;py=innerHeight*0.65;
 const trees=[];for(let i=0;i<26;i++)trees.push({x:Math.random(),y:Math.random(),s:.7+Math.random()*.7,k:Math.random()<.75?'tree':'rock'});
 function layout(){
@@ -56,13 +56,13 @@ function draw(now){
   if(dist>6){moving=true;let a=Math.atan2(dy,dx)*180/Math.PI;if(a<0)a+=360;dir=nearest(a);
    const step=Math.min(250*dt,dist);px+=dx/dist*step;py+=dy/dist*step;}}
  px=Math.max(40,Math.min(W-40,px));py=Math.max(90,Math.min(H-30,py));
- frame=moving?(frame+dt*12)%24:0;
+ frame=moving?(frame+dt*12)%24:(frame+dt*3)%24; wrongCd=Math.max(0,wrongCd-dt);
  // collect
  for(const L of letters){if(!L.taken&&Math.hypot(L.x-px,L.y-py)<46){
    if(L.need===got){L.taken=true;got++;hud();bursts.push({x:L.x,y:L.y,t:0});say('Yes! '+L.c.toUpperCase());
      if(got===WORDS[wi][0].length){say('🎉 '+WORDS[wi][0].toUpperCase()+'! Next word…');wi=(wi+1)%WORDS.length;setTimeout(layout,1400);}}
-   else if(L.need>got){say('Not yet — find '+WORDS[wi][0][got].toUpperCase()+' first!');tx=null;}
-   else{say('That letter is not in the word!');tx=null;}
+   else if(L.need>got&&wrongCd<=0){say('Not yet — find '+WORDS[wi][0][got].toUpperCase()+' first!');wrongCd=1.2;}
+   else if(wrongCd<=0){say('That letter is not in the word!');wrongCd=1.2;}
  }}
  // depth-sorted: trees, orbs, fox
  const items=[];
