@@ -32,7 +32,7 @@ function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(de
 new ResizeObserver(resize).observe(canvas);resize();
 function buttonPositions(t){for(const c of choices){const p=choicePose(COURSE[row],part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-24*unit+'px';b.style.width=Math.max(64,157*unit)+'px';b.style.height=Math.max(48,92*unit)+'px';b.disabled=busy}}
 function foxSize(){return clamp(Math.min(W,H)*.13,52,93)}
-function kiteGrip(){const size=foxSize();return {x:actor.x+size*.18*1000/W,y:actor.y-size*.50*700/H}}
+function kiteGrip(){const size=foxSize();return {x:actor.x+size*.23*1000/W,y:actor.y-size*.22*700/H}}
 function frame(t){lastFrame=t;
  if(mode==='story'&&storyTime){const d=(t-storyTime)/1000;camera=storyBase+(reduced?0:180*Math.sin(Math.min(1,d/9)*Math.PI));}
  g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
