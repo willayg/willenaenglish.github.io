@@ -1,6 +1,6 @@
 import {caveCreature,steam,geyser} from './cave-life.js?v=1';
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=realms1';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=realms1';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=realms2';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=realms2';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
@@ -357,9 +357,9 @@ function stone(x,y,v,glowing=false){
 // region when the camera reaches an edge instead of changing backdrops.
 function connectedCave(t,selected,sinking){
  const wx=stage===1?cameraX:PASSAGE_OFFSET.x+cameraX,wy=stage===1?camera:PASSAGE_OFFSET.y+camera;
- if(wx<1000){g.save();g.beginPath();g.rect(0,0,Math.min(1000,1000-wx),700);g.clip();g.translate(-wx,0);g.filter=REALM.filter;drawRoute(g,wy,t,1,stage===1?selected:null,stage===1?sinking:null);g.restore()}
+ if(wx<1000){g.save();g.beginPath();g.rect(0,0,Math.min(1000,1000-wx),700);g.clip();g.translate(-wx,0);drawRoute(g,wy,t,1,stage===1?selected:null,stage===1?sinking:null);g.restore()}
  const left=Math.max(0,1000-wx),right=Math.min(1000,LAKE_OFFSET.x-wx);
- if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);g.filter=REALM.filter;drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
+ if(right>left&&wy+700>PASSAGE_OFFSET.y){g.save();g.beginPath();g.rect(left,Math.max(0,PASSAGE_OFFSET.y-wy),right-left,700);g.clip();g.translate(0,PASSAGE_OFFSET.y-wy);drawPassage(g,wx-PASSAGE_OFFSET.x,t,stage===2?selected:null,stage===2?sinking:null);g.restore()}
  if(wx<1100&&wx+1000>920&&wy+700>PASSAGE_OFFSET.y){g.save();g.translate(1000-wx,PASSAGE_OFFSET.y-wy);path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382 28 310 19 204 42 100 70 -40 35 -167Z','#314c5d');path('M-65 -215Q-27 -91 -51 48L-76 149 -38 228 -47 310 7 382L-3 268 1 151 30 79 21 -67Z','#5a76825e');stroke('M-25 -66Q-10 12 -22 87L-39 154M-16 230L0 285','#97b9bb45',2.8);g.restore()}
  if(wx+1000>LAKE_OFFSET.x-245){
   // The chamber opens along a winding stone lip. By the time the
@@ -389,6 +389,7 @@ function frame(t){
  if(route){
   const selected={x:actor.x,y:actor.y};const sinking=choices.find(c=>c.sunk);
   connectedCave(t,selected,sinking);
+  if(VOWEL!=='a'){g.save();g.globalCompositeOperation='multiply';g.fillStyle=VOWEL==='o'?'#db9a91':VOWEL==='i'?'#d9d2f0':'#b2d9ff';g.fillRect(0,0,1000,700);g.restore()}
   g.save();g.translate(-cameraX,-camera);
   const drawOption=(c,t)=>{
    const age=Math.max(0,t-c.start-65*c.i),growth=reduceCrystalMotion?1:1-Math.pow(1-clamp(age/550,0,1),3);
@@ -429,10 +430,10 @@ function frame(t){
    g.save();g.translate(0,-camera);g.beginPath();
    if(falling){g.moveTo(-1200,0);g.lineTo(fx+150,0);g.lineTo(fx+150,280);g.lineTo(fx-120,635);g.lineTo(-1200,700);g.closePath()}else g.rect(0,0,1000,700);
    g.clip();lake(origin);paintRapids(g,t,origin);g.restore();
-   if(flatDoor){g.save();g.translate(GATE_ORIGIN-origin,0);g.beginPath();g.moveTo(70,0);g.bezierCurveTo(190,135,-24,270,110,390);g.bezierCurveTo(150,460,30,570,170,700);g.lineTo(1150,700);g.lineTo(1150,0);g.closePath();g.clip();g.filter=REALM.filter;drawPlungePool(g,t);g.filter='none';drawGate(g,0,t,false);g.restore()}
+   if(flatDoor){g.save();g.translate(GATE_ORIGIN-origin,0);g.beginPath();g.moveTo(70,0);g.bezierCurveTo(190,135,-24,270,110,390);g.bezierCurveTo(150,460,30,570,170,700);g.lineTo(1150,700);g.lineTo(1150,0);g.closePath();g.clip();drawPlungePool(g,t);drawGate(g,0,t,false);g.restore()}
    if(falling){drawCascade(g,fx,405-camera,t);g.save();g.translate(GATE_ORIGIN-origin,FALL_DROP-camera);drawGate(g,0,t,false);g.restore()}
    for(const q of trail){const u=clamp((t-q.start)/1100,0,1);if(u>=1)continue;g.globalAlpha=(1-u)*.55;g.strokeStyle='#d8fff3';g.lineWidth=2;g.beginPath();g.ellipse(q.x-cameraX-u*48,q.y-camera+10,14+u*64,4+u*11,0,0,TAU);g.stroke();g.globalAlpha=1}
-  }else if(stage===5){g.save();g.filter=REALM.filter;drawPlungePool(g,t);g.restore();if(REALM.ending==='falls')drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);if(VOWEL==='o')for(let j=0;j<5;j++)steam(g,70+j*130,560,t,1.4,j);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
+  }else if(stage===5){g.save();drawPlungePool(g,t);g.restore();if(REALM.ending==='falls')drawCascade(g,FALL_X-GATE_ORIGIN,405-FALL_DROP,t);if(VOWEL==='o')for(let j=0;j<5;j++)steam(g,70+j*130,560,t,1.4,j);drawGate(g,Math.max(row,gateLit),t,gateOpening)}else lake(0);
   for(const c of choices){if(c.sunk||mode==='bridge')continue;const p=poseFor(c);
    if(stage===5)continue;
    else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}

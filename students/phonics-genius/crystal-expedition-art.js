@@ -61,8 +61,8 @@ export const passageCamera=x=>Math.max(0,x-268);
 // The shaft, passage, lake and river are geographic zones of one cave.
 export const PASSAGE_OFFSET={x:DESCENT_EXIT.x-ROUTE_START[2].x,y:DESCENT_EXIT.y-ROUTE_START[2].y};
 export const LAKE_OFFSET={x:PASSAGE_OFFSET.x+LAKE_SHORE.x-85,y:PASSAGE_OFFSET.y};
-const rockColors=['#344e63','#464a64','#315566','#4a506c','#36565c'];
-const minerals=['#90dbd9','#b6a5e6','#9baede','#e6c68e','#8cd8bf'];
+const rockColors=VOWEL==='o'?['#48363e','#4c363d','#493e45','#49303a','#544447']:VOWEL==='i'?['#3a465f','#50456b','#3b4c63','#4b4669','#3d5664']:VOWEL==='u'?['#294c74','#34486c','#2a546f','#445175','#315b71']:['#344e63','#464a64','#315566','#4a506c','#36565c'];
+const minerals=VOWEL==='o'?['#c88470','#df7d79','#bf9a86','#ed9e72','#b9938a']:VOWEL==='i'?['#ab8fed','#a3d5e5','#bfc4ff','#81dfaa','#b196d7']:VOWEL==='u'?['#89ddf9','#90a5ff','#80b5fb','#8dd0ff','#99ecf3']:['#90dbd9','#b6a5e6','#9baede','#e6c68e','#8cd8bf'];
 const hash=(i)=>{let n=Math.sin(i*128.1+31.7)*43758.5453;return n-Math.floor(n)};
 function bedrock(g,d,top,base,hi){
  const q=g.createLinearGradient(0,top-30,0,top+210);q.addColorStop(0,hi);q.addColorStop(.18,base);q.addColorStop(1,'#1b3044');path(g,d,q)
@@ -329,7 +329,7 @@ export function drawPlungePool(g,t){
  path(g,'M0 230Q79 219 141 282L209 265 259 316 312 299 375 326 437 285 489 309 551 284 616 335 674 302 743 342 814 290 871 315 921 279 1000 315V451H0Z','#365767');
  path(g,'M0 333L77 297 119 316 159 307 202 336 269 326 312 349 357 333 415 352 490 335 545 353 617 339 682 366 751 343 808 362 870 334 927 356 1000 335V415H0Z','#4f6d7a7a');
  const shore='M-270 430Q-100 310 -20 265Q80 145 190 153Q250 196 300 290Q390 331 490 306Q655 285 760 312Q900 324 1130 288V720H-270Z';
- const water=g.createLinearGradient(0,355,0,700);water.addColorStop(0,'#315e70');water.addColorStop(.26,'#254b62');water.addColorStop(.58,'#1b3c51');water.addColorStop(1,'#0e2138');path(g,shore,water);
+ const water=g.createLinearGradient(0,355,0,700);if(VOWEL==='a'){water.addColorStop(0,'#315e70');water.addColorStop(.26,'#254b62');water.addColorStop(.58,'#1b3c51');water.addColorStop(1,'#0e2138')}else [0,.26,.58,1].forEach((v,i)=>water.addColorStop(v,REALM.water[i]));path(g,shore,water);
  stroke(g,'M-270 340Q-100 330 30 320Q130 290 230 314Q360 331 490 306Q655 285 760 312Q900 324 1130 288','#82acb073',2.5);
  for(const [x,y,rx,ry] of [[65,390,72,15],[240,394,55,10],[902,403,83,17],[170,680,53,8],[820,672,52,9]])oval(g,x,y,rx,ry,'#102c3f9c');
  if(REALM.ending==='falls')drawPlungeWhitewater(g,t,shore);
