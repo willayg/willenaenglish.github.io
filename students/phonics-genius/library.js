@@ -30,8 +30,9 @@ export function library({show,screen,play,levels,passed,pager},group=-1,page=0){
   }
   const face=water?u.units.map(x=>x.text).join(' · '):u.kind==='letter'?u.text.toUpperCase()+' '+u.text:u.text;
   return card(face,water?u.text:u.example,passed(u));
- }).join('')}${name==='Long vowels'?'<button class="topic" id="bridge-link"><strong>Twin Vowel Islands</strong><small>Build the bridge</small></button><button class="topic" id="magic-e-link"><strong>Magic E Planet</strong><small>Unlock powers</small></button><button class="topic" id="crystal-lake-link"><strong>Crystal Caverns</strong><small>Magic E • 20 stages</small></button>':''}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
+ }).join('')}${name==='Long vowels'?'<button class="topic" id="bridge-link"><strong>Twin Vowel Islands</strong><small>Build the bridge</small></button><button class="topic" id="magic-e-link"><strong>Magic E Planet</strong><small>Unlock powers</small></button><button class="topic" id="crystal-lake-link"><strong>Crystal Caverns</strong><small>Magic E • 20 stages</small></button>':''}${name==='Start blends'||name==='End blends'?'<button class="topic" id="windcliff-link"><strong>Windcliff Peaks</strong><small>Ride the winds • 5 stages</small></button>':''}</div>${list?`<footer><button id="allSounds">${icon('map')} Map</button>${list.length>size?pager(page,Math.ceil(list.length/size)):''}</footer>`:''}</div>`;
  screen.querySelectorAll('.topic').forEach((b,i)=>b.onclick=()=>{
+  if(b.id==='windcliff-link'){location.assign('./windcliff-peaks.html');return}
   if(b.id==='bridge-link'){location.assign('./twin-vowel-islands.html');return}
   if(b.id==='magic-e-link'){location.assign('./magic-e.html');return}
   if(b.id==='crystal-lake-link'){const v=firstIncompleteRealm()||'u';location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''));return}
