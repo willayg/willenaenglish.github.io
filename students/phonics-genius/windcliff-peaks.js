@@ -24,6 +24,7 @@ function hud(){
  const gem=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-Math.PI/2,c=i<row?'#d9f3b8':i===row?'#c1f2ef':'#536e85';return '<path d="M0 -5L3.4 -2.2L3.4 2.2 0 5 -3.4 2.2 -3.4 -2.2Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#abd8d9" stroke-width=".55"/>'}).join('');
  $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#293f59e8" stroke="#abd4d3"/><circle cx="50" cy="50" r="29" fill="#27475c" stroke="#86acb8"/>'+gem+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e2fff2" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
  $('#wind-caption').textContent=mode==='release-wind'?'The winds are free!':mode==='catch'?'Catch the wind!':mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
+ $('#wind-caption').hidden=chapter===2&&mode==='choose';
  $('#wind-slots').innerHTML=r?.mode==='pair'?[0,1].map(i=>'<span class="'+(chosen[i]?'filled':'')+'">'+(chosen[i]||'·')+'</span>').join(''):'';
  $('#wind-clue').hidden=r?.mode!=='picture'||mode==='wind';$('#wind-clue').innerHTML=r?.mode==='picture'?(CLUES[r.word]||''):'';
 }
@@ -175,9 +176,9 @@ async function jumpStage(n){
  if(n<1||n>5)return;
  // While an animation or spoken lesson is active, a navigation cleanly stops
  // asynchronous movement. In the normal interactive state switch immediately.
- if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','9');location.assign(url);return}
+ if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','10');location.assign(url);return}
  silence();music.unlock();clearChoices();preview=n;previewRow=COURSE.findIndex(r=>r.chapter===n-1);key='willena:windcliff:v1:'+profile()+':preview-'+n;row=previewRow;chapter=n-1;part=0;chosen=[];active=true;busy=true;pose='idle';clipProgress=undefined;face=1;wind=null;kite=null;carried=null;gateCharge=0;gateOpen=false;gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length;actor=berth(row);camera=origin(row);music.setForestGrowth(Math.round(row/COURSE.length*13));
- const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','9');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
+ const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','10');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
 }
 $('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
 function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
