@@ -1,5 +1,5 @@
 import {STOPS,ALL_STOPS,GARDEN_GROUPS,chapterFor,firstUncleared} from './garden-data.js?v=1';
-import {paintGarden,GAP,END,pathY,portalPosition} from './garden-art.js?v=1';
+import {paintGarden,GAP,END,pathY,portalPosition} from './garden-art.js?v=2';
 import {achievementsFor} from './observatory-achievements.js?v=1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

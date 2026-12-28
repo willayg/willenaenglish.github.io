@@ -24,7 +24,7 @@ export function paintGarden(g,w,h,cam,now,current,done){
  function tree(x,y,k,style,seed){
   g.save();g.translate(x,y);g.scale(k,k);
   const leaf=style==='blossom'?['#c88598','#dfaba6','#edb9b3']:style==='wind'?['#4b9096','#77bac0','#9fccc5']:style==='wood'?['#407d75','#619f87','#91c19b']:['#578d72','#76af85','#a8c89c'];
-  let lean=(rnd(seed)*2-1)*11;
+  let lean=(rnd(seed)*2-1)*11;g.scale(.85+rnd(seed+55)*.25,.87+rnd(seed+78)*.27);if(style==='wood'&&Math.abs(seed)%5===2){path('M-7 5 -3 -94 5 -94 8 5Z','#827866');path('M0 -125 -30 -84 -18 -84 -41 -57 -23 -59 -48 -36 Q0 -21 48 -36 L23 -59 41 -57 18 -84 30 -84Z','#467f78');path('M0 -121 -1 -30 Q25 -27 47 -36 L23 -59 41 -57 18 -84 30 -84Z','#7cb395');g.restore();return}
   path('M-7 5 C-11 -20 -4 -45 '+(lean-7)+' -88 L'+(lean+3)+' -88 C'+(lean+4)+' -50 7 -29 12 5 Q2 11 -7 5Z','#7c7666');
   line([[-1,-43],[-25,-62],[-37,-73]],'#8e7b69',5);line([[4,-38],[24,-63],[33,-67]],'#8e7b69',4);
   path('M-55 -63 C-62 -87 -37 -107 -19 -104 C-3 -129 25 -122 34 -106 C58 -110 72 -87 57 -64 C70 -38 34 -38 15 -45 C-9 -28 -42 -42 -55 -63Z',leaf[0]);
@@ -40,7 +40,7 @@ export function paintGarden(g,w,h,cam,now,current,done){
  function flower(x,y,k,c){g.save();g.translate(x,y);g.scale(k,k);line([[0,5],[0,-12]],'#4e8978',1.2);for(let j=0;j<5;j++){let a=j*t/5;ellipse(Math.cos(a)*4,-13+Math.sin(a)*4,2.9,2.5,c)}ellipse(0,-13,2,2,'#ffdfa0');g.restore()}
  // Trees in the middle distance create an open, non-isometric landscape.
  for(let i=Math.floor((left-200)/132);i<=Math.ceil((right+200)/132);i++){
-  let x=i*132+(rnd(i)*36-18),y=pathY(x,h)-88-rnd(i+8)*21,region=chapterFor(Math.round(x/GAP));
+  let x=i*132+(rnd(i)*36-18),u=xx(x)+cam*.60+110,y=h*.61+Math.sin(u/180)*22+Math.sin(u/87)*22*.27+5,region=chapterFor(Math.round(x/GAP));
   if(region.kind==='crystal'&&i%3===0)crystal(xx(x),y,1+rnd(i+3)*.5,region.accent);
   else if(region.kind==='wind'&&i%4===2)mushroom(xx(x),y,.75+rnd(i+4)*.5,'#8cb4ba');
   else tree(xx(x),y,.52+rnd(i+11)*.65,region.kind==='blossom'?'blossom':region.kind==='wind'?'wind':'wood',i)
