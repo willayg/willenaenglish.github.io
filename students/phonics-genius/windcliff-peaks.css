@@ -44,3 +44,11 @@ body[data-mode=teaching] #wind-prompt,body[data-mode=story] #wind-header,body[da
 #wind-charge i.lit{background:linear-gradient(120deg,#fff8cb,#d7c6ff);filter:drop-shadow(0 0 5px #f5f4be)}
 body[data-chapter="3"] #wind-return{min-width:72px;min-height:72px;top:56%;font-size:11px;padding:8px}
 @media(max-height:440px){body[data-chapter="3"] #wind-prompt{top:72px;gap:2px}#wind-charge{padding:2px 5px;gap:3px}#wind-charge i{width:7px;height:9px}body[data-chapter="3"] #wind-return{top:50%;min-width:60px;min-height:60px}}
+
+#wind-header #wind-chapters button{display:grid;place-items:center;width:30px;height:28px;padding:0;border:1px solid #a9d4d7;border-radius:8px;background:#274158;color:#bedad7;font:600 13px Poppins,sans-serif;pointer-events:auto;touch-action:manipulation}
+#wind-header #wind-chapters button.done{background:#9befc9;color:#254e52}
+#wind-header #wind-chapters button.current{box-shadow:0 0 12px #a7f7e3ba;border-color:#fff5c3;color:#fff6ca}
+@media(max-height:440px){#wind-header #wind-chapters button{width:25px;height:21px;font-size:11px}}
+
+#wind-prompt{top:clamp(112px,22vmin,133px)}
+@media(max-height:440px){#wind-prompt{top:89px}body[data-chapter="3"] #wind-prompt{top:85px}}

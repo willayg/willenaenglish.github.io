@@ -11,16 +11,16 @@ const board=$('#wind-stones'),canvas=$('#wind-scene'),g=canvas.getContext('2d'),
 const verifyMotion=ms=>reduced?120:ms;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u*u*(3-2*u),sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
 const profile=()=>{try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'};
-const preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COURSE.findIndex(r=>r.chapter===preview-1):0;
-const key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
+let preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COURSE.findIndex(r=>r.chapter===preview-1):0;
+let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=previewRow;
-try{const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}catch{}
+try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(null,'',url)}}catch{}
 let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function hud(){
  const r=COURSE[row];setMode(mode);const charge=arenaCharge(row,chosen);$('#wind-charge').hidden=chapter!==2;$('#wind-charge').innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<charge?'lit':'')+'"></i>').join('');
- $('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<i class="'+(i<chapter?'done':i===chapter?'current':'')+'" title="'+s.title+'">'+(i+1)+'</i>').join('');
+ $('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<button type="button" data-stage="'+(i+1)+'" class="'+(i<chapter?'done':i===chapter?'current':'')+'" aria-label="Stage '+(i+1)+': '+s.title+'" '+(i===chapter?'aria-current="step"':'')+' title="'+s.title+'">'+(i+1)+'</button>').join('');
  const gem=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-Math.PI/2,c=i<row?'#d9f3b8':i===row?'#c1f2ef':'#536e85';return '<path d="M0 -5L3.4 -2.2L3.4 2.2 0 5 -3.4 2.2 -3.4 -2.2Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#abd8d9" stroke-width=".55"/>'}).join('');
  $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#293f59e8" stroke="#abd4d3"/><circle cx="50" cy="50" r="29" fill="#27475c" stroke="#86acb8"/>'+gem+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e2fff2" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
  $('#wind-caption').textContent=mode==='release-wind'?'The winds are free!':mode==='catch'?'Catch the wind!':mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
@@ -171,6 +171,15 @@ async function start(){
  if(row>=COURSE.length){await finish();return}
  if(row===0&&param.get('story')!=='0')await story('intro');await beginRound()
 }
+async function jumpStage(n){
+ if(n<1||n>5)return;
+ // While an animation or spoken lesson is active, a navigation cleanly stops
+ // asynchronous movement. In the normal interactive state switch immediately.
+ if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','9');location.assign(url);return}
+ silence();music.unlock();clearChoices();preview=n;previewRow=COURSE.findIndex(r=>r.chapter===n-1);key='willena:windcliff:v1:'+profile()+':preview-'+n;row=previewRow;chapter=n-1;part=0;chosen=[];active=true;busy=true;pose='idle';clipProgress=undefined;face=1;wind=null;kite=null;carried=null;gateCharge=0;gateOpen=false;gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length;actor=berth(row);camera=origin(row);music.setForestGrowth(Math.round(row/COURSE.length*13));
+ const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','9');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
+}
+$('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
 function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;if(row>previewRow){$('#wind-start').textContent=row===COURSE.length?'Visit summit':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});
