@@ -10,3 +10,7 @@ body:is([data-realm=tombs],[data-realm=alien]) .forest-finale h1{color:var(--rea
 body:is([data-realm=tombs],[data-realm=alien]) .word-slots button{border-color:var(--realm-light);background:var(--realm-base)}
 body:is([data-realm=tombs],[data-realm=alien]) .word-slots .collected{color:var(--realm-light);text-shadow:0 0 10px var(--realm-light)}
 body:is([data-realm=tombs],[data-realm=alien]) .mission-number{color:var(--realm-light)}
+
+/* Later word-hunt realms share the original icon-only round navigation. */
+body:is([data-realm=tombs],[data-realm=alien]) header #home{width:44px!important;height:44px!important;min-width:44px!important;aspect-ratio:1!important;padding:0!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:#24384eea!important;color:#e1f5ef!important;border:1px solid #9ac8b9!important}
+body:is([data-realm=tombs],[data-realm=alien]) header #home svg{width:25px;height:25px}
