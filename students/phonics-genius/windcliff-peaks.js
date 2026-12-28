@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth} from './windcliff-data.js?v=2';
-import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=2';
+import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=3';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';

@@ -37,7 +37,7 @@ export function choicePose(r,part,i,t,round,roundTime=0){
 }
 export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null}){
  const p=palette[Math.min(4,chapter)],t=time;const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,p[0]);sky.addColorStop(.55,p[1]);sky.addColorStop(1,p[2]);g.fillStyle=sky;g.fillRect(0,0,1000,700);
- g.save();glow(g,806-camera*.006%160,100,170,'#fff0c944');ellipse(g,806-camera*.006%160,100,42,42,'#fbefd087');g.restore();
+ g.save();g.translate(806-camera*.006%160,100);g.scale(metric.x,metric.y);glow(g,0,0,170,'#fff0c944');ellipse(g,0,0,42,42,'#fbefd087');g.restore();
  for(let layer=0;layer<3;layer++){const ratio=[.09,.21,.40][layer],shift=camera*ratio;const width=layer===0?320:layer===1?410:460;const first=Math.floor(shift/width)-2,last=Math.ceil((shift+1000)/width)+2;g.globalAlpha=[.30,.51,.69][layer];
   for(let i=first;i<=last;i++){const xx=i*width-shift,hh=[245,390,525][layer]*(.58+noise(i+layer*7)*.46);mountain(g,xx,730+layer*18,width*1.15,hh,p[3],p[4],i+layer*11);if(layer===2&&i%3===0)stroke(g,`M${xx+98} ${720-hh*.62}q50 -30 95 7t91 -8`,'#cbdfd52d',2.5)}
   g.globalAlpha=1;
