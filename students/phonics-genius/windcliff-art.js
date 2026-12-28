@@ -31,7 +31,7 @@ function shelf(g,x,y,w,p,seed,island=false){
 }
 export function choicePose(r,part,i,t,round,roundTime=0){
  const p=spots(round,part)[i],elapsed=Math.max(0,t-roundTime);
- if(r.chapter===3){const travel=Math.sin(elapsed/1900+i*2.1);return {x:BASES[round]+650+travel*170,y:350+i*105+5*Math.sin(t/650+i)}}
+ if(r.chapter===3){const travel=Math.sin(elapsed/1900+i*2.1);return {x:BASES[round]+650+travel*170,y:325+i*125+5*Math.sin(t/650+i)}}
  if(r.chapter===0)return {x:p.x,y:p.y+6*Math.sin(elapsed/750+i)};
  return p
 }
@@ -57,7 +57,7 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
   shelf(g,bank.x,bank.y,Math.max(230,230*metric.x),pp,i*13,false);
   for(let k=0;k<countParts(r);k++)for(let j=0;j<3;j++){
     const center=choicePose(r,k,j,t,i,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
-    if(r.chapter===1||r.chapter===2||r.chapter===3)shelf(g,center.x,center.y,w,pp,i*37+k*9+j,r.chapter===3)
+    if(r.chapter===3){if(i!==activeRound||wind?.type!=='raft')drawMagicCarpet(g,center.x,center.y,metric,t,j)}else if(r.chapter===1||r.chapter===2)shelf(g,center.x,center.y,w,pp,i*37+k*9+j,false)
   }
   if(r.chapter===2){const x=base+1050;if(x>camera-200&&x<camera+1200){path(g,`M${x-62} 790Q${x-45} 526 ${x-14} 424L${x+6} 390 ${x+40} 559 ${x+58} 790Z`,pp[4]);stroke(g,`M${x-14} 437L${x-2} 419 ${x+12} 509`,pp[6]+'65',3)}}
  }
@@ -66,11 +66,11 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  if(chapter===4&&activeRound<COURSE.length){const x=BASES[activeRound]+658; shelf(g,x,510,360,p,activeRound*41,false);drawWindPorthole(g,x,510,gateCharge>.05?3:0,gateCharge,t,metric)}
  for(const c of choices){const center=choicePose(COURSE[activeRound],activePart,c.i,t,activeRound,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
  if(chapter===0)drawKite(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start,t);
- else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start,t-c.born)
+ else if(chapter===3)drawCarpetOrb(g,center.x,center.y,c.value,metric,c.state,t-c.start,t-c.born,t,c.i);else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start,t-c.born)
  }
  if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawWindPorthole(g,summit.x+140,summit.y,gateLit,gateOpen?1:0,t,metric)}
  if(kite){drawCarryingKite(g,kite,metric,p[7],t)}
- if(wind){const age=(t-wind.start)/wind.duration;if(age>=0&&age<1){if(wind.type==='raft'){shelf(g,actor.x,actor.y,180*metric.x,p,913,true);g.save();g.globalAlpha=.60*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-70-i*23} ${actor.y+19+i*12}q-50 -8 -110 2t-64 -6`,'#effde9',3);g.restore()}else if(wind.type==='kite'){g.save();g.globalAlpha=.35*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-18-i*8} ${actor.y-25+i*12}q-48 -18 -103 -2t-70 -8`,'#eaffdc',2.5);g.restore()}else paintWind(g,actor.x,actor.y,wind,t,age)}}
+ if(wind){const age=(t-wind.start)/wind.duration;if(age>=0&&age<1){if(wind.type==='raft'){drawMagicCarpet(g,actor.x,actor.y,metric,t,wind.variant||0,true);g.save();g.globalAlpha=.60*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-70-i*23} ${actor.y+19+i*12}q-50 -8 -110 2t-64 -6`,'#effde9',3);g.restore()}else if(wind.type==='kite'){g.save();g.globalAlpha=.35*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-18-i*8} ${actor.y-25+i*12}q-48 -18 -103 -2t-70 -8`,'#eaffdc',2.5);g.restore()}else paintWind(g,actor.x,actor.y,wind,t,age)}}
  g.restore();
  // Wind crosses the camera at different apparent depths, not a flat overlay.
  g.save();for(let i=0;i<12;i++){const f=(t*.026+i*137-camera*.07)%1250,xx=f<0?f+1250:f,yy=110+noise(i+2)*480;g.globalAlpha=.10+.11*noise(i+4);stroke(g,`M${xx-170} ${yy}q60 -16 100 -4t60 -10`,'#ecfff6',1.8)}g.restore()
@@ -151,5 +151,32 @@ function drawChime(g,x,y,c,t,carried,charge=0){
  stroke(g,'M-78 -4L-70 -102 -56 -151H55L69 -102 77 -4','#b9b3c9',3);
  for(let i=0;i<3;i++){const xx=-35+i*35,yy=-105+i%2*14;stroke(g,`M${xx} -140l${sway} ${yy+140}`,'#e2d9c8',2);glow(g,xx+sway,yy,24,c+'66');path(g,`M${xx+sway} ${yy-13}l9 12 -9 24 -9 -24Z`,carried?'#ffe4ba':c)}
  for(let i=0;i<8;i++){const a=Math.PI+i*Math.PI/7,xx=Math.cos(a)*76,yy=-92+Math.sin(a)*58,lit=i<charge;const cc=lit?'#fff3b0':'#7c719a';if(lit)glow(g,xx,yy,20,cc+'9a');path(g,`M${xx} ${yy-7}l5 7 -5 8 -5 -8Z`,cc);stroke(g,`M${xx} ${yy-7}l5 7 -5 8`,'#e8e6dba8',1.4)}
+ g.restore()
+}
+
+const carpetColors=[['#88c6ca','#385e82','#c9e9df'],['#c29aca','#64577e','#f4d2dc'],['#d9ad7e','#896c80','#f7e0a9']];
+function drawMagicCarpet(g,x,y,m,t,i,charged=false){
+ const [base,shadow,light]=carpetColors[i%3],wave=Math.sin(t/270+i*1.8)*4;
+ g.save();g.translate(x,y);g.scale(m.x,m.y);
+ glow(g,0,8,95,(charged?'#fff1b1':'#c9f4f1')+'40');
+ // Silhouette and gold trim follow the cloth's curling edges.
+ path(g,`M-89 ${-10-wave}Q-63 -26 -34 -15Q0 -9 39 -14Q67 -19 91 ${-11+wave}L74 ${15+wave}Q38 25 0 17Q-39 12 -75 ${22-wave}Z`,shadow);
+ const fill=g.createLinearGradient(-70,-18,62,22);fill.addColorStop(0,light);fill.addColorStop(.22,base);fill.addColorStop(.64,shadow);fill.addColorStop(1,base);
+ path(g,`M-89 ${-13-wave}Q-61 -29 -34 -18Q0 -12 39 -17Q67 -22 91 ${-14+wave}L74 ${11+wave}Q40 23 0 13Q-39 8 -75 ${18-wave}Z`,fill);
+ stroke(g,`M-82 ${-12-wave}Q-61 -23 -33 -14T40 -14Q66 -18 83 ${-12+wave}L69 ${8+wave}Q38 17 0 10T-70 ${14-wave}Z`,'#f4d6a2',2.5);
+ for(let k=-2;k<=2;k++){const xx=k*25,yy=wave*k*.2;path(g,`M${xx} ${yy-10}l10 6 -10 7 -10 -7Z`,'#f5dfaa6d');stroke(g,`M${xx-6} ${yy-4}l6 -4 6 4 -6 4Z`,light,1)}
+ for(let k=0;k<5;k++){const yy=-10+k*5;stroke(g,`M-86 ${yy-wave}q-10 ${3+Math.sin(t/150+k)*3} -13 12M85 ${yy+wave}q10 ${3+Math.cos(t/160+k)*3} 13 12`,'#eed4a2',1.4)}
+ if(charged){g.globalAlpha=.65;stroke(g,'M-55 14Q0 27 55 14','#fff4c3',3)}
+ g.restore()
+}
+function drawCarpetOrb(g,x,y,word,m,state,age,birth,t,i){
+ const v=clamp(birth/560,0,1),col=state==='wrong'?'#ff94ac':state==='correct'?'#fff5b2':'#b9efed';if(v<=0)return;
+ const fade=state==='correct'?1-clamp((age-500)/400,0,1):1;if(fade<=0)return;
+ g.save();g.translate(x,y);g.scale(m.x,m.y);const grow=1-Math.pow(1-v,3);g.translate(0,-53*grow+3*Math.sin(t/430+i));g.scale(grow,grow);g.globalAlpha=fade*(.45+.55*grow);
+ glow(g,0,0,82,col+'76');const q=g.createRadialGradient(-18,-22,4,0,0,55);q.addColorStop(0,'#efffff');q.addColorStop(.36,col+'dc');q.addColorStop(1,'#3b728e88');ellipse(g,0,0,53,53,q);
+ g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.ellipse(0,0,53,53,0,0,TAU);g.stroke();
+ stroke(g,'M-34 -27Q-13 -48 16 -36','#ffffffb6',3.2);ellipse(g,26,28,7,3,'#e8ffff9a');
+ g.fillStyle='#24475c';g.font='700 '+(word.length<5?32:27)+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(word,0,1);
+ if(state==='wrong')stroke(g,'M-47 -21l15 -3 -8 16 13 -4M40 -27l-11 12 14 5 -12 10','#ff8aae',2.6);
  g.restore()
 }
