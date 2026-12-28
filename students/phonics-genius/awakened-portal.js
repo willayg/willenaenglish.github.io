@@ -123,20 +123,46 @@ export function paintAwakenedPortal(g,id,label,rx,ry,u=0){
 // Small five-star impressions carved along the crown of each lesson door.
 // Unawarded impressions are dark recessed stone; only earned stars emit gold.
 const starCanvas=new Map();
-function starImpression(lit){
- if(starCanvas.has(lit))return starCanvas.get(lit);
- const cv=document.createElement('canvas');cv.width=cv.height=96;const g=cv.getContext('2d');g.translate(48,48);
- if(lit){let halo=g.createRadialGradient(0,0,1,0,0,48);halo.addColorStop(0,'#ffe9afad');halo.addColorStop(.44,'#fbc67c79');halo.addColorStop(1,'#ffc36d00');g.fillStyle=halo;g.fillRect(-48,-48,96,96)}
- const points=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?12.2:25;points.push([Math.cos(a)*r,Math.sin(a)*r])}const d='M'+points.map(p=>p.join(' ')).join('L')+'Z';
- path(g,d,lit?gradient(g,-16,-25,17,24,[[0,'#fff6cc'],[.38,'#ffe3a0'],[.7,'#e9b15e'],[1,'#b77a47']]):gradient(g,-13,-24,16,20,[[0,'#334858'],[.4,'#254253'],[1,'#304858']]));
- line(g,d,lit?'#795d46':'#243847',4);line(g,d,lit?'#fff0b8':'#849b986e',1.6);
- if(lit){line(g,'M0 -19l-5 11 -12 1','#fff9d9',2)}else{line(g,'M-17 11l6 0 -3 8','#d2d0a23d',1.5)}
- starCanvas.set(lit,cv);return cv
+// Match the actual arch material rather than putting a navy icon on top.
+const archMaterial={forest:'#55756f',river:'#c39374','short-a':'#617e68','short-e':'#766782','short-i':'#537b94','short-o':'#9c6a5c','short-u':'#535b84',frozen:'#537f91','long-a':'#50415e','long-i':'#405b58','long-o':'#64434a','long-u':'#425e7c',bridge:'#a77a62',tombs:'#6d567d','echo-long':'#637d86',whisper:'#466e66',windcliff:'#658b93',alien:'#8c6577','echo-review':'#637784'};
+const blend=(a,b,n)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-n)+parseInt(b.slice(i,i+2),16)*n).toString(16).padStart(2,'0')).join('');
+function starImpression(id,lit){
+ const key=id+':'+lit;if(starCanvas.has(key))return starCanvas.get(key);
+ const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');g.translate(64,64);
+ const wood=archMaterial[id]||'#526e70',shade=blend(wood,'#152733',.65),highlight=blend(wood,'#f9e6b6',.48);
+ // A tiny light leak lives behind the luminous cut. The cut itself stays
+ // in the same plane as the frame, including the bevel around its edges.
+ if(lit){const halo=g.createRadialGradient(0,0,9,0,0,62);halo.addColorStop(0,'#ffe4a690');halo.addColorStop(.52,'#ffd89a50');halo.addColorStop(1,'#ffc36d00');g.fillStyle=halo;g.fillRect(-64,-64,128,128)}
+ const outer=[],inner=[];
+ for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?16.2:33;outer.push([Math.cos(a)*r,Math.sin(a)*r]);inner.push([Math.cos(a)*r*.77,Math.sin(a)*r*.77])}
+ const shape=pts=>'M'+pts.map(q=>q.join(' ')).join('L')+'Z';
+ const cut=shape(outer),well=shape(inner);
+ // The top-left walls are in shadow; the lower-right walls catch light.
+ // Edges are individual flat-cut surfaces, not an outlined sticker.
+ for(let j=0;j<10;j++){
+  const a=outer[j],b=outer[(j+1)%10],aa=inner[j],bb=inner[(j+1)%10],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,litSide=(dy-dx)/n;
+  path(g,shape([a,b,bb,aa]),litSide>0?blend(wood,shade,.38+Math.min(.45,litSide*.18)):blend(wood,highlight,.30+Math.min(.60,-litSide*.28)))
+ }
+ path(g,well,lit?gradient(g,0,-30,0,30,[[0,'#b47a41'],[.27,'#edc477'],[.66,'#ffe6a6'],[1,'#fff5c6']]):gradient(g,-14,-26,18,26,[[0,blend(wood,shade,.73)],[.64,blend(wood,shade,.39)],[1,blend(wood,shade,.24)]]));
+ // Continue fine woodgrain across the bottom of the recess.
+ if(!lit){g.save();g.clip(new Path2D(well));for(let j=0;j<3;j++){let xx=-10+j*10;line(g,'M'+xx+' -34q-5 13 0 26t-2 35',blend(wood,shade,.23)+'55',1.25)}g.restore()}
+ // A delicate inner highlight makes the incision read as depth.
+ for(let j=0;j<10;j++){const a=inner[j],b=inner[(j+1)%10],dx=b[0]-a[0],dy=b[1]-a[1];if(lit){if(dy-dx<0)line(g,'M'+a.join(' ')+'L'+b.join(' '),'#fff3c6',1.4)}else if(dy-dx>0)line(g,'M'+a.join(' ')+'L'+b.join(' '),shade+'aa',1.35)}
+ // No external outline or shadow: the cut terminates at the surface.
+ starCanvas.set(key,cv);return cv
 }
-export function paintDoorStars(g,x,y,rx,ry,count=0){
+// Thicken the upper wooden/stone arch itself. The five impressions then
+// sit in solid material between the lip and the old outer edge.
+export function paintStarFrame(g,id,rx,ry){
+ const wood=archMaterial[id]||'#526e70',dark=blend(wood,'#213649',.36),pale=blend(wood,'#eddfb7',.20);
+ g.save();const arch=new Path2D();arch.ellipse(0,0,rx+34,ry+34,0,Math.PI,Math.PI*2);arch.bezierCurveTo(rx+35,ry*.36,rx+27,ry*.64,rx+12,ry*.87);arch.bezierCurveTo(rx+19,ry*.40,rx+5,ry*.22,rx+5,0);arch.ellipse(0,0,rx+5,ry+5,0,Math.PI*2,Math.PI,true);arch.bezierCurveTo(-rx-7,ry*.27,-rx-19,ry*.48,-rx-19,ry*.88);arch.bezierCurveTo(-rx-33,ry*.65,-rx-37,ry*.32,-rx-34,0);arch.closePath();
+ g.fillStyle=gradient(g,-rx,-ry,rx,ry,[[0,wood],[.24,pale],[.49,wood],[.68,dark],[1,dark+'00']]);g.fill(arch);
+ g.save();g.clip(arch);for(let j=0;j<3;j++){g.strokeStyle=j===0?pale+'99':dark+'35';g.lineWidth=j===0?1.3:1.1;g.beginPath();g.ellipse(0,0,rx+17+j*7,ry+17+j*7,0,Math.PI,Math.PI*2);g.stroke()}g.restore();
+ g.restore()
+}
+export function paintDoorStars(g,x,y,rx,ry,count=0,id='forest'){
  const score=Number.isInteger(count)?Math.max(0,Math.min(5,count)):0;
- // Avoid a rounded badge; each star is visibly set into the arch itself.
- for(let j=0;j<5;j++){const a=Math.PI+(j+1)*Math.PI/6,xx=x+Math.cos(a)*(rx+8),yy=y+Math.sin(a)*(ry+8),size=Math.max(28,rx*.54);g.drawImage(starImpression(j<score),xx-size/2,yy-size/2,size,size)}
+ for(let j=0;j<5;j++){const a=Math.PI+(j+1)*Math.PI/6,xx=x+Math.cos(a)*(rx+18),yy=y+Math.sin(a)*(ry+18),size=Math.max(28,rx*.54);g.drawImage(starImpression(id,j<score),xx-size/2,yy-size/2,size,size)}
 }
 
 // Pre-rendered annular bloom: the centre stays clear, and coloured light

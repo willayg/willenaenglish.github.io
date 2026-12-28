@@ -6,7 +6,7 @@ import * as riverArt from './river-world.js?v=chamberbotany2';
 import * as woodsArt from './whispering-woods-art.js?v=chamber2';
 import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
-import * as portalArt from './awakened-portal.js?v=stars1';
+import * as portalArt from './awakened-portal.js?v=carved1';
 const {paintAwakenedPortal}=portalArt;
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
@@ -96,6 +96,7 @@ function door(g,p,earned,u=0){
  g.save();g.translate(x,y-102);
  let outer=isHome?'M-133 104Q-91 82 -96 24Q-106 -67 -58 -104Q-12 -130 44 -112Q101 -87 102 -4Q100 78 137 104Q50 119 0 105Q-81 116 -133 104Z':'M-130 104L-110 79Q-110 25 -108 -14Q-112 -64 -79 -99Q-38 -135 9 -129Q78 -128 107 -74Q119 -38 110 36L139 104Q79 116 0 105Q-78 116 -130 104Z';
  fill(g,outer,grad(g,-130,-120,135,108,[[0,c[4]],[.34,c[3]],[.72,mix(c[3],c[4],.15)],[1,mix(c[3],'#1c2a42',.4)]]));line(g,'M-114 101Q-89 65 -97 0Q-107 -71 -57 -104Q-8 -134 46 -107',c[4],3);
+ if(!isHome&&!p.dormant)portalArt.paintStarFrame?.(g,p.id,86,98);
  oval(g,0,0,91,101,mix(c[3],'#192536',.55));oval(g,0,0,87,97,earned?magic:c[4]);oval(g,0,0,82,92,'#25364b');
  g.save();g.beginPath();g.ellipse(0,0,79,89,0,0,Math.PI*2);g.clip();
  let a=g.createRadialGradient(0,0,0,0,0,95);a.addColorStop(0,u>.28?magic:mix(c[3],magic,.34));a.addColorStop(1,'#233047');g.fillStyle=a;g.fillRect(-92,-101,184,202);
@@ -103,7 +104,7 @@ function door(g,p,earned,u=0){
  g.globalAlpha=1-u;if(isHome){line(g,'M0 32V-27M0 -9Q-15 -25 -36 -27M0 -2Q16 -21 35 -25M0 13Q-20 0 -36 4M0 16Q19 4 34 3M0 32l-20 10m20-10 20 10','#f2eace',4);for(const [xx,yy] of [[0,-33],[-36,-27],[35,-25],[-36,4],[34,3]])oval(g,xx,yy,4.8,4.8,'#a8f4cd');}
  else if(earned){g.globalAlpha=1;paintAwakenedPortal(g,p.id,p.glyph,79,89,u)}else{g.fillStyle='#fff1dc';g.textAlign='center';g.textBaseline='middle';g.font='700 '+(p.glyph.length>6?26:p.glyph.length>3?32:46)+'px Poppins,Arial,sans-serif';g.fillText(p.glyph,0,0)}
  g.globalAlpha=1;g.restore();
- if(earned){for(let j=0;j<7;j++){let a=Math.PI+Math.PI*j/6;forestFlower(g,Math.cos(a)*107,Math.sin(a)*113,8+j%3,j*13,true)}}
+ if(earned){for(let j=0;j<4;j++){const side=j%2?1:-1;forestFlower(g,side*(116+j%2*2),29+Math.floor(j/2)*28,8+j%2,j*13,true)}}
  g.restore()
 }
 export function paintHomeDoor(g,x,y,u=0){let p={x,y,home:true,theme:themes.home,glyph:''};g.save();tree(g,x,y,.74,themes.home,true,9);g.restore();door(g,p,false,u)}
@@ -144,6 +145,6 @@ export function mountRegionalChamber(view,anchor,{layout,done,stars={},reduced=f
  for(let i=lo;i<=hi;i++){g.drawImage(tile(i),ox+(i*STEP-cameraX)*scale,oy,STEP*scale+.5,CHAMBER_H*scale)}
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
  if(animate)for(let i=lo;i<=hi;i++){const p=layout.points[i],live=done.has(p.id)||p.home;for(let j=0;j<(live?15:6);j++){const x=i*STEP+40+R(i*27+j)*530+12*Math.sin(t/1450+j),y=90+(R(j*13+i)*410+t*.014)%450,a=.22+.34*(1+Math.sin(t/830+j))/2;g.globalAlpha=a;oval(g,x,y,3+R(j)*2,3+R(j)*2,glow(g,x,y,7,p.theme[5]));g.globalAlpha=1}}
- if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));for(let i=lo;i<=hi;i++){const p=layout.points[i];if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);if(!p.home&&!p.dormant)portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0)}g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;
+ if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));for(let i=lo;i<=hi;i++){const p=layout.points[i];if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);if(!p.home&&!p.dormant)portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0,p.id)}g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;
  },show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';last=''},dispose(){closed=true;for(const c of cache.values())c.width=c.height=1;cache.clear();canvas.width=canvas.height=1;canvas.remove()}};
 }
