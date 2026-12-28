@@ -2,13 +2,14 @@ import {STOPS,ALL_STOPS,GARDEN_GROUPS,chapterFor,firstUncleared} from './garden-
 import {gardenIcons as icons} from './garden.js?v=3';
 import {achievementsFor} from './observatory-achievements.js?v=1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
-import {miniatureRealm} from './startrail-art.js?v=2';
+import {miniatureRealm} from './startrail-art.js?v=3';
+import {trailLandscape} from './startrail-land.js?v=1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const dirs=['n','nne','ne','e','se','sse','s','ssw','sw','w','nw','nnw'];
 const angles=[270,300,330,0,30,60,90,120,150,180,210,240];
 function direction(dx,dy){let a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return angles.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-angles[best]+540)%360-180)?i:best,3)}
 export function trailGeometry(w,h,n){
- const portrait=w<h*1.03,step=portrait?clamp(h*.29,136,225):clamp(w*.24,170,275),orb=portrait?clamp(w*.44,120,178):clamp(h*.49,118,206);
+ const portrait=w<h*1.03,step=portrait?clamp(h*.34,160,255):clamp(w*.285,205,325),orb=portrait?clamp(w*.44,120,178):clamp(h*.49,118,206);
  const cross=portrait?w:h,main=portrait?h:w,edge=clamp(main*.26,orb*.78,main*.45);
  const pattern=[.28,.69,.42,.77,.32,.62,.25,.55];
  const pts=Array.from({length:n},(_,i)=>{const c=clamp(cross*pattern[i%pattern.length],orb*.54+9,cross-orb*.54-9);return portrait?{x:c,y:edge+i*step}:{x:edge+i*step,y:clamp(cross*(.49+.17*Math.sin(i*1.68+.5)),orb*.52+14,cross-orb*.52-24)}});
@@ -42,8 +43,7 @@ export function mountStarTrail(screen,{profile,route,next,passed,play,soundMap,l
  function fit(){
   const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;geo=trailGeometry(w,h,ALL_STOPS.length);const tw=geo.portrait?w:geo.extent,th=geo.portrait?geo.extent:h;
   track.style.width=tw+'px';track.style.height=th+'px';svg.setAttribute('viewBox','0 0 '+tw+' '+th);
-  let stars='';for(let i=0;i<Math.min(450,Math.ceil(tw*th/4100));i++){let x=(i*137.51+17)%tw,y=(i*i*19.73+i*57.7+13)%th;stars+='<circle cx="'+x+'" cy="'+y+'" r="'+(i%17===0?1.6:.5+i%3*.2)+'" fill="'+(i%7===0?'#ffe1b0':'#b3ddef')+'" opacity="'+(.14+i%5*.1)+'"/>'}
-  svg.innerHTML=stars+'<path class="trail-shadow" d="'+pathD(geo,0,nodes.length-1)+'"/><path class="trail-dots" d="'+pathD(geo,0,nodes.length-1)+'"/>'+STOPS.map((p,i)=>done.has(p.id)&&i<nodes.length-1?'<path class="trail-done" d="'+pathD(geo,i,i+1)+'"/>':'').join('');
+  svg.innerHTML=trailLandscape(geo,tw,th,ALL_STOPS)+'<path class="trail-shadow" d="'+pathD(geo,0,nodes.length-1)+'"/><path class="trail-dots" d="'+pathD(geo,0,nodes.length-1)+'"/>'+STOPS.map((p,i)=>done.has(p.id)&&i<nodes.length-1?'<path class="trail-done" d="'+pathD(geo,i,i+1)+'"/>':'').join('');
   nodes.forEach((b,i)=>{const p=geo.pts[i];b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.setProperty('--orb',geo.orb+'px')});
   camera=cameraAt(pos);render();
  }

@@ -64,10 +64,10 @@ function ripples(x,y,w,c){return ln([[x,y],[x+w*.32,y-1.2],[x+w*.62,y+.4],[x+w,y
 function terrain(id,d,m,l,a){
  const snow=['short-i','frozen','short-u'].includes(id),lava=['long-o','short-o'].includes(id),crystal=id.startsWith('long-')&&!lava;
  let grass=snow?'#b4dceb':lava?shade(m,-29):crystal?shade(m,-26):shade(m,-6);
- let edge=shade(d,7),s=slab(0,0,100,100,0,12,grass,edge);
+ let edge=shade(d,7),s=slab(0,0,100,100,0,5,grass,edge);
  // Angled rock strata and a gently varied ground, not an outline or badge.
  s+=face([[0,0],[22,0],[52,100],[0,100]],shade(grass,12),'opacity=".35"')+face([[68,0],[100,0],[100,100],[81,100]],shade(grass,-12),'opacity=".32"');
- s+=ln([[0,100,-5],[33,100,-4],[55,100,-7],[100,100,-5]],shade(edge,-13),1.5)+ln([[100,0,-5],[100,43,-8],[100,100,-6]],shade(edge,-24),1.2);
+ 
  const items=[];const add=(x,y,str)=>items.push([x+y,str]);
  const R=(x,y,w,dd,h,c=m,e=d,snowed=snow)=>add(x+w*.5,y+dd*.5,rock(x,y,w,dd,h,c,e,snowed));
  const T=(x,y,h,c=l,e=d,pine=false)=>add(x,y,tree(x,y,h,c,e,pine));
@@ -119,5 +119,5 @@ function terrain(id,d,m,l,a){
 }
 export function miniatureRealm(p){
  const [d,m,l,a]=palettes[p.id]||palettes.forest;
- return '<svg viewBox="0 -7 210 158" aria-hidden="true">'+ellipse(106,135,91,10,'#06141f',.35)+terrain(p.id,d,m,l,a)+'</svg>';
+ return '<svg viewBox="0 -7 210 158" aria-hidden="true">'+terrain(p.id,d,m,l,a)+'</svg>';
 }
