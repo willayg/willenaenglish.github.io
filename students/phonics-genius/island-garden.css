@@ -1,0 +1,17 @@
+/* Alternate open garden archipelago; shares the existing garden controls. */
+.island-journey{background:#74b6b3;color:#386960}
+.island-journey:after{content:"";position:absolute;left:0;right:0;bottom:var(--controls);height:8px;background:linear-gradient(0deg,#74b6b3,transparent);pointer-events:none}
+.island-journey .garden-heading{z-index:3;background:#f7f4dfd9;border:1px solid #f5f5e2;border-radius:20px;padding:8px 20px 7px;min-width:160px;box-shadow:0 3px 9px #376b6330}
+.island-journey .garden-heading>span{font-size:9px;letter-spacing:.22em}.island-journey .garden-heading strong{font-size:clamp(18px,4vmin,28px);color:#46766b}.island-journey .garden-heading small{font-size:11px}
+.island-journey .garden-portals{z-index:2}.island-journey .garden-step,.island-journey .garden-nav{z-index:4}
+.island-gate{position:absolute;transform:translate(-50%,-100%);border:0!important;background:transparent!important;box-shadow:none!important;color:#335e56;pointer-events:auto;cursor:pointer;padding:0;min-height:44px;min-width:44px;border-radius:12px}
+.island-gate span{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);font:650 clamp(9px,1.65vmin,12px)/1.1 Poppins,system-ui,sans-serif;color:#345e54;text-align:center;padding:4px 7px;border:1px solid #fbf2d8;background:#fbf4dfec;border-radius:12px;max-width:118px;white-space:normal;min-width:48px;box-shadow:0 2px 4px #4b726c3b;pointer-events:none}
+.island-gate:not(.same-region) span{display:none}
+.island-gate.current span{outline:2px solid var(--gate);box-shadow:0 2px 5px #395f5566}
+.island-gate:focus-visible{outline:2px solid var(--gate)!important}.island-gate:focus-visible span{display:block!important}
+.island-gate.cleared span:after{content:"";display:inline-block;width:5px;height:8px;transform:rotate(40deg);border:solid #5a917b;border-width:0 1.6px 1.6px 0;margin-left:4px}
+.island-journey .garden-alternates{display:flex;justify-content:center;gap:16px}
+.island-journey .garden-nav>button{background:#d9eee0;color:#396b60}.island-journey .garden-step>button{background:#f4edd7}
+.island-journey .garden-step>button:disabled{background:#d3e5dc}
+@media(max-width:540px){.island-gate:not(.current) span{display:none}.island-journey .garden-heading{top:6px;padding:5px 14px;min-width:130px}.island-journey .garden-heading strong{font-size:20px}}
+@media(max-height:520px) and (orientation:landscape){.island-journey .garden-heading{padding:3px 12px;top:3px}.island-journey .garden-heading>span{font-size:7px}.island-journey .garden-heading strong{font-size:14px}.island-journey .garden-heading small{font-size:8px}.island-gate:not(.current) span{display:none}}
