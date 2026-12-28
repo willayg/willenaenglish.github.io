@@ -6,7 +6,7 @@ export const BLEND_AUDIO=Object.freeze({
   "st": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-st-isolated-v2--bd7fe729571a6f9a9b1c04a010eb63aaa96c4148753d77e0b5253b5e9317a104.mp3",
   "fr": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_22109574b84f76a118a4be6a38f69d9aeabf6dfe.mp3",
   "fl": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a0f83cb5df647890208a6760d874e425a12e343f.mp3",
-  "dr": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-dr-isolated-v2--a08ae5e1d9f8143ecd82d56ff3c079c051f7d34619889e8eecfedeab0551f6db.mp3",
+  "dr": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_7ebd791479990a54ee6dbdab490be01535fcd13f.mp3",
   "sp": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-sp-isolated-v2--f4e4bee1869a8d2ed769322324f5022bedc64253a3476a265548cc7c0bbf4cbe.mp3",
   "sw": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_43c7c49183b85b9dc405d83930b29e04cb5d2cff.mp3",
   "nt": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_90e43c3831bd7f7b45ba2d11deeb416c0a15e68d.mp3",

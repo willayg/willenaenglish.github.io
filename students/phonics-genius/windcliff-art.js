@@ -1,6 +1,6 @@
 // Windcliff Peaks: low-cost hand-authored vector silhouettes, parallax and
 // one active particle ribbon. No raster assets or per-frame Canvas filters.
-import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X} from './windcliff-data.js?v=2';
+import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X} from './windcliff-data.js?v=3';
 const TAU=2*Math.PI,noise=n=>{const v=Math.sin(n*119.3+4.27)*43758.5453;return v-Math.floor(v)},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const palette=[
  ['#243953','#517f90','#d2b38d','#54778d','#36576d','#577c81','#a9d4bc','#80e1d3'],
