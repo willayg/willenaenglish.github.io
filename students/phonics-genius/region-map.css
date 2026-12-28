@@ -62,3 +62,19 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 .lantern-ripple{animation:lanternRipple 4s ease-in-out infinite}
 @keyframes lanternRipple{0%,100%{opacity:.12}50%{opacity:.54}}
 @media(prefers-reduced-motion:reduce){.lantern-ripple{animation:none}}
+
+/* Living branches and seven circular hollows. UI targets match the visible holes. */
+.living-tree-hub .region-gate{width:max(52px,calc(184px*var(--map-scale)));height:max(55px,calc(176px*var(--map-scale)));border-radius:50% 50% 42% 42%}
+.living-tree-hub .region-gate.utility-door{width:max(44px,calc(105px*var(--map-scale)));height:max(44px,calc(110px*var(--map-scale)))}
+.living-tree-hub .region-gate:focus-visible{outline:2px solid #daf4c5;outline-offset:0}
+.living-tree-hub .region-gate.current{outline:1px solid #e9e4b779;filter:none}
+.living-tree-hub .region-fox>.temple-runner{width:62px;height:62px}
+.region-map.living-tree-hub .region-bottom{background:#263e51;color:#ebd3b8}
+.tree-mote{animation:treeMote 5s ease-in-out infinite}
+@keyframes treeMote{0%,100%{opacity:.45}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tree-mote{animation:none}}
+.tree-garden-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.tree-garden-grid button{display:grid;justify-items:center;align-content:center;gap:6px;border:1px solid #8db9ac;background:#e7f1df;color:#31564f;border-radius:14px;padding:9px 6px;min-height:83px;font:600 14px Poppins,system-ui,sans-serif}
+.tree-garden-grid button:disabled{opacity:.65;background:#d8e1d9;cursor:default}
+.garden-crest{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#538d83;color:#e4f6d5}
+.garden-crest.river{background:#b38f76}.garden-crest.bridge{background:#518977}.garden-crest.crystal{background:#726d9e}.garden-crest svg{width:25px;height:25px}

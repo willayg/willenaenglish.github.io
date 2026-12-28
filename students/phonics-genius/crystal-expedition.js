@@ -1,3 +1,4 @@
+import {readPractice} from './achievement-ledger.js?v=1';
 import {createMagicBlendPresenter,buildBlendPlan,blendTargets,BLEND_STEPS} from './magic-e-blend.js?v=2';
 import {steam,geyser} from './cave-life.js?v=2';
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=observatory1';
@@ -308,7 +309,8 @@ $('#model').hidden=stage!==1;
 const modelButtons=[...document.querySelectorAll('[data-phoneme]')];
 modelButtons.forEach((b,i)=>{b.dataset.phoneme=(i?'long_':'short_')+VOWEL;b.textContent=i?fmt(longSymbol):VOWEL;b.onclick=()=>{music.unlock();void say([{src:phoneme(b.dataset.phoneme),el:b},wordClip(REALM.examples[i])])}});
 
-const canExplore=q.get('garden')==='1'&&VOWEL==='u'&&allRealmsDone();
+const earnedCrystal=['long-a','long-i','long-o','long-u'].every(id=>readPractice(profileId()).worlds.includes(id));
+const canExplore=q.get('garden')==='1'&&VOWEL==='u'&&(allRealmsDone()||earnedCrystal);
 async function exploreCompleted(){if(!canExplore||garden)return;$('#cover').hidden=true;music.unlock();music.startForest(13,'frozen');actor={x:825,y:313};await enterGarden()}
 $('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetAllRealms();location.assign(stageHref(1,false,'a'))};
 addEventListener('pagehide',()=>{silence();music.stop()});
