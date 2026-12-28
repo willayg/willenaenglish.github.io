@@ -1,13 +1,13 @@
-import {createMagicBlendPresenter,buildBlendPlan} from './magic-e-blend.js?v=1';
+import {createMagicBlendPresenter,buildBlendPlan,blendTargets,BLEND_STEPS} from './magic-e-blend.js?v=2';
 import {steam,geyser} from './cave-life.js?v=2';
-import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=blend1';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=wildlife1';
+import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=blend2';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=blend2';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=blend1';
+import {mountRaftCrossing} from './stone-crossing.js?v=blend2';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
@@ -32,14 +32,14 @@ let stateKey=keyFor(stage);const GLYPH_TABLETS=[[365,580],[455,500],[550,568],[6
 let row=0,part=0,mode='cover',busy=true,active=false,time=0,W=1,H=1,D=1,foxSize=58,face=1;
 const routeFor=n=>n===1?DESCENT_PATH:n===2?ASCENT_PATH:null;
 let route=routeFor(stage),cameraX=0,metric={x:1,y:1},propUnit=1;
-let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelVowel='',modelEnd='';
+let actor=route?{...ROUTE_START[stage]}:{x:110,y:475},camera=route?routeCamera(stage,actor.y):0,journeyOffset=0,choices=[],picked=null,effect=null,pose='idle',clipProgress,gateOpen=false,modelOnset='',modelVowel='',modelEnd='';
 let garden=false,gardenEffects={},gardenTarget=null,gardenCamera=0,gardenEntry=false,gateLit=0,gateOpening=0,gatePulse=null;
 let currentRaft=null,raftBob=0,trail=[],lights=[],lightTile=-1,cached=new Map(),token=0,foxOpacity=1,speechSerial=0;
 const reduceCrystalMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const choiceColors=VOWEL==='a'?['#9edce1','#b8abef','#a9e4d0']:[REALM.gem[4],REALM.gem[1],REALM.gem[0]];
 function setInitialPlace(n){if(n===4){actor={x:RAPIDS_START+85,y:486};cameraX=RAPIDS_START;camera=0}else if(n===5){actor={x:330,y:545};cameraX=0;camera=0}else if(n===3){actor={x:85,y:486};cameraX=0;camera=0}}
 setInitialPlace(stage);
-function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*2-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
+function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*BLEND_STEPS-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x,y:actor.y,...(stage===5&&lockState?{lock:lockState}:{})}))}catch{}};
 const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onCancel:()=>{activeTablet=null;busy=false;setMode('choose');updateButtons();hud()},onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
@@ -49,6 +49,7 @@ function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='rou
 function oval(x,y,rx,ry,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill()}
 function label(x,y,value,size=30,color='#e7f6f0'){g.font='600 '+size+'px Poppins,sans-serif';g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(value,x,y)}
 const fmt=formatVowel;
+const targets=r=>blendTargets(r,VOWEL,letterClip,phoneme,blendSound);
 function shuffle(values,salt=0){let a=values.slice(),n=(row+2)*9131+stage*721+salt*131;for(let i=a.length-1;i>0;i--){n=(n*1664525+1013904223)>>>0;let j=n%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function hud(){
  document.body.dataset.stage=stage;document.body.dataset.round=row;document.body.dataset.part=part;document.body.dataset.mode=mode;
@@ -57,11 +58,11 @@ function hud(){
  $('#stage-meter').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(mode==='transition')return;const n=Number(b.dataset.stageJump);if(n!==stage){busy=true;void navigateStage(stageHref(n,true))}});
  const gems=rounds.map((_,i)=>{const a=i*TAU/rounds.length-Math.PI/2;return '<g transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/rounds.length)+')"><path d="M0 -6L4 -2.7L4 2.7L0 6L-4 2.7L-4 -2.7Z" fill="'+(i<row?'#c6eeb8':i===row?'#9ed4dc':'#42596b')+'" stroke="#a1d4cc" stroke-width=".6"/></g>'}).join('');
  $('#listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#263d4fe6" stroke="#93c6b4"/><circle cx="50" cy="50" r="29" fill="#253b4a" stroke="#629d9a"/>'+gems+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#a8e4dc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?(REALM.ending==='geyser'?'Up the geyser!':'Down the waterfall!'):mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':stage===2?(part===0?'Choose the vowel':'Choose the last sound'):meta.caption;
+ $('#instruction').textContent=mode==='wrong'?'Try again':mode==='plunge'?(REALM.ending==='geyser'?'Up the geyser!':'Down the waterfall!'):mode==='ferry'?'Wonderful!':stage===5?'Find the glowing stone':stage===2?(rounds[row]?targets(rounds[row])[part].caption:meta.caption):meta.caption;
  const parts=$('#parts');parts.replaceChildren();
  if(stage===2&&row<rounds.length){
-  const r=rounds[row],arr=[r.onset,modelVowel?VOWEL:'·',modelEnd||'·',modelVowel===longSymbol?'e':''];
-  arr.filter(Boolean).forEach((c,i)=>{const b=document.createElement('span');b.textContent=c;b.className=i===3?'silent chosen':(i===1&&modelVowel||i===2&&modelEnd)?'chosen':'';parts.append(b)})
+  const arr=[modelOnset||'·',modelVowel?VOWEL:'·',modelEnd||'·',modelVowel===longSymbol?'e':''];
+  arr.filter(Boolean).forEach((c,i)=>{const b=document.createElement('span');b.textContent=c;b.className=i===3?'silent chosen':(i===0&&modelOnset||i===1&&modelVowel||i===2&&modelEnd)?'chosen':'';parts.append(b)})
  }
  $('#picture').hidden=true;
 }
@@ -103,15 +104,15 @@ function makeChoices(){
  if(row>=rounds.length)return;
  const item=rounds[row];let vals,ys,xs;
  if(stage===1){vals=shuffle(item.options);xs=route[row].map(p=>p[0]);ys=route[row].map(p=>p[1])}
- else if(stage===2){vals=shuffle(part===0?[VOWEL,longSymbol,VOWEL==='a'?'i_e':'a_e']:[item.end,...(VOWEL==='a'?['p','t','n','k','m']:['p','t','n','k','m','b','d','s','l']).filter(c=>c!==item.end).slice(row%2,row%2+2)],part);const points=route[row*2+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
+ else if(stage===2){vals=shuffle(targets(item)[part].options,part);const points=route[row*BLEND_STEPS+part];xs=points.map(p=>p[0]);ys=points.map(p=>p[1])}
  else if(stage===4){const trailing=retiredPlanks.map(({board})=>({lane:board.lane,x:riverPose(board,time).x}));choices=makeRapidWave(shuffle(item,riverWave),RAPIDS_START+row*RAPIDS_STEP,actor.x,time,riverWave,{cameraX,previousLanes:lastRapidLanes,occupiedLane:perched?.lane??-1,trailing,clearance:Math.max(155,194*rapidUnit()/(W/1000)*1.24)});lastRapidLanes=choices.map(c=>c.lane);renderChoices();hud();return}
  else if(stage===5){const [x,y]=GLYPH_TABLETS[row];choices=[{value:'tablet',i:row,x,y,start:time}];renderChoices();hud();return}
  choices=vals.map((value,i)=>({value,i,x:xs[i],y:ys[i],start:time}));renderChoices();hud()
 }
-function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?part===0?r.vowel:r.end:r[0]}
+function getAnswer(){const r=rounds[row];return stage===1?r.answer:stage===2?targets(r)[part].answer:r[0]}
 function promptClips(){const r=rounds[row];if(!r)return [];
  if(stage===1)return [phoneme(r.sound)];
- if(stage===2)return part===0?[phoneme(blendSound(r))]:[letterClip(r.end)];
+ if(stage===2)return [targets(r)[part].audio];
  if(stage===4)return [wordClip(r[0])];
  return [];
 }
@@ -145,7 +146,7 @@ async function descend(c){
 }
 async function beginBlendRound(){
  if(stage!==2||row>=rounds.length||!active)return;
- busy=true;choices=[];buttons.replaceChildren();modelVowel=modelEnd='';part=0;setMode('blend-demo');hud();
+ busy=true;choices=[];buttons.replaceChildren();modelOnset=modelVowel=modelEnd='';part=0;setMode('blend-demo');hud();
  const r=rounds[row],plan=buildBlendPlan(r);
  warm([wordClip(r.word),...(plan.long&&plan.baseIsWord?[wordClip(plan.base)]:[]),letterClip(r.onset),phoneme('short_'+plan.vowel),phoneme(blendSound(r)),letterClip(r.end)]);
  await blendPresenter.present(r,'preview');
@@ -156,14 +157,15 @@ async function blend(c){
  const r=rounds[row];effectSound(true);setMode('jump');picked=c;
  await leap({x:c.x,y:c.y-1},620,true);
  effect={kind:'pulse',x:c.x,y:c.y,value:c.value,i:c.i,start:performance.now(),duration:650};
- if(part===0){modelVowel=c.value;hud();await sleep(650);effect=null;picked=null;part=1;busy=false;setMode('choose');makeChoices();hear();return}
- modelEnd=c.value;hud();choices=[];buttons.replaceChildren();setMode('blend-result');
- // Reward the two correct jumps with the whole word and its actual glyph.
+ if(part===0)modelOnset=c.value;else if(part===1)modelVowel=c.value;else modelEnd=c.value;
+ hud();if(part<BLEND_STEPS-1){await sleep(650);effect=null;picked=null;part++;busy=false;setMode('choose');makeChoices();hear();return}
+ choices=[];buttons.replaceChildren();setMode('blend-result');
+ // Reward all three correct jumps with the whole word and its actual glyph.
  // The full recording finishes before the next model starts, even on mobile.
  await blendPresenter.present(r,'result');
  effect=null;picked=null;
  if(row===rounds.length-1){await leap(LAKE_SHORE,780,true);await sleep(350)}
- modelVowel=modelEnd='';part=0;await advance()
+ modelOnset=modelVowel=modelEnd='';part=0;await advance()
 }
 // Keep the selected board alive and moving after landing. The next group
 // flows in immediately. There is no ferry animation or reset to the left.
@@ -286,11 +288,11 @@ function enterRaft(fresh=false){
 function switchStage(n){
  blendPresenter.hide();stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
- journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
+ journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelOnset=modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
 function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
-function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
+function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[letterClip(x.onset),phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
  if(active)return;active=true;busy=true;$('#cover').hidden=true;
  if(q.get('door')==='1'){const fade=$('#garden-fade');fade.hidden=false;fade.style.opacity='1';await animate(700,u=>{fade.style.opacity=String(1-u)});fade.hidden=true}

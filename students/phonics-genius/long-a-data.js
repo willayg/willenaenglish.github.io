@@ -77,7 +77,7 @@ export function getJourney(v=VOWEL){try{const r=JSON.parse(localStorage.getItem(
 export function saveStage(stage){const r=getJourney();r.stage=stage;try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
 export function resetJourney(){try{localStorage.removeItem(key());localStorage.removeItem(raftKey());for(const n of [1,2,4,5])localStorage.removeItem(stageKey(n))}catch{}}
-export function stageHref(stage,flow=false,v=VOWEL){return './crystal-lake.html?stage='+stage+'&vowel='+v+'&v=34'+(flow?'&flow=1':'')}
+export function stageHref(stage,flow=false,v=VOWEL){return './crystal-lake.html?stage='+stage+'&vowel='+v+'&v=35'+(flow?'&flow=1':'')}
 export function allRealmsDone(){return VOWELS.every(v=>getJourney(v).done.length===5)}
 export function firstIncompleteRealm(){return VOWELS.find(v=>getJourney(v).done.length!==5)||null}
 export function resetAllRealms(){try{for(const v of VOWELS){localStorage.removeItem(key(v));localStorage.removeItem(raftKey(v));for(const n of [1,2,4,5])localStorage.removeItem(stageKey(n,v))}}catch{}}

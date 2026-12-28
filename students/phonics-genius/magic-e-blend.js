@@ -1,5 +1,15 @@
 // Reusable, Gorges-style teaching/recognition presentation for Magic E.
 // The game owns progress and the jump loop. The card never grants a correct answer.
+export const BLEND_STEPS=3;
+export function blendTargets(round,vowel,letterClip,phoneme,blendSound){
+ const consonants=['m','t','p','n','s','b','d','h','k','g','l','r','c'];
+ const choices=(answer,salt)=>{const others=consonants.filter(c=>c!==answer&&!((answer==='c'||answer==='k')&&(c==='c'||c==='k')));return [answer,others[salt%others.length],others[(salt+4)%others.length]]};
+ return [
+  {answer:round.onset,options:choices(round.onset,round.word.charCodeAt(1)),audio:letterClip(round.onset),caption:'Choose the first sound'},
+  {answer:round.vowel,options:[vowel,vowel+'_e',vowel==='a'?'i_e':'a_e'],audio:phoneme(blendSound(round)),caption:'Choose the vowel'},
+  {answer:round.end,options:choices(round.end,round.word.charCodeAt(0)+3),audio:letterClip(round.end),caption:'Choose the last sound'}
+ ];
+}
 export function buildBlendPlan(round){
  const long=round.vowel.endsWith('_e'),vowel=round.vowel[0];
  const word=round.word,base=long?word.slice(0,-1):word;
@@ -42,7 +52,7 @@ export function createMagicBlendPresenter({speak,wordClip,letterClip,phoneme,ble
     if(!await wait(300))return;
     joined(plan);playCue?.('join');
     if(!await wait(620))return;
-    if(plan.long){if(!await say([{src:phoneme(blendSound(round)),el:base.children[1]}]))return;}
+    if(plan.long){const cells=[...base.children];if(!await say([{src:letterClip(round.onset),el:cells[0]},{src:phoneme(blendSound(round)),el:cells[1]},{src:letterClip(round.end),el:cells[2]}]))return;}
     if(!await say([{src:wordClip(plan.word),el:eq}]))return;
     await wait(1700); // Always let the picture and complete word register.
    }else{

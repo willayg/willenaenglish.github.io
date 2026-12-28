@@ -1,5 +1,6 @@
 import {VOWEL,REALM} from './magic-e-realms.js?v=2';
 import {caveFlight,caveCrawler,heatFissure,steam} from './cave-life.js?v=2';
+import {BLEND_STEPS} from './magic-e-blend.js?v=2';
 // Hand-drawn vector environment and props. All geometry is in a 1000×700
 // logical viewport; hit targets and the Bunny Fox sprite stay screen-sized.
 const TAU=2*Math.PI;
@@ -49,13 +50,13 @@ export const DESCENT_PATH=[
 ];
 // Each new choice is further to the right; the three candidate stones
 // sit at different elevations in the same continuous passage.
-export const ASCENT_PATH=Array.from({length:12},(_,i)=>{
+export const ASCENT_PATH=Array.from({length:6*BLEND_STEPS},(_,i)=>{
  const x=560+425*i,shift=[0,24,-18,32,-28,12][i%6];
  return [[x-72,320+shift*.28],[x+42,449+shift*.2],[x-15,579+shift*.28]];
 });
 export const ROUTE_START={1:{x:485,y:375},2:{x:165,y:479}};
 export const DESCENT_EXIT={x:885,y:1965};
-export const LAKE_SHORE={x:560+425*11+390,y:479};
+export const LAKE_SHORE={x:ASCENT_PATH.at(-1)[0][0]+72+390,y:479};
 export const routeCamera=(stage,y)=>stage===1?Math.max(0,y-335):0;
 export const passageCamera=x=>Math.max(0,x-268);
 // The shaft, passage, lake and river are geographic zones of one cave.
