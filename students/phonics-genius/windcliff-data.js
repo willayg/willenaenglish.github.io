@@ -1,7 +1,7 @@
 // The learning targets are separate from the art and movement. These
 // catalogue recordings contain example words, not spoken letter names.
 import {sounds,letters} from './phonics.js?v=magic-words1';
-import {registeredWordAudio} from './voices.js?v=magic-words1';
+import {registeredWordAudio} from './voices.js?v=wind-mp1';
 const start=(blend,word,options)=>({blend,word,clip:'initial_blend_'+blend,options,where:'initial'});
 const end=(blend,word)=>({blend,word,clip:'final_blend_'+blend,where:'final'});
 const bl=start('bl','black',['bl','cl','fl']),cl=start('cl','clap',['cl','bl','pl']),st=start('st','stop',['st','sp','sk']),fr=start('fr','frog',['fr','gr','tr']);
@@ -18,7 +18,7 @@ export const COURSE=CHAPTERS.flatMap((s,chapter)=>s.rounds.map((r)=>({...r,chapt
 export const countParts=r=>r.mode==='pair'?2:1;
 export const wordClip=r=>registeredWordAudio(r.word)||sounds[r.clip]?.audio;
 export const phoneme=c=>letters[c].sound;
-export {blendClip} from './blend-audio.js?v=2';
+export {blendClip} from './blend-audio.js?v=3';
 const consonants=['b','d','f','g','h','l','m','n','p','r','s','t','w','c','k'];
 export function targets(r,part){
  if(r.mode!=='pair')return {answer:r.mode==='recognize'?r.blend:r.word,options:r.options};

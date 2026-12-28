@@ -1,6 +1,6 @@
 // Windcliff Peaks: low-cost hand-authored vector silhouettes, parallax and
 // one active particle ribbon. No raster assets or per-frame Canvas filters.
-import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X,inArena,ARENA_START} from './windcliff-data.js?v=4';
+import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X,inArena,ARENA_START} from './windcliff-data.js?v=5';
 const TAU=2*Math.PI,noise=n=>{const v=Math.sin(n*119.3+4.27)*43758.5453;return v-Math.floor(v)},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const palette=[
  ['#243953','#517f90','#d2b38d','#54778d','#36576d','#577c81','#a9d4bc','#80e1d3'],
@@ -35,9 +35,10 @@ export function choicePose(r,part,i,t,round,roundTime=0){
  if(r.chapter===0)return {x:p.x,y:p.y+6*Math.sin(elapsed/750+i)};
  return p
 }
-export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null,kite=null,charge=0,arenaMetric=metric}){
- const p=palette[Math.min(4,chapter)],t=time;const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,p[0]);sky.addColorStop(.55,p[1]);sky.addColorStop(1,p[2]);g.fillStyle=sky;g.fillRect(0,0,1000,700);
- g.save();g.translate(806-camera*.006%160,100);g.scale(metric.x,metric.y);glow(g,0,0,170,'#fff0c944');ellipse(g,0,0,42,42,'#fbefd087');g.restore();
+const blendSky=(a,b,u)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-u)+parseInt(b.slice(i,i+2),16)*u).toString(16).padStart(2,'0')).join('');
+export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null,kite=null,charge=0,arenaMetric=metric,dawnMix=null}){
+ const basePalette=palette[Math.min(4,chapter)],p=dawnMix===null?basePalette:palette[2].map((c,i)=>blendSky(c,palette[3][i],clamp(dawnMix,0,1))),t=time;const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,p[0]);sky.addColorStop(.55,p[1]);sky.addColorStop(1,p[2]);g.fillStyle=sky;g.fillRect(0,0,1000,700);
+ g.save();g.translate(806-camera*.006%160,100);g.scale(metric.x,metric.y);const warm=dawnMix===null?(chapter>=3?1:0):dawnMix;glow(g,0,0,170+55*warm,blendSky('#fff0c9','#ffe4bb',warm)+(warm>.01?'68':'44'));ellipse(g,0,0,42,42,blendSky('#fbefd0','#fff3d3',warm)+'87');g.restore();
  for(let layer=0;layer<3;layer++){const ratio=[.09,.21,.40][layer],shift=camera*ratio;const width=layer===0?320:layer===1?410:460;const first=Math.floor(shift/width)-2,last=Math.ceil((shift+1000)/width)+2;g.globalAlpha=[.30,.51,.69][layer];
   for(let i=first;i<=last;i++){const xx=i*width-shift,hh=[245,390,525][layer]*(.58+noise(i+layer*7)*.46);mountain(g,xx,730+layer*18,width*1.15,hh,p[3],p[4],i+layer*11);if(layer===2&&i%3===0)stroke(g,`M${xx+98} ${720-hh*.62}q50 -30 95 7t91 -8`,'#cbdfd52d',2.5)}
   g.globalAlpha=1;

@@ -10,7 +10,7 @@ export const BLEND_AUDIO=Object.freeze({
   "sp": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-sp-isolated-v2--f4e4bee1869a8d2ed769322324f5022bedc64253a3476a265548cc7c0bbf4cbe.mp3",
   "sw": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_43c7c49183b85b9dc405d83930b29e04cb5d2cff.mp3",
   "nt": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_90e43c3831bd7f7b45ba2d11deeb416c0a15e68d.mp3",
-  "mp": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-mp-isolated-v2--5508eba8e5e0d2bef5d1968bb61982a07f2750848de446ba109121092a6f94d3.mp3",
+  "mp": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-windcliff-mp-connected-v3--dc244b79ba54d74e7e744fa8a560f9a6b798f268b0cf86cbd86f31e12f715acb.mp3",
   "nd": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d7c2698417d59fbb5509cd6ede11e8253c403896.mp3"
 });
 export const blendClip=blend=>BLEND_AUDIO[blend]||null;

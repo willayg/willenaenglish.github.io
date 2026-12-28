@@ -1,5 +1,6 @@
 // Verified Bunny Fox v4 readings. Keep the shared vocabulary files intact.
 const clips={
+ "jump": "game_voice_worlds_beyond_85f8bd02213891bfc48898c469d4c46c013ce347.mp3",
  "cod": "bunny-fox-phonics-word-cod--1dd9417d21fa7215f3fba60531c76777de2ffea4ef55fae4dfabe8c03229104b.mp3",
  "code": "bunny-fox-phonics-word-code--01cf99d6383c9cca08524b5901bf940277cb417ad1a087d6622f139f3af79517.mp3",
  "cute": "bunny-fox-phonics-word-cute--68887cd1cb000c58c3ab7e28ddf4c0e8406a91a5440627fc092422fbb20feecd.mp3",

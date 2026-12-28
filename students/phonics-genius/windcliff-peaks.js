@@ -1,5 +1,5 @@
-import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=4';
-import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=9';
+import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=5';
+import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=10';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -15,7 +15,7 @@ let preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COUR
 let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=previewRow;
 try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(null,'',url)}}catch{}
-let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null,carpetVariant=0;
+let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null,carpetVariant=0,dawnMix=null;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function hud(){
@@ -41,7 +41,7 @@ function frame(t){lastFrame=t;
  g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  if(riding&&mode==='ride'){actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime)}
  if(kite?.attached){const grip=kiteGrip(),swing=Math.sin(t/290)*8;kite.x=grip.x+(42+swing)*metric.x;kite.y=grip.y-(85+Math.cos(t/410)*5)*metric.y;kite.angle=.10+Math.sin(t/370)*.09;kite.grip=grip}
- paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried,kite,charge:arenaCharge(row,chosen),arenaMetric:arenaMetric()});buttonPositions(t);
+ paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried,kite,charge:arenaCharge(row,chosen),arenaMetric:arenaMetric(),dawnMix});buttonPositions(t);
  $('#wind-carried').hidden=!carried; if(carried){$('#wind-carried').textContent=carried;$('#wind-carried').style.left=(actor.x-camera)*W/1000+'px';$('#wind-carried').style.top=(actor.y*H/700-75*unit)+'px'}
  const size=foxSize();fox.style.rotate=kite?.attached?(-8+Math.sin(t/340)*3)+'deg':'';fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,clipProgress);
  requestAnimationFrame(frame)
@@ -114,9 +114,9 @@ async function carryByKite(){
 async function flyToNext(){
  if(chapter===0&&kite?.attached){await carryByKite();return}
 
- const from={...actor},to=berth(row+1),cam=camera,nextCam=origin(row+1),duration=reduced?430:2050;
+ const from={...actor},to=berth(row+1),cam=camera,nextCam=origin(row+1),awakening=chapter===2&&row===ARENA_END-1,duration=reduced?430:awakening?3300:2050;if(awakening)dawnMix=0;
  setMode('wind');hud();wind={start:performance.now(),duration,type:chapter===3?'raft':'wind',variant:carpetVariant};pose=chapter===3?'idle':'jump';face=1;music.play(chapter===3?'wind-carpet-flight':chapter===2?'wind-ravine-gust':'wind-flight');
- await animate(duration,u=>{const v=ease(u),lift=chapter===3?Math.sin(u*TAU*2)*11:Math.pow(Math.sin(Math.PI*u),.85)*245;actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-lift+Math.sin(u*TAU*2)*9*Math.sin(Math.PI*u)};camera=mix(cam,nextCam,v);clipProgress=chapter===3?undefined:clamp(u*.65,.12,.8)});
+ await animate(duration,u=>{if(awakening)dawnMix=ease(clamp((u-.06)/.9,0,1));const v=ease(u),lift=chapter===3?Math.sin(u*TAU*2)*11:Math.pow(Math.sin(Math.PI*u),.85)*245;actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-lift+Math.sin(u*TAU*2)*9*Math.sin(Math.PI*u)};camera=mix(cam,nextCam,v);clipProgress=chapter===3?undefined:clamp(u*.65,.12,.8)});
  actor=to;camera=nextCam;wind=null;pose='idle';clipProgress=undefined;music.play('wind-land');await sleep(180)
 }
 function paintDial(){
@@ -150,7 +150,7 @@ async function choose(c){
  clearChoices();if(r.chapter===4)gateLit++;
  music.setForestGrowth(Math.min(13,Math.round((row+1)/COURSE.length*13)));
  if(inArena(row)&&row<ARENA_END-1){setMode('transition');hud();music.play('wind-fusion');await sleep(550)}else await flyToNext();
- row++;save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;part=0;chosen=[];setMode('transition');hud();
+ row++;save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;dawnMix=null;part=0;chosen=[];setMode('transition');hud();
  if(row>=COURSE.length){await finish();return}await beginRound()
 }
 async function story(kind){
@@ -177,9 +177,9 @@ async function jumpStage(n){
  if(n<1||n>5)return;
  // While an animation or spoken lesson is active, a navigation cleanly stops
  // asynchronous movement. In the normal interactive state switch immediately.
- if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','13');location.assign(url);return}
- silence();music.unlock();clearChoices();preview=n;previewRow=COURSE.findIndex(r=>r.chapter===n-1);key='willena:windcliff:v1:'+profile()+':preview-'+n;row=previewRow;chapter=n-1;part=0;chosen=[];active=true;busy=true;pose='idle';clipProgress=undefined;face=1;wind=null;kite=null;carried=null;gateCharge=0;gateOpen=false;gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length;actor=berth(row);camera=origin(row);music.setForestGrowth(Math.round(row/COURSE.length*13));
- const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','13');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
+ if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','14');location.assign(url);return}
+ silence();music.unlock();clearChoices();preview=n;previewRow=COURSE.findIndex(r=>r.chapter===n-1);key='willena:windcliff:v1:'+profile()+':preview-'+n;row=previewRow;chapter=n-1;part=0;chosen=[];active=true;busy=true;pose='idle';clipProgress=undefined;face=1;wind=null;kite=null;carried=null;dawnMix=null;gateCharge=0;gateOpen=false;gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length;actor=berth(row);camera=origin(row);music.setForestGrowth(Math.round(row/COURSE.length*13));
+ const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','14');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
 }
 $('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
 function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
