@@ -38,3 +38,13 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 .region-map [hidden]{display:none!important}
 @media(max-height:450px) and (orientation:landscape){.region-map{--nav:49px}.region-bottom button{width:37px;height:37px}.region-rune{font-size:18px;padding:5px 10px;min-width:38px}.region-fox{transform:translate(-50%,-100%) scale(.8);transform-origin:bottom center}}
 @media(prefers-reduced-motion:reduce){.region-fade{transition:none}}
+
+/* Live side-on garden ziggurat: the door lettering belongs to the artwork. */
+.region-map.temple-hub,.region-map.temple-hub .region-view{background:#617e7a}
+.region-map.temple-hub .region-view{cursor:grab}
+.temple-hub .region-gate{width:max(65px,calc(202px*var(--map-scale)));height:max(72px,calc(218px*var(--map-scale)));transform:translate(-50%,-100%);border-radius:5px;display:block}
+.temple-hub .region-gate>span{display:none}
+.temple-hub .region-gate.current{outline:2px solid #f9dfaaad;outline-offset:1px}
+.temple-hub .region-gate:focus-visible{outline:3px solid #f9dfaa}
+.temple-hub .region-fox{transform:translate(-50%,-100%) scale(var(--temple-actor-scale,1));transform-origin:bottom center}
+.region-map.temple-hub .region-bottom{background:#496f63;color:#eaeac9}

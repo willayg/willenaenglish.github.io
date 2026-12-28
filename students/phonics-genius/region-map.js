@@ -3,6 +3,7 @@ import {gardenIcons as icons} from './garden.js?v=3';
 import {achievementsFor} from './observatory-achievements.js?v=1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=1';
+import {paintTemple,TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,TEMPLE_START,templeHeight} from './temple-hub-art.js?v=1';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
@@ -21,8 +22,9 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  document.body.dataset.phonicsRegions='1';
  const stats=achievementsFor(profile),done=new Set(stats.worldIds);
  const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
+ let temple=q.get('temple')==='1';try{if(q.get('regions')!=='1'&&sessionStorage.getItem('willena:phonics-home')==='temple')temple=true}catch{}
  let stored={};try{stored=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
- let returnRegion=null;try{if(q.get('regions')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
+ let returnRegion=null;try{if(q.get('regions')!=='1'&&q.get('temple')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
  let group=byId(returnRegion),hub=!group?.ids.length;
  screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="Achievements">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
  const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
@@ -33,7 +35,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function setHint(){hint.textContent=hub?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
  function setup(to){
   group=to;hub=!to;arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
-  root.classList.toggle('hub',hub);back.hidden=hub;setHint();
+  root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);back.hidden=hub;setHint();
   if(hub){
    buttons=groups.map((g,i)=>{const b=document.createElement('button');b.className='region-gate';b.style.setProperty('--accent',g.color);b.setAttribute('aria-label',g.title);b.innerHTML='<span>'+g.label+'</span>';if(!g.ids.length)b.classList.add('dormant');b.onclick=e=>{if(suppress&&e.detail!==0)return;walkGate(i)};targets.append(b);return b});
   }else{
@@ -45,7 +47,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function fit(){
   vw=view.clientWidth||1;vh=view.clientHeight||1;
-  if(hub){
+  if(hub&&temple){
+   const pan=vw/vh<1.42;
+   geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};scale=pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?0:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple();
+   if(!hubActor){const x=pan?255:TEMPLE_START.x;hubActor={x,y:templeHeight(x)}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};camera=pan?clamp(hubActor.x-vw/(2*scale),0,maxCamera()):0;
+  }else if(hub){
    geo=hubGeometry(vw,vh);scale=Math.min(vw/geo.W,vh/geo.H);ox=(vw-geo.W*scale)/2;oy=(vh-geo.H*scale)/2;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.innerHTML=paintHub(geo);
    if(!hubActor)hubActor={...geo.center};if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};
   }else{
@@ -62,26 +68,29 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function render(){
   if(!geo)return;
-  if(!hub)svg.setAttribute('viewBox',camera+' 0 '+vw/scale+' '+geo.H);
-  const coords=p=>({x:ox+(p.x-(hub?0:camera))*scale,y:oy+p.y*scale});
-  buttons.forEach((b,i)=>{const p=coords(geo.points[i]);b.hidden=!hub&&(p.x< -100||p.x>vw+100);b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.setProperty('--map-scale',String(clamp(scale,.45,1.5)))});
-  const p=coords(hub?hubActor:routePoint(geo.points,pos));fox.style.left=p.x+'px';fox.style.top=p.y+'px';
+  const panning=!hub||hub&&temple&&geo.pan;if(panning)svg.setAttribute('viewBox',camera+' 0 '+vw/scale+' '+geo.H);
+  const coords=p=>({x:ox+(p.x-(panning?camera:0))*scale,y:oy+p.y*scale});
+  buttons.forEach((b,i)=>{const p=coords(geo.points[i]);b.hidden=panning&&(p.x< -150||p.x>vw+150);b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.setProperty('--map-scale',String(clamp(scale,.25,1.6)))});
+  const p=coords(hub?hubActor:routePoint(geo.points,pos));fox.style.left=p.x+'px';fox.style.top=p.y+'px';fox.style.setProperty('--temple-actor-scale',String(clamp(scale*1.3,.62,1.42)));
   fox.style.setProperty('--fox-x',(-Math.floor(frame)*40)+'px');fox.style.setProperty('--fox-y',(-dir*54.53)+'px');
  }
  function walkGate(i){
   if(!hub||leaving)return;
   if(!groups[i].ids.length){open('더 많은 모험','<p>More adventures are coming.</p>');return}
-  hubTarget=i;hubGoal={...geo.points[i]};update();
+  hubTarget=i;hubGoal={...geo.points[i]};follow=true;update();
   if(reduced){hubActor={...hubGoal};enterRegion(i)}
  }
  function enterRegion(i){if(leaving)return;leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;setup(groups[i]);fade.classList.remove('dark');leaving=false},reduced?0:220)}
  function choose(i,cb=null){if(hub||leaving)return;follow=true;selected=clamp(i,0,stops.length-1);if(armed!==selected)armed=null;target=selected;arrival=cb;update();
   if(reduced){pos=target;camera=cameraAt(pos);if(arrival){let x=arrival;arrival=null;x()}render()}
  }
- function launch(){const p=stops[selected];choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home','regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
+ function launch(){const p=stops[selected];choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
  function tick(t){
   if(!active)return;const dt=clamp((t-last)/1000,0,.06);last=t;
-  if(geo&&hub&&hubGoal&&!leaving){
+  if(geo&&hub&&temple){
+   if(hubGoal&&!leaving){const dx=hubGoal.x-hubActor.x;if(Math.abs(dx)>2){dir=dx>0?3:9;hubActor.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*430);hubActor.y=templeHeight(hubActor.x);frame=(frame+dt*17)%24}else{hubActor={x:hubGoal.x,y:templeHeight(hubGoal.x)};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}}
+   if(geo.pan&&follow)camera+=(clamp(hubActor.x-vw/(2*scale),0,maxCamera())-camera)*Math.min(1,dt*8);
+  }else if(geo&&hub&&hubGoal&&!leaving){
    const dx=hubGoal.x-hubActor.x,dy=hubGoal.y-hubActor.y,d=Math.hypot(dx,dy);if(d>2){dir=direction(dx,dy);const q=Math.min(d,dt*430)/d;hubActor.x+=dx*q;hubActor.y+=dy*q;frame=(frame+dt*17)%24}else{hubActor={...hubGoal};hubGoal=null;frame=0;enterRegion(hubTarget)}
   }else if(geo&&!hub){
    const delta=target-pos;if(Math.abs(delta)>.001){const a=routePoint(geo.points,pos);pos+=Math.sign(delta)*Math.min(Math.abs(delta),dt*(Math.abs(delta)>3?3.5:1.35));const b=routePoint(geo.points,pos);dir=direction(b.x-a.x,b.y-a.y);frame=(frame+dt*17)%24}else{pos=target;frame=0;if(arrival){const cb=arrival;arrival=null;cb()}}
@@ -91,14 +100,14 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function close(){pop.hidden=true}
  function open(title,body){pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
- function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
+ function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+STOPS.length],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
  back.onclick=()=>{if(leaving)return;setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
- function begin(id,x,y,kind){suppress=false;if(hub||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,moved:false}}
- function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;update()}camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
+ function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,moved:false}}
+ function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0}update()}camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
  function end(id,kind){if(!drag||drag.id!==id||drag.kind!==kind)return false;const m=drag.moved;if(m)suppress=true;drag=null;return m}
  view.addEventListener('touchstart',e=>{if(e.touches.length!==1){drag=null;suppress=true;return}const t=e.changedTouches[0];begin(t.identifier,t.clientX,t.clientY,'touch')},{passive:true});
  const find=(list,id)=>Array.from(list).find(t=>t.identifier===id);
@@ -109,7 +118,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  view.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const m=drag?.moved;if(move(e.pointerId,e.clientX,e.clientY,'pointer')&&!m)view.setPointerCapture?.(e.pointerId)});
  const stopPointer=e=>{if(e.pointerType==='touch')return;end(e.pointerId,'pointer');if(view.hasPointerCapture?.(e.pointerId))view.releasePointerCapture(e.pointerId)};
  view.addEventListener('pointerup',stopPointer);view.addEventListener('pointercancel',stopPointer);
- view.addEventListener('wheel',e=>{if(hub||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;armed=null;arrival=null;camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
+ view.addEventListener('wheel',e=>{if(hub&&!temple||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;if(hub){hubGoal=null;hubTarget=null;frame=0}armed=null;arrival=null;camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
+ view.addEventListener('click',e=>{if(!hub||!temple||!geo||leaving||suppress||!pop.hidden||e.target.closest('button'))return;const box=view.getBoundingClientRect(),x=clamp((e.clientX-box.left-ox)/scale+(geo.pan?camera:0),55,1545);hubTarget=null;follow=true;hubGoal={x,y:templeHeight(x)};update();if(reduced){hubActor={...hubGoal};hubGoal=null;render()}});
  function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
  setup(hub?null:group);raf=requestAnimationFrame(tick);
