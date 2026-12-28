@@ -1,0 +1,50 @@
+/* One shared, themeable phonics journey HUD. Gameplay belongs to each game. */
+:root{--journey-ring-size:clamp(65px,16vmin,88px);--journey-stage-height:28px;--journey-header-top:max(7px,env(safe-area-inset-top))}
+header.journey-hud{
+ --journey-bg:#392c46ed;--journey-border:#cab8d0;--journey-ink:#f0ffe9;
+ --journey-stage-bg:#4a3b59;--journey-stage-text:#c6d7dd;--journey-stage-border:#aa98bc;
+ --journey-complete:#c5ebc7;--journey-complete-text:#394a55;--journey-active:#ffe7b4;--journey-glow:#f3cfa780;
+ --journey-ring:#332b47e8;--journey-ring-stroke:#d8bcc7;--journey-inner:#3e455b;--journey-inner-stroke:#a0a8c4;
+ --journey-crystal-done:#fbdfa5;--journey-crystal-current:#d6ffeb;--journey-crystal-inactive:#626083;--journey-crystal-stroke:#c4b6d4;
+ position:fixed;z-index:10;inset:var(--journey-header-top) 10px auto;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none
+}
+header.journey-hud[data-journey-theme=gorge]{
+ --journey-bg:color-mix(in srgb,var(--base) 94%,#152332);--journey-border:color-mix(in srgb,var(--rim) 82%,#fff);
+ --journey-stage-bg:color-mix(in srgb,var(--base) 78%,var(--jewel));--journey-stage-text:color-mix(in srgb,var(--rim) 68%,#fff);--journey-stage-border:color-mix(in srgb,var(--rim) 65%,var(--base));
+ --journey-complete:var(--rim);--journey-complete-text:var(--base);--journey-active:var(--rim);--journey-glow:color-mix(in srgb,var(--rim) 60%,transparent);
+ --journey-ring:var(--journey-bg);--journey-ring-stroke:var(--journey-border);--journey-inner:color-mix(in srgb,var(--base) 65%,var(--jewel));--journey-inner-stroke:var(--journey-stage-border);
+ --journey-crystal-done:var(--rim);--journey-crystal-current:color-mix(in srgb,var(--rim) 30%,#fff);--journey-crystal-inactive:color-mix(in srgb,var(--jewel) 45%,var(--base));--journey-crystal-stroke:var(--journey-stage-border);
+ /* Preserve the original grid header's space so trail geometry never changes. */
+ position:relative;inset:auto;height:calc(clamp(46px,8vmin,70px) + 6px);padding:6px 10px 0;overflow:visible
+}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(a,button).journey-control{
+ pointer-events:auto;display:grid;place-items:center;width:44px;height:44px;aspect-ratio:1;border:1px solid var(--journey-border);color:var(--journey-ink);background:var(--journey-bg);border-radius:50%;padding:8px;box-shadow:none
+}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(a,button).journey-control svg{height:100%;width:100%}
+header.journey-hud .journey-utilities{display:flex;flex-direction:column;align-items:center;gap:7px}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-listen-wrap,.journey-center){position:absolute;top:0;left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;pointer-events:none}
+header.journey-hud[data-journey-theme=gorge] .journey-center{top:6px}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-listen,button.journey-listen){pointer-events:auto;display:grid;place-items:center;width:var(--journey-ring-size);height:var(--journey-ring-size);padding:0;border:0;color:var(--journey-ink);background:none;box-shadow:none;aspect-ratio:1;touch-action:manipulation}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-listen,button.journey-listen) svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.journey-listen .journey-ring-shell{fill:var(--journey-ring);stroke:var(--journey-ring-stroke)}
+.journey-listen .journey-ring-center{fill:var(--journey-inner);stroke:var(--journey-inner-stroke)}
+.journey-crystal{stroke:var(--journey-crystal-stroke);fill:var(--journey-crystal-inactive)}
+.journey-crystal.done{fill:var(--journey-crystal-done)}.journey-crystal.current{fill:var(--journey-crystal-current);filter:drop-shadow(0 0 2px var(--journey-active))}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-chapters,.journey-stages){position:static;flex:initial;display:flex;flex-direction:row;align-items:center;gap:6px;pointer-events:none}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-chapters,.journey-stages) button{
+ display:grid;place-items:center;width:30px;height:var(--journey-stage-height);aspect-ratio:auto;padding:0;border:1px solid var(--journey-stage-border);border-radius:8px;
+ background:var(--journey-stage-bg);color:var(--journey-stage-text);font:600 13px Poppins,system-ui,sans-serif;pointer-events:auto;touch-action:manipulation;box-shadow:none
+}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-chapters,.journey-stages) button.done{background:var(--journey-complete);color:var(--journey-complete-text)}
+header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-chapters,.journey-stages) button.current{color:var(--journey-active);border-color:var(--journey-active);box-shadow:0 0 12px var(--journey-glow)}
+/* Short-vowel task content stays separate; keep slots and their highlighting. */
+body[data-stage] #hud{position:fixed;top:calc(env(safe-area-inset-top) + 6px + var(--journey-ring-size) + 3px + var(--journey-stage-height) + 5px);left:50%;translate:-50% 0;width:min(68vw,560px);z-index:8}
+body[data-stage] #hud>div:only-child{min-width:0}
+@media(max-height:440px){
+ :root{--journey-ring-size:58px;--journey-stage-height:21px;--journey-header-top:max(3px,env(safe-area-inset-top))}
+ header.journey-hud:is(#wind-header,[data-journey-theme]) :is(#wind-chapters,.journey-stages) button{width:25px;font-size:11px}
+ body[data-stage] #hud{width:min(60vw,460px)}
+}
+@media(max-height:340px){
+ :root{--journey-ring-size:48px;--journey-stage-height:20px}
+}

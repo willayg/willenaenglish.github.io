@@ -1,3 +1,4 @@
+import {bindJourneyHud} from './journey-hud.js?v=1';
 import {showStageSplash} from './stage-transition.js?v=1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
 const effects=createBunnyAudio();
@@ -64,9 +65,9 @@ let stage=Math.max(0,Math.min(4,Number(new URLSearchParams(location.search).get(
 const slots=()=>[...$('#slots').children];
 function hud(){
  document.body.dataset.stage=stage+1;
- $('#meter').innerHTML=titles.map((_,i)=>`<i class="${i<=stage?'lit':''} ${i===stage?'now':''}">${i+1}</i>`).join('');
- $('#meter').querySelectorAll('i').forEach((el,i)=>{el.style.cursor='pointer';el.style.pointerEvents='auto';el.setAttribute('role','button');el.tabIndex=0;el.setAttribute('aria-label',titles[i]);const jump=()=>{const url=new URL(location.href);url.searchParams.set('stage',i+1);location.href=url.href};el.onclick=jump;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jump()}}});
- $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
+ const complete=stages.slice(0,stage).reduce((sum,s)=>sum+s.length,0)+index;
+ journey.update({labels:titles,stage,total:stages.reduce((sum,s)=>sum+s.length,0),completed:complete});
+  $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
  $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?(lock?.mark||code[i]):'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
 }
 function hint(){
@@ -276,12 +277,11 @@ async function choose(i,id){
  }
  ask();
 }
-$('#home').innerHTML=icon('home');$('#home').onclick=()=>location.assign('/students/phonics-genius/short-a');
+const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/short-a'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);location.href=url.href}});
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
-$('#hear').onclick=()=>{if(!busy&&!intro)repeat()};
 $('#go').onclick=async()=>{
  effects.unlock();
  $('#cover').hidden=true;hud();
