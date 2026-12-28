@@ -38,3 +38,9 @@ body[data-mode=teaching] #wind-prompt,body[data-mode=story] #wind-header,body[da
 #wind-dial-prev,#wind-dial-next{font-size:30px;width:clamp(36px,8vmin,50px);height:48px;background:#655d7f;border:1px solid #d9c7a6;border-radius:12px;color:#fff3ce}
 #wind-dial-try{background:#a7d8ce;color:#243b51;border:2px solid #ffedbe;padding:8px 16px;border-radius:24px;min-height:44px;box-shadow:0 0 17px #bcf1d680}#wind-dial-try span{font-size:12px}#wind-dial.solved{filter:brightness(1.45);pointer-events:none}body[data-mode=wrong] #wind-dial{filter:hue-rotate(285deg)}
 @media(max-height:440px){#wind-return{top:48%;min-width:78px;min-height:78px}#wind-dial{top:63%}}
+
+#wind-charge{display:flex;gap:5px;padding:4px 9px;border-radius:16px;background:#263c53d4;border:1px solid #b2c7df55}
+#wind-charge i{width:10px;height:14px;clip-path:polygon(50% 0,100% 35%,80% 85%,50% 100%,20% 85%,0% 35%);background:#706893;transition:background .3s}
+#wind-charge i.lit{background:linear-gradient(120deg,#fff8cb,#d7c6ff);filter:drop-shadow(0 0 5px #f5f4be)}
+body[data-chapter="3"] #wind-return{min-width:72px;min-height:72px;top:56%;font-size:11px;padding:8px}
+@media(max-height:440px){body[data-chapter="3"] #wind-prompt{top:72px;gap:2px}#wind-charge{padding:2px 5px;gap:3px}#wind-charge i{width:7px;height:9px}body[data-chapter="3"] #wind-return{top:50%;min-width:60px;min-height:60px}}

@@ -25,11 +25,17 @@ export function targets(r,part){
  const answer=r.blend[part];
  const pool=consonants.filter(c=>c!==answer&&letters[c].id!==letters[answer].id);
  const salt=(r.word.charCodeAt(0)+part*5)%pool.length;
+ if(r.chapter===2)return {answer,options:[answer,...Array.from({length:8},(_,i)=>pool[(salt+i)%pool.length])]};
  return {answer,options:[answer,pool[salt],pool[(salt+6)%pool.length]]};
 }
 export const BASES=[];let x=0;
-for(const r of COURSE){BASES.push(x);x+=(countParts(r)-1)*500+1430}
+export const ARENA_START=COURSE.findIndex(r=>r.chapter===2),ARENA_END=COURSE.findIndex(r=>r.chapter===3);
+export const inArena=round=>round>=ARENA_START&&round<ARENA_END;
+export const arenaCharge=(round,chosen=[])=>Math.max(0,Math.min((ARENA_END-ARENA_START)*2,(round-ARENA_START)*2+chosen.filter(Boolean).length));
+for(let i=0;i<COURSE.length;i++){const r=COURSE[i];BASES.push(x);if(inArena(i)){if(i===ARENA_END-1)x+=1920}else x+=(countParts(r)-1)*500+1430}
 export const SUMMIT_X=x+180;
-export function spots(round,part){const base=BASES[round]+part*500;const shift=[-24,18,-5,32,-18][round%5];return [{x:base+562,y:337+shift},{x:base+803,y:455+shift*.5},{x:base+665,y:575+shift*.7}]}
-export const origin=(round,part=0)=>round===COURSE.length?SUMMIT_X-180:BASES[round]+part*500;
-export const berth=round=>({x:origin(round)+180,y:480+(round%3-1)*17});
+export function spots(round,part){
+ if(inArena(round)){const b=BASES[round];return Array.from({length:9},(_,i)=>({x:b+[395,645,862][i%3]+[0,12,-9][Math.floor(i/3)],y:[285,438,591][Math.floor(i/3)]+[0,16,-15][i%3]}))}
+ const base=BASES[round]+part*500;const shift=[-24,18,-5,32,-18][round%5];return [{x:base+562,y:337+shift},{x:base+803,y:455+shift*.5},{x:base+665,y:575+shift*.7}]}
+export const origin=(round,part=0)=>round===COURSE.length?SUMMIT_X-180:BASES[round]+(inArena(round)?0:part*500);
+export const berth=round=>({x:origin(round)+180,y:inArena(round)?480:480+(round%3-1)*17});

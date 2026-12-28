@@ -1,5 +1,5 @@
-import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth} from './windcliff-data.js?v=3';
-import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=5';
+import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=4';
+import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=6';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -19,7 +19,7 @@ let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,C
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function hud(){
- const r=COURSE[row];setMode(mode);
+ const r=COURSE[row];setMode(mode);const charge=arenaCharge(row,chosen);$('#wind-charge').hidden=chapter!==2;$('#wind-charge').innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<charge?'lit':'')+'"></i>').join('');
  $('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<i class="'+(i<chapter?'done':i===chapter?'current':'')+'" title="'+s.title+'">'+(i+1)+'</i>').join('');
  const gem=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-Math.PI/2,c=i<row?'#d9f3b8':i===row?'#c1f2ef':'#536e85';return '<path d="M0 -5L3.4 -2.2L3.4 2.2 0 5 -3.4 2.2 -3.4 -2.2Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#abd8d9" stroke-width=".55"/>'}).join('');
  $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#293f59e8" stroke="#abd4d3"/><circle cx="50" cy="50" r="29" fill="#27475c" stroke="#86acb8"/>'+gem+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e2fff2" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
@@ -30,15 +30,17 @@ function hud(){
 function shuffle(values,salt){const a=[...values];let seed=(row+1)*8123+part*131+salt*97;for(let i=a.length-1;i>0;i--){seed=(seed*1664525+1013904223)>>>0;let j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;unit=Math.max(.58,Math.min(1.05,W/1000,H/700));metric={x:unit/(W/1000),y:unit/(H/700)}}
 new ResizeObserver(resize).observe(canvas);resize();
-function buttonPositions(t){for(const c of choices){const p=choicePose(COURSE[row],part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-24*unit+'px';b.style.width=Math.max(64,157*unit)+'px';b.style.height=Math.max(48,92*unit)+'px';b.disabled=busy}}
-function foxSize(){return clamp(Math.min(W,H)*.13,52,93)}
+function arenaScale(){return Math.min(unit*.73,W/1000*1.27,H/700*.96)}
+function arenaMetric(){const s=arenaScale();return {x:s/(W/1000),y:s/(H/700)}}
+function buttonPositions(t){const u=chapter===2?arenaScale():unit;for(const c of choices){const p=choicePose(COURSE[row],part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-24*u+'px';b.style.width=Math.max(chapter===2?48:64,157*u)+'px';b.style.height=Math.max(44,92*u)+'px';b.disabled=busy}}
+function foxSize(){return clamp(Math.min(W,H)*.13,52,93)*(chapter===2?.78:1)}
 function kiteGrip(){const size=foxSize();return {x:actor.x+size*.23*1000/W,y:actor.y-size*.22*700/H}}
 function frame(t){lastFrame=t;
  if(mode==='story'&&storyTime){const d=(t-storyTime)/1000;camera=storyBase+(reduced?0:180*Math.sin(Math.min(1,d/9)*Math.PI));}
  g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  if(riding&&mode==='ride'){actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime)}
  if(kite?.attached){const grip=kiteGrip(),swing=Math.sin(t/290)*8;kite.x=grip.x+(42+swing)*metric.x;kite.y=grip.y-(85+Math.cos(t/410)*5)*metric.y;kite.angle=.10+Math.sin(t/370)*.09;kite.grip=grip}
- paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried,kite});buttonPositions(t);
+ paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried,kite,charge:arenaCharge(row,chosen),arenaMetric:arenaMetric()});buttonPositions(t);
  $('#wind-carried').hidden=!carried; if(carried){$('#wind-carried').textContent=carried;$('#wind-carried').style.left=(actor.x-camera)*W/1000+'px';$('#wind-carried').style.top=(actor.y*H/700-75*unit)+'px'}
  const size=foxSize();fox.style.rotate=kite?.attached?(-8+Math.sin(t/340)*3)+'deg':'';fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,clipProgress);
  requestAnimationFrame(frame)
@@ -139,13 +141,14 @@ async function choose(c){
  else {await leap(c);if(r.chapter===2)await returnWithRune(c,r);if(r.chapter===3){riding=c;setMode('ride');await sleep(verifyMotion(1400));}}
 
  if(r.mode==='pair'){chosen[part]=a;hud();await say([phoneme(a)])}else if(r.chapter!==0)await say([wordClip(r)]);
- if(part<countParts(r)-1){const cam=camera;clearChoices();part++;setMode('transition');await animate(reduced?120:500,u=>{camera=mix(cam,origin(row,part),ease(u))});makeChoices();return}
+ if(part<countParts(r)-1){const cam=camera;clearChoices();part++;setMode('transition');if(inArena(row)){await sleep(320)}else await animate(reduced?120:500,u=>{camera=mix(cam,origin(row,part),ease(u))});makeChoices();return}
  if(r.mode==='pair'){// Both distinct consonants have now been articulated.
   await say([blendClip(r.blend),wordClip(r)].filter(Boolean));
  }
  clearChoices();if(r.chapter===4)gateLit++;
- music.setForestGrowth(Math.min(13,Math.round((row+1)/COURSE.length*13)));await flyToNext();
- row++;save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;part=0;setMode('transition');hud();
+ music.setForestGrowth(Math.min(13,Math.round((row+1)/COURSE.length*13)));
+ if(inArena(row)&&row<ARENA_END-1){setMode('transition');hud();music.play('forest-orb',.55);await sleep(550)}else await flyToNext();
+ row++;save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;part=0;chosen=[];setMode('transition');hud();
  if(row>=COURSE.length){await finish();return}await beginRound()
 }
 async function story(kind){

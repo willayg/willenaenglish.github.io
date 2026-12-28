@@ -1,6 +1,6 @@
 // Windcliff Peaks: low-cost hand-authored vector silhouettes, parallax and
 // one active particle ribbon. No raster assets or per-frame Canvas filters.
-import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X} from './windcliff-data.js?v=3';
+import {COURSE,BASES,CHAPTERS,countParts,spots,berth,SUMMIT_X,inArena,ARENA_START} from './windcliff-data.js?v=4';
 const TAU=2*Math.PI,noise=n=>{const v=Math.sin(n*119.3+4.27)*43758.5453;return v-Math.floor(v)},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const palette=[
  ['#243953','#517f90','#d2b38d','#54778d','#36576d','#577c81','#a9d4bc','#80e1d3'],
@@ -35,7 +35,7 @@ export function choicePose(r,part,i,t,round,roundTime=0){
  if(r.chapter===0)return {x:p.x,y:p.y+6*Math.sin(elapsed/750+i)};
  return p
 }
-export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null,kite=null}){
+export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null,kite=null,charge=0,arenaMetric=metric}){
  const p=palette[Math.min(4,chapter)],t=time;const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,p[0]);sky.addColorStop(.55,p[1]);sky.addColorStop(1,p[2]);g.fillStyle=sky;g.fillRect(0,0,1000,700);
  g.save();g.translate(806-camera*.006%160,100);g.scale(metric.x,metric.y);glow(g,0,0,170,'#fff0c944');ellipse(g,0,0,42,42,'#fbefd087');g.restore();
  for(let layer=0;layer<3;layer++){const ratio=[.09,.21,.40][layer],shift=camera*ratio;const width=layer===0?320:layer===1?410:460;const first=Math.floor(shift/width)-2,last=Math.ceil((shift+1000)/width)+2;g.globalAlpha=[.30,.51,.69][layer];
@@ -48,20 +48,25 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  g.save();g.translate(-camera,0);
  const w=Math.max(126,160*metric.x);
  for(let i=0;i<COURSE.length;i++){
-  const r=COURSE[i],base=BASES[i];if(base<camera-1750||base>camera+1200)continue;const pp=palette[r.chapter],bank=berth(i);shelf(g,bank.x,bank.y,Math.max(230,230*metric.x),pp,i*13,false);
+  const r=COURSE[i],base=BASES[i];if(base<camera-1750||base>camera+1200)continue;if(inArena(i)&&i!==ARENA_START)continue;const pp=palette[r.chapter],bank=berth(i);
+  if(inArena(i)){
+   shelf(g,bank.x,bank.y,Math.max(156,180*arenaMetric.x),pp,83,false);
+   for(let k=0;k<9;k++){const p=spots(i,0)[k];shelf(g,p.x,p.y,Math.max(108,145*arenaMetric.x),pp,i*37+k*7,true)}
+   continue
+  }
+  shelf(g,bank.x,bank.y,Math.max(230,230*metric.x),pp,i*13,false);
   for(let k=0;k<countParts(r);k++)for(let j=0;j<3;j++){
     const center=choicePose(r,k,j,t,i,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
     if(r.chapter===1||r.chapter===2||r.chapter===3)shelf(g,center.x,center.y,w,pp,i*37+k*9+j,r.chapter===3)
   }
   if(r.chapter===2){const x=base+1050;if(x>camera-200&&x<camera+1200){path(g,`M${x-62} 790Q${x-45} 526 ${x-14} 424L${x+6} 390 ${x+40} 559 ${x+58} 790Z`,pp[4]);stroke(g,`M${x-14} 437L${x-2} 419 ${x+12} 509`,pp[6]+'65',3)}}
  }
- if(chapter===2&&activeRound<COURSE.length){const x=BASES[activeRound]+activePart*500+180,y=berth(activeRound).y;
- if(activePart>0)shelf(g,x,y,Math.max(230,230*metric.x),p,activeRound*83,false);
- drawChime(g,x,y,p[7],t,carried)}
+ if(chapter===2&&activeRound<COURSE.length){const x=BASES[activeRound]+180,y=berth(activeRound).y;
+ g.save();g.translate(x,y);g.scale(arenaMetric.x,arenaMetric.y);drawChime(g,0,0,p[7],t,carried,charge);g.restore()}
  if(chapter===4&&activeRound<COURSE.length){const x=BASES[activeRound]+658; shelf(g,x,510,360,p,activeRound*41,false);drawGate(g,x,510,gateCharge?3:0,!!gateCharge,t)}
  for(const c of choices){const center=choicePose(COURSE[activeRound],activePart,c.i,t,activeRound,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
  if(chapter===0)drawKite(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start,t);
- else drawCrystal(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start)
+ else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start)
  }
  if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawGate(g,summit.x+140,summit.y,gateLit,gateOpen,t)}
  if(kite){drawCarryingKite(g,kite,metric,p[7],t)}
@@ -126,10 +131,12 @@ function drawCarryingKite(g,k,m,col,t){
  drawKite(g,k.x,k.y,k.value,m,col,'correct',t-k.start,t,k.angle,k.attached);g.restore()
 }
 const mixPoint=(a,b,u)=>a+(b-a)*u;
-function drawChime(g,x,y,c,t,carried){
- g.save();g.translate(x,y);const sway=3*Math.sin(t/420);
+function drawChime(g,x,y,c,t,carried,charge=0){
+ g.save();g.translate(x,y);const sway=(3+charge*1.4)*Math.sin(t/420);
+ if(charge>0){glow(g,0,-90,105+charge*15,'#cbd4ff55');for(let i=0;i<Math.min(charge,6);i++){const phase=t/800+i*.91,rx=36+charge*8+i*6;g.globalAlpha=.22+.06*charge;g.strokeStyle=i%2?'#f8f5c7':'#bfc5ff';g.lineWidth=2.8;g.beginPath();g.ellipse(Math.sin(phase)*11,-15-i*20,rx,13+i*2,Math.sin(phase)*.10,phase,phase+Math.PI*1.45);g.stroke()}g.globalAlpha=1}
  path(g,'M-88 1L-81 -104 -62 -159 62 -159 81 -104 88 1 66 1 60 -99 49 -139 -49 -139 -60 -99 -66 1Z','#716784');
  stroke(g,'M-78 -4L-70 -102 -56 -151H55L69 -102 77 -4','#b9b3c9',3);
  for(let i=0;i<3;i++){const xx=-35+i*35,yy=-105+i%2*14;stroke(g,`M${xx} -140l${sway} ${yy+140}`,'#e2d9c8',2);glow(g,xx+sway,yy,24,c+'66');path(g,`M${xx+sway} ${yy-13}l9 12 -9 24 -9 -24Z`,carried?'#ffe4ba':c)}
+ for(let i=0;i<8;i++){const a=Math.PI+i*Math.PI/7,xx=Math.cos(a)*76,yy=-92+Math.sin(a)*58,lit=i<charge;const cc=lit?'#fff3b0':'#7c719a';if(lit)glow(g,xx,yy,20,cc+'9a');path(g,`M${xx} ${yy-7}l5 7 -5 8 -5 -8Z`,cc);stroke(g,`M${xx} ${yy-7}l5 7 -5 8`,'#e8e6dba8',1.4)}
  g.restore()
 }
