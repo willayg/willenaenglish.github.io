@@ -78,3 +78,24 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 .tree-garden-grid button:disabled{opacity:.65;background:#d8e1d9;cursor:default}
 .garden-crest{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#538d83;color:#e4f6d5}
 .garden-crest.river{background:#b38f76}.garden-crest.bridge{background:#518977}.garden-crest.crystal{background:#726d9e}.garden-crest svg{width:25px;height:25px}
+
+/* Taller tree: a moving viewport and quiet, naturally opening petal hollows. */
+.tall-tree-hub .region-gate{width:max(50px,calc(184px*var(--map-scale)));height:max(52px,calc(176px*var(--map-scale)))}
+.tall-tree-hub .region-gate.utility-door{width:max(44px,calc(105px*var(--map-scale)));height:max(44px,calc(110px*var(--map-scale)))}
+.tall-tree-hub .region-gate.current{outline:0;filter:none}
+.tree-door-aura,.tree-door-core,.tree-door-sign,.tree-door-veil{transition:opacity .46s ease}
+.tree-door-near .tree-door-aura{opacity:.83}
+.tree-door-near .tree-door-core{opacity:.8}
+.tree-iris-petal{transform-origin:0 0;transition:transform .48s cubic-bezier(.35,.1,.2,1),opacity .48s ease;transition-delay:var(--petal-delay,0s)}
+.tree-door-opening .tree-iris-petal{transform:translateY(calc(-1 * var(--petal-rise))) scale(.72);opacity:.08}
+.tree-door-opening .tree-door-veil,.tree-door-opening .tree-door-sign{opacity:0}
+.tree-door-opening .tree-door-core,.tree-door-opening .tree-door-aura{opacity:1}
+.tree-fairy-dust{animation:fairyDrift 7s ease-in-out infinite}
+.tree-falling-petal{animation:petalFall 12s linear infinite;transform-origin:center;transform-box:fill-box}
+.tree-haze-drift{animation:treeHaze 19s ease-in-out infinite}
+.tree-water-ripple{animation:treeRipple 7s ease-in-out infinite}
+@keyframes fairyDrift{0%,100%{transform:translate(0,0);opacity:.35}50%{transform:translate(var(--dust-x),var(--dust-y));opacity:.9}}
+@keyframes petalFall{0%{opacity:0;transform:translate(0,0) rotate(-24deg)}12%{opacity:.86}75%{opacity:.78}100%{opacity:0;transform:translate(var(--fall-x),var(--fall-y)) rotate(210deg)}}
+@keyframes treeHaze{0%,100%{transform:translateX(-12px);opacity:.56}50%{transform:translateX(22px);opacity:.82}}
+@keyframes treeRipple{0%,100%{opacity:.14}50%{opacity:.43}}
+@media(prefers-reduced-motion:reduce){.tree-fairy-dust,.tree-falling-petal,.tree-haze-drift,.tree-water-ripple{animation:none}.tree-door-aura,.tree-door-core,.tree-door-sign,.tree-door-veil,.tree-iris-petal{transition:none}}

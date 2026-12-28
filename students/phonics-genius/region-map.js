@@ -5,7 +5,8 @@ import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=1';
 import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
-import * as livingTree from './living-tree-hub.js?v=1';
+import * as originalTree from './living-tree-hub.js?v=1';
+import * as tallTreeArt from './living-tree-tall.js?v=1';
 import {mountRunner} from './runner.js?v=jump4';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
@@ -25,7 +26,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  document.body.dataset.phonicsRegions='1';
  const stats=achievementsFor(profile),done=new Set(stats.worldIds);
  const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
- const classic=q.get('classic')==='1',tree=!classic&&q.get('lantern')!=='1';
+ const classic=q.get('classic')==='1',tree=!classic&&q.get('lantern')!=='1',tallTree=tree&&q.get('treeclassic')!=='1';
+ const livingTree=tallTree?tallTreeArt:originalTree;
  const {paintTemple,TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,TEMPLE_START,templeHeight}=classic?classicTemple:tree?livingTree:lanternTemple;
  const treeGates=[...groups,{id:'records',label:'',title:'My learning records',ids:[],color:'#e8c17d'},{id:'gardens',label:'',title:'Unlocked gardens',ids:[],color:'#95d8bf'}];
  let temple=q.get('temple')==='1';try{if(q.get('regions')!=='1'&&sessionStorage.getItem('willena:phonics-home')==='temple')temple=true}catch{}
@@ -37,13 +39,13 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);const runner=temple&&!classic?mountRunner(side,''):null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const atlas=new Image();atlas.onload=()=>sprite.classList.add('atlas');atlas.src='./bunny-fox-iso-atlas.webp';
- let treePath=[],treeLeg=null;
+ let treePath=[],treeLeg=null,treeDoors=[],treeOpening=null,cameraY=0;
  let geo=null,stops=[],buttons=[],selected=0,armed=null,follow=true,camera=0,pos=0,target=0,frame=0,dir=3,scale=1,ox=0,oy=0,vw=1,vh=1,active=true,last=performance.now(),raf=0,leaving=false,arrival=null,hubActor=null,hubGoal=null,hubTarget=null,drag=null,suppress=false,timer=0;
  function save(){try{localStorage.setItem(saveKey,JSON.stringify(stored))}catch{}}
  function setHint(){hint.textContent=hub?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
  function setup(to){
-  group=to;hub=!to;treePath=[];treeLeg=null;arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
-  root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);root.classList.toggle('lantern-hub',hub&&temple&&!classic);root.classList.toggle('living-tree-hub',hub&&temple&&tree);back.hidden=hub;setHint();
+  group=to;hub=!to;treePath=[];treeLeg=null;treeDoors=[];treeOpening=null;cameraY=0;arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
+  root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);root.classList.toggle('lantern-hub',hub&&temple&&!classic);root.classList.toggle('living-tree-hub',hub&&temple&&tree);root.classList.toggle('tall-tree-hub',hub&&temple&&tallTree);back.hidden=hub;setHint();
   if(hub){
    buttons=(temple&&tree?treeGates:groups).map((g,i)=>{const b=document.createElement('button');b.className='region-gate';b.style.setProperty('--accent',g.color);b.setAttribute('aria-label',g.title);b.innerHTML='<span>'+g.label+'</span>';if(i===4)b.classList.add('dormant');if(i>=5)b.classList.add('utility-door');b.dataset.gate=g.id;b.onclick=e=>{if(suppress&&e.detail!==0)return;walkGate(i)};targets.append(b);return b});
   }else{
@@ -57,8 +59,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   vw=view.clientWidth||1;vh=view.clientHeight||1;
   if(hub&&temple){
    const pan=classic?vw/vh<1.42:true;
-   geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};scale=classic?(pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H)):Math.max(vh/geo.H,vw/geo.W,Math.min(.55,vh/(tree?640:500)));geo.cropY=classic?0:clamp((geo.H-vh/scale)*.59,0,geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?-geo.cropY*scale:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple();
-   if(!hubActor){if(tree)hubActor={...TEMPLE_START};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};camera=pan?clamp(hubActor.x-vw/(2*scale),0,maxCamera()):0;
+   geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};scale=classic?(pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H)):Math.max(vh/geo.H,vw/geo.W,Math.min(.55,vh/(tallTree?710:tree?640:500)));geo.cropY=classic?0:clamp((geo.H-vh/scale)*.59,0,geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?-geo.cropY*scale:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple();treeDoors=tallTree?Array.from(svg.querySelectorAll('[data-tree-door]')):[];
+   if(!hubActor){if(tree)hubActor={...TEMPLE_START};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};camera=pan?clamp(hubActor.x-vw/(2*scale),0,maxCamera()):0;if(tallTree)cameraY=treeCameraY(hubActor.y);
   }else if(hub){
    geo=hubGeometry(vw,vh);scale=Math.min(vw/geo.W,vh/geo.H);ox=(vw-geo.W*scale)/2;oy=(vh-geo.H*scale)/2;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.innerHTML=paintHub(geo);
    if(!hubActor)hubActor={...geo.center};if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};
@@ -68,6 +70,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   render()
  }
  function maxCamera(){return Math.max(0,geo.W-vw/scale)}
+ function maxCameraY(){return hub&&temple&&tallTree?Math.max(0,geo.H-vh/scale):0}
+ function treeCameraY(y){return clamp(y-vh/scale*.71,0,maxCameraY())}
  function cameraAt(t){return clamp(routePoint(geo.points,t).x-vw/(2*scale),0,maxCamera())}
  function update(){
   setHint();if(hub){buttons.forEach((b,i)=>b.classList.toggle('current',i===hubTarget));return}
@@ -76,16 +80,17 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function render(){
   if(!geo)return;
-  const panning=!hub||hub&&temple&&geo.pan;if(panning)svg.setAttribute('viewBox',camera+' '+(geo.cropY||0)+' '+vw/scale+' '+(hub&&temple&&!classic?vh/scale:geo.H));
+  const panning=!hub||hub&&temple&&geo.pan;const tall=hub&&temple&&tallTree;const top=tall?cameraY:(geo.cropY||0);if(tall)oy=-cameraY*scale;if(panning){const vb=[camera,top,vw/scale,hub&&temple&&!classic?vh/scale:geo.H].map(n=>Math.round(n*10)/10).join(' ');if(svg.getAttribute('viewBox')!==vb)svg.setAttribute('viewBox',vb)}
   const coords=p=>({x:ox+(p.x-(panning?camera:0))*scale,y:oy+p.y*scale});
   buttons.forEach((b,i)=>{const p=coords(geo.points[i]);b.hidden=panning&&(p.x< -150||p.x>vw+150||p.y< -150||p.y>vh+160);b.style.left=p.x+'px';b.style.top=p.y+'px';b.style.setProperty('--map-scale',String(clamp(scale,.25,1.6)))});
   const p=coords(hub?hubActor:routePoint(geo.points,pos));fox.style.left=p.x+'px';fox.style.top=p.y+'px';fox.style.setProperty('--temple-actor-scale',String(clamp(scale*1.3,.62,1.42)));
+  if(tall){for(let i=0;i<treeDoors.length;i++){const pt=geo.points[i],d=Math.hypot(pt.x-hubActor.x,pt.y-hubActor.y);treeDoors[i].classList.toggle('tree-door-near',d<155&&i!==4);treeDoors[i].classList.toggle('tree-door-opening',i===treeOpening&&i!==4)}}
   if(hub&&temple&&!classic){side.style.transform='translateX(-50%) scaleX('+(dir===9?-1:1)+')';runner?.frame(treeLeg?.jump?'jump':hubGoal?'run':'idle',performance.now()/1000,treeLeg?.jump?treeLeg.u:undefined)}
   fox.style.setProperty('--fox-x',(-Math.floor(frame)*40)+'px');fox.style.setProperty('--fox-y',(-dir*54.53)+'px');
  }
  function goTree(dest){
   hubGoal={...dest};follow=true;
-  if(reduced){hubActor={...dest};hubGoal=null;treePath=[];treeLeg=null;if(hubTarget!==null)enterRegion(hubTarget);render();return}
+  if(reduced){hubActor={...dest};hubGoal=null;treePath=[];treeLeg=null;camera=clamp(dest.x-vw/(2*scale),0,maxCamera());if(tallTree)cameraY=treeCameraY(dest.y);if(hubTarget!==null)enterRegion(hubTarget);render();return}
   if(treeLeg?.jump)treePath=livingTree.routeTree(treeLeg.to,dest);
   else{treeLeg=null;treePath=livingTree.routeTree(hubActor,dest)}
  }
@@ -101,6 +106,9 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(reduced){hubActor={...hubGoal};enterRegion(i)}
  }
  function enterRegion(i){
+  if(leaving)return;if(hub&&temple&&tallTree&&i!==4&&!reduced){leaving=true;treeOpening=i;render();timer=setTimeout(()=>{if(!active)return;leaving=false;enterRegionNow(i)},530);return}enterRegionNow(i)
+ }
+ function enterRegionNow(i){
   if(leaving)return;
   if(i===4){hubTarget=null;update();open('더 많은 모험','<p>More adventures are coming.</p>');return}
   if(i===5){hubTarget=null;update();openWall();return}
@@ -123,7 +131,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
     }
     if(!treeLeg&&!treePath.length){hubActor={...hubGoal};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}
    }
-   if(follow)camera+=(clamp(hubActor.x-vw/(2*scale),0,maxCamera())-camera)*Math.min(1,dt*8);
+   if(follow){camera+=(clamp(hubActor.x-vw/(2*scale),0,maxCamera())-camera)*Math.min(1,dt*8);if(tallTree){const wanted=treeCameraY(hubActor.y);cameraY+=(wanted-cameraY)*Math.min(1,dt*6)}}
   }else if(geo&&hub&&temple){
    if(hubGoal&&!leaving){const dx=hubGoal.x-hubActor.x;if(Math.abs(dx)>2){dir=dx>0?3:9;hubActor.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*430);hubActor.y=templeHeight(hubActor.x);frame=(frame+dt*17)%24}else{hubActor={x:hubGoal.x,y:templeHeight(hubGoal.x)};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}}
    if(geo.pan&&follow)camera+=(clamp(hubActor.x-vw/(2*scale),0,maxCamera())-camera)*Math.min(1,dt*8);
@@ -135,9 +143,9 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   }
   render();raf=requestAnimationFrame(tick)
  }
- function close(){pop.hidden=true}
+ function close(){pop.hidden=true;treeOpening=null;render()}
  function open(title,body){pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
- function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
+ function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openGardens(){
@@ -149,8 +157,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+STOPS.length],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
  back.onclick=()=>{if(leaving)return;setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
- function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,moved:false}}
- function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}update()}camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
+ function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
+ function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}update()}if(hub&&temple&&tallTree){camera=clamp(drag.camera-dx/scale,0,maxCamera());cameraY=clamp(drag.cameraY-dy/scale,0,maxCameraY())}else camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
  function end(id,kind){if(!drag||drag.id!==id||drag.kind!==kind)return false;const m=drag.moved;if(m)suppress=true;drag=null;return m}
  view.addEventListener('touchstart',e=>{if(e.touches.length!==1){drag=null;suppress=true;return}const t=e.changedTouches[0];begin(t.identifier,t.clientX,t.clientY,'touch')},{passive:true});
  const find=(list,id)=>Array.from(list).find(t=>t.identifier===id);
@@ -161,9 +169,9 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  view.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const m=drag?.moved;if(move(e.pointerId,e.clientX,e.clientY,'pointer')&&!m)view.setPointerCapture?.(e.pointerId)});
  const stopPointer=e=>{if(e.pointerType==='touch')return;end(e.pointerId,'pointer');if(view.hasPointerCapture?.(e.pointerId))view.releasePointerCapture(e.pointerId)};
  view.addEventListener('pointerup',stopPointer);view.addEventListener('pointercancel',stopPointer);
- view.addEventListener('wheel',e=>{if(hub&&!temple||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}armed=null;arrival=null;camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
+ view.addEventListener('wheel',e=>{if(hub&&!temple||!geo||!pop.hidden||leaving)return;e.preventDefault();follow=false;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}armed=null;arrival=null;if(hub&&temple&&tallTree){if(e.shiftKey||maxCameraY()===0){camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera())}else{camera=clamp(camera+e.deltaX/scale,0,maxCamera());cameraY=clamp(cameraY+e.deltaY/scale,0,maxCameraY())}}else camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
  view.addEventListener('click',e=>{if(!hub||!temple||!geo||leaving||suppress||!pop.hidden||e.target.closest('button'))return;const box=view.getBoundingClientRect(),x=clamp((e.clientX-box.left-ox)/scale+(geo.pan?camera:0),55,geo.W-55);hubTarget=null;follow=true;if(tree){const wy=(e.clientY-box.top-oy)/scale;goTree(livingTree.nearestSurface(x,wy));update();return}hubGoal={x,y:templeHeight(x)};update();if(reduced){hubActor={...hubGoal};hubGoal=null;render()}});
- function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
+ function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
  setup(hub?null:group);raf=requestAnimationFrame(tick);
  return {cancel(){runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
