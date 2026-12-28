@@ -75,3 +75,11 @@ body[data-phonics-trail="1"] .toolbar{padding-block:5px}
 @media(prefers-reduced-motion:reduce){.startrail-play{animation:none}}
 
 .startrail-label,.startrail-play{pointer-events:auto}
+
+/* Headerless adventure map. Profile and sound remain inside Practice. */
+body[data-phonics-trail="1"]{grid-template-rows:minmax(0,1fr)}
+body[data-phonics-trail="1"] .toolbar{display:none!important}
+body[data-phonics-trail="1"] #screen{grid-row:1;grid-column:1}
+.startrail-viewport{top:0;touch-action:none!important;overscroll-behavior:none}
+.startrail-track,.startrail-node,.startrail-world,.startrail-label{touch-action:none}
+@media(max-height:520px) and (orientation:landscape){.startrail-viewport{top:0}}
