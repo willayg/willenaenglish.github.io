@@ -116,28 +116,7 @@ function terrainDistrict(p,pt,i,phase){
  }
  return s;
 }
-function paintAlphabet(geo,done){
- const {W,H,points}=geo;
- const grad=(id,a,b)=>'<linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
- let s='<defs>'+grad('abcsky','#263d50','#b5a89a')+grad('abcwood','#526d69','#283e48')+grad('abcdoor','#344d55','#152b37')+grad('abcground','#526e64','#293e46')+'</defs><rect width="'+W+'" height="'+H+'" fill="url(#abcsky)"/>';
- s+=C(W*.72,125,65,'#f4d7ae',.45);
- for(let i=0;i<3;i++){let d='M0 '+(250+i*38);for(let x=0;x<W;x+=100)d+='Q'+(x+50)+' '+(150+i*45+rnd(x+i)*100)+' '+Math.min(W,x+100)+' '+(250+i*38+rnd(x+4)*30);s+=P(d+'V620H0Z',['#627b83','#506d76','#425e64'][i]);}
- const trunk=(x,y,k,n,live,door=false)=>{
- let a=P('M-145 0Q-85-24-72-85Q-60-155-82-216L-143-279-114-284-57-238Q-44-270-54-330L-25-306-10-254Q12-296 4-365L32-342 39-276 95-327 110-310 64-245Q91-218 145-246L156-225 83-193Q55-122 78-56Q99-15 149 0L77-8 44 4-9-5-58 5Z','url(#abcwood)');
- a+=L('M-112-8Q-53-36-49-112T-57-220L-106-266M94-8Q42-52 45-132T56-230L91-299M-15-190Q9-247 20-320','#9a9f88',4,'opacity=".48"');
- if(live){for(let j=0;j<12;j++){let u=-150+j*26,v=-255-65*Math.sin(j*.25)+rnd(j+n)*25;a+=P('M'+(u-46)+' '+v+'q-17-28 14-48q22-24 49-7q43-4 43 32q-4 36-47 36q-35 17-59-13Z',['#467b70','#659787','#8eae91','#b59aab'][j%4]);}}
- if(door){a+=E(0,-69,56,73,'#20343d')+E(0,-69,49,66,live?'#b3c9a0':'#778b87')+E(0,-69,43,59,'url(#abcdoor)')+L('M-25-112Q0-126 25-112M-34-72Q0-86 34-72M-27-32Q0-44 27-32','#809b92',2)+C(25,-61,4,'#e8c58b')+P('M-65 0Q0-19 65 0L53 8H-53Z','#879487');}
- return G(x,y,k,a)};
- for(let j=0;j<11;j++){let x=j*W/10;s+=trunk(x,390,.45+rnd(j)*.22,j,false);}
- s+=P('M0 '+points[0].y+' Q'+points[0].x+' '+(points[0].y-22)+' '+(W/2)+' '+((points[0].y+points[1].y)/2)+'T'+W+' '+points[1].y+'V620H0Z','url(#abcground)');
- for(let i=0;i<2;i++){const p=points[i],live=done.has(i?'river':'forest');if(i){s+=G(p.x+95,p.y,1.3,P('M-65 0-54-70-30-76-20-130 22-145 49-112 56-49 85 0Z','#a48a79')+L('M-49-60 55-49M-27-105 43-96','#d4b39a',4));if(live)s+=falls(p.x+120,p.y+38,.65,'#8ed0c8');}
- s+=trunk(p.x,p.y,1.05,i*17,live,true);
- for(let j=0;j<9;j++){let u=p.x-165+j*41,v=p.y+65+rnd(j+i*13)*100;if(live)s+=grass(u,v,.9,'#9ebd91')+flower(u+8,v,.65,j%2?'#e5b6c9':'#f1d5a1');else s+=rock(u,v,.24,'#76847e','#485a5b');}
- }
- return s;
-}
 export function paintRegion(stops,geo,done){
- if(stops.length===2&&stops[0].id==='forest'&&stops[1].id==='river')return paintAlphabet(geo,done);
  let sky='';for(let i=0;i<stops.length;i++){const p=stops[i];sky+=terrainDistrict(p,geo.points[i],i,'back')}
  let fore='';for(let i=0;i<stops.length;i++)fore+=terrainDistrict(stops[i],geo.points[i],i,'front');
  const d=routePath(geo.points);

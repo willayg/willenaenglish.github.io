@@ -113,3 +113,18 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 /* One opaque canvas for the entire cached scene, including its ambient effects. */
 .tall-tree-hub canvas.tree-cached-scene.tree-ambient-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:1;visibility:visible;z-index:1;pointer-events:none;contain:none;backface-visibility:visible}
 .tall-tree-hub canvas.tree-cached-scene.tree-ambient-canvas[hidden]{display:none!important}
+
+/* ABC is a two-door level, not a region-map. */
+.region-map.abc-chamber,.region-map.abc-chamber .region-view{background:#344a5a}
+.abc-chamber .region-targets{z-index:2}
+.abc-chamber .region-gate.abc-portal{width:max(64px,calc(188px*var(--map-scale)));height:max(74px,calc(218px*var(--map-scale)));border-radius:50% 50% 35% 35%}
+.abc-chamber .region-gate.abc-portal.current{outline:none}
+.abc-chamber .region-gate.abc-portal:focus-visible{outline:2px solid #f6d4a4}
+.abc-chamber .region-fox>div:not(.temple-runner){display:none!important}
+.abc-chamber .region-fox>.temple-runner{display:block;position:absolute;left:50%;bottom:-2px;width:66px;height:66px;transform-origin:center bottom}
+.abc-chamber .temple-runner canvas,.abc-chamber .temple-runner img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.abc-chamber .temple-runner [hidden]{display:none!important}
+.abc-chamber .region-fox{transform-origin:bottom center}
+.abc-chamber .region-bottom{background:#263e51;color:#efdac2}
+.abc-edge{position:absolute;top:52%;width:36px;height:46px;display:grid;place-items:center;border-radius:24px;border:1px solid #d6cfad66;background:#304b5ba6;color:#f9e6c3;pointer-events:auto;transform:translateY(-50%);padding:0}
+.abc-edge.left{left:9px}.abc-edge.right{right:9px}.abc-edge svg{width:21px;height:21px}

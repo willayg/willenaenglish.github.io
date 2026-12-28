@@ -357,6 +357,13 @@ const masonryRoots=[
 function drawMasonryRoots(g,l,t,r,b){
  for(const o of masonryRoots){if(!inside(o.b,l,t,r,b))continue;fill(g,o.d,barkGradient(g,trunks[o.owner]));stroke(g,o.grain,'#82938566',2)}
 }
+// Shared distant forest artwork; menus can render the actual realm without loading gameplay.
+export function drawForestBackdrop(g,layer,l,t,r,b,stage=0){
+   for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
+    if(!inside([x-185*sx,y-850*sy,x+185*sx,y],l,t,r,b))continue;
+    g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=[.49,.7,.78][layer];fill(g,distantForms[i],mist[layer]);g.globalAlpha*=.84;stroke(g,fineTwigs[i],mist[layer],3.5);distantGrowth(g,i,layer,stage,Math.round(x+200)*3+layer);g.restore()
+   }
+}
 export function createForestScenery(P,height){
  const probe=document.createElement('canvas').getContext('2d');
  const organicItems=P.flatMap((p,id)=>limbs[id]?[organic(p,id,height,probe)]:[]);
@@ -364,13 +371,7 @@ export function createForestScenery(P,height){
  const jointsByTree=new Map(trunks.map(o=>[o,organicItems.filter(b=>b.owner===o).flatMap(b=>b.grain)]));
  const tunnels=createForestTunnels(P,height,(g,id,offset)=>barkGradient(g,trunks[id],offset));
  function drawScenery(g,layer,l,t,r,b,stage=0){
-  if(layer<3){
-   for(const [x,y,sx,sy,i] of backgroundLayouts[layer]){
-    if(!inside([x-185*sx,y-850*sy,x+185*sx,y],l,t,r,b))continue;
-    g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=[.49,.7,.78][layer];fill(g,distantForms[i],mist[layer]);g.globalAlpha*=.84;stroke(g,fineTwigs[i],mist[layer],3.5);distantGrowth(g,i,layer,stage,Math.round(x+200)*3+layer);g.restore()
-   }
-   return;
-  }
+  if(layer<3){drawForestBackdrop(g,layer,l,t,r,b,stage);return;}
   // Far masonry shafts behind trees, wood roots and true playable caps.
   for(const [id,shape] of Object.entries(ruins)){const p=P[id];if(inside([p.a-35,p.y,p.b+35,shape.base],l,t,r,b))drawRuin(g,p,+id,true)}
   growth.stone(g,stage,l,t,r,b);
