@@ -7,10 +7,10 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=3';
-import {mountCachedTree} from './living-tree-render.js?v=4';
+import {mountCachedTree} from './living-tree-render.js?v=5';
 import {mountRunner} from './runner.js?v=jump4';
-import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=5';
-import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=4';
+import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=6';
+import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=5';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},

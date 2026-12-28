@@ -6,7 +6,7 @@ import * as riverArt from './river-world.js?v=chamberbotany2';
 import * as woodsArt from './whispering-woods-art.js?v=chamber2';
 import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
-import {paintAwakenedPortal} from './awakened-portal.js?v=1';
+import {paintAwakenedPortal} from './awakened-portal.js?v=2';
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

@@ -4,7 +4,7 @@
 // The editable vectors stay in living-tree-tall.js; the embedded poster
 // guarantees an initial scene even while individual tile requests are pending.
 import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=3';
-import {paintAwakenedPortal,paintPortalLabel} from './awakened-portal.js?v=1';
+import {paintAwakenedPortal,paintPortalLabel} from './awakened-portal.js?v=2';
 import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;
 const descriptors=[];
@@ -77,7 +77,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  // Paint large, two-line pattern labels over the old pre-baked lettering.
  // The frame and wood stay exactly as they are, with no new raster tiles.
  function paintClosedLabel(i,rx,ry){
-  ctx.save();ctx.beginPath();ctx.ellipse(0,0,rx*.76,ry*.76,0,Math.PI*2);ctx.clip();
+  ctx.save();ctx.beginPath();ctx.ellipse(0,0,rx*.76,ry*.76,0,0,Math.PI*2);ctx.clip();
   let tone=ctx.createRadialGradient(0,-ry*.12,1,0,0,Math.max(rx,ry)*.8);tone.addColorStop(0,i===2?'#74516f':'#3f647c');tone.addColorStop(.62,i===2?'#57445f':'#365569');tone.addColorStop(1,i===2?'#3d3a51':'#2d4159');ctx.fillStyle=tone;ctx.fillRect(-rx,-ry,rx*2,ry*2);
   for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.strokeStyle=colors[i]+'28';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a+.15)*rx*.36,-Math.cos(a+.15)*ry*.36,Math.sin(a)*rx*.77,-Math.cos(a)*ry*.77);ctx.stroke()}
   paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.76,{large:true});ctx.restore()

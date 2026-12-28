@@ -3,8 +3,8 @@
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
 import * as forestArt from './forest-growth.js?v=chamberbotany2';
-import {paintHomeDoor} from './regional-chamber.js?v=4';
-import {paintAwakenedPortal} from './awakened-portal.js?v=1';
+import {paintHomeDoor} from './regional-chamber.js?v=5';
+import {paintAwakenedPortal} from './awakened-portal.js?v=2';
 import * as riverArt from './river-world.js?v=chamberbotany2';
 const {riverWorld}=riverArt;
 const forestFlower=forestArt.forestFlower||((g,x,y,r,seed)=>forestArt.foregroundSprig(g,x,y,0,r*3,13,seed));
