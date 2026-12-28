@@ -15,3 +15,5 @@
 .island-journey .garden-step>button:disabled{background:#d3e5dc}
 @media(max-width:540px){.island-gate:not(.current) span{display:none}.island-journey .garden-heading{top:6px;padding:5px 14px;min-width:130px}.island-journey .garden-heading strong{font-size:20px}}
 @media(max-height:520px) and (orientation:landscape){.island-journey .garden-heading{padding:3px 12px;top:3px}.island-journey .garden-heading>span{font-size:7px}.island-journey .garden-heading strong{font-size:14px}.island-journey .garden-heading small{font-size:8px}.island-gate:not(.current) span{display:none}}
+
+@media(min-width:541px){.island-journey .garden-heading{left:clamp(12px,2.5vw,34px);transform:none;text-align:left;justify-items:start;max-width:35%;min-width:0}}

@@ -8,7 +8,7 @@ const qcurve=(g,a,m,b,c,w)=>{g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo(
 const gradient=(g,x,y,x2,y2,stops)=>{const a=g.createLinearGradient(x,y,x2,y2);for(const [n,c] of stops)a.addColorStop(n,c);return a};
 const glow=(g,x,y,r,c)=>{const v=g.createRadialGradient(x,y,0,x,y,r);v.addColorStop(0,cAlpha(c,.58));v.addColorStop(1,cAlpha(c,0));g.fillStyle=v;g.fillRect(x-r,y-r,r*2,r*2)};
 function islandShape(r,frac=1,offset=0){
- const points=[];for(let i=0;i<36;i++){let a=i*TAU/36,k=1+.035*Math.sin(a*3+r.id)+.023*Math.sin(a*7+r.id*1.37);points.push({x:r.x+Math.cos(a)*r.rx*frac*k,y:r.y+Math.sin(a)*r.ry*frac*k+offset})}
+ const points=[];for(let i=0;i<36;i++){let a=i*TAU/36,k=1+.052*Math.sin(a*3+r.id)+.031*Math.sin(a*7+r.id*1.37);points.push({x:r.x+Math.cos(a)*r.rx*frac*k,y:r.y+Math.sin(a)*r.ry*frac*k+offset})}
  const p=new Path2D();for(let i=0;i<points.length;i++){let a=points[i],b=points[(i+1)%points.length],m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};i===0?p.moveTo(m.x,m.y):p.quadraticCurveTo(a.x,a.y,m.x,m.y)}p.quadraticCurveTo(points[0].x,points[0].y,(points[0].x+points[1].x)/2,(points[0].y+points[1].y)/2);p.closePath();return p
 }
 function drawWater(g,box,now){
@@ -22,6 +22,7 @@ function islandWater(g,r,now){
  const p=islandShape(r,1.1,10);g.strokeStyle='#d7ecce88';g.lineWidth=2;g.stroke(p);
  const p2=islandShape(r,1.16,13);g.strokeStyle='#c7e7dc55';g.lineWidth=2;g.stroke(p2);
  ellipse(g,r.x,r.y+29,r.rx*1.08,r.ry*.99,'#3e8e9365');
+ for(let j=0;j<12;j++){let a=rnd(r.id*123+j+71)*TAU,jitter=1.14+rnd(j+42)*.14,x=r.x+Math.cos(a)*r.rx*jitter,y=r.y+Math.sin(a)*r.ry*jitter+12;if(BRIDGES.some(b=>Math.hypot(b.a.x-x,b.a.y-y)<48||Math.hypot(b.b.x-x,b.b.y-y)<48))continue;let k=5+rnd(j+r.id)*5;ellipse(g,x,y,k,3.4,'#548b7a95');ellipse(g,x-1,y-1,k*.85,2.35,'#94bc86');line(g,[{x:x-1,y:y-1},{x:x+k*.6,y:y-3}],'#619a7a',.6);if(j%4===0){ellipse(g,x,y-4,2.8,3.3,'#e8acbc');ellipse(g,x+2,y-3,2.7,2,'#f3d9d6')}}
 }
 function drawBridge(g,b){
  const pts=bpoints(b);const offset=(oy)=>pts.map(p=>({x:p.x,y:p.y+oy}));const {a,m,b:z}=b;
@@ -35,7 +36,7 @@ function drawBridge(g,b){
 function lawn(g,r){
  let under=islandShape(r,1,25),top=islandShape(r,1,0);g.fillStyle='#829d8f';g.fill(under);
  // Rock faces along the visible rim, joined with one continuous cliff edge.
- for(let i=0;i<19;i++){let a=i*Math.PI/19,b=(i+1)*Math.PI/19;let k=1+.035*Math.sin(a*3+r.id)+.023*Math.sin(a*7+r.id*1.37),l=1+.035*Math.sin(b*3+r.id)+.023*Math.sin(b*7+r.id*1.37);let x=r.x+Math.cos(a)*r.rx*k,y=r.y+Math.sin(a)*r.ry*k,x2=r.x+Math.cos(b)*r.rx*l,y2=r.y+Math.sin(b)*r.ry*l;P(g,'M'+x+' '+y+' L'+x2+' '+y2+' L'+x2+' '+(y2+22+rnd(i+r.id)*4)+' L'+x+' '+(y+25)+'Z',i%3===0?'#6d9991':i%3===1?'#87a49a':'#9bada0')}
+ for(let i=0;i<19;i++){let a=i*Math.PI/19,b=(i+1)*Math.PI/19;let k=1+.052*Math.sin(a*3+r.id)+.031*Math.sin(a*7+r.id*1.37),l=1+.052*Math.sin(b*3+r.id)+.031*Math.sin(b*7+r.id*1.37);let x=r.x+Math.cos(a)*r.rx*k,y=r.y+Math.sin(a)*r.ry*k,x2=r.x+Math.cos(b)*r.rx*l,y2=r.y+Math.sin(b)*r.ry*l;P(g,'M'+x+' '+y+' L'+x2+' '+y2+' L'+x2+' '+(y2+22+rnd(i+r.id)*4)+' L'+x+' '+(y+25)+'Z',i%3===0?'#6d9991':i%3===1?'#87a49a':'#9bada0')}
  g.fillStyle=gradient(g,r.x,r.y-r.ry,r.x,r.y+r.ry,[[0,r.light],[.55,r.green],[1,'#91b396']]);g.fill(top);g.strokeStyle='#b1cba0';g.lineWidth=2;g.stroke(top);
  g.save();g.clip(top);
  const inside=islandShape(r,.93,-1);g.strokeStyle='#f1f1c566';g.lineWidth=2;g.stroke(inside);

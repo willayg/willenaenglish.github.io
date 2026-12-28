@@ -1,5 +1,5 @@
 import {ISLANDS,PORTAL_STOPS,islandAt,closestIsland,nearestStop,routeBetween,recommend} from './island-garden-data.js?v=1';
-import {renderIslands} from './island-garden-art.js?v=1';
+import {renderIslands} from './island-garden-art.js?v=2';
 import {GARDEN_GROUPS,STOPS} from './garden-data.js?v=1';
 import {achievementsFor} from './observatory-achievements.js?v=1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
