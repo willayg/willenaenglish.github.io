@@ -592,6 +592,47 @@ html body dialog#orientation-invitation[open] h2{font-family:"Noto Sans KR","App
  html body dialog#orientation-invitation[open] h2{font-size:23px;line-height:1.12}
 }
 </style>
+
+<style id="willena-vacation-notice-style">
+/* 2026 winter vacation: independent of admissions and special-class registration. */
+#willena-vacation-notice{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;width:min(520px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);overflow:auto;overscroll-behavior:contain;filter:drop-shadow(0 16px 26px #17152755);font-family:WillenaAdmissionRound,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#343147;z-index:1104}
+#willena-vacation-notice *{box-sizing:border-box}
+#willena-vacation-notice .vacation-envelope{position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;padding:25px 12px 70px;border-radius:22px;overflow:hidden}
+#willena-vacation-notice .vacation-envelope::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;background:linear-gradient(145deg,#c4e000 0%,#b0d900 45%,#ec0876 45%);clip-path:polygon(0 19%,45% 0,55% 0,100% 19%,100% 100%,0 100%)}
+#willena-vacation-notice .vacation-card{position:relative;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:15px;text-align:center;background:#fffaf3;border-radius:18px 18px 5px 5px;padding:26px 19px 32px;box-shadow:0 0 18px #672b5329}
+#willena-vacation-notice .vacation-close{position:absolute;right:8px;top:6px;background:transparent;border:0;color:#5c555d;font:28px/1 sans-serif;padding:9px 11px;cursor:pointer;z-index:4}
+#willena-vacation-notice .vacation-logo{display:block;width:166px;height:54px;object-fit:cover;object-position:center;background:transparent;margin:0 auto}
+#willena-vacation-notice .vacation-kicker{color:#ac2665;font-weight:800;font-size:13px;letter-spacing:.12em;line-height:1.3;margin:0}
+#willena-vacation-notice h2{font-family:inherit;font-size:clamp(27px,6.6vw,37px);font-weight:900;letter-spacing:-.045em;line-height:1.2;margin:0;word-break:keep-all;color:#343147}
+#willena-vacation-notice .vacation-date{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;width:100%;margin:1px 0;background:#f8e394;color:#343147;border-radius:12px;padding:15px 8px;font-size:clamp(18px,4.7vw,25px);font-weight:900;line-height:1.3;letter-spacing:-.035em}
+#willena-vacation-notice .vacation-date span{white-space:nowrap}
+#willena-vacation-notice .vacation-copy{font-size:clamp(15px,4vw,18px);font-weight:600;line-height:1.55;word-break:keep-all;margin:0;color:#45423e}
+#willena-vacation-notice .vacation-greeting{font-size:clamp(17px,4.4vw,21px);font-weight:900;line-height:1.3;color:#b52b6b;margin:0}
+#willena-vacation-notice .vacation-fold{position:absolute;inset:auto 0 0;height:86px;background:linear-gradient(155deg,#e70773 0%,#f1288c 48%,#cc0066 49%,#e50975 100%);clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);z-index:2;pointer-events:none}
+#willena-vacation-notice .vacation-seal{position:absolute;left:50%;bottom:17px;transform:translateX(-50%);z-index:3;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#c6e000;color:#526c00;border:3px double #e0ef64;box-shadow:0 2px 5px #6666;font:800 22px Georgia,serif;pointer-events:none}
+#willena-vacation-notice button:focus-visible{outline:3px solid #008650;outline-offset:2px}
+@media(max-width:760px){
+ #willena-vacation-notice .vacation-envelope{padding:15px 8px 48px}
+ #willena-vacation-notice .vacation-card{gap:11px;padding:22px 12px 20px}
+ #willena-vacation-notice .vacation-logo{width:145px;height:46px}
+ #willena-vacation-notice .vacation-close{font-size:25px;right:4px;top:3px;padding:8px}
+ #willena-vacation-notice .vacation-date{padding:12px 6px}
+ #willena-vacation-notice .vacation-fold{height:61px}
+ #willena-vacation-notice .vacation-seal{bottom:12px;width:32px;height:32px;font-size:17px}
+}
+@media(max-height:580px){
+ #willena-vacation-notice .vacation-envelope{padding:10px 7px 31px}
+ #willena-vacation-notice .vacation-card{gap:6px;padding:12px 10px 13px}
+ #willena-vacation-notice .vacation-logo{width:124px;height:36px}
+ #willena-vacation-notice h2{font-size:24px}
+ #willena-vacation-notice .vacation-kicker{font-size:11px}
+ #willena-vacation-notice .vacation-date{font-size:18px;padding:8px 5px}
+ #willena-vacation-notice .vacation-copy{font-size:14px;line-height:1.4}
+ #willena-vacation-notice .vacation-greeting{font-size:16px}
+ #willena-vacation-notice .vacation-fold{height:41px}
+ #willena-vacation-notice .vacation-seal{bottom:5px;width:23px;height:23px;font-size:14px}
+}
+</style>
 </head>
 <body>
 
@@ -716,7 +757,7 @@ let touch=null;el("swipeArea").addEventListener("touchstart",e=>{touch=e.touches
 renderJourney();renderSlide();restart();
 </script><script defer src="/special-classes/popup.js?v=20261216-orientation-preview2"></script><script id="willena-diagonal-stack-script">
 (() => {
- const ids=['willena-winter-popup','march-invitation','orientation-invitation'];
+ const ids=['willena-winter-popup','march-invitation','orientation-invitation','willena-vacation-notice'];
  const preview=new URLSearchParams(location.search).get('popup-preview')==='orientation';
  const orientationOpen=Date.now()<Date.parse('2027-01-09T11:00:00+09:00')&&new URLSearchParams(location.search).get('orientation')!=='complete'; // Public orientation RSVP.
  if((orientationOpen||preview)&&!document.getElementById('orientation-invitation')){
@@ -726,6 +767,29 @@ renderJourney();renderSlide();restart();
   d.querySelector('.march-close').addEventListener('click',()=>d.close());
   d.querySelector('#orientation-rsvp').addEventListener('click',()=>{location.href=preview?'/admissions/briefing-2027/rsvp-preview.html':'/admissions/briefing-2027/rsvp.html';});
   d.show();
+ }
+
+ // The academy's winter break announcement is independent from applications and expires at midnight KST.
+ const vacationStarts=Date.parse('2026-12-28T00:00:00+09:00');
+ const vacationEnds=Date.parse('2027-01-01T00:00:00+09:00');
+ const vacationDismissed='willena-vacation-20261228-dismissed';
+ let vacationSkip=false;try{vacationSkip=sessionStorage.getItem(vacationDismissed)==='1'}catch{}
+ if(!preview&&!vacationSkip&&Date.now()>=vacationStarts&&Date.now()<vacationEnds&&!document.getElementById('willena-vacation-notice')){
+  const d=document.createElement('dialog');d.id='willena-vacation-notice';d.setAttribute('aria-labelledby','vacation-title');
+  d.innerHTML=`<div class="vacation-envelope"><div class="vacation-card">
+   <button type="button" class="vacation-close" aria-label="겨울방학 안내 닫기">×</button>
+   <img class="vacation-logo" src="/Assets/Images/color-logo1.png" alt="Willena English" width="166" height="54">
+   <p class="vacation-kicker">WINTER VACATION</p>
+   <h2 id="vacation-title">윌레나 겨울방학 안내</h2>
+   <div class="vacation-date"><span>12월 28일(월)</span><span aria-hidden="true">~</span><span>12월 31일(목)</span></div>
+   <p class="vacation-copy">위 기간 동안 윌레나의 정규 수업은 쉬어갑니다.<br>가족과 함께 따뜻하고 행복한 연말 보내세요!</p>
+   <p class="vacation-greeting">Happy New Year!</p>
+  </div><div class="vacation-fold" aria-hidden="true"></div><div class="vacation-seal" aria-hidden="true">W</div></div>`;
+  document.body.append(d);
+  d.querySelector('.vacation-close').addEventListener('click',()=>{d.close()});
+  d.addEventListener('close',()=>{try{sessionStorage.setItem(vacationDismissed,'1')}catch{}});
+  d.show();
+  setTimeout(()=>{if(d.open)d.close()},Math.max(0,vacationEnds-Date.now()));
  }
  const layout=()=>{
   if(preview){const admission=document.getElementById('march-invitation');if(admission?.open)admission.close();}
