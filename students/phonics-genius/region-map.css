@@ -48,3 +48,17 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 .temple-hub .region-gate:focus-visible{outline:3px solid #f9dfaa}
 .temple-hub .region-fox{transform:translate(-50%,-100%) scale(var(--temple-actor-scale,1));transform-origin:bottom center}
 .region-map.temple-hub .region-bottom{background:#496f63;color:#eaeac9}
+
+/* The Lantern Garden uses the shared side-view runner and full-height camera. */
+.region-fox>.temple-runner{display:none;background:none!important}
+.lantern-hub .region-fox>div:not(.temple-runner){display:none}
+.lantern-hub .region-fox>.temple-runner{display:block;position:absolute;left:50%;bottom:-2px;width:75px;height:75px;transform-origin:center bottom}
+.lantern-hub .temple-runner canvas,.lantern-hub .temple-runner img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.lantern-hub .temple-runner [hidden]{display:none!important}
+.region-map.lantern-hub,.region-map.lantern-hub .region-view{background:#283c51}
+.region-map.lantern-hub .region-bottom{background:#263e54;color:#f9d7a8;border-top:1px solid #b883675e}
+.region-map.lantern-hub .region-bottom button{background:#304e61;border-color:#d2ae7a88;color:#ffdc9f}
+.lantern-hub .region-gate.current{outline:none;filter:drop-shadow(0 0 9px #a6f6d6)}
+.lantern-ripple{animation:lanternRipple 4s ease-in-out infinite}
+@keyframes lanternRipple{0%,100%{opacity:.12}50%{opacity:.54}}
+@media(prefers-reduced-motion:reduce){.lantern-ripple{animation:none}}
