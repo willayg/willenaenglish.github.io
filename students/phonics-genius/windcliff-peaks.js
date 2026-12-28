@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=4';
-import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=6';
+import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=7';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -23,7 +23,7 @@ function hud(){
  $('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<i class="'+(i<chapter?'done':i===chapter?'current':'')+'" title="'+s.title+'">'+(i+1)+'</i>').join('');
  const gem=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-Math.PI/2,c=i<row?'#d9f3b8':i===row?'#c1f2ef':'#536e85';return '<path d="M0 -5L3.4 -2.2L3.4 2.2 0 5 -3.4 2.2 -3.4 -2.2Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#abd8d9" stroke-width=".55"/>'}).join('');
  $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#293f59e8" stroke="#abd4d3"/><circle cx="50" cy="50" r="29" fill="#27475c" stroke="#86acb8"/>'+gem+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e2fff2" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#wind-caption').textContent=mode==='catch'?'Catch the wind!':mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
+ $('#wind-caption').textContent=mode==='release-wind'?'The winds are free!':mode==='catch'?'Catch the wind!':mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
  $('#wind-slots').innerHTML=r?.mode==='pair'?[0,1].map(i=>'<span class="'+(chosen[i]?'filled':'')+'">'+(chosen[i]||'·')+'</span>').join(''):'';
  $('#wind-clue').hidden=r?.mode!=='picture'||mode==='wind';$('#wind-clue').innerHTML=r?.mode==='picture'?(CLUES[r.word]||''):'';
 }
@@ -136,7 +136,7 @@ async function choose(c){
  if(!active||busy||(!choices.includes(c)&&COURSE[row]?.mode!=='picture'))return;clearTimeout(hintTimer);busy=true;silence();const r=COURSE[row],a=targets(r,part).answer;
  if(c.value!==a){c.start=performance.now();c.state='wrong';setMode('wrong');hud();music.play('forest-wither');try{navigator.vibrate?.([45,35,65])}catch{};await sleep(800);c.state='idle';busy=false;setMode(r.mode==='picture'?'dial':'choose');hud();hear();return}
  c.state='correct';c.start=performance.now();setMode('jump');hud();music.play('forest-orb',.4);
- if(r.mode==='picture'){gateCharge=1;$('#wind-dial').classList.add('solved');await sleep(650);$('#wind-dial').classList.remove('solved')}
+ if(r.mode==='picture'){$('#wind-dial').classList.add('solved');await sleep(250);$('#wind-dial').hidden=true;$('#wind-dial').classList.remove('solved');setMode('release-wind');hud();music.play('forest-orb',.65);await animate(reduced?180:1000,u=>{gateCharge=ease(u)});await sleep(420)}
  else if(r.chapter===0){await Promise.all([catchKite(c),say([blendClip(r.blend),wordClip(r)].filter(Boolean))])}
  else {await leap(c);if(r.chapter===2)await returnWithRune(c,r);if(r.chapter===3){riding=c;setMode('ride');await sleep(verifyMotion(1400));}}
 

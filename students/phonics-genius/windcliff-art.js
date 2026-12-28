@@ -63,12 +63,12 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  }
  if(chapter===2&&activeRound<COURSE.length){const x=BASES[activeRound]+180,y=berth(activeRound).y;
  g.save();g.translate(x,y);g.scale(arenaMetric.x,arenaMetric.y);drawChime(g,0,0,p[7],t,carried,charge);g.restore()}
- if(chapter===4&&activeRound<COURSE.length){const x=BASES[activeRound]+658; shelf(g,x,510,360,p,activeRound*41,false);drawGate(g,x,510,gateCharge?3:0,!!gateCharge,t)}
+ if(chapter===4&&activeRound<COURSE.length){const x=BASES[activeRound]+658; shelf(g,x,510,360,p,activeRound*41,false);drawWindPorthole(g,x,510,gateCharge>.05?3:0,gateCharge,t,metric)}
  for(const c of choices){const center=choicePose(COURSE[activeRound],activePart,c.i,t,activeRound,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
  if(chapter===0)drawKite(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start,t);
  else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start)
  }
- if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawGate(g,summit.x+140,summit.y,gateLit,gateOpen,t)}
+ if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawWindPorthole(g,summit.x+140,summit.y,gateLit,gateOpen?1:0,t,metric)}
  if(kite){drawCarryingKite(g,kite,metric,p[7],t)}
  if(wind){const age=(t-wind.start)/wind.duration;if(age>=0&&age<1){if(wind.type==='raft'){shelf(g,actor.x,actor.y,180*metric.x,p,913,true);g.save();g.globalAlpha=.60*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-70-i*23} ${actor.y+19+i*12}q-50 -8 -110 2t-64 -6`,'#effde9',3);g.restore()}else if(wind.type==='kite'){g.save();g.globalAlpha=.35*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-18-i*8} ${actor.y-25+i*12}q-48 -18 -103 -2t-70 -8`,'#eaffdc',2.5);g.restore()}else paintWind(g,actor.x,actor.y,wind,t,age)}}
  g.restore();
@@ -96,12 +96,24 @@ function paintWind(g,x,y,wind,t,u){
  for(let j=0;j<32;j++){const a=t/280+j*2.4,rr=30+noise(j+3)*100;ellipse(g,x+Math.cos(a)*rr,y-40+Math.sin(a)*rr*.56+(j%6)*9,1.5+noise(j),1.5+noise(j),'#f4ffdb')}
  g.restore();
 }
-function drawGate(g,x,y,lit,open,t){g.save();g.translate(x,y);glow(g,0,-100,140,'#fce3af66');
- path(g,'M-95 0L-87 -122 -56 -175 0 -204 56 -175 87 -122 95 0H67L58 -117 31 -146 0 -166 -31 -146 -58 -117 -67 0Z','#9e8c9e');
- path(g,'M-95 0L-87 -122 -56 -175 0 -204 -1 -181 -48 -148 -68 -110 -76 0Z','#d0bda8');
- path(g,'M-66 0L-58 -117 -31 -146 0 -166 31 -146 58 -117 66 0Z',open?'#faf0b68a':'#343c60');stroke(g,'M-65 -1L-57 -117 -30 -147 0 -165 31 -147 57 -117 65 -1','#ffe2a2',3);
- for(let i=0;i<3;i++){const xx=(i-1)*47,yy=-161-(i===1?18:0),c=i<lit?'#ffedb1':'#5f7391';glow(g,xx,yy,25,c+'90');path(g,`M${xx} ${yy-13}l9 13 -9 13 -9 -13Z`,c)}
- if(open){g.globalAlpha=.65;for(let i=0;i<12;i++){let a=t/350+i*.8;ellipse(g,Math.sin(a)*53,-90+Math.cos(a*.7)*66,2.5,2.5,'#fff9d3')}}g.restore()
+function drawWindPorthole(g,x,y,lit,open,t,m){
+ g.save();g.translate(x,y);g.scale(m.x,m.y);const u=clamp(Number(open)||0,0,1),cy=-109;
+ // A circular stone vent carved into a low peak, not a passageway.
+ path(g,'M-115 4L-107 -70 -115 -118 -88 -185 -35 -219 28 -219 83 -192 115 -133 105 -62 117 4 63 5 25 -5 -38 3Z','#746c85');
+ path(g,'M-115 4L-107 -70 -115 -118 -88 -185 -35 -219 0 -207 -70 -166 -90 -113 -78 -36 -68 4Z','#a99aa8');
+ path(g,'M90 -173L115 -133 105 -62 117 4 59 4 82 -40 91 -112Z','#554c6f');
+ glow(g,0,cy,128+u*45,u?'#d8ffff8a':'#cfb0c849');
+ ellipse(g,0,cy,96,96,'#4b4969');ellipse(g,0,cy,89,89,'#cbb8bb');ellipse(g,0,cy,74,74,'#615978');
+ for(let i=0;i<12;i++){const q=i*TAU/12,xx=Math.cos(q)*85,yy=cy+Math.sin(q)*85;stroke(g,`M${xx} ${yy}l${Math.cos(q)*10} ${Math.sin(q)*10}`,'#66617f',2.3)}
+ const inside=g.createRadialGradient(0,cy,2,0,cy,75);inside.addColorStop(0,u?'#fffde1':'#33435b');inside.addColorStop(.5,u?'#bdf3df':'#30384f');inside.addColorStop(1,u?'#547b9e':'#202a45');g.fillStyle=inside;g.beginPath();g.arc(0,cy,72,0,TAU);g.fill();
+ g.save();g.beginPath();g.arc(0,cy,72,0,TAU);g.clip();
+ // Linked stone iris leaves slide and turn away from the centre to expose the wind.
+ for(let i=0;i<5;i++){const q=i*TAU/5;g.save();g.translate(Math.cos(q)*u*90,cy+Math.sin(q)*u*90);g.rotate(q+u*.48);path(g,'M0 0Q24 -14 72 -3L83 28 59 74Q26 65 0 0Z',i%2?'#9d8da2':'#b5a2ad');stroke(g,'M0 0Q24 -14 72 -3M0 0Q26 65 59 74','#e3c5bb',2);g.restore()}
+ if(u>.04){g.globalAlpha=u;for(let i=0;i<5;i++){const q=t/230+i*TAU/5;g.strokeStyle=i%2?'#fff8c1':'#c2f4fa';g.lineWidth=3.5;g.beginPath();g.ellipse(Math.cos(q)*12,cy+Math.sin(q)*10,20+i*10,15+i*9,q,q,q+4.7);g.stroke()}}g.restore();
+ g.strokeStyle='#e2cecb';g.lineWidth=3;g.beginPath();g.arc(0,cy,74,0,TAU);g.stroke();
+ for(let i=0;i<3;i++){const q=(-.80+i*.8)-Math.PI/2,xx=Math.cos(q)*90,yy=cy+Math.sin(q)*90,c=i<lit?'#fff0b2':'#787490';if(i<lit)glow(g,xx,yy,25,c+'a0');path(g,`M${xx} ${yy-8}l6 8 -6 9 -6 -9Z`,c)}
+ if(u>.04){g.save();g.globalAlpha=.9*u;for(let i=0;i<8;i++){const progress=(t/1200+i*.13)%1,xx=35+progress*210,yy=cy+Math.sin(i*1.8+progress*TAU)*46*(.33+progress);g.globalAlpha=u*(1-progress)*.86;stroke(g,`M${xx-55} ${yy}q28 -24 48 -5t45 -10`,i%2?'#fbffd4':'#c7faff',3.2);ellipse(g,xx+26,yy-5,2.4,2.4,'#fff9d9')}g.restore()}
+ g.restore()
 }
 export const CLUES={
  frog:'<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="75" rx="38" ry="31" fill="#8ccc91"/><ellipse cx="60" cy="61" rx="40" ry="28" fill="#b7e59b"/><circle cx="37" cy="38" r="17" fill="#8ccc91"/><circle cx="83" cy="38" r="17" fill="#8ccc91"/><circle cx="37" cy="38" r="11" fill="#f8f8df"/><circle cx="83" cy="38" r="11" fill="#f8f8df"/><circle cx="40" cy="40" r="5" fill="#354656"/><circle cx="80" cy="40" r="5" fill="#354656"/><path d="M40 74Q60 88 80 74" fill="none" stroke="#406b5c" stroke-width="4" stroke-linecap="round"/><ellipse cx="26" cy="91" rx="24" ry="11" fill="#79b58a"/><ellipse cx="94" cy="91" rx="24" ry="11" fill="#79b58a"/></svg>',
