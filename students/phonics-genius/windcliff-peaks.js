@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth} from './windcliff-data.js?v=2';
-import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=3';
+import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=4';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -15,7 +15,7 @@ const preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?CO
 const key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=previewRow;
 try{const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}catch{}
-let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0;
+let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function hud(){
@@ -23,7 +23,7 @@ function hud(){
  $('#wind-chapters').innerHTML=CHAPTERS.map((s,i)=>'<i class="'+(i<chapter?'done':i===chapter?'current':'')+'" title="'+s.title+'">'+(i+1)+'</i>').join('');
  const gem=COURSE.map((_,i)=>{const a=i*TAU/COURSE.length-Math.PI/2,c=i<row?'#d9f3b8':i===row?'#c1f2ef':'#536e85';return '<path d="M0 -5L3.4 -2.2L3.4 2.2 0 5 -3.4 2.2 -3.4 -2.2Z" transform="translate('+(50+39*Math.cos(a))+' '+(50+39*Math.sin(a))+') rotate('+(i*360/COURSE.length)+')" fill="'+c+'" stroke="#abd8d9" stroke-width=".55"/>'}).join('');
  $('#wind-listen').innerHTML='<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#293f59e8" stroke="#abd4d3"/><circle cx="50" cy="50" r="29" fill="#27475c" stroke="#86acb8"/>'+gem+'<g transform="translate(32 32) scale(1.5)" fill="none" stroke="#e2fff2" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2M18 19h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zM6 19H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></g></svg>';
- $('#wind-caption').textContent=mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
+ $('#wind-caption').textContent=mode==='catch'?'Catch the wind!':mode==='carry'?'Bring it to the chime':mode==='dial'?'Turn the stone to match':mode==='wrong'?'Listen again':mode==='wind'?'Ride the wind!':r?.mode==='pair'?(r.where==='initial'?(part?'Second starting sound':'First starting sound'):(part?'Last sound':'Next-to-last sound')):r?.mode==='recognize'?'Wake the matching wind kite':r?.mode==='picture'?'Find the picture word':'Find the word';
  $('#wind-slots').innerHTML=r?.mode==='pair'?[0,1].map(i=>'<span class="'+(chosen[i]?'filled':'')+'">'+(chosen[i]||'·')+'</span>').join(''):'';
  $('#wind-clue').hidden=r?.mode!=='picture'||mode==='wind';$('#wind-clue').innerHTML=r?.mode==='picture'?(CLUES[r.word]||''):'';
 }
@@ -31,13 +31,16 @@ function shuffle(values,salt){const a=[...values];let seed=(row+1)*8123+part*131
 function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;unit=Math.max(.58,Math.min(1.05,W/1000,H/700));metric={x:unit/(W/1000),y:unit/(H/700)}}
 new ResizeObserver(resize).observe(canvas);resize();
 function buttonPositions(t){for(const c of choices){const p=choicePose(COURSE[row],part,c.i,t,row,roundTime);const b=c.el;b.style.left=(p.x-camera)*W/1000+'px';b.style.top=p.y*H/700-24*unit+'px';b.style.width=Math.max(64,157*unit)+'px';b.style.height=Math.max(48,92*unit)+'px';b.disabled=busy}}
+function foxSize(){return clamp(Math.min(W,H)*.13,52,93)}
+function kiteGrip(){const size=foxSize();return {x:actor.x+size*.18*1000/W,y:actor.y-size*.50*700/H}}
 function frame(t){lastFrame=t;
  if(mode==='story'&&storyTime){const d=(t-storyTime)/1000;camera=storyBase+(reduced?0:180*Math.sin(Math.min(1,d/9)*Math.PI));}
  g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  if(riding&&mode==='ride'){actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime)}
- paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried});buttonPositions(t);
+ if(kite?.attached){const grip=kiteGrip(),swing=Math.sin(t/290)*8;kite.x=grip.x+(42+swing)*metric.x;kite.y=grip.y-(85+Math.cos(t/410)*5)*metric.y;kite.angle=.10+Math.sin(t/370)*.09;kite.grip=grip}
+ paintCliffs(g,{camera,time:t,chapter,metric,activeRound:row,activePart:part,choices,actor,wind,gateLit,gateOpen,roundTime,gateCharge,carried,kite});buttonPositions(t);
  $('#wind-carried').hidden=!carried; if(carried){$('#wind-carried').textContent=carried;$('#wind-carried').style.left=(actor.x-camera)*W/1000+'px';$('#wind-carried').style.top=(actor.y*H/700-75*unit)+'px'}
- const size=clamp(Math.min(W,H)*.13,52,93);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,clipProgress);
+ const size=foxSize();fox.style.rotate=kite?.attached?(-8+Math.sin(t/340)*3)+'deg':'';fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,clipProgress);
  requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame);
@@ -80,7 +83,33 @@ async function beginRound(){
 }
 function animate(ms,callback){return new Promise(resolve=>{const start=performance.now();function tick(t){const u=clamp((t-start)/ms,0,1);callback(u,t);if(u<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)})}
 async function leap(c){const from={...actor};pose='jump';music.play('jump');await animate(reduced?250:650,(v,t)=>{const dest=choicePose(COURSE[row],part,c.i,t,row,roundTime),u=ease(v);actor={x:mix(from.x,dest.x,u),y:mix(from.y,dest.y,u)-Math.sin(Math.PI*v)*100};clipProgress=v});actor=choicePose(COURSE[row],part,c.i,performance.now(),row,roundTime);pose='idle';clipProgress=undefined;music.play('land')}
+async function catchKite(c){
+ const start=choicePose(COURSE[row],part,c.i,performance.now(),row,roundTime),ground={...actor};
+ kite={...start,value:c.value,angle:0,attached:false,alpha:1,start:performance.now()};
+ clearChoices();setMode('catch');hud();pose='idle';face=1;
+ // The chosen kite banks back towards Bunny Fox first, then she jumps to its tail.
+ await animate(reduced?220:1150,(u,t)=>{
+  const v=ease(u),jump=clamp((u-.59)/.41,0,1);
+  if(jump>0){pose='jump';clipProgress=.18+jump*.30;actor={x:ground.x,y:ground.y-Math.sin(jump*Math.PI/2)*30*metric.y}}
+  const grip=kiteGrip();const destination={x:grip.x+42*metric.x,y:grip.y-85*metric.y};
+  kite.x=mix(start.x,destination.x,v);kite.y=mix(start.y,destination.y,v)-Math.sin(Math.PI*u)*40*metric.y;kite.angle=-Math.sin(Math.PI*u)*.32;
+ });
+ kite.attached=true;pose='jump';clipProgress=.48;music.play('jump',.65);music.play('forest-orb',.38);
+}
+async function carryByKite(){
+ const from={...actor},to=berth(row+1),cam=camera,nextCam=origin(row+1),duration=reduced?400:2450;
+ setMode('wind');hud();wind={start:performance.now(),duration,type:'kite'};pose='jump';clipProgress=.48;face=1;
+ await animate(duration,u=>{const v=ease(u),lift=Math.pow(Math.sin(Math.PI*u),.95)*178;
+  actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y-29*metric.y,v)-lift+Math.sin(u*TAU*2)*8*Math.sin(Math.PI*u)};camera=mix(cam,nextCam,v)
+ });
+ // Let the tail slide free, the kite rides the next gust, and Bunny Fox drops gently onto the ledge.
+ const suspended={...actor};kite.attached=false;kite.grip=null;const release={x:kite.x,y:kite.y};wind=null;
+ await animate(reduced?150:560,u=>{actor={x:to.x,y:mix(suspended.y,to.y,Math.min(1,u*1.8)**2)};clipProgress=.55+.45*Math.min(1,u*1.8);kite.x=release.x+200*metric.x*u;kite.y=release.y-100*metric.y*u;kite.angle=.3*u;kite.alpha=1-u;if(u>.56&&pose!=='idle'){pose='idle';clipProgress=undefined;music.play('land',.65)}});
+ actor=to;camera=nextCam;kite=null;pose='idle';clipProgress=undefined;
+}
 async function flyToNext(){
+ if(chapter===0&&kite?.attached){await carryByKite();return}
+
  const from={...actor},to=berth(row+1),cam=camera,nextCam=origin(row+1),duration=reduced?430:2050;
  setMode('wind');hud();wind={start:performance.now(),duration,type:chapter===3?'raft':'wind'};pose=chapter===3?'idle':'jump';face=1;music.play('forest-orb',.45);
  await animate(duration,u=>{const v=ease(u),lift=chapter===3?Math.sin(u*TAU*2)*11:Math.pow(Math.sin(Math.PI*u),.85)*245;actor={x:mix(from.x,to.x,v),y:mix(from.y,to.y,v)-lift+Math.sin(u*TAU*2)*9*Math.sin(Math.PI*u)};camera=mix(cam,nextCam,v);clipProgress=chapter===3?undefined:clamp(u*.65,.12,.8)});
@@ -106,10 +135,10 @@ async function choose(c){
  if(c.value!==a){c.start=performance.now();c.state='wrong';setMode('wrong');hud();music.play('forest-wither');try{navigator.vibrate?.([45,35,65])}catch{};await sleep(800);c.state='idle';busy=false;setMode(r.mode==='picture'?'dial':'choose');hud();hear();return}
  c.state='correct';c.start=performance.now();setMode('jump');hud();music.play('forest-orb',.4);
  if(r.mode==='picture'){gateCharge=1;$('#wind-dial').classList.add('solved');await sleep(650);$('#wind-dial').classList.remove('solved')}
- else if(r.chapter===0){await sleep(verifyMotion(600))}
+ else if(r.chapter===0){await Promise.all([catchKite(c),say([blendClip(r.blend),wordClip(r)].filter(Boolean))])}
  else {await leap(c);if(r.chapter===2)await returnWithRune(c,r);if(r.chapter===3){riding=c;setMode('ride');await sleep(verifyMotion(1400));}}
 
- if(r.mode==='pair'){chosen[part]=a;hud();await say([phoneme(a)])}else await say(r.mode==='recognize'?[blendClip(r.blend),wordClip(r)].filter(Boolean):[wordClip(r)]);
+ if(r.mode==='pair'){chosen[part]=a;hud();await say([phoneme(a)])}else if(r.chapter!==0)await say([wordClip(r)]);
  if(part<countParts(r)-1){const cam=camera;clearChoices();part++;setMode('transition');await animate(reduced?120:500,u=>{camera=mix(cam,origin(row,part),ease(u))});makeChoices();return}
  if(r.mode==='pair'){// Both distinct consonants have now been articulated.
   await say([blendClip(r.blend),wordClip(r)].filter(Boolean));

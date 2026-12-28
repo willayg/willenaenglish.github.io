@@ -35,7 +35,7 @@ export function choicePose(r,part,i,t,round,roundTime=0){
  if(r.chapter===0)return {x:p.x,y:p.y+6*Math.sin(elapsed/750+i)};
  return p
 }
-export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null}){
+export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart,choices,actor,wind,gateLit,gateOpen,roundTime=0,gateCharge=0,carried=null,kite=null}){
  const p=palette[Math.min(4,chapter)],t=time;const sky=g.createLinearGradient(0,0,0,700);sky.addColorStop(0,p[0]);sky.addColorStop(.55,p[1]);sky.addColorStop(1,p[2]);g.fillStyle=sky;g.fillRect(0,0,1000,700);
  g.save();g.translate(806-camera*.006%160,100);g.scale(metric.x,metric.y);glow(g,0,0,170,'#fff0c944');ellipse(g,0,0,42,42,'#fbefd087');g.restore();
  for(let layer=0;layer<3;layer++){const ratio=[.09,.21,.40][layer],shift=camera*ratio;const width=layer===0?320:layer===1?410:460;const first=Math.floor(shift/width)-2,last=Math.ceil((shift+1000)/width)+2;g.globalAlpha=[.30,.51,.69][layer];
@@ -64,7 +64,8 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  else drawCrystal(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start)
  }
  if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawGate(g,summit.x+140,summit.y,gateLit,gateOpen,t)}
- if(wind){const age=(t-wind.start)/wind.duration;if(age>=0&&age<1){if(wind.type==='raft'){shelf(g,actor.x,actor.y,180*metric.x,p,913,true);g.save();g.globalAlpha=.60*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-70-i*23} ${actor.y+19+i*12}q-50 -8 -110 2t-64 -6`,'#effde9',3);g.restore()}else paintWind(g,actor.x,actor.y,wind,t,age)}}
+ if(kite){drawCarryingKite(g,kite,metric,p[7],t)}
+ if(wind){const age=(t-wind.start)/wind.duration;if(age>=0&&age<1){if(wind.type==='raft'){shelf(g,actor.x,actor.y,180*metric.x,p,913,true);g.save();g.globalAlpha=.60*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-70-i*23} ${actor.y+19+i*12}q-50 -8 -110 2t-64 -6`,'#effde9',3);g.restore()}else if(wind.type==='kite'){g.save();g.globalAlpha=.35*Math.sin(Math.PI*age);for(let i=0;i<4;i++)stroke(g,`M${actor.x-18-i*8} ${actor.y-25+i*12}q-48 -18 -103 -2t-70 -8`,'#eaffdc',2.5);g.restore()}else paintWind(g,actor.x,actor.y,wind,t,age)}}
  g.restore();
  // Wind crosses the camera at different apparent depths, not a flat overlay.
  g.save();for(let i=0;i<12;i++){const f=(t*.026+i*137-camera*.07)%1250,xx=f<0?f+1250:f,yy=110+noise(i+2)*480;g.globalAlpha=.10+.11*noise(i+4);stroke(g,`M${xx-170} ${yy}q60 -16 100 -4t60 -10`,'#ecfff6',1.8)}g.restore()
@@ -103,11 +104,11 @@ export const CLUES={
  flag:'<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M25 108V15" stroke="#e6d5ab" stroke-width="7" stroke-linecap="round"/><circle cx="25" cy="14" r="7" fill="#e9c77e"/><path d="M29 24Q51 10 71 27T112 29V72Q92 79 71 69T29 67Z" fill="#ee9ea5" stroke="#8b5d7c" stroke-width="3"/><path d="M29 24Q51 10 71 27T112 29" fill="none" stroke="#fbd0c4" stroke-width="4"/></svg>'
 };
 
-function drawKite(g,x,y,value,m,col,state,age,t){
- g.save();g.translate(x,y);g.scale(m.x,m.y);
+function drawKite(g,x,y,value,m,col,state,age,t,angle=0,hideTail=false){
+ g.save();g.translate(x,y);g.scale(m.x,m.y);g.rotate(angle);
  const c=state==='wrong'?'#f895ab':state==='correct'?'#fff4b1':col;
  const a=Math.sin(t/530+x*.02)*9;glow(g,0,-40,90,c+'66');
- stroke(g,`M0 -4Q${a} 22 ${-a} 40T${a} 70`,'#d5eddb9c',2.5);
+ if(!hideTail)stroke(g,`M0 -4Q${a} 22 ${-a} 40T${a} 70`,'#d5eddb9c',2.5);
  path(g,'M0 -103L58 -47 0 10 -58 -47Z','#556a7b');
  path(g,'M0 -103L58 -47 0 8Z',c);path(g,'M0 -103L-58 -47 0 8Z','#d5ebc9');stroke(g,'M0 -103V8M-56 -47H56','#f8fff2aa',2);
  g.font='700 37px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#294353';g.fillText(value,0,-47);
@@ -115,6 +116,16 @@ function drawKite(g,x,y,value,m,col,state,age,t){
  if(state==='wrong')stroke(g,'M-48 -72l12 10 -8 8 14 13M34 -85l-12 13 9 8 -12 12','#ff638e',3);
  g.restore()
 }
+function drawCarryingKite(g,k,m,col,t){
+ g.save();g.globalAlpha=k.alpha??1;
+ if(k.attached&&k.grip){
+  const tipX=k.x-8*Math.sin(k.angle)*m.x,tipY=k.y+8*Math.cos(k.angle)*m.y,grip=k.grip;
+  stroke(g,`M${tipX} ${tipY}Q${mixPoint(tipX,grip.x,.42)+9*m.x} ${mixPoint(tipY,grip.y,.47)} ${grip.x} ${grip.y}`,'#e9fbc8',2.4);
+  glow(g,grip.x,grip.y,15*m.x,'#fff1bc80');
+ }
+ drawKite(g,k.x,k.y,k.value,m,col,'correct',t-k.start,t,k.angle,k.attached);g.restore()
+}
+const mixPoint=(a,b,u)=>a+(b-a)*u;
 function drawChime(g,x,y,c,t,carried){
  g.save();g.translate(x,y);const sway=3*Math.sin(t/420);
  path(g,'M-88 1L-81 -104 -62 -159 62 -159 81 -104 88 1 66 1 60 -99 49 -139 -49 -139 -60 -99 -66 1Z','#716784');
