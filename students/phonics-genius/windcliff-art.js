@@ -66,7 +66,7 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  if(chapter===4&&activeRound<COURSE.length){const x=BASES[activeRound]+658; shelf(g,x,510,360,p,activeRound*41,false);drawWindPorthole(g,x,510,gateCharge>.05?3:0,gateCharge,t,metric)}
  for(const c of choices){const center=choicePose(COURSE[activeRound],activePart,c.i,t,activeRound,roundTime);if(center.x<camera-200||center.x>camera+1200)continue;
  if(chapter===0)drawKite(g,center.x,center.y,c.value,metric,p[7],c.state,t-c.start,t);
- else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start)
+ else drawCrystal(g,center.x,center.y,c.value,chapter===2?arenaMetric:metric,p[7],c.state,t-c.start,t-c.born)
  }
  if(SUMMIT_X>camera-400&&SUMMIT_X<camera+1400){const summit=berth(COURSE.length);shelf(g,summit.x,summit.y,410,palette[4],911,false);drawWindPorthole(g,summit.x+140,summit.y,gateLit,gateOpen?1:0,t,metric)}
  if(kite){drawCarryingKite(g,kite,metric,p[7],t)}
@@ -75,7 +75,7 @@ export function paintCliffs(g,{camera,time,chapter,metric,activeRound,activePart
  // Wind crosses the camera at different apparent depths, not a flat overlay.
  g.save();for(let i=0;i<12;i++){const f=(t*.026+i*137-camera*.07)%1250,xx=f<0?f+1250:f,yy=110+noise(i+2)*480;g.globalAlpha=.10+.11*noise(i+4);stroke(g,`M${xx-170} ${yy}q60 -16 100 -4t60 -10`,'#ecfff6',1.8)}g.restore()
 }
-function drawCrystal(g,x,y,value,m,col,state,age){g.save();g.translate(x,y);g.scale(m.x,m.y);const u=clamp(age/360,0,1);g.globalAlpha=.65+.35*u;
+function drawCrystal(g,x,y,value,m,col,state,age,birthAge=age){const v=clamp(birthAge/560,0,1);if(v<=0)return;g.save();g.translate(x,y);g.scale(m.x,m.y);const growth=1-Math.pow(1-v,3);g.scale(growth,growth);g.globalAlpha=.45+.55*growth;
  const light=state==='wrong'?'#fa85a6':state==='correct'?'#fff2b1':col;
  glow(g,0,-30,89,light+'60');if(state==='wrong')g.translate(Math.sin(age/21)*5*(1-clamp(age/900,0,1)),0);
  const face=g.createLinearGradient(-65,-78,66,3);face.addColorStop(0,'#e6f5df');face.addColorStop(.35,light);face.addColorStop(1,'#52778b');
@@ -84,6 +84,7 @@ function drawCrystal(g,x,y,value,m,col,state,age){g.save();g.translate(x,y);g.sc
  path(g,'M-74 -28L-50 -61 -12 -82 -35 -51 -47 5 -68 1Z','#eef9e046');
  path(g,'M38 -72L70 -43 76 -11 48 0 40 -35Z','#527c9f88');
  stroke(g,'M-59 -32L-44 -57 -12 -77 35 -67 65 -43','#edfdf2b0',2.2);
+ if(v<1){g.save();g.globalAlpha=(1-v)*.75;for(let i=0;i<6;i++){const q=i*TAU/6,rad=28+v*49;ellipse(g,Math.cos(q)*rad,-14-Math.sin(q)*rad*.55,1.6,1.6,'#eaffec')}g.restore()}
  const size=value.length>3?30:value.length>1?36:46;g.font='600 '+size+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f0f8db9c';g.fillText(value,1,-34+2);g.fillStyle='#203b51';g.fillText(value,0,-34);
  if(state==='correct'){g.strokeStyle='#fff4bd';g.lineWidth=3;g.beginPath();g.ellipse(0,-30,83+5*Math.sin(age/90),60+3*Math.sin(age/90),0,0,TAU);g.stroke()}
  if(state==='wrong'){for(let i=0;i<5;i++){const a=age/85+i*TAU/5;stroke(g,`M${Math.cos(a)*62} ${Math.sin(a)*43-31}l8 -7 -3 12 12 -4`,'#ffabc4',2)}}g.restore()}
