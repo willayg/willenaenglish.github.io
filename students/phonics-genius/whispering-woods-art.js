@@ -65,20 +65,39 @@ function rootShelf(g,x,y,w,p,seed,shape='fungus'){
  for(let i=0;i<4;i++){const xx=(i-1.5)*w*.18;line(g,`M${x+xx} ${y+11}Q${root+xx*.45} ${y+th+16} ${root+xx*.33} ${y+th+27}`,p.edge+'58',2)}
  if(w>180){for(let i=0;i<3;i++){const xx=a+22+i*11,yy=y-4;path(g,`M${xx} ${yy}q-12 -20 5 -33q14 18 -5 33q14 -16 23 -11q-3 12 -23 11Z`,p.moss)}}
 }
-function seedPod(g,x,y,value,m,p,state,t,age,birth,kind){
- let v=clamp(birth/480,0,1),grow=1-Math.pow(1-v,3);if(!grow)return;
- g.save();g.translate(x,y);g.scale(m.x,m.y);g.scale(grow,grow);
+// Plant shapes are seeded by their physical location, not the answer text.
+const POD_OUTLINES=[
+ ['M-47 1Q-68 -22 -47 -55Q-25 -91 8 -81Q47 -83 64 -43Q67 -22 48 2Z','M-44 -30Q-26 -73 7 -74T51 -41'],
+ ['M-41 5Q-67 -12 -57 -45Q-55 -63 -26 -80Q0 -98 22 -73Q52 -65 63 -32Q63 -5 38 7Z','M-48 -41Q-39 -70 -9 -80Q11 -88 26 -66'],
+ ['M-53 3Q-70 -14 -53 -48Q-37 -68 -18 -64Q-16 -93 7 -90Q28 -85 28 -66Q64 -62 68 -31Q67 -6 50 4Z','M-50 -37Q-34 -60 -21 -56M-13 -74Q1 -88 16 -76'],
+ ['M-43 6Q-65 -17 -49 -49Q-29 -66 -7 -91Q16 -81 43 -66Q70 -44 58 -18Q51 0 35 7Z','M-45 -31Q-32 -58 -11 -74Q-3 -84 2 -81']
+];
+function seedPod(g,x,y,value,m,p,state,t,age,birth,kind,retire=0){
+ const v=clamp(birth/610,0,1),out=clamp(retire,0,1),withdraw=1-out*out*(3-2*out);
+ const grow=(1-Math.pow(1-v,3))*withdraw;if(grow<.015)return;
+ const n=Math.floor(x*2+y*7),variant=Math.floor(rnd(n+81)*4),[outline,highlight]=POD_OUTLINES[variant],width=.85+.18*rnd(n+17),height=.88+.22*rnd(n+29),tilt=(rnd(n+2)-.5)*.20;
+ const breath=1+.014*Math.sin(t/740+n),bodyGrow=clamp((v-.12)/.88,0,1);
+ g.save();g.translate(x,y+out*8);g.scale(m.x,m.y);g.scale(grow,grow);g.globalAlpha=Math.min(1,v*4)*(1-out*.72);
  const c=state==='wrong'?'#ffa4a5':state==='correct'?'#fff0b7':p.glow;
- const open=state==='correct'?clamp(age/550,0,1):0;
- halo(g,0,-42,91,c+'62');
- // Petals grow from the stem; the open blossom is a real landing surface.
- for(let i=0;i<5;i++){g.save();g.translate((i-2)*15*open,-8);g.rotate((i-2)*.29*(.35+open));const tip=-71+open*49;path(g,`M-13 2Q-36 -24 -21 ${tip+12}Q0 ${tip-13} 21 ${tip+12}Q36 -24 13 2Z`,i%2?p.cap:p.rim);line(g,`M0 2Q-8 -19 0 ${tip+4}`,p.rim,1.6);g.restore()}
- const face=g.createLinearGradient(-48,-75,43,0);face.addColorStop(0,'#f3ffde');face.addColorStop(.47,c);face.addColorStop(1,p.stem);
- if(kind==='seed'){path(g,'M0 -87Q53 -63 62 -24Q56 10 0 10Q-55 8 -63 -24Q-50 -67 0 -87Z',face)}
- else{path(g,'M-50 -14Q-69 -35 -40 -63Q-15 -90 9 -83Q53 -79 66 -34L51 3 -45 5Z',face)}
- line(g,'M-52 -29Q-37 -64 -8 -72T48 -50','#f4fff0aa',2.5);
- g.font='700 '+(value.length>4?27:value.length>2?30:value.length>1?36:46)+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#263e50';g.fillText(value,0,-33);
- if(state==='wrong'){line(g,'M-46 -49l12 2 -8 13 14 4M37 -65l-10 15 13 3 -8 12','#ff8aab',2.9)}
+ const open=state==='correct'?clamp(age/550,0,1)*(1-out):0;
+ halo(g,0,-42,87,c+'52');
+ // Uneven sepals unfurl before the egg-like lantern expands.
+ const petals=4+ variant%3;
+ for(let i=0;i<petals;i++){const k=i-(petals-1)/2;g.save();g.translate(k*13*open,-5);g.rotate(k*(.22+.035*rnd(n+i))*(.42+open)+tilt*.5);
+  const tip=-46-(21+rnd(n+i*15)*12)*v+open*46,sw=11+7*rnd(n+i*11);
+  path(g,`M-${sw} 2Q-${sw+16} -21 -${sw+5} ${tip+8}Q-2 ${tip-11} ${sw+5} ${tip+8}Q${sw+18} -20 ${sw} 2Z`,i%2?p.cap:p.rim);
+  line(g,`M0 2Q-7 -16 0 ${tip+5}`,p.rim+'ad',1.4);g.restore()
+ }
+ g.save();g.rotate(tilt*Math.min(1,grow));g.scale(width*breath,height*(.72+.28*bodyGrow));
+ const face=g.createLinearGradient(-48,-75,43,0);face.addColorStop(0,'#f3ffde');face.addColorStop(.39,c);face.addColorStop(.8,p.stem);face.addColorStop(1,p.shade);
+ path(g,outline,face);line(g,highlight,'#f4fff0aa',2.2);
+ // The seam and tiny flecks suggest a living shell without competing with the letter.
+ const alpha=variant%2?'5e':'30';line(g,'M-47 -11Q-32 -5 -20 -9M35 -14Q44 -26 46 -33',p.glow+alpha,1.4);
+ for(let i=0;i<3;i++){const xx=-36+i*11+rnd(n+i)*5, yy=-15+rnd(n+i*4)*7;oval(g,xx,yy,1.4,1.7,p.glow+'70')}
+ g.restore();
+ g.font='700 '+(value.length>4?27:value.length>2?30:value.length>1?36:46)+'px Poppins,sans-serif';g.textAlign='center';g.textBaseline='middle';
+ g.fillStyle='#263e50';g.fillText(value,0,-33*(.82+.18*height));
+ if(state==='wrong')line(g,'M-46 -49l12 2 -8 13 14 4M37 -65l-10 15 13 3 -8 12','#ff8aab',2.9);
  if(open>0){for(let i=0;i<8;i++){const q=age/230+i*TAU/8;oval(g,Math.cos(q)*(49+open*21),-35+Math.sin(q)*42,2.3,2.3,'#fff4d2')}}
  g.restore()
 }
@@ -125,7 +144,7 @@ function marsh(g,t,camera,p){
  const q=g.createLinearGradient(0,585,0,700);q.addColorStop(0,p.glow+'38');q.addColorStop(1,'#244955ac');g.fillStyle=q;g.fillRect(0,600,1000,100);
  for(let i=0;i<15;i++){const x=((i*151-camera*.4+t*.018)%1200+1200)%1200-100,y=609+(i%5)*18;g.globalAlpha=.21;line(g,`M${x-28} ${y}q26 -7 52 0t21 -1`,p.glow,2+i%2)}g.globalAlpha=1
 }
-export function paintWoods(g,{camera,time,chapter,metric,activeRow,part,choices,actor,trail=[],travel=null,carried=null,charge=0,bloom=0,explore=false,bursts=[],roundTime=0}){
+export function paintWoods(g,{camera,time,chapter,metric,activeRow,part,choices,actor,trail=[],travel=null,carried=null,charge=0,bloom=0,explore=false,bursts=[],roundTime=0,retiring=[]}){
  const p=PAL[Math.min(chapter,4)],t=time,sky=g.createLinearGradient(0,0,0,700);p.sky.forEach((c,i)=>sky.addColorStop(i/2,c));g.fillStyle=sky;g.fillRect(0,0,1000,700);
  g.save();g.translate(805-camera*.003%120,113);g.scale(metric.x,metric.y);halo(g,0,0,147,p.rim+'52');oval(g,0,0,38,38,p.rim+'b3');oval(g,-16,9,19,11,p.cap+'44');g.restore();
  for(let l=0;l<3;l++){
@@ -150,6 +169,8 @@ export function paintWoods(g,{camera,time,chapter,metric,activeRow,part,choices,
  if(r.mode==='read')voiceTree(g,b.x,b.y,metric,q,bloom,t);
  }
  if(trail.length>1){for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];line(g,`M${a.x} ${a.y+8}Q${(a.x+b.x)/2} ${Math.max(a.y,b.y)+65} ${b.x} ${b.y+8}`,'#597e78',12);line(g,`M${a.x} ${a.y+5}Q${(a.x+b.x)/2} ${Math.max(a.y,b.y)+60} ${b.x} ${b.y+5}`,p.glow+'a0',3.1)}}
+ // Retiring bulbs remain at their original world-space platforms during camera motion.
+ for(const c of retiring){const age=t-c.retired,u=clamp(age/c.duration,0,1);if(u<1&&c.x>camera-180&&c.x<camera+1180)seedPod(g,c.x,c.y,c.value,metric,PAL[c.chapter],c.state,t,t-c.start,t-c.born,c.kind,u)}
  for(const c of choices){const r=COURSE[activeRow],s=choicePose(r,part,c.i,t,activeRow,roundTime);if(r.mode==='hear')wordOrb(g,s.x,s.y,c.value,metric,p,c.state,t,t-c.start,t-c.born);else seedPod(g,s.x,s.y,c.value,metric,p,c.state,t,t-c.start,t-c.born,r.mode==='seed'?'seed':'flower')}
  
  if(END>camera-350&&END<camera+1300){const b=berth(COURSE.length);rootShelf(g,b.x+160,b.y,460,PAL[4],900);voiceTree(g,b.x+210,b.y,metric,PAL[4],4,t);if(explore){for(let i=0;i<3;i++)fungus(g,b.x+40+i*160,b.y+32,105,160+i*30,PAL[4],32+i*7)}}

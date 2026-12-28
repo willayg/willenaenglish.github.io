@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=2';
-import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=3';
+import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=4';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -12,7 +12,7 @@ function profile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-
 let preview=clamp(Number(param.get('stage'))||0,0,5),startRow=preview?STARTS[preview-1]:0;
 let key='willena:whispering-woods:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=startRow;try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=startRow&&s.row<=COURSE.length)row=s.row}else localStorage.removeItem(key)}catch{}
-let part=0,chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,actor=berth(row),camera=origin(row),mode='cover',active=false,busy=true,choices=[],chosen=[],trail=[],carried=null,riding=null,travel=null,bloom=Math.max(0,row-STARTS[4]),bursts=[],pose='idle',progress,face=1,W=1,H=1,D=1,U=1,metric={x:1,y:1},serial=0,roundTime=0,storySkip=null,storyPan=false,storyStart=0,storyBase=0,storyShot=0,storyChapter=0;
+let part=0,chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,actor=berth(row),camera=origin(row),mode='cover',active=false,busy=true,choices=[],retiring=[],chosen=[],trail=[],carried=null,riding=null,travel=null,bloom=Math.max(0,row-STARTS[4]),bursts=[],pose='idle',progress,face=1,W=1,H=1,D=1,U=1,metric={x:1,y:1},serial=0,roundTime=0,storySkip=null,storyPan=false,storyStart=0,storyBase=0,storyShot=0,storyChapter=0;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function resize(){W=canvas.clientWidth||1;H=canvas.clientHeight||1;D=Math.min(devicePixelRatio||1,2);canvas.width=W*D;canvas.height=H*D;U=Math.max(.5,Math.min(1.05,W/1000,H/700));metric={x:U/(W/1000),y:U/(H/700)}}
@@ -35,8 +35,8 @@ function positions(t){const ret=$('#wind-return');if(!ret.hidden){const b=berth(
 function frame(t){
  if(storyPan){const u=Math.min(1,(t-storyStart)/7000);camera=storyBase+(storyShot%2?-1:1)*u*240;}
  if(riding&&mode==='ride')actor=choicePose(COURSE[row],part,riding.i,t,row,roundTime);
- g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);bursts=bursts.filter(b=>t-b.t<850);
- paintWoods(g,{camera,time:t,chapter:storyPan?storyChapter:chapter,metric,activeRow:row,part,choices,actor,trail,travel,carried,charge:seedCharge(row)+(chosen[0]&&inBrood(row)?1:0),bloom,explore:mode==='explore',bursts,roundTime});
+ g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);bursts=bursts.filter(b=>t-b.t<850);retiring=retiring.filter(c=>t-c.retired<c.duration);
+ paintWoods(g,{camera,time:t,chapter:storyPan?storyChapter:chapter,metric,activeRow:row,part,choices,actor,trail,travel,carried,charge:seedCharge(row)+(chosen[0]&&inBrood(row)?1:0),bloom,explore:mode==='explore',bursts,roundTime,retiring});
  positions(t);
  const size=clamp(Math.min(W,H)*.135,46,91);fox.style.width=fox.style.height=size+'px';fox.style.left=(actor.x-camera)*W/1000+'px';fox.style.top=actor.y*H/700+'px';fox.style.setProperty('--facing',face);runner.frame(pose,t/1000,progress);
  const held=$('#wind-carried');held.hidden=!carried;if(carried){held.textContent=carried;held.style.left=(actor.x-camera)*W/1000+'px';held.style.top=actor.y*H/700-size*.85+'px'}
@@ -45,9 +45,11 @@ function frame(t){
 requestAnimationFrame(frame);
 async function say(steps){const token=++serial;music.setSpeechActive(true);try{return await speak(steps)}finally{if(token===serial)music.setSpeechActive(false)}}
 function hear(){if(active&&!busy&&row<COURSE.length){music.unlock();void say(prompt(COURSE[row],part))}}
-function clearChoices(){choices=[];board.replaceChildren();$('#wind-return').hidden=true;riding=null}
+function clearChoices(){
+ const r=COURSE[row],now=performance.now();if(r&&r.mode!=='hear')for(const c of choices){const s=choicePose(r,part,c.i,now,row,roundTime);retiring.push({...s,value:c.value,state:c.state,start:c.start,born:c.born,chapter:r.chapter,kind:r.mode==='seed'?'seed':'flower',retired:now,duration:motion(435)})}
+ choices=[];board.replaceChildren();$('#wind-return').hidden=true;riding=null}
 function makeChoices(){const r=COURSE[row];clearChoices();if(!r)return;roundTime=performance.now();const {options}=optionsFor(r,part,row);
- choices=shuffle(options,0).map((value,i)=>{const el=document.createElement('button');el.className='wind-stone';el.type='button';el.dataset.value=value;el.setAttribute('aria-label',value);const c={value,i,el,state:'idle',born:performance.now()+i*36,start:performance.now()};el.onclick=()=>choose(c);board.append(el);return c});
+ choices=shuffle(options,0).map((value,i)=>{const el=document.createElement('button');el.className='wind-stone';el.type='button';el.dataset.value=value;el.setAttribute('aria-label',value);const c={value,i,el,state:'idle',born:performance.now()+i*67,start:performance.now()};el.onclick=()=>choose(c);board.append(el);return c});
  busy=false;setMode('choose');hud();positions(performance.now());music.play('wind-crystal');if(r.mode!=='read')hear()
 }
 async function teach(r){
