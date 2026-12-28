@@ -3,6 +3,7 @@
 import {playForestBar,forestBar,FOREST_BAR_SECONDS} from './forest-score.js?v=1';
 import {playRiverBar,riverBar} from './river-score.js?v=1';
 import {playFrozenBar,frozenBar} from './frozen-score.js?v=1';
+import {playWindBar,windBar,playWindEffect,WIND_BAR_SECONDS} from './windcliff-score.js?v=1';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hz=n=>440*Math.pow(2,(n-69)/12);
 const beat=60/108;
 const chords=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,64],[50,57,60,65],[43,50,53,62],[48,55,60,64],[43,50,57,62]];
@@ -64,9 +65,9 @@ export function createBunnyAudio({muteKey='willena:bunny-fox:muted'}={}){
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+Math.min(attack,d*.4));g.gain.exponentialRampToValueAtTime(.0001,t+d+release);
   o.connect(g);g.connect(bus);track(o);o.start(t);o.stop(t+d+release+.025);
  }
- function noise(t,d,vol,freq=1800,kind='bandpass',endFreq=freq){
+ function noise(t,d,vol,freq=1800,kind='bandpass',endFreq=freq,bus=fx,attack=.012){
   if(!ctx||muted||!noiseBuffer)return;const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=gain(.0001);s.buffer=noiseBuffer;s.loop=d>.7;f.type=kind;f.Q.value=kind==='bandpass'?.7:0;f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(50,endFreq),t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(fx);track(s);s.start(t);s.stop(t+d+.02);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+Math.min(attack,d*.4));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(bus);track(s);s.start(t);s.stop(t+d+.02);
  }
  function mallet(t,n,d,v){tone(music,t,n,d,v,'sine',null,.006,.16);tone(music,t,n+12,d*.34,v*.19,'sine',null,.004,.07);tone(music,t,n+19,d*.13,v*.06,'sine',null,.003,.03)}
  let celestaBus=null;
@@ -108,7 +109,7 @@ export function createBunnyAudio({muteKey='willena:bunny-fox:muted'}={}){
  function spellOrbTone(t,n,v){if(spellDesert){tone(fx,t,n,.23,v,'triangle',null,.004,.14);tone(fx,t,n+12,.075,v*.24,'sine',null,.002,.06);tone(fx,t,n+19,.035,v*.12,'triangle',null,.002,.035);tone(fx,t,n-.22,.12,v*.22,'triangle',n,.003,.08);}else if(spellKingdom){tone(fx,t,n,.32,v,'sine',null,.025,.24);tone(fx,t,n-12,.19,v*.32,'sine',null,.012,.12);}else{for(let e=0;e<5;e++){const at=t+e*.78,a=v*Math.pow(.43,e);tone(fx,at,n,.40,a,'sine',null,.025,.25);tone(fx,at,n+.12,.32,a*.35,'triangle',null,.02,.18);tone(fx,at,n+12,.19,a*.12,'sawtooth',null,.02,.10);}}}
 function plucked(t,n,v,lute=false){tone(music,t,n,.23,v,'triangle',null,.004,.18);tone(music,t,n+12,.10,v*.24,'sine',null,.003,.08);tone(music,t,n+19,.045,v*.12,'triangle',null,.002,.04);if(!lute)tone(music,t,n-.16,.16,v*.18,'triangle',n,.004,.10);}
 function scheduleBar(t,b){
- if(forestMode){forestChord=(forestTheme==='river'?playRiverBar:forestTheme==='frozen'?playFrozenBar:playForestBar)(t,b,forestStage,{tone,mallet,music});return;}
+ if(forestMode){forestChord=(forestTheme==='windcliff'?playWindBar:forestTheme==='river'?playRiverBar:forestTheme==='frozen'?playFrozenBar:playForestBar)(t,b,forestStage,{tone,mallet,music,air:(at,d,v,f,kind,end,attack)=>noise(at,d,v,f,kind,end,music,attack)});return;}
 if(spellingMode&&spellFracture){/* B Locrian */const c=[[47,50,53,57],[48,52,55,59],[50,53,57,60],[47,50,53,57]][b%4];spellChord=c;for(const n of c){tone(music,t,n,3.8,.035,'sine',null,.9,.8);tone(music,t,n+.17,3.7,.012,'triangle',null,1,.9);}tone(music,t,35,3.9,.095,'sine',null,.5,.7);for(let i=0;i<3;i++){const n=c[[2,0,3][i]],at=t+[.2,1.45,2.8][i];for(let e=0;e<5;e++){const v=.038*Math.pow(.48,e),when=at+e*.78;tone(music,when,n,.48,v,'sine',null,.08,.28);tone(music,when,n+.09,.38,v*.28,'triangle',null,.09,.22);tone(music,when,n+12,.22,v*.075,'sawtooth',null,.08,.14);}}return;}
 if(spellingMode&&spellDesert){/* D Phrygian dominant / Hijaz */const c=[[50,54,57,60],[51,55,58,62],[48,51,55,57],[50,54,57,60]][b%4];spellChord=c;const phrase=[[62,63,66,67,66,63],[62,69,67,66,63,62],[60,62,63,66,67,66],[69,67,66,63,62,62]][b%4];tone(music,t,38,3.4,.10,'sine',null,.12,.4);for(const n of c)tone(music,t,n,3.2,.021,'triangle',null,.2,.4);for(let i=0;i<6;i++)plucked(t+[0,.35,.75,1.35,2.05,2.75][i],phrase[i],.043);for(const at of [0,1.2,2.4]){tone(music,t+at,37,.10,.065,'sine',29,.003,.06);tone(music,t+at+.6,85,.025,.016,'triangle',null,.002,.025);}return;}
 if(spellingMode&&spellKingdom){/* D Dorian: rounded pure-tone melody */const c=[[50,53,57,59],[55,59,62,65],[48,52,55,57],[50,53,57,60]][b%4];spellChord=c;for(const n of c)tone(music,t,n,3.2,.023,'sine',null,.65,.65);tone(music,t,38,3.3,.055,'sine',null,.4,.5);const phrase=[[50,57,53,59],[50,55,59,57],[48,55,52,57],[50,53,57,50]][b%4];for(let i=0;i<4;i++){const at=t+[0,.85,1.75,2.65][i],n=phrase[i];tone(music,at,n,.46,.065,'sine',null,.045,.23);tone(music,at,n-12,.25,.022,'sine',null,.025,.15);}for(const at of [.45,2.25])tone(music,t+at,38,.18,.045,'sine',null,.018,.12);return;}
@@ -163,7 +164,7 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
   const now=ctx.currentTime;if(!next||next<now-.08)next=now+.08;
   while(next<now+.22){
    scheduleBar(next,bar++);
-   next+=forestMode?FOREST_BAR_SECONDS:spellFracture?4.2:(spellDesert||spellKingdom)?3.6:spellSpore?3.2:spellRift?4.8:spellIce?3.6:spellClock?2.24:spellBone?2.8:spellWater?2.88:spellFire?1.84:spellMountain?1.96:60/scores[scoreIndex].bpm*4;
+   next+=forestMode?(forestTheme==='windcliff'?WIND_BAR_SECONDS:FOREST_BAR_SECONDS):spellFracture?4.2:(spellDesert||spellKingdom)?3.6:spellSpore?3.2:spellRift?4.8:spellIce?3.6:spellClock?2.24:spellBone?2.8:spellWater?2.88:spellFire?1.84:spellMountain?1.96:60/scores[scoreIndex].bpm*4;
   }
  }
  function resumeTitle(){
@@ -211,6 +212,7 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
  function duck(){if(!ctx||!running||speechActive)return;let t=ctx.currentTime;duckUntil=Math.max(duckUntil,t+.7);music.gain.cancelScheduledValues(t);music.gain.setTargetAtTime(.10,t,.035);music.gain.setTargetAtTime(spellBone?.88:spellClock?.68:lateSpellingMix?.66:.25,duckUntil,.22)}
  function play(name,detail=0){
   if(!ctx||muted||ctx.state!=='running')return;const t=ctx.currentTime+.008;
+  if(name.startsWith('wind-')&&playWindEffect(name,t,detail,{tone,noise,fx,chord:forestChord}))return;
   const s=(dt,n,d,v,type='sine',end=null)=>tone(fx,t+dt,n,d,v,type,end,.006,.07);
   switch(name){
    case 'forest-orb':{
@@ -266,7 +268,7 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:forestMode?1.08:spellingMode?(spellBone?.88:spellClock?.68:lateSpellingMix?.66:.40):.25)}
  return {unlock,
- startForest(stage=0,theme='forest'){forestMode=true;forestTheme=theme==='river'||theme==='frozen'?theme:'forest';spellingMode=false;forestStage=clamp(Number(stage)||0,0,13);forestChord=(forestTheme==='river'?riverBar:forestTheme==='frozen'?frozenBar:forestBar)(forestStage,0).chord;unlock();if(fx)fx.gain.setTargetAtTime(.75,ctx.currentTime,.08);fadeMusic(speechActive?.045:1.08);start()},
+ startForest(stage=0,theme='forest'){forestMode=true;forestTheme=['river','frozen','windcliff'].includes(theme)?theme:'forest';spellingMode=false;forestStage=clamp(Number(stage)||0,0,13);forestChord=(forestTheme==='windcliff'?windBar:forestTheme==='river'?riverBar:forestTheme==='frozen'?frozenBar:forestBar)(forestStage,0).chord;unlock();if(fx)fx.gain.setTargetAtTime(.75,ctx.currentTime,.08);fadeMusic(speechActive?.045:1.08);start()},
  setForestGrowth(stage){forestStage=clamp(Number(stage)||0,0,13)},
  startSpelling(level=2){forestMode=false;spellingMode=true;lateSpellingMix=Number(level)>=8&&Number(level)<=12;spellMountain=Number(level)===1;spellFire=Number(level)===3;spellWater=Number(level)===4;spellBone=Number(level)===5;spellClock=Number(level)===6;spellIce=Number(level)===7;spellRift=Number(level)===8;spellSpore=Number(level)===9;spellDesert=Number(level)===10;spellKingdom=Number(level)===11;spellFracture=Number(level)===12;unlock();if(fx)fx.gain.setTargetAtTime(spellBone?.92:lateSpellingMix?.72:.40,ctx.currentTime,.08);fadeMusic(spellBone?.88:spellClock?.68:lateSpellingMix?.66:.40);start()},start(){forestMode=false;stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
