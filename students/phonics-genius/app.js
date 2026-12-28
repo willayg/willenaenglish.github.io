@@ -1,5 +1,6 @@
 import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
+import {mountObservatory} from './observatory.js?v=1';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
 import {icon} from './icons.js?v=3';
 import {mascot,glitter,meadow,picture,chest} from './art.js?v=3';
@@ -123,7 +124,7 @@ function home(){
  prepare(next||route[0]);
  if(explore){
   $('location').textContent='Phonics Genius';
-  current=mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)});
+  current=new URLSearchParams(location.search).get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):mountObservatory(screen,{profile:player(),route,next,passed,play,soundMap,levels,designer});
   return;
  }
  screen.innerHTML=`<section class="welcome">

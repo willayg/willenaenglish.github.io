@@ -1,3 +1,4 @@
+import {recordPractice} from './achievement-ledger.js?v=1';
 import {ROOMS,towerRear,frontWalls,altar,roomDecor,DECOR,towerStair,STAIR_UP,STAIR_DOWN,connectingDoor} from './echo-temple-rooms.js?v=2';
 import {WORDS,CHAPTERS,STARTS,ROUTE,SEARCH_SITES,ROOM_ORDER,getTowerOptions,savedTower} from './echo-temple-course.js?v=3';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -90,7 +91,7 @@ function frame(t){
  for(const b of bursts){const u=(t-b.t)/950,q=screen(b.x,b.y);g.globalAlpha=1-u;for(let i=0;i<16;i++){const a=i*TAU/16;oval(q.x+Math.cos(a)*u*65*scale,q.y-26*scale+Math.sin(a)*u*43*scale,2.5*scale,2*scale,b.c)}g.globalAlpha=1}
  positionTargets();requestAnimationFrame(frame)
 }
-function persist(){try{localStorage.setItem(key,JSON.stringify({row,area:roomStage}))}catch{}}
+function persist(){try{localStorage.setItem(key,JSON.stringify({row,area:roomStage}))}catch{}if(!preview){const stages=[];for(let i=0;i<4;i++){const end=WORDS.reduce((last,r,j)=>r.stage===i?j:last,-1)+1;if(end&&row>=end)stages.push(i+1)}recordPractice({realm:'echo-'+ROUTE,words:WORDS.slice(0,row).map(r=>r.word),done:row>=WORDS.length,stages,progress:row,total:WORDS.length})}}
 const journey=bindJourneyHud({header:$('#echo-header'),home:$('#echo-home'),listenWrap:$('#echo-center'),listen:$('#echo-listen'),chapters:$('#echo-stages'),utilities:$('#echo-utilities'),mute:$('#echo-mute'),fullscreen:$('#echo-fullscreen'),theme:'echo',onListen:()=>void hear(),onStage:n=>{if(n<1||n>4)return;const u=new URL(location.href);u.searchParams.set('stage',n);u.searchParams.set('fresh','1');location.assign(u)}});
 function hud(){
  document.body.dataset.mode=mode;document.body.dataset.room=String(roomStage);document.body.dataset.floor=String(Math.min(2,Math.floor(roomStage/2))+1);document.body.dataset.row=String(row);document.body.dataset.part='0';

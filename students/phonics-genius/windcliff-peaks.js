@@ -1,3 +1,4 @@
+import {recordPractice} from './achievement-ledger.js?v=1';
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=5';
 import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=10';
 import {mountRunner} from './runner.js?v=jump4';
@@ -16,7 +17,7 @@ let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=previewRow;
 try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(null,'',url)}}catch{}
 let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null,carpetVariant=0,dawnMix=null;
-function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}}
+function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}if(!preview){const stages=[];for(let i=0;i<5;i++){const end=COURSE.reduce((last,r,j)=>r.chapter===i?j:last,-1)+1;if(end&&row>=end)stages.push(i+1)}recordPractice({realm:'windcliff',words:COURSE.slice(0,row).filter(r=>["word","picture"].includes(r.mode)).map(r=>r.word),done:row>=COURSE.length,stages,progress:row,total:COURSE.length})}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
 function hud(){
  const r=COURSE[row];setMode(mode);const charge=arenaCharge(row,chosen);$('#wind-charge').hidden=chapter!==2;$('#wind-charge').innerHTML=Array.from({length:8},(_,i)=>'<i class="'+(i<charge?'lit':'')+'"></i>').join('');

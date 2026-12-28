@@ -1,7 +1,7 @@
 import {wordAudio} from './voices.js?v=woods-voice1';
 // Reviewed material only. The silent-e combinations stay in two spelling pieces;
 // pupils hear the complete word before finding pieces, never a false sound for silent e.
-const REVIEW=[
+export const REVIEW=[
  {word:'cat',pieces:['c','a','t'],stage:0},
  {word:'ship',pieces:['sh','i','p'],stage:0},
  {word:'frog',pieces:['fr','o','g'],stage:0},
@@ -14,7 +14,7 @@ const REVIEW=[
  {word:'brush',pieces:['br','u','sh'],stage:3},
  {word:'train',pieces:['tr','ai','n'],stage:3}
 ];
-const LONG=[
+export const LONG=[
  {word:'cake',pieces:['cak','e'],stage:0},{word:'tree',pieces:['tr','ee'],stage:0},{word:'boat',pieces:['b','oa','t'],stage:0},
  {word:'kite',pieces:['kit','e'],stage:1},{word:'rain',pieces:['r','ai','n'],stage:1},{word:'cube',pieces:['cub','e'],stage:1},
  {word:'hope',pieces:['hop','e'],stage:2},{word:'leaf',pieces:['l','ea','f'],stage:2},{word:'play',pieces:['pl','ay'],stage:2},

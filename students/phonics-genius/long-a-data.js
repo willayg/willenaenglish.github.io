@@ -1,3 +1,4 @@
+import {recordPractice} from './achievement-ledger.js?v=1';
 // The first expedition teaches long A (a–consonant–e). Keep the course
 // independent of the renderer so the other vowel worlds can reuse it.
 import {VOWEL,REALM,VOWELS,COURSE,longSymbol} from './magic-e-realms.js?v=2';
@@ -75,7 +76,7 @@ export function raftKey(v=VOWEL){return 'willena:crystal-lake-long-'+v+'-raft:v1
 export function stageKey(n,v=VOWEL){return 'willena:crystal-lake-stage-'+n+(v==='a'?'':'-'+v)+':v1:'+profileId()}
 export function getJourney(v=VOWEL){try{const r=JSON.parse(localStorage.getItem(key(v)));if(r&&Array.isArray(r.done))return {done:r.done.filter(n=>Number.isInteger(n)&&n>=1&&n<=5),stage:Math.max(1,Math.min(5,Number(r.stage)||1))}}catch{}return {done:[],stage:1}}
 export function saveStage(stage){const r=getJourney();r.stage=stage;try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
-export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}}
+export function completeStage(stage){const r=getJourney();if(!r.done.includes(stage))r.done.push(stage);r.stage=Math.min(5,stage+1);try{localStorage.setItem(key(),JSON.stringify(r))}catch{}const words=stage===2?BLENDS.map(x=>x.word):stage===3?LONG_A_CROSSINGS.map(x=>x.target):stage===4?RAPIDS.map(x=>x[0]):stage===5?GATE.map(x=>x[0]):[];recordPractice({realm:'long-'+VOWEL,words,stages:r.done,done:r.done.length===5,progress:r.done.length,total:5})}
 export function resetJourney(){try{localStorage.removeItem(key());localStorage.removeItem(raftKey());for(const n of [1,2,4,5])localStorage.removeItem(stageKey(n))}catch{}}
 export function stageHref(stage,flow=false,v=VOWEL){return './crystal-lake.html?stage='+stage+'&vowel='+v+'&v=36'+(flow?'&flow=1':'')}
 export function allRealmsDone(){return VOWELS.every(v=>getJourney(v).done.length===5)}

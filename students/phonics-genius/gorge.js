@@ -1,3 +1,4 @@
+import {recordPractice} from './achievement-ledger.js?v=1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {showStageSplash} from './stage-transition.js?v=1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
@@ -244,13 +245,14 @@ async function choose(i,id){
  if(stage===2){
   slots()[part].textContent=answer;
   if(++part===3){
-   await speak([wordAudio(combos[index])]);part=0;index++;
+   await speak([wordAudio(combos[index])]);recordPractice({realm:'short-'+vowel,words:[combos[index]]});part=0;index++;
   }
- }else index++;
+ }else {if(stage===0)recordPractice({realm:'short-'+vowel,letters:[answer]});if(stage===3)recordPractice({realm:'short-'+vowel,words:[answer]});index++;}
  if(stage===4){
   slots()[index-1].textContent=lock.mark||answer;
   await sleep(240);
   if(index===3){
+   recordPractice({realm:'short-'+vowel,stages:[5],totalStages:5,words:lock.mark?[]:[code]});
    $('#keys').replaceChildren();$('#task').textContent='Unlocked!';
    if(!lock.mark)await speak([wordAudio(code)]);
    $('#lock').hidden=true;
@@ -264,6 +266,7 @@ async function choose(i,id){
   }
  }else await trail.advance(false);
  if(index===stages[stage].length){
+  recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
   if(stage===2)warm(combos.map(wordAudio));
@@ -277,7 +280,7 @@ async function choose(i,id){
  }
  ask();
 }
-const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/short-a'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);location.href=url.href}});
+const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);location.href=url.href}});
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
