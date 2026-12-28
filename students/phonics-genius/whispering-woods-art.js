@@ -30,6 +30,26 @@ function fungus(g,x,y,w,h,p,seed,lite=false,m=1){
   line(g,`M${root-dx*.3} ${y-15}Q${base-dx*.35} ${y-h*.33} ${x-dx*.55} ${crown+35}`,p.edge+'36',2);
  }
 }
+// The alien ecology has three families: trumpet towers, lantern sacs and ribbed shells.
+function trumpet(g,x,y,w,h,p,seed){
+ const lean=(rnd(seed+1)-.5)*w*.65,tip=x+lean+w*.2,top=y-h;
+ path(g,`M${x-w*.21} ${y}Q${x+w*.11} ${y-h*.44} ${tip-w*.22} ${top+50}Q${tip-w*.45} ${top-20} ${tip-w*.52} ${top-52}Q${tip} ${top-25} ${tip+w*.52} ${top-66}Q${tip+w*.46} ${top-16} ${tip+w*.09} ${top+42}Q${x+w*.23} ${y-h*.38} ${x+w*.29} ${y}Z`,p.stem);
+ path(g,`M${tip-w*.52} ${top-52}Q${tip-w*.1} ${top-95} ${tip+w*.52} ${top-66}Q${tip+w*.19} ${top-18} ${tip-w*.52} ${top-52}Z`,p.shade);
+ line(g,`M${tip-w*.49} ${top-53}Q${tip-w*.1} ${top-90} ${tip+w*.49} ${top-65}`,p.rim,3);
+ for(let k=0;k<5;k++){const u=k/5,x1=x+(tip-x)*u,y1=y-30-u*h*.73;line(g,`M${x1-w*.12} ${y1}q${w*.18} 20 ${w*.31} -9`,p.edge+'40',2.3)}
+ oval(g,tip,top-55,w*.23,8,p.glow+'80');
+}
+function lanternVine(g,x,y,w,h,p,seed,t){
+ const sway=8*Math.sin(t/1600+seed),a=x+w*.1;
+ path(g,`M${x-w*.26} ${y}Q${x-w*.15} ${y-h*.47} ${a} ${y-h}Q${a+w*.19} ${y-h*1.05} ${a+w*.4} ${y-h*.84}Q${a+w*.06} ${y-h*.88} ${a-w*.04} ${y-h*.7}Q${x+w*.18} ${y-h*.36} ${x+w*.22} ${y}Z`,p.shade);
+ for(let k=0;k<4;k++){const u=.26+k*.17,xx=x+(k%2?1:-1)*w*.37,yy=y-h*u;line(g,`M${a} ${yy-32}Q${xx} ${yy-44} ${xx+sway} ${yy+12}`,p.stem,5);const q=xx+sway;path(g,`M${q} ${yy}q-24 16 -16 40q14 23 30 2q13 -22 -14 -42Z`,p.cap);line(g,`M${q} ${yy+5}q10 19 0 38`,p.rim,2);oval(g,q,yy+27,6,12,p.glow+'aa')}
+}
+function shell(g,x,y,w,h,p,seed){
+ const tx=x+w*.15,top=y-h;
+ path(g,`M${x-w*.36} ${y}Q${x-w*.45} ${top+h*.24} ${tx} ${top}Q${tx+w*.39} ${top+h*.07} ${x+w*.45} ${y}Z`,p.stem);
+ for(let k=0;k<7;k++){const u=k/7;line(g,`M${tx-7} ${top+h*.06}Q${x+w*(u-.5)*.75} ${top+h*.44} ${x+w*(u-.5)*.82} ${y}`,p.edge+'54',2.3)}
+ path(g,`M${tx-15} ${top+h*.1}Q${tx-39} ${top-32} ${tx+13} ${top-42}Q${tx+42} ${top-8} ${tx+12} ${top+h*.1}Z`,p.cap);oval(g,tx+1,top-11,8,16,p.glow+'c0');
+}
 function farSpire(g,x,y,w,h,p,seed){
  const lean=(rnd(seed)-.5)*w*.45,top=x+w*.55+lean;
  path(g,`M${x-w*.2} ${y}Q${x+w*.10} ${y-h*.26} ${x+w*.23} ${y-h*.55}L${top-w*.13} ${y-h*.85}Q${top} ${y-h*1.10} ${top+w*.11} ${y-h*.77}L${x+w*.77} ${y-h*.48} ${x+w*1.13} ${y}Z`,p);
@@ -110,8 +130,7 @@ export function paintWoods(g,{camera,time,chapter,metric,activeRow,part,choices,
  g.save();g.translate(805-camera*.003%120,113);g.scale(metric.x,metric.y);halo(g,0,0,147,p.rim+'52');oval(g,0,0,38,38,p.rim+'b3');oval(g,-16,9,19,11,p.cap+'44');g.restore();
  for(let l=0;l<3;l++){
   const ratio=[.09,.21,.39][l],shift=camera*ratio,step=[225,275,320][l],first=Math.floor(shift/step)-2,last=first+8;g.globalAlpha=[.26,.46,.71][l];
-  for(let i=first;i<last;i++){let x=i*step-shift,seed=i*13+l*31,hh=[240,350,500][l]*(.56+rnd(seed)*.55);if(i%3===0)farSpire(g,x,730,step+30,hh,l===2?p.mid:p.far,seed);
-   else fungus(g,x+step*.35,742,step*(.7+rnd(seed+3)*.54),hh,p,seed,true);
+  for(let i=first;i<last;i++){let x=i*step-shift,seed=i*13+l*31,hh=[240,350,500][l]*(.56+rnd(seed)*.55);const type=((i+l*2)%7+7)%7;if(type===0)farSpire(g,x,730,step+30,hh,l===2?p.mid:p.far,seed);else if(type===1||type===4)trumpet(g,x+step*.35,742,step*.75,hh,p,seed);else if(type===2)lanternVine(g,x+step*.35,742,step*.72,hh,p,seed,t);else if(type===5)shell(g,x+step*.35,742,step*.64,hh,p,seed);else fungus(g,x+step*.35,742,step*(.7+rnd(seed+3)*.54),hh,p,seed,true);
   }g.globalAlpha=1
  }
  // Coloured fog banks with visible spores, no fixed raster backgrounds.

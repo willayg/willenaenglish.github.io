@@ -1,5 +1,5 @@
 import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=1';
-import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=1';
+import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=2';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=windcliff1';
 import {speak,silence,setSound,warm} from './audio.js?v=4';
@@ -98,8 +98,8 @@ async function choose(c){
 async function opening(){
  busy=true;storyPan=true;storyStart=performance.now();storyBase=camera;setMode('story');const el=$('#wind-story');el.hidden=false;
  $('#wind-story-en').textContent='The woods speak in strange sounds…';$('#wind-story-ko').textContent='신비한 숲에서 이상한 소리가 들려요.';
- let done;const skip=new Promise(r=>done=r);storySkip=()=>{silence();done()};
- await Promise.race([(async()=>{for(const k of ['sh','ng','thin']){await say(prompt({mode:'sound',key:k},0));await wait(motion(550))}})(),skip]);storySkip=null;el.hidden=true;storyPan=false;camera=storyBase
+ let done,introCancelled=false;const skip=new Promise(r=>done=r);storySkip=()=>{introCancelled=true;silence();done()};
+ await Promise.race([(async()=>{for(const k of ['sh','ng','thin']){if(introCancelled)break;await say(prompt({mode:'sound',key:k},0));if(introCancelled)break;await wait(motion(550))}})(),skip]);storySkip=null;el.hidden=true;storyPan=false;camera=storyBase
 }
 async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false}
 function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
