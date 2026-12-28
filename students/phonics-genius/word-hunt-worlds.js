@@ -1,7 +1,7 @@
 // Two authored visual worlds sharing Frozen Portal's tested navigation graph.
 // Nothing here changes jumping, selection, carry-back, save or progression.
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
-import {buildWordHuntScenery} from './word-hunt-scenery.js?v=1';
+import {buildWordHuntScenery} from './word-hunt-scenery.js?v=2';
 const {platforms,links,height,locations}=frozenWorld;
 const W=2300, TAU=Math.PI*2, clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const rand=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};

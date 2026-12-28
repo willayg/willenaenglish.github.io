@@ -211,7 +211,17 @@ function alienShelf(g,s,id,height,stage){
  // have scalloped, cupped, or pointed undersides but identical true top line.
  const edge=pts.slice().reverse().map(([x,y],i)=>[x,y+deep*(.14+.58*Math.sin(i/18*Math.PI))+(kind===1?Math.sin(i*.8)*6:0)]);
  const cap=top+'L'+edge.map(q=>q.join(' ')).join('L')+'Z';
- fill(g,'M'+(s.a+len*.18)+' '+(height(s,s.a+len*.18)+12)+'Q'+(ax-35)+' '+ay+' '+stalkX(c,ay)+' '+ay+'Q'+(ax+27)+' '+(cy+deep*.72)+' '+(s.b-len*.15)+' '+(height(s,s.b-len*.15)+13)+'Z',dark);
+ // Off-centre mushrooms grow on a curved, chunky lateral limb instead
+ // of a thin wire-like triangle. The branch ends *within* the main trunk.
+ const root=stalkX(c,cy+deep*.8),join=clamp(root,s.a+len*.19,s.b-len*.19),jy=height(s,join)+deep*.43,dist=Math.abs(root-join);
+ if(dist>26){
+  const side=Math.sign(root-join),ry=jy+clamp(dist*.38,28,115),rx=stalkX(c,ry),thick=clamp(16+dist*.075,20,36),tip=join-side*Math.min(25,len*.17);
+  const d='M'+tip+' '+(jy-9)+'C'+lerp(join,rx,.28)+' '+(jy-1)+' '+lerp(join,rx,.80)+' '+(ry-thick)+' '+rx+' '+(ry-thick)+'L'+rx+' '+(ry+thick*.66)+'C'+lerp(join,rx,.68)+' '+(ry+thick*.20)+' '+lerp(join,rx,.25)+' '+(jy+thick*.7)+' '+tip+' '+(jy+thick*.16)+'Z';
+  fill(g,d,grad(g,tip,jy,rx,ry,[[0,face],[.47,light],[1,dark]]));
+  stroke(g,'M'+(tip+side*5)+' '+jy+'C'+lerp(join,rx,.35)+' '+(jy+4)+' '+lerp(join,rx,.70)+' '+(ry-12)+' '+rx+' '+(ry-9),light+'8c',2.3);
+ }else{
+  fill(g,'M'+(s.a+len*.18)+' '+(height(s,s.a+len*.18)+12)+'Q'+(ax-35)+' '+ay+' '+root+' '+ay+'Q'+(ax+27)+' '+(cy+deep*.72)+' '+(s.b-len*.15)+' '+(height(s,s.b-len*.15)+13)+'Z',dark);
+ }
  fill(g,cap,grad(g,0,s.y-24,0,s.y+deep,[[0,light],[.23,face],[.71,dark],[1,'#3e3046']]));
  const lip=pts.slice().reverse().map(([x,y])=>[x,y+deep*.20]);fill(g,top+'L'+lip.map(q=>q.join(' ')).join('L')+'Z',grad(g,0,s.y-20,0,s.y+30,[[0,A.cap],[.5,light],[1,face]]));stroke(g,top,light,3.1);
  // Gill ribs converge toward the actual stem and are clipped to the cap.
