@@ -1,4 +1,4 @@
-import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=1';
+import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
 import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=12';
