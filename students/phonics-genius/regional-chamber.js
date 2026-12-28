@@ -1,11 +1,11 @@
 // Side-view portal corridors. Editable vector scenes are raster-cached one
 // bay at a time, rather than allocating a giant texture for a whole region.
 // Every door uses the real curriculum stop, and the return door is a route.
-import {forestFlower,forestShoot,forestTuft} from './forest-growth.js?v=chamberbotany1';
-import {riverPlant} from './river-world.js?v=chamberbotany1';
-import {drawChamberFungus} from './whispering-woods-art.js?v=chamber1';
-import {chamberPine} from './frozen-world.js?v=chamber1';
-import {chamberMountain,chamberCloud} from './windcliff-art.js?v=chamber1';
+import * as forestArt from './forest-growth.js?v=chamberbotany2';
+import * as riverArt from './river-world.js?v=chamberbotany2';
+import * as woodsArt from './whispering-woods-art.js?v=chamber2';
+import * as iceArt from './frozen-world.js?v=chamber2';
+import * as windArt from './windcliff-art.js?v=chamber2';
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -47,6 +47,16 @@ export function chamberLayout(group,stops){
  return {W,H:CHAMBER_H,points,height,start:{x:points[0].x+150,y:height(points[0].x+150)},group};
 }
 function flower(g,x,y,r,c){g.save();g.translate(x,y);for(let j=0;j<5;j++){g.save();g.rotate(j*Math.PI*2/5);oval(g,0,-r*.6,r*.46,r*.7,c);g.restore()}oval(g,0,0,r*.35,r*.35,'#ffe1a4');g.restore()}
+// Namespace imports let an older CDN edge render a valid scene during
+// propagation instead of failing application startup on a new named export.
+const forestFlower=forestArt.forestFlower||((g,x,y,r,seed)=>flower(g,x,y,r,['#e7a4b5','#f4c18e','#b8d6ac'][Math.abs(seed)%3]));
+const forestShoot=forestArt.forestShoot||((g,x,y,a,len,seed,stage)=>forestArt.foregroundSprig(g,x,y,a,len,stage,Math.abs(seed)));
+const forestTuft=forestArt.forestTuft||((g,x,y,s,seed)=>forestArt.foregroundSprig(g,x,y,0,20*s,13,seed));
+const riverPlant=riverArt.riverPlant||((g,x,y,seed,stage,s)=>foliage(g,x,y,s,seed,true,themes.bridge));
+const drawChamberFungus=woodsArt.drawChamberFungus||((g,x,y,w,h,seed,live,alien)=>mushroom(g,x,y,h/219,alien?themes.alien:themes.whisper,live,seed));
+const chamberPine=iceArt.chamberPine||((g,x,y,s,seed,stage)=>tree(g,x,y,s*.45,themes.frozen,stage===13,seed));
+const chamberMountain=windArt.chamberMountain||((g,x,y,w,h,c)=>fill(g,'M'+x+' '+y+'L'+(x+w*.45)+' '+(y-h)+'L'+(x+w)+' '+y+'Z',c));
+const chamberCloud=windArt.chamberCloud||((g,x,y,w,c)=>oval(g,x+w/2,y,w*.5,17,c+'65'));
 function foliage(g,x,y,s,seed,live,p){g.save();g.translate(x,y);g.scale(s,s);
  for(let j=0;j<6;j++){const a=(j-2.5)*.33,h=19+R(seed+j)*26;g.save();g.rotate(a);fill(g,'M0 0Q-13 -'+(h*.43)+' 0 -'+h+'Q11 -'+(h*.46)+' 0 0Z',live?[p[4],'#7faf91','#9bcc9e','#6cafa8'][j%4]:p[2]);line(g,'M0 0Q1 -'+(h*.5)+' 0 -'+(h*.86),live?'#d5d8ab88':p[4]+'55',1);g.restore()}
  if(live)flower(g,3,-25,5+R(seed)*2,['#e7a4b5','#f4c18e','#b8d6ac'][seed%3]);g.restore()

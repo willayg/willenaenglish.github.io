@@ -2,9 +2,14 @@
 // actual Sleeping Forest/Forgotten River distant scenery. The two authored
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
-import {forestFlower,forestTuft,forestShoot} from './forest-growth.js?v=chamberbotany1';
-import {paintHomeDoor,paintClearedSeal} from './regional-chamber.js?v=2';
-import {riverWorld,riverPlant,riverFlower} from './river-world.js?v=chamberbotany1';
+import * as forestArt from './forest-growth.js?v=chamberbotany2';
+import {paintHomeDoor,paintClearedSeal} from './regional-chamber.js?v=3';
+import * as riverArt from './river-world.js?v=chamberbotany2';
+const {riverWorld}=riverArt;
+const forestFlower=forestArt.forestFlower||((g,x,y,r,seed)=>forestArt.foregroundSprig(g,x,y,0,r*3,13,seed));
+const forestTuft=forestArt.forestTuft||((g,x,y,s,seed)=>forestArt.foregroundSprig(g,x,y,0,s*20,13,seed));
+const forestShoot=forestArt.forestShoot||((g,x,y,a,len,seed,stage)=>forestArt.foregroundSprig(g,x,y,a,len,stage,Math.abs(seed)));
+const riverPlant=riverArt.riverPlant||((g,x,y,seed,stage,s)=>forestTuft(g,x,y,s,seed,stage));
 export const ABC_W=1500,ABC_H=760;
 const ground=[[0,583],[125,575],[245,562],[405,562],[510,576],[630,584],[730,571],[830,578],[950,564],[1060,553],[1220,553],[1375,572],[1500,582]];
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
