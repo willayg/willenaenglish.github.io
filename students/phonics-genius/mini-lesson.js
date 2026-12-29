@@ -66,7 +66,8 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-deck{background:transparent;border:0;box-shadow:none;padding:2px}
 #phonics-prelesson .lesson-card{gap:4px;padding:4px;background:color-mix(in srgb,var(--lesson-deep) 68%,#17293e);border:1px solid color-mix(in srgb,var(--lesson-accent) 38%,var(--lesson-deep));box-shadow:none;border-radius:15px}
 #phonics-prelesson .lesson-card button{box-shadow:none;border:1px solid color-mix(in srgb,var(--lesson-accent) 60%,var(--lesson-deep));border-radius:11px}
-#phonics-prelesson .lesson-tile{background:color-mix(in srgb,var(--lesson-deep) 72%,var(--lesson-accent));color:#fff1d7}
+#phonics-prelesson .lesson-tile{background:color-mix(in srgb,var(--lesson-deep) 72%,var(--lesson-accent))}
+#phonics-prelesson .lesson-card button.lesson-tile:not(.word){color:#fff1d7}
 #phonics-prelesson .lesson-tile.word,#phonics-prelesson .lesson-example{background:color-mix(in srgb,#f5e8cf 76%,var(--lesson-accent));color:#24494f;isolation:isolate}
 #phonics-prelesson .lesson-art{background:transparent}
 #phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent}
