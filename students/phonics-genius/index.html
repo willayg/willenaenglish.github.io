@@ -8,7 +8,7 @@
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./app.js?v=art1">
+<link rel="modulepreload" href="./app.js?v=book1">
 <link rel="preload" href="./phonics-opening-20261229.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="./opening-splash.css?v=art1" data-phonics-loading-style>
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
@@ -51,7 +51,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>location.reload();
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./phonics-entry.js?v=progress1').then(m=>m.openPhonicsGame('./app.js?v=art1')).then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
+import('./phonics-entry.js?v=progress1').then(m=>m.openPhonicsGame('./app.js?v=book1')).then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
 });
 </script>

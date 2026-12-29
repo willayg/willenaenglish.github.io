@@ -1,4 +1,5 @@
 import {recordPractice} from './achievement-ledger.js?v=account1';
+import {showSkillBook} from './skill-book.js?v=book1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
@@ -50,7 +51,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  let returnRegion=null;try{if(q.get('regions')!=='1'&&q.get('temple')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
  const explicit=byId(q.get('region'));if(explicit)returnRegion=explicit.id;
  let group=byId(returnRegion);if(group&&!openGroup(group))group=null;let hub=!group;
- screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="Achievements">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
+ screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="My Sound Book (Achievements)">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
  const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);let runner=temple&&!classic?mountRunner(side,''):null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -238,7 +239,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  open('나의 정원 · My gardens','<div class="tree-garden-grid">'+gardenDestinations.map(([id,label,url])=>'<button type="button" data-garden="'+id+'" '+(unlocked(id)?'':'disabled')+'><span class="garden-crest '+id+'">'+(unlocked(id)?'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 28V14q0-12-11-11-1 9 11 12 0-10 11-12 1 9-11 12"/></svg>':'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V8a5 5 0 0 1 10 0v5"/></svg>')+'</span><strong>'+label+'</strong></button>').join('')+'</div>');
  pop.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=gardenDestinations.find(x=>x[0]===b.dataset.garden);if(!d)return;try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}location.assign(d[2])}})
  }
- function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+stats.totalWorlds],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
+ function openWall(){showSkillBook(pop,{profile,stats,close})}
  back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
