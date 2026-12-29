@@ -23,7 +23,7 @@ export async function openPhonicsGame(src){
  // guardEntry has already checked the realm and stage before reaching this.
  const gorgeResume=realm.startsWith('short-')&&((/^[2-5]$/.test(q.get('stage')||''))||(/^[1-5]$/.test(q.get('stage')||'')&&q.get('stage-nav')==='1')||(!q.has('stage')&&Number(document.body.dataset.stage)>1));
  if(explore||gorgeResume){launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=kidcards1');
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=storybook2');
  openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));
  return loaded
 }

@@ -57,6 +57,35 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-enter:active{transform:translateY(2px);filter:brightness(1.12)}
 #phonics-prelesson .lesson-hint{justify-self:center;color:#fff6d2;font-size:clamp(10px,1.7vw,13px);opacity:.8}
 @media(max-height:490px) and (orientation:landscape){#phonics-prelesson .lesson-book{padding:6px 12px;gap:5px}#phonics-prelesson .lesson-heading img{height:36px}#phonics-prelesson .lesson-heading h1{font-size:22px!important}#phonics-prelesson .lesson-ko{font-size:11px;margin-top:2px!important}#phonics-prelesson .lesson-skip{height:36px}#phonics-prelesson .lesson-enter{width:54px;height:54px}#phonics-prelesson .lesson-card .lesson-tile{font-size:30px}#phonics-prelesson .lesson-card .lesson-tile.word{font-size:23px}#phonics-prelesson .lesson-card .lesson-example{font-size:17px}}
+
+/* Flat Willena storybook palette. Rasters blend into the paper instead of appearing as white stickers. */
+#phonics-prelesson{background:color-mix(in srgb,var(--lesson-deep) 84%,#182c3d);color:#f8eed5}
+#phonics-prelesson .lesson-book{background:color-mix(in srgb,var(--lesson-deep) 89%,#253d4c);border:1px solid color-mix(in srgb,var(--lesson-accent) 36%,var(--lesson-deep));box-shadow:0 0 0 3px #0b21332d;border-radius:24px}
+#phonics-prelesson .lesson-heading h1{text-shadow:none!important;color:#f4ead4!important}
+#phonics-prelesson .lesson-ko{color:color-mix(in srgb,var(--lesson-accent) 68%,#eddfc5)}
+#phonics-prelesson .lesson-deck{background:transparent;border:0;box-shadow:none;padding:2px}
+#phonics-prelesson .lesson-card{gap:4px;padding:4px;background:color-mix(in srgb,var(--lesson-deep) 68%,#17293e);border:1px solid color-mix(in srgb,var(--lesson-accent) 38%,var(--lesson-deep));box-shadow:none;border-radius:15px}
+#phonics-prelesson .lesson-card button{box-shadow:none;border:1px solid color-mix(in srgb,var(--lesson-accent) 60%,var(--lesson-deep));border-radius:11px}
+#phonics-prelesson .lesson-tile{background:color-mix(in srgb,var(--lesson-deep) 72%,var(--lesson-accent));color:#fff1d7}
+#phonics-prelesson .lesson-tile.word,#phonics-prelesson .lesson-example{background:color-mix(in srgb,#f5e8cf 76%,var(--lesson-accent));color:#24494f;isolation:isolate}
+#phonics-prelesson .lesson-art{background:transparent}
+#phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent}
+#phonics-prelesson .lesson-sound-badge{background:#294f52;border:1px solid #c2d9b89c;box-shadow:none;color:#fff2da}
+#phonics-prelesson .lesson-page-arrow,#phonics-prelesson .lesson-enter{background:color-mix(in srgb,var(--lesson-accent) 26%,#2b5558);color:#fff0d2;border:1.5px solid color-mix(in srgb,var(--lesson-accent) 70%,#b0b39e);box-shadow:none}
+#phonics-prelesson .lesson-enter{background:color-mix(in srgb,var(--lesson-accent) 72%,#f4e8d0);color:#234a50}
+#phonics-prelesson .lesson-page-arrow:active{box-shadow:none}
+#phonics-prelesson .lesson-card .listening{box-shadow:inset 0 0 0 2px #ffedbb,0 0 11px color-mix(in srgb,var(--lesson-accent) 78%,transparent);filter:brightness(1.05)}
+@media(max-width:640px) and (orientation:portrait){
+ #phonics-prelesson .lesson-book{padding:9px;gap:8px}
+ #phonics-prelesson .lesson-carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}
+ #phonics-prelesson .lesson-card{grid-template-rows:minmax(0,.67fr) minmax(0,1.33fr)}
+ #phonics-prelesson .lesson-card.single{grid-template-rows:minmax(0,1fr)}
+ #phonics-prelesson .lesson-card .lesson-art img{max-width:125px;max-height:125px}
+ #phonics-prelesson .lesson-tile{font-size:clamp(32px,10vmin,52px)}
+ #phonics-prelesson .lesson-tile.word{font-size:clamp(19px,5.5vmin,31px)}
+ #phonics-prelesson .lesson-example{font-size:clamp(17px,5vmin,25px)}
+}
+
 #phonics-new-story{background:linear-gradient(180deg,transparent 25%,#12253633 50%,#0a192ce6 100%);align-content:end;justify-items:center;gap:13px;padding-bottom:max(22px,env(safe-area-inset-bottom));animation:lesson-story-in .5s}
 #phonics-new-story .story-box{max-width:min(88%,740px);font-size:clamp(17px,4.2vw,27px);font-weight:700;text-shadow:0 2px 5px #000;line-height:1.4;padding:12px}
 #phonics-new-story .story-box p{margin:7px 0}
@@ -77,7 +106,7 @@ export function openMiniLesson(realm,items,next){
  prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';carousel.append(prev,deck,nextPage);controls.append(count,enter,section('span','lesson-hint',''));
  book.append(header,carousel,controls);root.append(book);document.body.append(root);
  const seen=new Set(),ordered=items.filter(i=>{if(!i?.audio||!i.label)return false;const key=i.label+'|'+i.audio;if(seen.has(key))return false;seen.add(key);return true});let page=0,size=6,cols=2,rows=3,closed=false;
- function layout(){const wide=innerWidth>innerHeight&&innerWidth>500;cols=wide?(innerWidth>=740?4:3):innerWidth>=640?3:2;rows=wide?(innerHeight<490?1:2):innerHeight<590||cols===3?2:3;const oldFirst=page*size;size=cols*rows;page=Math.min(Math.floor(oldFirst/size),Math.max(0,Math.ceil(ordered.length/size)-1));paint()}
+ function layout(){const w=innerWidth,h=innerHeight,wide=w>h&&w>500,compact=Math.min(w,h)<640;if(compact){cols=wide?4:2;rows=wide?1:2}else{cols=wide?4:3;rows=2}const oldFirst=page*size;size=cols*rows;page=Math.min(Math.floor(oldFirst/size),Math.max(0,Math.ceil(ordered.length/size)-1));paint()}
  function badge(b){const icon=section('span','lesson-sound-badge');icon.innerHTML=headset;b.append(icon);b.setAttribute('aria-pressed','false')}
  function illustrated(b,label){const art=section('span','lesson-art'),src=lessonWordPicture(label),word=renderBlendWord(label);word.classList.add('lesson-word');if(label.length>5)word.classList.add('long');if(src){const img=section('img');img.alt='';img.decoding='async';img.draggable=false;img.onerror=()=>{art.remove();b.classList.add('lesson-noart')};img.src=src;art.append(img);b.append(art)}else b.classList.add('lesson-noart');b.append(word);return word}
  function paint(){player.stop();grid.replaceChildren();grid.style.setProperty('--lesson-cols',cols);const pageItems=ordered.slice(page*size,(page+1)*size);grid.style.setProperty('--lesson-rows',Math.max(1,Math.min(rows,Math.ceil(pageItems.length/cols))));
