@@ -28,7 +28,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  const buffer=document.createElement('canvas'),bg=buffer.getContext('2d',{alpha:false});
  // A temporary world-space texture is used only for the opening zoom.
  // The visible foreground remains the same opaque viewport canvas throughout.
- let introTexture=null,introAssetState='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0,introFade=null;
+ let introTexture=null,introDisabled=false,introAssetState='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0,introFade=null;
  const constrained=(navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||4)<=3;
  const phone=matchMedia('(pointer:coarse)').matches||devicePixelRatio>1.7;
  const dpr=Math.min(devicePixelRatio||1,constrained?1:phone?1.15:1.3);
@@ -104,10 +104,10 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   for(const p of petals){const u=(t/1000/p.period+p.phase)%1,x=(p.x+p.dx*u+Math.sin(u*6.28)*13-cameraX)*scale,y=(p.y+p.dy*u-cameraY)*scale,sz=clamp(scale*4.5,2,7);if(x< -8||y< -8||x>vw+8||y>vh+8)continue;ctx.globalAlpha=.8*Math.min(1,u*10,(1-u)*5);ctx.fillStyle=p.col;ctx.save();ctx.translate(x,y);ctx.rotate(u*5.6);ctx.beginPath();ctx.moveTo(-sz,0);ctx.quadraticCurveTo(0,-sz*.9,sz,0);ctx.quadraticCurveTo(sz*.2,sz*.9,-sz,0);ctx.fill();ctx.restore()}ctx.globalAlpha=1;
  }
  function hasIntroArt(){return posterReady||loaded===descriptors.length||svgFallback}
- function readyForIntro(){return !!introTexture||svgFallback}
+ function readyForIntro(){return !!introTexture||svgFallback||introDisabled}
  function makeIntroTexture(t){
   if(!introTexture){introTexture=document.createElement('canvas');introTexture.width=TEMPLE_W;introTexture.height=TEMPLE_H}
-  const g=introTexture.getContext('2d',{alpha:false});if(!g)return false;
+  const g=introTexture.getContext('2d',{alpha:false});if(!g){introTexture.width=introTexture.height=1;introTexture=null;introDisabled=true;return false}
   g.setTransform(1,0,0,1,0,0);const gradient=g.createLinearGradient(0,0,0,TEMPLE_H);gradient.addColorStop(0,'#655774');gradient.addColorStop(.48,'#b78d91');gradient.addColorStop(1,'#2d5466');g.fillStyle=gradient;g.fillRect(0,0,TEMPLE_W,TEMPLE_H);
   if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length)g.drawImage(poster,0,0,TEMPLE_W,TEMPLE_H);
   for(const n of nodes)if(n.ok&&n.img.naturalWidth)g.drawImage(n.img,n.x,n.y,n.w,n.h);
@@ -128,7 +128,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   canvas.dataset.zoomElapsedMs=Math.round(introLastT-introStartT).toString();
  }
  function renderIntro({cameraX,cameraY,scale,vw,vh,t,introHold}){
-  if(!hasIntroArt()||svgFallback)return false;
+  if(!hasIntroArt()||svgFallback||introDisabled)return false;
   const began=performance.now();
   if(!introTexture){introFrames=introBuilds=introTotalMS=introWorstMS=introRafWorstMS=0;introStartT=t;introLastT=t;introLastMovingT=null;if(!makeIntroTexture(t))return false}
   // The one establishing frame stays stable. Later decoded tiles go into the
