@@ -3,7 +3,7 @@
 // Replays and restarting a game never erase the wall or count a word twice.
 const prefix='willena:phonics-achievements:v1:';
 const uniq=(a,limit=10000)=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==='string'&&x.length>0&&x.length<100))].slice(0,limit);
-export function activeProfile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
+export function activeProfile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
 export function readPractice(profile=activeProfile()){
  let s={};try{s=JSON.parse(localStorage.getItem(prefix+profile))||{}}catch{}
  const progress={};

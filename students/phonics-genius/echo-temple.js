@@ -1,4 +1,4 @@
-import {recordPractice} from './achievement-ledger.js?v=1';
+import {recordPractice} from './achievement-ledger.js?v=account1';
 import {ROOMS,towerRear,frontWalls,altar,roomDecor,DECOR,towerStair,STAIR_UP,STAIR_DOWN,connectingDoor} from './echo-temple-rooms.js?v=2';
 import {WORDS,CHAPTERS,STARTS,ROUTE,SEARCH_SITES,ROOM_ORDER,getTowerOptions,savedTower} from './echo-temple-course.js?v=3';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s),cv=$('#echo-scene'),g=cv.getContext('2d'),b
 const music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'}),TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=u=>u*u*(3-2*u),wait=ms=>new Promise(r=>setTimeout(r,ms)),motion=matchMedia('(prefers-reduced-motion: reduce)').matches?0.4:1;
 const art=new Image();art.src='./bunny-fox-iso-atlas.webp';
 const DIRECTION=['n','nne','ne','e','se','sse','s','ssw','sw','w','nw','nnw'],ANGLE={e:0,se:30,sse:60,s:90,ssw:120,sw:150,w:180,nw:210,nnw:240,n:270,nne:300,ne:330};
-function profile(){try{const s=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(s?.profiles?.some(x=>x.id===s.active))return s.active}catch{}return 'guest'}
+function profile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const s=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(s?.profiles?.some(x=>x.id===s.active))return s.active}catch{}return 'guest'}
 let preview=clamp(Number(param.get('stage'))||0,0,4),start=preview?STARTS[preview-1]:0,key='willena:echo-temple:tower1:'+ROUTE+':'+profile()+(preview?':preview-'+preview:'');
 let saved=null;try{if(param.get('fresh')==='1')localStorage.removeItem(key);else saved=JSON.parse(localStorage.getItem(key))}catch{}
 let initial=savedTower(saved,start),row=initial.row,part=0,roomStage=row>=WORDS.length?6:saved?initial.area:preview?ROOM_ORDER[start%6]:0,mode='cover',busy=true,active=false,actor={x:0,y:1.5,z:0,dir:'se',frame:0},target=null,serial=0,options=[],allChoices=[],retiring=[],bursts=[],wordStart=0,guide=row===start,cam={x:0,y:0},w=1,h=1,d=1,scale=1,tw=42,th=23,last=performance.now(),guideMark=null,wrong=null;

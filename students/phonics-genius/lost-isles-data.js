@@ -69,4 +69,4 @@ export function choicesFor(r,part=0,rng=Math.random){
  return {answer,values:shuffled([...new Set(options)],rng)};
 }
 export const firstRow=stage=>(stage-1)*COUNT;
-export const rating=(correct,wrong)=>{const p=correct/Math.max(1,correct+wrong);return p>=.9?5:p>=.8?4:p>=.65?3:p>=.5?2:1};
+export const rating=(correct,wrong)=>{const p=correct/Math.max(1,correct+wrong);return p>=1?5:p>=.9?4:p>=.8?3:p>=.7?2:1};

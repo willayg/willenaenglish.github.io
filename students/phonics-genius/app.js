@@ -1,8 +1,9 @@
+import {phonicsAccount,loginUrl} from './phonics-account.js?v=account1';
 import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=lostisles1';
+import {mountRegionMap} from './region-map.js?v=account1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -21,24 +22,13 @@ document.body.classList.toggle('explore',explore);
 const preset=new URLSearchParams(location.search).get('course');
 const route=resolveCourse(Object.prototype.hasOwnProperty.call(courses,preset)?courses[preset]:courses.garden).map(u=>!explore&&u.kind==='review'&&u.scene==='reef'?classicSwim:u);
 const storageKey='willena-phonics-genius:v1';
-function newPlayer(name){
- const id=globalThis.crypto?.randomUUID?.()||'p-'+Date.now()+'-'+Math.random().toString(36).slice(2);
- return {id,name,avatar:defaultAvatar(),learned:[],runner:false,swim:false,mastery:{}};
-}
+const signedAccount=phonicsAccount();
 function loadState(){
- try{
-  const raw=JSON.parse(localStorage.getItem(storageKey));
-  if(Array.isArray(raw?.profiles)){
-   const profiles=raw.profiles.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string').map(p=>({
-    ...p,name:p.name.slice(0,20)||'Player',avatar:normalizeAvatar(p.avatar),
-    learned:[...new Set((Array.isArray(p.learned)?p.learned:[]).filter(l=>typeof l==='string'&&/^[a-z]$/.test(l)))],
-    runner:p.runner===true,swim:p.swim===true,mastery:migrateMastery(p)
-   }));
-   if(profiles.length)return {profiles,active:profiles.some(p=>p.id===raw.active)?raw.active:profiles[0].id,sound:raw.sound!==false};
-  }
- }catch{}
- const p=newPlayer('Player 1');
- return {profiles:[p],active:p.id,sound:true};
+ const raw=(()=>{try{return JSON.parse(localStorage.getItem(storageKey))||{}}catch{return {}}})();
+ const p=Array.isArray(raw.profiles)?raw.profiles.find(p=>p?.id===signedAccount.id):null;
+ const profile={...p,id:signedAccount.id,name:String(signedAccount.name||'Player').slice(0,40),avatar:normalizeAvatar(p?.avatar||defaultAvatar()),
+   learned:[...new Set((Array.isArray(p?.learned)?p.learned:[]).filter(l=>typeof l==='string'&&/^[a-z]$/.test(l)))],runner:p?.runner===true,swim:p?.swim===true,mastery:migrateMastery(p||{})};
+ return {profiles:[profile],active:profile.id,sound:raw.sound!==false};
 }
 const state=loadState();
 const player=()=>state.profiles.find(p=>p.id===state.active);
@@ -46,7 +36,7 @@ const passed=u=>!!player().mastery[u.id];
 const pending=()=>nextUnit(route,player().mastery);
 let current,serial=0;
 function save(){
- try{localStorage.setItem(storageKey,JSON.stringify(state))}
+ try{const old=JSON.parse(localStorage.getItem(storageKey)||'{}');const profiles=Array.isArray(old.profiles)?old.profiles.filter(p=>p?.id!==signedAccount.id):[];localStorage.setItem(storageKey,JSON.stringify({...old,profiles:[...profiles,player()],active:signedAccount.id,sound:state.sound}))}
  catch{$('live').className='notice';$('live').textContent='Saving is off on this device.'}
 }
 function toolbar(){
@@ -77,37 +67,10 @@ function pager(page,count){
  <span>${page+1} / ${count}</span>
  <button data-page="1" aria-label="Next page" ${page>=count-1?'disabled':''}>${icon('next')}</button></div>`;
 }
-function profiles(page=Math.floor(state.profiles.indexOf(player())/3)){
- const list=$('players');
- list.hidden=false;$('create').hidden=true;
- $('profiles-title').textContent='Who’s playing?';
- list.replaceChildren();
- function choose(p){
-  state.active=p.id;save();dialog.close();home();
- }
- state.profiles.slice(page*3,page*3+3).forEach(p=>{
-  const b=document.createElement('button');
-  b.className='person';
-  b.setAttribute('aria-pressed',p===player());
-  b.innerHTML=renderAvatar(p.avatar)+'<span></span>'+(p===player()?icon('tick'):'');
-  b.querySelector('span').textContent=p.name;
-  b.onclick=()=>choose(p);list.append(b);
- });
- const pages=Math.ceil(state.profiles.length/3);
- list.insertAdjacentHTML('beforeend',`<div class="list-foot">${pages>1?pager(page,pages):''}
- <button id="new-player">${icon('plus')} New player</button></div>`);
- list.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>profiles(page+Number(b.dataset.page)));
- $('new-player').onclick=()=>{
-  list.hidden=true;$('create').hidden=false;
-  $('profiles-title').textContent='New player';
-  $('nickname').value='';$('nickname').focus({preventScroll:true});
- };
- $('create').onsubmit=e=>{
-  e.preventDefault();
-  const name=$('nickname').value.trim().slice(0,20);
-  if(!name)return;
-  const p=newPlayer(name);state.profiles.push(p);choose(p);designer();
- };
+function profiles(){
+ const list=$('players');list.hidden=false;$('create').hidden=true;$('profiles-title').textContent='Willena account';list.replaceChildren();
+ const card=document.createElement('div');card.className='person';card.innerHTML=renderAvatar(player().avatar)+'<span></span>';card.querySelector('span').textContent=player().name;list.append(card);
+ const link=document.createElement('a');link.className='primary';link.href=loginUrl();link.textContent='Sign in as another student';list.append(link);
 }
 function designer(){
  show('studio');
@@ -129,7 +92,7 @@ function home(){
  if(explore){
   $('location').textContent='Phonics Genius';
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
-  let mode=explicit||'observatory';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
+  let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
   const args={profile:player(),route,next,passed,play,soundMap,levels,designer};
   current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):(mode==='regions'||mode==='temple')?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;

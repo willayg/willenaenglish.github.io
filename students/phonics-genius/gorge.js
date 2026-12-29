@@ -1,4 +1,4 @@
-import {recordPractice} from './achievement-ledger.js?v=1';
+import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {showStageSplash} from './stage-transition.js?v=1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';

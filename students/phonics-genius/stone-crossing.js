@@ -4,7 +4,7 @@ import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
 import {icon} from './icons.js?v=3';
 import {CROSSINGS,validateCrossings,makeStones,answer} from './stone-crossing-data.js?v=cape2';
-import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref,raftKey,REALM,VOWEL} from './long-a-data.js?v=magic-words1';
+import {LONG_A_CROSSINGS,STAGES,profileId,getJourney,completeStage,stageHref,raftKey,REALM,VOWEL} from './long-a-data.js?v=account1';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 export function mountRaftCrossing(host=null){
 const longACourse=!!host||new URLSearchParams(location.search).get('course')==='long-a';
@@ -20,7 +20,7 @@ let W=1,H=1,D=1,stoneScale=1,foxSize=54,round=0,step=0,active=false,mode='cover'
 let position={x:.09,y:.69},lastSafe=position,lastTime=0,seed=0,sinking=null,pass=0;
 let perched=null,lastPerched=null,raftCenter=null,joinOrigins=[],impacts=new Map(),ripples=[],raftWrong=false,raftImpactAt=-1e9,gathered=new Map(),wakeRings=[],lastWake=0,discarded=[];
 const assembleFirst=new URLSearchParams(location.search).get('assemble')!=='0';
-let storage='willena:crystal-lake-journey:v1:guest';try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))storage='willena:crystal-lake-journey:v1:'+p.active}catch{}
+let storage='willena:crystal-lake-journey:v1:'+(globalThis.__phonicsAccount?.id||'guest');try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))storage='willena:crystal-lake-journey:v1:'+p.active}catch{}
 if(longACourse)storage=raftKey();
 function save(){try{localStorage.setItem(storage,JSON.stringify({round}))}catch{}}
 try{const s=JSON.parse(localStorage.getItem(storage));if(Number.isInteger(s?.round)&&s.round>=0&&s.round<=rounds.length)round=s.round}catch{}

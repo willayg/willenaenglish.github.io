@@ -1,4 +1,4 @@
-import {recordPractice} from './achievement-ledger.js?v=1';
+import {recordPractice} from './achievement-ledger.js?v=account1';
 // The first expedition teaches long A (a–consonant–e). Keep the course
 // independent of the renderer so the other vowel worlds can reuse it.
 import {VOWEL,REALM,VOWELS,COURSE,longSymbol} from './magic-e-realms.js?v=2';
@@ -70,7 +70,7 @@ export const BLENDS=course?course.blends.map(([word,onset,end,long,sound])=>({wo
 export const LONG_A_CROSSINGS=course?course.crossings.map(([target,part,decoys])=>({target,parts:[part,'e'],audio:wordClip(target),decoys:[decoys,['a','i','o','u']]})):A_CROSSINGS;
 export const RAPIDS=course?course.rapids:A_RAPIDS;
 export const GATE=course?course.gate:A_GATE;
-export function profileId(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
+export function profileId(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
 function key(v=VOWEL){return 'willena:crystal-lake-long-'+v+':v1:'+profileId()}
 export function raftKey(v=VOWEL){return 'willena:crystal-lake-long-'+v+'-raft:v1:'+profileId()}
 export function stageKey(n,v=VOWEL){return 'willena:crystal-lake-stage-'+n+(v==='a'?'':'-'+v)+':v1:'+profileId()}

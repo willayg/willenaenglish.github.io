@@ -1,0 +1,92 @@
+// Existing Willena student authentication. No guest mode, no class gating,
+// no profile reassignment and no student data in the public lesson catalogue.
+import {studentIdentity,staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
+const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/phonics_game_v1';
+const apikey='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
+const localKey='willena-phonics-genius:v1',prefix='willena:phonics-achievements:v1:',starPrefix='willena:phonics-stars:v1:';
+let verified=null,booting=null;
+export function phonicsAccount(){return verified}
+export function loginUrl(){return '/students/signin.html?next='+encodeURIComponent(location.pathname+location.search+location.hash)}
+function tokenOwner(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}}
+async function rpc(body,identity){
+ let t=await staffAccessToken();if(tokenOwner(t)!==identity)t=await staffAccessToken(true);
+ if(tokenOwner(t)!==identity)throw Error('Sign back into the original Willena account.');
+ const post=token=>fetch(endpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined,headers:{apikey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ let res=await post(t);
+ if(res.status===401){t=await staffAccessToken(true);if(tokenOwner(t)!==identity)throw Error('Account changed. Sign in again.');res=await post(t)}
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok||!data.success)throw Error(data.message||'Could not connect to Phonics Genius.');
+ if(data.account?.id!==identity)throw Error('Account changed. Sign in again.');
+ return data;
+}
+function read(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{return def}}
+function write(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+function initLocalAccount(account){
+ const raw=read(localKey,{}),profiles=Array.isArray(raw.profiles)?raw.profiles:[];
+ let profile=profiles.find(p=>p?.id===account.id);
+ // Do not merge an earlier guest's progress into a real child's account.
+ profile={...profile,id:account.id,name:String(account.name||'Player').slice(0,40),learned:profile?.learned||[],mastery:profile?.mastery||{},runner:profile?.runner===true,swim:profile?.swim===true};
+ write(localKey,{...raw,profiles:[...profiles.filter(p=>p?.id!==account.id),profile],active:account.id,sound:raw.sound!==false});
+}
+export function mergeServerRealm(realm,progress,accountId){
+ if(!accountId||!realm||!progress)return;
+ const data=read(prefix+accountId,{letters:[],words:[],worlds:[],stages:[],progress:{}}),stages=Array.isArray(progress.stages)?progress.stages:progress.completed_stages||[];
+ data.letters=Array.isArray(data.letters)?data.letters:[];data.words=Array.isArray(data.words)?data.words:[];
+ if(Array.isArray(progress.words))data.words=[...new Set([...data.words,...progress.words])];
+ data.worlds=[...new Set([...(Array.isArray(data.worlds)?data.worlds:[]),...(progress.done||progress.status==='complete'?[realm]:[])])];
+ data.stages=[...new Set([...(Array.isArray(data.stages)?data.stages:[]),...stages.map(n=>realm+':'+n)])];
+ data.progress=data.progress||{};
+ const total=Number(progress.total),row=Number(progress.row);
+ if(total>0&&row>=0){const old=data.progress[realm];if(!old||row/total>=(old.done||0)/(old.total||1))data.progress[realm]={done:Math.min(row,total),total}}
+ write(prefix+accountId,data);
+ const stars=Number(progress.best_stars??progress.stars);if(Number.isInteger(stars)&&stars>=0&&stars<=5){
+  const s=read(starPrefix+accountId,{});s[realm]=Math.max(stars,Number(s[realm])||0);write(starPrefix+accountId,s)
+ }
+}
+function accountOverlay(message='Checking your Willena account…'){
+ let node=document.getElementById('phonics-account-boot');if(!node){node=document.createElement('section');node.id='phonics-account-boot';node.setAttribute('role','status');node.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;align-content:center;justify-items:center;gap:15px;padding:24px;background:#245569;color:#fff;text-align:center;font:600 18px system-ui;';document.body.append(node)}
+ node.replaceChildren();const logo=document.createElement('img');logo.src='./bunny-fox.png';logo.alt='Bunny Fox';logo.style.cssText='width:min(32vw,130px);height:auto';node.append(logo);const info=document.createElement('div');info.textContent=message;node.append(info);return node
+}
+function signIn(){location.replace(loginUrl())}
+function onAuthChanged(){if(!verified)return;const owner=tokenOwner(window.WillenaAPI?.getLocalAccessToken?.());if(owner&&owner===verified.id)return;accountOverlay('Account changed. Please sign in again.');signIn()}
+function watchAccount(){
+ window.addEventListener('auth:changed',onAuthChanged);
+ window.addEventListener('storage',e=>{if(e.key==='user_logged_in'||e.key==='sb_access_token'||e.key==='user_logged_out'||e.key===null)onAuthChanged()});
+}
+export function ensurePhonicsAccount(){
+ if(verified)return Promise.resolve(verified);if(booting)return booting;
+ booting=(async()=>{
+  const node=accountOverlay();let identity;
+  try{identity=await studentIdentity()}catch(e){
+   // A previously valid local token is not a substitute for the signed-in
+   // account. Use the existing login page and return to this precise lesson.
+   signIn();return new Promise(()=>{})
+  }
+  if(!identity?.id){signIn();return new Promise(()=>{})}
+  try{
+   const status=await rpc({p_action:'status'},identity.id),a=status.account;
+   if(!a?.id)throw Error('Approved Willena account required');
+   verified=Object.freeze({...a});window.__phonicsAccount=verified;initLocalAccount(verified);
+   for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
+   // A return to the tree also retries an interrupted finish for this account.
+   if(verified.reward_eligible)await recoverPending('lost-isles',verified.id).catch(()=>{});
+   watchAccount();node.remove();return verified
+  }catch(e){
+   const panel=accountOverlay(e.message||'Could not verify your account.');
+   const retry=document.createElement('button');retry.textContent='Try again';retry.style.cssText='background:#f4e1a2;color:#234657;padding:12px 27px;border:0;border-radius:24px;font:700 18px system-ui';retry.onclick=()=>location.reload();
+   const login=document.createElement('a');login.href=loginUrl();login.textContent='Sign in';login.style.color='#fff3bf';panel.append(retry,login);
+   return new Promise(()=>{})
+  }
+ })();return booting
+}
+async function recoverPending(realm,id){const k='willena:phonics-reward-outbox:v1:'+id+':'+realm,s=read(k,null);if(!s||typeof s.run!=='string'||!Array.isArray(s.events)||!s.events.length)return;const receipt=await phonicsRpc({p_action:'sync',p_realm:realm,p_run:s.run,p_events:s.events.slice(0,100)});const remaining=s.events.filter(e=>e.seq>=receipt.next_seq);write(k,{run:s.run,events:remaining})}
+export async function phonicsRpc(body){
+ const a=verified;if(!a)throw Error('Sign in first');
+ const result=await rpc(body,a.id);
+ if(result.realm)mergeServerRealm(result.realm,{...result,words:Array.isArray(result.course)?result.course.slice(0,result.row).filter(x=>x.stage>0).map(x=>x.word):[]},a.id);
+ if(result.new_points>0||result.status==='complete'){
+  window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.stars||0}}));
+  try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}
+ }
+ return result
+}

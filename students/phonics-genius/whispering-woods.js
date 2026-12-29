@@ -1,4 +1,4 @@
-import {recordPractice} from './achievement-ledger.js?v=1';
+import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {COURSE,CHAPTERS,STARTS,DIGRAPHS,countParts,choices as optionsFor,prompt,wordClip,units,origin,berth,seedCharge,mask,inBrood} from './whispering-woods-data.js?v=2';
 import {paintWoods,choicePose,CLUES} from './whispering-woods-art.js?v=4';
@@ -10,7 +10,7 @@ const NARRATION=[{"en":"Beyond the cliffs, deep in a strange forest, the trees s
 const $=s=>document.querySelector(s),param=new URLSearchParams(location.search),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canvas=$('#wind-scene'),g=canvas.getContext('2d'),board=$('#wind-stones'),fox=$('#wind-fox'),runner=mountRunner(fox,''),music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),ease=u=>u*u*(3-2*u),mix=(a,b,u)=>a+(b-a)*u,wait=ms=>new Promise(r=>setTimeout(r,ms)),motion=ms=>reduced?Math.min(180,ms):ms,TAU=Math.PI*2;
-function profile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
+function profile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
 let preview=clamp(Number(param.get('stage'))||0,0,5),startRow=preview?STARTS[preview-1]:0;
 let key='willena:whispering-woods:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=startRow;try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=startRow&&s.row<=COURSE.length)row=s.row}else localStorage.removeItem(key)}catch{}

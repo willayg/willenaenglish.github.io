@@ -1,4 +1,4 @@
-import {recordPractice} from './achievement-ledger.js?v=1';
+import {recordPractice} from './achievement-ledger.js?v=account1';
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=5';
 import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=10';
 import {mountRunner} from './runner.js?v=jump4';
@@ -11,7 +11,7 @@ const introClip="https://get-audio-urls.willena.workers.dev/audio/game_voice_pig
 const board=$('#wind-stones'),canvas=$('#wind-scene'),g=canvas.getContext('2d'),fox=$('#wind-fox'),runner=mountRunner(fox,''),music=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});
 const verifyMotion=ms=>reduced?120:ms;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u*u*(3-2*u),sleep=ms=>new Promise(r=>setTimeout(r,ms)),TAU=Math.PI*2;
-const profile=()=>{try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'};
+const profile=()=>{if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'};
 let preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COURSE.findIndex(r=>r.chapter===preview-1):0;
 let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=previewRow;

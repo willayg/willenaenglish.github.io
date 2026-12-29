@@ -47,3 +47,8 @@ Open `whispering-woods.html` or Sound map → Digraphs. Five continuous sections
 ## Lost Isles — additional vowel teams
 
 Open `lost-isles.html` or the Living Tree → Long vowels → Lost Isles. Five continuous island sections practise igh/ie, ue/ew and the distinct OO sounds in *book* and *moon*: sound recognition, carry-back stones, moving lily pads, segmented word locks, and picture/word recognition. The active child's randomized run, progress and errors are saved locally; the final accuracy rating (one to five stars) and completion are recorded in the shared achievement ledger. Stage previews have isolated saves. The restored island garden unlocks after completion. The local Turtle King narration and Bunny Fox readings use 32 verified R2 clips. No school accounts or database writes.
+
+
+### Authenticated preview rollout
+
+All adventure entry points now use the existing Willena sign-in. There is no class restriction and no student-dashboard link. Previous local guest profiles are kept but cannot be used as signed-in progress. Staff can play locally without school rewards. Lost Isles is the first server-backed reward realm: 2 points for a correct newly mastered question, 0 for wrong, unlimited retries, best 1–5-star accuracy rating. The database validates ordered answers, isolates accounts, and writes to Willena’s progress sessions and attempts. Preview stages do not issue school rewards. Further worlds will use the same catalogue/RPC and reward adapter; their local gameplay remains intact.

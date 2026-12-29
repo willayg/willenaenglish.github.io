@@ -1,4 +1,4 @@
-import {recordPractice,readPractice} from './achievement-ledger.js?v=1';
+import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
 import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=word-hunt-score1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
@@ -72,7 +72,7 @@ if(bridgeMode)document.body.classList.add('block-hunt');
 if(magicMode)document.body.classList.add('magic-e-hunt');
 // One persistent random draw per local learner per realm. Explicit word sets
 // remain deterministic for teachers, demos and links. Old saves are migrated.
-function huntProfile(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
+function huntProfile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
 function readHuntSave(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
 const explicitWords=env.wordSet?explicitHuntWords(options.get('words'),env.wordGroups):null;
 const randomHunt=!!env.wordGroups&&!explicitWords&&options.get('ending')!=='1';
@@ -114,7 +114,7 @@ const growthNames=env.world?env.world.growth:['Sleeping Forest','Moss awakens','
 // Standalone adventure saves are scoped to the active Phonics profile, not
 // school accounts or the course mastery records. Never reset course progress.
 const saveScope=randomHunt?randomScope:magicMode?'magic-v2':bridgeMode?'blocks-v2':wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
-function forestSaveKey(){try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
+function forestSaveKey(){if(globalThis.__phonicsAccount?.id)return 'willena:'+realmName+':'+saveScope+':'+globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
 const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing','tutorial','reject'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
 const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge'].includes(realmName)&&readPractice(huntProfile()).worlds.includes(realmName);
 const storageKey=forestSaveKey()+(earnedExplore?':earned-explore':'')+(endingPreview?':ending-preview':magicMode&&options.get('qa')==='1'?':qa':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):options.get('traceqa')==='1'&&(realmName==='forest'||realmName==='river')?':trace-qa':directControls&&realmName==='forest'?':direct-preview':'');

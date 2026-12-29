@@ -1,7 +1,7 @@
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
 import {achievementsFor} from './observatory-achievements.js?v=isles1';
-import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
+import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=account1';
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=abc-chamber1';
 import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
@@ -19,8 +19,9 @@ const groups=[
  {id:'more',label:'···',title:'More adventures',ids:[],color:'#d7c397'}
 ];
 const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
-const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=1',kind:'isles'}};
+const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=account1',kind:'isles'}};
 const byId=id=>groups.find(g=>g.id===id);
+const authLessonHref=href=>{const url=new URL(href,location.href);url.searchParams.set('auth','1');return url.href};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
 function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return dirs.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-dirs[best]+540)%360-180)?i:best,3)}
@@ -133,7 +134,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());if(abcDoor!==null)enterABC(abcDoor);render()}
  }
  function enterABC(i){
-  if(leaving||!isABC())return;const p=chamber.points[i];if(!p)return;if(p.dormant){abcDoor=null;open('더 많은 모험','<p>More adventures are coming.</p>');return}abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;if(p.home){returnHubGate=groups.indexOf(group);setup(null);fade.classList.remove('dark');leaving=false;return}try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}else{leaving=false;fade.classList.remove('dark')}},reduced?0:220)},reduced?0:500)
+  if(leaving||!isABC())return;const p=chamber.points[i];if(!p)return;if(p.dormant){abcDoor=null;open('더 많은 모험','<p>More adventures are coming.</p>');return}abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;if(p.home){returnHubGate=groups.indexOf(group);setup(null);fade.classList.remove('dark');leaving=false;return}try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}else{leaving=false;fade.classList.remove('dark')}},reduced?0:220)},reduced?0:500)
  }
  function goTree(dest){
   hubGoal={...dest};follow=true;
@@ -165,7 +166,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function choose(i,cb=null){if(hub||leaving)return;follow=true;selected=clamp(i,0,stops.length-1);if(armed!==selected)armed=null;target=selected;arrival=cb;update();
   if(reduced){pos=target;camera=cameraAt(pos);if(arrival){let x=arrival;arrival=null;x()}render()}
  }
- function launch(){const p=stops[selected];choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign('./'+p.href);else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
+ function launch(){const p=stops[selected];choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
  function tick(t){
   if(!active)return;const dt=clamp((t-last)/1000,0,.06);last=t;
   if(geo&&isABC()){
@@ -195,11 +196,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function close(){pop.hidden=true;treeOpening=null;render()}
  function open(title,body){pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
- function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Switch player</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
+ function openPractice(){open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openGardens(){
- const gardenDestinations=[['forest','Awakened forest','sound-awakening.html?explore=1'],['river','Restored river','forgotten-river.html?explore=1'],['bridge','Secret oasis','twin-vowel-islands.html?explore=1'],['lost-isles','The Lost Island','lost-isles.html?explore=1&v=1'],['crystal','Crystal garden',stageHref(5,false,'u')+'&garden=1']];
+ const gardenDestinations=[['forest','Awakened forest','sound-awakening.html?explore=1'],['river','Restored river','forgotten-river.html?explore=1'],['bridge','Secret oasis','twin-vowel-islands.html?explore=1'],['lost-isles','The Lost Island','lost-isles.html?explore=1&v=account1'],['crystal','Crystal garden',stageHref(5,false,'u')+'&garden=1']];
  const unlocked=id=>id==='crystal'?['long-a','long-i','long-o','long-u'].every(v=>done.has(v)):done.has(id);
  open('나의 정원 · My gardens','<div class="tree-garden-grid">'+gardenDestinations.map(([id,label,url])=>'<button type="button" data-garden="'+id+'" '+(unlocked(id)?'':'disabled')+'><span class="garden-crest '+id+'">'+(unlocked(id)?'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 28V14q0-12-11-11-1 9 11 12 0-10 11-12 1 9-11 12"/></svg>':'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V8a5 5 0 0 1 10 0v5"/></svg>')+'</span><strong>'+label+'</strong></button>').join('')+'</div>');
  pop.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=gardenDestinations.find(x=>x[0]===b.dataset.garden);if(!d)return;try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}location.assign(d[2])}})
