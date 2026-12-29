@@ -149,8 +149,18 @@ export function drawPassage(g,camera,t,selected=null,hidden=null){
  g.save();g.translate(-camera,0);
  const bg=g.createLinearGradient(0,0,0,700);bg.addColorStop(0,'#15273a');bg.addColorStop(.48,'#2c455b');bg.addColorStop(1,'#142e3d');g.fillStyle=bg;g.fillRect(camera,0,1000,700);
  const start=Math.max(0,Math.floor(camera/400)-1),end=Math.ceil((camera+1000)/400)+1;
+ // One continuous ceiling silhouette across adjacent visible sections. Each
+ // shared edge has the same height and tangent, even as culling moves.
+ const roofY=i=>130+(hash(i+11)+hash(i+12))*32.5;
+ let roof='M'+(start*400)+' 0 L'+(start*400)+' '+roofY(start);
+ for(let i=start;i<=end;i++){const x=i*400,r=hash(i+12)*65;
+  roof+=' C'+(x+24)+' '+roofY(i)+' '+(x+42)+' '+(176+r)+' '+(x+60)+' '+(176+r)
+    +' L'+(x+113)+' '+(138+r)+' Q'+(x+162)+' '+(94+r)+' '+(x+213)+' '+(161+r)
+    +' L'+(x+251)+' '+(244+r)+' '+(x+283)+' '+(198+r)
+    +' C'+(x+320)+' '+(118+r)+' '+(x+372)+' '+roofY(i+1)+' '+(x+400)+' '+roofY(i+1);
+ }
+ roof+=' L'+((end+1)*400)+' 0Z';path(g,roof,'#34495d');
  for(let i=start;i<=end;i++){const x=i*400,m=minerals[Math.floor(i/3)%5],r=hash(i+12)*65;
-  path(g,'M'+x+' 0H'+(x+400)+'V'+(130+r)+'Q'+(x+320)+' '+(118+r)+' '+(x+283)+' '+(198+r)+'L'+(x+251)+' '+(244+r)+' '+(x+213)+' '+(161+r)+'Q'+(x+162)+' '+(94+r)+' '+(x+113)+' '+(138+r)+'L'+(x+60)+' '+(176+r)+' '+x+' '+(130+r)+'Z','#34495d');
   path(g,'M'+(x+24)+' 0H'+(x+144)+'L'+(x+116)+' 118 '+(x+80)+' 179Z','#637f8d30');
   path(g,'M'+(x+246)+' '+(241+r)+'L'+(x+282)+' '+(198+r)+' '+(x+327)+' 0 '+(x+304)+' 120Z','#75949d37');
   path(g,'M'+(x+52)+' 657Q'+(x+70)+' 478 '+(x+106)+' 333L'+(x+151)+' 260Q'+(x+177)+' 401 '+(x+206)+' 657Z','#182e425a');

@@ -27,9 +27,15 @@ export function landscape(v){
  const sky=document.querySelector('#sky'),colors=palettes[v].split(' ').map(x=>'#'+x);
  const [top,mid,haze,far,hill,wood,deep,light]=colors;
  sky.style.background='linear-gradient('+top+','+mid+' 45%,'+haze+' 68%,'+wood+')';
- const svg=body=>'<svg viewBox="0 0 1600 800" preserveAspectRatio="none" aria-hidden="true">'+body+'</svg>';
- const strip=body=>'<div class="pan">'+svg(body).repeat(2)+'</div>';
- const ridge=(y,h,c,k)=>'<path fill="'+c+'" d="M0 800L0 '+y+many(40,i=>'L'+(i+1)*40+' '+(y-h*(.56*Math.sin((i+1)*Math.PI/5)+.32*Math.sin((i+1)*Math.PI*k/20))))+'V800Z"/>';
+ // A single continuous SVG viewport per depth plane: adjacent copies share
+ // coordinates instead of independent clipped/composited tile bounds. Extend
+ // beyond both outer edges for crowns, clouds and other overhanging artwork.
+ let plane=0;
+ const strip=body=>{
+  const id='gorge-pan-'+plane++;
+  return '<div class="pan pan-continuous"><svg viewBox="0 0 4800 800" preserveAspectRatio="none" aria-hidden="true"><defs><g id="'+id+'">'+body+'</g></defs>'+[-1600,0,1600,3200,4800].map(x=>'<use href="#'+id+'" x="'+x+'"/>').join('')+'</svg></div>';
+ };
+ const ridge=(y,h,c,k)=>'<path fill="'+c+'" d="M-1 800L-1 '+y+many(40,i=>'L'+(i+1)*40+' '+(y-h*(.56*Math.sin((i+1)*Math.PI/5)+.32*Math.sin((i+1)*Math.PI*k/20))))+'L1601 '+y+'V800Z"/>';
  const cloud='<path fill="#fff" opacity=".38" d="M-95 0q8-23 35-18 12-51 63-26 16-7 30 17 40-11 62 27Z"/>';
  const tree=v==='a'||v==='e'?'<path d="M-6 0v-90h12V0Z"/><circle cy="-98" r="39"/><circle cy="-68" cx="24" r="24"/>':'<path d="M0-144L-23-84H-13L-36-45H-23L-45-9H-6V0H6V-9H45L23-45H36L13-84H23Z"/>';
  const accents={
@@ -42,7 +48,12 @@ export function landscape(v){
  const stars=many(85,i=>'<circle fill="white" opacity=".67" cx="'+(i*127%1600)+'" cy="'+(i*73%417)+'" r="'+(1+i%3)+'"/>');
  sky.innerHTML='<div class="sun"></div>'+strip((v==='u'?stars:many(7,i=>'<g transform="translate('+(120+i*220)+' '+(128+i*131%197)+')">'+cloud+'</g>'))+ridge(441,137,far,9)+skyline(v,far,wood)+ridge(480,74,hill,7))+
  strip(many(5,i=>'<g transform="translate('+(156+320*i)+' '+(531-i%2*8)+') scale('+[.85,1.1,1,.75,.88][i]+')">'+ '<path fill="'+wood+'" d="M-175 45Q-93-15 0-6T175 45Z"/>'+(i%2?accents[v]:((v==='a'||v==='u')?landmarks[v]+relics(v):'<g transform="translate(0 8)">'+(i===2?villages[v]:landmarks[v])+'</g>'))+'</g>')+ridge(520,30,wood,3)+
- '<path fill="'+mid+'" d="M0 550H1600V800H0Z"/>'+many(52,i=>'<rect x="'+(i*167%1490)+'" y="'+(560+i*13%146)+'" width="'+(25+i%6*15)+'" height="3" rx="2" fill="'+light+'" opacity=".45"/>'))+
+ // Keep the river between the far bank and foreground ridge. No straight
+ // horizon strip or unshaded bright colour: the bank meets the water in a
+ // periodic organic contour and every depth carries reflected light.
+ '<defs><linearGradient id="gorge-water" x1="0" y1="0" x2="0" y2="1"><stop stop-color="'+mid+'"/><stop offset=".28" stop-color="'+hill+'"/><stop offset="1" stop-color="'+wood+'"/></linearGradient></defs>'+
+ '<path fill="url(#gorge-water)" d="M-1 800V552'+many(40,i=>'L'+(i+1)*40+' '+(552+14*Math.sin((i+1)*Math.PI/5)+6*Math.sin((i+1)*Math.PI*3/10)))+'L1601 552V800Z"/>'+
+ many(44,i=>'<path d="M'+(i*167%1490)+' '+(575+i*13%145)+'q'+(9+i%6*4)+' -2 '+(25+i%6*15)+' 0" fill="none" stroke="'+light+'" stroke-width="'+(1+i%3)+'" stroke-linecap="round" opacity="'+(.14+i%4*.07)+'"/>'))+
  strip(grove(v,deep,wood,light)+ridge(733,32,deep,8));
  sky.insertAdjacentHTML('beforeend',canyon(far,hill,wood,deep,v));
  sky.style.setProperty('--glow',light);
@@ -64,7 +75,7 @@ export function landscape(v){
     g.setAttribute('transform','translate('+dx+' 0)');
    });return;
   }
-  layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-((cam*[.033,.089,.19][i])%1)*50)+'%,0,0)');
+  layers.forEach((layer,i)=>layer.style.transform='translate3d('+(-(((cam*[.033,.089,.19][i])%1+1)%1)*(100/3))+'%,0,0)');
  };
 }
 // Off-centre crowns, wind-bent branches and small groups of satellite trees.

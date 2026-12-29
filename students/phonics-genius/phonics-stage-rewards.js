@@ -1,6 +1,7 @@
+import {trackFinaleRun,recordFinaleReceipt} from './finale-ledger.js?v=finale2';
 // Every production decision uses this durable stage event queue. The server,
 // not this client, selects the expected answer from its immutable catalogue.
-import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=reward4';
+import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=finale2';
 import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write} from './phonics-outbox.js?v=1';
 const PREFIX='willena:phonics-stage-run:v2:',ACTIVE='willena:phonics-stage-active:v2:',STAR='willena:phonics-stars:v1:',PREVIEW='willena:phonics-preview-ratings:v2:';
 const account=()=>phonicsAccount()||globalThis.__phonicsAccount;
@@ -17,13 +18,14 @@ function stageDrainer(a){
   list:()=>account()?.id===a.id?findOutboxes(PREFIX+a.id+':'):[],
   send:(s,batch)=>phonicsStageRpc({p_action:'sync',p_realm:s.realm,p_stage:s.stage,p_run:s.id,p_events:batch}),
   onPending:(e,s)=>window.dispatchEvent(new CustomEvent('phonics:reward-pending',{detail:{realm:s.realm,error:e.message}})),
-  onReceipt:(result,s)=>{mergeServerRealm(s.realm,{done:result.realm_done,stages:result.completed_stages,best_stars:result.stars},a.id);notify(result);if(result.status==='complete')window.dispatchEvent(new CustomEvent('phonics:checkpoints-changed'))},
+  onReceipt:(result,s)=>{recordFinaleReceipt(a.id,s.realm,s.stage,s.id,result);mergeServerRealm(s.realm,{done:result.realm_done,stages:result.completed_stages,best_stars:result.stars},a.id);notify(result);if(result.status==='complete')window.dispatchEvent(new CustomEvent('phonics:checkpoints-changed'))},
   onState:({blocked,pending})=>rewardNotice(blocked?'Rewards need retry · 다시 저장':pending?'Rewards pending · 다시 저장':null)
  });
  return drainer
 }
 function queue(){const a=account();if(a?.reward_eligible&&!a.preview)void stageDrainer(a).flush()}
 function notify(result){window.__phonicsRewardReceipt=result;window.dispatchEvent(new CustomEvent('phonics:reward-receipt',{detail:result}));if(result.new_points||result.new_stars){window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.new_stars||0}}));try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}}}
+export function retryStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).retry():Promise.resolve(null)}
 export function flushStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).flush():Promise.resolve(null)}
 export async function bootstrapStageRewards(){const a=account();if(!a?.reward_eligible||a.preview)return;if(!onlineHooked){onlineHooked=true;window.addEventListener('online',queue)}try{const result=await phonicsStageRpc({p_action:'status'});for(const [realm,p] of Object.entries(result.realms||{}))mergeServerRealm(realm,p,a.id)}finally{queue()}}
 function createRun(a,realm,stage){const id=crypto.randomUUID(),s={id,realm,stage,created:Date.now(),seq:0,row:0,part:0,correct:0,wrong:0,events:[],closed:false};setActive(a.id,realm,stage,id);return s}
@@ -75,7 +77,7 @@ export function rewardAnswer(realm,stage,row,part,key,response,expected,parts=1,
  key=normal(key);response=normal(response);expected=normal(expected);
  if(!/^[a-z0-9_]{1,24}$/.test(key)||!(/^[a-z_]{1,24}$/.test(response))||!(/^[a-z_]{1,24}$/.test(expected))||!Number.isInteger(row)||row<0||!Number.isInteger(part)||part<0||!Number.isInteger(parts)||parts<=part)return showTrackingIssue(a,realm,stage,'invalid-answer',{row,part});
  const s=getRun(a,realm,stage,row,part);if(!s||row!==s.row||part!==s.part)return showTrackingIssue(a,realm,stage,'cursor-mismatch',{row,part,trackerRow:s?.row??null,trackerPart:s?.part??null});
- const correct=response===expected;if(!a.preview)s.events.push({seq:s.seq++,kind:'answer',row,part,key,response,...(demo?{demo:true}:{})});
+ if(!a.preview)trackFinaleRun(a.id,realm,stage,s.id);const correct=response===expected;if(!a.preview)s.events.push({seq:s.seq++,kind:'answer',row,part,key,response,...(demo?{demo:true}:{})});
  if(correct){if(!demo)s.correct++;if(++s.part>=parts){s.part=0;s.row++}}else s.wrong++;
  if(!write(runKey(a.id,s.id),s))return showTrackingIssue(a,realm,stage,'local-save-failed',{row,part});
  if(!a.preview)queue();

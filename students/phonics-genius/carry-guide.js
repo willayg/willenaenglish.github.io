@@ -15,6 +15,26 @@ export function carryGuideStep({on,x,y,target,links,enabled=()=>true,height}){
  }
  return null;
 }
+// The guide is a separate touch target, never a label pasted over the
+// object. Choose the nearest clear spot around it (including at screen edges).
+export function carryGuideLayout({sx,sy,W,H,objectRadius=32,obstacles=[]}){
+ const size=Math.max(82,Math.min(108,Math.min(W,H)*.13)),r=size*.5;
+ const top=Math.min(145,H*.40),left=r+10,right=Math.max(left,W-r-10);
+ const bottom=Math.max(top,H-r-13),gap=r+objectRadius+28;
+ const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+ const directions=[-Math.PI/2,-Math.PI/4,-3*Math.PI/4,0,Math.PI,Math.PI/4,3*Math.PI/4,Math.PI/2];
+ const blockers=[{x:sx,y:sy,r:objectRadius},...obstacles];
+ let best=null;
+ for(const d of directions){
+  const px=clamp(sx+Math.cos(d)*gap,left,right),py=clamp(sy+Math.sin(d)*gap,top,bottom);
+  const distance=Math.hypot(sx-px,sy-py);
+  const overlap=blockers.reduce((cost,o)=>cost+Math.max(0,r+o.r+14-Math.hypot(o.x-px,o.y-py)),0);
+  const targetOverlap=Math.max(0,r+objectRadius+18-distance);
+  const score=targetOverlap*100+overlap*15+distance+(d===directions[0]?0:3);
+  if(!best||score<best.score)best={px,py,score,direction:Math.atan2(sy-py,sx-px),radius:r+4}
+ }
+ return best;
+}
 export function createCarryGuide(onChoose,{container=document.body,variant='carry'}={}){
  const b=document.createElement('button');b.type='button';b.id='carry-guide';b.hidden=true;
  b.dataset.variant=variant;
@@ -45,13 +65,11 @@ export function createCarryGuide(onChoose,{container=document.body,variant='carr
  b.onclick=()=>{if(step)onChoose(step)};
  const identify=(next,copy,ko,disabled)=>{step=next;if(b.hidden)b.hidden=false;if(b.disabled!==disabled)b.disabled=disabled;if(b.dataset.destination!==String(next.id))b.dataset.destination=next.id;if(b.dataset.action!==next.kind)b.dataset.action=next.kind;if(b.dataset.target!==String(next.x))b.dataset.target=String(next.x);const accessible=copy+' — '+ko;if(b.getAttribute('aria-label')!==accessible)b.setAttribute('aria-label',accessible)};
  function setArrow(direction,radius){const angle=direction*180/Math.PI-90,props={'--guide-angle':angle.toFixed(2)+'deg','--arrow-x':(Math.cos(direction)*radius).toFixed(2)+'px','--arrow-y':(Math.sin(direction)*radius).toFixed(2)+'px'};for(const [k,v] of Object.entries(props))if(b.style.getPropertyValue(k)!==v)b.style.setProperty(k,v)}
- return {hide(){step=null;if(!b.hidden)b.hidden=true},dispose(){step=null;b.remove();style.remove()},showAt({next,x,y,direction,copy,ko='여기',radius=48,disabled=false}){identify(next,copy,ko,disabled);const transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';if(b.style.transform!==transform)b.style.transform=transform;setArrow(direction,radius)},show({next,sx,sy,W,H,copy,ko,disabled=false}){
-   step=next;b.hidden=false;b.disabled=disabled;b.dataset.action=next.kind;b.dataset.destination=next.id;b.dataset.target=String(next.x);
-   const top=Math.min(145,H*.40),visible=sx>=58&&sx<=W-58&&sy>=top+67&&sy<=H-40;
-   const px=Math.max(64,Math.min(W-64,sx)),py=Math.max(top,Math.min(H-105,visible?sy-67:sy));
-   const direction=visible?Math.PI/2:Math.atan2(sy-py,sx-px),angle=direction*180/Math.PI-90;
-   const radius=Math.max(41,Math.min(54,Math.min(W,H)*.065));
-   b.style.left=px+'px';b.style.top=py+'px';b.style.setProperty('--guide-angle',angle+'deg');b.style.setProperty('--arrow-x',Math.cos(direction)*radius+'px');b.style.setProperty('--arrow-y',Math.sin(direction)*radius+'px');
-   b.setAttribute('aria-label',copy+' — '+ko);
+ return {hide(){step=null;if(!b.hidden)b.hidden=true},dispose(){step=null;b.remove();style.remove()},showAt({next,x,y,direction,copy,ko='여기',radius=48,disabled=false}){identify(next,copy,ko,disabled);const transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';if(b.style.transform!==transform)b.style.transform=transform;setArrow(direction,radius)},show({next,sx,sy,W,H,copy,ko,disabled=false,objectRadius,obstacles}){
+   identify(next,copy,ko,disabled);
+   const {px,py,direction,radius}=carryGuideLayout({sx,sy,W,H,objectRadius,obstacles});
+   b.style.left=px+'px';b.style.top=py+'px';setArrow(direction,radius);
+
  }};
 }
+

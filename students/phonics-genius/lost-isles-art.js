@@ -73,9 +73,12 @@ function island(g,x,y,w,h,p,seed,kind){
  else if(kind==='garden'){mangrove(g,x-55,y-12,.7,p,seed);ruin(g,x+80,y-12,.62,p,seed,true)}
 }
 const tileCache=new Map();
+// A row owns islands that can overhang both ends. Render the full silhouette
+// into a padded transparent tile and keep neighbouring overhangs visible.
+const TILE_BLEED=220,TILE_TOP=380,TILE_BOTTOM=280;
 function tile(row){
  if(tileCache.has(row)){const v=tileCache.get(row);tileCache.delete(row);tileCache.set(row,v);return v}
- const c=document.createElement('canvas');c.width=STEP+30;c.height=510;const g=c.getContext('2d'),p=themes[chapterOf(row)],s=row*12+54;g.translate(15,320);
+ const c=document.createElement('canvas');c.width=STEP+TILE_BLEED*2;c.height=TILE_TOP+TILE_BOTTOM;const g=c.getContext('2d'),p=themes[chapterOf(row)],s=row*12+54;g.translate(TILE_BLEED,TILE_TOP);
  // Main platform roots are below the tide; never paste bare scenery onto the screen.
  const mainKind=row===TOTAL?'garden':row%5===0?'ruin':row%3===1?'mangrove':'reef';
  island(g,85,-80,244+R(s)*36,255,p,s,mainKind==='ruin'?'mangrove':mainKind);
@@ -106,8 +109,8 @@ export function paintWorld(g,{W,H,camera,water,time,row,tide=0,chapter,blend=0,c
  // Refracted sunlight in the water, softly tapering underneath the surface.
  g.save();g.globalAlpha=.075;for(let i=0;i<6;i++){const x=(i*220-camera*.13)%(W+260)-65;fill(g,'M'+x+' '+horizon+'L'+(x+50)+' '+horizon+'L'+(x-78)+' '+H+'L'+(x-168)+' '+H+'Z','#f6ffda')}g.restore();
  // Stable shores before and after the player. World tiles never pop in on answer.
- const start=Math.max(0,Math.floor((camera-50)/STEP)),end=Math.min(TOTAL,Math.ceil((camera+W+50)/STEP));
- for(let i=start;i<=end;i++)g.drawImage(tile(i),base(i)-camera-15,water-320);
+ const start=Math.max(0,Math.floor((camera-TILE_BLEED)/STEP)),end=Math.min(TOTAL,Math.ceil((camera+W+TILE_BLEED)/STEP));
+ for(let i=start;i<=end;i++)g.drawImage(tile(i),base(i)-camera-TILE_BLEED,water-TILE_TOP);
  const level=water+12+tide*35;
  for(const c of choices){if(c.alpha<=.01)continue;g.save();g.globalAlpha=c.alpha;drawChoice(g,c,p,time,chapter,level);g.restore()}
  // Actual transparent water over submerged rock, with caustic contours and fish silhouettes.
@@ -197,3 +200,4 @@ export function paintIslesChamber(g,x,y,live){
  const p=themes[live?4:0];rock(g,x,y,310,190,p,97);mangrove(g,x-146,y+9,.93,p,89);mangrove(g,x+148,y+5,.79,p,98);
  for(let i=0;i<5;i++){const xx=x+(i-2)*68;coral(g,xx,y+23,.43,p,100+i);if(live)drawFlower(g,xx,y-15,.36+R(i)*.18,p[8],i)}
 }
+

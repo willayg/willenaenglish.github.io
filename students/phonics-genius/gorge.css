@@ -83,3 +83,10 @@ body[data-stage="5"] #sky{inset:-18%}
  #keys button{width:clamp(52px,11vmin,92px);font-size:clamp(28px,6vmin,48px)}
  body[data-stage="4"] .track .orb.long{width:clamp(62px,12vmin,110px);font-size:clamp(18px,3.5vmin,34px)}
 }
+
+/* The three depth planes each use one continuous, periodically drawn SVG. */
+#sky .pan.pan-continuous{width:max(300%,450vh);display:block}
+#sky .pan.pan-continuous>svg{display:block;width:100%;height:100%;overflow:visible}
+@media(min-width:700px) and (min-height:540px){
+ #sky .pan.pan-continuous{width:max(300%,337.5vh)}
+}

@@ -1,9 +1,8 @@
-import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
-import {showStageSplash} from './stage-transition.js?v=1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=clockwork-mix-20261220';
 const effects=createBunnyAudio();
 const victoryClips=["bunny-fox-victory-1--d4b30e5af398bd4e5952b57d09f05a320a6b74d64a6bbad9ab83058eeffb2722.mp3","bunny-fox-victory-2--6282a38ea5b62a768fea9b2fc4ce7635a4d3bcd32004f8aae6c4d87ef5a75313.mp3","bunny-fox-victory-3--31367dacaf77c242eb5569a2a335e37f79421b730b558441480272af86fd3e31.mp3","bunny-fox-victory-4--c27a9ab62d0b467b6bb44103b06aa1fbe70e6591c152a846e1d742149ea00124.mp3"].map(key=>'https://get-audio-urls.willena.workers.dev/audio/'+key);
@@ -22,7 +21,7 @@ function cue(name){
  else effects.play(name);
 }
 import {endings as locks,puzzle} from './locks.js';
-import {landscape} from './vistas.js?v=22';
+import {landscape} from './vistas.js?v=finale2';
 import {createTrail} from './trail.js?v=5';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';
@@ -88,7 +87,6 @@ function sequence(){
  if(stage===3)return [wordAudio(item)];
  return lock.flash?lock.audio.map((src,j)=>({src,el:options.find(b=>b.dataset.value===code[j])})):lock.audio;
 }
-function stageSplash(){return showStageSplash(stage+1,['Find the Sound','Join the Sounds','Three Jumps','Cross the Gorge','Crack the Code'][stage],{reduced})}
 async function demonstrateBlend(){
  const item=endings[0], chars=[...item];
  const demo=document.createElement('div');
@@ -276,7 +274,6 @@ async function choose(i,id){
   stage++;index=0;resetStageRewards('short-'+vowel,stage+1);hud();
   if(stage===2)warm(combos.map(wordAudio));
   if(stage===3)warm(crossing.map(wordAudio));
-  await stageSplash();
   if(stage===1)await demonstrateBlend();
   if(stage===2)await demonstrateJumps();
   if(stage===3){await trail.bankJump(false);cue('land')}
@@ -285,25 +282,25 @@ async function choose(i,id){
  }
  ask();
 }
-const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);location.href=url.href}});
+const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);url.searchParams.set('stage-nav','1');location.href=url.href}});
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
-registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));location.assign(url.href)});
+registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('stage-nav','1');location.assign(url.href)});
 $('#go').onclick=async()=>{
  resetStageRewards('short-'+vowel,stage+1);
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
  warm(victoryClips);
- await Promise.all([trail.enter(),stageSplash()]);
+ await trail.enter();
  if(stage===1)await demonstrateBlend();
  if(stage===2)await demonstrateJumps();
  if(stage===3)await trail.bankJump(false);
  ask();
 };
-if(new URLSearchParams(location.search).has('stage'))hud();
+hud();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy)repeat()});
 
 export const lessonTargets=()=>[...introLetters].map(c=>letterCard(c,c===vowel?combos[0]:undefined)).concat(endings.map(e=>comboCard(e,blendAudio(e),families[e][0],wordAudio(families[e][0]))),[...new Set([...combos,...crossing])].map(w=>wordCard(w,wordAudio(w))));

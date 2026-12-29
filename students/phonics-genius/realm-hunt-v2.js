@@ -1,8 +1,8 @@
-import {rewardAnswer,rewardFinish,resetStageRewards,markRewardPractice,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
+import {rewardAnswer,rewardFinish,resetStageRewards,markRewardPractice,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
-import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
+import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=finale2';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=word-hunt-score1';
 import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
 import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=12';
@@ -60,6 +60,8 @@ const ENVIRONMENTS={
 };
 const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words',bridgeMode=env.learningMode==='blocks',magicMode=env.learningMode==='magic';
 const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100;
+// Start on the open snowbank, not inside the first foreground pine.
+const START_X=realmName==='frozen'?65:120;
 let bridgePlaced=0,bridgeCollected=[],bridgeCrossed=false,bridgePanX=BRIDGE_DOCK,bridgeHeldWrong=null,bridgeCrumble=null,bridgeBuildAnim=null,bridgeEntrance=null,bridgeArea='bridge';
 const bridgeReady=()=>bridgeMode&&(bridgePlaced<round||bridgeHeldWrong!==null);
 let bridgeTutorial='',bridgeTutorialTimer=0,bridgeTutorialSeen=false,bridgeGuideUntil=0;
@@ -98,7 +100,7 @@ const actorCover=document.createElement('canvas');actorCover.className='actor-co
 const P=env.world?env.world.platforms:[{a:0,b:2300,y:1000,k:'earth'},{a:180,b:650,y:865,k:'root'},{a:690,b:1010,y:730,k:'stone'},{a:1050,b:1460,y:850,k:'root'},{a:1470,b:1790,y:700,k:'stone'},{a:900,b:1450,y:570,k:'branch'},{a:640,b:940,y:450,k:'branch'},{a:35,b:560,y:315,k:'branch'},{a:1060,b:1410,y:310,k:'stone'},{a:1480,b:1960,y:440,k:'branch'},{a:1850,b:2150,y:580,k:'stone'},{a:1390,b:1840,y:170,k:'branch'},{a:255,b:345,y:730,k:'branch'},{a:480,b:640,y:585,k:'branch'},{a:760,b:1200,y:185,k:'branch'},{a:1900,b:2010,y:300,k:'branch'},{a:2140,b:2260,y:820,k:'root'},{a:90,b:175,y:510,k:'branch'},{a:650,b:735,y:300,k:'branch'}];
 const rawLinks=env.world?env.world.links:[[0,1,220,350],[0,3,1010,1180],[0,4,1800,1580],[1,2,570,740],[2,3,960,1160],[2,5,960,1100],[3,4,1400,1520],[4,5,1510,1320],[5,6,1100,890],[6,7,690,490],[6,8,890,1110],[5,8,1120,1350],[8,9,1360,1560],[9,10,1780,1900],[4,10,1740,1900],[8,11,1360,1480],[9,11,1760,1500],[0,12,130,300],[12,1,300,480],[12,13,300,520],[13,6,600,820],[7,14,490,900],[14,8,1100,1300],[14,11,1100,1500],[11,15,1720,1950],[15,10,1950,2110],[10,16,2050,2200],[16,0,2180,1850],[12,17,300,135],[17,7,135,350],[7,18,490,690],[18,14,690,900],[18,6,690,890]];
 function height(p,x){if(env.world)return env.world.height(p,x);if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=P.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
-const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=120,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
+const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=START_X,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
 let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastWrongTap=null;
 let wordHintUntil=0,wordHintNext=0;
 // The later word-hunt worlds assume the child already knows the controls.
@@ -249,7 +251,7 @@ function startStoryShot(i){
  }catch{fallback(scene.ms)}
 }
 function startStory(kind='intro'){
- clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyKind=kind;storyActive=true;storyGeneration++;if(kind==='intro'){if(bridgeMode)bridgeStartAtDock();else{x=tx=120;on=0;y=height(P[0],x);face=1}}tiles.clear();
+ clearTimeout(storyTimer);active=false;pending=collect=null;jump=null;storySaved={x,y,cx,cy,on,tx,face};storyKind=kind;storyActive=true;storyGeneration++;if(kind==='intro'){if(bridgeMode)bridgeStartAtDock();else{x=tx=START_X;on=0;y=height(P[0],x);face=1}}tiles.clear();
  panel.style.visibility='hidden';document.body.classList.add('forest-story-playing');intro.style.display='block';startStoryShot(0)
 }
 intro.querySelector('button').onclick=finishStory;
@@ -413,7 +415,10 @@ function drawCarryGuide(t){
  if(!next){carryGuide.hide();return}
  const copy=next.kind==='jump'?'This way!':next.kind==='pickup'?'Tap here!':bridgeMode?'Place here!':'Open the portal!';
  const ko=next.kind==='jump'?'이쪽으로!':next.kind==='pickup'?'여기를 눌러요!':bridgeMode?'여기에 놓아요!':'문을 열어요!';
- carryGuide.show({next,sx:(next.x-cx)*S,sy:(next.y-cy)*S,W,H,copy,ko,disabled:!!bridgeTutorial});
+ const objectRadius=next.kind==='return'?60*S:next.kind==='pickup'?36*S:18*S;
+ const obstacles=orbs.map(o=>({x:(o.x-cx)*S,y:(o.y-cy)*S,r:34*S}));
+ obstacles.push({x:(x-cx)*S,y:(y-27-cy)*S,r:29*S});
+ carryGuide.show({next,sx:(next.x-cx)*S,sy:(next.y-cy)*S,W,H,copy,ko,objectRadius,obstacles,disabled:!!bridgeTutorial});
 }
 const celebration=document.createElement('div');celebration.id='forest-celebration';celebration.dataset.realm=bridgeMode?'river':realmName;celebration.style.display='none';
 celebration.innerHTML=`<section class="forest-finale" role="dialog" aria-modal="true" aria-labelledby="forest-finale-title">
@@ -521,7 +526,7 @@ function restartForest(){resetStageRewards(realmName,1);
  wordTaken=[];
  trace?.hide();mission.style.display='none';
  clearBridgeTutorial();resetMagicPanel();resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
- active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;bridgeArea='bridge';bridgeHeldWrong=bridgeCrumble=bridgeBuildAnim=bridgeEntrance=null;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=120;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));if(bridgeMode)bridgeStartAtDock();nextStepSound=0;tiles.clear();
+ active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;bridgeArea='bridge';bridgeHeldWrong=bridgeCrumble=bridgeBuildAnim=bridgeEntrance=null;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=null;on=0;x=tx=START_X;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));if(bridgeMode)bridgeStartAtDock();nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;startRealmAudio(0)}else soundscape.setForestGrowth(0);
  $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else if(bridgeMode)beginBridgeRound();else if(magicMode)beginMagicRound();else showMission()
 }
@@ -884,9 +889,10 @@ window.addEventListener('pageshow',e=>{if(e.persisted&&soundStarted){startRealmA
 $('#home').innerHTML=icon('home')+((wordMode&&!env.wordSet)||bridgeMode?'<span>Home</span>':'');$('#home').onclick=()=>location.assign('/students/phonics-genius/');$('#cover p').textContent=directControls?env.prompt:'Tap to walk, double-tap a branch to jump, and find the matching letter';if(earnedExplore)$('#go').textContent='Explore';
 $('#go').onclick=()=>{if(earnedExplore){round=TOTAL;stage=13;wordDone=words.length;finished=true;soundStarted=true;startRealmAudio(13);$('#cover').hidden=true;active=true;panel.style.display='flex';orbs=[];collect=pending=jump=null;listenBtn.disabled=true;
  if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const round of bridgeRounds){const b=bridgeStones.find(b=>b.letter===round.team&&!bridgeCollected.includes(b.brick));if(b)bridgeCollected.push(b.brick)}bridgeCrossed=true;bridgeArea='oasis';on=BRIDGE_BANK_ID;x=tx=OASIS_ARRIVAL;face=1}
- else{on=0;x=tx=120;face=1}
+ else{on=0;x=tx=START_X;face=1}
  y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();status(growthNames[13]);return}
 if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
 
 
 export const lessonTargets=()=>wordMode?words.map(w=>wordCard(w,huntWordAudio(w))):bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));
+

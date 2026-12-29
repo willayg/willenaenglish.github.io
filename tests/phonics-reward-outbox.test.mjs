@@ -18,7 +18,7 @@ async function modules({ctx},actualNames,stub){
 }
 const fixture={id:'qa',reward_eligible:true,preview:false};
 const st=setup();let poison=true,hang=false,poisonActive=false,currentLost='new';const committed=new Map;const calls=[];const good=s=>({next_seq:s.at(-1).seq+1,new_points:2,realm_done:false,completed_stages:[],stars:0});
-const mod=await modules(st,['phonics-outbox.js','phonics-stage-rewards.js','phonics-rewards.js'],name=>{
+const mod=await modules(st,['phonics-outbox.js','phonics-stage-rewards.js','phonics-rewards.js','finale-ledger.js'],name=>{
  if(name.includes('phonics-account'))return {phonicsAccount:()=>fixture,mergeServerRealm(){},phonicsStageRpc:async b=>{calls.push(['stage',b.p_run]);if(hang&&b.p_run==='hang')return new Promise(()=>{});if(poison&&b.p_run==='p500')throw Object.assign(Error('500'),{status:500});if(poison&&b.p_run==='net')throw Error('network unavailable');if(poison&&b.p_run==='stuck')return {next_seq:0};return good(b.p_events)},phonicsRpc:async b=>{calls.push(['lost',b.p_run||b.p_action]);if(b.p_action==='start'){if(b.p_restart)currentLost='fresh';return {run_id:currentLost,next_seq:committed.get(currentLost)||0,status:'active',row:0,part:0}}if(poison&&b.p_run==='old'||poisonActive&&b.p_run===currentLost)return {next_seq:b.p_events[0].seq};const data={...good(b.p_events),status:'active',run_id:b.p_run};committed.set(b.p_run,data.next_seq);return data}};
  throw Error(name)
 });
@@ -67,7 +67,7 @@ console.log('PASS actual account boot/start returns despite never-resolving back
 
 
 // Actual stage tracker, with the same production shared drainer.
-const tr=setup();const sent=[];const tm=await modules(tr,['phonics-stage-rewards.js','phonics-outbox.js'],name=>{
+const tr=setup();const sent=[];const tm=await modules(tr,['phonics-stage-rewards.js','phonics-outbox.js','finale-ledger.js'],name=>{
  if(name.includes('phonics-account'))return {phonicsAccount:()=>fixture,mergeServerRealm(){},phonicsStageRpc:async b=>{sent.push(b);return good(b.p_events)}};
  throw Error(name)
 });

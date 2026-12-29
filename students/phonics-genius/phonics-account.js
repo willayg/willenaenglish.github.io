@@ -77,7 +77,7 @@ export function ensurePhonicsAccount(){
    verified=Object.freeze({...a});window.__phonicsAccount=verified;initLocalAccount(verified);
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
-   if(verified.reward_eligible){void import('./phonics-rewards.js?v=reward4').then(m=>m.recoverLostRewards('lost-isles',verified.id)).catch(()=>{});await import('./phonics-stage-rewards.js?v=reward4').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
+   if(verified.reward_eligible){void import('./phonics-rewards.js?v=finale2').then(m=>m.recoverLostRewards('lost-isles',verified.id)).catch(()=>{});await import('./phonics-stage-rewards.js?v=finale2').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
    if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
@@ -112,7 +112,7 @@ export function syncJourney(){
 }
 export async function phonicsRpc(body){
  const a=verified;if(!a||a.preview)throw Error('Sign in first. Test mode cannot access school rewards.');
- if(body.p_action==='start'&&body.p_realm==='lost-isles'){void import('./phonics-stage-rewards.js?v=reward4').then(m=>m.flushStageRewards()).catch(()=>{});void syncJourney().catch(()=>{});}
+ if(body.p_action==='start'&&body.p_realm==='lost-isles'){void import('./phonics-stage-rewards.js?v=finale2').then(m=>m.flushStageRewards()).catch(()=>{});void syncJourney().catch(()=>{});}
  const result=await rpc(body,a.id);
  if(result.realm)mergeServerRealm(result.realm,{...result,words:Array.isArray(result.course)?result.course.slice(0,result.row).filter(x=>x.stage>0).map(x=>x.word):[]},a.id);
  if(result.status==='complete')void syncJourney().catch(()=>{});

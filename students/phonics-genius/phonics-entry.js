@@ -1,4 +1,4 @@
-import {ensurePhonicsAccount} from './phonics-account.js?v=reward4';
+import {ensurePhonicsAccount} from './phonics-account.js?v=finale2';
 import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=progress1';
 // Normal page modules do not load or mutate progress until the existing
 // Willena session has been verified. All routes share the same gate.
@@ -8,8 +8,10 @@ export async function openPhonicsGame(src){
  if(isTest()){document.body.dataset.phonicsTest='1';const tag=document.createElement('div');tag.textContent='TEST · NO SCHOOL POINTS';tag.style.cssText='position:fixed;left:8px;bottom:4px;z-index:2147483640;pointer-events:none;background:#203d4eaa;color:#fffbdc;border-radius:10px;padding:3px 7px;font:700 9px system-ui;';document.body.append(tag)}
  const url=new URL(location.href),q=url.searchParams,realm=entryRealm(url);
  const production=realm&&realm!=='prototype';
+ const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=finale2');
+ if(production&&isTest()&&q.get('celebration')==='1'){showPhonicsFinale(realm,{demo:true});return {preview:true}}
  if(production)document.documentElement.classList.add('phonics-preparing');
- const loaded=await import(src);installStageGate();
+ const loaded=await import(src);installStageGate();if(production)installPhonicsFinale(realm);
  const release=()=>document.documentElement.classList.remove('phonics-preparing');
  if(!production||typeof loaded.lessonTargets!=='function'){release();return loaded}
  const play=document.querySelector('#go,#wind-start,#echo-play,#start');
@@ -17,7 +19,10 @@ export async function openPhonicsGame(src){
  if(flow||!play){release();return loaded}
  const explore=q.get('explore')==='1'||q.get('garden')==='1'||q.get('ending')==='1';
  const launch=()=>{play.click();release()};
- if(explore){launch();return loaded}
+ // Gorges has one mini lesson and story per world, not per HUD stage.
+ // guardEntry has already checked the realm and stage before reaching this.
+ const gorgeResume=realm.startsWith('short-')&&((/^[2-5]$/.test(q.get('stage')||''))||(/^[1-5]$/.test(q.get('stage')||'')&&q.get('stage-nav')==='1')||(!q.has('stage')&&Number(document.body.dataset.stage)>1));
+ if(explore||gorgeResume){launch();return loaded}
  const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=kidcards1');
  openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));
  return loaded

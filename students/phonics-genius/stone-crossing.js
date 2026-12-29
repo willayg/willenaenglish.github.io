@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=reward4';
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=finale2';
 import {drawWood,woodWake,drawLakeWaves,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
@@ -116,8 +116,11 @@ function listenArt(){
 function update(){
  document.body.dataset.mode=mode;document.body.dataset.round=round;document.body.dataset.step=step;if(host)host.onUpdate?.(round,step,mode);document.body.dataset.chamber=LAKE_CHAMBERS[Math.min(round,LAKE_CHAMBERS.length-1)].name;
  listenArt();const r=rounds[round];$('#parts').replaceChildren();
- if(r)r.parts.forEach((p,i)=>{const x=document.createElement('span');x.textContent=i<step?(assembleFirst?selected[i]?.letter||'·':p):'·';x.className=i<step?'filled':i===step?'current':'';$('#parts').append(x)});
- $('#instruction').textContent=mode==='sink'||mode==='return'||mode==='raft-sink'?'Try again':assembleFirst&&mode==='join'?'Joining the wood…':mode==='gather'?'Bringing it closer…':['ferry','join','settle','board','raft-land','dock'].includes(mode)?'Wonderful!':step?'Find the next piece':assembleFirst?'Listen and choose':'Listen and jump';
+ if(r)r.parts.forEach((p,i)=>{const x=document.createElement('span');x.textContent=i<step?(assembleFirst?selected[i]?.letter||'·':p):'·';x.className=i<step?(!assembleFirst||step===r.parts.length&&!raftWrong?'filled':'pending'):i===step?'current':'';
+  // Selection is not success: assess the assembled word before colouring it green.
+  if(assembleFirst&&step===r.parts.length&&raftWrong&&i<step){x.className='incorrect';x.style.background='#542d3b';x.style.color='#ffdce4';x.style.borderColor='#e391a8'}
+  if(assembleFirst&&i<step&&step<r.parts.length){x.style.borderColor='#a4d6ca';x.style.background='#354e60';}$('#parts').append(x)});
+ $('#instruction').textContent=mode==='sink'||mode==='return'||mode==='raft-sink'?'Try again':assembleFirst&&mode==='join'?(raftWrong?'Not quite…':'Joining the wood…'):mode==='gather'?'Bringing it closer…':['ferry','join','settle','board','raft-land','dock'].includes(mode)?'Wonderful!':step?'Find the next piece':assembleFirst?'Listen and choose':'Listen and jump';
  buttons.replaceChildren();
  if(mode==='choose'&&active)for(const s of stones.filter(s=>s.step===step&&!broken.has(s.id))){
   const pos=layout(s),hit=document.createElement('button'),k=depthScale(pos);
@@ -301,7 +304,7 @@ function frame(t){
   if(broken.has(s.id)||selected.includes(s)&&['join','board','raft-land','ferry','dock','pan','raft-sink','finished'].includes(mode))continue;
   if(s.step<step&&!selected.includes(s))continue;
   const p=piecePose(s,t),chosen=selected.includes(s),alpha=s.step>step?.60:1,k=p.scale||stoneScale;
-  wake(g,px(p),py(p),k,t,alpha);etched(g,s,p,k,alpha,chosen,p.rot);
+  wake(g,px(p),py(p),k,t,alpha);etched(g,s,p,k,alpha,chosen&&!assembleFirst,p.rot);
  }
  drawDiscarded(t);
  if(['join','board','raft-land','ferry','dock','pan','raft-sink','finished'].includes(mode))drawFerry(t);

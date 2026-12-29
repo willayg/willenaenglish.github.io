@@ -1,16 +1,18 @@
-import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
+import {showPhonicsFinale} from './phonics-finale.js?v=finale2';
+import {retryStageRewards} from './phonics-stage-rewards.js?v=finale2';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {readPractice} from './achievement-ledger.js?v=account1';
 import {createMagicBlendPresenter,buildBlendPlan,blendTargets,BLEND_STEPS} from './magic-e-blend.js?v=2';
 import {steam,geyser} from './cave-life.js?v=2';
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,raftKey,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=progress1';
-import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=blend2';
+import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=finale2';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=reward4';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=reward4';
+import {mountRaftCrossing} from './stone-crossing.js?v=finale2';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
@@ -184,6 +186,7 @@ async function rushToFalls(){
  const p=riverPose(perched,time),from={x:p.x,y:p.y};perched=null;
  currentRaft={...from,value:rounds[row][0]};const lip={x:FALL_X+8,y:470};
  await animate(2600,u=>{const v=ease(u);currentRaft={x:mix(from.x,lip.x,v),y:mix(from.y,lip.y,v)+Math.sin(u*TAU*5)*9,value:rounds[row][0]};actor={x:currentRaft.x,y:currentRaft.y-13};raftBob=Math.sin(u*TAU*7)*.095;trail.push({x:currentRaft.x-60,y:currentRaft.y,start:time});if(trail.length>40)trail.shift()});
+ retiredPlanks=[];departingBoard=null;trail=[]; // Retired upper-river debris must never follow the cinematic camera into the lower chamber.
  if(REALM.ending==='rapids'){
   const fromFox={...actor},fromCam=cameraX;const shore={x:GATE_ORIGIN+330,y:545};
   await animate(1900,u=>{const v=ease(u);cameraX=mix(fromCam,GATE_ORIGIN,v);actor={x:mix(fromFox.x,shore.x,v),y:mix(fromFox.y,shore.y,v)-Math.sin(Math.PI*u)*28};currentRaft={x:actor.x,y:actor.y+13,value:rounds[row][0]};raftBob=.08*Math.sin(u*TAU*4)});
@@ -252,11 +255,14 @@ async function finish(){
   if(riverArrival)actor={...riverArrival};busy=false;setMode('choose');makeChoices();return
  }
  active=false;setMode('finished');hud();
- if(allRealmsDone()&&VOWEL==='u'){await enterGarden();return}
- const incomplete=firstIncompleteRealm();
- if(!incomplete&&VOWEL!=='u'){await walkThroughDoor('u',5,true);return}
- const destination=REALM.next||incomplete;
- await walkThroughDoor(destination,1);
+ const destination=REALM.next||firstIncompleteRealm();
+ // Each vowel gets the shared reward celebration before its existing doorway
+ // animation. The final garden remains exclusive to the complete expedition.
+ showPhonicsFinale('long-'+VOWEL,{retry:retryStageRewards,
+  replay:()=>{for(const n of [1,2,3,4,5]){resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}}location.assign(stageHref(1,false,VOWEL))},
+  next:destination&&VOWEL!=='u'?()=>walkThroughDoor(destination,1):null,
+  ...(VOWEL==='u'&&allRealmsDone()?{explore:()=>enterGarden()}:{} )
+ });
 }
 
 async function walkThroughDoor(v,stage=1,garden=false){
@@ -395,7 +401,7 @@ function frame(t){
   if(mode!=='plunge'&&mode!=='transition'){const safeX=mode==='wrong'?(departingBoard?riverPose(departingBoard,t).x:cameraX+235):actor.x;// Track the actual world coordinate, not a lagging eased camera that catches up after landing.
    cameraX=Math.max(cameraX,Math.max(RAPIDS_START,Math.min(GATE_ORIGIN,safeX-235)))}
   if(active&&!busy&&mode==='choose'&&missedRapidWave(choices,t,cameraX,rapidLimit(row))){for(const old of choices)if(!old.sunk)retiredPlanks.push({board:old,start:time});riverWave++;makeChoices();hear()}
-  trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<(p.breaking?1250:20000)&&riverPose(p.board,t).x<cameraX+1400)}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
+  trail=trail.filter(p=>t-p.start<1100);retiredPlanks=retiredPlanks.filter(p=>t-p.start<(p.breaking?1250:20000)&&riverPose(p.board,t).x<Math.min(cameraX+1400,FALL_X-120))}g.setTransform(D*W/1000,0,0,D*H/700,0,0);g.clearRect(0,0,1000,700);
  const origin=stage===4?cameraX:stage===5?GATE_ORIGIN:0;
  if(garden){
   if(!gardenEntry&&gardenTarget!=null){const d=gardenTarget-actor.x;if(Math.abs(d)<2){gardenTarget=null;pose='idle'}else{face=Math.sign(d);pose='run';actor.x+=face*Math.min(Math.abs(d),dt*190);actor.y=gardenPath(actor.x)}}
@@ -457,7 +463,7 @@ function frame(t){
    if(stage===5)continue;
    else if(stage===4){const q=riverPose(c,t);if(c===picked){g.save();g.globalAlpha=.4+.14*Math.sin(t/170);g.strokeStyle='#e4fff0';g.lineWidth=2;g.beginPath();g.ellipse(p.x,p.y+5,90*rapidUnit()/(W/1000)*q.scale,34*rapidUnit()/(H/700)*q.scale,0,0,TAU);g.stroke();g.restore()}drawCurrentBoard(p.x,p.y,c.value,q.scale,origin,q.rot,1)}
   }
-  if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);if(r.breaking)drawBreakingBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,clamp((t-r.start)/1150,0,1));else drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
+  if(stage===4){for(const r of retiredPlanks){const p=riverPose(r.board,t);if(p.x>=FALL_X-120)continue;if(r.breaking)drawBreakingBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,clamp((t-r.start)/1150,0,1));else drawCurrentBoard(p.x-cameraX,p.y-camera,r.board.value,p.scale,origin,p.rot,1)}if(departingBoard){const p=riverPose(departingBoard,t);drawCurrentBoard(p.x-cameraX,p.y-camera,departingBoard.value,p.scale,origin,p.rot,1)}}
   if(stage===4&&perched&&!choices.includes(perched)){const p=riverPose(perched,t);drawCurrentBoard(p.x-cameraX,p.y-camera,perched.value,p.scale,origin,p.rot,1)}
   if(currentRaft){const x=currentRaft.x-cameraX,y=currentRaft.y-camera;drawCurrentBoard(x,y,currentRaft.value,rapidsDepth(currentRaft.y),origin,raftBob,1)}
   if(stage===5&&!garden){for(let i=0;i<GLYPH_TABLETS.length;i++){const [x,y]=GLYPH_TABLETS[i];drawGlyphTablet(x,y,i,Math.max(row,gateLit),t)}}
