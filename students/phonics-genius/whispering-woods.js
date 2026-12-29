@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';

@@ -17,7 +17,7 @@ async function rpc(body,identity,url=endpoint){
  let res=await post(t);
  if(res.status===401){t=await staffAccessToken(true);if(tokenOwner(t)!==identity)throw Error('Account changed. Sign in again.');res=await post(t)}
  const data=await res.json().catch(()=>({}));
- if(!res.ok||!data.success)throw Error(data.message||'Could not connect to Phonics Genius.');
+ if(!res.ok||!data.success){const e=Error(data.message||'Could not connect to Phonics Genius.');e.status=res.status;e.code=data.code;throw e}
  if(data.account?.id!==identity)throw Error('Account changed. Sign in again.');
  return data;
 }
@@ -77,7 +77,7 @@ export function ensurePhonicsAccount(){
    verified=Object.freeze({...a});window.__phonicsAccount=verified;initLocalAccount(verified);
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
-   if(verified.reward_eligible){await recoverPending('lost-isles',verified.id).catch(()=>{});await import('./phonics-stage-rewards.js?v=2').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
+   if(verified.reward_eligible){await recoverPending('lost-isles',verified.id).catch(()=>{});await import('./phonics-stage-rewards.js?v=3').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
    if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
@@ -113,7 +113,7 @@ export function syncJourney(){
 }
 export async function phonicsRpc(body){
  const a=verified;if(!a||a.preview)throw Error('Sign in first. Test mode cannot access school rewards.');
- if(body.p_action==='start'&&body.p_realm==='lost-isles')await syncJourney();
+ if(body.p_action==='start'&&body.p_realm==='lost-isles'){await import('./phonics-stage-rewards.js?v=3').then(m=>m.flushStageRewards());await syncJourney();}
  const result=await rpc(body,a.id);
  if(result.realm)mergeServerRealm(result.realm,{...result,words:Array.isArray(result.course)?result.course.slice(0,result.row).filter(x=>x.stage>0).map(x=>x.word):[]},a.id);
  if(result.status==='complete')void syncJourney().catch(()=>{});

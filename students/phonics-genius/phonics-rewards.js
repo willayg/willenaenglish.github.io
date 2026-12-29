@@ -1,5 +1,5 @@
 // Authenticated, durable, account-scoped outbox shared by future games.
-import {phonicsAccount,phonicsRpc} from './phonics-account.js?v=reward2';
+import {phonicsAccount,phonicsRpc} from './phonics-account.js?v=reward3';
 const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}};
 const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 export function createPhonicsRewardSession(realm,{onReceipt=()=>{},onPending=()=>{}}={}){
