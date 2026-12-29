@@ -18,7 +18,7 @@ export async function openPhonicsGame(src){
  const explore=q.get('explore')==='1'||q.get('garden')==='1'||q.get('ending')==='1';
  const launch=()=>{play.click();release()};
  if(explore){launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=1');
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=blend1');
  openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));
  return loaded
 }

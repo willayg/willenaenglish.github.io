@@ -1,3 +1,4 @@
+import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
 import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
@@ -75,13 +76,14 @@ if(magicMode)document.body.classList.add('magic-e-hunt');
 // remain deterministic for teachers, demos and links. Old saves are migrated.
 function huntProfile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'}
 function readHuntSave(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
-const explicitWords=env.wordSet?explicitHuntWords(options.get('words'),env.wordGroups):null;
-const randomHunt=!!env.wordGroups&&!explicitWords&&options.get('ending')!=='1';
-const randomScope='words-random-'+(env.wordRunVersion||'v2');
+const frozenRandom=realmName==='frozen';
+const explicitWords=frozenRandom?explicitFrozenWords(options.get('words')):env.wordSet?explicitHuntWords(options.get('words'),env.wordGroups):null;
+const randomHunt=(frozenRandom||!!env.wordGroups)&&!explicitWords&&options.get('ending')!=='1';
+const randomScope=frozenRandom?'words-cvc-v1':'words-random-'+(env.wordRunVersion||'v2');
 const randomKey='willena:'+realmName+':'+randomScope+':'+huntProfile();
-const oldKey='willena:'+realmName+':words-v1:'+(env.wordSet||[]).join('-')+':'+huntProfile();
-const run=randomHunt?getHuntRun(readHuntSave(randomKey),readHuntSave(oldKey),env.wordGroups,env.wordSet):null;
-const words=wordMode?(env.wordSet?(explicitWords||run?.words||env.wordSet.slice()):readWords(options.get('words'))):[];
+const oldKey='willena:'+realmName+':words-v1:'+(frozenRandom?FROZEN_LEGACY:(env.wordSet||[])).join('-')+':'+huntProfile();
+const run=randomHunt?(frozenRandom?getFrozenRun(readHuntSave(randomKey),readHuntSave(oldKey)):getHuntRun(readHuntSave(randomKey),readHuntSave(oldKey),env.wordGroups,env.wordSet)):null;
+const words=wordMode?(frozenRandom?(explicitWords||run?.words||FROZEN_LEGACY.slice()):env.wordSet?(explicitWords||run?.words||env.wordSet.slice()):readWords(options.get('words'))):[];
 let wordDone=0,wordTaken=[],returning=false,portalRoute=false,portalDeposit=false;
 const huntWordAudio=w=>env.wordAudio?.[w]||wordAudio(w);
 const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+w.length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentWord().length;
@@ -121,7 +123,7 @@ const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge','fr
 const storageKey=forestSaveKey()+(earnedExplore?':earned-explore':'')+(endingPreview?':ending-preview':magicMode&&options.get('qa')==='1'?':qa':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):options.get('traceqa')==='1'&&(realmName==='forest'||realmName==='river')?':trace-qa':directControls&&realmName==='forest'?':direct-preview':'');
 function saveForest(){if(earnedExplore)return;try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone,...(env.wordSet?{wordTaken:wordTaken.slice()}:{}),...(randomHunt?{words:words.slice()}: {})}: {}),...(magicMode?{finished,cubeX:magicCubeX,cubeSolved:magicCubeSolved,pos:{on,x}}:{}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,area:bridgeArea,heldWrong:bridgeHeldWrong,pos:{on,x}}:{})}))}catch{}recordRealmPractice()}
 function recordRealmPractice(){if(earnedExplore||endingPreview||options.get('qa')==='1'||options.get('traceqa')==='1'||magicMode)return;
- const realm=realmName;if(wordMode){const canonical=env.wordSet?randomHunt&&words.length===env.wordGroups.length:words.join('-')==='cat-bed-pig-dog-sun';const done=canonical&&wordDone===words.length;recordPractice({realm,words:words.slice(0,wordDone),done,stages:done?[1]:[],progress:wordDone,total:words.length});}
+ const realm=realmName;if(wordMode){const canonical=frozenRandom?randomHunt&&(validFrozenWords(words)||legacyFrozenWords(words)):env.wordSet?randomHunt&&words.length===env.wordGroups.length:words.join('-')==='cat-bed-pig-dog-sun';const done=canonical&&wordDone===words.length;recordPractice({realm,words:words.slice(0,wordDone),done,stages:done?[1]:[],progress:wordDone,total:words.length});}
  else if(bridgeMode){const done=bridgeCrossed&&bridgePlaced===TOTAL;recordPractice({realm,words:bridgeRounds.slice(0,bridgePlaced).map(q=>q.word),done,stages:done?[1]:[],progress:bridgePlaced,total:TOTAL});}
  else{const done=finished&&sounds.join('')===env.sequence;recordPractice({realm,letters:sounds.slice(0,round),done,stages:done?[1]:[],progress:round,total:TOTAL});}
 }
@@ -502,6 +504,9 @@ function complete(animate=false){if(bridgeMode)bridgeCrossed=true;finished=true;
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
 function restartForest(){
+ // A new CVC course is a new mini-lesson too. Reload so the HUD, chosen words
+ // and the first carry-back tutorial match even when migrating a five-word save.
+ if(frozenRandom&&randomHunt){if(!earnedExplore){const chosen=chooseFrozenWords(words);try{localStorage.setItem(randomKey,JSON.stringify({words:chosen,round:0,stage:0,wordDone:0,sequence:chosen.join('')}))}catch{}location.reload()}else{const url=new URL(location.href);url.searchParams.delete('explore');location.assign(url.href)}return}
  if(randomHunt){
   const next=chooseHuntWords(env.wordGroups,words);
   words.splice(0,words.length,...next);sounds.splice(0,sounds.length,...words.join(''));pool.splice(0,pool.length,...sounds);

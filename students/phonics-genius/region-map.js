@@ -1,6 +1,6 @@
 import {mountGardenAlbum} from './garden-album.js?v=album1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=book1';
+import {showSkillBook} from './skill-book.js?v=blend1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
