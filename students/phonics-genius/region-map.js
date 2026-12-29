@@ -40,7 +40,7 @@ function journeyDestination({done,hub,group,chamber,actorX}){
 const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
 function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return dirs.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-dirs[best]+540)%360-180)?i:best,3)}
 const backIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 4 12l7 7M4 12h16"/></svg>';
-export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer}){
+export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer,motionSound=()=>{}}){
  document.body.dataset.phonicsRegions='1';
  // Seed the owner's isolated preview only, never a signed-in student or rewards.
  if(isTest()&&profile.id==='phonics-test-preview-v1'&&globalThis.__phonicsAccount?.id===profile.id){
@@ -229,11 +229,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
    if(follow){const want=clamp(abcX-vw/(2*scale),0,maxCamera());camera+=(want-camera)*Math.min(1,dt*8);if(Math.abs(want-camera)<.08)camera=want}
   }else if(geo&&hub&&temple&&tree){
    if(hubGoal&&!leaving){
-    if(!treeLeg&&treePath.length){const to=treePath.shift(),from={...hubActor};const distance=Math.hypot(to.x-from.x,to.y-from.y);treeLeg={from,to,jump:to.jump,u:0,duration:to.jump?clamp(distance/355,.36,.76):Math.max(.025,Math.abs(to.x-from.x)/385)};if(Math.abs(to.x-from.x)>2)dir=to.x>from.x?3:9}
+    if(!treeLeg&&treePath.length){const to=treePath.shift(),from={...hubActor};const distance=Math.hypot(to.x-from.x,to.y-from.y);treeLeg={from,to,jump:to.jump,u:0,duration:to.jump?clamp(distance/355,.36,.76):Math.max(.025,Math.abs(to.x-from.x)/385)};if(to.jump)motionSound('jump');if(Math.abs(to.x-from.x)>2)dir=to.x>from.x?3:9}
     if(treeLeg){const leg=treeLeg;leg.u=Math.min(1,leg.u+dt/leg.duration);const x=leg.from.x+(leg.to.x-leg.from.x)*leg.u;
       if(leg.jump){const y=leg.from.y+(leg.to.y-leg.from.y)*leg.u-Math.sin(Math.PI*leg.u)*Math.min(89,44+Math.abs(leg.to.y-leg.from.y)*.25);hubActor={x,y,p:leg.from.p}}
       else hubActor=livingTree.surfacePoint(leg.to.p,x);
-      if(leg.u>=1){hubActor={x:leg.to.x,y:leg.to.y,p:leg.to.p};treeLeg=null}
+      if(leg.u>=1){hubActor={x:leg.to.x,y:leg.to.y,p:leg.to.p};treeLeg=null;if(leg.jump)motionSound('land')}
     }
     if(!treeLeg&&!treePath.length){hubActor={...hubGoal};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}
    }

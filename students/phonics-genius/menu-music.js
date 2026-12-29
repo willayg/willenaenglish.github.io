@@ -6,7 +6,7 @@ const TRACKS=[
 export function createMenuMusic(){
  const audio=new Audio();
  audio.id='phonics-menu-music';audio.hidden=true;audio.playsInline=true;
- audio.preload='none';audio.loop=false;audio.volume=.30;
+ audio.preload='none';audio.loop=false;audio.volume=.17;
  document.body.append(audio);
  let index=0,active=false,enabled=true,away=false,failed=0,pending=null,loaded=false;
  const wanted=()=>active&&enabled&&!away&&!document.hidden;

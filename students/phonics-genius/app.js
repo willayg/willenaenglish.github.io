@@ -3,7 +3,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=gardenrealms1';
+import {mountRegionMap} from './region-map.js?v=hubjump1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -15,7 +15,8 @@ import {mountJourney,label} from './journey.js?v=vowel-words2';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
-import {createMenuMusic} from './menu-music.js?v=awakening1';
+import {createMenuMusic} from './menu-music.js?v=awakening2';
+import {createBunnyAudio} from '../bunny-fox/audio.js?v=word-hunt-score1';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
 const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';
@@ -33,6 +34,15 @@ function loadState(){
 }
 const state=loadState();
 const menuMusic=createMenuMusic();menuMusic.sound(state.sound);
+// Reuse the existing Bunny Fox effects engine without starting a second score.
+let hubFx;
+function unlockHubFx(){
+ if(!state.sound||document.body.dataset.view!=='home'||document.hidden)return;
+ if(!hubFx){hubFx=createBunnyAudio({muteKey:'willena:phonics:hub-fx-muted'});if(hubFx.muted)hubFx.setMuted(false)}
+ hubFx.unlock();
+}
+function hubMotionSound(name){if(state.sound&&!document.hidden&&document.body.dataset.view==='home')hubFx?.play(name)}
+for(const event of ['pointerdown','touchend','keydown'])document.addEventListener(event,unlockHubFx,{passive:true,capture:true});
 const player=()=>state.profiles.find(p=>p.id===state.active);
 const passed=u=>!!player().mastery[u.id];
 const pending=()=>nextUnit(route,player().mastery);
@@ -96,7 +106,7 @@ function home(){
   $('location').innerHTML='<img class="pg-hub-logo" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async">';
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
-  const args={profile:player(),route,next,passed,play,soundMap,levels,designer};
+  const args={profile:player(),route,next,passed,play,soundMap,levels,designer,motionSound:hubMotionSound};
   if(!signedAccount.preview){current=mountRegionMap(screen,args);return;}
   current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):(mode==='regions'||mode==='temple')?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;
@@ -217,7 +227,7 @@ $('home').innerHTML=icon('home');$('home').onclick=home;
 $('designer').innerHTML=icon('pencil')+'<span>Me Designer</span>';
 $('designer').onclick=designer;
 $('sound').onclick=()=>{
- state.sound=!state.sound;save();setSound(state.sound);menuMusic.sound(state.sound);toolbar();
+ state.sound=!state.sound;save();setSound(state.sound);menuMusic.sound(state.sound);hubFx?.setMuted(!state.sound);if(state.sound)unlockHubFx();toolbar();
  if(state.sound){if(current?.replay)current.replay();else{chime();prepare(pending())}}
  else current?.muted?.();
 };
