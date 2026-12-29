@@ -15,9 +15,9 @@
 .garden-album-card.opened{border-color:var(--garden-accent);box-shadow:0 4px 0 #223841,0 0 12px color-mix(in srgb,var(--garden-accent) 21%,transparent),inset 0 0 0 1px #d1b48444;}
 .garden-album-card.opened:active{transform:translateY(2px);box-shadow:0 2px 0 #223841}
 .garden-album-picture{display:block;position:relative;width:100%;height:clamp(82px,19vh,148px);overflow:hidden;isolation:isolate;border-radius:10px 10px 7px 7px;}
-.garden-album-picture>svg{width:100%;height:100%;display:block;overflow:hidden}
+.garden-album-picture>img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 64%;overflow:hidden}
 .garden-album-card.sealed{cursor:default;border-color:#6d8486;background:#293e49;box-shadow:inset 0 0 0 1px #98aaad15}
-.garden-album-card.sealed .garden-album-picture>svg{filter:saturate(.22) brightness(.49)}
+.garden-album-card.sealed .garden-album-picture>img{filter:saturate(.22) brightness(.49)}
 .album-lock{position:absolute;inset:0;display:grid;place-items:center;color:#e6d2a9;background:#14282b37;}
 .album-lock svg{box-sizing:border-box;width:45px;height:45px;padding:7px;background:#24323bc7;border:1px solid #c1bda18c;border-radius:50%;box-shadow:0 3px 10px #15252a88}
 .garden-album-name{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 20px;grid-template-rows:auto auto;padding:7px 5px 6px 6px;align-items:center;row-gap:3px;text-align:left;color:#fff1d2;min-height:48px}
