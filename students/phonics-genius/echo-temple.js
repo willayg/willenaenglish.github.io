@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {ROOMS,towerRear,frontWalls,altar,roomDecor,DECOR,towerStair,STAIR_UP,STAIR_DOWN,connectingDoor} from './echo-temple-rooms.js?v=2';
@@ -177,7 +178,7 @@ async function finale(){
  mode='finished';hud();music.play('wind-finale');$('#echo-end').hidden=false;
 }
 function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-intro').hidden=true;music.unlock();music.startForest(Math.round(row/WORDS.length*13),'forest');if(row===WORDS.length){roomStage=6;mode='finished';hud();$('#echo-end').hidden=false;return}makeTargets()}
-$('#echo-play').onclick=()=>{music.unlock();if(!saved&&row===start){mode='intro';hud();$('.intro-stones').replaceChildren(...[WORDS[row].word].map(v=>{const s=document.createElement('span');s.textContent=v;return s}));$('#echo-cover').hidden=true;$('#echo-intro').hidden=false;void say(WORDS[row].audio)}else begin()};
+$('#echo-play').onclick=begin;
 $('#echo-intro-ok').onclick=begin;
 function reset(){try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#echo-reset').onclick=reset;$('#echo-again').onclick=reset;$('#echo-explore').onclick=()=>{silence();$('#echo-end').hidden=true;mode='explore';busy=false;hud()};
@@ -185,3 +186,5 @@ if(saved){$('#echo-play').textContent=row===WORDS.length?'Visit temple':'Continu
 cv.addEventListener('pointerdown',e=>{if(!active||busy||!['hunt','explore'].includes(mode))return;const p=fromScreen(e.clientX,e.clientY);moveTo(p.x,p.y);if(mode==='explore'){bursts.push({...p,t:performance.now(),c:'#f7d6a2'});music.play('wind-crystal')}cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!e.buttons||!active||busy)return;const p=fromScreen(e.clientX,e.clientY);moveTo(p.x,p.y)});
 setSound(!music.muted);bindBunnyMute($('#echo-mute'),music,m=>setSound(!m));document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});hud();requestAnimationFrame(frame);
+
+export const lessonTargets=()=>WORDS.map(r=>wordCard(r.word,r.audio));

@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
 import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=2';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=word-hunt-score1';
@@ -871,3 +872,5 @@ $('#go').onclick=()=>{if(earnedExplore){round=TOTAL;stage=13;wordDone=words.leng
  y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();status(growthNames[13]);return}
 if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
 
+
+export const lessonTargets=()=>wordMode?words.map(w=>wordCard(w,huntWordAudio(w))):bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));

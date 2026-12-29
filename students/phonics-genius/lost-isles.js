@@ -1,6 +1,7 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {phonicsAccount} from './phonics-account.js?v=progress1';
 import {createPhonicsRewardSession} from './phonics-rewards.js?v=progress1';
-import {CHAPTERS,COUNT,TOTAL,STEP,base,chapterOf,newRun,validRun,choicesFor,decompose,maskWord,GLYPHS,wordClip,soundClip,narration,firstRow,rating} from './lost-isles-data.js?v=account1';
+import {CHAPTERS,COUNT,TOTAL,STEP,base,chapterOf,newRun,validRun,choicesFor,decompose,maskWord,GLYPHS,EXAMPLES,wordClip,soundClip,narration,firstRow,rating} from './lost-isles-data.js?v=account1';
 import {paintWorld,effects,ripple,clueSvg,starSvg} from './lost-isles-art.js?v=1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {mountRunner} from './runner.js?v=jump4';
@@ -183,3 +184,5 @@ $('#start').onclick=async()=>{if(starting)return;starting=true;music.unlock();co
  }catch(e){launch.textContent='Try again · 다시 시도';launch.disabled=false;starting=false;console.warn('Phonics progress',e.message);return}
  music.startForest(Math.round(row/TOTAL*13),'isles');setSound(!music.muted);$('#cover').hidden=true;starting=false;if(q.get('explore')==='1'&&!preview&&(row===TOTAL||phonicsAccount()?.preview)){row=TOTAL;enterGarden();return}if(!preview&&row===0){await story(false);actor={x:shore(0).x-100,y:shore(0).y};camera=targetCam(0);await travel(shore(0),{duration:650,p:'run'})}await beginRound()};
 window.addEventListener('pagehide',()=>{silence();music.stop();runner.close();rewards.close()});
+
+export const lessonTargets=()=>Object.entries(EXAMPLES).map(([family,word])=>comboCard(GLYPHS[family],soundClip(family),word,wordClip(word)));

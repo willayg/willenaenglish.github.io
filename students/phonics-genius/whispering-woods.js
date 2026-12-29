@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -118,3 +119,5 @@ const journey=bindJourneyHud({header:$('#wind-header'),home:$('#wind-home'),list
 $('#wind-skip').onclick=()=>storySkip?.();$('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;$('#wind-explore').onclick=explore;
 setSound(!music.muted);bindBunnyMute($('#wind-mute'),music,m=>setSound(!m));if(row>startRow){$('#wind-start').textContent=row===COURSE.length?'Visit the woods':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(COURSE[row]?.mode!=='read')hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});hud();
+
+export const lessonTargets=()=>[...Object.entries(DIGRAPHS).map(([k,r])=>comboCard(r.text,prompt({mode:'sound',key:k},0)[0],r.example,wordClip(r.example))),...new Map(COURSE.map(r=>[r.word,wordCard(r.word,wordClip(r.word))])).values()];

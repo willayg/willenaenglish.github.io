@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {readPractice} from './achievement-ledger.js?v=account1';
 import {createMagicBlendPresenter,buildBlendPlan,blendTargets,BLEND_STEPS} from './magic-e-blend.js?v=2';
 import {steam,geyser} from './cave-life.js?v=2';
@@ -468,5 +469,7 @@ function frame(t){
  if(matrix){const [r,b,c]=illum.map(v=>v.toFixed(3));matrix.setAttribute('values',r+' 0 0 0 0 0 '+b+' 0 0 0 0 0 '+c+' 0 0 0 0 0 1 0')}
  runner.frame(pose,t/1000,clipProgress);placeButtons();requestAnimationFrame(frame)
 }
-resize();addEventListener('resize',resize);hud();requestAnimationFrame(frame);if(q.get('flow')==='1')void (canExplore?exploreCompleted():start(q.get('door')!=='1'));
+resize();addEventListener('resize',resize);hud();requestAnimationFrame(frame);if(q.get('flow')==='1'&&q.get('door')!=='1')void (canExplore?exploreCompleted():start(true));
 
+
+export const lessonTargets=()=>[comboCard(VOWEL,phoneme('short_'+VOWEL),REALM.examples[0],wordClip(REALM.examples[0])),comboCard(VOWEL+'–e',phoneme('long_'+VOWEL),REALM.examples[1],wordClip(REALM.examples[1])),...(VOWEL==='u'?[soundCard('vowel_extra_oo_long','u–e','tube',wordClip('tube'))]:[]),...[...new Set([...BLENDS.map(x=>x.word),...LONG_A_CROSSINGS.map(x=>x.target),...RAPIDS.map(x=>x[0]),...GATE.map(x=>x[0])])].map(w=>wordCard(w,wordClip(w)))];

@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=5';
@@ -188,3 +189,5 @@ function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;if(row>previewRow){$('#wind-start').textContent=row===COURSE.length?'Visit summit':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});
 hud();
+
+export const lessonTargets=()=>[...new Map(COURSE.map(r=>[r.blend,comboCard(r.blend,blendClip(r.blend),r.word,wordClip(r))])).values(),...new Map(COURSE.map(r=>[r.word,wordCard(r.word,wordClip(r))])).values()];

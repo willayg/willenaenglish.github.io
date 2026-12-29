@@ -1,10 +1,24 @@
 import {ensurePhonicsAccount} from './phonics-account.js?v=progress1';
-import {guardEntry,installStageGate,isTest} from './journey-progress.js?v=progress1';
+import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=progress1';
 // Normal page modules do not load or mutate progress until the existing
 // Willena session has been verified. All routes share the same gate.
 export async function openPhonicsGame(src){
  await ensurePhonicsAccount();
  if(!guardEntry())return new Promise(()=>{});
  if(isTest()){document.body.dataset.phonicsTest='1';const tag=document.createElement('div');tag.textContent='TEST · NO SCHOOL POINTS';tag.style.cssText='position:fixed;left:8px;bottom:4px;z-index:2147483640;pointer-events:none;background:#203d4eaa;color:#fffbdc;border-radius:10px;padding:3px 7px;font:700 9px system-ui;';document.body.append(tag)}
- const loaded=await import(src);installStageGate();return loaded
+ const url=new URL(location.href),q=url.searchParams,realm=entryRealm(url);
+ const production=realm&&realm!=='prototype';
+ if(production)document.documentElement.classList.add('phonics-preparing');
+ const loaded=await import(src);installStageGate();
+ const release=()=>document.documentElement.classList.remove('phonics-preparing');
+ if(!production||typeof loaded.lessonTargets!=='function'){release();return loaded}
+ const play=document.querySelector('#go,#wind-start,#echo-play,#start');
+ const flow=q.get('flow')==='1'&&q.get('door')!=='1';
+ if(flow||!play){release();return loaded}
+ const explore=q.get('explore')==='1'||q.get('garden')==='1'||q.get('ending')==='1';
+ const launch=()=>{play.click();release()};
+ if(explore){launch();return loaded}
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=1');
+ openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));
+ return loaded
 }

@@ -1,3 +1,4 @@
+import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -297,5 +298,7 @@ $('#go').onclick=async()=>{
  if(stage===3)await trail.bankJump(false);
  ask();
 };
-if(new URLSearchParams(location.search).has('stage')){hud();$('#go').textContent='Start stage '+(stage+1);$('#go').click()}
+if(new URLSearchParams(location.search).has('stage'))hud();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy)repeat()});
+
+export const lessonTargets=()=>[...introLetters].map(c=>letterCard(c,c===vowel?combos[0]:undefined)).concat(endings.map(e=>comboCard(e,blendAudio(e),families[e][0],wordAudio(families[e][0]))),[...new Set([...combos,...crossing])].map(w=>wordCard(w,wordAudio(w))));
