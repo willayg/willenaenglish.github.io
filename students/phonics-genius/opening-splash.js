@@ -1,0 +1,41 @@
+/* Rotating cover art, selected once per entry and reused throughout the
+   account boot and game navigation. No timers, no preloads for unchosen art. */
+(function(){
+ 'use strict';
+ if(globalThis.__phonicsOpening)return;
+ const assets=[
+  {name:'tree-dusk',file:'phonics-open-tree-dusk.webp',sky:'#414064',ground:'#244456'},
+  {name:'journey-gorges',file:'phonics-open-journey-gorges.webp',sky:'#414064',ground:'#284557'},
+  {name:'first-sound',file:'phonics-open-first-sound.webp',sky:'#23334c',ground:'#203e51'}
+ ];
+ const key='willena:phonics-opening-next:v2',current='willena:phonics-opening-current:v2',retain='willena:phonics-opening-retry:v2';
+ const read=(which,k)=>{try{return globalThis[which].getItem(k)}catch{return null}};
+ const write=(which,k,v)=>{try{globalThis[which].setItem(k,String(v))}catch{}};
+ const remove=(which,k)=>{try{globalThis[which].removeItem(k)}catch{}};
+ const slot=v=>v!==null&&/^[012]$/.test(v)?Number(v):-1;
+ let internal=false;
+ try{const r=new URL(document.referrer);internal=r.origin===location.origin&&(r.pathname.startsWith('/students/phonics-genius/')||r.pathname==='/students/phonics-genius'||/^\/students\/signin(?:\.html)?\/?$/.test(r.pathname))}catch{}
+ const hub=/^\/students\/phonics-genius(?:\/index\.html)?\/?$/.test(location.pathname);
+ const navigation=globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type;
+ const preserveRetry=read('sessionStorage',retain)==='1';remove('sessionStorage',retain);
+ const prior=slot(read('sessionStorage',current));
+ const sameLaunch=preserveRetry||navigation==='back_forward'||(internal&&!(hub&&navigation==='reload'));
+ let index;
+ if(sameLaunch&&prior>=0){index=prior}
+ else{
+  const next=slot(read('localStorage',key));
+  index=next>=0?next:prior>=0?(prior+1)%assets.length:0;
+  write('localStorage',key,(index+1)%assets.length);
+  write('sessionStorage',current,index)
+ }
+ const selected=assets[index],url='/students/phonics-genius/'+selected.file;
+ const root=document.documentElement;
+ root.dataset.phonicsOpening=selected.name;
+ root.style.setProperty('--pg-opening-art','url("'+url+'")');
+ root.style.setProperty('--pg-opening-sky',selected.sky);
+ root.style.setProperty('--pg-opening-ground',selected.ground);
+ const link=document.createElement('link');
+ link.rel='preload';link.as='image';link.href=url;link.setAttribute('fetchpriority','high');link.setAttribute('data-phonics-opening-preload','');
+ document.head.append(link);
+ globalThis.__phonicsOpening=Object.freeze({name:selected.name,index,url,retainForRetry:()=>write('sessionStorage',retain,'1')});
+})();

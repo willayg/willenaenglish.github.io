@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="modulepreload" href="./app.js?v=gardenalbum1">
-<link rel="preload" href="./phonics-opening-20261229.webp" as="image" fetchpriority="high">
-<link rel="stylesheet" href="./opening-splash.css?v=art1" data-phonics-loading-style>
+<script src="./opening-splash.js?v=rotate1"></script>
+<link rel="stylesheet" href="./opening-splash.css?v=rotate1" data-phonics-loading-style>
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
 <link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
 <link rel="stylesheet" href="/students/study-v3/v2-round-ux.css">
@@ -26,8 +26,7 @@
 </head>
 <body class="study-v2-practice-mode" data-view="loading">
 <div id="boot" data-phonics-loading role="status" aria-label="Loading Phonics Genius">
- <div class="pg-boot-fallback" aria-hidden="true"></div>
- <img class="pg-boot-art" src="./phonics-opening-20261229.webp" alt="" decoding="async" fetchpriority="high">
+ <div class="pg-boot-art" aria-hidden="true"></div>
  <div class="pg-boot-title" aria-hidden="true"><small>BUNNY FOX</small>Phonics <b>Genius</b></div>
  <div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span><button hidden>Try again</button></div>
 </div>
@@ -49,7 +48,7 @@
 <script type="module">
 const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
-retry.onclick=()=>location.reload();
+retry.onclick=()=>{globalThis.__phonicsOpening?.retainForRetry();location.reload()};
 const timer=setTimeout(()=>{retry.hidden=false},12000);
 import('./phonics-entry.js?v=progress1').then(m=>m.openPhonicsGame('./app.js?v=book1')).then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
