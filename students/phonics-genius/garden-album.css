@@ -1,0 +1,56 @@
+/* A dark, carved field album instead of the generic statistics panel.
+   Four playable windows at once; navigation never requires scrolling. */
+.region-pop:has(.garden-album){--album-gold:#d6bd91;box-sizing:border-box;width:min(94%,690px);max-height:calc(100% - 18px);padding:clamp(11px,2.4vmin,20px);overflow:hidden;touch-action:manipulation;isolation:isolate;color:#fff2d1;border-radius:clamp(16px,3.5vmin,25px);background:radial-gradient(ellipse at 50% 0,#5f6170 0,transparent 55%),radial-gradient(ellipse at 3% 100%,#456966 0,transparent 45%),linear-gradient(155deg,#344b5a,#2a4652 51%,#29414b);border:2px solid #c1aa82;box-shadow:0 0 0 4px #223c46,0 14px 70px #122936b0,0 0 0 200vmax #142a3785,inset 0 0 0 4px #d5b9892b;}
+.region-pop:has(.garden-album):before{content:"";position:absolute;inset:7px;border:1px solid #e3c69735;border-radius:17px;pointer-events:none;z-index:-1}
+.region-pop:has(.garden-album)>header{margin:0 0 7px;gap:10px;}
+.region-pop:has(.garden-album) h2{font:650 clamp(20px,4.7vmin,32px)/1.1 Poppins,system-ui,sans-serif;letter-spacing:-.025em;color:#fff1cc;text-shadow:0 2px #293b46}
+.region-pop:has(.garden-album) .garden-close{width:42px;height:42px;flex:0 0 42px;background:#284550;color:#f8dfae;border:1px solid #b7ad8b;box-shadow:0 2px 0 #20333d;padding:0}
+.garden-album select,.garden-album button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.garden-album-info{display:flex;align-items:center;gap:8px;min-height:29px;margin-bottom:8px;padding:2px 8px;font:500 clamp(11px,2.4vmin,15px)/1.15 Poppins,system-ui,sans-serif;color:#cbd8ca;}
+.album-petal{display:grid;place-items:center;color:#bfe1bd;width:25px;height:25px}
+.album-petal svg{width:22px;height:22px}
+.album-count{margin-left:auto;font-weight:650;letter-spacing:.1em;color:#f5dba5;white-space:nowrap}
+.garden-album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(7px,2vmin,13px);min-height:0}
+.garden-album-card{display:flex;flex-flow:column nowrap;align-items:stretch;min-width:0;border:1px solid #728e83;border-radius:14px;overflow:hidden;background:#31525a;color:#f7ebc7;padding:3px;box-shadow:0 4px 0 #253a45,inset 0 0 0 1px #b6c7af26;position:relative;cursor:pointer}
+.garden-album-card.opened{border-color:var(--garden-accent);box-shadow:0 4px 0 #223841,0 0 12px color-mix(in srgb,var(--garden-accent) 21%,transparent),inset 0 0 0 1px #d1b48444;}
+.garden-album-card.opened:active{transform:translateY(2px);box-shadow:0 2px 0 #223841}
+.garden-album-picture{display:block;position:relative;width:100%;height:clamp(82px,19vh,148px);overflow:hidden;isolation:isolate;border-radius:10px 10px 7px 7px;}
+.garden-album-picture>svg{width:100%;height:100%;display:block;overflow:hidden}
+.garden-album-card.sealed{cursor:default;border-color:#6d8486;background:#293e49;box-shadow:inset 0 0 0 1px #98aaad15}
+.garden-album-card.sealed .garden-album-picture>svg{filter:saturate(.22) brightness(.49)}
+.album-lock{position:absolute;inset:0;display:grid;place-items:center;color:#e6d2a9;background:#14282b37;}
+.album-lock svg{box-sizing:border-box;width:45px;height:45px;padding:7px;background:#24323bc7;border:1px solid #c1bda18c;border-radius:50%;box-shadow:0 3px 10px #15252a88}
+.garden-album-name{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) 20px;grid-template-rows:auto auto;padding:7px 5px 6px 6px;align-items:center;row-gap:3px;text-align:left;color:#fff1d2;min-height:48px}
+.garden-album-name strong{font:650 clamp(12px,2.8vmin,19px)/1.13 Poppins,system-ui,sans-serif;grid-column:1;grid-row:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garden-album-name small{font:500 clamp(9px,2vmin,13px)/1.1 Poppins,system-ui,sans-serif;grid-column:1;grid-row:2;opacity:.83;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.garden-album-name i{grid-row:1/3;grid-column:2;align-self:center;color:var(--garden-accent);display:grid;place-items:center;}
+.garden-album-name i svg{width:19px;height:19px}
+.garden-album-card.sealed .garden-album-name{color:#b3c0bc}
+.garden-album-card.sealed .garden-album-name i{color:#b3c0bc}
+.garden-album-pages{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px;height:42px}
+.garden-album-pages button{display:grid;place-items:center;width:45px;height:42px;background:#3e6063;color:#ffe3b1;border-radius:44%;border:1px solid #b9c3a283;padding:0;box-shadow:0 2px 0 #243c45;cursor:pointer}
+.garden-album-pages button:disabled{opacity:.4;cursor:default}
+.garden-album-pages svg{width:25px;height:25px}
+.garden-album-pages .album-prev svg{transform:rotate(180deg)}
+.album-page-dots{display:flex;gap:7px;align-items:center;justify-content:center;min-width:48px}
+.album-page-dots b{width:9px;height:9px;border-radius:50%;background:#698c89;border:1px solid #a9b7a9;}
+.album-page-dots b.active{background:#ffe1a2;border-color:#fff0ce;box-shadow:0 0 8px #ffc080b0}
+@media(orientation:landscape) and (max-height:500px){
+ .region-pop:has(.garden-album){width:min(94%,900px);padding:10px 14px}
+ .region-pop:has(.garden-album) h2{font-size:19px}
+ .region-pop:has(.garden-album) .garden-close{width:35px;height:35px;flex-basis:35px}
+ .garden-album-info{margin-bottom:5px;font-size:11px}
+ .garden-album-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+ .garden-album-picture{height:clamp(70px,30vh,135px)}
+ .garden-album-name{min-height:44px;padding:5px 4px;row-gap:2px}
+ .garden-album-name strong{font-size:12px}.garden-album-name small{font-size:10px}
+ .garden-album-pages{margin-top:8px}
+}
+@media(max-height:490px) and (orientation:portrait){
+ .garden-album-picture{height:clamp(55px,15vh,76px)}
+ .garden-album-pages{margin-top:8px;height:35px}
+ .garden-album-pages button{height:34px;width:40px}
+ .garden-album-name{min-height:40px;padding:5px 4px}
+ .region-pop:has(.garden-album) .garden-album-info{margin-bottom:4px;min-height:22px}
+}
+@media(max-width:340px){.garden-album-name strong{font-size:11px}.garden-album-name small{font-size:9px}.garden-album-name{grid-template-columns:minmax(0,1fr) 15px}.garden-album-name i svg{width:15px;height:15px}}

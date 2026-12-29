@@ -1,3 +1,4 @@
+import {mountGardenAlbum} from './garden-album.js?v=album1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {showSkillBook} from './skill-book.js?v=book1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
@@ -234,10 +235,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openGardens(){
- const gardenDestinations=[['forest','Awakened forest','sound-awakening.html?explore=1'],['river','Restored river','forgotten-river.html?explore=1'],['bridge','Secret oasis','twin-vowel-islands.html?explore=1'],['lost-isles','The Lost Island','lost-isles.html?explore=1&v=account1'],['crystal','Crystal garden',stageHref(5,false,'u')+'&garden=1']];
- const unlocked=id=>isTest()|| (id==='crystal'?['long-a','long-i','long-o','long-u'].every(v=>done.has(v)):done.has(id));
- open('나의 정원 · My gardens','<div class="tree-garden-grid">'+gardenDestinations.map(([id,label,url])=>'<button type="button" data-garden="'+id+'" '+(unlocked(id)?'':'disabled')+'><span class="garden-crest '+id+'">'+(unlocked(id)?'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 28V14q0-12-11-11-1 9 11 12 0-10 11-12 1 9-11 12"/></svg>':'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V8a5 5 0 0 1 10 0v5"/></svg>')+'</span><strong>'+label+'</strong></button>').join('')+'</div>');
- pop.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=gardenDestinations.find(x=>x[0]===b.dataset.garden);if(!d)return;try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}location.assign(d[2])}})
+ open('나의 정원 · My gardens','<div class="garden-album"></div>');
+ mountGardenAlbum(pop.querySelector('.garden-album'),{done,preview:isTest(),onVisit:d=>{
+  try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
+  location.assign(d.id==='crystal'?stageHref(5,false,'u')+'&garden=1':d.href)
+ }});
  }
  function openWall(){showSkillBook(pop,{profile,stats,close})}
  back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
