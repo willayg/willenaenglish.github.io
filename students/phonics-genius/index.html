@@ -8,13 +8,13 @@
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./app.js?v=gardenrealms1">
+<link rel="modulepreload" href="./app.js?v=bunnysignal1">
 <script src="./opening-splash.js?v=wide1"></script>
-<link rel="stylesheet" href="./opening-splash.css?v=wide1" data-phonics-loading-style>
+<link rel="stylesheet" href="./opening-splash.css?v=bunnysignal1" data-phonics-loading-style>
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
 <link rel="stylesheet" href="/students/bunny-fox/reward-screen.css">
 <link rel="stylesheet" href="/students/study-v3/v2-round-ux.css">
-<link rel="stylesheet" href="./style.css?v=3">
+<link rel="stylesheet" href="./style.css?v=bunnysignal1">
 <link rel="stylesheet" href="./trail.css?v=4">
 <link rel="stylesheet" href="./map.css?v=5">
 <link rel="stylesheet" href="./library.css?v=7">
@@ -28,7 +28,7 @@
 <body class="study-v2-practice-mode" data-view="loading">
 <div id="boot" data-phonics-loading role="status" aria-label="Loading Phonics Genius">
  <div class="pg-boot-art" aria-hidden="true"></div>
- <div class="pg-boot-title" aria-hidden="true"><small>BUNNY FOX</small>Phonics <b>Genius</b></div>
+ <div class="pg-boot-title" aria-hidden="true"><img class="pg-brandmark" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async"></div>
  <div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span><button hidden>Try again</button></div>
 </div>
 <div id="sky" aria-hidden="true"></div>
@@ -51,7 +51,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>{globalThis.__phonicsOpening?.retainForRetry();location.reload()};
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./phonics-entry.js?v=progress1').then(m=>m.openPhonicsGame('./app.js?v=gardenrealms1')).then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
+import('./phonics-entry.js?v=progress1').then(m=>m.openPhonicsGame('./app.js?v=bunnysignal1')).then(()=>{clearTimeout(timer);boot.remove()}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
 });
 </script>

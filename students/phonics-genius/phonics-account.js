@@ -47,10 +47,10 @@ export function mergeServerRealm(realm,progress,accountId){
 }
 function accountOverlay(message='Checking your Willena account…'){
  globalThis.__phonicsOpening?.refresh();
- if(!document.querySelector('[data-phonics-loading-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./opening-splash.css?v=wide1';link.setAttribute('data-phonics-loading-style','');document.head.append(link)}
+ if(!document.querySelector('[data-phonics-loading-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./opening-splash.css?v=bunnysignal1';link.setAttribute('data-phonics-loading-style','');document.head.append(link)}
  let node=document.getElementById('phonics-account-boot');
  if(!node){node=document.createElement('section');node.id='phonics-account-boot';node.setAttribute('data-phonics-loading','');node.setAttribute('role','status');node.style.cssText='position:fixed;inset:0;z-index:2147483647';document.body.append(node)}
- node.setAttribute('aria-label',message);node.innerHTML=`<div class="pg-boot-art" aria-hidden="true"></div><div class="pg-boot-title" aria-hidden="true"><small>BUNNY FOX</small>Phonics <b>Genius</b></div><div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+ node.setAttribute('aria-label',message);node.innerHTML=`<div class="pg-boot-art" aria-hidden="true"></div><div class="pg-boot-title" aria-hidden="true"><img class="pg-brandmark" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async"></div><div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
  if(message!=='Checking your Willena account…'){const info=document.createElement('div');info.className='pg-boot-message';info.textContent=message;node.querySelector('.pg-boot-progress').remove();node.querySelector('.pg-boot-bottom').append(info)}
  return node
 }

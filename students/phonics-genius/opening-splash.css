@@ -29,3 +29,11 @@ html[data-phonics-opening-layout="wide"] [data-phonics-loading] .pg-boot-art:aft
  html[data-phonics-opening-layout="portrait"] [data-phonics-loading] .pg-boot-art:before{display:none}
  html[data-phonics-opening-layout="portrait"] [data-phonics-loading] .pg-boot-art:after{inset:0;width:100%;height:100%;background-size:cover;background-position:center 60%;mask-image:none}
 }
+
+/* Bunny Signal — the approved, hand-traced vector wordmark. The fixed aspect
+   keeps the opening artwork visible and avoids font swaps / layout shift. */
+[data-phonics-loading] .pg-boot-title{width:clamp(205px,53vmin,380px);max-width:86vw;filter:none}
+[data-phonics-loading] .pg-brandmark{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 2px #102935b0) drop-shadow(0 5px 10px #10293568)}
+@media(orientation:landscape) and (max-height:540px){
+ [data-phonics-loading] .pg-boot-title{width:clamp(145px,41vmin,250px);max-width:55vw}
+}

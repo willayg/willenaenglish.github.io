@@ -307,3 +307,9 @@ h1 .icon:last-child{left:-.42em;top:.9em;transform:rotate(8deg)}
 .intro.sea .guide,.celebrate .gift .pf-svg{scale:-1 1}
 .intro.sea:has([data-example="0"].speaking) strong span:nth-child(1),.intro.sea:has([data-example="1"].speaking) strong span:nth-child(2),.intro.sea:has([data-example="2"].speaking) strong span:nth-child(3){color:#087c74;background:#fff195;border-radius:.2em}
 @media(max-height:390px) and (orientation:landscape){.prize .flower{height:32cqh}}
+
+/* Reuse the Bunny Signal wordmark in the original welcome/toolbar title
+   locations. The Living Tree hub itself stays free of additional chrome. */
+#location .pg-hub-logo{display:block;width:auto;max-width:100%;height:min(var(--hud),52px);object-fit:contain;margin:auto;filter:drop-shadow(0 1px 2px #17394b)}
+.title-scene .pg-welcome-logo{transform:translateX(-50%);width:min(82%,68cqh);height:auto;top:3%;filter:drop-shadow(0 3px 2px #17394bb0)}
+.title-scene .pg-welcome-logo img{display:block;width:100%;height:auto}

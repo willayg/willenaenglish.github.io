@@ -90,7 +90,7 @@ function home(){
  const next=pending()||(explore?replayStops.get(player()):null);
  prepare(next||route[0]);
  if(explore){
-  $('location').textContent='Phonics Genius';
+  $('location').innerHTML='<img class="pg-hub-logo" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async">';
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
   const args={profile:player(),route,next,passed,play,soundMap,levels,designer};
@@ -100,7 +100,7 @@ function home(){
  }
  screen.innerHTML=`<section class="welcome">
   <div class="title-scene">
-   <h1 aria-label="Phonics Genius"><span>Phonics</span><span>Genius</span>${icon('star')}${icon('sparkle')}</h1>
+   <h1 class="pg-welcome-logo" aria-label="Phonics Genius"><img src="./phonics-genius-logo.svg?v=1" alt="" width="718" height="419" decoding="async"></h1>
    <div class="hill">${meadow()}</div>
    <div class="hero">${mascot('garden')}</div>
    <div class="firefly">${icon('sparkle')}</div>
