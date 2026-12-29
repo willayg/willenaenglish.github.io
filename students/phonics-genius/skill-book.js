@@ -1,6 +1,6 @@
 // A single magical reference book, separate from the progression gate.
 // Reading/listening never completes a level or awards school points.
-import {SKILL_CHAPTERS,skillLearned} from './skill-book-data.js?v=book1';
+import {SKILL_CHAPTERS,skillLearned} from './skill-book-data.js?v=alphabetvector1';
 import {silence} from './audio.js?v=3';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 const svg=(d,fill='none')=>'<svg viewBox="0 0 48 48" aria-hidden="true" fill="'+fill+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
