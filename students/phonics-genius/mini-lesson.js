@@ -61,7 +61,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 
 /* Same paper, dark ink and restrained borders as the Sound Book, with Start as the focal point. */
 #phonics-prelesson{background:#f7ecd5;color:#274a4d}
-#phonics-prelesson .lesson-book{background:#fbf1dc;border:2px solid #cabb9c;box-shadow:0 0 0 3px #e3d5b8;border-radius:24px}
+#phonics-prelesson .lesson-book{grid-template-rows:minmax(0,1fr) auto;background:#fbf1dc;border:2px solid #cabb9c;box-shadow:0 0 0 3px #e3d5b8;border-radius:24px}
 #phonics-prelesson .lesson-heading h1{text-shadow:none!important;filter:none!important;-webkit-text-stroke:0!important;color:#274a4d!important}
 #phonics-prelesson .lesson-ko{color:#6b857a}
 #phonics-prelesson .lesson-skip{background:#fff7e5;color:#355e5b;border:1px solid #a7ba9e}
@@ -77,15 +77,17 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-page-arrow:active{box-shadow:none}
 #phonics-prelesson .lesson-count,#phonics-prelesson .lesson-hint{color:#638477}
 #phonics-prelesson .lesson-enter{
- width:clamp(70px,12vmin,104px);height:clamp(70px,12vmin,104px);
- background:color-mix(in srgb,var(--lesson-accent) 78%,#fff0bb);color:#234a50;border:2px solid #fff8d6;
- font-size:clamp(13px,2.6vmin,19px);box-shadow:0 0 0 4px color-mix(in srgb,var(--lesson-accent) 32%,transparent),0 0 23px color-mix(in srgb,var(--lesson-accent) 68%,transparent);
+ width:clamp(83px,14vmin,128px);height:clamp(83px,14vmin,128px);
+ background:#f88eb7;color:#622c4d;border:2.5px solid #fff0f2;
+ font-size:clamp(17px,3.3vmin,25px);font-weight:800;gap:3px;
+ box-shadow:0 0 0 4px #ffb0cd70,0 0 28px #ff77b4a6;
  animation:lesson-start-glow 2.7s ease-in-out infinite;position:relative;z-index:1
 }
-#phonics-prelesson .lesson-enter svg{width:46%;height:46%}
+#phonics-prelesson .lesson-enter svg{width:44%;height:44%}
+#phonics-prelesson .lesson-enter span{font-family:Poppins,'Noto Sans KR',system-ui,sans-serif}
 @keyframes lesson-start-glow{
- 0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--lesson-accent) 28%,transparent),0 0 16px color-mix(in srgb,var(--lesson-accent) 55%,transparent)}
- 50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lesson-accent) 35%,transparent),0 0 30px color-mix(in srgb,var(--lesson-accent) 84%,transparent)}
+ 0%,100%{box-shadow:0 0 0 4px #ffa9c960,0 0 17px #ff87bc90}
+ 50%{box-shadow:0 0 0 7px #ffb0cda0,0 0 32px #ff67adb8}
 }
 @media(prefers-reduced-motion:reduce){#phonics-prelesson .lesson-enter{animation:none}}
 #phonics-prelesson .lesson-card .listening{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lesson-accent) 70%,#6c947f),0 0 9px color-mix(in srgb,var(--lesson-accent) 55%,transparent);filter:brightness(1.03)}
@@ -100,7 +102,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
  #phonics-prelesson .lesson-example{font-size:clamp(17px,5vmin,25px)}
 }
 @media(max-height:490px) and (orientation:landscape){
- #phonics-prelesson .lesson-enter{width:clamp(61px,14vmin,70px);height:clamp(61px,14vmin,70px);font-size:13px}
+ #phonics-prelesson .lesson-enter{width:clamp(72px,17vmin,84px);height:clamp(72px,17vmin,84px);font-size:17px}
 }
 
 #phonics-new-story{background:linear-gradient(180deg,transparent 25%,#12253633 50%,#0a192ce6 100%);align-content:end;justify-items:center;gap:13px;padding-bottom:max(22px,env(safe-area-inset-bottom));animation:lesson-story-in .5s}
@@ -114,14 +116,12 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 function palette(el,realm){const [title,ko,accent,deep]=lessonTitles[realm]||['Bunny Fox','바니 폭스','#b9f0d9','#285575'];el.style.setProperty('--lesson-accent',accent);el.style.setProperty('--lesson-deep',deep);return {title,ko}}
 export function openMiniLesson(realm,items,next){
  css();const player=createLessonSpeaker(),root=section('section');root.id='phonics-prelesson';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');const {title,ko}=palette(root,realm);root.setAttribute('aria-label',title);
- const book=section('article','lesson-book'),header=section('div','lesson-heading'),fox=section('img');fox.src='./bunny-fox.png';fox.alt='Bunny Fox';
- const heading=section('div');heading.append(section('h1','',title),section('p','lesson-ko',ko+' · 소리를 들어요'));
- const skip=control('Skip','Skip mini lesson','lesson-skip');header.append(fox,heading,skip);
+ const book=section('article','lesson-book');
  const carousel=section('div','lesson-carousel'),deck=section('div','lesson-deck'),grid=section('div','lesson-grid');deck.append(grid);
  const controls=section('div','lesson-controls');controls.setAttribute('aria-label','Lesson pages');
  const prev=control('','Previous sounds','lesson-page-arrow'),nextPage=control('','More sounds','lesson-page-arrow'),count=section('span','lesson-count'),enter=control('','Begin adventure','lesson-enter');
- prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';carousel.append(prev,deck,nextPage);controls.append(count,enter,section('span','lesson-hint',''));
- book.append(header,carousel,controls);root.append(book);document.body.append(root);
+ prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span lang="ko">여기</span>';carousel.append(prev,deck,nextPage);controls.append(count,enter,section('span','lesson-hint',''));
+ book.append(carousel,controls);root.append(book);document.body.append(root);
  const seen=new Set(),ordered=items.filter(i=>{if(!i?.audio||!i.label)return false;const key=i.label+'|'+i.audio;if(seen.has(key))return false;seen.add(key);return true});let page=0,size=6,cols=2,rows=3,closed=false;
  function layout(){const w=innerWidth,h=innerHeight,wide=w>h&&w>500,compact=Math.min(w,h)<640;if(compact){cols=wide?4:2;rows=wide?1:2}else{cols=wide?4:3;rows=2}const oldFirst=page*size;size=cols*rows;page=Math.min(Math.floor(oldFirst/size),Math.max(0,Math.ceil(ordered.length/size)-1));paint()}
  function badge(b){const icon=section('span','lesson-sound-badge');icon.innerHTML=headset;b.append(icon);b.setAttribute('aria-pressed','false')}
@@ -139,7 +139,7 @@ export function openMiniLesson(realm,items,next){
  deck.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault()}},true);
  const keyPage=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();changePage(e.key==='ArrowLeft'?-1:1)}};root.addEventListener('keydown',keyPage);
  function close(){if(closed)return;closed=true;player.destroy();root.remove();removeEventListener('resize',layout);document.removeEventListener('visibilitychange',pauseLesson);next()}
- skip.onclick=enter.onclick=close;prev.onclick=()=>changePage(-1);nextPage.onclick=()=>changePage(1);
+ enter.onclick=close;prev.onclick=()=>changePage(-1);nextPage.onclick=()=>changePage(1);
  const pauseLesson=()=>{if(document.hidden)player.stop()};document.addEventListener('visibilitychange',pauseLesson);addEventListener('resize',layout);layout();if(!ordered.length)close()
 }
 export function playMissingIntro(realm,done){
