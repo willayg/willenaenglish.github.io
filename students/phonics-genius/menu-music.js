@@ -1,12 +1,13 @@
 // One reusable menu music element: v1 and v2 play in sequence, not simultaneously.
 const TRACKS=[
- "https://get-audio-urls.willena.workers.dev/audio/awakening-v1--dde302584b34dc361cec69c3b0420e0ec8787dba541f86effa49f5848e7a4f63.mp3",
- 'https://get-audio-urls.willena.workers.dev/audio/awakening-v2.mp3'
+ "https://get-audio-urls.willena.workers.dev/audio/awakening-v1-menu-quiet--205c17482b01576a2952cab9073fde03e4eedeaeab7ec8f0f204a28788f84c4e.mp3",
+ 'https://get-audio-urls.willena.workers.dev/audio/awakening-v2-menu-quiet--f238fff72bc8a272daab4a06c3cd8c8a5140ea54d23396eb8b5366a07a64aae0.mp3'
 ];
 export function createMenuMusic(){
  const audio=new Audio();
  audio.id='phonics-menu-music';audio.hidden=true;audio.playsInline=true;
- audio.preload='none';audio.loop=false;audio.volume=.17;
+ // Both R2 menu versions are mastered to about -40 LUFS. This also works on mobile browsers that ignore element volume.
+ audio.preload='none';audio.loop=false;audio.volume=1;
  document.body.append(audio);
  let index=0,active=false,enabled=true,away=false,failed=0,pending=null,loaded=false;
  const wanted=()=>active&&enabled&&!away&&!document.hidden;

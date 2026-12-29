@@ -45,15 +45,15 @@ const scores=[
 {"name":"Homeward Stars","bpm":92,"style":"drift","chords":[[48,55,59,64],[43,50,57,62],[45,52,55,60],[40,47,55,62],[41,48,52,57],[43,50,53,59],[48,55,57,64],[43,50,57,60]],"melody":[[[0,76,1.1],[3,79,0.65],[6,84,0.8]],[[0,81,1.2],[4,79,0.75],[7,74,0.35]],[[0,72,0.85],[3,76,0.8],[6,79,0.75]],[[1,83,1.25],[5,79,1]],[[0,81,0.9],[3,77,0.65],[5,76,1.1]],[[0,74,1.1],[4,71,0.75],[6,77,0.8]],[[0,76,0.8],[2,79,0.65],[5,84,1.15]],[[0,81,1.2],[4,79,0.65],[6,72,0.8]]]}
 ];
 const planetThemes=["01-emerald-valley.mp3","02-pale-ruins.mp3","03-spore-garden.mp3","04-ember-forge.mp3","05-bone-desert.mp3","06-storm-isles.mp3","07-ring-sea.mp3","08-blue-hollow.mp3","09-ghost-garden.mp3","10-silver-expanse.mp3","11-red-rift.mp3","12-crystal-belt.mp3","13-void-garden.mp3","14-ochre-dunes.mp3","15-rainwood.mp3","16-azure-shoals.mp3","17-high-crown.mp3","18-golden-steppe.mp3","19-stillwater.mp3","20-black-caldera.mp3"];
-export function createBunnyAudio({muteKey='willena:bunny-fox:muted'}={}){
+export function createBunnyAudio({muteKey='willena:bunny-fox:muted',fxGain=.55}={}){
  let ctx=null,master=null,music=null,fx=null,noiseBuffer=null,timer=null,next=0,bar=0,altitude=0,worldLevel=1,running=false,muted=false,duckUntil=0,speechActive=false,voices=new Set(),scoreIndex=0,scoreSelected=false,titleRequested=false,titleTrack=null;
  let forestMode=false,forestTheme='forest',forestStage=0,forestChord=forestBar(0,0).chord;
  let spellingMode=false,lateSpellingMix=false,spellMountain=false,spellFire=false,spellWater=false,spellBone=false,spellClock=false,spellIce=false,spellRift=false,spellSpore=false,spellDesert=false,spellKingdom=false,spellFracture=false,spellChord=[48,55,59,64],spellNote=0;let levelMusic=null,levelLoad=null,levelRequested=null,cachedLevel=null,failedLevel=null;
  try{muted=localStorage.getItem(muteKey)==='1'}catch{}
  function gain(value){const g=ctx.createGain();g.gain.value=value;return g}
  function ensure(){if(ctx)return true;const AC=globalThis.AudioContext||globalThis.webkitAudioContext;if(!AC)return false;
- try{ctx=new AC();master=gain(muted?0:.72);music=gain(.25);fx=gain(.55);const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=4;music.connect(master);fx.connect(master);master.connect(limiter);limiter.connect(ctx.destination);noiseBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.8),ctx.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return true}catch(e){ctx=null;return false}}
- function unlock(){if(!ensure())return;try{if(ctx.state==='suspended')void ctx.resume().catch(()=>{});}catch{}}
+ try{ctx=new AC();master=gain(muted?0:.72);music=gain(.25);fx=gain(clamp(Number.isFinite(fxGain)?fxGain:.55,0,3));const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-16;limiter.ratio.value=4;music.connect(master);fx.connect(master);master.connect(limiter);limiter.connect(ctx.destination);noiseBuffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.8),ctx.sampleRate);const a=noiseBuffer.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return true}catch(e){ctx=null;return false}}
+ function unlock(){if(!ensure())return Promise.resolve(false);try{if(ctx.state==='running')return Promise.resolve(true);return ctx.resume().then(()=>ctx.state==='running',()=>false)}catch{return Promise.resolve(false)}}
  function track(source){voices.add(source);source.onended=()=>voices.delete(source)}
  function tone(bus,t,n,d,vol,type='sine',end=null,attack=.009,release=.11,vibrato=0){
   if(!ctx||!bus||muted||vol<=0)return;

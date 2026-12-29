@@ -3,7 +3,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=hubjump1';
+import {mountRegionMap} from './region-map.js?v=hubmix2';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -15,8 +15,8 @@ import {mountJourney,label} from './journey.js?v=vowel-words2';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
-import {createMenuMusic} from './menu-music.js?v=awakening2';
-import {createBunnyAudio} from '../bunny-fox/audio.js?v=word-hunt-score1';
+import {createMenuMusic} from './menu-music.js?v=awakeningquiet1';
+import {createBunnyAudio} from '../bunny-fox/audio.js?v=hubmix2';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
 const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';
@@ -38,11 +38,21 @@ const menuMusic=createMenuMusic();menuMusic.sound(state.sound);
 let hubFx;
 function unlockHubFx(){
  if(!state.sound||document.body.dataset.view!=='home'||document.hidden)return;
- if(!hubFx){hubFx=createBunnyAudio({muteKey:'willena:phonics:hub-fx-muted'});if(hubFx.muted)hubFx.setMuted(false)}
+ if(!hubFx){hubFx=createBunnyAudio({muteKey:'willena:phonics:hub-fx-muted',fxGain:2.4});if(hubFx.muted)hubFx.setMuted(false)}
  hubFx.unlock();
 }
-function hubMotionSound(name){if(state.sound&&!document.hidden&&document.body.dataset.view==='home')hubFx?.play(name)}
-for(const event of ['pointerdown','touchend','keydown'])document.addEventListener(event,unlockHubFx,{passive:true,capture:true});
+function hubMotionSound(name){
+ if(!state.sound||document.hidden||document.body.dataset.view!=='home'||!hubFx)return;
+ const at=performance.now();
+ hubFx.unlock().then(ready=>{
+  if(ready&&performance.now()-at<250&&state.sound&&!document.hidden&&document.body.dataset.view==='home'){
+   hubFx.play(name);
+   document.body.dataset.hubSfx=name;
+   document.body.dataset.hubSfxCount=String(Number(document.body.dataset.hubSfxCount||0)+1);
+  }
+ });
+}
+for(const event of ['pointerdown','pointerup','touchend','click','keydown'])document.addEventListener(event,unlockHubFx,{passive:true,capture:true});
 const player=()=>state.profiles.find(p=>p.id===state.active);
 const passed=u=>!!player().mastery[u.id];
 const pending=()=>nextUnit(route,player().mastery);

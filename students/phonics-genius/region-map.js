@@ -229,8 +229,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
    if(follow){const want=clamp(abcX-vw/(2*scale),0,maxCamera());camera+=(want-camera)*Math.min(1,dt*8);if(Math.abs(want-camera)<.08)camera=want}
   }else if(geo&&hub&&temple&&tree){
    if(hubGoal&&!leaving){
-    if(!treeLeg&&treePath.length){const to=treePath.shift(),from={...hubActor};const distance=Math.hypot(to.x-from.x,to.y-from.y);treeLeg={from,to,jump:to.jump,u:0,duration:to.jump?clamp(distance/355,.36,.76):Math.max(.025,Math.abs(to.x-from.x)/385)};if(to.jump)motionSound('jump');if(Math.abs(to.x-from.x)>2)dir=to.x>from.x?3:9}
-    if(treeLeg){const leg=treeLeg;leg.u=Math.min(1,leg.u+dt/leg.duration);const x=leg.from.x+(leg.to.x-leg.from.x)*leg.u;
+    if(!treeLeg&&treePath.length){const to=treePath.shift(),from={...hubActor};const distance=Math.hypot(to.x-from.x,to.y-from.y);treeLeg={from,to,jump:to.jump,u:0,distance,duration:to.jump?clamp(distance/355,.36,.76):Math.max(.025,Math.abs(to.x-from.x)/385)};if(to.jump)motionSound('jump');else if(distance>20)motionSound('run');if(Math.abs(to.x-from.x)>2)dir=to.x>from.x?3:9}
+    if(treeLeg){const leg=treeLeg,previous=leg.u;leg.u=Math.min(1,leg.u+dt/leg.duration);if(!leg.jump&&leg.u<1&&Math.floor(previous*leg.distance/95)<Math.floor(leg.u*leg.distance/95))motionSound('run');const x=leg.from.x+(leg.to.x-leg.from.x)*leg.u;
       if(leg.jump){const y=leg.from.y+(leg.to.y-leg.from.y)*leg.u-Math.sin(Math.PI*leg.u)*Math.min(89,44+Math.abs(leg.to.y-leg.from.y)*.25);hubActor={x,y,p:leg.from.p}}
       else hubActor=livingTree.surfacePoint(leg.to.p,x);
       if(leg.u>=1){hubActor={x:leg.to.x,y:leg.to.y,p:leg.to.p};treeLeg=null;if(leg.jump)motionSound('land')}
