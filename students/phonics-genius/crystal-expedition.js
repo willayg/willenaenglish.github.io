@@ -1,4 +1,4 @@
-import {showPhonicsFinale} from './phonics-finale.js?v=finale2';
+import {showPhonicsFinale} from './phonics-finale.js?v=finale3';
 import {retryStageRewards} from './phonics-stage-rewards.js?v=finale2';
 import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';

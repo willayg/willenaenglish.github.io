@@ -8,7 +8,7 @@ export async function openPhonicsGame(src){
  if(isTest()){document.body.dataset.phonicsTest='1';const tag=document.createElement('div');tag.textContent='TEST · NO SCHOOL POINTS';tag.style.cssText='position:fixed;left:8px;bottom:4px;z-index:2147483640;pointer-events:none;background:#203d4eaa;color:#fffbdc;border-radius:10px;padding:3px 7px;font:700 9px system-ui;';document.body.append(tag)}
  const url=new URL(location.href),q=url.searchParams,realm=entryRealm(url);
  const production=realm&&realm!=='prototype';
- const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=finale2');
+ const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=finale3');
  if(production&&isTest()&&q.get('celebration')==='1'){showPhonicsFinale(realm,{demo:true});return {preview:true}}
  if(production)document.documentElement.classList.add('phonics-preparing');
  const loaded=await import(src);installStageGate();if(production)installPhonicsFinale(realm);
