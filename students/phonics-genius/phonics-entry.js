@@ -1,4 +1,4 @@
-import {ensurePhonicsAccount} from './phonics-account.js?v=progress1';
+import {ensurePhonicsAccount} from './phonics-account.js?v=reward2';
 import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=progress1';
 // Normal page modules do not load or mutate progress until the existing
 // Willena session has been verified. All routes share the same gate.

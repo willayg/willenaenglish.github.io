@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -87,6 +88,7 @@ async function advance(r){
 }
 async function choose(c){
  const r=COURSE[row];if(!active||busy||!choices.includes(c)||!r)return;busy=true;silence();const a=optionsFor(r,part,row).answer;
+ const rewardRow=row-STARTS[r.chapter];rewardAnswer('whisper',r.chapter+1,rewardRow,part,String(rewardRow),c.value,a,countParts(r));
  if(c.value!==a){c.state='wrong';c.start=performance.now();setMode('wrong');music.play('wind-wrong');try{navigator.vibrate?.([45,35,55])}catch{}await wait(motion(680));c.state='idle';busy=false;setMode('choose');hud();if(r.mode!=='read')hear();return}
  c.state='correct';c.start=performance.now();setMode('jump');hud();music.play('wind-select');if(r.mode!=='hear')await wait(motion(420));await leap(c);
  if(r.mode==='seed'){await carrySeed(c);chosen[0]=a;hud();await say([DIGRAPHS[r.key].id?prompt({mode:'sound',key:r.key},0)[0]:null,wordClip(r.word)].filter(Boolean))}
@@ -98,7 +100,7 @@ async function choose(c){
  if(r.mode==='build')await say([wordClip(r.word)]);
  clearChoices();music.setForestGrowth(Math.round((row+1)/COURSE.length*13));
  if(inBrood(row)&&row<STARTS[3]-1){await wait(motion(450))}else await advance(r);
- row++;save();part=0;chosen=[];chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;setMode('transition');hud();await beginRound()
+ row++;if(row===COURSE.length||COURSE[row].chapter!==r.chapter)rewardFinish('whisper',r.chapter+1);save();part=0;chosen=[];chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;setMode('transition');hud();await beginRound()
 }
 async function opening(){
  busy=true;storyPan=true;setMode('story');const el=$('#wind-story');el.hidden=false;const homeCamera=camera;
@@ -110,11 +112,11 @@ async function opening(){
  }})(),skip]);storySkip=null;el.hidden=true;el.classList.remove('woods-fade','woods-out');storyPan=false;camera=homeCamera
 }
 async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false;void say([NARRATION[3].src])}
-function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
+function restart(){for(let n=1;n<=5;n++)resetStageRewards('whisper',n);try{localStorage.removeItem(key)}catch{}location.reload()}
 function explore(){if(row!==COURSE.length)return;silence();$('#wind-finish').hidden=true;mode='explore';setMode('explore');hud();busy=false;active=true}
 canvas.addEventListener('pointerdown',e=>{if(mode!=='explore'||busy)return;const b=berth(row),dest={x:clamp(camera+e.clientX/W*1000,b.x-30,b.x+365),y:b.y};busy=true;const from={...actor};face=dest.x>from.x?1:-1;pose='jump';music.play('wind-jump');animate(motion(620),u=>{actor={x:mix(from.x,dest.x,ease(u)),y:mix(from.y,dest.y,ease(u))-Math.sin(Math.PI*u)*65};progress=u}).then(()=>{actor=dest;pose='idle';progress=undefined;busy=false;bursts.push({x:dest.x,y:dest.y-60,t:performance.now()});music.play('wind-fusion')})});
 async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
-async function jumpStage(n){if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');location.assign(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');history.replaceState(null,'',u);save();setMode('transition');await beginRound()}
+async function jumpStage(n){resetStageRewards('whisper',n);if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');location.assign(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');history.replaceState(null,'',u);save();setMode('transition');await beginRound()}
 const journey=bindJourneyHud({header:$('#wind-header'),home:$('#wind-home'),listenWrap:$('#wind-listen-wrap'),listen:$('#wind-listen'),chapters:$('#wind-chapters'),utilities:$('.utilities'),mute:$('#wind-mute'),fullscreen:$('#wind-fullscreen'),onListen:hear,onStage:n=>void jumpStage(n)});
 $('#wind-skip').onclick=()=>storySkip?.();$('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;$('#wind-explore').onclick=explore;
 setSound(!music.muted);bindBunnyMute($('#wind-mute'),music,m=>setSound(!m));if(row>startRow){$('#wind-start').textContent=row===COURSE.length?'Visit the woods':'Continue';$('#wind-restart').hidden=false}

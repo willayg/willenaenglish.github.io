@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {readPractice} from './achievement-ledger.js?v=account1';
 import {createMagicBlendPresenter,buildBlendPlan,blendTargets,BLEND_STEPS} from './magic-e-blend.js?v=2';
@@ -5,11 +6,11 @@ import {steam,geyser} from './cave-life.js?v=2';
 import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,letterClip,profileId,getJourney,completeStage,resetJourney,stageHref,REALM,VOWEL,longSymbol,formatVowel,blendSound,stageKey,allRealmsDone,firstIncompleteRealm,resetAllRealms} from './long-a-data.js?v=progress1';
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=blend2';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
-import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=2';
+import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=reward2';
 import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
-import {mountRaftCrossing} from './stone-crossing.js?v=magic-words1';
+import {mountRaftCrossing} from './stone-crossing.js?v=reward2';
 import {STRIDE,paintLakeJourney,drawJourneyLife,collectLakeLights,lakeLight} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=ice-portal1';
@@ -44,7 +45,7 @@ setInitialPlace(stage);
 function restore(){try{const s=JSON.parse(localStorage.getItem(stateKey));if(s&&Number.isInteger(s.row)&&s.row>=0&&s.row<rounds.length){row=s.row;if(stage===5){if(s.lock?.row===row&&s.lock?.word===rounds[row][0])lockState=s.lock;if(lockState){const p=GLYPH_TABLETS[row];actor={x:p[0],y:p[1]-13}}else if(row){const p=GLYPH_TABLETS[row-1];actor={x:p[0],y:p[1]-13}}}else if(route&&row){const past=route[stage===1?row-1:row*BLEND_STEPS-1];const p=past.reduce((best,v)=>Math.abs(v[0]-Number(s.x||485))<Math.abs(best[0]-Number(s.x||485))?v:best,past[0]);actor={x:p[0],y:p[1]};camera=routeCamera(stage,actor.y);cameraX=stage===2?passageCamera(actor.x):0}else if(stage===4&&row){const x=Number(s.x);actor={x:Number.isFinite(x)&&x>=RAPIDS_START+row*RAPIDS_STEP-400&&x<=RAPIDS_START+row*RAPIDS_STEP+245?x:RAPIDS_START+row*RAPIDS_STEP+85,y:486};cameraX=Math.max(RAPIDS_START,actor.x-240);perched=boardRapid({value:rounds[row-1][0],i:0,y:actor.y},{x:actor.x,y:actor.y},performance.now(),RAPIDS_START+row*RAPIDS_STEP+255);}}}catch{}}
 restore();
 const save=()=>{try{localStorage.setItem(stateKey,JSON.stringify({row,x:actor.x,y:actor.y,...(stage===5&&lockState?{lock:lockState}:{})}))}catch{}};
-const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:()=>effectSound(false),onCancel:()=>{activeTablet=null;busy=false;setMode('choose');updateButtons();hud()},onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;await unlock(activeTablet);activeTablet=null}});
+const glyphLock=mountStoneRotationLock($('#stone-lock'),{onTurn:()=>music.play('land',.22),onHear:()=>{music.unlock();void say([wordClip(rounds[row][0])])},onWrong:value=>{rewardAnswer('long-'+VOWEL,5,row,0,String(row),value,rounds[row][0]);effectSound(false)},onCancel:()=>{activeTablet=null;busy=false;setMode('choose');updateButtons();hud()},onChange:state=>{lockState={row,...state};save()},onCorrect:async word=>{if(stage!==5||mode!=='lock'||!activeTablet||word!==rounds[row][0])return;lockState=null;rewardAnswer('long-'+VOWEL,5,row,0,String(row),word,rounds[row][0]);await unlock(activeTablet);activeTablet=null}});
 const blendPresenter=createMagicBlendPresenter({speak:say,wordClip,phoneme,letterClip,blendSound,playCue:kind=>music.play(kind==='join'?'forest-orb':'forest-orb',kind==='join'?.23:.32)});
 function path(d,c){g.fillStyle=c;g.fill(new Path2D(d))}
 function stroke(d,c,w=2){g.strokeStyle=c;g.lineWidth=w;g.lineJoin=g.lineCap='round';g.stroke(new Path2D(d))}
@@ -221,6 +222,7 @@ async function unlock(c){
 async function choose(c){
  if(!active||busy||mode!=='choose'||c.sunk)return;if(stage===5){await discoverGlyph(c);return}if(stage===4&&!canCatchRapid(riverPose(c,performance.now()),actor.x,cameraX,rapidLimit(row)))return;
  busy=true;updateButtons();silence();music.setSpeechActive(false);
+ rewardAnswer('long-'+VOWEL,stage,row,stage===2?part:0,String(row),c.value,getAnswer(),stage===2?BLEND_STEPS:1);
  if(c.value!==getAnswer()){await wrong(c);return}
  if(stage===1)await descend(c);else if(stage===2)await blend(c);else if(stage===4)await ride(c);else await unlock(c)
 }
@@ -229,7 +231,7 @@ async function advance(){
  music.setForestGrowth(Math.floor(row*13/rounds.length));if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
 }
 async function finish(){
- completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
+ rewardFinish('long-'+VOWEL,stage);completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
  if(stage===1){
   setMode('transition');silence();music.setSpeechActive(false);music.play('forest-orb');
   const from={x:cameraX-PASSAGE_OFFSET.x,y:camera-PASSAGE_OFFSET.y};switchStage(2);
@@ -282,7 +284,7 @@ $('#garden-return').onclick=()=>{if(garden&&!gardenEntry)gardenTarget=150};
 function enterRaft(fresh=false){
  raftController=mountRaftCrossing({runner,music,fresh,worldCount:WORLD_COUNT,bankCount:LAKE_END,
  onUpdate:(r,p,m)=>{row=r;part=p;mode=m;},
- onFinish:p=>{completeStage(3);raftController=null;switchStage(4);resize();actor={x:p.actorX,y:p.actorY};cameraX=p.cameraX;camera=0;
+ onFinish:p=>{rewardFinish('long-'+VOWEL,3);completeStage(3);raftController=null;switchStage(4);resize();actor={x:p.actorX,y:p.actorY};cameraX=p.cameraX;camera=0;
  // Continue from the last island, panning downstream in the actual lake.
  const cam=cameraX;void animate(840,u=>cameraX=mix(cam,RAPIDS_START,ease(u))).then(()=>{busy=false;setMode('choose');makeChoices();hear()})}
  });
@@ -293,7 +295,7 @@ function switchStage(n){
  journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelOnset=modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
  history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
 }
-function resetThis(){try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
+function resetThis(){resetStageRewards('long-'+VOWEL,stage);if(stage===1)for(let n=2;n<=5;n++)resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
 function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[letterClip(x.onset),phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
  if(active)return;active=true;busy=true;$('#cover').hidden=true;
@@ -313,7 +315,7 @@ modelButtons.forEach((b,i)=>{b.dataset.phoneme=(i?'long_':'short_')+VOWEL;b.text
 const earnedCrystal=['long-a','long-i','long-o','long-u'].every(id=>readPractice(profileId()).worlds.includes(id));
 const canExplore=q.get('garden')==='1'&&VOWEL==='u'&&(globalThis.__phonicsAccount?.preview===true||allRealmsDone()||earnedCrystal);
 async function exploreCompleted(){if(!canExplore||garden)return;$('#cover').hidden=true;music.unlock();music.startForest(13,'frozen');actor={x:825,y:313};await enterGarden()}
-$('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{resetAllRealms();location.assign(stageHref(1,false,'a'))};
+$('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{for(const v of ['a','i','o','u'])for(let n=1;n<=5;n++)resetStageRewards('long-'+v,n);resetAllRealms();location.assign(stageHref(1,false,'a'))};
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
  if(raftController)return;

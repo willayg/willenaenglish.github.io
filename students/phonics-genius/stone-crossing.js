@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {drawWood,woodWake,drawLakeWaves,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
@@ -147,13 +148,14 @@ function choose(s){
  if(mode!=='choose'||s.step!==step||broken.has(s.id))return;
  if(assembleFirst){
   discardAlternatives(s,performance.now());selected.push(s);step++;music.play('tap');
-  if(step===rounds[round].parts.length){raftWrong=selected.some((q,i)=>q.letter!==rounds[round].parts[i]);joinRaft(performance.now())}else{const t=performance.now();gathered.set(s.id,{from:floatPose(s,t),index:step-1});mode='gather';motion={kind:'gather',stone:s,start:t,duration:730,from:{...position},to:{...position}};update()}
+  if(step===rounds[round].parts.length){raftWrong=selected.some((q,i)=>q.letter!==rounds[round].parts[i]);if(host)rewardAnswer('long-'+VOWEL,3,round,0,String(round),selected.map(q=>q.letter).join(''),rounds[round].parts.join(''));joinRaft(performance.now())}else{const t=performance.now();gathered.set(s.id,{from:floatPose(s,t),index:step-1});mode='gather';motion={kind:'gather',stone:s,start:t,duration:730,from:{...position},to:{...position}};update()}
   return
  }
  music.play('jump');const p=floatPose(s,performance.now());perched=null;jumpTo(p,clamp(480+Math.hypot(px(p)-px(position),py(p)-py(position))*.45,530,820),'jump',{stone:s});
 }
 function land(s,t){
  const a=answer(rounds[round],step,s.letter);
+ if(host&&!assembleFirst&&(!a.correct||a.complete))rewardAnswer('long-'+VOWEL,3,round,0,String(round),[...selected.map(q=>q.letter),s.letter].join('')+(a.correct?'':'_'),rounds[round].parts.join(''));
  if(!assembleFirst){position={...floatPose(s,t)};music.play('land');excite(s,t,face,!a.correct)}
  if(!a.correct){
   music.play('forest-wither');music.play('splash');try{navigator.vibrate?.(45)}catch{}

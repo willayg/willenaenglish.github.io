@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -218,6 +219,8 @@ async function choose(i,id){
  options.forEach(el=>el.classList.remove('pending'));
  busy=true;clearTimeout(hintTimer);silence();
  const b=options[i],correct=b.dataset.value===answer;
+ const rewardKey=stage===3?stages[stage][index]:stage===4?kind==='repair'||kind==='rhyme'?lock.face:code:String(index);
+ rewardAnswer('short-'+vowel,stage+1,index,stage===2?part:0,rewardKey,b.dataset.value,answer,stage===2?3:1);
  if(!correct){
   b.classList.add('soft');
   cue('fall');
@@ -254,7 +257,7 @@ async function choose(i,id){
   slots()[index-1].textContent=lock.mark||answer;
   await sleep(240);
   if(index===3){
-   recordPractice({realm:'short-'+vowel,stages:[5],totalStages:5,words:lock.mark?[]:[code]});
+   rewardFinish('short-'+vowel,5);recordPractice({realm:'short-'+vowel,stages:[5],totalStages:5,words:lock.mark?[]:[code]});
    $('#keys').replaceChildren();$('#task').textContent='Unlocked!';
    if(!lock.mark)await speak([wordAudio(code)]);
    $('#lock').hidden=true;
@@ -268,7 +271,7 @@ async function choose(i,id){
   }
  }else await trail.advance(false);
  if(index===stages[stage].length){
-  recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});
+  rewardFinish('short-'+vowel,stage+1);recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});
   if(stage===3)await trail.bankJump(true);
   stage++;index=0;hud();
   if(stage===2)warm(combos.map(wordAudio));
@@ -288,6 +291,7 @@ $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
 $('#go').onclick=async()=>{
+ resetStageRewards('short-'+vowel,stage+1);
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));

@@ -1,0 +1,1 @@
+update private.phonics_stage_catalogue_v2 set rules=rules||'{"unique":true}'::jsonb where realm='short-o' and stage=5;

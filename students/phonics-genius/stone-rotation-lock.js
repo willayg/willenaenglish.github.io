@@ -41,7 +41,7 @@ export function mountStoneRotationLock(root,{onCorrect,onWrong,onTurn,onHear,onC
  function exit(){if(busy||root.hidden)return;close();onCancel?.()}
  cancel.onclick=exit;root.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();exit()}});
  hear.onclick=()=>{if(!busy)onHear?.()};
- check.onclick=async()=>{if(busy||root.hidden)return;const token=epoch;if(current()!==target){root.classList.remove('lock-wrong');void root.offsetWidth;root.classList.add('lock-wrong');feedback.textContent='Try again';onWrong?.();return}
+ check.onclick=async()=>{if(busy||root.hidden)return;const token=epoch;if(current()!==target){root.classList.remove('lock-wrong');void root.offsetWidth;root.classList.add('lock-wrong');feedback.textContent='Try again';onWrong?.(current());return}
   busy=true;check.disabled=true;hear.disabled=true;cancel.disabled=true;root.classList.add('lock-right');feedback.textContent='';await new Promise(r=>setTimeout(r,440));if(token!==epoch)return;close();await onCorrect?.(target)
  };
  return {open,close,current,snapshot}

@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -12,7 +13,7 @@ const art=new Image();art.src='./bunny-fox-iso-atlas.webp';
 const DIRECTION=['n','nne','ne','e','se','sse','s','ssw','sw','w','nw','nnw'],ANGLE={e:0,se:30,sse:60,s:90,ssw:120,sw:150,w:180,nw:210,nnw:240,n:270,nne:300,ne:330};
 function profile(){if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const s=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(s?.profiles?.some(x=>x.id===s.active))return s.active}catch{}return 'guest'}
 let preview=clamp(Number(param.get('stage'))||0,0,4),start=preview?STARTS[preview-1]:STARTS[firstIncompleteStage('echo-'+ROUTE,4)-1],key='willena:echo-temple:tower1:'+ROUTE+':'+profile()+(preview?':preview-'+preview:'');
-let saved=null;try{if(param.get('fresh')==='1')localStorage.removeItem(key);else saved=JSON.parse(localStorage.getItem(key))}catch{}
+let saved=null;try{if(param.get('fresh')==='1'){resetStageRewards('echo-'+ROUTE,preview||firstIncompleteStage('echo-'+ROUTE,4));localStorage.removeItem(key)}else saved=JSON.parse(localStorage.getItem(key))}catch{}
 let initial=savedTower(saved,start),row=initial.row,part=0,roomStage=row>=WORDS.length?6:saved?initial.area:start?ROOM_ORDER[start%6]:0,mode='cover',busy=true,active=false,actor={x:0,y:1.5,z:0,dir:'se',frame:0},target=null,serial=0,options=[],allChoices=[],retiring=[],bursts=[],wordStart=0,guide=row===start,cam={x:0,y:0},w=1,h=1,d=1,scale=1,tw=42,th=23,last=performance.now(),guideMark=null,wrong=null;
 const FLOWERS=[[-5,-5],[-6,-2],[-5,2],[-3,6],[1,6],[5,4],[6,0],[5,-5],[1,-6],[-1,-5],[-5,5],[4,0],[0,4],[-1,-4]];
 const rng=n=>{const x=Math.sin(n*127.1+31.7)*43758.5453;return x-Math.floor(x)};
@@ -151,9 +152,10 @@ function pick(choice){
  if(choice.el.classList.contains('offscreen')){moveTo(choice.x,choice.y+.65);return}
  busy=true;silence();target=null;
  moveTo(choice.x,choice.y+.22,async()=>{
+  rewardAnswer('echo-'+ROUTE,r.stage+1,row-STARTS[r.stage],0,String(row-STARTS[r.stage]),choice.value,r.word);
   if(choice.value!==r.word){choice.state='wrong';music.play('wind-wrong');try{navigator.vibrate?.(60)}catch{}await wait(520*motion);choice.state='idle';busy=false;void hear();return}
   mode='found';guide=false;hud();music.play('wind-fusion');bursts.push({x:choice.x,y:choice.y,t:performance.now(),c:'#e5f4bf'});clearTargets();await say(r.audio);await wait(450*motion);
-  row++;persist();music.setForestGrowth(Math.round(13*row/WORDS.length));if(row>=WORDS.length){await finale();return}makeTargets();
+  row++;if(row===WORDS.length||WORDS[row].stage!==r.stage)rewardFinish('echo-'+ROUTE,r.stage+1);persist();music.setForestGrowth(Math.round(13*row/WORDS.length));if(row>=WORDS.length){await finale();return}makeTargets();
  })
 }
 function stairWalk(stair){
@@ -180,7 +182,7 @@ async function finale(){
 function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-intro').hidden=true;music.unlock();music.startForest(Math.round(row/WORDS.length*13),'forest');if(row===WORDS.length){roomStage=6;mode='finished';hud();$('#echo-end').hidden=false;return}makeTargets()}
 $('#echo-play').onclick=begin;
 $('#echo-intro-ok').onclick=begin;
-function reset(){try{localStorage.removeItem(key)}catch{}location.reload()}
+function reset(){for(let n=1;n<=4;n++)resetStageRewards('echo-'+ROUTE,n);try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#echo-reset').onclick=reset;$('#echo-again').onclick=reset;$('#echo-explore').onclick=()=>{silence();$('#echo-end').hidden=true;mode='explore';busy=false;hud()};
 if(saved){$('#echo-play').textContent=row===WORDS.length?'Visit temple':'Continue';$('#echo-reset').hidden=false}
 cv.addEventListener('pointerdown',e=>{if(!active||busy||!['hunt','explore'].includes(mode))return;const p=fromScreen(e.clientX,e.clientY);moveTo(p.x,p.y);if(mode==='explore'){bursts.push({...p,t:performance.now(),c:'#f7d6a2'});music.play('wind-crystal')}cv.setPointerCapture(e.pointerId)});

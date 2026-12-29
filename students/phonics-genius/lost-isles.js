@@ -1,6 +1,6 @@
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
-import {phonicsAccount} from './phonics-account.js?v=progress1';
-import {createPhonicsRewardSession} from './phonics-rewards.js?v=progress1';
+import {phonicsAccount,mergeServerRealm} from './phonics-account.js?v=reward2';
+import {createPhonicsRewardSession} from './phonics-rewards.js?v=reward2';
 import {CHAPTERS,COUNT,TOTAL,STEP,base,chapterOf,newRun,validRun,choicesFor,decompose,maskWord,GLYPHS,EXAMPLES,wordClip,soundClip,narration,firstRow,rating} from './lost-isles-data.js?v=account1';
 import {paintWorld,effects,ripple,clueSvg,starSvg} from './lost-isles-art.js?v=1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -172,7 +172,7 @@ async function story(outro=false){
 async function finish(){
  busy=true;clear();ending=true;row=Math.min(row,TOTAL);renderHud();save();
  if(!preview&&row===TOTAL){garden=true;rise=0;camera=targetCam(TOTAL)+100;modeSet('awakening');const start=performance.now();await new Promise(resolve=>{function tick(t){rise=smooth(clamp((t-start)/(reduced?180:2300),0,1));if(rise<1)requestAnimationFrame(tick);else resolve()}requestAnimationFrame(tick)});music.play('forest-complete');spawn('petal',base(TOTAL)+280,water-160,'#f8d0cf',40);await wait(600);await story(true);camera=targetCam(TOTAL)+100;actor={x:base(TOTAL)+170,y:water-104};spawn('petal',actor.x,actor.y-55,'#f8c4c8',34)}
- modeSet('finish');const shownStars=schoolRun?(rewards.receipt?.status==='complete'?rewards.receipt.stars:0):rating(correct,wrong);$('#stars').innerHTML=Array.from({length:5},(_,i)=>starSvg(i<shownStars)).join('');$('#stars').setAttribute('aria-label',shownStars+' of 5 stars');$('#finish').hidden=false;$('#explore').hidden=!(row===TOTAL&&!preview);showReceipt();if(schoolRun)void rewards.flush().then(showReceipt).catch(()=>showReceipt(null));
+ modeSet('finish');if(phonicsAccount()?.preview&&row===TOTAL&&!preview)mergeServerRealm('lost-isles',{done:true,stages:[1,2,3,4,5],stars:rating(correct,wrong)},phonicsAccount().id);const shownStars=schoolRun?(rewards.receipt?.status==='complete'?rewards.receipt.stars:0):rating(correct,wrong);$('#stars').innerHTML=Array.from({length:5},(_,i)=>starSvg(i<shownStars)).join('');$('#stars').setAttribute('aria-label',shownStars+' of 5 stars');$('#finish').hidden=false;$('#explore').hidden=!(row===TOTAL&&!preview);showReceipt();if(schoolRun)void rewards.flush().then(showReceipt).catch(()=>showReceipt(null));
 }
 function enterGarden(){garden=true;ending=true;busy=false;modeSet('garden');$('#finish').hidden=true;$('#garden-exit').hidden=false;camera=targetCam(TOTAL)+100;actor={x:base(TOTAL)+155,y:water-104};const box=$('#garden-touches');box.replaceChildren();for(let i=0;i<5;i++){const x=base(TOTAL)+130+i*75,y=water-142-(i%2)*15,b=document.createElement('button');b.setAttribute('aria-label','Explore magical flower '+(i+1));b.style.left=(x-camera)*S+'px';b.style.top=y*S+'px';b.style.width=b.style.height=Math.max(48,92*S)+'px';b.onclick=()=>{music.play('collect',i);spawn('petal',x,y,['#f3c2cc','#f4da99','#b2ffe2'][i%3],22);wave(x,water+12,'#edffda')};box.append(b)}}
 $('#explore').onclick=enterGarden;$('#back-to-finish').onclick=()=>{$('#garden-touches').replaceChildren();$('#garden-exit').hidden=true;modeSet('finish');$('#finish').hidden=false};

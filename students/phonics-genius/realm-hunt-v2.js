@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
@@ -500,10 +501,10 @@ function bridgeEntranceMotion(t){
  return after>0
 }
 function bridgeGateAmount(t){if(bridgeCrossed)return 1;if(!bridgeEntrance)return 0;const u=clamp((t-bridgeEntrance.start)/bridgeEntrance.openMs,0,1);return u*u*(3-2*u)}
-function complete(animate=false){if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
+function complete(animate=false){if(!earnedExplore&&!endingPreview&&!magicMode)rewardFinish(realmName,1);if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
-function restartForest(){
+function restartForest(){resetStageRewards(realmName,1);
  // A new CVC course is a new mini-lesson too. Reload so the HUD, chosen words
  // and the first carry-back tutorial match even when migrating a five-word save.
  if(frozenRandom&&randomHunt){if(!earnedExplore){const chosen=chooseFrozenWords(words);try{localStorage.setItem(randomKey,JSON.stringify({words:chosen,round:0,stage:0,wordDone:0,sequence:chosen.join('')}))}catch{}location.reload()}else{const url=new URL(location.href);url.searchParams.delete('explore');location.assign(url.href)}return}
@@ -570,6 +571,7 @@ function take(o){
  // without taking away growth for a genuinely equivalent sound.
  if(!correct&&letters[o.letter].id===letters[target].id){status('Find '+target);showMission();return}
  if(!correct&&lastWrongTap?.orb===o&&now-lastWrongTap.time<1000)return;
+ if(!earnedExplore)rewardAnswer(realmName,1,round,0,String(round),o.letter,target);
  previous=stage;
  if(correct){round++;stage=growthStageForRound(round);orbs=orbs.filter(a=>a.letter!==target);lastWrongTap=null}
  else{stage=Math.max(0,stage-wrongStageStep);lastWrongTap={orb:o,time:now}}
@@ -609,6 +611,7 @@ function depositBridge(){
  };
  nextMissionTimer=setTimeout(()=>{
   if(bridgeBuildAnim!==anim||!portalDeposit)return;
+  if(!earnedExplore)rewardAnswer(realmName,1,index,0,String(index),bridgeRounds[index].team,bridgeRounds[index].team,1,!!bridgeTutorial);
   bridgePlaced=index+1;stage=growthStageForRound(bridgePlaced);tiles.clear();soundscape.setForestGrowth(stage);bridgePanX=pos;
   wave={x:pos,y:1000,start:performance.now(),correct:true,extent:300};soundscape.play('forest-orb');saveForest();status('Vines growing');
   // Finish the visible tendrils and settle the camera before continuing.
@@ -626,6 +629,7 @@ function depositBridge(){
 // changing mission progress or the parts already laid.
 function rejectBridgeStone(){
  if(!bridgeHeldWrong||portalDeposit)return;
+ if(!earnedExplore)rewardAnswer(realmName,1,bridgePlaced,0,String(bridgePlaced),bridgeHeldWrong.letter,bridgeRounds[bridgePlaced].team);
  portalDeposit=true;portalRoute=false;active=false;pending=collect=null;tx=x;
  bridgePanX=BRIDGE_START+18;bridgeCrumble={...bridgeHeldWrong,start:performance.now(),sounded:false,splashed:false};
  status('Testing the stone');
@@ -659,10 +663,12 @@ function takeWordLetter(o){
  collect=null;
  if(o.letter!==target||(!env.wordSet&&o.slot!==idx)){
   if(lastWrongTap?.orb===o&&now-lastWrongTap.time<900)return;
+  if(!earnedExplore&&(!frozenRandom||validFrozenWords(words))&&o.letter!==target)rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
   lastWrongTap={orb:o,time:now};wave={x:o.x,y:o.y,start:now,correct:false,extent:420};
   soundscape.play('forest-wither');try{navigator.vibrate?.([35,25,45])}catch{}status('Try again');
   clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hearSound,420);return
  }
+ if(!earnedExplore&&(!frozenRandom||validFrozenWords(words)))rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
  if(env.wordSet){wordTaken.push(o.slot);resetWordGuide()}round++;orbs=orbs.filter(a=>a!==o);lastWrongTap=null;wordHintUntil=0;wordHintNext=now+15000;
  wave={x:o.x,y:o.y,start:now,correct:true,extent:430};soundscape.play('forest-orb');saveForest();
  if(wordReady()){returning=true;orbs=[];status('Bring the word to the portal');playClip(huntWordAudio(currentWord()));}

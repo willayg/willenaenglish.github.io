@@ -1,3 +1,4 @@
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -139,6 +140,7 @@ async function returnWithRune(c,r){
 }
 async function choose(c){
  if(!active||busy||(!choices.includes(c)&&COURSE[row]?.mode!=='picture'))return;clearTimeout(hintTimer);busy=true;silence();const r=COURSE[row],a=targets(r,part).answer;
+ const rewardRow=row-COURSE.findIndex(q=>q.chapter===r.chapter);rewardAnswer('windcliff',r.chapter+1,rewardRow,part,String(rewardRow),c.value,a,countParts(r));
  if(c.value!==a){c.start=performance.now();c.state='wrong';setMode('wrong');hud();music.play('wind-wrong');try{navigator.vibrate?.([45,35,65])}catch{};await sleep(800);c.state='idle';busy=false;setMode(r.mode==='picture'?'dial':'choose');hud();hear();return}
  c.state='correct';c.start=performance.now();setMode('jump');hud();music.play('wind-select');
  if(r.mode==='picture'){$('#wind-dial').classList.add('solved');await sleep(250);$('#wind-dial').hidden=true;$('#wind-dial').classList.remove('solved');setMode('release-wind');hud();music.play('wind-vent');await animate(reduced?180:1000,u=>{gateCharge=ease(u)});await sleep(420)}
@@ -153,7 +155,7 @@ async function choose(c){
  clearChoices();if(r.chapter===4)gateLit++;
  music.setForestGrowth(Math.min(13,Math.round((row+1)/COURSE.length*13)));
  if(inArena(row)&&row<ARENA_END-1){setMode('transition');hud();music.play('wind-fusion');await sleep(550)}else await flyToNext();
- row++;save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;dawnMix=null;part=0;chosen=[];setMode('transition');hud();
+ row++;if(row===COURSE.length||COURSE[row].chapter!==r.chapter)rewardFinish('windcliff',r.chapter+1);save();chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;dawnMix=null;part=0;chosen=[];setMode('transition');hud();
  if(row>=COURSE.length){await finish();return}await beginRound()
 }
 async function story(kind){
@@ -176,7 +178,7 @@ async function start(){
  if(row>=COURSE.length){await finish();return}
  if(row===0&&param.get('story')!=='0')await story('intro');await beginRound()
 }
-async function jumpStage(n){
+async function jumpStage(n){resetStageRewards('windcliff',n);
  if(n<1||n>5)return;
  // While an animation or spoken lesson is active, a navigation cleanly stops
  // asynchronous movement. In the normal interactive state switch immediately.
@@ -185,7 +187,7 @@ async function jumpStage(n){
  const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','14');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
 }
 $('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
-function restart(){try{localStorage.removeItem(key)}catch{}location.reload()}
+function restart(){for(let n=1;n<=5;n++)resetStageRewards('windcliff',n);try{localStorage.removeItem(key)}catch{}location.reload()}
 $('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;if(row>previewRow){$('#wind-start').textContent=row===COURSE.length?'Visit summit':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});
 hud();

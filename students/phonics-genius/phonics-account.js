@@ -77,7 +77,7 @@ export function ensurePhonicsAccount(){
    verified=Object.freeze({...a});window.__phonicsAccount=verified;initLocalAccount(verified);
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
-   if(verified.reward_eligible)await recoverPending('lost-isles',verified.id).catch(()=>{});
+   if(verified.reward_eligible){await recoverPending('lost-isles',verified.id).catch(()=>{});await import('./phonics-stage-rewards.js?v=2').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
    if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
@@ -89,7 +89,7 @@ export function ensurePhonicsAccount(){
  })();return booting
 }
 async function recoverPending(realm,id){const k='willena:phonics-reward-outbox:v1:'+id+':'+realm,s=read(k,null);if(!s||typeof s.run!=='string'||!Array.isArray(s.events)||!s.events.length)return;const receipt=await phonicsRpc({p_action:'sync',p_realm:realm,p_run:s.run,p_events:s.events.slice(0,100)});const remaining=s.events.filter(e=>e.seq>=receipt.next_seq);write(k,{run:s.run,events:remaining})}
-// Synchronise only monotonic navigation checkpoints, not school reward claims.
+// Read authoritative navigation checkpoints. Existing stored historical progress remains.
 let journeyTask=null,journeyDirty=false;
 const journeyEndpoint=endpoint.replace('phonics_game_v1','phonics_journey_v1');
 function localCheckpointKeys(id){
@@ -108,7 +108,7 @@ function mergeJourney(result,id){
 export function syncJourney(){
  const a=verified;if(!a?.reward_eligible||a.preview)return Promise.resolve(null);
  journeyDirty=true;if(journeyTask)return journeyTask;
- journeyTask=(async()=>{let result;while(journeyDirty){journeyDirty=false;result=await rpc({p_stages:localCheckpointKeys(a.id)},a.id,journeyEndpoint);mergeJourney(result,a.id)}return result})().finally(()=>{journeyTask=null});
+ journeyTask=(async()=>{let result;while(journeyDirty){journeyDirty=false;result=await rpc({p_stages:[]},a.id,journeyEndpoint);mergeJourney(result,a.id)}return result})().finally(()=>{journeyTask=null});
  return journeyTask;
 }
 export async function phonicsRpc(body){
@@ -123,3 +123,5 @@ export async function phonicsRpc(body){
  }
  return result
 }
+
+export async function phonicsStageRpc(body){const a=verified;if(!a||a.preview||!a.reward_eligible)throw Error('Student account required for school rewards.');return rpc(body,a.id,endpoint.replace('phonics_game_v1','phonics_stage_game_v2'));}
