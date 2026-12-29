@@ -16,7 +16,7 @@ import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
 import {createMenuMusic} from './menu-music.js?v=awakeningquiet1';
-import {createBunnyAudio} from '../bunny-fox/audio.js?v=hubmix2';
+import {createBunnyAudio} from '../bunny-fox/audio.js?v=hubmix3';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
 const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';
@@ -44,10 +44,11 @@ function unlockHubFx(){
 function hubMotionSound(name){
  if(!state.sound||document.hidden||document.body.dataset.view!=='home'||!hubFx)return;
  const at=performance.now();
- hubFx.unlock().then(ready=>{
-  if(ready&&performance.now()-at<250&&state.sound&&!document.hidden&&document.body.dataset.view==='home'){
+ Promise.resolve(hubFx.unlock()).then(ready=>{
+  if(ready!==false&&performance.now()-at<250&&state.sound&&!document.hidden&&document.body.dataset.view==='home'){
    hubFx.play(name);
    document.body.dataset.hubSfx=name;
+   document.body.dataset.hubSfxReady=ready===true?'1':'legacy';
    document.body.dataset.hubSfxCount=String(Number(document.body.dataset.hubSfxCount||0)+1);
   }
  });
