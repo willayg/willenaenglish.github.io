@@ -39,13 +39,14 @@ function renderHud(){const r=current();hud.update({labels:CHAPTERS.map(x=>x.name
  if(r.stage===3){decompose(r.word,r.f).forEach((x,i)=>{const s=document.createElement('span');s.className=i<part?'collected':'blank';s.textContent=i<part?collected[i]:' ';slots.append(s)})}
  if(r.stage===4||(r.stage===3&&['blue','glue','pie','tie','book','moon','foot','wood','pool','spoon','night','light','chew','stew'].includes(r.word))){$('#clue').hidden=false;$('#clue').innerHTML=clueSvg(r.word)}
 }
-async function say(urls){if(!urls?.length||music.muted)return false;const t=++speechSerial;music.setSpeechActive(true);try{return await speak(urls)}finally{if(t===speechSerial)music.setSpeechActive(false)}}
+async function say(urls){if(music.muted)return 'muted';if(!urls?.length)return false;const t=++speechSerial;music.setSpeechActive(true);try{return await speak(urls)}finally{if(t===speechSerial)music.setSpeechActive(false)}}
 async function hear(){
  const r=current();if(!r||busy)return;
  const id=serial;let urls=r.stage===0&&!r.f.startsWith('oo')?[soundClip(r.f),wordClip(r.word)]:[wordClip(r.word)];
  const ok=await say(urls.filter(Boolean));if(id!==serial)return;
  // Text is shown only if the sound cannot play, keeping the activity usable
  // on silent devices and spotty connections, never falsely marking it correct.
+ // Muting is a choice, not a failure: it must never reveal the answer.
  if(ok===false){$('#fallback').textContent=r.stage===0&&!r.f.startsWith('oo')?GLYPHS[r.f]:r.word;$('#fallback').hidden=false}
 }
 function spawn(kind,x,y,color='#e3f6ca',num=15){const now=performance.now();for(let i=0;i<num;i++){const a=i*2.399,rad=25+Math.random()*74;particles.push({kind,x,y,vx:Math.cos(a)*rad,vy:Math.sin(a)*rad-33,color,size:kind==='petal'?7+Math.random()*9:2+Math.random()*5,start:now,life:kind==='petal'?1250:700+Math.random()*300})}if(particles.length>170)particles=particles.slice(-170)}
