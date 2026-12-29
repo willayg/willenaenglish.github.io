@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards,markRewardPractice,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
 import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
@@ -85,6 +85,7 @@ const randomKey='willena:'+realmName+':'+randomScope+':'+huntProfile();
 const oldKey='willena:'+realmName+':words-v1:'+(frozenRandom?FROZEN_LEGACY:(env.wordSet||[])).join('-')+':'+huntProfile();
 const run=randomHunt?(frozenRandom?getFrozenRun(readHuntSave(randomKey),readHuntSave(oldKey)):getHuntRun(readHuntSave(randomKey),readHuntSave(oldKey),env.wordGroups,env.wordSet)):null;
 const words=wordMode?(frozenRandom?(explicitWords||run?.words||FROZEN_LEGACY.slice()):env.wordSet?(explicitWords||run?.words||env.wordSet.slice()):readWords(options.get('words'))):[];
+const frozenScored=!frozenRandom||validFrozenWords(words);
 let wordDone=0,wordTaken=[],returning=false,portalRoute=false,portalDeposit=false;
 const huntWordAudio=w=>env.wordAudio?.[w]||wordAudio(w);
 const currentWord=()=>words[wordDone]||words.at(-1),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+w.length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentWord().length;
@@ -121,10 +122,13 @@ const saveScope=randomHunt?randomScope:magicMode?'magic-v2':bridgeMode?'blocks-v
 function forestSaveKey(){if(globalThis.__phonicsAccount?.id)return 'willena:'+realmName+':'+saveScope+':'+globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
 const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing','tutorial','reject'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
 const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge','frozen','tombs','alien'].includes(realmName)&&(globalThis.__phonicsAccount?.preview===true||readPractice(huntProfile()).worlds.includes(realmName));
+// Preserve legacy five-word and explicit teacher practice saves; label them before play.
+// The next Replay selects the current ten-word scored course.
+if(!earnedExplore&&!endingPreview&&!frozenScored)markRewardPractice(realmName,1);
 const storageKey=forestSaveKey()+(earnedExplore?':earned-explore':'')+(endingPreview?':ending-preview':magicMode&&options.get('qa')==='1'?':qa':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):options.get('traceqa')==='1'&&(realmName==='forest'||realmName==='river')?':trace-qa':directControls&&realmName==='forest'?':direct-preview':'');
 function saveForest(){if(earnedExplore)return;try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone,...(env.wordSet?{wordTaken:wordTaken.slice()}:{}),...(randomHunt?{words:words.slice()}: {})}: {}),...(magicMode?{finished,cubeX:magicCubeX,cubeSolved:magicCubeSolved,pos:{on,x}}:{}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,area:bridgeArea,heldWrong:bridgeHeldWrong,pos:{on,x}}:{})}))}catch{}recordRealmPractice()}
 function recordRealmPractice(){if(earnedExplore||endingPreview||options.get('qa')==='1'||options.get('traceqa')==='1'||magicMode)return;
- const realm=realmName;if(wordMode){const canonical=frozenRandom?randomHunt&&(validFrozenWords(words)||legacyFrozenWords(words)):env.wordSet?randomHunt&&words.length===env.wordGroups.length:words.join('-')==='cat-bed-pig-dog-sun';const done=canonical&&wordDone===words.length;recordPractice({realm,words:words.slice(0,wordDone),done,stages:done?[1]:[],progress:wordDone,total:words.length});}
+ const realm=realmName;if(wordMode){const canonical=frozenRandom?randomHunt&&(frozenScored||(!globalThis.__phonicsAccount?.reward_eligible&&legacyFrozenWords(words))):env.wordSet?randomHunt&&words.length===env.wordGroups.length:words.join('-')==='cat-bed-pig-dog-sun';const done=canonical&&wordDone===words.length;recordPractice({realm,words:words.slice(0,wordDone),done,stages:done?[1]:[],progress:wordDone,total:words.length});}
  else if(bridgeMode){const done=bridgeCrossed&&bridgePlaced===TOTAL;recordPractice({realm,words:bridgeRounds.slice(0,bridgePlaced).map(q=>q.word),done,stages:done?[1]:[],progress:bridgePlaced,total:TOTAL});}
  else{const done=finished&&sounds.join('')===env.sequence;recordPractice({realm,letters:sounds.slice(0,round),done,stages:done?[1]:[],progress:round,total:TOTAL});}
 }
@@ -501,13 +505,14 @@ function bridgeEntranceMotion(t){
  return after>0
 }
 function bridgeGateAmount(t){if(bridgeCrossed)return 1;if(!bridgeEntrance)return 0;const u=clamp((t-bridgeEntrance.start)/bridgeEntrance.openMs,0,1);return u*u*(3-2*u)}
-function complete(animate=false){if(!earnedExplore&&!endingPreview&&!magicMode)rewardFinish(realmName,1);if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
+function complete(animate=false){if(!earnedExplore&&!endingPreview&&!magicMode&&frozenScored)rewardFinish(realmName,1);if(bridgeMode)bridgeCrossed=true;finished=true;active=false;pending=null;collect=null;jump=null;tx=x;orbs=[];resetFinale();status(growthNames[13]);listenBtn.disabled=true;saveForest();if(animate)nextMissionTimer=setTimeout(startBubble,850);else showCelebration()}
 $('#finale-explore').onclick=()=>{celebration.style.display='none';active=true};
 $('#finale-replay').onclick=()=>restartForest();
+registerStageRecovery(realmName,()=>restartForest());
 function restartForest(){resetStageRewards(realmName,1);
  // A new CVC course is a new mini-lesson too. Reload so the HUD, chosen words
  // and the first carry-back tutorial match even when migrating a five-word save.
- if(frozenRandom&&randomHunt){if(!earnedExplore){const chosen=chooseFrozenWords(words);try{localStorage.setItem(randomKey,JSON.stringify({words:chosen,round:0,stage:0,wordDone:0,sequence:chosen.join('')}))}catch{}location.reload()}else{const url=new URL(location.href);url.searchParams.delete('explore');location.assign(url.href)}return}
+ if(frozenRandom&&(randomHunt||!frozenScored)){const url=new URL(location.href);if(!earnedExplore){const chosen=chooseFrozenWords(words);try{if(legacyFrozenWords(words)){const prior=readHuntSave(storageKey);if(prior)localStorage.setItem(randomKey+':legacy-archive',JSON.stringify(prior))}localStorage.setItem(randomKey,JSON.stringify({words:chosen,round:0,stage:0,wordDone:0,sequence:chosen.join('')}))}catch{}url.searchParams.delete('words')}else url.searchParams.delete('explore');location.assign(url.href);return}
  if(randomHunt){
   const next=chooseHuntWords(env.wordGroups,words);
   words.splice(0,words.length,...next);sounds.splice(0,sounds.length,...words.join(''));pool.splice(0,pool.length,...sounds);
@@ -663,12 +668,12 @@ function takeWordLetter(o){
  collect=null;
  if(o.letter!==target||(!env.wordSet&&o.slot!==idx)){
   if(lastWrongTap?.orb===o&&now-lastWrongTap.time<900)return;
-  if(!earnedExplore&&(!frozenRandom||validFrozenWords(words))&&o.letter!==target)rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
+  if(!earnedExplore&&frozenScored&&o.letter!==target)rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
   lastWrongTap={orb:o,time:now};wave={x:o.x,y:o.y,start:now,correct:false,extent:420};
   soundscape.play('forest-wither');try{navigator.vibrate?.([35,25,45])}catch{}status('Try again');
   clearTimeout(wrongHearTimer);wrongHearTimer=setTimeout(hearSound,420);return
  }
- if(!earnedExplore&&(!frozenRandom||validFrozenWords(words)))rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
+ if(!earnedExplore&&frozenScored)rewardAnswer(realmName,1,wordDone,idx,currentWord(),o.letter,target,currentWord().length);
  if(env.wordSet){wordTaken.push(o.slot);resetWordGuide()}round++;orbs=orbs.filter(a=>a!==o);lastWrongTap=null;wordHintUntil=0;wordHintNext=now+15000;
  wave={x:o.x,y:o.y,start:now,correct:true,extent:430};soundscape.play('forest-orb');saveForest();
  if(wordReady()){returning=true;orbs=[];status('Bring the word to the portal');playClip(huntWordAudio(currentWord()));}

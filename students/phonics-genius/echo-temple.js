@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -183,6 +183,7 @@ function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-in
 $('#echo-play').onclick=begin;
 $('#echo-intro-ok').onclick=begin;
 function reset(){for(let n=1;n<=4;n++)resetStageRewards('echo-'+ROUTE,n);try{localStorage.removeItem(key)}catch{}location.reload()}
+registerStageRecovery('echo-'+ROUTE,n=>{resetStageRewards('echo-'+ROUTE,n);const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');location.assign(u.href)});
 $('#echo-reset').onclick=reset;$('#echo-again').onclick=reset;$('#echo-explore').onclick=()=>{silence();$('#echo-end').hidden=true;mode='explore';busy=false;hud()};
 if(saved){$('#echo-play').textContent=row===WORDS.length?'Visit temple':'Continue';$('#echo-reset').hidden=false}
 cv.addEventListener('pointerdown',e=>{if(!active||busy||!['hunt','explore'].includes(mode))return;const p=fromScreen(e.clientX,e.clientY);moveTo(p.x,p.y);if(mode==='explore'){bursts.push({...p,t:performance.now(),c:'#f7d6a2'});music.play('wind-crystal')}cv.setPointerCapture(e.pointerId)});

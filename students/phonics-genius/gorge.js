@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -273,7 +273,7 @@ async function choose(i,id){
  if(index===stages[stage].length){
   rewardFinish('short-'+vowel,stage+1);recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});
   if(stage===3)await trail.bankJump(true);
-  stage++;index=0;hud();
+  stage++;index=0;resetStageRewards('short-'+vowel,stage+1);hud();
   if(stage===2)warm(combos.map(wordAudio));
   if(stage===3)warm(crossing.map(wordAudio));
   await stageSplash();
@@ -290,6 +290,7 @@ $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
+registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));location.assign(url.href)});
 $('#go').onclick=async()=>{
  resetStageRewards('short-'+vowel,stage+1);
  effects.unlock();

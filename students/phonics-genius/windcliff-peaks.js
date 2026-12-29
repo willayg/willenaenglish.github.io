@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -188,6 +188,7 @@ async function jumpStage(n){resetStageRewards('windcliff',n);
 }
 $('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
 function restart(){for(let n=1;n<=5;n++)resetStageRewards('windcliff',n);try{localStorage.removeItem(key)}catch{}location.reload()}
+registerStageRecovery('windcliff',n=>{const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');u.searchParams.set('story','0');resetStageRewards('windcliff',n);location.assign(u.href)});
 $('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;if(row>previewRow){$('#wind-start').textContent=row===COURSE.length?'Visit summit':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});
 hud();

@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=reward4';
 import {drawWood,woodWake,drawLakeWaves,splashRing,litColor} from './lake-crossing-art.js?v=5';
 import {STRIDE,LAKE_CHAMBERS,paintLakeJourney,drawJourneyLife,lakeLight,collectLakeLights} from './lake-journey-world.js?v=wildlife1';
 import {mountRunner} from './runner.js?v=jump4';
@@ -174,7 +174,7 @@ function finish(){
  music.play('forest-complete');$('#ending').hidden=false;update()
 }
 function startGame(replay=false){
- if(replay||round>=rounds.length){round=0;pass++;save()}
+ if(replay||round>=rounds.length){if(longACourse)resetStageRewards('long-'+VOWEL,3);round=0;pass++;save()}
  $('#cover').hidden=true;$('#ending').hidden=true;active=true;music.startForest(Math.floor(round*13/rounds.length),'frozen');loadRound()
 }
 if(!host){if(assembleFirst)$('#cover p').textContent='Listen. Build a raft, then jump aboard.';

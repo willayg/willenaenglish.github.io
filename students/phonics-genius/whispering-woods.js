@@ -1,4 +1,4 @@
-import {rewardAnswer,rewardFinish,resetStageRewards} from './phonics-stage-rewards.js?v=3';
+import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=reward4';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
@@ -118,6 +118,7 @@ canvas.addEventListener('pointerdown',e=>{if(mode!=='explore'||busy)return;const
 async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
 async function jumpStage(n){resetStageRewards('whisper',n);if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');location.assign(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');history.replaceState(null,'',u);save();setMode('transition');await beginRound()}
 const journey=bindJourneyHud({header:$('#wind-header'),home:$('#wind-home'),listenWrap:$('#wind-listen-wrap'),listen:$('#wind-listen'),chapters:$('#wind-chapters'),utilities:$('.utilities'),mute:$('#wind-mute'),fullscreen:$('#wind-fullscreen'),onListen:hear,onStage:n=>void jumpStage(n)});
+registerStageRecovery('whisper',n=>{const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');u.searchParams.set('story','0');resetStageRewards('whisper',n);location.assign(u.href)});
 $('#wind-skip').onclick=()=>storySkip?.();$('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;$('#wind-explore').onclick=explore;
 setSound(!music.muted);bindBunnyMute($('#wind-mute'),music,m=>setSound(!m));if(row>startRow){$('#wind-start').textContent=row===COURSE.length?'Visit the woods':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(COURSE[row]?.mode!=='read')hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});hud();

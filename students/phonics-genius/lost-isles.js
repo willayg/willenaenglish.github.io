@@ -1,6 +1,6 @@
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
-import {phonicsAccount,mergeServerRealm} from './phonics-account.js?v=reward3';
-import {createPhonicsRewardSession} from './phonics-rewards.js?v=reward3';
+import {phonicsAccount,mergeServerRealm} from './phonics-account.js?v=reward4';
+import {createPhonicsRewardSession} from './phonics-rewards.js?v=reward4';
 import {CHAPTERS,COUNT,TOTAL,STEP,base,chapterOf,newRun,validRun,choicesFor,decompose,maskWord,GLYPHS,EXAMPLES,wordClip,soundClip,narration,firstRow,rating} from './lost-isles-data.js?v=account1';
 import {paintWorld,effects,ripple,clueSvg,starSvg} from './lost-isles-art.js?v=1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
@@ -22,7 +22,7 @@ let rise=1,resumePart=0,starting=false;
 const rewards=createPhonicsRewardSession('lost-isles',{onReceipt:receipt=>showReceipt(receipt),onPending:()=>showReceipt(null)});
 function sendGrade(value){if(schoolRun)rewards.answer(row,part,value)}
 function showReceipt(receipt=rewards.receipt){const box=$('#reward-status'),retry=$('#reward-retry');if(!box||!retry)return;if(!schoolRun){box.textContent='Practice · no school points';retry.hidden=true;return}if(!receipt||receipt.status!=='complete'){box.textContent=rewards.pending?'Saving Willena rewards…':'';retry.hidden=!rewards.pending;return}const s=receipt.stars||0;box.textContent='+'+receipt.points+' points · '+Math.round(100*receipt.correct/Math.max(1,receipt.correct+receipt.wrong))+'% correct';retry.hidden=true;$('#stars').innerHTML=Array.from({length:5},(_,i)=>starSvg(i<s)).join('');$('#stars').setAttribute('aria-label',s+' of 5 stars');}
-$('#reward-retry').onclick=()=>{void rewards.flush().then(showReceipt).catch(()=>showReceipt(null))};
+$('#reward-retry').onclick=()=>{void rewards.retry().then(showReceipt).catch(()=>showReceipt(null))};
 function modeSet(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),chapter:String(chapter+1),part:String(part),busy:String(busy)})}
 function save(){
  try{localStorage.setItem(saveKey,JSON.stringify({run,row,correct,wrong}))}catch{}
@@ -181,7 +181,7 @@ $('#again').onclick=restart;$('#restart').onclick=restart;$('#restart').hidden=r
 $('#start').textContent=q.get('explore')==='1'&&row===TOTAL?'Explore · 탐험':row>startRow&&row<TOTAL?'Continue · 계속':'Play · 시작';
 $('#start').onclick=async()=>{if(starting)return;starting=true;music.unlock();const launch=$('#start');launch.disabled=true;try{
  if(schoolRun){launch.textContent='Loading · 불러오는 중';const receipt=await rewards.start();if(!receipt||!validRun(receipt.course))throw Error('Could not load the verified journey.');run=receipt.course;row=receipt.row;resumePart=receipt.part||0;correct=receipt.correct;wrong=receipt.wrong;chapter=chapterOf(row);actor=shore(row);camera=targetCam(row);save()}
- }catch(e){launch.textContent='Try again · 다시 시도';launch.disabled=false;starting=false;console.warn('Phonics progress',e.message);return}
+ }catch(e){launch.textContent='Try again · 다시 시도';launch.disabled=false;starting=false;if(e.rewardPending)$('#restart').hidden=false;console.warn('Phonics progress',e.message);return}
  music.startForest(Math.round(row/TOTAL*13),'isles');setSound(!music.muted);$('#cover').hidden=true;starting=false;if(q.get('explore')==='1'&&!preview&&(row===TOTAL||phonicsAccount()?.preview)){row=TOTAL;enterGarden();return}if(!preview&&row===0){await story(false);actor={x:shore(0).x-100,y:shore(0).y};camera=targetCam(0);await travel(shore(0),{duration:650,p:'run'})}await beginRound()};
 window.addEventListener('pagehide',()=>{silence();music.stop();runner.close();rewards.close()});
 

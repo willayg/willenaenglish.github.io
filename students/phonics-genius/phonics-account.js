@@ -77,7 +77,7 @@ export function ensurePhonicsAccount(){
    verified=Object.freeze({...a});window.__phonicsAccount=verified;initLocalAccount(verified);
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
-   if(verified.reward_eligible){await recoverPending('lost-isles',verified.id).catch(()=>{});await import('./phonics-stage-rewards.js?v=3').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
+   if(verified.reward_eligible){void import('./phonics-rewards.js?v=reward4').then(m=>m.recoverLostRewards('lost-isles',verified.id)).catch(()=>{});await import('./phonics-stage-rewards.js?v=reward4').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
    if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
@@ -88,7 +88,6 @@ export function ensurePhonicsAccount(){
   }
  })();return booting
 }
-async function recoverPending(realm,id){const k='willena:phonics-reward-outbox:v1:'+id+':'+realm,s=read(k,null);if(!s||typeof s.run!=='string'||!Array.isArray(s.events)||!s.events.length)return;const receipt=await phonicsRpc({p_action:'sync',p_realm:realm,p_run:s.run,p_events:s.events.slice(0,100)});const remaining=s.events.filter(e=>e.seq>=receipt.next_seq);write(k,{run:s.run,events:remaining})}
 // Read authoritative navigation checkpoints. Existing stored historical progress remains.
 let journeyTask=null,journeyDirty=false;
 const journeyEndpoint=endpoint.replace('phonics_game_v1','phonics_journey_v1');
@@ -113,7 +112,7 @@ export function syncJourney(){
 }
 export async function phonicsRpc(body){
  const a=verified;if(!a||a.preview)throw Error('Sign in first. Test mode cannot access school rewards.');
- if(body.p_action==='start'&&body.p_realm==='lost-isles'){await import('./phonics-stage-rewards.js?v=3').then(m=>m.flushStageRewards());await syncJourney();}
+ if(body.p_action==='start'&&body.p_realm==='lost-isles'){void import('./phonics-stage-rewards.js?v=reward4').then(m=>m.flushStageRewards()).catch(()=>{});void syncJourney().catch(()=>{});}
  const result=await rpc(body,a.id);
  if(result.realm)mergeServerRealm(result.realm,{...result,words:Array.isArray(result.course)?result.course.slice(0,result.row).filter(x=>x.stage>0).map(x=>x.word):[]},a.id);
  if(result.status==='complete')void syncJourney().catch(()=>{});

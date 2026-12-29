@@ -1,4 +1,4 @@
-import {phonicsAccount,loginUrl} from './phonics-account.js?v=reward3';
+import {phonicsAccount,loginUrl} from './phonics-account.js?v=reward4';
 import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
