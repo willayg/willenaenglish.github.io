@@ -35,8 +35,8 @@ export function carryGuideLayout({sx,sy,W,H,objectRadius=32,obstacles=[]}){
  }
  return best;
 }
-export function createCarryGuide(onChoose,{container=document.body,variant='carry'}={}){
- const b=document.createElement('button');b.type='button';b.id='carry-guide';b.hidden=true;
+export function createCarryGuide(onChoose,{container=document.body,variant='carry',id='carry-guide'}={}){
+ const b=document.createElement('button');b.type='button';b.id=id;b.hidden=true;
  b.dataset.variant=variant;
  b.innerHTML='<span class="guide-copy" lang="ko">여기</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10v16h9L20 36 6 21h9z" fill="currentColor" stroke="#a63d80" stroke-width="1.4" stroke-linejoin="round"/></svg>';
  container.append(b);
@@ -60,7 +60,7 @@ export function createCarryGuide(onChoose,{container=document.body,variant='carr
  body.word-hunt header #home svg,body.block-hunt header #home svg{width:21px;height:21px;flex:0 0 auto}
  @media(max-width:400px){.carry-return{min-height:52px;padding:7px 11px}.carry-return svg{width:27px;height:27px}}
  @media(prefers-reduced-motion:reduce){#carry-guide,.carry-return.first{animation:none!important}}
- `;document.head.append(style);
+ `;if(id!=='carry-guide')style.textContent=style.textContent.replaceAll('#carry-guide','#'+id);document.head.append(style);
  let step=null;
  b.onclick=()=>{if(step)onChoose(step)};
  const identify=(next,copy,ko,disabled)=>{step=next;if(b.hidden)b.hidden=false;if(b.disabled!==disabled)b.disabled=disabled;if(b.dataset.destination!==String(next.id))b.dataset.destination=next.id;if(b.dataset.action!==next.kind)b.dataset.action=next.kind;if(b.dataset.target!==String(next.x))b.dataset.target=String(next.x);const accessible=copy+' — '+ko;if(b.getAttribute('aria-label')!==accessible)b.setAttribute('aria-label',accessible)};
