@@ -134,9 +134,9 @@ function starImpression(id,lit){
  const key=id+':'+lit;if(starCanvas.has(key))return starCanvas.get(key);
  const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d');g.translate(64,64);
  const wood=archMaterial[id]||'#526e70',shade=blend(wood,'#152733',.65),highlight=blend(wood,'#f9e6b6',.48);
- // A tiny light leak lives behind the luminous cut. The cut itself stays
- // in the same plane as the frame, including the bevel around its edges.
- if(lit){const halo=g.createRadialGradient(0,0,9,0,0,62);halo.addColorStop(0,'#ffe4a690');halo.addColorStop(.52,'#ffd89a50');halo.addColorStop(1,'#ffc36d00');g.fillStyle=halo;g.fillRect(-64,-64,128,128)}
+ // A very small neutral light leak around the carved well, not a gold
+ // badge. The upper edges retain shadow so the star looks cut into the wood.
+ if(lit){const halo=g.createRadialGradient(0,0,17,0,0,44);halo.addColorStop(0,'#fffef6a0');halo.addColorStop(.48,'#f7fff644');halo.addColorStop(1,'#f5fffc00');g.fillStyle=halo;g.fillRect(-48,-48,96,96)}
  const outer=[],inner=[];
  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?16.2:33;outer.push([Math.cos(a)*r,Math.sin(a)*r]);inner.push([Math.cos(a)*r*.77,Math.sin(a)*r*.77])}
  const shape=pts=>'M'+pts.map(q=>q.join(' ')).join('L')+'Z';
@@ -147,11 +147,12 @@ function starImpression(id,lit){
   const a=outer[j],b=outer[(j+1)%10],aa=inner[j],bb=inner[(j+1)%10],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy)||1,litSide=(dy-dx)/n;
   path(g,shape([a,b,bb,aa]),litSide>0?blend(wood,shade,.38+Math.min(.45,litSide*.18)):blend(wood,highlight,.30+Math.min(.60,-litSide*.28)))
  }
- path(g,well,lit?gradient(g,0,-30,0,30,[[0,'#b47a41'],[.27,'#edc477'],[.66,'#ffe6a6'],[1,'#fff5c6']]):gradient(g,-14,-26,18,26,[[0,blend(wood,shade,.73)],[.64,blend(wood,shade,.39)],[1,blend(wood,shade,.24)]]));
+ const innerLight=g.createRadialGradient(0,3,0,0,0,29);innerLight.addColorStop(0,'#ffffff');innerLight.addColorStop(.48,'#fffff9');innerLight.addColorStop(.8,'#e5efea');innerLight.addColorStop(1,'#96c1b5');
+ path(g,well,lit?innerLight:gradient(g,-14,-26,18,26,[[0,blend(wood,shade,.73)],[.64,blend(wood,shade,.39)],[1,blend(wood,shade,.24)]]));
  // Continue fine woodgrain across the bottom of the recess.
  if(!lit){g.save();g.clip(new Path2D(well));for(let j=0;j<3;j++){let xx=-10+j*10;line(g,'M'+xx+' -34q-5 13 0 26t-2 35',blend(wood,shade,.23)+'55',1.25)}g.restore()}
  // A delicate inner highlight makes the incision read as depth.
- for(let j=0;j<10;j++){const a=inner[j],b=inner[(j+1)%10],dx=b[0]-a[0],dy=b[1]-a[1];if(lit){if(dy-dx<0)line(g,'M'+a.join(' ')+'L'+b.join(' '),'#fff3c6',1.4)}else if(dy-dx>0)line(g,'M'+a.join(' ')+'L'+b.join(' '),shade+'aa',1.35)}
+ for(let j=0;j<10;j++){const a=inner[j],b=inner[(j+1)%10],dx=b[0]-a[0],dy=b[1]-a[1];if(lit){if(dy-dx<0)line(g,'M'+a.join(' ')+'L'+b.join(' '),'#fffefa',1.15)}else if(dy-dx>0)line(g,'M'+a.join(' ')+'L'+b.join(' '),shade+'aa',1.35)}
  // No external outline or shadow: the cut terminates at the surface.
  starCanvas.set(key,cv);return cv
 }
