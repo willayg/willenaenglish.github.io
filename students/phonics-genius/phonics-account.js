@@ -1,6 +1,6 @@
 // Existing Willena student authentication. No guest mode, no class gating,
 // no profile reassignment and no student data in the public lesson catalogue.
-import './opening-splash.js?v=rotate1';
+import './opening-splash.js?v=wide1';
 import {testMode} from './journey-progress.js?v=progress1';
 import {studentIdentity,staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/phonics_game_v1';
@@ -46,7 +46,8 @@ export function mergeServerRealm(realm,progress,accountId){
  }
 }
 function accountOverlay(message='Checking your Willena account…'){
- if(!document.querySelector('[data-phonics-loading-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./opening-splash.css?v=rotate1';link.setAttribute('data-phonics-loading-style','');document.head.append(link)}
+ globalThis.__phonicsOpening?.refresh();
+ if(!document.querySelector('[data-phonics-loading-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./opening-splash.css?v=wide1';link.setAttribute('data-phonics-loading-style','');document.head.append(link)}
  let node=document.getElementById('phonics-account-boot');
  if(!node){node=document.createElement('section');node.id='phonics-account-boot';node.setAttribute('data-phonics-loading','');node.setAttribute('role','status');node.style.cssText='position:fixed;inset:0;z-index:2147483647';document.body.append(node)}
  node.setAttribute('aria-label',message);node.innerHTML=`<div class="pg-boot-art" aria-hidden="true"></div><div class="pg-boot-title" aria-hidden="true"><small>BUNNY FOX</small>Phonics <b>Genius</b></div><div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span></div>`;

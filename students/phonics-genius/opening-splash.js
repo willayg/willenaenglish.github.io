@@ -28,14 +28,26 @@
   write('localStorage',key,(index+1)%assets.length);
   write('sessionStorage',current,index)
  }
- const selected=assets[index],url='/students/phonics-genius/'+selected.file;
+ const selected=assets[index];
+ const media=globalThis.matchMedia?.('(min-aspect-ratio: 11/10)');
+ let url=null,link=null;
  const root=document.documentElement;
  root.dataset.phonicsOpening=selected.name;
- root.style.setProperty('--pg-opening-art','url("'+url+'")');
  root.style.setProperty('--pg-opening-sky',selected.sky);
  root.style.setProperty('--pg-opening-ground',selected.ground);
- const link=document.createElement('link');
- link.rel='preload';link.as='image';link.href=url;link.setAttribute('fetchpriority','high');link.setAttribute('data-phonics-opening-preload','');
- document.head.append(link);
- globalThis.__phonicsOpening=Object.freeze({name:selected.name,index,url,retainForRetry:()=>write('sessionStorage',retain,'1')});
+ function refresh(){
+  const wide=media?media.matches:globalThis.innerWidth/globalThis.innerHeight>=1.1;
+  const file=wide?selected.file.replace('.webp','-wide.webp'):selected.file;
+  const next='/students/phonics-genius/'+file;
+  if(next===url)return;
+  url=next;
+  root.dataset.phonicsOpeningLayout=wide?'wide':'portrait';
+  root.style.setProperty('--pg-opening-art','url("'+url+'")');
+  if(!link){link=document.createElement('link');link.rel='preload';link.as='image';link.setAttribute('fetchpriority','high');link.setAttribute('data-phonics-opening-preload','');link.href=url;document.head.append(link)}
+  else link.href=url;
+ }
+ refresh();
+ const reflow=()=>{if(document.querySelector('[data-phonics-loading]'))refresh()};
+ if(media?.addEventListener)media.addEventListener('change',reflow);else media?.addListener?.(reflow);
+ globalThis.__phonicsOpening=Object.freeze({name:selected.name,index,get url(){return url},refresh,retainForRetry:()=>write('sessionStorage',retain,'1')});
 })();
