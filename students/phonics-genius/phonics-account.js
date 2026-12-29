@@ -45,8 +45,12 @@ export function mergeServerRealm(realm,progress,accountId){
  }
 }
 function accountOverlay(message='Checking your Willena account…'){
- let node=document.getElementById('phonics-account-boot');if(!node){node=document.createElement('section');node.id='phonics-account-boot';node.setAttribute('role','status');node.style.cssText='position:fixed;inset:0;z-index:2147483647;display:grid;align-content:center;justify-items:center;gap:15px;padding:24px;background:#245569;color:#fff;text-align:center;font:600 18px system-ui;';document.body.append(node)}
- node.replaceChildren();const logo=document.createElement('img');logo.src='./bunny-fox.png';logo.alt='Bunny Fox';logo.style.cssText='width:min(32vw,130px);height:auto';node.append(logo);const info=document.createElement('div');info.textContent=message;node.append(info);return node
+ if(!document.querySelector('[data-phonics-loading-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./opening-splash.css?v=art1';link.setAttribute('data-phonics-loading-style','');document.head.append(link)}
+ let node=document.getElementById('phonics-account-boot');
+ if(!node){node=document.createElement('section');node.id='phonics-account-boot';node.setAttribute('data-phonics-loading','');node.setAttribute('role','status');node.style.cssText='position:fixed;inset:0;z-index:2147483647';document.body.append(node)}
+ node.setAttribute('aria-label',message);node.innerHTML=`<div class="pg-boot-fallback" aria-hidden="true"></div><img class="pg-boot-art" src="./phonics-opening-20261229.webp" alt="" decoding="async" fetchpriority="high"><div class="pg-boot-title" aria-hidden="true"><small>BUNNY FOX</small>Phonics <b>Genius</b></div><div class="pg-boot-bottom"><span class="pg-boot-progress" aria-hidden="true"><i></i><i></i><i></i></span></div>`;
+ if(message!=='Checking your Willena account…'){const info=document.createElement('div');info.className='pg-boot-message';info.textContent=message;node.querySelector('.pg-boot-progress').remove();node.querySelector('.pg-boot-bottom').append(info)}
+ return node
 }
 function signIn(){location.replace(loginUrl())}
 function onAuthChanged(){if(!verified)return;const owner=tokenOwner(window.WillenaAPI?.getLocalAccessToken?.());if(owner&&owner===verified.id)return;accountOverlay('Account changed. Please sign in again.');signIn()}
@@ -77,7 +81,7 @@ export function ensurePhonicsAccount(){
   }catch(e){
    const panel=accountOverlay(e.message||'Could not verify your account.');
    const retry=document.createElement('button');retry.textContent='Try again';retry.style.cssText='background:#f4e1a2;color:#234657;padding:12px 27px;border:0;border-radius:24px;font:700 18px system-ui';retry.onclick=()=>location.reload();
-   const login=document.createElement('a');login.href=loginUrl();login.textContent='Sign in';login.style.color='#fff3bf';panel.append(retry,login);
+   const login=document.createElement('a');login.href=loginUrl();login.textContent='Sign in';login.style.color='#fff3bf';panel.querySelector('.pg-boot-bottom').append(retry,login);
    return new Promise(()=>{})
   }
  })();return booting
