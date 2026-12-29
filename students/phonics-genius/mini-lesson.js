@@ -62,7 +62,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 /* Same paper, dark ink and restrained borders as the Sound Book, with Start as the focal point. */
 #phonics-prelesson{background:#f7ecd5;color:#274a4d}
 #phonics-prelesson .lesson-book{background:#fbf1dc;border:2px solid #cabb9c;box-shadow:0 0 0 3px #e3d5b8;border-radius:24px}
-#phonics-prelesson .lesson-heading h1{text-shadow:none!important;color:#274a4d!important}
+#phonics-prelesson .lesson-heading h1{text-shadow:none!important;filter:none!important;-webkit-text-stroke:0!important;color:#274a4d!important}
 #phonics-prelesson .lesson-ko{color:#6b857a}
 #phonics-prelesson .lesson-skip{background:#fff7e5;color:#355e5b;border:1px solid #a7ba9e}
 #phonics-prelesson .lesson-deck{background:transparent;border:0;box-shadow:none;padding:2px}
@@ -72,7 +72,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-card button.lesson-tile.word,#phonics-prelesson .lesson-card button.lesson-example{background:#fff7e4;color:#274a4d;isolation:isolate}
 #phonics-prelesson .lesson-art{background:transparent}
 #phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent}
-#phonics-prelesson .lesson-sound-badge{background:#f1e9d3;border:1px solid #afc4af;box-shadow:none;color:#365e5a}
+#phonics-prelesson .lesson-card .lesson-sound-badge{background:#f1e9d3;border:1px solid #afc4af;box-shadow:none;color:#365e5a}
 #phonics-prelesson .lesson-page-arrow{background:#fff7e4;color:#376663;border:1.5px solid #a6bba1;box-shadow:none}
 #phonics-prelesson .lesson-page-arrow:active{box-shadow:none}
 #phonics-prelesson .lesson-count,#phonics-prelesson .lesson-hint{color:#638477}
