@@ -11,7 +11,7 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=3';
-import {mountCachedTree} from './living-tree-render.js?v=zoomlight2';
+import {mountCachedTree} from './living-tree-render.js?v=zoomdecode3';
 import {mountRunner} from './runner.js?v=jump4';
 import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=whitestar2';
 import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=whitestar2';
@@ -149,7 +149,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
    // The tiles and the seven hit targets move only when the camera moves.
    const intro=hubZoomStart!==null;treeScene?.render({cameraX:camera,cameraY,scale,vw,vh,actor:hubActor,opening:treeOpening,t,paused:!pop.hidden||leaving&&treeOpening==null,intro,introHold:!hubZoomBegun||t-hubZoomStart<450});
    const sig=[camera.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':');
-   if(sig!==treeViewKey){treeViewKey=sig;buttons.forEach((b,i)=>{const p=coords(geo.points[i]),hide=p.x< -150||p.x>vw+150||p.y< -150||p.y>vh+160;if(b.hidden!==hide)b.hidden=hide;if(hide)return;if(b.style.left!=='0px'){b.style.left='0px';b.style.top='0px';b.style.transformOrigin='50% 100%'}const base=clamp(intro?hubZoomTarget:scale,.25,1.6),factor=intro?Math.max((i>=5?44:50)/(base*(i>=5?105:184)),(i>=5?44:52)/(base*(i>=5?110:176)),scale/base):1;const move='translate3d('+p.x.toFixed(2)+'px,'+p.y.toFixed(2)+'px,0) translate(-50%,-100%)'+(intro?' scale('+factor.toFixed(5)+')':'');if(b.style.transform!==move)b.style.transform=move;const z=String(base);if(b.style.getPropertyValue('--map-scale')!==z)b.style.setProperty('--map-scale',z)});updateGuides(hubEdges,geo.points,(i)=>i!==4&&(i>=5||openGroup(groups[i])),i=>({title:treeGates[i].title,glyph:i===5?'':i===6?'':treeGates[i].label}), (p,i)=>({x:(p.x-camera)*scale,y:(p.y-cameraY-([79,81,89,82,73,53,54][i]||75))*scale}))}
+   if(sig!==treeViewKey){treeViewKey=sig;buttons.forEach((b,i)=>{const p=coords(geo.points[i]),hide=p.x< -150||p.x>vw+150||p.y< -150||p.y>vh+160;if(b.hidden!==hide)b.hidden=hide;if(hide)return;if(b.style.left!=='0px'){b.style.left='0px';b.style.top='0px';b.style.transformOrigin='50% 100%'}const base=clamp(intro?hubZoomTarget:scale,.25,1.6),factor=intro?Math.max((i>=5?44:50)/(base*(i>=5?105:184)),(i>=5?44:52)/(base*(i>=5?110:176)),Math.min(scale,1.6)/base):1;const move='translate3d('+p.x.toFixed(2)+'px,'+p.y.toFixed(2)+'px,0) translate(-50%,-100%)'+(intro?' scale('+factor.toFixed(5)+')':'');if(b.style.transform!==move)b.style.transform=move;const z=String(base);if(b.style.getPropertyValue('--map-scale')!==z)b.style.setProperty('--map-scale',z)});updateGuides(hubEdges,geo.points,(i)=>i!==4&&(i>=5||openGroup(groups[i])),i=>({title:treeGates[i].title,glyph:i===5?'':i===6?'':treeGates[i].label}), (p,i)=>({x:(p.x-camera)*scale,y:(p.y-cameraY-([79,81,89,82,73,53,54][i]||75))*scale}))}
    const p=coords(hubActor),z=clamp(scale*1.3,.3,1.42),move='translate3d('+p.x.toFixed(2)+'px,'+p.y.toFixed(2)+'px,0) translate(-50%,-100%) scale('+z.toFixed(4)+')';
    if(move!==lastFoxTransform){lastFoxTransform=move;fox.style.left='0px';fox.style.top='0px';fox.style.transform=move}
    const face='translateX(-50%) scaleX('+(dir===9?-1:1)+')';if(face!==lastSideTransform){side.style.transform=face;lastSideTransform=face}

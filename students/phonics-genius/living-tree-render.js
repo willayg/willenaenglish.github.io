@@ -47,9 +47,11 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   anchor.hidden=false;anchor.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
   anchor.setAttribute('preserveAspectRatio','none');anchor.innerHTML=paintTemple({bake:true})
  }
- poster=new Image();poster.onload=()=>{if(disposed)return;posterReady=poster.naturalWidth>0;setReady();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}};
+ // Decode away from the animation's draw call, especially for cold WebP loads.
+ function afterDecode(img,ready){if(typeof img.decode==='function')img.decode().then(ready,ready);else ready()}
+ poster=new Image();poster.decoding='async';poster.onload=()=>afterDecode(poster,()=>{if(disposed)return;posterReady=poster.naturalWidth>0;setReady();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}});
  poster.onerror=()=>{if(disposed)return;if(!fallback)vectorFallback();else if(loaded===0)useStaticSVG()};poster.src=POSTER;
- for(const d of descriptors){const img=new Image();const n={...d,img,ok:false};nodes.push(n);img.onload=()=>{if(disposed)return;n.ok=img.naturalWidth>0;if(n.ok)loaded++;setReady()};img.onerror=()=>{if(disposed)return;failed++;if(!posterReady&&failed===descriptors.length)vectorFallback()};img.src=d.src}
+ for(const d of descriptors){const img=new Image();img.decoding='async';const n={...d,img,ok:false};nodes.push(n);img.onload=()=>afterDecode(img,()=>{if(disposed)return;n.ok=img.naturalWidth>0;if(n.ok)loaded++;setReady()});img.onerror=()=>{if(disposed)return;failed++;if(!posterReady&&failed===descriptors.length)vectorFallback()};img.src=d.src}
  loadTimer=setTimeout(()=>{if(loaded===0&&!posterReady)vectorFallback()},3200);
  if(!ctx||!bg)useStaticSVG();
  function inView(x,y,w,h,vw,vh){return x+w>=-2&&y+h>=-2&&x<=vw+2&&y<=vh+2}
@@ -101,7 +103,8 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   for(const p of particles){const phase=t/1000/p.period*2*Math.PI+p.phase,x=(p.x+Math.sin(phase)*19-cameraX)*scale,y=(p.y+Math.cos(phase)*24-cameraY)*scale,r=clamp(p.size*scale,2.5,12);if(x< -r||y< -r||x>vw+r||y>vh+r)continue;ctx.globalAlpha=.3+.37*(Math.sin(phase)+1)/2;ctx.drawImage(p.warm?glowGold:glowMint,x-r,y-r,r*2,r*2);ctx.globalAlpha=.76;ctx.fillStyle=p.warm?'#ffe1b3':'#c8f6e1';ctx.beginPath();ctx.arc(x,y,Math.max(.65,r*.18),0,Math.PI*2);ctx.fill()}
   for(const p of petals){const u=(t/1000/p.period+p.phase)%1,x=(p.x+p.dx*u+Math.sin(u*6.28)*13-cameraX)*scale,y=(p.y+p.dy*u-cameraY)*scale,sz=clamp(scale*4.5,2,7);if(x< -8||y< -8||x>vw+8||y>vh+8)continue;ctx.globalAlpha=.8*Math.min(1,u*10,(1-u)*5);ctx.fillStyle=p.col;ctx.save();ctx.translate(x,y);ctx.rotate(u*5.6);ctx.beginPath();ctx.moveTo(-sz,0);ctx.quadraticCurveTo(0,-sz*.9,sz,0);ctx.quadraticCurveTo(sz*.2,sz*.9,-sz,0);ctx.fill();ctx.restore()}ctx.globalAlpha=1;
  }
- function readyForIntro(){return posterReady||loaded===descriptors.length||svgFallback}
+ function hasIntroArt(){return posterReady||loaded===descriptors.length||svgFallback}
+ function readyForIntro(){return !!introTexture||svgFallback}
  function makeIntroTexture(t){
   if(!introTexture){introTexture=document.createElement('canvas');introTexture.width=TEMPLE_W;introTexture.height=TEMPLE_H}
   const g=introTexture.getContext('2d',{alpha:false});if(!g)return false;
@@ -125,12 +128,11 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   canvas.dataset.zoomElapsedMs=Math.round(introLastT-introStartT).toString();
  }
  function renderIntro({cameraX,cameraY,scale,vw,vh,t,introHold}){
-  if(!readyForIntro()||svgFallback)return false;
+  if(!hasIntroArt()||svgFallback)return false;
   const began=performance.now();
   if(!introTexture){introFrames=introBuilds=introTotalMS=introWorstMS=introRafWorstMS=0;introStartT=t;introLastT=t;introLastMovingT=null;if(!makeIntroTexture(t))return false}
-  // Update the wide establishing frame as decoded images arrive, but don't
-  // rebuild it mid-interpolation. Final view uses current high-quality tiles.
-  else if(introHold&&introAssetState!==String(loaded)+':'+posterReady)makeIntroTexture(t);
+  // The one establishing frame stays stable. Later decoded tiles go into the
+  // final renderer, not a second large raster build while the camera is moving.
   const viewKey=[cameraX,cameraY,scale,vw,vh].map(v=>v.toFixed(4)).join(':');if(viewKey===introViewKey)return true;introViewKey=viewKey;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   const sx=Math.max(0,cameraX),sy=Math.max(0,cameraY),ex=Math.min(TEMPLE_W,cameraX+vw/scale),ey=Math.min(TEMPLE_H,cameraY+vh/scale);
