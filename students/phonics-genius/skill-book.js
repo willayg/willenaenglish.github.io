@@ -26,44 +26,86 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=book1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=bookmark2',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
 }
 ensureCss();
+
+// Small hand-drawn chapter landscapes, matching the actual Willena realms.
+const artWrap=(body,bg)=>'<svg viewBox="0 0 170 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="170" height="96" rx="12" fill="'+bg+'"/>'+body+'</svg>';
+const chapterArt={
+ alphabet:artWrap('<path d="M0 80Q40 51 87 73T170 62V96H0Z" fill="#8fb6a0"/><path d="M0 88Q45 72 79 84Q120 66 170 79V96H0Z" fill="#658f7a"/><path d="M67 90Q84 71 80 48L61 26 68 23 84 37 90 15 98 17 92 47 119 29 125 35 96 59 99 78 118 90Z" fill="#567c67"/><g fill="#71a27d"><circle cx="58" cy="32" r="21"/><circle cx="89" cy="24" r="27"/><circle cx="121" cy="37" r="20"/><circle cx="86" cy="49" r="24"/></g><g fill="#9bc692"><circle cx="51" cy="27" r="10"/><circle cx="85" cy="18" r="13"/><circle cx="118" cy="31" r="10"/></g><g fill="#f7dc9d"><circle cx="40" cy="72" r="3"/><circle cx="136" cy="61" r="3"/></g>','#c7ddbc'),
+ short:artWrap('<circle cx="121" cy="24" r="15" fill="#ffe8a3"/><path d="M0 53 29 37 62 46 86 72 111 50 144 41 170 57V96H0Z" fill="#d7a375"/><path d="M0 60 29 50 64 57 76 77 65 96H0ZM170 63 143 54 116 65 103 96H170Z" fill="#a86e54"/><path d="M0 65 29 57 64 64M170 68 143 61 120 71" stroke="#f1c88d" stroke-width="3" fill="none"/><path d="M72 96Q85 82 100 85L109 96Z" fill="#7aa8a0"/><path d="M139 52V38M139 42Q131 32 127 38M139 43Q149 31 153 38" stroke="#6a9077" stroke-width="3" fill="none" stroke-linecap="round"/>','#efd1a9'),
+ cvc:artWrap('<path d="M0 67 36 31 69 69 101 19 151 67 170 50V96H0Z" fill="#8eb2c1"/><path d="M17 51 36 31 55 50 36 45ZM80 41 101 19 121 43 101 37Z" fill="#f0f5e9"/><path d="M0 82Q43 63 75 80Q124 63 170 80V96H0Z" fill="#dcebe6"/><path d="M56 88V64Q56 35 85 35Q114 35 114 64V88Z" fill="#597e92"/><path d="M65 88V63Q65 46 85 46Q105 46 105 63V88Z" fill="#a7e0d8"/><g fill="#f6ffff"><circle cx="20" cy="30" r="2"/><circle cx="145" cy="24" r="3"/></g>','#b6d8df'),
+ magic:artWrap('<path d="M0 0H170V26L150 17 136 37 122 18 109 30 91 8 72 29 55 16 39 37 24 17 0 31Z" fill="#5d547d"/><path d="M0 82Q53 66 87 82Q134 65 170 81V96H0Z" fill="#695882"/><g stroke="#eee0fc" stroke-width="1.5"><path d="M24 87V60L39 40 55 60V87Z" fill="#b79bda"/><path d="M51 89V73L62 58 73 73V89Z" fill="#91cbd0"/><path d="M101 88V54L122 28 141 54V88Z" fill="#c6a2de"/><path d="M141 90V75L152 58 163 75V90Z" fill="#a7dfd6"/></g><path d="M39 40V87M122 28V88" stroke="#766aa7" stroke-width="2"/><circle cx="83" cy="37" r="3" fill="#ffefd8"/>','#9791b6'),
+ teams:artWrap('<path d="M0 49 46 40 62 72 53 96H0ZM170 49 126 40 109 72 117 96H170Z" fill="#b68b76"/><path d="M45 51Q85 78 125 51" fill="none" stroke="#507e68" stroke-width="9"/><g fill="#e5b78b" stroke="#735e54" stroke-width="1.5"><rect x="49" y="53" width="23" height="13" rx="4"/><rect x="74" y="59" width="22" height="13" rx="4"/><rect x="99" y="53" width="23" height="13" rx="4"/></g><path d="M59 96Q87 78 112 96Z" fill="#77b6b0"/>','#e4c7ad'),
+ island:artWrap('<path d="M0 62Q42 52 85 65T170 62V96H0Z" fill="#6faab1"/><path d="M7 69Q20 55 55 57Q78 68 61 76L19 76Z" fill="#d1bc82"/><path d="M107 61Q125 42 151 50Q168 54 165 68L114 69Z" fill="#9fbe9e"/><path d="M46 58V36M46 42Q31 25 24 38M46 42Q59 26 69 36" fill="none" stroke="#537f70" stroke-width="4" stroke-linecap="round"/><path d="M64 84q22-7 45 0" stroke="#d1e5da" stroke-width="2" fill="none"/>','#c1dde2'),
+ digraph:artWrap('<path d="M0 81Q43 63 89 78T170 70V96H0Z" fill="#8a7b9e"/><path d="M45 85L48 51H57L61 85ZM108 87L110 38H121L123 87Z" fill="#e3d0b9"/><path d="M23 52Q34 19 53 22Q75 25 85 52Q52 67 23 52Z" fill="#b884af"/><path d="M81 39Q95 3 116 7Q139 11 150 39Q115 54 81 39Z" fill="#d7a0c8"/><g fill="#f4e2c6"><circle cx="38" cy="39" r="4"/><circle cx="67" cy="42" r="4"/><circle cx="116" cy="23" r="5"/></g>','#bdb1d4'),
+ initial:artWrap('<path d="M0 92 31 44 59 77 89 30 130 71 170 48V96H0Z" fill="#8baac2"/><path d="M21 63 31 44 43 62 31 57ZM72 53 89 30 108 54 89 47Z" fill="#e4f1ea"/><path d="M109 18 128 32 112 51 95 34Z" fill="#e9bf83" stroke="#f7ebcd" stroke-width="2"/><path d="M112 51q-12 8-5 20" stroke="#f4ead0" stroke-width="2" fill="none"/>','#bfdce3'),
+ final:artWrap('<path d="M0 81 30 62 68 76 103 57 142 74 170 60V96H0Z" fill="#9aaac0"/><path d="M33 30h60q13 0 13-10t-13-9q-9 0-9 9M20 45h109q12 0 12 10t-12 10q-8 0-8-6" stroke="#f5f2da" stroke-width="5" stroke-linecap="round" fill="none"/>','#a7c5d5'),
+ extras:artWrap('<path d="M0 88Q48 65 86 83T170 74V96H0Z" fill="#696e89"/><g fill="#fae1a6"><path d="M82 10 89 27 107 34 89 41 82 59 75 41 57 34 75 27Z"/><path d="M132 48 136 56 145 60 136 64 132 73 128 64 119 60 128 56Z"/><circle cx="33" cy="32" r="3"/><circle cx="148" cy="22" r="2"/></g>','#8f91a9')
+};
 export function showSkillBook(pop,{profile,stats,close}){
  ensureCss();
- let chapter=null,page=0,size=6,closed=false;const reader=createLessonSpeaker();
- const measure=()=>{const w=pop.parentElement.clientWidth||innerWidth,h=pop.parentElement.clientHeight||innerHeight;return w>h&&h<470?3:h<420?2:h<720?4:6};
- const inChapter=()=>chapter!==null;
- const list=()=>inChapter()?SKILL_CHAPTERS[chapter].entries:SKILL_CHAPTERS;
+ let chapter=null,chapterPage=0,page=0,size=4,split=false,closed=false,landscape=false;
+ const reader=createLessonSpeaker(),CHAPTERS_PER_PAGE=4;
+ function measure(){
+  const w=pop.parentElement.clientWidth||innerWidth,h=pop.parentElement.clientHeight||innerHeight;
+  const wide=w>=760&&h>=470;
+  return {split:wide,landscape:w>h&&!wide,size:wide?6:h<315?2:4};
+ }
  const stop=()=>{reader.stop();silence()};
  const cleanup=()=>{if(closed)return;closed=true;stop();reader.destroy();observer.disconnect();resizer.disconnect();window.removeEventListener('resize',resize);pop.classList.remove('skillbook-modal');pop.removeAttribute('aria-label')};
  const finish=()=>{cleanup();close()};
  const observer=new MutationObserver(()=>{if(pop.hidden||!pop.querySelector('.skillbook-shell'))cleanup()});
  const resizer=new ResizeObserver(resize);
- function resize(){if(closed)return;const next=measure();if(next===size)return;const first=page*size;size=next;page=Math.floor(first/size);draw()}
+ function resize(){
+  if(closed)return;
+  const next=measure();if(next.split===split&&next.size===size&&next.landscape===landscape)return;
+  const oldFirst=page*size;split=next.split;size=next.size;landscape=next.landscape;page=Math.floor(oldFirst/size);
+  if(split&&chapter===null){chapter=Math.min(SKILL_CHAPTERS.length-1,chapterPage*CHAPTERS_PER_PAGE);page=0}
+  draw();
+ }
  function mark(e){return skillLearned(e,stats)?'skill-earned':''}
  function chapterCard(c,i){
-  const earned=c.entries.filter(e=>skillLearned(e,stats)).length;
-  const complete=earned===c.entries.length&&earned>0;
-  return '<button class="skillbook-chapter '+(complete?'skill-earned':'')+'" data-chapter="'+i+'" style="--skill-accent:'+c.accent+'" '+attrs(c.title,c.ko+' '+c.title)+'><span class="skillbook-seal">'+motifs[c.icon]+'</span><span class="skillbook-label"><b>'+esc(c.title)+'</b><small>'+esc(c.ko)+'</small><em>'+esc(caption(c))+'</em></span><span class="skillbook-chapter-progress" aria-hidden="true">'+Array.from({length:Math.min(6,c.entries.length)},(_,k)=>'<i class="'+((k+1)/Math.min(6,c.entries.length)<=earned/c.entries.length?'lit':'')+'"></i>').join('')+'</span></button>';
+  const earned=c.entries.filter(e=>skillLearned(e,stats)).length,steps=Math.min(6,c.entries.length),complete=earned===c.entries.length&&earned>0;
+  const selected=chapter===i;
+  return '<button class="skillbook-chapter '+(complete?'skill-earned ':'')+(selected?'is-selected':'')+'" data-chapter="'+i+'" style="--skill-accent:'+c.accent+'" '+(selected?'aria-current="page" ':'')+attrs(c.title,c.ko+' '+c.title)+'><span class="skillbook-chapter-art">'+(chapterArt[c.id]||motifs[c.icon])+'</span><span class="skillbook-label"><b>'+esc(c.title)+'</b><small>'+esc(c.ko)+'</small><span class="skillbook-chapter-progress" aria-hidden="true">'+Array.from({length:steps},(_,k)=>'<i class="'+((k+1)/steps<=earned/c.entries.length?'lit':'')+'"></i>').join('')+'</span></span><span class="skillbook-chapter-arrow">'+motifs.next+'</span></button>';
  }
  function card(e,i){
   const learned=mark(e),single=e.examples.length===1;
-  const face=e.letter?'<span class="skillbook-uppercase">'+e.letter.toUpperCase()+'</span> '+e.letter:esc(e.text);
+  const face=e.letter?esc(e.letter):esc(e.text);
   const main='<button class="skillbook-sound" data-sound="'+i+'" '+attrs('Hear '+e.text, e.wordOnly?'Hear '+e.example:'Hear the sound '+e.text)+'><span class="skillbook-glyph">'+face+'</span><span class="skillbook-listen">'+motifs.listen+'</span></button>';
   const label=e.letter?'<button class="skillbook-name" data-name="'+i+'" '+attrs('Letter name '+e.letter,'알파벳 이름 '+e.letter)+'>'+e.letter.toUpperCase()+' 이름 '+motifs.listen+'</button>':'';
   return '<article class="skillbook-entry '+learned+(single?' single-example':'')+'" '+(learned?'aria-label="Learned skill"':'')+'>'+main+'<div class="skillbook-examples">'+e.examples.map((x,j)=>'<button class="skillbook-word '+(single?'with-art':'')+'" data-example="'+i+':'+j+'" '+attrs('Hear '+x.word)+'>'+(x.image?'<img alt="" loading="eager" src="'+esc(x.image)+'" onerror="this.hidden=true">':'')+'<strong>'+esc(x.word)+'</strong>'+motifs.listen+'</button>').join('')+'</div>'+label+'</article>';
  }
+
+ function pager(kind,p,total,back=false){
+  const btn=(dir,disabled)=>'<button data-action="'+kind+'-'+dir+'" '+attrs(dir==='prev'?'Previous page':'Next page',dir==='prev'?'이전 페이지':'다음 페이지')+(disabled?' disabled':'')+'>'+motifs[dir]+'</button>';
+  return '<footer class="skillbook-footer '+kind+'-pager">'+btn('prev',p===0)+'<span class="skillbook-page">'+(p+1)+' / '+total+'</span>'+(back?'<button data-action="contents" class="skillbook-contents" '+attrs('Contents','목차')+'>'+motifs.book+'<span>목차</span></button>':'')+btn('next',p+1===total)+'</footer>';
+ }
  function draw(){
-  if(closed)return;
-  stop();
-  const c=SKILL_CHAPTERS[chapter],items=list(),pages=Math.max(1,Math.ceil(items.length/size));
-  page=Math.max(0,Math.min(page,pages-1));const start=page*size;
-  const heading=c?c.title:'My Sound Book',sub=c?c.ko:'나의 마법 소리책';
-  const scene=c?motifs[c.icon]:motifs.book;
-  pop.innerHTML='<section class="skillbook-shell" style="--skill-accent:'+(c?.accent||'#83d6bd')+'"><div class="skillbook-binding"></div><div class="skillbook-corner tl">'+corner+'</div><div class="skillbook-corner br">'+corner+'</div><header class="skillbook-header"><span class="skillbook-header-mark">'+scene+'</span><div><h2>'+esc(heading)+'</h2><span>'+esc(sub)+'</span></div><button class="skillbook-close" '+attrs('Close book','닫기')+'>'+motifs.x+'</button></header><div class="skillbook-leaves" data-count="'+size+'" data-kind="'+(c?'skills':'chapters')+'">'+items.slice(start,start+size).map((u,i)=>c?card(u,start+i):chapterCard(u,start+i)).join('')+'</div><footer class="skillbook-footer"><button data-action="prev" '+attrs('Previous page','이전 페이지')+(page===0?' disabled':'')+'>'+motifs.prev+'</button><span class="skillbook-page">'+(page+1)+' / '+pages+'</span>'+(c?'<button data-action="contents" class="skillbook-contents" '+attrs('Contents','목차')+'>'+motifs.book+'<span>목차</span></button>':'<span class="skillbook-cover-hint">Tap a chapter</span>')+'<button data-action="next" '+attrs('Next page','다음 페이지')+(page+1===pages?' disabled':'')+'>'+motifs.next+'</button></footer><div class="skillbook-status" aria-live="polite"></div></section>';
+  if(closed)return;stop();
+  const chapterPages=Math.max(1,Math.ceil(SKILL_CHAPTERS.length/CHAPTERS_PER_PAGE));
+  chapterPage=Math.max(0,Math.min(chapterPage,chapterPages-1));
+  const c=chapter===null?null:SKILL_CHAPTERS[chapter],pages=c?Math.max(1,Math.ceil(c.entries.length/size)):1;
+  page=Math.max(0,Math.min(page,pages-1));
+  const showIndex=split||!c,showReading=split||!!c;
+  const title=split||!c?'My Sound Book':c.title,sub=split||!c?'나의 마법 소리책':c.ko;
+  const listStart=chapterPage*CHAPTERS_PER_PAGE,start=page*size;
+  const left=showIndex?'<section class="skillbook-index" aria-label="Chapters"><div class="skillbook-chapter-list">'+SKILL_CHAPTERS.slice(listStart,listStart+CHAPTERS_PER_PAGE).map((u,i)=>chapterCard(u,listStart+i)).join('')+'</div>'+pager('chapter',chapterPage,chapterPages)+'</section>':'';
+  const right=showReading&&c?'<section class="skillbook-reading" aria-label="'+esc(c.title)+'" style="--skill-accent:'+c.accent+'">'+(split?'<div class="skillbook-reading-heading"><h3>'+esc(c.title)+'</h3><span>'+esc(c.ko)+'</span></div>':'')+'<div class="skillbook-leaves" data-count="'+size+'" data-kind="skills">'+c.entries.slice(start,start+size).map((u,i)=>card(u,start+i)).join('')+'</div>'+pager('skill',page,pages,!split)+'</section>':'';
+  pop.innerHTML='<section class="skillbook-shell '+(split?'skillbook-split':landscape?'skillbook-compact landscape':'skillbook-compact')+'" style="--skill-accent:'+(c?.accent||'#83d6bd')+'"><header class="skillbook-header"><div><h2>'+esc(title)+'</h2><span>'+esc(sub)+'</span></div><button class="skillbook-close" '+attrs('Close book','닫기')+'>'+motifs.x+'</button></header><div class="skillbook-spread">'+left+right+'</div><div class="skillbook-status" aria-live="polite"></div></section>';
   pop.querySelector('.skillbook-close').onclick=finish;
-  pop.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if(b.dataset.action==='contents'){chapter=null;page=0}else page+=b.dataset.action==='next'?1:-1;draw()});
+  pop.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
+   const action=b.dataset.action;
+   if(action==='contents'){chapter=null;page=0}
+   else if(action.startsWith('chapter-')){
+    chapterPage+=action.endsWith('next')?1:-1;
+    chapterPage=Math.max(0,Math.min(chapterPage,chapterPages-1));
+    if(split){chapter=chapterPage*CHAPTERS_PER_PAGE;page=0}
+   }else page+=action.endsWith('next')?1:-1;
+   draw();
+  });
   pop.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{chapter=Number(b.dataset.chapter);page=0;draw()});
   function audio(src,el,word,span){if(!src)return;silence();reader.play(word?blendSteps(word,src,span,el):[{src}],el,span)}
   if(c){
@@ -72,9 +114,8 @@ export function showSkillBook(pop,{profile,stats,close}){
    pop.querySelectorAll('[data-example]').forEach(b=>{const [i,j]=b.dataset.example.split(':').map(Number);b.querySelector('strong')?.replaceChildren(renderBlendWord(c.entries[i].examples[j].word));b.onclick=()=>{const [i,j]=b.dataset.example.split(':').map(Number),x=c.entries[i].examples[j];audio(x.audio,b,x.word,b.querySelector('.phonics-blend-word'))}});
   }
  }
- size=measure();pop.classList.add('skillbook-modal');pop.setAttribute('aria-label','My Sound Book');pop.hidden=false;draw();
+ const initial=measure();split=initial.split;size=initial.size;landscape=initial.landscape;if(split)chapter=0;
+ pop.classList.add('skillbook-modal');pop.setAttribute('aria-label','My Sound Book');pop.hidden=false;draw();
  observer.observe(pop,{attributes:true,attributeFilter:['hidden'],childList:true});resizer.observe(pop.parentElement);window.addEventListener('resize',resize);
- // Closing via the hub's Escape handler must also silence any word in flight.
- pop.querySelector('.skillbook-close')?.focus({preventScroll:true});
- return cleanup;
+ pop.querySelector('.skillbook-close')?.focus({preventScroll:true});return cleanup;
 }

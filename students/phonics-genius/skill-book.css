@@ -83,3 +83,62 @@
 .skillbook-leaves[data-count="2"]{grid-template-rows:minmax(0,1fr)}
 .skillbook-word{min-height:36px}
 @media(min-height:720px){.skillbook-word{min-height:42px}.skillbook-name{height:37px}}
+
+/* Bookmark spread. The same muted paper, forest ink and simple illustrations as the pre-lesson. */
+.region-map .skillbook-modal{width:min(96%,1000px)!important;height:min(94%,744px);border-radius:25px}
+.skillbook-shell{grid-template-rows:auto minmax(0,1fr);gap:clamp(7px,1.5vmin,14px);padding:clamp(10px,2.1vmin,23px);border:6px solid #335a5d;background:#f7ecd5;box-shadow:inset 0 0 0 1.5px #c9b790,0 3px 0 #193c47;color:#274a4d}
+.skillbook-header{min-height:44px;padding:0 3px}
+.skillbook-header h2{font-size:clamp(22px,4vmin,34px)!important;color:#274a4d!important;text-shadow:none}
+.skillbook-header>div>span{color:#71877c}
+.skillbook-close,.skillbook-footer button{background:#38666a;border:1.5px solid #a0b7a2;box-shadow:none;color:#fff1d7;width:clamp(40px,8vmin,54px);height:clamp(40px,8vmin,54px)}
+.skillbook-spread{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;min-height:0;overflow:hidden}
+.skillbook-split .skillbook-spread{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
+.skillbook-index,.skillbook-reading{min-width:0;min-height:0;display:grid;gap:clamp(5px,1vmin,10px);grid-template-rows:minmax(0,1fr) auto}
+.skillbook-split .skillbook-index{padding-right:clamp(8px,2vmin,18px);border-right:1px solid #c9b995}
+.skillbook-split .skillbook-reading{padding-left:clamp(8px,2vmin,18px);grid-template-rows:auto minmax(0,1fr) auto}
+.skillbook-chapter-list{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));min-width:0;min-height:0;gap:clamp(6px,1.3vmin,13px)}
+.skillbook-shell .skillbook-chapter{width:100%;height:100%;display:grid;grid-template-columns:minmax(48px,29%) minmax(0,1fr) 17px;align-items:center;gap:clamp(6px,1.6vmin,13px);padding:clamp(6px,1.3vmin,11px);border:1.5px solid color-mix(in srgb,var(--skill-accent) 65%,#4b6862);background:#fff5de;color:#2b5051;border-radius:12px;box-shadow:none;min-height:0;text-align:left}
+.skillbook-shell .skillbook-chapter.is-selected{background:#427f73;color:#fff4db;border-color:#427f73}
+.skillbook-chapter-art{height:100%;width:100%;min-height:0;display:grid;place-items:center;overflow:hidden}
+.skillbook-chapter-art svg{width:100%;height:100%;max-height:85px;display:block;object-fit:contain}
+.skillbook-chapter-arrow{display:grid;place-items:center;color:#46776d}.skillbook-chapter-arrow svg{width:17px;height:22px}
+.skillbook-chapter.is-selected .skillbook-chapter-arrow{color:#fff2d6}
+.skillbook-shell .skillbook-label{gap:4px;align-self:center}
+.skillbook-shell .skillbook-label b{font-size:clamp(14px,3.4vmin,22px);letter-spacing:-.02em;line-height:1.14}
+.skillbook-shell .skillbook-label small{font-size:clamp(10px,2.3vmin,13px);color:#688276;line-height:1.17}
+.skillbook-chapter.is-selected .skillbook-label small{color:#d7e8d0}
+.skillbook-shell .skillbook-chapter-progress{position:static;display:flex;gap:5px;align-items:center;padding-left:2px;height:13px;margin:1px 0 0}
+.skillbook-shell .skillbook-chapter-progress i{border-radius:1px;width:7px;height:7px;transform:rotate(45deg);background:#e2dac0;border:1px solid #aaa98d;box-shadow:none}
+.skillbook-shell .skillbook-chapter-progress i.lit{background:#ffeaa2;border-color:#e3bc73;box-shadow:0 0 7px #ffdc7c}
+.skillbook-chapter.is-selected .skillbook-chapter-progress i:not(.lit){background:#315b57;border-color:#75a193}
+.skillbook-reading-heading{text-align:center;min-height:0;padding:2px 0}
+.skillbook-reading-heading h3{font:700 clamp(19px,4vmin,27px)/1.1 Poppins,system-ui,sans-serif;color:#3b786a;margin:0}
+.skillbook-reading-heading span{display:block;font-size:clamp(10px,2.3vmin,14px);color:#70897d;margin-top:3px}
+.skillbook-shell .skillbook-leaves{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(6px,1.3vmin,12px);min-height:0;overflow:hidden}
+.skillbook-split .skillbook-leaves[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.skillbook-compact.landscape .skillbook-leaves[data-count="4"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.skillbook-compact.landscape .skillbook-chapter-list{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+.skillbook-shell .skillbook-leaves[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.skillbook-shell .skillbook-entry{background:#fff6e0;border:1.3px solid #cfc5ab;border-radius:12px;box-shadow:none;gap:4px;padding:clamp(4px,1vmin,8px);grid-template-rows:minmax(0,.75fr) minmax(0,1.25fr) auto;--glyph-ink:#294f52;isolation:isolate}
+.skillbook-shell .skillbook-entry:not(:has(.skillbook-name)){grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr)}
+.skillbook-shell .skillbook-entry.skill-earned{background:#fff6df;border-color:#8db5a0;box-shadow:inset 0 0 0 1px #d1dfbb;--glyph-ink:#315c56}
+.skillbook-shell .skillbook-entry.skill-earned::after,.skillbook-shell .skillbook-chapter.skill-earned::after{height:7px;width:7px;clip-path:none;transform:rotate(45deg);background:#ffeb9e;box-shadow:0 0 6px #eac274;animation:none;border:1px solid #b69a54;right:7px;top:7px;border-radius:1px}
+.skillbook-shell .skillbook-sound{background:transparent;border-bottom:0;padding:0 17px 0 0;min-height:0}
+.skillbook-shell .skillbook-glyph{font-size:clamp(22px,6.8vmin,42px);font-weight:750}
+.skillbook-shell .skillbook-listen{width:clamp(18px,3.5vmin,25px);height:clamp(18px,3.5vmin,25px);right:0;background:#e9ddc2;color:#426a64}
+.skillbook-entry.skill-earned .skillbook-listen{background:#e1e9cc}
+.skillbook-shell .skillbook-examples{min-height:0;overflow:hidden;gap:3px;align-content:stretch;grid-auto-rows:minmax(0,1fr)}
+.skillbook-shell .skillbook-word{min-height:0!important;background:color-mix(in srgb,#f7ecd4 85%,var(--skill-accent));border:1px solid #ddcfb4;border-radius:8px;color:#345a55;font-size:clamp(11px,2.6vmin,17px);padding:2px 3px;isolation:isolate}
+.skillbook-shell .skillbook-word.with-art{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:stretch;padding:3px 8px 4px;background:transparent;border:none;font-size:clamp(14px,3.4vmin,21px)}
+.skillbook-shell .skillbook-word.with-art img{height:100%;width:100%;min-height:0;max-width:85px;max-height:85px;object-fit:contain;mix-blend-mode:multiply;background:transparent;border-radius:0}
+.skillbook-shell .skillbook-word.with-art svg:not(.phonics-blend-word svg){position:absolute;right:2px;bottom:5px;width:14px;height:14px;color:#76968a}
+.skillbook-shell .skillbook-name{min-height:22px;height:clamp(22px,4.5vmin,28px);color:#69867a;font-size:clamp(10px,2.2vmin,13px);border-top:1px solid #ded3ba}
+.skillbook-shell .skillbook-name svg{width:13px;height:13px}
+.skillbook-shell .skillbook-word.listening,.skillbook-shell .skillbook-sound.listening,.skillbook-shell .skillbook-name.listening{outline:2px solid #70b99e;background:#daf0ce;color:#27594a;border-radius:8px}
+.skillbook-shell .skillbook-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0;min-height:42px}
+.skillbook-shell .skillbook-footer button{flex:none}
+.skillbook-shell .skillbook-page{flex:1;text-align:center;font-size:clamp(13px,3vmin,17px);color:#688477}
+.skillbook-shell .skillbook-contents{min-width:62px;width:auto;border-radius:18px;padding:4px 8px;gap:3px;font-size:12px}
+.skillbook-shell .skillbook-contents svg{width:19px;height:19px}
+.skillbook-shell .skillbook-footer button[disabled]{opacity:.30}
+@media(max-height:470px) and (orientation:landscape){.skillbook-shell{padding:6px 11px;gap:5px}.skillbook-header{min-height:36px}.skillbook-header h2{font-size:21px!important}.skillbook-header>div>span{font-size:10px}.skillbook-shell .skillbook-footer{min-height:36px}.skillbook-close,.skillbook-shell .skillbook-footer button{width:36px;height:36px}.skillbook-shell .skillbook-contents{width:auto}.skillbook-shell .skillbook-entry{padding:3px;gap:2px}.skillbook-shell .skillbook-label b{font-size:clamp(13px,3.6vmin,18px)}.skillbook-shell .skillbook-label small{font-size:10px}}
