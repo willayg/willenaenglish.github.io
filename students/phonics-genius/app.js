@@ -15,6 +15,7 @@ import {mountJourney,label} from './journey.js?v=vowel-words2';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
+import {createMenuMusic} from './menu-music.js?v=awakening1';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
 const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';
@@ -31,6 +32,7 @@ function loadState(){
  return {profiles:[profile],active:profile.id,sound:raw.sound!==false};
 }
 const state=loadState();
+const menuMusic=createMenuMusic();menuMusic.sound(state.sound);
 const player=()=>state.profiles.find(p=>p.id===state.active);
 const passed=u=>!!player().mastery[u.id];
 const pending=()=>nextUnit(route,player().mastery);
@@ -49,6 +51,7 @@ function show(name,scene='garden',title=''){
  serial++;
  current?.cancel?.();current=null;silence();
  document.body.dataset.view=name;
+ menuMusic.view(name);
  document.body.dataset.scene=scene;
  $('location').textContent=title;
  $('home').hidden=name==='home';
@@ -214,7 +217,7 @@ $('home').innerHTML=icon('home');$('home').onclick=home;
 $('designer').innerHTML=icon('pencil')+'<span>Me Designer</span>';
 $('designer').onclick=designer;
 $('sound').onclick=()=>{
- state.sound=!state.sound;save();setSound(state.sound);toolbar();
+ state.sound=!state.sound;save();setSound(state.sound);menuMusic.sound(state.sound);toolbar();
  if(state.sound){if(current?.replay)current.replay();else{chime();prepare(pending())}}
  else current?.muted?.();
 };
