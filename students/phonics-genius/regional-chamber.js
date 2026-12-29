@@ -6,7 +6,8 @@ import * as riverArt from './river-world.js?v=chamberbotany2';
 import * as woodsArt from './whispering-woods-art.js?v=chamber2';
 import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
-import * as portalArt from './awakened-portal.js?v=carved1';
+import * as portalArt from './awakened-portal.js?v=isles1';
+import * as islesArt from './lost-isles-art.js?v=1';
 const {paintAwakenedPortal}=portalArt;
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
@@ -32,6 +33,7 @@ const themes={
  'long-o':['#352a37','#80534f','#65434c','#64434a','#b87d70','#ff9579','lava'],
  'long-u':['#183249','#3c627a','#344e6b','#425e7c','#7baac1','#93d8ff','crystal'],
  bridge:['#66506a','#e4ba8e','#b08f72','#a77a62','#e6c69c','#a5e3cf','sand'],
+ 'lost-isles':['#4f7895','#b1d9cb','#5a9190','#477b77','#c9dec0','#b6f4d8','isles'],
  tombs:['#342b58','#877298','#6b587a','#6d567d','#d1a6bf','#ffcdd5','fairy'],
  'echo-long':['#453c65','#8b8c9e','#646d85','#637d86','#d0baa1','#f0cfa5','temple'],
  whisper:['#263e4a','#7a8f85','#4d746b','#466e66','#a1ae93','#b2f8d5','spore'],
@@ -40,7 +42,7 @@ const themes={
  'echo-review':['#383855','#91909f','#657080','#637784','#c1b6a8','#e2c7a1','temple'],
  dormant:['#373754','#8b8297','#655d78','#596879','#b7b4bd','#c3c2d9','tree']
 };
-const glyphs={frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
+const glyphs={frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
 export function chamberLayout(group,stops){
  const back={id:'home',title:'Living Tree',home:true,color:'#a6efd0'};
  const list=[back,...stops.map((s,i)=>({...s,lessonIndex:i})),...(stops.length?[{...back,id:'home-end'}]:[{id:'dormant',title:'More adventures',dormant:true,glyph:'···'}])];
@@ -121,7 +123,7 @@ function buildBay(layout,i,done){
  for(let l=0;l<3;l++){let y=350+l*78,edge=(x)=>y+Math.sin((x+ox)/142+l*.9)*(48-l*8)+Math.cos((x+ox)/71+l*1.3)*16;let d='M0 '+edge(0);for(let x=0;x<STEP;x+=30)d+=' L'+Math.min(STEP,x+30)+' '+edge(Math.min(STEP,x+30));fill(g,d+'V760H0Z',sweep(x=>mix(tint(2,x),tint(1,x),.48-l*.18)));}
  if(cave){fill(g,'M0 0H610V137L560 166 526 97 492 108 472 212 429 176 415 92 365 68 326 126 280 90 242 148 198 218 186 124 134 69 90 127 42 106 0 139Z',grad(g,0,0,0,230,[[0,'#252638'],[1,p[2]]]));for(let k=0;k<7;k++)crystal(g,45+k*83,45+R(i*10+k)*58,58+R(k)*38,23,p[5],p[3],Math.PI+.3)}
  if(p[6]==='wind'||p[6]==='ice'){chamberMountain(g,-25,535,270,320,p[2],mix(p[2],p[0],.25),i+5);chamberMountain(g,337,560,275,386,p[2],mix(p[2],p[0],.3),i+9);if(p[6]==='wind'){chamberCloud(g,30,176,190,p[4],.48);chamberCloud(g,335,224,230,p[4],.65)}else{chamberPine(g,92,layout.height(ox+92),1.7,19,live?13:0);chamberPine(g,518,layout.height(ox+518),1.65,30,live?13:0)}}
- if(pp.home){tree(g,305,pp.y,1.02,p,true,i+2)}
+ if(pp.home){tree(g,305,pp.y,1.02,p,true,i+2)}else if(p[6]==='isles'&&islesArt.paintIslesChamber){islesArt.paintIslesChamber(g,305,pp.y,live)}
  else if(['orchard','spore','alien','mushroom','fairy','tree'].includes(p[6])){
   if(['spore','alien','mushroom'].includes(p[6])){drawChamberFungus(g,305,pp.y,315,344,i+3,live,p[6]==='alien')}else tree(g,305,pp.y,1.12,p,live||p[6]==='fairy',i+3);
   for(const [x,s] of [[110,.50],[500,.50]]){if(['spore','alien','mushroom','fairy'].includes(p[6]))drawChamberFungus(g,x,layout.height(ox+x),115,145+i%3*20,i+Math.round(x),live,p[6]==='alien');else tree(g,x,layout.height(ox+x),s,p,live,i+3);}

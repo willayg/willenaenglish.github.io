@@ -40,6 +40,7 @@ export function achievementsFor(profile){
  const data=readPractice(id),mastery=Object.keys(profile.mastery||{}).filter(k=>profile.mastery[k]>0);
  const letters=[...new Set([...data.letters,...(profile.learned||[]),...mastery.filter(k=>/^letter:[a-z]$/.test(k)).map(k=>k.slice(7))])].filter(x=>/^[a-z]$/.test(x));
  const words=[...new Set([...data.words,...mastery.filter(k=>/^word:[a-z]+$/.test(k)).map(k=>k.slice(5))])];
- const worldIds=data.worlds.filter(k=>WORLD_IDS.includes(k));
- return {letters,words,mastery,soundLessons:mastery.filter(k=>k.startsWith('sound:')).length,worldIds,totalWorlds:WORLD_IDS.length,stages:data.stages.filter(k=>WORLD_IDS.includes(k.split(':')[0])),progress:data.progress,stars:ledger.readStars?.(id)||{}}
+ const catalog=[...WORLD_IDS,'lost-isles'];
+ const worldIds=data.worlds.filter(k=>catalog.includes(k));
+ return {letters,words,mastery,soundLessons:mastery.filter(k=>k.startsWith('sound:')).length,worldIds,totalWorlds:catalog.length,stages:data.stages.filter(k=>catalog.includes(k.split(':')[0])),progress:data.progress,stars:ledger.readStars?.(id)||{}}
 }

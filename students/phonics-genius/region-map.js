@@ -1,6 +1,6 @@
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
-import {achievementsFor} from './observatory-achievements.js?v=stars1';
+import {achievementsFor} from './observatory-achievements.js?v=isles1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=abc-chamber1';
 import * as classicTemple from './temple-hub-art.js?v=1';
@@ -10,16 +10,16 @@ import * as tallTreeArt from './living-tree-tall.js?v=3';
 import {mountCachedTree} from './living-tree-render.js?v=carved1';
 import {mountRunner} from './runner.js?v=jump4';
 import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=carved1';
-import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=carved1';
+import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=lostisles1';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
- {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','tombs','echo-long'],color:'#bea3d7'},
+ {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','lost-isles','tombs','echo-long'],color:'#bea3d7'},
  {id:'clusters',label:'sh · bl · str',title:'Consonant clusters',ids:['whisper','windcliff','alien','echo-review'],color:'#96c6ce'},
  {id:'more',label:'···',title:'More adventures',ids:[],color:'#d7c397'}
 ];
-const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
-const all=Object.fromEntries(STOPS.map(p=>[p.id,p]));
+const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
+const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=1',kind:'isles'}};
 const byId=id=>groups.find(g=>g.id===id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
@@ -199,12 +199,12 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openGardens(){
- const gardenDestinations=[['forest','Awakened forest','sound-awakening.html?explore=1'],['river','Restored river','forgotten-river.html?explore=1'],['bridge','Secret oasis','twin-vowel-islands.html?explore=1'],['crystal','Crystal garden',stageHref(5,false,'u')+'&garden=1']];
+ const gardenDestinations=[['forest','Awakened forest','sound-awakening.html?explore=1'],['river','Restored river','forgotten-river.html?explore=1'],['bridge','Secret oasis','twin-vowel-islands.html?explore=1'],['lost-isles','The Lost Island','lost-isles.html?explore=1&v=1'],['crystal','Crystal garden',stageHref(5,false,'u')+'&garden=1']];
  const unlocked=id=>id==='crystal'?['long-a','long-i','long-o','long-u'].every(v=>done.has(v)):done.has(id);
  open('나의 정원 · My gardens','<div class="tree-garden-grid">'+gardenDestinations.map(([id,label,url])=>'<button type="button" data-garden="'+id+'" '+(unlocked(id)?'':'disabled')+'><span class="garden-crest '+id+'">'+(unlocked(id)?'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 28V14q0-12-11-11-1 9 11 12 0-10 11-12 1 9-11 12"/></svg>':'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="13" width="18" height="15" rx="3"/><path d="M11 13V8a5 5 0 0 1 10 0v5"/></svg>')+'</span><strong>'+label+'</strong></button>').join('')+'</div>');
  pop.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=gardenDestinations.find(x=>x[0]===b.dataset.garden);if(!d)return;try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}location.assign(d[2])}})
  }
- function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+STOPS.length],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
+ function openWall(){const counts=[['Letters practiced',stats.letters.length+' / 26'],['Words practiced',stats.words.length],['Sound lessons',stats.soundLessons],['Worlds cleared',done.size+' / '+stats.totalWorlds],['Stages cleared',stats.stages.length]];open('Achievements','<div class="garden-achievement-grid">'+counts.map(([k,v])=>'<article><strong>'+v+'</strong><span>'+k+'</span></article>').join('')+'</div>')}
  back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}

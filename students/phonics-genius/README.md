@@ -42,3 +42,8 @@ Open `windcliff-peaks.html` or Sound map → Start blends / End blends → Windc
 ## Whispering Woods — digraphs
 
 Open `whispering-woods.html` or Sound map → Digraphs. Five continuous sections: six isolated grapheme sounds (both pronunciations of th and ck as /k/), three-phoneme word construction, missing-digraph seed carrying, floating alien spore word rides, and picture-first reading at the voice tree. Uses the existing shared sprite, HUD, speech engine and guest save. Stages can be previewed independently with `?stage=1..5`. The six isolated prompts reuse the phonics catalogue; full words prefer known Bunny Fox entries and otherwise use existing Word Genius audio. No production learning records are modified.
+
+
+## Lost Isles — additional vowel teams
+
+Open `lost-isles.html` or the Living Tree → Long vowels → Lost Isles. Five continuous island sections practise igh/ie, ue/ew and the distinct OO sounds in *book* and *moon*: sound recognition, carry-back stones, moving lily pads, segmented word locks, and picture/word recognition. The active child's randomized run, progress and errors are saved locally; the final accuracy rating (one to five stars) and completion are recorded in the shared achievement ledger. Stage previews have isolated saves. The restored island garden unlocks after completion. The local Turtle King narration and Bunny Fox readings use 32 verified R2 clips. No school accounts or database writes.

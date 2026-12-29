@@ -1,0 +1,36 @@
+export const LOST_VOICES={
+  "night": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_36fd7e9700f219fcdfc4a024fa326f0a26b97fbe.mp3",
+  "light": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_50d67fffcbd13b3419ce0bf6059f6b34bc868887.mp3",
+  "right": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_0b60c861df6d834bb1d5b3b8fd7ec8ce81417a6f.mp3",
+  "bright": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_3659f6bd6c45b8a61ebfdaf732d3e02e1281c415.mp3",
+  "high": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_b9c7c6283f5f7d059361a04f0fa135a0e566a8fc.mp3",
+  "fight": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_f0dbe981ca8d88f7c9e6d9ec5ed77a1b94b89be6.mp3",
+  "pie": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_7ed0133ec818dac909ed47acbed2c1e7ac18e2de.mp3",
+  "tie": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a337afb5d8c3edbb1d2f44ffd84ea6607e685b1b.mp3",
+  "lie": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_467e5684040927d2e4d94dd07ba5d28b96ed90e4.mp3",
+  "die": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_61472ed873b35b0b72aad4957d7feb88620c491a.mp3",
+  "blue": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_afd347f0ff180762f7b534c30018c3fd49153eb5.mp3",
+  "glue": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d7934d0b6b0ae2a239b2a1a73b6e5c3ae5115084.mp3",
+  "clue": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_555f1e0f617dbf169043e16e03a7c4d4731ace6c.mp3",
+  "true": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_db05508418956753255d6e36c455fedfa51809ac.mp3",
+  "new": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_7ec0520bbb87d1e7815afed368bfba1a31ed37cf.mp3",
+  "chew": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d9b634945c3b3a7fd22aefc304ffa7e8c41ef241.mp3",
+  "flew": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9522e513b2fa3ce5a48c07ba3a4792d63bcf32d7.mp3",
+  "stew": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_cdaef412aaf6737a4be80ebbc868847ca271e8e6.mp3",
+  "book": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_506cfac760c2a6d92733a2be71d341f0835c452b.mp3",
+  "look": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_c339c48b6e08d539ba7f3f4da0d37d551ec0ab41.mp3",
+  "cook": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_eefb27cd780a454a38758c185d4cd0bafa61aef0.mp3",
+  "foot": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_dc4900b85eeac7b6daa9a48438bcbbd18df28e40.mp3",
+  "good": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9c2003cf90ae606e096cb8ad22b8b1f1ae81c74c.mp3",
+  "wood": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_f337cef7703f744955e83a60ca942d63ff5266b3.mp3",
+  "moon": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_175309856ee2ec9e2de4da928c85093595944e9b.mp3",
+  "soon": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a076ef396772683d96b51277ba1afcb494510f6a.mp3",
+  "food": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_00bea87664d86138b79e222dfee3636ff32d350f.mp3",
+  "room": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9b8545766be92d9a043563264f8af413c117d000.mp3",
+  "pool": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_2fd1d9ca4b99b1d79bced82f7af2d5102c903c51.mp3",
+  "spoon": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_b86cd504899b6d282d3710ed9e18a3a2f3d5a57a.mp3"
+};
+export const LOST_NARRATION={
+  "intro": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_8b4e28a4ac47eba8bb8189e1af7522061b26aa2e.mp3",
+  "outro": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_3efed526aef94e19041b2a75238acfa8bbdd35a3.mp3"
+};

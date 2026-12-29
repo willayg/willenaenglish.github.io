@@ -1,7 +1,7 @@
 // Original adaptive scores for the word-hunt worlds. Synthesized in the
 // existing Bunny Fox WebAudio mixer; no streamed music files or generation.
 // The five-note voicings stay deliberately wide enough for a phone speaker.
-export const HUNT_BAR_SECONDS={tombs:4.5,alien:4.2};
+export const HUNT_BAR_SECONDS={tombs:4.5,alien:4.2,isles:4.8};
 const mod=(v,n)=>((v%n)+n)%n, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Fairy Light Tombs: D as tonal centre, suspended/quartal/fifths first,
 // gradually exposing F# and C# until D Ionian is unmistakable.
@@ -44,11 +44,31 @@ const ALIEN=[
   [45,57,60,64,69],[41,53,60,65,69],[40,52,56,62,71],[45,57,60,64,69]],
   melody:[[69,71,72,76,81],[77,76,72,69,72],[74,77,76,72,74],[71,76,74,68,71],[72,76,81,79,76],[77,76,72,69,72],[76,74,71,68,71],[72,76,69,71,69]]}
 ];
+
+// Lost Isles: slow ocean swell, open F Mixolydian colours, then warm F
+// major sixths as the last island rises. Five-note voicings leave room for speech.
+const ISLES=[
+ [[41,48,55,60,65],[39,46,53,60,62],[43,50,55,62,65],[41,48,55,60,65],[46,53,60,65,67],[43,50,55,60,62],[39,46,58,60,67],[41,48,55,60,65]],
+ [[41,48,57,60,67],[46,53,60,62,65],[43,50,58,62,65],[48,55,60,65,69],[41,48,57,60,67],[38,45,53,60,65],[46,53,60,62,65],[48,55,58,64,67]],
+ [[41,48,57,60,67],[46,53,62,65,69],[38,45,53,57,60],[48,55,60,64,67],[41,48,57,60,65],[43,50,58,62,67],[48,55,58,64,67],[41,48,57,60,65]],
+ [[41,48,57,60,67],[46,53,62,65,69],[38,45,53,57,65],[48,55,60,64,67],[41,48,57,60,69],[46,53,62,65,67],[48,55,58,64,67],[41,48,57,60,65]]
+];
+const islesMelody=[[72,77,79,81],[74,77,72,70],[67,72,74,77],[76,72,69,65],[77,81,84,79],[74,77,81,76],[70,74,76,79],[81,77,72,77]];
+function isles(t,index,stage,api){
+ const {tone,music,air}=api,{chord:c,p,phase,k,duration:D}=huntBar('isles',stage,index);
+ tone(music,t,c[0],D-.14,.060,'sine',null,.35,.75);
+ for(let i=1;i<c.length;i++)tone(music,t+.12*i,c[i],D-.3-i*.09,.019+p*.006,'triangle',null,.50,.63);
+ air?.(t,D-.2,.019,430,'bandpass',950,.50);
+ let notes=islesMelody[k];for(let i=0;i<(phase===0?3:4);i++){let at=t+[.32,1.48,2.55,3.65][i],n=notes[i];if(phase===0&&n===81)n=79;glass(at,n,.38,.045+.019*p,api,phase>0);tone(music,at+.31,n,.18,.009,'sine',null,.02,.25)}
+ let arp=phase<2?[.79,2.33,3.92]:[.45,1.05,1.65,2.25,2.85,3.45,4.05];
+ arp.forEach((at,i)=>tone(music,t+at,c[[1,2,3,4,2,3,1][i]]+12,.22,.022+.012*p,'triangle',null,.014,.32));return c
+}
+
 export function huntBar(theme,stage,index){
  const alien=theme==='alien',s=clamp(Number(stage)||0,0,13),phase=s<4?0:s<7?1:s<11?2:3;
  // Final celebration begins on its tonic regardless of which earlier bar
  // was playing. Completion can reset the score's bar position via audio.js.
- const bank=(alien?ALIEN:FAIRY)[phase],k=mod(index,8);
+ const bank=(alien?ALIEN:FAIRY)[phase],k=mod(index,8);if(theme==='isles')return {chord:ISLES[phase][k],notes:islesMelody[k],phase,name:'Tidal light',s,p:s/13,k,duration:4.8};
  return {chord:bank.chords[k],notes:bank.melody[k],phase,name:bank.name,s,p:s/13,k,duration:HUNT_BAR_SECONDS[theme]||4.5}
 }
 function glass(t,n,d,v,{tone,music},warm=false){
@@ -103,10 +123,11 @@ function alien(t,index,stage,api){
  arps.forEach((at,i)=>glass(t+at,c[[2,4,3,1][i]]+12,.16,.020+.005*p,api,false));
  return c
 }
-export function playHuntBar(theme,t,index,stage,api){return theme==='alien'?alien(t,index,stage,api):fairy(t,index,stage,api)}
+export function playHuntBar(theme,t,index,stage,api){return theme==='isles'?isles(t,index,stage,api):theme==='alien'?alien(t,index,stage,api):fairy(t,index,stage,api)}
 // End sounds are part of the score, not the forest's unrelated G-major
 // fanfare. The alien celebration explicitly keeps the minor third (C).
 export function playHuntEffect(theme,name,t,stage,chord,{tone,noise,fx,celesta}){
+ if(theme==='isles'){const c=chord?.length>=5?chord:huntBar(theme,stage,0).chord;if(name==='forest-complete'||name==='forest-burst'){[65,72,77,81,84,89,84].forEach((n,i)=>celesta(t+i*.13,n,.105-i*.008));for(const n of [41,53,57,60])tone(fx,t+.08,n,1.2,.025,'sine',null,.12,.5);return true}if(name==='forest-orb'){[c[2]+12,c[3]+12,c[4]+12].forEach((n,i)=>celesta(t+i*.11,n,.09-i*.018));return true}if(name==='forest-wither'){tone(fx,t,70,.25,.06,'triangle',66,.02,.2);tone(fx,t,74,.24,.04,'sine',67,.02,.18);noise(t,.22,.027,1000,'bandpass',380);return true}return false}
  if(theme!=='tombs'&&theme!=='alien')return false;
  const a=theme==='alien',c=chord?.length>=5?chord:huntBar(theme,stage,0).chord;
  if(name==='forest-complete'||name==='forest-burst'){

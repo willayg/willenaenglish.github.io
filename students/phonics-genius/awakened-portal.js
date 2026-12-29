@@ -24,6 +24,7 @@ const palette={
  'long-o':['#452c49','#ba6e61','#ffdd99','#80515a','#db896e','#ffc098','#633d4e','lava'],
  'long-u':['#2c426e','#77b4d5','#e3fbff','#496e99','#8bd9f2','#b3faff','#375b82','crystal'],
  bridge:['#8e737d','#f7c795','#ffebbb','#ad997b','#7fb8a0','#c0e8c8','#486f6b','bridge'],
+ 'lost-isles':['#386b82','#9bded0','#f9e1bc','#5c9184','#c7e4bd','#a9f8df','#32606a','bridge'],
  tombs:['#58517e','#c5a5ce','#ffdbad','#756486','#e1a9c2','#f6d2b6','#4c4e77','tomb'],
  'echo-long':['#555b7d','#cfb19e','#ffe6b3','#707988','#bba58b','#f1d59a','#3e5c70','temple'],
  whisper:['#405e6e','#a2c9af','#e3f7c3','#587f7c','#a4cfa2','#f0aac8','#40596b','fungus'],
@@ -124,7 +125,7 @@ export function paintAwakenedPortal(g,id,label,rx,ry,u=0){
 // Unawarded impressions are dark recessed stone; only earned stars emit gold.
 const starCanvas=new Map();
 // Match the actual arch material rather than putting a navy icon on top.
-const archMaterial={forest:'#55756f',river:'#c39374','short-a':'#617e68','short-e':'#766782','short-i':'#537b94','short-o':'#9c6a5c','short-u':'#535b84',frozen:'#537f91','long-a':'#50415e','long-i':'#405b58','long-o':'#64434a','long-u':'#425e7c',bridge:'#a77a62',tombs:'#6d567d','echo-long':'#637d86',whisper:'#466e66',windcliff:'#658b93',alien:'#8c6577','echo-review':'#637784'};
+const archMaterial={forest:'#55756f',river:'#c39374','short-a':'#617e68','short-e':'#766782','short-i':'#537b94','short-o':'#9c6a5c','short-u':'#535b84',frozen:'#537f91','long-a':'#50415e','long-i':'#405b58','long-o':'#64434a','long-u':'#425e7c',bridge:'#a77a62','lost-isles':'#477b77',tombs:'#6d567d','echo-long':'#637d86',whisper:'#466e66',windcliff:'#658b93',alien:'#8c6577','echo-review':'#637784'};
 const blend=(a,b,n)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-n)+parseInt(b.slice(i,i+2),16)*n).toString(16).padStart(2,'0')).join('');
 function starImpression(id,lit){
  const key=id+':'+lit;if(starCanvas.has(key))return starCanvas.get(key);

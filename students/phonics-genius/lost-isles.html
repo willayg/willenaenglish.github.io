@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#175b68"><title>Bunny Fox · Lost Isles</title>
+<link rel="stylesheet" href="journey-hud.css?v=1"><link rel="stylesheet" href="lost-isles.css?v=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap"></head>
+<body data-mode="cover"><main id="world" aria-label="Lost Isles"><canvas id="scene"></canvas><div id="choices" aria-label="Choose the matching sound"></div><div id="fox"></div><canvas id="effects" aria-hidden="true"></canvas><button id="return" aria-label="Place the carved stone at the shrine" hidden></button><div id="carried" hidden></div><div id="garden-touches"></div></main>
+<header id="header"><a id="home" aria-label="Home" href="./?temple=1&region=long"></a><div id="listen-wrap"><button id="listen" aria-label="Listen again"></button><div id="stages"></div></div><div id="utilities"><button id="mute" aria-label="Mute"></button><button id="fullscreen" aria-label="Fullscreen"></button></div></header>
+<div id="prompt" aria-live="polite"><div id="slots"></div><div id="clue" hidden></div><div id="fallback" hidden></div></div>
+<div id="guide" hidden>여기</div>
+<section id="cover" class="overlay"><div class="card cover-card"><img src="./bunny-fox.png" alt="Bunny Fox"><h1>Lost Isles</h1><p>잃어버린 섬</p><button id="start">Play <span>시작</span></button><button id="restart" class="quiet" hidden>Start again</button></div></section>
+<section id="story" hidden><div id="story-fade"></div><div id="subtitles"><p id="story-en"></p><p id="story-ko" lang="ko"></p></div><button id="skip">Skip</button></section>
+<section id="teaching" hidden><div class="teaching-card"><div id="teach-sound"></div><div id="teach-word"></div><button id="teach-play" aria-label="Listen"></button></div></section>
+<section id="finish" class="overlay" hidden><div class="card finish-card"><img src="./bunny-fox.png" alt=""><h1>The islands awaken!</h1><p>섬들이 깨어났어요!</p><div id="stars" aria-label="Earned stars"></div><button id="explore">Explore <span>탐험</span></button><button id="again" class="quiet">Play again</button><a class="quiet" href="./?temple=1&region=long">Home</a></div></section>
+<div id="garden-exit" hidden><button id="back-to-finish">Back</button></div>
+<script type="module" src="lost-isles.js?v=1"></script></body></html>

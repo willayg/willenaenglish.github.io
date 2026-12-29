@@ -4,7 +4,7 @@ import {playForestBar,forestBar,FOREST_BAR_SECONDS} from './forest-score.js?v=1'
 import {playRiverBar,riverBar} from './river-score.js?v=1';
 import {playFrozenBar,frozenBar} from './frozen-score.js?v=1';
 import {playWindBar,windBar,playWindEffect,WIND_BAR_SECONDS} from './windcliff-score.js?v=1';
-import {playHuntBar,huntBar,playHuntEffect,HUNT_BAR_SECONDS} from './word-hunt-score.js?v=1';
+import {playHuntBar,huntBar,playHuntEffect,HUNT_BAR_SECONDS} from './word-hunt-score.js?v=2';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),hz=n=>440*Math.pow(2,(n-69)/12);
 const beat=60/108;
 const chords=[[48,55,59,64],[45,52,55,60],[41,48,52,57],[43,50,55,64],[50,57,60,65],[43,50,53,62],[48,55,60,64],[43,50,57,62]];
@@ -270,7 +270,7 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
  if(typeof document!=='undefined')document.addEventListener('visibilitychange',onVisibility);
  function setSpeechActive(value){speechActive=!!value;if(running)fadeMusic(speechActive?.045:forestMode?1.08:spellingMode?(spellBone?.88:spellClock?.68:lateSpellingMix?.66:.40):.25)}
  return {unlock,
- startForest(stage=0,theme='forest'){forestMode=true;forestTheme=['river','frozen','windcliff','tombs','alien'].includes(theme)?theme:'forest';spellingMode=false;forestStage=clamp(Number(stage)||0,0,13);forestChord=HUNT_BAR_SECONDS[forestTheme]?huntBar(forestTheme,forestStage,0).chord:(forestTheme==='windcliff'?windBar:forestTheme==='river'?riverBar:forestTheme==='frozen'?frozenBar:forestBar)(forestStage,0).chord;unlock();if(fx)fx.gain.setTargetAtTime(.75,ctx.currentTime,.08);fadeMusic(speechActive?.045:1.08);start()},
+ startForest(stage=0,theme='forest'){forestMode=true;forestTheme=['river','frozen','windcliff','tombs','alien','isles'].includes(theme)?theme:'forest';spellingMode=false;forestStage=clamp(Number(stage)||0,0,13);forestChord=HUNT_BAR_SECONDS[forestTheme]?huntBar(forestTheme,forestStage,0).chord:(forestTheme==='windcliff'?windBar:forestTheme==='river'?riverBar:forestTheme==='frozen'?frozenBar:forestBar)(forestStage,0).chord;unlock();if(fx)fx.gain.setTargetAtTime(.75,ctx.currentTime,.08);fadeMusic(speechActive?.045:1.08);start()},
  setForestGrowth(stage){const before=forestStage;forestStage=clamp(Number(stage)||0,0,13);if(HUNT_BAR_SECONDS[forestTheme]&&before!==forestStage&&(forestStage===13||forestStage===0)){bar=0;forestChord=huntBar(forestTheme,forestStage,0).chord}},
  startSpelling(level=2){forestMode=false;spellingMode=true;lateSpellingMix=Number(level)>=8&&Number(level)<=12;spellMountain=Number(level)===1;spellFire=Number(level)===3;spellWater=Number(level)===4;spellBone=Number(level)===5;spellClock=Number(level)===6;spellIce=Number(level)===7;spellRift=Number(level)===8;spellSpore=Number(level)===9;spellDesert=Number(level)===10;spellKingdom=Number(level)===11;spellFracture=Number(level)===12;unlock();if(fx)fx.gain.setTargetAtTime(spellBone?.92:lateSpellingMix?.72:.40,ctx.currentTime,.08);fadeMusic(spellBone?.88:spellClock?.68:lateSpellingMix?.66:.40);start()},start(){forestMode=false;stopTitle();fadeMusic(speechActive?.045:.25);start()},stop,startTitle,stopTitle,get titlePlaying(){return titleRequested&&Boolean(titleTrack&&!titleTrack.paused)},play,setAltitude,setWorld(level){worldLevel=Math.max(1,Number(level)||1);failedLevel=null;
  // First run of level one keeps the familiar song; subsequent runs rotate
