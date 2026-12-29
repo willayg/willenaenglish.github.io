@@ -134,3 +134,8 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
 
 /* A carved lock silhouette is visible on closed, not-yet-earned doors. */
 .region-gate.progress-locked .progress-lock{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:clamp(28px,calc(62px*var(--map-scale)),50px);height:auto;aspect-ratio:1;display:grid;place-items:center;background:#202b3db8;color:#fff1bb;border:1.5px solid #c5b37b99;border-radius:50%;pointer-events:none;box-shadow:0 2px 6px #142435aa}.progress-lock svg{width:65%;height:65%}.region-gate.progress-locked{cursor:default}
+
+/* World directions: large touch target, a warm glowing arrow, and the next
+   door's rune. Only one available destination per screen edge. */
+.portal-guide{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);height:58px;min-width:52px;max-width:100px;padding:5px 7px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:24px;background:linear-gradient(145deg,#446c73ed,#243b54eb)!important;border:1.5px solid #dbcf9bbc;color:#fff2c2;pointer-events:auto;touch-action:none;box-shadow:0 0 13px #ffdba639,inset 0 0 10px #e9e3b21e}
+.portal-guide[hidden]{display:none!important}.portal-guide svg{width:25px;height:25px;filter:drop-shadow(0 0 3px #ffe3a9)}.portal-guide.left svg{transform:rotate(180deg)}.portal-guide.top svg{transform:rotate(-90deg)}.portal-guide.bottom svg{transform:rotate(90deg)}.portal-guide span{font:750 11px/1.05 Poppins,sans-serif;max-width:90px;text-align:center;white-space:normal;color:#f9e9c0}.portal-guide span:empty{display:none}.portal-guide:focus-visible{outline:3px solid #fff3c6!important;outline-offset:3px}

@@ -115,6 +115,9 @@ export function paintAwakenedPortal(g,id,label,rx,ry,u=0){
  // Bright living iris leaves, as in the original round doors.
  for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);g.translate(0,-.86*u);g.globalAlpha=.66*(1-u);const shade=gradient(g,0,-1,0,0,[[0,p[2]],[.45,p[5]],[1,p[6]]]);path(g,'M0 0Q-.23 -.29 -.46 -.76Q0 -1.02 .46 -.76Q.35 -.27 0 0Z',shade);line(g,'M0 0Q-.07 -.39 0 -.86',p[2]+'bd',.015);g.restore()}
  const veil=g.createRadialGradient(0,0,.03,0,0,1);veil.addColorStop(0,p[6]+'68');veil.addColorStop(.56,p[6]+'34');veil.addColorStop(.88,p[5]+'19');veil.addColorStop(1,p[2]+'b0');g.fillStyle=veil;g.fillRect(-1,-1,2,2);
+ // The engraved radial seams are the completion reward: light follows the
+ // actual six iris leaves, rather than filling the door with an unrelated glow.
+ if(u<.45){g.globalAlpha=1-u*2;for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);const groove='M0 0Q-.07 -.39 0 -.86';line(g,groove,p[5]+'77',.105);line(g,groove,p[5]+'ee',.052);line(g,groove,'#fff7df',.021);g.restore()}const jewel=g.createRadialGradient(0,0,0,0,0,.11);jewel.addColorStop(0,'#fffdf3');jewel.addColorStop(.4,p[2]);jewel.addColorStop(1,p[5]+'00');g.fillStyle=jewel;g.fillRect(-.12,-.12,.24,.24)}
  g.restore();
  g.save();paintPortalLabel(g,label,rx*.91,ry*.91,{alpha:1-u,large:true,outline:true});
  if(u>0){g.beginPath();g.ellipse(0,0,rx,ry,0,0,Math.PI*2);g.clip();g.fillStyle='#fff3c9';g.globalAlpha=Math.min(1,u*u);g.fillRect(-rx,-ry,rx*2,ry*2)}g.restore();
@@ -173,7 +176,7 @@ function radianceFor(id){
  if(radianceCache.has(id))return radianceCache.get(id);
  const p=palette[id]||palette.forest,cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d'),x=128,y=128;
  const r=g.createRadialGradient(x,y,0,x,y,128);
- for(const [at,color] of [[0,p[5]+'00'],[.29,p[5]+'00'],[.39,p[5]+'16'],[.454,p[5]+'58'],[.49,p[2]+'de'],[.51,'#fff8dfdc'],[.535,p[2]+'a3'],[.57,p[5]+'76'],[.65,p[5]+'39'],[.79,p[5]+'17'],[1,p[5]+'00']])r.addColorStop(at,color);
+ for(const [at,color] of [[0,p[5]+'00'],[.29,p[5]+'00'],[.39,p[5]+'16'],[.454,p[5]+'18'],[.49,p[2]+'78'],[.51,'#fff8df66'],[.535,p[2]+'42'],[.57,p[5]+'29'],[.65,p[5]+'16'],[.79,p[5]+'09'],[1,p[5]+'00']])r.addColorStop(at,color);
  g.fillStyle=r;g.fillRect(0,0,256,256);radianceCache.set(id,cv);return cv
 }
 export function paintPortalRadiance(g,id,x,y,rx,ry,t=0,reduced=false){

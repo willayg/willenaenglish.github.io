@@ -4,7 +4,7 @@
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
 import * as forestArt from './forest-growth.js?v=chamberbotany2';
 import {paintHomeDoor} from './regional-chamber.js?v=carved1';
-import * as portalArt from './awakened-portal.js?v=carved1';
+import * as portalArt from './awakened-portal.js?v=doorlight1';
 const {paintAwakenedPortal}=portalArt;
 import * as riverArt from './river-world.js?v=chamberbotany2';
 const {riverWorld}=riverArt;
