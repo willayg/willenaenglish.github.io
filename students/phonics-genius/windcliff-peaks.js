@@ -1,3 +1,4 @@
+import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {COURSE,CHAPTERS,countParts,targets,wordClip,phoneme,blendClip,BASES,origin,berth,inArena,arenaCharge,ARENA_END} from './windcliff-data.js?v=5';
 import {paintCliffs,choicePose,CLUES} from './windcliff-art.js?v=10';
@@ -14,7 +15,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mix=(a,b,u)=>a+(b-a)*u,ease=u=>u*
 const profile=()=>{if(globalThis.__phonicsAccount?.id)return globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return p.active}catch{}return 'guest'};
 let preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COURSE.findIndex(r=>r.chapter===preview-1):0;
 let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
-let row=previewRow;
+let row=preview?previewRow:Math.max(0,COURSE.findIndex(r=>r.chapter===firstIncompleteStage('windcliff')-1));
 try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(null,'',url)}}catch{}
 let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null,carpetVariant=0,dawnMix=null;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}if(!preview){const stages=[];for(let i=0;i<5;i++){const end=COURSE.reduce((last,r,j)=>r.chapter===i?j:last,-1)+1;if(end&&row>=end)stages.push(i+1)}recordPractice({realm:'windcliff',words:COURSE.slice(0,row).filter(r=>["word","picture"].includes(r.mode)).map(r=>r.word),done:row>=COURSE.length,stages,progress:row,total:COURSE.length})}}

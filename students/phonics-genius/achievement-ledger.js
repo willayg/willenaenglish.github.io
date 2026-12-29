@@ -13,7 +13,7 @@ export function readPractice(profile=activeProfile()){
 export function recordPractice({realm,letters=[],words=[],stages=[],done=false,progress=0,total=0,totalStages=0,stars},profile=activeProfile()){
  if(typeof realm!=='string'||!realm)return;
  if(Number.isInteger(stars))recordStars(realm,stars,profile);
- const data=readPractice(profile),previous=JSON.stringify(data);
+ const data=readPractice(profile),previous=JSON.stringify(data),beforeCheckpoints=data.worlds.length+data.stages.length;
  data.letters=uniq([...data.letters,...letters.filter(x=>typeof x==='string'&&/^[a-z]$/.test(x))],26);
  data.words=uniq([...data.words,...words.filter(x=>typeof x==='string'&&/^[a-z]{2,15}$/i.test(x)).map(x=>x.toLowerCase())]);
  data.stages=uniq([...data.stages,...stages.map(n=>realm+':'+n)],300);
@@ -21,7 +21,7 @@ export function recordPractice({realm,letters=[],words=[],stages=[],done=false,p
  if(Number.isFinite(progress)&&Number.isFinite(total)&&total>0){
   const old=data.progress[realm],value={done:Math.max(0,Math.min(progress,total)),total};if(!old||value.done/value.total>=old.done/old.total)data.progress[realm]=value;
  }
- if(previous!==JSON.stringify(data))try{localStorage.setItem(prefix+profile,JSON.stringify(data))}catch{}
+ if(previous!==JSON.stringify(data))try{localStorage.setItem(prefix+profile,JSON.stringify(data));if(data.worlds.length+data.stages.length>beforeCheckpoints&&globalThis.__phonicsAccount?.reward_eligible&&profile===globalThis.__phonicsAccount.id)globalThis.dispatchEvent(new CustomEvent('phonics:checkpoints-changed'))}catch{}
 }
 
 // Scores are separate from historical practice/completion records, so an

@@ -1,5 +1,6 @@
 // Existing Willena student authentication. No guest mode, no class gating,
 // no profile reassignment and no student data in the public lesson catalogue.
+import {testMode} from './journey-progress.js?v=progress1';
 import {studentIdentity,staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/phonics_game_v1';
 const apikey='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -8,10 +9,10 @@ let verified=null,booting=null;
 export function phonicsAccount(){return verified}
 export function loginUrl(){return '/students/signin.html?next='+encodeURIComponent(location.pathname+location.search+location.hash)}
 function tokenOwner(t){try{return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}}
-async function rpc(body,identity){
+async function rpc(body,identity,url=endpoint){
  let t=await staffAccessToken();if(tokenOwner(t)!==identity)t=await staffAccessToken(true);
  if(tokenOwner(t)!==identity)throw Error('Sign back into the original Willena account.');
- const post=token=>fetch(endpoint,{method:'POST',cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined,headers:{apikey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const post=token=>fetch(url,{method:'POST',cache:'no-store',signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined,headers:{apikey,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
  let res=await post(t);
  if(res.status===401){t=await staffAccessToken(true);if(tokenOwner(t)!==identity)throw Error('Account changed. Sign in again.');res=await post(t)}
  const data=await res.json().catch(()=>({}));
@@ -55,6 +56,7 @@ function watchAccount(){
 }
 export function ensurePhonicsAccount(){
  if(verified)return Promise.resolve(verified);if(booting)return booting;
+ if(testMode()){verified=Object.freeze({id:'phonics-test-preview-v1',name:'Test mode',role:'preview',preview:true,reward_eligible:false});window.__phonicsAccount=verified;return Promise.resolve(verified)}
  booting=(async()=>{
   const node=accountOverlay();let identity;
   try{identity=await studentIdentity()}catch(e){
@@ -70,6 +72,7 @@ export function ensurePhonicsAccount(){
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
    if(verified.reward_eligible)await recoverPending('lost-isles',verified.id).catch(()=>{});
+   if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
    const panel=accountOverlay(e.message||'Could not verify your account.');
@@ -80,10 +83,34 @@ export function ensurePhonicsAccount(){
  })();return booting
 }
 async function recoverPending(realm,id){const k='willena:phonics-reward-outbox:v1:'+id+':'+realm,s=read(k,null);if(!s||typeof s.run!=='string'||!Array.isArray(s.events)||!s.events.length)return;const receipt=await phonicsRpc({p_action:'sync',p_realm:realm,p_run:s.run,p_events:s.events.slice(0,100)});const remaining=s.events.filter(e=>e.seq>=receipt.next_seq);write(k,{run:s.run,events:remaining})}
+// Synchronise only monotonic navigation checkpoints, not school reward claims.
+let journeyTask=null,journeyDirty=false;
+const journeyEndpoint=endpoint.replace('phonics_game_v1','phonics_journey_v1');
+function localCheckpointKeys(id){
+ const a=read(prefix+id,{}),keys=new Set(Array.isArray(a.stages)?a.stages:[]);
+ // Older completed world saves may predate stage records. Preserve those completions.
+ const five=new Set(['short-a','short-e','short-i','short-o','short-u','long-a','long-i','long-o','long-u','whisper','windcliff','lost-isles']);
+ for(const r of Array.isArray(a.worlds)?a.worlds:[]){const n=five.has(r)?5:r.startsWith('echo-')?4:1;for(let i=1;i<=n;i++)keys.add(r+':'+i)}
+ return [...keys].filter(k=>typeof k==='string'&&/^[a-z-]+:[1-5]$/.test(k)).slice(0,150)
+}
+function mergeJourney(result,id){
+ const d=read(prefix+id,{letters:[],words:[],worlds:[],stages:[],progress:{}});
+ d.worlds=[...new Set([...(Array.isArray(d.worlds)?d.worlds:[]),...(result.worlds||[])])];
+ d.stages=[...new Set([...(Array.isArray(d.stages)?d.stages:[]),...(result.stages||[])])];
+ write(prefix+id,d);window.__phonicsJourney=Object.freeze({worlds:result.worlds||[],stages:result.stages||[]});
+}
+export function syncJourney(){
+ const a=verified;if(!a?.reward_eligible||a.preview)return Promise.resolve(null);
+ journeyDirty=true;if(journeyTask)return journeyTask;
+ journeyTask=(async()=>{let result;while(journeyDirty){journeyDirty=false;result=await rpc({p_stages:localCheckpointKeys(a.id)},a.id,journeyEndpoint);mergeJourney(result,a.id)}return result})().finally(()=>{journeyTask=null});
+ return journeyTask;
+}
 export async function phonicsRpc(body){
- const a=verified;if(!a)throw Error('Sign in first');
+ const a=verified;if(!a||a.preview)throw Error('Sign in first. Test mode cannot access school rewards.');
+ if(body.p_action==='start'&&body.p_realm==='lost-isles')await syncJourney();
  const result=await rpc(body,a.id);
  if(result.realm)mergeServerRealm(result.realm,{...result,words:Array.isArray(result.course)?result.course.slice(0,result.row).filter(x=>x.stage>0).map(x=>x.word):[]},a.id);
+ if(result.status==='complete')void syncJourney().catch(()=>{});
  if(result.new_points>0||result.status==='complete'){
   window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.stars||0}}));
   try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}

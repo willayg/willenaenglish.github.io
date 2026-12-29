@@ -1,9 +1,9 @@
-import {phonicsAccount,loginUrl} from './phonics-account.js?v=account1';
+import {phonicsAccount,loginUrl} from './phonics-account.js?v=progress1';
 import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=account1';
+import {mountRegionMap} from './region-map.js?v=progress1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -17,12 +17,12 @@ import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
-const explore=new URLSearchParams(location.search).get('classic')!=='1';
+const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';
 document.body.classList.toggle('explore',explore);
 const preset=new URLSearchParams(location.search).get('course');
 const route=resolveCourse(Object.prototype.hasOwnProperty.call(courses,preset)?courses[preset]:courses.garden).map(u=>!explore&&u.kind==='review'&&u.scene==='reef'?classicSwim:u);
-const storageKey='willena-phonics-genius:v1';
 const signedAccount=phonicsAccount();
+const storageKey=signedAccount.preview?'willena-phonics-test-profile:v1':'willena-phonics-genius:v1';
 function loadState(){
  const raw=(()=>{try{return JSON.parse(localStorage.getItem(storageKey))||{}}catch{return {}}})();
  const p=Array.isArray(raw.profiles)?raw.profiles.find(p=>p?.id===signedAccount.id):null;
@@ -68,9 +68,9 @@ function pager(page,count){
  <button data-page="1" aria-label="Next page" ${page>=count-1?'disabled':''}>${icon('next')}</button></div>`;
 }
 function profiles(){
- const list=$('players');list.hidden=false;$('create').hidden=true;$('profiles-title').textContent='Willena account';list.replaceChildren();
+ const list=$('players');list.hidden=false;$('create').hidden=true;$('profiles-title').textContent=signedAccount.preview?'Test mode · no school points':'Willena account';list.replaceChildren();
  const card=document.createElement('div');card.className='person';card.innerHTML=renderAvatar(player().avatar)+'<span></span>';card.querySelector('span').textContent=player().name;list.append(card);
- const link=document.createElement('a');link.className='primary';link.href=loginUrl();link.textContent='Sign in as another student';list.append(link);
+ const link=document.createElement('a');link.className='primary';link.href=signedAccount.preview?'./?student=1&temple=1':loginUrl();link.textContent=signedAccount.preview?'Exit test mode':'Sign in as another student';list.append(link);
 }
 function designer(){
  show('studio');
@@ -94,6 +94,7 @@ function home(){
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
   const args={profile:player(),route,next,passed,play,soundMap,levels,designer};
+  if(!signedAccount.preview){current=mountRegionMap(screen,args);return;}
   current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):(mode==='regions'||mode==='temple')?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;
  }

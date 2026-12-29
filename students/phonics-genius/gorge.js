@@ -1,3 +1,4 @@
+import {firstIncompleteStage} from './journey-progress.js?v=progress1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {bindJourneyHud} from './journey-hud.js?v=1';
 import {showStageSplash} from './stage-transition.js?v=1';
@@ -62,7 +63,7 @@ let lock;
 const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
 let intro=false,queued;
-let stage=Math.max(0,Math.min(4,Number(new URLSearchParams(location.search).get('stage'))-1||0)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
+let stage=Math.max(0,Math.min(4,(Number(new URLSearchParams(location.search).get('stage'))||firstIncompleteStage('short-'+vowel))-1)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
 const slots=()=>[...$('#slots').children];
 function hud(){
  document.body.dataset.stage=stage+1;
