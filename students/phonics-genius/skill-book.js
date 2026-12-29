@@ -26,7 +26,7 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=bookmark2',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=bookmark3',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
 }
 ensureCss();
 
@@ -58,10 +58,11 @@ export function showSkillBook(pop,{profile,stats,close}){
  const finish=()=>{cleanup();close()};
  const observer=new MutationObserver(()=>{if(pop.hidden||!pop.querySelector('.skillbook-shell'))cleanup()});
  const resizer=new ResizeObserver(resize);
+ const pageSizeFor=c=>split&&c?.entries.some(e=>e.examples.length>1)?4:size;
  function resize(){
   if(closed)return;
   const next=measure();if(next.split===split&&next.size===size&&next.landscape===landscape)return;
-  const oldFirst=page*size;split=next.split;size=next.size;landscape=next.landscape;page=Math.floor(oldFirst/size);
+  const oldFirst=page*pageSizeFor(SKILL_CHAPTERS[chapter]);split=next.split;size=next.size;landscape=next.landscape;page=Math.floor(oldFirst/pageSizeFor(SKILL_CHAPTERS[chapter]));
   if(split&&chapter===null){chapter=Math.min(SKILL_CHAPTERS.length-1,chapterPage*CHAPTERS_PER_PAGE);page=0}
   draw();
  }
@@ -87,13 +88,13 @@ export function showSkillBook(pop,{profile,stats,close}){
   if(closed)return;stop();
   const chapterPages=Math.max(1,Math.ceil(SKILL_CHAPTERS.length/CHAPTERS_PER_PAGE));
   chapterPage=Math.max(0,Math.min(chapterPage,chapterPages-1));
-  const c=chapter===null?null:SKILL_CHAPTERS[chapter],pages=c?Math.max(1,Math.ceil(c.entries.length/size)):1;
+  const c=chapter===null?null:SKILL_CHAPTERS[chapter],shown=pageSizeFor(c),pages=c?Math.max(1,Math.ceil(c.entries.length/shown)):1;
   page=Math.max(0,Math.min(page,pages-1));
   const showIndex=split||!c,showReading=split||!!c;
   const title=split||!c?'My Sound Book':c.title,sub=split||!c?'나의 마법 소리책':c.ko;
-  const listStart=chapterPage*CHAPTERS_PER_PAGE,start=page*size;
+  const listStart=chapterPage*CHAPTERS_PER_PAGE,start=page*shown;
   const left=showIndex?'<section class="skillbook-index" aria-label="Chapters"><div class="skillbook-chapter-list">'+SKILL_CHAPTERS.slice(listStart,listStart+CHAPTERS_PER_PAGE).map((u,i)=>chapterCard(u,listStart+i)).join('')+'</div>'+pager('chapter',chapterPage,chapterPages)+'</section>':'';
-  const right=showReading&&c?'<section class="skillbook-reading" aria-label="'+esc(c.title)+'" style="--skill-accent:'+c.accent+'">'+(split?'<div class="skillbook-reading-heading"><h3>'+esc(c.title)+'</h3><span>'+esc(c.ko)+'</span></div>':'')+'<div class="skillbook-leaves" data-count="'+size+'" data-kind="skills">'+c.entries.slice(start,start+size).map((u,i)=>card(u,start+i)).join('')+'</div>'+pager('skill',page,pages,!split)+'</section>':'';
+  const right=showReading&&c?'<section class="skillbook-reading" aria-label="'+esc(c.title)+'" style="--skill-accent:'+c.accent+'">'+(split?'<div class="skillbook-reading-heading"><h3>'+esc(c.title)+'</h3><span>'+esc(c.ko)+'</span></div>':'')+'<div class="skillbook-leaves" data-count="'+shown+'" data-kind="skills">'+c.entries.slice(start,start+shown).map((u,i)=>card(u,start+i)).join('')+'</div>'+pager('skill',page,pages,!split)+'</section>':'';
   pop.innerHTML='<section class="skillbook-shell '+(split?'skillbook-split':landscape?'skillbook-compact landscape':'skillbook-compact')+'" style="--skill-accent:'+(c?.accent||'#83d6bd')+'"><header class="skillbook-header"><div><h2>'+esc(title)+'</h2><span>'+esc(sub)+'</span></div><button class="skillbook-close" '+attrs('Close book','닫기')+'>'+motifs.x+'</button></header><div class="skillbook-spread">'+left+right+'</div><div class="skillbook-status" aria-live="polite"></div></section>';
   pop.querySelector('.skillbook-close').onclick=finish;
   pop.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{

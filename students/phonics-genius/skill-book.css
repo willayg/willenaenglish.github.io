@@ -129,7 +129,7 @@
 .skillbook-entry.skill-earned .skillbook-listen{background:#e1e9cc}
 .skillbook-shell .skillbook-examples{min-height:0;overflow:hidden;gap:3px;align-content:stretch;grid-auto-rows:minmax(0,1fr)}
 .skillbook-shell .skillbook-word{min-height:0!important;background:color-mix(in srgb,#f7ecd4 85%,var(--skill-accent));border:1px solid #ddcfb4;border-radius:8px;color:#345a55;font-size:clamp(11px,2.6vmin,17px);padding:2px 3px;isolation:isolate}
-.skillbook-shell .skillbook-word.with-art{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:stretch;padding:3px 8px 4px;background:transparent;border:none;font-size:clamp(14px,3.4vmin,21px)}
+.skillbook-shell .skillbook-word.with-art{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:stretch;padding:3px 8px 4px;background:#fff6e0;border:none;font-size:clamp(14px,3.4vmin,21px)}
 .skillbook-shell .skillbook-word.with-art img{height:100%;width:100%;min-height:0;max-width:85px;max-height:85px;object-fit:contain;mix-blend-mode:multiply;background:transparent;border-radius:0}
 .skillbook-shell .skillbook-word.with-art svg:not(.phonics-blend-word svg){position:absolute;right:2px;bottom:5px;width:14px;height:14px;color:#76968a}
 .skillbook-shell .skillbook-name{min-height:22px;height:clamp(22px,4.5vmin,28px);color:#69867a;font-size:clamp(10px,2.2vmin,13px);border-top:1px solid #ded3ba}
@@ -141,4 +141,7 @@
 .skillbook-shell .skillbook-contents{min-width:62px;width:auto;border-radius:18px;padding:4px 8px;gap:3px;font-size:12px}
 .skillbook-shell .skillbook-contents svg{width:19px;height:19px}
 .skillbook-shell .skillbook-footer button[disabled]{opacity:.30}
+.skillbook-shell .skillbook-footer button svg,.skillbook-shell .skillbook-close svg{width:74%;height:74%;stroke-width:4}
+.skillbook-shell .skillbook-chapter-arrow svg{width:21px;height:26px;stroke-width:3.2}
+.skillbook-split .skillbook-leaves[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 @media(max-height:470px) and (orientation:landscape){.skillbook-shell{padding:6px 11px;gap:5px}.skillbook-header{min-height:36px}.skillbook-header h2{font-size:21px!important}.skillbook-header>div>span{font-size:10px}.skillbook-shell .skillbook-footer{min-height:36px}.skillbook-close,.skillbook-shell .skillbook-footer button{width:36px;height:36px}.skillbook-shell .skillbook-contents{width:auto}.skillbook-shell .skillbook-entry{padding:3px;gap:2px}.skillbook-shell .skillbook-label b{font-size:clamp(13px,3.6vmin,18px)}.skillbook-shell .skillbook-label small{font-size:10px}}
