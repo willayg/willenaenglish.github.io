@@ -41,7 +41,7 @@ function journeyDestination({done,hub,group,chamber,actorX}){
 const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
 function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return dirs.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-dirs[best]+540)%360-180)?i:best,3)}
 const backIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 4 12l7 7M4 12h16"/></svg>';
-export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer,motionSound=()=>{}}){
+export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer,motionSound=()=>{},soundEnabled=()=>true,toggleSound=()=>true}){
  document.body.dataset.phonicsRegions='1';
  // Seed the owner's isolated preview only, never a signed-in student or rewards.
  if(isTest()&&profile.id==='phonics-test-preview-v1'&&globalThis.__phonicsAccount?.id===profile.id){
@@ -63,7 +63,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  let returnRegion=q.get('region');try{sessionStorage.removeItem('willena:phonics-region-return')}catch{}
  const explicit=byId(q.get('region'));if(explicit)returnRegion=explicit.id;
  let group=byId(returnRegion);if(group&&!openGroup(group))group=null;let hub=!group;
- screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="My Sound Book (Achievements)">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
+ screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><nav class="region-bottom region-utilities" aria-label="Game controls"><div class="region-left-tools"><a id="region-home" class="region-tool" href="/students/dashboard" aria-label="Willena home" title="윌레나 홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg></a><button id="region-back" class="region-tool" aria-label="Back to entrances" title="큰 나무로 돌아가기">'+backIcon+'</button></div><span class="region-hint sr" aria-live="polite"></span><button id="region-mute" class="region-tool" type="button"></button></nav><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
  const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
  const cue=createCarryGuide(step=>{if(leaving||!pop.hidden||suppress||!geo)return;const i=step.index;if(hub){if(!openGroup(groups[i]))return;if(temple&&tree){hubTarget=null;goTree(geo.points[i]);update()}else walkGate(i)}else goABC(i,false)},{container:view,variant:'journey'});
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);let runner=temple&&!classic?mountRunner(side,''):null;
@@ -261,8 +261,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function restoreRoute(){const r=hubRoute(),g=byId(r.region);cancelNavigation();clearPanel();if((g&&openGroup(g)?g:null)!==group)setup(g&&openGroup(g)?g:null);restoring=true;try{if(r.panel==='book')openWall();else if(r.panel==='gardens')openGardens();else if(r.panel==='practice')openPractice();else if(r.panel==='locked')lockedNotice();else if(r.panel==='more')open('더 많은 모험','<p>More adventures are coming.</p>')}finally{restoring=false}}
  const unnav=onNavigation(restoreRoute);
  function open(title,body){cue.hide();pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
- function openPractice(){openPanel('practice');if(!isTest()){open('Practice','<div class="garden-practice-grid"><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div>');pop.querySelector('[data-do="sounds"]').onclick=()=>{close();soundMap()};pop.querySelector('[data-do="designer"]').onclick=()=>{close();designer()};pop.querySelector('[data-do="profile"]').onclick=()=>document.getElementById('profile')?.click();pop.querySelector('[data-do="sound"]').onclick=()=>document.getElementById('sound')?.click();return}open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
-  pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
+ function openPractice(){
+  // Keep old explicit practice links working, but this auxiliary activity is
+  // no longer part of the Living Tree's navigation.
+  openPanel('practice');open('Sound practice','<div class="garden-practice-grid"><button data-do="sounds">Sound practice</button></div>');
+  pop.querySelector('[data-do="sounds"]').onclick=()=>{close();soundMap()};
  }
  function openGardens(){
  openPanel('gardens');open('나의 정원 · My gardens','<div class="garden-album"></div>');
@@ -272,7 +275,13 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }});
  }
  function openWall(){openPanel('book');const r=hubRoute();disposePanel=showSkillBook(pop,{profile,stats,close,pageSound:motionSound,initial:r,onState:v=>changeHub(v,{replace:true}),onChapter:v=>changeHub(v),onContents:v=>backHub(v)})}
- back.onclick=()=>{if(leaving)return;returnToTree()};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
+ back.onclick=()=>{if(leaving)return;returnToTree()};
+ const mute=root.querySelector('#region-mute');
+ function paintMute(on){
+  mute.setAttribute('aria-pressed',String(!on));mute.setAttribute('aria-label',on?'Mute sound':'Unmute sound');mute.title=on?'소리 끄기':'소리 켜기';mute.classList.toggle('is-muted',!on);
+  mute.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>'+(on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/>':'<path d="m16 9 5 6m0-6-5 6"/>')+'</svg>';
+ }
+ paintMute(soundEnabled());mute.onclick=()=>paintMute(toggleSound());
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
  function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){if(hubZoomStart!==null){hubZoomStart=null;scale=hubZoomTarget;camera=clamp(camera,0,maxCamera());cameraY=clamp(cameraY,0,maxCameraY());drag.camera=camera;drag.cameraY=cameraY}drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}if(isABC()){abcTarget=null;abcDoor=null}update()}if(hub&&temple&&tallTree){camera=clamp(drag.camera-dx/scale,0,maxCamera());cameraY=clamp(drag.cameraY-dy/scale,0,maxCameraY())}else camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}

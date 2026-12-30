@@ -4,7 +4,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=bookart1';
+import {mountRegionMap} from './region-map.js?v=hubtoolbar1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -77,8 +77,8 @@ function show(name,scene='garden',title=''){
  document.body.dataset.scene=scene;
  $('location').textContent=title;
  $('home').hidden=name==='home';
- $('designer').hidden=name!=='home';
- $('profile').hidden=name!=='home'&&name!=='studio';
+ $('designer').hidden=true;
+ $('profile').hidden=true;
  $('sky').style.backgroundPositionX='';
  $('sky').innerHTML=(scene==='reef'?reef():'')+glitter();
  screen.replaceChildren();
@@ -118,7 +118,7 @@ function home(){
   $('location').innerHTML='<img class="pg-hub-logo" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async">';
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
-  const args={profile:player(),route,next,passed,play,soundMap,levels,designer,motionSound:hubMotionSound};
+  const args={profile:player(),route,next,passed,play,soundMap,levels,designer,motionSound:hubMotionSound,soundEnabled:()=>state.sound,toggleSound:()=>{$('sound').click();return state.sound}};
   if(!signedAccount.preview){current=mountRegionMap(screen,args);return;}
   current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):(mode==='regions'||mode==='temple')?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;

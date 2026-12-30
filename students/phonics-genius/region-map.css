@@ -139,3 +139,22 @@ body[data-phonics-regions="1"] #screen{grid-row:1;grid-column:1}
    door's rune. Only one available destination per screen edge. */
 .portal-guide{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);height:58px;min-width:52px;max-width:100px;padding:5px 7px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:24px;background:linear-gradient(145deg,#446c73ed,#243b54eb)!important;border:1.5px solid #dbcf9bbc;color:#fff2c2;pointer-events:auto;touch-action:none;box-shadow:0 0 13px #ffdba639,inset 0 0 10px #e9e3b21e}
 .portal-guide[hidden]{display:none!important}.portal-guide svg{width:25px;height:25px;filter:drop-shadow(0 0 3px #ffe3a9)}.portal-guide.left svg{transform:rotate(180deg)}.portal-guide.top svg{transform:rotate(-90deg)}.portal-guide.bottom svg{transform:rotate(90deg)}.portal-guide span{font:750 11px/1.05 Poppins,sans-serif;max-width:90px;text-align:center;white-space:normal;color:#f9e9c0}.portal-guide span:empty{display:none}.portal-guide:focus-visible{outline:3px solid #fff3c6!important;outline-offset:3px}
+
+/* Living Tree utility controls: float over the artwork, not a dashboard strip. */
+.region-map .region-view{bottom:0}
+.region-map .region-bottom.region-utilities{
+ inset:auto 0 0;height:auto;padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+ background:transparent;border:0;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none;z-index:5
+}
+.region-left-tools{display:flex;gap:9px;align-items:center}
+.region-map .region-utilities .region-tool{pointer-events:auto;touch-action:manipulation;display:grid;place-items:center;width:clamp(48px,8.6vmin,60px);height:clamp(48px,8.6vmin,60px);padding:0;border-radius:50%;text-decoration:none;background:#213c50ee;color:#fff0cb;border:1.5px solid #b8c6b0b8;box-shadow:0 3px 9px #172d3a45,inset 0 0 12px #94d3c216;flex:none}
+.region-map .region-utilities .region-tool svg{width:clamp(26px,4.8vmin,34px);height:clamp(26px,4.8vmin,34px)}
+.region-map .region-utilities .region-tool.is-muted{color:#f8adbf;border-color:#e1a4b3c9}
+.region-map .region-utilities .region-tool:focus-visible{outline:3px solid #ffdfac;outline-offset:3px}
+.region-map .region-utilities .region-tool:active{transform:scale(.95);background:#35586a}
+.region-utilities .region-hint{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+body[data-phonics-regions="1"] #pg-system-tools>a{display:none}
+body[data-phonics-regions="1"] #pg-system-tools{justify-content:flex-end}
+@media(max-height:450px) and (orientation:landscape){.region-map .region-utilities .region-tool{width:44px;height:44px}.region-map .region-bottom.region-utilities{padding-bottom:max(7px,env(safe-area-inset-bottom))}}
+
+body[data-phonics-test="1"][data-phonics-regions="1"] .region-bottom.region-utilities{padding-bottom:max(25px,env(safe-area-inset-bottom))}

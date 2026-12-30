@@ -313,3 +313,6 @@ h1 .icon:last-child{left:-.42em;top:.9em;transform:rotate(8deg)}
 #location .pg-hub-logo{display:block;width:auto;max-width:100%;height:min(var(--hud),52px);object-fit:contain;margin:auto;filter:drop-shadow(0 1px 2px #17394b)}
 .title-scene .pg-welcome-logo{transform:translateX(-50%);width:min(82%,68cqh);height:auto;top:3%;filter:drop-shadow(0 3px 2px #17394bb0)}
 .title-scene .pg-welcome-logo img{display:block;width:100%;height:auto}
+
+/* Legacy profile and avatar designer stay available to old internal routes, not the hub UI. */
+.toolbar #designer,.toolbar #profile{display:none!important}
