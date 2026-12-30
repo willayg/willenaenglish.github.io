@@ -1519,6 +1519,7 @@ async function auth(){
   }
   try{const p=await api(`${FN('supabase_auth')}?action=get_profile&user_id=${encodeURIComponent(session.user_id)}`);$('#teacherName').textContent=p.name||p.username||'Teacher'}catch{}
   if(status)status.textContent='';
+  staffCanSeeFamily=String(role.role||'').toLowerCase()==='admin';
   staffClassPreferenceKey='willena.teachers.selectedClass.v1:'+session.user_id;
   mod.ensureAuthRefresh();
   await checkPrivateHomeworkTracker(role.role);
@@ -1526,8 +1527,10 @@ async function auth(){
   return true;
 }
 function endpoint(section,params={}){const q=new URLSearchParams({section,...params});return `${FN('progress_summary')}?${q}`}
+let staffCanSeeFamily=false;
+const filterFamilyClasses=(classes)=>classes.filter(c=>staffCanSeeFamily||String(c.name||c.display_name||'').trim().toLowerCase()!=='family');
 let rsClassTabOrder=null;
-function ccOrderedClasses(data){return Array.isArray(data?.classes)?data.classes:[]}
+function ccOrderedClasses(data){return Array.isArray(data?.classes)?filterFamilyClasses(data.classes):[]}
 function rsUseClassOrder(data){if(Array.isArray(data?.classes)){rsClassTabOrder=ccOrderedClasses(data);rsRenderClassTabs()}}
 function rsRenderClassTabs(){
  const host=$('#rsClassTabs');if(!host)return;
@@ -1540,7 +1543,7 @@ function rsRenderClassTabs(){
  const active=host.querySelector('.active');if(active){const left=active.offsetLeft-host.offsetLeft;if(left<host.scrollLeft||left+active.offsetWidth>host.scrollLeft+host.clientWidth)host.scrollLeft=Math.max(0,left-8)}
 }
 let staffClassPreferenceKey='';
-async function loadClasses(){try{const j=await api(endpoint('teacher_classes'));state.classes=j.classes||[];$('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.student_count})</option>`).join('');const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(state.classes.length){let saved='';try{if(staffClassPreferenceKey)saved=localStorage.getItem(staffClassPreferenceKey)||''}catch{};const selected=state.classes.find(c=>c.name===saved)||state.classes[0];$('#classSelect').value=selected.name;rsRenderClassTabs();if(trackingVisible()&&!state.rosterLoading&&!state.rosterRequest)await loadClass()}else rsRenderClassTabs()}catch(e){$('#classSelect').innerHTML='<option>Could not load classes</option>';$('#rsClassTabs').textContent='Could not load classes';$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load students.'}}
+async function loadClasses(){try{const j=await api(endpoint('teacher_classes'));state.classes=filterFamilyClasses(j.classes||[]);$('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.student_count})</option>`).join('');const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(state.classes.length){let saved='';try{if(staffClassPreferenceKey)saved=localStorage.getItem(staffClassPreferenceKey)||''}catch{};const selected=state.classes.find(c=>c.name===saved)||state.classes[0];$('#classSelect').value=selected.name;rsRenderClassTabs();if(trackingVisible()&&!state.rosterLoading&&!state.rosterRequest)await loadClass()}else rsRenderClassTabs()}catch(e){$('#classSelect').innerHTML='<option>Could not load classes</option>';$('#rsClassTabs').textContent='Could not load classes';$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load students.'}}
 
 const rosterAssignments={className:'',loading:false,error:'',items:[],history:[],request:0};
 const assignmentModeLabels={quiz:'Quiz',spelling_coach:'Spelling Coach',spelling_test:'Spelling Test',speaking:'Speaking'};
