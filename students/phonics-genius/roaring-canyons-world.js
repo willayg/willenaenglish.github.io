@@ -294,4 +294,4 @@ export const roaringWorld={width:2300,worldHeight:1100,minY:-970,platforms,links
 // Use the existing generic Turtle King instruction and its exact text, not a
 // differently-labelled recording. A fresh line can replace this in one place.
 export const ROARING_INTRO=[{...ALIEN_INTRO[1],from:[1580,440],to:[300,880]}];
-export const ROARING_END=[{en:'Look! The lost springs have awakened. The whole canyon is singing again!',ko:'보세요! 잃어버린 샘물이 다시 흐르고 온 협곡이 노래해요!',from:[1840,930],to:[640,420],ms:4600,audio:null}];
+export const ROARING_END=[{en:'Look! The lost springs have awakened. The whole canyon is singing again!',ko:'보세요! 잃어버린 샘물이 다시 흐르고 온 협곡이 노래해요!',from:[1840,930],to:[640,420],ms:7500,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_2ec631b025e7aefcf4174cc6c1a90616b35530ef.mp3'}];
