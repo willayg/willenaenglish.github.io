@@ -103,20 +103,22 @@ async function choose(c){
  if(inBrood(row)&&row<STARTS[3]-1){await wait(motion(450))}else await advance(r);
  row++;if(row===COURSE.length||COURSE[row].chapter!==r.chapter)rewardFinish('whisper',r.chapter+1);save();part=0;chosen=[];chapter=COURSE[Math.min(row,COURSE.length-1)].chapter;setMode('transition');hud();await beginRound()
 }
-async function opening(){
- busy=true;storyPan=true;setMode('story');const el=$('#wind-story');el.hidden=false;const homeCamera=camera;
+async function opening(kind='intro'){
+ const outro=kind==='outro',first=outro?3:0,last=outro?4:3;
+ busy=true;storyPan=!outro;setMode('story');const el=$('#wind-story');el.hidden=false;const homeCamera=camera;
  let done,introCancelled=false;const skip=new Promise(r=>done=r);storySkip=()=>{introCancelled=true;silence();done()};
- await Promise.race([(async()=>{for(let i=0;i<3;i++){
-   if(introCancelled)break;storyShot=i;storyChapter=i;storyBase=origin(STARTS[i])+180;storyStart=performance.now();
+ await Promise.race([(async()=>{for(let i=first;i<last;i++){
+   if(introCancelled)break;if(!outro){storyShot=i;storyChapter=i;storyBase=origin(STARTS[i])+180;storyStart=performance.now()}
    $('#wind-story-en').textContent=NARRATION[i].en;$('#wind-story-ko').textContent=NARRATION[i].ko;el.classList.remove('woods-fade');void el.offsetWidth;el.classList.add('woods-fade');
+   if(i+1<last)warm([NARRATION[i+1].src]);
    await say([NARRATION[i].src]);if(introCancelled)break;await wait(motion(400));if(introCancelled)break;el.classList.add('woods-out');await wait(motion(430));el.classList.remove('woods-out')
  }})(),skip]);storySkip=null;el.hidden=true;el.classList.remove('woods-fade','woods-out');storyPan=false;camera=homeCamera
 }
-async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();setMode('finished');hud();bloom=4;music.setForestGrowth(13);music.play('wind-finale');$('#wind-finish').hidden=false;void say([NARRATION[3].src])}
+async function finish(){row=COURSE.length;save();active=false;busy=true;clearChoices();bloom=4;music.setForestGrowth(13);music.play('wind-finale');await opening('outro');setMode('finished');hud();$('#wind-finish').hidden=false}
 function restart(){for(let n=1;n<=5;n++)resetStageRewards('whisper',n);try{localStorage.removeItem(key)}catch{}location.reload()}
 function explore(){if(row!==COURSE.length)return;silence();$('#wind-finish').hidden=true;mode='explore';setMode('explore');hud();busy=false;active=true}
 canvas.addEventListener('pointerdown',e=>{if(mode!=='explore'||busy)return;const b=berth(row),dest={x:clamp(camera+e.clientX/W*1000,b.x-30,b.x+365),y:b.y};busy=true;const from={...actor};face=dest.x>from.x?1:-1;pose='jump';music.play('wind-jump');animate(motion(620),u=>{actor={x:mix(from.x,dest.x,ease(u)),y:mix(from.y,dest.y,ease(u))-Math.sin(Math.PI*u)*65};progress=u}).then(()=>{actor=dest;pose='idle';progress=undefined;busy=false;bursts.push({x:dest.x,y:dest.y-60,t:performance.now()});music.play('wind-fusion')})});
-async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
+async function start(){if(active)return;active=true;busy=true;$('#wind-cover').hidden=true;music.unlock();music.startForest(Math.round(row/COURSE.length*13),'forest');warm([NARRATION[0].src,NARRATION[3].src]);if(row===0&&param.get('story')!=='0')await opening();await beginRound()}
 async function jumpStage(n){resetStageRewards('whisper',n);if(n<1||n>5)return;if(busy){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.set('fresh','1');stageRoute(u);return}silence();music.unlock();clearChoices();preview=n;startRow=STARTS[n-1];key='willena:whispering-woods:v1:'+profile()+':preview-'+n;row=startRow;chapter=n-1;part=0;chosen=[];trail=[];carried=null;travel=null;actor=berth(row);camera=origin(row);pose='idle';progress=undefined;face=1;bloom=Math.max(0,row-STARTS[4]);active=true;busy=true;music.setForestGrowth(Math.round(row/COURSE.length*13));const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('story','0');u.searchParams.delete('fresh');stageRoute(u,{inPlace:true});save();setMode('transition');await beginRound()}
 const journey=bindJourneyHud({header:$('#wind-header'),home:$('#wind-home'),listenWrap:$('#wind-listen-wrap'),listen:$('#wind-listen'),chapters:$('#wind-chapters'),utilities:$('.utilities'),mute:$('#wind-mute'),fullscreen:$('#wind-fullscreen'),onListen:hear,onStage:n=>void jumpStage(n)});
 registerStageRecovery('whisper',n=>{const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');u.searchParams.set('story','0');resetStageRewards('whisper',n);stageRoute(u.href)});
