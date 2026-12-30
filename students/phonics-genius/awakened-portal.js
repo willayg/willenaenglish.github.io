@@ -34,7 +34,8 @@ const palette={
  alphabet:['#596482','#f2c89c','#fff1c1','#8e9d84','#a4cf9f','#f4a8b5','#436f73','alphabet'],
  short:['#63849a','#ffd1aa','#fff2c8','#8ea4a0','#9ad4bc','#ffcfae','#496c7d','orchard'],
  long:['#3d3768','#8a9acb','#d9f6ef','#6b729d','#8fdaab','#f0bdff','#44547f','crystal'],
- clusters:['#4e6683','#d4b0bc','#f9e5b1','#8294a2','#accbb5','#e5bcce','#47657d','fungus']
+ clusters:['#4e6683','#d4b0bc','#f9e5b1','#8294a2','#accbb5','#e5bcce','#47657d','fungus'],
+ more:['#976b79','#f0c38b','#ffe8bb','#ad826f','#e0bc88','#ffdda4','#74566a','temple']
 };
 function flower(g,x,y,size,seed){if(forest.forestFlower){forest.forestFlower(g,x,y,size,seed,true);return}for(let j=0;j<5;j++){let a=j*6.283/5;ell(g,x+Math.cos(a)*size*.55,y+Math.sin(a)*size*.55,size*.52,size*.52,['#f7b1bf','#fbdca2','#b9e9c5'][seed%3])}ell(g,x,y,size*.25,size*.25,'#ffe7b5')}
 function grove(g,x,y,h,w,p,seed,fruit=false){
@@ -94,6 +95,7 @@ function artFor(id){
 export function portalLabelRows(label,large=false){
  if(label==='a–e · ee · oa')return ['a–e','ee · oa'];
  if(label==='sh · bl · str')return ['sh · bl','str'];
+ if(label==='igh · ar · ow')return ['igh · ar','ow'];
  if(label==='a e i o u'&&large)return ['a e i','o u'];
  return [label]
 }

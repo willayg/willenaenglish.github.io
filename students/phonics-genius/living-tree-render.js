@@ -3,8 +3,8 @@
 // small cached tiles onto the canvas that already works for the effects.
 // The editable vectors stay in living-tree-tall.js; the embedded poster
 // guarantees an initial scene even while individual tile requests are pending.
-import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=3';
-import * as portalArt from './awakened-portal.js?v=whitestar2';
+import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js?v=finaldoor2';
+import * as portalArt from './awakened-portal.js?v=finaldoor2';
 const {paintAwakenedPortal,paintPortalLabel}=portalArt;
 import POSTER from './tree-cache/poster.js?v=1';
 const TILE=950,TH=590,BLEED=2;
@@ -16,8 +16,8 @@ for(let row=0;row<2;row++)for(let col=0;col<2;col++){
 const R=n=>{const v=Math.sin(n*72.61+3.74)*47849.234;return v-Math.floor(v)};
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const radx=[69,76,86,79,65,47,48],rady=[73,75,83,76,67,48,48];
-const colors=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#b7b4cb','#efc999','#a1e7b7'];
-const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','···','',''];
+const colors=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#efc28f','#efc999','#a1e7b7'];
+const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','igh · ar · ow','',''];
 function glow(col){const c=document.createElement('canvas');c.width=c.height=36;const g=c.getContext('2d');if(!g)return c;const grad=g.createRadialGradient(18,18,0,18,18,18);grad.addColorStop(0,col);grad.addColorStop(.2,col+'80');grad.addColorStop(1,col+'00');g.fillStyle=grad;g.fillRect(0,0,36,36);return c}
 export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  const canvas=document.createElement('canvas');canvas.className='tree-ambient-canvas tree-cached-scene';canvas.setAttribute('aria-hidden','true');
@@ -65,7 +65,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   canvas.dataset.visibleTiles=String(count);
  }
  function drawDoor(i,t,cameraX,cameraY,scale,actor,opening){
-  if(i<0||i===4)return;
+  if(i<0)return;
   const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale,col=colors[i];ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   if(opening!==i){
    ctx.globalAlpha=.3;ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.beginPath();ctx.ellipse(0,0,rx*.99,ry*.99,0,0,Math.PI*2);ctx.stroke();ctx.restore();return;
@@ -77,7 +77,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   let h=ctx.createRadialGradient(0,0,0,0,0,Math.max(rx,ry));h.addColorStop(0,u<.4?'#314d5d':col);h.addColorStop(.45,'#3b5968');h.addColorStop(1,'#203348');ctx.fillStyle=h;ctx.fillRect(-rx,-ry,rx*2,ry*2);
   const rr=(rx+ry)/2;
   for(let j=0;j<6;j++){ctx.save();ctx.rotate(j*Math.PI/3);ctx.translate(0,-rr*.92*ease);ctx.scale(1-.28*ease,1-.28*ease);ctx.globalAlpha=(1-u)*.86;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,1);ctx.quadraticCurveTo(-rr*.22,-rr*.19,-rr*.47,-rr*.76);ctx.quadraticCurveTo(0,-rr*1.03,rr*.47,-rr*.76);ctx.quadraticCurveTo(rr*.38,-rr*.19,0,1);ctx.fill();ctx.strokeStyle='#fff0c6';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(-rr*.1,-rr*.39,0,-rr*.87);ctx.stroke();ctx.restore()}
-  if(glyphs[i]&&u<.55)paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.8,{alpha:Math.max(0,1-u*1.9),large:i===2||i===3});
+  if(glyphs[i]&&u<.55)paintPortalLabel(ctx,glyphs[i],rx*.72,ry*.8,{alpha:Math.max(0,1-u*1.9),large:i===2||i===3||i===4});
   ctx.restore();
  }
  // Paint large, two-line pattern labels over the old pre-baked lettering.
@@ -88,11 +88,22 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   for(let j=0;j<6;j++){const a=j*Math.PI/3;g.strokeStyle=colors[i]+'28';g.lineWidth=1;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(Math.sin(a+.15)*rx*.36,-Math.cos(a+.15)*ry*.36,Math.sin(a)*rx*.77,-Math.cos(a)*ry*.77);g.stroke()}
   paintPortalLabel(g,glyphs[i],rx*.72,ry*.76,{large:true});g.restore()
  }
+ // The old raster tiles contain a dormant grey door. Replace only its iris,
+ // retaining the optimized tree tiles and original carved wooden rim.
+ function paintFinalDoor(g,rx,ry){
+  g.save();g.beginPath();g.ellipse(0,0,rx*.93,ry*.93,0,0,Math.PI*2);g.clip();
+  const gradient=g.createRadialGradient(0,-ry*.16,2,0,0,Math.max(rx,ry));gradient.addColorStop(0,'#ab846c');gradient.addColorStop(.68,'#78566a');gradient.addColorStop(1,'#59445c');g.fillStyle=gradient;g.fillRect(-rx,-ry,rx*2,ry*2);
+  for(let j=0;j<6;j++){g.save();g.rotate(j*Math.PI/3);let rr=(rx+ry)/2;g.fillStyle=j%2?'#c89b7e77':'#edbb8d66';g.beginPath();g.moveTo(0,1);g.quadraticCurveTo(-rr*.22,-rr*.19,-rr*.47,-rr*.76);g.quadraticCurveTo(0,-rr*1.03,rr*.47,-rr*.76);g.quadraticCurveTo(rr*.38,-rr*.19,0,1);g.fill();g.strokeStyle='#f6d2a966';g.lineWidth=1.1;g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(-rr*.1,-rr*.39,0,-rr*.87);g.stroke();g.restore()}
+  g.strokeStyle='#e9b987';g.lineWidth=rx*.1;g.beginPath();g.ellipse(0,0,rx*.87,ry*.87,0,0,Math.PI*2);g.stroke();
+  g.fillStyle='#48394e72';g.beginPath();g.ellipse(0,0,rx*.70,ry*.69,0,0,Math.PI*2);g.fill();
+  paintPortalLabel(g,glyphs[4],rx*.74,ry*.78,{large:true});g.restore()
+ }
  function drawProgress(cameraX,cameraY,scale,vw,vh,t,g=ctx){
   const ids=['alphabet','short','long','clusters','more'];
   for(let i=0;i<5;i++){const d=progress[i]||{done:0,total:0};const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
    g.save();g.translate(x,y);g.scale(scale,scale);
    if(d.done>0&&d.done===d.total){paintAwakenedPortal(g,ids[i],glyphs[i],rx*.89,ry*.89);portalArt.paintPortalRadiance?.(g,ids[i],0,0,rx*.99,ry*.99,t,reduced)}
+   else if(i===4&&d.total>0)paintFinalDoor(g,rx,ry);
    else if(i===2||i===3)paintClosedLabel(i,rx,ry,g);
    for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);g.save();g.translate(xx,yy);for(let k=0;k<5;k++){g.rotate(Math.PI*2/5);g.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];g.beginPath();g.ellipse(0,-5,4.6,6.8,0,0,Math.PI*2);g.fill()}g.fillStyle='#ffedbd';g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.restore()}
    g.restore()
@@ -160,8 +171,8 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   const animate=opening!=null||(!paused&&!reduced);
   if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
   lastPaint=t;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);
-  ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){if(i===4)continue;const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
-  const gate=opening!=null&&opening!==4?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
+  ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
+  const gate=opening!=null?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
  }
  function show(on){if(disposed||visible===on)return;if(!on)endIntro();visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback)anchor.hidden=!on;if(on){dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
  function dispose(){endIntro();disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);canvas.width=canvas.height=buffer.width=buffer.height=1;canvas.remove();nodes=[];poster=null}

@@ -423,10 +423,10 @@ const R=n=>{let v=Math.sin(n*72.61+3.74)*47849.234;return v-Math.floor(v)};
 const grad=(id,stops,axis='x1="0" y1="0" x2="0" y2="1"')=>`<linearGradient id="${id}" ${axis}>${stops.map(([n,c])=>`<stop offset="${n}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const rad=(id,c,o)=>`<radialGradient id="${id}"><stop stop-color="${c}" stop-opacity="${o}"/><stop offset=".38" stop-color="${c}" stop-opacity="${o*.54}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`;
 const txt=(x,y,t,n,c)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="${n}" font-weight="650" fill="${c}">${t}</text>`;
-const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','···','',''];
-const accent=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#b7b4cb','#efc999','#a1e7b7'];
+const glyphs=['ABC','a e i o u','a–e · ee · oa','sh · bl · str','igh · ar · ow','',''];
+const accent=['#8be6cf','#f4be91','#ea99bd','#8ddce5','#efc28f','#efc999','#a1e7b7'];
 const radx=[69,76,86,79,65,47,48],rady=[73,75,83,76,67,48,48];
-let s=`<defs>${grad('treeSky',[[0,'#584e71'],[.36,'#a77789'],[.72,'#e8ad93'],[1,'#f2cead']])}${grad('treeTrunk',[[0,'#42726f'],[.28,'#68928a'],[.46,'#436c72'],[.74,'#31495d'],[1,'#263951']],'x1="0" y1="0" x2=".95" y2=".38"')}${grad('treeBranch',[[0,'#739c88'],[.22,'#548780'],[.58,'#355967'],[1,'#263e55']])}${grad('treeGrain',[[0,'#b7bb9a'],[.37,'#75a595'],[1,'#385e6d']],'x1="0" y1="0" x2="1" y2=".7"')}${grad('treePool',[[0,'#6b9e9b'],[.27,'#417683'],[.63,'#294e68'],[1,'#26374e']])}${grad('leafCoral',[[0,'#feb68c'],[.35,'#e89577'],[.74,'#c25f79'],[1,'#785270']])}${grad('leafAmber',[[0,'#ffe1a7'],[.36,'#f0b075'],[.74,'#ce796a'],[1,'#946274']])}${grad('leafTeal',[[0,'#b4e8ce'],[.36,'#69c7b4'],[.74,'#429397'],[1,'#416d80']])}${grad('leafRose',[[0,'#ffb4b2'],[.44,'#dd889d'],[1,'#8f617d']])}${grad('doorVoid',[[0,'#212e44'],[.6,'#30485b'],[1,'#47616e']])}${rad('treeSun','#ffe3ae',.76)}${rad('treeHaze','#ffd6b4',.49)}${rad('treeMint','#a0f6db',.64)}${rad('treePeach','#ffca99',.64)}${rad('treeRose','#ffadc4',.64)}${accent.map((c,i)=>rad('treeGateGlow'+i,c,.77)).join('')}${accent.map((c,i)=>grad('treePetal'+i,[[0,c],[.48,['#529897','#b88479','#a56b94','#508b9d','#74738f','#9b8271','#6ea58b'][i]],[1,'#2d4258']])).join('')}</defs>`;
+let s=`<defs>${grad('treeSky',[[0,'#584e71'],[.36,'#a77789'],[.72,'#e8ad93'],[1,'#f2cead']])}${grad('treeTrunk',[[0,'#42726f'],[.28,'#68928a'],[.46,'#436c72'],[.74,'#31495d'],[1,'#263951']],'x1="0" y1="0" x2=".95" y2=".38"')}${grad('treeBranch',[[0,'#739c88'],[.22,'#548780'],[.58,'#355967'],[1,'#263e55']])}${grad('treeGrain',[[0,'#b7bb9a'],[.37,'#75a595'],[1,'#385e6d']],'x1="0" y1="0" x2="1" y2=".7"')}${grad('treePool',[[0,'#6b9e9b'],[.27,'#417683'],[.63,'#294e68'],[1,'#26374e']])}${grad('leafCoral',[[0,'#feb68c'],[.35,'#e89577'],[.74,'#c25f79'],[1,'#785270']])}${grad('leafAmber',[[0,'#ffe1a7'],[.36,'#f0b075'],[.74,'#ce796a'],[1,'#946274']])}${grad('leafTeal',[[0,'#b4e8ce'],[.36,'#69c7b4'],[.74,'#429397'],[1,'#416d80']])}${grad('leafRose',[[0,'#ffb4b2'],[.44,'#dd889d'],[1,'#8f617d']])}${grad('doorVoid',[[0,'#212e44'],[.6,'#30485b'],[1,'#47616e']])}${rad('treeSun','#ffe3ae',.76)}${rad('treeHaze','#ffd6b4',.49)}${rad('treeMint','#a0f6db',.64)}${rad('treePeach','#ffca99',.64)}${rad('treeRose','#ffadc4',.64)}${accent.map((c,i)=>rad('treeGateGlow'+i,c,.77)).join('')}${accent.map((c,i)=>grad('treePetal'+i,[[0,c],[.48,['#529897','#b88479','#a56b94','#508b9d','#ad7c68','#9b8271','#6ea58b'][i]],[1,'#2d4258']])).join('')}</defs>`;
 if(Number.isInteger(onlyDoor)&&onlyDoor>=0&&onlyDoor<TEMPLE_POINTS.length)return s+door(TEMPLE_POINTS[onlyDoor],onlyDoor,true);
 s+=rect(0,0,1900,1180,'url(#treeSky)')+circ(1555,406,343,'url(#treeSun)')+circ(1555,406,91,'#ffe4b2',.58);
 // Hand-drawn distant mountain profiles, each softer than the foreground.
@@ -496,15 +496,16 @@ function door(p,i,overlayOnly=false){
  // animation lives on seven independent, clipped translucent petal groups. 
  if(overlayOnly)b='';
  b+=`<g data-tree-door="${i}" transform="translate(${x} ${cy})"><defs><clipPath id="treeIris${i}"><ellipse rx="${rx*.91}" ry="${ry*.91}"/></clipPath></defs><ellipse class="tree-door-aura" rx="${rx*1.52}" ry="${ry*1.54}" fill="url(#treeGateGlow${i})" opacity=".32"/><g clip-path="url(#treeIris${i})"><ellipse rx="${rx}" ry="${ry}" fill="url(#doorVoid)"/><ellipse class="tree-door-core" rx="${rx*.94}" ry="${ry*.94}" fill="url(#treeGateGlow${i})" opacity=".52"/>`;
- if(i!==4){
+ {
   for(let j=0;j<6;j++){const rr=(rx+ry)/2;b+=`<g transform="rotate(${j*60})"><g class="tree-iris-petal" style="--petal-rise:${rr*.9}px;--petal-delay:${j*.025}s">${path(`M0 1Q${-rr*.22} ${-rr*.19} ${-rr*.47} ${-rr*.76}Q0 ${-rr*1.03} ${rr*.47} ${-rr*.76}Q${rr*.38} ${-rr*.19} 0 1Z`,'url(#treePetal'+i+')','opacity=".71"')}${stroke(`M0 0Q${-rr*.1} ${-rr*.39} 0 ${-rr*.87}`,c,1.2,'opacity=".58"')}${stroke(`M0 ${-rr*.36}q${rr*.16} ${-rr*.07} ${rr*.26} ${-rr*.23}M0 ${-rr*.36}q${-rr*.18} ${-rr*.05} ${-rr*.28} ${-rr*.22}`,c,.85,'opacity=".35"')}</g></g>`}
   b+=ell(0,0,rx*.72,ry*.72,'url(#doorVoid)',.56,'class="tree-door-veil"')+ell(0,0,rx*.56,ry*.55,'url(#treeGateGlow'+i+')',.64,'class="tree-door-veil"');
- }else{b+=stroke(`M0 ${-ry*.89}v${ry*1.78}M${-rx*.78} ${ry*.22}Q0 ${ry*.47} ${rx*.78} ${ry*.22}`,'#78828c',1.8,'opacity=".55"')}
+ }
  b+='<g class="tree-door-sign">';
  if(i===5)b+=path('M-20-14Q-10-18 0-10Q10-18 20-14V12Q10 9 0 15Q-10 9-20 12Z','none','stroke="#ffdfb6" stroke-width="2.5" stroke-linejoin="round"')+stroke('M0-10V14','#ffdfb6',2);
  else if(i===6)b+=path('M0 3Q-22-2-22-23Q0-22 0 3ZM0 8Q2-14 22-18Q22 3 0 8Z','#caf2cc')+stroke('M0 20V-4','#caf2cc',2.8);
  else if(i===2)b+=txt(0,-10,'a–e',30,'#fff2d3')+txt(0,22,'ee · oa',26,'#fff2d3');
  else if(i===3)b+=txt(0,-10,'sh · bl',26,'#fff2d3')+txt(0,22,'str',30,'#fff2d3');
+ else if(i===4)b+=txt(0,-8,'igh · ar',21,'#fff2d3')+txt(0,18,'ow',26,'#fff2d3');
  else b+=txt(0,8,glyphs[i],i===0?30:i===4?28:Math.min(25,rx*1.55/glyphs[i].length*1.74),i===4?'#c7bdc0':'#fff2d3');
  b+='</g></g></g>';
  return b;
