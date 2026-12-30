@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+import {isolatedWordKey} from '../src/isolated-word-aliases.js';
+const old='pig.mp3',next=isolatedWordKey(old),sun=isolatedWordKey('sun.mp3');
+assert.notEqual(old,next);assert.notEqual(sun,'sun.mp3');
+assert.equal(isolatedWordKey('pig_ex.mp3'),'pig_ex.mp3');assert.equal(isolatedWordKey('unmapped.mp3'),'unmapped.mp3');assert.equal(isolatedWordKey(next),next);
+let touched=[];
+const b={async get(k){touched.push(['get',k]);return {body:Buffer.from(k),httpMetadata:{}}},async head(k){touched.push(['head',k]);return {size:123}}};
+globalThis.caches={default:{async match(){return null},async put(){}}};
+const env={AUDIO_BUCKET:b,R2_PUBLIC_BASE:''};
+const ctx={waitUntil(){}};
+let r=await worker.fetch(new Request('https://example.com/audio/pig.mp3'),env,ctx);assert.equal(r.status,200);assert.equal(await r.text(),next);assert.equal(r.headers.get('Cache-Control'),'public, max-age=300, must-revalidate');
+r=await worker.fetch(new Request('https://example.com/audio/pig_ex.mp3'),env,ctx);assert.equal(await r.text(),'pig_ex.mp3');
+r=await worker.fetch(new Request('https://example.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({words:['pig','sun','pig_ex','hello there']})}),env,ctx);let j=await r.json();
+assert.equal(j.results.pig.url,'https://example.com/audio/'+next);assert.equal(j.results.sun.url,'https://example.com/audio/'+sun);assert.equal(j.results.pig_ex.url,'https://example.com/audio/pig_ex.mp3');assert.equal(j.results['hello there'].url,'https://example.com/audio/hello_there.mp3');
+touched=[];r=await worker.fetch(new Request('https://example.com/audio-existence',{method:'POST',body:JSON.stringify({keys:['pig.mp3',next]})}),env,ctx);j=await r.json();assert.equal(j.results[old],'existing');assert.equal(j.results[next],'existing');assert.deepEqual(touched.sort(),[['head',old],['head',next]].sort());
+console.log('Exact direct alias, POST resolution, unrelated sentences and raw R2 metadata all passed.');
