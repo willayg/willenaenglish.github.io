@@ -41,7 +41,7 @@ function journeyDestination({done,hub,group,chamber,actorX}){
 const dirs=[270,300,330,0,30,60,90,120,150,180,210,240];
 function direction(dx,dy){const a=(Math.atan2(dy,dx)*180/Math.PI+360)%360;return dirs.reduce((best,b,i)=>Math.abs((a-b+540)%360-180)<Math.abs((a-dirs[best]+540)%360-180)?i:best,3)}
 const backIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 4 12l7 7M4 12h16"/></svg>';
-export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer,motionSound=()=>{},soundEnabled=()=>true,toggleSound=()=>true}){
+export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,levels,designer,switchAccount,motionSound=()=>{},soundEnabled=()=>true,toggleSound=()=>true}){
  document.body.dataset.phonicsRegions='1';
  // Seed the owner's isolated preview only, never a signed-in student or rewards.
  if(isTest()&&profile.id==='phonics-test-preview-v1'&&globalThis.__phonicsAccount?.id===profile.id){
@@ -63,8 +63,9 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  let returnRegion=q.get('region');try{sessionStorage.removeItem('willena:phonics-region-return')}catch{}
  const explicit=byId(q.get('region'));if(explicit)returnRegion=explicit.id;
  let group=byId(returnRegion);if(group&&!openGroup(group))group=null;let hub=!group;
- screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><nav class="region-bottom region-utilities" aria-label="Game controls"><div class="region-left-tools"><a id="region-home" class="region-tool" href="/students/dashboard" aria-label="Willena home" title="윌레나 홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg></a><button id="region-back" class="region-tool" aria-label="Back to entrances" title="큰 나무로 돌아가기">'+backIcon+'</button></div><span class="region-hint sr" aria-live="polite"></span><button id="region-mute" class="region-tool" type="button"></button></nav><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
- const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back');
+ screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><nav class="region-bottom region-utilities" aria-label="Game controls"><div class="region-left-tools"><a id="region-home" class="region-tool" href="/students/dashboard" aria-label="Willena home" title="윌레나 홈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h13V10M10 20v-6h4v6"/></svg></a><button id="region-back" class="region-tool" aria-label="Back to entrances" title="큰 나무로 돌아가기">'+backIcon+'</button></div><span class="region-hint sr" aria-live="polite"></span><button id="region-account" class="region-tool region-account" type="button" aria-label="Switch student"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg><span></span></button><button id="region-mute" class="region-tool" type="button"></button></nav><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
+ const root=screen.querySelector('.region-map'),view=root.querySelector('.region-view'),svg=root.querySelector('.region-paint'),targets=root.querySelector('.region-targets'),fox=root.querySelector('.region-fox'),sprite=fox.firstElementChild,pop=root.querySelector('.region-pop'),fade=root.querySelector('.region-fade'),hint=root.querySelector('.region-hint'),back=root.querySelector('#region-back'),accountButton=root.querySelector('#region-account');
+ accountButton.querySelector('span').textContent=profile.name;accountButton.title='학생 변경 · '+profile.name;accountButton.setAttribute('aria-label','Switch student: '+profile.name);
  const cue=createCarryGuide(step=>{if(leaving||!pop.hidden||suppress||!geo)return;const i=step.index;if(hub){if(!openGroup(groups[i]))return;if(temple&&tree){hubTarget=null;goTree(geo.points[i]);update()}else walkGate(i)}else goABC(i,false)},{container:view,variant:'journey'});
  const side=document.createElement('div');side.className='temple-runner';fox.append(side);let runner=temple&&!classic?mountRunner(side,''):null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -80,7 +81,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function setHint(){hint.textContent=(hub||isABC())?'가고 싶은 문을 눌러요':armed===null?'가고 싶은 곳을 눌러요':'한 번 더 눌러 시작!'}
  function setup(to){
   cue.hide();if(abcScene){abcScene.dispose();abcScene=null}group=to;hub=!to;chamber=to?(to.id==='alphabet'?{W:ABC_W,H:ABC_H,points:ABC_PORTALS.map((p,i)=>({...p,...(p.home?{}:{title:all[p.id].title,lessonIndex:i})})),height:abcHeight,start:{x:ABC_START.x+125,y:ABC_START.y}}:chamberLayout(to.id,to.ids.map(id=>all[id]))):null;abcX=chamber?.start.x??ABC_START.x;abcTarget=null;abcDoor=null;abcOpening=null;abcEdges=[];hubEdges=[];abcFresh=true;treePath=[];treeLeg=null;treeOpening=null;cameraY=0;treeViewKey='';lastFoxTransform='';lastSideTransform='';arrival=null;hubTarget=null;hubActor=null;hubGoal=null;leaving=false;drag=null;follow=true;camera=0;armed=null;targets.replaceChildren();buttons=[];
-  root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);root.classList.toggle('lantern-hub',hub&&temple&&!classic);root.classList.toggle('living-tree-hub',hub&&temple&&tree);root.classList.toggle('tall-tree-hub',hub&&temple&&tallTree);root.classList.toggle('abc-chamber',isABC());if(!isABC())abcScene?.show(false);if(isABC()&&!runner)runner=mountRunner(side,'');if(!(hub&&temple&&!classic)&&!isABC())ensureAtlas();if(!(hub&&temple&&tallTree)){treeScene?.show(false);svg.hidden=false;fox.style.transform='';}back.hidden=hub;setHint();
+  root.classList.toggle('hub',hub);root.classList.toggle('temple-hub',hub&&temple);root.classList.toggle('lantern-hub',hub&&temple&&!classic);root.classList.toggle('living-tree-hub',hub&&temple&&tree);root.classList.toggle('tall-tree-hub',hub&&temple&&tallTree);root.classList.toggle('abc-chamber',isABC());if(!isABC())abcScene?.show(false);if(isABC()&&!runner)runner=mountRunner(side,'');if(!(hub&&temple&&!classic)&&!isABC())ensureAtlas();if(!(hub&&temple&&tallTree)){treeScene?.show(false);svg.hidden=false;fox.style.transform='';}back.hidden=hub;accountButton.hidden=!hub||typeof switchAccount!=='function';setHint();
   if(hub){
    buttons=(temple&&tree?treeGates:groups).map((g,i)=>{const b=document.createElement('button');b.className='region-gate';b.style.setProperty('--accent',g.color);b.setAttribute('aria-label',g.title);b.innerHTML='<span>'+g.label+'</span>';if(i===4)b.classList.add('dormant');if(i>=5)b.classList.add('utility-door');b.dataset.gate=g.id;decorateLock(b,!openGroup(g));b.onclick=e=>{if(suppress&&e.detail!==0)return;walkGate(i)};targets.append(b);return b});
    if(temple&&tallTree){hubEdges=makeEdges(['left','right','top','bottom'],i=>{hubTarget=null;goTree(geo.points[i]);update()});if(hubIntroPending){hubZoomStart=reduced?null:performance.now();hubZoomBegun=false;hubIntroPending=false}else hubZoomStart=null}
@@ -258,9 +259,20 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function close(){if(backHub(panelPatch(null)))clearPanel()}
  function returnToTree(){returnHubGate=groups.indexOf(group);if(backHub({region:null,...panelPatch(null)})){clearPanel();setup(null)}}
  function cancelNavigation(){clearTimeout(timer);timer=0;leaving=false;fade.classList.remove('dark');arrival=null;abcDoor=abcTarget=abcOpening=null;hubGoal=hubTarget=treeOpening=treeLeg=null;treePath=[];drag=null}
- function restoreRoute(){const r=hubRoute(),g=byId(r.region);cancelNavigation();clearPanel();if((g&&openGroup(g)?g:null)!==group)setup(g&&openGroup(g)?g:null);restoring=true;try{if(r.panel==='book')openWall();else if(r.panel==='gardens')openGardens();else if(r.panel==='practice')openPractice();else if(r.panel==='locked')lockedNotice();else if(r.panel==='more')open('더 많은 모험','<p>More adventures are coming.</p>')}finally{restoring=false}}
+ function restoreRoute(){const r=hubRoute(),g=byId(r.region);cancelNavigation();clearPanel();if((g&&openGroup(g)?g:null)!==group)setup(g&&openGroup(g)?g:null);restoring=true;try{if(r.panel==='book')openWall();else if(r.panel==='gardens')openGardens();else if(r.panel==='account'&&hub&&typeof switchAccount==='function')openAccount();else if(r.panel==='practice')openPractice();else if(r.panel==='locked')lockedNotice();else if(r.panel==='more')open('더 많은 모험','<p>More adventures are coming.</p>')}finally{restoring=false}}
  const unnav=onNavigation(restoreRoute);
  function open(title,body){cue.hide();pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
+ function openAccount(){
+  if(!hub||leaving||typeof switchAccount!=='function')return;
+  openPanel('account');open('학생 계정','<div class="region-account-panel"><p class="region-account-name"></p><button type="button" class="region-switch-student"></button><p class="region-account-status" role="status" aria-live="polite"></p></div>');
+  pop.querySelector('.region-account-name').textContent=profile.name;
+  const button=pop.querySelector('.region-switch-student'),status=pop.querySelector('.region-account-status'),dismiss=pop.querySelector('.garden-close');
+  button.textContent=isTest()?'테스트 종료':'학생 변경';
+  button.onclick=async()=>{if(button.disabled)return;button.disabled=true;dismiss.disabled=true;
+   const ok=await switchAccount(message=>{if(status.isConnected)status.textContent=message});
+   if(!ok){button.disabled=false;dismiss.disabled=false}
+  };
+ }
  function openPractice(){
   // Keep old explicit practice links working, but this auxiliary activity is
   // no longer part of the Living Tree's navigation.
@@ -276,6 +288,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }
  function openWall(){openPanel('book');const r=hubRoute();disposePanel=showSkillBook(pop,{profile,stats,close,pageSound:motionSound,initial:r,onState:v=>changeHub(v,{replace:true}),onChapter:v=>changeHub(v),onContents:v=>backHub(v)})}
  back.onclick=()=>{if(leaving)return;returnToTree()};
+ accountButton.onclick=openAccount;
  const mute=root.querySelector('#region-mute');
  function paintMute(on){
   mute.setAttribute('aria-pressed',String(!on));mute.setAttribute('aria-label',on?'Mute sound':'Unmute sound');mute.title=on?'소리 끄기':'소리 켜기';mute.classList.toggle('is-muted',!on);

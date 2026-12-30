@@ -4,7 +4,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=hubtoolbar1';
+import {mountRegionMap} from './region-map.js?v=accounts1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -97,6 +97,49 @@ function profiles(){
  const card=document.createElement('div');card.className='person';card.innerHTML=renderAvatar(player().avatar)+'<span></span>';card.querySelector('span').textContent=player().name;list.append(card);
  const link=document.createElement('a');link.className='primary';link.href=signedAccount.preview?'./?student=1&temple=1':loginUrl();link.textContent=signedAccount.preview?'Exit test mode':'Sign in as another student';list.append(link);
 }
+// Use the ordinary student sign-in page, not a second login form.
+// All reward queues are durable and scoped to the account that earned them.
+const STUDENT_TREE='/students/phonics-genius/?temple=1';
+let switchingStudent=false;
+async function switchAccount(onStatus=()=>{}){
+ if(switchingStudent)return false;
+ if(signedAccount.preview){location.replace(STUDENT_TREE+'&student=1');return true}
+ switchingStudent=true;
+ save();silence();
+ try{
+  if(signedAccount.reward_eligible){
+   onStatus('진행 상황 저장 중…');
+   let timer;
+   // Never discard a queued attempt or block a family on a slow connection.
+   // Any unconfirmed events stay in that student's local outbox.
+   const flush=Promise.allSettled([
+    import('./phonics-stage-rewards.js?v=finale2').then(m=>m.flushStageRewards()),
+    import('./phonics-rewards.js?v=finale2').then(m=>m.recoverLostRewards('lost-isles',signedAccount.id))
+   ]);
+   await Promise.race([flush,new Promise(resolve=>{timer=setTimeout(resolve,4000)})]).finally(()=>clearTimeout(timer));
+  }
+  onStatus('로그아웃 중…');
+  const api=window.WillenaAPI;
+  if(!api?.fetch||!api.clearLocalTokens)throw Error('Sign-in service unavailable');
+  const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),10000);
+  let response,data;
+  try{
+   response=await api.fetch('/.netlify/functions/supabase_auth?action=logout',{method:'POST',cache:'no-store',signal:abort.signal});
+   data=await response.json();
+  }finally{clearTimeout(timeout)}
+  if(!response.ok||data?.success!==true)throw Error('Sign-out failed');
+  api.clearLocalTokens();
+  try{localStorage.setItem('user_logged_out',String(Date.now()))}catch{}
+  try{sessionStorage.removeItem('missionModalShownV3');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
+  // Replace the switch panel; the shared history controller rehydrates cached pages on Back.
+  location.replace('/students/signin.html?next='+encodeURIComponent(STUDENT_TREE));
+  return true;
+ }catch(e){
+  switchingStudent=false;
+  onStatus('로그아웃하지 못했어요. 다시 시도해 주세요.');
+  return false;
+ }
+}
 function designer(){
  show('studio');
  current={cancel:mountDesigner(screen,{profile:player(),saveAvatar(avatar){
@@ -118,7 +161,7 @@ function home(){
   $('location').innerHTML='<img class="pg-hub-logo" src="./phonics-genius-logo.svg?v=1" alt="Phonics Genius" width="718" height="419" decoding="async">';
   const query=new URLSearchParams(location.search),explicit=query.get('temple')==='1'?'temple':query.get('regions')==='1'?'regions':query.get('trail')==='1'?'startrail':query.get('observatory')==='1'?'observatory':query.get('islands')==='1'?'islands':query.get('garden')==='1'?'garden':null;
   let mode=explicit||'temple';try{if(explicit)sessionStorage.setItem('willena:phonics-home',explicit);else mode=sessionStorage.getItem('willena:phonics-home')||mode}catch{}
-  const args={profile:player(),route,next,passed,play,soundMap,levels,designer,motionSound:hubMotionSound,soundEnabled:()=>state.sound,toggleSound:()=>{$('sound').click();return state.sound}};
+  const args={profile:player(),route,next,passed,play,soundMap,levels,designer,switchAccount,motionSound:hubMotionSound,soundEnabled:()=>state.sound,toggleSound:()=>{$('sound').click();return state.sound}};
   if(!signedAccount.preview){current=mountRegionMap(screen,args);return;}
   current=query.get('map')==='1'?mapView(screen,{route,next,lap:!pending(),passed,play,soundMap,levels,avatar:renderAvatar(player().avatar)}):(mode==='regions'||mode==='temple')?mountRegionMap(screen,args):mode==='startrail'?mountStarTrail(screen,args):mode==='islands'?mountIslandGarden(screen,args):mode==='garden'?mountGarden(screen,args):mountObservatory(screen,args);
   return;

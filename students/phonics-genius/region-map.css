@@ -158,3 +158,14 @@ body[data-phonics-regions="1"] #pg-system-tools{justify-content:flex-end}
 @media(max-height:450px) and (orientation:landscape){.region-map .region-utilities .region-tool{width:44px;height:44px}.region-map .region-bottom.region-utilities{padding-bottom:max(7px,env(safe-area-inset-bottom))}}
 
 body[data-phonics-test="1"][data-phonics-regions="1"] .region-bottom.region-utilities{padding-bottom:max(25px,env(safe-area-inset-bottom))}
+
+/* The student switch belongs on the tree only, between Home and sound. */
+.region-map .region-utilities .region-account{display:flex;gap:6px;align-items:center;justify-content:center;width:auto;max-width:min(43vw,220px);height:clamp(44px,7.4vmin,50px);padding:0 13px;border-radius:999px;font:600 clamp(12px,2.4vmin,16px)/1.1 Poppins,system-ui,sans-serif;min-width:0;flex:0 1 auto}
+.region-map .region-utilities .region-account svg{width:21px;height:21px;flex:none}
+.region-map .region-utilities .region-account span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.region-map .region-utilities .region-account[hidden]{display:none!important}
+.region-pop .region-account-panel{display:grid;justify-items:center;gap:12px;text-align:center;padding:8px 8px 18px}
+.region-account-panel .region-account-name{font:700 clamp(19px,4vmin,26px)/1.3 Poppins,system-ui,sans-serif;overflow-wrap:anywhere;margin:4px 0}
+.region-account-panel .region-switch-student{min-height:48px;min-width:150px;border:1px solid #c8e5d9;border-radius:25px;background:#31596a;color:#fff2d4;font:700 16px Poppins,system-ui,sans-serif;padding:11px 24px;cursor:pointer}
+.region-account-panel .region-switch-student:disabled{opacity:.65;cursor:wait}
+.region-account-panel .region-account-status{font-size:13px;min-height:1.2em;margin:0}
