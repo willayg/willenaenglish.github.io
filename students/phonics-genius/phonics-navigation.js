@@ -1,13 +1,17 @@
 // One history contract for the living tree, books, lessons and adventure stages.
 // URLs describe screens, not score mutations. No history callback resets rewards.
 const ROOT='/students/phonics-genius/';
-const PANEL='pg-panel',PAGE='pg-page',CHAPTER='pg-chapter',CHAPTER_PAGE='pg-chapter-page',PLAY='pg-play',LESSON_PAGE='pg-lesson-page',RETURN='pg-return';
+const PANEL='pg-panel',PAGE='pg-page',CHAPTER='pg-chapter',CHAPTER_PAGE='pg-chapter-page',PLAY='pg-play',LESSON_PAGE='pg-lesson-page',RETURN='pg-return',ORIGIN='pg-origin',DEPTH='pg-depth';
 const test='bf-orchard-29p7m4k2';
 const asUrl=value=>new URL(value,location.href);
 const path=u=>u.pathname+u.search+u.hash;
 const isHub=u=>u.origin===location.origin&&(u.pathname===ROOT||u.pathname===ROOT+'index.html');
 const safeHub=value=>{try{const u=asUrl(value);return isHub(u)?u:null}catch{return null}};
 const state=()=>history.state?.phonicsNav||{};
+const originKey='willena:phonics-navigation-origin:';
+function indexOrigin(u,delta){const id=u.searchParams.get(ORIGIN),depth=Number(u.searchParams.get(DEPTH));if(id&&Number.isInteger(depth)&&depth>0)u.searchParams.set(DEPTH,String(depth+delta))}
+function establishOrigin(parent){let id=state().originId;try{if(!id||sessionStorage.getItem(originKey+id)!==path(parent)){id=crypto.randomUUID();sessionStorage.setItem(originKey+id,path(parent));stamp(location.href,'replace',state().parent,{originId:id})}return id}catch{return null}}
+function knownOrigin(u,target){try{const id=u.searchParams.get(ORIGIN),d=Number(u.searchParams.get(DEPTH));return id&&Number.isInteger(d)&&d>0&&d<history.length&&sessionStorage.getItem(originKey+id)===path(target)?d:0}catch{return 0}}
 let last=location.href,epoch=0,started=false,kind='',listeners=new Set();
 function stamp(url,method,parent=state().parent||null,extra={}){
  const u=asUrl(url);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT))throw Error('Invalid Phonics route');
@@ -63,29 +67,29 @@ export function setLessonPage(n){const u=asUrl(location.href);if(n)u.searchParam
 export function isPlayRoute(){return asUrl(location.href).searchParams.get(PLAY)==='1'}
 export function markPlaying({push=false,stage=null}={}){
  const u=asUrl(location.href);u.searchParams.set(PLAY,'1');if(stage&&!u.searchParams.has('stage'))u.searchParams.set('stage',String(stage));u.searchParams.delete(LESSON_PAGE);
- if(u.href!==location.href)stamp(u,push?'push':'replace',push?path(asUrl(location.href)):state().parent);
+ if(u.href!==location.href){if(push)indexOrigin(u,1);stamp(u,push?'push':'replace',push?path(asUrl(location.href)):state().parent)}
 }
 export function markResume(){const u=asUrl(location.href);u.searchParams.set('story','0');stamp(u,'replace')}
 export function routeCheckpoint(){return state().checkpoint||null}
 export function saveRouteCheckpoint(checkpoint){stamp(location.href,'replace',state().parent,{checkpoint})}
-export function gameHref(value){
+export function gameHref(value,{replace=false}={}){
  const u=asUrl(value),from=asUrl(location.href);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT))throw Error('Invalid adventure');
  if(globalThis.__phonicsAccount?.preview===true)u.searchParams.set('test',test);
  let parent=isHub(from)?from:safeHub(from.searchParams.get(RETURN));
- if(parent){parent=new URL(parent);parent.searchParams.delete('locked');u.searchParams.set(RETURN,path(parent))}
+ if(parent){parent=new URL(parent);parent.searchParams.delete('locked');u.searchParams.set(RETURN,path(parent));if(isHub(from)){const id=establishOrigin(parent);if(id){u.searchParams.set(ORIGIN,id);u.searchParams.set(DEPTH,'1')}}else{const id=from.searchParams.get(ORIGIN),depth=Number(from.searchParams.get(DEPTH));if(id&&depth>0){u.searchParams.set(ORIGIN,id);u.searchParams.set(DEPTH,String(depth+(replace?0:1)))}}}
  return u;
 }
-export function goAdventure(value,{replace=false}={}){const u=gameHref(value);if(replace)location.replace(u.href);else location.assign(u.href)}
+export function goAdventure(value,{replace=false}={}){const u=gameHref(value,{replace});if(replace)location.replace(u.href);else location.assign(u.href)}
 export function stageRoute(value,{inPlace=false}={}){
  const u=gameHref(value);u.searchParams.set(PLAY,'1');u.searchParams.delete(LESSON_PAGE);
- if(inPlace){u.searchParams.delete('fresh');stamp(u,'push',path(asUrl(location.href)),{checkpoint:null})}
+ if(inPlace){u.searchParams.delete('fresh');const previous=asUrl(location.href);const sameGame=previous.pathname===u.pathname&&previous.searchParams.get('stage')===u.searchParams.get('stage');if(sameGame){indexOrigin(u,-1);stamp(u,'replace',state().parent,{checkpoint:null})}else stamp(u,'push',path(previous),{checkpoint:null})}
  else location.assign(u.href)
 }
 export function returnHome(){
  const u=asUrl(location.href);let target=safeHub(u.searchParams.get(RETURN));
  if(!target){target=new URL(ROOT,location.origin);target.searchParams.set('temple','1');const file=u.pathname.split('/').pop();const region=['sound-awakening.html','forgotten-river.html'].includes(file)?'alphabet':['short-a.html','frozen-awakening.html'].includes(file)?'short':['crystal-lake.html','twin-vowel-islands.html','fairy-light-tombs.html','lost-isles.html'].includes(file)?'long':['windcliff-peaks.html','whispering-woods.html','alien-sporelands.html'].includes(file)?'clusters':null;if(region)target.searchParams.set('region',region)}
  if(globalThis.__phonicsAccount?.preview===true)target.searchParams.set('test',test);else target.searchParams.delete('test');
- location.assign(target.href);
+ const distance=knownOrigin(u,target);if(distance){history.go(-distance);return}location.assign(target.href);
 }
 export function bindAdventureHome(){
  document.addEventListener('click',e=>{const b=e.target.closest?.('#home,#wind-home,#echo-home,a[href="./"],a[href="./?temple=1&region=long"]');if(!b||b.closest('#phonics-prelesson'))return;e.preventDefault();e.stopImmediatePropagation();returnHome() },true)
