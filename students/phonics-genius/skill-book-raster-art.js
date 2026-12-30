@@ -6195,5 +6195,369 @@ export const BOOK_RASTER_ART=Object.freeze({
    512,
    768
   ]
+ },
+ "fight": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   0,
+   0,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "new": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   314,
+   0,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "good": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   627,
+   0,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "soon": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   941,
+   0,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "room": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   0,
+   314,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "cause": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   314,
+   314,
+   313,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "launch": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   627,
+   314,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "autumn": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   941,
+   314,
+   313,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "boy": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   0,
+   627,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "toy": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   314,
+   627,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "owl": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   627,
+   627,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "town": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   941,
+   627,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "now": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   0,
+   941,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "crown": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   314,
+   941,
+   313,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "enjoy": {
+  "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
+  "crop": [
+   627,
+   941,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "night": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   0,
+   0,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "light": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   314,
+   0,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "pie": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   627,
+   0,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "tie": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   941,
+   0,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "blue": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   0,
+   314,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "glue": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   314,
+   314,
+   313,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "chew": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   627,
+   314,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "stew": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   941,
+   314,
+   313,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "book": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   0,
+   627,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "foot": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   314,
+   627,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "wood": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   627,
+   627,
+   314,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "pool": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   941,
+   627,
+   313,
+   314
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
+ },
+ "spoon": {
+  "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
+  "crop": [
+   0,
+   941,
+   314,
+   313
+  ],
+  "sheet": [
+   1254,
+   1254
+  ]
  }
 });
