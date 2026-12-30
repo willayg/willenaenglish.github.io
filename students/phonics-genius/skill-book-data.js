@@ -42,7 +42,7 @@ const blendEntries=(family)=>Object.values(sounds).filter(s=>s.family===family).
  // Use example as the main audio instead of inventing an isolated cluster.
  return unit(s.id,s.text,windFocus.has(s.id)?'windcliff':'alien',s.example,isolated||exampleAudio,{wordOnly:!isolated,exampleAudio,actualWord:!windFocus.has(s.id)});
 });
-const extras=Object.values(sounds).filter(s=>s.family==='r_controlled'||s.family==='vowel_extra'&&!s.id.startsWith('vowel_extra_oo')||s.id==='digraph_zh').map(s=>unit(s.id,s.text,null,({about:'around',hair:'chair',vision:'measure'})[s.example]||s.example,s.audio,{extra:true}));
+const extras=Object.values(sounds).filter(s=>s.family==='r_controlled'||s.family==='vowel_extra'&&!s.id.startsWith('vowel_extra_oo')||s.id==='digraph_zh').map(s=>unit(s.id,s.text,s.family==='r_controlled'?'roaring':['vowel_extra_aw','vowel_extra_oi','vowel_extra_ou'].includes(s.id)?'dunes':null,({about:'around',hair:'chair',vision:'measure'})[s.example]||s.example,s.audio,{extra:true}));
 export const SKILL_CHAPTERS=[
  chapter('alphabet','Alphabet','알파벳','leaf','#76c5a8',alphabet),
  chapter('short','Short vowels','짧은 모음','sun','#f4c276',short),

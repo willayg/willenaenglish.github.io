@@ -22,7 +22,9 @@ const world={
  whisper:['Whispering Woods','숲','#a284ac','#f8c5cb','whispering-woods.html'],
  windcliff:['Windcliff Peaks','바람','#8cacc2','#e9dbad','windcliff-peaks.html'],
  alien:['Alien Sporelands','별','#a586ab','#ded5ff','alien-sporelands.html'],
- 'echo-review':['Echo Temple','신전','#809c97','#ead7ad','echo-temple.html?route=review']
+ 'echo-review':['Echo Temple','신전','#809c97','#ead7ad','echo-temple.html?route=review'],
+ roaring:['Roaring Canyons','협곡','#b87562','#ffd6a6','roaring-canyons.html'],
+ dunes:['Shifting Dunes','모래 언덕','#bd9669','#bff3d5','shifting-dunes.html']
 };
 const icon=(name)=>({next:'<path d="M5 12h13m-6-6 6 6-6 6"/>',again:'<path d="M18 9a7 7 0 1 0 1 6M18 3v6h-6"/>',home:'<path d="M3 10 12 3l9 7v10h-7v-6h-4v6H3Z"/>',explore:'<path d="M3 6 9 3l6 3 6-3v15l-6 3-6-3-6 3ZM9 3v15m6-12v15"/>'}[name]||'');
 const svgIcon=name=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon(name)+'</svg>';
@@ -66,7 +68,7 @@ function paint(){if(!modal||!lastOptions)return;const {realm,options}=lastOption
 let hooks=false;
 const by=(s)=>document.querySelector(s);
 export function installPhonicsFinale(realm){if(!world[realm])return;if(!hooks){hooks=true;for(const event of ['phonics:reward-receipt','phonics:finale-receipt','phonics:checkpoints-changed'])window.addEventListener(event,e=>{if(e.detail?.realm===realm||event==='phonics:finale-receipt'){retryPending=!!e.detail?.pending;trackingError=false}paint()});window.addEventListener('phonics:reward-pending',e=>{if(e.detail?.realm===realm){retryPending=true;trackingError=!!e.detail.replayRequired;paint()}})}
- const selector=realm.startsWith('short-')?'#cover':realm.startsWith('echo-')?'#echo-end':['windcliff','whisper'].includes(realm)?'#wind-finish':realm==='lost-isles'?'#finish':['forest','river','frozen','bridge','tombs','alien'].includes(realm)?'#forest-celebration':null;
+ const selector=realm.startsWith('short-')?'#cover':realm.startsWith('echo-')?'#echo-end':['windcliff','whisper'].includes(realm)?'#wind-finish':realm==='lost-isles'?'#finish':['forest','river','frozen','bridge','tombs','alien','roaring','dunes'].includes(realm)?'#forest-celebration':null;
  if(!selector)return;const old=by(selector);if(!old)return;const show=()=>{const visible=!old.hidden&&old.style.display!=='none'&&(selector!=='#cover'||document.body.classList.contains('victory-screen'));if(!visible){old.classList.remove('phonics-finale-legacy');return}if(old.classList.contains('phonics-finale-legacy'))return;
  const replay=old.querySelector('#finale-replay,#echo-again,#wind-again,#again,#go'),explore=old.querySelector('#finale-explore,#echo-explore,#wind-explore,#explore'),retry=old.querySelector('#reward-retry');
  const run=el=>()=>{old.classList.remove('phonics-finale-legacy');el.click()};

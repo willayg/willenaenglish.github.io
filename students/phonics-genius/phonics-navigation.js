@@ -94,7 +94,7 @@ export function stageRoute(value,{inPlace=false}={}){
 }
 export function returnHome(){
  const u=asUrl(location.href);let target=safeHub(u.searchParams.get(RETURN));
- if(!target){target=new URL(ROOT,location.origin);target.searchParams.set('temple','1');const file=u.pathname.split('/').pop();const region=['sound-awakening.html','forgotten-river.html'].includes(file)?'alphabet':['short-a.html','frozen-awakening.html'].includes(file)?'short':['crystal-lake.html','twin-vowel-islands.html','fairy-light-tombs.html','lost-isles.html'].includes(file)?'long':['windcliff-peaks.html','whispering-woods.html','alien-sporelands.html'].includes(file)?'clusters':null;if(region)target.searchParams.set('region',region)}
+ if(!target){target=new URL(ROOT,location.origin);target.searchParams.set('temple','1');const file=u.pathname.split('/').pop();const region=['sound-awakening.html','forgotten-river.html'].includes(file)?'alphabet':['short-a.html','frozen-awakening.html'].includes(file)?'short':['crystal-lake.html','twin-vowel-islands.html','fairy-light-tombs.html','lost-isles.html'].includes(file)?'long':['windcliff-peaks.html','whispering-woods.html','alien-sporelands.html'].includes(file)?'clusters':['roaring-canyons.html','shifting-dunes.html'].includes(file)?'more':null;if(region)target.searchParams.set('region',region)}
  if(globalThis.__phonicsAccount?.preview===true)target.searchParams.set('test',test);else target.searchParams.delete('test');
  const distance=knownOrigin(u,target);if(distance){history.go(-distance);return}location.assign(target.href);
 }

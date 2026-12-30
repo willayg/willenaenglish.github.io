@@ -40,6 +40,8 @@ const themes={
  windcliff:['#41617b','#c4d0c2','#8da8a7','#658b93','#c7d4c0','#baf5eb','wind'],
  alien:['#563b54','#c28f80','#936275','#8c6577','#e6ab95','#f1b6af','alien'],
  'echo-review':['#383855','#91909f','#657080','#637784','#c1b6a8','#e2c7a1','temple'],
+ roaring:['#583d4e','#ddb395','#a87367','#965c58','#ecac83','#ffd6a5','ember'],
+ dunes:['#68536a','#f2d3a3','#ba987e','#b18d67','#f7d6a1','#95e9d9','sand'],
  dormant:['#373754','#8b8297','#655d78','#596879','#b7b4bd','#c3c2d9','tree']
 };
 const glyphs={frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};

@@ -2,6 +2,7 @@ import {lessonPage,setLessonPage,returnHome,navigationEpoch} from './phonics-nav
 import {bindPhonicsFullscreen} from './phonics-display.js?v=pwa1';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 import {lessonWordPicture} from './word-pictures.js?v=archive1';
+import {BOOK_RASTER_ART} from './skill-book-raster-art.js?v=art1';
 import {lessonTitles,intros} from './lesson-catalogue.js?v=1';
 import {createCarryGuide} from './carry-guide.js?v=lessoncue1';
 const headset='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v3M5 16H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -43,7 +44,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-card .lesson-word{width:100%;min-width:0;white-space:nowrap;text-align:center;letter-spacing:-.035em;overflow:visible}
 #phonics-prelesson .lesson-card .lesson-word.long{font-size:.76em}
 #phonics-prelesson .lesson-art{min-height:0;min-width:0;display:grid;place-items:center;width:100%;height:100%;overflow:hidden}
-#phonics-prelesson .lesson-art img{display:block;width:100%;height:100%;max-width:150px;max-height:150px;min-height:0;object-fit:contain;border-radius:8px;pointer-events:none}
+#phonics-prelesson .lesson-art svg,#phonics-prelesson .lesson-art img{display:block;width:100%;height:100%;max-width:150px;max-height:150px;min-height:0;object-fit:contain;border-radius:8px;pointer-events:none}
 #phonics-prelesson .lesson-card .lesson-noart{grid-template-rows:minmax(0,1fr);padding:7px}
 #phonics-prelesson .lesson-card .lesson-noart .lesson-art{display:none}
 #phonics-prelesson .lesson-card .lesson-sound-badge{position:absolute;right:4px;top:4px;width:clamp(17px,3.1vmin,30px);height:clamp(17px,3.1vmin,30px);border-radius:50%;display:grid;place-items:center;background:#143c46;color:#edfff5;box-shadow:0 1px 2px #17434a50;pointer-events:none}
@@ -75,7 +76,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-card button.lesson-tile:not(.word){background:#fff7e4;color:#274a4d}
 #phonics-prelesson .lesson-card button.lesson-tile.word,#phonics-prelesson .lesson-card button.lesson-example{background:#fff7e4;color:#274a4d;isolation:isolate}
 #phonics-prelesson .lesson-art{background:transparent}
-#phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent;padding:clamp(3px,.5vmin,6px)}
+#phonics-prelesson .lesson-art svg,#phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent;padding:clamp(3px,.5vmin,6px)}
 #phonics-prelesson .lesson-card .lesson-sound-badge{background:#f1e9d3;border:1px solid #afc4af;box-shadow:none;color:#365e5a}
 #phonics-prelesson .lesson-page-arrow{background:#fff7e4;color:#376663;border:1.5px solid #a6bba1;box-shadow:none}
 #phonics-prelesson .lesson-page-arrow:active{box-shadow:none}
@@ -103,7 +104,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
  #phonics-prelesson .lesson-carousel{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px}
  #phonics-prelesson .lesson-card{grid-template-rows:minmax(0,.67fr) minmax(0,1.33fr)}
  #phonics-prelesson .lesson-card.single{grid-template-rows:minmax(0,1fr)}
- #phonics-prelesson .lesson-card .lesson-art img{max-width:125px;max-height:125px}
+ #phonics-prelesson .lesson-card .lesson-art svg,#phonics-prelesson .lesson-card .lesson-art img{max-width:125px;max-height:125px}
  #phonics-prelesson .lesson-tile{font-size:clamp(32px,10vmin,52px)}
  #phonics-prelesson .lesson-tile.word{font-size:clamp(19px,5.5vmin,31px)}
  #phonics-prelesson .lesson-example{font-size:clamp(17px,5vmin,25px)}
@@ -135,7 +136,7 @@ export function openMiniLesson(realm,items,next){
  function positionStartGuide(){if(!cueReady||closed)return;const r=enter.getBoundingClientRect(),base=root.getBoundingClientRect(),radius=Math.max(30,Math.min(41,Math.min(innerWidth,innerHeight)*.06));const x=Math.min(base.width-radius-8,r.right-base.left+radius+24),y=(r.top+r.bottom)/2-base.top;startGuide.showAt({next:{id:'start',kind:'start',x},x,y,direction:Math.PI,copy:'Start',radius:radius+9})}
  function layout(){const w=innerWidth,h=innerHeight,wide=w>h&&w>500,compact=Math.min(w,h)<640;if(compact){cols=wide?4:2;rows=wide?1:2}else{cols=wide?4:3;rows=2}const oldFirst=page*size;size=cols*rows;page=Math.min(Math.floor(oldFirst/size),Math.max(0,Math.ceil(ordered.length/size)-1));paint();positionStartGuide()}
  function badge(b){const icon=section('span','lesson-sound-badge');icon.innerHTML=headset;b.append(icon);b.setAttribute('aria-pressed','false')}
- function illustrated(b,label){const art=section('span','lesson-art'),src=lessonWordPicture(label),word=renderBlendWord(label);word.classList.add('lesson-word');if(label.length>5)word.classList.add('long');if(src){const img=section('img');img.alt='';img.decoding='async';img.draggable=false;img.onerror=()=>{art.remove();b.classList.add('lesson-noart')};img.src=src;art.append(img);b.append(art)}else b.classList.add('lesson-noart');b.append(word);return word}
+ function illustrated(b,label){const art=section('span','lesson-art'),src=lessonWordPicture(label),word=renderBlendWord(label);word.classList.add('lesson-word');if(label.length>5)word.classList.add('long');const raster=['roaring','dunes'].includes(realm)?BOOK_RASTER_ART[label]:null;const imageError=()=>{art.remove();b.classList.add('lesson-noart')};if(raster?.crop&&raster?.sheet){const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),picture=document.createElementNS(ns,'image');const [x,y,w,h]=raster.crop,[sw,sh]=raster.sheet;svg.setAttribute('viewBox',[x,y,w,h].join(' '));svg.setAttribute('aria-hidden','true');svg.style.overflow='hidden';picture.setAttribute('href',raster.src);picture.setAttribute('width',sw);picture.setAttribute('height',sh);picture.addEventListener('error',imageError,{once:true});svg.append(picture);art.append(svg);b.append(art)}else if(raster?.src||src){const img=section('img');img.alt='';img.decoding='async';img.draggable=false;img.onerror=imageError;img.src=raster?.src||src;art.append(img);b.append(art)}else b.classList.add('lesson-noart');b.append(word);return word}
  function paint(){player.stop();grid.replaceChildren();grid.style.setProperty('--lesson-cols',cols);const pageItems=ordered.slice(page*size,(page+1)*size);grid.style.setProperty('--lesson-rows',Math.max(1,Math.min(rows,Math.ceil(pageItems.length/cols))));
   for(const item of pageItems){const box=section('div','lesson-card'+(item.example&&item.exampleAudio?'':' single'));const b=control('','Listen to '+item.label,'lesson-tile '+(item.kind==='word'?'word':''));const word=item.kind==='word'?illustrated(b,item.label):null;if(!word)b.append(section('span','lesson-letter',item.label));badge(b);b.onclick=()=>player.play(word?blendSteps(item.label,item.audio,word,b):[{src:item.audio}],b,word);box.append(b);
    if(item.example&&item.exampleAudio){const ex=control('','Listen to '+item.example,'lesson-example'),example=illustrated(ex,item.example);badge(ex);ex.onclick=()=>player.play(blendSteps(item.example,item.exampleAudio,example,ex),ex,example);box.append(ex)}grid.append(box)}

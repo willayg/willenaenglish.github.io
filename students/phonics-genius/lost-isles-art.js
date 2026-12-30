@@ -1,6 +1,7 @@
 // Water, limestone and island flora share one depth system. Author static
 // tiles in local world coordinates, cache only neighbouring islands.
 import {STEP,TOTAL,chapterOf,base} from './lost-isles-data.js?v=1';
+import {ISLES,GAPS,shoreY,padAt,bob,shrineX} from './lost-isles-roam-world.js?v=roam1';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),R=n=>{const x=Math.sin(n*127.1+74.7)*43758.5453;return x-Math.floor(x)},P=d=>new Path2D(d);
 const themes=[
  ['#526d94','#a7ded7','#f5d5b8','#3b827d','#204d65','#4cbab5','#438c73','#d0e2b5','#f0a5a6','#b4fce6'],
@@ -201,3 +202,131 @@ export function paintIslesChamber(g,x,y,live){
  for(let i=0;i<5;i++){const xx=x+(i-2)*68;coral(g,xx,y+23,.43,p,100+i);if(live)drawFlower(g,xx,y-15,.36+R(i)*.18,p[8],i)}
 }
 
+
+
+// Free-roaming archipelago: every coastline is baked once. A shared surface
+// function is also used by movement, boats, glyphs and pointer hitboxes.
+const coastCache=new Map(),COAST_TOP=314,COAST_BLEED=65,COAST_BOTTOM=298;
+function coastTile(s){
+ if(coastCache.has(s.id)){const tile=coastCache.get(s.id);coastCache.delete(s.id);coastCache.set(s.id,tile);return tile}
+ const w=s.b-s.a,c=document.createElement('canvas');c.width=w+2*COAST_BLEED;c.height=COAST_TOP+COAST_BOTTOM;
+ const g=c.getContext('2d'),p=themes[s.ch];g.translate(COAST_BLEED,COAST_TOP);
+ const y=x=>shoreY(s,s.a+x,0);
+ let top='M0 '+y(0);for(let x=24;x<w;x+=24)top+='L'+x+' '+y(x);top+='L'+w+' '+y(w);
+ const body=top+'Q'+(w+12)+' -4 '+(w-4)+' 30L'+(w*.91)+' 93 '+(w*.80)+' 162 '+(w*.63)+' 210 '+(w*.45)+' 250 '+(w*.19)+' 218 '+(w*.05)+' 111Q-5 55 0 '+y(0)+'Z';
+ fill(g,body,grad(g,0,-105,w*.75,230,[p[7],p[3],p[4]]));
+ g.save();g.clip(P(body));
+ for(let i=0;i<9;i++){
+  const xx=w*(i/8),dy=R(s.seed+i)*52,h=145+R(s.seed+i+21)*80;
+  fill(g,'M'+(xx-31)+' -130L'+(xx+20)+' -90L'+(xx+50)+' '+(dy+30)+' '+(xx+6)+' '+h+' '+(xx-34)+' '+(h+30)+' '+(xx-13)+' '+(dy+10)+'Z',mix(p[3],i%3===0?p[7]:p[4],.18+R(s.seed+i+10)*.29)+'96');
+  let seam='M'+(xx-40)+' '+(dy+16)+'q40 -14 71 8t53 11';line(g,seam,p[4]+'62',1.6)
+ }
+ for(let i=0;i<6;i++){let yy=25+i*27;let d='M-30 '+yy;for(let x=0;x<w+40;x+=44)d+='L'+x+' '+(yy+Math.sin(x*.018+i*.9+s.seed)*10+R(i+s.seed)*5);line(g,d,mix(p[3],p[4],.46)+'84',2)}
+ g.restore();
+ let rim=top;for(let x=w;x>=0;x-=20)rim+='L'+x+' '+(y(x)+13+Math.sin(x*.045)*4);rim+='Z';
+ fill(g,rim,p[6]);line(g,top,mix(p[7],p[6],.29),4);
+ for(let i=0;i<16;i++){const x=22+i*(w-44)/15;if(i%4!==2)leafCluster(g,x,y(x)+5,4+R(s.seed+i)*12,9+R(s.seed+i+20)*30,p,s.seed+i)}
+ // Architecture sits ON the same traversable ground, rather than stickers
+ // pasted to the sky. Silhouettes differ per island and per chapter.
+ const L=w*.27,Rt=w*.79;
+ if(s.kind==='ruin'){ruin(g,L,y(L)+3,1.08,p,s.seed,true);ruin(g,Rt,y(Rt)+6,.59,p,s.seed+4,false)}
+ else if(s.kind==='reef'){coral(g,L,y(L)+8,1.2,p,s.seed);coral(g,Rt,y(Rt)+4,.87,p,s.seed+3);mangrove(g,w*.52,y(w*.52)+4,.66,p,s.seed+9)}
+ else{mangrove(g,L,y(L)+7,.98,p,s.seed);mangrove(g,Rt,y(Rt)+6,.72,p,s.seed+3);if(s.kind==='garden')ruin(g,w*.52,y(w*.52)+4,.74,p,s.seed+9,true)}
+ for(let i=0;i<6;i++){const x=35+i*(w-70)/5;coral(g,x,35+R(s.seed+i)*85,.5+R(s.seed+i+6)*.38,p,s.seed+i)}
+ const v={c};coastCache.set(s.id,v);while(coastCache.size>7)coastCache.delete(coastCache.keys().next().value);return v
+}
+function boatArt(g,x,y,p,t,type,active,face=1){
+ const gl=mix(p[8],p[9],.36);g.save();g.translate(x,y);g.scale(face,1);
+ for(let i=0;i<3;i++){let r=55+i*20+Math.sin(t*.006+i)*6;g.beginPath();g.ellipse(-6,22+i*3,r,10+i*2,0,0,TAU);g.strokeStyle=active?'#e4f8df75':'#c3eee451';g.lineWidth=1.7;g.stroke()}
+ if(active){line(g,'M-37 21Q-77 12-105 27M-34 25Q-89 28-122 35','#dcfff093',2.2)}
+ if(type==='raft'){
+  oval(g,0,20,48,16,'#183c5275');
+  fill(g,'M-62 -9Q-65 -24 -38 -26Q5 -36 48 -25Q62 -18 60 -8L48 13Q-8 25 -54 10Z',grad(g,0,-30,0,21,[p[7],p[6],p[4]]));
+  fill(g,'M-61 -11Q-35 -38 5 -30Q53 -28 61 -9Q24 8 5 -5L-2 8Q-40 8 -61 -11Z',grad(g,-58,-25,58,8,[p[7],p[6],p[3]]));
+  line(g,'M-52 -10Q-13 -20 -2 -4M-32 -19L-9 -4M18 -25L6 -4M40 -17L11 -4',p[7]+'a2',1.8);
+  drawFlower(g,-43,-17,.44,p[8],t*.0004);drawFlower(g,43,-12,.32,gl,t*.0004)
+ }else{
+  oval(g,0,18,45,11,'#163f5282');
+  fill(g,'M-68 -15Q-46 -4 0 -4Q46 -4 68 -15L49 17Q1 37 -47 17Z',grad(g,0,-14,0,30,['#b99a76','#93765e','#514d5c']));
+  fill(g,'M-65 -15Q0 -24 65 -15Q45 3 0 3Q-40 3 -65 -15Z','#cfb48b');
+  line(g,'M-61 -10Q0 9 58 -10','#f0d9aa',3);
+  line(g,'M-50 6Q0 23 50 6M-39 16Q0 30 38 16','#6a625f',2);
+  line(g,'M-39 -15L-40 -74','#736256',3);
+  const sway=4*Math.sin(t*.002);
+  fill(g,'M-36 -73Q'+(-9+sway)+' -65 13 -27Q-10 -34 -36 -32Z',grad(g,-40,-65,10,-30,['#fff0c1','#dce3cf',p[7]]));
+  line(g,'M-36 -73L13 -27M-40 -74L-40 -16','#85776a',1.7);
+  fill(g,'M-47 -75Q-26 -80 -25 -71L-40 -67Z',p[8]);
+  oval(g,55,-12,4,4,gl)
+ }
+ g.restore()
+}
+function roamGlyph(g,c,p,t){
+ const {x,y,value,state,alpha=1}=c;g.save();g.globalAlpha=alpha;g.translate(x,y);
+ const ok=state==='right',bad=state==='wrong',color=ok?'#ffeec0':bad?'#fca6b8':p[9];
+ // Each orb floats like a small piece of sea glass, not a stepping stone.
+ halo(g,0,-4,49,color,ok?.95:.42);
+ const w=Math.max(48,Math.min(94,36+value.length*11)),h=42;
+ oval(g,0,2,w*.53,h*.54,'#24495e4d');
+ fill(g,'M'+(-w*.48)+' 2Q'+(-w*.55)+' -23 0 -25Q'+(w*.55)+' -23 '+(w*.48)+' 2Q'+(w*.42)+' 24 0 24Q'+(-w*.43)+' 24 '+(-w*.48)+' 2Z',grad(g,-w*.3,-20,w*.25,22,[bad?'#f5b8c8':ok?'#ffefbb':'#cff4e7',bad?'#925a77':ok?'#ae9260':'#4c9398','#24495a']));
+ line(g,'M'+(-w*.42)+' -5Q0 -29 '+(w*.42)+' -5',color+'aa',1.7);
+ oval(g,-w*.22,-11,w*.15,3,'#fff3d875',-.38);
+ const font=Math.min(30,w/(value.length||1)*1.44);
+ etched(g,value,0,1,font,'#ffffe7','#23495c');g.restore()
+}
+export function paintRoamingIsles(g,{W,H,camera,water,time,row,chapter,blend=0,choices=[],actor,mode,energy=0,garden=false,rise=1,boat=null,ferries={}}){
+ const p=palette(chapter,blend),horizon=water-(H>900?265:151),phase=time*.001;
+ g.fillStyle=grad(g,0,0,0,H,[p[0],p[1],p[2],p[5],p[4]]);g.fillRect(0,0,W,H);
+ const sunX=W*.73,sunY=Math.max(65,horizon*.44);
+ halo(g,sunX,sunY,Math.min(W*.35,210),'#ffe3b8',.62);oval(g,sunX,sunY,30,30,'#ffedc5d9');
+ for(let i=0;i<6;i++){const x=((i*310-camera*.04+phase*2)%(W+430)+W+430)%(W+430)-215,y=horizon*(.20+R(i+17)*.34);g.save();g.globalAlpha=.15;for(let j=0;j<3;j++)oval(g,x+j*43,y+Math.sin(i+j)*7,73+j*9,10+j*2,'#f9eadc');g.restore()}
+ for(let z=0;z<3;z++){const step=390+z*125,off=camera*(.08+z*.08),lo=Math.floor(off/step)-1,hi=Math.ceil((off+W)/step)+1;for(let i=lo;i<=hi;i++){let x=i*step-off+90*R(i+67),w=step*(.77+R(i+17)*.32);farIsland(g,x,horizon+z*19,w,(80+R(i+7)*(z?165:90))*(H>900?1.35:1),mix(p[0],p[1],.72-z*.15),i)}}
+ g.fillStyle=grad(g,0,horizon,0,H,[mix(p[5],p[1],.82),p[5],p[4]]);g.fillRect(0,horizon,W,H-horizon);
+ // Further island silhouettes sit inside the lagoon, with their own
+ // reflections and distant wind-bent flora. Layer parallax gives a sense
+ // that this archipelago extends well beyond the playable shores.
+ const drift=camera*.34,farBase=Math.floor(drift/590)-2;
+ for(let i=farBase;i<=farBase+5;i++){
+  const xx=i*590-drift+R(i+19)*140,yy=horizon+42+R(i+3)*45,w=154+R(i+9)*105,h=32+R(i+41)*53;
+  const base=mix(p[3],p[1],.36),crest=mix(p[6],p[7],.48);
+  oval(g,xx,yy+4,w*.54,7,p[5]+'96');
+  fill(g,'M'+(xx-w*.5)+' '+yy+'Q'+(xx-w*.3)+' '+(yy-h*.21)+' '+(xx-w*.19)+' '+(yy-h*.85)+'Q'+(xx-w*.03)+' '+(yy-h)+' '+(xx+w*.15)+' '+(yy-h*.58)+'Q'+(xx+w*.31)+' '+(yy-10)+' '+(xx+w*.5)+' '+yy+'Q'+xx+' '+(yy+15)+' '+(xx-w*.5)+' '+yy+'Z',base);
+  line(g,'M'+(xx-w*.47)+' '+(yy-1)+'Q'+(xx-w*.26)+' '+(yy-h*.26)+' '+(xx-w*.19)+' '+(yy-h*.81)+'Q'+xx+' '+(yy-h*.91)+' '+(xx+w*.15)+' '+(yy-h*.52)+'Q'+(xx+w*.25)+' '+(yy-10)+' '+(xx+w*.47)+' '+(yy-1),crest+'a5',3);
+  for(let j=0;j<3;j++){const tx=xx+(j-1)*36,ty=yy-h*(.55+R(i+j)*.38);line(g,'M'+tx+' '+ty+'q-4 -20 8 -36',mix(p[4],p[3],.5),3.6);oval(g,tx+9,ty-36,16,7,crest,-.14);oval(g,tx+1,ty-30,12,6,base,.25)}
+  line(g,'M'+(xx-w*.45)+' '+(yy+12)+'q42 2 85 0t65 0',p[1]+'73',1.5)
+ }
+ // Slender shoals of winged fish drift overhead; they lend life without
+ // distracting from the large, ground-level learning orbs.
+ for(let i=0;i<4;i++){let xx=((phase*19+i*210-camera*.18)%(W+180)+W+180)%(W+180)-90,yy=horizon*.58+Math.sin(phase*.75+i)*24+R(i)*55;g.save();g.translate(xx,yy);g.globalAlpha=.39;let flap=9+Math.sin(phase*4+i)*6;fill(g,'M-16 1Q-8 -'+flap+' 0 -2Q10 -'+flap+' 17 1Q7 7 0 3Q-7 7 -16 1Z',p[3]);g.restore()}
+ for(let i=0;i<11;i++){let y=horizon+8+i*i*1.35;const span=145+i*10,off=((camera*.36-phase*(11+i*3)+i*83)%span+span)%span;g.save();g.globalAlpha=.20;for(let x=-span+off;x<W+span;x+=span)line(g,'M'+x+' '+y+'q32 -5 62 0t24 0',i%3?'#e0f7d9':'#fff0d2',1+i*.13);g.restore()}
+ let seabed='M-20 '+(water+164);for(let x=-20;x<W+80;x+=60)seabed+='Q'+(x+30)+' '+(water+146+Math.sin((camera+x)*.011)*25)+' '+(x+60)+' '+(water+173+Math.sin((camera+x)*.013)*18);fill(g,seabed+'V'+H+'H-20Z',grad(g,0,water+145,0,H,[p[3],p[4]]));
+ for(const isle of ISLES){if(isle.b+COAST_BLEED<camera||isle.a-COAST_BLEED>camera+W)continue;const tile=coastTile(isle);g.drawImage(tile.c,isle.a-camera-COAST_BLEED,water-COAST_TOP);
+  const growth=mode==='garden'?1:clamp((row-isle.ch*6)/6,0,1);
+  for(let i=0;i<12;i++){const x=isle.a+37+i*(isle.b-isle.a-74)/11-camera,yy=shoreY(isle,x+camera,water);if(growth>(i%6)/7){drawFlower(g,x,yy-7,.29+R(i+isle.seed)*.17,p[8],i+phase*.08);if(growth>.5&&i%4===0)halo(g,x,yy-12,22,p[9],.28)}}
+ }
+ g.fillStyle=grad(g,0,water,0,H,[p[5]+'30',p[4]+'8c']);g.fillRect(0,water,W,Math.max(0,H-water));
+ for(let i=0;i<6;i++){let x=((i*238+phase*(17+i*3)-camera*.24)%(W+180)+W+180)%(W+180)-90,y=water+30+(i*29)%Math.max(70,H-water-40);fish(g,x,y,.45+R(i)*.35,mix(p[4],p[1],.4),Math.sin(phase*2+i)*.18)}
+ // Never paint the waterline through the faces of dry land. Each inlet
+ // owns its own contour; the rock continues beneath the transparent sea.
+ for(const gap of GAPS){if(gap.b<camera-30||gap.a>camera+W+30)continue;
+  for(let i=0;i<3;i++){let y=water+i*6,a=gap.a-camera+5,b=gap.b-camera-5,d='M'+a+' '+y;for(let x=a;x<b;x+=24)d+='Q'+Math.min(b,x+12)+' '+(y+Math.sin((camera+x)*.025+phase*1.8+i)*3)+' '+Math.min(b,x+24)+' '+y;line(g,d,i===0?'#e2f7db9c':'#a2e0d168',1.5)}
+ }
+ // Deep sea foreground silhouettes frame the lower view; they are always
+ // beneath the gameplay plane and can never cover Fox or a glyph.
+ for(let i=0;i<8;i++){const span=124,off=((camera*1.1)%span+span)%span,x=i*span-off-35,y=H+9;g.save();g.globalAlpha=.33+R(i)*.2;frond(g,x,y,51+R(i+83)*79,i%2===0?1:-1,p,i+39);if(i%3===1)coral(g,x+28,y,.6+R(i+7)*.23,p,i+51);g.restore()}
+ for(const gap of GAPS){if(gap.b<camera-100||gap.a>camera+W+100)continue;
+  const moving=boat?.id===gap.id,moored=ferries[gap.id]??(gap.id%2===0?gap.a+54:gap.b-54),mid=padAt(gap);
+  if(gap.type==='raft'){
+   // One broad petal serves as the mid-channel rest stop. Do not paint a
+   // second silhouette directly underneath it as the ferry approaches.
+   if(!moving||Math.abs(boat.x-mid)>112)boatArt(g,mid-camera,water-23+bob(time,gap.id),themes[gap.ch],time,'raft',false);
+   if(Math.abs(moored-mid)<112||moving)continue
+  }
+  if(moving)continue;boatArt(g,moored-camera,water-23+bob(time,gap.id),themes[gap.ch],time,gap.type,false,gap.id%2?1:-1)
+ }
+ if(chapter===1&&row<TOTAL){const x=shrineX(chapter);if(x>camera-90&&x<camera+W+90){const island=ISLES.find(s=>x>=s.a&&x<=s.b);shrine(g,x-camera,shoreY(island,x,water)+5,p,energy,time,mode==='carry')}}
+ if(garden){const isle=ISLES[14];for(let i=0;i<9;i++){const x=isle.a+60+i*65,y=shoreY(isle,x,water)-12;drawFlower(g,x-camera,y,.72+R(i)*.22,['#efa4bb','#edcc82','#b0efd5'][i%3],phase*.09+i);halo(g,x-camera,y-5,36,p[9],.46)}serpent(g,(isle.a+isle.b)*.5-camera+180*Math.sin(phase*.42),water+10+Math.sin(phase*.61)*34,water,p,phase)}
+ if(boat)boatArt(g,boat.x-camera,water-23+bob(time,boat.id),themes[boat.ch],time,boat.type,true,boat.face);
+ for(const c of choices)if(c.x>-100&&c.x<W+100)roamGlyph(g,c,p,time);
+ // Small free-floating creatures respond to progress and water travel.
+ for(let i=0;i<12;i++){let x=((i*151-camera*.72+phase*(7+i%3))%(W+80)+W+80)%(W+80)-40,y=horizon+44+R(i+101)*Math.max(55,water-horizon-45)+Math.sin(phase*1.7+i)*12;const q=.3+.4*(1+Math.sin(phase*2+i))*.5;g.save();g.globalAlpha=q;oval(g,x,y,1.4,1.4,p[9]);g.restore()}
+}

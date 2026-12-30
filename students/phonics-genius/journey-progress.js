@@ -1,6 +1,6 @@
 // One ordered adventure route, shared by the tree, direct page entry and stage controls.
 import {readPractice} from './achievement-ledger.js?v=account1';
-export const ORDER=Object.freeze(['forest','river','short-a','short-e','short-i','short-o','short-u','frozen','long-a','long-i','long-o','long-u','bridge','lost-isles','tombs','echo-long','whisper','windcliff','alien','echo-review']);
+export const ORDER=Object.freeze(['forest','river','short-a','short-e','short-i','short-o','short-u','frozen','long-a','long-i','long-o','long-u','bridge','lost-isles','tombs','echo-long','whisper','windcliff','alien','echo-review','roaring','dunes']);
 export const PREVIEW_CODE='bf-orchard-29p7m4k2';
 const PREVIEW_SESSION='willena:phonics-test-session:v1';
 export function testMode(){
@@ -23,7 +23,7 @@ export function entryRealm(url){
  if(p==='short-a')return 'short-'+(/[aeiou]/.test(q.get('v')||'')&&q.get('v')?.length===1?q.get('v'):'a');
  if(p==='crystal-lake')return 'long-'+(['a','i','o','u'].includes(q.get('vowel'))?q.get('vowel'):'a');
  if(p==='echo-temple')return q.get('route')==='review'?'echo-review':'echo-long';
- return ({'sound-awakening':'forest','forgotten-river':'river','frozen-awakening':'frozen','twin-vowel-islands':'bridge','fairy-light-tombs':'tombs','lost-isles':'lost-isles','whispering-woods':'whisper','windcliff-peaks':'windcliff','alien-sporelands':'alien'})[p]||'prototype';
+ return ({'sound-awakening':'forest','forgotten-river':'river','frozen-awakening':'frozen','twin-vowel-islands':'bridge','fairy-light-tombs':'tombs','lost-isles':'lost-isles','whispering-woods':'whisper','windcliff-peaks':'windcliff','alien-sporelands':'alien','roaring-canyons':'roaring','shifting-dunes':'dunes'})[p]||'prototype';
 }
 export function guardEntry(){
  if(isTest())return true;

@@ -40,7 +40,9 @@ export const HALLS=[
  H('review','Word Review','단어 복습','#96bdeb',0,1,[
   P('frozen','Frozen Portal','cat','#b6e4ff',-3,-3,'frozen-awakening.html'),
   P('echo-long','Echo Temple','cake','#d7b9f0',3,-3,'echo-temple.html'),
-  P('echo-review','Echo Temple Review','ship','#edc39d',0,3,'echo-temple.html?route=review')
+  P('echo-review','Echo Temple Review','ship','#edc39d',0,3,'echo-temple.html?route=review'),
+  P('roaring','Roaring Canyons','ar','#ebac89',-3,3,'roaring-canyons.html?v=roam1'),
+  P('dunes','Shifting Dunes','oi','#f2c791',3,3,'shifting-dunes.html?v=roam1')
  ],'water'),
  H('digraphs','Digraphs','이중자음','#c9a3d7',1,1,[
   P('whisper','Whispering Woods','sh','#d0b5e9',-3,-2,'whispering-woods.html'),

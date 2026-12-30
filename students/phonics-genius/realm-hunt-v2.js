@@ -19,6 +19,12 @@ import {realmFinaleEmblem} from './realm-finale.js?v=3';
 import {riverWorld} from './river-world.js?v=stone-springs1';
 import {createBankSplash} from './bank-water.js?v=powder1';
 import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_END} from './word-hunt-worlds.js?v=4';
+// Only the selected expansion loads its new art and vocabulary. Existing
+// adventures keep their original boot request graph and asset footprint.
+const newRealmId=document.body.dataset.realm;
+const [newRealmWorld,newRealmCourse]=newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=1'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=1'),import('./shifting-dunes-course.js?v=1')]):[{},{}];
+const {roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END}=newRealmWorld;
+const {ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS}=newRealmCourse;
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {FROZEN_OPENING,FROZEN_ENDING} from './frozen-opening.js?v=ice-portal1';
@@ -52,6 +58,8 @@ const ENVIRONMENTS={
   awakened:'The valley has awakened, all words restored'},
  tombs:{name:'tombs',label:'fairy light tombs',world:tombWorld,learningMode:'words',wordSet:TOMB_DEFAULT,wordGroups:TOMB_GROUPS,wordOrbs:huntWordOrbs,letterNames:true,directDefault:true,opening:TOMB_INTRO,ending:TOMB_END,sequence:'fairy-tombs',signalX:335,surface:'Jump to its stone ledge',prompt:'Find letters. Bring each word to the enchanted gate.',finaleTitle:'The lights are awake!',awakened:'All words restored, the fairy lights are dancing'},
  alien:{name:'alien',label:'alien sporelands',world:alienWorld,learningMode:'words',wordSet:ALIEN_DEFAULT,wordGroups:ALIEN_GROUPS,wordRunVersion:'v3',wordAudio:ALIEN_WORD_AUDIO,wordOrbs:huntWordOrbs,letterNames:true,directDefault:true,opening:ALIEN_INTRO,ending:ALIEN_END,sequence:'alien-sporelands',signalX:335,surface:'Jump to its living shelf',prompt:'Find ten words with consonant blends. Bring them to the living gate.',finaleTitle:'The world is alive!',awakened:'All words restored, the sporelands are awake'},
+ roaring:{name:'roaring',label:'roaring canyons',world:roaringWorld,learningMode:'words',wordSet:ROARING_DEFAULT,wordGroups:ROARING_GROUPS,wordAudio:ROARING_WORD_AUDIO,focus:ROARING_FOCUS,wordOrbs:huntWordOrbs,letterNames:true,wordRunVersion:'v1',directDefault:true,opening:ROARING_INTRO,ending:ROARING_END,sequence:'roaring-canyons',signalX:335,surface:'Tap a rock shelf',prompt:'Listen. Find the letters. Bring the word to the echo gate.',finaleTitle:'The canyon sings!',awakened:'The canyon springs are alive',musicTheme:'river'},
+ dunes:{name:'dunes',label:'shifting dunes',world:duneWorld,learningMode:'words',wordSet:DUNE_DEFAULT,wordGroups:DUNE_GROUPS,wordAudio:DUNE_WORD_AUDIO,focus:DUNE_FOCUS,wordOrbs:huntWordOrbs,letterNames:true,wordRunVersion:'v1',directDefault:true,opening:DUNE_INTRO,ending:DUNE_END,sequence:'shifting-dunes',signalX:335,surface:'Tap a sandstone shelf',prompt:'Listen. Find the letters. Bring the word to the gate.',finaleTitle:'The sands awaken!',awakened:'The dunes are full of light',musicTheme:'river'},
  bridge:{name:'bridge',label:'stone bridge',world:bridgeWorld,sequence:'vowel-blocks-10',learningMode:'blocks',directDefault:true,
   opening:BRIDGE_OPENING,ending:BRIDGE_ENDING,signalX:335,surface:'Jump to the stone',
   prompt:'Find ten carved stones. Build a bridge across the river gorge.',finaleTitle:'Secret garden!',awakened:'The secret garden is open'},
@@ -85,7 +93,9 @@ const randomHunt=(frozenRandom||!!env.wordGroups)&&!explicitWords&&options.get('
 const randomScope=frozenRandom?'words-cvc-v1':'words-random-'+(env.wordRunVersion||'v2');
 const randomKey='willena:'+realmName+':'+randomScope+':'+huntProfile();
 const oldKey='willena:'+realmName+':words-v1:'+(frozenRandom?FROZEN_LEGACY:(env.wordSet||[])).join('-')+':'+huntProfile();
-const run=randomHunt?(frozenRandom?getFrozenRun(readHuntSave(randomKey),readHuntSave(oldKey)):getHuntRun(readHuntSave(randomKey),readHuntSave(oldKey),env.wordGroups,env.wordSet)):null;
+const huntSaved=readHuntSave(randomKey);
+ const groupsValid=(!env.focus||!huntSaved?.words||huntSaved.words.length===env.wordGroups.length&&huntSaved.words.every((w,i)=>env.wordGroups[i].includes(w)));
+ const run=randomHunt?(frozenRandom?getFrozenRun(huntSaved,readHuntSave(oldKey)):getHuntRun(groupsValid?huntSaved:null,readHuntSave(oldKey),env.wordGroups,env.wordSet)):null;
 const words=wordMode?(frozenRandom?(explicitWords||run?.words||FROZEN_LEGACY.slice()):env.wordSet?(explicitWords||run?.words||env.wordSet.slice()):readWords(options.get('words'))):[];
 const frozenScored=!frozenRandom||validFrozenWords(words);
 let wordDone=0,wordTaken=[],returning=false,portalRoute=false,portalDeposit=false;
@@ -107,7 +117,7 @@ let wordHintUntil=0,wordHintNext=0;
 const WORD_GUIDE_DELAY=8000;let wordGuideAfter=Infinity;
 const resetWordGuide=()=>{wordGuideAfter=performance.now()+WORD_GUIDE_DELAY};
 // The level's learning sequence is separate from the growth renderer.
-const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,bridgeMode||magicMode?'river':realmName);
+const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,env.musicTheme||(bridgeMode||magicMode?'river':realmName));
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
 const requestedSequence=(options.get('letters')||document.body.dataset.letters||'').toLowerCase();
 const sequenceUsable=/^[a-z]{1,26}$/.test(requestedSequence)&&[...requestedSequence].every(letter=>!env.world||env.world.locations[letter]);
@@ -123,7 +133,7 @@ const growthNames=env.world?env.world.growth:['Sleeping Forest','Moss awakens','
 const saveScope=randomHunt?randomScope:magicMode?'magic-v2':bridgeMode?'blocks-v2':wordMode?'words-v1:'+words.join('-'):sounds.join('')===env.sequence?'13':sounds.join('');
 function forestSaveKey(){if(globalThis.__phonicsAccount?.id)return 'willena:'+realmName+':'+saveScope+':'+globalThis.__phonicsAccount.id;try{const p=JSON.parse(localStorage.getItem('willena-phonics-genius:v1'));if(p?.profiles?.some(x=>x.id===p.active))return 'willena:'+realmName+':'+saveScope+':'+p.active}catch{}return 'willena:'+realmName+':'+saveScope+':guest'}
 const bridgeTest=bridgeMode&&options.get('qa')==='1'&&['delivery','crossing','tutorial','reject'].includes(options.get('bridgeTest'))?options.get('bridgeTest'):'';
-const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge','frozen','tombs','alien'].includes(realmName)&&(globalThis.__phonicsAccount?.preview===true||readPractice(huntProfile()).worlds.includes(realmName));
+const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge','frozen','tombs','alien','roaring','dunes'].includes(realmName)&&(globalThis.__phonicsAccount?.preview===true||readPractice(huntProfile()).worlds.includes(realmName));
 // Preserve legacy five-word and explicit teacher practice saves; label them before play.
 // The next Replay selects the current ten-word scored course.
 if(!earnedExplore&&!endingPreview&&!frozenScored)markRewardPractice(realmName,1);
@@ -894,5 +904,5 @@ $('#go').onclick=()=>{if(earnedExplore){round=TOTAL;stage=13;wordDone=words.leng
 if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
 
 
-export const lessonTargets=()=>wordMode?words.map(w=>wordCard(w,huntWordAudio(w))):bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));
+export const lessonTargets=()=>wordMode?[...(env.focus||[]).map(f=>soundCard(f.id,f.label,f.example,huntWordAudio(f.example))),...words.map(w=>wordCard(w,huntWordAudio(w)))]:bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));
 

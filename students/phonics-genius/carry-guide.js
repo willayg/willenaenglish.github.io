@@ -38,7 +38,7 @@ export function carryGuideLayout({sx,sy,W,H,objectRadius=32,obstacles=[]}){
 export function createCarryGuide(onChoose,{container=document.body,variant='carry',id='carry-guide'}={}){
  const b=document.createElement('button');b.type='button';b.id=id;b.hidden=true;
  b.dataset.variant=variant;
- const cueLabel=variant==='journey'?'다음!':'여기';
+ const cueLabel=variant==='journey'&&id==='carry-guide'?'다음!':'여기';
  b.innerHTML='<span class="guide-copy" lang="ko">'+cueLabel+'</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10v16h9L20 36 6 21h9z" fill="currentColor" stroke="#a63d80" stroke-width="1.4" stroke-linejoin="round"/></svg>';
  container.append(b);
  const style=document.createElement('style');style.textContent=`

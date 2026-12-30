@@ -15,7 +15,7 @@ const coords={
  2:[[-.59,-.17],[-.13,-.65],[.57,-.21],[.40,.55]],
  3:[[-.46,-.28],[.27,-.62],[.57,.33]],
  4:[[-.48,-.30],[.23,-.59],[.53,.40]],
- 5:[[0,-.27]],6:[[0,-.38]]
+ 5:[[-.50,-.24],[.27,-.53],[.44,.35]],6:[[0,-.38]]
 };
 export const PORTAL_STOPS=ALL_STOPS.map(p=>{const r=ISLANDS[p.id==='wall'?6:p.region],pos=coords[r.id][r.stops.length];if(!pos)throw Error('Missing portal location: '+p.id);let x=r.x+r.rx*pos[0],y=r.y+r.ry*pos[1];const stop={...p,x,y,region:r.id,approach:{x:x,y:y+20}};r.stops.push(stop);return stop});
 export const STOP_BY_ID=Object.fromEntries(PORTAL_STOPS.map(p=>[p.id,p]));

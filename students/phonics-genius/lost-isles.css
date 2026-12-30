@@ -5,3 +5,15 @@
 #garden-touches{z-index:6;pointer-events:none}#garden-exit{position:fixed;inset:0;z-index:11;pointer-events:none}body[data-mode=cover] #header,body[data-mode=cover] #prompt,body[data-mode=story] #header,body[data-mode=story] #prompt,body[data-mode=finish] #prompt,body[data-mode=finish] #header,body[data-mode=garden] #prompt,body[data-mode=garden] #header{visibility:hidden}
 @media(max-height:440px){.card{padding:10px 24px;border-radius:25px;max-width:310px}.card img{width:65px;height:65px}.card p{margin:4px 0 6px}.card h1{font-size:24px}.card button:not(.quiet){padding:5px 12px}.quiet{padding:5px 8px}.teaching-card{padding:10px 20px}.teaching-card #teach-sound{font-size:48px}.teaching-card button{margin:2px 0 0}#prompt{top:calc(var(--journey-header-top) + var(--journey-ring-size) + var(--journey-stage-height) + 8px)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+
+/* Free-running exploration, unobtrusive edge controls; land and orbs are
+   directly tappable too. The shared Journey HUD remains unchanged. */
+.roam-arrow{position:fixed;z-index:7;top:65%;transform:translateY(-50%);width:48px;height:48px;display:grid;place-items:center;border:1.4px solid #e5f7d6c9;border-radius:50%;color:#fffce5;background:#285766ad;box-shadow:0 3px 11px #183b4c55;backdrop-filter:blur(4px);padding:9px}
+.roam-arrow:active{background:#f5d5aebf;color:#214a58;transform:translateY(-50%) scale(.94)}
+.roam-arrow svg{width:100%;height:100%}
+#roam-left{left:max(8px,env(safe-area-inset-left))}#roam-right{right:max(8px,env(safe-area-inset-right))}
+#guide[data-direction=left],#guide[data-direction=right]{font-size:34px;width:48px;height:48px}
+#choices button:focus-visible,#return:focus-visible{outline:2px solid #ffdcbd;border-radius:50%}
+@media(max-height:440px){.roam-arrow{top:72%;width:44px;height:44px}}
+#return.offscreen-shrine{background:#285766e8;color:#fbe5ba;border:1.5px solid #d6f0d1;font:700 22px Poppins,system-ui;box-shadow:0 3px 13px #173b4e88}
