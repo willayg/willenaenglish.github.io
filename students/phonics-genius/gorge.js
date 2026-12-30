@@ -1,3 +1,4 @@
+import {stageRoute,routeCheckpoint,saveRouteCheckpoint} from './phonics-navigation.js?v=nav1';
 import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
@@ -54,9 +55,9 @@ const families=Object.fromEntries(rows.map(row=>[row.split(' ')[0].slice(1),row.
 const all=Object.values(families).flat(),pick=a=>shuffle(a)[0];
 const endings=Object.keys(families);
 const first=endings.map(e=>pick(families[e]));
-const crossing=shuffle([...first,...shuffle(all.filter(w=>!first.includes(w))).slice(0,2)]);
+const savedRoute=routeCheckpoint();const crossing=Array.isArray(savedRoute?.crossing)&&savedRoute.crossing.length===first.length+2&&savedRoute.crossing.every(w=>all.includes(w))?savedRoute.crossing:shuffle([...first,...shuffle(all.filter(w=>!first.includes(w))).slice(0,2)]);
 const clues={s:'sun',a:'apple',t:'tent',p:'pig'};
-const code=pick(codes);
+const code=codes.includes(savedRoute?.code)?savedRoute.code:pick(codes);
 const requested=new URLSearchParams(location.search).get('lock');
 const kind=Object.values(locks).includes(requested)?requested:locks[vowel];
 const puzzleStep=puzzle(kind,{code,all,combos,clues,picture,icon,sound,wordAudio,shuffle});
@@ -65,11 +66,15 @@ const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
 let intro=false,queued;
 let stage=Math.max(0,Math.min(4,(Number(new URLSearchParams(location.search).get('stage'))||firstIncompleteStage('short-'+vowel))-1)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
-const slots=()=>[...$('#slots').children];
+const checkpointValid=savedRoute?.stage===stage&&Number.isInteger(savedRoute.index)&&savedRoute.index>=0&&savedRoute.index<=stages[stage].length&&Number.isInteger(savedRoute.part)&&savedRoute.part>=0&&savedRoute.part<=2;
+ if(checkpointValid){index=savedRoute.index;part=savedRoute.part}
+ function checkpoint(i=index,p=part,finished=false){saveRouteCheckpoint({stage,index:i,part:p,crossing,code,finished})}
+ function nextStageHref(n){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('stage-nav','1');return u}
+ const slots=()=>[...$('#slots').children];
 function hud(){
  document.body.dataset.stage=stage+1;
  const complete=stages.slice(0,stage).reduce((sum,s)=>sum+s.length,0)+index;
- journey.update({labels:titles,stage,total:stages.reduce((sum,s)=>sum+s.length,0),completed:complete});
+ journey.update({labels:titles,stage,total:stages.reduce((sum,s)=>sum+s.length,0),completed:complete});if(index>=stages[stage].length)return;
   $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
  $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?(lock?.mark||code[i]):'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
 }
@@ -219,6 +224,7 @@ async function choose(i,id){
  const b=options[i],correct=b.dataset.value===answer;
  const rewardKey=stage===3?stages[stage][index]:stage===4?kind==='repair'||kind==='rhyme'?lock.face:code:String(index);
  rewardAnswer('short-'+vowel,stage+1,index,stage===2?part:0,rewardKey,b.dataset.value,answer,stage===2?3:1);
+ if(correct){if(stage===2&&part<2)checkpoint(index,part+1);else checkpoint(index+1,0)}
  if(!correct){
   b.classList.add('soft');
   cue('fall');
@@ -255,7 +261,7 @@ async function choose(i,id){
   slots()[index-1].textContent=lock.mark||answer;
   await sleep(240);
   if(index===3){
-   rewardFinish('short-'+vowel,5);recordPractice({realm:'short-'+vowel,stages:[5],totalStages:5,words:lock.mark?[]:[code]});
+   rewardFinish('short-'+vowel,5);recordPractice({realm:'short-'+vowel,stages:[5],totalStages:5,words:lock.mark?[]:[code]});checkpoint(index,0,true);
    $('#keys').replaceChildren();$('#task').textContent='Unlocked!';
    if(!lock.mark)await speak([wordAudio(code)]);
    $('#lock').hidden=true;
@@ -269,9 +275,9 @@ async function choose(i,id){
   }
  }else await trail.advance(false);
  if(index===stages[stage].length){
-  rewardFinish('short-'+vowel,stage+1);recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});
+  rewardFinish('short-'+vowel,stage+1);recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});checkpoint(index,0,true);
   if(stage===3)await trail.bankJump(true);
-  stage++;index=0;resetStageRewards('short-'+vowel,stage+1);hud();
+  stage++;index=0;resetStageRewards('short-'+vowel,stage+1);stageRoute(nextStageHref(stage+1),{inPlace:true});checkpoint();hud();
   if(stage===2)warm(combos.map(wordAudio));
   if(stage===3)warm(crossing.map(wordAudio));
   if(stage===1)await demonstrateBlend();
@@ -282,22 +288,27 @@ async function choose(i,id){
  }
  ask();
 }
-const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);url.searchParams.set('stage-nav','1');location.href=url.href}});
+const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);url.searchParams.set('stage-nav','1');stageRoute(url)}});
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
  if(!busy){if(on){effects.unlock();repeat()}else hint()}
 };
-registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('stage-nav','1');location.assign(url.href)});
+registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('stage-nav','1');stageRoute(url.href)});
 $('#go').onclick=async()=>{
- resetStageRewards('short-'+vowel,stage+1);
+ if(!checkpointValid){resetStageRewards('short-'+vowel,stage+1);checkpoint()}
+ if(checkpointValid&&index>=stages[stage].length){
+  if(!savedRoute.finished){rewardFinish('short-'+vowel,stage+1);recordPractice({realm:'short-'+vowel,stages:[stage+1],totalStages:5});checkpoint(index,0,true)}
+  if(stage===4){document.body.classList.add('victory-screen');$('#cover h1').textContent='Portal open!';$('#cover p').textContent=title;$('#go').textContent='Play again';$('#go').onclick=()=>{const u=nextStageHref(1);u.searchParams.delete('pg-play');stageRoute(u)};$('#cover').hidden=false;return}
+  $('#cover h1').textContent='Stage '+(stage+1)+' complete';$('#cover p').textContent='잘했어요!';$('#go').textContent='Continue';$('#go').onclick=()=>stageRoute(nextStageHref(stage+2));$('#cover').hidden=false;return
+ }
  effects.unlock();
  $('#cover').hidden=true;hud();
  warm([...introLetters].map(sound));
  warm(victoryClips);
  await trail.enter();
- if(stage===1)await demonstrateBlend();
+ if(!checkpointValid){if(stage===1)await demonstrateBlend();
  if(stage===2)await demonstrateJumps();
- if(stage===3)await trail.bankJump(false);
+ if(stage===3)await trail.bankJump(false)}
  ask();
 };
 hud();

@@ -1,3 +1,4 @@
+import {navigationEpoch,stageRoute} from './phonics-navigation.js?v=nav1';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 export async function showStageSplash(stage,titleText,{reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,swap=null}={}){
  document.body.classList.add('stage-transition');
@@ -11,4 +12,4 @@ export async function showStageSplash(stage,titleText,{reduced=matchMedia('(pref
  try{if(swap){el.style.background='#102238';await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await swap();el.style.transition='background 380ms';el.style.background='radial-gradient(ellipse,#102a48aa,transparent 85%)'}await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));await sleep(reduced?350:950);if(!reduced){el.style.transition='opacity 300ms';el.style.opacity='0';await sleep(320)}}finally{el.remove();document.body.classList.remove('stage-transition')}
 }
 
-export async function navigateStage(url){const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#102238;opacity:0;pointer-events:auto;transition:opacity 280ms';document.body.append(el);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));el.style.opacity='1';await sleep(310);location.assign(url)}
+export async function navigateStage(url){const epoch=navigationEpoch();const el=document.createElement('div');el.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#102238;opacity:0;pointer-events:auto;transition:opacity 280ms';document.body.append(el);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));el.style.opacity='1';await sleep(310);if(epoch===navigationEpoch())stageRoute(url);else el.remove()}

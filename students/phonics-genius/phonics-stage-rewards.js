@@ -76,7 +76,12 @@ export function rewardAnswer(realm,stage,row,part,key,response,expected,parts=1,
  const issue=issueFor(a,realm,stage);if(issue)return showTrackingIssue(a,realm,stage,issue.reason);
  key=normal(key);response=normal(response);expected=normal(expected);
  if(!/^[a-z0-9_]{1,24}$/.test(key)||!(/^[a-z_]{1,24}$/.test(response))||!(/^[a-z_]{1,24}$/.test(expected))||!Number.isInteger(row)||row<0||!Number.isInteger(part)||part<0||!Number.isInteger(parts)||parts<=part)return showTrackingIssue(a,realm,stage,'invalid-answer',{row,part});
- const s=getRun(a,realm,stage,row,part);if(!s||row!==s.row||part!==s.part)return showTrackingIssue(a,realm,stage,'cursor-mismatch',{row,part,trackerRow:s?.row??null,trackerPart:s?.part??null});
+ const s=getRun(a,realm,stage,row,part);
+ // A browser history restore can replay an already logged animation or a
+ // partial word whose visual save lagged the durable answer cursor. Do not
+ // send those previous answers again; the original queued events are intact.
+ if(globalThis.__phonicsNavigationResume&&s&&(row<s.row||row===s.row&&part<s.part))return true;
+ if(!s||row!==s.row||part!==s.part)return showTrackingIssue(a,realm,stage,'cursor-mismatch',{row,part,trackerRow:s?.row??null,trackerPart:s?.part??null});
  if(!a.preview)trackFinaleRun(a.id,realm,stage,s.id);const correct=response===expected;if(!a.preview)s.events.push({seq:s.seq++,kind:'answer',row,part,key,response,...(demo?{demo:true}:{})});
  if(correct){if(!demo)s.correct++;if(++s.part>=parts){s.part=0;s.row++}}else s.wrong++;
  if(!write(runKey(a.id,s.id),s))return showTrackingIssue(a,realm,stage,'local-save-failed',{row,part});

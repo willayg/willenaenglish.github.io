@@ -1,4 +1,5 @@
-import {showPhonicsFinale} from './phonics-finale.js?v=finale3';
+import {stageRoute,goAdventure,routeCheckpoint,saveRouteCheckpoint,navigationEpoch} from './phonics-navigation.js?v=nav1';
+import {showPhonicsFinale} from './phonics-finale.js?v=nav1';
 import {retryStageRewards} from './phonics-stage-rewards.js?v=finale2';
 import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
@@ -9,7 +10,7 @@ import {STAGES,DESCENT,BLENDS,LONG_A_CROSSINGS,RAPIDS,GATE,wordClip,phoneme,lett
 import {drawRoute,drawPassage,setPropMetric,drawDescentChoice,drawAscentChoice,drawCrystalFeedback,drawLakeMouth,DESCENT_PATH,ASCENT_PATH,ROUTE_START,DESCENT_EXIT,LAKE_SHORE,PASSAGE_OFFSET,LAKE_OFFSET,FALL_DROP,routeCamera,passageCamera,paintRapids,drawGate,drawCascade,drawPlungePool,drawFallCliff,drawGateMagic,PICTURES} from './crystal-expedition-art.js?v=finale2';
 import {drawCrystalGarden,GARDEN_OBJECTS,gardenPath,gardenObjectPose,GARDEN_WIDTH} from './crystal-garden-art.js?v=5';
 import {mountStoneRotationLock,warmStoneGlyphs} from './stone-rotation-lock.js?v=reward4';
-import {showStageSplash,navigateStage} from './stage-transition.js?v=1';
+import {showStageSplash,navigateStage} from './stage-transition.js?v=nav1';
 import {drawWood,drawRapidsPlank,drawBrokenRapidsPlank,woodWake,splashRing,litColor} from './lake-crossing-art.js?v=11';
 import {makeRapidWave,rapidPose,boardRapid,releaseRapid,canCatchRapid,missedRapidWave,rapidsDepth} from './rapids-flow.js?v=4';
 import {mountRaftCrossing} from './stone-crossing.js?v=finale2';
@@ -234,7 +235,7 @@ async function advance(){
  music.setForestGrowth(Math.floor(row*13/rounds.length));if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
 }
 async function finish(){
- rewardFinish('long-'+VOWEL,stage);completeStage(stage);try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
+ rewardFinish('long-'+VOWEL,stage);completeStage(stage);saveRouteCheckpoint({stage,vowel:VOWEL,completed:true});try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
  if(stage===1){
   setMode('transition');silence();music.setSpeechActive(false);music.play('forest-orb');
   const from={x:cameraX-PASSAGE_OFFSET.x,y:camera-PASSAGE_OFFSET.y};switchStage(2);
@@ -259,16 +260,16 @@ async function finish(){
  // Each vowel gets the shared reward celebration before its existing doorway
  // animation. The final garden remains exclusive to the complete expedition.
  showPhonicsFinale('long-'+VOWEL,{retry:retryStageRewards,
-  replay:()=>{for(const n of [1,2,3,4,5]){resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}}location.assign(stageHref(1,false,VOWEL))},
+  replay:()=>{for(const n of [1,2,3,4,5]){resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}}goAdventure(stageHref(1,false,VOWEL))},
   next:destination&&VOWEL!=='u'?()=>walkThroughDoor(destination,1):null,
   ...(VOWEL==='u'&&allRealmsDone()?{explore:()=>enterGarden()}:{} )
  });
 }
 
 async function walkThroughDoor(v,stage=1,garden=false){
- setMode('garden-entry');gardenEntry=true;pose='run';face=1;const fade=$('#garden-fade'),from={...actor};fade.hidden=false;fade.style.opacity='0';
+ const epoch=navigationEpoch();setMode('garden-entry');gardenEntry=true;pose='run';face=1;const fade=$('#garden-fade'),from={...actor};fade.hidden=false;fade.style.opacity='0';
  await animate(850,u=>{actor={x:mix(from.x,850,u),y:from.y};fade.style.opacity=String(clamp(u*1.35-.2,0,1));foxOpacity=1-u*.88});
- location.assign(stageHref(stage,true,v)+'&door=1'+(garden?'&garden=1':''));
+ if(epoch!==navigationEpoch())return;goAdventure(stageHref(stage,true,v)+'&door=1'+(garden?'&garden=1':''));
 }
 // The garden is a separate visual room, never another homework/mastery task.
 async function enterGarden(){
@@ -290,7 +291,7 @@ $('#garden-return').onclick=()=>{if(garden&&!gardenEntry)gardenTarget=150};
 function enterRaft(fresh=false){
  raftController=mountRaftCrossing({runner,music,fresh,worldCount:WORLD_COUNT,bankCount:LAKE_END,
  onUpdate:(r,p,m)=>{row=r;part=p;mode=m;},
- onFinish:p=>{rewardFinish('long-'+VOWEL,3);completeStage(3);raftController=null;switchStage(4);resize();actor={x:p.actorX,y:p.actorY};cameraX=p.cameraX;camera=0;
+ onFinish:p=>{rewardFinish('long-'+VOWEL,3);completeStage(3);saveRouteCheckpoint({stage:3,vowel:VOWEL,completed:true});raftController=null;switchStage(4);resize();actor={x:p.actorX,y:p.actorY};cameraX=p.cameraX;camera=0;
  // Continue from the last island, panning downstream in the actual lake.
  const cam=cameraX;void animate(840,u=>cameraX=mix(cam,RAPIDS_START,ease(u))).then(()=>{busy=false;setMode('choose');makeChoices();hear()})}
  });
@@ -299,12 +300,13 @@ function switchStage(n){
  blendPresenter.hide();stage=n;meta=STAGES[stage-1];rounds=roundsFor(stage);stateKey=keyFor(stage);route=routeFor(stage);
  row=part=0;actor=route?{...ROUTE_START[stage]}:{x:110,y:475};camera=route?routeCamera(stage,actor.y):0;cameraX=0;
  journeyOffset=0;foxOpacity=1;choices=[];currentRaft=null;raftBob=0;trail=[];perched=departingBoard=null;retiredPlanks=[];riverWave=0;lastRapidLanes=[];picked=effect=null;gateOpen=false;gateLit=gateOpening=0;gatePulse=null;lockState=null;activeTablet=null;glyphLock.close();pose='idle';modelOnset=modelVowel=modelEnd='';setInitialPlace(n);if(n!==3)save();
- history.replaceState(null,'',stageHref(stage,true));setMode('transition');hud();warmStage();
+ stageRoute(stageHref(stage,true),{inPlace:true});setMode('transition');hud();warmStage();
 }
-registerStageRecovery('long-'+VOWEL,n=>{resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}location.assign(stageHref(n,true))});
-function resetThis(){resetStageRewards('long-'+VOWEL,stage);if(stage===1)for(let n=2;n<=5;n++)resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(stage===3?raftKey():stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}location.assign(stageHref(stage))}
+registerStageRecovery('long-'+VOWEL,n=>{resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}goAdventure(stageHref(n,true))});
+function resetThis(){resetStageRewards('long-'+VOWEL,stage);if(stage===1)for(let n=2;n<=5;n++)resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(stage===3?raftKey():stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}goAdventure(stageHref(stage))}
 function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[letterClip(x.onset),phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
+ const checkpoint=routeCheckpoint();if(checkpoint?.completed&&checkpoint.stage===stage&&checkpoint.vowel===VOWEL&&stage<5){$('#stage-name').textContent='Stage '+stage+' complete';$('#story').textContent='';$('#story-ko').textContent='잘했어요!';$('#start').textContent='Continue';$('#start').onclick=()=>stageRoute(stageHref(stage+1,true));$('#cover').hidden=false;return}
  if(active)return;active=true;busy=true;$('#cover').hidden=true;
  if(q.get('door')==='1'){const fade=$('#garden-fade');fade.hidden=false;fade.style.opacity='1';await animate(700,u=>{fade.style.opacity=String(1-u)});fade.hidden=true}
  music.unlock();music.startForest(Math.floor(row*13/rounds.length),'frozen');warmStage();if(withSplash){setMode('transition');await showStageSplash(stage,meta.title)}if(stage===3){enterRaft();return}if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
@@ -322,7 +324,7 @@ modelButtons.forEach((b,i)=>{b.dataset.phoneme=(i?'long_':'short_')+VOWEL;b.text
 const earnedCrystal=['long-a','long-i','long-o','long-u'].every(id=>readPractice(profileId()).worlds.includes(id));
 const canExplore=q.get('garden')==='1'&&VOWEL==='u'&&(globalThis.__phonicsAccount?.preview===true||allRealmsDone()||earnedCrystal);
 async function exploreCompleted(){if(!canExplore||garden)return;$('#cover').hidden=true;music.unlock();music.startForest(13,'frozen');actor={x:825,y:313};await enterGarden()}
-$('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{for(const v of ['a','i','o','u'])for(let n=1;n<=5;n++)resetStageRewards('long-'+v,n);resetAllRealms();location.assign(stageHref(1,false,'a'))};
+$('#start').textContent=canExplore?'Explore garden':row||lockState?'Continue':'Play';$('#start').onclick=()=>canExplore?exploreCompleted():start(false);$('#restart').hidden=!row&&!lockState&&!(stage===1&&getJourney().done.length);$('#restart').onclick=resetThis;$('#replay').onclick=()=>{for(const v of ['a','i','o','u'])for(let n=1;n<=5;n++)resetStageRewards('long-'+v,n);resetAllRealms();goAdventure(stageHref(1,false,'a'))};
 addEventListener('pagehide',()=>{silence();music.stop()});
 function resize(){
  if(raftController)return;

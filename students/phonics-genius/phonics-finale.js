@@ -1,3 +1,4 @@
+import {goAdventure,returnHome} from './phonics-navigation.js?v=nav1';
 import {ORDER,isTest,isRealmOpen} from './journey-progress.js?v=progress1';
 import {readStars,readPractice} from './achievement-ledger.js?v=account1';
 import {readFinaleReceipt,clearFinaleReceipt} from './finale-ledger.js?v=finale2';
@@ -42,11 +43,11 @@ function button(name,label,fn,cls=''){const b=document.createElement('button');b
 export function showPhonicsFinale(realm,options={}){
  if(!world[realm])return false;close();style();lastOptions={realm,options};const [,ko,base,accent]=world[realm];modal=document.createElement('div');modal.id='phonics-finale';modal.innerHTML='<article class="pgf-card" role="dialog" aria-modal="true" aria-label="Adventure complete" style="--base:'+base+';--accent:'+accent+'">'+greenery()+'<div class="pgf-art">'+art(base,accent)+'</div><div class="pgf-name">'+world[realm][0]+'</div><h1>잘했어요!</h1><div class="pgf-stars" role="img"></div><div class="pgf-score" role="status"></div><div class="pgf-note"></div><div class="pgf-actions"></div></article>';
  const actions=modal.querySelector('.pgf-actions'),next=ORDER[ORDER.indexOf(realm)+1],owner=globalThis.__phonicsAccount?.id;
- actions.style.setProperty('--pgf-button-count',options.explore?'3':'2');const call=fn=>{close();fn?.()};const go=()=>{if(options.next&&next)options.next();else location.assign(next?href(next):home())};
+ actions.style.setProperty('--pgf-button-count',options.explore?'3':'2');const call=fn=>{close();fn?.()};const go=()=>{if(options.next&&next)options.next();else if(next)goAdventure(href(next));else returnHome()};
  const primary=button(next?'next':'home',next?'다음':'홈',()=>call(go),'pgf-next');primary.setAttribute('aria-label',next?'다음: '+world[next][0]:'홈');actions.append(primary);
  if(options.explore)actions.append(button('explore','탐험',()=>call(options.explore),'pgf-explore'));
- actions.append(button('again','다시 하기',()=>{if(owner)clearFinaleReceipt(owner,realm);call(options.replay||(()=>location.assign(href(realm))))}));
- actions.append(button('home','홈',()=>call(()=>location.assign(home()))));
+ actions.append(button('again','다시 하기',()=>{if(owner)clearFinaleReceipt(owner,realm);call(options.replay||(()=>goAdventure(href(realm))))}));
+ actions.append(button('home','홈',()=>call(returnHome)));
  const retry=button('again','저장 다시 시도',()=>options.retry?.(),'pgf-retry');retry.hidden=true;actions.append(retry);document.body.append(modal);paint();primary.focus({preventScroll:true});return true;
 }
 function paint(){if(!modal||!lastOptions)return;const {realm,options}=lastOptions,a=globalThis.__phonicsAccount,preview=a?.preview===true||options.demo===true,school=a?.reward_eligible===true&&!preview;
@@ -70,7 +71,7 @@ export function installPhonicsFinale(realm){if(!world[realm])return;if(!hooks){h
  const replay=old.querySelector('#finale-replay,#echo-again,#wind-again,#again,#go'),explore=old.querySelector('#finale-explore,#echo-explore,#wind-explore,#explore'),retry=old.querySelector('#reward-retry');
  const run=el=>()=>{old.classList.remove('phonics-finale-legacy');el.click()};
  old.classList.add('phonics-finale-legacy');
- showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>location.assign(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=finale2').then(m=>m.retryStageRewards()),...(realm==='lost-isles'?{result:()=>globalThis.__phonicsLostFinaleReceipt||{}}:{})});
+ showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>goAdventure(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=finale2').then(m=>m.retryStageRewards()),...(realm==='lost-isles'?{result:()=>globalThis.__phonicsLostFinaleReceipt||{}}:{})});
  };
  const o=new MutationObserver(show);o.observe(old,{attributes:true,attributeFilter:['hidden','style']});if(selector==='#cover')o.observe(document.body,{attributes:true,attributeFilter:['class']});show();window.addEventListener('pagehide',()=>o.disconnect(),{once:true});
 }

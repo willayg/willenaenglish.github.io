@@ -18,18 +18,17 @@ const gardenScene=d=>'<img src="./garden-portraits/'+d.id+'.webp?v=realms1" alt=
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>';
 const lock='<svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 14v-4a7 7 0 0 1 14 0v4"/><rect x="5" y="13" width="20" height="15" rx="5"/><path d="M15 19v3"/></svg>';
 const openGlyph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9a8 8 0 0 1 16 0v10M4 19H20M12 7v8m-3-3 3 3 3-3"/></svg>';
-export function mountGardenAlbum(host,{done,preview=false,onVisit}){
+export function mountGardenAlbum(host,{done,preview=false,onVisit,initialPage=0,onPage=()=>{}}){
  if(!document.querySelector('link[data-garden-album-style]')){const link=document.createElement('link');link.rel='stylesheet';link.href='./garden-album.css?v=realms1';link.dataset.gardenAlbumStyle='1';document.head.append(link)}
- let page=0;
- const count=Math.ceil(GARDEN_REWARDS.length/4);
+ const count=Math.ceil(GARDEN_REWARDS.length/4);let page=Math.max(0,Math.min(count-1,initialPage));
  function render(){
   const items=GARDEN_REWARDS.slice(page*4,page*4+4);
   host.innerHTML='<div class="garden-album-info"><span class="album-petal">'+openGlyph+'</span><span>모험을 끝내면 정원이 열려요</span><span class="album-count">'+GARDEN_REWARDS.filter(d=>gardenUnlocked(d,done,preview)).length+' / '+GARDEN_REWARDS.length+'</span></div><div class="garden-album-grid">'+items.map(d=>{
    const open=gardenUnlocked(d,done,preview);
    return '<button type="button" data-garden="'+d.id+'" class="garden-album-card'+(open?' opened':' sealed')+'" style="--garden-accent:'+d.accent+'" '+(open?'':'disabled')+' aria-label="'+d.title+(open?' · Explore':' · Not yet unlocked')+'"><span class="garden-album-picture">'+gardenScene(d)+(open?'':'<span class="album-lock">'+lock+'</span>')+'</span><span class="garden-album-name"><strong>'+d.ko+'</strong><small>'+d.title+'</small><i>'+(open?arrow:lock)+'</i></span></button>'
   }).join('')+'</div><nav class="garden-album-pages" aria-label="Garden album pages"><button class="album-prev" aria-label="Previous page" '+(page===0?'disabled':'')+'>'+arrow+'</button><span class="album-page-dots">'+Array.from({length:count},(_,i)=>'<b class="'+(i===page?'active':'')+'"></b>').join('')+'</span><button class="album-next" aria-label="Next page" '+(page===count-1?'disabled':'')+'>'+arrow+'</button></nav>';
-  host.querySelector('.album-prev').onclick=()=>{if(page>0){page--;render()}};
-  host.querySelector('.album-next').onclick=()=>{if(page<count-1){page++;render()}};
+  host.querySelector('.album-prev').onclick=()=>{if(page>0){page--;render();onPage(page)}};
+  host.querySelector('.album-next').onclick=()=>{if(page<count-1){page++;render();onPage(page)}};
   host.querySelectorAll('[data-garden]').forEach(b=>{if(b.disabled)return;b.onclick=()=>{const d=GARDEN_REWARDS.find(g=>g.id===b.dataset.garden);if(d&&gardenUnlocked(d,done,preview))onVisit(d)}});
  }
  render();

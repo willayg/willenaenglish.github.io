@@ -1,3 +1,4 @@
+import {stageRoute} from './phonics-navigation.js?v=nav1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {phonicsAccount,mergeServerRealm} from './phonics-account.js?v=finale2';
 import {createPhonicsRewardSession} from './phonics-rewards.js?v=finale2';
@@ -28,7 +29,7 @@ function save(){
  try{localStorage.setItem(saveKey,JSON.stringify({run,row,correct,wrong}))}catch{}
  // Canonical achievements come only from the server receipt.
 }
-function changeStage(n){if(n<1||n>5||n===chapter+1&&!preview)return;const z=new URL(location.href);z.searchParams.set('stage',String(n));z.searchParams.set('stage-nav','1');z.searchParams.set('v','lineart1');location.href=z.href}
+function changeStage(n){if(n<1||n>5||n===chapter+1&&!preview)return;const z=new URL(location.href);z.searchParams.set('stage',String(n));z.searchParams.set('stage-nav','1');z.searchParams.set('v','lineart1');stageRoute(z)}
 const hud=bindJourneyHud({header:$('#header'),home:$('#home'),listenWrap:$('#listen-wrap'),listen:$('#listen'),chapters:$('#stages'),utilities:$('#utilities'),mute:$('#mute'),fullscreen:$('#fullscreen'),onListen:()=>{if(!busy&&row<TOTAL){music.unlock();void hear()}},onStage:changeStage,theme:'isles'});
 bindBunnyMute($('#mute'),music,muted=>{setSound(!muted);if(!muted&&!busy)void hear()});setSound(!music.muted);
 const HEAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2m-2 5h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zm-12 0H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></svg>';
@@ -182,7 +183,7 @@ $('#start').textContent=q.get('explore')==='1'&&row===TOTAL?'Explore · 탐험':
 $('#start').onclick=async()=>{if(starting)return;starting=true;music.unlock();const launch=$('#start');launch.disabled=true;try{
  if(schoolRun){launch.textContent='Loading · 불러오는 중';const receipt=await rewards.start();if(!receipt||!validRun(receipt.course))throw Error('Could not load the verified journey.');run=receipt.course;row=receipt.row;resumePart=receipt.part||0;correct=receipt.correct;wrong=receipt.wrong;chapter=chapterOf(row);actor=shore(row);camera=targetCam(row);save()}
  }catch(e){launch.textContent='Try again · 다시 시도';launch.disabled=false;starting=false;if(e.rewardPending)$('#restart').hidden=false;console.warn('Phonics progress',e.message);return}
- music.startForest(Math.round(row/TOTAL*13),'isles');setSound(!music.muted);$('#cover').hidden=true;starting=false;if(q.get('explore')==='1'&&!preview&&(row===TOTAL||phonicsAccount()?.preview)){row=TOTAL;enterGarden();return}if(!preview&&row===0){await story(false);actor={x:shore(0).x-100,y:shore(0).y};camera=targetCam(0);await travel(shore(0),{duration:650,p:'run'})}await beginRound()};
+ music.startForest(Math.round(row/TOTAL*13),'isles');setSound(!music.muted);$('#cover').hidden=true;starting=false;if(q.get('explore')==='1'&&!preview&&(row===TOTAL||phonicsAccount()?.preview)){row=TOTAL;enterGarden();return}if(!preview&&row===0&&q.get('story')!=='0'){await story(false);actor={x:shore(0).x-100,y:shore(0).y};camera=targetCam(0);await travel(shore(0),{duration:650,p:'run'})}await beginRound()};
 window.addEventListener('pagehide',()=>{silence();music.stop();runner.close();rewards.close()});
 
 export const lessonTargets=()=>Object.entries(EXAMPLES).map(([family,word])=>comboCard(GLYPHS[family],soundClip(family),word,wordClip(word)));

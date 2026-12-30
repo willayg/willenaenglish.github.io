@@ -1,7 +1,8 @@
+import {hubRoute,changeHub,backHub,onNavigation,goAdventure} from './phonics-navigation.js?v=nav1';
 import {createCarryGuide} from './carry-guide.js?v=journey3';
-import {mountGardenAlbum} from './garden-album.js?v=realms1';
+import {mountGardenAlbum} from './garden-album.js?v=nav1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=swipe1';
+import {showSkillBook} from './skill-book.js?v=nav1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
@@ -51,7 +52,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  const openRealm=id=>isRealmOpen(id,done),openGroup=g=>isTest()||!g?.ids?.length||openRealm(g.ids[0]);
  const lockSvg='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 14V10a7 7 0 0 1 14 0v4"/><rect x="6" y="14" width="20" height="15" rx="4"/><path d="M16 20v4" stroke-linecap="round"/></svg>';
  function decorateLock(b,locked){if(!locked)return;b.classList.add('progress-locked');b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',(b.getAttribute('aria-label')||'Adventure')+' · Locked');const mark=document.createElement('i');mark.className='progress-lock';mark.innerHTML=lockSvg;b.append(mark)}
- function lockedNotice(){const next=ORDER.find(id=>!done.has(id));open('아직 잠겨 있어요','<p>먼저 앞의 모험을 끝내요!</p><p>'+ (all[next]?.title||'Finish the previous adventure')+'</p>')}
+ function lockedNotice(){const next=ORDER.find(id=>!done.has(id));openPanel('locked');open('아직 잠겨 있어요','<p>먼저 앞의 모험을 끝내요!</p><p>'+ (all[next]?.title||'Finish the previous adventure')+'</p>')}
  const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
  const classic=isTest()&&q.get('classic')==='1',tree=!classic&&(!isTest()||q.get('lantern')!=='1'),tallTree=tree&&(!isTest()||q.get('treeclassic')!=='1');
  const livingTree=tallTree?tallTreeArt:originalTree;
@@ -59,7 +60,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  const treeGates=[...groups,{id:'records',label:'',title:'My learning records',ids:[],color:'#e8c17d'},{id:'gardens',label:'',title:'Unlocked gardens',ids:[],color:'#95d8bf'}];
  let temple=!isTest()||q.get('temple')==='1';try{if(q.get('regions')!=='1'&&sessionStorage.getItem('willena:phonics-home')==='temple')temple=true}catch{}
  let stored={};try{stored=JSON.parse(localStorage.getItem(saveKey))||{}}catch{}
- let returnRegion=null;try{if(q.get('regions')!=='1'&&q.get('temple')!=='1')returnRegion=sessionStorage.getItem('willena:phonics-region-return');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
+ let returnRegion=q.get('region');try{sessionStorage.removeItem('willena:phonics-region-return')}catch{}
  const explicit=byId(q.get('region'));if(explicit)returnRegion=explicit.id;
  let group=byId(returnRegion);if(group&&!openGroup(group))group=null;let hub=!group;
  screen.innerHTML='<section class="region-map" aria-label="Phonics adventures"><div class="region-view"><svg class="region-paint" aria-hidden="true"></svg><div class="region-targets"></div><div class="region-fox"><div></div></div></div><div class="region-bottom"><button id="region-back" aria-label="Back to entrances">'+backIcon+'</button><span class="region-hint"></span><nav><button id="region-practice" aria-label="Practice">'+icons.book+'</button><button id="region-achievements" aria-label="My Sound Book (Achievements)">'+icons.trophy+'</button></nav></div><div class="garden-pop region-pop" hidden role="dialog" aria-modal="true"></div><div class="region-fade"></div></section>';
@@ -189,7 +190,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());if(abcDoor!==null)enterABC(abcDoor);render()}
  }
  function enterABC(i){
-  if(leaving||!isABC())return;const p=chamber.points[i];if(!p)return;if(!p.home&&!p.dormant&&!openRealm(p.id)){abcDoor=null;lockedNotice();return}if(p.dormant){abcDoor=null;open('더 많은 모험','<p>More adventures are coming.</p>');return}abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;if(p.home){returnHubGate=groups.indexOf(group);setup(null);fade.classList.remove('dark');leaving=false;return}try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}else{leaving=false;fade.classList.remove('dark')}},reduced?0:220)},reduced?0:500)
+  if(leaving||!isABC())return;const p=chamber.points[i];if(!p)return;if(!p.home&&!p.dormant&&!openRealm(p.id)){abcDoor=null;lockedNotice();return}if(p.dormant){abcDoor=null;openPanel('more');open('더 많은 모험','<p>More adventures are coming.</p>');return}abcOpening=i;leaving=true;render();timer=setTimeout(()=>{fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;if(p.home){returnToTree();fade.classList.remove('dark');leaving=false;return}try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)goAdventure(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);goAdventure(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}else{leaving=false;fade.classList.remove('dark')}},reduced?0:220)},reduced?0:500)
  }
  function goTree(dest){
   hubGoal={...dest};follow=true;
@@ -216,12 +217,12 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   
   if(i===5){hubTarget=null;update();openWall();return}
   if(i===6){hubTarget=null;update();openGardens();return}
-  leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;setup(groups[i]);fade.classList.remove('dark');leaving=false},reduced?0:220)
+  leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;changeHub({region:groups[i].id,panel:null,page:null,chapter:null,chapterPage:null});setup(groups[i]);fade.classList.remove('dark');leaving=false},reduced?0:220)
  }
  function choose(i,cb=null){if(hub||leaving)return;follow=true;selected=clamp(i,0,stops.length-1);if(armed!==selected)armed=null;target=selected;arrival=cb;update();
   if(reduced){pos=target;camera=cameraAt(pos);if(arrival){let x=arrival;arrival=null;x()}render()}
  }
- function launch(){const p=stops[selected];if(!openRealm(p.id)){lockedNotice();return}choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)location.assign(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);location.assign(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
+ function launch(){const p=stops[selected];if(!openRealm(p.id)){lockedNotice();return}choose(selected,()=>{leaving=true;fade.classList.add('dark');timer=setTimeout(()=>{if(!active)return;try{sessionStorage.setItem('willena:phonics-home',temple?'temple':'regions');sessionStorage.setItem('willena:phonics-region-return',group.id)}catch{}if(p.href)goAdventure(authLessonHref(p.href));else if(p.action?.startsWith('crystal-')){const v=p.action.slice(-1);goAdventure(stageHref(getJourney(v).stage,false,v)+(allRealmsDone()?'&garden=1':''))}},reduced?0:230)})}
  function tick(t){
   if(!active)return;const dt=clamp((t-last)/1000,0,.06);last=t;
   if(geo&&isABC()){
@@ -250,20 +251,28 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   }
   if(hub&&temple&&tallTree&&hubZoomStart!==null||!((hub&&temple&&tallTree||isABC())&&touchDisplay)||t-lastTreeFrame>=1000/30-1)render(t);raf=requestAnimationFrame(tick)
  }
- function close(){pop.hidden=true;treeOpening=null;treeViewKey='';render()}
+ let disposePanel=null,restoring=false;
+ function clearPanel(){disposePanel?.();disposePanel=null;pop.hidden=true;treeOpening=null;treeViewKey='';render()}
+ function panelPatch(panel){return {panel,page:null,chapter:null,chapterPage:null}}
+ function openPanel(panel){if(!restoring&&hubRoute().panel!==panel)changeHub(panelPatch(panel))}
+ function close(){if(backHub(panelPatch(null)))clearPanel()}
+ function returnToTree(){returnHubGate=groups.indexOf(group);if(backHub({region:null,...panelPatch(null)})){clearPanel();setup(null)}}
+ function cancelNavigation(){clearTimeout(timer);timer=0;leaving=false;fade.classList.remove('dark');arrival=null;abcDoor=abcTarget=abcOpening=null;hubGoal=hubTarget=treeOpening=treeLeg=null;treePath=[];drag=null}
+ function restoreRoute(){const r=hubRoute(),g=byId(r.region);cancelNavigation();clearPanel();if((g&&openGroup(g)?g:null)!==group)setup(g&&openGroup(g)?g:null);restoring=true;try{if(r.panel==='book')openWall();else if(r.panel==='gardens')openGardens();else if(r.panel==='practice')openPractice();else if(r.panel==='locked')lockedNotice();else if(r.panel==='more')open('더 많은 모험','<p>More adventures are coming.</p>')}finally{restoring=false}}
+ const unnav=onNavigation(restoreRoute);
  function open(title,body){cue.hide();pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
- function openPractice(){if(!isTest()){open('Practice','<div class="garden-practice-grid"><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div>');pop.querySelector('[data-do="sounds"]').onclick=()=>{close();soundMap()};pop.querySelector('[data-do="designer"]').onclick=()=>{close();designer()};pop.querySelector('[data-do="profile"]').onclick=()=>document.getElementById('profile')?.click();pop.querySelector('[data-do="sound"]').onclick=()=>document.getElementById('sound')?.click();return}open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
+ function openPractice(){openPanel('practice');if(!isTest()){open('Practice','<div class="garden-practice-grid"><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div>');pop.querySelector('[data-do="sounds"]').onclick=()=>{close();soundMap()};pop.querySelector('[data-do="designer"]').onclick=()=>{close();designer()};pop.querySelector('[data-do="profile"]').onclick=()=>document.getElementById('profile')?.click();pop.querySelector('[data-do="sound"]').onclick=()=>document.getElementById('sound')?.click();return}open('Practice','<div class="garden-practice-grid"><button data-do="next">Next lesson</button><button data-do="letters">Letters</button><button data-do="words">Words</button><button data-do="sounds">Sound map</button><button data-do="designer">Me Designer</button><button data-do="profile">Willena account</button><button data-do="sound">Sound on/off</button></div><div class="region-alternates"><a href="?temple=1&amp;treeclassic=1">Original Living Tree</a> <a href="?temple=1&amp;lantern=1">Lantern Garden</a> <a href="?temple=1&amp;classic=1">Old ziggurat</a> <a href="?regions=1">Five gates</a> <a href="?trail=1">Full trail</a> <a href="?islands=1">Islands</a> <a href="?garden=1">Garden</a> <a href="?observatory=1">Observatory</a></div>');
   pop.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const a=b.dataset.do;close();if(a==='next')play(next||route[0],{guided:true,lap:!route.some(u=>!passed(u))});else if(a==='letters')levels('garden');else if(a==='words')levels('reef');else if(a==='sounds')soundMap();else if(a==='designer')designer();else document.getElementById(a)?.click()})
  }
  function openGardens(){
- open('나의 정원 · My gardens','<div class="garden-album"></div>');
- mountGardenAlbum(pop.querySelector('.garden-album'),{done,preview:isTest(),onVisit:d=>{
+ openPanel('gardens');open('나의 정원 · My gardens','<div class="garden-album"></div>');
+ mountGardenAlbum(pop.querySelector('.garden-album'),{done,preview:isTest(),initialPage:hubRoute().page,onPage:p=>changeHub({page:p},{replace:true}),onVisit:d=>{
   try{sessionStorage.setItem('willena:phonics-home','temple');sessionStorage.removeItem('willena:phonics-region-return')}catch{}
-  location.assign(d.id==='crystal'?stageHref(5,false,'u')+'&garden=1':d.href)
+  goAdventure(d.id==='crystal'?stageHref(5,false,'u')+'&garden=1':d.href)
  }});
  }
- function openWall(){showSkillBook(pop,{profile,stats,close,pageSound:motionSound})}
- back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
+ function openWall(){openPanel('book');const r=hubRoute();disposePanel=showSkillBook(pop,{profile,stats,close,pageSound:motionSound,initial:r,onState:v=>changeHub(v,{replace:true})})}
+ back.onclick=()=>{if(leaving)return;returnToTree()};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
  function move(id,x,y,kind){if(!drag||drag.id!==id||drag.kind!==kind||hub&&!temple||!geo)return false;const dx=x-drag.x,dy=y-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<6)return false;if(!drag.moved){if(hubZoomStart!==null){hubZoomStart=null;scale=hubZoomTarget;camera=clamp(camera,0,maxCamera());cameraY=clamp(cameraY,0,maxCameraY());drag.camera=camera;drag.cameraY=cameraY}drag.moved=true;drag.axis=Math.abs(dy)>Math.abs(dx)*1.5?'y':'x';suppress=true;follow=false;armed=null;arrival=null;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}if(isABC()){abcTarget=null;abcDoor=null}update()}if(hub&&temple&&tallTree){camera=clamp(drag.camera-dx/scale,0,maxCamera());cameraY=clamp(drag.cameraY-dy/scale,0,maxCameraY())}else camera=clamp(drag.camera-(drag.axis==='x'?dx:dy)/scale,0,maxCamera());render();return true}
@@ -279,8 +288,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  view.addEventListener('pointerup',stopPointer);view.addEventListener('pointercancel',stopPointer);
  view.addEventListener('wheel',e=>{if(hub&&!temple||!geo||!pop.hidden||leaving)return;e.preventDefault();if(hubZoomStart!==null){hubZoomStart=null;scale=hubZoomTarget}follow=false;if(hub){hubGoal=null;hubTarget=null;frame=0;cancelTreeMove()}if(isABC()){abcTarget=null;abcDoor=null}armed=null;arrival=null;if(hub&&temple&&tallTree){if(e.shiftKey||maxCameraY()===0){camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera())}else{camera=clamp(camera+e.deltaX/scale,0,maxCamera());cameraY=clamp(cameraY+e.deltaY/scale,0,maxCameraY())}}else camera=clamp(camera+(Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY)/scale,0,maxCamera());update();render()},{passive:false});
  view.addEventListener('click',e=>{if(isABC()&&geo&&!leaving&&!suppress&&pop.hidden&&!e.target.closest('button')){const box=view.getBoundingClientRect();abcTarget=clamp((e.clientX-box.left-ox)/scale+camera,45,chamber.W-45);abcDoor=null;follow=true;if(reduced){abcX=abcTarget;abcTarget=null;camera=clamp(abcX-vw/(2*scale),0,maxCamera());render()}return}if(!hub||!temple||!geo||leaving||suppress||!pop.hidden||e.target.closest('button'))return;const box=view.getBoundingClientRect(),x=clamp((e.clientX-box.left-ox)/scale+(geo.pan?camera:0),55,geo.W-55);hubTarget=null;follow=true;if(tree){const wy=(e.clientY-box.top-oy)/scale;goTree(livingTree.nearestSurface(x,wy));update();return}hubGoal={x,y:templeHeight(x)};update();if(reduced){hubActor={...hubGoal};hubGoal=null;render()}});
- function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)setup(null);return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const direction=e.key==='ArrowRight'?1:-1,nearest=chamber.points.map((p,i)=>({i,x:p.x})).filter(p=>direction*(p.x-abcX)>10).sort((a,b)=>direction*(a.x-b.x))[0];if(nearest)goABC(nearest.i,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
+ function keys(e){if(e.key==='Escape'){if(!pop.hidden)close();else if(!hub)returnToTree();return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const direction=e.key==='ArrowRight'?1:-1,nearest=chamber.points.map((p,i)=>({i,x:p.x})).filter(p=>direction*(p.x-abcX)>10).sort((a,b)=>direction*(a.x-b.x))[0];if(nearest)goABC(nearest.i,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
- setup(hub?null:group);if(q.get('locked')==='1'&&!isTest())lockedNotice();raf=requestAnimationFrame(tick);
- return {cancel(){cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
+ setup(hub?null:group);if(hubRoute().panel)restoreRoute();else if(q.get('locked')==='1'&&!isTest())lockedNotice();raf=requestAnimationFrame(tick);
+ return {cancel(){unnav();disposePanel?.();cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
 }

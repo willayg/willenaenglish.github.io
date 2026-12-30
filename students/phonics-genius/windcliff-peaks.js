@@ -1,3 +1,4 @@
+import {stageRoute} from './phonics-navigation.js?v=nav1';
 import {rewardAnswer,rewardFinish,resetStageRewards,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=1';
 import {firstIncompleteStage} from './journey-progress.js?v=progress1';
@@ -18,7 +19,7 @@ const profile=()=>{if(globalThis.__phonicsAccount?.id)return globalThis.__phonic
 let preview=Number(param.get('stage'))||0,previewRow=preview>=1&&preview<=5?COURSE.findIndex(r=>r.chapter===preview-1):0;
 let key='willena:windcliff:v1:'+profile()+(preview?':preview-'+preview:'');
 let row=preview?previewRow:Math.max(0,COURSE.findIndex(r=>r.chapter===firstIncompleteStage('windcliff')-1));
-try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(null,'',url)}}catch{}
+try{if(param.get('fresh')!=='1'){const s=JSON.parse(localStorage.getItem(key));if(Number.isInteger(s?.row)&&s.row>=previewRow&&s.row<=COURSE.length)row=s.row}else{localStorage.removeItem(key);const url=new URL(location.href);url.searchParams.delete('fresh');history.replaceState(history.state,'',url)}}catch{}
 let part=0,actor=berth(Math.min(row,COURSE.length)),camera=origin(Math.min(row,COURSE.length)),chapter=COURSE[Math.min(row,COURSE.length-1)].chapter,mode='cover',busy=true,active=false,choices=[],chosen=[],pose='idle',clipProgress,face=1,wind=null,gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length,gateOpen=row===COURSE.length,storyTime=0,storyBase=0,storySkip=null,speechSerial=0,W=1,H=1,D=1,metric={x:1,y:1},unit=1,lastFrame=0,hintTimer=0,carried=null,dialIndex=0,dialValues=[],gateCharge=0,riding=null,roundTime=0,kite=null,carpetVariant=0,dawnMix=null;
 function save(){try{localStorage.setItem(key,JSON.stringify({row,version:1}))}catch{}if(!preview){const stages=[];for(let i=0;i<5;i++){const end=COURSE.reduce((last,r,j)=>r.chapter===i?j:last,-1)+1;if(end&&row>=end)stages.push(i+1)}recordPractice({realm:'windcliff',words:COURSE.slice(0,row).filter(r=>["word","picture"].includes(r.mode)).map(r=>r.word),done:row>=COURSE.length,stages,progress:row,total:COURSE.length})}}
 function setMode(m){mode=m;Object.assign(document.body.dataset,{mode:m,row:String(row),part:String(part),chapter:String(chapter+1)})}
@@ -182,13 +183,13 @@ async function jumpStage(n){resetStageRewards('windcliff',n);
  if(n<1||n>5)return;
  // While an animation or spoken lesson is active, a navigation cleanly stops
  // asynchronous movement. In the normal interactive state switch immediately.
- if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','14');location.assign(url);return}
+ if(busy){const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('fresh','1');url.searchParams.set('v','14');stageRoute(url);return}
  silence();music.unlock();clearChoices();preview=n;previewRow=COURSE.findIndex(r=>r.chapter===n-1);key='willena:windcliff:v1:'+profile()+':preview-'+n;row=previewRow;chapter=n-1;part=0;chosen=[];active=true;busy=true;pose='idle';clipProgress=undefined;face=1;wind=null;kite=null;carried=null;dawnMix=null;gateCharge=0;gateOpen=false;gateLit=COURSE.slice(0,row).filter(r=>r.chapter===4).length;actor=berth(row);camera=origin(row);music.setForestGrowth(Math.round(row/COURSE.length*13));
- const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','14');url.searchParams.delete('fresh');history.replaceState(null,'',url);save();setMode('transition');hud();await beginRound()
+ const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('story','0');url.searchParams.set('v','14');url.searchParams.delete('fresh');stageRoute(url,{inPlace:true});save();setMode('transition');hud();await beginRound()
 }
 $('#wind-chapters').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b){e.preventDefault();void jumpStage(Number(b.dataset.stage))}});
 function restart(){for(let n=1;n<=5;n++)resetStageRewards('windcliff',n);try{localStorage.removeItem(key)}catch{}location.reload()}
-registerStageRecovery('windcliff',n=>{const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');u.searchParams.set('story','0');resetStageRewards('windcliff',n);location.assign(u.href)});
+registerStageRecovery('windcliff',n=>{const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('fresh','1');u.searchParams.set('story','0');resetStageRewards('windcliff',n);stageRoute(u.href)});
 $('#wind-start').onclick=start;$('#wind-restart').onclick=restart;$('#wind-again').onclick=restart;if(row>previewRow){$('#wind-start').textContent=row===COURSE.length?'Visit summit':'Continue';$('#wind-restart').hidden=false}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else hear()});window.addEventListener('pagehide',()=>{silence();music.stop?.()});
 hud();

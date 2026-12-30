@@ -44,9 +44,9 @@ const chapterArt={
  final:artWrap('<path d="M0 81 30 62 68 76 103 57 142 74 170 60V96H0Z" fill="#9aaac0"/><path d="M33 30h60q13 0 13-10t-13-9q-9 0-9 9M20 45h109q12 0 12 10t-12 10q-8 0-8-6" stroke="#f5f2da" stroke-width="5" stroke-linecap="round" fill="none"/>','#a7c5d5'),
  extras:artWrap('<path d="M0 88Q48 65 86 83T170 74V96H0Z" fill="#696e89"/><g fill="#fae1a6"><path d="M82 10 89 27 107 34 89 41 82 59 75 41 57 34 75 27Z"/><path d="M132 48 136 56 145 60 136 64 132 73 128 64 119 60 128 56Z"/><circle cx="33" cy="32" r="3"/><circle cx="148" cy="22" r="2"/></g>','#8f91a9')
 };
-export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{}}){
+export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{},initial={},onState=()=>{}}){
  ensureCss();
- let chapter=null,chapterPage=0,page=0,size=4,split=false,closed=false,landscape=false;
+ let chapter=initial.chapter!==null&&initial.chapter!==undefined&&/^\d+$/.test(initial.chapter)?Math.min(SKILL_CHAPTERS.length-1,Number(initial.chapter)):null,chapterPage=initial.chapterPage||0,page=initial.page||0,size=4,split=false,closed=false,landscape=false;
  const reader=createLessonSpeaker(),CHAPTERS_PER_PAGE=4;
  function measure(){
   const w=pop.parentElement.clientWidth||innerWidth,h=pop.parentElement.clientHeight||innerHeight;
@@ -123,7 +123,7 @@ export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{}}){
   const chapterPages=Math.max(1,Math.ceil(SKILL_CHAPTERS.length/CHAPTERS_PER_PAGE));
   chapterPage=Math.max(0,Math.min(chapterPage,chapterPages-1));
   const c=chapter===null?null:SKILL_CHAPTERS[chapter],shown=pageSizeFor(c),pages=c?Math.max(1,Math.ceil(c.entries.length/shown)):1;
-  page=Math.max(0,Math.min(page,pages-1));
+  page=Math.max(0,Math.min(page,pages-1));onState({chapter,page,chapterPage});
   const showIndex=split||!c,showReading=split||!!c;
   const title=split||!c?'My Sound Book':c.title,sub=split||!c?'나의 마법 소리책':c.ko;
   const listStart=chapterPage*CHAPTERS_PER_PAGE,start=page*shown;
@@ -147,7 +147,7 @@ export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{}}){
    pop.querySelectorAll('[data-example]').forEach(b=>{const [i,j]=b.dataset.example.split(':').map(Number);b.querySelector('strong')?.replaceChildren(renderBlendWord(c.entries[i].examples[j].word));b.onclick=()=>{const [i,j]=b.dataset.example.split(':').map(Number),x=c.entries[i].examples[j];audio(x.audio,b,x.word,b.querySelector('.phonics-blend-word'))}});
   }
  }
- const initial=measure();split=initial.split;size=initial.size;landscape=initial.landscape;if(split)chapter=0;
+ const measured=measure();split=measured.split;size=measured.size;landscape=measured.landscape;if(split&&chapter===null)chapter=0;
  pop.classList.add('skillbook-modal');pop.setAttribute('aria-label','My Sound Book');pop.hidden=false;draw();
  pop.addEventListener('pointerdown',swipeStart,true);pop.addEventListener('pointerup',swipeEnd,true);pop.addEventListener('pointercancel',swipeCancel,true);pop.addEventListener('click',swipeClick,true);pop.addEventListener('dragstart',swipeDrag);
  observer.observe(pop,{attributes:true,attributeFilter:['hidden'],childList:true});resizer.observe(pop.parentElement);window.addEventListener('resize',resize);
