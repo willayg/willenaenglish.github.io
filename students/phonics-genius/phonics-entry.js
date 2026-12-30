@@ -32,7 +32,7 @@ export async function openPhonicsGame(src){
  // Resuming a stage from its HUD is not a new world entry.
  const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1'));
  if(explore||gorgeResume||stageResume||resumePlay){markPlaying({stage:initialStage});launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=skymagnum1');
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=cropclip1');
  openMiniLesson(realm,loaded.lessonTargets(),()=>{markPlaying({push:true,stage:initialStage});playMissingIntro(realm,launch)});releaseBoot();
  return loaded
 }
