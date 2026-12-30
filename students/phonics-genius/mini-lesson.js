@@ -1,5 +1,5 @@
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
-import {lessonWordPicture} from './word-pictures.js?v=lineart1';
+import {lessonWordPicture} from './word-pictures.js?v=archive1';
 import {lessonTitles,intros} from './lesson-catalogue.js?v=1';
 import {createCarryGuide} from './carry-guide.js?v=lessoncue1';
 const headset='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v3M5 16H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -72,7 +72,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-card button.lesson-tile:not(.word){background:#fff7e4;color:#274a4d}
 #phonics-prelesson .lesson-card button.lesson-tile.word,#phonics-prelesson .lesson-card button.lesson-example{background:#fff7e4;color:#274a4d;isolation:isolate}
 #phonics-prelesson .lesson-art{background:transparent}
-#phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent}
+#phonics-prelesson .lesson-art img{border-radius:0;mix-blend-mode:multiply;background:transparent;padding:clamp(3px,.5vmin,6px)}
 #phonics-prelesson .lesson-card .lesson-sound-badge{background:#f1e9d3;border:1px solid #afc4af;box-shadow:none;color:#365e5a}
 #phonics-prelesson .lesson-page-arrow{background:#fff7e4;color:#376663;border:1.5px solid #a6bba1;box-shadow:none}
 #phonics-prelesson .lesson-page-arrow:active{box-shadow:none}
