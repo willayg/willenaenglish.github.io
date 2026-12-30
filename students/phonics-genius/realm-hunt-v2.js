@@ -1,10 +1,10 @@
 import {rewardAnswer,rewardFinish,resetStageRewards,markRewardPractice,registerStageRecovery} from './phonics-stage-rewards.js?v=finale2';
-import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=1';
+import {FROZEN_LEGACY,getFrozenRun,chooseFrozenWords,validFrozenWords,legacyFrozenWords,explicitFrozenWords} from './frozen-course.js?v=batfix1';
 import {letterCard,wordCard,soundCard,comboCard} from './lesson-catalogue.js?v=sky1';
 import {recordPractice,readPractice} from './achievement-ledger.js?v=account1';
 import {carryGuideStep,createCarryGuide} from './carry-guide.js?v=finale2';
 import {createBunnyAudio,bindBunnyMute} from '../bunny-fox/audio.js?v=word-hunt-score1';
-import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=bridge-hunt1';
+import {letters,wordAudio,sounds as phonemeSounds} from './phonics.js?v=batfix1';
 import {bridgeWorld,bridgeRounds,legacyBridgeSequence,bridgeStones,BRIDGE_START,BRIDGE_END,BRIDGE_DOCK,BRIDGE_GOAL,BRIDGE_DECK_ID,BRIDGE_BANK_ID,bridgePlatformEnabled,currentBridgeStone,validBridgeState,drawBridgeConstruction,drawBridgeStone,drawBridgeFlight,bridgeStoneMotion} from './bridge-stone-world.js?v=12';
 import {OASIS_ARRIVAL,drawOasisGate} from './bridge-oasis.js?v=6';
 import {BRIDGE_OPENING,BRIDGE_ENDING,BRIDGE_DELIVERY,BRIDGE_READY} from './bridge-opening.js?v=3';

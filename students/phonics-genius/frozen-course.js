@@ -1,7 +1,7 @@
 // Balanced, genuinely decodable three-letter words with dedicated Bunny Fox audio.
 // Use a single saved course per profile; allow the previous five-word course
 // to reach its ending before a replay draws a fresh ten-word course.
-import {registeredWordAudio} from './voices.js?v=lesson1';
+import {registeredWordAudio} from './voices.js?v=batfix1';
 export const FROZEN_LEGACY=Object.freeze(['cat','bed','pig','dog','sun']);
 const banks=[
  ['cat','sat','bat','hat','mat','pat','rat','tap','cap','map','nap','man','can','pan','fan','jam','dam','gap'],

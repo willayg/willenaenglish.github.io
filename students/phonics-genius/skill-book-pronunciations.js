@@ -20,7 +20,7 @@ export const BOOK_PRONUNCIATIONS=Object.freeze({
  "band": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_694068f2b8a6455c12f6fb2e0c6972c5c58244f6.mp3",
  "bang": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_b114f7bc7f8c4991c1326f688ef058f5d5bd0d23.mp3",
  "bank": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_dba8c707f6220a996c2b2502be3f5ae52c350b55.mp3",
- "bat": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d95840af3aa74127550b2a6c2bae041539916475.mp3",
+ "bat": "https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-bat-v2--cb359575026a6781d91bd57d81f9cf774fd2d84abc31bcc26c3aec7e68df5a2e.mp3",
  "bath": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_0507f25ff3437aa8b2947c3d32ef40ed613208fb.mp3",
  "bay": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_329238f0c7ce8aabc5c08c83b3368bfc3c36c07f.mp3",
  "bead": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_1f3844fe8bb5d064b88778255a07ca285b302e53.mp3",

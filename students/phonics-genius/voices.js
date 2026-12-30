@@ -88,7 +88,7 @@ const clips={
  "snake": "bunny-fox-phonics-word-snake--9898f80e1ec674afdec802292dddb728d430049bfde082c3772d16128035fee8.mp3",
  "ant": "bunny-fox-phonics-word-ant--8dcff368dbd30ef1ce5e20da88fa0e9565196381098315142777c13cc3e9e1a7.mp3",
  "tiger": "bunny-fox-phonics-word-tiger--86d51cc2cc7342cd35655558a481c7268a526f739f585885e63664c5411051cb.mp3",
- "bat": "game_voice_worlds_beyond_d95840af3aa74127550b2a6c2bae041539916475.mp3",
+ "bat": "bunny-fox-phonics-bat-v2--cb359575026a6781d91bd57d81f9cf774fd2d84abc31bcc26c3aec7e68df5a2e.mp3",
  "mat": "game_voice_worlds_beyond_7dcafd3f9af8346ed8d48a89255a7548dc820c44.mp3",
  "pat": "game_voice_worlds_beyond_9e5fd94e70405b7f0342bfd3b4d752b4f53e4fd7.mp3",
  "cat": "bunny-fox-phonics-word-cat--eed94acad65fac8dfd344bde7e0db1afc8ad2c94969b02c41097633765facb1e.mp3",

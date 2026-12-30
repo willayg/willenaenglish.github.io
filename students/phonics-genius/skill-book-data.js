@@ -3,9 +3,9 @@
 // blend recording is explicitly marked: do not pretend it is an isolated sound.
 import {BOOK_EXAMPLES,CVC_EXAMPLES} from './skill-book-examples.js?v=pages1';
 import {BOOK_RASTER_ART} from './skill-book-raster-art.js?v=art1';
-import {BOOK_PRONUNCIATIONS} from './skill-book-pronunciations.js?v=pages1';
-import {letters,sounds} from './phonics.js?v=magic-words1';
-import {registeredWordAudio,wordAudio} from './voices.js?v=book1';
+import {BOOK_PRONUNCIATIONS} from './skill-book-pronunciations.js?v=batfix1';
+import {letters,sounds} from './phonics.js?v=batfix1';
+import {registeredWordAudio,wordAudio} from './voices.js?v=batfix1';
 import {blendClip} from './blend-audio.js?v=3';
 import {GLYPHS,EXAMPLES,soundClip,wordClip as lostWord} from './lost-isles-data.js?v=1';
 import {DIGRAPHS} from './whispering-woods-data.js?v=2';
