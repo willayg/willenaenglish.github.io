@@ -135,7 +135,7 @@ function beginFerry(edge){
  pending=null;collect=null;lastBranchTap=null;jump=null;tx=x;
  if(Math.abs(x-edge.from)>2){pending=edge;tx=edge.from;return}
  face=edge.direction;const destY=height(P[edge.to],edge.x),deckY=height(P[on],edge.from);
- ferryRide={...edge,ax:edge.from,ay:deckY,by:destY,travelX:edge.from,u:0,d:reduceStory?2.35:clamp(Math.abs(edge.x-edge.from)/265,4.8,7.8)};
+ ferryRide={...edge,ax:edge.from,ay:deckY,by:destY,travelX:edge.from,u:0,d:reduceStory?1.45:clamp(Math.abs(edge.x-edge.from)/425,3.2,4.8)};
  x=tx=edge.from;y=deckY;soundscape.play('splash');status('Sailing between islands');
 }
 function moveFerry(dt){
