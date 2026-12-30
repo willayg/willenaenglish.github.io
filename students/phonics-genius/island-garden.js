@@ -1,9 +1,9 @@
-import {ISLANDS,PORTAL_STOPS,islandAt,closestIsland,nearestStop,routeBetween,recommend} from './island-garden-data.js?v=1';
-import {renderIslands} from './island-garden-art.js?v=2';
-import {GARDEN_GROUPS,STOPS} from './garden-data.js?v=1';
-import {achievementsFor} from './observatory-achievements.js?v=1';
+import {ISLANDS,PORTAL_STOPS,islandAt,closestIsland,nearestStop,routeBetween,recommend} from './island-garden-data.js?v=sky1';
+import {renderIslands} from './island-garden-art.js?v=sky1';
+import {GARDEN_GROUPS,STOPS} from './garden-data.js?v=sky1';
+import {achievementsFor} from './observatory-achievements.js?v=sky1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
-import {gardenIcons as icons} from './garden.js?v=3';
+import {gardenIcons as icons} from './garden.js?v=sky1';
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),safe=k=>{try{return localStorage.getItem(k)}catch{return null}};
 const dirs=['n','nne','ne','e','se','sse','s','ssw','sw','w','nw','nnw'],angles={e:0,se:30,sse:60,s:90,ssw:120,sw:150,w:180,nw:210,nnw:240,n:270,nne:300,ne:330};
 function direction(x,y){let a=(Math.atan2(y,x)*180/Math.PI+360)%360;return dirs.reduce((best,d)=>Math.abs(((a-angles[d]+540)%360)-180)<Math.abs(((a-angles[best]+540)%360)-180)?d:best,'e')}

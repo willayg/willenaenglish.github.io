@@ -1,7 +1,7 @@
 import {initNavigation,isPlayRoute,markPlaying,markResume,bindAdventureHome} from './phonics-navigation.js?v=nav1';
 import {registerPhonicsApp,bindRealmFullscreen} from './phonics-display.js?v=pwa1';
 import {ensurePhonicsAccount} from './phonics-account.js?v=finale2';
-import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=progress1';
+import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=sky1';
 // Normal page modules do not load or mutate progress until the existing
 // Willena session has been verified. All routes share the same gate.
 export async function openPhonicsGame(src){
@@ -14,7 +14,7 @@ export async function openPhonicsGame(src){
  if(!realm)initNavigation('hub');else if(production){initNavigation('game');bindAdventureHome();if(isPlayRoute()){markResume();globalThis.__phonicsNavigationResume=true}}
  const resumePlay=isPlayRoute();
  const releaseBoot=()=>{document.documentElement.classList.remove('phonics-booting');document.getElementById('phonics-stage-boot')?.remove()};
- const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=nav1');
+ const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=sky1');
  if(production&&isTest()&&q.get('celebration')==='1'){releaseBoot();showPhonicsFinale(realm,{demo:true});return {preview:true}}
  if(production)document.documentElement.classList.add('phonics-preparing');
  const loaded=await import(src);if(production)bindRealmFullscreen();installStageGate();if(production)installPhonicsFinale(realm);
@@ -32,7 +32,7 @@ export async function openPhonicsGame(src){
  // Resuming a stage from its HUD is not a new world entry.
  const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1'));
  if(explore||gorgeResume||stageResume||resumePlay){markPlaying({stage:initialStage});launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=nav1');
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=sky1');
  openMiniLesson(realm,loaded.lessonTargets(),()=>{markPlaying({push:true,stage:initialStage});playMissingIntro(realm,launch)});releaseBoot();
  return loaded
 }

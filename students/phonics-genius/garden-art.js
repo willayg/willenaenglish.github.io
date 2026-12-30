@@ -1,5 +1,5 @@
 // A continuous side-on landscape; all geometry is drawn in world-space.
-import {ALL_STOPS,chapterFor} from './garden-data.js?v=1';
+import {ALL_STOPS,chapterFor} from './garden-data.js?v=sky1';
 export const GAP=258,END=(ALL_STOPS.length-1)*GAP;
 const t=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 export const pathY=(x,h)=>h*.70+16*Math.sin(x/375)+9*Math.sin(x/122+1.2);

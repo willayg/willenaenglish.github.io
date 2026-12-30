@@ -42,9 +42,10 @@ const themes={
  'echo-review':['#383855','#91909f','#657080','#637784','#c1b6a8','#e2c7a1','temple'],
  roaring:['#583d4e','#ddb395','#a87367','#965c58','#ecac83','#ffd6a5','ember'],
  dunes:['#68536a','#f2d3a3','#ba987e','#b18d67','#f7d6a1','#95e9d9','sand'],
+ sky:['#39476d','#c6d4df','#829bb6','#687e9a','#cbd7ce','#f8e6b7','fairy'],
  dormant:['#373754','#8b8297','#655d78','#596879','#b7b4bd','#c3c2d9','tree']
 };
-const glyphs={frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
+const glyphs={sky:'sun · set',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
 export function chamberLayout(group,stops){
  const back={id:'home',title:'Living Tree',home:true,color:'#a6efd0'};
  const list=[back,...stops.map((s,i)=>({...s,lessonIndex:i})),...(stops.length?[{...back,id:'home-end'}]:[{id:'dormant',title:'More adventures',dormant:true,glyph:'···'}])];

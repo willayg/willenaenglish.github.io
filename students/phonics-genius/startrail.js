@@ -1,6 +1,6 @@
-import {STOPS,ALL_STOPS,GARDEN_GROUPS,chapterFor,firstUncleared} from './garden-data.js?v=1';
-import {gardenIcons as icons} from './garden.js?v=3';
-import {achievementsFor} from './observatory-achievements.js?v=1';
+import {STOPS,ALL_STOPS,GARDEN_GROUPS,chapterFor,firstUncleared} from './garden-data.js?v=sky1';
+import {gardenIcons as icons} from './garden.js?v=sky1';
+import {achievementsFor} from './observatory-achievements.js?v=sky1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 import {miniatureRealm} from './startrail-art.js?v=3';
 import {trailLandscape} from './startrail-land.js?v=1';

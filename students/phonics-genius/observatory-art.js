@@ -1,5 +1,5 @@
 import {prism} from './echo-temple-rooms.js?v=2';
-import {HALLS,HALL_BY_ID,FLOOR,PORTALS,CONNECTIONS} from './observatory-data.js?v=1';
+import {HALLS,HALL_BY_ID,FLOOR,PORTALS,CONNECTIONS} from './observatory-data.js?v=sky1';
 const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=i=>{const x=Math.sin(i*127.1+19.73)*43758.5453;return x-Math.floor(x)};
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');

@@ -1,6 +1,6 @@
 import * as ledger from './achievement-ledger.js?v=stars1';
 const {readPractice,recordPractice}=ledger;
-import {WORLD_IDS} from './observatory-data.js?v=1';
+import {WORLD_IDS} from './observatory-data.js?v=sky1';
 import {COURSE as wind} from './windcliff-data.js?v=5';
 import {COURSE as woods} from './whispering-woods-data.js?v=2';
 import {LONG,REVIEW} from './echo-temple-course.js?v=4';

@@ -1,6 +1,6 @@
-import {HALLS,HALL_BY_ID,PORTALS,CONNECTIONS,hallAt,nearby,walkRoute,walkable} from './observatory-data.js?v=1';
-import {paintObservatory} from './observatory-art.js?v=1';
-import {achievementsFor} from './observatory-achievements.js?v=1';
+import {HALLS,HALL_BY_ID,PORTALS,CONNECTIONS,hallAt,nearby,walkRoute,walkable} from './observatory-data.js?v=sky1';
+import {paintObservatory} from './observatory-art.js?v=sky1';
+import {achievementsFor} from './observatory-achievements.js?v=sky1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=magic-words1';
 import {icon} from './icons.js?v=3';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));

@@ -3,10 +3,10 @@ import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=nav1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {showSkillBook} from './skill-book.js?v=art1';
-import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
-import {STOPS} from './garden-data.js?v=1';
-import {gardenIcons as icons} from './garden.js?v=3';
-import {achievementsFor} from './observatory-achievements.js?v=isles1';
+import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=sky1';
+import {STOPS} from './garden-data.js?v=sky1';
+import {gardenIcons as icons} from './garden.js?v=sky1';
+import {achievementsFor} from './observatory-achievements.js?v=sky1';
 import {getJourney,stageHref,allRealmsDone} from './long-a-data.js?v=progress1';
 import {regionGeometry,routePoint,hubGeometry,paintRegion,paintHub} from './region-map-art.js?v=abc-chamber1';
 import * as classicTemple from './temple-hub-art.js?v=1';
@@ -16,15 +16,15 @@ import * as tallTreeArt from './living-tree-tall.js?v=finaldoor2';
 import {mountCachedTree} from './living-tree-render.js?v=finaldoor2';
 import {mountRunner} from './runner.js?v=jump4';
 import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=whitestar2';
-import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=whitestar2';
+import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=sky1';
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
  {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','tombs','echo-long'],color:'#bea3d7'},
  {id:'clusters',label:'sh · bl · str',title:'Consonant clusters',ids:['whisper','windcliff','alien','echo-review'],color:'#96c6ce'},
- {id:'more',label:'igh · ar · ow',title:'More adventures',ids:['lost-isles','roaring','dunes'],color:'#d7c397'}
+ {id:'more',label:'igh · ar · ow',title:'More adventures',ids:['lost-isles','roaring','dunes','sky'],color:'#d7c397'}
 ];
-const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
+const marks={sky:'sun · set',forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
 const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=explore2',kind:'isles'}};
 const byId=id=>groups.find(g=>g.id===id);
 const authLessonHref=href=>{const url=new URL(href,location.href);url.searchParams.set('auth','1');return url.href};
