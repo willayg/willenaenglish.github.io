@@ -79,9 +79,9 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-count,#phonics-prelesson .lesson-hint{color:#638477}
 #phonics-prelesson .lesson-enter{
  width:clamp(83px,14vmin,128px);height:clamp(83px,14vmin,128px);
- background:#f88eb7;color:#622c4d;border:2.5px solid #fff0f2;
+ background:#fff;color:#265c64;border:2.5px solid #73d8d8;
  font-size:clamp(17px,3.3vmin,25px);font-weight:800;gap:3px;
- box-shadow:0 0 0 4px #ffb0cd70,0 0 28px #ff77b4a6;
+ box-shadow:0 0 0 4px #a9e5e66f,0 0 24px #70d5d680;
  animation:lesson-start-glow 2.7s ease-in-out infinite;position:relative;z-index:1
 }
 #phonics-prelesson .lesson-enter svg{width:44%;height:44%}
@@ -90,8 +90,8 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson #lesson-start-guide .guide-copy{font-size:clamp(19px,3.5vmin,25px)}
 #phonics-prelesson #lesson-start-guide svg{width:23px;height:23px}
 @keyframes lesson-start-glow{
- 0%,100%{box-shadow:0 0 0 4px #ffa9c960,0 0 17px #ff87bc90}
- 50%{box-shadow:0 0 0 7px #ffb0cda0,0 0 32px #ff67adb8}
+ 0%,100%{box-shadow:0 0 0 4px #a6e7e65c,0 0 15px #71d3d678}
+ 50%{box-shadow:0 0 0 6px #a6e7e688,0 0 24px #65cfd79c}
 }
 @media(prefers-reduced-motion:reduce){#phonics-prelesson .lesson-enter{animation:none}}
 #phonics-prelesson .lesson-card .listening{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--lesson-accent) 70%,#6c947f),0 0 9px color-mix(in srgb,var(--lesson-accent) 55%,transparent);filter:brightness(1.03)}
