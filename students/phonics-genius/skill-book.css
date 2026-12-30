@@ -92,6 +92,9 @@
 .skillbook-header>div>span{color:#71877c}
 .skillbook-close,.skillbook-footer button{background:#38666a;border:1.5px solid #a0b7a2;box-shadow:none;color:#fff1d7;width:clamp(40px,8vmin,54px);height:clamp(40px,8vmin,54px)}
 .skillbook-spread{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0;min-height:0;overflow:hidden}
+/* Horizontal gestures turn the current page; ordinary taps still play words. */
+.skillbook-index,.skillbook-reading,.skillbook-shell .skillbook-index button,.skillbook-shell .skillbook-reading button{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.skillbook-index img,.skillbook-reading img{-webkit-user-drag:none}
 .skillbook-split .skillbook-spread{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr)}
 .skillbook-index,.skillbook-reading{min-width:0;min-height:0;display:grid;gap:clamp(5px,1vmin,10px);grid-template-rows:minmax(0,1fr) auto}
 .skillbook-split .skillbook-index{padding-right:clamp(8px,2vmin,18px);border-right:1px solid #c9b995}

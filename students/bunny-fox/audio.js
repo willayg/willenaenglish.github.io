@@ -247,6 +247,12 @@ if(spellingMode&&spellRift){const c=[[45,52,58,64],[44,51,57,63],[41,48,54,60],[
    case 'spell-note':{if(spellDesert||spellKingdom||spellFracture){const n=spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+12;spellOrbTone(t,n,.16);break;}} 
    case 'spell-note-default':{const n=spellFire?[69,70,69,73,76,77,79,73][spellNote++%8]:spellChord[[0,1,2,3,2,1,3,2][spellNote++%8]]+24;celesta(t,n,.13);break;}
    case 'spell-word':{const c=spellChord;if(spellDesert||spellKingdom||spellFracture){[c[1]+12,c[2]+12,c[3]+12,c[0]+24].forEach((n,i)=>spellOrbTone(t+i*.11,n,.10));spellNote=0;break;}(spellFire?[76,77,79,81]:[c[1]+24,c[2]+24,c[3]+24,c[0]+36]).forEach((n,i)=>celesta(t+i*.085,n,.10));spellNote=0;break;}
+   case 'page-turn':
+    // Soft dry paper: a lifting edge, a short flutter, then a settling page.
+    noise(t,.23,.095,1100,'bandpass',2300,fx,.040);
+    noise(t+.055,.15,.050,3900,'bandpass',2100,fx,.025);
+    noise(t+.16,.12,.072,1500,'bandpass',550,fx,.015);
+    break;
    case 'tap':s(0,84+Math.min(7,detail),.025,.065);break;
    case 'run':noise(t,.055,.045,1200);break;
    case 'hop':s(0,69,.11,.11,'sine',81);break;

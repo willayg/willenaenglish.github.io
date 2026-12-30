@@ -26,7 +26,7 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=bookmark3',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=swipe1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
 }
 ensureCss();
 
@@ -44,7 +44,7 @@ const chapterArt={
  final:artWrap('<path d="M0 81 30 62 68 76 103 57 142 74 170 60V96H0Z" fill="#9aaac0"/><path d="M33 30h60q13 0 13-10t-13-9q-9 0-9 9M20 45h109q12 0 12 10t-12 10q-8 0-8-6" stroke="#f5f2da" stroke-width="5" stroke-linecap="round" fill="none"/>','#a7c5d5'),
  extras:artWrap('<path d="M0 88Q48 65 86 83T170 74V96H0Z" fill="#696e89"/><g fill="#fae1a6"><path d="M82 10 89 27 107 34 89 41 82 59 75 41 57 34 75 27Z"/><path d="M132 48 136 56 145 60 136 64 132 73 128 64 119 60 128 56Z"/><circle cx="33" cy="32" r="3"/><circle cx="148" cy="22" r="2"/></g>','#8f91a9')
 };
-export function showSkillBook(pop,{profile,stats,close}){
+export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{}}){
  ensureCss();
  let chapter=null,chapterPage=0,page=0,size=4,split=false,closed=false,landscape=false;
  const reader=createLessonSpeaker(),CHAPTERS_PER_PAGE=4;
@@ -54,11 +54,45 @@ export function showSkillBook(pop,{profile,stats,close}){
   return {split:wide,landscape:w>h&&!wide,size:wide?6:h<315?2:4};
  }
  const stop=()=>{reader.stop();silence()};
- const cleanup=()=>{if(closed)return;closed=true;stop();reader.destroy();observer.disconnect();resizer.disconnect();window.removeEventListener('resize',resize);pop.classList.remove('skillbook-modal');pop.removeAttribute('aria-label')};
+ const cleanup=()=>{if(closed)return;closed=true;stop();reader.destroy();observer.disconnect();resizer.disconnect();window.removeEventListener('resize',resize);pop.removeEventListener('pointerdown',swipeStart,true);pop.removeEventListener('pointerup',swipeEnd,true);pop.removeEventListener('pointercancel',swipeCancel,true);pop.removeEventListener('click',swipeClick,true);pop.removeEventListener('dragstart',swipeDrag);pop.classList.remove('skillbook-modal');pop.removeAttribute('aria-label')};
  const finish=()=>{cleanup();close()};
  const observer=new MutationObserver(()=>{if(pop.hidden||!pop.querySelector('.skillbook-shell'))cleanup()});
  const resizer=new ResizeObserver(resize);
  const pageSizeFor=c=>split&&c?.entries.some(e=>e.examples.length>1)?4:size;
+ // Swiping either spread uses exactly the same pagination as its arrows.
+ let swipe=null,suppressUntil=0;
+ function turnPage(kind,delta){
+  if(closed)return false;
+  if(kind==='chapter'){
+   const end=Math.max(0,Math.ceil(SKILL_CHAPTERS.length/CHAPTERS_PER_PAGE)-1),next=Math.max(0,Math.min(end,chapterPage+delta));
+   if(next===chapterPage)return false;
+   chapterPage=next;if(split){chapter=chapterPage*CHAPTERS_PER_PAGE;page=0}
+  }else{
+   if(chapter===null)return false;
+   const c=SKILL_CHAPTERS[chapter],end=Math.max(0,Math.ceil(c.entries.length/pageSizeFor(c))-1),next=Math.max(0,Math.min(end,page+delta));
+   if(next===page)return false;
+   page=next;
+  }
+  draw();pageSound('page-turn');return true;
+ }
+ function swipeStart(e){
+  if(e.isPrimary===false){swipe=null;return}
+  if(e.button!==0)return;
+  suppressUntil=0;
+  const section=e.target.closest?.('.skillbook-index,.skillbook-reading');
+  swipe=section?{id:e.pointerId,x:e.clientX,y:e.clientY,kind:section.classList.contains('skillbook-index')?'chapter':'skill'}:null;
+ }
+ function swipeEnd(e){
+  if(!swipe||swipe.id!==e.pointerId)return;
+  const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,kind=swipe.kind;swipe=null;
+  if(Math.abs(dx)<38||Math.abs(dx)<=Math.abs(dy)*1.35)return;
+  suppressUntil=performance.now()+450;
+  if(e.cancelable)e.preventDefault();
+  turnPage(kind,dx<0?1:-1);
+ }
+ function swipeCancel(e){if(swipe?.id===e.pointerId)swipe=null}
+ function swipeClick(e){if(performance.now()<suppressUntil&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}}
+ function swipeDrag(e){if(e.target.closest?.('.skillbook-index,.skillbook-reading'))e.preventDefault()}
  function resize(){
   if(closed)return;
   const next=measure();if(next.split===split&&next.size===size&&next.landscape===landscape)return;
@@ -99,15 +133,13 @@ export function showSkillBook(pop,{profile,stats,close}){
   pop.querySelector('.skillbook-close').onclick=finish;
   pop.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
    const action=b.dataset.action;
-   if(action==='contents'){chapter=null;page=0}
-   else if(action.startsWith('chapter-')){
-    chapterPage+=action.endsWith('next')?1:-1;
-    chapterPage=Math.max(0,Math.min(chapterPage,chapterPages-1));
-    if(split){chapter=chapterPage*CHAPTERS_PER_PAGE;page=0}
-   }else page+=action.endsWith('next')?1:-1;
-   draw();
+   if(action==='contents'){chapter=null;page=0;draw();pageSound('page-turn');return}
+   turnPage(action.startsWith('chapter-')?'chapter':'skill',action.endsWith('next')?1:-1);
   });
-  pop.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{chapter=Number(b.dataset.chapter);page=0;draw()});
+  pop.querySelectorAll('[data-chapter]').forEach(b=>b.onclick=()=>{
+   const nextChapter=Number(b.dataset.chapter);if(chapter===nextChapter&&page===0)return;
+   chapter=nextChapter;page=0;draw();pageSound('page-turn');
+  });
   function audio(src,el,word,span){if(!src)return;silence();reader.play(word?blendSteps(word,src,span,el):[{src}],el,span)}
   if(c){
    pop.querySelectorAll('[data-sound]').forEach(b=>b.onclick=()=>{const e=c.entries[+b.dataset.sound],w=e.wordOnly&&e.text===e.example?e.example:null;if(w){const container=b.querySelector('.skillbook-glyph');let span=container.querySelector('.phonics-blend-word');if(!span){span=renderBlendWord(w);container.replaceChildren(span)}audio(e.sound,b,w,span)}else audio(e.sound,b)});
@@ -117,6 +149,7 @@ export function showSkillBook(pop,{profile,stats,close}){
  }
  const initial=measure();split=initial.split;size=initial.size;landscape=initial.landscape;if(split)chapter=0;
  pop.classList.add('skillbook-modal');pop.setAttribute('aria-label','My Sound Book');pop.hidden=false;draw();
+ pop.addEventListener('pointerdown',swipeStart,true);pop.addEventListener('pointerup',swipeEnd,true);pop.addEventListener('pointercancel',swipeCancel,true);pop.addEventListener('click',swipeClick,true);pop.addEventListener('dragstart',swipeDrag);
  observer.observe(pop,{attributes:true,attributeFilter:['hidden'],childList:true});resizer.observe(pop.parentElement);window.addEventListener('resize',resize);
  pop.querySelector('.skillbook-close')?.focus({preventScroll:true});return cleanup;
 }

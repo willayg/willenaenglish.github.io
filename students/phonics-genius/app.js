@@ -3,7 +3,7 @@ import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=1';
 import {mountGarden} from './garden.js?v=3';
-import {mountRegionMap} from './region-map.js?v=archive1';
+import {mountRegionMap} from './region-map.js?v=swipe1';
 import {mountStarTrail} from './startrail.js?v=5';
 import {mountIslandGarden} from './island-garden.js?v=2';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
@@ -16,7 +16,7 @@ import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
 import {createMenuMusic} from './menu-music.js?v=awakeningquiet1';
-import {createBunnyAudio} from '../bunny-fox/audio.js?v=hubmix3';
+import {createBunnyAudio} from '../bunny-fox/audio.js?v=bookturn1';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
 const explore=phonicsAccount()?.preview!==true||new URLSearchParams(location.search).get('classic')!=='1';

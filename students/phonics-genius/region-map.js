@@ -1,7 +1,7 @@
 import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=realms1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=archive1';
+import {showSkillBook} from './skill-book.js?v=swipe1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
@@ -262,7 +262,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   location.assign(d.id==='crystal'?stageHref(5,false,'u')+'&garden=1':d.href)
  }});
  }
- function openWall(){showSkillBook(pop,{profile,stats,close})}
+ function openWall(){showSkillBook(pop,{profile,stats,close,pageSound:motionSound})}
  back.onclick=()=>{if(leaving)return;returnHubGate=groups.indexOf(group);setup(null)};root.querySelector('#region-practice').onclick=openPractice;root.querySelector('#region-achievements').onclick=openWall;
  // Shared touch behavior with Sound Trail: no page scrolling, no ghost clicks.
  function begin(id,x,y,kind){suppress=false;if(hub&&!temple||leaving||!pop.hidden)return;drag={id,x,y,kind,camera,cameraY,moved:false}}
