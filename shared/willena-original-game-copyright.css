@@ -1,0 +1,30 @@
+/* Copyright notices for original Willena game content; presentation only.
+   Shared across the student branches and standalone arcade. No input or layout ownership. */
+.willena-original-game-copyright {
+  position: fixed !important;
+  z-index: 7;
+  bottom: max(3px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: #fff !important;
+  background: rgba(29, 26, 44, .82);
+  font: 500 10px/1.35 system-ui, sans-serif !important;
+  letter-spacing: normal !important;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none !important;
+  user-select: none;
+}
+@media (max-width: 500px) {
+  .willena-original-game-copyright { font-size: 9px !important; }
+}
+@media print {
+  .willena-original-game-copyright { position: static !important; transform: none; color: #333 !important; background: none; }
+}
