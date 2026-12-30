@@ -82,7 +82,7 @@ function positionButtons(){
   const p=choicePose(c,t),el=c.el;if(!el)continue;
   // Visible letter and touch rectangle use the same world coordinate and
   // minimum 48px effective hit size on a phone.
-  el.style.left=(p.x-camera)*S+'px';el.style.top=p.y*S+'px';
+  el.style.left=Math.round((p.x-camera)*S)+'px';el.style.top=Math.round((floorY(c.x,water,0)-94)*S)+'px';
   el.style.width=Math.max(48,(Math.max(60,32+c.value.length*12))*S)+'px';el.style.height=Math.max(48,60*S)+'px';
   el.disabled=busy||mode!=='choose'||p.alpha<.55||c.state==='sink';el.style.pointerEvents=el.disabled?'none':'auto';
  }
