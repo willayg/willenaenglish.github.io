@@ -15,18 +15,93 @@ function line(g,d,c,w=1){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.lineJ
 function oval(g,x,y,w,h,c,rot=0){g.beginPath();g.ellipse(x,y,w,h,rot,0,TAU);g.fillStyle=c;g.fill()}
 function grad(g,x,y,X,Y,colors){const a=g.createLinearGradient(x,y,X,Y);colors.forEach((c,i)=>a.addColorStop(i/(colors.length-1),c));return a}
 function halo(g,x,y,r,c,strength=.5){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,c+'aa');a.addColorStop(.4,c+'38');a.addColorStop(1,c+'00');g.save();g.globalAlpha=strength;oval(g,x,y,r,r,a);g.restore()}
-function drawFlower(g,x,y,s,c,rotate=0){g.save();g.translate(x,y);g.rotate(rotate);g.scale(s,s);for(let i=0;i<5;i++){g.save();g.rotate(i*TAU/5);fill(g,'M0 0C-11 -4 -12 -19 -4 -23C8 -29 16 -10 0 0Z',c);line(g,'M0 -2Q-3 -9 0 -17','#fff2e45c',1.1);g.restore()}oval(g,0,0,5,5,'#fbd18e');g.restore()}
-function frond(g,x,y,h,dir,p,seed){g.save();g.translate(x,y);g.scale(dir,1);const len=h;
- fill(g,'M0 6C-4 -'+(len*.3)+' 4 -'+(len*.65)+' '+(len*.48)+' -'+len+'Q'+(len*.2)+' -'+(len*.38)+' 5 6Z',p[6]);
- for(let i=0;i<5;i++){const a=i/5,xx=len*.48*a*a,yy=-len*a;fill(g,'M'+xx+' '+yy+'q'+(-len*.23)+' '+(-len*.1)+' '+(-len*.28)+' '+(-len*.23)+'q'+(len*.24)+' 0 '+(len*.28)+' '+(len*.23)+'Z',mix(p[6],p[7],.16+i*.08));fill(g,'M'+xx+' '+yy+'q'+(len*.23)+' '+(-len*.04)+' '+(len*.35)+' '+(-len*.17)+'q'+(-len*.04)+' '+(len*.23)+' '+(-len*.35)+' '+(len*.17)+'Z',mix(p[3],p[7],.2+i*.06))}
+function drawFlower(g,x,y,s,c,rotate=0){
+ g.save();g.translate(x,y);g.rotate(rotate);g.scale(s,s);
+ const dark=mix(c,'#986777',.38),rim=mix(c,'#fff0d0',.46),petal=grad(g,0,-25,0,3,[rim,c,dark]);
+ for(let i=0;i<5;i++){g.save();g.rotate(i*TAU/5);g.scale(1+(i%2)*.08,1-i*.016);
+  fill(g,'M0 1C-11 -4 -13 -16 -7 -22Q-3 -27 2 -23Q13 -23 13 -13Q10 -4 0 1Z',petal);
+  line(g,'M0 -2Q-2 -9 0 -17',rim+'c5',1.2);g.restore()}
+ oval(g,0,0,5.7,5.4,dark);oval(g,-.3,-.6,4.9,4.5,'#f6cf88');
+ for(let i=0;i<5;i++){let a=i*TAU/5;oval(g,Math.cos(a)*2.3,Math.sin(a)*2.3,.91,.91,'#fff1b7')}
  g.restore()
 }
-function coral(g,x,y,s,p,seed){g.save();g.translate(x,y);g.scale(s,s);const c=[p[8],'#be8f9d','#d9ac9d','#86bcae'][Math.floor(R(seed)*4)],dark=mix(c,p[4],.48);
- fill(g,'M-14 8Q-8 -11 -7 -28L-22 -48Q-27 -57 -20 -61Q-15 -61 -11 -53L-2 -42Q-6 -72 2 -81Q9 -86 12 -77L10 -41Q22 -61 28 -56Q36 -50 24 -39L13 -24Q24 -30 31 -26Q36 -19 22 -11L16 8Z',dark);
- line(g,'M-6 -4Q1 -30 3 -69M6 -21L24 -49M-4 -35L-19 -55',c,6);line(g,'M0 -7Q2 -32 6 -63',mix(c,'#f7d6bf',.35),2);
+// Small contoured leaf with a folded highlight and a fine midrib. The
+// silhouette is not a solid oval, so the crown feels drawn rather than stamped.
+function botanicalLeaf(g,x,y,len,w,angle,base,edge,seed=0){
+ g.save();g.translate(x,y);g.rotate(angle);
+ const curl=(R(seed+17)-.5)*len*.22,leaf='M0 0C'+(-w*.94)+' '+(-len*.26)+' '+(-w*.85)+' '+(-len*.81)+' '+curl+' '+(-len)+'C'+(w*.83+curl)+' '+(-len*.78)+' '+(w*.94)+' '+(-len*.29)+' 0 0Z';
+ fill(g,leaf,grad(g,-w,-len*.8,w,0,[edge,base,mix(base,'#335d60',.29)]));
+ fill(g,'M0 0Q'+(-w*.13)+' '+(-len*.51)+' '+curl+' '+(-len)+'Q'+(-w*.88)+' '+(-len*.8)+' '+(-w*.60)+' '+(-len*.34)+'Q'+(-w*.4)+' '+(-len*.13)+' 0 0Z',edge+'55');
+ line(g,'M0 -1Q'+(-w*.13)+' '+(-len*.51)+' '+curl+' '+(-len*.94),edge+'b0',Math.max(.55,len*.028));
+ if(len>18)for(let j=1;j<4;j++){let q=j/4,xx=curl*q;line(g,'M'+xx+' '+(-len*q)+'l'+(w*.42*(1-q*.30))+' '+(-len*.10),edge+'55',.55)}
+ g.restore();
+}
+function frond(g,x,y,h,dir,p,seed){
+ g.save();g.translate(x,y);g.scale(dir,1);
+ const stem=mix(p[6],p[4],.35),tipX=h*.40;line(g,'M0 4Q-3 '+(-h*.55)+' '+tipX+' '+(-h),stem,Math.max(1.5,h*.045));
+ for(let i=0;i<6;i++){const u=(i+1)/7,xx=tipX*u*u,yy=-h*u,size=h*(.35-.19*u);
+  botanicalLeaf(g,xx,yy,size,size*.20,-.70-u*.56,mix(p[6],p[3],.23),mix(p[7],p[6],.3),seed+i);
+  botanicalLeaf(g,xx,yy,size*.94,size*.18,.96-u*.25,mix(p[6],p[7],.22),p[7],seed+i+9)}
+ botanicalLeaf(g,tipX*.72,-h*.77,h*.29,h*.052,.42,p[6],p[7],seed);
+ g.restore();
+}
+// Reef colony species: branching staghorn, scalloped sea fans, fluted tube
+// sponges and cup corals. The geometry is deterministic and tile-cached.
+function reefBranch(g,x,y,angle,ln,r,depth,c,lit,ink,seed){
+ const ex=x+Math.sin(angle)*ln,ey=y-Math.cos(angle)*ln,midX=x+Math.sin(angle+.17)*ln*.55,midY=y+Math.sin(-Math.PI/2+angle+.17)*ln*.55;
+ const rr=r*.52,px=Math.cos(angle),py=Math.sin(angle),shape='M'+(x-px*r)+' '+(y-py*r)+'Q'+(midX-px*r*.86)+' '+(midY-py*r*.86)+' '+(ex-px*rr)+' '+(ey-py*rr)+'Q'+(ex+Math.sin(angle)*rr)+' '+(ey-Math.cos(angle)*rr)+' '+(ex+px*rr)+' '+(ey+py*rr)+'Q'+(midX+px*r*.67)+' '+(midY+py*r*.67)+' '+(x+px*r)+' '+(y+py*r)+'Z';
+ fill(g,shape,grad(g,x-px*r,y-py*r,x+px*r,y+py*r,[lit,c,ink]));
+ line(g,'M'+(x-px*r*.33)+' '+(y-py*r*.33)+'Q'+(midX-px*r*.34)+' '+(midY-py*r*.34)+' '+(ex-px*rr*.25)+' '+(ey-py*rr*.25),lit+'9c',Math.max(.85,r*.27));
+ if(depth>0){
+  const next=ln*(.65+R(seed+9)*.12),fork=next*.80;
+  reefBranch(g,ex,ey,angle-.37-R(seed+1)*.38,next,rr,depth-1,c,lit,ink,seed+19);
+  reefBranch(g,ex,ey,angle+.34+R(seed+3)*.40,next*.86,rr*.9,depth-1,c,lit,ink,seed+43);
+  if(depth>1)reefBranch(g,midX,midY,angle+(seed%2?-.78:.84),fork,r*.46,depth-1,c,lit,ink,seed+81);
+ }else{oval(g,ex,ey,rr*.90,rr*.72,lit,angle);oval(g,ex-.35,ey-.4,rr*.25,rr*.25,'#ffead4b0')}
+}
+function fanCoral(g,c,lit,ink,seed){
+ const r=37+R(seed)*7;
+ const d='M0 4C-9 -16 -34 -33 -'+r+' -54Q-'+(r+2)+' -68 -'+(r-9)+' -73Q-25 -84 -16 -78Q-9 -88 2 -84Q15 -89 22 -78Q'+(r-7)+' -82 '+(r-3)+' -69Q'+(r+7)+' -67 '+r+' -54C24 -32 10 -11 0 4Z';
+ fill(g,d,grad(g,-r,-79,r,0,[lit,c,ink]));g.save();g.clip(P(d));
+ for(let i=0;i<9;i++){const a=(i-4)*.20,ex=Math.sin(a)*67,ey=-Math.cos(a)*84;line(g,'M0 0Q'+(ex*.40)+' -36 '+ex+' '+ey,ink+'a0',1.6);line(g,'M-0.7 0Q'+(ex*.40-1)+' -36 '+(ex-1)+' '+ey,lit+'94',.65)}
+ for(let j=1;j<9;j++){const yy=-j*9+(R(seed+j*11)-.5)*4;line(g,'M-52 '+(yy-6)+'Q-25 '+(yy+R(seed+j*7)*6)+' -2 '+(yy+3)+'T52 '+(yy-5),ink+'80',.85);for(let k=0;k<3;k++){const xx=(k-1)*17+R(seed+j*k+12)*8;line(g,'M'+xx+' '+yy+'q2 -6 7 -8',lit+'7f',.7)}}
+ for(let i=0;i<38;i++){let xx=(R(seed+i*5)-.5)*88,yy=-5-R(seed+i*7)*78;oval(g,xx,yy,1.1,1.1,lit+'ae')}
+ g.restore();line(g,d,ink+'c0',1.25);
+}
+function tubeCoral(g,c,lit,ink,seed){
+ for(let j=0;j<5;j++){const cx=(j-2)*12+(R(seed+j)-.5)*5,h=27+R(seed+10+j)*45,rx=5.3+R(seed+j*4)*3.6,lean=(R(seed+j*9)-.5)*12;
+  const sh='M'+(cx-rx*.72)+' 1Q'+(cx-rx)+' '+(-h*.48)+' '+(cx+lean-rx)+' '+(-h)+'Q'+(cx+lean)+' '+(-h-6)+' '+(cx+lean+rx)+' '+(-h)+'Q'+(cx+rx*.88)+' '+(-h*.45)+' '+(cx+rx*.72)+' 1Z';
+  fill(g,sh,grad(g,cx-rx,0,cx+rx,-h,[ink,c,lit]));oval(g,cx+lean,-h,rx,rx*.42,lit);oval(g,cx+lean,-h-.5,rx*.68,rx*.25,ink);
+  for(let k=0;k<3;k++){const dx=(k-1)*rx*.48;line(g,'M'+(cx+dx)+' -4Q'+(cx+dx+lean*.5)+' '+(-h*.52)+' '+(cx+lean+dx)+' '+(-h+5),lit+'8a',.9)}
+  for(let k=0;k<6;k++)oval(g,cx+(R(seed+j*17+k)-.5)*rx, -5-R(seed+k*13+j)*h*.78,.8,1.2,ink+'8b')
+ }
+}
+function cupCoral(g,c,lit,ink,seed){
+ for(let j=0;j<4;j++){const cx=(j-1.5)*18,h=18+R(seed+j*9)*27,rx=11+R(seed+j*11)*6;
+  fill(g,'M'+(cx-4)+' 3Q'+(cx-9)+' '+(-h*.6)+' '+(cx-rx)+' '+(-h)+'Q'+cx+' '+(-h-6)+' '+(cx+rx)+' '+(-h)+'Q'+(cx+8)+' '+(-h*.55)+' '+(cx+4)+' 3Z',grad(g,cx-rx,-h,cx+rx,0,[lit,c,ink]));
+  oval(g,cx,-h,rx,rx*.44,lit);oval(g,cx,-h,rx*.79,rx*.26,ink);
+  for(let k=0;k<8;k++){let a=k*TAU/8;oval(g,cx+Math.cos(a)*rx*.88,-h+Math.sin(a)*rx*.35,1.8,1.7,lit)}
+  line(g,'M'+(cx-rx*.65)+' '+(-h+2)+'Q'+(cx-4)+' '+(-h*.45)+' '+(cx-2)+' 0',lit+'9e',1.1)
+ }
+}
+function coral(g,x,y,s,p,seed){
+ g.save();g.translate(x,y);g.scale(s,s);
+ const colors=['#f8b39e','#d79cba','#eac08a','#89c8b7','#bdadd7'],c=mix(colors[Math.floor(R(seed)*colors.length)],p[5],.15),lit=mix(c,'#fff1cc',.48),ink=mix(c,p[4],.50),type=((seed%4)+4)%4;
+ oval(g,0,4,21,4,p[4]+'42');fill(g,'M-24 4Q-19 -3 -11 -3Q-4 -9 5 -5Q19 -4 26 3L15 8H-17Z',grad(g,-18,-4,24,8,[mix(p[7],p[3],.56),p[3],p[4]]));
+ if(type===0){reefBranch(g,0,3,-.07,28,8.5,2,c,lit,ink,seed);reefBranch(g,-7,2,-.66,22,5.5,1,c,lit,ink,seed+91)}
+ else if(type===1)fanCoral(g,c,lit,ink,seed);
+ else if(type===2)tubeCoral(g,c,lit,ink,seed);
+ else cupCoral(g,c,lit,ink,seed);
+ for(let j=0;j<5;j++){let xx=(R(seed+41+j)-.5)*49,yy=4+R(seed+j*11)*3;oval(g,xx,yy,1.3+R(seed+j)*1.4,.8,p[7]+'ad')}
+ g.restore();
+}
+function leafCluster(g,x,y,w,h,p,seed){
+ g.save();g.translate(x,y);const n=4+Math.floor(R(seed+1)*4),base=mix(p[6],p[4],.22),edge=mix(p[7],p[6],.50);
+ for(let i=0;i<n;i++){const a=(i-(n-1)/2)*.35+(R(seed+i*3)-.5)*.13,len=h*(.63+R(seed+i*17)*.47),ww=w*(.28+R(seed+i*7)*.18);botanicalLeaf(g,(i%2?1:-1)*R(seed+i)*2,0,len,ww,a,mix(base,p[6],i/n),edge,seed+i)}
+ for(let i=0;i<3;i++)botanicalLeaf(g,(i-1)*2,2,h*(.38+R(seed+i+11)*.18),w*.31,(i-1)*.62,p[6],p[7],seed+i+710);
  g.restore()
 }
-function leafCluster(g,x,y,w,h,p,seed){g.save();g.translate(x,y);for(let i=0;i<7;i++){let a=(i-3)*.28,rx=w*(.45+R(seed+i)*.30),ry=h*(.65+R(seed+i+15)*.25);g.save();g.rotate(a);fill(g,'M0 0C'+(-rx*.73)+' '+(-ry*.34)+' '+(-rx*.68)+' '+(-ry*.86)+' 0 '+(-ry)+'C'+(rx*.75)+' '+(-ry*.72)+' '+(rx*.62)+' '+(-ry*.27)+' 0 0Z',mix(p[6],p[7],.16+(i%4)*.15));line(g,'M0 0Q2 '+(-ry*.52)+' 0 '+(-ry*.9),p[7]+'65',1);g.restore()}g.restore()}
+
 function rock(g,x,y,w,h,p,seed){g.save();g.translate(x,y);const top=-Math.min(8,w*.035),l=-w/2,r=w/2,edge=p[7],base=p[4],mid=p[3],sh=R(seed)*.15;
  const path='M'+(l+8)+' '+(8+top)+'Q'+(l-7)+' '+(-12+top)+' '+(l+w*.24)+' '+(-12+top)+'L'+(l+w*.37)+' '+(-18+top)+'Q'+(l+w*.51)+' '+(-12+top)+' '+(l+w*.67)+' '+(-17+top)+'L'+(r-7)+' '+(-8+top)+'Q'+(r+5)+' '+(3+top)+' '+(r-2)+' '+(12+top)+'L'+(r-w*.12)+' '+(h*.23)+' '+(r-w*.075)+' '+(h*.40)+' '+(r-w*.14-sh*w)+' '+(h*.75)+' '+(r-w*.30)+' '+(h*.97)+' '+(l+w*.25)+' '+(h+30)+' '+(l+w*.20+sh*w)+' '+(h*.52)+' '+(l+w*.02)+' '+(h*.31)+'Z';
  fill(g,path,grad(g,-w/2,-20,w/2,h,[edge,mid,base]));g.save();g.clip(P(path));
@@ -39,17 +114,56 @@ function rock(g,x,y,w,h,p,seed){g.save();g.translate(x,y);const top=-Math.min(8,
  line(g,'M'+(l+14)+' -3Q'+(l+w*.36)+' -12 '+(l+w*.48)+' -7T'+(r-11)+' -5',mix(edge,'#fff4d5',.5),1.6);for(let j=0;j<4;j++){const xx=l+12+j*w*.16;line(g,'M'+xx+' 3q9 3 17 1',p[6]+'aa',3+R(seed+j)*3)}
  g.restore()
 }
-function mangrove(g,x,y,s,p,seed){g.save();g.translate(x,y);g.scale(s,s);
- const bark=mix(p[4],p[8],.34),rim=mix(p[7],p[8],.35);
- const trunk='M-66 23Q-20 4 -23 -34C-33 -55 -51 -68 -60 -97L-54 -99Q-33 -69 -18 -64C-17 -103 -35 -141 -27 -182L-16 -184Q-12 -142 1 -128Q15 -155 41 -172L47 -166Q27 -140 15 -109C17 -86 19 -63 32 -56Q53 -67 76 -98L83 -93Q65 -57 42 -37Q38 -2 76 18L67 23Q37 16 22 0Q11 18 15 32L4 28Q-10 7 -4 -16Q-14 10 -56 26Z';
- fill(g,trunk,grad(g,-55,-80,48,8,[rim,bark,p[4]]));line(g,'M-51 18Q-9 0 -10 -46Q-22 -97 -23 -149M20 -3Q33 -48 14 -88Q12 -122 39 -157',rim+'a0',3);
- for(let i=0;i<4;i++){let xx=-12+i*9;line(g,'M'+xx+' '+(-36-i*21)+'q-9 -12 -2 -21q9 11 4 17',p[4]+'ab',1.8)}
- for(const [xx,yy,w,h] of [[-75,-103,62,38],[-25,-174,80,43],[47,-166,64,40],[80,-98,58,39]]){
-  for(let j=0;j<7;j++){const a=R(seed+j+xx),b=R(seed+j+yy),cx=xx+(a-.5)*w,cy=yy+(b-.55)*h;oval(g,cx,cy,14+a*19,10+b*13,mix(p[6],p[7],.17+a*.48),a-.5)}
-  for(let j=0;j<3;j++)drawFlower(g,xx+(j-1)*w*.21,yy+(R(seed+j)*17-6),.22+R(seed+j+3)*.11,p[8],R(seed+j)*2)
+function mangroveCrown(g,x,y,w,h,p,seed,stage,tilt=0){
+ g.save();g.translate(x,y);g.rotate(tilt);
+ const green=mix(p[6],'#246b68',.23),shade=mix(p[4],green,.55),light=mix(p[7],green,.44),gold=mix(light,'#fff0bc',.35);
+ // Soft asymmetric lobes connected into a single crown, with a separate
+ // ridge of leaf silhouettes instead of repeated flat circles.
+ const n=13,points=[];for(let i=0;i<n;i++){let a=i*TAU/n,rr=.83+R(seed+i*5)*.24;points.push([Math.cos(a)*w*.58*rr,Math.sin(a)*h*.57*rr])}
+ const d='M'+points[0].join(' ')+points.map((a,i)=>{const b=points[(i+1)%n],q=[(a[0]+b[0])*.53,(a[1]+b[1])*.60];return 'Q'+a.join(' ')+' '+q.join(' ')}).join('')+'Z';
+ fill(g,d,grad(g,-w*.35,-h*.6,w*.4,h*.5,[light,green,shade]));
+ g.save();g.clip(P(d));fill(g,'M'+(-w*.65)+' '+(-h*.38)+'Q'+(-w*.05)+' '+(-h*.72)+' '+(w*.53)+' '+(-h*.16)+'Q'+(w*.2)+' '+(h*.15)+' '+(-w*.46)+' '+(h*.18)+'Z',light+'84');g.restore();
+ for(let j=0;j<19;j++){
+  const a=R(seed+j*11)*TAU,r=.25+R(seed+j*13)*.67,xx=Math.cos(a)*w*.52*r,yy=Math.sin(a)*h*.46*r;
+  const len=9+R(seed+j*7)*10,ang=a+Math.PI/2+(R(seed+j)-.5)*.8;
+  botanicalLeaf(g,xx,yy,len,3.3+R(seed+j*31)*2.5,ang,mix(green,light,.21+R(seed+j*4)*.46),j%5===0?gold:light,seed+j);
  }
+ // Tiny terminal buds peek through the canopy as the island wakes.
+ const flowers=stage>8?5:stage>3?3:1;
+ for(let j=0;j<flowers;j++){const xx=(R(seed+j*11+90)-.5)*w*.76,yy=(R(seed+j*8+72)-.5)*h*.65,ss=.18+R(seed+j*44)*.11;
+  drawFlower(g,xx,yy,ss,j%3===0?mix(p[8],'#ffde9e',.28):p[8],R(seed+j*8)*TAU)}
+ g.restore();
+}
+function mangrove(g,x,y,s,p,seed,stage=0){
+ g.save();g.translate(x,y);g.scale(s,s);g.rotate((R(seed+39)-.5)*.16);
+ if(seed%2)g.scale(-1,1);
+ const bark=mix(p[4],'#77695f',.50),shadow=mix(p[4],bark,.47),rim=mix(p[7],'#b59b73',.43),grain=mix(rim,bark,.38);
+ // Jagged root buttresses merge into a winding trunk rising to independently
+ // supported, wind-bent crowns. The base touches the real ledge.
+ const trunk='M-79 12Q-36 0 -31 -38C-46 -57 -63 -67 -76 -84L-72 -95Q-46 -66 -28 -64Q-20 -85 -22 -109C-40 -124 -51 -143 -62 -157L-55 -164Q-29 -143 -13 -128C-10 -154 -24 -177 -18 -192L-6 -196Q2 -171 8 -148Q29 -172 43 -181L50 -173Q29 -154 18 -125C12 -104 17 -86 28 -72Q51 -83 66 -105L73 -99Q60 -71 41 -55Q27 -36 40 -15Q54 4 80 9L68 15Q42 13 22 1L15 5L8 22L-1 20Q-9 7 -14 2Q-33 16 -65 19Z';
+ fill(g,trunk,grad(g,-58,-55,56,8,[rim,bark,shadow]));g.save();g.clip(P(trunk));
+ fill(g,'M-68 13Q-26 -8 -19 -43Q-35 -84 -22 -116Q-5 -140 -15 -193L-6 -195Q-1 -173 1 -140Q-12 -101 -8 -68Q-2 -11 -30 20Z',grain+'98');
+ fill(g,'M27 5Q14 -29 24 -56Q38 -75 66 -105L74 -98Q51 -60 35 -48Q28 -17 61 16Z',shadow+'95');
+ for(const [d,c,w] of [
+ ['M-65 13Q-28 -1 -24 -36Q-32 -64 -34 -72Q-9 -84 -12 -122Q-18 -154 -17 -187',grain,2.8],
+ ['M-44 12Q-15 -12 -14 -35Q-17 -60 -13 -80Q-4 -99 -5 -129Q3 -162 -6 -188',rim,1.5],
+ ['M0 19Q-2 -6 5 -27Q15 -49 11 -70Q4 -102 16 -125Q31 -160 43 -172',shadow,3.4],
+ ['M25 2Q13 -26 29 -47Q35 -58 42 -65Q58 -80 65 -97',rim,1.9],
+ ['M-28 -66Q-55 -75 -71 -91',rim,2],
+ ['M-15 -129Q-45 -144 -54 -159',grain,2.3]])line(g,d,c+'b5',w);
+ for(let j=0;j<6;j++){let xx=-16+R(seed+j*17)*30,yy=-23-j*20;line(g,'M'+xx+' '+yy+'q-6 -10 -1 -17q6 6 1 17',shadow+'76',1.1)}
+ g.restore();
+ for(const [cx,cy,ww,hh,k] of [[-68,-92,68,44,0],[-56,-156,67,46,1],[-13,-184,83,49,2],[42,-174,76,46,3],[70,-101,71,43,4]]){
+  // Crowns taper toward branch tips, with a few leaf shoots/aerial roots.
+  const xx=cx+(R(seed+k*29)-.5)*12,yy=cy+(R(seed+k*17)-.5)*9;
+  mangroveCrown(g,xx,yy,ww*(.86+R(seed+k)*.22),hh,p,seed+k*67,stage,(R(seed+k*33)-.5)*.24);
+  if(k%2===0){let hx=xx+ww*.18,hy=yy+hh*.37,rootLen=18+R(seed+k*11)*20;line(g,'M'+hx+' '+hy+'q-7 '+(rootLen*.6)+' -2 '+rootLen,grain+'aa',1.5);botanicalLeaf(g,hx-2,hy+rootLen,11,2.8,2.7,p[6],p[7],seed+k)}
+ }
+ // Older surface boughs have a few small trailing leaves and exposed roots.
+ for(let j=0;j<3;j++){const xx=-35+j*31,dir=j%2?1:-1;frond(g,xx,5,18+R(seed+j*5)*13,dir,p,seed+j*71)}
  g.restore()
 }
+
 function ruin(g,x,y,s,p,seed,gate=false){g.save();g.translate(x,y);g.scale(s,s);
  const dark=mix(p[4],p[3],.25),wall=mix(p[3],p[7],.35),rim=mix(p[7],p[8],.42);
  fill(g,'M-92 8L-87 -22L-76 -22L-71 -118L-54 -143L-28 -143L-25 -172L23 -172L23 -146L58 -146L76 -110L81 -20L91 -20L97 8Z',grad(g,-88,-150,92,4,[rim,wall,dark]));
@@ -170,9 +284,15 @@ function limestone(g,root,p,stage){
   const e=xx+w*(R(seed+i+41)-.5)*.40;
   line(g,'M'+xx+' '+yy+'Q'+(xx-17)+' '+(m-60)+' '+(xx+7)+' '+m+'T'+e+' '+bot,mix(p[4],p[3],.32)+'70',1.4+i%3*.7)
  }
- for(let i=0;i<12;i++){
-  const yy=top+42+i*(bot-top-68)/12,xx=x-w*.68;
-  line(g,'M'+xx+' '+yy+'q'+(w*.25)+' -12 '+(w*.52)+' 2t'+(w*.60)+' 6',p[4]+'55',1.4)
+ for(let i=0;i<14;i++){
+  const yy=top+40+i*(bot-top-62)/14+(R(seed+i*71)-.5)*14,xx=x-w*.63+R(seed+i*9)*w*.25,span=w*(.36+R(seed+i*13)*.58);
+  line(g,'M'+xx+' '+yy+'q'+(span*.23)+' '+(-8-R(seed+i)*6)+' '+(span*.53)+' '+(2+R(seed+i*7)*3)+'t'+(span*.47)+' '+(R(seed+i*5)*8-4),p[4]+'50',1.25);
+  if(i%3===0)line(g,'M'+(xx+span*.04)+' '+(yy-2)+'q'+(span*.25)+' -8 '+(span*.54)+' 1',p[7]+'3c',1.1);
+ }
+ // Localized moss fans follow the wet cracks and stone crests.
+ for(let i=0;i<10;i++){
+  const xx=x+(R(seed+i*23)-.5)*w*.81,yy=top+45+R(seed+i*29)*(bot-top-80),rr=5+R(seed+i*11)*13;
+  for(let j=0;j<3;j++)oval(g,xx+(j-1)*rr*.56,yy+R(seed+i+j)*7,rr*(.6+R(seed+j*9)*.3),rr*.40,mix(p[6],p[3],.48)+'45',-.25+R(seed+j)*.5)
  }
  // Subtle moss veins and mineral inclusions break up the boulder
  // faces. They curve with the rock grain rather than forming a tiled grid.
@@ -281,7 +401,7 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  for(let i=0;i<9;i++){const y=801+i*26;if(y<t-8||y>b+8)continue;const span=155+i*6;for(let x=Math.floor(l/span)*span+i*12-span;x<r+span;x+=span)line(g,'M'+x+' '+y+'q30 -4 55 0t34 0','#e7f8e34b',1.5)}
  for(const root of roots)if(intersects([root.baseA-76,root.top-40,root.baseB+76,1100],l,t,r,b))limestone(g,root,tones(root.palette,stage),stage);
  // Background trees and temple ruins touch the supporting terraces.
- for(const [id,x,z] of groveSites){const s=platforms[id],y=height(s,x);if(intersects([x-100,y-190,x+110,y+35],l,t,r,b))mangrove(g,x,y+8,z,tones(s.root,stage),id*17+41)}
+ for(const [id,x,z] of groveSites){const s=platforms[id],y=height(s,x);if(intersects([x-112,y-218,x+125,y+38],l,t,r,b))mangrove(g,x,y+8,z,tones(s.root,stage),id*17+41,stage)}
  for(const [id,x,z] of ruinSites){const s=platforms[id],y=height(s,x);if(intersects([x-70,y-140,x+70,y+20],l,t,r,b))stairsRuin(g,x,y+1,z,tones(s.root,stage),id,stage)}
  // Two upper waterfalls have an actual stone source. Water animation is
  // below the path highlights and all orbs in the shared frame.
@@ -306,9 +426,25 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  // confined to the open channels, not drawn through the rock islands.
  if(b>WATER){g.fillStyle=grad(g,0,WATER,0,1220,[p[5]+'35',p[4]+'9e']);g.fillRect(l,Math.max(t,WATER),r-l,b-Math.max(t,WATER))}
  for(const [a,z] of CHANNELS)if(r>a&&l<z&&b>WATER-10&&t<WATER+18){g.save();g.beginPath();g.rect(a,WATER-12,z-a,34);g.clip();for(let j=0;j<3;j++)waveTrace(g,Math.max(l,a),Math.min(r,z),WATER+j*6,j,p[9]+'9c',1.4);g.restore()}
- if(b>1030)for(let i=Math.floor(l/70)-1;i<Math.ceil(r/70)+1;i++){
-  const x=40+i*70,yy=1054+R(i+23)*65;
-  if(x<l-62||x>r+62)continue;coral(g,x,yy,.33+R(i+8)*.35,p,i+62);
+ if(b>WATER){g.save();g.beginPath();g.rect(l-120,WATER,r-l+240,Math.max(0,b-WATER+120));g.clip();
+  // Reef patches nestle at irregular depths on a softly scalloped seabed.
+  // Their roots/rocks extend below the camera edge and their tips remain underwater.
+  for(let i=Math.floor(l/116)-2;i<Math.ceil(r/116)+2;i++){
+   const center=i*116+33+R(i+913)*49,base=1085+R(i+23)*30;
+   if(center<l-115||center>r+115)continue;
+   const patch=tones(Math.max(0,Math.min(themes.length-1,Math.floor(center/1050))),stage);
+   oval(g,center,base-3,44+R(i+72)*18,7+R(i+90)*4,patch[4]+'30');
+   for(let j=0;j<3;j++){let xx=center+(j-1)*22+R(i*11+j)*10,yy=base+R(i*13+j)*11;oval(g,xx,yy,10+R(i+j*81)*9,4+R(i*3+j)*5,mix(patch[4],patch[3],.42+j*.1)+'ba')}
+   const count=stage>8?3:stage>2?2:1;
+   for(let j=0;j<count;j++){
+    const xx=center+(j-(count-1)/2)*29+(R(i*19+j*4)-.5)*16,yy=base+R(i*11+j*23)*14;
+    coral(g,xx,yy,(.55+R(i*7+j*13)*.27)*(.88+stage*.009),patch,i*71+j*23+62);
+   }
+   for(let j=0;j<2;j++){let xx=center+(j?41:-36),yy=base+3,hh=15+R(i*7+j*12)*20;frond(g,xx,yy,hh,j?1:-1,patch,i*37+j)}
+  }
+  // Underwater color integrates the reef in the lagoon, with brighter tops
+  // and cooler muted bases rather than pasted-on shapes.
+  g.fillStyle=grad(g,0,WATER,0,1150,[p[5]+'0c',p[4]+'28',p[4]+'55']);g.fillRect(l,WATER,r-l,Math.max(0,b-WATER));g.restore()
  }
 }
 export function createIslesScenery(platforms,height){
