@@ -12,7 +12,7 @@
 @media(max-width:760px){.app{padding:14px}.topbar{flex-direction:column;align-items:stretch}.controls{display:grid;grid-template-columns:1fr auto}.control{grid-column:1/-1}.mode-switch{grid-column:1/-1}.mode-btn{flex:1}.scorebar{grid-template-columns:repeat(2,minmax(0,1fr))}.score-actions{justify-content:stretch}.score-actions .btn{flex:1}.brand-logo{width:102px}.note{text-align:left}.modal{padding:20px}}
 </style>
 
-<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230-opening">
 </head>
 <body>
 <div class="burst" id="burst"></div>
@@ -39,5 +39,5 @@ function toggleGameView(){document.body.classList.toggle('game-view');sound('tap
 $('addTeam').onclick=addTeam;$('newBoard').onclick=()=>{resetTeams();sound('new');load()};level.onchange=()=>{sound('tap');load()};$('reveal').onclick=reveal;$('correct').onclick=()=>resolve('correct');$('wrong').onclick=()=>resolve('wrong');$('skip').onclick=()=>resolve('skip');$('gameView').onclick=toggleGameView;$('toCards').onclick=()=>{location.href='category-cards.html?level='+encodeURIComponent(level.value)};$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊 Sound On':'🔇 Sound Off';if(soundOn)sound('tap')};document.addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();toggleGameView();return}if(e.key==='Escape'){if(modalBack.classList.contains('open')&&modal.classList.contains('revealed')){modalBack.classList.remove('open');current=null}else document.body.classList.remove('game-view')}});renderTeams();load();})();
 </script>
 
-<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+<small class="willena-original-game-copyright" data-copyright-opening="direct" data-copyright-first-action="#board,#gameView,#newBoard,#toCards">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small><script defer src="/shared/willena-original-game-copyright.js?v=20261230-opening"></script>
 </body></html>

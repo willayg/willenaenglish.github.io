@@ -60,7 +60,7 @@ body{display:block;overflow:hidden}main{width:100%;max-width:none;padding:0}#gam
 .assigned-spelling #demoPicker,.assigned-spelling #demoLevel,.assigned-spelling #autoDemo{display:none!important;visibility:hidden!important}
 </style>
 
-<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230-opening">
 </head><body><main>
 <div id="game" aria-label="Crystal Hollow spelling">
   <div id="tunnelBar">
@@ -216,5 +216,5 @@ $('intro').hidden=true;$('message').classList.add('arrival-message');$('message'
  await loadSprites();return true;
  }const {prepareSpelling}=await import('../spelling-study.js?v=release-1');const session=await prepareSpelling(spellingParams);if(spellingParams.get('level')!==String(session.theme.id)){const url=new URL(location.href);url.searchParams.set('level',session.theme.id);location.replace(url.href);return false;}spellingSession=session;bank=session.bank;}await loadSprites();return true;})().then(ready=>{if(ready)start()}).catch(e=>{$('intro').hidden=false;$('start').hidden=true;$('status').textContent=e.message+' — reload to try again.';console.error(e)});
 </script>
-<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+<small class="willena-original-game-copyright" data-copyright-opening="spelling">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
 </body></html>

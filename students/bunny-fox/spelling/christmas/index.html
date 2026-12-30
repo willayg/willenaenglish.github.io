@@ -63,7 +63,7 @@ body{display:block;overflow:hidden}main{width:100%;max-width:none;padding:0}#gam
 #game #finish{inset:0;overflow:auto;align-content:safe center}
 @media(max-height:400px){#game #finish{gap:6px;padding:10px}#finish h1{font-size:26px}}
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:99;background-image:radial-gradient(circle at 15% 20%,#fff9 0 1px,transparent 2px),radial-gradient(circle at 70% 65%,#fff8 0 1px,transparent 2px);background-size:137px 139px,193px 197px;animation:holidaySnow 19s linear infinite;opacity:.5}@keyframes holidaySnow{to{background-position:45px 400px,-33px 550px}}@media(prefers-reduced-motion:reduce){body::after{animation:none}}</style><script>document.addEventListener('DOMContentLoaded',()=>{for(const b of document.querySelectorAll('[data-game-fullscreen]')){if(document.documentElement.requestFullscreen){b.hidden=false;b.onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});};}}});</script><style>#demoPicker,#autoDemo{display:none!important;visibility:hidden!important}#game #finish{z-index:110}#game.portal-fade:after{pointer-events:none}</style>
-<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230-opening">
 </head><body><main>
 <div id="game" aria-label="Christmas Frozen Wastes spelling">
   <div id="tunnelBar">
@@ -238,5 +238,5 @@ $('demoPicker').hidden=true;$('demoPicker').style.display='none';$('autoDemo').h
  await loadSprites();return true;
  }const {prepareSpelling}=await import('../spelling-study.js?v=release-1');const session=await prepareSpelling(spellingParams);if(spellingParams.get('level')!==String(session.theme.id)){const url=new URL(location.href);url.searchParams.set('level',session.theme.id);location.replace(url.href);return false;}spellingSession=session;bank=session.bank;}await loadSprites();return true;})().then(ready=>{if(ready)start()}).catch(e=>{$('intro').hidden=false;$('start').disabled=false;$('start').textContent='Retry loading';$('start').onclick=()=>location.reload();$('status').textContent=e.message;console.error(e)});
 </script>
-<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+<small class="willena-original-game-copyright" data-copyright-opening="spelling">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
 </body></html>

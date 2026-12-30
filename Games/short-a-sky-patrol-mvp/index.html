@@ -17,7 +17,7 @@
 (function(){document.documentElement.style.visibility='hidden';async function check(){const ready=window.WillenaAPI&&window.WillenaAPI.fetch&&(window.__STUDENTS_GATEWAY_PATCHED||window.__CF_GATEWAY_PATCHED);if(!ready)return setTimeout(check,25);try{const r=await WillenaAPI.fetch('/.netlify/functions/supabase_auth?action=whoami');if(r.ok){const d=await r.json();if(d&&d.success){document.documentElement.style.visibility='';return}}}catch{}location.replace('/students/login.html?next='+encodeURIComponent(location.pathname+location.search))}check()})();
 </script>
 
-<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230-opening">
 </head>
 <body>
 <student-header title="Short A Sky Patrol" show-home="true" show-points="true" show-logout="true" home-href="/students/dashboard.html" home-label="Home"></student-header>
@@ -70,6 +70,6 @@ async function loadLeaderboard(){$('leaders').textContent=tr('loading');try{cons
 function hold(id,k){const e=$(id),up=a=>{a.preventDefault();keys[k]=0};e.addEventListener('pointerdown',a=>{a.preventDefault();a.stopPropagation();keys[k]=1;if(k==='f')fire()});e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up);e.addEventListener('pointerleave',up)}hold('left','l');hold('right','r');hold('fire','f');addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.l=1;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.r=1;if(e.code==='Space'){e.preventDefault();keys.f=1;fire()}});addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.l=0;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.r=0;if(e.code==='Space')keys.f=0});document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;applyLang()});document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('active',x===b));applyLang()});$('startBtn').onclick=start;$('again').onclick=()=>{$('end').classList.add('hidden');$('start').classList.remove('hidden')};$('quizBtn').onclick=startQuiz;$('micBtn').onclick=listen;$('retry').onclick=listen;$('skipWord').onclick=skipWord;setHeader();resize();applyLang();draw()})();
 </script>
 
-<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+<small class="willena-original-game-copyright" data-copyright-opening="sky-patrol">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
 </body>
 </html>

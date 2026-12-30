@@ -15,7 +15,7 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(
 @keyframes fade-shot{from{opacity:1}to{opacity:0}}@keyframes title-arrive{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.shot,.title-card{animation:none}}
 </style><link rel="stylesheet" href="/students/game-home.css?v=1">
-<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved.">
 </head>
 <body aria-busy="true"><a class="willena-game-home willena-game-home--fixed" href="/students/dashboard" target="_top" aria-label="학생 대시보드로 돌아가기 (Home)" title="학생 대시보드"></a><p class="loading" id="loading" role="status">미션 완료 기록을 확인하는 중…</p>
 <main id="ending" hidden>
@@ -48,5 +48,5 @@ nav{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:clamp(
  timer=setTimeout(()=>showTitle(document.activeElement===skip),reduced?2500:4100);
 })().catch(()=>{const el=document.getElementById('loading');el.textContent='완료 기록을 확인하지 못했습니다. 새로 고침해 주세요.';el.hidden=false;document.body.removeAttribute('aria-busy')});
 </script>
-<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+
 </body></html>
