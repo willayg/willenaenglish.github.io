@@ -165,17 +165,9 @@ async function uploadToR2(fileName, buffer) {
 
 // Generate prompt for word
 function getWordPrompt(word) {
-  const templates = [
-    `The word is "${word}"...`,
-    `This one is "${word}"...`,
-    `Try the word "${word}"...`,
-    `Listen: "${word}".`
-  ];
-  let h = 0;
-  for (let i = 0; i < word.length; i++) {
-    h = (h * 31 + word.charCodeAt(i)) >>> 0;
-  }
-  return templates[h % templates.length];
+  // Vocabulary objects are shared by Arcade, Genius and phonics lessons.
+  // Never store a spoken prompt under an isolated-word filename.
+  return String(word).trim();
 }
 
 // Generate prompt for sentence
