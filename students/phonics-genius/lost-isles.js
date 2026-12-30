@@ -28,7 +28,7 @@ function save(){
  try{localStorage.setItem(saveKey,JSON.stringify({run,row,correct,wrong}))}catch{}
  // Canonical achievements come only from the server receipt.
 }
-function changeStage(n){if(n<1||n>5||n===chapter+1&&!preview)return;const z=new URL(location.href);z.searchParams.set('stage',String(n));z.searchParams.set('v','account1');location.href=z.href}
+function changeStage(n){if(n<1||n>5||n===chapter+1&&!preview)return;const z=new URL(location.href);z.searchParams.set('stage',String(n));z.searchParams.set('stage-nav','1');z.searchParams.set('v','lineart1');location.href=z.href}
 const hud=bindJourneyHud({header:$('#header'),home:$('#home'),listenWrap:$('#listen-wrap'),listen:$('#listen'),chapters:$('#stages'),utilities:$('#utilities'),mute:$('#mute'),fullscreen:$('#fullscreen'),onListen:()=>{if(!busy&&row<TOTAL){music.unlock();void hear()}},onStage:changeStage,theme:'isles'});
 bindBunnyMute($('#mute'),music,muted=>{setSound(!muted);if(!muted&&!busy)void hear()});setSound(!music.muted);
 const HEAD='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2m-2 5h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2h-1zm-12 0H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h1z"/></svg>';
