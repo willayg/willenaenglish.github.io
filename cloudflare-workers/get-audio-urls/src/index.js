@@ -17,6 +17,8 @@ import { PUBLISHED_LEXICAL_WORDS } from './published-lexical-words.js';
  *   - Request logging for debugging
  */
 
+import { isolatedWordKey, ISOLATED_WORD_REV } from './isolated-word-aliases.js';
+
 const ALLOWED_ORIGINS = [
   'https://willenaenglish.com',
   'https://www.willenaenglish.com',
@@ -551,7 +553,7 @@ export default {
 
       // Try to get from cache first (Workers Cache API)
       const cache = caches.default;
-      const cacheKey = new Request(new URL(`/cache/${getCacheKey(words)}`, request.url), { method: 'GET' });
+      const cacheKey = new Request(new URL(`/cache/${ISOLATED_WORD_REV}/${getCacheKey(words)}`, request.url), { method: 'GET' });
       
       let cachedResponse = await cache.match(cacheKey);
       if (cachedResponse) {
@@ -585,7 +587,7 @@ export default {
         while (idx < words.length) {
           const i = idx++;
           const word = words[i];
-          const key = toKey(word);
+          const key = isolatedWordKey(toKey(word));
 
           try {
             if (hasR2) {
@@ -678,7 +680,8 @@ export default {
     }
 
     try {
-      const object = await env.AUDIO_BUCKET.get(key);
+      const mappedKey = isolatedWordKey(key);
+      const object = await env.AUDIO_BUCKET.get(mappedKey);
       
       if (!object) {
         return new Response('Audio not found', { status: 404, headers: corsHeaders });
@@ -686,7 +689,7 @@ export default {
 
       const headers = new Headers();
       headers.set('Content-Type', 'audio/mpeg');
-      headers.set('Cache-Control', 'public, max-age=86400'); // 24h cache for audio files
+      headers.set('Cache-Control', mappedKey === key ? 'public, max-age=86400' : 'public, max-age=300, must-revalidate'); // 24h cache for audio files
       headers.set('Accept-Ranges', 'bytes');
       if (object.httpMetadata?.contentLength) {
         headers.set('Content-Length', object.httpMetadata.contentLength);
