@@ -1,6 +1,6 @@
 import {initNavigation,isPlayRoute,markPlaying,markResume,bindAdventureHome} from './phonics-navigation.js?v=nav1';
 import {registerPhonicsApp,bindRealmFullscreen} from './phonics-display.js?v=pwa1';
-import {ensurePhonicsAccount} from './phonics-account.js?v=finale2';
+import {ensurePhonicsAccount} from './phonics-account.js?v=jelly1';
 import {guardEntry,installStageGate,isTest,entryRealm} from './journey-progress.js?v=sky1';
 // Normal page modules do not load or mutate progress until the existing
 // Willena session has been verified. All routes share the same gate.
@@ -14,7 +14,7 @@ export async function openPhonicsGame(src){
  if(!realm)initNavigation('hub');else if(production){initNavigation('game');bindAdventureHome();if(isPlayRoute()){markResume();globalThis.__phonicsNavigationResume=true}}
  const resumePlay=isPlayRoute();
  const releaseBoot=()=>{document.documentElement.classList.remove('phonics-booting');document.getElementById('phonics-stage-boot')?.remove()};
- const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=sky1');
+ const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=jelly1');
  if(production&&isTest()&&q.get('celebration')==='1'){releaseBoot();showPhonicsFinale(realm,{demo:true});return {preview:true}}
  if(production)document.documentElement.classList.add('phonics-preparing');
  const loaded=await import(src);if(production)bindRealmFullscreen();installStageGate();if(production)installPhonicsFinale(realm);

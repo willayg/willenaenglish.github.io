@@ -1,5 +1,5 @@
 import {initNavigation} from './phonics-navigation.js?v=nav1';
-import {phonicsAccount,loginUrl} from './phonics-account.js?v=finale2';
+import {phonicsAccount,loginUrl} from './phonics-account.js?v=jelly1';
 import {library,blendPage} from './library.js?v=blend-hunt2';
 import {mapView} from './map.js?v=vowel-words2';
 import {mountObservatory} from './observatory.js?v=sky1';
@@ -113,8 +113,8 @@ async function switchAccount(onStatus=()=>{}){
    // Never discard a queued attempt or block a family on a slow connection.
    // Any unconfirmed events stay in that student's local outbox.
    const flush=Promise.allSettled([
-    import('./phonics-stage-rewards.js?v=finale2').then(m=>m.flushStageRewards()),
-    import('./phonics-rewards.js?v=finale2').then(m=>m.recoverLostRewards('lost-isles',signedAccount.id))
+    import('./phonics-stage-rewards.js?v=jelly1').then(m=>m.flushStageRewards()),
+    import('./phonics-rewards.js?v=jelly1').then(m=>m.recoverLostRewards('lost-isles',signedAccount.id))
    ]);
    await Promise.race([flush,new Promise(resolve=>{timer=setTimeout(resolve,4000)})]).finally(()=>clearTimeout(timer));
   }

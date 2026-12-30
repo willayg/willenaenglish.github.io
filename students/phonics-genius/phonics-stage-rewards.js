@@ -1,7 +1,7 @@
-import {trackFinaleRun,recordFinaleReceipt} from './finale-ledger.js?v=finale2';
+import {trackFinaleRun,recordFinaleReceipt} from './finale-ledger.js?v=jelly1';
 // Every production decision uses this durable stage event queue. The server,
 // not this client, selects the expected answer from its immutable catalogue.
-import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=finale2';
+import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=jelly1';
 import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write} from './phonics-outbox.js?v=1';
 const PREFIX='willena:phonics-stage-run:v2:',ACTIVE='willena:phonics-stage-active:v2:',STAR='willena:phonics-stars:v1:',PREVIEW='willena:phonics-preview-ratings:v2:';
 const account=()=>phonicsAccount()||globalThis.__phonicsAccount;
@@ -24,7 +24,7 @@ function stageDrainer(a){
  return drainer
 }
 function queue(){const a=account();if(a?.reward_eligible&&!a.preview)void stageDrainer(a).flush()}
-function notify(result){window.__phonicsRewardReceipt=result;window.dispatchEvent(new CustomEvent('phonics:reward-receipt',{detail:result}));if(result.new_points||result.new_stars){window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.new_stars||0}}));try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}}}
+function notify(result){window.__phonicsRewardReceipt=result;window.dispatchEvent(new CustomEvent('phonics:reward-receipt',{detail:result}));if(result.new_points||result.new_stars||result.jelly){window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.new_stars||0}}));try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}}}
 export function retryStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).retry():Promise.resolve(null)}
 export function flushStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).flush():Promise.resolve(null)}
 export async function bootstrapStageRewards(){const a=account();if(!a?.reward_eligible||a.preview)return;if(!onlineHooked){onlineHooked=true;window.addEventListener('online',queue)}try{const result=await phonicsStageRpc({p_action:'status'});for(const [realm,p] of Object.entries(result.realms||{}))mergeServerRealm(realm,p,a.id)}finally{queue()}}
