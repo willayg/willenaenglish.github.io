@@ -38,7 +38,8 @@ export function carryGuideLayout({sx,sy,W,H,objectRadius=32,obstacles=[]}){
 export function createCarryGuide(onChoose,{container=document.body,variant='carry',id='carry-guide'}={}){
  const b=document.createElement('button');b.type='button';b.id=id;b.hidden=true;
  b.dataset.variant=variant;
- b.innerHTML='<span class="guide-copy" lang="ko">여기</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10v16h9L20 36 6 21h9z" fill="currentColor" stroke="#a63d80" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+ const cueLabel=variant==='journey'?'다음!':'여기';
+ b.innerHTML='<span class="guide-copy" lang="ko">'+cueLabel+'</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 5h10v16h9L20 36 6 21h9z" fill="currentColor" stroke="#a63d80" stroke-width="1.4" stroke-linejoin="round"/></svg>';
  container.append(b);
  const style=document.createElement('style');style.textContent=`
  #carry-guide{--guide-size:clamp(82px,13vmin,108px);position:fixed;z-index:26;translate:-50% -50%;display:grid;place-items:center;width:var(--guide-size);height:var(--guide-size);padding:0;border:2px solid #ffd0ed;border-radius:50%;background:radial-gradient(circle at 50% 42%,#ffb9e373 0%,#ff83cd65 45%,#ed5baa4d 72%,#ff8ccd80 100%);box-shadow:inset 0 0 18px #ffc3ed91,0 0 18px #ff7fcbc9,0 0 38px #ff5ca86e;pointer-events:auto;touch-action:manipulation;color:#fff4fd;cursor:pointer;animation:carry-guide-shine 1.15s ease-in-out infinite alternate}
@@ -65,7 +66,7 @@ export function createCarryGuide(onChoose,{container=document.body,variant='carr
  b.onclick=()=>{if(step)onChoose(step)};
  const identify=(next,copy,ko,disabled)=>{step=next;if(b.hidden)b.hidden=false;if(b.disabled!==disabled)b.disabled=disabled;if(b.dataset.destination!==String(next.id))b.dataset.destination=next.id;if(b.dataset.action!==next.kind)b.dataset.action=next.kind;if(b.dataset.target!==String(next.x))b.dataset.target=String(next.x);const accessible=copy+' — '+ko;if(b.getAttribute('aria-label')!==accessible)b.setAttribute('aria-label',accessible)};
  function setArrow(direction,radius){const angle=direction*180/Math.PI-90,props={'--guide-angle':angle.toFixed(2)+'deg','--arrow-x':(Math.cos(direction)*radius).toFixed(2)+'px','--arrow-y':(Math.sin(direction)*radius).toFixed(2)+'px'};for(const [k,v] of Object.entries(props))if(b.style.getPropertyValue(k)!==v)b.style.setProperty(k,v)}
- return {hide(){step=null;if(!b.hidden)b.hidden=true},dispose(){step=null;b.remove();style.remove()},showAt({next,x,y,direction,copy,ko='여기',radius=48,disabled=false}){identify(next,copy,ko,disabled);const transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';if(b.style.transform!==transform)b.style.transform=transform;setArrow(direction,radius)},show({next,sx,sy,W,H,copy,ko,disabled=false,objectRadius,obstacles}){
+ return {hide(){step=null;if(!b.hidden)b.hidden=true},dispose(){step=null;b.remove();style.remove()},showAt({next,x,y,direction,copy,ko=cueLabel,radius=48,disabled=false}){identify(next,copy,ko,disabled);const transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) translate(-50%,-50%)';if(b.style.transform!==transform)b.style.transform=transform;setArrow(direction,radius)},show({next,sx,sy,W,H,copy,ko,disabled=false,objectRadius,obstacles}){
    identify(next,copy,ko,disabled);
    const {px,py,direction,radius}=carryGuideLayout({sx,sy,W,H,objectRadius,obstacles});
    b.style.left=px+'px';b.style.top=py+'px';setArrow(direction,radius);
