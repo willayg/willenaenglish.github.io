@@ -162,6 +162,8 @@ if(bridgeMode){bridgeStartAtDock();try{bridgeTutorialSeen=localStorage.getItem(s
 // Preserve existing fixed-run progress on first launch after the upgrade.
 // A single JSON record contains both the selected words and all progress.
 if(randomHunt&&run?.progress&&!readHuntSave(randomKey)?.words){try{localStorage.setItem(storageKey,JSON.stringify({...run.progress,words:words.slice()}))}catch{}}
+// Changing from letter-by-letter preview to a focus-unit run starts with a fresh tracker.
+if(env.focus&&randomHunt&&!readHuntSave(randomKey)?.words&&readHuntSave('willena:'+realmName+':words-random-v1:'+huntProfile())?.words)resetStageRewards(realmName,1);
 restoreForest();
 if(env.wordSet&&!finished){const old=readHuntSave(storageKey);wordTaken=focusHunt?validatedUnitTaken(currentUnits(),Math.max(0,round-wordStart()),old?.wordTaken):validatedTaken(currentWord(),Math.max(0,round-wordStart()),old?.wordTaken)}
 if(randomHunt&&!readHuntSave(storageKey)?.words)saveForest();
