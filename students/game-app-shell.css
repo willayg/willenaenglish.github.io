@@ -35,3 +35,9 @@ body:not(.title-screen) .title-header .game-app-install{display:none}
   .title-header .game-app-install svg{display:none}
   .title-header .game-app-install span{display:inline}
 }
+
+/* Chrome hand-off uses a user-initiated link; copy fallback remains available. */
+.game-app-dialog .game-app-chrome-link{display:inline-flex;margin:8px 8px 0 0;text-decoration:none;background:#d9f4ef;color:#183e4a;border-color:#9bdbce;min-height:44px;font-weight:700}
+.game-app-dialog .game-app-copy-link{margin-left:8px;min-height:44px}
+.game-app-dialog .game-app-install-url{display:block;margin-top:10px;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid #c7e2ff8c;background:#fff;color:#182638;font:12px system-ui,sans-serif}
+.game-app-dialog .game-app-install-url[hidden]{display:none!important}

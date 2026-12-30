@@ -13,6 +13,22 @@
   const standalone = window.matchMedia('(display-mode: standalone)');
   const appFullscreen = window.matchMedia('(display-mode: fullscreen)');
   const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
+  // Chromium-based browsers and embedded webviews often advertise Chrome as well.
+  // A real Chrome tab is preferable for installation; do not redirect automatically.
+  const ua = navigator.userAgent;
+  const chrome = /\bChrome\//.test(ua) && !/SamsungBrowser|EdgA?\/|OPR\/|YaBrowser|Vivaldi|MiuiBrowser|HuaweiBrowser|UCBrowser|DuckDuckGo|Firefox|\bwv\b|Version\/4\.0|KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\/|Snapchat|MicroMessenger|TikTok|GSA\//i.test(ua)
+    && (!navigator.userAgentData?.brands?.length || navigator.userAgentData.brands.some(b => b.brand === 'Google Chrome'));
+  const chromeHandoff = android && !chrome && location.protocol === 'https:';
+  function installPageUrl() {
+    const url = new URL(location.href);
+    url.hash = '';
+    return url.href;
+  }
+  function chromeIntentUrl() {
+    const url = installPageUrl();
+    return 'intent://' + url.slice('https://'.length) + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+  }
   const inApp = () => standalone.matches || (appFullscreen.matches && !document.fullscreenElement && !document.webkitFullscreenElement) || navigator.standalone === true;
   const active = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const canFullscreen = () => document.fullscreenEnabled === true || document.webkitFullscreenEnabled === true;
@@ -59,7 +75,7 @@
   }
   function refreshInstall() {
     if (inApp() && reminderEnabled) rememberInstalled();
-    for (const button of installs) button.hidden = knownInstalled() || (!reminderEnabled && !apple && !promptEvent);
+    for (const button of installs) button.hidden = knownInstalled() || (!reminderEnabled && !apple && !promptEvent && !chromeHandoff);
   }
   addEventListener('beforeinstallprompt', event => {
     if (!installs.length || inApp()) return;
@@ -76,7 +92,8 @@
   }
   function helpText() {
     if (apple) return 'Safari에서 공유 → 홈 화면에 추가를 누르세요. ‘웹 앱으로 열기’가 보이면 켜 둔 상태로 추가를 누르세요.';
-    if (/Android/i.test(navigator.userAgent)) return '브라우저 메뉴(⋮ 또는 ☰)에서 앱 설치 또는 홈 화면에 추가를 선택하세요. 메뉴에 없다면 Chrome 또는 삼성 인터넷에서 이 페이지를 다시 열어 주세요.';
+    if (chromeHandoff) return 'Chrome에서 이 페이지를 연 다음 메뉴(⋮) → 앱 설치 또는 홈 화면에 추가를 선택하세요. Chrome이 열리지 않으면 링크를 복사해 Chrome에 붙여넣어 주세요.';
+    if (android) return '브라우저 메뉴(⋮ 또는 ☰)에서 앱 설치 또는 홈 화면에 추가를 선택하세요.';
     return '브라우저 주소 표시줄의 설치 아이콘 또는 메뉴에서 앱 설치를 선택하세요. 설치 메뉴가 없다면 Chrome 또는 Edge에서 이 페이지를 열어 주세요.';
   }
   function showInstallDialog(reminder = false) {
@@ -87,7 +104,7 @@
     const heading = document.createElement('h2');
     heading.textContent = appName + ' 앱 설치';
     const desc = document.createElement('p');
-    desc.textContent = reminder ? '홈 화면에 앱을 설치하고 언제든지 바로 게임을 시작하세요!' : helpText();
+    desc.textContent = chromeHandoff ? helpText() : reminder ? '홈 화면에 앱을 설치하고 언제든지 바로 게임을 시작하세요!' : helpText();
     const close = document.createElement('button');
     close.className = 'game-app-button game-app-install';
     close.type = 'button';
@@ -101,7 +118,14 @@
       dialog.remove();
     }, {once:true});
     dialog.append(heading, desc);
-    if (reminder) {
+    if (chromeHandoff) {
+      const chromeLink = document.createElement('a');
+      chromeLink.className = 'game-app-button game-app-install game-app-chrome-link';
+      chromeLink.textContent = 'Chrome에서 열기';
+      chromeLink.href = chromeIntentUrl();
+      dialog.append(chromeLink);
+    }
+    if ((reminder && !chromeHandoff) || (chromeHandoff && promptEvent)) {
       const install = document.createElement('button');
       install.className = 'game-app-button game-app-install';
       install.type = 'button';
@@ -121,6 +145,32 @@
       dialog.append(install);
     }
     dialog.append(close);
+    if (chromeHandoff) {
+      const copy = document.createElement('button');
+      copy.className = 'game-app-button game-app-install game-app-copy-link';
+      copy.type = 'button';
+      copy.textContent = '링크 복사';
+      const field = document.createElement('input');
+      field.className = 'game-app-install-url';
+      field.type = 'text';
+      field.readOnly = true;
+      field.hidden = true;
+      field.setAttribute('aria-label', '앱 주소');
+      field.value = installPageUrl();
+      copy.addEventListener('click', async () => {
+        try {
+          if (!navigator.clipboard?.writeText) throw Error('Clipboard unavailable');
+          await navigator.clipboard.writeText(installPageUrl());
+          copy.textContent = '복사 완료';
+        } catch {
+          // Embedded browsers may prevent clipboard access. Offer manual selection.
+          field.hidden = false;
+          field.focus();
+          field.select();
+        }
+      });
+      dialog.append(copy, field);
+    }
     document.body.append(dialog);
     installDialog = dialog;
     dialog.showModal();
@@ -128,6 +178,7 @@
   }
   async function requestInstall(fromReminder = false) {
     if (knownInstalled() || installBusy) return;
+    if (chromeHandoff && fromReminder !== true) { showInstallDialog(); return; }
     if (promptEvent) {
       const pending = promptEvent;
       promptEvent = null;
