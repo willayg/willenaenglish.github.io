@@ -21,7 +21,7 @@ function cue(name){
  else effects.play(name);
 }
 import {endings as locks,puzzle} from './locks.js';
-import {landscape} from './vistas.js?v=finale2';
+import {landscape} from './vistas.js?v=seam1';
 import {createTrail} from './trail.js?v=5';
 import {mountRunner} from './runner.js?v=3';
 import {speak,chime,warm,setSound,silence} from './audio.js?v=3';

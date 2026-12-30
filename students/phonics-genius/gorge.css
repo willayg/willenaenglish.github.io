@@ -90,3 +90,9 @@ body[data-stage="5"] #sky{inset:-18%}
 @media(min-width:700px) and (min-height:540px){
  #sky .pan.pan-continuous{width:max(300%,337.5vh)}
 }
+
+/* The portal light is a short whole-viewport pulse, not a clipped field overlay that stays behind the final card. */
+body[data-vowel] .track.gone:after{display:none}
+body[data-vowel]:has(.track.gone)::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:19;background:radial-gradient(ellipse at 75% 50%,#fff,#9efdff99);animation:gorge-portal-pulse .66s ease-out forwards}
+@keyframes gorge-portal-pulse{0%,100%{opacity:0}35%{opacity:.92}}
+@media(prefers-reduced-motion:reduce){body[data-vowel]:has(.track.gone)::after{animation:none;opacity:0}}
