@@ -234,6 +234,42 @@ async function advance(){
  row++;riverWave=0;save();if(row>=rounds.length){await finish();return}
  music.setForestGrowth(Math.floor(row*13/rounds.length));if(stage===2){await beginBlendRound();return}busy=false;setMode('choose');makeChoices();hear()
 }
+// One Turtle King closing line per region, before the existing shared reward card.
+const CRYSTAL_ENDINGS=Object.freeze({
+ "a": {
+  "en": "Wonderful, Bunny Fox! The amethyst door is open. Follow the river into the crystal depths.",
+  "ko": "잘했어요, 바니 폭스! 자수정 문이 열렸어요. 강을 따라 수정 동굴 깊은 곳으로 가요.",
+  "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_b9f5b11d1437247f3be3d621a814981f74cfc484.mp3"
+ },
+ "i": {
+  "en": "You did it! The emerald door shines again. A warm glow is waiting beyond it.",
+  "ko": "해냈어요! 에메랄드 문이 다시 빛나요. 문 너머에는 따뜻한 빛이 기다리고 있어요.",
+  "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_3e8a9fac8c8ddfb1c4a3bcc06af67d64873db12a.mp3"
+ },
+ "o": {
+  "en": "Well done! The ruby door is open. One last sapphire door stands between you and the crystal garden.",
+  "ko": "잘했어요! 루비 문이 열렸어요. 수정 정원까지 마지막 사파이어 문 하나만 남았어요.",
+  "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_30275dae1bc2c5dcb88c87e124981082be12a32d.mp3"
+ },
+ "u": {
+  "en": "The sapphire door is open! You have awakened all four crystal doors. The crystal garden is yours to explore.",
+  "ko": "사파이어 문이 열렸어요! 네 개의 수정 문을 모두 깨웠네요. 이제 수정 정원을 탐험해요.",
+  "audio": "https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_e4db111108492555f76ec50627ae4c35f981f93b.mp3"
+ }
+});
+async function narrateCrystalEnding(){
+ const line=CRYSTAL_ENDINGS[VOWEL];if(!line)return;
+ // Keep the opened gate visible. Subtitles use the same quiet glass treatment
+ // as the cave HUD, and skip never writes or changes a reward.
+ const panel=document.createElement('section');panel.id='crystal-ending-story';panel.setAttribute('role','region');panel.setAttribute('aria-label','Turtle King');
+ panel.style.cssText='position:fixed;z-index:1000;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(86vw,700px);box-sizing:border-box;padding:12px 16px;border-radius:16px;border:1px solid #a6d8cc88;background:#122b42e8;color:#fff3df;text-align:center;font:600 clamp(15px,3.2vw,22px)/1.4 Poppins,system-ui,sans-serif;box-shadow:0 5px 18px #06162688;';
+ const en=document.createElement('p'),ko=document.createElement('p'),skip=document.createElement('button');
+ en.textContent=line.en;en.style.margin='0';ko.textContent=line.ko;ko.lang='ko';ko.style.cssText='margin:6px 0 0;color:#dbdfdf;font-size:.76em';skip.type='button';skip.textContent='Skip';skip.setAttribute('aria-label','Skip story');skip.style.cssText='margin-top:8px;padding:6px 18px;min-height:44px;border:1px solid #aecac8;border-radius:999px;color:#fff3df;background:#24465c;font:inherit;font-size:14px;cursor:pointer';
+ panel.append(en,ko,skip);document.body.append(panel);
+ let stop;const skipped=new Promise(r=>stop=r);skip.onclick=()=>{silence();stop()};
+ try{await Promise.race([Promise.all([say([line.audio]),sleep(2100)]),skipped])}
+ finally{panel.remove()}
+}
 async function finish(){
  rewardFinish('long-'+VOWEL,stage);completeStage(stage);saveRouteCheckpoint({stage,vowel:VOWEL,completed:true});try{localStorage.removeItem(stateKey)}catch{}busy=true;choices=[];buttons.replaceChildren();hud();
  if(stage===1){
@@ -256,6 +292,7 @@ async function finish(){
   if(riverArrival)actor={...riverArrival};busy=false;setMode('choose');makeChoices();return
  }
  active=false;setMode('finished');hud();
+ const finaleEpoch=navigationEpoch();await narrateCrystalEnding();if(finaleEpoch!==navigationEpoch())return;
  const destination=REALM.next||firstIncompleteRealm();
  // Each vowel gets the shared reward celebration before its existing doorway
  // animation. The final garden remains exclusive to the complete expedition.
@@ -304,7 +341,7 @@ function switchStage(n){
 }
 registerStageRecovery('long-'+VOWEL,n=>{resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(n===3?raftKey():keyFor(n))}catch{}goAdventure(stageHref(n,true))});
 function resetThis(){resetStageRewards('long-'+VOWEL,stage);if(stage===1)for(let n=2;n<=5;n++)resetStageRewards('long-'+VOWEL,n);try{localStorage.removeItem(stage===3?raftKey():stateKey)}catch{} if(stage===1){resetJourney();for(const n of [1,2,4,5])try{localStorage.removeItem(keyFor(n))}catch{}}goAdventure(stageHref(stage))}
-function warmStage(){if(stage===5)warmStoneGlyphs(rounds.map(x=>x[0]));if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[letterClip(x.onset),phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
+function warmStage(){if(stage===5){warmStoneGlyphs(rounds.map(x=>x[0]));warm([CRYSTAL_ENDINGS[VOWEL].audio])}if(stage===2)warmStoneGlyphs(rounds.map(x=>x.word));warm(rounds.flatMap(x=>stage===3?[x.audio]:stage===1?[phoneme(x.sound)]:stage===2?[letterClip(x.onset),phoneme(blendSound(x)),letterClip(x.end),wordClip(x.word)]:[wordClip(x[0])]))}
 async function start(withSplash=false){
  const checkpoint=routeCheckpoint();if(checkpoint?.completed&&checkpoint.stage===stage&&checkpoint.vowel===VOWEL&&stage<5){$('#stage-name').textContent='Stage '+stage+' complete';$('#story').textContent='';$('#story-ko').textContent='잘했어요!';$('#start').textContent='Continue';$('#start').onclick=()=>stageRoute(stageHref(stage+1,true));$('#cover').hidden=false;return}
  if(active)return;active=true;busy=true;$('#cover').hidden=true;
