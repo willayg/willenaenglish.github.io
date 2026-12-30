@@ -198,13 +198,13 @@ async function succeed(r,c,onPad){
  if(row<TOTAL&&chapterOf(row)!==oldChapter&&!preview){modeSet('crossing');music.play('ascent');await walkTo(shore(row).x);chapter=chapterOf(row);themeBlend=1;spawn('petal',actor.x,actor.y-55,CHAPTERS[chapter].color,24)}
  await beginRound()
 }
-const introScenes=[['Beyond the sea, the old islands lie sleeping beneath the waves.','바다 너머 오래된 섬들이 파도 아래 잠들어 있어요.',0,340],['Listen for their hidden sounds,','숨겨진 소리를 잘 들어요.',chapterStart(1),chapterStart(1)+280],['and bring the Lost Isles back to the light.','잃어버린 섬들을 빛으로 되돌려 주세요.',chapterStart(3),chapterStart(3)+300]];
-const outroScenes=[['You have called the islands home.','섬들이 다시 돌아왔어요.',chapterStart(4),chapterStart(4)+270],['The tide is calm, and the sea remembers your magic.','잔잔한 바다가 너의 마법을 기억해요.',ISLES[13].a,ISLES[13].a+320],['Well done, Bunny Fox!','잘했어, 바니 폭스!',ISLES[14].a,ISLES[14].a+240]];
+const introScenes=[['Beyond the sea, the old islands lie sleeping beneath the waves.','바다 너머 오래된 섬들이 파도 아래 잠들어 있어요.',0,340],['Listen for their hidden sounds,','숨겨진 소리를 잘 들어요.',chapterStart(1)+370,chapterStart(1)-20],['and bring the Lost Isles back to the light.','잃어버린 섬들을 빛으로 되돌려 주세요.',null,null]];
+const outroScenes=[['You have called the islands home.','섬들이 다시 돌아왔어요.',chapterStart(4),chapterStart(4)+270],['The tide is calm, and the sea remembers your magic.','잔잔한 바다가 너의 마법을 기억해요.',ISLES[13].a+360,ISLES[13].a+30],['Well done, Bunny Fox!','잘했어, 바니 폭스!',null,null]];
 async function story(outro=false){
  const seq=outro?outroScenes:introScenes,clip=narration[outro?'outro':'intro'];busy=true;modeSet('story');$('#story').hidden=false;let skipped=false;
  storySkip=()=>{skipped=true;silence()};$('#skip').onclick=storySkip;
  const speech=clip?say([clip]):Promise.resolve(false);
- for(let i=0;i<seq.length&&!skipped;i++){const [en,ko,a,b]=seq[i];$('#story-fade').style.opacity='1';await wait(500);if(skipped)break;$('#story-en').textContent=en;$('#story-ko').textContent=ko;camera=a-(W-760)/2;storyMotion={from:camera,to:b-(W-760)/2,start:performance.now(),duration:3200};$('#story-fade').style.opacity='0';
+ for(let i=0;i<seq.length&&!skipped;i++){const [en,ko,a,b]=seq[i];$('#story-fade').style.opacity='1';await wait(500);if(skipped)break;$('#story-en').textContent=en;$('#story-ko').textContent=ko;/* Alternate establishing and reverse views, then hold the actual landing point. */ const end=b===null?targetCam():clamp(b-(W-760)/2,-50,Math.max(0,worldEnd+60-W));camera=a===null||reduced?end:clamp(a-(W-760)/2,-50,Math.max(0,worldEnd+60-W));storyMotion={from:camera,to:end,start:performance.now(),duration:reduced?1:2700};$('#story-fade').style.opacity='0';
   const until=performance.now()+ (reduced?550:i===0?3100:2900);while(!skipped&&performance.now()<until)await wait(150)
  }
  if(!skipped)await speech;storyMotion=null;storySkip=null;$('#story').hidden=true;$('#story-fade').style.opacity='0';camera=targetCam()
