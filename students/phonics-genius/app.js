@@ -16,7 +16,7 @@ import {mountJourney,label} from './journey.js?v=vowel-words2';
 import {reef} from './swim.js?v=3';
 import {setSound,silence,speak,chime,warm} from './audio.js?v=3';
 import {mountRewardScreen,showRewardNumbers} from '/students/bunny-fox/reward-screen.js';
-import {createMenuMusic} from './menu-music.js?v=awakeningquiet1';
+import {createMenuMusic} from './menu-music.js?v=bamboo1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=bookturn1';
 
 const $=id=>document.getElementById(id),screen=$('screen'),dialog=$('profiles');
