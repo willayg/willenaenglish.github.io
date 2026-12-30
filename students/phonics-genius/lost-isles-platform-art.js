@@ -91,16 +91,22 @@ function boatArt(g,x,y,p,t,type,active,face=1){
  g.restore()
 }
 
-// A 2300×1100 archipelago with jagged limestone stacks, terraces and
-// deliberately distinct silhouettes. Art is generated only into the shared
+// A 4700×1100 archipelago with jagged limestone stacks, terraces and
+// deliberately distinct silhouettes. Docks connect to real sea voyages. Art is generated only into the shared
 // renderer's cached chunks, with animated water/life kept separate.
-const WATER=1020,WIDTH=2300;
+const WATER=1020,WIDTH=4700;
+const CHANNELS=[[610,2020],[2580,4000]];
 const roots=[
- {x:288,top:258,w:235,baseA:0,baseB:610,seed:49,palette:0,bend:-42},
- {x:1110,top:185,w:202,baseA:820,baseB:1380,seed:81,palette:1,bend:28},
- {x:1895,top:202,w:248,baseA:1600,baseB:2300,seed:121,palette:4,bend:-35},
- {x:725,top:735,w:110,baseA:663,baseB:787,seed:19,palette:2,bend:-13},
- {x:1490,top:705,w:96,baseA:1420,baseB:1555,seed:77,palette:3,bend:18}
+ {x:288,top:258,w:235,baseA:0,baseB:510,seed:49,palette:0,bend:-42},
+ {x:2310,top:185,w:202,baseA:2120,baseB:2480,seed:81,palette:1,bend:28},
+ {x:4295,top:202,w:248,baseA:4100,baseB:4700,seed:121,palette:4,bend:-35}
+];
+const landShore={0:[0,510],7:[2120,2480],14:[4100,4700]};
+const DOCKS=[
+ {id:0,a:510,b:610,x:565,face:1},
+ {id:7,a:2020,b:2120,x:2070,face:-1},
+ {id:7,a:2480,b:2580,x:2530,face:1},
+ {id:14,a:4000,b:4100,x:4050,face:-1}
 ];
 const tones=(idx,stage)=>{
  const p=themes[idx%themes.length],u=stage/13;
@@ -118,12 +124,12 @@ function paintDistant(g,layer,l,t,r,b,stage){
   const x=1160,y=205;halo(g,x,y,176,'#ffe9ca',.72);oval(g,x,y,39,39,'#fff1d0d9');
   // Fine translucent cloud sweeps, much smaller than the mountains.
   for(let i=-2;i<11;i++){const x=i*280+R(i+22)*120,y=115+R(i+7)*260;if(x+200<l||x-200>r||y<t-30||y>b+35)continue;g.save();g.globalAlpha=.17;for(let j=0;j<3;j++)oval(g,x+j*45,y-Math.sin(j)*7,72+j*13,9+j*2,'#fff1dc');g.restore()}
-  const peaks=[[-240,560,650,310],[300,790,560,450],[830,960,760,365],[1360,895,630,490],[1850,900,820,520],[2340,920,700,580]];
+  const peaks=[[-240,560,650,310],[300,790,560,450],[830,960,760,365],[1360,895,630,490],[1850,900,820,520],[2340,920,700,580],[2850,870,620,390],[3440,900,790,550],[3990,890,670,435],[4620,920,810,530]];
   for(let i=0;i<peaks.length;i++){const [x,y,w,h]=peaks[i];if(x-w/2>r||x+w/2<l)continue;farIsland(g,x,y,w,h,mix('#91b5c0','#a5c6c3',stage*.025),i)}
   return
  }
  if(layer===1){
-  const sites=[[-160,750,360,325],[165,800,310,385],[530,845,390,310],[965,850,260,470],[1330,880,380,355],[1680,865,310,460],[2130,850,430,380],[2530,825,300,440]];
+  const sites=[[-160,750,360,325],[165,800,310,385],[530,845,390,310],[965,850,260,470],[1330,880,380,355],[1680,865,310,460],[2130,850,430,380],[2530,825,300,440],[2825,850,390,360],[3260,830,305,470],[3650,878,380,340],[4100,845,310,470],[4530,835,405,365]];
   for(let i=0;i<sites.length;i++){
    const [x,y,w,h]=sites[i];if(x-w/2>r||x+w/2<l)continue;
    const stone=mix('#5f919e','#7aaca8',stage*.025);farIsland(g,x,y,w,h,stone,i);
@@ -135,7 +141,7 @@ function paintDistant(g,layer,l,t,r,b,stage){
  // other, so there are no tile cut-off edges or misplaced waterlines.
  const horizon=705,sea=grad(g,0,horizon,0,1170,[mix(p[5],p[1],.76),p[5],p[4]]);
  if(b>horizon){g.fillStyle=sea;g.fillRect(l,Math.max(t,horizon),r-l,b-Math.max(t,horizon))}
- const sites=[[-90,758,212,89],[170,789,175,76],[430,750,130,130],[730,828,204,88],[1000,775,167,134],[1290,823,195,82],[1650,774,170,128],[1910,842,230,86],[2200,778,178,132]];
+ const sites=[[-90,758,212,89],[170,789,175,76],[430,750,130,130],[730,828,204,88],[1000,775,167,134],[1290,823,195,82],[1650,774,170,128],[1910,842,230,86],[2200,778,178,132],[2480,827,205,90],[2760,775,160,118],[3100,840,195,84],[3440,785,180,123],[3810,831,220,89],[4170,769,170,119],[4520,832,210,96]];
  for(let i=0;i<sites.length;i++){
   const [x,y,w,h]=sites[i];if(x-w/2-60>r||x+w/2+60<l||y+32<t||y-h-70>b)continue;
   const shore=mix(p[3],p[1],.32);
@@ -242,11 +248,33 @@ function plantShelf(g,s,id,height,p,stage){
  }
 }
 const groveSites=[
- [1,106,.57],[2,525,.64],[5,130,.64],[7,1270,.48],
- [8,894,.51],[10,824,.54],[12,940,.54],[14,2230,.73],[15,1717,.56],
- [18,2220,.55],[19,1668,.67],[20,717,.33],[21,1510,.31]
+ [1,106,.57],[2,525,.64],[5,130,.64],[7,2440,.48],
+ [8,2094,.51],[10,2024,.54],[12,2140,.54],[14,4630,.73],[15,4117,.56],
+ [18,4620,.55],[19,4068,.67],[20,585,.33],[21,3995,.31]
 ];
-const ruinSites=[[4,425,.65],[11,1240,.76],[16,2140,.74],[19,1865,.66]];
+const ruinSites=[[4,425,.65],[11,2440,.76],[16,4540,.74],[19,4265,.66]];
+function dock(g,d,p,stage){
+ const {a,b,x,face}=d,y=1000,plant=mix(p[7],p[3],.20);
+ // The stone stops at the water's edge; these warm wooden piers are the
+ // final stretch of the real walking surface, with posts rooted in water.
+ const body='M'+a+' '+y+'L'+b+' '+y+'L'+(b-5)+' '+(y+17)+'L'+(a+4)+' '+(y+17)+'Z';
+ for(let pos=a+18;pos<=b-12;pos+=40){
+  fill(g,'M'+(pos-5)+' '+(y+2)+'Q'+(pos-9)+' '+(y+31)+' '+(pos-6)+' '+(y+72)+'L'+(pos+5)+' '+(y+73)+'L'+(pos+7)+' '+(y+6)+'Z',mix(p[4],'#957e63',.42));
+  line(g,'M'+(pos-2)+' '+(y+14)+'V'+(y+61),'#d0b38a7a',2)
+ }
+ fill(g,body,grad(g,a,y,b,y+19,['#d1bc92','#987b65','#6b6662']));
+ line(g,'M'+a+' '+y+'H'+b,'#f1d6a6',3.1);
+ for(let pos=a+15;pos<b-5;pos+=22)line(g,'M'+pos+' '+(y+1)+'l-3 13','#72695eaa',1.8);
+ const post=face>0?b-12:a+12;
+ fill(g,'M'+(post-5)+' '+(y+5)+'L'+(post-6)+' '+(y-34)+' '+(post+6)+' '+(y-36)+' '+(post+7)+' '+(y+5)+'Z','#8e755e');
+ line(g,'M'+(post-2)+' '+(y-30)+'V'+(y+2),'#d2b88c',2.4);
+ line(g,'M'+(post-6)+' '+(y-19)+'h14m-13 4h13','#f0d3ad',2.3);
+ const light=x-face*28,yy=y-47;
+ line(g,'M'+light+' '+y+'v-42q0-8 '+face*12+'-8',plant,3.4);
+ fill(g,'M'+(light+face*12-7)+' '+(yy-5)+'L'+(light+face*12+7)+' '+(yy-5)+' '+(light+face*12+8)+' '+(yy+12)+' '+(light+face*12-8)+' '+(yy+12)+'Z',p[4]);
+ oval(g,light+face*12,yy+3,4.6,6.4,stage>5?'#f9dda5':p[9]);halo(g,light+face*12,yy+1,28,stage>5?'#ffdfaa':p[9],.31);
+}
+
 function paintNear(g,l,t,r,b,stage,platforms,height){
  const p=tones(0,stage),top=785;
  if(b>top){g.fillStyle=grad(g,0,top,0,1230,[mix(p[1],p[5],.55),p[5],p[4]]);g.fillRect(l,Math.max(t,top),r-l,b-Math.max(t,top))}
@@ -258,9 +286,9 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  for(const [id,x,z] of ruinSites){const s=platforms[id],y=height(s,x);if(intersects([x-70,y-140,x+70,y+20],l,t,r,b))stairsRuin(g,x,y+1,z,tones(s.root,stage),id,stage)}
  // Two upper waterfalls have an actual stone source. Water animation is
  // below the path highlights and all orbs in the shared frame.
- for(const [x,y] of [[1389,352],[2252,369]]){
+ for(const [x,y] of [[2589,352],[4652,369]]){
   if(!intersects([x-25,y-27,x+25,y+40],l,t,r,b))continue;
-  const a=tones(x===1389?1:4,stage);fill(g,'M'+(x-21)+' '+(y+2)+'Q'+(x-13)+' '+(y-25)+' '+x+' '+(y-24)+'Q'+(x+19)+' '+(y-25)+' '+(x+22)+' '+(y+2)+'Z',a[4]);
+  const a=tones(x===2589?1:4,stage);fill(g,'M'+(x-21)+' '+(y+2)+'Q'+(x-13)+' '+(y-25)+' '+x+' '+(y-24)+'Q'+(x+19)+' '+(y-25)+' '+(x+22)+' '+(y+2)+'Z',a[4]);
   oval(g,x,y+1,21,7,a[5]);line(g,'M'+(x-20)+' '+y+'Q'+x+' '+(y-8)+' '+(x+20)+' '+y,a[9],2)
  }
  // Larger/lower shelves first, all walking edges use exactly height().
@@ -268,13 +296,17 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  for(const {s,id} of order){
   if(s.k==='boat'||s.k==='raft'||!intersects([s.a-35,s.y-60,s.b+35,s.y+235],l,t,r,b))continue;
   const p=tones(roots[s.root].palette,stage);
-  if(s.k==='earth')shoreline(g,p,s,id);else shelf(g,s,id,height,p);
-  plantShelf(g,s,id,height,p,stage)
+  if(s.k==='earth'){
+   const [a,b]=landShore[id]||[s.a,s.b],land={...s,a,b};
+   shoreline(g,p,land,id);plantShelf(g,land,id,height,p,stage)
+  }else{shelf(g,s,id,height,p);plantShelf(g,s,id,height,p,stage)}
+
  }
+ for(const d of DOCKS)if(intersects([d.a-22,944,d.b+22,1074],l,t,r,b))dock(g,d,tones(d.id===0?0:d.id===7?1:4,stage),stage);
  // Underwater tint only beneath the sea surface. Ripple highlights are
  // confined to the open channels, not drawn through the rock islands.
  if(b>WATER){g.fillStyle=grad(g,0,WATER,0,1220,[p[5]+'35',p[4]+'9e']);g.fillRect(l,Math.max(t,WATER),r-l,b-Math.max(t,WATER))}
- for(const [a,z] of [[610,820],[1380,1600]])if(r>a&&l<z&&b>WATER-10&&t<WATER+18){g.save();g.beginPath();g.rect(a,WATER-12,z-a,34);g.clip();for(let j=0;j<3;j++)waveTrace(g,Math.max(l,a),Math.min(r,z),WATER+j*6,j,p[9]+'9c',1.4);g.restore()}
+ for(const [a,z] of CHANNELS)if(r>a&&l<z&&b>WATER-10&&t<WATER+18){g.save();g.beginPath();g.rect(a,WATER-12,z-a,34);g.clip();for(let j=0;j<3;j++)waveTrace(g,Math.max(l,a),Math.min(r,z),WATER+j*6,j,p[9]+'9c',1.4);g.restore()}
  if(b>1030)for(let i=Math.floor(l/70)-1;i<Math.ceil(r/70)+1;i++){
   const x=40+i*70,yy=1054+R(i+23)*65;
   if(x<l-62||x>r+62)continue;coral(g,x,yy,.33+R(i+8)*.35,p,i+62);
@@ -308,12 +340,19 @@ export function createIslesLife(platforms,height){
    clock=t;hits=[];const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches,tt=reduced?0:t,phase=tt*.001;
    const visible=(x,y,pad=80)=>x>=cx-pad&&x<=cx+w+pad&&y>=cy-pad&&y<=cy+h+pad;
    const p=tones(0,stage);
-   // Both vessels are themselves collision shelves; their decks align
-   // with floor y=1000. Only sail/reed/wake animation moves, not collision.
-   if(visible(720,1000,150)){g.save();g.translate(720,1018);g.scale(1.16,1.16);boatArt(g,0,0,p,tt,'boat',false,1);g.restore()}
-   if(visible(1490,1000,150)){g.save();g.translate(1490,1012);g.scale(1.22,1.22);boatArt(g,0,0,tones(4,stage),tt,'raft',false,1);g.restore()}
-   if(cx<1410&&cx+w>1354)waterfall(g,1389,[[355,660,20],[694,1019,26]],tt,tones(1,stage),stage);
-   if(cx<2290&&cx+w>2220)waterfall(g,2252,[[370,678,24],[708,1019,31]],tt,tones(4,stage),stage);
+   // Wide water channels contain animated wavelets and small sea birds,
+   // deliberately NO physical landing surfaces. The engine owns the
+   // moving ferry and draws it through the dedicated world hook.
+   for(const [a,b] of CHANNELS){
+    if(cx+w<a||cx>b)continue;g.save();g.beginPath();g.rect(a,820,b-a,280);g.clip();
+    for(let i=0;i<22;i++){const x=a+((R(i*31+a)*((b-a)+80)+phase*(12+i%4*4))%((b-a)+80))-40,y=WATER-57+R(i+17)*82; if(!visible(x,y,50))continue;line(g,'M'+(x-13)+' '+y+'q13 -3 27 0t17 0',i%3?'#d9f7e66e':'#fff1ce80',1.3)}
+    // Seafoam patterns drift apart and dissipate; far gulls have a different
+    // speed from the surface, giving an unmistakable parallax sea voyage.
+    g.restore();
+    for(let i=0;i<5;i++){let x=a+((R(i*17+a)*(b-a)+phase*25)%(b-a)),y=690+R(i+3)*85+Math.sin(phase*.9+i)*11;if(!visible(x,y,30))continue;g.save();g.translate(x,y);const flap=5+Math.sin(phase*6+i)*5;fill(g,'M-18 0Q-9 -'+flap+' 0 0Q10 -'+flap+' 18 0Q8 6 0 2Q-8 6 -18 0Z',p[7]+'b8');g.restore()}
+   }
+   if(cx<2610&&cx+w>2554)waterfall(g,2589,[[355,660,20],[694,1019,26]],tt,tones(1,stage),stage);
+   if(cx<4690&&cx+w>4620)waterfall(g,4652,[[370,678,24],[708,1019,31]],tt,tones(4,stage),stage);
    // Softly sparkling wind and little tide-pool friends. Nothing blocks
    // the child's click on a character or a learning orb.
    for(let i=0;i<19+stage*3;i++){
@@ -321,7 +360,7 @@ export function createIslesLife(platforms,height){
     if(!visible(x,y,20))continue;const a=.22+.46*(1+Math.sin(tt/700+i))*.5,c=['#fff0bc','#c4ffe2','#ffc3d8'][i%3];
     if(stage>5&&i%4===0)halo(g,x,y,12,c,a*.44);g.save();g.globalAlpha=a;oval(g,x,y,1.4+R(i)*1.2,1.4+R(i)*1.2,c);g.restore()
    }
-   const animalSites=[[1,225],[3,168],[5,325],[8,1020],[10,1040],[12,1125],[15,1985],[17,1770],[19,1815]];
+   const animalSites=[[1,225],[3,168],[5,325],[8,2220],[10,2240],[12,2325],[15,4385],[17,4170],[19,4215]];
    for(let i=0;i<animalSites.length;i++){
     if(i>Math.floor(stage*.68)+1)continue;
     const [id,xx]=animalSites[i],s=platforms[id],x=xx+Math.sin(phase*.72+i)*20,y=height(s,x)-18-Math.sin(phase*1.65+i)*8;
@@ -336,7 +375,7 @@ export function createIslesLife(platforms,height){
     const x=(phase*(12+i*4)+i*419)%(WIDTH+80)-40,y=WATER+24+(i*19)%75+Math.sin(phase*1.8+i)*7;
     if(visible(x,y,40))fish(g,x,y,.50+R(i)*.38,mix(p[4],p[1],.38),Math.sin(phase*2+i)*.20)
    }
-   if(stage>=12){const x=1490+220*Math.sin(phase*.36),y=WATER+4+Math.sin(phase*.52)*31;if(visible(x,y,170))serpent(g,x,y,WATER,p,phase)}
+   if(stage>=12){const x=3250+450*Math.sin(phase*.36),y=WATER+4+Math.sin(phase*.52)*31;if(visible(x,y,170))serpent(g,x,y,WATER,p,phase)}
   },
   interactLife(x,y){const hit=hits.find(o=>Math.hypot(x-o.x,y-o.y)<22);if(!hit)return false;fired.set(hit.i,clock);return true},
   resetLife(){fired=new Map();hits=[]}
@@ -351,4 +390,32 @@ export function paintIslesPortal(g,t,stage,ready,word){
  }
  if(ready){g.fillStyle='#fff5d9';g.shadowColor=p[9];g.shadowBlur=9;g.font='600 23px Poppins,sans-serif';g.textAlign='center';g.fillText(word,0,-67);g.shadowBlur=0}
  g.restore()
+}
+
+// The shared engine supplies the authoritative position during a ferry ride.
+// At rest both shores have a waiting sailboat; once embarked, only that
+// moving ferry is rendered while the static piers remain behind.
+export function drawIslesFerries(g,stage,t,cx,cy,w,h,state,ferries){
+ if(cy+h<925||cy>1085)return;
+ const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches,time=reduced?0:t;
+ const vessel=(x,dir,active,f)=>{
+  if(x<cx-145||x>cx+w+145)return;
+  const p=tones(f.id===0?0:4,stage);
+  g.save();g.translate(x,1018);g.scale(1.16,1.16);
+  boatArt(g,0,0,p,time,'boat',active,dir);g.restore();
+  if(active){
+   const phase=time*.001;
+   // Two spreading lines and white bubbles trail behind the actual deck.
+   for(let j=0;j<5;j++){
+    const d=42+j*22+Math.sin(phase*2+j)*5,yy=WATER+7+j*2.5,back=x-dir*d;
+    line(g,'M'+back+' '+yy+'q'+(-dir*15)+' '+(-7-j*.6)+' '+(-dir*36)+' '+(-4+j*.6),'#e2fff0a0',1.4);
+    oval(g,back-dir*7,yy-2,2.4-j*.2,1.7,'#f1ffe4a8')
+   }
+  }
+ };
+ for(const f of ferries){
+  const moving=state?.active===true&&state.id===f.id;
+  if(moving)vessel(state.x,state.direction<0?-1:1,true,f);
+  else{vessel(f.ax,1,false,f);vessel(f.bx,-1,false,f)}
+ }
 }
