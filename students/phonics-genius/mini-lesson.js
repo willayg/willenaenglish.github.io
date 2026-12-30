@@ -1,5 +1,5 @@
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
-import {lessonWordPicture} from './word-pictures.js?v=alphabetvector1';
+import {lessonWordPicture} from './word-pictures.js?v=lineart1';
 import {lessonTitles,intros} from './lesson-catalogue.js?v=1';
 import {createCarryGuide} from './carry-guide.js?v=lessoncue1';
 const headset='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v3M5 16H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';

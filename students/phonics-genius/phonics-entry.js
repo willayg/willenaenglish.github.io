@@ -8,11 +8,12 @@ export async function openPhonicsGame(src){
  if(isTest()){document.body.dataset.phonicsTest='1';const tag=document.createElement('div');tag.textContent='TEST · NO SCHOOL POINTS';tag.style.cssText='position:fixed;left:8px;bottom:4px;z-index:2147483640;pointer-events:none;background:#203d4eaa;color:#fffbdc;border-radius:10px;padding:3px 7px;font:700 9px system-ui;';document.body.append(tag)}
  const url=new URL(location.href),q=url.searchParams,realm=entryRealm(url);
  const production=realm&&realm!=='prototype';
+ const releaseBoot=()=>{document.documentElement.classList.remove('phonics-booting');document.getElementById('phonics-stage-boot')?.remove()};
  const {installPhonicsFinale,showPhonicsFinale}=await import('./phonics-finale.js?v=finale3');
- if(production&&isTest()&&q.get('celebration')==='1'){showPhonicsFinale(realm,{demo:true});return {preview:true}}
+ if(production&&isTest()&&q.get('celebration')==='1'){releaseBoot();showPhonicsFinale(realm,{demo:true});return {preview:true}}
  if(production)document.documentElement.classList.add('phonics-preparing');
  const loaded=await import(src);installStageGate();if(production)installPhonicsFinale(realm);
- const release=()=>document.documentElement.classList.remove('phonics-preparing');
+ const release=()=>{document.documentElement.classList.remove('phonics-preparing');releaseBoot()};
  if(!production||typeof loaded.lessonTargets!=='function'){release();return loaded}
  const play=document.querySelector('#go,#wind-start,#echo-play,#start');
  const flow=q.get('flow')==='1'&&q.get('door')!=='1';
@@ -22,8 +23,10 @@ export async function openPhonicsGame(src){
  // Gorges has one mini lesson and story per world, not per HUD stage.
  // guardEntry has already checked the realm and stage before reaching this.
  const gorgeResume=realm.startsWith('short-')&&((/^[2-5]$/.test(q.get('stage')||''))||(/^[1-5]$/.test(q.get('stage')||'')&&q.get('stage-nav')==='1')||(!q.has('stage')&&Number(document.body.dataset.stage)>1));
- if(explore||gorgeResume){launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=lessoncue2');
- openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));
+ // Resuming a stage from its HUD is not a new world entry.
+ const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1')||(realm==='lost-isles'&&q.get('stage-nav')==='1'));
+ if(explore||gorgeResume||stageResume){launch();return loaded}
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=lineart1');
+ openMiniLesson(realm,loaded.lessonTargets(),()=>playMissingIntro(realm,launch));releaseBoot();
  return loaded
 }
