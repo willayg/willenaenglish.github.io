@@ -22,7 +22,7 @@ import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_
 // Only the selected expansion loads its new art and vocabulary. Existing
 // adventures keep their original boot request graph and asset footprint.
 const newRealmId=document.body.dataset.realm;
-const [newRealmWorld,newRealmCourse]=newRealmId==='sky'?await Promise.all([import('./sky-kingdom-world.js?v=magnum1'),import('./sky-kingdom-course.js?v=magnum1')]):newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=endingvoice1'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=explore2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=water2'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
+const [newRealmWorld,newRealmCourse]=newRealmId==='sky'?await Promise.all([import('./sky-kingdom-world.js?v=magnum1'),import('./sky-kingdom-course.js?v=magnum1')]):newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=endingvoice1'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=narration2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=water2'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
 const {skyWorld,SKY_INTRO,SKY_TRANSITIONS,SKY_END,roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END,islesWorld,islesWordOrbs,ISLES_INTRO,ISLES_END}=newRealmWorld;
 const {SKY_DEFAULT,SKY_GROUPS,SKY_WORD_AUDIO,SKY_SYLLABLES,SKY_SYLLABLE_AUDIO,SKY_DECOYS,ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS,ISLES_DEFAULT,ISLES_GROUPS,ISLES_WORD_AUDIO,ISLES_FOCUS}=newRealmCourse;
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';
@@ -329,7 +329,9 @@ function startStoryShot(i){
  storyNarration.onerror=()=>{if(isStoryShot(i,generation))fallback(Math.max(200,scene.ms-(performance.now()-storyStart)))};
  storyNarration.onplaying=()=>{if(isStoryShot(i,generation)){soundscape.setSpeechActive(true);const d=Number.isFinite(storyNarration.duration)?storyNarration.duration*1000:scene.ms;storyShotLength=performance.now()-storyStart+d+STORY_FADE;fallback(d+1200)}};
  if(!scene.audio){storyNarration.pause();soundscape.setSpeechActive(false);fallback(scene.ms);return}
- fallback(scene.ms+1900);
+ // Allow slow mobile/R2 cold starts to load the narration before advancing.
+ // Once playback starts, onplaying resets this to the actual clip duration.
+ fallback(Math.max(18000,scene.ms+1900));
  try{
   if(storyNarration.src!==scene.audio)storyNarration.src=scene.audio;else storyNarration.currentTime=0;
   soundscape.setSpeechActive(true);storyNarration.play().catch(()=>{if(isStoryShot(i,generation))fallback(scene.ms)})

@@ -448,14 +448,14 @@ export const duneWorld={platforms,links,height,locations,lifts,wordOrbs,drawLift
  skyMiddleStages:stages.map(t=>rgb('#956b87','#c990a3',t)),
  createScenery,drawLife,interactLife,resetLife,missionGrowth,drawPortal
 };
-// Realm-specific story captions pair with the shared Turtle King spoken
-// instruction. Recorded word prompts continue to drive the hunt.
+// Realm-specific Turtle King recordings share the exact story captions.
+// Recorded word prompts continue to drive the hunt.
 export const DUNE_INTRO=[
- {en:'The wind has stopped in the shifting dunes. Find the lost words to awaken the wind gate.',ko:'모래 언덕의 바람이 멈췄어요. 잃어버린 단어를 찾아 바람의 문을 깨워 주세요.',from:[350,840],to:[1150,530],ms:5200},
+ {en:'The wind has stopped in the shifting dunes. Find the lost words to awaken the wind gate.',ko:'모래 언덕의 바람이 멈췄어요. 잃어버린 단어를 찾아 바람의 문을 깨워 주세요.',from:[350,840],to:[1150,530],ms:9600,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_6d272a66ef66edaa98e53f59d16dc9df55fe604b.mp3'},
  {en:'Find the letters, build the words, and bring them to the living gate.',ko:'글자를 찾아 단어를 만들고 살아 있는 문으로 가져오세요.',from:[1250,620],to:[300,890],ms:5300,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_4320a08df4e87de0247cd9b9589fda22e57dedf7.mp3'}
 ];
 export const DUNE_END=[
- {en:'The wind is singing again! The sleeping desert is alive with magic.',ko:'다시 바람이 노래해요! 잠들었던 사막에 마법이 피어났어요.',from:[310,850],to:[1330,-420],ms:4800}
+ {en:'The wind is singing again! The sleeping desert is alive with magic.',ko:'다시 바람이 노래해요! 잠들었던 사막에 마법이 피어났어요.',from:[310,850],to:[1330,-420],ms:6800,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_b5f72572376e58b8c42ca19c0a99d042063414d6.mp3'}
 ];
 
 
