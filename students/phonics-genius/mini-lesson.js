@@ -2,7 +2,8 @@ import {lessonPage,setLessonPage,returnHome,navigationEpoch} from './phonics-nav
 import {bindPhonicsFullscreen} from './phonics-display.js?v=pwa1';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 import {lessonWordPicture} from './word-pictures.js?v=archive1';
-import {BOOK_RASTER_ART} from './skill-book-raster-art.js?v=art1';
+// Only the two new lessons need the heavier book illustration catalogue.
+const BOOK_RASTER_ART=['roaring','dunes'].includes(document.body?.dataset?.realm)?await import('./skill-book-raster-art.js?v=art1').then(m=>m.BOOK_RASTER_ART).catch(()=>({})):{};
 import {lessonTitles,intros} from './lesson-catalogue.js?v=1';
 import {createCarryGuide} from './carry-guide.js?v=lessoncue1';
 const headset='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 17v-3a11 11 0 0 1 22 0v3M5 16H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
