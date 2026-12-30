@@ -107,7 +107,7 @@ function hear(){if(active&&WORDS[row]&&!busy){music.unlock();return say(WORDS[ro
 function clearTargets(retire=true){const t=performance.now();if(retire)for(const c of options)retiring.push({...c,retire:t});options=[];board.replaceChildren()}
 function makeTargets(){
  if(row>=WORDS.length){void finale();return}
- allChoices=getTowerOptions(row);guide=guide&&row===start;renderRoom(true);warm([WORDS[row].audio])
+ allChoices=getTowerOptions(row);guide=guide&&row===start;renderRoom(true);warm(row>=WORDS.length-2?[WORDS[row].audio,ECHO_END_CLIP]:[WORDS[row].audio])
 }
 const ARROW_UP='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 23h7v-7h7V9m-6 6 6-6 6 6"/></svg>';
 const ARROW_DOWN='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9h7v7h7v7m-6-6 6 6 6-6"/></svg>';
@@ -174,12 +174,34 @@ function navigate(kind){
   let out=kind==='door'?(next%2===0?{x:0,y:-5.45}:{x:-5.45,y:0}):{x:entry.x,y:entry.y+1.05};moveTo(out.x,out.y,()=>renderRoom())
  })
 }
+const ECHO_END_CLIP="https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_f059302f5d96be33f45cc5820c8fd6def4beb22a.mp3";
+const ECHO_END_LINE='Well done, Bunny Fox! Your words have awakened the temple.';
+function finishStory(){
+ // Keep the awakened temple visible; the shared finale appears only after the
+ // recorded story finishes, or the learner explicitly skips.
+ const story=document.createElement('section');story.className='overlay';story.id='echo-ending-story';story.setAttribute('role','dialog');story.setAttribute('aria-label','Turtle King');story.style.cssText='place-items:end center;background:linear-gradient(transparent 30%,#142b3bbb 100%)';
+ const box=document.createElement('article'),heading=document.createElement('h2'),en=document.createElement('p'),ko=document.createElement('p'),retry=document.createElement('button'),skip=document.createElement('button');
+ heading.textContent='Turtle King';en.textContent=ECHO_END_LINE;ko.textContent='잘했어요, 바니 폭스! 단어를 찾아 신전을 깨웠어요.';ko.lang='ko';retry.textContent='Listen again';retry.hidden=true;skip.textContent='Skip';skip.className='secondary';box.append(heading,en,ko,retry,skip);story.append(box);document.body.append(story);
+ return new Promise(resolve=>{
+  let closed=false,attempt=0,timer;
+  const close=()=>{if(closed)return;closed=true;attempt++;clearTimeout(timer);silence();story.remove();window.removeEventListener('pagehide',abandon);resolve(true)};
+  const abandon=()=>{if(closed)return;closed=true;attempt++;clearTimeout(timer);silence();story.remove();resolve(false)};
+  async function listen(){if(closed)return;const token=++attempt;retry.hidden=true;music.unlock();
+   if(music.muted){timer=setTimeout(close,2500);return}
+   const played=await say(ECHO_END_CLIP).catch(()=>false);
+   if(closed||token!==attempt)return;
+   if(played===true){timer=setTimeout(close,350);return}
+   retry.hidden=false;
+  }
+  skip.onclick=close;retry.onclick=listen;window.addEventListener('pagehide',abandon,{once:true});void listen();
+ })
+}
 async function finale(){
  busy=true;mode='travel';hud();clearTargets();const fade=$('#echo-fade');fade.classList.add('dark');await wait(550*motion);
  roomStage=6;actor={x:0,y:1.5,z:0,dir:'se',frame:0};target=null;allChoices=[];const q=proj(actor.x,actor.y);cam.x=q.x;cam.y=q.y;persist();fade.classList.remove('dark');await wait(580*motion);
- mode='finished';hud();music.play('wind-finale');$('#echo-end').hidden=false;
+ mode='finished';hud();music.play('wind-finale');if(await finishStory())$('#echo-end').hidden=false;
 }
-function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-intro').hidden=true;music.unlock();music.startForest(Math.round(row/WORDS.length*13),'forest');if(row===WORDS.length){roomStage=6;mode='finished';hud();$('#echo-end').hidden=false;return}makeTargets()}
+function begin(){active=true;busy=false;$('#echo-cover').hidden=true;$('#echo-intro').hidden=true;music.unlock();music.startForest(Math.round(row/WORDS.length*13),'forest');if(row===WORDS.length){roomStage=6;mode='finished';hud();$('#echo-end').hidden=false;return}warm([ECHO_END_CLIP]);makeTargets()}
 $('#echo-play').onclick=begin;
 $('#echo-intro-ok').onclick=begin;
 function reset(){for(let n=1;n<=4;n++)resetStageRewards('echo-'+ROUTE,n);try{localStorage.removeItem(key)}catch{}location.reload()}
