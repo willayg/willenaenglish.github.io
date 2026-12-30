@@ -65,7 +65,7 @@ let lock;
 const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
 let intro=false,queued;
-let stage=Math.max(0,Math.min(4,(Number(new URLSearchParams(location.search).get('stage'))||firstIncompleteStage('short-'+vowel))-1)),index=0,part=0,busy=true,on=true,hintTimer,turn=0,answer,options,repeat=()=>{},last=-1;
+let stage=Math.max(0,Math.min(4,(Number(new URLSearchParams(location.search).get('stage'))||firstIncompleteStage('short-'+vowel))-1)),index=0,part=0,busy=true,on=true,hintTimer,listenTimer,turn=0,answer,options,repeat=()=>{},last=-1;
 const checkpointValid=savedRoute?.stage===stage&&Number.isInteger(savedRoute.index)&&savedRoute.index>=0&&savedRoute.index<=stages[stage].length&&Number.isInteger(savedRoute.part)&&savedRoute.part>=0&&savedRoute.part<=2;
  if(checkpointValid){index=savedRoute.index;part=savedRoute.part}
  function checkpoint(i=index,p=part,finished=false){saveRouteCheckpoint({stage,index:i,part:p,crossing,code,finished})}
@@ -78,11 +78,24 @@ function hud(){
   $('#task').textContent=titles[stage]+(stage===2?'  '+(index+1)+'/3':'');
  $('#slots').innerHTML=stage===2||stage===4?Array.from({length:3},(_,i)=>`<b>${stage===2?combos[index][i]&&i<part?combos[index][i]:'·':i<index?(lock?.mark||code[i]):'?'}</b>`).join(''):stages[stage].map((_,i)=>`<i class="${i<index?'full':''}"></i>`).join('');
 }
-function hint(){
- if(busy)return;
- options.find(el=>el.dataset.value===answer)?.classList.add('hint');
+// A reminder to listen is not a correct-answer reveal. Allow time to think.
+function clearHelp(){
+ clearTimeout(listenTimer);clearTimeout(hintTimer);
 }
-const blendClips={"an":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_178dbf9e42390e43c0a038eed4f1455a81037e7b.mp3","am":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_e867273b6de560e48a994a352dad7dc782b12f2b.mp3","ap":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9c5f225e79c90e744fe3764d7359ac1e93a2a0b9.mp3","et":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_26d7972d125747e19fe094f993930d3008bb49b4.mp3","en":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_5d811632c9b23d22feaf58e3d36f1d746c53270f.mp3","ed":"https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-ed--0b60d86182adff28d9bb81f636aa5e8ea7be020afcd16abba36c1d27d0740657.mp3","eg":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_05c5521f6713f8135c0b381c84b9332ccbc5e279.mp3","it":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_521ddb4cc619f17f400e79dfb09d61e9287a212f.mp3","in":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_e721b0e1c3ee47671216dd977db26db2e0e0b2ad.mp3","ig":"https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-ig--47297b4be23eb085bd5e6410e5e520386e1f3d4c4a2242e109307c46d2bdb04d.mp3","ip":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_17a12ef3a510d0b4e4f7df85a833c653f2b2d1c9.mp3","ot":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9cfc19119923b126088d72c01e5e76dce63fbddf.mp3","og":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_3bb5e89510db57b49709cb29d9cb90482ab5b1e4.mp3","op":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d8b2b9f33a668d79b29b5f155ec8b54e53d626d2.mp3","ock":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_91c2674eb79c798ba57b52713e81eaff7eaa9f3a.mp3","un":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a97b8bfd82ae2dc9d25e668875e7c74c11021351.mp3","ug":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_7e3fe2da0c5afb159db715c680bb5352256bc101.mp3","ut":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_c5c7fd5f8f7527077542ab3c64b6a60f2a0d1601.mp3","ub":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_247e094aea40b6a4f262a63f5bcae91c8fd66379.mp3"};
+function listenReminder(){
+ if(busy||intro||document.hidden)return;
+ if(!reduced)$('#hear').animate([{scale:1},{scale:1.12},{scale:1}],{duration:850,iterations:2});
+}
+function armHelp(id=turn){
+ clearHelp();
+ options?.forEach(el=>el.classList.remove('hint'));
+ listenTimer=setTimeout(()=>{if(id===turn)listenReminder()},12000);
+ hintTimer=setTimeout(()=>{
+  if(id!==turn||busy||intro||document.hidden||!on)return;
+  options.find(el=>el.dataset.value===answer&&!el.disabled)?.classList.add('hint');
+ },24000);
+}
+const blendClips={"an":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_178dbf9e42390e43c0a038eed4f1455a81037e7b.mp3","am":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_e867273b6de560e48a994a352dad7dc782b12f2b.mp3","ap":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9c5f225e79c90e744fe3764d7359ac1e93a2a0b9.mp3","et":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_26d7972d125747e19fe094f993930d3008bb49b4.mp3","en":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_5d811632c9b23d22feaf58e3d36f1d746c53270f.mp3","ed":"https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-ed--0b60d86182adff28d9bb81f636aa5e8ea7be020afcd16abba36c1d27d0740657.mp3","eg":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_8f7cb8069ac298721b8b4ca7ecfe4975ea0e555b.mp3","it":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_521ddb4cc619f17f400e79dfb09d61e9287a212f.mp3","in":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_e721b0e1c3ee47671216dd977db26db2e0e0b2ad.mp3","ig":"https://get-audio-urls.willena.workers.dev/audio/bunny-fox-phonics-ig--47297b4be23eb085bd5e6410e5e520386e1f3d4c4a2242e109307c46d2bdb04d.mp3","ip":"https://willena-learning-audio.willena.workers.dev/published/audio/bunny-fox-phonics-ip-rime--929e070fbdfaefa28f4a3e0729a952f5c7625530de3128ebe9828ca981993153.wav","ot":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_9cfc19119923b126088d72c01e5e76dce63fbddf.mp3","og":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_3bb5e89510db57b49709cb29d9cb90482ab5b1e4.mp3","op":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_d8b2b9f33a668d79b29b5f155ec8b54e53d626d2.mp3","ock":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_91c2674eb79c798ba57b52713e81eaff7eaa9f3a.mp3","un":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a97b8bfd82ae2dc9d25e668875e7c74c11021351.mp3","ug":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_7e3fe2da0c5afb159db715c680bb5352256bc101.mp3","ut":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_c5c7fd5f8f7527077542ab3c64b6a60f2a0d1601.mp3","ub":"https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_247e094aea40b6a4f262a63f5bcae91c8fd66379.mp3"};
 const blendAudio=ending=>ending==='at'?wordAudio('at'):blendClips[ending];
 function sequence(){
  const item=stages[stage][index];
@@ -200,9 +213,9 @@ function ask(){
  busy=false;
  repeat=async()=>{
   const ok=await speak(sequence());
-  if(id===turn&&!busy&&ok===false)hint();
+  if(id===turn&&!busy&&ok===false)listenReminder();
  };
- clearTimeout(hintTimer);hintTimer=setTimeout(hint,stage===0?7000:12000);
+ armHelp(id);
  if((stage===2&&!part||stage===4&&lock.flash)&&on){
   intro=true;queued=null;
   repeat().then(()=>{
@@ -210,7 +223,7 @@ function ask(){
    if(queued!==null&&id===turn)choose(queued,id);
   });
  }else if(stage!==2)repeat();
- else if(!on)hint();
+ else if(!on)listenReminder();
 }
 async function choose(i,id){
  if(id!==turn||busy||options[i].disabled)return;
@@ -220,7 +233,7 @@ async function choose(i,id){
   return;
  }
  options.forEach(el=>el.classList.remove('pending'));
- busy=true;clearTimeout(hintTimer);silence();
+ busy=true;clearHelp();silence();
  const b=options[i],correct=b.dataset.value===answer;
  const rewardKey=stage===3?stages[stage][index]:stage===4?kind==='repair'||kind==='rhyme'?lock.face:code:String(index);
  rewardAnswer('short-'+vowel,stage+1,index,stage===2?part:0,rewardKey,b.dataset.value,answer,stage===2?3:1);
@@ -232,7 +245,7 @@ async function choose(i,id){
   b.disabled=true;busy=false;
   if(stage===2)void speak([sound(answer)]);
   else void repeat();
-  hint();return;
+  armHelp(id);return;
  }
  b.classList.add('chosen');
  const echo=stage===1?Promise.resolve():speak([answer.length===1?sound(answer):wordAudio(answer)]);
@@ -288,10 +301,10 @@ async function choose(i,id){
  }
  ask();
 }
-const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro)repeat()},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);url.searchParams.set('stage-nav','1');stageRoute(url)}});
+const journey=bindJourneyHud({header:$('header'),home:$('#home'),listenWrap:$('#gorge-listen-wrap'),listen:$('#hear'),chapters:$('#meter'),utilities:$('#gorge-utilities'),mute:$('#sound'),fullscreen:$('#fullscreen'),theme:'gorge',onHome:()=>location.assign('/students/phonics-genius/'),onListen:()=>{if(!busy&&!intro){armHelp();repeat()}},onStage:n=>{const url=new URL(location.href);url.searchParams.set('stage',n);url.searchParams.set('stage-nav','1');stageRoute(url)}});
 $('#sound').innerHTML=icon('sound');$('#sound').onclick=()=>{
  on=!on;setSound(on);$('#sound').innerHTML=icon(on?'sound':'mute');
- if(!busy){if(on){effects.unlock();repeat()}else hint()}
+ if(!busy){armHelp();if(on){effects.unlock();repeat()}else listenReminder()}
 };
 registerStageRecovery('short-'+vowel,n=>{resetStageRewards('short-'+vowel,n);const url=new URL(location.href);url.searchParams.set('stage',String(n));url.searchParams.set('stage-nav','1');stageRoute(url.href)});
 $('#go').onclick=async()=>{
@@ -312,6 +325,6 @@ $('#go').onclick=async()=>{
  ask();
 };
 hud();
-document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy)repeat()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence();else if(!busy){armHelp();repeat()}});
 
 export const lessonTargets=()=>[...introLetters].map(c=>letterCard(c,c===vowel?combos[0]:undefined)).concat(endings.map(e=>comboCard(e,blendAudio(e),families[e][0],wordAudio(families[e][0]))),[...new Set([...combos,...crossing])].map(w=>wordCard(w,wordAudio(w))));
