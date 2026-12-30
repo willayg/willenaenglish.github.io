@@ -11,7 +11,7 @@ import {ALIEN_WORD_AUDIO} from './word-hunt-course.js?v=1';
 
 const forest='satpmindgocke';
 const registered=w=>registeredWordAudio(w)||ALIEN_WORD_AUDIO[w]||wordAudio(w);
-import {bookWordPicture as image} from './word-pictures.js?v=lineart1';
+import {bookWordPicture as image} from './word-pictures.js?v=archive1';
 const example=(w,a)=>({word:w,audio:a||registered(w),image:image(w)});
 const unit=(id,text,realm,word,audio,options={})=>({
  id,text,realm,example:word,sound:audio,wordAudio:options.exampleAudio||registered(word),

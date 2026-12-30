@@ -1,7 +1,7 @@
 import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=realms1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=lineart1';
+import {showSkillBook} from './skill-book.js?v=archive1';
 import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=progress1';
 import {STOPS} from './garden-data.js?v=1';
 import {gardenIcons as icons} from './garden.js?v=3';
