@@ -22,7 +22,7 @@ import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_
 // Only the selected expansion loads its new art and vocabulary. Existing
 // adventures keep their original boot request graph and asset footprint.
 const newRealmId=document.body.dataset.realm;
-const [newRealmWorld,newRealmCourse]=newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=explore2'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=explore2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=reef1'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
+const [newRealmWorld,newRealmCourse]=newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=explore2'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=explore2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=reef2'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
 const {roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END,islesWorld,islesWordOrbs,ISLES_INTRO,ISLES_END}=newRealmWorld;
 const {ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS,ISLES_DEFAULT,ISLES_GROUPS,ISLES_WORD_AUDIO,ISLES_FOCUS}=newRealmCourse;
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';

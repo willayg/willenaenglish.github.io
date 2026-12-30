@@ -30,16 +30,16 @@ function drawFlower(g,x,y,s,c,rotate=0){
 function botanicalLeaf(g,x,y,len,w,angle,base,edge,seed=0){
  g.save();g.translate(x,y);g.rotate(angle);
  const curl=(R(seed+17)-.5)*len*.22,leaf='M0 0C'+(-w*.94)+' '+(-len*.26)+' '+(-w*.85)+' '+(-len*.81)+' '+curl+' '+(-len)+'C'+(w*.83+curl)+' '+(-len*.78)+' '+(w*.94)+' '+(-len*.29)+' 0 0Z';
- fill(g,leaf,grad(g,-w,-len*.8,w,0,[edge,base,mix(base,'#335d60',.29)]));
- fill(g,'M0 0Q'+(-w*.13)+' '+(-len*.51)+' '+curl+' '+(-len)+'Q'+(-w*.88)+' '+(-len*.8)+' '+(-w*.60)+' '+(-len*.34)+'Q'+(-w*.4)+' '+(-len*.13)+' 0 0Z',edge+'55');
+ fill(g,leaf,base);
+ fill(g,'M0 0Q'+(-w*.13)+' '+(-len*.51)+' '+curl+' '+(-len)+'Q'+(-w*.88)+' '+(-len*.8)+' '+(-w*.60)+' '+(-len*.34)+'Q'+(-w*.4)+' '+(-len*.13)+' 0 0Z',edge+'68');
  line(g,'M0 -1Q'+(-w*.13)+' '+(-len*.51)+' '+curl+' '+(-len*.94),edge+'b0',Math.max(.55,len*.028));
- if(len>18)for(let j=1;j<4;j++){let q=j/4,xx=curl*q;line(g,'M'+xx+' '+(-len*q)+'l'+(w*.42*(1-q*.30))+' '+(-len*.10),edge+'55',.55)}
+ if(len>24)for(let j=1;j<3;j++){let q=j/4,xx=curl*q;line(g,'M'+xx+' '+(-len*q)+'l'+(w*.42*(1-q*.30))+' '+(-len*.10),edge+'55',.55)}
  g.restore();
 }
 function frond(g,x,y,h,dir,p,seed){
  g.save();g.translate(x,y);g.scale(dir,1);
  const stem=mix(p[6],p[4],.35),tipX=h*.40;line(g,'M0 4Q-3 '+(-h*.55)+' '+tipX+' '+(-h),stem,Math.max(1.5,h*.045));
- for(let i=0;i<6;i++){const u=(i+1)/7,xx=tipX*u*u,yy=-h*u,size=h*(.35-.19*u);
+ for(let i=0;i<4;i++){const u=(i+1)/5,xx=tipX*u*u,yy=-h*u,size=h*(.35-.19*u);
   botanicalLeaf(g,xx,yy,size,size*.20,-.70-u*.56,mix(p[6],p[3],.23),mix(p[7],p[6],.3),seed+i);
   botanicalLeaf(g,xx,yy,size*.94,size*.18,.96-u*.25,mix(p[6],p[7],.22),p[7],seed+i+9)}
  botanicalLeaf(g,tipX*.72,-h*.77,h*.29,h*.052,.42,p[6],p[7],seed);
@@ -65,7 +65,7 @@ function fanCoral(g,c,lit,ink,seed){
  fill(g,d,grad(g,-r,-79,r,0,[lit,c,ink]));g.save();g.clip(P(d));
  for(let i=0;i<9;i++){const a=(i-4)*.20,ex=Math.sin(a)*67,ey=-Math.cos(a)*84;line(g,'M0 0Q'+(ex*.40)+' -36 '+ex+' '+ey,ink+'a0',1.6);line(g,'M-0.7 0Q'+(ex*.40-1)+' -36 '+(ex-1)+' '+ey,lit+'94',.65)}
  for(let j=1;j<9;j++){const yy=-j*9+(R(seed+j*11)-.5)*4;line(g,'M-52 '+(yy-6)+'Q-25 '+(yy+R(seed+j*7)*6)+' -2 '+(yy+3)+'T52 '+(yy-5),ink+'80',.85);for(let k=0;k<3;k++){const xx=(k-1)*17+R(seed+j*k+12)*8;line(g,'M'+xx+' '+yy+'q2 -6 7 -8',lit+'7f',.7)}}
- for(let i=0;i<38;i++){let xx=(R(seed+i*5)-.5)*88,yy=-5-R(seed+i*7)*78;oval(g,xx,yy,1.1,1.1,lit+'ae')}
+ for(let i=0;i<23;i++){let xx=(R(seed+i*5)-.5)*88,yy=-5-R(seed+i*7)*78;oval(g,xx,yy,1.1,1.1,lit+'ae')}
  g.restore();line(g,d,ink+'c0',1.25);
 }
 function tubeCoral(g,c,lit,ink,seed){
@@ -84,7 +84,7 @@ function cupCoral(g,c,lit,ink,seed){
   line(g,'M'+(cx-rx*.65)+' '+(-h+2)+'Q'+(cx-4)+' '+(-h*.45)+' '+(cx-2)+' 0',lit+'9e',1.1)
  }
 }
-function coral(g,x,y,s,p,seed){
+function paintCoral(g,x,y,s,p,seed){
  g.save();g.translate(x,y);g.scale(s,s);
  const colors=['#f8b39e','#d79cba','#eac08a','#89c8b7','#bdadd7'],c=mix(colors[Math.floor(R(seed)*colors.length)],p[5],.15),lit=mix(c,'#fff1cc',.48),ink=mix(c,p[4],.50),type=((seed%4)+4)%4;
  oval(g,0,4,21,4,p[4]+'42');fill(g,'M-24 4Q-19 -3 -11 -3Q-4 -9 5 -5Q19 -4 26 3L15 8H-17Z',grad(g,-18,-4,24,8,[mix(p[7],p[3],.56),p[3],p[4]]));
@@ -123,7 +123,7 @@ function mangroveCrown(g,x,y,w,h,p,seed,stage,tilt=0){
  const d='M'+points[0].join(' ')+points.map((a,i)=>{const b=points[(i+1)%n],q=[(a[0]+b[0])*.53,(a[1]+b[1])*.60];return 'Q'+a.join(' ')+' '+q.join(' ')}).join('')+'Z';
  fill(g,d,grad(g,-w*.35,-h*.6,w*.4,h*.5,[light,green,shade]));
  g.save();g.clip(P(d));fill(g,'M'+(-w*.65)+' '+(-h*.38)+'Q'+(-w*.05)+' '+(-h*.72)+' '+(w*.53)+' '+(-h*.16)+'Q'+(w*.2)+' '+(h*.15)+' '+(-w*.46)+' '+(h*.18)+'Z',light+'84');g.restore();
- for(let j=0;j<19;j++){
+ for(let j=0;j<12;j++){
   const a=R(seed+j*11)*TAU,r=.25+R(seed+j*13)*.67,xx=Math.cos(a)*w*.52*r,yy=Math.sin(a)*h*.46*r;
   const len=9+R(seed+j*7)*10,ang=a+Math.PI/2+(R(seed+j)-.5)*.8;
   botanicalLeaf(g,xx,yy,len,3.3+R(seed+j*31)*2.5,ang,mix(green,light,.21+R(seed+j*4)*.46),j%5===0?gold:light,seed+j);
@@ -134,7 +134,7 @@ function mangroveCrown(g,x,y,w,h,p,seed,stage,tilt=0){
   drawFlower(g,xx,yy,ss,j%3===0?mix(p[8],'#ffde9e',.28):p[8],R(seed+j*8)*TAU)}
  g.restore();
 }
-function mangrove(g,x,y,s,p,seed,stage=0){
+function paintMangrove(g,x,y,s,p,seed,stage=0){
  g.save();g.translate(x,y);g.scale(s,s);g.rotate((R(seed+39)-.5)*.16);
  if(seed%2)g.scale(-1,1);
  const bark=mix(p[4],'#77695f',.50),shadow=mix(p[4],bark,.47),rim=mix(p[7],'#b59b73',.43),grain=mix(rim,bark,.38);
@@ -162,6 +162,29 @@ function mangrove(g,x,y,s,p,seed,stage=0){
  // Older surface boughs have a few small trailing leaves and exposed roots.
  for(let j=0;j<3;j++){const xx=-35+j*31,dir=j%2?1:-1;frond(g,xx,5,18+R(seed+j*5)*13,dir,p,seed+j*71)}
  g.restore()
+}
+
+// Cache individual botanical silhouettes as well as the existing terrain
+// chunks. A plant is redrawn only when its growth band changes, so moving
+// across a tile seam or gaining another letter doesn't rebuild its leaves.
+const TREE_SPRITES=new Map(),REEF_SPRITES=new Map();
+const growthBand=stage=>stage<4?0:stage<9?7:13;
+function botanicalSprite(cache,key,box,limit,render){
+ let c=cache.get(key);if(c){cache.delete(key);cache.set(key,c);return c}
+ const scale=1.35;
+ c=document.createElement('canvas');c.width=Math.ceil(box.w*scale);c.height=Math.ceil(box.h*scale);
+ const g=c.getContext('2d');if(!g)return null;g.setTransform(scale,0,0,scale,-box.x*scale,-box.y*scale);render(g);
+ cache.set(key,c);while(cache.size>limit){const [k,img]=cache.entries().next().value;cache.delete(k);img.width=img.height=1}return c
+}
+const treeBox={x:-145,y:-245,w:290,h:285},reefBox={x:-54,y:-104,w:108,h:120};
+function mangrove(g,x,y,s,p,seed,stage=0){
+ const q=growthBand(stage),key=seed+':'+q+':'+p[6];
+ const c=botanicalSprite(TREE_SPRITES,key,treeBox,12,ctx=>paintMangrove(ctx,0,0,1,p,seed,q));
+ if(c)g.drawImage(c,x+treeBox.x*s,y+treeBox.y*s,treeBox.w*s,treeBox.h*s);else paintMangrove(g,x,y,s,p,seed,q)
+}
+function coral(g,x,y,s,p,seed){
+ const key=seed+':'+p[5]+':'+p[8],c=botanicalSprite(REEF_SPRITES,key,reefBox,36,ctx=>paintCoral(ctx,0,0,1,p,seed));
+ if(c)g.drawImage(c,x+reefBox.x*s,y+reefBox.y*s,reefBox.w*s,reefBox.h*s);else paintCoral(g,x,y,s,p,seed)
 }
 
 function ruin(g,x,y,s,p,seed,gate=false){g.save();g.translate(x,y);g.scale(s,s);
@@ -401,7 +424,7 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  for(let i=0;i<9;i++){const y=801+i*26;if(y<t-8||y>b+8)continue;const span=155+i*6;for(let x=Math.floor(l/span)*span+i*12-span;x<r+span;x+=span)line(g,'M'+x+' '+y+'q30 -4 55 0t34 0','#e7f8e34b',1.5)}
  for(const root of roots)if(intersects([root.baseA-76,root.top-40,root.baseB+76,1100],l,t,r,b))limestone(g,root,tones(root.palette,stage),stage);
  // Background trees and temple ruins touch the supporting terraces.
- for(const [id,x,z] of groveSites){const s=platforms[id],y=height(s,x);if(intersects([x-112,y-218,x+125,y+38],l,t,r,b))mangrove(g,x,y+8,z,tones(s.root,stage),id*17+41,stage)}
+ for(const [id,x,z] of groveSites){const s=platforms[id],y=height(s,x);if(intersects([x-112,y-218,x+125,y+38],l,t,r,b))mangrove(g,x,y+8,z,tones(s.root,growthBand(stage)),id*17+41,stage)}
  for(const [id,x,z] of ruinSites){const s=platforms[id],y=height(s,x);if(intersects([x-70,y-140,x+70,y+20],l,t,r,b))stairsRuin(g,x,y+1,z,tones(s.root,stage),id,stage)}
  // Two upper waterfalls have an actual stone source. Water animation is
  // below the path highlights and all orbs in the shared frame.
@@ -438,7 +461,7 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
    const count=stage>8?3:stage>2?2:1;
    for(let j=0;j<count;j++){
     const xx=center+(j-(count-1)/2)*29+(R(i*19+j*4)-.5)*16,yy=base+R(i*11+j*23)*14;
-    coral(g,xx,yy,(.55+R(i*7+j*13)*.27)*(.88+stage*.009),patch,i*71+j*23+62);
+    coral(g,xx,yy,(.55+R(i*7+j*13)*.27)*(.88+stage*.009),tones(Math.max(0,Math.min(themes.length-1,Math.floor(center/1050))),growthBand(stage)),i*71+j*23+62);
    }
    for(let j=0;j<2;j++){let xx=center+(j?41:-36),yy=base+3,hh=15+R(i*7+j*12)*20;frond(g,xx,yy,hh,j?1:-1,patch,i*37+j)}
   }
