@@ -2,6 +2,7 @@
 // The source MP3s are the actual phonics course recordings. An example-only
 // blend recording is explicitly marked: do not pretend it is an isolated sound.
 import {BOOK_EXAMPLES,CVC_EXAMPLES} from './skill-book-examples.js?v=pages1';
+import {BOOK_RASTER_ART} from './skill-book-raster-art.js?v=art1';
 import {BOOK_PRONUNCIATIONS} from './skill-book-pronunciations.js?v=pages1';
 import {letters,sounds} from './phonics.js?v=magic-words1';
 import {registeredWordAudio,wordAudio} from './voices.js?v=book1';
@@ -14,7 +15,7 @@ import {ALIEN_WORD_AUDIO} from './word-hunt-course.js?v=1';
 const forest='satpmindgocke';
 const registered=w=>registeredWordAudio(w)||ALIEN_WORD_AUDIO[w]||wordAudio(w);
 import {bookWordPicture as image} from './word-pictures.js?v=archive1';
-const example=(w,a)=>({word:w,audio:BOOK_PRONUNCIATIONS[w]||a||registered(w),image:image(w)});
+const example=(w,a)=>{const art=BOOK_RASTER_ART[w];return {word:w,audio:BOOK_PRONUNCIATIONS[w]||a||registered(w),image:art?.src||image(w),crop:art?.crop,sheet:art?.sheet}};
 const unit=(id,text,realm,word,audio,options={})=>({
  id,text,realm,example:word,sound:audio,wordAudio:options.exampleAudio||registered(word),
  ...options,examples:BOOK_EXAMPLES[id]?BOOK_EXAMPLES[id].map(w=>example(w,w===word?options.exampleAudio:undefined)):[example(word,options.exampleAudio),...(options.more||[]).map(w=>typeof w==='string'?example(w):example(w.word,w.audio))]

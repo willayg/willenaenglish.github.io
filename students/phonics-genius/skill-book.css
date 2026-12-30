@@ -134,7 +134,7 @@
 .skillbook-shell .skillbook-word{min-height:0!important;background:color-mix(in srgb,#f7ecd4 85%,var(--skill-accent));border:1px solid #ddcfb4;border-radius:8px;color:#345a55;font-size:clamp(11px,2.6vmin,17px);padding:2px 3px;isolation:isolate}
 .skillbook-shell .skillbook-word.with-art{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-content:stretch;padding:3px 8px 4px;background:#fff6e0;border:none;font-size:clamp(14px,3.4vmin,21px)}
 .skillbook-shell .skillbook-word.with-art img{height:100%;width:100%;min-height:0;max-width:85px;max-height:85px;object-fit:contain;mix-blend-mode:multiply;background:transparent;border-radius:0}
-.skillbook-shell .skillbook-word.with-art svg:not(.phonics-blend-word svg){position:absolute;right:2px;bottom:5px;width:14px;height:14px;color:#76968a}
+.skillbook-shell .skillbook-word.with-art svg:not(.phonics-blend-word svg):not(.book-raster-image):not(.practice-listen svg){position:absolute;right:2px;bottom:5px;width:14px;height:14px;color:#76968a}
 .skillbook-shell .skillbook-name{min-height:22px;height:clamp(22px,4.5vmin,28px);color:#69867a;font-size:clamp(10px,2.2vmin,13px);border-top:1px solid #ded3ba}
 .skillbook-shell .skillbook-name svg{width:13px;height:13px}
 .skillbook-shell .skillbook-word.listening,.skillbook-shell .skillbook-sound.listening,.skillbook-shell .skillbook-name.listening{outline:2px solid #70b99e;background:#daf0ce;color:#27594a;border-radius:8px}
@@ -177,3 +177,7 @@
 .skillbook-shell .book-focus-graph{color:#297a65;font-weight:800;text-decoration:underline;text-decoration-color:#7ebca6;text-decoration-thickness:2px;text-underline-offset:.13em}.skillbook-shell .phonics-blending .book-focus-graph{text-decoration:none}.skillbook-shell .phonics-blending .book-focus-graph.phonics-lit{color:#216e5f}
 
 .skillbook-shell .sound-example-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:clamp(10px,2.4vmin,15px);color:#6a8072;font-weight:650;white-space:nowrap}.skillbook-shell .focus-sound .skillbook-sound:has(.sound-example-hint){padding-bottom:16px}
+
+/* Individual raster crop from the reviewed picture-dictionary sheets. */
+.skillbook-shell .practice-word.with-art .book-raster-image{position:static;inset:auto;display:block;width:100%;height:100%;max-width:clamp(72px,23vmin,155px);max-height:100%;min-height:0;object-fit:contain;overflow:hidden;mix-blend-mode:multiply;stroke:none;color:inherit;align-self:center;justify-self:center}
+@media(max-height:460px) and (orientation:landscape){.skillbook-shell .practice-word.with-art .book-raster-image{max-width:67px}}

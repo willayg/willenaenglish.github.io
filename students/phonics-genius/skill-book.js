@@ -1,6 +1,6 @@
 // A single magical reference book, separate from the progression gate.
 // Reading/listening never completes a level or awards school points.
-import {SKILL_CHAPTERS,skillLearned,CVC_PAGES} from './skill-book-data.js?v=pages1';
+import {SKILL_CHAPTERS,skillLearned,CVC_PAGES} from './skill-book-data.js?v=art1';
 import {silence} from './audio.js?v=3';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 const svg=(d,fill='none')=>'<svg viewBox="0 0 48 48" aria-hidden="true" fill="'+fill+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
@@ -26,7 +26,7 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=pages1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=art1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
 }
 ensureCss();
 
@@ -117,12 +117,19 @@ export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{},initial=
   let offset=0;for(const n of el.children){const end=offset+n.textContent.length;if(spans.some(([a,b])=>offset<b&&end>a))n.classList.add('book-focus-graph');offset=end}
   return el
  }
+ function pictureMarkup(x,i,j){
+  if(!x.image)return '';
+  if(!x.crop||!x.sheet)return '<img alt="" loading="eager" src="'+esc(x.image)+'">';
+  const [cx,cy,cw,ch]=x.crop,[sw,sh]=x.sheet,id='book-raster-'+i+'-'+j;
+  // Raster source cropped to the reviewed subject; no other sheet cells show.
+  return '<svg class="book-raster-image" viewBox="'+cx+' '+cy+' '+cw+' '+ch+'" width="'+cw+'" height="'+ch+'" aria-hidden="true" focusable="false"><defs><clipPath id="'+id+'"><rect x="'+cx+'" y="'+cy+'" width="'+cw+'" height="'+ch+'"/></clipPath></defs><image href="'+esc(x.image)+'" x="0" y="0" width="'+sw+'" height="'+sh+'" clip-path="url(#'+id+')" /></svg>';
+ }
  function card(e,i){
   const learned=mark(e),single=e.examples.length===1;
   const face=e.letter?esc(e.letter):esc(e.text),hint=e.disambiguation||(e.id==='magic:u'?'cube':e.id==='magic:u-oo'?'tube':null);
   const main='<button class="skillbook-sound" data-sound="'+i+'" '+attrs('Hear '+e.text, e.wordOnly?'Hear '+e.example:'Hear the sound '+e.text)+'><span class="skillbook-glyph">'+face+'</span>'+(hint?'<small class="sound-example-hint">'+esc(hint)+'</small>':'')+'<span class="skillbook-listen">'+motifs.listen+'</span></button>';
   const label=e.letter?'<button class="skillbook-name" data-name="'+i+'" '+attrs('Letter name '+e.letter,'알파벳 이름 '+e.letter)+'>'+e.letter.toUpperCase()+' 이름 '+motifs.listen+'</button>':'';
-  return '<article class="skillbook-entry focus-sound '+learned+'" '+(learned?'aria-label="Learned skill"':'')+'><div class="skillbook-phoneme">'+main+label+'</div><div class="skillbook-examples practice-grid" data-examples="'+e.examples.length+'">'+e.examples.map((x,j)=>'<button class="skillbook-word practice-word '+(x.image?'with-art':'no-art')+'" data-length="'+x.word.length+'" data-example="'+i+':'+j+'" '+attrs('Hear '+x.word)+'>'+(x.image?'<img alt="" loading="eager" src="'+esc(x.image)+'">':'')+'<strong>'+esc(x.word)+'</strong><span class="practice-listen">'+motifs.listen+'</span></button>').join('')+'</div></article>';
+  return '<article class="skillbook-entry focus-sound '+learned+'" '+(learned?'aria-label="Learned skill"':'')+'><div class="skillbook-phoneme">'+main+label+'</div><div class="skillbook-examples practice-grid" data-examples="'+e.examples.length+'">'+e.examples.map((x,j)=>'<button class="skillbook-word practice-word '+(x.image?'with-art':'no-art')+'" data-length="'+x.word.length+'" data-example="'+i+':'+j+'" '+attrs('Hear '+x.word)+'>'+pictureMarkup(x,i,j)+'<strong>'+esc(x.word)+'</strong><span class="practice-listen">'+motifs.listen+'</span></button>').join('')+'</div></article>';
  }
 
  function pager(kind,p,total,back=false){
@@ -142,7 +149,7 @@ export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{},initial=
   const right=showReading&&c?'<section class="skillbook-reading" aria-label="'+esc(c.title)+'" style="--skill-accent:'+c.accent+'">'+(split?'<div class="skillbook-reading-heading"><h3>'+esc(c.title)+'</h3><span>'+esc(c.ko)+'</span></div>':'')+'<div class="skillbook-leaves single-sound" data-count="'+shown+'" data-kind="skills">'+entries.slice(start,start+shown).map((u,i)=>card(u,start+i)).join('')+'</div>'+pager('skill',page,pages,!split)+'</section>':'';
   pop.innerHTML='<section class="skillbook-shell '+(split?'skillbook-split':landscape?'skillbook-compact landscape':'skillbook-compact')+'" style="--skill-accent:'+(c?.accent||'#83d6bd')+'"><header class="skillbook-header"><div><h2>'+esc(title)+'</h2><span>'+esc(sub)+'</span></div><button class="skillbook-close" '+attrs(c?'Back to contents':'Close book',c?'목차로 돌아가기':'닫기')+'>'+motifs.x+'</button></header><div class="skillbook-spread">'+left+right+'</div><div class="skillbook-status" aria-live="polite"></div></section>';
   pop.querySelector('.skillbook-close').onclick=finish;
-  for(const img of pop.querySelectorAll('.practice-word img'))img.onerror=()=>{img.closest('button')?.classList.replace('with-art','no-art');img.remove()};
+  for(const img of pop.querySelectorAll('.practice-word img,.book-raster-image image'))img.addEventListener('error',()=>{const card=img.closest('button');card?.classList.replace('with-art','no-art');(img.closest('.book-raster-image')||img).remove()},{once:true});
   pop.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{
    const action=b.dataset.action;
    if(action==='contents'){contents();return}
