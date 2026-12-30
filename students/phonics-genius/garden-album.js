@@ -6,9 +6,9 @@ export const GARDEN_REWARDS=Object.freeze([
  {id:'frozen',title:'Spring forest',ko:'봄이 온 숲',href:'frozen-awakening.html?explore=1',accent:'#ffbcd7',palette:['#52628e','#b4ceda','#729ba4','#4d8275']},
  {id:'crystal',title:'Crystal garden',ko:'수정 정원',href:'crystal-lake.html?vowel=u&stage=5&garden=1',accent:'#d7c3ff',palette:['#191c3b','#493764','#394071','#294958'],requires:['long-a','long-i','long-o','long-u']},
  {id:'bridge',title:'Secret oasis',ko:'비밀 오아시스',href:'twin-vowel-islands.html?explore=1',accent:'#ffdb9d',palette:['#514f78','#cd9ba0','#5d7e73','#365a65']},
- {id:'roaring',title:'Echo Garden',ko:'메아리 정원',href:'roaring-canyons.html?explore=1&v=lift1',accent:'#ffd6a6',palette:['#593c50','#cc8d6f','#ad9875','#725459']},
- {id:'dunes',title:'Dune Sanctuary',ko:'모래 정원',href:'shifting-dunes.html?explore=1&v=lift1',accent:'#bff3d5',palette:['#62506a','#dab27a','#9bb8a6','#ac815f']},
- {id:'lost-isles',title:'The Lost Island',ko:'잃어버린 섬',href:'lost-isles.html?explore=1&v=voyage1',accent:'#ffe4bc',palette:['#3a596a','#c4999b','#578f83','#2c707c']},
+ {id:'roaring',title:'Echo Garden',ko:'메아리 정원',href:'roaring-canyons.html?explore=1&v=explore2',accent:'#ffd6a6',palette:['#593c50','#cc8d6f','#ad9875','#725459']},
+ {id:'dunes',title:'Dune Sanctuary',ko:'모래 정원',href:'shifting-dunes.html?explore=1&v=explore2',accent:'#bff3d5',palette:['#62506a','#dab27a','#9bb8a6','#ac815f']},
+ {id:'lost-isles',title:'The Lost Island',ko:'잃어버린 섬',href:'lost-isles.html?explore=1&v=explore2',accent:'#ffe4bc',palette:['#3a596a','#c4999b','#578f83','#2c707c']},
  {id:'tombs',title:'Fairy lights',ko:'요정의 빛',href:'fairy-light-tombs.html?explore=1',accent:'#ffe7a0',palette:['#242043','#6b567c','#69576c','#433c59']},
  {id:'alien',title:'Living Sporelands',ko:'깨어난 외계 숲',href:'alien-sporelands.html?explore=1',accent:'#d4ffaa',palette:['#36284e','#bf746b','#955b69','#574352']}
 ]);

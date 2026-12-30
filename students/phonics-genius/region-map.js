@@ -20,12 +20,12 @@ import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=whites
 const groups=[
  {id:'alphabet',label:'ABC',title:'Learn the alphabet sounds',ids:['forest','river'],color:'#83b991'},
  {id:'short',label:'a e i o u',title:'Short vowels',ids:['short-a','short-e','short-i','short-o','short-u','frozen'],color:'#e2b487'},
- {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','lost-isles','tombs','echo-long'],color:'#bea3d7'},
+ {id:'long',label:'a–e · ee · oa',title:'Long vowels',ids:['long-a','long-i','long-o','long-u','bridge','tombs','echo-long'],color:'#bea3d7'},
  {id:'clusters',label:'sh · bl · str',title:'Consonant clusters',ids:['whisper','windcliff','alien','echo-review'],color:'#96c6ce'},
- {id:'more',label:'···',title:'More adventures',ids:['roaring','dunes'],color:'#d7c397'}
+ {id:'more',label:'···',title:'More adventures',ids:['lost-isles','roaring','dunes'],color:'#d7c397'}
 ];
 const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
-const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=voyage1',kind:'isles'}};
+const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=explore2',kind:'isles'}};
 const byId=id=>groups.find(g=>g.id===id);
 const authLessonHref=href=>{const url=new URL(href,location.href);url.searchParams.set('auth','1');return url.href};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

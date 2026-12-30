@@ -41,8 +41,8 @@ export const HALLS=[
   P('frozen','Frozen Portal','cat','#b6e4ff',-3,-3,'frozen-awakening.html'),
   P('echo-long','Echo Temple','cake','#d7b9f0',3,-3,'echo-temple.html'),
   P('echo-review','Echo Temple Review','ship','#edc39d',0,3,'echo-temple.html?route=review'),
-  P('roaring','Roaring Canyons','ar','#ebac89',-3,3,'roaring-canyons.html?v=lift1'),
-  P('dunes','Shifting Dunes','oi','#f2c791',3,3,'shifting-dunes.html?v=lift1')
+  P('roaring','Roaring Canyons','ar','#ebac89',-3,3,'roaring-canyons.html?v=explore2'),
+  P('dunes','Shifting Dunes','oi','#f2c791',3,3,'shifting-dunes.html?v=explore2')
  ],'water'),
  H('digraphs','Digraphs','이중자음','#c9a3d7',1,1,[
   P('whisper','Whispering Woods','sh','#d0b5e9',-3,-2,'whispering-woods.html'),
