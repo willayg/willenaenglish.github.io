@@ -3,7 +3,7 @@
 // walkable path; ledges are optional places to roam rather than puzzle steps.
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {ALIEN_INTRO,huntWordOrbs} from './word-hunt-worlds.js?v=4';
-import {paintFloatingMesa,paintLiftDock,paintLiftStone,paintSkyLife} from './roaring-canyons-lift-art.js?v=lift1';
+import {paintFloatingMesa,paintLiftDock,paintLiftStone,paintSkyLife} from './roaring-canyons-lift-art.js?v=explore2';
 import {wildlifePatrol,paintGecko,paintGlider} from './realm-wildlife.js?v=1';
 const {height,locations}=frozenWorld;
 const HIGH=19,BASE=14,DOCK=1040;
