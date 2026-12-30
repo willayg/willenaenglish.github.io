@@ -184,7 +184,9 @@ exports.handler = async (event) => {
       const offset = parseInt(qs.offset || '0', 10) || 0;
       const timingStart = Date.now();
       const version = await getListCacheVersion();
-      const cacheKey = buildListCacheKey(version, { search, classFilter, limit, offset });
+      const hideFamily = !isAdmin || skipAuth;
+      if (hideFamily && classFilter.toLowerCase() === 'family') return respond(event, 200, {success:true,students:[],limit,offset});
+      const cacheKey = buildListCacheKey(version, { search, classFilter, limit, offset }) + (hideFamily ? ':without-family:v1' : ':admin:v1');
       const cached = await redisCache.getJson(cacheKey);
       if (cached && Array.isArray(cached.students)) {
         console.log('[teacher_admin] list_students cache hit', {
@@ -202,6 +204,7 @@ exports.handler = async (event) => {
         .from('profiles')
         .select('id, name, username, email, avatar, approved, role, class, korean_name, grade, school, phone')
         .eq('role', 'student');
+      if (hideFamily) q = q.or('class.is.null,class.neq.Family');
       if (classFilter) q = q.eq('class', classFilter);
       if (search) {
         // Prefer prefix search for index friendliness; fallback to contains if search is very short
