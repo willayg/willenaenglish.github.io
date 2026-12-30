@@ -6,7 +6,7 @@
   bottom: max(3px, env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
-  display: block;
+  display: none;
   box-sizing: border-box;
   width: max-content;
   max-width: calc(100% - 20px);
@@ -28,3 +28,32 @@
 @media print {
   .willena-original-game-copyright { position: static !important; transform: none; color: #333 !important; background: none; }
 }
+
+/* Display credits only on actual game opening screens. */
+.willena-original-game-copyright[data-copyright-opening="landing"],
+.willena-original-game-copyright[data-copyright-opening="direct"]:not([hidden]) { display: block; }
+body:has(#openingButtons:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"]) #grammarGamesBtn):has(#gameArea:empty) .willena-original-game-copyright[data-copyright-opening="grammar-arcade"] { display: block; }
+body:has(#modeScreen:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="conditional"] { display: block; }
+html:not(.wa-autostart-pending) body:has(#openingButtons:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="english-arcade"] { display: block; }
+body:has(#setupScreen:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="emoji"] { display: block; }
+body:has(#start:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="sky-patrol"] { display: block; }
+body:has(#menu:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="lesson-vocab"] { display: block; }
+body:has(#pilotMenu[data-view="intro"]:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="worlds-beyond"] { display: block; }
+body:has(#intro:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="spelling"] { display: block; }
+body:has(#choose:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])):has(#cinema[hidden]) .willena-original-game-copyright[data-copyright-opening="exam-trap"] { display: block; }
+body:has(#menu:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="yerin-trial"] { display: block; }
+body:has(#ftHome:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="free-talking"] { display: block; }
+body:has(#joinForm) .willena-original-game-copyright[data-copyright-opening="genius-live"] { display: block; }
+body:has(#grammarBooksHome:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="grammar-books"] { display: block; }
+body:has(#screen .gf-step-grid) .willena-original-game-copyright[data-copyright-opening="grammar-foundations"],
+body:has(#screen .gf-book-home) .willena-original-game-copyright[data-copyright-opening="grammar-foundations"] { display: block; }
+body[data-view="home"] .willena-original-game-copyright[data-copyright-opening="phonics"] { display: block; }
+body.menu-open:has(#openingMenu:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="pigfish"] { display: block; }
+body:has(#front:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="sentence"] { display: block; }
+body:has(#screen > .heading):not(:has(#screen > .back)):not(:has(#screen .willena-question-renderer)) .willena-original-game-copyright[data-copyright-opening="test-prep"] { display: block; }
+body:has(#vocabFrontMenu:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="vocab"] { display: block; }
+body:has(#wgHome:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="writing"] { display: block; }
+html:not(.phonics-preparing):not(.phonics-booting) body:has(#cover:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="phonics-cover"] { display: block; }
+html:not(.phonics-preparing):not(.phonics-booting) body:has(#wind-cover:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="phonics-wind-cover"] { display: block; }
+html:not(.phonics-preparing):not(.phonics-booting) body:has(#echo-cover:not([hidden]):not(.hidden):not([aria-hidden="true"]):not([style*="display:none"]):not([style*="display: none"])) .willena-original-game-copyright[data-copyright-opening="phonics-echo-cover"] { display: block; }
+.willena-original-game-copyright[hidden] { display: none !important; }
