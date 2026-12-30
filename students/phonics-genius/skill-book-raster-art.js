@@ -6199,10 +6199,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "fight": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
+   3,
    0,
-   0,
-   314,
-   314
+   308,
+   313
   ],
   "sheet": [
    1254,
@@ -6212,10 +6212,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "new": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   314,
+   317,
    0,
-   313,
-   314
+   307,
+   313
   ],
   "sheet": [
    1254,
@@ -6225,10 +6225,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "good": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   627,
+   630,
    0,
-   314,
-   314
+   308,
+   313
   ],
   "sheet": [
    1254,
@@ -6238,10 +6238,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "soon": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   941,
+   944,
    0,
-   313,
-   314
+   307,
+   313
   ],
   "sheet": [
    1254,
@@ -6251,10 +6251,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "room": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   0,
-   314,
-   314,
-   313
+   3,
+   322,
+   308,
+   310
   ],
   "sheet": [
    1254,
@@ -6264,10 +6264,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "cause": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   314,
-   314,
-   313,
-   313
+   317,
+   322,
+   307,
+   310
   ],
   "sheet": [
    1254,
@@ -6277,10 +6277,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "launch": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   627,
-   314,
-   314,
-   313
+   630,
+   322,
+   308,
+   310
   ],
   "sheet": [
    1254,
@@ -6290,10 +6290,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "autumn": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   941,
-   314,
-   313,
-   313
+   944,
+   322,
+   307,
+   310
   ],
   "sheet": [
    1254,
@@ -6303,10 +6303,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "boy": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   0,
-   627,
-   314,
-   314
+   3,
+   640,
+   308,
+   304
   ],
   "sheet": [
    1254,
@@ -6316,10 +6316,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "toy": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   314,
-   627,
-   313,
-   314
+   317,
+   640,
+   307,
+   304
   ],
   "sheet": [
    1254,
@@ -6329,10 +6329,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "owl": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   627,
-   627,
-   314,
-   314
+   630,
+   640,
+   308,
+   304
   ],
   "sheet": [
    1254,
@@ -6342,10 +6342,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "town": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   941,
-   627,
-   313,
-   314
+   944,
+   640,
+   307,
+   304
   ],
   "sheet": [
    1254,
@@ -6355,10 +6355,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "now": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   0,
-   941,
-   314,
-   313
+   3,
+   951,
+   308,
+   303
   ],
   "sheet": [
    1254,
@@ -6368,10 +6368,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "crown": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   314,
-   941,
-   313,
-   313
+   317,
+   951,
+   307,
+   303
   ],
   "sheet": [
    1254,
@@ -6381,10 +6381,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "enjoy": {
   "src": "/students/phonics-genius/lesson-art-expansion-1.webp",
   "crop": [
-   627,
-   941,
-   314,
-   313
+   630,
+   951,
+   308,
+   303
   ],
   "sheet": [
    1254,
@@ -6394,10 +6394,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "night": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
+   3,
    0,
-   0,
-   314,
-   314
+   308,
+   313
   ],
   "sheet": [
    1254,
@@ -6407,10 +6407,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "light": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   314,
+   317,
    0,
-   313,
-   314
+   307,
+   313
   ],
   "sheet": [
    1254,
@@ -6420,10 +6420,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "pie": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   627,
+   630,
    0,
-   314,
-   314
+   308,
+   313
   ],
   "sheet": [
    1254,
@@ -6433,10 +6433,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "tie": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   941,
+   944,
    0,
-   313,
-   314
+   307,
+   313
   ],
   "sheet": [
    1254,
@@ -6446,10 +6446,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "blue": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   0,
-   314,
-   314,
-   313
+   3,
+   322,
+   308,
+   310
   ],
   "sheet": [
    1254,
@@ -6459,10 +6459,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "glue": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   314,
-   314,
-   313,
-   313
+   317,
+   322,
+   307,
+   310
   ],
   "sheet": [
    1254,
@@ -6472,10 +6472,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "chew": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   627,
-   314,
-   314,
-   313
+   630,
+   322,
+   308,
+   310
   ],
   "sheet": [
    1254,
@@ -6485,10 +6485,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "stew": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   941,
-   314,
-   313,
-   313
+   944,
+   322,
+   307,
+   310
   ],
   "sheet": [
    1254,
@@ -6498,10 +6498,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "book": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   0,
-   627,
-   314,
-   314
+   3,
+   640,
+   308,
+   304
   ],
   "sheet": [
    1254,
@@ -6511,10 +6511,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "foot": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   314,
-   627,
-   313,
-   314
+   317,
+   640,
+   307,
+   304
   ],
   "sheet": [
    1254,
@@ -6524,10 +6524,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "wood": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   627,
-   627,
-   314,
-   314
+   630,
+   640,
+   308,
+   304
   ],
   "sheet": [
    1254,
@@ -6537,10 +6537,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "pool": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   941,
-   627,
-   313,
-   314
+   944,
+   640,
+   307,
+   304
   ],
   "sheet": [
    1254,
@@ -6550,10 +6550,10 @@ export const BOOK_RASTER_ART=Object.freeze({
  "spoon": {
   "src": "/students/phonics-genius/lesson-art-expansion-2.webp",
   "crop": [
-   0,
-   941,
-   314,
-   313
+   3,
+   951,
+   308,
+   303
   ],
   "sheet": [
    1254,
