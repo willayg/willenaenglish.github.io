@@ -13,13 +13,6 @@ const headset='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="
 const arrow=dir=>'<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="'+(dir==='left'?'M20 7l-10 9 10 9':'M12 7l10 9-10 9')+'" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const section=(tag,cl,txt)=>{const n=document.createElement(tag);if(cl)n.className=cl;if(txt!=null)n.textContent=txt;return n};
 const control=(text,label,cl)=>{const b=section('button',cl,text);b.type='button';if(label)b.setAttribute('aria-label',label);return b};
-function soundPlayer(){
- const player=new Audio();player.preload='none';let selected=null;
- function stop(){player.pause();if(selected){selected.classList.remove('listening');selected.setAttribute('aria-pressed','false')}selected=null}
- player.onended=stop;player.onerror=stop;
- function play(src,button){if(!src)return;stop();selected=button;if(button){button.classList.add('listening');button.setAttribute('aria-pressed','true')}player.src=src;const promise=player.play();if(promise?.catch)promise.catch(stop)}
- return {play,stop,player}
-}
 function css(){if(document.getElementById('mini-lesson-css'))return;const style=section('style');style.id='mini-lesson-css';style.textContent=`
 #phonics-prelesson,#phonics-new-story{position:fixed;inset:0;z-index:2147483600;box-sizing:border-box;display:grid;place-items:center;padding:clamp(9px,2.4vw,28px);color:#fffae6;font-family:Poppins,system-ui,sans-serif;overscroll-behavior:none;touch-action:manipulation;overflow:hidden;background:radial-gradient(ellipse at 48% 22%,color-mix(in srgb,var(--lesson-accent) 23%,var(--lesson-deep)),var(--lesson-deep) 74%);text-align:center}
 #phonics-prelesson * ,#phonics-new-story *{box-sizing:border-box}
@@ -160,8 +153,22 @@ export function openMiniLesson(realm,items,next){
 }
 export function playMissingIntro(realm,done){
  const intro=intros[realm];if(!intro||new URLSearchParams(location.search).get('story')==='0'){done();return}
- css();const player=soundPlayer(),root=section('section');root.id='phonics-new-story';root.setAttribute('role','dialog');root.setAttribute('aria-label','Story');palette(root,realm);
- const box=section('div','story-box'),en=section('p','',intro.en),ko=section('p','',intro.ko);ko.lang='ko';box.append(en,ko);const skip=control('Skip','Skip story','story-skip');root.append(box,skip);document.body.append(root);
- const epoch=navigationEpoch();let closed=false,timer;const close=()=>{if(closed)return;closed=true;clearTimeout(timer);player.stop();root.remove();if(navigationEpoch()===epoch)done()};skip.onclick=close;player.player.onended=()=>{clearTimeout(timer);timer=setTimeout(close,500)};player.player.onerror=()=>{clearTimeout(timer);timer=setTimeout(close,2500)};
- player.play(intro.url);timer=setTimeout(close,12000)
+ css();const root=section('section');root.id='phonics-new-story';root.setAttribute('role','dialog');root.setAttribute('aria-label','Story');palette(root,realm);
+ const box=section('div','story-box'),en=section('p','',intro.en),ko=section('p','',intro.ko);ko.lang='ko';box.append(en,ko);
+ const retry=control('Listen again','Listen to the story again','story-skip'),skip=control('Skip','Skip story','story-skip'),actions=section('div','story-actions');actions.style.cssText='display:flex;gap:12px;align-items:center;justify-self:end';retry.hidden=true;actions.append(retry,skip);root.append(box,actions);
+ const player=new Audio();player.id='phonics-story-speech';player.preload='auto';player.playsInline=true;player.hidden=true;root.append(player);document.body.append(root);
+ const epoch=navigationEpoch();let closed=false,timer,attempt=0;
+ function dispose(){if(closed)return false;closed=true;attempt++;clearTimeout(timer);player.onplaying=player.onended=player.onerror=null;player.pause();player.removeAttribute('src');player.load();root.remove();removeEventListener('pagehide',dispose);return true}
+ function close(){if(dispose()&&navigationEpoch()===epoch)done()}
+ function failed(token){if(closed||token!==attempt)return;attempt++;clearTimeout(timer);player.pause();player.dataset.status='retry';retry.hidden=false}
+ function play(){if(closed)return;const token=++attempt;clearTimeout(timer);retry.hidden=true;player.dataset.status='loading';
+  player.onplaying=()=>{if(closed||token!==attempt)return;player.dataset.status='playing';clearTimeout(timer);timer=setTimeout(()=>failed(token),Math.max(6000,(Number.isFinite(player.duration)?Math.max(0,player.duration-player.currentTime)*1000:15000)+4500))};
+  player.onended=()=>{if(closed||token!==attempt)return;player.dataset.status='ended';clearTimeout(timer);timer=setTimeout(close,500)};
+  player.onerror=()=>failed(token);
+  // The load budget is separate from playback: a slow connection must not cut off a story.
+  timer=setTimeout(()=>failed(token),20000);player.src=intro.url;try{player.load();player.play().catch(()=>failed(token))}catch{failed(token)}
+ }
+ skip.onclick=close;retry.onclick=play;addEventListener('pagehide',dispose,{once:true});
+ let muted=false;try{muted=localStorage.getItem('willena:phonics:forest-ambience-muted')==='1'}catch{}
+ if(muted){player.dataset.status='muted';timer=setTimeout(close,3500)}else play()
 }
