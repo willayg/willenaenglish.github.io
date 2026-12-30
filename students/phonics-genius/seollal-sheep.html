@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bunny Fox • Red Sheep Seollal</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:linear-gradient(#2b1055,#7b1e3b 55%,#c0392b);color:#fff;min-height:100dvh;overflow:hidden}
+#scene{position:relative;height:100dvh;max-width:520px;margin:auto;padding:18px}
+.lantern{position:absolute;top:-10px;width:44px;height:58px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe9a8,#f39c12 60%,#c0392b);box-shadow:0 0 24px #f5b041aa;animation:sway 3s ease-in-out infinite alternate}
+.lantern:before{content:"";position:absolute;left:50%;top:-30px;width:2px;height:30px;background:#ffd98a}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+h1{text-align:center;margin:54px 0 2px;font-size:30px;text-shadow:0 2px 10px #0008}.sub{text-align:center;opacity:.92;margin:0 0 10px}
+#sheep{display:block;margin:4px auto;width:190px;filter:drop-shadow(0 10px 14px #0007);transition:transform .35s}
+#sheep.hop{transform:translateY(-26px) rotate(-3deg)}
+#hud{text-align:center;font-weight:700}.dots{letter-spacing:6px;color:#ffd98a}
+#hear{display:block;margin:10px auto;background:#ffd98a;border:0;border-radius:999px;padding:13px 26px;font-size:18px;font-weight:800;color:#7b1e3b}
+#choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.choice{background:#fff8ec;border:4px solid transparent;border-radius:22px;padding:10px;cursor:pointer}
+.choice img{width:100%;aspect-ratio:1;object-fit:contain}.choice span{display:block;text-align:center;color:#7b1e3b;font-weight:800;font-size:20px}
+.choice.right{border-color:#2ecc71}.choice.wrong{opacity:.45}
+#msg{text-align:center;min-height:28px;font-size:19px;font-weight:700;margin-top:12px}
+#done{display:none;text-align:center}#done button{background:#ffd98a;border:0;border-radius:999px;padding:14px 30px;font-size:18px;font-weight:800;color:#7b1e3b}
+</style></head><body><div id="scene">
+<div class="lantern" style="left:8%"></div><div class="lantern" style="left:45%;animation-delay:.7s"></div><div class="lantern" style="right:8%;animation-delay:1.2s"></div>
+<h1>붉은 양 설날</h1><p class="sub">Red Sheep Seollal • Listen and find the picture!</p>
+<svg id="sheep" viewBox="0 0 200 160"><ellipse cx="100" cy="92" rx="62" ry="46" fill="#e74c3c"/><circle cx="58" cy="66" r="26" fill="#c0392b"/><circle cx="88" cy="52" r="28" fill="#e74c3c"/><circle cx="120" cy="54" r="27" fill="#c0392b"/><circle cx="146" cy="72" r="24" fill="#e74c3c"/><ellipse cx="158" cy="88" rx="24" ry="20" fill="#f7dcb9"/><circle cx="166" cy="84" r="3.5" fill="#333"/><ellipse cx="140" cy="72" rx="12" ry="6" fill="#f7dcb9" transform="rotate(-30 140 72)"/><rect x="66" y="126" width="10" height="26" rx="5" fill="#922b21"/><rect x="118" y="126" width="10" height="26" rx="5" fill="#922b21"/><circle cx="100" cy="88" r="17" fill="#ffd98a"/><text x="100" y="97" text-anchor="middle" font-size="19" font-weight="bold" fill="#c0392b">福</text></svg>
+<div id="hud"><span class="dots" id="dots"></span></div>
+<button id="hear">🔊 Listen</button>
+<div id="choices"></div><div id="msg"></div>
+<div id="done"><h2>새해 복 많이 받으세요!</h2><p>The red sheep is happy. Great listening!</p><button onclick="location.reload()">Play again</button></div>
+</div><script type="module" src="./seollal-sheep.js"></script></body></html>
