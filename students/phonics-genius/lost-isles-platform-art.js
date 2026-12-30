@@ -426,13 +426,7 @@ function paintNear(g,l,t,r,b,stage,platforms,height){
  // Background trees and temple ruins touch the supporting terraces.
  for(const [id,x,z] of groveSites){const s=platforms[id],y=height(s,x);if(intersects([x-112,y-218,x+125,y+38],l,t,r,b))mangrove(g,x,y+8,z,tones(s.root,growthBand(stage)),id*17+41,stage)}
  for(const [id,x,z] of ruinSites){const s=platforms[id],y=height(s,x);if(intersects([x-70,y-140,x+70,y+20],l,t,r,b))stairsRuin(g,x,y+1,z,tones(s.root,stage),id,stage)}
- // Two upper waterfalls have an actual stone source. Water animation is
- // below the path highlights and all orbs in the shared frame.
- for(const [x,y] of [[2589,352],[4652,369]]){
-  if(!intersects([x-25,y-27,x+25,y+40],l,t,r,b))continue;
-  const a=tones(x===2589?1:4,stage);fill(g,'M'+(x-21)+' '+(y+2)+'Q'+(x-13)+' '+(y-25)+' '+x+' '+(y-24)+'Q'+(x+19)+' '+(y-25)+' '+(x+22)+' '+(y+2)+'Z',a[4]);
-  oval(g,x,y+1,21,7,a[5]);line(g,'M'+(x-20)+' '+y+'Q'+x+' '+(y-8)+' '+(x+20)+' '+y,a[9],2)
- }
+ // Waterfall sources and shelf pools are drawn together by the continuous animated water pass.
  // Larger/lower shelves first, all walking edges use exactly height().
  const order=platforms.map((s,id)=>({s,id})).sort((a,b)=>b.s.y-a.s.y);
  for(const {s,id} of order){
@@ -478,22 +472,101 @@ export function createIslesScenery(platforms,height){
  // or after-pass can hide an orb underneath a decorative mangrove.
  return Object.assign(draw,{coverNear:()=>false,actorForeground:()=>{}})
 }
-function waterfall(g,x,segments,t,p,stage){
- const phase=t*.001;
- for(const [top,bottom,w] of segments){
-  if(bottom<=top)continue;
-  const d='M'+(x-w*.46)+' '+top+'Q'+(x-w*.35-4)+' '+((top+bottom)/2)+' '+(x-w*.61)+' '+bottom+'L'+(x+w*.68)+' '+bottom+'Q'+(x+w*.36+2)+' '+((top+bottom)/2)+' '+(x+w*.44)+' '+top+'Z';
-  fill(g,d,grad(g,x-w,top,x+w,bottom,[p[9]+'b6',p[5]+'bc',p[9]+'b1']));
-  g.save();g.clip(P(d));
-  for(let i=0;i<7;i++){const xx=x-w*.35+i*w*.12+Math.sin(phase+i)*1.6;line(g,'M'+xx+' '+(top-8)+'Q'+(xx+3)+' '+((top+bottom)/2)+' '+(xx-2)+' '+(bottom+3),i%2?p[1]+'a9':p[9]+'c9',1.6+i%2*.7)}
-  for(let i=0;i<5;i++){let y=top+((phase*91+i*67)%(bottom-top));line(g,'M'+(x-w*.30)+' '+y+'l-2 23',p[9]+'b5',1.8)}
-  g.restore();
-  for(let i=0;i<4;i++){const r=13+i*4+Math.sin(phase*3+i)*2;oval(g,x+(i-1.5)*w*.16,bottom-4,r,3+i%2,p[9]+'8b')}
- }
+// Derive both waterfall stages from the actual traversable surfaces. The
+// middle pool spills over the shelf lip: there is no detached lower strip.
+function islesFalls(platforms,height){
+ return [[2589,11,9,1,20,25],[4652,18,16,4,24,30]].map(([x,upper,middle,palette,w1,w2])=>{
+  const top=height(platforms[upper],x),impact=height(platforms[middle],x),edge=platforms[middle].b,lip=height(platforms[middle],edge);
+  return {x,upper,middle,palette,w1,w2,top,impact,edge,lip,lowerX:edge+3};
+ });
 }
+function waterfallStream(g,x,top,bottom,w,t,p){
+ if(bottom<=top)return;
+ const phase=t*.001,mid=(top+bottom)*.5,sway=Math.sin(phase*2+x*.11)*1.6;
+ const d='M'+(x-w*.51)+' '+(top-2)+'Q'+(x-w*.37+sway)+' '+mid+' '+(x-w*.55)+' '+bottom+'Q'+x+' '+(bottom+4)+' '+(x+w*.61)+' '+bottom+'Q'+(x+w*.34+sway)+' '+mid+' '+(x+w*.50)+' '+(top-2)+'Z';
+ fill(g,d,grad(g,x-w,top,x+w,bottom,[p[9]+'c0',p[5]+'b7','#ddfff1bd']));
+ g.save();g.clip(P(d));
+ // Slender translucent strands descend at slightly different velocities.
+ for(let i=0;i<9;i++){
+  const xx=x-w*.43+i*w*.102,dx=Math.sin(phase*2+i*.9)*1.5;
+  line(g,'M'+xx+' '+(top-3)+'Q'+(xx+dx)+' '+mid+' '+(xx+dx*.45)+' '+(bottom+3),i%3===0?'#f2fff0db':i%3===1?p[1]+'b1':p[9]+'a6',i%3===0?1.15:1.65);
+ }
+ for(let j=0;j<8;j++){
+  const u=(phase*(.50+j%3*.18)+j*.143)%1,yy=top+u*(bottom-top),xx=x-w*.37+w*.74*R(j*17+x),len=9+u*18;
+  line(g,'M'+xx+' '+yy+'q'+(Math.sin(phase+j)*1.2)+' '+(len*.5)+' 0 '+len,'#f2fff0a6',.75+j%3*.35)
+ }
+ g.restore();
+}
+function waterfallFoam(g,x,y,w,t,p,sea=false){
+ const q=t*.001;g.save();
+ // Impact foam remains attached to the wet shelf or to the sea surface.
+ oval(g,x,y-1,w*.64,sea?5:3.8,p[5]+'bb');
+ for(let j=0;j<3;j++){
+  const u=(q*.74+j*.333)%1,rr=w*(.20+u*.58),yy=y-(sea?0:.5);
+  g.globalAlpha=(1-u)*.72;g.strokeStyle='#eafff5';g.lineWidth=1.1;
+  g.beginPath();g.ellipse(x,yy,rr,rr*(sea?.22:.15),0,0,TAU);g.stroke()
+ }
+ g.globalAlpha=1;
+ for(let j=0;j<12;j++){
+  const u=(q*(1.05+(j%3)*.11)+j*.087)%1,side=j%2?1:-1,xx=x+side*(3+u*w*.62)*(0.45+R(j+x)*.55),yy=y-3-Math.sin(u*Math.PI)*(6+R(j*3+x)*13);
+  g.globalAlpha=(1-u)*.78;oval(g,xx,yy,.9+R(j+x)*1.35,1.0+R(j*5)*.85,'#effff7');
+ }
+ g.restore()
+}
+function drawIslesFall(g,f,t,p){
+ // Lower cascade begins at the wet ledge's *actual* outer lip, not below
+ // its rock underside. Its center is just outside the collision terrain.
+ waterfallStream(g,f.lowerX,f.lip-2,WATER+2,f.w2,t,p);
+ // Upper cascade begins at the source pool and ends at the landing surface.
+ waterfallStream(g,f.x,f.top+1,f.impact-1,f.w1,t,p);
+ oval(g,f.x,f.top,15,3.7,p[5]+'cf');line(g,'M'+(f.x-13)+' '+f.top+'Q'+f.x+' '+(f.top-5)+' '+(f.x+13)+' '+f.top,'#ebfff1dd',1.55);
+ const y=f.impact,z=f.lip,x=f.x,e=f.lowerX,mid=(x+e)*.5;
+ // A shallow runnel connects the plunge point to the lip even on slopes.
+ const runnel='M'+(x-f.w1*.65)+' '+(y-1)+'Q'+x+' '+(y-7)+' '+(x+f.w1*.45)+' '+(y-4)+'Q'+mid+' '+(z-4)+' '+(e+f.w2*.53)+' '+(z-2)+'L'+(e+f.w2*.56)+' '+(z+5)+'Q'+mid+' '+(z+5)+' '+(x+f.w1*.25)+' '+(y+5)+'Q'+x+' '+(y+6)+' '+(x-f.w1*.65)+' '+(y+1)+'Z';
+ fill(g,runnel,grad(g,x,y-5,e,z+5,['#e3fff1c7',p[5]+'c6',p[9]+'b5']));
+ line(g,'M'+(x-12)+' '+(y-1)+'Q'+mid+' '+(y-4)+' '+(e+f.w2*.41)+' '+(z+1),'#eafff0be',1.5);
+ waterfallFoam(g,x,y,f.w1*1.25,t,p);
+ waterfallFoam(g,e,z,f.w2*.75,t+173,p);
+ waterfallFoam(g,e,WATER,f.w2*1.54,t,p,true)
+}
+function islesWaterContact(falls,x,y,on){
+ let intensity=0;
+ for(const f of falls){
+  const bodyTop=y-49,foot=y;
+  const upper=foot>=f.top&&bodyTop<=f.impact,lower=foot>=f.lip&&bodyTop<=WATER+2;
+  if(upper)intensity=Math.max(intensity,clamp(1-Math.abs(x-f.x)/(f.w1*.55+24),0,1));
+  if(lower)intensity=Math.max(intensity,clamp(1-Math.abs(x-f.lowerX)/(f.w2*.55+24),0,1));
+  if(on===f.middle&&x>=f.x-f.w1*.88-8&&x<=f.edge&&Math.abs(y-f.impact)<19)intensity=Math.max(intensity,.70);
+ }return intensity
+}
+// Draw on a little foreground canvas anchored to Bunny Fox's feet. No
+// full-screen overlay or physics change, and no particles persist offscreen.
+function paintWaterOnFox(g,t,wet,face,reduced=false){
+ const power=clamp(wet,0,1),phase=t*.001;
+ g.save();g.globalAlpha=power*.6;
+ oval(g,-2,-2,17+power*7,3.4,'#b6ffec77');
+ g.globalAlpha=power*.84;
+ const n=reduced?7:18;
+ for(let i=0;i<n;i++){
+  const u=reduced?(i+.5)/n:(phase*(1.5+R(i+92)*.7)+i*.173)%1,side=i%2?1:-1;
+  const hitY=-45+R(i*19+13)*35,xx=side*(8+u*(15+R(i*7)*15)),yy=hitY+u*13-Math.sin(u*Math.PI)*(5+R(i*11)*9);
+  g.globalAlpha=(1-u)*(.45+power*.5);
+  line(g,'M'+xx+' '+yy+'l'+(side*(1.3+u*1.8))+' '+(2.5+u*3),'#eafff7',.9+R(i*7)*.65);
+  oval(g,xx,yy,.8+R(i+4)*1.15,1.0+R(i+21)*.8,'#d1fff1');
+ }
+ // Small glints/drops at the feet and over both ears make the contact legible.
+ g.globalAlpha=power*.86;
+ for(let i=0;i<5;i++){let u=reduced?.38:((phase*1.45+i*.21)%1),side=i%2?1:-1;
+  let xx=side*(6+u*19),yy=-3-Math.sin(Math.PI*u)*(7+(i%3)*4);oval(g,xx,yy,1.2,1.5,'#f2fff5')}
+ g.restore();
+}
+
 export function createIslesLife(platforms,height){
  let fired=new Map(),hits=[],clock=0;
+ const falls=islesFalls(platforms,height);
  return {
+  waterContact:(x,y,on)=>islesWaterContact(falls,x,y,on),
+  drawActorWaterSplash:paintWaterOnFox,
   drawLife(g,stage,t,cx,cy,w,h){
    clock=t;hits=[];const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')?.matches,tt=reduced?0:t,phase=tt*.001;
    const visible=(x,y,pad=80)=>x>=cx-pad&&x<=cx+w+pad&&y>=cy-pad&&y<=cy+h+pad;
@@ -509,8 +582,7 @@ export function createIslesLife(platforms,height){
     g.restore();
     for(let i=0;i<5;i++){let x=a+((R(i*17+a)*(b-a)+phase*25)%(b-a)),y=690+R(i+3)*85+Math.sin(phase*.9+i)*11;if(!visible(x,y,30))continue;paintGlider(g,x,y,tt,i,p[7],1,.58)}
    }
-   if(cx<2610&&cx+w>2554)waterfall(g,2589,[[355,660,20],[694,1019,26]],tt,tones(1,stage),stage);
-   if(cx<4690&&cx+w>4620)waterfall(g,4652,[[370,678,24],[708,1019,31]],tt,tones(4,stage),stage);
+   for(const f of falls)if(cx<f.lowerX+70&&cx+w>f.x-65&&cy+h>f.top-15&&cy<WATER+35)drawIslesFall(g,f,tt,tones(f.palette,stage));
    // Softly sparkling wind and little tide-pool friends. Nothing blocks
    // the child's click on a character or a learning orb.
    for(let i=0;i<19+stage*3;i++){

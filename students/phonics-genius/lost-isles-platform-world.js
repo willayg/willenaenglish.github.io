@@ -1,6 +1,6 @@
 // Lost Isles is a normal realm hunt again. Collision coordinates, authored
 // shortcuts, sound-orb addresses and art all refer to the real shared engine.
-import {createIslesScenery,createIslesLife,paintIslesPortal,drawIslesFerries} from './lost-isles-platform-art.js?v=reef2';
+import {createIslesScenery,createIslesLife,paintIslesPortal,drawIslesFerries} from './lost-isles-platform-art.js?v=water2';
 import {LOST_NARRATION} from './lost-isles-voices.js?v=1';
 const P=(a,b,y,k,root)=>Object.freeze({a,b,y,k,root});
 // Three broad islands, with no physical jump targets anywhere in the
