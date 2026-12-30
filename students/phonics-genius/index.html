@@ -60,7 +60,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>{globalThis.__phonicsOpening?.retainForRetry();location.reload()};
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./phonics-entry.js?v=sky1').then(m=>m.openPhonicsGame('./app.js?v=sky1')).then(()=>{clearTimeout(timer);boot.remove();const q=new URLSearchParams(location.search);if(!q.has('region')&&!q.has('pg-panel'))requestAnimationFrame(()=>document.dispatchEvent(new Event('game-install-intro')))}).catch(error=>{
+import('./phonics-entry.js?v=skymagnum1').then(m=>m.openPhonicsGame('./app.js?v=sky1')).then(()=>{clearTimeout(timer);boot.remove();const q=new URLSearchParams(location.search);if(!q.has('region')&&!q.has('pg-panel'))requestAnimationFrame(()=>document.dispatchEvent(new Event('game-install-intro')))}).catch(error=>{
  clearTimeout(timer);retry.hidden=false;console.error('Cannot start Phonics Genius',error);
 });
 </script>

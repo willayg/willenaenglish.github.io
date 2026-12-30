@@ -3,7 +3,7 @@ import {bindPhonicsFullscreen} from './phonics-display.js?v=pwa1';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 import {lessonWordPicture} from './word-pictures.js?v=archive1';
 // Only the illustrated expansion lessons need the heavier book illustration catalogue.
-const skyWordPicture=document.body?.dataset?.realm==='sky'?await import('./sky-kingdom-lesson-art.js?v=1').then(m=>m.skyWordPicture):()=>null;
+const skyWordPicture=document.body?.dataset?.realm==='sky'?await import('./sky-kingdom-lesson-art.js?v=skymagnum1').then(m=>m.skyWordPicture):()=>null;
 const BOOK_RASTER_ART=['roaring','dunes','lost-isles'].includes(document.body?.dataset?.realm)?await import('./skill-book-raster-art.js?v=art1').then(m=>m.BOOK_RASTER_ART).catch(()=>({})):{};
 import {lessonTitles,intros} from './lesson-catalogue.js?v=sky1';
 import {createCarryGuide} from './carry-guide.js?v=lessoncue1';

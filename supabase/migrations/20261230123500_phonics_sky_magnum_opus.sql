@@ -1,0 +1,8 @@
+-- Guard the curriculum version cutover against a concurrently opened old run.
+do $$ begin
+  if exists (select 1 from private.phonics_stage_runs_v2 where realm='sky' and finished_at is null) then
+    raise exception 'Sky Kingdom has an active legacy run; wait for completion before cutover';
+  end if;
+end $$;
+-- Expand Sky Kingdom's randomized hunt to thirteen graded words in three tiers.
+update private.phonics_stage_catalogue_v2 set rules='{"slots":[{"sunset":["sun","set"],"daytime":["day","time"],"sunshine":["sun","shine"]},{"cupcake":["cup","cake"],"pancake":["pan","cake"],"popcorn":["pop","corn"]},{"bedroom":["bed","room"],"classroom":["class","room"],"backpack":["back","pack"]},{"starfish":["star","fish"],"lighthouse":["light","house"],"moonlight":["moon","light"]},{"notebook":["note","book"],"bookcase":["book","case"],"bookshelf":["book","shelf"]},{"basketball":["bas","ket","ball"],"butterfly":["but","ter","fly"],"dragonfly":["drag","on","fly"]},{"jellyfish":["jel","ly","fish"],"waterfall":["wa","ter","fall"],"pineapple":["pine","ap","ple"]},{"strawberry":["straw","ber","ry"],"blueberry":["blue","ber","ry"],"blackberry":["black","ber","ry"]},{"umbrella":["um","brel","la"],"kangaroo":["kan","ga","roo"],"elephant":["el","e","phant"]},{"computer":["com","pu","ter"],"dinosaur":["di","no","saur"],"octopus":["oc","to","pus"]},{"caterpillar":["cat","er","pil","lar"],"watermelon":["wa","ter","mel","on"],"dandelion":["dan","de","li","on"]},{"helicopter":["hel","i","cop","ter"],"alligator":["al","li","ga","tor"],"calculator":["cal","cu","la","tor"]},{"avocado":["av","o","ca","do"],"macaroni":["mac","a","ro","ni"],"pepperoni":["pep","per","o","ni"]}],"unique":true}'::jsonb where realm='sky' and stage=1;

@@ -22,9 +22,9 @@ import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_
 // Only the selected expansion loads its new art and vocabulary. Existing
 // adventures keep their original boot request graph and asset footprint.
 const newRealmId=document.body.dataset.realm;
-const [newRealmWorld,newRealmCourse]=newRealmId==='sky'?await Promise.all([import('./sky-kingdom-world.js?v=1'),import('./sky-kingdom-course.js?v=1')]):newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=explore2'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=explore2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=water2'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
-const {skyWorld,SKY_INTRO,SKY_END,roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END,islesWorld,islesWordOrbs,ISLES_INTRO,ISLES_END}=newRealmWorld;
-const {SKY_DEFAULT,SKY_GROUPS,SKY_WORD_AUDIO,SKY_SYLLABLES,SKY_DECOYS,ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS,ISLES_DEFAULT,ISLES_GROUPS,ISLES_WORD_AUDIO,ISLES_FOCUS}=newRealmCourse;
+const [newRealmWorld,newRealmCourse]=newRealmId==='sky'?await Promise.all([import('./sky-kingdom-world.js?v=magnum1'),import('./sky-kingdom-course.js?v=magnum1')]):newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=explore2'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=explore2'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=water2'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
+const {skyWorld,SKY_INTRO,SKY_TRANSITIONS,SKY_END,roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END,islesWorld,islesWordOrbs,ISLES_INTRO,ISLES_END}=newRealmWorld;
+const {SKY_DEFAULT,SKY_GROUPS,SKY_WORD_AUDIO,SKY_SYLLABLES,SKY_SYLLABLE_AUDIO,SKY_DECOYS,ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS,ISLES_DEFAULT,ISLES_GROUPS,ISLES_WORD_AUDIO,ISLES_FOCUS}=newRealmCourse;
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';
 import {huntFocus,huntUnits,huntDecoys,validatedUnitTaken} from './phonics-hunt-graphemes.js?v=1';
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
@@ -62,7 +62,7 @@ const ENVIRONMENTS={
  roaring:{name:'roaring',label:'roaring canyons',world:roaringWorld,learningMode:'words',wordSet:ROARING_DEFAULT,wordGroups:ROARING_GROUPS,wordAudio:ROARING_WORD_AUDIO,focus:ROARING_FOCUS,wordOrbs:huntWordOrbs,letterNames:false,wordRunVersion:'v2',directDefault:true,opening:ROARING_INTRO,ending:ROARING_END,sequence:'roaring-canyons',signalX:335,surface:'Tap a rock shelf',prompt:'Listen. Find the letters. Bring the word to the echo gate.',finaleTitle:'The canyon sings!',awakened:'The canyon springs are alive',musicTheme:'river'},
  dunes:{name:'dunes',label:'shifting dunes',world:duneWorld,learningMode:'words',wordSet:DUNE_DEFAULT,wordGroups:DUNE_GROUPS,wordAudio:DUNE_WORD_AUDIO,focus:DUNE_FOCUS,wordOrbs:huntWordOrbs,letterNames:false,wordRunVersion:'v2',directDefault:true,opening:DUNE_INTRO,ending:DUNE_END,sequence:'shifting-dunes',signalX:335,surface:'Tap a sandstone shelf',prompt:'Listen. Find the letters. Bring the word to the gate.',finaleTitle:'The sands awaken!',awakened:'The dunes are full of light',musicTheme:'river'},
  'lost-isles':{name:'lost-isles',label:'lost isles',world:islesWorld,learningMode:'words',wordSet:ISLES_DEFAULT,wordGroups:ISLES_GROUPS,wordAudio:ISLES_WORD_AUDIO,focus:ISLES_FOCUS,wordOrbs:islesWordOrbs,letterNames:false,wordRunVersion:'v2',directDefault:true,opening:ISLES_INTRO,ending:ISLES_END,sequence:'lost-isles-platforms',signalX:335,surface:'Tap an island or boat',prompt:'Listen. Find the letters across the islands. Bring each word to the tide gate.',finaleTitle:'The islands awaken!',awakened:'The winds and tides are alive',musicTheme:'isles'},
- sky:{name:'sky',label:'sky kingdom',world:skyWorld,learningMode:'words',wordSet:SKY_DEFAULT,wordGroups:SKY_GROUPS,wordAudio:SKY_WORD_AUDIO,syllables:SKY_SYLLABLES,syllableDecoys:SKY_DECOYS,focus:[],wordOrbs:huntWordOrbs,letterNames:false,wordRunVersion:'v2',directDefault:true,opening:SKY_INTRO,ending:SKY_END,sequence:'sky-kingdom',signalX:335,surface:'Tap a floating island',prompt:'Listen to the syllables. Join them to light the sky gate.',finaleTitle:'The kingdom shines!',awakened:'The sky kingdom is alive with fireflies',musicTheme:'isles'},
+ sky:{name:'sky',label:'sky kingdom',world:skyWorld,learningMode:'words',wordSet:SKY_DEFAULT,wordGroups:SKY_GROUPS,wordAudio:SKY_WORD_AUDIO,syllables:SKY_SYLLABLES,syllableAudio:SKY_SYLLABLE_AUDIO,syllableDecoys:SKY_DECOYS,focus:[],wordOrbs:huntWordOrbs,letterNames:false,wordRunVersion:'v3',directDefault:true,opening:SKY_INTRO,transitions:SKY_TRANSITIONS,ending:SKY_END,sequence:'sky-kingdom',signalX:335,surface:'Tap a floating island',prompt:'Listen to the syllables. Join them to light the sky gate.',finaleTitle:'The kingdom shines!',awakened:'The sky kingdom is alive with fireflies',musicTheme:'isles'},
  bridge:{name:'bridge',label:'stone bridge',world:bridgeWorld,sequence:'vowel-blocks-10',learningMode:'blocks',directDefault:true,
   opening:BRIDGE_OPENING,ending:BRIDGE_ENDING,signalX:335,surface:'Jump to the stone',
   prompt:'Find ten carved stones. Build a bridge across the river gorge.',finaleTitle:'Secret garden!',awakened:'The secret garden is open'},
@@ -71,10 +71,10 @@ const ENVIRONMENTS={
 };
 const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words',bridgeMode=env.learningMode==='blocks',magicMode=env.learningMode==='magic';
 const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100,WORLD_MIN_Y=Number.isFinite(env.world?.minY)?env.world.minY:-160;
-const lifts=['roaring','dunes'].includes(realmName)&&Array.isArray(env.world?.lifts)?env.world.lifts:[];
+const lifts=['roaring','dunes','sky'].includes(realmName)&&Array.isArray(env.world?.lifts)?env.world.lifts:[];
 const liftUnlocked=f=>wordDone>=Math.max(0,f.unlockWords||0);
 const liftShelf=id=>lifts.find(f=>f.b===id);
-const normalJumpAllowed=(from,to)=>!liftShelf(from)&&!liftShelf(to);
+const normalJumpAllowed=(from,to)=>env.world?.canJump?env.world.canJump(from,to):!liftShelf(from)&&!liftShelf(to);
 // Start on the open snowbank, not inside the first foreground pine.
 const START_X=realmName==='frozen'?65:120;
 let bridgePlaced=0,bridgeCollected=[],bridgeCrossed=false,bridgePanX=BRIDGE_DOCK,bridgeHeldWrong=null,bridgeCrumble=null,bridgeBuildAnim=null,bridgeEntrance=null,bridgeArea='bridge';
@@ -84,9 +84,12 @@ function bridgeProgressMessage(){return bridgeReady()?'Carry the stone to the br
 function bridgeStartAtDock(){bridgeArea='bridge';on=0;x=tx=BRIDGE_DOCK;y=height(P[0],x);face=-1;cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))}
 
 let magicCubeX=MAGIC_CUBE_X,magicCubeSolved=false;
-const platformEnabled=id=>{const high=liftShelf(id);if(high&&!liftUnlocked(high))return false;return magicMode?magicPlatformEnabled(id,round,magicCubeSolved):!bridgeMode||bridgePlatformEnabled(id,bridgePlaced)};
+const platformEnabled=id=>{if(env.world?.platformUnlocked&&!env.world.platformUnlocked(id,wordDone))return false;const high=liftShelf(id);if(high&&!liftUnlocked(high))return false;return magicMode?magicPlatformEnabled(id,round,magicCubeSolved):!bridgeMode||bridgePlatformEnabled(id,bridgePlaced)};
 const deliveryReady=()=>wordReady()||bridgeReady();
-const deliveryX=()=>bridgeMode?BRIDGE_DOCK:PORTAL_X;
+const wordGate=()=>env.world?.portalSite?.(wordDone)||{id:0,x:PORTAL_X,y:PORTAL_Y};
+const deliveryId=()=>bridgeMode?0:wordGate().id;
+const deliveryX=()=>bridgeMode?BRIDGE_DOCK:wordGate().x;
+const deliveryY=()=>bridgeMode?980:wordGate().y-75;
 if(wordMode)document.body.classList.add('word-hunt');
 if(bridgeMode)document.body.classList.add('block-hunt');
 if(magicMode)document.body.classList.add('magic-e-hunt');
@@ -112,11 +115,12 @@ const focusFor=w=>focusHunt?huntFocus(realmName,w,env.wordGroups.findIndex(g=>g.
 const unitsFor=w=>env.syllables?.[w]||huntUnits(w,focusFor(w));
 const allWordUnits=()=>words.flatMap(unitsFor);
 const currentWord=()=>words[wordDone]||words.at(-1),currentUnits=()=>unitsFor(currentWord()),wordStart=()=>words.slice(0,wordDone).reduce((n,w)=>n+unitsFor(w).length,0),wordReady=()=>wordMode&&wordDone<words.length&&round-wordStart()>=currentUnits().length;
-function playUnitClip(unit){if(env.syllables){playClip(huntWordAudio(unit));return}const f=focusFor(currentWord());if(f&&unit===f.glyph){playClip(phonemeSounds[f.id]?.audio);return}playClip(letters[unit]?.[env.letterNames?'name':'sound'])}
+function syllableClip(w,i){return env.syllableAudio?.[w]?.[i]}
+function playUnitClip(unit,i=round-wordStart()){if(env.syllables){playClip(syllableClip(currentWord(),i));return}const f=focusFor(currentWord());if(f&&unit===f.glyph){playClip(phonemeSounds[f.id]?.audio);return}playClip(letters[unit]?.[env.letterNames?'name':'sound'])}
 function focusOrbs(w,index){
  const units=unitsFor(w),pool=env.syllableDecoys?.filter(x=>!units.includes(x)),labels=[...units,...(pool?Array.from({length:4},(_,i)=>pool[(index*5+i)%pool.length]):huntDecoys(units,focusFor(w),env.focus,index))];
  const proxy=units.map(u=>u[0]).join(''),custom=env.world?.wordOrbs;
- if(env.syllables){const sites=[[0,175],[1,380],[0,530],[12,300],[1,560],[13,560],[2,850],[5,1110],[6,780],[7,295],[14,1010],[8,1250],[3,1290],[4,1640],[9,1760],[11,1660],[10,2000],[16,2200],[0,2050]];const offset=index===0?0:(index*3)%sites.length;return labels.map((letter,i)=>{const [id,x]=sites[(offset+i*(index===0?1:3))%sites.length];return {letter,id,x,y:height(P[id],x)-44,slot:i}})}
+ if(env.syllables)return env.world.syllableSites(index,labels);
  let sites=custom?custom(units,index,height,P):env.wordOrbs(realmName==='lost-isles'?units:proxy,index,height,P);
  // A future course edit must not place a necessary orb on a lift shelf before
  // its unlock. Fall back to the original ordinary-site layout in that case.
@@ -150,7 +154,7 @@ function beginTransport(edge){
  const isLift=edge.lift!==undefined;face=isLift?(Math.sign(edge.x-edge.from)||face):edge.direction;const destY=height(P[edge.to],edge.x),deckY=height(P[on],edge.from);
  const duration=isLift?clamp(Math.hypot(edge.x-edge.from,destY-deckY)/220,3.4,5.2):clamp(Math.abs(edge.x-edge.from)/425,3.2,4.8);
  ferryRide={...edge,ax:edge.from,ay:deckY,by:destY,travelX:edge.from,travelY:deckY,travelFace:face,u:0,d:reduceStory?1.45:duration};
- x=tx=edge.from;y=deckY;soundscape.play(isLift?'tap':'splash');status(isLift?(edge.kind==='kite'?'Riding the kite':'Riding the stone lift'):'Sailing between islands');
+ x=tx=edge.from;y=deckY;soundscape.play(isLift?'tap':'splash');status(isLift?(edge.kind==='kite'?'Riding the kite':edge.kind==='fireflies'?'Riding the fireflies':'Riding the stone lift'):'Sailing between islands');
 }
 function moveTransport(dt){
  const f=ferryRide;if(!f)return false;
@@ -164,11 +168,15 @@ function moveTransport(dt){
 function drawTransportDockGuide(){
  if(!ferries.length&&!lifts.length||!active||jump||ferryRide||portalRoute||portalDeposit||pending||collect||storyActive)return;
  for(const edge of dockEdges()){
-  if(Math.abs(edge.from-x)>360)continue;
+  const skyHere=realmName==='sky'&&env.world.platforms[on].zone,skyGoal=realmName==='sky'&&env.world.platforms[wordGate().id].zone;
+  const requiredSkyLift=realmName==='sky'&&!finished&&skyHere!==skyGoal&&edge.direction===Math.sign(skyGoal-skyHere);
+  if(realmName==='sky'&&!finished&&!requiredSkyLift)continue;
+  if(Math.abs(edge.from-x)>360&&!requiredSkyLift)continue;
   const isLift=edge.lift!==undefined,wx=edge.from,wy=height(P[on],wx)-83,rawX=(wx-cx)*S,rawY=(wy-cy)*S,sx=clamp(rawX,29,W-29),sy=clamp(rawY,116,H-32),offset=rawX!==sx;
   g.save();g.translate(sx,sy);g.shadowBlur=8;g.shadowColor='#9be1d6';g.fillStyle='#203f58ed';g.strokeStyle='#b5f2df';g.lineWidth=1.6;g.beginPath();g.arc(0,0,22,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;
   if(isLift){g.fillStyle='#eedda6';g.beginPath();if(edge.kind==='kite'){g.moveTo(-3,-14);g.lineTo(12,-3);g.lineTo(-3,9);g.lineTo(-13,-3);g.closePath();g.fill();g.strokeStyle='#f1fff0';g.lineWidth=1.8;g.beginPath();g.moveTo(-3,9);g.quadraticCurveTo(3,14,-4,17);g.stroke()}else{g.moveTo(-12,5);g.lineTo(-9,-7);g.lineTo(8,-7);g.lineTo(13,5);g.lineTo(7,10);g.lineTo(-8,10);g.closePath();g.fill();g.strokeStyle='#f1fff0';g.lineWidth=2;g.beginPath();g.moveTo(0,2);g.lineTo(0,-11*edge.direction);g.moveTo(-5,-6*edge.direction);g.lineTo(0,-11*edge.direction);g.lineTo(5,-6*edge.direction);g.stroke()}}
   else{g.fillStyle='#f4df9c';g.beginPath();g.moveTo(-7,4);g.lineTo(-1,-12);g.lineTo(10,4);g.closePath();g.fill();g.strokeStyle='#e9fff1';g.lineWidth=1.8;g.beginPath();g.moveTo(-1,-12);g.lineTo(-1,7);g.moveTo(-12,7);g.quadraticCurveTo(-3,17,11,7);g.stroke()}
+  if(edge.kind==='fireflies'){g.save();g.fillStyle='#ffe3a0';for(let j=0;j<7;j++){let a=j*Math.PI*2/7;g.beginPath();g.arc(Math.cos(a)*11,Math.sin(a)*3+8,1.9,0,Math.PI*2);g.fill()}g.restore()}
   if(offset){const dir=rawX>sx?1:-1;g.strokeStyle='#fff4ce';g.lineWidth=2;g.beginPath();g.moveTo(dir*12,-4);g.lineTo(dir*17,0);g.lineTo(dir*12,4);g.stroke()}
   g.restore();targets.push({...edge,sx,sy,...(isLift?{liftDock:true}:{ferryDock:true})});
  }
@@ -201,20 +209,20 @@ const earnedExplore=options.get('explore')==='1'&&['forest','river','bridge','fr
 // The next Replay selects the current ten-word scored course.
 if(!earnedExplore&&!endingPreview&&!frozenScored)markRewardPractice(realmName,1);
 const storageKey=forestSaveKey()+(earnedExplore?':earned-explore':'')+(endingPreview?':ending-preview':magicMode&&options.get('qa')==='1'?':qa':bridgeMode&&options.get('qa')==='1'?':qa'+(bridgeTest?':'+bridgeTest:''):options.get('traceqa')==='1'&&(realmName==='forest'||realmName==='river')?':trace-qa':directControls&&realmName==='forest'?':direct-preview':'');
-function saveForest(){if(earnedExplore)return;try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone,...(env.wordSet?{wordTaken:wordTaken.slice()}:{}),...(randomHunt?{words:words.slice()}: {})}: {}),...(magicMode?{finished,cubeX:magicCubeX,cubeSolved:magicCubeSolved,pos:{on,x}}:{}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,area:bridgeArea,heldWrong:bridgeHeldWrong,pos:{on,x}}:{})}))}catch{}recordRealmPractice()}
+function saveForest(){if(earnedExplore)return;try{localStorage.setItem(storageKey,JSON.stringify({round,stage,sequence:sequenceKey,...(wordMode?{wordDone,...(env.wordSet?{wordTaken:wordTaken.slice()}:{}),...(randomHunt?{words:words.slice()}: {}),...(realmName==='sky'?{skyPos:{on,x}}:{})}: {}),...(magicMode?{finished,cubeX:magicCubeX,cubeSolved:magicCubeSolved,pos:{on,x}}:{}),...(bridgeMode?{placed:bridgePlaced,collected:bridgeCollected,crossed:bridgeCrossed,area:bridgeArea,heldWrong:bridgeHeldWrong,pos:{on,x}}:{})}))}catch{}recordRealmPractice()}
 function recordRealmPractice(){if(earnedExplore||endingPreview||options.get('qa')==='1'||options.get('traceqa')==='1'||magicMode)return;
  const realm=realmName;if(wordMode){const canonical=frozenRandom?randomHunt&&(frozenScored||(!globalThis.__phonicsAccount?.reward_eligible&&legacyFrozenWords(words))):env.wordSet?randomHunt&&words.length===env.wordGroups.length:words.join('-')==='cat-bed-pig-dog-sun';const done=canonical&&wordDone===words.length;recordPractice({realm,words:words.slice(0,wordDone),done,stages:done?[1]:[],progress:wordDone,total:words.length});}
  else if(bridgeMode){const done=bridgeCrossed&&bridgePlaced===TOTAL;recordPractice({realm,words:bridgeRounds.slice(0,bridgePlaced).map(q=>q.word),done,stages:done?[1]:[],progress:bridgePlaced,total:TOTAL});}
  else{const done=finished&&sounds.join('')===env.sequence;recordPractice({realm,letters:sounds.slice(0,round),done,stages:done?[1]:[],progress:round,total:TOTAL});}
 }
 
-function restoreForest(){try{let s=JSON.parse(localStorage.getItem(storageKey));if(magicMode){if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL){round=s.round;stage=growthStageForRound(round);magicCubeSolved=round===TOTAL&&s.cubeSolved===true;magicCubeX=round===TOTAL&&Number.isFinite(s.cubeX)?clamp(s.cubeX,MAGIC_CUBE_X,MAGIC_SOCKETS[1].x):MAGIC_CUBE_X;finished=s.finished===true&&round===TOTAL&&magicCubeSolved;if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}}return}if(bridgeMode){if(s?.sequence===legacyBridgeSequence&&Number.isInteger(s.round)&&Number.isInteger(s.placed)&&Array.isArray(s.collected)){const shortenedRound=Math.min(s.round,TOTAL),shortenedPlaced=Math.min(s.placed,TOTAL);s={...s,sequence:sequenceKey,round:shortenedRound,placed:shortenedPlaced,collected:s.collected.slice(0,shortenedRound),heldWrong:s.round<TOTAL?s.heldWrong:null}}if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();if(round===bridgePlaced&&round<TOTAL&&s.heldWrong?.letter!==bridgeRounds[round].team&&bridgeRounds.some(q=>q.team===s.heldWrong?.letter)&&typeof s.heldWrong?.brick==='string')bridgeHeldWrong={letter:s.heldWrong.letter,brick:s.heldWrong.brick};bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(bridgePlaced);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}bridgeArea=bridgeCrossed&&(s.area==='oasis'||(s.area!=='bridge'&&x>BRIDGE_GOAL))?'oasis':'bridge'}return}if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?unitsFor(words[wordDone]).length:0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
+function restoreForest(){try{let s=JSON.parse(localStorage.getItem(storageKey));if(magicMode){if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL){round=s.round;stage=growthStageForRound(round);magicCubeSolved=round===TOTAL&&s.cubeSolved===true;magicCubeX=round===TOTAL&&Number.isFinite(s.cubeX)?clamp(s.cubeX,MAGIC_CUBE_X,MAGIC_SOCKETS[1].x):MAGIC_CUBE_X;finished=s.finished===true&&round===TOTAL&&magicCubeSolved;if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}}return}if(bridgeMode){if(s?.sequence===legacyBridgeSequence&&Number.isInteger(s.round)&&Number.isInteger(s.placed)&&Array.isArray(s.collected)){const shortenedRound=Math.min(s.round,TOTAL),shortenedPlaced=Math.min(s.placed,TOTAL);s={...s,sequence:sequenceKey,round:shortenedRound,placed:shortenedPlaced,collected:s.collected.slice(0,shortenedRound),heldWrong:s.round<TOTAL?s.heldWrong:null}}if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();if(round===bridgePlaced&&round<TOTAL&&s.heldWrong?.letter!==bridgeRounds[round].team&&bridgeRounds.some(q=>q.team===s.heldWrong?.letter)&&typeof s.heldWrong?.brick==='string')bridgeHeldWrong={letter:s.heldWrong.letter,brick:s.heldWrong.brick};bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(bridgePlaced);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}bridgeArea=bridgeCrossed&&(s.area==='oasis'||(s.area!=='bridge'&&x>BRIDGE_GOAL))?'oasis':'bridge'}return}if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?unitsFor(words[wordDone]).length:0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length;if(realmName==='sky'&&Number.isInteger(s.skyPos?.on)&&P[s.skyPos.on]&&platformEnabled(s.skyPos.on)&&Number.isFinite(s.skyPos.x)){on=s.skyPos.on;x=tx=clamp(s.skyPos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
 if(bridgeMode){bridgeStartAtDock();try{bridgeTutorialSeen=localStorage.getItem(storageKey+':tutorial')==='1'}catch{}}
 // Preserve existing fixed-run progress on first launch after the upgrade.
 // A single JSON record contains both the selected words and all progress.
 if(randomHunt&&run?.progress&&!readHuntSave(randomKey)?.words){try{localStorage.setItem(storageKey,JSON.stringify({...run.progress,words:words.slice()}))}catch{}}
 // Changing from letter-by-letter preview to a focus-unit run starts with a fresh tracker.
-if(env.focus&&randomHunt&&!readHuntSave(randomKey)?.words&&readHuntSave('willena:'+realmName+':words-random-v1:'+huntProfile())?.words)resetStageRewards(realmName,1);
+if(env.focus&&randomHunt&&!readHuntSave(randomKey)?.words&&(readHuntSave('willena:'+realmName+':words-random-v1:'+huntProfile())?.words||(realmName==='sky'&&readHuntSave('willena:sky:words-random-v2:'+huntProfile())?.words)))resetStageRewards(realmName,1);
 restoreForest();
 if(env.wordSet&&!finished){const old=readHuntSave(storageKey);wordTaken=focusHunt?validatedUnitTaken(currentUnits(),Math.max(0,round-wordStart()),old?.wordTaken):validatedTaken(currentWord(),Math.max(0,round-wordStart()),old?.wordTaken)}
 if(randomHunt&&!readHuntSave(storageKey)?.words)saveForest();
@@ -257,13 +265,14 @@ listenBtn.onclick=hear;
 let bridgeButton=null,wordReturnButton=null;
 if(bridgeMode){bridgeButton=document.createElement('button');bridgeButton.id='bridge-deliver';bridgeButton.className='carry-return';bridgeButton.type='button';bridgeButton.hidden=true;bridgeButton.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10h26v6H3ZM5 16v9m22-9v9M8 25v-3a8 8 0 0 1 16 0v3"/></svg><span>Return to bridge</span>';document.body.append(bridgeButton);bridgeButton.onclick=()=>{if(!active||!bridgeReady()||jump||portalDeposit||bridgeTutorial)return;if(on===0&&Math.abs(x-BRIDGE_DOCK)<45)depositBridge();else if(bridgePlaced<2){playClip(BRIDGE_DELIVERY);goPortal()}else{playClip(BRIDGE_DELIVERY);status(bridgeProgressMessage());bridgeGuideUntil=performance.now()+12000}};const style=document.createElement('style');style.textContent='.block-hunt .mission-scene button.mission-letter{width:72%;font-size:clamp(34px,12vw,57px);text-shadow:0 0 14px #a9edce}.block-hunt .mission-letter .team{color:#ffe4a7}.block-hunt .forest-crystal .gem-body{stroke-width:.6}';document.head.append(style)}
 if(focusHunt){const focusStyle=document.createElement('style');focusStyle.textContent='.word-slots .focused-unit{min-width:42px;font-size:18px}.word-slots .focused-unit.uncollected,.word-slots .focused-unit.needed{min-width:42px}.mission-focus-word{display:inline-block;white-space:nowrap;line-height:1.1}.mission-focus-unit{color:#ffe5a2;text-shadow:0 0 14px #ffd491}.word-hunt .mission-letter .mission-focus-unit{display:inline} @media(max-width:340px){.word-slots .focused-unit{min-width:37px;font-size:16px}.word-slots button{width:30px!important}.word-slots .focused-unit.uncollected,.word-slots .focused-unit.needed{min-width:37px}}';document.head.append(focusStyle)}
+if(realmName==='sky'){const skyCss=document.createElement('style');skyCss.textContent='body[data-realm=sky] .mission-scene button.mission-letter{width:94%;font-size:clamp(24px,6.8vw,34px);white-space:normal;line-height:1.2;height:45%;text-wrap:balance}body[data-realm=sky] .word-slots .focused-unit{font-size:clamp(14px,3.4vw,18px);width:auto;max-width:58px;min-width:40px}body[data-realm=sky] #word-return{max-width:180px}';document.head.append(skyCss)}
 const wordHud=document.createElement('div');wordHud.id='word-hud';wordHud.hidden=true;
 if(wordMode){wordHud.innerHTML='<div class="word-slots" aria-label="Letters to collect"></div>';panel.append(wordHud);wordReturnButton=document.createElement('button');wordReturnButton.type='button';wordReturnButton.id='word-return';wordReturnButton.className='carry-return';wordReturnButton.hidden=true;wordReturnButton.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 28V13L16 3L26 13V28Z"/><path d="M12 28V16Q16 10 20 16V28"/></svg><span>Return to portal</span>';document.body.append(wordReturnButton);wordReturnButton.onclick=()=>goPortal();}
 function drawWordHud(){
  if(!wordMode)return;
  wordHud.hidden=finished;const slots=wordHud.querySelector('.word-slots'),collected=round-wordStart();
  slots.replaceChildren(...currentUnits().map((c,i)=>{const b=document.createElement('button');b.type='button';const found=i<collected,next=i===collected;b.className=found?'collected':next?'needed':'uncollected';if(focusHunt&&c.length>1)b.classList.add('focused-unit');
-   if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>focusHunt?playUnitClip(c):playClip(letters[c][env.letterNames?'name':'sound'])}
+   if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>focusHunt?playUnitClip(c,i):playClip(letters[c][env.letterNames?'name':'sound'])}
    else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label',focusHunt&&c.length>1?'Listen to the next sound':env.letterNames?'Listen to the next letter':'Listen to the next sound');b.onclick=()=>{hearSound();if(!focusHunt){wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}}
    else{b.textContent='';b.disabled=true;b.setAttribute('aria-label','Uncollected letter '+(i+1))};return b}));
  syncReturnButton();
@@ -287,7 +296,7 @@ const fadeScreen=intro.querySelector('#forest-story-fade'),storyCopy=intro.query
 const storyNarration=new Audio();storyNarration.preload='auto';if(storyEnabled&&env.opening[0]?.audio)storyNarration.src=env.opening[0].audio;
 const STORY_FADE=420,STORY_ENTRANCE=1850,reduceStory=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let storyTimer=0,storyActive=false,storyStart=0,storySaved=null,storyIndex=0,storyFadeStart=0,storyShotLength=0,storyGeneration=0,storyKind='intro';
-const storyScenes=()=>storyKind==='outro'?env.ending:env.opening;
+const storyScenes=()=>storyKind==='outro'?env.ending:storyKind.startsWith('sky-')?(env.transitions?.[Number(storyKind.slice(4))]||[]):env.opening;
 function isStoryShot(i,g){return storyActive&&storyIndex===i&&storyGeneration===g}
 function endStoryScene(){
  clearTimeout(storyTimer);storyTimer=0;intro.style.display='none';document.body.classList.remove('forest-story-playing');
@@ -308,7 +317,7 @@ function startStoryShot(i){
  storyIndex=i;storyStart=performance.now();storyFadeStart=0;fadeScreen.style.opacity='1';storyCopy.style.opacity='0';
  const generation=storyGeneration,scene=storyScenes()[i];
  if(!scene){
-  if(storyKind==='outro'||bridgeMode||magicMode){finishStory();return}
+  if(storyKind!=='intro'||bridgeMode||magicMode){finishStory();return}
   // Only after the final narrated pan has faded out does Bunny Fox enter.
   storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
   storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));face=1;storyShotLength=STORY_ENTRANCE;
@@ -465,7 +474,7 @@ const carryGuide=(wordMode||bridgeMode)?createCarryGuide(step=>{
 }):null;
 function syncReturnButton(){
  const button=bridgeMode?bridgeButton:wordReturnButton;if(!button)return;
- const carrying=deliveryReady(),atDock=on===0&&Math.abs(x-deliveryX())<45;
+ const carrying=deliveryReady(),atDock=on===deliveryId()&&Math.abs(x-deliveryX())<45;
  button.hidden=!carrying||finished||!!bridgeTutorial||portalDeposit||storyActive||!active;
  button.disabled=portalRoute||portalDeposit||!!jump||!!ferryRide;
  button.classList.toggle('first',!focusHunt&&(bridgeMode?bridgePlaced<2:wordDone===0));
@@ -483,7 +492,7 @@ function drawCarryGuide(t){
  // letter; never offer it on subsequent words. Frozen/Bridge stay unchanged.
  if(env.wordSet&&t<wordGuideAfter){carryGuide.hide();return}
  let target;
- if(carrying)target={id:0,x:deliveryX(),y:bridgeMode?height(P[0],BRIDGE_DOCK)-25:PORTAL_Y-75,kind:'return'};
+ if(carrying)target={id:deliveryId(),x:deliveryX(),y:bridgeMode?height(P[0],BRIDGE_DOCK)-25:deliveryY(),kind:'return'};
  else{
   const o=bridgeMode?orbs.find(o=>!o.decoy):orbs.find(o=>env.wordSet?o.letter===sounds[round]:o.slot===round-wordStart());
   if(o)target={id:o.id,x:o.x,y:o.y,orb:o,kind:'pickup'};
@@ -764,22 +773,25 @@ function takeWordLetter(o){
 }
 function goPortal(){
  if(!active||finished||!deliveryReady()||jump||ferryRide||portalDeposit||portalRoute)return;
- if(on===0&&Math.abs(x-deliveryX())<45){if(bridgeMode)depositBridge();else depositWord();return}
+ if(on===deliveryId()&&Math.abs(x-deliveryX())<45){if(bridgeMode)depositBridge();else depositWord();return}
  portalRoute=true;pending=collect=null;tx=x;status(bridgeMode?'Returning to the bridge':'Returning to the portal');advancePortal()
 }
 function advancePortal(){
  if(!portalRoute||jump||ferryRide||pending||Math.abs(tx-x)>1)return;
- if(on===0){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;if(bridgeTutorial==='carry'){depositBridge();return}status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
- const edge=routeToGround(on,transportLinks())[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
+ if(on===deliveryId()){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;if(bridgeTutorial==='carry'){depositBridge();return}status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
+ const edge=(deliveryId()===0?routeToGround(on,transportLinks()):routeToDock(on,deliveryId(),transportLinks()))[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
  pending={...edge,y:height(P[edge.to],edge.x)};tx=edge.from;
 }
+// Only Sky supplies stage-local docks. Use exactly the shared graph and
+// transport movement, never a teleport through an unearned tier.
+function routeToDock(from,goal,graph){const q=[[from,[]]],seen=new Set([from]);while(q.length){const [id,route]=q.shift();if(id===goal)return route;for(const [a,b,ax,bx] of graph){const step=a===id?{to:b,from:ax,x:bx}:b===id?{to:a,from:bx,x:ax}:null;if(!step||seen.has(step.to))continue;seen.add(step.to);q.push([step.to,[...route,step]])}}return []}
 function depositWord(){
- if(!wordReady()||portalDeposit||on!==0||Math.abs(x-PORTAL_X)>45)return;
+ const gate=wordGate();if(!wordReady()||portalDeposit||on!==gate.id||Math.abs(x-gate.x)>45)return;
  portalDeposit=true;portalRoute=false;active=false;pending=collect=null;tx=x;
  const spoken=currentWord();wordDone++;wordTaken=[];returning=false;previous=stage;stage=Math.round(wordDone*13/words.length);
- tiles.clear();soundscape.setForestGrowth(stage);wave={x:PORTAL_X,y:PORTAL_Y-85,start:performance.now(),correct:true,extent:850};soundscape.play(wordDone===words.length?'forest-complete':'forest-orb');
+ tiles.clear();soundscape.setForestGrowth(stage);wave={x:gate.x,y:gate.y-85,start:performance.now(),correct:true,extent:850};soundscape.play(wordDone===words.length?'forest-complete':'forest-orb');
  status('Word restored');playClip(huntWordAudio(spoken));saveForest();
- nextMissionTimer=setTimeout(()=>{portalDeposit=false;if(wordDone===words.length){complete(true)}else{spawn();showMission()}},1700)
+ nextMissionTimer=setTimeout(()=>{portalDeposit=false;if(wordDone===words.length){complete(true)}else{spawn();if(storyEnabled&&env.transitions?.[wordDone])startStory('sky-'+wordDone);else showMission()}},1700)
 }
 // Keep the clear, tappable orb and label size when the portrait camera widens.
 function orbDrawScale(o){return (focusHunt&&W<H?Math.max(1,22/(25*S)):1)*(env.syllables?1.42:focusHunt&&o.letter.length>1?1.20:1)}
@@ -856,7 +868,7 @@ function input(e){
  if(jump||magicMode&&magicPush)return;
  const hit=targets.filter(t=>dist(t)<24).sort((a,b)=>dist(a)-dist(b))[0];
  if(e.type==='pointerdown'){
-  if(deliveryReady()&&Math.hypot(cx+px/S-deliveryX(),cy+py/S-(bridgeMode?980:PORTAL_Y-75))<85){goPortal();return}
+  if(deliveryReady()&&Math.hypot(cx+px/S-deliveryX(),cy+py/S-deliveryY())<85){goPortal();return}
   const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,(bridgeMode?34:focusHunt&&q.o.letter.length>1?34:27)*S,focusHunt&&W<H?25*orbDrawScale(q.o)*S:0)).sort((a,b)=>dist(a)-dist(b))[0];
   if(hit?.ferryDock||hit?.liftDock){lastBranchTap=null;pending=hit;collect=null;tx=hit.from;return}
   if(hitOrb&&hitOrb.o.id===on&&(!hit||dist(hitOrb)<dist(hit))){lastBranchTap=null;pending=null;collect=hitOrb.o;tx=collect.x;return}
@@ -992,7 +1004,7 @@ if(lifts.length)env.world.drawLifts?.(g,storyActive&&storyKind==='intro'?0:stage
 if(magicMode&&soundStarted&&!storyActive){drawMagicQuest(g,round,magicPhase,t,cx,cy,W/S,H/S,magicHeld,magicCubeX,magicCubeSolved,magicCubeSelected||!!magicPush);if(jump&&(jump.magicPower==='glide'||jump.magicPower==='lift')&&!jump.charged&&jump.u>=(jump.magicPower==='lift'?.34:.5)&&!finished)drawMagicAirRing(g,x,y-77,t,jump.magicPower);drawMagicTravel(g,x,y,face,jump,t,finished,magicHeld)}
 if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t,bridgeBuildAnim,bridgeCollected);drawBridgeFlight(g,bridgeBuildAnim,t);drawBridgeCrumble(g,t);if(cx+W/S>BRIDGE_GOAL-75&&cx<BRIDGE_GOAL+75)drawOasisGate(g,BRIDGE_GOAL,bridgeGateAmount(t),t,bridgePlaced===TOTAL,bridgeArea==='oasis');if(active&&bridgeReady()&&!storyActive){g.save();g.translate(x-face*30,y-39+(walking?Math.sin(t/90)*2:0));g.scale(.56,.56);drawBridgeStone(g,{x:0,y:0,letter:bridgeHeldWrong?.letter||bridgeRounds[round-1].team,brick:bridgeHeldWrong?.brick||bridgeCollected.at(-1)},t);g.restore()}}
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)(env.world?.drawPortal||drawPortal)(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!ferryRide&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawTransportDockGuide();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(ferryRide||(storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();renderActorWater(t);schedule()}schedule();
+if(wordMode)(env.world?.drawPortal||drawPortal)(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord(),wordDone);if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!ferryRide&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawTransportDockGuide();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(ferryRide||(storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();renderActorWater(t);schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
@@ -1002,8 +1014,8 @@ $('#go').onclick=()=>{if(earnedExplore){round=TOTAL;stage=13;wordDone=words.leng
  if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const round of bridgeRounds){const b=bridgeStones.find(b=>b.letter===round.team&&!bridgeCollected.includes(b.brick));if(b)bridgeCollected.push(b.brick)}bridgeCrossed=true;bridgeArea='oasis';on=BRIDGE_BANK_ID;x=tx=OASIS_ARRIVAL;face=1}
  else{on=0;x=tx=START_X;face=1}
  y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();status(growthNames[13]);return}
-if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else if(ferries.length){on=ferries[0].b;x=tx=ferries[0].bx}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
+if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else if(realmName==='sky'){const dock=wordGate();on=dock.id;x=tx=dock.x}else if(ferries.length){on=ferries[0].b;x=tx=ferries[0].bx}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
 
 
-export const lessonTargets=()=>wordMode?[...(env.focus||[]).map(f=>soundCard(f.id,f.label,f.example,huntWordAudio(f.example))),...words.map(w=>env.syllables?{...wordCard(w,huntWordAudio(w)),parts:unitsFor(w).map(text=>({text,src:huntWordAudio(text)}))}:wordCard(w,huntWordAudio(w)))]:bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));
+export const lessonTargets=()=>wordMode?[...(env.focus||[]).map(f=>soundCard(f.id,f.label,f.example,huntWordAudio(f.example))),...words.map(w=>env.syllables?{...wordCard(w,huntWordAudio(w)),parts:unitsFor(w).map((text,i)=>({text,src:syllableClip(w,i)}))}:wordCard(w,huntWordAudio(w)))]:bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));
 
