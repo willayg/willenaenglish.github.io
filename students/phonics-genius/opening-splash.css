@@ -37,3 +37,6 @@ html[data-phonics-opening-layout="wide"] [data-phonics-loading] .pg-boot-art:aft
 @media(orientation:landscape) and (max-height:540px){
  [data-phonics-loading] .pg-boot-title{width:clamp(145px,41vmin,250px);max-width:55vw}
 }
+
+/* Only the opening artwork carries the visible copyright credit. */
+[data-phonics-loading] .pg-boot-credit{max-width:calc(100vw - 32px);color:#fff7e9;background:#152b3fbb;border-radius:6px;padding:3px 8px;line-height:1.35;text-align:center;font:500 clamp(9px,1.65vmin,12px)/1.35 system-ui,sans-serif;pointer-events:none}
