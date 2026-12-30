@@ -30,7 +30,7 @@ export async function openPhonicsGame(src){
  // guardEntry has already checked the realm and stage before reaching this.
  const gorgeResume=realm.startsWith('short-')&&((/^[2-5]$/.test(q.get('stage')||''))||(/^[1-5]$/.test(q.get('stage')||'')&&q.get('stage-nav')==='1')||(!q.has('stage')&&Number(document.body.dataset.stage)>1));
  // Resuming a stage from its HUD is not a new world entry.
- const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1')||(realm==='lost-isles'&&q.get('stage-nav')==='1'));
+ const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1'));
  if(explore||gorgeResume||stageResume||resumePlay){markPlaying({stage:initialStage});launch();return loaded}
  const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=nav1');
  openMiniLesson(realm,loaded.lessonTargets(),()=>{markPlaying({push:true,stage:initialStage});playMissingIntro(realm,launch)});releaseBoot();

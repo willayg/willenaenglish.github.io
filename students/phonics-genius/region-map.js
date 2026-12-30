@@ -25,7 +25,7 @@ const groups=[
  {id:'more',label:'···',title:'More adventures',ids:['roaring','dunes'],color:'#d7c397'}
 ];
 const marks={forest:'ABC 1',river:'ABC 2',frozen:'cat',bridge:'ai · oa',tombs:'ee · ea','lost-isles':'igh · oo','echo-long':'cake',whisper:'sh · ch',windcliff:'bl · tr',alien:'str · spr','echo-review':'ship'};
-const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=account1',kind:'isles'}};
+const all={...Object.fromEntries(STOPS.map(p=>[p.id,p])),'lost-isles':{id:'lost-isles',title:'Lost Isles',glyph:'igh · oo',color:'#9cddc6',href:'lost-isles.html?v=platform1',kind:'isles'}};
 const byId=id=>groups.find(g=>g.id===id);
 const authLessonHref=href=>{const url=new URL(href,location.href);url.searchParams.set('auth','1');return url.href};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));

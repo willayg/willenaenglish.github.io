@@ -94,7 +94,7 @@ const journeyEndpoint=endpoint.replace('phonics_game_v1','phonics_journey_v1');
 function localCheckpointKeys(id){
  const a=read(prefix+id,{}),keys=new Set(Array.isArray(a.stages)?a.stages:[]);
  // Older completed world saves may predate stage records. Preserve those completions.
- const five=new Set(['short-a','short-e','short-i','short-o','short-u','long-a','long-i','long-o','long-u','whisper','windcliff','lost-isles']);
+ const five=new Set(['short-a','short-e','short-i','short-o','short-u','long-a','long-i','long-o','long-u','whisper','windcliff']);
  for(const r of Array.isArray(a.worlds)?a.worlds:[]){const n=five.has(r)?5:r.startsWith('echo-')?4:1;for(let i=1;i<=n;i++)keys.add(r+':'+i)}
  return [...keys].filter(k=>typeof k==='string'&&/^[a-z-]+:[1-5]$/.test(k)).slice(0,150)
 }

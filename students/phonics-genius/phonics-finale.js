@@ -68,12 +68,12 @@ function paint(){if(!modal||!lastOptions)return;const {realm,options}=lastOption
 let hooks=false;
 const by=(s)=>document.querySelector(s);
 export function installPhonicsFinale(realm){if(!world[realm])return;if(!hooks){hooks=true;for(const event of ['phonics:reward-receipt','phonics:finale-receipt','phonics:checkpoints-changed'])window.addEventListener(event,e=>{if(e.detail?.realm===realm||event==='phonics:finale-receipt'){retryPending=!!e.detail?.pending;trackingError=false}paint()});window.addEventListener('phonics:reward-pending',e=>{if(e.detail?.realm===realm){retryPending=true;trackingError=!!e.detail.replayRequired;paint()}})}
- const selector=realm.startsWith('short-')?'#cover':realm.startsWith('echo-')?'#echo-end':['windcliff','whisper'].includes(realm)?'#wind-finish':realm==='lost-isles'?'#finish':['forest','river','frozen','bridge','tombs','alien','roaring','dunes'].includes(realm)?'#forest-celebration':null;
+ const selector=realm.startsWith('short-')?'#cover':realm.startsWith('echo-')?'#echo-end':['windcliff','whisper'].includes(realm)?'#wind-finish':['forest','river','frozen','bridge','tombs','alien','roaring','dunes','lost-isles'].includes(realm)?'#forest-celebration':null;
  if(!selector)return;const old=by(selector);if(!old)return;const show=()=>{const visible=!old.hidden&&old.style.display!=='none'&&(selector!=='#cover'||document.body.classList.contains('victory-screen'));if(!visible){old.classList.remove('phonics-finale-legacy');return}if(old.classList.contains('phonics-finale-legacy'))return;
  const replay=old.querySelector('#finale-replay,#echo-again,#wind-again,#again,#go'),explore=old.querySelector('#finale-explore,#echo-explore,#wind-explore,#explore'),retry=old.querySelector('#reward-retry');
  const run=el=>()=>{old.classList.remove('phonics-finale-legacy');el.click()};
  old.classList.add('phonics-finale-legacy');
- showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>goAdventure(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=finale2').then(m=>m.retryStageRewards()),...(realm==='lost-isles'?{result:()=>globalThis.__phonicsLostFinaleReceipt||{}}:{})});
+ showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>goAdventure(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=finale2').then(m=>m.retryStageRewards())});
  };
  const o=new MutationObserver(show);o.observe(old,{attributes:true,attributeFilter:['hidden','style']});if(selector==='#cover')o.observe(document.body,{attributes:true,attributeFilter:['class']});show();window.addEventListener('pagehide',()=>o.disconnect(),{once:true});
 }

@@ -34,9 +34,10 @@ export function guardEntry(){
  if(q.get('garden')==='1'&&!['long-a','long-i','long-o','long-u'].every(r=>progress.worlds.includes(r))){q.delete('garden')}
  if(q.get('explore')==='1'&&!progress.worlds.includes(realm))q.delete('explore');
  for(const k of ['qa','traceqa','ending','bridgeTest','words','letters','lock'])q.delete(k);
+ if(realm==='lost-isles')q.delete('stage');
  if(q.has('stage')){
   const n=Number(q.get('stage'));
-  const separate=['lost-isles','whisper','windcliff','echo-long','echo-review'].includes(realm);
+  const separate=['whisper','windcliff','echo-long','echo-review'].includes(realm);
   if(!stageOpen(realm,n,progress)||separate&&!progress.worlds.includes(realm)&&!progress.stages.includes(realm+':'+n))q.delete('stage');
  }
  if(url.href!==location.href){location.replace(url.href);return false}
@@ -47,7 +48,7 @@ export function installStageGate(){
  const realm=entryRealm(new URL(location.href));if(!realm||realm==='prototype')return;
  const selector='.journey-stages button[data-stage], #wind-chapters button[data-stage], #stage-meter button[data-stage-jump], #meter button[data-stage]';
  const stage=b=>Number(b.dataset.stage||b.dataset.stageJump);
- const separate=['lost-isles','whisper','windcliff','echo-long','echo-review'].includes(realm);
+ const separate=['whisper','windcliff','echo-long','echo-review'].includes(realm);
  const allowed=b=>{const n=stage(b),progress=readPractice();return stageOpen(realm,n,progress)&&( !separate||progress.worlds.includes(realm)||progress.stages.includes(realm+':'+n))};
  function paint(){for(const b of document.querySelectorAll(selector)){const locked=!allowed(b),current=b.classList.contains('current')||b.getAttribute('aria-current')==='step';b.classList.toggle('phonics-stage-locked',locked&&!current);if(locked)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')}}
  document.addEventListener('click',e=>{const b=e.target.closest?.(selector);if(b&&!allowed(b)){e.preventDefault();e.stopImmediatePropagation()}},true);
