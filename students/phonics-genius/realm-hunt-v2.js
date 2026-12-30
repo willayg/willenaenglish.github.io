@@ -173,8 +173,10 @@ function drawTransportDockGuide(){
 }
 let wordHintUntil=0,wordHintNext=0;
 // The later word-hunt worlds assume the child already knows the controls.
-const WORD_GUIDE_DELAY=8000;let wordGuideAfter=Infinity;
-const resetWordGuide=()=>{wordGuideAfter=performance.now()+WORD_GUIDE_DELAY};
+const WORD_GUIDE_DELAY=8000,EXPANSION_HINT_DELAY=10000,EXPANSION_HINT_DURATION=4000;let wordGuideAfter=Infinity;
+// Expansion hunters know the controls. A single location hint is available for
+// each uncollected sound after ten seconds, not a recurring tutorial.
+const resetWordGuide=()=>{wordGuideAfter=performance.now()+(focusHunt?EXPANSION_HINT_DELAY:WORD_GUIDE_DELAY);if(focusHunt)wordHintUntil=0};
 // The level's learning sequence is separate from the growth renderer.
 const soundscape=createBunnyAudio({muteKey:'willena:phonics:forest-ambience-muted'});const startRealmAudio=stage=>soundscape.startForest(stage,env.musicTheme||(bridgeMode||magicMode?'river':realmName));
 let soundStarted=false,nextStepSound=0,speechTimer=0,wrongHearTimer=0,nextMissionTimer=0,missionOpenTimer=0;
@@ -260,7 +262,7 @@ function drawWordHud(){
  wordHud.hidden=finished;const slots=wordHud.querySelector('.word-slots'),collected=round-wordStart();
  slots.replaceChildren(...currentUnits().map((c,i)=>{const b=document.createElement('button');b.type='button';const found=i<collected,next=i===collected;b.className=found?'collected':next?'needed':'uncollected';if(focusHunt&&c.length>1)b.classList.add('focused-unit');
    if(found){b.textContent=c;b.setAttribute('aria-label',c+' collected');b.onclick=()=>focusHunt?playUnitClip(c):playClip(letters[c][env.letterNames?'name':'sound'])}
-   else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label',focusHunt&&c.length>1?'Listen to the next sound':env.letterNames?'Listen to the next letter':'Listen to the next sound');b.onclick=()=>{hearSound();wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}
+   else if(next){b.innerHTML=icon('sound');b.setAttribute('aria-label',focusHunt&&c.length>1?'Listen to the next sound':env.letterNames?'Listen to the next letter':'Listen to the next sound');b.onclick=()=>{hearSound();if(!focusHunt){wordHintUntil=performance.now()+4500;wordHintNext=wordHintUntil+16000}}}
    else{b.textContent='';b.disabled=true;b.setAttribute('aria-label','Uncollected letter '+(i+1))};return b}));
  syncReturnButton();
 }
@@ -464,12 +466,13 @@ function syncReturnButton(){
  const carrying=deliveryReady(),atDock=on===0&&Math.abs(x-deliveryX())<45;
  button.hidden=!carrying||finished||!!bridgeTutorial||portalDeposit||storyActive||!active;
  button.disabled=portalRoute||portalDeposit||!!jump||!!ferryRide;
- button.classList.toggle('first',bridgeMode?bridgePlaced<2:wordDone===0);
+ button.classList.toggle('first',!focusHunt&&(bridgeMode?bridgePlaced<2:wordDone===0));
  const copy=portalRoute?'Returning…':atDock?(bridgeMode?'Place stone':'Open portal'):(bridgeMode?(bridgePlaced<2?'Return to bridge':'Show bridge'):'Return to portal');
  if(button.querySelector('span').textContent!==copy){button.querySelector('span').textContent=copy;button.setAttribute('aria-label',copy)}
 }
 function drawCarryGuide(t){
  if(!carryGuide)return;syncReturnButton();
+ if(focusHunt){carryGuide.hide();return}
  const demo=bridgeTutorial==='find'||bridgeTutorial==='carry';
  if(!active||finished||storyActive||portalDeposit||(!demo&&(portalRoute||jump||ferryRide||pending||collect))){carryGuide.hide();return}
  const carrying=deliveryReady(),liftQuest=lifts.length&&(liftShelf(on)||(!carrying&&orbs.some(o=>liftShelf(o.id)&&o.letter===sounds[round]))),first=bridgeMode?bridgePlaced<2:wordDone===0||!!liftQuest;
@@ -888,14 +891,18 @@ function drawEdgeWaypoint(){
 // When the target is off-screen, a brief directional hint helps children
 // recover from a narrow viewport. Nothing is moved or automatically collected.
 function drawWordHint(t){
- if(!wordMode||wordDone===0||!active||finished||wordReady()||storyActive||jump||ferryRide||portalRoute)return;
+ if(!wordMode||(!focusHunt&&wordDone===0)||!active||finished||wordReady()||storyActive||jump||ferryRide||portalRoute||(focusHunt&&(pending||collect||portalDeposit)))return;
  const o=orbs.find(a=>env.wordSet?a.letter===sounds[round]:a.slot===round-wordStart());
  if(!o)return;
- const sx=(o.x-cx)*S,sy=(o.y+Math.sin(t/620+o.x)*3-cy)*S;
+ if(focusHunt){if(t>=wordGuideAfter){wordGuideAfter=Infinity;wordHintUntil=t+EXPANSION_HINT_DURATION}if(t>=wordHintUntil)return}
+ // Point to the dock rather than an impossible jump when the needed letter
+ // is across a transport edge directly reachable from this platform.
+ let hintX=o.x,hintY=o.y+Math.sin(t/620+o.x)*3;
+ if(focusHunt&&o.id!==on){const next=carryGuideStep({on,x,y,target:{id:o.id,x:o.x,y:o.y,orb:o,kind:'pickup'},links:transportLinks(),enabled:platformEnabled,height:(id,xx)=>height(P[id],xx)}),crossing=next?.kind==='jump'?transportEdge(on,next.to):null;if(crossing){hintX=crossing.from;hintY=height(P[on],hintX)-83}}
+ const sx=(hintX-cx)*S,sy=(hintY-cy)*S;
  const margin=Math.max(30,30*S),top=Math.min(148,H*.38),bottom=H-margin;
  const visible=sx>=margin&&sx<=W-margin&&sy>=top&&sy<=bottom;
- if(t>=wordHintNext){if(!env.wordSet&&!visible){wordHintUntil=t+3500}wordHintNext=t+16000}
- if(t>=wordHintUntil)return;
+ if(!focusHunt){if(t>=wordHintNext){if(!env.wordSet&&!visible){wordHintUntil=t+3500}wordHintNext=t+16000}if(t>=wordHintUntil)return;}
  g.save();g.shadowColor='#a4efd7';g.shadowBlur=8;g.strokeStyle='#c1ffdf';g.lineWidth=2;
  if(visible){
   g.globalAlpha=.65+.3*Math.sin(t/190);g.beginPath();g.arc(sx,sy,(30+3*Math.sin(t/190))*S,0,Math.PI*2);g.stroke()
@@ -946,7 +953,7 @@ function renderActorCover(){
 
 function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive&&storyKind==='intro'?0:stage)}
 function drawChunks(layer,x,y){const right=x+W/S,bottom=y+H/S;for(let iy=Math.floor(y/TILE);iy<=Math.floor(bottom/TILE);iy++)for(let ix=Math.floor(x/TILE);ix<=Math.floor(right/TILE);ix++){const key=layer+':'+ix+':'+iy;let tile=tiles.get(key);if(tile){tiles.delete(key);tiles.set(key,tile)}else{tile=document.createElement('canvas');tile.width=tile.height=TILE;const main=g;g=tile.getContext('2d');try{g.translate(-ix*TILE,-iy*TILE);drawStatic(layer,ix*TILE,iy*TILE,(ix+1)*TILE,(iy+1)*TILE)}finally{g=main}tiles.set(key,tile);while(tiles.size>MAX_TILES){const oldest=tiles.keys().next().value;tiles.delete(oldest)}}g.drawImage(tile,ix*TILE,iy*TILE)}}
-let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else{if(env.wordSet&&active&&wordDone===0)resetWordGuide();schedule()}});
+let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else{if(focusHunt&&active){wordHintUntil=0;if(wordGuideAfter!==Infinity)resetWordGuide()}else if(env.wordSet&&active&&wordDone===0)resetWordGuide();schedule()}});
 function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(bridgeEntrance){walking=bridgeEntranceMotion(t);cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}else if(active){if(ferryRide){moveTransport(dt)}else if(jump){const glide=magicMode&&jump.magicPower==='glide',lift=magicMode&&jump.magicPower==='lift',stop=!jump.charged&&!finished?(glide?.5:lift&&!magicLiftHeld?Math.max(.34,jump.u):1):1;const prevU=jump.u;jump.u=Math.min(stop,jump.u+dt/jump.d);if(glide&&prevU<.5&&jump.u===.5&&!jump.charged&&!finished)magicNote('Tap the wind ring to boost!');if(lift&&prevU<.34&&jump.u===.34&&!jump.charged&&!finished)magicNote('Hold anywhere — ride the wind up!');if(lift&&jump.u>=.84&&!jump.charged){jump.charged=true;magicLiftHeld=false;if(!finished)magicNote(magicTravelPrompt())}let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if((wordMode||bridgeMode)&&portalRoute){advancePortal()}}if(magicMode){magicCheckArrival();if(landed)saveForest()}if(bridgeMode&&bridgePlaced===TOTAL&&on===BRIDGE_BANK_ID&&!jump){if(bridgeArea==='bridge'&&x>=BRIDGE_GOAL-65&&(!finished||face>0))beginBridgeEntrance(1);else if(bridgeCrossed&&bridgeArea==='oasis'&&x<=BRIDGE_GOAL+65&&face<0)beginBridgeEntrance(-1)}cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}
 if(bridgeMode&&portalDeposit&&!storyActive){if(bridgeBuildAnim){const a=bridgeBuildAnim,p=bridgeStoneMotion(a,t),back=clamp((t-a.start-a.returnAt)/a.returnMs,0,1),ease=back*back*(3-2*back);bridgePanX=p.x+(BRIDGE_DOCK-p.x)*ease}cx+=(areaCameraX(bridgePanX,.57)-cx)*Math.min(1,dt*5);if(bridgeCrumble){const elapsed=t-bridgeCrumble.start,u=clamp((elapsed-380)/1100,0,1),back=clamp((elapsed-1750)/600,0,1);const fy=1000+465*u*(1-back);cy+=(clamp(fy-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}}
 let bg=g.createLinearGradient(0,0,0,H);const enchantedSky=bridgeMode&&bridgeArea==='oasis';bg.addColorStop(0,enchantedSky?'#514f78':env.world?(env.world.skyTopStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyTop):'#25244d');bg.addColorStop(.48,enchantedSky?'#a2809a':env.world?(env.world.skyMiddleStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyMiddle):'#416d80');bg.addColorStop(1,enchantedSky?'#d9b39b':(env.world?env.world.sky:skyColors)[storyActive&&storyKind==='intro'?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
