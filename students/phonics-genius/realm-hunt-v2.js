@@ -22,7 +22,7 @@ import {tombWorld,alienWorld,huntWordOrbs,TOMB_INTRO,TOMB_END,ALIEN_INTRO,ALIEN_
 // Only the selected expansion loads its new art and vocabulary. Existing
 // adventures keep their original boot request graph and asset footprint.
 const newRealmId=document.body.dataset.realm;
-const [newRealmWorld,newRealmCourse]=newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=1'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=1'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=ferry1'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
+const [newRealmWorld,newRealmCourse]=newRealmId==='roaring'?await Promise.all([import('./roaring-canyons-world.js?v=lift1'),import('./roaring-canyons-course.js?v=1')]):newRealmId==='dunes'?await Promise.all([import('./shifting-dunes-world.js?v=lift1'),import('./shifting-dunes-course.js?v=1')]):newRealmId==='lost-isles'?await Promise.all([import('./lost-isles-platform-world.js?v=ferry1'),import('./lost-isles-platform-course.js?v=1')]):[{},{}];
 const {roaringWorld,ROARING_INTRO,ROARING_END,duneWorld,DUNE_INTRO,DUNE_END,islesWorld,islesWordOrbs,ISLES_INTRO,ISLES_END}=newRealmWorld;
 const {ROARING_DEFAULT,ROARING_GROUPS,ROARING_WORD_AUDIO,ROARING_FOCUS,DUNE_DEFAULT,DUNE_GROUPS,DUNE_WORD_AUDIO,DUNE_FOCUS,ISLES_DEFAULT,ISLES_GROUPS,ISLES_WORD_AUDIO,ISLES_FOCUS}=newRealmCourse;
 import {TOMB_DEFAULT,ALIEN_DEFAULT,TOMB_GROUPS,ALIEN_GROUPS,ALIEN_WORD_AUDIO,explicitHuntWords,chooseHuntWords,getHuntRun,validatedTaken} from './word-hunt-course.js?v=blends2';
@@ -69,17 +69,21 @@ const ENVIRONMENTS={
   opening:[{en:'Find magic E! It stays quiet, but it can change the vowel sound.',ko:'마법의 E를 찾아요! 소리 나지 않지만 모음 소리를 바꿀 수 있어요.',from:[110,845],to:[340,880],ms:4700,audio:MAGIC_INTRO}],ending:[],signalX:285,surface:'Tap a glowing ledge',prompt:'Find the words. Add magic E. Explore the orange planet.',finaleTitle:'Magic unlocked!',awakened:'All four Magic E powers unlocked'}
 };
 const env=ENVIRONMENTS[document.body.dataset.realm]||ENVIRONMENTS.forest,realmName=env.name,wordMode=env.learningMode==='words',bridgeMode=env.learningMode==='blocks',magicMode=env.learningMode==='magic';
-const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100;
+const WORLD_WIDTH=env.world?.width||2300,WORLD_HEIGHT=env.world?.worldHeight||1100,WORLD_MIN_Y=Number.isFinite(env.world?.minY)?env.world.minY:-160;
+const lifts=['roaring','dunes'].includes(realmName)&&Array.isArray(env.world?.lifts)?env.world.lifts:[];
+const liftUnlocked=f=>wordDone>=Math.max(0,f.unlockWords||0);
+const liftShelf=id=>lifts.find(f=>f.b===id);
+const normalJumpAllowed=(from,to)=>!liftShelf(from)&&!liftShelf(to);
 // Start on the open snowbank, not inside the first foreground pine.
 const START_X=realmName==='frozen'?65:120;
 let bridgePlaced=0,bridgeCollected=[],bridgeCrossed=false,bridgePanX=BRIDGE_DOCK,bridgeHeldWrong=null,bridgeCrumble=null,bridgeBuildAnim=null,bridgeEntrance=null,bridgeArea='bridge';
 const bridgeReady=()=>bridgeMode&&(bridgePlaced<round||bridgeHeldWrong!==null);
 let bridgeTutorial='',bridgeTutorialTimer=0,bridgeTutorialSeen=false,bridgeGuideUntil=0;
 function bridgeProgressMessage(){return bridgeReady()?'Carry the stone to the bridge':round===TOTAL?'Cross the bridge':'Find the carved stone'}
-function bridgeStartAtDock(){bridgeArea='bridge';on=0;x=tx=BRIDGE_DOCK;y=height(P[0],x);face=-1;cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+function bridgeStartAtDock(){bridgeArea='bridge';on=0;x=tx=BRIDGE_DOCK;y=height(P[0],x);face=-1;cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))}
 
 let magicCubeX=MAGIC_CUBE_X,magicCubeSolved=false;
-const platformEnabled=id=>magicMode?magicPlatformEnabled(id,round,magicCubeSolved):!bridgeMode||bridgePlatformEnabled(id,bridgePlaced);
+const platformEnabled=id=>{const high=liftShelf(id);if(high&&!liftUnlocked(high))return false;return magicMode?magicPlatformEnabled(id,round,magicCubeSolved):!bridgeMode||bridgePlatformEnabled(id,bridgePlaced)};
 const deliveryReady=()=>wordReady()||bridgeReady();
 const deliveryX=()=>bridgeMode?BRIDGE_DOCK:PORTAL_X;
 if(wordMode)document.body.classList.add('word-hunt');
@@ -110,7 +114,11 @@ const currentWord=()=>words[wordDone]||words.at(-1),currentUnits=()=>unitsFor(cu
 function playUnitClip(unit){const f=focusFor(currentWord());if(f&&unit===f.glyph){playClip(phonemeSounds[f.id]?.audio);return}playClip(letters[unit]?.[env.letterNames?'name':'sound'])}
 function focusOrbs(w,index){
  const units=unitsFor(w),labels=[...units,...huntDecoys(units,focusFor(w),env.focus,index)];
- const sites=env.wordOrbs(realmName==='lost-isles'?units:units.map(u=>u[0]).join(''),index,height,P);
+ const proxy=units.map(u=>u[0]).join(''),custom=env.world?.wordOrbs;
+ let sites=custom?custom(units,index,height,P):env.wordOrbs(realmName==='lost-isles'?units:proxy,index,height,P);
+ // A future course edit must not place a necessary orb on a lift shelf before
+ // its unlock. Fall back to the original ordinary-site layout in that case.
+ if(lifts.length&&sites.some(o=>!platformEnabled(o.id)))sites=env.wordOrbs(proxy,index,height,P);
  return sites.slice(0,labels.length).map((orb,i)=>({...orb,letter:labels[i],slot:i}));
 }
 const directControls=options.get('controls')==='classic'?false:options.get('controls')==='direct'?true:env.directDefault!==false,storyPreview=options.get('story')==='1',storyEnabled=options.get('story')!=='0',endingPreview=options.get('ending')==='1';
@@ -122,40 +130,45 @@ const actorCover=document.createElement('canvas');actorCover.className='actor-co
 const P=env.world?env.world.platforms:[{a:0,b:2300,y:1000,k:'earth'},{a:180,b:650,y:865,k:'root'},{a:690,b:1010,y:730,k:'stone'},{a:1050,b:1460,y:850,k:'root'},{a:1470,b:1790,y:700,k:'stone'},{a:900,b:1450,y:570,k:'branch'},{a:640,b:940,y:450,k:'branch'},{a:35,b:560,y:315,k:'branch'},{a:1060,b:1410,y:310,k:'stone'},{a:1480,b:1960,y:440,k:'branch'},{a:1850,b:2150,y:580,k:'stone'},{a:1390,b:1840,y:170,k:'branch'},{a:255,b:345,y:730,k:'branch'},{a:480,b:640,y:585,k:'branch'},{a:760,b:1200,y:185,k:'branch'},{a:1900,b:2010,y:300,k:'branch'},{a:2140,b:2260,y:820,k:'root'},{a:90,b:175,y:510,k:'branch'},{a:650,b:735,y:300,k:'branch'}];
 const rawLinks=env.world?env.world.links:[[0,1,220,350],[0,3,1010,1180],[0,4,1800,1580],[1,2,570,740],[2,3,960,1160],[2,5,960,1100],[3,4,1400,1520],[4,5,1510,1320],[5,6,1100,890],[6,7,690,490],[6,8,890,1110],[5,8,1120,1350],[8,9,1360,1560],[9,10,1780,1900],[4,10,1740,1900],[8,11,1360,1480],[9,11,1760,1500],[0,12,130,300],[12,1,300,480],[12,13,300,520],[13,6,600,820],[7,14,490,900],[14,8,1100,1300],[14,11,1100,1500],[11,15,1720,1950],[15,10,1950,2110],[10,16,2050,2200],[16,0,2180,1850],[12,17,300,135],[17,7,135,350],[7,18,490,690],[18,14,690,900],[18,6,690,890]];
 function height(p,x){if(env.world)return env.world.height(p,x);if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=P.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}
-const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100);const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=START_X,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
+const links=rawLinks.filter(([a,b,ax,bx])=>Math.abs(ax-bx)>=100||lifts.some(f=>f.a===a&&f.b===b&&f.ax===ax&&f.bx===bx||f.b===a&&f.a===b&&f.bx===ax&&f.ax===bx));const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));let W=1,H=1,S=1,cx=0,cy=0,x=START_X,y=1000,on=0,tx=x,face=1,active=false,jump=null,pending=null,last=0,targets=[];
 let stage=0,round=0,orbs=[],orbHits=[],collect=null,finished=false,wave=null,previous=0,lastWrongTap=null;
-// Lost Isles alone supplies ferry edges. They are ordinary graph links for
-// path finding, but never airborne jumps. All other realms keep their exact
-// movement code; on either dock a fresh boat is always waiting.
+// Ferries and high lifts are explicit two-way graph links, never airborne
+// jumps. Only their authored worlds supply these transport hooks. At either
+// landing a ride is always available once the gate has unlocked.
 const ferries=realmName==='lost-isles'&&Array.isArray(env.world?.ferries)?env.world.ferries:[];
 let ferryRide=null;
 const ferryEdge=(from,to)=>{const f=ferries.find(f=>f.a===from&&f.b===to||f.b===from&&f.a===to);if(!f)return null;const outward=from===f.a,departure=outward?f.ax:f.bx,arrival=outward?f.bx:f.ax;return {ferry:f.id,to,from:departure,x:arrival,y:height(P[to],arrival),direction:outward?1:-1}};
-const dockEdges=()=>ferries.flatMap(f=>on===f.a?[ferryEdge(on,f.b)]:on===f.b?[ferryEdge(on,f.a)]:[]).filter(Boolean);
-function beginFerry(edge){
+const liftEdge=(from,to)=>{const f=lifts.find(f=>(f.a===from&&f.b===to||f.b===from&&f.a===to)&&liftUnlocked(f));if(!f)return null;const up=from===f.a,departure=up?f.ax:f.bx,arrival=up?f.bx:f.ax;return {lift:f.id,kind:f.kind,to,from:departure,x:arrival,y:height(P[to],arrival),direction:up?1:-1}};
+const transportEdge=(from,to)=>ferryEdge(from,to)||liftEdge(from,to);
+const transportLinks=()=>lifts.length?links.filter(([a,b])=>platformEnabled(a)&&platformEnabled(b)):links;
+const dockEdges=()=>[...ferries,...lifts.filter(liftUnlocked)].flatMap(f=>on===f.a?[transportEdge(on,f.b)]:on===f.b?[transportEdge(on,f.a)]:[]).filter(Boolean);
+function beginTransport(edge){
  pending=null;collect=null;lastBranchTap=null;jump=null;tx=x;
  if(Math.abs(x-edge.from)>2){pending=edge;tx=edge.from;return}
- face=edge.direction;const destY=height(P[edge.to],edge.x),deckY=height(P[on],edge.from);
- ferryRide={...edge,ax:edge.from,ay:deckY,by:destY,travelX:edge.from,u:0,d:reduceStory?1.45:clamp(Math.abs(edge.x-edge.from)/425,3.2,4.8)};
- x=tx=edge.from;y=deckY;soundscape.play('splash');status('Sailing between islands');
+ const isLift=edge.lift!==undefined;face=isLift?(Math.sign(edge.x-edge.from)||face):edge.direction;const destY=height(P[edge.to],edge.x),deckY=height(P[on],edge.from);
+ const duration=isLift?clamp(Math.hypot(edge.x-edge.from,destY-deckY)/220,3.4,5.2):clamp(Math.abs(edge.x-edge.from)/425,3.2,4.8);
+ ferryRide={...edge,ax:edge.from,ay:deckY,by:destY,travelX:edge.from,travelY:deckY,travelFace:face,u:0,d:reduceStory?1.45:duration};
+ x=tx=edge.from;y=deckY;soundscape.play(isLift?'tap':'splash');status(isLift?(edge.kind==='kite'?'Riding the kite':'Riding the stone lift'):'Sailing between islands');
 }
-function moveFerry(dt){
+function moveTransport(dt){
  const f=ferryRide;if(!f)return false;
  f.u=Math.min(1,f.u+dt/f.d);const smooth=f.u*f.u*(3-2*f.u);
  // A smooth departure and arrival, but a mostly linear crossing, to keep
  // the camera tracking and the fox's feet fixed to the deck throughout.
- const u=.32*smooth+.68*f.u;x=tx=f.ax+(f.x-f.ax)*u;y=f.ay+(f.by-f.ay)*u;f.travelX=x;face=f.direction;
+ const u=.32*smooth+.68*f.u;x=tx=f.ax+(f.x-f.ax)*u;y=f.ay+(f.by-f.ay)*u;f.travelX=x;f.travelY=y;face=f.travelFace;
  if(f.u>=1){on=f.to;x=tx=f.x;y=height(P[on],x);ferryRide=null;soundscape.play('land');if(!finished)status(portalRoute?'Returning to the portal':wordReady()?'Return to the portal':'Find the sound')}
  return true
 }
-function drawFerryDockGuide(){
- if(!ferries.length||!active||jump||ferryRide||portalRoute||portalDeposit||pending||collect||storyActive)return;
+function drawTransportDockGuide(){
+ if(!ferries.length&&!lifts.length||!active||jump||ferryRide||portalRoute||portalDeposit||pending||collect||storyActive)return;
  for(const edge of dockEdges()){
   if(Math.abs(edge.from-x)>360)continue;
-  const wx=edge.from,wy=height(P[on],wx)-83,rawX=(wx-cx)*S,rawY=(wy-cy)*S,sx=clamp(rawX,29,W-29),sy=clamp(rawY,116,H-32),offset=rawX!==sx;
+  const isLift=edge.lift!==undefined,wx=edge.from,wy=height(P[on],wx)-83,rawX=(wx-cx)*S,rawY=(wy-cy)*S,sx=clamp(rawX,29,W-29),sy=clamp(rawY,116,H-32),offset=rawX!==sx;
   g.save();g.translate(sx,sy);g.shadowBlur=8;g.shadowColor='#9be1d6';g.fillStyle='#203f58ed';g.strokeStyle='#b5f2df';g.lineWidth=1.6;g.beginPath();g.arc(0,0,22,0,Math.PI*2);g.fill();g.stroke();g.shadowBlur=0;
-  g.fillStyle='#f4df9c';g.beginPath();g.moveTo(-7,4);g.lineTo(-1,-12);g.lineTo(10,4);g.closePath();g.fill();g.strokeStyle='#e9fff1';g.lineWidth=1.8;g.beginPath();g.moveTo(-1,-12);g.lineTo(-1,7);g.moveTo(-12,7);g.quadraticCurveTo(-3,17,11,7);g.stroke();
-  if(offset){g.strokeStyle='#fff4ce';g.lineWidth=2;g.beginPath();g.moveTo(edge.direction*12,-4);g.lineTo(edge.direction*17,0);g.lineTo(edge.direction*12,4);g.stroke()}
-  g.restore();targets.push({...edge,sx,sy,ferryDock:true});
+  if(isLift){g.fillStyle='#eedda6';g.beginPath();if(edge.kind==='kite'){g.moveTo(-3,-14);g.lineTo(12,-3);g.lineTo(-3,9);g.lineTo(-13,-3);g.closePath();g.fill();g.strokeStyle='#f1fff0';g.lineWidth=1.8;g.beginPath();g.moveTo(-3,9);g.quadraticCurveTo(3,14,-4,17);g.stroke()}else{g.moveTo(-12,5);g.lineTo(-9,-7);g.lineTo(8,-7);g.lineTo(13,5);g.lineTo(7,10);g.lineTo(-8,10);g.closePath();g.fill();g.strokeStyle='#f1fff0';g.lineWidth=2;g.beginPath();g.moveTo(0,2);g.lineTo(0,-11*edge.direction);g.moveTo(-5,-6*edge.direction);g.lineTo(0,-11*edge.direction);g.lineTo(5,-6*edge.direction);g.stroke()}}
+  else{g.fillStyle='#f4df9c';g.beginPath();g.moveTo(-7,4);g.lineTo(-1,-12);g.lineTo(10,4);g.closePath();g.fill();g.strokeStyle='#e9fff1';g.lineWidth=1.8;g.beginPath();g.moveTo(-1,-12);g.lineTo(-1,7);g.moveTo(-12,7);g.quadraticCurveTo(-3,17,11,7);g.stroke()}
+  if(offset){const dir=rawX>sx?1:-1;g.strokeStyle='#fff4ce';g.lineWidth=2;g.beginPath();g.moveTo(dir*12,-4);g.lineTo(dir*17,0);g.lineTo(dir*12,4);g.stroke()}
+  g.restore();targets.push({...edge,sx,sy,...(isLift?{liftDock:true}:{ferryDock:true})});
  }
 }
 let wordHintUntil=0,wordHintNext=0;
@@ -191,7 +204,7 @@ function recordRealmPractice(){if(earnedExplore||endingPreview||options.get('qa'
  else{const done=finished&&sounds.join('')===env.sequence;recordPractice({realm,letters:sounds.slice(0,round),done,stages:done?[1]:[],progress:round,total:TOTAL});}
 }
 
-function restoreForest(){try{let s=JSON.parse(localStorage.getItem(storageKey));if(magicMode){if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL){round=s.round;stage=growthStageForRound(round);magicCubeSolved=round===TOTAL&&s.cubeSolved===true;magicCubeX=round===TOTAL&&Number.isFinite(s.cubeX)?clamp(s.cubeX,MAGIC_CUBE_X,MAGIC_SOCKETS[1].x):MAGIC_CUBE_X;finished=s.finished===true&&round===TOTAL&&magicCubeSolved;if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(-160,y-425)}}return}if(bridgeMode){if(s?.sequence===legacyBridgeSequence&&Number.isInteger(s.round)&&Number.isInteger(s.placed)&&Array.isArray(s.collected)){const shortenedRound=Math.min(s.round,TOTAL),shortenedPlaced=Math.min(s.placed,TOTAL);s={...s,sequence:sequenceKey,round:shortenedRound,placed:shortenedPlaced,collected:s.collected.slice(0,shortenedRound),heldWrong:s.round<TOTAL?s.heldWrong:null}}if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();if(round===bridgePlaced&&round<TOTAL&&s.heldWrong?.letter!==bridgeRounds[round].team&&bridgeRounds.some(q=>q.team===s.heldWrong?.letter)&&typeof s.heldWrong?.brick==='string')bridgeHeldWrong={letter:s.heldWrong.letter,brick:s.heldWrong.brick};bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(bridgePlaced);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(-160,y-425)}bridgeArea=bridgeCrossed&&(s.area==='oasis'||(s.area!=='bridge'&&x>BRIDGE_GOAL))?'oasis':'bridge'}return}if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?unitsFor(words[wordDone]).length:0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
+function restoreForest(){try{let s=JSON.parse(localStorage.getItem(storageKey));if(magicMode){if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL){round=s.round;stage=growthStageForRound(round);magicCubeSolved=round===TOTAL&&s.cubeSolved===true;magicCubeX=round===TOTAL&&Number.isFinite(s.cubeX)?clamp(s.cubeX,MAGIC_CUBE_X,MAGIC_SOCKETS[1].x):MAGIC_CUBE_X;finished=s.finished===true&&round===TOTAL&&magicCubeSolved;if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}}return}if(bridgeMode){if(s?.sequence===legacyBridgeSequence&&Number.isInteger(s.round)&&Number.isInteger(s.placed)&&Array.isArray(s.collected)){const shortenedRound=Math.min(s.round,TOTAL),shortenedPlaced=Math.min(s.placed,TOTAL);s={...s,sequence:sequenceKey,round:shortenedRound,placed:shortenedPlaced,collected:s.collected.slice(0,shortenedRound),heldWrong:s.round<TOTAL?s.heldWrong:null}}if(s?.sequence===sequenceKey&&validBridgeState(s.round,s.placed,s.collected)){round=s.round;bridgePlaced=s.placed;bridgeCollected=s.collected.slice();if(round===bridgePlaced&&round<TOTAL&&s.heldWrong?.letter!==bridgeRounds[round].team&&bridgeRounds.some(q=>q.team===s.heldWrong?.letter)&&typeof s.heldWrong?.brick==='string')bridgeHeldWrong={letter:s.heldWrong.letter,brick:s.heldWrong.brick};bridgeCrossed=s.crossed===true&&bridgePlaced===TOTAL;finished=bridgeCrossed;stage=growthStageForRound(bridgePlaced);if(Number.isInteger(s.pos?.on)&&P[s.pos.on]&&platformEnabled(s.pos.on)&&Number.isFinite(s.pos.x)){on=s.pos.on;x=tx=clamp(s.pos.x,P[on].a+18,P[on].b-18);y=height(P[on],x);cx=Math.max(0,x-200);cy=Math.max(WORLD_MIN_Y,y-425)}bridgeArea=bridgeCrossed&&(s.area==='oasis'||(s.area!=='bridge'&&x>BRIDGE_GOAL))?'oasis':'bridge'}return}if(s?.sequence===sequenceKey&&Number.isInteger(s.round)&&s.round>=0&&s.round<=TOTAL&&Number.isInteger(s.stage)){round=s.round;stage=clamp(s.stage,0,13);if(wordMode){wordDone=clamp(Number.isInteger(s.wordDone)?s.wordDone:0,0,words.length);if(round<wordStart()||round>wordStart()+(words[wordDone]?unitsFor(words[wordDone]).length:0)){round=wordStart()}returning=wordReady();finished=wordDone===words.length}else finished=round===TOTAL;if(finished)stage=13}}catch{}}
 if(bridgeMode){bridgeStartAtDock();try{bridgeTutorialSeen=localStorage.getItem(storageKey+':tutorial')==='1'}catch{}}
 // Preserve existing fixed-run progress on first launch after the upgrade.
 // A single JSON record contains both the selected words and all progress.
@@ -277,7 +290,7 @@ function endStoryScene(){
  if(!storyActive)return;
  storyGeneration++;storyActive=false;storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
  actor.style.visibility='visible';
- if(storySaved&&(storyKind==='outro'||round>0||bridgeMode||magicMode)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+ if(storySaved&&(storyKind==='outro'||round>0||bridgeMode||magicMode)){({x,y,cx,cy,on,tx,face}=storySaved)}else{x=tx=Math.max(120,x);on=0;y=height(P[0],x);cx=clamp(x-W/S*.42,0,Math.max(0,WORLD_WIDTH-W/S));cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))}
  storySaved=null;tiles.clear();
 }
 function finishStory(){if(!storyActive)return;const outro=storyKind==='outro';endStoryScene();if(outro)showCelebration();else if(bridgeMode)beginBridgeRound();else if(magicMode)beginMagicRound();else showMission()}
@@ -294,7 +307,7 @@ function startStoryShot(i){
   if(storyKind==='outro'||bridgeMode||magicMode){finishStory();return}
   // Only after the final narrated pan has faded out does Bunny Fox enter.
   storyNarration.onended=storyNarration.onerror=storyNarration.onplaying=null;storyNarration.pause();soundscape.setSpeechActive(false);
-  storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));face=1;storyShotLength=STORY_ENTRANCE;
+  storyCopy.style.visibility='hidden';actor.style.visibility='visible';x=tx=-65;on=0;y=height(P[0],0);cx=0;cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));face=1;storyShotLength=STORY_ENTRANCE;
   storyTimer=setTimeout(()=>{if(isStoryShot(i,generation))finishStory()},STORY_ENTRANCE);return
  }
  actor.style.visibility='hidden';actorCover.hidden=true;storyShotLength=scene.ms+240;storyCopy.style.visibility='visible';storyEn.textContent=scene.en;storyKo.textContent=scene.ko;
@@ -318,10 +331,10 @@ function storyMotion(t){
  const elapsed=Math.max(0,t-storyStart),fadeIn=1-clamp(elapsed/STORY_FADE,0,1),fadeOut=storyFadeStart?clamp((t-storyFadeStart)/STORY_FADE,0,1):0,fade=Math.max(fadeIn,fadeOut);
  fadeScreen.style.opacity=String(fade);storyCopy.style.opacity=String(1-fade);
  const scene=storyScenes()[storyIndex];
- if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));return walking>0&&walking<1}
+ if(!scene){const walking=clamp((elapsed-120)/(STORY_ENTRANCE-300),0,1);x=-65+225*walking;y=height(P[0],0);tx=x;face=1;cx=0;cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));return walking>0&&walking<1}
  const p=reduceStory?.5:clamp(elapsed/Math.max(1000,storyShotLength),0,1),ease=p*p*(3-2*p);
  const focusX=scene.from[0]+(scene.to[0]-scene.from[0])*ease,focusY=scene.from[1]+(scene.to[1]-scene.from[1])*ease;
- cx=areaCameraX(focusX,.5);cy=clamp(focusY-H/S*.5,-160,Math.max(-160,WORLD_HEIGHT-H/S));
+ cx=areaCameraX(focusX,.5);cy=clamp(focusY-H/S*.5,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));
  return false
 }
 function drawIntroSignal(t){
@@ -459,7 +472,7 @@ function drawCarryGuide(t){
  if(!carryGuide)return;syncReturnButton();
  const demo=bridgeTutorial==='find'||bridgeTutorial==='carry';
  if(!active||finished||storyActive||portalDeposit||(!demo&&(portalRoute||jump||ferryRide||pending||collect))){carryGuide.hide();return}
- const carrying=deliveryReady(),first=bridgeMode?bridgePlaced<2:wordDone===0;
+ const carrying=deliveryReady(),liftQuest=lifts.length&&(liftShelf(on)||(!carrying&&orbs.some(o=>liftShelf(o.id)&&o.letter===sounds[round]))),first=bridgeMode?bridgePlaced<2:wordDone===0||!!liftQuest;
  if(!first&&!(bridgeMode&&carrying&&t<bridgeGuideUntil)){carryGuide.hide();return}
  // Delay the pink 여기 guide after the mission opens and after every correct
  // letter; never offer it on subsequent words. Frozen/Bridge stay unchanged.
@@ -472,9 +485,9 @@ function drawCarryGuide(t){
  }
  const next=carryGuideStep({on,x,y,target,links,enabled:platformEnabled,height:(id,xx)=>height(P[id],xx)});
  if(!next){carryGuide.hide();return}
- const crossing=next.kind==='jump'?ferryEdge(on,next.to):null;
- const copy=crossing?'Take the boat!':next.kind==='jump'?'This way!':next.kind==='pickup'?'Tap here!':bridgeMode?'Place here!':'Open the portal!';
- const ko=crossing?'배를 타요!':next.kind==='jump'?'이쪽으로!':next.kind==='pickup'?'여기를 눌러요!':bridgeMode?'여기에 놓아요!':'문을 열어요!';
+ const crossing=next.kind==='jump'?transportEdge(on,next.to):null;
+ const copy=crossing?(crossing.lift!==undefined?(crossing.kind==='kite'?'Ride the kite!':'Ride the stone!'):'Take the boat!'):next.kind==='jump'?'This way!':next.kind==='pickup'?'Tap here!':bridgeMode?'Place here!':'Open the portal!';
+ const ko=crossing?(crossing.lift!==undefined?(crossing.kind==='kite'?'연을 타요!':'돌 승강기를 타요!'):'배를 타요!'):next.kind==='jump'?'이쪽으로!':next.kind==='pickup'?'여기를 눌러요!':bridgeMode?'여기에 놓아요!':'문을 열어요!';
  const objectRadius=next.kind==='return'?60*S:next.kind==='pickup'?36*S:18*S;
  const obstacles=orbs.map(o=>({x:(o.x-cx)*S,y:(o.y-cy)*S,r:34*S}));
  obstacles.push({x:(x-cx)*S,y:(y-27-cy)*S,r:29*S});
@@ -564,7 +577,7 @@ function bridgeEntranceMotion(t){
  const after=into-a.inMs-a.blackMs,u=clamp(after/a.walkMs,0,1);
  x=tx=BRIDGE_GOAL+(a.arrival-BRIDGE_GOAL)*u;y=height(P[on],x);face=a.direction;
  // Switch sides, camera limits and camera framing only under full black.
- if(!a.reframed){a.reframed=true;bridgeArea=a.direction>0?'oasis':'bridge';cx=areaCameraX(BRIDGE_GOAL+a.direction*65,a.direction>0?.24:.76);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))}
+ if(!a.reframed){a.reframed=true;bridgeArea=a.direction>0?'oasis':'bridge';cx=areaCameraX(BRIDGE_GOAL+a.direction*65,a.direction>0?.24:.76);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))}
  setBridgeFade(1-clamp(after/a.outFadeMs,0,1));
  if(u>=1){setBridgeFade(0);bridgeEntrance=null;if(a.first)complete(true);else{active=true;status(bridgeArea==='oasis'?'The secret garden is open':'Back at the bridge');saveForest()}return false}
  return after>0
@@ -586,7 +599,7 @@ function restartForest(){resetStageRewards(realmName,1);
  wordTaken=[];
  trace?.hide();mission.style.display='none';
  clearBridgeTutorial();resetMagicPanel();resetFinale();clearTimeout(nextMissionTimer);nextMissionTimer=0;endStoryScene();clearTimeout(wrongHearTimer);wrongHearTimer=0;clearTimeout(missionOpenTimer);missionOpenTimer=0;celebration.style.display='none';audio.pause();releaseSpeech();
- active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;bridgeArea='bridge';bridgeHeldWrong=bridgeCrumble=bridgeBuildAnim=bridgeEntrance=null;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=ferryRide=null;on=0;x=tx=START_X;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));if(bridgeMode)bridgeStartAtDock();nextStepSound=0;tiles.clear();
+ active=false;finished=false;stage=round=0;wordDone=0;bridgePlaced=0;bridgeCollected=[];bridgeCrossed=false;bridgeArea='bridge';bridgeHeldWrong=bridgeCrumble=bridgeBuildAnim=bridgeEntrance=null;returning=portalRoute=portalDeposit=false;previous=0;lastWrongTap=null;bankSplash.reset();(env.world?env.world.resetLife:resetForestLife)();wave=null;pending=collect=jump=ferryRide=null;on=0;x=tx=START_X;y=height(P[0],x);face=1;cx=0;cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));if(bridgeMode)bridgeStartAtDock();nextStepSound=0;tiles.clear();
  if(!soundStarted){soundStarted=true;startRealmAudio(0)}else soundscape.setForestGrowth(0);
  $('#cover').hidden=true;panel.style.display='flex';listenBtn.disabled=false;saveForest();spawn();if(storyEnabled)startStory();else if(bridgeMode)beginBridgeRound();else if(magicMode)beginMagicRound();else showMission()
 }
@@ -752,7 +765,7 @@ function goPortal(){
 function advancePortal(){
  if(!portalRoute||jump||ferryRide||pending||Math.abs(tx-x)>1)return;
  if(on===0){if(Math.abs(x-deliveryX())>2)tx=deliveryX();else{portalRoute=false;if(bridgeTutorial==='carry'){depositBridge();return}status(bridgeMode?'Tap the bridge foundation':'Tap the portal to open it')}return}
- const edge=routeToGround(on,links)[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
+ const edge=routeToGround(on,transportLinks())[0];if(!edge){portalRoute=false;status('Jump down to the portal');return}
  pending={...edge,y:height(P[edge.to],edge.x)};tx=edge.from;
 }
 function depositWord(){
@@ -770,14 +783,15 @@ function exits(){return links.filter(([a,b])=>platformEnabled(a)&&platformEnable
 // A single tap still walks/collects/uses the existing glowing waypoints.
 let lastBranchTap=null;
 function beginJump(p){
- const crossing=ferryEdge(on,p.to);if(crossing){beginFerry(crossing);return}
+ const crossing=transportEdge(on,p.to);if(crossing){beginTransport(crossing);return}
+ if(!normalJumpAllowed(on,p.to)){pending=collect=null;tx=x;status('Use the lift');return}
  pending=null;collect=null;lastBranchTap=null;tx=x;face=Math.sign(p.x-x)||face;if(magicMode)magicLiftHeld=false;
  const magicPower=magicMode?magicPowerForJump(on,p.to,round):'';soundscape.play('jump');jump={...p,magicPower,charged:false,ax:x,ay:y,u:0,d:magicPower==='glide'?2.6:magicPower==='lift'?2.3:clamp(.65+Math.hypot(p.x-x,p.y-y)/550,.75,p.distance!=null?1.75:1.55),h:magicPower==='glide'?83:magicPower==='lift'?26:clamp(55+Math.abs(p.x-x)*.18,65,150)}
 }
 function branchDestination(px,py,orb){
  const wx=cx+px/S,wy=cy+py/S,candidates=[];
  for(let id=0;id<P.length;id++){
-  if(id===on||!platformEnabled(id)||magicMode&&!magicCanTraverse(on,id,round,magicCubeSolved))continue;
+  if(id===on||!normalJumpAllowed(on,id)||!platformEnabled(id)||magicMode&&!magicCanTraverse(on,id,round,magicCubeSolved))continue;
   const p=P[id],xx=clamp(orb?.id===id?orb.x:wx,p.a+18,p.b-18),yy=height(p,xx),dx=xx-x,dy=yy-y;
   const power=magicMode?magicPowerForJump(on,id,round):'';if(Math.abs(dx)>(power==='glide'?1050:520)||dy< -405||dy>560)continue;
   const sx=(xx-cx)*S,sy=(yy-cy)*S;
@@ -808,12 +822,12 @@ function findDropSurface(platforms,height,on,x,y,wx,wy,threshold,enabled=()=>tru
  return candidates.sort((a,b)=>a.distance-b.distance)[0]||null;
 }
 function dropDestination(px,py){
- return findDropSurface(P,height,on,x,y,cx+px/S,cy+py/S,Math.max(38,48/S),id=>platformEnabled(id)&&(!magicMode||magicCanTraverse(on,id,round,magicCubeSolved)));
+ return findDropSurface(P,height,on,x,y,cx+px/S,cy+py/S,Math.max(38,48/S),id=>normalJumpAllowed(on,id)&&platformEnabled(id)&&(!magicMode||magicCanTraverse(on,id,round,magicCubeSolved)));
 }
 function currentBranchDistance(px,py){const p=P[on],xx=clamp(cx+px/S,p.a+18,p.b-18);return Math.hypot((xx-cx)*S-px,(height(p,xx)-cy)*S-py)}
 function directSurfaceVisible(only=null){
  for(let id=0;id<P.length;id++){
-  if(id===on||!platformEnabled(id)||only!==null&&id!==only||magicMode&&!magicCanTraverse(on,id,round,magicCubeSolved))continue;
+  if(id===on||!normalJumpAllowed(on,id)||!platformEnabled(id)||only!==null&&id!==only||magicMode&&!magicCanTraverse(on,id,round,magicCubeSolved))continue;
   const reach=magicMode&&magicPowerForJump(on,id,round)==='glide'?1050:520,p=P[id],l=Math.max(p.a+18,cx+22/S,x-reach),r=Math.min(p.b-18,cx+(W-22)/S,x+reach);
   if(r<l)continue;
   for(const xx of [l,(l+r)/2,r]){
@@ -832,9 +846,9 @@ function input(e){
  if(e.type==='pointerdown'){
   if(deliveryReady()&&Math.hypot(cx+px/S-deliveryX(),cy+py/S-(bridgeMode?980:PORTAL_Y-75))<85){goPortal();return}
   const now=performance.now(),hitOrb=orbHits.filter(q=>dist(q)<Math.max(24,(bridgeMode?34:focusHunt&&q.o.letter.length>1?34:27)*S)).sort((a,b)=>dist(a)-dist(b))[0];
-  if(hit?.ferryDock){lastBranchTap=null;pending=hit;collect=null;tx=hit.from;return}
+  if(hit?.ferryDock||hit?.liftDock){lastBranchTap=null;pending=hit;collect=null;tx=hit.from;return}
   if(hitOrb&&hitOrb.o.id===on&&(!hit||dist(hitOrb)<dist(hit))){lastBranchTap=null;pending=null;collect=hitOrb.o;tx=collect.x;return}
-  if(!hitOrb&&ferries.length){const wx=cx+px/S,wy=cy+py/S,dock=dockEdges().find(q=>Math.abs(wx-q.from)<82&&wy>=height(P[on],q.from)-125&&wy<=height(P[on],q.from)+48);if(dock){lastBranchTap=null;collect=null;pending=dock;tx=dock.from;status('Board the boat');return}}
+  if(!hitOrb&&(ferries.length||lifts.length)){const wx=cx+px/S,wy=cy+py/S,dock=dockEdges().find(q=>Math.abs(wx-q.from)<82&&wy>=height(P[on],q.from)-(q.lift!==undefined?170:125)&&wy<=height(P[on],q.from)+48);if(dock){lastBranchTap=null;collect=null;pending=dock;tx=dock.from;status(dock.lift!==undefined?'Board the lift':'Board the boat');return}}
   const lifeHit=!hit&&(!directControls||!hitOrb)&&(env.world?env.world.interactLife:interactForestLife)(cx+px/S,cy+py/S,stage);
   if(lifeHit){lastBranchTap=null;pending=collect=null;tx=x;soundscape.play(bridgeMode&&typeof lifeHit==='string'?lifeHit:'tap',.7);return}
   if(!hit){
@@ -862,7 +876,7 @@ field.addEventListener('pointerup',()=>{if(magicMode)magicLiftHeld=false});field
 // Portrait cameras can hide every authored jump destination. If that
 // happens, show one neutral edge arrow to the nearest ordinary waypoint.
 function drawEdgeWaypoint(){
- if(!active||jump||ferryRide||ferries.length&&portalRoute||pending||collect||magicMode&&(magicTask||magicPush))return;
+ if(!active||jump||ferryRide||(ferries.length||lifts.length)&&portalRoute||pending||collect||magicMode&&(magicTask||magicPush))return;
  const onward=magicMode?exits().find(q=>q.to===on+1):null;
  if(magicMode&&!finished&&!onward)return;
  if(directControls?directSurfaceVisible(onward?.to??null):targets.some(t=>t.sx>=23&&t.sx<=W-23&&t.sy>=95&&t.sy<=H-23))return;
@@ -933,8 +947,8 @@ function renderActorCover(){
 function drawStatic(layer,l,t,r,b){scenery(g,layer,l,t,r,b,storyActive&&storyKind==='intro'?0:stage)}
 function drawChunks(layer,x,y){const right=x+W/S,bottom=y+H/S;for(let iy=Math.floor(y/TILE);iy<=Math.floor(bottom/TILE);iy++)for(let ix=Math.floor(x/TILE);ix<=Math.floor(right/TILE);ix++){const key=layer+':'+ix+':'+iy;let tile=tiles.get(key);if(tile){tiles.delete(key);tiles.set(key,tile)}else{tile=document.createElement('canvas');tile.width=tile.height=TILE;const main=g;g=tile.getContext('2d');try{g.translate(-ix*TILE,-iy*TILE);drawStatic(layer,ix*TILE,iy*TILE,(ix+1)*TILE,(iy+1)*TILE)}finally{g=main}tiles.set(key,tile);while(tiles.size>MAX_TILES){const oldest=tiles.keys().next().value;tiles.delete(oldest)}}g.drawImage(tile,ix*TILE,iy*TILE)}}
 let raf=0;function schedule(){if(!document.hidden&&!raf)raf=requestAnimationFrame(render)}document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;last=0}else{if(env.wordSet&&active&&wordDone===0)resetWordGuide();schedule()}});
-function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(bridgeEntrance){walking=bridgeEntranceMotion(t);cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}else if(active){if(ferryRide){moveFerry(dt)}else if(jump){const glide=magicMode&&jump.magicPower==='glide',lift=magicMode&&jump.magicPower==='lift',stop=!jump.charged&&!finished?(glide?.5:lift&&!magicLiftHeld?Math.max(.34,jump.u):1):1;const prevU=jump.u;jump.u=Math.min(stop,jump.u+dt/jump.d);if(glide&&prevU<.5&&jump.u===.5&&!jump.charged&&!finished)magicNote('Tap the wind ring to boost!');if(lift&&prevU<.34&&jump.u===.34&&!jump.charged&&!finished)magicNote('Hold anywhere — ride the wind up!');if(lift&&jump.u>=.84&&!jump.charged){jump.charged=true;magicLiftHeld=false;if(!finished)magicNote(magicTravelPrompt())}let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if((wordMode||bridgeMode)&&portalRoute){advancePortal()}}if(magicMode){magicCheckArrival();if(landed)saveForest()}if(bridgeMode&&bridgePlaced===TOTAL&&on===BRIDGE_BANK_ID&&!jump){if(bridgeArea==='bridge'&&x>=BRIDGE_GOAL-65&&(!finished||face>0))beginBridgeEntrance(1);else if(bridgeCrossed&&bridgeArea==='oasis'&&x<=BRIDGE_GOAL+65&&face<0)beginBridgeEntrance(-1)}cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}
-if(bridgeMode&&portalDeposit&&!storyActive){if(bridgeBuildAnim){const a=bridgeBuildAnim,p=bridgeStoneMotion(a,t),back=clamp((t-a.start-a.returnAt)/a.returnMs,0,1),ease=back*back*(3-2*back);bridgePanX=p.x+(BRIDGE_DOCK-p.x)*ease}cx+=(areaCameraX(bridgePanX,.57)-cx)*Math.min(1,dt*5);if(bridgeCrumble){const elapsed=t-bridgeCrumble.start,u=clamp((elapsed-380)/1100,0,1),back=clamp((elapsed-1750)/600,0,1);const fy=1000+465*u*(1-back);cy+=(clamp(fy-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}}
+function render(t){raf=0;let dt=Math.min(.04,(t-(last||t))/1000);last=t;let walking=false,landed=false;if(storyActive){walking=storyMotion(t)}else if(bridgeEntrance){walking=bridgeEntranceMotion(t);cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}else if(active){if(ferryRide){moveTransport(dt)}else if(jump){const glide=magicMode&&jump.magicPower==='glide',lift=magicMode&&jump.magicPower==='lift',stop=!jump.charged&&!finished?(glide?.5:lift&&!magicLiftHeld?Math.max(.34,jump.u):1):1;const prevU=jump.u;jump.u=Math.min(stop,jump.u+dt/jump.d);if(glide&&prevU<.5&&jump.u===.5&&!jump.charged&&!finished)magicNote('Tap the wind ring to boost!');if(lift&&prevU<.34&&jump.u===.34&&!jump.charged&&!finished)magicNote('Hold anywhere — ride the wind up!');if(lift&&jump.u>=.84&&!jump.charged){jump.charged=true;magicLiftHeld=false;if(!finished)magicNote(magicTravelPrompt())}let u=clamp((jump.u-.1)/.8,0,1);x=jump.ax+(jump.x-jump.ax)*u;y=jump.ay+(jump.y-jump.ay)*u-jump.h*4*u*(1-u);if(jump.u===1){on=jump.to;x=jump.x;y=height(P[on],x);tx=x;jump=null;landed=true;soundscape.play(on===0&&(env.world?.bankWetness?.(x,y,stage)||0)>.18?'splash':'land')}}else{let dx=tx-x;walking=Math.abs(dx)>1;if(walking){face=Math.sign(dx);x+=face*Math.min(Math.abs(dx),dt*210);y=height(P[on],x);if(t>=nextStepSound){soundscape.play('run');nextStepSound=t+310}}else if(collect){take(collect)}else if(pending){beginJump(pending)}else if((wordMode||bridgeMode)&&portalRoute){advancePortal()}}if(magicMode){magicCheckArrival();if(landed)saveForest()}if(bridgeMode&&bridgePlaced===TOTAL&&on===BRIDGE_BANK_ID&&!jump){if(bridgeArea==='bridge'&&x>=BRIDGE_GOAL-65&&(!finished||face>0))beginBridgeEntrance(1);else if(bridgeCrossed&&bridgeArea==='oasis'&&x<=BRIDGE_GOAL+65&&face<0)beginBridgeEntrance(-1)}cx+=(areaCameraX(x)-cx)*Math.min(1,dt*5);cy+=(clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}
+if(bridgeMode&&portalDeposit&&!storyActive){if(bridgeBuildAnim){const a=bridgeBuildAnim,p=bridgeStoneMotion(a,t),back=clamp((t-a.start-a.returnAt)/a.returnMs,0,1),ease=back*back*(3-2*back);bridgePanX=p.x+(BRIDGE_DOCK-p.x)*ease}cx+=(areaCameraX(bridgePanX,.57)-cx)*Math.min(1,dt*5);if(bridgeCrumble){const elapsed=t-bridgeCrumble.start,u=clamp((elapsed-380)/1100,0,1),back=clamp((elapsed-1750)/600,0,1);const fy=1000+465*u*(1-back);cy+=(clamp(fy-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S))-cy)*Math.min(1,dt*4)}}
 let bg=g.createLinearGradient(0,0,0,H);const enchantedSky=bridgeMode&&bridgeArea==='oasis';bg.addColorStop(0,enchantedSky?'#514f78':env.world?(env.world.skyTopStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyTop):'#25244d');bg.addColorStop(.48,enchantedSky?'#a2809a':env.world?(env.world.skyMiddleStages?.[storyActive&&storyKind==='intro'?0:stage]||env.world.skyMiddle):'#416d80');bg.addColorStop(1,enchantedSky?'#d9b39b':(env.world?env.world.sky:skyColors)[storyActive&&storyKind==='intro'?0:stage]);g.fillStyle=bg;g.fillRect(0,0,W,H);g.save();g.scale(S,S);for(let layer=0;layer<3;layer++){g.save();const lx=cx*(.18+layer*.19),ly=cy*(.13+layer*.18);g.translate(-lx,-ly);drawChunks(layer,lx,ly);g.restore()}g.translate(-cx,-cy);
 drawChunks(3,cx,cy);
 const wet=on===0?(env.world?.bankWetness?.(x,y,stage)||0):0,snow=env.world?.snowDepth?.(on,x,y,stage)||0;
@@ -942,10 +956,11 @@ bankSplash.update(dt,{x,y,depth:wet,snow,walking,landed,face,enabled:!!env.world
 bankSplash.draw(g,cx,cy,cx+W/S,cy+H/S);
 (env.world?env.world.drawLife:drawForestLife)(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S);
 if(ferries.length)env.world.drawFerries?.(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S,ferryRide?{id:ferryRide.ferry,x:ferryRide.travelX,direction:ferryRide.direction,active:true}:{active:false});
+if(lifts.length)env.world.drawLifts?.(g,storyActive&&storyKind==='intro'?0:stage,t,cx,cy,W/S,H/S,ferryRide?.lift!==undefined?{id:ferryRide.lift,x:ferryRide.travelX,y:ferryRide.travelY,direction:ferryRide.direction,progress:ferryRide.u,active:true,wordDone,unlocked:true}:{active:false,wordDone,unlocked:lifts.some(liftUnlocked)});
 if(magicMode&&soundStarted&&!storyActive){drawMagicQuest(g,round,magicPhase,t,cx,cy,W/S,H/S,magicHeld,magicCubeX,magicCubeSolved,magicCubeSelected||!!magicPush);if(jump&&(jump.magicPower==='glide'||jump.magicPower==='lift')&&!jump.charged&&jump.u>=(jump.magicPower==='lift'?.34:.5)&&!finished)drawMagicAirRing(g,x,y-77,t,jump.magicPower);drawMagicTravel(g,x,y,face,jump,t,finished,magicHeld)}
 if(bridgeMode){drawBridgeConstruction(g,bridgePlaced,cx,cy,W/S,H/S,t,bridgeBuildAnim,bridgeCollected);drawBridgeFlight(g,bridgeBuildAnim,t);drawBridgeCrumble(g,t);if(cx+W/S>BRIDGE_GOAL-75&&cx<BRIDGE_GOAL+75)drawOasisGate(g,BRIDGE_GOAL,bridgeGateAmount(t),t,bridgePlaced===TOTAL,bridgeArea==='oasis');if(active&&bridgeReady()&&!storyActive){g.save();g.translate(x-face*30,y-39+(walking?Math.sin(t/90)*2:0));g.scale(.56,.56);drawBridgeStone(g,{x:0,y:0,letter:bridgeHeldWrong?.letter||bridgeRounds[round-1].team,brick:bridgeHeldWrong?.brick||bridgeCollected.at(-1)},t);g.restore()}}
 if(directControls&&jump){g.save();g.globalAlpha=.33*Math.sin(Math.PI*jump.u);g.strokeStyle='#adead4';g.lineWidth=2;g.beginPath();g.ellipse(jump.x,jump.y-2,18,4,0,0,Math.PI*2);g.stroke();g.restore()}
-if(wordMode)(env.world?.drawPortal||drawPortal)(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!ferryRide&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawFerryDockGuide();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(ferryRide||(storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
+if(wordMode)(env.world?.drawPortal||drawPortal)(g,t,storyActive&&storyKind==='intro'?0:stage,!storyActive&&wordReady(),currentWord());if(storyActive){if(!wordMode)drawIntroSignal(t)}else if(soundStarted&&!finished)drawOrbs(t);if(wave&&!drawForestResonance(g,wave,t,stage))wave=null;if(finaleBurst)drawForestFinaleBurst(g,finaleBurst,t,bridgeMode?'river':realmName);targets=[];if(active&&!jump&&!ferryRide&&!directControls){for(const p of exits()){const yy=p.y-17,rad=13+2*Math.sin(t/450);if(p.x<cx-45||p.x>cx+W/S+45||yy<cy-45||yy>cy+H/S+45)continue;const halo=g.createRadialGradient(p.x,yy,1,p.x,yy,rad*2.7);halo.addColorStop(0,'#b9ffdf99');halo.addColorStop(.38,'#62ffd85c');halo.addColorStop(1,'#62ffd800');g.fillStyle=halo;g.beginPath();g.arc(p.x,yy,rad*2.7,0,Math.PI*2);g.fill();g.save();g.shadowColor='#76ffdb';g.shadowBlur=12;g.strokeStyle='#c9fff1';g.globalAlpha=.95;g.lineWidth=2.2;for(const rr of [rad,rad*.52]){g.beginPath();g.arc(p.x,yy,rr,0,Math.PI*2);g.stroke()}g.fillStyle='#d8fff0';g.beginPath();g.arc(p.x,yy,2.5,0,Math.PI*2);g.fill();g.restore();g.globalAlpha=1;targets.push({...p,sx:(p.x-cx)*S,sy:(yy-cy)*S})}}g.restore();drawEdgeWaypoint();drawTransportDockGuide();drawWordHint(t);drawCarryGuide(t);actor.style.left=(x-cx)*S+'px';const lift=finaleLift(t);actor.style.top=(y-cy-lift)*S+'px';actor.style.setProperty('--fox-facing',face);layoutFinalBubble(t,lift);runner.frame(jump?'jump':walking?'run':'idle',t/1000,jump?jump.u:undefined);if(ferryRide||(storyActive&&(storyKind==='outro'||storyIndex<storyScenes().length))||finalePhase)clearActorCover();else renderActorCover();schedule()}schedule();
 const snd=$('#sound');bindBunnyMute(snd,soundscape,()=>labelSound());function labelSound(){snd.setAttribute('aria-label',soundscape.muted?'Unmute music and effects':'Mute music and effects');snd.title=snd.getAttribute('aria-label')}labelSound();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.pause();releaseSpeech()}});
 window.addEventListener('pagehide',()=>{if(storyActive){storyNarration.pause();clearTimeout(storyTimer)}audio.pause();releaseSpeech();soundscape.stop()});
@@ -954,8 +969,8 @@ $('#home').innerHTML=icon('home')+((wordMode&&!env.wordSet)||bridgeMode?'<span>H
 $('#go').onclick=()=>{if(earnedExplore){round=TOTAL;stage=13;wordDone=words.length;finished=true;soundStarted=true;startRealmAudio(13);$('#cover').hidden=true;active=true;panel.style.display='flex';orbs=[];collect=pending=jump=null;listenBtn.disabled=true;
  if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const round of bridgeRounds){const b=bridgeStones.find(b=>b.letter===round.team&&!bridgeCollected.includes(b.brick));if(b)bridgeCollected.push(b.brick)}bridgeCrossed=true;bridgeArea='oasis';on=BRIDGE_BANK_ID;x=tx=OASIS_ARRIVAL;face=1}
  else{on=0;x=tx=START_X;face=1}
- y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();status(growthNames[13]);return}
-if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else if(ferries.length){on=ferries[0].b;x=tx=ferries[0].bx}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,-160,Math.max(-160,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
+ y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();status(growthNames[13]);return}
+if(bridgeMode&&round===0)bridgeStartAtDock();soundStarted=true;startRealmAudio(stage);$('#cover').hidden=true;active=true;panel.style.display='flex';if(endingPreview){round=TOTAL;stage=13;wordDone=words.length;finished=true;if(magicMode){magicCubeSolved=true;magicCubeX=MAGIC_SOCKETS[1].x;on=MAGIC_FINAL_PLATFORM;x=tx=MAGIC_GOAL}else if(bridgeMode){bridgePlaced=TOTAL;bridgeCollected=[];for(const q of bridgeRounds){const b=bridgeStones.find(b=>b.letter===q.team&&!bridgeCollected.includes(b.brick));bridgeCollected.push(b.brick)}bridgeCrossed=false;bridgeArea='bridge';finished=false;on=BRIDGE_BANK_ID;x=tx=BRIDGE_GOAL-65}else if(ferries.length){on=ferries[0].b;x=tx=ferries[0].bx}else{on=8;x=tx=1145}y=height(P[on],x);cx=areaCameraX(x);cy=clamp(y-H/S*.65,WORLD_MIN_Y,Math.max(WORLD_MIN_Y,WORLD_HEIGHT-H/S));soundscape.setForestGrowth(13);tiles.clear();if(bridgeMode)beginBridgeEntrance();else complete(true)}else if(finished){complete()}else{spawn();if(storyEnabled&&(round===0||storyPreview))startStory();else if(bridgeMode){beginBridgeRound()}else if(magicMode){beginMagicRound()}else if(wordMode&&wordReady()){active=true;if(env.wordSet)resetWordGuide();status('Bring the word to the portal')}else showMission()}};
 
 
 export const lessonTargets=()=>wordMode?[...(env.focus||[]).map(f=>soundCard(f.id,f.label,f.example,huntWordAudio(f.example))),...words.map(w=>wordCard(w,huntWordAudio(w)))]:bridgeMode?[...new Map(bridgeRounds.map(q=>[q.team,soundCard(q.sound,q.team,q.word,wordAudio(q.word))])).values(),...bridgeRounds.map(q=>wordCard(q.word,wordAudio(q.word)))]:sounds.map(c=>letterCard(c));

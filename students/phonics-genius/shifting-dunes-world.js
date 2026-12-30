@@ -2,7 +2,20 @@
 // The stable frozen-forest traversal graph is retained; sandstone surfaces
 // use exactly the same collision height and are joined to load-bearing ruins.
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
-const {platforms,links,height,locations}=frozenWorld;
+import {huntWordOrbs} from './word-hunt-worlds.js?v=4';
+const {platforms:basePlatforms,links:baseLinks,height,locations}=frozenWorld;
+// Sky shrine is higher than the jump envelope in either direction. A
+// reciprocal, unlockable kite ride is its only traversal edge.
+const HIGH_ID=19,HIGH_Y=-465;
+const platforms=[...basePlatforms,{a:1110,b:1520,y:HIGH_Y,k:'stone',kiteOnly:true}];
+const lifts=Object.freeze([{id:0,a:11,b:HIGH_ID,ax:1700,bx:1330,kind:'kite',unlockWords:2}]);
+const links=[...baseLinks,[11,HIGH_ID,1700,1330]];
+function wordOrbs(units,index,pointHeight=height,P=platforms){
+ const parts=Array.isArray(units)?units:[...units];
+ const sites=huntWordOrbs(parts.map(u=>u[0]).join(''),index,pointHeight,P);
+ if(index===2||index===7){const slot=parts.findIndex(u=>u.length>1),n=slot>=0?slot:Math.min(1,parts.length-1);if(sites[n])sites[n]={...sites[n],id:HIGH_ID,x:1250,y:pointHeight(P[HIGH_ID],1250)-44}}
+ return sites;
+}
 const W=2300,H=1120,TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const rand=i=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n)};
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -29,9 +42,9 @@ function sky(g,l,t,r,b,stage){
  const disc=grad(g,x,y-90,x,y+99,[[0,'#fcebc6'],[.58,'#f2b694'],[1,'#d78f9f']]);ellipse(g,x,y,85,85,disc);
  g.save();g.clip(new Path2D('M'+(x+86)+' '+y+'A86 86 0 1 0 '+(x-86)+' '+y+'A86 86 0 1 0 '+(x+86)+' '+y));
  for(let i=0;i<8;i++){let yy=y+12+i*11;line(g,'M'+(x-92)+' '+yy+'h184','#7b526f24',2+i*.7)}g.restore();
- ellipse(g,470,118,28,28,'#e9c0b078');ellipse(g,459,111,24,24,rgb('#463a61','#68507a',q));
- for(let i=0;i<70;i++){
-  let x=rand(73+i*3)*W,y=rand(51+i*7)*560-20;
+ ellipse(g,790,47,28,28,'#e9c0b078');ellipse(g,779,40,24,24,rgb('#463a61','#68507a',q));
+ for(let i=0;i<105;i++){
+  let x=rand(73+i*3)*W,y=rand(51+i*7)*950-360;
   if(x<l-5||x>r+5||y<t-5||y>b+5)continue;
   let rr=rand(i+8)*1.6+.6;ellipse(g,x,y,rr,rr,'#fce3c777');
  }
@@ -203,15 +216,74 @@ function windSculpture(g,a,id,stage){
  fill(g,poly([[x-23,y],[x-9,y-18],[x-7,y-h*.82],[x,y-h],[x+2,y-14],[x-2,y]]),'#c79c88');
  if(stage>1+id*3){ellipse(g,x,y-h,5,7,c);glow(g,x,y-h,51,c,.33)}
 }
+// Wisps at multiple depths help the kite's altitude read as a real journey
+// through atmospheric layers. The brightest cloud edges sit behind the shrine.
+function highClouds(g,l,t,r,b,layer,stage){
+ const q=stage/13,alpha=layer===1?'28':'38',baseColor=rgb('#d8b7c1','#f1d5ba',q)+alpha;
+ for(let i=0;i<7;i++){
+  const x=-260+i*448+(layer===1?140:0),y=-290+rand(711+i*14+layer)*330,w=180+rand(76+i)*180;
+  if(!visible(x,w,l,r)||y<t-120||y>b+100)continue;
+  const d='M'+(x-w)+' '+(y+22)+'Q'+(x-w*.52)+' '+(y-3)+' '+(x-w*.30)+' '+(y+2)+'Q'+(x-w*.13)+' '+(y-34)+' '+(x+w*.12)+' '+(y-5)+'Q'+(x+w*.41)+' '+(y-18)+' '+(x+w*.59)+' '+(y+5)+'Q'+(x+w*.86)+' '+(y+4)+' '+(x+w)+' '+(y+20)+'Q'+x+' '+(y+34)+' '+(x-w)+' '+(y+22)+'Z';
+  fill(g,d,baseColor);
+  line(g,'M'+(x-w*.8)+' '+(y+20)+'Q'+(x-w*.18)+' '+(y+8)+' '+(x+w*.31)+' '+(y+16),'#ffdfc442',2);
+ }
+}
+function skyShrine(g,stage,l,t,r,b){
+ const p=platforms[HIGH_ID],y=HIGH_Y,x=(p.a+p.b)/2,ready=stage>=2;
+ if(p.b<l-80||p.a>r+80||y<-700&&y<t-230||y+250<t||y-205>b)return;
+ // A wind-hewn island of layered strata gently narrows beneath its real
+ // landing surface. A luminous spiral suspends it rather than a tall column.
+ const d='M1110 '+y+'L1520 '+y+'Q1516 '+(y+45)+' 1471 '+(y+69)+'Q1440 '+(y+98)+' 1398 '+(y+109)+'Q1379 '+(y+142)+' 1333 '+(y+163)+'Q1281 '+(y+151)+' 1261 '+(y+124)+'Q1184 '+(y+108)+' 1179 '+(y+84)+'Q1124 '+(y+64)+' 1110 '+y+'Z';
+ glow(g,x,y+89,178,'#d8d9b5',ready?.22:.07);
+ fill(g,d,grad(g,0,y,0,y+165,[[0,'#d7af8e'],[.30,'#b17d80'],[.72,'#94728c'],[1,'#684f70']]));
+ g.save();g.clip(new Path2D(d));
+ fill(g,'M1350 '+y+'Q1418 '+(y+62)+' 1370 '+(y+162)+'H1540V'+y+'Z','#71546e72');
+ for(let i=1;i<7;i++){
+  const yy=y+i*25;
+  line(g,'M1100 '+(yy-10)+'Q1230 '+(yy+25)+' 1360 '+(yy+2)+'T1540 '+(yy-5),i%2?'#f4c9a173':'#70526e60',i%2?2.8:1.6);
+ }
+ for(let i=0;i<6;i++){
+  const xx=1205+i*43,yy=y+62+Math.sin(i*2)*16;
+  fill(g,poly([[xx,yy-12],[xx+6,yy],[xx,yy+15],[xx-7,yy]]),ready?gem[i%4]+'91':'#96798b');
+ }
+ g.restore();
+ // Keep the walkable top actual height; shallow carved stone cap.
+ fill(g,'M1110 '+y+'H1520L1511 '+(y+9)+'Q1320 '+(y+17)+' 1119 '+(y+8)+'Z','#e8c59c');
+ line(g,'M1110 '+y+'H1520',ready?'#fff0bb':'#e4c8a2',3);
+ const side=[{xx:1160,h:102},{xx:1470,h:119}];
+ for(let i=0;i<side.length;i++){
+  const a=side[i],z=a.xx,h=a.h,cs=gem[i+1];
+  // Carved tapered steles are grounded in the shrine and frame the letter.
+  fill(g,poly([[z-22,y],[z-15,y-h*.72],[z-9,y-h],[z+10,y-h],[z+18,y-h*.74],[z+22,y]]),'#876379');
+  fill(g,poly([[z-22,y],[z-15,y-h*.72],[z-9,y-h],[z+3,y-h],[z+6,y]]),'#ca9d89');
+  fill(g,poly([[z,y-h+16],[z+7,y-h+30],[z,y-h+44],[z-7,y-h+30]]),ready?cs:'#b09091');
+  if(ready)glow(g,z,y-h+29,52,cs,.32);
+  line(g,'M'+(z-13)+' '+(y-17)+'h26','#f1caa791',3);
+  for(let j=1;j<=2;j++)line(g,'M'+(z-8)+' '+(y-20-j*18)+'q8 -7 16 0','#d4b8a774',1.8);
+ }
+ // The old wind sanctuary's crescent crown, hollow rather than a solid
+ // door; the player can run across the full, unobstructed ledge.
+ g.save();g.translate(x-12,y-90);
+ line(g,'M-104 11Q-81 -59 -37 -103Q0 -130 38 -103Q83 -60 104 11','#936f86',11);
+ line(g,'M-104 8Q-79 -60 -37 -107Q0 -134 38 -107Q80 -63 104 8','#e6c29e',5.5);
+ for(let j=-2;j<=2;j++){
+  const xx=j*30,yy=-117+Math.abs(j)*16;
+  fill(g,poly([[xx,yy-5],[xx+4,yy+2],[xx,yy+9],[xx-4,yy+2]]),ready?'#c2f0d3':'#c0a5a5');
+ }
+ if(ready){glow(g,0,-63,75,'#b8e8d7',.22)}
+ fill(g,poly([[0,-88],[10,-66],[0,-39],[-10,-66]]),ready?'#ddf2c1':'#b49da7');
+ g.restore();
+ grass(g,1133,y,.88,18,stage);grass(g,1492,y,1,20,stage);
+}
 function createScenery(){
  return Object.assign(function(g,layer,l,t,r,b,stage=0){
   if(layer===0){sky(g,l,t,r,b,stage);return}
-  if(layer<=2){duneSilhouette(g,l,r,layer,stage);return}
+  if(layer<=2){duneSilhouette(g,l,r,layer,stage);highClouds(g,l,t,r,b,layer,stage);return}
   sandHills(g,l,r,stage);
   for(const [i,s] of [[98,118,278],[785,165,350],[1478,190,390],[2240,125,244]].entries())if(visible(s[0],s[1]*1.4,l,r))buriedTemple(g,s[0],1000,s[1],s[2],i,stage);
   // Both ends of each terrace are integrated with its lower neighbour.
   for(const [id,p] of platforms.entries()){
-   if(id===0||p.a>r+80||p.b<l-80)continue;
+   if(id===0||id===HIGH_ID||p.a>r+80||p.b<l-80)continue;
    const len=p.b-p.a,natural=[1,2,4,6,8,10,12,13,15,16,17,18].includes(id),positions=natural?[.5]:len>280?[.24,.78]:[.5];
    for(const k of positions){
     const x=mix(p.a,p.b,k),top=height(p,x);
@@ -219,14 +291,15 @@ function createScenery(){
    }
   }
   sandFloor(g,l,r,stage);
-  for(const [id,p] of platforms.entries())if(id&&p.a<=r+45&&p.b>=l-45)mesaShelf(g,p,id,stage);
+  for(const [id,p] of platforms.entries())if(id&&id!==HIGH_ID&&p.a<=r+45&&p.b>=l-45)mesaShelf(g,p,id,stage);
   for(const [id,x] of grove.entries())if(visible(x,65,l,r)){
    if(id%3===0)windTree(g,x,999,id,stage);else grass(g,x,999,.8+rand(id)*.5,id,stage);grass(g,x+14,999,.55,id+4,stage);
   }
-  for(const [id,p] of platforms.entries())if(id&&p.b-p.a>200){
+  for(const [id,p] of platforms.entries())if(id&&id!==HIGH_ID&&p.b-p.a>200){
    const x=p.b-36;if(visible(x,44,l,r))grass(g,x,height(p,x),.62,id+12,stage)
   }
   for(const [id,a] of winds.entries())if(visible(a.x,80,l,r))windSculpture(g,a,id,stage);
+  skyShrine(g,stage,l,t,r,b);
  },{coverNear:()=>false,actorForeground:()=>{}});
 }
 let hits=[],actions=new Map(),clock=0;
@@ -255,6 +328,69 @@ function desertBeetle(g,x,y,t,c,age,flip){
  line(g,'M-4 -21q8 6 6 16','#f9e5a6a0',1.2);
  ellipse(g,13,-10,5,5,'#ac9a8c');ellipse(g,15,-11,1.5,1.8,'#45374d');ellipse(g,15.4,-11.6,.5,.5,'#fffccd');
  line(g,'M14 -14q2 -4 5 -5','#8a7774',1.1);g.restore();
+}
+// A living glider-kite. The feet-level wooden sling is drawn beneath the
+// Bunny Fox sprite, and two sagging ropes attach it to the canopy. Fluttering
+// linen tails and wind ribbons make the lift read differently from a jump.
+function drawKite(g,x,y,t,{active=false,direction=1,progress=0,unlocked=true}={}){
+ const clock=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:t;
+ const sway=Math.sin(clock/530)*(active?9:5),bob=active?Math.sin(clock/390)*2.6:Math.sin(clock/430)*4;
+ const lift=active?127+Math.sin(Math.PI*progress)*25:113+bob,lean=active?direction*(9+Math.sin(clock/550)*4):sway;
+ const ky=-lift;
+ g.save();g.translate(x,y);
+ if(unlocked){
+  glow(g,lean,ky,85,'#d7eec1',.14+(active?.15:.03));glow(g,0,-5,45,'#f7ddac',active?.16:.27);
+  if(active)for(let j=0;j<6;j++){
+   const drift=(progress*90+j*31)%110,yy=(direction>0?1:-1)*(16+j*19)+Math.sin(clock/350+j)*5,dx=-55+(j%2)*12;
+   g.globalAlpha=(1-drift/130)*.38;line(g,'M'+(dx-drift*.3)+' '+(yy+10)+'Q'+(-16)+' '+(yy-16)+' '+(50+drift*.35)+' '+yy,j%2?'#d3f2ca':'#f2d0a3',2+j*.14);
+  }
+  g.globalAlpha=1;
+ }
+ // A tiny bronze-and-wood saddle rests at dock level until boarded;
+ // no collision change is implied by the art beyond the engine lift edge.
+ fill(g,'M-29 -6Q-24 1 0 4Q24 1 29 -6L27 -10H-27Z','#72566e');
+ fill(g,'M-27 -10Q0 -7 27 -10L22 -5Q0 -2 -22 -5Z','#e8bf91');
+ line(g,'M-25 -7Q0 -4 25 -7','#ffeece',1.2);
+ const rope=unlocked?'#f1d9ae':'#ae8e8a';
+ for(const side of [-1,1]){
+  const qx=lean+side*33;
+  line(g,'M'+side*24+' -6Q'+(side*34+lean*.4)+' '+(-lift*.49)+' '+qx+' '+(ky+8),rope,2.0);
+  line(g,'M'+side*24+' -6Q'+(side*20+lean*.51)+' '+(-lift*.46)+' '+(lean+side*13)+' '+(ky+33),rope+'c0',1.1);
+ }
+ g.save();g.translate(lean,ky);g.rotate((lean*.003)+Math.sin(clock/710)*.035);
+ const ivory=unlocked?'#f8e1af':'#bca596',green=unlocked?'#83c5ba':'#8e9295',rose=unlocked?'#d6a3b0':'#a18e9c';
+ // A diamond-shaped sail with Morrowind-like wing bends, stitched facets,
+ // and a tiny golden spindle, held by curved spars rather than a circle.
+ const tip=Math.sin(clock/200)*3;
+ fill(g,'M0 -51Q22 -31 65 '+(-4-tip)+'Q44 4 29 23L0 40L-29 23Q-44 4 -65 '+(-4+tip)+'Q-22 -31 0 -51Z','#77586f');
+ fill(g,'M0 -48Q21 -29 60 '+(-4-tip)+'Q37 1 28 21L0 36Z',green);
+ fill(g,'M0 -48L0 36L-28 21Q-37 1 -60 '+(-4+tip)+'Q-21 -29 0 -48Z',ivory);
+ fill(g,'M0 -48Q20 -26 59 '+(-4-tip)+'L13 4Z','#b7e3cb');
+ fill(g,'M0 -48Q-20 -26 -59 '+(-4+tip)+'L-13 4Z','#fceecd');
+ fill(g,'M-60 -4Q-37 2 -28 21L0 36L-13 4Z',rose);
+ fill(g,'M60 -4Q37 2 28 21L0 36L13 4Z','#b4c4ba');
+ line(g,'M-59 '+(-4+tip)+'Q0 7 59 '+(-4-tip),'#fff5d9b5',2);
+ line(g,'M0 -47L0 35','#a37b82',2.2);
+ line(g,'M-27 21L0 5 27 21','#f7dfb6',1.4);
+ fill(g,poly([[0,-11],[8,5],[0,18],[-8,5]]),'#f6df9f');
+ if(unlocked)glow(g,0,4,38,'#f7e9bb',.42);
+ // Independent silk pennants whip behind each wing and trailing keel.
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);let a=Math.sin(clock/150+side*2)*9,b=Math.cos(clock/230+side)*12;
+  fill(g,'M47 3Q'+(66+a)+' 17 '+(56+b)+' 31Q'+(48+b)+' 49 '+(68+a)+' 58Q'+(55+b)+' 48 '+(52+b)+' 29Q'+(59+a)+' 17 42 5Z',side===1?'#e7b2b8':'#b9dbbd');
+  g.restore()
+ }
+ line(g,'M0 34Q'+(Math.sin(clock/270)*16)+' 47 '+(Math.sin(clock/190)*10)+' 62','#e5cfaa',2.5);
+ g.restore();
+ g.restore();
+}
+function drawLifts(g,stage,t,cx,cy,w,h,state={}){
+ const m=120,vis=(x,y)=>x>=cx-m&&x<=cx+w+m&&y>=cy-m&&y<=cy+h+240;
+ const opened=!!state.unlocked;
+ if(state.active&&state.id===0){if(vis(state.x,state.y))drawKite(g,state.x,state.y,t,{active:true,direction:state.direction,progress:state.progress,unlocked:true});return}
+ const l=lifts[0],a=height(platforms[l.a],l.ax),b=height(platforms[l.b],l.bx);
+ if(vis(l.ax,a))drawKite(g,l.ax,a,t,{unlocked:opened});
+ if(opened&&vis(l.bx,b))drawKite(g,l.bx,b,t+571,{unlocked:true});
 }
 function drawLife(g,stage,t,cx,cy,w,h){
  clock=t;hits=[];const tt=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:t;
@@ -330,7 +466,7 @@ function drawPortal(g,t,stage,ready,word){
  fill(g,poly([[-83,0],[-75,-11],[75,-11],[83,0]]),'#d1a18a');line(g,'M-70 -9h140','#ffe2bc',2);
  g.restore()
 }
-export const duneWorld={platforms,links,height,locations,growth,skyTop:'#443955',skyMiddle:'#a66c82',
+export const duneWorld={platforms,links,height,locations,lifts,wordOrbs,drawLifts,minY:-690,growth,skyTop:'#443955',skyMiddle:'#a66c82',
  sky:stages.map(t=>rgb('#aa8290','#ffd09d',t)),
  skyTopStages:stages.map(t=>rgb('#393451','#5d4a76',t)),
  skyMiddleStages:stages.map(t=>rgb('#956b87','#c990a3',t)),
@@ -343,6 +479,7 @@ export const DUNE_INTRO=[
  {en:'Find the letters, build the words, and bring them to the living gate.',ko:'글자를 찾아 단어를 만들고 살아 있는 문으로 가져오세요.',from:[1250,620],to:[300,890],ms:5300,audio:'https://get-audio-urls.willena.workers.dev/audio/game_voice_pigfish_adventures_4320a08df4e87de0247cd9b9589fda22e57dedf7.mp3'}
 ];
 export const DUNE_END=[
- {en:'The wind is singing again! The sleeping desert is alive with magic.',ko:'다시 바람이 노래해요! 잠들었던 사막에 마법이 피어났어요.',from:[310,850],to:[1570,480],ms:4800}
+ {en:'The wind is singing again! The sleeping desert is alive with magic.',ko:'다시 바람이 노래해요! 잠들었던 사막에 마법이 피어났어요.',from:[310,850],to:[1330,-420],ms:4800}
 ];
+
 

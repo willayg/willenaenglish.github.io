@@ -2,8 +2,22 @@
 // platform hunts, re-authored as eroded sandstone. The ground is a continuous
 // walkable path; ledges are optional places to roam rather than puzzle steps.
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
-import {ALIEN_INTRO} from './word-hunt-worlds.js?v=4';
-const {platforms,links,height,locations}=frozenWorld;
+import {ALIEN_INTRO,huntWordOrbs} from './word-hunt-worlds.js?v=4';
+import {paintFloatingMesa,paintLiftDock,paintLiftStone,paintSkyLife} from './roaring-canyons-lift-art.js?v=lift1';
+const {height,locations}=frozenWorld;
+const HIGH=19,BASE=14,DOCK=1040;
+const platforms=Object.freeze([...frozenWorld.platforms,Object.freeze({a:1120,b:1640,y:-500,k:'stone'})]);
+export const lifts=Object.freeze([Object.freeze({id:0,a:BASE,b:HIGH,ax:DOCK,bx:1140,kind:'stone',unlockWords:2})]);
+const links=Object.freeze([...frozenWorld.links,[BASE,HIGH,DOCK,1140]]);
+// Keep ordinary orb positions unchanged. Two later missions ask for their
+// actual phonics cluster atop the unattainable floating mesa.
+export function roaringWordOrbs(wordOrUnits,index,h=height,P=platforms){
+ const units=Array.isArray(wordOrUnits)?wordOrUnits.slice():[...wordOrUnits];
+ const proxy=units.map(u=>u[0]).join('');
+ const orbs=huntWordOrbs(proxy,index,h,P);
+ if(index===2||index===7){const i=units.findIndex(u=>u.length>1);if(i>=0&&orbs[i]){const x=1535;orbs[i]={...orbs[i],letter:units[i],id:HIGH,x,y:h(P[HIGH],x)-44}}}
+ return orbs
+}
 const W=2300,TAU=Math.PI*2;
 const clamp=(a,l,h)=>Math.max(l,Math.min(h,a)),mix=(a,b,t)=>a+(b-a)*t;
 const rand=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453123;return x-Math.floor(x)};
@@ -44,6 +58,8 @@ function mesaShape(x,y,w,foot,seed){
 function distant(g,layer,l,t,r,b,stage){
  const p=stage/13;
  if(layer===0){
+  // Thin high-altitude wind bands become visible only on the lift ascent.
+  for(let k=0;k<5;k++){const yy=-260+k*76,xx=70+rand(k+41)*1800;if(xx+290<l||xx-290>r||yy<t-60||yy>b+60)continue;fill(g,'M'+(xx-270)+' '+yy+'Q'+(xx-115)+' '+(yy-24)+' '+(xx+20)+' '+(yy-7)+'T'+(xx+290)+' '+(yy+3)+'Q'+(xx+95)+' '+(yy+16)+' '+(xx-50)+' '+(yy+9)+'Z','#f6d8ca1e')}
   if(r>=650&&l<=1150){glow(g,886,197,228,'#ffe4bb',.30);oval(g,886,197,65,65,color('#dfbac1','#ffe4b3',p));}
   // Fine horizontal clouds, stretched by the wind instead of lumpy skies.
   for(let k=0;k<5;k++){const yy=200+k*100,xx=180+rand(k+7)*1600;
@@ -151,6 +167,7 @@ function ground(g,l,t,r,b,stage){
 const shelfShapes=platforms.map(shelfShape);
 function drawStatic(g,layer,l,t,r,bot,stage){
  if(layer<3){distant(g,layer,l,t,r,bot,stage);return}
+ if(r>=1060&&l<=1690&&bot>=-685&&t<=-225)paintFloatingMesa(g,platforms[HIGH],stage);
  for(let k=0;k<buttresses.length;k++){
   const [x,y,,w,foot]=buttresses[k];if(x+w*.9<l||x-w*.9>r||y>bot||foot<t)continue;
   buttress(g,x,y,w,foot,k,stage);
@@ -158,6 +175,7 @@ function drawStatic(g,layer,l,t,r,bot,stage){
  // Each cap wraps around the *real* traversable curve, a pale sunlit upper
  // edge and contrasting lower contour. All ledges remain distinguishable.
  for(let id=1;id<platforms.length;id++){
+  if(id===HIGH)continue;
   const p=platforms[id],shape=shelfShapes[id],{a,b,d,top,thick}=shape;
   if(b+30<l||a-30>r||p.y-38>bot||p.y+thick+40<t)continue;
   strata(g,d,(a+b)/2,Math.min(...top.map(q=>q[1])),b-a,thick+25,id+21,stage);
@@ -198,6 +216,7 @@ function lizard(g,x,y,face,t,i,excited){
 }
 function drawLife(g,stage,t,cx,cy,w,h){
  clock=t;hits=[];const tt=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:t;
+ if(cy<50)paintSkyLife(g,stage,tt,cx,cy,w,h);
  const visible=(x,y,margin=40)=>x>=cx-margin&&x<=cx+w+margin&&y>=cy-margin&&y<=cy+h+margin;
  // Dust follows coherent wind drift, brightening into little golden spores.
  for(let i=0;i<26+stage*2;i++){
@@ -272,7 +291,16 @@ function missionGrowth(stage){
   return '<g class="'+(i===stage-1?'forest-growth-fresh':'')+'"><circle cx="'+x+'" cy="'+y+'" r="12" fill="'+c+'" opacity=".12"/><path transform="translate('+x+' '+y+') rotate('+(i*37)+')" d="M0 -7Q7 -4 5 2Q2 7 -5 7Q-8 -3 0 -7Z" fill="'+c+'"/></g>'
  }).join('')+'</g>'
 }
-export const roaringWorld={platforms,links,height,locations,growth,sky,skyTop:palette.sky,skyMiddle:palette.mid,skyTopStages,skyMiddleStages,createScenery,drawLife,interactLife,resetLife,missionGrowth,drawPortal,
+function drawLifts(g,stage,t,cx,cy,w,h,state){
+ const f=lifts[0],lowY=height(platforms[BASE],f.ax),highY=height(platforms[HIGH],f.bx);
+ const visible=(x,y,m=150)=>x>=cx-m&&x<=cx+w+m&&y>=cy-m&&y<=cy+h+m;
+ const unlocked=!!state?.unlocked,active=state?.active===true&&state.id===f.id;
+ if(visible(f.ax,lowY))paintLiftDock(g,f.ax,lowY,t,unlocked,false);
+ if(visible(f.bx,highY))paintLiftDock(g,f.bx,highY,t,unlocked,true);
+ if(active){if(visible(state.x,state.y,190))paintLiftStone(g,state.x,state.y,t,true,state.direction,state.progress,stage)}
+ else if(unlocked){if(visible(f.ax,lowY))paintLiftStone(g,f.ax,lowY,t,false,1,0,stage);if(visible(f.bx,highY))paintLiftStone(g,f.bx,highY,t,false,-1,0,stage)}
+}
+export const roaringWorld={width:2300,worldHeight:1100,minY:-970,platforms,links,height,locations,growth,sky,skyTop:palette.sky,skyMiddle:palette.mid,skyTopStages,skyMiddleStages,createScenery,drawLife,interactLife,resetLife,missionGrowth,drawPortal,wordOrbs:roaringWordOrbs,lifts,drawLifts,
  bankWetness(x,y,stage){return stage>5&&[720,1340,1895].some((p,i)=>Math.abs(x-p)<[90,140,90][i])?.36:0}
 };
 // Use the existing generic Turtle King instruction and its exact text, not a
