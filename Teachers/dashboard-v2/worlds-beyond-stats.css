@@ -1,15 +1,26 @@
-#view-worlds-beyond-stats .wb-head,#view-worlds-beyond-stats .wb-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#view-worlds-beyond-stats .wb-head{justify-content:space-between;margin-bottom:14px}
-#view-worlds-beyond-stats h1,#view-worlds-beyond-stats h2{color:#254653;margin:0}#view-worlds-beyond-stats h1{font-size:1.5rem}#view-worlds-beyond-stats h2{font-size:1rem;margin:0 0 10px}
-#view-worlds-beyond-stats p{margin:5px 0;color:#546c78;font-size:.81rem}
-#view-worlds-beyond-stats .wb-filter{align-items:end;margin:0 0 14px}
-#view-worlds-beyond-stats .wb-filter label{display:grid;gap:4px;color:#4e6670;font-size:.75rem;min-width:0}
-#view-worlds-beyond-stats select,#view-worlds-beyond-stats input,#view-worlds-beyond-stats button{min-height:36px;border:1px solid #bddbe0;border-radius:10px;background:#fff;color:#294a55;padding:6px 10px;font:inherit;font-size:.82rem}
-#view-worlds-beyond-stats button{cursor:pointer;font-weight:650}#view-worlds-beyond-stats button:disabled{opacity:.55;cursor:wait}
-#view-worlds-beyond-stats small{font-size:.71rem;color:#50707b}
-#view-worlds-beyond-stats .wb-scroll{overflow:auto;padding:2px 0 10px}#view-worlds-beyond-stats table{width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap}
-#view-worlds-beyond-stats td,#view-worlds-beyond-stats th{text-align:left;padding:8px;border-bottom:1px solid #e6eff2;color:#375761}#view-worlds-beyond-stats th{font-size:.72rem}
-#view-worlds-beyond-stats .wb-card{background:#fff;border:1px solid #dae8ec;border-radius:14px;padding:14px}
-#view-worlds-beyond-stats #wbPlayers strong,#view-worlds-beyond-stats #wbPlayers small{display:block}
-#view-worlds-beyond-stats #wbPlayers td:nth-child(2){font-variant-numeric:tabular-nums}
-@media(max-width:640px){#view-worlds-beyond-stats .wb-head{flex-wrap:nowrap}#view-worlds-beyond-stats .wb-card{padding:8px}#view-worlds-beyond-stats .wb-filter label{flex:1 1 108px}}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-head,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-head{justify-content:space-between;margin-bottom:14px}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) h1,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) h2{color:#254653;margin:0}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) h1{font-size:1.5rem}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) h2{font-size:1rem;margin:0 0 10px}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) p{margin:5px 0;color:#546c78;font-size:.81rem}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-filter{align-items:end;margin:0 0 14px}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-filter label{display:grid;gap:4px;color:#4e6670;font-size:.75rem;min-width:0}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) select,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) input,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) button{min-height:36px;border:1px solid #bddbe0;border-radius:10px;background:#fff;color:#294a55;padding:6px 10px;font:inherit;font-size:.82rem}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) button{cursor:pointer;font-weight:650}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) button:disabled{opacity:.55;cursor:wait}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) small{font-size:.71rem;color:#50707b}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-scroll{overflow:auto;padding:2px 0 10px}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) table{width:100%;border-collapse:collapse;font-size:.78rem;white-space:nowrap}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) td,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) th{text-align:left;padding:8px;border-bottom:1px solid #e6eff2;color:#375761}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) th{font-size:.72rem}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-card{background:#fff;border:1px solid #dae8ec;border-radius:14px;padding:14px}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) :is(#wbPlayers,#pgPlayers) strong,:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) :is(#wbPlayers,#pgPlayers) small{display:block}
+:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) :is(#wbPlayers,#pgPlayers) td:nth-child(2){font-variant-numeric:tabular-nums}
+@media(max-width:640px){:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-head{flex-wrap:nowrap}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-card{padding:8px}:is(#view-worlds-beyond-stats,#view-phonics-genius-stats) .wb-filter label{flex:1 1 108px}}
+
+#view-phonics-genius-stats .pg-student{padding:0;min-height:34px;border:0;background:none;text-align:left;color:#245761;text-decoration:underline;text-underline-offset:3px}
+#view-phonics-genius-stats .pg-student:focus-visible{outline:2px solid #60a4ad;outline-offset:3px}
+#view-phonics-genius-stats .pg-progress{display:flex;align-items:center;gap:6px}
+#view-phonics-genius-stats progress{width:70px;height:8px;accent-color:#53a9ab}
+#view-phonics-genius-stats .pg-detail>td{padding:12px;background:#f6fafb}
+#view-phonics-genius-stats .pg-detail table{background:white}
+#view-phonics-genius-stats .pg-detail td,#view-phonics-genius-stats .pg-detail th{padding:6px}
+#view-phonics-genius-stats [hidden]{display:none!important}
+#view-phonics-genius-stats .pg-done{color:#237a67;font-weight:600}
+#view-phonics-genius-stats .pg-current{color:#235a79;font-weight:600}
