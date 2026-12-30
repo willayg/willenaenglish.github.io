@@ -27,8 +27,15 @@ export function initNavigation(type){
  if(type==='hub'&&!had&&isHub(opening)&&(opening.searchParams.has('region')||opening.searchParams.has(PANEL))){
   const root=new URL(opening);for(const k of ['region',PANEL,PAGE,CHAPTER,CHAPTER_PAGE])root.searchParams.delete(k);stamp(root,'replace',null);
   if(opening.searchParams.has('region')){const chamber=new URL(opening);for(const k of [PANEL,PAGE,CHAPTER,CHAPTER_PAGE])chamber.searchParams.delete(k);stamp(chamber,'push',path(root))}
-  if(opening.searchParams.has(PANEL))stamp(opening,'push',path(asUrl(location.href)));
- }else stamp(location.href,'replace');
+  if(opening.searchParams.has(PANEL)){
+   if(opening.searchParams.get(PANEL)==='book'&&opening.searchParams.has(CHAPTER)){const contents=new URL(opening);contents.searchParams.delete(CHAPTER);contents.searchParams.delete(PAGE);stamp(contents,'push',path(asUrl(location.href)))}
+   stamp(opening,'push',path(asUrl(location.href)));
+  }
+ }else{
+  const parent=safeHub(state().parent);
+  if(type==='hub'&&opening.searchParams.get(PANEL)==='book'&&opening.searchParams.has(CHAPTER)&&(!parent||parent.searchParams.get(PANEL)!=='book')){const contents=new URL(opening);contents.searchParams.delete(CHAPTER);contents.searchParams.delete(PAGE);stamp(contents,'replace',state().parent);stamp(opening,'push',path(contents))}
+  else stamp(location.href,'replace');
+ }
  if(type==='hub')bindInstallHistory();
  addEventListener('popstate',()=>{
   const old=asUrl(last),next=asUrl(location.href);epoch++;last=next.href;

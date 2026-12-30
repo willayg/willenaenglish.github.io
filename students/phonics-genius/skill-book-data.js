@@ -1,6 +1,8 @@
 // Shared reference catalogue for the Living Tree's sound book.
 // The source MP3s are the actual phonics course recordings. An example-only
 // blend recording is explicitly marked: do not pretend it is an isolated sound.
+import {BOOK_EXAMPLES,CVC_EXAMPLES} from './skill-book-examples.js?v=pages1';
+import {BOOK_PRONUNCIATIONS} from './skill-book-pronunciations.js?v=pages1';
 import {letters,sounds} from './phonics.js?v=magic-words1';
 import {registeredWordAudio,wordAudio} from './voices.js?v=book1';
 import {blendClip} from './blend-audio.js?v=3';
@@ -12,10 +14,10 @@ import {ALIEN_WORD_AUDIO} from './word-hunt-course.js?v=1';
 const forest='satpmindgocke';
 const registered=w=>registeredWordAudio(w)||ALIEN_WORD_AUDIO[w]||wordAudio(w);
 import {bookWordPicture as image} from './word-pictures.js?v=archive1';
-const example=(w,a)=>({word:w,audio:a||registered(w),image:image(w)});
+const example=(w,a)=>({word:w,audio:BOOK_PRONUNCIATIONS[w]||a||registered(w),image:image(w)});
 const unit=(id,text,realm,word,audio,options={})=>({
  id,text,realm,example:word,sound:audio,wordAudio:options.exampleAudio||registered(word),
- examples:[example(word,options.exampleAudio),...(options.more||[]).map(w=>typeof w==='string'?example(w):example(w.word,w.audio))],...options
+ ...options,examples:BOOK_EXAMPLES[id]?BOOK_EXAMPLES[id].map(w=>example(w,w===word?options.exampleAudio:undefined)):[example(word,options.exampleAudio),...(options.more||[]).map(w=>typeof w==='string'?example(w):example(w.word,w.audio))]
 });
 const chapter=(id,title,ko,icon,accent,entries)=>({id,title,ko,icon,accent,entries});
 const alphabetWords={a:'apple',b:'ball',c:'cat',d:'dog',e:'egg',f:'fish',g:'goat',h:'hat',i:'igloo',j:'jam',k:'kite',l:'lion',m:'moon',n:'nest',o:'octopus',p:'pig',q:'queen',r:'rabbit',s:'sun',t:'tiger',u:'umbrella',v:'van',w:'web',x:'fox',y:'yo-yo',z:'zebra'};
@@ -58,3 +60,6 @@ export const skillLearned=(entry,stats)=>{
  if(entry.actualWord)return (stats.words||[]).includes(entry.example);
  return true;
 };
+
+// CVC revision pages grouped by vowel. Original mastery entries stay intact.
+export const CVC_PAGES=Object.entries(CVC_EXAMPLES).map(([v,ws])=>({id:'cvc-page:'+v,text:v,realm:'frozen',example:ws[0],sound:sounds['short_'+v].audio,examples:ws.map(w=>example(w))}));

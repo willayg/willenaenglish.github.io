@@ -148,3 +148,32 @@
 .skillbook-shell .skillbook-chapter-arrow svg{width:21px;height:26px;stroke-width:3.2}
 .skillbook-split .skillbook-leaves[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 @media(max-height:470px) and (orientation:landscape){.skillbook-shell{padding:6px 11px;gap:5px}.skillbook-header{min-height:36px}.skillbook-header h2{font-size:21px!important}.skillbook-header>div>span{font-size:10px}.skillbook-shell .skillbook-footer{min-height:36px}.skillbook-close,.skillbook-shell .skillbook-footer button{width:36px;height:36px}.skillbook-shell .skillbook-contents{width:auto}.skillbook-shell .skillbook-entry{padding:3px;gap:2px}.skillbook-shell .skillbook-label b{font-size:clamp(13px,3.6vmin,18px)}.skillbook-shell .skillbook-label small{font-size:10px}}
+
+/* One sound per page, six readable touch targets on phones and tablets. */
+.skillbook-shell .single-sound{display:block;width:100%;height:100%;min-height:0}
+.skillbook-shell .focus-sound,.skillbook-shell .focus-sound:not(:has(.skillbook-name)){display:grid;grid-template-rows:clamp(60px,18%,120px) minmax(0,1fr);gap:clamp(5px,1.5vmin,14px);height:100%;padding:clamp(6px,1.6vmin,15px);box-sizing:border-box;border-radius:15px}
+.skillbook-phoneme{display:flex;align-items:center;justify-content:center;gap:12px;min-height:0;min-width:0;position:relative}
+.skillbook-shell .focus-sound .skillbook-sound{display:flex;justify-content:center;align-items:center;width:100%;height:100%;padding:0 clamp(34px,11vmin,68px);flex:1;min-width:0}
+.skillbook-shell .focus-sound .skillbook-glyph{font-size:clamp(39px,10vmin,76px);line-height:1.05;letter-spacing:-.035em}
+.skillbook-shell .focus-sound .skillbook-listen{position:absolute;right:clamp(5px,2vmin,24px);width:clamp(31px,7vmin,52px);height:clamp(31px,7vmin,52px);background:#e8dfc5;border:1px solid #cfc4a9}
+.skillbook-shell .focus-sound .skillbook-name{flex:none;width:clamp(62px,20%,100px);height:42px;border:1px solid #c7d3bd;border-radius:11px;background:#eef0d7;font-size:clamp(12px,2.6vmin,16px);padding:4px;line-height:1.1}
+.skillbook-shell .practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.4vmin,12px);height:100%;min-height:0}
+.skillbook-shell .practice-grid[data-examples="2"]{grid-template-rows:minmax(0,1fr)}
+.skillbook-shell .practice-grid[data-examples="3"],.skillbook-shell .practice-grid[data-examples="4"]{grid-template-rows:repeat(2,minmax(0,1fr))}
+.skillbook-shell .practice-word,.skillbook-shell .practice-word.with-art{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:center;justify-items:center;padding:clamp(5px,1vmin,10px);border:1.3px solid #d1c8ae;background:color-mix(in srgb,#fff7e1 83%,var(--skill-accent));border-radius:12px;min-width:0;min-height:0;height:100%;gap:3px;font-size:clamp(18px,5vmin,32px);line-height:1.1;overflow:hidden}
+.skillbook-shell .practice-word.with-art img{height:100%;width:100%;max-width:clamp(72px,23vmin,155px);max-height:100%;object-fit:contain;min-height:0;mix-blend-mode:multiply}
+.skillbook-shell .practice-word strong{max-width:100%;text-align:center;line-height:1.1;min-width:0;white-space:nowrap;font-weight:740}
+.skillbook-shell .practice-word .phonics-blend-word{white-space:nowrap;max-width:100%}
+.skillbook-shell .practice-word[data-length="7"],.skillbook-shell .practice-word[data-length="8"]{font-size:clamp(15px,4.3vmin,26px)}
+.skillbook-shell .practice-word:is([data-length="9"],[data-length="10"],[data-length="11"],[data-length="12"]){font-size:clamp(13px,3.6vmin,24px)}
+.skillbook-shell .practice-word .practice-listen{position:absolute;right:clamp(3px,1vmin,8px);top:clamp(3px,1vmin,8px);width:clamp(21px,4.7vmin,34px);height:clamp(21px,4.7vmin,34px);border-radius:50%;background:#f3e9d0;color:#48756e;display:grid;place-items:center}
+.skillbook-shell .practice-word .practice-listen svg{position:static;width:73%;height:73%;color:inherit;display:block;stroke-width:2.5}
+.skillbook-shell .practice-word.no-art{grid-template-rows:1fr;place-content:center;padding-top:22px}
+.skillbook-shell .practice-word.no-art .practice-listen{opacity:.8}
+.skillbook-shell .focus-sound.skill-earned .skillbook-glyph{color:#347a62}
+@media (orientation:landscape){.skillbook-shell .practice-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.skillbook-shell .practice-grid[data-examples="2"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1fr}.skillbook-shell .practice-grid[data-examples="3"]{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}.skillbook-shell .focus-sound,.skillbook-shell .focus-sound:not(:has(.skillbook-name)){grid-template-rows:clamp(43px,18%,108px) minmax(0,1fr)}.skillbook-shell .focus-sound .skillbook-glyph{font-size:clamp(32px,10vmin,68px)}}
+@media(max-height:460px) and (orientation:landscape){.skillbook-shell .practice-grid{gap:4px}.skillbook-shell .focus-sound{padding:4px;gap:4px}.skillbook-shell .practice-word{font-size:clamp(15px,4.8vmin,22px);gap:1px;padding:2px 5px}.skillbook-shell .practice-word.with-art img{max-width:67px}.skillbook-shell .practice-word .practice-listen{width:17px;height:17px}.skillbook-shell .practice-word.no-art{padding-top:11px}.skillbook-shell .focus-sound .skillbook-listen{width:28px;height:28px}.skillbook-shell .focus-sound .skillbook-name{height:34px}.skillbook-shell .focus-sound .skillbook-glyph{font-size:33px}}
+
+.skillbook-shell .book-focus-graph{color:#297a65;font-weight:800;text-decoration:underline;text-decoration-color:#7ebca6;text-decoration-thickness:2px;text-underline-offset:.13em}.skillbook-shell .phonics-blending .book-focus-graph{text-decoration:none}.skillbook-shell .phonics-blending .book-focus-graph.phonics-lit{color:#216e5f}
+
+.skillbook-shell .sound-example-hint{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font-size:clamp(10px,2.4vmin,15px);color:#6a8072;font-weight:650;white-space:nowrap}.skillbook-shell .focus-sound .skillbook-sound:has(.sound-example-hint){padding-bottom:16px}
