@@ -1,4 +1,5 @@
 // The original tidal-island botany, carved stone and boat silhouettes, now arranged around actual vertical realm-hunt terraces.
+import {paintFlutter,paintFish,paintGlider,paintSerpent} from './realm-wildlife.js?v=1';
 const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),R=n=>{const x=Math.sin(n*127.1+74.7)*43758.5453;return x-Math.floor(x)},P=d=>new Path2D(d);
 const themes=[
  ['#526d94','#a7ded7','#f5d5b8','#3b827d','#204d65','#4cbab5','#438c73','#d0e2b5','#f0a5a6','#b4fce6'],
@@ -62,8 +63,6 @@ function ruin(g,x,y,s,p,seed,gate=false){g.save();g.translate(x,y);g.scale(s,s);
  g.restore()
 }
 function farIsland(g,x,y,w,h,p,s){g.save();g.translate(x,y);fill(g,'M'+(-w*.5)+' 0Q'+(-w*.40)+' '+(-h*.47)+' '+(-w*.31)+' '+(-h*.53)+'L'+(-w*.23)+' '+(-h*.86)+'Q'+(-w*.19)+' '+(-h)+' '+(-w*.1)+' '+(-h*.94)+'L'+(w*.03)+' '+(-h*.69)+' '+(w*.12)+' '+(-h*.82)+'Q'+(w*.19)+' '+(-h*.7)+' '+(w*.25)+' '+(-h*.39)+'Q'+(w*.40)+' '+(-h*.26)+' '+(w*.5)+' 0Z',p);g.restore()}
-function fish(g,x,y,s,c,rot){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);fill(g,'M-19 0Q-4 -12 12 -2Q-2 12 -19 0L-29 -8L-27 8Z',c+'a0');oval(g,5,-2,1.7,1.7,'#d2f4e7a0');g.restore()}
-function serpent(g,x,y,level,p,t){g.save();g.lineCap='round';for(let i=14;i>=0;i--){const xx=x-i*11,yy=y+Math.sin(t*2-i*.47)*12;const c=yy>level?mix(p[4],p[5],.6):mix(p[9],p[7],.3);oval(g,xx,yy,9-i*.31,7-i*.24,c)}oval(g,x+8,y-3,12,9,y>level?p[5]:p[9]);oval(g,x+13,y-4,2,2,'#193e53');if(y<level&&y>level-15)ripple(g,x,level,40,0,p[9]);g.restore()}
 export function ripple(g,x,y,r,age,c='#c4eddb'){g.save();g.globalAlpha=Math.max(0,1-age);g.beginPath();g.ellipse(x,y,r+age*40,(r+age*40)*.24,0,0,TAU);g.strokeStyle=c;g.lineWidth=2;g.stroke();g.restore()}
 function boatArt(g,x,y,p,t,type,active,face=1){
  const gl=mix(p[8],p[9],.36);g.save();g.translate(x,y);g.scale(face,1);
@@ -349,7 +348,7 @@ export function createIslesLife(platforms,height){
     // Seafoam patterns drift apart and dissipate; far gulls have a different
     // speed from the surface, giving an unmistakable parallax sea voyage.
     g.restore();
-    for(let i=0;i<5;i++){let x=a+((R(i*17+a)*(b-a)+phase*25)%(b-a)),y=690+R(i+3)*85+Math.sin(phase*.9+i)*11;if(!visible(x,y,30))continue;g.save();g.translate(x,y);const flap=5+Math.sin(phase*6+i)*5;fill(g,'M-18 0Q-9 -'+flap+' 0 0Q10 -'+flap+' 18 0Q8 6 0 2Q-8 6 -18 0Z',p[7]+'b8');g.restore()}
+    for(let i=0;i<5;i++){let x=a+((R(i*17+a)*(b-a)+phase*25)%(b-a)),y=690+R(i+3)*85+Math.sin(phase*.9+i)*11;if(!visible(x,y,30))continue;paintGlider(g,x,y,tt,i,p[7],1,.58)}
    }
    if(cx<2610&&cx+w>2554)waterfall(g,2589,[[355,660,20],[694,1019,26]],tt,tones(1,stage),stage);
    if(cx<4690&&cx+w>4620)waterfall(g,4652,[[370,678,24],[708,1019,31]],tt,tones(4,stage),stage);
@@ -366,16 +365,14 @@ export function createIslesLife(platforms,height){
     const [id,xx]=animalSites[i],s=platforms[id],x=xx+Math.sin(phase*.72+i)*20,y=height(s,x)-18-Math.sin(phase*1.65+i)*8;
     if(!visible(x,y,40))continue;
     const age=t-(fired.get(i)??-10000),fly=age>=0&&age<1200?Math.sin(age/1200*Math.PI)*31:0,yy=y-fly,c=['#f7c4c8','#f9dfa0','#b9ffe1'][i%3];
-    g.save();g.translate(x,yy);halo(g,0,-8,30,c,stage>5?.33:.14);const flap=.24+.76*Math.abs(Math.sin(phase*7+i));
-    for(const side of [-1,1]){g.save();g.scale(flap*side,1);fill(g,'M1 0Q9 -17 20 -14Q26 -2 3 3Q18 7 12 16Q4 18 1 0Z',c+'bb');line(g,'M3 1Q10 -4 17 -10','#fff5dca0',.8);g.restore()}
-    oval(g,0,0,3.5,8,p[4]);oval(g,0,-7,4,4,c);g.restore();hits.push({i,x,y:yy})
+    halo(g,x,yy-8,30,c,stage>5?.23:.10);paintFlutter(g,x,yy,tt,i,c,fly/31);hits.push({i,x,y:yy})
     if(age>=0&&age<900)for(let j=0;j<9;j++){let a=j*2.399,rad=age*.05;oval(g,x+Math.cos(a)*rad,yy+Math.sin(a)*rad,1.8*(1-age/940),2,c+'c0')}
    }
    for(let i=0;i<6;i++){
     const x=(phase*(12+i*4)+i*419)%(WIDTH+80)-40,y=WATER+24+(i*19)%75+Math.sin(phase*1.8+i)*7;
-    if(visible(x,y,40))fish(g,x,y,.50+R(i)*.38,mix(p[4],p[1],.38),Math.sin(phase*2+i)*.20)
+    if(visible(x,y,40))paintFish(g,x,y,tt,i,mix(p[4],p[1],.38),Math.sin(phase*2+i)*.12,.50+R(i)*.38)
    }
-   if(stage>=12){const x=3250+450*Math.sin(phase*.36),y=WATER+4+Math.sin(phase*.52)*31;if(visible(x,y,170))serpent(g,x,y,WATER,p,phase)}
+   if(stage>=12){const x=3250+450*Math.sin(phase*.36),y=WATER+4+Math.sin(phase*.52)*31;if(visible(x,y,170))paintSerpent(g,x,y,WATER,p,phase,Math.cos(phase*.36)>0?1:-1)}
   },
   interactLife(x,y){const hit=hits.find(o=>Math.hypot(x-o.x,y-o.y)<22);if(!hit)return false;fired.set(hit.i,clock);return true},
   resetLife(){fired=new Map();hits=[]}

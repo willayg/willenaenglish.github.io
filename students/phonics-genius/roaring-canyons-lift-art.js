@@ -1,3 +1,4 @@
+import {paintGlider} from './realm-wildlife.js?v=1';
 // An ancient autonomous sandstone lift and the separate island it reaches.
 // All geometry is drawn in the shared world's coordinates. The elevator's
 // deck is always at the exact supplied Fox-foot position, including motion.
@@ -127,6 +128,6 @@ export function paintSkyLife(g,stage,t,cx,cy,w,h){
  for(let i=0;i<5;i++){
   const x=(rand(i*9+72)*2300+p*(18+i*2))%2300,y=-590+i*127+Math.sin(p*.8+i)*14;if(!visible(x,y))continue;
   line(g,'M'+(x-45)+' '+y+'Q'+x+' '+(y-12)+' '+(x+54)+' '+(y-1),'#f6ddc943',1.6);
-  const flap=5+Math.sin(p*5+i)*6;fill(g,'M'+(x-13)+' '+y+'Q'+(x-5)+' '+(y-flap)+' '+x+' '+(y+1)+'Q'+(x+5)+' '+(y-flap)+' '+(x+14)+' '+y+'Q'+(x+7)+' '+(y+4)+' '+x+' '+(y+3)+'Q'+(x-6)+' '+(y+4)+' '+(x-13)+' '+y+'Z','#f2d5be95')
+  g.save();g.globalAlpha=.76;paintGlider(g,x,y,t,i,'#f2d5be',1,.53);g.restore()
  }
 }

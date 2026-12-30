@@ -4,10 +4,11 @@
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {ALIEN_INTRO,huntWordOrbs} from './word-hunt-worlds.js?v=4';
 import {paintFloatingMesa,paintLiftDock,paintLiftStone,paintSkyLife} from './roaring-canyons-lift-art.js?v=lift1';
+import {wildlifePatrol,paintGecko,paintGlider} from './realm-wildlife.js?v=1';
 const {height,locations}=frozenWorld;
 const HIGH=19,BASE=14,DOCK=1040;
 const platforms=Object.freeze([...frozenWorld.platforms,Object.freeze({a:1120,b:1640,y:-500,k:'stone'})]);
-export const lifts=Object.freeze([Object.freeze({id:0,a:BASE,b:HIGH,ax:DOCK,bx:1140,kind:'stone',unlockWords:2})]);
+export const lifts=Object.freeze([Object.freeze({id:0,a:BASE,b:HIGH,ax:DOCK,bx:1140,kind:'stone',unlockWords:0})]);
 const links=Object.freeze([...frozenWorld.links,[BASE,HIGH,DOCK,1140]]);
 // Keep ordinary orb positions unchanged. Two later missions ask for their
 // actual phonics cluster atop the unattainable floating mesa.
@@ -199,21 +200,6 @@ function createScenery(){
 // Living details: groups of low drift particles, wind-scoured wind chimes,
 // and responsive canyon lizards. These are all calculated in world space.
 let hits=[],taps=new Map(),clock=0;
-function lizard(g,x,y,face,t,i,excited){
- const leg=Math.sin(t/120+i)*5,tail=Math.sin(t/205+i)*8;
- g.save();g.translate(x,y);g.scale(face,1);
- const c=i%2?'#79a593':'#d69b78';
- stroke(g,'M-12 -7Q-23 -4 -29 '+(-9+tail*.6)+'T-49 '+(-12-tail*.2), '#624f62',5);
- stroke(g,'M-12 -8Q-23 -4 -29 '+(-9+tail*.6)+'T-49 '+(-12-tail*.2),c,2.7);
- for(const s of [-1,1]){
-  stroke(g,'M'+s*6+' -6l'+(-s*5+leg)+' 6l'+(-s*5)+' 0','#695169',2.8)
- }
- oval(g,-1,-8,16,7.5,c);oval(g,14,-11,7.5,6,c);
- oval(g,16,-13,2.3,2.3,'#433f57');oval(g,16.7,-13.8,.8,.8,'#fff3d3');
- for(let j=0;j<4;j++)oval(g,-12+j*5,-13,2.9,1.7,'#f4d6a1a0');
- if(excited)glow(g,3,-13,25,'#ffda96',.26);
- g.restore()
-}
 function drawLife(g,stage,t,cx,cy,w,h){
  clock=t;hits=[];const tt=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:t;
  if(cy<50)paintSkyLife(g,stage,tt,cx,cy,w,h);
@@ -243,16 +229,18 @@ function drawLife(g,stage,t,cx,cy,w,h){
   hits.push({id:'f'+i,x,y});
  }
  for(let i=0;i<(stage>=8?5:3);i++){
-  const id=[0,2,4,10,7][i],px=[570,867,1650,2020,435][i],range=[62,70,63,67,35][i],x=px+Math.sin(tt/1800+i*2)*range;
-  const age=t-(taps.get('l'+i)??-1e8),hop=age>=0&&age<720?Math.sin(age/720*Math.PI)*18:0,y=height(platforms[id],x)-hop;
-  if(!visible(x,y))continue;lizard(g,x,y,Math.cos(tt/1800+i*2)>=0?1:-1,tt,i,hop>0);hits.push({id:'l'+i,x,y:y-13})
+  const id=[0,2,4,10,7][i],px=[570,867,1650,2020,435][i],range=[62,70,63,67,35][i],m=wildlifePatrol(tt,i,range,5900+i*330),x=px+m.offset;
+  const age=t-(taps.get('l'+i)??-1e8),react=age>=0&&age<720?Math.sin(age/720*Math.PI):0,ground=height(platforms[id],x),y=ground-react*7;
+  if(!visible(x,y,65))continue;
+  const slope=(height(platforms[id],x+12)-height(platforms[id],x-12))/24;
+  paintGecko(g,x,y,ground,tt,i,m,react,slope);hits.push({id:'l'+i,x,y:y-13})
  }
  // Cliff gliders cross the distant gaps only after the springs revive.
  if(stage>=9)for(let i=0;i<5;i++){
   const x=260+i*405+Math.sin(tt/2800+i)*115,y=310+Math.cos(tt/1700+i)*62+(i%2)*170;
   if(!visible(x,y))continue;
-  const flap=7+Math.sin(tt/170+i)*8;g.save();g.translate(x,y);
-  fill(g,'M0 1Q-13 '+(-flap-8)+' -22 -4Q-18 -1 -12 5L0 3Q13 3 22 -4Q13 '+(-flap-8)+' 0 1Z','#e4c2b3b8');oval(g,0,1,4,2.2,'#8b6074');g.restore()
+  const direction=Math.cos(tt/2800+i)>=0?1:-1;
+  paintGlider(g,x,y,tt,i,['#d9beb0','#b5c5bd','#ecc9a2'][i%3],direction,.74+i%2*.10)
  }
 }
 function interactLife(x,y){const h=hits.find(q=>Math.hypot(q.x-x,q.y-y)<26);if(!h)return false;taps.set(h.id,clock);return true}

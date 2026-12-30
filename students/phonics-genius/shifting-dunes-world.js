@@ -3,12 +3,13 @@
 // use exactly the same collision height and are joined to load-bearing ruins.
 import {frozenWorld} from './frozen-world.js?v=alpine-sculpt1';
 import {huntWordOrbs} from './word-hunt-worlds.js?v=4';
+import {wildlifePatrol,paintBeetle,paintGlider} from './realm-wildlife.js?v=1';
 const {platforms:basePlatforms,links:baseLinks,height,locations}=frozenWorld;
 // Sky shrine is higher than the jump envelope in either direction. A
 // reciprocal, unlockable kite ride is its only traversal edge.
 const HIGH_ID=19,HIGH_Y=-465;
 const platforms=[...basePlatforms,{a:1110,b:1520,y:HIGH_Y,k:'stone',kiteOnly:true}];
-const lifts=Object.freeze([{id:0,a:11,b:HIGH_ID,ax:1700,bx:1330,kind:'kite',unlockWords:2}]);
+const lifts=Object.freeze([{id:0,a:11,b:HIGH_ID,ax:1700,bx:1330,kind:'kite',unlockWords:0}]);
 const links=[...baseLinks,[11,HIGH_ID,1700,1330]];
 function wordOrbs(units,index,pointHeight=height,P=platforms){
  const parts=Array.isArray(units)?units:[...units];
@@ -303,32 +304,7 @@ function createScenery(){
  },{coverNear:()=>false,actorForeground:()=>{}});
 }
 let hits=[],actions=new Map(),clock=0;
-function sandRay(g,x,y,t,c,age){
- const tap=age>=0&&age<1150?Math.sin(age/1150*Math.PI):0;
- g.save();g.translate(x,y-tap*36);g.rotate(Math.sin(t/500)*.11);const flap=.55+.4*Math.sin(t/160);
- // A wind ray: fins fold independently while the long tail sails behind.
- glow(g,0,-1,24,c,.22+tap*.25);
- for(const s of [-1,1]){
-  g.save();g.scale(s,flap);
-  fill(g,'M1 0Q4 -8 18 -12Q31 -15 27 -6Q21 6 4 7Z',c+'cf');
-  line(g,'M3 -2Q12 -5 22 -7','#ffeed28f',1);
-  g.restore();
- }
- fill(g,'M-8 0Q-6 -9 4 -7Q13 -3 7 3Q1 9 -7 4Z','#ad8d84');
- ellipse(g,5,-3,2.2,2.2,'#40384f');ellipse(g,5.5,-3.7,.6,.6,'#fff3d3');
- line(g,'M-6 2Q-17 9 -23 '+(Math.sin(t/180)*5+4)+'T-39 4',c+'aa',1.7);
- g.restore();
-}
-function desertBeetle(g,x,y,t,c,age,flip){
- const tap=age>=0&&age<1000?Math.sin(age/1000*Math.PI):0;
- g.save();g.translate(x,y-tap*15);g.scale(flip,1);const step=Math.sin(t/90)*3;
- for(let j=0;j<3;j++)for(let s of [-1,1])line(g,'M'+(-10+j*7)+' -7q'+(s*4+step)+' 8 '+s*6+' 7','#634e60',1.9);
- fill(g,'M-15 -7Q-18 -21 -2 -23Q13 -20 14 -7Q5 2-15 -7Z','#7c6672');
- fill(g,'M-13 -8Q-15 -19 -2 -21Q11 -19 12 -8Q4 -1-13 -8Z',c+'b8');
- line(g,'M-4 -21q8 6 6 16','#f9e5a6a0',1.2);
- ellipse(g,13,-10,5,5,'#ac9a8c');ellipse(g,15,-11,1.5,1.8,'#45374d');ellipse(g,15.4,-11.6,.5,.5,'#fffccd');
- line(g,'M14 -14q2 -4 5 -5','#8a7774',1.1);g.restore();
-}
+
 // A living glider-kite. The feet-level wooden sling is drawn beneath the
 // Bunny Fox sprite, and two sagging ropes attach it to the canopy. Fluttering
 // linen tails and wind ribbons make the lift read differently from a jump.
@@ -426,14 +402,14 @@ function drawLife(g,stage,t,cx,cy,w,h){
  const beetles=[{x:578,y:1000},{x:1330,y:1000},{x:2020,y:1000}];
  for(const [i,a] of beetles.entries()){
   if(stage<2+i)continue;
-  const x=a.x+Math.sin(tt/1470+i)*38,age=clock-(actions.get('b'+i)??-1e9);
+  const m=wildlifePatrol(tt,i+2,38,4700+i*280),x=a.x+m.offset,age=clock-(actions.get('b'+i)??-1e9),react=age>=0&&age<1000?Math.sin(age/1000*Math.PI):0;
   if(!vis(x,a.y))continue;
-  desertBeetle(g,x,a.y,tt,gem[(i+1)%4],age,Math.cos(tt/1470+i)>0?1:-1);hits.push({id:'b'+i,x,y:a.y-14});
+  paintBeetle(g,x,a.y-react*5,a.y,tt,i,gem[(i+1)%4],m,react);hits.push({id:'b'+i,x,y:a.y-react*5-14});
  }
  if(stage>4)for(let i=0;i<Math.min(5,Math.floor(stage/2));i++){
   const x=270+i*426+Math.sin(tt/2400+i)*105,y=440+Math.cos(tt/1360+i)*110+i%2*88;
   if(!vis(x,y))continue;const age=clock-(actions.get('r'+i)??-1e9);
-  sandRay(g,x,y,tt+i*170,gem[i%4],age);hits.push({id:'r'+i,x,y});
+  const react=age>=0&&age<1150?Math.sin(age/1150*Math.PI):0,yy=y-react*28;paintGlider(g,x,yy,tt,i,gem[i%4],Math.cos(tt/2400+i)>0?1:-1,.9,react,true);hits.push({id:'r'+i,x,y:yy});
  }
 }
 function interactLife(x,y){const hit=hits.find(h=>Math.hypot(x-h.x,y-h.y)<29);if(!hit)return false;actions.set(hit.id,clock);return true}
