@@ -40,6 +40,8 @@ button:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
 .error{background:#fff0f4;border:2px solid #ffabc7;border-radius:16px;padding:13px 15px;font-weight:800;display:none}
 @media(max-width:650px){header{display:grid}.badges{justify-content:flex-start}.controls{grid-template-columns:1fr}.clues{padding:26px 20px;min-height:360px}}
 </style>
+
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
 </head>
 <body>
 <main class="app">
@@ -203,5 +205,7 @@ window.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","BUTTON"].i
 const initial=new URLSearchParams(location.search).get("class")||"Test";
 loadClass(initial);
 </script>
+
+<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
 </body>
 </html>

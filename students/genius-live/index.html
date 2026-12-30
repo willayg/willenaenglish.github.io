@@ -55,7 +55,9 @@ button{padding:12px 17px;font-weight:700;border-radius:12px;border:2px solid var
 @keyframes gl-sweep{from{transform:translateX(-100%)}to{transform:translateX(290%)}}
 @media(prefers-reduced-motion:reduce){.gl-locked *,.gl-locked::before,.gl-locked::after{animation:none!important}}
 
-</style><style>.gl-student-avatar{display:inline-grid;place-items:center;vertical-align:middle;width:var(--gl-av-size,32px);height:var(--gl-av-size,32px);flex:0 0 auto;border-radius:50%;overflow:hidden;background:#e1edf2;border:1px solid #b6d7df;color:#35565b;font-weight:900;font-size:14px;line-height:1;margin-right:5px;box-sizing:border-box}.gl-student-avatar>span{pointer-events:none}.gl-student-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0}.gl-student-list-item{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border-radius:12px;background:#e8f3f6;color:#35565b;font-size:12px;font-weight:700}.gl-outro-emblem .gl-student-avatar{margin:0}.gl-team-player .gl-student-avatar{margin-right:2px}.chip .gl-student-avatar,.studentchip .gl-student-avatar{float:left;margin-right:7px}</style><script src="/students/components/avatar-lab.js?v=20261127-avatar-lab-beards1"></script><script src="/students/components/avatar-renderer.js?v=20261127-genius-live-avatar1"></script><script src="/students/components/genius-live-avatar.js?v=20261127-genius-live-avatar1"></script></head><body><header><strong>Genius <span>Live</span></strong><span class="pill">Willena Students</span></header><main><div id="message" class="notice" hidden></div><div id="app"></div></main>
+</style><style>.gl-student-avatar{display:inline-grid;place-items:center;vertical-align:middle;width:var(--gl-av-size,32px);height:var(--gl-av-size,32px);flex:0 0 auto;border-radius:50%;overflow:hidden;background:#e1edf2;border:1px solid #b6d7df;color:#35565b;font-weight:900;font-size:14px;line-height:1;margin-right:5px;box-sizing:border-box}.gl-student-avatar>span{pointer-events:none}.gl-student-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0}.gl-student-list-item{display:inline-flex;align-items:center;gap:3px;padding:4px 8px;border-radius:12px;background:#e8f3f6;color:#35565b;font-size:12px;font-weight:700}.gl-outro-emblem .gl-student-avatar{margin:0}.gl-team-player .gl-student-avatar{margin-right:2px}.chip .gl-student-avatar,.studentchip .gl-student-avatar{float:left;margin-right:7px}</style><script src="/students/components/avatar-lab.js?v=20261127-avatar-lab-beards1"></script><script src="/students/components/avatar-renderer.js?v=20261127-genius-live-avatar1"></script><script src="/students/components/genius-live-avatar.js?v=20261127-genius-live-avatar1"></script>
+<meta name="copyright" content="All original games, characters and artwork © 2024–2026 William. All rights reserved."><link rel="stylesheet" href="/shared/willena-original-game-copyright.css?v=20261230">
+</head><body><header><strong>Genius <span>Live</span></strong><span class="pill">Willena Students</span></header><main><div id="message" class="notice" hidden></div><div id="app"></div></main>
 <script type="module">
 import {TEAM_CHARACTER_LOGOS,TEAM_CHARACTER_IDS,teamCharacterMarkup} from "./team-logo-art.js?v=20261117-20logos";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -280,4 +282,6 @@ if(pin){
   joinGame();
  }else if(sameRoom)refresh();
 }
-</script></body></html>
+</script>
+<small class="willena-original-game-copyright">All original games, characters and artwork © 2024–2026 William. All rights reserved.</small>
+</body></html>
