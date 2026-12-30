@@ -1,3 +1,4 @@
+import {bindPhonicsFullscreen} from './phonics-display.js?v=pwa1';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 import {lessonWordPicture} from './word-pictures.js?v=archive1';
 import {lessonTitles,intros} from './lesson-catalogue.js?v=1';
@@ -56,6 +57,7 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 #phonics-prelesson .lesson-enter{width:clamp(57px,10vmin,86px);height:clamp(57px,10vmin,86px);border-radius:50%;display:flex;flex-direction:column;gap:1px;align-items:center;justify-content:center;font-weight:800;font-size:clamp(11px,2.2vmin,17px);line-height:1;color:#173b45;background:linear-gradient(145deg,#fff8c7,var(--lesson-accent));border:2px solid #fff8d6;box-shadow:0 4px 0 #173a46,0 0 18px #c4ffe433}
 #phonics-prelesson .lesson-enter svg{width:43%;height:43%;margin-left:3px}
 #phonics-prelesson .lesson-enter:active{transform:translateY(2px);filter:brightness(1.12)}
+#phonics-prelesson .lesson-fullscreen{justify-self:end;width:clamp(36px,7vmin,44px);height:clamp(36px,7vmin,44px);border-radius:50%!important;border-color:#87cbc4!important;color:#2f777a!important;background:#fff9e8!important}
 #phonics-prelesson .lesson-hint{justify-self:center;color:#fff6d2;font-size:clamp(10px,1.7vw,13px);opacity:.8}
 @media(max-height:490px) and (orientation:landscape){#phonics-prelesson .lesson-book{padding:6px 12px;gap:5px}#phonics-prelesson .lesson-heading img{height:36px}#phonics-prelesson .lesson-heading h1{font-size:22px!important}#phonics-prelesson .lesson-ko{font-size:11px;margin-top:2px!important}#phonics-prelesson .lesson-skip{height:36px}#phonics-prelesson .lesson-enter{width:54px;height:54px}#phonics-prelesson .lesson-card .lesson-tile{font-size:30px}#phonics-prelesson .lesson-card .lesson-tile.word{font-size:23px}#phonics-prelesson .lesson-card .lesson-example{font-size:17px}}
 
@@ -124,8 +126,8 @@ export function openMiniLesson(realm,items,next){
  const carousel=section('div','lesson-carousel'),deck=section('div','lesson-deck'),grid=section('div','lesson-grid');deck.append(grid);
  const controls=section('div','lesson-controls');controls.setAttribute('aria-label','Lesson pages');
  const prev=control('','Previous sounds','lesson-page-arrow'),nextPage=control('','More sounds','lesson-page-arrow'),count=section('span','lesson-count'),enter=control('','Begin adventure','lesson-enter');
- prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';carousel.append(prev,deck,nextPage);controls.append(count,enter,section('span','lesson-hint',''));
- book.append(carousel,controls);root.append(book);document.body.append(root);
+ prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';carousel.append(prev,deck,nextPage);const full=control('','Enter fullscreen','lesson-fullscreen');controls.append(count,enter,full);
+ book.append(carousel,controls);root.append(book);document.body.append(root);const unbindFullscreen=bindPhonicsFullscreen(full);
  const seen=new Set(),ordered=items.filter(i=>{if(!i?.audio||!i.label)return false;const key=i.label+'|'+i.audio;if(seen.has(key))return false;seen.add(key);return true});let page=0,size=6,cols=2,rows=3,closed=false,cueReady=false,cueTimer;
  const startGuide=createCarryGuide(close,{container:root,variant:'journey',id:'lesson-start-guide'});
  function positionStartGuide(){if(!cueReady||closed)return;const r=enter.getBoundingClientRect(),base=root.getBoundingClientRect(),radius=Math.max(30,Math.min(41,Math.min(innerWidth,innerHeight)*.06));const x=Math.min(base.width-radius-8,r.right-base.left+radius+24),y=(r.top+r.bottom)/2-base.top;startGuide.showAt({next:{id:'start',kind:'start',x},x,y,direction:Math.PI,copy:'Start',radius:radius+9})}
@@ -144,7 +146,7 @@ export function openMiniLesson(realm,items,next){
  deck.addEventListener('pointerup',e=>{if(!gesture||gesture.id!==e.pointerId)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;gesture=null;if(Math.abs(dx)>=36&&Math.abs(dx)>Math.abs(dy)*1.25){suppressUntil=performance.now()+400;changePage(dx<0?1:-1)}});
  deck.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.stopImmediatePropagation();e.preventDefault()}},true);
  const keyPage=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();changePage(e.key==='ArrowLeft'?-1:1)}};root.addEventListener('keydown',keyPage);
- function close(){if(closed)return;closed=true;clearTimeout(cueTimer);startGuide.dispose();player.destroy();root.remove();removeEventListener('resize',layout);document.removeEventListener('visibilitychange',pauseLesson);next()}
+ function close(){if(closed)return;closed=true;clearTimeout(cueTimer);startGuide.dispose();player.destroy();unbindFullscreen();root.remove();removeEventListener('resize',layout);document.removeEventListener('visibilitychange',pauseLesson);next()}
  enter.onclick=close;prev.onclick=()=>changePage(-1);nextPage.onclick=()=>changePage(1);
  const pauseLesson=()=>{if(document.hidden)player.stop()};document.addEventListener('visibilitychange',pauseLesson);addEventListener('resize',layout);layout();if(!ordered.length)close();else cueTimer=setTimeout(()=>{cueReady=true;positionStartGuide()},4000)
 }
