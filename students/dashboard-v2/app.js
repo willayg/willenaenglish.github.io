@@ -2,7 +2,7 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const far=$('#far'),mid=$('#mid'),near=$('#near');
-let currentUserId='',overviewTimer=0,currentScope='global',currentPeriod='month',currentMetric='super',visibleCount=5,currentData=null,leaderRequest=0;
+let currentUserId='',overviewTimer=0,currentScope='global',currentPeriod='month',currentMetric='super',visibleCount=5,currentData=null,leaderRequest=0,renderedQuery='';
 const classCache=new Map(),globalCache=new Map();
 function addShapes(layer,specs){if(!layer)return;specs.forEach(([type,x,y,size,color,rot=0])=>{const e=document.createElement('span');e.className=`shape ${type}`;e.style.left=x+'%';e.style.top=y+'px';e.style.width=size+'px';e.style.height=(type==='pillshape'?Math.max(14,Math.round(size*.28)):size)+'px';if(type==='ringshape'||type==='plusshape')e.style.color=color;else e.style.background=color;if(rot)e.style.transform=`rotate(${rot}deg)`;layer.appendChild(e)})}
 addShapes(far,[['circle',5,80,14,'#ff9bc5'],['pillshape',46,118,38,'#a9c4ff',12],['ringshape',88,150,28,'#82dfe5'],['diamond',18,210,16,'#b7afff'],['circle',54,245,10,'#9fe6bf'],['plusshape',76,275,20,'#ffd76f'],['ringshape',32,312,20,'#ffb9d7'],['circle',72,340,12,'#9fe6bf'],['diamond',92,378,13,'#72dce3'],['pillshape',11,410,54,'#ffd76f',-15],['circle',48,448,11,'#b7afff'],['ringshape',86,470,24,'#ff9bc5'],['plusshape',6,505,16,'#82dfe5'],['diamond',34,540,14,'#72dce3'],['pillshape',72,566,40,'#9fe6bf',8],['plusshape',64,600,18,'#9b8cff'],['circle',8,665,16,'#a9c4ff'],['ringshape',47,696,18,'#ffd76f'],['diamond',89,730,18,'#ffb9d7'],['circle',58,760,10,'#82dfe5'],['ringshape',20,790,26,'#9fe6bf'],['pillshape',43,824,44,'#a9c4ff',-11],['plusshape',77,860,18,'#72dce3'],['diamond',13,895,12,'#b7afff'],['circle',82,930,13,'#ffd76f'],['ringshape',54,962,20,'#72dce3'],['pillshape',28,990,46,'#ff9bc5',20],['plusshape',91,1028,16,'#9fe6bf'],['diamond',72,1060,16,'#b7afff'],['circle',18,1098,11,'#ffb9d7'],['circle',62,1130,12,'#82dfe5'],['pillshape',38,1164,42,'#ffd76f',10],['ringshape',9,1200,24,'#ffd76f'],['diamond',49,1236,14,'#72dce3'],['plusshape',87,1270,20,'#ff9bc5']]);
@@ -23,8 +23,9 @@ function normalizeEntries(raw){return (Array.isArray(raw)?raw:[]).map(e=>({...e,
 function sortedEntries(data){return normalizeEntries(data?.leaderboard).sort((a,b)=>a.rank-b.rank)}
 function metricText(e){if(currentMetric==='points')return `${e.points.toLocaleString()} 🪙`;if(currentMetric==='stars')return `${e.stars.toLocaleString()} ⭐`;return `${e.superScore.toLocaleString()} ⚡`}
 function renderLeaderboard(){const rows=$('#leaderRows'),more=$('#leaderMore');if(!rows)return;const data=currentData,scope=currentScope,list=sortedEntries(data);updateLeaderboardTitle(data);if(!list.length){rows.innerHTML=`<div class="loading">No ${scope==='class'?'class ':''}leaderboard data yet.</div>`;if(more)more.hidden=true;return}const shown=list.slice(0,visibleCount);rows.replaceChildren(...shown.map((e,i)=>{const row=document.createElement('div');row.className='row'+(e.self?' self':'');const rank=document.createElement('div');rank.className='rank';rank.textContent=String(e.rank||i+1);const avatar=document.createElement('div');avatar.className='leader-avatar';avatar.setAttribute('aria-hidden','true');if(e.avatar&&window.WillenaAvatar){window.WillenaAvatar.render(avatar,e.avatar)}else{avatar.textContent=firstLetter(e.name)}const name=document.createElement('div');name.className='name';name.textContent=e.name+(e.self?' · You':'');const score=document.createElement('div');score.className='score';score.textContent=metricText(e);row.append(rank,avatar,name,score);return row}));if(more){more.hidden=visibleCount>=list.length;more.textContent=visibleCount+5>=list.length?'Show all':'More'}}
-async function fetchLeaderboard(scope,metric,period,forceRefresh=false){
-  const section=scope==='global'?'leaderboard_stars_global':'leaderboard_stars_class',cache=scope==='global'?globalCache:classCache,key=(period==='all'?'all':new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7))+'|'+currentUserId+'|'+metric;
+ function leaderboardCacheKey(metric,period){return (period==='all'?'all':new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).slice(0,7))+'|'+currentUserId+'|'+metric;}
+ async function fetchLeaderboard(scope,metric,period,forceRefresh=false){
+   const section=scope==='global'?'leaderboard_stars_global':'leaderboard_stars_class',cache=scope==='global'?globalCache:classCache,key=leaderboardCacheKey(metric,period);
   const cached=cache.get(key);if(!forceRefresh&&cached&&Date.now()-cached.at<60000)return cached.data;
   const url='https://fiieuiktlsivwfgyivai.supabase.co/functions/v1/willena-monthly-leaderboard-v2?'+new URLSearchParams({section,metric,timeframe:period});
   let token=WillenaAPI.getLocalAccessToken?.();
@@ -41,14 +42,16 @@ async function fetchLeaderboard(scope,metric,period,forceRefresh=false){
 async function loadLeaderboard(scope=currentScope,forceRefresh=false){
   const rows=$('#leaderRows');if(!rows||!currentUserId)return;
   const request=++leaderRequest,metric=currentMetric,period=currentPeriod;
-  currentScope=scope;visibleCount=5;currentData=null;updateTabUI(scope);updatePeriodUI();updateLeaderboardTitle();
-  rows.innerHTML='<div class="loading">Loading leaderboard…</div>';
-  const more=$('#leaderMore');if(more)more.hidden=true;
+   const key=leaderboardCacheKey(metric,period),query=scope+'|'+key,previous=query===renderedQuery?currentData:null,cached=(scope==='global'?globalCache:classCache).get(key)?.data;
+   currentScope=scope;if(!previous)visibleCount=5;currentData=previous||cached||null;renderedQuery=query;updateTabUI(scope);updatePeriodUI();updateLeaderboardTitle();
+   if(currentData){if(!previous)renderLeaderboard()}else{rows.innerHTML='<div class="loading">Loading leaderboard…</div>';const more=$('#leaderMore');if(more)more.hidden=true;}
+
+
   try{
     const d=await fetchLeaderboard(scope,metric,period,forceRefresh);
     if(request!==leaderRequest)return;
     currentData=d;window.dispatchEvent(new CustomEvent('willena:leaderboard-data',{detail:{scope,metric,period,data:d}}));renderLeaderboard();
-  }catch(e){if(request!==leaderRequest)return;console.error('[dashboard] leaderboard',e);rows.innerHTML='<div class="loading">Could not load the leaderboard.</div>'}
+   }catch(e){if(request!==leaderRequest)return;console.error('[dashboard] leaderboard',e);if(!currentData)rows.innerHTML='<div class="loading">Could not load the leaderboard.</div>'}
 }
 
 const grammarNoticeSeen=new Set();
@@ -79,7 +82,7 @@ async function showGrammarMemoryNotice(uid){
  }catch(e){console.warn('[grammar-memory notice] unavailable',e)}
 }
 
-async function bootIdentity(){if(!window.WillenaAPI){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}try{const who=await getSession();if(!who){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}currentUserId=who.user_id||who.id||'';let name=who.name||who.full_name||who.username||who.display_name||'',avatar='',cls='';try{const [{r:pr,d:pd},{r:or,d:od}]=await Promise.all([jsonFetch(`/.netlify/functions/supabase_auth?action=get_profile_name&_=${Date.now()}`),jsonFetch(`/.netlify/functions/progress_summary?section=overview&_=${Date.now()}`)]);if(pr.ok&&pd.success){name=pd.name||pd.username||name;avatar=pd.avatar||'';cls=pd.class||''}if(or.ok)applyOverview(od)}catch{}applyProfile(name,avatar,cls);/* Exam-period grammar notice disabled after finals. */window.WillenaGeniusBoot?.finish?.('ready');await loadLeaderboard('global',true)}catch(e){console.error('[dashboard] identity',e);location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname))}}
+ async function bootIdentity(){if(!window.WillenaAPI){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}try{const who=await getSession();if(!who){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}currentUserId=who.user_id||who.id||'';let name=who.name||who.full_name||who.username||who.display_name||'';if(name)applyProfile(name,who.avatar||'',who.class||'');const names=jsonFetch(`/.netlify/functions/supabase_auth?action=get_profile_name&_=${Date.now()}`).then(({r,d})=>{if(r.ok&&d.success)applyProfile(d.name||d.username||name,d.avatar||'',d.class||'');else if(!name)applyProfile('','','')}).catch(()=>{if(!name)applyProfile('','','')});const overview=loadOverview();await Promise.all([names,overview]);/* Exam-period grammar notice disabled after finals. */window.WillenaGeniusBoot?.finish?.('ready');await loadLeaderboard('global',true)}catch(e){console.error('[dashboard] identity',e);location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname))}}
 $$('.scope-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>loadLeaderboard(btn.dataset.scope||'global',false)));
 $$('.period-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>{const period=btn.dataset.period||'month';if(period===currentPeriod)return;currentPeriod=period;loadLeaderboard(currentScope,false)}));
 $$('.metric-tab').forEach(btn=>btn.addEventListener('click',()=>{currentMetric=btn.dataset.metric||'super';updateMetricUI(currentMetric);loadLeaderboard(currentScope,false)}));

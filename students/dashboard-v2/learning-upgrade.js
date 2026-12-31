@@ -189,6 +189,8 @@ const pct=(n,d)=>Math.max(0,Math.min(100,Math.round(n*100/d)));
 let extra={};
 const cache=new Map(),catalogPending=new Map(),readPending=new Map();
 let cacheKey='';
+ function mapState(state,text=''){const status=by('luStatus');status.dataset.state=state;status.textContent=text;}
+ function busyMap(active){const grid=by('luGrid');if(active)grid.setAttribute('aria-busy','true');else grid.removeAttribute('aria-busy');grid.style.opacity='';}
 const catalogPrefix='willena-learning-catalog-v1:';
 const manualReload=performance.getEntriesByType?.('navigation')?.[0]?.type==='reload';
 if(manualReload)try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith(catalogPrefix))sessionStorage.removeItem(k)}}catch{}
@@ -245,7 +247,9 @@ by('luBooks').innerHTML=books.map(b=>'<button type="button" data-book="'+esc(b.i
 async function loadBook(force=false){
 const ticket=++version,book=books.find(x=>String(x.id)===selectedBook)||books[0];if(!book)return;
 const cached=cache.get(String(book.id));
-if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){by('luStatus').textContent='';by('luGrid').removeAttribute('aria-busy');by('luGrid').style.opacity='';return}by('luStatus').textContent='Updating…';}else{lastMap=null;extra={};by('luGrid').innerHTML='';by('luStatus').textContent='Loading unit progress…';by('luGrid').setAttribute('aria-busy','true');by('luGrid').style.opacity='.55';}
+let loadingNotice;
+if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);mapState(cached.units.length?'ready':'empty',cached.units.length?'':'No units available.');if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){busyMap(false);return}}else{lastMap=null;extra={};by('luGrid').innerHTML='';mapState('loading');loadingNotice=setTimeout(()=>{if(ticket===version&&!lastMap)mapState('loading','Loading unit progress…')},250);}
+busyMap(true);
 let pendingExtra={};
 try{
 const bid=encodeURIComponent(book.id),uid=encodeURIComponent((await profile()).id);
@@ -265,7 +269,7 @@ const fromCache=(u,key)=>{const i=previous.get(String(u.id));return i==null?null
 const results=units.map(u=>{const i=previous.get(String(u.id));return i==null?null:cached.results[i]??null});
 let gold=new Set(cached?.gold||[]);
 pendingExtra={word:units.map(u=>fromCache(u,'word')),talk:units.map(u=>fromCache(u,'talk')),grammar:units.map(u=>fromCache(u,'grammar')),writing:units.map(u=>fromCache(u,'writing'))};
-extra={...pendingExtra};render(book,units,gold,results);by('luGrid').style.opacity='';by('luStatus').textContent='Updating progress…';
+// Keep an existing map available instead of repainting unknown rings during loading.
 const targetsTask=units.length?safe(catalogMemo('word-targets:'+book.id+':'+units.map(u=>u.id).join(','),()=>contentRead('unit_vocab_targets?select=unit_id,lexical_entry_id&active=eq.true&unit_id=in.('+units.map(u=>u.id).join(',')+')&limit=10000'))):Promise.resolve([]);
 const [words,mastery,grammar,writing,rewards,targets,questions,grammarCatalog]=await Promise.all([wordsTask,masteryTask,grammarTask,writingTask,rewardsTask,targetsTask,questionsTask,grammarCatalogTask]);
 if(words)gold=new Set((words.golden_units||[]).map(x=>String(x.unit_id)));
@@ -284,25 +288,25 @@ pendingExtra.writing=units.map(u=>{
  const rows=writing.filter(r=>String(r.unit_id)===String(u.id));
  return rows.length?Math.max(...rows.map(r=>r.questions?.length?pct((r.responses||[]).slice(0,r.questions.length).filter(x=>x?.feedback?.grade==='correct').length,r.questions.length):0)):null;
 });
-extra={...pendingExtra};render(book,units,gold,results);
+if(!cached){clearTimeout(loadingNotice);extra=Object.fromEntries(Object.entries(pendingExtra).map(([k,v])=>[k,[...v]]));render(book,units,new Set(gold),[...results]);mapState(units.length?'ready':'empty',units.length?'':'No units available.');}
 const targetMap=new Map();for(const r of targets||[]){const k=String(r.unit_id);if(!targetMap.has(k))targetMap.set(k,new Set());targetMap.get(k).add(r.lexical_entry_id)}
 const questionUnits=new Set((questions||[]).map(r=>String(r.unit_id)));
 const passedMap=new Map();for(const x of mastery?.items||[]){if(x.content_type!=='sentence'||Number(x.accuracy)<=0)continue;const k=String(x.unit_id);if(!passedMap.has(k))passedMap.set(k,new Set());passedMap.get(k).add(x.skill+':'+x.content_id)}
 const tasks=[];
-let paintQueued=false;
-function updateMap(){if(paintQueued)return;paintQueued=true;requestAnimationFrame(()=>{paintQueued=false;if(ticket===version){extra={...pendingExtra};render(book,units,gold,results)}})}
+ // Batch progress lookups instead of repainting the whole map after each response.
+
 units.forEach((u,i)=>{
  const ids=targetMap.get(String(u.id));
- if(ids?.size&&!gold.has(String(u.id)))tasks.push(async()=>{if(ticket!==version)return;const snap=await safe(window.WillenaStudyProgress.getVocabSnapshot(book.id,u.id));if(snap&&snap.vocabulary&&snap.spelling&&snap.speaking)pendingExtra.word[i]=pct((Number(snap.vocabulary.passed_count)||0)+(Number(snap.spelling.test_passed_count)||0)+(Number(snap.speaking.passed_count)||0),ids.size*3);updateMap()});
+ if(ids?.size&&!gold.has(String(u.id)))tasks.push(async()=>{if(ticket!==version)return;const snap=await safe(window.WillenaStudyProgress.getVocabSnapshot(book.id,u.id));if(snap&&snap.vocabulary&&snap.spelling&&snap.speaking)pendingExtra.word[i]=pct((Number(snap.vocabulary.passed_count)||0)+(Number(snap.spelling.test_passed_count)||0)+(Number(snap.speaking.passed_count)||0),ids.size*3)});
  if(Array.isArray(questions)&&!questionUnits.has(String(u.id)))pendingExtra.talk[i]=-1;
- else if(Array.isArray(questions))tasks.push(async()=>{if(ticket!==version)return;const data=await safe((async()=>{const t=window.WillenaAPI.getLocalAccessToken?.();if(!t)throw Error('No token');const r=await fetch('/api/free-talking-hybrid-lab',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({action:'progress',book_id:book.id,unit_id:u.id})});if(!r.ok)throw Error('Conversation progress unavailable');return r.json()})());if(data&&typeof data.contributions==='number')pendingExtra.talk[i]=pct(data.contributions,8);updateMap()});
- if(mastery?.success&&Array.isArray(mastery.items))tasks.push(async()=>{if(ticket!==version)return;try{const ids=await catalogMemo('sentence-ids:'+book.id+':'+u.id,async()=>(await loadSentences(book.id,u.id,u)).map(x=>x.id));if(!ids.length)results[i]=-1;else{const passed=passedMap.get(String(u.id))||new Set();const n=ids.reduce((sum,id)=>sum+['sentence_coach','sentence_unscramble','sentence_speaking'].filter(k=>passed.has(k+':'+id)).length,0);results[i]=Math.round(n*100/(ids.length*3))}updateMap()}catch{}});
+ else if(Array.isArray(questions))tasks.push(async()=>{if(ticket!==version)return;const data=await safe((async()=>{const t=window.WillenaAPI.getLocalAccessToken?.();if(!t)throw Error('No token');const r=await fetch('/api/free-talking-hybrid-lab',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({action:'progress',book_id:book.id,unit_id:u.id})});if(!r.ok)throw Error('Conversation progress unavailable');return r.json()})());if(data&&typeof data.contributions==='number')pendingExtra.talk[i]=pct(data.contributions,8)});
+ if(mastery?.success&&Array.isArray(mastery.items))tasks.push(async()=>{if(ticket!==version)return;try{const ids=await catalogMemo('sentence-ids:'+book.id+':'+u.id,async()=>(await loadSentences(book.id,u.id,u)).map(x=>x.id));if(!ids.length)results[i]=-1;else{const passed=passedMap.get(String(u.id))||new Set();const n=ids.reduce((sum,id)=>sum+['sentence_coach','sentence_unscramble','sentence_speaking'].filter(k=>passed.has(k+':'+id)).length,0);results[i]=Math.round(n*100/(ids.length*3))}}catch{}});
 });
 await mapPool(tasks,4);
-if(ticket!==version)return;extra=pendingExtra;render(book,units,gold,results);remember(book,units,gold,results);by('luStatus').textContent=units.length?'':'No units available.';
-}catch(e){if(ticket===version)by('luStatus').textContent='Could not load progress. Try Refresh.';}finally{if(ticket===version){by('luGrid').removeAttribute('aria-busy');by('luGrid').style.opacity='';}}
+if(ticket!==version)return;extra=pendingExtra;render(book,units,gold,results);remember(book,units,gold,results);mapState(units.length?'ready':'empty',units.length?'':'No units available.');
+ }catch(e){if(ticket===version)mapState(lastMap?'ready':'error',lastMap?'Could not refresh progress. Try Refresh.':'Could not load progress. Try Refresh.');}finally{clearTimeout(loadingNotice);if(ticket===version)busyMap(false);}
 }
-async function load(){if(loading)return;loading=true;try{const p=await profile();books=await assignedBooks(p.className);if(!cacheKey){cacheKey='willena-learning-map-v4:'+p.id;restore()}if(!books.some(b=>String(b.id)===selectedBook))selectedBook=String(books[0]?.id||'');bookTabs();if(!books.length){by('luStatus').textContent='No assigned books.';return}await loadBook();loaded=true;}catch(e){by('luStatus').textContent='Curriculum unavailable. Try Refresh.';}finally{loading=false}}
+async function load(){if(loading)return;loading=true;try{const p=await profile();try{books=await assignedBooks(p.className)}catch(e){if(e.message==='No active book assignment'||e.message==='No class assigned to this student.')books=[];else throw e;}if(!cacheKey){cacheKey='willena-learning-map-v4:'+p.id;restore()}if(!books.some(b=>String(b.id)===selectedBook))selectedBook=String(books[0]?.id||'');bookTabs();if(!books.length){lastMap=null;by('luGrid').innerHTML='';busyMap(false);mapState('empty','No assigned books yet.');loaded=true;return}await loadBook();loaded=true;}catch(e){busyMap(false);mapState('error','Curriculum unavailable. Try Refresh.');}finally{loading=false}}
 // Show the map guide once per student per browser, only when the map is visible.
 const mapLegend=by('luMapLegend');
 let legendInitialized=false,legendPending=null,legendInteracted=false,legendAutoClose=null,legendMotion=null,legendTarget=false;

@@ -1,0 +1,111 @@
+/* Shared dashboard dimensions and theme surfaces. Applies to dashboard only. */
+html:not(.leaderboard-only):not(.homework-route):not(.ab-homework-screen) body>.page{
+  --dashboard-gutter:clamp(10px,2vw,24px);
+  --dashboard-content-width:min(calc(100% - var(--dashboard-gutter) - var(--dashboard-gutter)),1040px);
+  width:min(100%,1100px)!important;
+}
+html:not(.leaderboard-only):not(.homework-route):not(.ab-homework-screen) .page>:is(#dashboardGameFeatures,#dashboardMissionBasket,.willena-install-banner--dashboard,#learningUpgrade,.hero,.character-collection,#dashboardRankPanel,.settings-entry){
+  box-sizing:border-box;width:var(--dashboard-content-width);max-width:none!important;margin-inline:auto!important;
+}
+html:not(.leaderboard-only):not(.homework-route):not(.ab-homework-screen) .page>#learningUpgrade{padding-inline:0!important}
+html:not(.leaderboard-only):not(.homework-route):not(.ab-homework-screen) .page>.hero{padding-inline:0!important}
+#learningUpgrade :is(#dashboardGameFeatures,#dashboardMissionBasket){box-sizing:border-box;width:100%;max-width:none}
+@media(min-width:700px){
+  #dashboardGameFeatures{gap:12px}
+  #dashboardGameFeatures #examTrapFeature .et-hero,#dashboardGameFeatures #bunnyFoxFeature .wb-hero{padding:12px 14px;min-height:94px}
+  #dashboardGameFeatures #examTrapFeature .et-icon,#dashboardGameFeatures #bunnyFoxFeature .wb-hero img{width:clamp(44px,6vw,72px)}
+  #dashboardGameFeatures #phonicsGeniusFeature img{width:min(78%,140px)}
+}
+
+/* Extend the existing theme tokens to newer UI; keep artwork, gold completion
+   cues and app feature cards intact. Dark colors use the selected theme, not
+   OS preference, since the theme picker is independent. */
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]){
+  --dash-cyan-text:#a8eff1;
+  --dash-pink-text:#ffa7d1;
+  --dash-gold-text:#f5d789;
+  --dash-cyan-surface:color-mix(in srgb,var(--cyan) 12%,var(--dash-card));
+  --dash-pink-surface:color-mix(in srgb,var(--pink) 13%,var(--dash-card));
+  --dash-cyan-border:color-mix(in srgb,var(--cyan) 46%,var(--dash-line));
+  --dash-pink-border:color-mix(in srgb,var(--pink) 45%,var(--dash-line));
+  --dash-gold-surface:color-mix(in srgb,#edbd52 15%,var(--dash-card));
+  --dash-gold-border:color-mix(in srgb,#e4b950 60%,var(--dash-line));
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket{
+  background:var(--dash-card);color:var(--ink);border-color:var(--dash-cyan-border);box-shadow:0 9px 24px var(--dash-shadow);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-head,.dm-body){
+  background:var(--dash-card)!important;
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-toggle strong,.dm-arrow,.dm-app,.dm-teacher){color:var(--dash-pink-text)!important}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-count,.dm-tabs button){
+  background:var(--dash-soft);border-color:var(--dash-cyan-border);color:var(--dash-cyan-text);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-tabs button[aria-pressed=true]{
+  background:var(--dash-pink-surface);border-color:var(--dash-pink-border);color:var(--dash-pink-text);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-item{
+  background:var(--dash-soft)!important;color:var(--ink)!important;border-color:var(--dash-cyan-border)!important;box-shadow:0 4px 0 var(--dash-shadow);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-item:nth-child(even){border-color:var(--dash-pink-border)!important}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-item strong{color:var(--ink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-item small,.dm-empty,.dm-loading){color:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-action,.dm-progress-copy){color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-empty,.dm-loading){background:var(--dash-soft);border-color:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-progress{background:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-item.dm-done,
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-medal{background:var(--dash-gold-surface)!important;border-color:var(--dash-gold-border)!important}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket :is(.dm-done .dm-app,.dm-done .dm-action,.dm-done .dm-progress-copy,.dm-medal strong,.dm-medal small){color:var(--dash-gold-text)!important}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .dashboard-mission-basket .dm-done .dm-progress{background:var(--dash-gold-surface)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .willena-install-banner--dashboard{
+  background:var(--dash-card);border-color:var(--dash-cyan-border);color:var(--ink);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .willena-install-banner--dashboard .willena-install-copy small{color:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .willena-install-banner--dashboard .willena-install-button{background:var(--dash-soft);border-color:var(--dash-cyan-border);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade{color:var(--ink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-map{
+  background:var(--dash-card);color:var(--ink);border-color:var(--dash-cyan-border);box-shadow:0 4px 12px var(--dash-shadow);
+}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-tabs{background:var(--dash-soft);border-color:var(--dash-cyan-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-tabs button{color:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-tabs button[aria-pressed=true]{background:var(--dash-cyan-surface);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(#luBooks button,.lu-book-tabs button,.lu-group-tabs button,#luRetry,.lu-map select){background:var(--dash-soft);border-color:var(--dash-cyan-border);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(#luBooks button,.lu-book-tabs button,.lu-group-tabs button)[aria-pressed=true]{background:var(--dash-pink-surface);border-color:var(--dash-pink-border);color:var(--dash-pink-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-grid>:is(strong:first-child,.lu-label){background:var(--dash-card);box-shadow:0 -8px 0 var(--dash-card),0 8px 0 var(--dash-card);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-grid>.lu-cell{background:transparent}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-grid>.lu-cell::before{background:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-ring-depth{fill:var(--dash-line);stroke:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-ring-track{fill:var(--dash-soft);stroke:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-ring text{fill:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-cell[data-state=progress],.lu-cell[data-mission=true],.lu-legend-ring[data-example=progress]) .lu-ring text{fill:var(--dash-pink-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-start-star{fill:var(--dash-soft);stroke:var(--dash-cyan-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-grid>.lu-cell[data-mission=true],.lu-legend-ring[data-example=mission]) .lu-ring-depth{fill:var(--dash-pink-border);stroke:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-grid>.lu-cell[data-mission=true],.lu-legend-ring[data-example=mission]) .lu-ring-track{stroke:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-cell[data-mission=true],.lu-legend-ring[data-example=mission]) .lu-start-star{fill:var(--dash-pink-surface);stroke:var(--pink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-cell[data-state=gold],.lu-legend-ring[data-example=gold]) .lu-ring-depth{fill:#b99a50;stroke:#b99a50}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-cell[data-state=gold],.lu-legend-ring[data-example=gold]) .lu-ring-track{fill:var(--dash-gold-surface);stroke:#e7b63e}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-map-legend{background:var(--dash-soft);border-color:var(--dash-line);color:var(--ink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-map-legend>summary{color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-legend-copy strong{color:var(--ink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade :is(.lu-note,.lu-swipe,.lu-legend-copy small,.lu-legend-body>p){color:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-legend-body>p{border-color:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #luMobileSwipeHint .lu-swipe-chip{background:var(--dash-soft);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #luMobileSwipeHint .lu-swipe-track{background:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-energy{background:var(--dash-pink-surface);color:var(--dash-pink-text);border-color:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-energy .lu-meter{background:var(--dash-line);border-color:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-jelly-compact{color:var(--dash-pink-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-energy.is-expanded #luEnergyNote{background:var(--dash-card);border-color:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #dashboardTeacherNotice{background:var(--dash-pink-surface);border-color:var(--dash-pink-border);color:var(--dash-pink-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection{border-color:var(--dash-cyan-border);color:var(--ink)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection :is(p,.collection-character span,.collection-character small){color:var(--muted)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection .collection-character{background:var(--dash-soft);border-color:var(--dash-cyan-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection .collection-art{background:var(--dash-card);border-color:var(--dash-cyan-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection .collection-progress{background:var(--dash-line)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection button.collection-character[data-locked=true]{background:var(--dash-soft)!important;border-color:var(--dash-line)!important;color:var(--muted)!important}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) .character-collection .collection-character[data-locked=true] .collection-art{background:var(--dash-card)!important;border-color:var(--dash-line)!important}
+
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #dashboardRankPanel .ab-rank-switch{border-color:var(--dash-cyan-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #dashboardRankPanel .ab-rank-switch button[aria-pressed=true]{background:var(--dash-cyan-surface);color:var(--dash-cyan-text)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-jelly-inventory-label{color:var(--dash-pink-text);border-color:var(--dash-pink-border)}
+html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-jelly-total.is-empty{background:var(--dash-pink-surface);color:var(--dash-pink-text)}
+
