@@ -1,0 +1,38 @@
+name: Blood Forgotten River experiment
+on:
+  push:
+    branches: [experiment/blood-forgotten-river]
+    paths:
+      - 'students/phonics-genius/blood-river/**'
+      - '.github/workflows/blood-forgotten-river.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld
+          curl -fsSL https://blood-lang.org/install.sh -o /tmp/blood-install.sh
+          sh /tmp/blood-install.sh --version 0.0.26
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+      - name: Compile and test
+        working-directory: students/phonics-genius/blood-river
+        env:
+          BLOOD_TOOLCHAIN_AUTO: '1'
+        run: |
+          blood --version
+          blood check
+          blood build river.step --target wasm32-unknown-unknown --emit cdylib -o river.wasm
+          node --check web.mjs
+          node smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forgotten-river-blood-preview
+          path: students/phonics-genius/
