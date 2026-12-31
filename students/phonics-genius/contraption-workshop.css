@@ -61,3 +61,31 @@ body[data-phase=hunt] #hintline{top:calc(max(10px,env(safe-area-inset-top)) + 16
  #parts{grid-template-columns:repeat(2,1fr);gap:4px}.part-button{width:71px;height:53px;padding:3px 4px 14px}
  #cart-actions{grid-template-columns:repeat(3,36px);gap:5px}#to-hunt{top:55px;left:10px}body[data-phase=build] #hintline{top:98px;left:10px;max-width:115px}
 }
+
+
+body[data-playground=true] #parts{grid-template-columns:repeat(5,1fr);gap:5px}
+body[data-playground=true] #cart-toolbar{padding:8px 3px;border:1px solid #d4c7a87a;border-radius:20px;background:#243f47ba;gap:8px}
+body[data-playground=true] .part-button{width:65px;height:60px;padding:4px 5px 15px;background:#38636be8}
+body[data-playground=true] .part-label{font-size:10px}
+body[data-playground=true] .part-count{font-size:10px;min-width:17px;height:17px;right:2px;top:2px}
+body[data-playground=true] #hunt-inventory{display:grid;grid-template-columns:repeat(5,1fr);gap:1px 4px;padding:5px 9px}
+body[data-playground=true] #hunt-inventory .inventory-chip{height:29px}
+body[data-playground=true][data-phase=hunt] #hintline{top:calc(max(10px,env(safe-area-inset-top)) + 220px);font-size:11px;white-space:normal;text-align:center}
+body[data-playground=true] #start-explore{margin-top:10px;font-size:14px;padding:8px 15px;min-height:38px}
+body[data-playground=true] #run-controls{display:grid;gap:12px;justify-items:center;width:min(420px,95vw)}
+.play-drive,.play-actions{display:flex;align-items:center;gap:12px;justify-content:center}
+.play-drive .hunt-direction{width:62px;height:62px;font-size:38px}
+.pressed{background:#b5ddd0!important;color:#204b4c!important;box-shadow:0 0 12px #cff2cb!important}
+.play-actions .cart-play{font-size:14px;padding:9px 16px;min-height:43px}
+@media(max-height:500px) and (orientation:landscape){
+ body[data-playground=true] #cart-toolbar{width:196px;padding:6px 4px;gap:5px;right:5px}
+ body[data-playground=true] #parts{grid-template-columns:repeat(3,1fr);gap:3px}
+ body[data-playground=true] .part-button{width:57px;height:48px;padding:3px 4px 12px}
+ body[data-playground=true] .part-count{font-size:9px;height:14px;min-width:14px}
+ body[data-playground=true] .part-label{font-size:9px;line-height:12px}
+ body[data-playground=true] #hunt-inventory{grid-template-columns:repeat(2,1fr);gap:1px 2px}
+ body[data-playground=true] #hunt-inventory .inventory-chip{height:21px}
+ body[data-playground=true][data-phase=hunt] #hintline{top:61px}
+ body[data-playground=true] #run-controls{display:flex;justify-content:space-between;width:96vw;gap:5px;bottom:5px}
+ .play-drive,.play-actions{gap:5px}.play-drive .hunt-direction{width:48px;height:48px;font-size:30px}.play-actions .cart-play{font-size:12px;min-height:38px;padding:6px 10px}
+}
