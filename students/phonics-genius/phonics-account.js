@@ -1,7 +1,7 @@
 // Existing Willena student authentication. No guest mode, no class gating,
 // no profile reassignment and no student data in the public lesson catalogue.
 import './opening-splash.js?v=wide1';
-import {testMode} from './journey-progress.js?v=starsgate1';
+import {testMode,entryRealm,isRealmOpen,MIN_PASS_STARS} from './journey-progress.js?v=starsgate1';
 import {studentIdentity,staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';
 const endpoint='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/rpc/phonics_game_v1';
 const apikey='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -61,7 +61,7 @@ function watchAccount(){
  window.addEventListener('storage',e=>{if(e.key==='user_logged_in'||e.key==='sb_access_token'||e.key==='user_logged_out'||e.key===null)onAuthChanged()});
 }
 export function ensurePhonicsAccount(){
- if(verified)return Promise.resolve(verified);if(booting)return booting;
+ if(booting)return booting;if(verified)return Promise.resolve(verified);
  if(testMode()){verified=Object.freeze({id:'phonics-test-preview-v1',name:'Test mode',role:'preview',preview:true,reward_eligible:false});window.__phonicsAccount=verified;return Promise.resolve(verified)}
  booting=(async()=>{
   const node=accountOverlay();let identity;
@@ -78,7 +78,7 @@ export function ensurePhonicsAccount(){
    for(const [realm,progress] of Object.entries(status.realms||{}))mergeServerRealm(realm,progress,verified.id);
    // A return to the tree also retries an interrupted finish for this account.
    if(verified.reward_eligible){void import('./phonics-rewards.js?v=starsgate1').then(m=>m.recoverLostRewards('lost-isles',verified.id)).catch(()=>{});await import('./phonics-stage-rewards.js?v=starsgate1').then(m=>m.bootstrapStageRewards()).catch(()=>{})}
-   if(verified.reward_eligible){await syncJourney().catch(()=>{});window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
+   if(verified.reward_eligible){await syncInitialJourney(verified);window.addEventListener('phonics:checkpoints-changed',()=>{void syncJourney().catch(()=>{})});window.addEventListener('online',()=>{void syncJourney().catch(()=>{})})}
    watchAccount();node.remove();return verified
   }catch(e){
    const panel=accountOverlay(e.message||'Could not verify your account.');
@@ -87,6 +87,24 @@ export function ensurePhonicsAccount(){
    return new Promise(()=>{})
   }
  })();return booting
+}
+// An unavailable journey is not evidence of a locked level. On a new
+// device (or when a cached journey cannot establish this deep link), retry
+// before the shared entry guard runs. A confirmed cached pass can still open
+// during a temporary outage; no local practice claim becomes a server pass.
+async function syncInitialJourney(account){
+ const requested=entryRealm(new URL(location.href));
+ const cached=read('willena:phonics-passes:v1:'+account.id,null);
+ const cacheUsable=()=>cached?.minStars===MIN_PASS_STARS&&Array.isArray(cached.worlds)&&
+  (!requested||isRealmOpen(requested));
+ try{return await syncJourney()}catch{
+  if(cacheUsable())return null;
+ }
+ await new Promise(resolve=>setTimeout(resolve,500));
+ try{return await syncJourney()}catch{
+  if(cacheUsable())return null;
+  throw Error('진행 상황을 불러오지 못했어요. 다시 시도해 주세요. / Could not load your progress.');
+ }
 }
 // Read authoritative navigation checkpoints. Existing stored historical progress remains.
 let journeyTask=null,journeyDirty=false;
