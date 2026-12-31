@@ -11,7 +11,19 @@ const COURSES=Object.freeze({
  o:{accent:'#ffb19d',deep:'#3a222f',pairs:[['hop','hope'],['cod','code']]},
  u:{accent:'#a3e0ff',deep:'#202c4d',pairs:[['cub','cube'],['cut','cute'],['tub','tube']]}
 });
-const KOREAN=Object.freeze({});
+const KOREAN=Object.freeze({
+  "start": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_07b0d9db5c86995a171792609a85ad539216ea82.mp3",
+  "add": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_143009214f08bbbea44e1102bf59e666ae6cb1f0.mp3",
+  "sound": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_b934b8acc3ab0080fea1367639212cd4ac6e78a5.mp3",
+  "word": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_a88196064e03a5a90af7c3dccf48084639759a3a.mp3",
+  "praise": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_36808a2136cdfd919cf675a80454ef61b9e55725.mp3",
+  "retry": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_cdb52484a92882e86bddc42a1ddae18c34c1dcfb.mp3",
+  "rule_a": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_83219e7dacd70ce6bafa17942d26fc08ee38accf.mp3",
+  "rule_i": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_2fb9c61678c3f6d02e8825d369ad16892aeafb31.mp3",
+  "rule_o": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_3ac294bbf9c2c7e769c0f893ca079cee0c8c1656.mp3",
+  "rule_u": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_42533d38675a01a3e60d34d47529d7b294e6bef8.mp3",
+  "rule_u_oo": "https://get-audio-urls.willena.workers.dev/audio/game_voice_worlds_beyond_ab92e91318a0f1803c22c3ca493ec0a202a49196.mp3"
+});
 const ICON={
  audio:'<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 18v-3a11 11 0 0 1 22 0v3M5 17H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -71,12 +83,12 @@ export function openMagicELesson(v,next){
  // Guidance uses the same cancellable speech player as the phonemes, so
  // Korean and English never overlap. A missing instruction cannot block play.
  async function narrate(key,button){
-  if(muted()||!KOREAN[key])return;
+  if(muted()||document.hidden||!KOREAN[key])return;
   const t=generation;await speaker.play([{src:KOREAN[key]}],button,null);
   return alive(t)
  }
  async function play(word,wordEl,button,{whole=false,sound=null}={}){
-  const t=generation;if(muted()){await delay(375);return false}
+  const t=generation;if(muted()||document.hidden){await delay(375);return false}
   let ended=0;const heard=()=>ended++;speaker.player.addEventListener('ended',heard);
   const steps=sound?[{src:phoneme(sound)}]:whole?[{src:wordClip(word)}]:blendSteps(word,wordClip(word),wordEl,button);
   try{await speaker.play(steps,button,wordEl)}finally{speaker.player.removeEventListener('ended',heard)}
@@ -110,7 +122,7 @@ export function openMagicELesson(v,next){
    spark.classList.remove('ready');spark.style.transform='translate3d('+(b.left+b.width/2-a.left-a.width/2)+'px,'+(b.top+b.height/2-a.top-a.height/2)+'px,0) scale(.94)';
    await delay(matchMedia('(prefers-reduced-motion: reduce)').matches?30:490);if(!alive(t))return;
    phase='long';const finalWord=stageWord(long);wordRow.replaceChildren(finalWord);scene.classList.add('transformed');picture.classList.add('changing');picture.replaceChildren(art(long));spark.hidden=true;listen.hidden=false;
-   caption.textContent=v==='u'&&long==='tube'?'u–e는 또 다른 긴 소리도 나요!':'모음의 소리가 바뀌었어요!';
+   caption.textContent=v==='u'&&long==='tube'?'u–e는 또 다른 긴 소리도 나요!':v+'가 알파벳 이름처럼 소리 나요!';
    silent.hidden=false;const before=btn('me-word-listen',short,'Listen to '+short),after=btn('me-word-listen me-long-word',long,'Listen to '+long);
    const pattern=node('small');pattern.innerHTML=v+' '+ICON.arrow+' '+v+'·e';const arrow=node('span');arrow.innerHTML=ICON.arrow;
    compare.replaceChildren(before,arrow,after,pattern);
@@ -124,7 +136,7 @@ export function openMagicELesson(v,next){
    const flash=node('i','me-flash');wordRow.append(flash);setTimeout(()=>flash.remove(),850);
    listen.setAttribute('aria-label','Listen to '+long);
    await delay(370);if(!alive(t))return;
-   if(step===0)await narrate('rule',listen);if(!alive(t))return;
+   if(v==='u'&&long==='tube')await narrate('rule_u_oo',listen);else if(step===0)await narrate('rule_'+v,listen);if(!alive(t))return;
    await play(long,finalWord,listen);if(!alive(t))return;
    busy=false;listen.disabled=false;nextButton('Next',advance);
   };
