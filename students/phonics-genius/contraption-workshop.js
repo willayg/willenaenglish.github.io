@@ -166,7 +166,8 @@ function backToBuild(){phase='build';simulation=null;UI.result.hidden=true;cam=0
 function reset(){
  silence();UI.result.hidden=true;UI.intro.hidden=false;q=0;stock={b:0,w:0,s:0};pieces=[{...seat}];nextId=1;selected=null;drag=null;rotation=0;busy=false;simulation=null;phase='intro';refresh();sayHint('')
 }
-UI.test.onclick=launch;$('#retry').onclick=$('#again').onclick=backToBuild;
+// Touch browsers can suppress the synthesized click immediately after a part drag.
+UI.test.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();launch()}});UI.test.onclick=launch;$('#retry').onclick=$('#again').onclick=backToBuild;
 $('#start').onclick=()=>{UI.intro.hidden=true;ask()};$('#home').innerHTML=icon('home');$('#home').onclick=()=>{silence();history.length>1?history.back():location.assign('./')};
 UI.mute.innerHTML=icon('sound');UI.mute.onclick=()=>{muted=!muted;setSound(!muted);UI.mute.innerHTML=icon(muted?'mute':'sound');UI.mute.setAttribute('aria-label',muted?'Unmute':'Mute');if(!muted)listen()};
 $('#reset').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/></svg>';$('#reset').onclick=()=>{if(phase==='build'){pieces=[{...seat}];selected=null;drag=null;refresh();sayHint('다시 만들어 봐요')}else reset()};
