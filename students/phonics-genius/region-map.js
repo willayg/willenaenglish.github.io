@@ -14,7 +14,7 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=finaldoor2';
-import {mountCachedTree} from './living-tree-render.js?v=smooth1';
+import {mountCachedTree} from './living-tree-render.js?v=smooth2';
 import {mountRunner} from './runner.js?v=jump4';
 import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=renderguard1';
 import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=renderguard1';
@@ -122,7 +122,31 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   else{const {x:sx,y:sy}=screenPoint,dist=Math.max(r+20,doorRadius+r*.67);x=clamp(sx,margin,vw-margin);y=sy-dist;if(y<margin){y=sy+dist;if(y>vh-margin){y=clamp(sy,margin,vh-margin);x=clamp(sx+(sx>vw/2?-dist:dist),margin,vw-margin)}}y=clamp(y,margin,vh-margin);direction=Math.atan2(sy-y,sx-x)}
   cue.showAt({next:{...dest,id:dest.realm,x:dest.index},x,y,direction,radius:r-8,copy:dest.copy})
  }
- function zoomScale(t=performance.now()){if(hubZoomStart===null)return hubZoomTarget;if(!hubZoomBegun){if(!treeScene?.readyForIntro?.())return hubZoomWide;hubZoomBegun=true;hubZoomStart=t}const u=clamp((t-hubZoomStart-450)/2200,0,1),e=u*u*(3-2*u);if(u===1)hubZoomStart=null;return hubZoomWide+(hubZoomTarget-hubZoomWide)*e}
+ let zoomLast=0,zoomEase=0;
+ function zoomScale(t=performance.now()){
+  if(hubZoomStart===null)return hubZoomTarget;
+  if(!hubZoomBegun){
+   zoomEase=0;
+   if(!treeScene?.readyForIntro?.())return hubZoomWide;
+   hubZoomBegun=true;hubZoomStart=zoomLast=t;
+  }
+  // Do not jump ahead after a slow frame or returning from the background.
+  t=Math.max(zoomLast,t);
+  hubZoomStart+=Math.max(0,t-zoomLast-40);zoomLast=t;
+  const u=clamp((t-hubZoomStart-450)/2200,0,1);
+  zoomEase=u*u*(3-2*u);
+  if(u===1)hubZoomStart=null;
+  return hubZoomWide+(hubZoomTarget-hubZoomWide)*zoomEase
+ }
+ function frameZoom(){
+  // Interpolate the two screen-space compositions. Clamping the camera
+  // halfway through a zoom makes the focal point change speed suddenly.
+  const z=hubZoomTarget,w=vw/z,h=vh/z;
+  const endX=cameraCentered(hubActor.x,w,geo.W)*z;
+  const endY=clamp(hubActor.y-h*.66,0,geo.H-h)*z;
+  camera=((geo.W*hubZoomWide-vw)*.5*(1-zoomEase)+endX*zoomEase)/scale;
+  cameraY=((geo.H*hubZoomWide-vh)*.5*(1-zoomEase)+endY*zoomEase)/scale;
+ }
  function cameraCentered(n,visible,size){return visible>size?(size-visible)/2:clamp(n-visible/2,0,size-visible)}
  function fit(){
   vw=view.clientWidth||1;vh=view.clientHeight||1;
@@ -134,7 +158,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   }else if(hub&&temple){
    const pan=classic?vw/vh<1.42:true;
    geo={W:TEMPLE_W,H:TEMPLE_H,points:TEMPLE_POINTS,center:TEMPLE_START,pan};if(tallTree){hubZoomWide=Math.min(vw/geo.W,vh/geo.H);hubZoomTarget=Math.max(vh/720,vw/1050);scale=zoomScale()}else scale=classic?(pan?vh/geo.H:Math.min(vw/geo.W,vh/geo.H)):Math.max(vh/geo.H,vw/geo.W,Math.min(.55,vh/(tallTree?710:tree?640:500)));geo.cropY=classic?0:clamp((geo.H-vh/scale)*.59,0,geo.H);ox=pan?0:(vw-geo.W*scale)/2;oy=pan?-geo.cropY*scale:(vh-geo.H*scale)/2;svg.setAttribute('preserveAspectRatio',pan?'none':'xMidYMid meet');if(tallTree){if(!svg.hidden){svg.hidden=true;svg.replaceChildren()}if(!treeScene)treeScene=mountCachedTree(view,svg,{reduced,progress:groups.map(g=>({done:g.ids.filter(id=>done.has(id)).length,total:g.ids.length}))});else treeScene.show(true);treeViewKey=''}else{svg.hidden=false;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.innerHTML=paintTemple()}
-   if(!hubActor){if(tree)hubActor={...(returnHubGate!==null&&geo.points[returnHubGate]?geo.points[returnHubGate]:TEMPLE_START)};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};returnHubGate=null;camera=pan?cameraCentered(hubActor.x,vw/scale,geo.W):0;if(tallTree)cameraY=treeCameraY(hubActor.y);
+   if(!hubActor){if(tree)hubActor={...(returnHubGate!==null&&geo.points[returnHubGate]?geo.points[returnHubGate]:TEMPLE_START)};else{const x=classic?(pan?255:TEMPLE_START.x):TEMPLE_POINTS[0].x;hubActor={x,y:templeHeight(x)}}}if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};returnHubGate=null;camera=pan?cameraCentered(hubActor.x,vw/scale,geo.W):0;if(tallTree){if(hubZoomStart!==null)frameZoom();else cameraY=treeCameraY(hubActor.y)}
   }else if(hub){
    geo=hubGeometry(vw,vh);scale=Math.min(vw/geo.W,vh/geo.H);ox=(vw-geo.W*scale)/2;oy=(vh-geo.H*scale)/2;svg.setAttribute('viewBox','0 0 '+geo.W+' '+geo.H);svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.innerHTML=paintHub(geo);
    if(!hubActor)hubActor={...geo.center};if(hubTarget!==null)hubGoal={...geo.points[hubTarget]};
@@ -240,8 +264,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
     }
     if(!treeLeg&&!treePath.length){hubActor={...hubGoal};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}
    }
-   if(tallTree&&hubZoomStart!==null){scale=zoomScale(t);camera=cameraCentered(hubActor.x,vw/scale,geo.W);cameraY=treeCameraY(hubActor.y)}
-   if(follow){const wantX=cameraCentered(hubActor.x,vw/scale,geo.W);camera+=(wantX-camera)*Math.min(1,dt*8);if(Math.abs(wantX-camera)<.08)camera=wantX;if(tallTree){const wanted=treeCameraY(hubActor.y);cameraY+=(wanted-cameraY)*Math.min(1,dt*6);if(Math.abs(wanted-cameraY)<.08)cameraY=wanted}}
+   if(tallTree&&hubZoomStart!==null){scale=zoomScale(t);frameZoom()}
+   else if(follow){const wantX=cameraCentered(hubActor.x,vw/scale,geo.W);camera+=(wantX-camera)*Math.min(1,dt*8);if(Math.abs(wantX-camera)<.08)camera=wantX;if(tallTree){const wanted=treeCameraY(hubActor.y);cameraY+=(wanted-cameraY)*Math.min(1,dt*6);if(Math.abs(wanted-cameraY)<.08)cameraY=wanted}}
   }else if(geo&&hub&&temple){
    if(hubGoal&&!leaving){const dx=hubGoal.x-hubActor.x;if(Math.abs(dx)>2){dir=dx>0?3:9;hubActor.x+=Math.sign(dx)*Math.min(Math.abs(dx),dt*430);hubActor.y=templeHeight(hubActor.x);frame=(frame+dt*17)%24}else{hubActor={x:hubGoal.x,y:templeHeight(hubGoal.x)};hubGoal=null;frame=0;if(hubTarget!==null)enterRegion(hubTarget)}}
    if(geo.pan&&follow)camera+=(clamp(hubActor.x-vw/(2*scale),0,maxCamera())-camera)*Math.min(1,dt*8);

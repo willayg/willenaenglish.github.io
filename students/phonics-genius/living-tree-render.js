@@ -7,7 +7,7 @@ import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js
 import * as portalArt from './awakened-portal.js?v=finaldoor2';
 const {paintAwakenedPortal,paintPortalLabel}=portalArt;
 import POSTER from './tree-cache/poster.js?v=1';
-import {staticSceneContext,cachedSceneAlive,watchScene,releaseSceneCanvas} from './scenery-recovery.js?v=1';
+import {cachedSceneAlive,watchScene,releaseSceneCanvas} from './scenery-recovery.js?v=1';
 const TILE=950,TH=590,BLEED=2;
 const descriptors=[];
 for(let row=0;row<2;row++)for(let col=0;col<2;col++){
@@ -33,7 +33,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  const firstPaint=new Promise(resolve=>{signalReady=resolve});
  // A temporary world-space texture is used only for the opening zoom.
  // The visible foreground remains the same opaque viewport canvas throughout.
- let introTexture=null,introDisabled=false,introAssetState='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0,introFade=null;
+ let introActive=false,previousBackground='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0;
  const constrained=(navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||4)<=3;
  const phone=matchMedia('(pointer:coarse)').matches||devicePixelRatio>1.7;
  const dpr=Math.min(devicePixelRatio||1,constrained?1:phone?1.15:1.3);
@@ -125,23 +125,28 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   for(const p of petals){const u=(t/1000/p.period+p.phase)%1,x=(p.x+p.dx*u+Math.sin(u*6.28)*13-cameraX)*scale,y=(p.y+p.dy*u-cameraY)*scale,sz=clamp(scale*4.5,2,7);if(x< -8||y< -8||x>vw+8||y>vh+8)continue;ctx.globalAlpha=.8*Math.min(1,u*10,(1-u)*5);ctx.fillStyle=p.col;ctx.save();ctx.translate(x,y);ctx.rotate(u*5.6);ctx.beginPath();ctx.moveTo(-sz,0);ctx.quadraticCurveTo(0,-sz*.9,sz,0);ctx.quadraticCurveTo(sz*.2,sz*.9,-sz,0);ctx.fill();ctx.restore()}ctx.globalAlpha=1;
  }
  function hasIntroArt(){return posterReady||loaded===descriptors.length||svgFallback}
- function readyForIntro(){return !!introTexture||svgFallback||introDisabled}
- function makeIntroTexture(t){
-  if(!introTexture){introTexture=document.createElement('canvas');introTexture.width=TEMPLE_W;introTexture.height=TEMPLE_H}
-  const g=staticSceneContext(introTexture);if(!g){introTexture.width=introTexture.height=1;introTexture=null;introDisabled=true;return false}
-  g.setTransform(1,0,0,1,0,0);const gradient=g.createLinearGradient(0,0,0,TEMPLE_H);gradient.addColorStop(0,'#655774');gradient.addColorStop(.48,'#b78d91');gradient.addColorStop(1,'#2d5466');g.fillStyle=gradient;g.fillRect(0,0,TEMPLE_W,TEMPLE_H);
-  if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length)g.drawImage(poster,0,0,TEMPLE_W,TEMPLE_H);
-  for(const n of nodes)if(n.ok&&n.img.naturalWidth)g.drawImage(n.img,n.x,n.y,n.w,n.h);
-  // Labels, petals of unlocked doors and seam lights stay part of this
-  // texture during the short cinematic, not re-painted every camera frame.
-  drawProgress(0,0,1,TEMPLE_W,TEMPLE_H,t,g);
-  introBuilds++;introViewKey='';introAssetState=String(loaded)+':'+posterReady;return true
+ function readyForIntro(){return introActive||svgFallback}
+ // During the opening, move the visible canvas itself. No second world
+ // bitmap, viewport copies or per-frame tile resampling on the main thread.
+ function beginIntro(t){
+  dropStill();
+  introActive=true;
+  previousBackground=view.style.background;
+  view.style.background='linear-gradient(#655774,#b78d91 48%,#2d5466)';
+  const density=constrained ? .75 : 1;
+  canvas.width=Math.round(TEMPLE_W*density);canvas.height=Math.round(TEMPLE_H*density);
+  Object.assign(canvas.style,{width:TEMPLE_W+'px',height:TEMPLE_H+'px',transformOrigin:'0 0',willChange:'transform'});
+  ctx.setTransform(density,0,0,density,0,0);
+  if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length)ctx.drawImage(poster,0,0,TEMPLE_W,TEMPLE_H);
+  for(const n of nodes)if(n.ok&&n.img.naturalWidth)ctx.drawImage(n.img,n.x,n.y,n.w,n.h);
+  drawProgress(0,0,1,TEMPLE_W,TEMPLE_H,t);
+  introBuilds++;introViewKey='';canvas.dataset.zoomMode='transform';
  }
  function endIntro(){
-  if(!introTexture)return;
-  introTexture.width=introTexture.height=1;introTexture=null;introAssetState='';introViewKey='';introFade=null;
-  // Final frame goes back to the regular sharp tile renderer; release the
-  // temporary 8.6MiB texture instead of retaining another world buffer.
+  if(!introActive)return;
+  introActive=false;introViewKey='';
+  view.style.background=previousBackground;
+  Object.assign(canvas.style,{width:'100%',height:'100%',transform:'',transformOrigin:'',willChange:''});
   dirty=true;oldCam='';lastPaint=-Infinity;canvas.dataset.zoomMode='settled';
   canvas.dataset.zoomFrames=String(introFrames);canvas.dataset.zoomBuilds=String(introBuilds);
   canvas.dataset.zoomDrawMeanMs=(introTotalMS/Math.max(1,introFrames)).toFixed(2);
@@ -149,35 +154,28 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   canvas.dataset.zoomElapsedMs=Math.round(introLastT-introStartT).toString();
  }
  function renderIntro({cameraX,cameraY,scale,vw,vh,t,introHold}){
-  if(!hasIntroArt()||svgFallback||introDisabled)return false;
   const began=performance.now();
-  if(!introTexture){introFrames=introBuilds=introTotalMS=introWorstMS=introRafWorstMS=0;introStartT=t;introLastT=t;introLastMovingT=null;if(!makeIntroTexture(t))return false}
-  if(!cachedSceneAlive(introTexture,t)){endIntro();introDisabled=true;return false}
-  // The one establishing frame stays stable. Later decoded tiles go into the
-  // final renderer, not a second large raster build while the camera is moving.
-  const viewKey=[cameraX,cameraY,scale,vw,vh].map(v=>v.toFixed(4)).join(':');if(viewKey===introViewKey)return true;introViewKey=viewKey;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
-  const sx=Math.max(0,cameraX),sy=Math.max(0,cameraY),ex=Math.min(TEMPLE_W,cameraX+vw/scale),ey=Math.min(TEMPLE_H,cameraY+vh/scale);
-  // Letterboxed establishing shots may expose the sky beyond the world.
-  // Reuse its gradient; as soon as the crop fills the viewport, one blit
-  // covers every pixel without a preceding clear or buffer copy.
-  if(cameraX<0||cameraY<0||cameraX+vw/scale>TEMPLE_W+.001||cameraY+vh/scale>TEMPLE_H+.001){
-   if(!introFade||introFade.h!==vh){const gradient=ctx.createLinearGradient(0,0,0,vh);gradient.addColorStop(0,'#655774');gradient.addColorStop(.48,'#b78d91');gradient.addColorStop(1,'#2d5466');introFade={h:vh,gradient}}
-   ctx.fillStyle=introFade.gradient;ctx.fillRect(0,0,vw,vh)
+  if(!introActive){
+   introFrames=introBuilds=introTotalMS=introWorstMS=introRafWorstMS=0;
+   introStartT=t;introLastT=t;introLastMovingT=null;beginIntro(t)
   }
-  if(ex>sx&&ey>sy)ctx.drawImage(introTexture,sx,sy,ex-sx,ey-sy,(sx-cameraX)*scale,(sy-cameraY)*scale,(ex-sx)*scale,(ey-sy)*scale);
-  const elapsed=performance.now()-began;introFrames++;introTotalMS+=elapsed;introWorstMS=Math.max(introWorstMS,elapsed);if(!introHold){if(introLastMovingT!==null)introRafWorstMS=Math.max(introRafWorstMS,t-introLastMovingT);introLastMovingT=t}introLastT=t;if(canvas.dataset.zoomMode!=='single-blit')canvas.dataset.zoomMode='single-blit';return true
+  const transform='translate3d('+(-cameraX*scale)+'px,'+(-cameraY*scale)+'px,0) scale('+scale+')';
+  if(transform===introViewKey)return true;
+  canvas.style.transform=transform;introViewKey=transform;
+  const elapsed=performance.now()-began;introFrames++;introTotalMS+=elapsed;introWorstMS=Math.max(introWorstMS,elapsed);if(!introHold){if(introLastMovingT!==null)introRafWorstMS=Math.max(introRafWorstMS,t-introLastMovingT);introLastMovingT=t}introLastT=t;return true
  }
  function render(args){
   if(disposed||!visible)return;const {cameraX,cameraY,scale,vw,vh,actor,opening,t,paused=false,intro=false}=args;
   if(svgFallback){const vb=[cameraX,cameraY,vw/scale,vh/scale].map(n=>Math.round(n*10)/10).join(' ');if(anchor.getAttribute('viewBox')!==vb)anchor.setAttribute('viewBox',vb);return}
-  const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){dropStill();canvas.width=ww;canvas.height=hh;introFade=null;introViewKey='';dirty=true}
   if(!guard.check(t))return;
   if(intro&&opening==null){
    if(!hasIntroArt())return;
-   if(renderIntro(args)){guard.painted(t);signalReady();return}
+   // Context loss and resume handlers stay live. Start pixel probes
+   // after the zoom so they cannot force a readback mid-animation.
+   if(renderIntro(args)){signalReady();return}
   }
   endIntro();
+  const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){dropStill();canvas.width=ww;canvas.height=hh;introViewKey='';dirty=true}
   const cam=[cameraX.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':'),changed=dirty||cam!==oldCam;
   if(openingIndex!==opening){openingIndex=opening;openingStart=t;lastPaint=-Infinity}
   const animate=opening!=null||(!paused&&!reduced);
