@@ -836,6 +836,16 @@ function activate(data){
  link.dataset.pending=active?'true':'false';
  if(!setupPilotTabs(home)&&!mapTimer){let attempts=0;mapTimer=setInterval(()=>{if(!activePilot||setupPilotTabs(home)||++attempts>=40){clearInterval(mapTimer);mapTimer=null}},100)}
 }
+// Ranking navigation is a student dashboard feature, not a homework entitlement.
+// Reuse the existing three-tab layout without creating a homework link or granting access.
+function activateRankingOnly(home){
+ if(home==='homework'||html.classList.contains('leaderboard-only'))return;
+ if(!activePilot){
+  previousView=document.getElementById('luMapTab')?.getAttribute('aria-pressed')==='true'?'map':'apps';
+  activePilot=true;html.classList.add('ab-home-pilot');
+ }
+ if(!setupPilotTabs(home)&&!mapTimer){let attempts=0;mapTimer=setInterval(()=>{if(!activePilot||setupPilotTabs(home)||++attempts>=40){clearInterval(mapTimer);mapTimer=null}},100)}
+}
 async function check(force=false){
  if(html.classList.contains('leaderboard-only'))return;
  let requestSub='';
@@ -869,7 +879,7 @@ async function check(force=false){
   }
   updateDashboardBasket(snapshot.view);activate(snapshot.view);last=sub;lastAt=Date.now();
   try{if(!window.WillenaHomeworkShell?.active()){const win=window.WillenaHomeworkCelebration?.observe(snapshot.view,sub,localStorage);if(win)window.WillenaHomeworkCelebration.show(win)}}catch{}
- }catch(e){if(requestSub&&current===requestSub){last=requestSub;lastAt=Date.now()}console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
+ }catch(e){if(requestSub&&current===requestSub&&getSub(getToken())===requestSub){last=requestSub;lastAt=Date.now();activateRankingOnly(new URLSearchParams(location.search).get('home'))}console.debug('[private homework pilot] unavailable')}finally{if(requestSub&&pending===requestSub)pending=''}
 }
 const boot=()=>{void check();setTimeout(()=>{void check()},1200)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
