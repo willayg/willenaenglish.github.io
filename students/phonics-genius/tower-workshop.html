@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Tower Workshop · Phonics Genius</title>
+<link rel="icon" href="./bunny-fox.png">
+<link rel="stylesheet" href="./journey-hud.css?v=1">
+<link rel="stylesheet" href="./tower-workshop.css?v=1">
+<script src="./tower-matter.min.js?v=0.20.0"></script>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<main id="playfield" aria-label="Bunny Fox tower workshop">
+ <canvas id="world" aria-label="Find letter blocks and build a tower"></canvas>
+ <div id="actor" aria-hidden="true"></div>
+ <div id="blocks" aria-label="Letter blocks"></div>
+ <div id="hint" hidden></div>
+</main>
+<header id="tower-header" class="journey-hud" data-journey-theme="woods">
+ <button id="home" class="journey-control" aria-label="Exit workshop"></button>
+ <div class="journey-center"><button id="listen" class="journey-listen" aria-label="Listen to the sound"></button><div id="prompt" aria-live="polite">소리를 들어요</div></div>
+ <div class="journey-utilities"><button id="mute" class="journey-control" aria-label="Mute"></button><button id="reset" class="journey-control" aria-label="Restart workshop"></button></div>
+</header>
+<div id="meter" hidden><span class="ruler">↕</span><span id="height">0</span></div>
+<footer id="controls">
+ <button id="left" class="round dir" aria-label="Walk left">‹</button>
+ <button id="action" class="main-control" hidden></button>
+ <button id="tray" class="tray" aria-label="Drag your block into the tower" hidden><span id="trayface"></span></button>
+ <button id="rotate" class="round" aria-label="Rotate block" hidden>↻</button>
+ <button id="right" class="round dir" aria-label="Walk right">›</button>
+</footer>
+<div id="caption" aria-live="polite"></div>
+<section id="intro" class="veil">
+ <div class="intro-panel">
+  <img src="./bunny-fox.png" alt="" width="98" height="98">
+  <h1>Tower Workshop</h1><p class="subtitle">마법의 블록 공방</p>
+  <div class="three">
+   <span><svg viewBox="0 0 48 48"><path d="M8 27v-5a16 16 0 0 1 32 0v5M8 27v9h8V23H8m32 4v9h-8V23h8"/></svg>Listen</span>
+   <span><svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="5"/><path d="M18 32V20q6-7 12 0v12m-12-6h12"/></svg>Find</span>
+   <span><svg viewBox="0 0 48 48"><path d="M6 40h36M10 40V28h28v12M15 28V16h18v12M20 16V6h8v10"/></svg>Build</span>
+  </div><button id="start">Start</button>
+  <small>Prototype · no school points</small>
+ </div>
+</section>
+<script type="module" src="./tower-workshop.js?v=1"></script>
+</body></html>
