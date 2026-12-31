@@ -265,7 +265,7 @@ function render(){
  }
  for(let i=fx.length-1;i>=0;i--){const f=fx[i],t=clock-f.born;if(t>.9){fx.splice(i,1);continue}g.globalAlpha=(1-t/.9);oval(f.x+f.vx*t,f.y+f.vy*t+45*t*t,2.5,2.5,f.c);g.globalAlpha=1}
  const hpos=paintPos(hero.x,hero.y),size=spriteSize*S;
- actor.style.width=size+'px';actor.style.height=size+'px';actor.style.transform='translate3d('+(hpos.x-size*.5)+'px,'+(hpos.y-size*.96)+'px,0) scaleX('+hero.face+')';runner.frame(hero.pose,clock*1000,move?.arcing?clamp((clock-move.t)/move.dur,0,1):undefined);
+ actor.style.width=size+'px';actor.style.height=size+'px';actor.style.transform='translate3d('+(hpos.x-size*.5)+'px,'+(hpos.y-size*.96)+'px,0) scaleX('+hero.face+')';runner.frame(hero.pose,clock,move?.arcing?clamp((clock-move.t)/move.dur,0,1):undefined);
  for(const c of candidates){const w=Math.max(46,c.shape.w*S),h=Math.max(44,c.shape.h*S),p=paintPos(c.x,c.y);const e=c.el;e.style.width=w+'px';e.style.height=h+'px';e.style.transform='translate3d('+(p.x-w/2)+'px,'+(p.y-h-3)+'px,0)';
  e.style.visibility=p.x+w/2>=0&&p.x-w/2<=W?'visible':'hidden';}
  if(!ui.meter.hidden){const next=Math.round(bodies().reduce((n,b)=>Math.max(n,GROUND-b.bounds.min.y),0));if(heightValue!==next){heightValue=next;ui.height.textContent=(next/45).toFixed(1)+' 블록'}}
