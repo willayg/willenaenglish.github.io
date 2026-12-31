@@ -8,6 +8,7 @@ import * as iceArt from './frozen-world.js?v=chamber2';
 import * as windArt from './windcliff-art.js?v=chamber2';
 import * as portalArt from './awakened-portal.js?v=whitestar2';
 import * as islesArt from './lost-isles-art.js?v=1';
+import {staticSceneContext,cachedSceneAlive,watchScene,releaseSceneCanvas} from './scenery-recovery.js?v=1';
 const {paintAwakenedPortal}=portalArt;
 export const CHAMBER_H=760;
 const STEP=610, R=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
@@ -115,7 +116,7 @@ function door(g,p,earned,u=0){
 export function paintHomeDoor(g,x,y,u=0){let p={x,y,home:true,theme:themes.home,glyph:''};g.save();tree(g,x,y,.74,themes.home,true,9);g.restore();door(g,p,false,u)}
 function buildBay(layout,i,done){
  const pp=layout.points[i],p=pp.theme,prev=layout.points[i-1]?.theme||p,next=layout.points[i+1]?.theme||p,live=done.has(pp.id),cave=layout.group==='long'&&['crystal','lava'].includes(p[6]);const ox=i*STEP;
- const canvas=document.createElement('canvas'),ratio=1.25;canvas.width=STEP*ratio;canvas.height=CHAMBER_H*ratio;const g=canvas.getContext('2d',{alpha:false});g.scale(ratio,ratio);
+ const canvas=document.createElement('canvas'),ratio=1.25;canvas.width=STEP*ratio;canvas.height=CHAMBER_H*ratio;const g=staticSceneContext(canvas);if(!g)return canvas;g.scale(ratio,ratio);
  const tint=(slot,x)=>x<150?mix(mix(prev[slot],p[slot],.5),p[slot],x/150):x>STEP-150?mix(p[slot],mix(p[slot],next[slot],.5),(x-STEP+150)/150):p[slot];
  const sweep=fn=>grad(g,0,0,STEP,0,[[0,fn(0)],[150/STEP,fn(150)],[1-150/STEP,fn(STEP-150)],[1,fn(STEP)]]);
  // Interpolate the sky vertically and horizontally. Adjacent bays share
@@ -142,14 +143,15 @@ function buildBay(layout,i,done){
 export function mountRegionalChamber(view,anchor,{layout,done,stars={},reduced=false}){
  const canvas=document.createElement('canvas');canvas.className='abc-chamber-canvas regional-chamber-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';view.insertBefore(canvas,anchor);const g=canvas.getContext('2d',{alpha:false});
  const ratio=Math.min(devicePixelRatio||1,1.2),cache=new Map();let visible=true,last='',opening=null,opened=0,lastAt=-1000,closed=false;
- function tile(i){if(cache.has(i)){let c=cache.get(i);cache.delete(i);cache.set(i,c);return c}let c=buildBay(layout,i,done);cache.set(i,c);while(cache.size>5){let k=cache.keys().next().value,old=cache.get(k);cache.delete(k);old.width=old.height=1}return c}
- return {render({cameraX,scale,ox=0,oy=0,vw,vh,t,door:index=null}){if(!visible||closed||!g)return;const w=Math.max(1,Math.round(vw*ratio)),h=Math.max(1,Math.round(vh*ratio));let dirty=canvas.width!==w||canvas.height!==h;if(dirty){canvas.width=w;canvas.height=h}if(opening!==index){opening=index;opened=t;dirty=true}
+ const invalidate=()=>{for(const c of cache.values())releaseSceneCanvas(c);cache.clear();last='';lastAt=-1000};const guard=watchScene(canvas,g,invalidate);
+ function tile(i,t){if(cache.has(i)){let c=cache.get(i);cache.delete(i);if(cachedSceneAlive(c,t)){cache.set(i,c);return c}releaseSceneCanvas(c)}let c=buildBay(layout,i,done);cache.set(i,c);while(cache.size>5){let k=cache.keys().next().value,old=cache.get(k);cache.delete(k);releaseSceneCanvas(old)}return c}
+ return {render({cameraX,scale,ox=0,oy=0,vw,vh,t,door:index=null}){if(!visible||closed||!guard.check(t))return;const w=Math.max(1,Math.round(vw*ratio)),h=Math.max(1,Math.round(vh*ratio));let dirty=canvas.width!==w||canvas.height!==h;if(dirty){canvas.width=w;canvas.height=h}if(opening!==index){opening=index;opened=t;dirty=true}
  const sig=[cameraX.toFixed(2),scale.toFixed(4),vw,vh,oy].join(':'),animate=!reduced;if(!dirty&&last===sig&&(!animate||t-lastAt<42))return;last=sig;lastAt=t;
  g.setTransform(ratio,0,0,ratio,0,0);g.fillStyle='#34485b';g.fillRect(0,0,vw,vh);
  const lo=Math.max(0,Math.floor(cameraX/STEP)),hi=Math.min(layout.points.length-1,Math.floor((cameraX+vw/scale+2)/STEP));
- for(let i=lo;i<=hi;i++){g.drawImage(tile(i),ox+(i*STEP-cameraX)*scale,oy,STEP*scale+.5,CHAMBER_H*scale)}
+ for(let i=lo;i<=hi;i++){g.drawImage(tile(i,t),ox+(i*STEP-cameraX)*scale,oy,STEP*scale+.5,CHAMBER_H*scale)}
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
  if(animate)for(let i=lo;i<=hi;i++){const p=layout.points[i],live=done.has(p.id)||p.home;for(let j=0;j<(live?15:6);j++){const x=i*STEP+40+R(i*27+j)*530+12*Math.sin(t/1450+j),y=90+(R(j*13+i)*410+t*.014)%450,a=.22+.34*(1+Math.sin(t/830+j))/2;g.globalAlpha=a;oval(g,x,y,3+R(j)*2,3+R(j)*2,glow(g,x,y,7,p.theme[5]));g.globalAlpha=1}}
- if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));for(let i=lo;i<=hi;i++){const p=layout.points[i];if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);if(!p.home&&!p.dormant)portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0,p.id)}g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;
- },show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';last=''},dispose(){closed=true;for(const c of cache.values())c.width=c.height=1;cache.clear();canvas.width=canvas.height=1;canvas.remove()}};
+ if(index!==null&&layout.points[index])door(g,layout.points[index],done.has(layout.points[index].id),reduced?1:clamp((t-opened)/460,0,1));for(let i=lo;i<=hi;i++){const p=layout.points[i];if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);if(!p.home&&!p.dormant)portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0,p.id)}g.restore();canvas.dataset.ready='cached';canvas.dataset.region=layout.group;guard.painted(t);
+ },show(on){if(visible===on)return;visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';if(on)guard.reset();else{invalidate();releaseSceneCanvas(canvas)}},dispose(){closed=true;guard.dispose();invalidate();releaseSceneCanvas(canvas);canvas.remove()}};
 }

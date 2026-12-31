@@ -3,7 +3,8 @@
 // portal environments share a continuous ground surface and one cached canvas.
 import {drawForestBackdrop} from './forest-scenery.js?v=chamber1';
 import * as forestArt from './forest-growth.js?v=chamberbotany2';
-import {paintHomeDoor} from './regional-chamber.js?v=carved1';
+import {paintHomeDoor} from './regional-chamber.js?v=renderguard1';
+import {staticSceneContext,cachedSceneAlive,watchScene,releaseSceneCanvas} from './scenery-recovery.js?v=1';
 import * as portalArt from './awakened-portal.js?v=whitestar2';
 const {paintAwakenedPortal}=portalArt;
 import * as riverArt from './river-world.js?v=chamberbotany2';
@@ -38,12 +39,12 @@ function bough(g,x,y,sc,seed,live){g.save();g.translate(x,y);g.scale(sc,sc);
  if(live){for(const [xx,yy,ll,a] of [[-102,-270,112,-.7],[-31,-342,128,-.29],[40,-306,113,.27],[104,-281,96,.83],[-66,-249,82,-1.15]])leaf(g,xx,yy,ll,42,a,['#ce839b','#dca981','#86b89d','#85c8b5'][(seed+Math.round(xx+120))%4],'#b8cfad');}
  g.restore()}
 function buildStatic(done){
- const c=document.createElement('canvas');const ratio=1.35;c.width=Math.round(ABC_W*ratio);c.height=Math.round(ABC_H*ratio);const g=c.getContext('2d',{alpha:false});if(!g)return c;g.scale(ratio,ratio);
+ const c=document.createElement('canvas');const ratio=1.35;c.width=Math.round(ABC_W*ratio);c.height=Math.round(ABC_H*ratio);const g=staticSceneContext(c);if(!g)return c;g.scale(ratio,ratio);
  const forestLive=done.has('forest'),riverLive=done.has('river'),fs=forestLive?13:0,rs=riverLive?13:0;
  // Atmosphere from the actual worlds, blended over the central seam.
  g.fillStyle=grad(g,0,0,0,ABC_H,[[0,'#72546b'],[.48,'#bf9077'],[1,riverLive?'#dfcaa4':'#dbb58d']]);g.fillRect(0,0,ABC_W,ABC_H);
  const back=riverWorld.createScenery();g.save();g.translate(650,-80);g.scale(.68,.68);for(let l=0;l<3;l++)back(g,l,0,0,1400,1300,rs);g.restore();
- const cool=document.createElement('canvas');cool.width=c.width;cool.height=c.height;const cg=cool.getContext('2d');cg.scale(ratio,ratio);cg.fillStyle=grad(cg,0,0,0,ABC_H,[[0,'#25244d'],[.5,'#416d80'],[1,forestLive?'#d2b7ad':'#819799']]);cg.fillRect(0,0,ABC_W,ABC_H);
+ const cool=document.createElement('canvas');cool.width=c.width;cool.height=c.height;const cg=staticSceneContext(cool,true);cg.scale(ratio,ratio);cg.fillStyle=grad(cg,0,0,0,ABC_H,[[0,'#25244d'],[.5,'#416d80'],[1,forestLive?'#d2b7ad':'#819799']]);cg.fillRect(0,0,ABC_W,ABC_H);
  cg.save();cg.translate(-25,-78);cg.scale(.68,.68);for(let l=0;l<3;l++)drawForestBackdrop(cg,l,0,-100,2100,1300,fs);cg.restore();
  cg.globalCompositeOperation='destination-in';cg.fillStyle=grad(cg,0,0,ABC_W,0,[[0,'#000'],[.37,'#000'],[.64,'#0000'],[1,'#0000']]);cg.fillRect(0,0,ABC_W,ABC_H);cg.globalCompositeOperation='source-over';g.drawImage(cool,0,0,ABC_W,ABC_H);cool.width=cool.height=1;
  // Distant bank silhouettes. Actual openings below are foreground, not map pins.
@@ -117,12 +118,13 @@ function paintDoor(g,i,done,u=0){
 }
 export function mountAlphabetChamber(view,anchor,{done,stars={},reduced=false}={}){
  const canvas=document.createElement('canvas');canvas.className='abc-chamber-canvas';canvas.setAttribute('aria-hidden','true');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none';view.insertBefore(canvas,anchor);
- const g=canvas.getContext('2d',{alpha:false}),world=buildStatic(done);const dpr=Math.min(devicePixelRatio||1,1.3);let visible=true,closed=false,last='',lastDraw=-1000,opening=null,openedAt=0;
- return {render({cameraX,scale,ox=0,oy=0,vw,vh,t,door=null}){if(!visible||closed||!g)return;let resized=false,ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;resized=true}if(door!==opening){opening=door;openedAt=t;resized=true}
+ const g=canvas.getContext('2d',{alpha:false});let world=null;const dpr=Math.min(devicePixelRatio||1,1.3);let visible=true,closed=false,last='',lastDraw=-1000,opening=null,openedAt=0;
+ const invalidate=()=>{releaseSceneCanvas(world);world=null;last='';lastDraw=-1000};const guard=watchScene(canvas,g,invalidate);
+ return {render({cameraX,scale,ox=0,oy=0,vw,vh,t,door=null}){if(!visible||closed||!guard.check(t))return;if(!cachedSceneAlive(world,t)){invalidate();world=buildStatic(done)}let resized=false,ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;resized=true}if(door!==opening){opening=door;openedAt=t;resized=true}
  const sig=[cameraX.toFixed(2),scale.toFixed(4),ox,oy,vw,vh].join(':');const moving=sig!==last;const effects=!reduced&&(door!==null||done.has('river')||done.has('forest'));if(!resized&&!moving&&(!effects||t-lastDraw<42))return;last=sig;lastDraw=t;
  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#314458';g.fillRect(0,0,vw,vh);g.drawImage(world,ox-cameraX*scale,oy,ABC_W*scale,ABC_H*scale);
  g.save();g.translate(ox-cameraX*scale,oy);g.scale(scale,scale);
  if(!reduced){if(done.has('river'))for(let j=0;j<8;j++){const u=(t*.00065+j*.16)%1,x=1375+R(j+82)*28,y=285+u*278;g.globalAlpha=.3*(1-u);line(g,`M${x} ${y}l2 18`,'#ffffe9',1.6)}g.globalAlpha=1;if(done.has('forest'))for(let j=0;j<14;j++){let x=40+R(j+14)*630+18*Math.sin(t/900+j),y=120+(t*.028+j*97)%430;g.globalAlpha=.7;ell(g,x,y,2.7,4.5,['#efb3c4','#edd5a0','#95d8c2'][j%3])}g.globalAlpha=1;if(door!==null){const u=clamp((t-openedAt)/460,0,1);if(door===2)paintHomeDoor(g,ABC_PORTALS[2].x,ABC_PORTALS[2].y,u);else paintDoor(g,door,done,u)}}
  for(let i=0;i<2;i++){const p=ABC_PORTALS[i];if((p.x-cameraX)*scale>-200&&(p.x-cameraX)*scale<vw+200){if(done.has(p.id))portalArt.paintPortalRadiance?.(g,p.id,p.x,p.y-102,89,100,t,reduced);portalArt.paintDoorStars?.(g,p.x,p.y-102,89,100,stars[p.id]||0,p.id)}}
- g.restore();canvas.dataset.ready='cached';},show(on){visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';if(on)last=''},dispose(){closed=true;canvas.remove();canvas.width=canvas.height=world.width=world.height=1}};
+ g.restore();canvas.dataset.ready='cached';guard.painted(t);},show(on){if(visible===on)return;visible=on;canvas.hidden=!on;canvas.style.display=on?'block':'none';if(on)guard.reset();else{invalidate();releaseSceneCanvas(canvas)}},dispose(){closed=true;guard.dispose();invalidate();canvas.remove();releaseSceneCanvas(canvas)}};
 }

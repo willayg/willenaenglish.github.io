@@ -7,6 +7,7 @@ import {TEMPLE_W,TEMPLE_H,TEMPLE_POINTS,paintTemple} from './living-tree-tall.js
 import * as portalArt from './awakened-portal.js?v=finaldoor2';
 const {paintAwakenedPortal,paintPortalLabel}=portalArt;
 import POSTER from './tree-cache/poster.js?v=1';
+import {staticSceneContext,cachedSceneAlive,watchScene,releaseSceneCanvas} from './scenery-recovery.js?v=1';
 const TILE=950,TH=590,BLEED=2;
 const descriptors=[];
 for(let row=0;row<2;row++)for(let col=0;col<2;col++){
@@ -25,7 +26,8 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:1;visibility:visible;';
  canvas.dataset.ready='loading';view.insertBefore(canvas,anchor);
  const ctx=canvas.getContext('2d',{alpha:false});
- const buffer=document.createElement('canvas'),bg=buffer.getContext('2d',{alpha:false});
+ // Avoid a retained viewport backing store: draw decoded image tiles directly.
+ // The previous offscreen buffer could be evicted independently of the live FX canvas.
  // A temporary world-space texture is used only for the opening zoom.
  // The visible foreground remains the same opaque viewport canvas throughout.
  let introTexture=null,introDisabled=false,introAssetState='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0,introFade=null;
@@ -52,11 +54,12 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  poster=new Image();poster.decoding='async';poster.onload=()=>afterDecode(poster,()=>{if(disposed)return;posterReady=poster.naturalWidth>0;setReady();if(blobURL){URL.revokeObjectURL(blobURL);blobURL=null}});
  poster.onerror=()=>{if(disposed)return;if(!fallback)vectorFallback();else if(loaded===0)useStaticSVG()};poster.src=POSTER;
  for(const d of descriptors){const img=new Image();img.decoding='async';const n={...d,img,ok:false};nodes.push(n);img.onload=()=>afterDecode(img,()=>{if(disposed)return;n.ok=img.naturalWidth>0;if(n.ok)loaded++;setReady()});img.onerror=()=>{if(disposed)return;failed++;if(!posterReady&&failed===descriptors.length)vectorFallback()};img.src=d.src}
- loadTimer=setTimeout(()=>{if(loaded===0&&!posterReady)vectorFallback()},3200);
- if(!ctx||!bg)useStaticSVG();
+ loadTimer=setTimeout(()=>{if(!posterReady&&loaded!==descriptors.length){vectorFallback();if(!posterReady&&loaded!==descriptors.length)setTimeout(()=>{if(!disposed&&!posterReady&&loaded!==descriptors.length)useStaticSVG()},3200)}},3200);
+ if(!ctx)useStaticSVG();
+ const guard=watchScene(canvas,ctx,()=>{endIntro();dirty=true;oldCam='';lastPaint=-Infinity;introViewKey=''});
  function inView(x,y,w,h,vw,vh){return x+w>=-2&&y+h>=-2&&x<=vw+2&&y<=vh+2}
- function drawBackground(cameraX,cameraY,scale,vw,vh){
-  bg.setTransform(dpr,0,0,dpr,0,0);bg.imageSmoothingEnabled=true;
+ function drawBackground(cameraX,cameraY,scale,vw,vh,bg=ctx){
+  bg.setTransform(dpr,0,0,dpr,0,0);bg.globalAlpha=1;bg.globalCompositeOperation='source-over';bg.imageSmoothingEnabled=true;
   const grad=bg.createLinearGradient(0,0,0,vh);grad.addColorStop(0,'#655774');grad.addColorStop(.48,'#b78d91');grad.addColorStop(1,'#2d5466');bg.fillStyle=grad;bg.fillRect(0,0,vw,vh);
   // Embedded poster is always underneath partial tile loads: no blank quadrants.
   if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length){bg.drawImage(poster,-cameraX*scale,-cameraY*scale,TEMPLE_W*scale,TEMPLE_H*scale)}
@@ -118,7 +121,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  function readyForIntro(){return !!introTexture||svgFallback||introDisabled}
  function makeIntroTexture(t){
   if(!introTexture){introTexture=document.createElement('canvas');introTexture.width=TEMPLE_W;introTexture.height=TEMPLE_H}
-  const g=introTexture.getContext('2d',{alpha:false});if(!g){introTexture.width=introTexture.height=1;introTexture=null;introDisabled=true;return false}
+  const g=staticSceneContext(introTexture);if(!g){introTexture.width=introTexture.height=1;introTexture=null;introDisabled=true;return false}
   g.setTransform(1,0,0,1,0,0);const gradient=g.createLinearGradient(0,0,0,TEMPLE_H);gradient.addColorStop(0,'#655774');gradient.addColorStop(.48,'#b78d91');gradient.addColorStop(1,'#2d5466');g.fillStyle=gradient;g.fillRect(0,0,TEMPLE_W,TEMPLE_H);
   if(posterReady&&poster.naturalWidth&&loaded!==descriptors.length)g.drawImage(poster,0,0,TEMPLE_W,TEMPLE_H);
   for(const n of nodes)if(n.ok&&n.img.naturalWidth)g.drawImage(n.img,n.x,n.y,n.w,n.h);
@@ -142,6 +145,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   if(!hasIntroArt()||svgFallback||introDisabled)return false;
   const began=performance.now();
   if(!introTexture){introFrames=introBuilds=introTotalMS=introWorstMS=introRafWorstMS=0;introStartT=t;introLastT=t;introLastMovingT=null;if(!makeIntroTexture(t))return false}
+  if(!cachedSceneAlive(introTexture,t)){endIntro();introDisabled=true;return false}
   // The one establishing frame stays stable. Later decoded tiles go into the
   // final renderer, not a second large raster build while the camera is moving.
   const viewKey=[cameraX,cameraY,scale,vw,vh].map(v=>v.toFixed(4)).join(':');if(viewKey===introViewKey)return true;introViewKey=viewKey;
@@ -161,20 +165,18 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   if(disposed||!visible)return;const {cameraX,cameraY,scale,vw,vh,actor,opening,t,paused=false,intro=false}=args;
   if(svgFallback){const vb=[cameraX,cameraY,vw/scale,vh/scale].map(n=>Math.round(n*10)/10).join(' ');if(anchor.getAttribute('viewBox')!==vb)anchor.setAttribute('viewBox',vb);return}
   const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;introFade=null;introViewKey='';dirty=true}
-  if(intro&&opening==null&&renderIntro(args))return;
+  if(!guard.check(t))return;
+  if(intro&&opening==null&&renderIntro(args)){guard.painted(t);return;}
   endIntro();
-  // Allocate the normal viewport buffer only when the final view is needed.
-  if(buffer.width!==ww||buffer.height!==hh){buffer.width=ww;buffer.height=hh;dirty=true}
   const cam=[cameraX.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':'),changed=dirty||cam!==oldCam;
-  if(changed){drawBackground(cameraX,cameraY,scale,vw,vh);oldCam=cam;dirty=false}
   if(openingIndex!==opening){openingIndex=opening;openingStart=t;lastPaint=-Infinity}
   const animate=opening!=null||(!paused&&!reduced);
   if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
-  lastPaint=t;ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.drawImage(buffer,0,0);
+  lastPaint=t;drawBackground(cameraX,cameraY,scale,vw,vh);oldCam=cam;dirty=false;
   ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
-  const gate=opening!=null?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);
+  const gate=opening!=null?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);guard.painted(t);
  }
- function show(on){if(disposed||visible===on)return;if(!on)endIntro();visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback)anchor.hidden=!on;if(on){dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
- function dispose(){endIntro();disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);canvas.width=canvas.height=buffer.width=buffer.height=1;canvas.remove();nodes=[];poster=null}
+ function show(on){if(disposed||visible===on)return;if(!on){endIntro();releaseSceneCanvas(canvas)}visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback){anchor.hidden=!on;anchor.style.display=on?'block':'none'}if(on){guard.reset();dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
+ function dispose(){endIntro();disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);guard.dispose();releaseSceneCanvas(canvas);canvas.remove();nodes=[];poster=null}
  return {render,show,dispose,readyForIntro}
 }
