@@ -11,6 +11,7 @@ const COURSES=Object.freeze({
  o:{accent:'#ffb19d',deep:'#3a222f',pairs:[['hop','hope'],['cod','code']]},
  u:{accent:'#a3e0ff',deep:'#202c4d',pairs:[['cub','cube'],['cut','cute'],['tub','tube']]}
 });
+const KOREAN=Object.freeze({});
 const ICON={
  audio:'<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 18v-3a11 11 0 0 1 22 0v3M5 17H3v9h6v-9H5Zm22 0h2v9h-6v-9h4Z" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 5-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -67,6 +68,13 @@ export function openMagicELesson(v,next){
  function dots(){progress.replaceChildren(...Array.from({length:total},(_,i)=>{const x=node('i',i<step?'done':i===step?'current':'');return x}));progress.setAttribute('aria-label','Step '+(step+1)+' of '+total)}
  function nextButton(label,fn){footerNext.innerHTML=label+' '+ICON.arrow;footerNext.setAttribute('aria-label',label);footerNext.hidden=false;footerNext.disabled=false;footerNext.onclick=fn}
  function advance(){if(busy)return;step++;if(step>=total){finish(true);return}paint()}
+ // Guidance uses the same cancellable speech player as the phonemes, so
+ // Korean and English never overlap. A missing instruction cannot block play.
+ async function narrate(key,button){
+  if(muted()||!KOREAN[key])return;
+  const t=generation;await speaker.play([{src:KOREAN[key]}],button,null);
+  return alive(t)
+ }
  async function play(word,wordEl,button,{whole=false,sound=null}={}){
   const t=generation;if(muted()){await delay(375);return false}
   let ended=0;const heard=()=>ended++;speaker.player.addEventListener('ended',heard);
@@ -81,15 +89,18 @@ export function openMagicELesson(v,next){
  }
  function demonstrate(pair){
   const [short,long]=pair;let phase='short',listened=false;
-  const scene=node('div','me-demo'),caption=node('div','me-caption','소리를 들어요'),picture=node('div','me-art'),pic=art(short),wordRow=node('div','me-word-row'),word=stageWord(short),portal=node('div','me-portal'),spark=btn('me-magic','<span>e</span>','Add silent e'),listen=btn('me-listen',ICON.audio+'<span>Listen</span>','Listen to '+short),compare=node('div','me-compare'),silent=node('span','me-silent',null);
+  const scene=node('div','me-demo'),caption=node('div','me-caption','소리를 들어요'),picture=node('div','me-art'),pic=art(short),wordRow=node('div','me-word-row'),word=stageWord(short),portal=node('div','me-portal'),spark=btn('me-magic','<span>e</span>','Add silent e'),listen=btn('me-listen',ICON.audio,'Listen to '+short),compare=node('div','me-compare'),silent=node('span','me-silent',null);
   silent.innerHTML=ICON.silent+'<span>e는 소리가 없어요</span>';silent.hidden=true;
   portal.append(spark);spark.disabled=true;spark.hidden=true;picture.append(pic);wordRow.append(word);scene.append(caption,picture,wordRow,portal,compare,silent,listen);screen.append(scene);
   message.textContent='';const t=generation;
   async function listenCurrent(){
    if(busy||!alive(t))return;busy=true;listen.disabled=true;
+   const firstListen=!listened&&phase==='short';
+   if(firstListen&&step===0)await narrate('start',listen);
+   if(!alive(t))return;
    await play(phase==='short'?short:long,wordRow.firstElementChild,listen);
    if(!alive(t))return;busy=false;listen.disabled=false;listened=true;
-   if(phase==='short'){spark.disabled=false;spark.hidden=false;caption.textContent='마법의 e를 눌러요!';spark.classList.add('ready')}
+   if(phase==='short'){spark.hidden=false;caption.textContent='마법의 e를 눌러요!';spark.classList.add('ready');if(firstListen){busy=true;listen.disabled=true;await narrate('add',listen);if(!alive(t))return;busy=false;listen.disabled=false}spark.disabled=false}
   }
   listen.onclick=listenCurrent;
   spark.onclick=async()=>{
@@ -113,29 +124,33 @@ export function openMagicELesson(v,next){
    const flash=node('i','me-flash');wordRow.append(flash);setTimeout(()=>flash.remove(),850);
    listen.setAttribute('aria-label','Listen to '+long);
    await delay(370);if(!alive(t))return;
+   if(step===0)await narrate('rule',listen);if(!alive(t))return;
    await play(long,finalWord,listen);if(!alive(t))return;
    busy=false;listen.disabled=false;nextButton('Next',advance);
   };
  }
  function practice(q){
   const [short,long]=q.pair,target=q.wantLong?long:short;const t=generation;const symbol=w=>w===long?v+'·e':v;
-  const scene=node('div','me-practice'),cap=node('div','me-caption',q.sound?'어떤 모음 소리가 들리나요?':'어떤 단어가 들리나요?'),listen=btn('me-listen me-quiz-listen',ICON.audio+'<span>Listen</span>','Listen to the word'),choices=node('div','me-choices'),clue=node('div','me-clue');let answered=false,heard=false;
+  const scene=node('div','me-practice'),cap=node('div','me-caption',q.sound?'어떤 모음 소리가 들리나요?':'어떤 단어가 들리나요?'),listen=btn('me-listen me-quiz-listen',ICON.audio,'Listen to the word'),choices=node('div','me-choices'),clue=node('div','me-clue');let answered=false,heard=false;
   const options=Math.random()<.5?[short,long]:[long,short];
   for(const w of options){const b=btn('me-choice','',w);if(q.sound){b.append(node('span','me-symbol',symbol(w)));b.setAttribute('aria-label',symbol(w))}else b.append(stageWord(w));b.dataset.word=w;b.disabled=true;choices.append(b)}
   scene.append(cap,listen,clue,choices);screen.append(scene);message.textContent='';
-  async function prompt(){
+  async function prompt(retry=false){
    if(busy||answered||!alive(t))return;busy=true;listen.disabled=true;for(const b of choices.children)b.disabled=true;
+   if(retry)await narrate('retry',listen);else if(!heard)await narrate(q.sound?'sound':'word',listen);
+   if(!alive(t))return;
    const ok=await play(target,null,listen,{whole:true,sound:q.sound?(q.wantLong?'long_':'short_')+v:null});if(!alive(t))return;
    busy=false;listen.disabled=false;heard=true;for(const b of choices.children)b.disabled=false;
    // An inaudible prompt becomes an unscored visual match, never a dead end.
    if(!ok){clue.replaceChildren(...(q.sound?[node('span','me-symbol',symbol(target))]:[art(target),node('span','',target)]));cap.textContent=q.sound?'같은 모양을 찾아요':'같은 단어를 찾아요'}
   }
-  listen.onclick=prompt;
+  listen.onclick=()=>prompt(false);
   for(const b of choices.children)b.onclick=async()=>{
    if(busy||!heard||answered||!alive(t))return;
-   if(b.dataset.word!==target){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),430);message.textContent='다시 들어봐요';await prompt();return}
+   if(b.dataset.word!==target){b.classList.add('wrong');setTimeout(()=>b.classList.remove('wrong'),430);message.textContent='다시 들어봐요';await prompt(true);return}
    answered=true;busy=true;for(const x of choices.children)x.disabled=true;listen.disabled=true;
    b.classList.add('correct');clue.replaceChildren(art(target));cap.textContent='잘했어요!';message.textContent='';
+   await narrate('praise',listen);if(!alive(t))return;
    await play(target,b.querySelector('.me-word'),listen,{whole:false,sound:q.sound?(q.wantLong?'long_':'short_')+v:null});
    if(!alive(t))return;busy=false;nextButton(step===total-1?'Start':'Next',advance)
   };
@@ -162,13 +177,13 @@ const CSS=`
 #magic-e-micro .me-portal{height:clamp(48px,11vmin,72px);width:100%;display:grid;place-items:center;position:relative}#magic-e-micro .me-portal.spent{height:0;display:none}
 #magic-e-micro .me-magic{width:clamp(49px,12vmin,78px);height:clamp(49px,12vmin,78px);border-radius:16px;background:linear-gradient(150deg,#fff7df,var(--me-accent));border:2px solid #fff5d6;color:#294558;font-size:clamp(30px,8vmin,54px);font-weight:700;box-shadow:0 0 19px var(--me-accent);transition:transform .49s cubic-bezier(.25,.8,.28,1);z-index:4;opacity:1!important}#magic-e-micro .me-magic.ready{animation:me-glow 1s infinite alternate}
 #magic-e-micro .me-compare{display:flex;align-items:center;justify-content:center;gap:9px;font-size:clamp(19px,4.6vmin,30px);line-height:1}#magic-e-micro .me-compare:empty{display:none}#magic-e-micro .me-compare .me-word-listen{display:inline-flex;color:#ffeedb;padding:3px 8px;border-radius:10px;border:1px solid #e8f4e34d;background:#ffffff12}#magic-e-micro .me-compare .me-long-word{color:var(--me-accent)}#magic-e-micro .me-compare .listening{box-shadow:0 0 12px var(--me-accent)}#magic-e-micro .me-arc{pointer-events:none;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);height:38px;overflow:visible;filter:drop-shadow(0 0 5px var(--me-accent))}#magic-e-micro .me-arc path{stroke:var(--me-accent);stroke-width:2.8;stroke-linecap:round;fill:none;stroke-dasharray:1;stroke-dashoffset:0;animation:me-link .6s ease-out both;opacity:.87}@keyframes me-link{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}#magic-e-micro .me-compare small{font-size:clamp(12px,2.8vmin,17px);color:#e3f8ed;display:flex;align-items:center;gap:3px;padding:4px 7px;border-radius:12px;background:#ffffff15}#magic-e-micro .me-compare small svg{width:14px;height:14px}#magic-e-micro .me-symbol{font-size:clamp(36px,10vmin,67px);font-weight:700;color:var(--me-accent);line-height:1}#magic-e-micro .me-compare svg{height:22px;width:22px}
-#magic-e-micro .me-silent{display:flex;align-items:center;gap:6px;justify-content:center;color:#d7eced;font-size:clamp(11px,2.6vmin,16px);line-height:1.15}#magic-e-micro .me-silent svg{width:23px;height:23px;color:var(--me-accent)}
-#magic-e-micro .me-listen{display:flex;gap:7px;align-items:center;justify-content:center;padding:8px 18px;min-height:46px;border-radius:30px;background:#f9f3e6;color:#25404a;border:2px solid #93dce4;font-weight:700;font-size:clamp(13px,3vmin,16px);box-shadow:0 3px 0 #10223c}#magic-e-micro .me-listen.listening{box-shadow:0 0 18px var(--me-accent)}
+#magic-e-micro .me-silent{display:flex;align-items:center;gap:6px;justify-content:center;color:#d7eced;font-size:clamp(13px,3.1vmin,18px);line-height:1.15}#magic-e-micro .me-silent svg{width:23px;height:23px;color:var(--me-accent)}
+#magic-e-micro .me-listen{display:grid;place-items:center;width:clamp(56px,14vmin,76px);height:clamp(56px,14vmin,76px);aspect-ratio:1;border-radius:50%;background:#fffdf7;color:#25404a;border:2px solid #93dce4;box-shadow:0 3px 0 #10223c,0 0 14px #98e4ec44}#magic-e-micro .me-listen svg{width:56%;height:56%}#magic-e-micro .me-listen.listening{box-shadow:0 0 18px var(--me-accent)}
 #magic-e-micro .me-flash{position:absolute;pointer-events:none;width:62%;height:4px;top:12%;background:white;box-shadow:0 0 22px 7px var(--me-accent);animation:me-beam .8s ease-out both}
 #magic-e-micro .me-foot{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center;min-height:46px}#magic-e-micro .me-progress{grid-row:2;grid-column:1;display:flex;gap:5px;justify-content:flex-start}#magic-e-micro .me-progress i{width:10px;height:10px;border-radius:50%;border:1px solid #a7c3c9;box-shadow:none}#magic-e-micro .me-progress .done,#magic-e-micro .me-progress .current{background:var(--me-accent)}#magic-e-micro .me-progress .current{box-shadow:0 0 9px var(--me-accent)}
 #magic-e-micro .me-message{font-size:12px;color:#ffdac7;grid-column:1/-1;grid-row:1;min-height:0;pointer-events:none;text-align:center}#magic-e-micro .me-message:empty{display:none}#magic-e-micro .me-next{grid-row:2;grid-column:2;display:flex;gap:8px;justify-content:center;align-items:center;min-width:112px;padding:11px 17px;border-radius:999px;background:#f3c3da;border:2px solid #ffeff4;color:#39414c;box-shadow:0 0 14px #f8aac866;font-size:17px;font-weight:700}#magic-e-micro .me-skip{grid-row:2;grid-column:3;justify-self:end;border-radius:18px;border:1px solid #c7d7d65c;padding:10px;color:#dfeced;font-size:12px}
-#magic-e-micro .me-practice{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;justify-content:stretch}#magic-e-micro .me-quiz-listen{width:min(160px,80%);min-height:54px}#magic-e-micro .me-clue:empty{min-height:0}#magic-e-micro .me-clue span{color:var(--me-accent);font-size:24px}#magic-e-micro .me-choices{width:100%;display:flex;gap:10px;justify-content:center;align-items:center}#magic-e-micro .me-choice{width:46%;max-width:260px;min-height:82px;border:1px solid #d4e9e8a0;border-radius:17px;background:#13283c99;padding:10px 4px;box-shadow:0 4px 0 #08192c}#magic-e-micro .me-choice .me-word{font-size:clamp(23px,6.6vmin,45px);gap:1px}#magic-e-micro .me-choice .me-word>.phonics-blend-unit{height:auto;min-height:45px;width:auto;min-width:0;padding:3px;border:none;background:none;box-shadow:none;color:#fff5e1}#magic-e-micro .me-choice .me-empty{display:none}#magic-e-micro .me-choice.correct{background:#355d54;box-shadow:0 0 19px #ace3b8;border-color:#c9ffe0;opacity:1}#magic-e-micro .me-choice.wrong{animation:me-shake .4s;border-color:#f4a3b2}
+#magic-e-micro .me-practice{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;justify-content:stretch}#magic-e-micro .me-quiz-listen{width:clamp(66px,16vmin,88px);height:clamp(66px,16vmin,88px)}#magic-e-micro .me-clue:empty{min-height:0}#magic-e-micro .me-clue span{color:var(--me-accent);font-size:24px}#magic-e-micro .me-choices{width:100%;display:flex;gap:10px;justify-content:center;align-items:center}#magic-e-micro .me-choice{width:46%;max-width:260px;min-height:82px;border:1px solid #d4e9e8a0;border-radius:17px;background:#13283c99;padding:10px 4px;box-shadow:0 4px 0 #08192c}#magic-e-micro .me-choice .me-word{font-size:clamp(23px,6.6vmin,45px);gap:1px}#magic-e-micro .me-choice .me-word>.phonics-blend-unit{height:auto;min-height:45px;width:auto;min-width:0;padding:3px;border:none;background:none;box-shadow:none;color:#fff5e1}#magic-e-micro .me-choice .me-empty{display:none}#magic-e-micro .me-choice.correct{background:#355d54;box-shadow:0 0 19px #ace3b8;border-color:#c9ffe0;opacity:1}#magic-e-micro .me-choice.wrong{animation:me-shake .4s;border-color:#f4a3b2}
 @keyframes me-mote{from{transform:translateY(6px);opacity:.25}to{transform:translateY(-12px);opacity:.7}}@keyframes me-glow{to{box-shadow:0 0 30px 5px var(--me-accent)}}@keyframes me-picture{from{opacity:.2;transform:scale(.88)}to{opacity:1;transform:scale(1)}}@keyframes me-beam{from{opacity:1;transform:scaleX(.12)}to{opacity:0;transform:scaleX(1.3)}}@keyframes me-shake{25%,75%{translate:-5px 0}50%{translate:5px 0}}
-@media(max-height:460px) and (min-width:540px){#magic-e-micro .me-panel{width:min(95vw,880px);padding:6px 18px;gap:3px}#magic-e-micro .me-head{grid-template-columns:37px 1fr 37px}#magic-e-micro .me-icon{width:37px;height:37px}#magic-e-micro .me-demo{grid-template-columns:35% 1fr;grid-template-rows:auto auto auto minmax(28px,1fr);gap:4px 10px}#magic-e-micro .me-art{grid-column:1;grid-row:1/5}#magic-e-micro .me-caption,#magic-e-micro .me-word-row,#magic-e-micro .me-portal,#magic-e-micro .me-compare,#magic-e-micro .me-silent,#magic-e-micro .me-listen{grid-column:2}#magic-e-micro .me-demo .me-caption{grid-row:1}#magic-e-micro .me-word-row{grid-row:2}#magic-e-micro .me-portal,#magic-e-micro .me-compare{grid-row:3}#magic-e-micro .me-demo .me-silent{grid-row:4;justify-self:start}#magic-e-micro .me-demo .me-listen{grid-row:4;justify-self:end;min-height:38px;padding:5px 12px}#magic-e-micro .me-word>.phonics-blend-unit,#magic-e-micro .me-empty{width:54px;height:59px;font-size:39px}#magic-e-micro .me-magic{width:48px;height:48px;font-size:30px}#magic-e-micro .me-art img{max-height:145px}#magic-e-micro .me-practice{grid-template-columns:35% 1fr;grid-template-rows:auto auto 1fr;gap:6px}#magic-e-micro .me-practice .me-caption{grid-column:1/-1}#magic-e-micro .me-practice .me-listen{grid-column:1;grid-row:2}#magic-e-micro .me-practice .me-clue{grid-column:1;grid-row:3}#magic-e-micro .me-choices{grid-column:2;grid-row:2/4}#magic-e-micro .me-clue img{max-height:85px}#magic-e-micro .me-foot{min-height:38px}#magic-e-micro .me-next{padding:6px 13px;font-size:15px}}
+@media(max-height:460px) and (min-width:540px){#magic-e-micro .me-panel{width:min(95vw,880px);padding:6px 18px;gap:3px}#magic-e-micro .me-head{grid-template-columns:37px 1fr 37px}#magic-e-micro .me-icon{width:37px;height:37px}#magic-e-micro .me-demo{grid-template-columns:35% 1fr;grid-template-rows:auto auto auto minmax(28px,1fr);gap:4px 10px}#magic-e-micro .me-art{grid-column:1;grid-row:1/5}#magic-e-micro .me-caption,#magic-e-micro .me-word-row,#magic-e-micro .me-portal,#magic-e-micro .me-compare,#magic-e-micro .me-silent,#magic-e-micro .me-listen{grid-column:2}#magic-e-micro .me-demo .me-caption{grid-row:1}#magic-e-micro .me-word-row{grid-row:2}#magic-e-micro .me-portal,#magic-e-micro .me-compare{grid-row:3}#magic-e-micro .me-demo .me-silent{grid-row:4;justify-self:start}#magic-e-micro .me-demo .me-listen{grid-row:4;justify-self:end;width:48px;height:48px;padding:0}#magic-e-micro .me-word>.phonics-blend-unit,#magic-e-micro .me-empty{width:54px;height:59px;font-size:39px}#magic-e-micro .me-magic{width:48px;height:48px;font-size:30px}#magic-e-micro .me-art img{max-height:145px}#magic-e-micro .me-practice{grid-template-columns:35% 1fr;grid-template-rows:auto auto 1fr;gap:6px}#magic-e-micro .me-practice .me-caption{grid-column:1/-1}#magic-e-micro .me-practice .me-listen{grid-column:1;grid-row:2}#magic-e-micro .me-practice .me-clue{grid-column:1;grid-row:3}#magic-e-micro .me-choices{grid-column:2;grid-row:2/4}#magic-e-micro .me-clue img{max-height:85px}#magic-e-micro .me-foot{min-height:38px}#magic-e-micro .me-next{padding:6px 13px;font-size:15px}}
 @media(prefers-reduced-motion:reduce){#magic-e-micro *,#magic-e-micro *:before{animation:none!important;transition:none!important}}
 `;
