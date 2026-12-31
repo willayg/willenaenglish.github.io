@@ -22,10 +22,16 @@
 @media(max-height:500px){body[data-phase=build] #hintline{left:12px;top:60px;transform:none;max-width:180px;white-space:normal}}
 
 
-/* First-build cues are purely visual and disappear after the first test. */
-.part-button{height:78px;padding:4px 6px 19px}.part-label{position:absolute;left:0;right:0;bottom:2px;line-height:15px;font-weight:700;font-size:11px;color:#fff3d9;pointer-events:none}
-.tutorial-glow{border-color:#ffd3ec!important;box-shadow:0 0 0 2px #ffb0df,0 0 17px #ffc2e8ac!important;animation:cart-cue 1.4s ease-in-out infinite alternate}
-@keyframes cart-cue{from{filter:brightness(1)}to{filter:brightness(1.15)}}
+
+.part-cell{position:relative;padding-right:12px}
+.part-button{height:78px;width:86px;padding:4px 8px 19px}.part-label{position:absolute;left:0;right:0;bottom:2px;line-height:15px;font-weight:700;font-size:12px;color:#fff3d9;pointer-events:none}
+.part-button.empty{opacity:.76;border-style:dashed}.part-button.empty .part-count{background:#a5c2b6}
+.earn-part{position:absolute;right:0;top:-9px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #fbf0d0;background:#93d4c8;color:#184950;font:800 25px/1 system-ui;box-shadow:0 3px #31575b;touch-action:manipulation}.earn-part:disabled{opacity:.4}
+.part-count{right:6px;top:31px}.part-button svg{pointer-events:none}
+#cart-toolbar{gap:14px}#parts{gap:8px}
+#close-sound{position:absolute;right:10px;top:8px;background:#dce9d7;border:1px solid #89aa9b;color:#25484c;width:36px;height:36px;border-radius:50%;font-size:26px;line-height:1}
+.quiz-title{font-size:16px;font-weight:800;margin:0 32px 8px}
+body[data-phase=sound] #sound-card{box-shadow:0 0 0 100vmax #17363e83,0 8px 30px #182d40aa}
+body[data-phase=sound] #tower-header{z-index:8}
 body[data-phase=build] #hintline{background:#284c55ed;border:1px solid #dfccaa;font-size:clamp(10px,2.9vw,13px);max-width:94vw;white-space:normal;text-align:center}
-@media(max-height:500px){.part-button{height:57px;padding:3px 6px 15px}.part-label{font-size:10px;line-height:12px;bottom:1px}body[data-phase=build] #hintline{max-width:175px;left:10px;top:62px}#intro .three{gap:13px}#intro .three span{font-size:12px}#intro .three svg{height:25px;width:25px}}
-@media(prefers-reduced-motion:reduce){.tutorial-glow{animation:none}}
+@media(max-height:500px){.part-cell{padding-right:12px}.part-button{width:76px;height:57px;padding:3px 6px 15px}.part-label{font-size:10px;line-height:12px;bottom:1px}.part-count{top:17px;right:5px}.earn-part{width:30px;height:30px;font-size:22px;top:-5px}.quiz-title{font-size:13px;margin-bottom:1px}#cart-toolbar{gap:10px}#cart-actions{display:grid;grid-template-columns:repeat(3,36px);justify-content:center;gap:7px}#test{grid-column:1/4}#sound-card{top:54%}body[data-phase=build] #hintline{max-width:220px;left:10px;top:60px}#intro .three{gap:13px}#intro .three span{font-size:12px}#intro .three svg{height:25px;width:25px}}
