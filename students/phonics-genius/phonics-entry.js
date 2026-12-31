@@ -37,7 +37,7 @@ export async function openPhonicsGame(src){
  // Magic E needs a teaching interaction, not another skippable vocabulary list.
  // Actual in-world stage transitions and saved play routes retain their existing flow.
  if(realm.startsWith('long-')&&(!q.has('stage')||Number(q.get('stage'))===1||q.get('door')==='1')){
-  const {openMagicELesson}=await import('./magic-e-lesson.js?v=4');
+  const {openMagicELesson}=await import('./magic-e-lesson.js?v=5');
   openMagicELesson(realm.slice(-1),begin);
  }else openMiniLesson(realm,loaded.lessonTargets(),begin);
  releaseBoot();
