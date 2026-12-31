@@ -119,16 +119,16 @@ function css(){if(document.getElementById('mini-lesson-css'))return;const style=
 @media(prefers-reduced-motion:reduce){#phonics-new-story{animation:none}}
 `+blendCss;document.head.append(style)}
 function palette(el,realm){const [title,ko,accent,deep]=lessonTitles[realm]||['Bunny Fox','바니 폭스','#b9f0d9','#285575'];el.style.setProperty('--lesson-accent',accent);el.style.setProperty('--lesson-deep',deep);return {title,ko}}
-export function openMiniLesson(realm,items,next){
- css();const player=createLessonSpeaker(),root=section('section');root.id='phonics-prelesson';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');const {title,ko}=palette(root,realm);root.setAttribute('aria-label',title);
+export function openMiniLesson(realm,items,next,{review=false}={}){
+ css();const player=createLessonSpeaker(),root=section('section');root.id='phonics-prelesson';if(review){root.dataset.review='1';root.style.zIndex='2147483601'}root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');const {title,ko}=palette(root,realm);root.setAttribute('aria-label',title);
  const book=section('article','lesson-book');
  const carousel=section('div','lesson-carousel'),deck=section('div','lesson-deck'),grid=section('div','lesson-grid');deck.append(grid);
  const controls=section('div','lesson-controls');controls.setAttribute('aria-label','Lesson pages');
  const prev=control('','Previous sounds','lesson-page-arrow'),nextPage=control('','More sounds','lesson-page-arrow'),count=section('span','lesson-count'),enter=control('','Begin adventure','lesson-enter');
- prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';carousel.append(prev,deck,nextPage);const full=control('','Enter fullscreen','lesson-fullscreen');controls.append(count,enter,full);
+ prev.innerHTML=arrow('left');nextPage.innerHTML=arrow('right');count.setAttribute('aria-live','polite');enter.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 5v22l17-11Z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Start</span>';if(review){enter.setAttribute('aria-label','Return to mini lesson');enter.innerHTML=arrow('left')+'<span>Back</span>'}carousel.append(prev,deck,nextPage);const full=control('','Enter fullscreen','lesson-fullscreen');controls.append(count,enter,full);
  book.append(carousel,controls);root.append(book);document.body.append(root);const unbindFullscreen=bindPhonicsFullscreen(full);
  const seen=new Set(),ordered=items.filter(i=>{if(!i?.audio||!i.label)return false;const key=i.label+'|'+i.audio;if(seen.has(key))return false;seen.add(key);return true});let page=0,size=6,cols=2,rows=3,closed=false,cueReady=false,cueTimer;
- const back=control('','Back to adventures','lesson-fullscreen');back.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l-7 7 7 7"/></svg>';back.onclick=()=>{dispose();returnHome()};const left=section('div','lesson-back-group');left.style.cssText='display:flex;align-items:center;gap:8px;justify-self:start';left.append(back,count);controls.prepend(left);
+ const back=control('','Back to adventures','lesson-fullscreen');back.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5l-7 7 7 7"/></svg>';back.onclick=()=>{if(review)close();else{dispose();returnHome()}};const left=section('div','lesson-back-group');left.style.cssText='display:flex;align-items:center;gap:8px;justify-self:start';left.append(back,count);controls.prepend(left);
  const startGuide=createCarryGuide(close,{container:root,variant:'journey',id:'lesson-start-guide'});
  function positionStartGuide(){if(!cueReady||closed)return;const r=enter.getBoundingClientRect(),base=root.getBoundingClientRect(),radius=Math.max(30,Math.min(41,Math.min(innerWidth,innerHeight)*.06));const x=Math.min(base.width-radius-8,r.right-base.left+radius+24),y=(r.top+r.bottom)/2-base.top;startGuide.showAt({next:{id:'start',kind:'start',x},x,y,direction:Math.PI,copy:'Start',radius:radius+9})}
  function layout(){const w=innerWidth,h=innerHeight,wide=w>h&&w>500,compact=Math.min(w,h)<640;if(compact){cols=wide?4:2;rows=wide?1:2}else{cols=wide?4:3;rows=2}const oldFirst=page*size;size=cols*rows;page=Math.min(Math.floor(oldFirst/size),Math.max(0,Math.ceil(ordered.length/size)-1));paint();positionStartGuide()}
@@ -139,7 +139,7 @@ export function openMiniLesson(realm,items,next){
    if(item.example&&item.exampleAudio){const ex=control('','Listen to '+item.example,'lesson-example'),example=illustrated(ex,item.example);badge(ex);ex.onclick=()=>player.play(blendSteps(item.example,item.exampleAudio,example,ex),ex,example);box.append(ex)}grid.append(box)}
   count.textContent=(page+1)+' / '+Math.max(1,Math.ceil(ordered.length/size));prev.disabled=page===0;nextPage.disabled=(page+1)*size>=ordered.length
  }
- function changePage(delta){const p=page+delta;if(p<0||p>=Math.ceil(ordered.length/size))return false;page=p;paint();setLessonPage(page);return true}
+ function changePage(delta){const p=page+delta;if(p<0||p>=Math.ceil(ordered.length/size))return false;page=p;paint();if(!review)setLessonPage(page);return true}
  let gesture=null,suppressUntil=0;
  deck.addEventListener('pointerdown',e=>{if(e.isPrimary===false||e.button!==0)return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY}});
  deck.addEventListener('pointercancel',()=>{gesture=null});
@@ -149,7 +149,7 @@ export function openMiniLesson(realm,items,next){
  function dispose(){if(closed)return false;closed=true;clearTimeout(cueTimer);startGuide.dispose();player.destroy();unbindFullscreen();root.remove();removeEventListener('resize',layout);document.removeEventListener('visibilitychange',pauseLesson);return true}
  function close(){if(dispose())next()}
  enter.onclick=close;prev.onclick=()=>changePage(-1);nextPage.onclick=()=>changePage(1);
- const pauseLesson=()=>{if(document.hidden)player.stop()};document.addEventListener('visibilitychange',pauseLesson);addEventListener('resize',layout);layout();page=Math.min(lessonPage(),Math.max(0,Math.ceil(ordered.length/size)-1));paint();if(!ordered.length)close();else cueTimer=setTimeout(()=>{cueReady=true;positionStartGuide()},4000)
+ const pauseLesson=()=>{if(document.hidden)player.stop()};document.addEventListener('visibilitychange',pauseLesson);addEventListener('resize',layout);layout();page=review?0:Math.min(lessonPage(),Math.max(0,Math.ceil(ordered.length/size)-1));paint();if(!ordered.length)close();else if(!review)cueTimer=setTimeout(()=>{cueReady=true;positionStartGuide()},4000);return dispose
 }
 export function playMissingIntro(realm,done){
  const intro=intros[realm];if(!intro||new URLSearchParams(location.search).get('story')==='0'){done();return}
