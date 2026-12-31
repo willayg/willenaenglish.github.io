@@ -1,0 +1,9 @@
+Package {
+    name: "river"
+    src: "."
+    entry: "river.step"
+    toolchain: "0.0.26"
+    caps: []
+    test_caps: []
+    ffi: Ffi { symbols: ["river_step"] }
+}
