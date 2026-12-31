@@ -1,6 +1,6 @@
 // A single magical reference book, separate from the progression gate.
 // Reading/listening never completes a level or awards school points.
-import {SKILL_CHAPTERS,skillLearned,CVC_PAGES} from './skill-book-data.js?v=batfix1';
+import {SKILL_CHAPTERS,skillLearned,CVC_PAGES} from './skill-book-data.js?v=wordart2';
 import {silence} from './audio.js?v=3';
 import {renderBlendWord,blendSteps,createLessonSpeaker,blendCss} from './word-blending.js?v=1';
 const svg=(d,fill='none')=>'<svg viewBox="0 0 48 48" aria-hidden="true" fill="'+fill+'" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
@@ -26,7 +26,7 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=art1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=art1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';style.textContent+=' .skillbook-word img[src*="/word-art-v2/"]{filter:brightness(1.08)}';document.head.append(style);
 }
 ensureCss();
 

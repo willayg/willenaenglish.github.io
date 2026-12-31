@@ -33,12 +33,12 @@ export async function openPhonicsGame(src){
  const stageResume=/^[1-5]$/.test(q.get('stage')||'')&&((['windcliff','whisper'].includes(realm)&&q.get('story')==='0'&&q.get('fresh')==='1'));
  const crystalResume=realm.startsWith('long-')&&Number(q.get('stage'))>1&&q.get('door')!=='1';
  if(explore||gorgeResume||stageResume||crystalResume||resumePlay){markPlaying({stage:initialStage});launch();return loaded}
- const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=wordbook1');
+ const {openMiniLesson,playMissingIntro}=await import('./mini-lesson.js?v=wordart2');
  const begin=()=>{markPlaying({push:true,stage:initialStage});playMissingIntro(realm,launch)};
  // Magic E needs a teaching interaction, not another skippable vocabulary list.
  // Actual in-world stage transitions and saved play routes retain their existing flow.
  if(realm.startsWith('long-')&&(!q.has('stage')||Number(q.get('stage'))===1||q.get('door')==='1')){
-  const {openMagicELesson}=await import('./magic-e-lesson.js?v=7');
+  const {openMagicELesson}=await import('./magic-e-lesson.js?v=wordart2');
   openMagicELesson(realm.slice(-1),begin,{openWords:close=>openMiniLesson(realm,loaded.lessonTargets(),close,{review:true})});
  }else openMiniLesson(realm,loaded.lessonTargets(),begin);
  releaseBoot();

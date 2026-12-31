@@ -3,7 +3,7 @@ import {hubRoute,changeHub,backHub,onNavigation,goAdventure} from './phonics-nav
 import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=nav1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=batfix1';
+import {showSkillBook} from './skill-book.js?v=wordart2';
 import {ORDER,isRealmOpen,isTest,passedRealms} from './journey-progress.js?v=starsgate1';
 import {STOPS} from './garden-data.js?v=sky1';
 import {gardenIcons as icons} from './garden.js?v=sky1';

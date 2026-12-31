@@ -1,3 +1,5 @@
+import {approvedWordPicture} from './word-art-replacements.js?v=1';
+export {approvedWordPicture};
 import {alphabetPicture} from './alphabet-picture-art.js?v=vector1';
 import {vocabularyPicture} from './vocabulary-picture-art.js?v=lineart1';
 import {archiveWordPicture} from './archive-vocabulary-pictures.js?v=archive1';
@@ -96,5 +98,5 @@ const authored={
  king:draw('<path d="M17 29 34 46 50 17 66 46 83 29 75 75H25Z" fill="#f3d08e"/><circle cx="17" cy="26" r="5" fill="#b9a8d8"/><circle cx="50" cy="14" r="5" fill="#b9a8d8"/><circle cx="83" cy="26" r="5" fill="#b9a8d8"/><path d="M26 66h48"/>')
 };
 
-export function bookWordPicture(w){w=String(w).toLowerCase();const primary=alphabetPicture(w)||archiveWordPicture(w)||vocabularyPicture(w)||pictures[w];if(primary)return primary;let art=existing[w]||authored[w];if(!art)return null;if(!art.includes('xmlns='))art=art.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');return 'data:image/svg+xml,'+encodeURIComponent(art)}
+export function bookWordPicture(w){w=String(w).toLowerCase();const primary=approvedWordPicture(w)||alphabetPicture(w)||archiveWordPicture(w)||vocabularyPicture(w)||pictures[w];if(primary)return primary;let art=existing[w]||authored[w];if(!art)return null;if(!art.includes('xmlns='))art=art.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');return 'data:image/svg+xml,'+encodeURIComponent(art)}
 export const lessonWordPicture=bookWordPicture;

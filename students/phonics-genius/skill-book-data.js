@@ -14,8 +14,8 @@ import {ALIEN_WORD_AUDIO} from './word-hunt-course.js?v=1';
 
 const forest='satpmindgocke';
 const registered=w=>registeredWordAudio(w)||ALIEN_WORD_AUDIO[w]||wordAudio(w);
-import {bookWordPicture as image} from './word-pictures.js?v=archive1';
-const example=(w,a)=>{const art=BOOK_RASTER_ART[w];return {word:w,audio:BOOK_PRONUNCIATIONS[w]||a||registered(w),image:art?.src||image(w),crop:art?.crop,sheet:art?.sheet}};
+import {bookWordPicture as image,approvedWordPicture} from './word-pictures.js?v=wordart2';
+const example=(w,a)=>{const replacement=approvedWordPicture(w),art=replacement?{src:replacement}:BOOK_RASTER_ART[w];return {word:w,audio:BOOK_PRONUNCIATIONS[w]||a||registered(w),image:art?.src||image(w),crop:art?.crop,sheet:art?.sheet}};
 const unit=(id,text,realm,word,audio,options={})=>({
  id,text,realm,example:word,sound:audio,wordAudio:options.exampleAudio||registered(word),
  ...options,examples:BOOK_EXAMPLES[id]?BOOK_EXAMPLES[id].map(w=>example(w,w===word?options.exampleAudio:undefined)):[example(word,options.exampleAudio),...(options.more||[]).map(w=>typeof w==='string'?example(w):example(w.word,w.audio))]

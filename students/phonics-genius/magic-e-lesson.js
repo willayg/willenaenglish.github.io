@@ -1,5 +1,5 @@
 import {createLessonSpeaker,blendSteps,renderBlendWord,blendCss} from './word-blending.js?v=1';
-import {lessonWordPicture} from './word-pictures.js?v=archive1';
+import {lessonWordPicture} from './word-pictures.js?v=wordart2';
 import {wordClip,phoneme} from './long-a-data.js?v=progress1';
 import {returnHome,navigationEpoch,onNavigation} from './phonics-navigation.js?v=nav1';
 import {bindPhonicsFullscreen} from './phonics-display.js?v=pwa1';
