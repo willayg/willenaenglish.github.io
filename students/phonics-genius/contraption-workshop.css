@@ -1,0 +1,22 @@
+:root{--cream:#fff2ce;--ink:#234b50}#actor{z-index:3}
+#sound-card{position:fixed;z-index:7;left:50%;top:48%;transform:translate(-50%,-50%);width:min(340px,88vw);padding:18px 16px 14px;background:#f5eddaeb;border:2px solid #91c1ad;border-radius:24px;box-shadow:0 6px 0 #234d4d87,0 8px 30px #183e4850;color:var(--ink);text-align:center}
+#reward-piece{height:98px;display:grid;place-items:center}#reward-piece svg{height:86px;width:150px;overflow:visible}.part-art{width:100%;height:100%;overflow:visible}
+#choices{display:flex;justify-content:center;gap:12px;margin:10px 0}
+.sound-pick{min-width:66px;height:66px;border-radius:14px;background:#376b6d;color:#fff4db;font-size:35px;font-weight:800;border:2px solid #bae2cb;box-shadow:0 4px 0 #294f55;touch-action:manipulation}
+.sound-pick.correct{background:#92bc83;color:#28494b;outline:3px solid #fbf5c0}.sound-pick.wrong{background:#b67778;outline:3px solid #f7cebd}
+#reward-count{font-size:13px;font-weight:700;color:#4f746c;min-height:20px}
+#cart-toolbar{position:fixed;z-index:6;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;width:min(380px,95vw);pointer-events:none}#cart-toolbar button{pointer-events:auto}
+#parts{display:flex;gap:9px;justify-content:center}
+.part-button{position:relative;width:84px;height:67px;padding:6px;background:#244d50e8;border:2px solid #d8e2bd;border-radius:16px;box-shadow:0 4px 0 #193941;touch-action:none}
+.part-button[disabled]{opacity:.4;box-shadow:none}.part-button.selected{border-color:#ffe8a6;box-shadow:0 0 0 2px #fff1b7,0 0 14px #ffdfa680}.part-button svg{width:100%;height:100%;pointer-events:none}.part-count{position:absolute;right:3px;top:3px;background:#f9e3aa;color:#295154;border-radius:50%;min-width:19px;height:19px;display:grid;place-items:center;font-size:12px;font-weight:750;pointer-events:none}
+#cart-actions{display:flex;justify-content:center;align-items:center;gap:10px}
+.cart-round{width:47px;height:47px;border-radius:50%;border:1.5px solid #d8e3ce;background:#264d52e8;box-shadow:0 3px #193c42;color:#fff3d5;font-size:27px;display:grid;place-items:center;padding:9px}.cart-round:disabled{opacity:.45;box-shadow:none}
+.cart-round svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cart-play{border:2px solid #fff1c1;border-radius:28px;padding:11px 21px;background:#f5d79a;color:#274b50;font-weight:800;font-size:17px;min-height:48px;box-shadow:0 4px #a77953;white-space:nowrap}
+#hintline{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 110px);z-index:5;background:#264d50c9;border-radius:15px;padding:5px 11px;font-size:12px;font-weight:650;color:#fff6dc;white-space:nowrap;pointer-events:none}#hintline:empty{display:none}
+#progress{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 103px);left:50%;transform:translateX(-50%);width:145px;height:8px;border-radius:12px;background:#31585c8e;border:1px solid #f8e8bf;overflow:hidden;z-index:5}#progress span{display:block;height:100%;width:0;background:#ffe6a7;border-radius:inherit}
+#run-controls{position:fixed;z-index:6;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+.intro-panel p:not(.subtitle){line-height:1.6;margin:8px auto 16px;color:#4b736b;font-weight:700}#result .intro-panel{padding:25px}#result .cart-play{margin:10px auto}
+@media(max-height:500px){#sound-card{top:54%;width:300px;padding:8px 12px 10px}#reward-piece{height:56px}#reward-piece svg{height:53px}#choices{margin:8px 0}.sound-pick{height:52px;min-width:58px;font-size:29px}#cart-toolbar{left:auto;right:10px;bottom:12px;transform:none;width:auto;gap:8px}#parts{flex-direction:column;gap:5px}.part-button{width:76px;height:50px}#cart-actions{gap:5px}.cart-round{width:36px;height:36px;font-size:20px;padding:5px}.cart-play{font-size:14px;padding:7px 13px;min-height:38px}#hintline{top:95px}#progress{top:88px}.intro-panel p:not(.subtitle){grid-column:1/3;margin:4px auto}#result .cart-play{grid-column:1/3}}
+
+@media(max-height:500px){body[data-phase=build] #hintline{left:12px;top:60px;transform:none;max-width:180px;white-space:normal}}
