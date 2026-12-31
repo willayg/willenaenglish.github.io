@@ -55,7 +55,7 @@ function mapTarget(x,y,part=null){
  hunt.held=null;hunt.move={x0:hero.x,y0:hero.y,x:fx,y:fy,t:clock,d:clamp(Math.max(distance/380,Math.abs(fy-hero.y)/270),.2,1.7),arc,part};
 }
 function enterHunt(){
- if(drag||phase==='sound')return;silence();if(PLAYGROUND&&simulation){hero.x=clamp(simulation.seat.position.x,40,MAP_W-35);hero.y=mapGround(hero.x);hunt.cam=clamp(hero.x-W/hunt.scale*.45,0,Math.max(0,MAP_W-W/hunt.scale))}simulation=null;UI.result.hidden=true;phase='hunt';selected=null;hunt.held=hunt.move=null;refresh();sayHint(PLAYGROUND?'어디든 탐험해요 · 공방에서 발명품 만들기':q?'':'부품을 찾아 눌러요');
+ if(drag||phase==='sound'||(PLAYGROUND&&phase==='run'&&simulation&&clock-simulation.start<.7))return;silence();if(PLAYGROUND&&simulation){hero.x=clamp(simulation.seat.position.x,40,MAP_W-35);hero.y=mapGround(hero.x);hunt.cam=clamp(hero.x-W/hunt.scale*.45,0,Math.max(0,MAP_W-W/hunt.scale))}simulation=null;UI.result.hidden=true;phase='hunt';selected=null;hunt.held=hunt.move=null;refresh();sayHint(PLAYGROUND?'어디든 탐험해요 · 공방에서 발명품 만들기':q?'':'부품을 찾아 눌러요');
 }
 function enterBuilder(){
  if(phase!=='hunt')return;hunt.held=hunt.move=null;hero.pose='idle';phase='build';buildEnteredAt=performance.now();selected=null;refresh();sayHint('부품을 끌어다 놓아요');
@@ -277,7 +277,7 @@ function partArt(p,x=p.x,y=p.y,a=p.a,alpha=1,highlight=false){
  let d=defs[p.type];g.save();g.translate(x,y);g.rotate(a);g.globalAlpha=alpha;
  if(p.type==='l'){g.beginPath();g.ellipse(0,-7,23,27,0,0,Math.PI*2);g.fillStyle=d.color;g.fill();g.strokeStyle=highlight?'#fff8ca':d.rim;g.lineWidth=2;g.stroke();g.beginPath();g.ellipse(-9,-14,6,15,-.3,0,Math.PI*2);g.fillStyle='#fff5d53f';g.fill();line([[-11,14],[-6,30],[6,30],[11,14]],d.dark,3);rr(-13,24,26,10,3,d.dark,d.rim)}
  else if(p.type==='f'){rr(-44,-17,88,34,14,d.color,highlight?'#fff8ca':d.rim);line([[-35,8],[0,13],[35,8]],d.dark,3);for(let k of [-26,26])line([[k,-15],[k,15]],d.dark,3)}
- else if(p.type==='v'){rr(-24,-24,48,48,9,d.dark,highlight?'#fff8ca':d.rim);g.save();g.rotate(phase==='run'?clock*12:0);for(let i=0;i<4;i++){g.rotate(Math.PI/2);poly([[0,0],[-7,-7],[-4,-19],[10,-19],[8,-9]],d.color)}g.restore();circle(0,0,7,d.rim)}
+ else if(p.type==='v'){rr(-24,-24,48,48,9,d.dark,highlight?'#fff8ca':d.rim);g.save();g.rotate(phase==='run'&&simulation?.motors&&(control.dir||control.up)?clock*12:0);for(let i=0;i<4;i++){g.rotate(Math.PI/2);poly([[0,0],[-7,-7],[-4,-19],[10,-19],[8,-9]],d.color)}g.restore();circle(0,0,7,d.rim)}
  else if(p.type==='a'){rr(-14,-23,28,30,3,d.color,highlight?'#fff8ca':d.rim);rr(-22,5,44,18,4,d.dark,d.rim);line([[-18,15],[18,15]],d.rim,3);circle(0,-5,5,d.dark,d.rim)}
  else if(p.type==='w'){
   circle(0,0,d.r,d.dark,highlight?'#fff4b8':d.rim,highlight?3:1.8);circle(0,0,d.r-6,d.color);for(let i=0;i<8;i++){let a=i*Math.PI/4;line([[Math.cos(a)*6,Math.sin(a)*6],[Math.cos(a)*17,Math.sin(a)*17]],d.rim,3.2)}circle(0,0,8,d.dark);g.font='800 11px system-ui';g.fillStyle='#fff3d8';g.textAlign='center';g.textBaseline='middle';if(!p.hideLetter)g.fillText('w',0,0)
