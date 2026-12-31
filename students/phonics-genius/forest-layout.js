@@ -1,0 +1,5 @@
+// Playground adapter for the authored Sleeping Forest platform layout.
+// Keep the original silhouette coordinates: forest-scenery renders the same
+// trees, roots and masonry as the live alphabet adventure.
+export const forestP=[{a:0,b:2300,y:1000,k:'earth'},{a:180,b:650,y:865,k:'root'},{a:690,b:1010,y:730,k:'stone'},{a:1050,b:1460,y:850,k:'root'},{a:1470,b:1790,y:700,k:'stone'},{a:900,b:1450,y:570,k:'branch'},{a:640,b:940,y:450,k:'branch'},{a:35,b:560,y:315,k:'branch'},{a:1060,b:1410,y:310,k:'stone'},{a:1480,b:1960,y:440,k:'branch'},{a:1850,b:2150,y:580,k:'stone'},{a:1390,b:1840,y:170,k:'branch'},{a:255,b:345,y:730,k:'branch'},{a:480,b:640,y:585,k:'branch'},{a:760,b:1200,y:185,k:'branch'},{a:1900,b:2010,y:300,k:'branch'},{a:2140,b:2260,y:820,k:'root'},{a:90,b:175,y:510,k:'branch'},{a:650,b:735,y:300,k:'branch'}];
+export function forestHeight(p,x){if(p.k==='earth'||p.k==='stone')return p.y;const u=Math.max(0,Math.min(1,(x-p.a)/(p.b-p.a))),dir=forestP.indexOf(p)%2?1:-1;return p.y+Math.min(1,(p.b-p.a)/220)*(dir*34*(u-.5)-22*Math.sin(Math.PI*u)+7*Math.sin(2*Math.PI*u))}

@@ -89,3 +89,8 @@ body[data-playground=true] #run-controls{display:grid;gap:12px;justify-items:cen
  body[data-playground=true] #run-controls{display:flex;justify-content:space-between;width:96vw;gap:5px;bottom:5px}
  .play-drive,.play-actions{gap:5px}.play-drive .hunt-direction{width:48px;height:48px;font-size:30px}.play-actions .cart-play{font-size:12px;min-height:38px;padding:6px 10px}
 }
+
+/* Forest playground: clear controls, always within the thumb zone. */
+body[data-playground=true] #sky{display:none}
+body[data-playground=true] .play-drive .hunt-direction{background:#274d53f0;border-color:#fcf0c6}
+body[data-playground=true][data-phase=run] #hintline{max-width:92vw;white-space:normal;text-align:center;background:#29464de6;color:#fff4d5;padding:6px 14px}
