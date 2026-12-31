@@ -235,7 +235,7 @@ function loop(t){
   s.maxX=Math.max(s.maxX,x);UI.progress.querySelector('span').style.width=clamp((s.maxX-startX)/(finishX-startX)*100,0,100)+'%';
   if(x>s.lastX+9){s.lastX=x;s.lastMove=clock}
   if(Math.abs(angle)>1.7){s.flippedAt??=clock}else s.flippedAt=null;
-  if(s.seat.position.x>=finishX){result(true)}
+  if(s.seat.position.x>=finishX-25){result(true)}
   else if(y>650||x<-130||clock-s.start>22||(clock-s.start>4&&clock-s.lastMove>3.3)||(s.flippedAt&&clock-s.flippedAt>1.9)){result(false)}
  }
  render();requestAnimationFrame(loop)
