@@ -8,7 +8,18 @@ export function testMode(){
  try{if(q.get('student')==='1'){sessionStorage.removeItem(PREVIEW_SESSION);return false}if(q.get('test')===PREVIEW_CODE){sessionStorage.setItem(PREVIEW_SESSION,PREVIEW_CODE);return true}const ref=document.referrer?new URL(document.referrer):null;if(ref&&ref.origin===location.origin&&ref.pathname.startsWith('/students/phonics-genius')&&sessionStorage.getItem(PREVIEW_SESSION)===PREVIEW_CODE)return true;sessionStorage.removeItem(PREVIEW_SESSION);return false}catch{return q.get('test')===PREVIEW_CODE}
 }
 export const isTest=()=>globalThis.__phonicsAccount?.preview===true;
+export const MIN_PASS_STARS=3;
+export function passedRealms(done=readPractice().worlds){
+ const a=globalThis.__phonicsAccount;
+ if(!a?.reward_eligible||a.preview)return done instanceof Set?[...done]:done;
+ const j=globalThis.__phonicsJourney;
+ if(j?.accountId===a.id&&j.minStars===MIN_PASS_STARS)return j.worlds;
+ // Only a previous server-confirmed pass may be used if the connection fails.
+ try{const saved=JSON.parse(localStorage.getItem('willena:phonics-passes:v1:'+a.id));if(saved?.minStars===MIN_PASS_STARS&&Array.isArray(saved.worlds))return saved.worlds}catch{}
+ return [];
+}
 export function isRealmOpen(realm,done=readPractice().worlds,preview=isTest()){
+ done=passedRealms(done);
  const i=ORDER.indexOf(realm);
  return i>=0&&(preview||ORDER.slice(0,i).every(r=>done instanceof Set?done.has(r):done.includes(r)));
 }

@@ -1,5 +1,5 @@
 import {goAdventure,returnHome} from './phonics-navigation.js?v=nav1';
-import {ORDER,isTest,isRealmOpen} from './journey-progress.js?v=sky1';
+import {ORDER,isTest,isRealmOpen,MIN_PASS_STARS} from './journey-progress.js?v=starsgate1';
 import {readStars,readPractice} from './achievement-ledger.js?v=account1';
 import {readFinaleReceipt,clearFinaleReceipt} from './finale-ledger.js?v=jelly1';
 const world={
@@ -47,9 +47,9 @@ export function showPhonicsFinale(realm,options={}){
  if(!world[realm])return false;close();style();lastOptions={realm,options};const [,ko,base,accent]=world[realm];modal=document.createElement('div');modal.id='phonics-finale';modal.innerHTML='<article class="pgf-card" role="dialog" aria-modal="true" aria-label="Adventure complete" style="--base:'+base+';--accent:'+accent+'">'+greenery()+'<div class="pgf-art">'+art(base,accent)+'</div><div class="pgf-name">'+world[realm][0]+'</div><h1>잘했어요!</h1><div class="pgf-stars" role="img"></div><div class="pgf-score" role="status"></div><div class="pgf-note"></div><div class="pgf-actions"></div></article>';
  const actions=modal.querySelector('.pgf-actions'),next=ORDER[ORDER.indexOf(realm)+1],owner=globalThis.__phonicsAccount?.id;
  actions.style.setProperty('--pgf-button-count',options.explore?'3':'2');const call=fn=>{close();fn?.()};const go=()=>{if(options.next&&next)options.next();else if(next)goAdventure(href(next));else returnHome()};
- const primary=button(next?'next':'home',next?'다음':'홈',()=>call(go),'pgf-next');primary.setAttribute('aria-label',next?'다음: '+world[next][0]:'홈');actions.append(primary);
+ const primary=button(next?'next':'home',next?'다음':'홈',()=>call(go),'pgf-next pgf-primary');primary.setAttribute('aria-label',next?'다음: '+world[next][0]:'홈');actions.append(primary);
  if(options.explore)actions.append(button('explore','탐험',()=>call(options.explore),'pgf-explore'));
- actions.append(button('again','다시 하기',()=>{if(owner)clearFinaleReceipt(owner,realm);call(options.replay||(()=>goAdventure(href(realm))))}));
+ actions.append(button('again','다시 하기',()=>{if(owner)clearFinaleReceipt(owner,realm);call(options.replay||(()=>goAdventure(href(realm))))},'pgf-again'));
  actions.append(button('home','홈',()=>call(returnHome)));
  const retry=button('again','저장 다시 시도',()=>options.retry?.(),'pgf-retry');retry.hidden=true;actions.append(retry);document.body.append(modal);paint();primary.focus({preventScroll:true});return true;
 }
@@ -64,17 +64,24 @@ function paint(){if(!modal||!lastOptions)return;const {realm,options}=lastOption
  else if(school&&!receipt.started&&priorDone){score.textContent='';note.textContent=''}
  else if(school){score.textContent=trackingError?'다시 하기':retryPending?'저장 다시 시도':'저장 중…';note.textContent=trackingError?'다시 플레이하면 저장돼요':''}
  else{score.textContent='';note.textContent=''}
- const primary=modal.querySelector('.pgf-next');primary.disabled=!!next&&!preview&&(!school||(!confirmed&&!(!receipt.started&&priorDone))||!isRealmOpen(next));modal.querySelector('.pgf-retry').hidden=!(school&&!confirmed&&receipt.started&&options.retry&&retryPending&&!trackingError);const explore=modal.querySelector('.pgf-explore');if(explore&&realm==='long-u')explore.disabled=!preview&&school&&!confirmed&&!priorDone;
+ const primary=modal.querySelector('.pgf-primary'),blocked=!!next&&!preview&&(!school||(!confirmed&&!(!receipt.started&&priorDone))||!isRealmOpen(next));
+ const needsStars=!!next&&school&&(confirmed||(!receipt.started&&priorDone))&&n<MIN_PASS_STARS&&!isRealmOpen(next);
+ primary.disabled=blocked;
+ primary.hidden=needsStars;
+ const again=modal.querySelector('.pgf-again');
+ if(again){again.classList.toggle('pgf-next',needsStars);}
+ if(needsStars){note.textContent='별 3개를 모으면 다음 모험이 열려요!';note.style.fontSize='clamp(13px,2.4dvh,16px)';}
+ else note.style.fontSize='';modal.querySelector('.pgf-retry').hidden=!(school&&!confirmed&&receipt.started&&options.retry&&retryPending&&!trackingError);const explore=modal.querySelector('.pgf-explore');if(explore&&realm==='long-u')explore.disabled=!preview&&school&&!confirmed&&!priorDone;
 }
 let hooks=false;
 const by=(s)=>document.querySelector(s);
-export function installPhonicsFinale(realm){if(!world[realm])return;if(!hooks){hooks=true;for(const event of ['phonics:reward-receipt','phonics:finale-receipt','phonics:checkpoints-changed'])window.addEventListener(event,e=>{if(e.detail?.realm===realm||event==='phonics:finale-receipt'){retryPending=!!e.detail?.pending;trackingError=false}paint()});window.addEventListener('phonics:reward-pending',e=>{if(e.detail?.realm===realm){retryPending=true;trackingError=!!e.detail.replayRequired;paint()}})}
+export function installPhonicsFinale(realm){if(!world[realm])return;if(!hooks){hooks=true;for(const event of ['phonics:reward-receipt','phonics:finale-receipt','phonics:checkpoints-changed','phonics:journey-synced'])window.addEventListener(event,e=>{if(e.detail?.realm===realm||event==='phonics:finale-receipt'){retryPending=!!e.detail?.pending;trackingError=false}paint()});window.addEventListener('phonics:reward-pending',e=>{if(e.detail?.realm===realm){retryPending=true;trackingError=!!e.detail.replayRequired;paint()}})}
  const selector=realm.startsWith('short-')?'#cover':realm.startsWith('echo-')?'#echo-end':['windcliff','whisper'].includes(realm)?'#wind-finish':['forest','river','frozen','bridge','tombs','alien','roaring','dunes','lost-isles','sky'].includes(realm)?'#forest-celebration':null;
  if(!selector)return;const old=by(selector);if(!old)return;const show=()=>{const visible=!old.hidden&&old.style.display!=='none'&&(selector!=='#cover'||document.body.classList.contains('victory-screen'));if(!visible){old.classList.remove('phonics-finale-legacy');return}if(old.classList.contains('phonics-finale-legacy'))return;
  const replay=old.querySelector('#finale-replay,#echo-again,#wind-again,#again,#go'),explore=old.querySelector('#finale-explore,#echo-explore,#wind-explore,#explore'),retry=old.querySelector('#reward-retry');
  const run=el=>()=>{old.classList.remove('phonics-finale-legacy');el.click()};
  old.classList.add('phonics-finale-legacy');
- showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>goAdventure(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=jelly1').then(m=>m.retryStageRewards())});
+ showPhonicsFinale(realm,{replay:realm.startsWith('short-')?()=>goAdventure(href(realm)):replay?run(replay):null,explore:explore&&!explore.hidden?run(explore):null,retry:retry?()=>retry.click():()=>import('./phonics-stage-rewards.js?v=starsgate1').then(m=>m.retryStageRewards())});
  };
  const o=new MutationObserver(show);o.observe(old,{attributes:true,attributeFilter:['hidden','style']});if(selector==='#cover')o.observe(document.body,{attributes:true,attributeFilter:['class']});show();window.addEventListener('pagehide',()=>o.disconnect(),{once:true});
 }

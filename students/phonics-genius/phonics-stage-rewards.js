@@ -1,7 +1,7 @@
 import {trackFinaleRun,recordFinaleReceipt} from './finale-ledger.js?v=jelly1';
 // Every production decision uses this durable stage event queue. The server,
 // not this client, selects the expected answer from its immutable catalogue.
-import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=jelly1';
+import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=starsgate1';
 import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write} from './phonics-outbox.js?v=1';
 const PREFIX='willena:phonics-stage-run:v2:',ACTIVE='willena:phonics-stage-active:v2:',STAR='willena:phonics-stars:v1:',PREVIEW='willena:phonics-preview-ratings:v2:';
 const account=()=>phonicsAccount()||globalThis.__phonicsAccount;

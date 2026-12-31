@@ -4,7 +4,7 @@ import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=nav1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
 import {showSkillBook} from './skill-book.js?v=batfix1';
-import {ORDER,isRealmOpen,isTest} from './journey-progress.js?v=sky1';
+import {ORDER,isRealmOpen,isTest,passedRealms} from './journey-progress.js?v=starsgate1';
 import {STOPS} from './garden-data.js?v=sky1';
 import {gardenIcons as icons} from './garden.js?v=sky1';
 import {achievementsFor} from './observatory-achievements.js?v=sky1';
@@ -49,11 +49,11 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
   const key='willena:phonics-preview-forest3:v1';let seeded=false;try{seeded=localStorage.getItem(key)==='1'}catch{}
   if(!seeded){recordPractice({realm:'forest',letters:[...'satpmindgocke'],done:true,stages:[1],progress:13,total:13,stars:3},profile.id);try{localStorage.setItem(key,'1')}catch{}}
  }
- const stats=achievementsFor(profile),done=new Set(stats.worldIds),stars=stats.stars||{};
+ const stats=achievementsFor(profile),done=new Set(passedRealms(stats.worldIds)),stars=stats.stars||{};
  const openRealm=id=>isRealmOpen(id,done),openGroup=g=>isTest()||!g?.ids?.length||openRealm(g.ids[0]);
  const lockSvg='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" aria-hidden="true"><path d="M9 14V10a7 7 0 0 1 14 0v4"/><rect x="6" y="14" width="20" height="15" rx="4"/><path d="M16 20v4" stroke-linecap="round"/></svg>';
  function decorateLock(b,locked){if(!locked)return;b.classList.add('progress-locked');b.setAttribute('aria-disabled','true');b.setAttribute('aria-label',(b.getAttribute('aria-label')||'Adventure')+' · Locked');const mark=document.createElement('i');mark.className='progress-lock';mark.innerHTML=lockSvg;b.append(mark)}
- function lockedNotice(){const next=ORDER.find(id=>!done.has(id));openPanel('locked');open('아직 잠겨 있어요','<p>먼저 앞의 모험을 끝내요!</p><p>'+ (all[next]?.title||'Finish the previous adventure')+'</p>')}
+ function lockedNotice(){const next=ORDER.find(id=>!done.has(id));openPanel('locked');open('아직 잠겨 있어요','<p>앞의 모험에서 별 3개를 모아요!</p><p>'+ (all[next]?.title||'Finish the previous adventure')+'</p>')}
  const q=new URLSearchParams(location.search),saveKey='willena:phonics-regions:'+profile.id;
  const classic=isTest()&&q.get('classic')==='1',tree=!classic&&(!isTest()||q.get('lantern')!=='1'),tallTree=tree&&(!isTest()||q.get('treeclassic')!=='1');
  const livingTree=tallTree?tallTreeArt:originalTree;
@@ -262,6 +262,8 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function cancelNavigation(){clearTimeout(timer);timer=0;leaving=false;fade.classList.remove('dark');arrival=null;abcDoor=abcTarget=abcOpening=null;hubGoal=hubTarget=treeOpening=treeLeg=null;treePath=[];drag=null}
  function restoreRoute(){const r=hubRoute(),g=byId(r.region);cancelNavigation();clearPanel();if((g&&openGroup(g)?g:null)!==group)setup(g&&openGroup(g)?g:null);restoring=true;try{if(r.panel==='book')openWall();else if(r.panel==='gardens')openGardens();else if(r.panel==='hall-of-fame')openHallOfFame();else if(r.panel==='account'&&hub&&typeof switchAccount==='function')openAccount();else if(r.panel==='practice')openPractice();else if(r.panel==='locked')lockedNotice();else if(r.panel==='more')open('더 많은 모험','<p>More adventures are coming.</p>')}finally{restoring=false}}
  const unnav=onNavigation(restoreRoute);
+ function refreshPasses(){if(!active||isTest())return;const p=passedRealms(stats.worldIds);if(p.length===done.size&&p.every(id=>done.has(id)))return;done.clear();p.forEach(id=>done.add(id));Object.assign(stars,achievementsFor(profile).stars);if(pop.hidden&&!leaving)setup(group)}
+ window.addEventListener('phonics:journey-synced',refreshPasses);
  function open(title,body){cue.hide();pop.innerHTML='<header><h2>'+title+'</h2><button class="garden-close" aria-label="Close">'+icons.close+'</button></header>'+body;pop.hidden=false;pop.querySelector('.garden-close').onclick=close}
  function openAccount(){
   if(!hub||leaving||typeof switchAccount!=='function')return;
@@ -315,5 +317,5 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function keys(e){if(e.key==='Escape'){if(!pop.hidden){const bookClose=pop.querySelector('.skillbook-close');if(bookClose)bookClose.click();else close()}else if(!hub)returnToTree();return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const direction=e.key==='ArrowRight'?1:-1,nearest=chamber.points.map((p,i)=>({i,x:p.x})).filter(p=>direction*(p.x-abcX)>10).sort((a,b)=>direction*(a.x-b.x))[0];if(nearest)goABC(nearest.i,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
  setup(hub?null:group);if(hubRoute().panel)restoreRoute();else if(q.get('locked')==='1'&&!isTest())lockedNotice();raf=requestAnimationFrame(tick);
- return {cancel(){unnav();disposePanel?.();cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
+ return {cancel(){window.removeEventListener('phonics:journey-synced',refreshPasses);unnav();disposePanel?.();cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
 }

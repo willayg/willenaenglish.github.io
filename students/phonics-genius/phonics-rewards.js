@@ -1,5 +1,5 @@
 // Authenticated, durable, account-scoped outbox shared by future games.
-import {phonicsAccount,phonicsRpc} from './phonics-account.js?v=jelly1';
+import {phonicsAccount,phonicsRpc} from './phonics-account.js?v=starsgate1';
 import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write,removeOutbox as remove} from './phonics-outbox.js?v=1';
 const controllers=new Map();
 function lostOutbox(owner,realm){
