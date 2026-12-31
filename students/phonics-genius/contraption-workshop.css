@@ -35,3 +35,29 @@ body[data-phase=sound] #sound-card{box-shadow:0 0 0 100vmax #17363e83,0 8px 30px
 body[data-phase=sound] #tower-header{z-index:8}
 body[data-phase=build] #hintline{background:#284c55ed;border:1px solid #dfccaa;font-size:clamp(10px,2.9vw,13px);max-width:94vw;white-space:normal;text-align:center}
 @media(max-height:500px){.part-cell{padding-right:12px}.part-button{width:76px;height:57px;padding:3px 6px 15px}.part-label{font-size:10px;line-height:12px;bottom:1px}.part-count{top:17px;right:5px}.earn-part{width:30px;height:30px;font-size:22px;top:-5px}.quiz-title{font-size:13px;margin-bottom:1px}#cart-toolbar{gap:10px}#cart-actions{display:grid;grid-template-columns:repeat(3,36px);justify-content:center;gap:7px}#test{grid-column:1/4}#sound-card{top:54%}body[data-phase=build] #hintline{max-width:220px;left:10px;top:60px}#intro .three{gap:13px}#intro .three span{font-size:12px}#intro .three svg{height:25px;width:25px}}
+
+
+#hunt-hud{position:fixed;z-index:5;top:calc(max(10px,env(safe-area-inset-top)) + 104px);left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#hunt-inventory{display:flex;gap:5px;padding:6px 8px;border:1px solid #b4ccb0;border-radius:14px;background:#214b53dc;box-shadow:0 3px 9px #143b4640}
+.inventory-chip{width:43px;height:34px;position:relative;display:grid;place-items:center}
+.inventory-chip svg{width:38px;height:29px}
+.inventory-chip span{position:absolute;right:0;bottom:-2px;border-radius:8px;padding:1px 4px;background:#f4e4b4;color:#25444a;font-size:10px;font-weight:850}
+#map-count{font-size:11px;color:#fff3d1;background:#244b53a8;border-radius:10px;padding:2px 12px}
+#hunt-controls{position:fixed;z-index:6;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(460px,94vw);display:flex;justify-content:space-between;align-items:center;gap:14px;pointer-events:none}
+#hunt-controls button{pointer-events:auto;touch-action:none}
+.hunt-direction{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;border:2px solid #e8e6cb;background:#24535adc;color:#fff0cb;font:800 46px/1 system-ui;box-shadow:0 4px #153d48}
+#to-builder{padding:12px 29px}
+#to-hunt{position:fixed;z-index:7;top:calc(max(10px,env(safe-area-inset-top)) + 55px);left:12px;padding:7px 12px;font-size:12px;min-height:34px}
+#cart-toolbar{width:min(380px,96vw);gap:9px}
+#parts{display:grid;grid-template-columns:repeat(3,1fr);gap:5px 9px}
+.part-cell{padding:0}.part-button{width:84px;height:63px;padding:3px 5px 17px}.part-count{top:5px;right:4px}.part-button[disabled]{opacity:.44;box-shadow:none}
+body[data-phase=hunt] #hintline{top:calc(max(10px,env(safe-area-inset-top)) + 169px);max-width:94vw}
+#result .cart-play{display:block;margin:8px auto}
+@media(max-height:500px) and (orientation:landscape){
+ #hunt-hud{left:10px;top:108px;transform:none}#hunt-inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px}.inventory-chip{width:35px;height:26px}.inventory-chip svg{width:32px;height:26px}
+ body[data-phase=hunt] #hintline{top:60px;left:10px;transform:none;width:175px;white-space:normal}
+ #hunt-controls{width:min(700px,95vw);bottom:8px}.hunt-direction{width:56px;height:56px;font-size:40px}
+ #cart-toolbar{width:170px;left:auto;right:10px;bottom:10px;transform:none}
+ #parts{grid-template-columns:repeat(2,1fr);gap:4px}.part-button{width:71px;height:53px;padding:3px 4px 14px}
+ #cart-actions{grid-template-columns:repeat(3,36px);gap:5px}#to-hunt{top:55px;left:10px}body[data-phase=build] #hintline{top:98px;left:10px;max-width:115px}
+}
