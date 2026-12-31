@@ -10,7 +10,7 @@
 <link rel="icon" href="./bunny-fox.png">
 <link rel="preconnect" href="https://get-audio-urls.willena.workers.dev">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="modulepreload" href="./app.js?v=smooth2">
+<link rel="modulepreload" href="./app.js?v=realmportraits1">
 <script src="./opening-splash.js?v=wide1"></script>
 <link rel="stylesheet" href="./opening-splash.css?v=credit2" data-phonics-loading-style>
 <link rel="stylesheet" href="/students/bunny-fox/tunnel-hud.css">
@@ -62,7 +62,7 @@ const boot=document.querySelector('#boot');
 const retry=boot.querySelector('button');
 retry.onclick=()=>{globalThis.__phonicsOpening?.retainForRetry();location.reload()};
 const timer=setTimeout(()=>{retry.hidden=false},12000);
-import('./phonics-entry.js?v=wordart2').then(m=>m.openPhonicsGame('./app.js?v=smooth2')).then(async loaded=>{
+import('./phonics-entry.js?v=wordart2').then(m=>m.openPhonicsGame('./app.js?v=realmportraits1')).then(async loaded=>{
  // Let the initial tree paint beneath the splash. Never block fallback UI.
  if(loaded?.firstPaint)await Promise.race([loaded.firstPaint,new Promise(resolve=>setTimeout(resolve,900))]);
  clearTimeout(timer);boot.remove();const q=new URLSearchParams(location.search);if(!q.has('region')&&!q.has('pg-panel'))requestAnimationFrame(()=>document.dispatchEvent(new Event('game-install-intro')))}).catch(error=>{

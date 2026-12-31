@@ -26,24 +26,28 @@ const caption=(c)=>c.entries.slice(0,3).map(e=>e.text).join(' · ');
 let styleReady=false;
 function ensureCss(){
  if(styleReady)return;styleReady=true;
- const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=art1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';style.textContent+=' .skillbook-word img[src*="/word-art-v2/"]{filter:brightness(1.08)}';document.head.append(style);
+ const link=document.createElement('link');link.rel='stylesheet';link.href=new URL('./skill-book.css?v=art1',import.meta.url);document.head.append(link);const style=document.createElement('style');style.textContent=blendCss+' .skillbook-word.listening,.skillbook-sound.listening,.skillbook-name.listening{outline:2px solid #6abda1;} .skillbook-word .phonics-blended,.skillbook-word .phonics-blending .phonics-lit,.skillbook-sound .phonics-blended,.skillbook-sound .phonics-blending .phonics-lit{color:#216e5f;text-shadow:0 0 8px #a8f5d2}';style.textContent+=' .skillbook-chapter-art{position:relative;min-width:0}.skillbook-chapter-art img{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;border-radius:10px;pointer-events:none}';style.textContent+=' .skillbook-word img[src*="/word-art-v2/"]{filter:brightness(1.08)}';document.head.append(style);
 }
 ensureCss();
 
-// Small hand-drawn chapter landscapes, matching the actual Willena realms.
-const artWrap=(body,bg)=>'<svg viewBox="0 0 170 96" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><rect width="170" height="96" rx="12" fill="'+bg+'"/>'+body+'</svg>';
-const chapterArt={
- alphabet:artWrap('<path d="M0 80Q40 51 87 73T170 62V96H0Z" fill="#8fb6a0"/><path d="M0 88Q45 72 79 84Q120 66 170 79V96H0Z" fill="#658f7a"/><path d="M67 90Q84 71 80 48L61 26 68 23 84 37 90 15 98 17 92 47 119 29 125 35 96 59 99 78 118 90Z" fill="#567c67"/><g fill="#71a27d"><circle cx="58" cy="32" r="21"/><circle cx="89" cy="24" r="27"/><circle cx="121" cy="37" r="20"/><circle cx="86" cy="49" r="24"/></g><g fill="#9bc692"><circle cx="51" cy="27" r="10"/><circle cx="85" cy="18" r="13"/><circle cx="118" cy="31" r="10"/></g><g fill="#f7dc9d"><circle cx="40" cy="72" r="3"/><circle cx="136" cy="61" r="3"/></g>','#c7ddbc'),
- short:artWrap('<circle cx="121" cy="24" r="15" fill="#ffe8a3"/><path d="M0 53 29 37 62 46 86 72 111 50 144 41 170 57V96H0Z" fill="#d7a375"/><path d="M0 60 29 50 64 57 76 77 65 96H0ZM170 63 143 54 116 65 103 96H170Z" fill="#a86e54"/><path d="M0 65 29 57 64 64M170 68 143 61 120 71" stroke="#f1c88d" stroke-width="3" fill="none"/><path d="M72 96Q85 82 100 85L109 96Z" fill="#7aa8a0"/><path d="M139 52V38M139 42Q131 32 127 38M139 43Q149 31 153 38" stroke="#6a9077" stroke-width="3" fill="none" stroke-linecap="round"/>','#efd1a9'),
- cvc:artWrap('<path d="M0 67 36 31 69 69 101 19 151 67 170 50V96H0Z" fill="#8eb2c1"/><path d="M17 51 36 31 55 50 36 45ZM80 41 101 19 121 43 101 37Z" fill="#f0f5e9"/><path d="M0 82Q43 63 75 80Q124 63 170 80V96H0Z" fill="#dcebe6"/><path d="M56 88V64Q56 35 85 35Q114 35 114 64V88Z" fill="#597e92"/><path d="M65 88V63Q65 46 85 46Q105 46 105 63V88Z" fill="#a7e0d8"/><g fill="#f6ffff"><circle cx="20" cy="30" r="2"/><circle cx="145" cy="24" r="3"/></g>','#b6d8df'),
- magic:artWrap('<path d="M0 0H170V26L150 17 136 37 122 18 109 30 91 8 72 29 55 16 39 37 24 17 0 31Z" fill="#5d547d"/><path d="M0 82Q53 66 87 82Q134 65 170 81V96H0Z" fill="#695882"/><g stroke="#eee0fc" stroke-width="1.5"><path d="M24 87V60L39 40 55 60V87Z" fill="#b79bda"/><path d="M51 89V73L62 58 73 73V89Z" fill="#91cbd0"/><path d="M101 88V54L122 28 141 54V88Z" fill="#c6a2de"/><path d="M141 90V75L152 58 163 75V90Z" fill="#a7dfd6"/></g><path d="M39 40V87M122 28V88" stroke="#766aa7" stroke-width="2"/><circle cx="83" cy="37" r="3" fill="#ffefd8"/>','#9791b6'),
- teams:artWrap('<path d="M0 49 46 40 62 72 53 96H0ZM170 49 126 40 109 72 117 96H170Z" fill="#b68b76"/><path d="M45 51Q85 78 125 51" fill="none" stroke="#507e68" stroke-width="9"/><g fill="#e5b78b" stroke="#735e54" stroke-width="1.5"><rect x="49" y="53" width="23" height="13" rx="4"/><rect x="74" y="59" width="22" height="13" rx="4"/><rect x="99" y="53" width="23" height="13" rx="4"/></g><path d="M59 96Q87 78 112 96Z" fill="#77b6b0"/>','#e4c7ad'),
- island:artWrap('<path d="M0 62Q42 52 85 65T170 62V96H0Z" fill="#6faab1"/><path d="M7 69Q20 55 55 57Q78 68 61 76L19 76Z" fill="#d1bc82"/><path d="M107 61Q125 42 151 50Q168 54 165 68L114 69Z" fill="#9fbe9e"/><path d="M46 58V36M46 42Q31 25 24 38M46 42Q59 26 69 36" fill="none" stroke="#537f70" stroke-width="4" stroke-linecap="round"/><path d="M64 84q22-7 45 0" stroke="#d1e5da" stroke-width="2" fill="none"/>','#c1dde2'),
- digraph:artWrap('<path d="M0 81Q43 63 89 78T170 70V96H0Z" fill="#8a7b9e"/><path d="M45 85L48 51H57L61 85ZM108 87L110 38H121L123 87Z" fill="#e3d0b9"/><path d="M23 52Q34 19 53 22Q75 25 85 52Q52 67 23 52Z" fill="#b884af"/><path d="M81 39Q95 3 116 7Q139 11 150 39Q115 54 81 39Z" fill="#d7a0c8"/><g fill="#f4e2c6"><circle cx="38" cy="39" r="4"/><circle cx="67" cy="42" r="4"/><circle cx="116" cy="23" r="5"/></g>','#bdb1d4'),
- initial:artWrap('<path d="M0 92 31 44 59 77 89 30 130 71 170 48V96H0Z" fill="#8baac2"/><path d="M21 63 31 44 43 62 31 57ZM72 53 89 30 108 54 89 47Z" fill="#e4f1ea"/><path d="M109 18 128 32 112 51 95 34Z" fill="#e9bf83" stroke="#f7ebcd" stroke-width="2"/><path d="M112 51q-12 8-5 20" stroke="#f4ead0" stroke-width="2" fill="none"/>','#bfdce3'),
- final:artWrap('<path d="M0 81 30 62 68 76 103 57 142 74 170 60V96H0Z" fill="#9aaac0"/><path d="M33 30h60q13 0 13-10t-13-9q-9 0-9 9M20 45h109q12 0 12 10t-12 10q-8 0-8-6" stroke="#f5f2da" stroke-width="5" stroke-linecap="round" fill="none"/>','#a7c5d5'),
- extras:artWrap('<path d="M0 88Q48 65 86 83T170 74V96H0Z" fill="#696e89"/><g fill="#fae1a6"><path d="M82 10 89 27 107 34 89 41 82 59 75 41 57 34 75 27Z"/><path d="M132 48 136 56 145 60 136 64 132 73 128 64 119 60 128 56Z"/><circle cx="33" cy="32" r="3"/><circle cx="148" cy="22" r="2"/></g>','#8f91a9')
+// Static frames from the actual realm artwork, shared with the garden album where possible.
+// No live game renderer runs inside the reference book.
+const chapterScenes={
+ alphabet:'garden-portraits/forest.webp?v=realms2',
+ short:'book-portraits/short.webp?v=1',
+ cvc:'garden-portraits/frozen.webp?v=realms2',
+ magic:'garden-portraits/crystal.webp?v=realms2',
+ teams:'garden-portraits/bridge.webp?v=realms2',
+ island:'garden-portraits/lost-isles.webp?v=voyage1',
+ digraph:'book-portraits/digraph.webp?v=1',
+ initial:'book-portraits/initial.webp?v=1',
+ final:'garden-portraits/alien.webp?v=realms2',
+ extras:'garden-portraits/roaring.webp?v=lift1'
 };
+function chapterPicture(c){
+ const scene=chapterScenes[c.id];
+ return scene?'<img src="'+esc(new URL(scene,import.meta.url).href)+'" alt="" width="480" height="270" decoding="async" draggable="false">':motifs[c.icon];
+}
 export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{},initial={},onState=()=>{},onChapter=()=>{},onContents=()=>true}){
  ensureCss();
  let chapter=initial.chapter!==null&&initial.chapter!==undefined&&/^\d+$/.test(initial.chapter)?Math.min(SKILL_CHAPTERS.length-1,Number(initial.chapter)):null,chapterPage=initial.chapterPage||0,page=initial.page||0,size=1,split=false,closed=false,landscape=false;
@@ -104,7 +108,7 @@ export function showSkillBook(pop,{profile,stats,close,pageSound=()=>{},initial=
  function chapterCard(c,i){
   const earned=c.entries.filter(e=>skillLearned(e,stats)).length,steps=Math.min(6,c.entries.length),complete=earned===c.entries.length&&earned>0;
   const selected=chapter===i;
-  return '<button class="skillbook-chapter '+(complete?'skill-earned ':'')+(selected?'is-selected':'')+'" data-chapter="'+i+'" style="--skill-accent:'+c.accent+'" '+(selected?'aria-current="page" ':'')+attrs(c.title,c.ko+' '+c.title)+'><span class="skillbook-chapter-art">'+(chapterArt[c.id]||motifs[c.icon])+'</span><span class="skillbook-label"><b>'+esc(c.title)+'</b><small>'+esc(c.ko)+'</small><span class="skillbook-chapter-progress" aria-hidden="true">'+Array.from({length:steps},(_,k)=>'<i class="'+((k+1)/steps<=earned/c.entries.length?'lit':'')+'"></i>').join('')+'</span></span><span class="skillbook-chapter-arrow">'+motifs.next+'</span></button>';
+  return '<button class="skillbook-chapter '+(complete?'skill-earned ':'')+(selected?'is-selected':'')+'" data-chapter="'+i+'" style="--skill-accent:'+c.accent+'" '+(selected?'aria-current="page" ':'')+attrs(c.title,c.ko+' '+c.title)+'><span class="skillbook-chapter-art">'+chapterPicture(c)+'</span><span class="skillbook-label"><b>'+esc(c.title)+'</b><small>'+esc(c.ko)+'</small><span class="skillbook-chapter-progress" aria-hidden="true">'+Array.from({length:steps},(_,k)=>'<i class="'+((k+1)/steps<=earned/c.entries.length?'lit':'')+'"></i>').join('')+'</span></span><span class="skillbook-chapter-arrow">'+motifs.next+'</span></button>';
  }
  // Highlight the studied grapheme without changing the reviewed blend plan.
  function focusedWord(entry,word){
