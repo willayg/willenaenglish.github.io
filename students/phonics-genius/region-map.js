@@ -14,7 +14,7 @@ import * as classicTemple from './temple-hub-art.js?v=1';
 import * as lanternTemple from './lantern-hub-art.js?v=1';
 import * as originalTree from './living-tree-hub.js?v=1';
 import * as tallTreeArt from './living-tree-tall.js?v=finaldoor2';
-import {mountCachedTree} from './living-tree-render.js?v=renderguard1';
+import {mountCachedTree} from './living-tree-render.js?v=smooth1';
 import {mountRunner} from './runner.js?v=jump4';
 import {mountAlphabetChamber,ABC_W,ABC_H,ABC_PORTALS,ABC_START,abcHeight} from './abc-chamber.js?v=renderguard1';
 import {chamberLayout,mountRegionalChamber} from './regional-chamber.js?v=renderguard1';
@@ -251,7 +251,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
    const delta=target-pos;if(Math.abs(delta)>.001){const a=routePoint(geo.points,pos);pos+=Math.sign(delta)*Math.min(Math.abs(delta),dt*(Math.abs(delta)>3?3.5:1.35));const b=routePoint(geo.points,pos);dir=direction(b.x-a.x,b.y-a.y);frame=(frame+dt*17)%24}else{pos=target;frame=0;if(arrival){const cb=arrival;arrival=null;cb()}}
    if(follow)camera+=(cameraAt(pos)-camera)*Math.min(1,dt*9)
   }
-  if(hub&&temple&&tallTree&&hubZoomStart!==null||!((hub&&temple&&tallTree||isABC())&&touchDisplay)||t-lastTreeFrame>=1000/30-1)render(t);raf=requestAnimationFrame(tick)
+  if(!(isABC()&&touchDisplay)||t-lastTreeFrame>=1000/30-1)render(t);raf=requestAnimationFrame(tick)
  }
  let disposePanel=null,restoring=false;
  function clearPanel(){disposePanel?.();disposePanel=null;pop.hidden=true;treeOpening=null;treeViewKey='';render()}
@@ -317,5 +317,5 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  function keys(e){if(e.key==='Escape'){if(!pop.hidden){const bookClose=pop.querySelector('.skillbook-close');if(bookClose)bookClose.click();else close()}else if(!hub)returnToTree();return}if(hub&&temple&&tallTree&&pop.hidden&&!leaving&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();follow=false;cancelTreeMove();camera=clamp(camera+(e.key==='ArrowLeft'?-140:e.key==='ArrowRight'?140:0),0,maxCamera());cameraY=clamp(cameraY+(e.key==='ArrowUp'?-140:e.key==='ArrowDown'?140:0),0,maxCameraY());render();return}if(isABC()&&pop.hidden&&!leaving&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const direction=e.key==='ArrowRight'?1:-1,nearest=chamber.points.map((p,i)=>({i,x:p.x})).filter(p=>direction*(p.x-abcX)>10).sort((a,b)=>direction*(a.x-b.x))[0];if(nearest)goABC(nearest.i,false);return}if(hub||!pop.hidden||leaving)return;if(['ArrowLeft','ArrowRight'].includes(e.key)){armed=null;choose(selected+(e.key==='ArrowRight'?1:-1))}}
  document.addEventListener('keydown',keys);const ro=new ResizeObserver(fit);ro.observe(view);
  setup(hub?null:group);if(hubRoute().panel)restoreRoute();else if(q.get('locked')==='1'&&!isTest())lockedNotice();raf=requestAnimationFrame(tick);
- return {cancel(){window.removeEventListener('phonics:journey-synced',refreshPasses);unnav();disposePanel?.();cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
+ return {firstPaint:hub?treeScene?.firstPaint:null,cancel(){window.removeEventListener('phonics:journey-synced',refreshPasses);unnav();disposePanel?.();cue.dispose();treeScene?.dispose();abcScene?.dispose();runner?.close();active=false;delete document.body.dataset.phonicsRegions;cancelAnimationFrame(raf);clearTimeout(timer);ro.disconnect();document.removeEventListener('keydown',keys);save()}}
 }

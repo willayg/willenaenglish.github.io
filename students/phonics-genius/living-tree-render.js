@@ -26,8 +26,11 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  canvas.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:1;visibility:visible;';
  canvas.dataset.ready='loading';view.insertBefore(canvas,anchor);
  const ctx=canvas.getContext('2d',{alpha:false});
- // Avoid a retained viewport backing store: draw decoded image tiles directly.
- // The previous offscreen buffer could be evicted independently of the live FX canvas.
+ // Keep one visible surface. Cache only stationary views and check for eviction.
+ let still=null,stillKey='',cacheFailed=false;
+ function dropStill(){if(still)releaseSceneCanvas(still);still=null;stillKey=''}
+ let signalReady;
+ const firstPaint=new Promise(resolve=>{signalReady=resolve});
  // A temporary world-space texture is used only for the opening zoom.
  // The visible foreground remains the same opaque viewport canvas throughout.
  let introTexture=null,introDisabled=false,introAssetState='',introViewKey='',introFrames=0,introBuilds=0,introTotalMS=0,introWorstMS=0,introRafWorstMS=0,introLastT=0,introLastMovingT=null,introStartT=0,introFade=null;
@@ -45,7 +48,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   try{blobURL=URL.createObjectURL(new Blob([vector],{type:'image/svg+xml'}));poster.src=blobURL}catch{poster.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector)}
  }
  function useStaticSVG(){
-  if(svgFallback||disposed)return;svgFallback=true;canvas.style.display='none';canvas.dataset.ready='svg-fallback';
+  if(svgFallback||disposed)return;svgFallback=true;signalReady();canvas.style.display='none';canvas.dataset.ready='svg-fallback';
   anchor.hidden=false;anchor.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;';
   anchor.setAttribute('preserveAspectRatio','none');anchor.innerHTML=paintTemple({bake:true})
  }
@@ -56,7 +59,7 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  for(const d of descriptors){const img=new Image();img.decoding='async';const n={...d,img,ok:false};nodes.push(n);img.onload=()=>afterDecode(img,()=>{if(disposed)return;n.ok=img.naturalWidth>0;if(n.ok)loaded++;setReady()});img.onerror=()=>{if(disposed)return;failed++;if(!posterReady&&failed===descriptors.length)vectorFallback()};img.src=d.src}
  loadTimer=setTimeout(()=>{if(!posterReady&&loaded!==descriptors.length){vectorFallback();if(!posterReady&&loaded!==descriptors.length)setTimeout(()=>{if(!disposed&&!posterReady&&loaded!==descriptors.length)useStaticSVG()},3200)}},3200);
  if(!ctx)useStaticSVG();
- const guard=watchScene(canvas,ctx,()=>{endIntro();dirty=true;oldCam='';lastPaint=-Infinity;introViewKey=''});
+ const guard=watchScene(canvas,ctx,()=>{dropStill();endIntro();dirty=true;oldCam='';lastPaint=-Infinity;introViewKey=''});
  function inView(x,y,w,h,vw,vh){return x+w>=-2&&y+h>=-2&&x<=vw+2&&y<=vh+2}
  function drawBackground(cameraX,cameraY,scale,vw,vh,bg=ctx){
   bg.setTransform(dpr,0,0,dpr,0,0);bg.globalAlpha=1;bg.globalCompositeOperation='source-over';bg.imageSmoothingEnabled=true;
@@ -101,11 +104,15 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
   g.fillStyle='#48394e72';g.beginPath();g.ellipse(0,0,rx*.70,ry*.69,0,0,Math.PI*2);g.fill();
   paintPortalLabel(g,glyphs[4],rx*.74,ry*.78,{large:true});g.restore()
  }
- function drawProgress(cameraX,cameraY,scale,vw,vh,t,g=ctx){
+ function drawProgress(cameraX,cameraY,scale,vw,vh,t,g=ctx,layer='all'){
   const ids=['alphabet','short','long','clusters','more'];
   for(let i=0;i<5;i++){const d=progress[i]||{done:0,total:0};const p=TEMPLE_POINTS[i],rx=radx[i],ry=rady[i],x=(p.x-cameraX)*scale,y=(p.y-ry-6-cameraY)*scale;if(x< -160||x>vw+160||y< -160||y>vh+160)continue;
    g.save();g.translate(x,y);g.scale(scale,scale);
-   if(d.done>0&&d.done===d.total){paintAwakenedPortal(g,ids[i],glyphs[i],rx*.89,ry*.89);portalArt.paintPortalRadiance?.(g,ids[i],0,0,rx*.99,ry*.99,t,reduced)}
+   if(layer==='light'){
+    if(d.done>0&&d.done===d.total)portalArt.paintPortalRadiance?.(g,ids[i],0,0,rx*.99,ry*.99,t,reduced);
+    g.restore();continue
+   }
+   if(d.done>0&&d.done===d.total){paintAwakenedPortal(g,ids[i],glyphs[i],rx*.89,ry*.89);if(layer==='all')portalArt.paintPortalRadiance?.(g,ids[i],0,0,rx*.99,ry*.99,t,reduced)}
    else if(i===4&&d.total>0)paintFinalDoor(g,rx,ry);
    else if(i===2||i===3)paintClosedLabel(i,rx,ry,g);
    for(let j=0;j<d.done;j++){let a=Math.PI+(j+.55)/d.total*Math.PI,xx=Math.cos(a)*(rx+16),yy=Math.sin(a)*(ry+15);g.save();g.translate(xx,yy);for(let k=0;k<5;k++){g.rotate(Math.PI*2/5);g.fillStyle=['#f3b0c3','#f3c995','#b2dec1'][j%3];g.beginPath();g.ellipse(0,-5,4.6,6.8,0,0,Math.PI*2);g.fill()}g.fillStyle='#ffedbd';g.beginPath();g.arc(0,0,3,0,Math.PI*2);g.fill();g.restore()}
@@ -164,19 +171,40 @@ export function mountCachedTree(view,anchor,{reduced=false,progress=[]}={}){
  function render(args){
   if(disposed||!visible)return;const {cameraX,cameraY,scale,vw,vh,actor,opening,t,paused=false,intro=false}=args;
   if(svgFallback){const vb=[cameraX,cameraY,vw/scale,vh/scale].map(n=>Math.round(n*10)/10).join(' ');if(anchor.getAttribute('viewBox')!==vb)anchor.setAttribute('viewBox',vb);return}
-  const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){canvas.width=ww;canvas.height=hh;introFade=null;introViewKey='';dirty=true}
+  const ww=Math.max(1,Math.round(vw*dpr)),hh=Math.max(1,Math.round(vh*dpr));if(canvas.width!==ww||canvas.height!==hh){dropStill();canvas.width=ww;canvas.height=hh;introFade=null;introViewKey='';dirty=true}
   if(!guard.check(t))return;
-  if(intro&&opening==null&&renderIntro(args)){guard.painted(t);return;}
+  if(intro&&opening==null){
+   if(!hasIntroArt())return;
+   if(renderIntro(args)){guard.painted(t);signalReady();return}
+  }
   endIntro();
   const cam=[cameraX.toFixed(2),cameraY.toFixed(2),scale.toFixed(5),vw,vh].join(':'),changed=dirty||cam!==oldCam;
   if(openingIndex!==opening){openingIndex=opening;openingStart=t;lastPaint=-Infinity}
   const animate=opening!=null||(!paused&&!reduced);
-  if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:28)))return;
-  lastPaint=t;drawBackground(cameraX,cameraY,scale,vw,vh);oldCam=cam;dirty=false;
+  if(!changed&&(!animate||t-lastPaint<1000/(constrained?20:30)-1))return;
+  lastPaint=t;
+  // Moving frames draw directly. Build at rest, after releasing the zoom texture.
+  if(changed)stillKey='';
+  const stationary=!changed&&!paused&&opening==null&&!cacheFailed&&ww*hh<=(constrained?1100000:3200000);
+  if(stationary&&!still){
+   still=document.createElement('canvas');still.width=ww;still.height=hh;
+   if(!still.getContext('2d',{alpha:false})){dropStill();cacheFailed=true}
+  }
+  if(stationary&&still&&!stillKey){
+   const g=still.getContext('2d');
+   drawBackground(cameraX,cameraY,scale,vw,vh,g);
+   drawProgress(cameraX,cameraY,scale,vw,vh,t,g,'static');
+   stillKey=cam;
+  }
+  if(stillKey===cam&&!cachedSceneAlive(still,t)){dropStill();cacheFailed=true}
+  const cached=stillKey===cam;
+  if(cached){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(still,0,0)}
+  else drawBackground(cameraX,cameraY,scale,vw,vh);
+  oldCam=cam;dirty=false;
   ctx.setTransform(dpr,0,0,dpr,0,0);let near=-1,best=155;if(actor)for(let i=0;i<TEMPLE_POINTS.length;i++){const p=TEMPLE_POINTS[i],distance=Math.hypot(p.x-actor.x,p.y-actor.y);if(distance<best){best=distance;near=i}}
-  const gate=opening!=null?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t);if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);guard.painted(t);
+  const gate=opening!=null?opening:near;canvas.dataset.activeDoor=opening==null?'':String(opening);drawProgress(cameraX,cameraY,scale,vw,vh,t,ctx,cached?'light':'all');if(gate>=0)drawDoor(gate,t,cameraX,cameraY,scale,actor,opening);if(!paused)drawAmbient(t,cameraX,cameraY,scale,vw,vh);guard.painted(t);if(hasIntroArt())signalReady();
  }
- function show(on){if(disposed||visible===on)return;if(!on){endIntro();releaseSceneCanvas(canvas)}visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback){anchor.hidden=!on;anchor.style.display=on?'block':'none'}if(on){guard.reset();dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
- function dispose(){endIntro();disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);guard.dispose();releaseSceneCanvas(canvas);canvas.remove();nodes=[];poster=null}
- return {render,show,dispose,readyForIntro}
+ function show(on){if(disposed||visible===on)return;if(!on){signalReady();dropStill();endIntro();releaseSceneCanvas(canvas)}visible=on;canvas.hidden=!on;canvas.style.display=on&&!svgFallback?'block':'none';if(svgFallback){anchor.hidden=!on;anchor.style.display=on?'block':'none'}if(on){guard.reset();dirty=true;oldCam='';lastPaint=-Infinity;openingIndex=null;}}
+ function dispose(){signalReady();dropStill();endIntro();disposed=true;clearTimeout(loadTimer);poster.onload=poster.onerror=null;for(const n of nodes)n.img.onload=n.img.onerror=null;if(blobURL)URL.revokeObjectURL(blobURL);guard.dispose();releaseSceneCanvas(canvas);canvas.remove();nodes=[];poster=null}
+ return {render,show,dispose,readyForIntro,firstPaint}
 }

@@ -1,12 +1,8 @@
 import {initNavigation} from './phonics-navigation.js?v=nav1';
 import {phonicsAccount,loginUrl} from './phonics-account.js?v=starsgate1';
 import {library,blendPage} from './library.js?v=blend-hunt2';
-import {mapView} from './map.js?v=vowel-words2';
-import {mountObservatory} from './observatory.js?v=sky1';
 import {mountGarden} from './garden.js?v=sky1';
-import {mountRegionMap} from './region-map.js?v=toolbar2';
-import {mountStarTrail} from './startrail.js?v=sky1';
-import {mountIslandGarden} from './island-garden.js?v=sky1';
+import {mountRegionMap} from './region-map.js?v=smooth1';
 import {mountDesigner,renderAvatar,normalizeAvatar,defaultAvatar} from './designer.js?v=3';
 import {icon} from './icons.js?v=3';
 import {mascot,glitter,meadow,picture,chest} from './art.js?v=3';
@@ -25,6 +21,10 @@ document.body.classList.toggle('explore',explore);
 const preset=new URLSearchParams(location.search).get('course');
 const route=resolveCourse(Object.prototype.hasOwnProperty.call(courses,preset)?courses[preset]:courses.garden).map(u=>!explore&&u.kind==='review'&&u.scene==='reef'?classicSwim:u);
 const signedAccount=phonicsAccount();
+// Alternative maps are only reachable from the preview account.
+const [{mapView},{mountObservatory},{mountStarTrail},{mountIslandGarden}]=signedAccount.preview
+ ?await Promise.all([import('./map.js?v=vowel-words2'),import('./observatory.js?v=sky1'),import('./startrail.js?v=sky1'),import('./island-garden.js?v=sky1')])
+ :[{},{},{},{}];
 const storageKey=signedAccount.preview?'willena-phonics-test-profile:v1':'willena-phonics-genius:v1';
 function loadState(){
  const raw=(()=>{try{return JSON.parse(localStorage.getItem(storageKey))||{}}catch{return {}}})();
@@ -293,3 +293,5 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',silence);
 initNavigation('hub');setSound(state.sound);save();home();
 
+
+export const firstPaint=current?.firstPaint;
