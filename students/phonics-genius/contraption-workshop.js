@@ -22,6 +22,7 @@ const track=[[-180,155],[0,190],[390,345],[690,410],[800,425],[865,419],[940,439
 const finishX=1230,startX=160,GRID=28,AREA={l:-154,r:154,t:-112,b:112};
 const UI={intro:$('#intro'),result:$('#result'),card:$('#sound-card'),choices:$('#choices'),reward:$('#reward-piece'),count:$('#reward-count'),listen:$('#listen'),prompt:$('#prompt'),hint:$('#hintline'),parts:$('#parts'),toolbar:$('#cart-toolbar'),turn:$('#turn'),remove:$('#remove'),test:$('#test'),run:$('#run-controls'),progress:$('#progress'),mute:$('#mute')};
 let W,H,S=1,D=1,OX=0,OY=0,runS=1,runY=0,cam=0,camLast=null;
+let guideOn=true,guideKey='',guideStart=0,guideFrom=null;
 let phase='intro',q=0,stock={b:0,w:0,s:0},pieces=[seat],nextId=1,selected=null,rotation=0,drag=null,busy=false,muted=false,lastHint=0,clock=0,prev=0,acc=0,simulation=null;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function cardSvg(type){
@@ -36,16 +37,16 @@ function refresh(){
  document.body.dataset.phase=phase;
  UI.card.hidden=phase!=='sound';UI.toolbar.hidden=phase!=='build';UI.run.hidden=phase!=='run';UI.progress.hidden=phase!=='run';
  UI.listen.innerHTML=ringMarkup(3,q);UI.listen.disabled=phase!=='sound';
- UI.prompt.textContent=phase==='intro'?'소리를 들어요':phase==='sound'?'소리를 듣고 부품을 골라요':phase==='build'?'자동차를 만들어요':phase==='run'?'출발!':phase==='done'?'도착했어요!':'다시 해 볼까요?';
+ UI.prompt.textContent=phase==='intro'?'소리를 들어요':phase==='sound'?'소리를 듣고 부품을 골라요':phase==='build'?'Make a car · 자동차 만들기':phase==='run'?'문까지 달려요!':phase==='done'?'도착했어요!':'다시 해 볼까요?';
  if(phase==='build'){
-  UI.parts.replaceChildren(...order.map(type=>{let b=document.createElement('button');b.className='part-button'+(selected?.type===type&&selected.id==null?' selected':'');b.dataset.part=type;b.setAttribute('aria-label',defs[type].name+' '+count(type)+' available');b.innerHTML=cardSvg(type)+'<span class="part-count">'+count(type)+'</span>';b.disabled=count(type)<=0;b.addEventListener('pointerdown',e=>beginTray(e,type));return b}));
+  UI.parts.replaceChildren(...order.map(type=>{let b=document.createElement('button');b.className='part-button'+(selected?.type===type&&selected.id==null?' selected':'');b.dataset.part=type;b.setAttribute('aria-label',defs[type].name+' '+count(type)+' available');b.innerHTML=cardSvg(type)+'<span class="part-label">'+({b:'차체',w:'바퀴',s:'지지대'})[type]+'</span><span class="part-count">'+count(type)+'</span>';b.disabled=count(type)<=0;b.addEventListener('pointerdown',e=>beginTray(e,type));return b}));
   const current=selected?.id!=null?pieces.find(p=>p.id===selected.id):null;
-  UI.turn.disabled=!selected||selected.type==='w';UI.remove.disabled=!current||current.type==='seat';
- }
+  UI.turn.disabled=!selected||selected.type==='w';UI.remove.disabled=!current||current.type==='seat';guideKey='';
+ }else{UI.test.classList.remove('tutorial-glow');guideKey=''}
 }
 function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.5);c.width=Math.round(W*D);c.height=Math.round(H*D);
  S=Math.min(W/350,Math.max(.42,(H-(H<500?125:240))/260),1.45);
- OX=W/2-(H<500?55:0);OY=H*(H<500?.57:.47);runS=Math.min(W/470,H/540);runY=(H-540*runS)*.48;camLast=null;
+ OX=W/2-(H<500?55:0);OY=H*(H<500?.57:.47);runS=Math.min(W/470,H/540);runY=(H-540*runS)*.48;camLast=null;guideKey='';
 }
 addEventListener('resize',resize);resize();
 function toBuild(x,y){return {x:(x-OX)/S,y:(y-OY)/S}}
@@ -132,7 +133,7 @@ function bodyFor(p,x,y,group=0){
  const b=p.type==='w'?Bodies.circle(x,y,d.r,opts,32):Bodies.rectangle(x,y,d.w,d.h,opts);b.plugin={spec:p};return b
 }
 function launch(){
- if(phase!=='build'||drag)return;silence();selected=null;
+ if(phase!=='build'||drag)return;silence();selected=null;guideOn=false;
  const eng=Engine.create({positionIterations:10,velocityIterations:8,constraintIterations:5,enableSleeping:false});eng.gravity.y=1;createTerrain(eng);
  const attached=joined(),group=Body.nextGroup(true);
  // Place all components above the starting slope, then let gravity settle them.
@@ -162,9 +163,9 @@ function result(success){
  $('#result-copy').textContent=success?'자동차가 무사히 도착했어요!':'부품의 위치를 바꾸고 다시 출발해요.';
  sayHint('');chime(success?'complete':'wrong');if(success){setTimeout(()=>{if(phase==='done')UI.result.hidden=false},700)}else UI.result.hidden=false;
 }
-function backToBuild(){phase='build';simulation=null;UI.result.hidden=true;cam=0;acc=0;selected=null;refresh();sayHint('다른 모양으로 다시 만들어 봐요')}
+function backToBuild(){if(phase==='run'&&simulation&&clock-simulation.start<.55)return;phase='build';simulation=null;UI.result.hidden=true;cam=0;acc=0;selected=null;refresh();sayHint('다른 모양으로 다시 만들어 봐요')}
 function reset(){
- silence();UI.result.hidden=true;UI.intro.hidden=false;q=0;stock={b:0,w:0,s:0};pieces=[{...seat}];nextId=1;selected=null;drag=null;rotation=0;busy=false;simulation=null;phase='intro';refresh();sayHint('')
+ guideOn=true;guideKey='';silence();UI.result.hidden=true;UI.intro.hidden=false;q=0;stock={b:0,w:0,s:0};pieces=[{...seat}];nextId=1;selected=null;drag=null;rotation=0;busy=false;simulation=null;phase='intro';refresh();sayHint('')
 }
 // Touch browsers can suppress the synthesized click immediately after a part drag.
 UI.test.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){e.preventDefault();launch()}});UI.test.onclick=launch;$('#retry').onclick=$('#again').onclick=backToBuild;
@@ -190,21 +191,38 @@ function partArt(p,x=p.x,y=p.y,a=p.a,alpha=1,highlight=false){
 function sprite(x,y,size,angle=0,pose='idle'){
  actor.style.width=size+'px';actor.style.height=size+'px';actor.style.transform='translate3d('+(x-size/2)+'px,'+(y-size*.96)+'px,0) rotate('+angle+'rad)';runner.frame(pose,clock)
 }
+function guideStep(){
+ if(!guideOn||phase!=='build')return null;
+ if(count('b')>0)return {type:'b',x:0,y:28,key:'beam',copy:'1/3  차체를 끌어다 놓아요 · Drag the beam'};
+ const wheels=pieces.filter(p=>p.type==='w');
+ if(count('w')>0){const x=wheels.length===0?-56:wheels[0].x<0?56:-56;return {type:'w',x,y:56,key:'wheel'+wheels.length,copy:'2/3  바퀴를 붙여요 · Attach wheels'}}
+ return {key:'go',copy:'3/3  출발! · Test your car'};
+}
+function guideArt(){
+ const step=guideStep();if(!step)return;
+ if(step.key!==guideKey){guideKey=step.key;guideStart=clock;UI.hint.textContent=step.copy;UI.test.classList.toggle('tutorial-glow',step.key==='go');for(const el of UI.parts.children)el.classList.toggle('tutorial-glow',el.dataset.part===step.type);const b=step.type&&UI.parts.querySelector('[data-part="'+step.type+'"]')?.getBoundingClientRect();guideFrom=b?toBuild(b.x+b.width/2,b.y+b.height/2):null}
+ if(!step.type||drag)return;
+ let d=defs[step.type],t=(clock-guideStart)%2.5;
+ g.save();g.strokeStyle='#ffdaef';g.lineWidth=2.1;g.setLineDash([4,5]);g.beginPath();if(step.type==='w')g.arc(step.x,step.y,d.r+3,0,Math.PI*2);else g.roundRect(step.x-d.w/2-3,step.y-d.h/2-3,d.w+6,d.h+6,5);g.stroke();g.setLineDash([]);
+ if(guideFrom){
+  let from=guideFrom,u=Math.max(0,Math.min(1,(t-.15)/1.35)),smooth=u*u*(3-2*u),x=mix(from.x,step.x,smooth),y=mix(from.y,step.y,smooth);
+  const alpha=t>1.85?Math.max(0,(2.35-t)*1.4):.53;
+  line([[from.x,from.y],[step.x,step.y]],'#f4bde786',1.6);if(alpha>.02)partArt({type:step.type},x,y,0,alpha,true);
+  if(u>.96)circle(step.x,step.y,5,'#ffb9e7');
+ }
+ g.restore()
+}
 function buildArt(){
  g.translate(OX,OY);g.scale(S,S);
- // The workshop blueprints sit inside a physical garden platform.
- rr(AREA.l-9,AREA.t-9,AREA.r-AREA.l+18,AREA.b-AREA.t+18,16,'#244c53b8','#c7dabe');
- for(let x=-140;x<=140;x+=28)for(let y=-112;y<=112;y+=28)circle(x,y,1.5,'#dbe5c991');
+ // An illustrated assembly board with temporary, non-blocking first-build animation.
+ rr(AREA.l-9,AREA.t-9,AREA.r-AREA.l+18,AREA.b-AREA.t+18,16,'#244c53d9','#c7dabe');
+ for(let x=-140;x<=140;x+=28)for(let y=-112;y<=112;y+=28)circle(x,y,1.5,'#dbe5c977');
  let connected=joined();
  for(const p of pieces){if(drag?.id===p.id)continue;partArt(p,p.x,p.y,p.a,connected.has(p.id)?1:.58,selected?.id===p.id)}
  if(drag){let p=snap({...drag});partArt(p,p.x,p.y,p.a,.78,valid(p))}
- // Faint mounting guide only when no parts have been placed; all other
- // locations remain valid and you can deliberately try eccentric designs.
- if(pieces.length===1&&!drag){
-  g.strokeStyle='#f8e7a993';g.lineWidth=1.5;g.setLineDash([4,5]);g.strokeRect(-66,16,132,24);for(let x of [-56,56]){g.beginPath();g.arc(x,56,24,0,Math.PI*2);g.stroke()}g.setLineDash([])
- }
+ guideArt();
  let pos={x:OX,y:OY-13*S};sprite(pos.x,pos.y,59*S,0);
- g.fillStyle='#f5ebd0';g.font='700 12px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('발명 공방',0,AREA.b+25)
+ g.fillStyle='#f5ebd0';g.font='700 12px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText('발명 공방 · Workshop',0,AREA.b+25)
 }
 function courseArt(){
  let s=simulation,cv=runS;g.translate(-cam*cv,runY);g.scale(cv,cv);
@@ -242,3 +260,4 @@ function loop(t){
  render();requestAnimationFrame(loop)
 }
 refresh();requestAnimationFrame(loop);
+

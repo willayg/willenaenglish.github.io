@@ -20,3 +20,12 @@
 @media(max-height:500px){#sound-card{top:54%;width:300px;padding:8px 12px 10px}#reward-piece{height:56px}#reward-piece svg{height:53px}#choices{margin:8px 0}.sound-pick{height:52px;min-width:58px;font-size:29px}#cart-toolbar{left:auto;right:10px;bottom:12px;transform:none;width:auto;gap:8px}#parts{flex-direction:column;gap:5px}.part-button{width:76px;height:50px}#cart-actions{gap:5px}.cart-round{width:36px;height:36px;font-size:20px;padding:5px}.cart-play{font-size:14px;padding:7px 13px;min-height:38px}#hintline{top:95px}#progress{top:88px}.intro-panel p:not(.subtitle){grid-column:1/3;margin:4px auto}#result .cart-play{grid-column:1/3}}
 
 @media(max-height:500px){body[data-phase=build] #hintline{left:12px;top:60px;transform:none;max-width:180px;white-space:normal}}
+
+
+/* First-build cues are purely visual and disappear after the first test. */
+.part-button{height:78px;padding:4px 6px 19px}.part-label{position:absolute;left:0;right:0;bottom:2px;line-height:15px;font-weight:700;font-size:11px;color:#fff3d9;pointer-events:none}
+.tutorial-glow{border-color:#ffd3ec!important;box-shadow:0 0 0 2px #ffb0df,0 0 17px #ffc2e8ac!important;animation:cart-cue 1.4s ease-in-out infinite alternate}
+@keyframes cart-cue{from{filter:brightness(1)}to{filter:brightness(1.15)}}
+body[data-phase=build] #hintline{background:#284c55ed;border:1px solid #dfccaa;font-size:clamp(10px,2.9vw,13px);max-width:94vw;white-space:normal;text-align:center}
+@media(max-height:500px){.part-button{height:57px;padding:3px 6px 15px}.part-label{font-size:10px;line-height:12px;bottom:1px}body[data-phase=build] #hintline{max-width:175px;left:10px;top:62px}#intro .three{gap:13px}#intro .three span{font-size:12px}#intro .three svg{height:25px;width:25px}}
+@media(prefers-reduced-motion:reduce){.tutorial-glow{animation:none}}
