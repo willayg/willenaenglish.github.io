@@ -1550,7 +1550,7 @@ let rsClassTabOrder=null;
 function ccOrderedClasses(data){return Array.isArray(data?.classes)?filterFamilyClasses(data.classes):[]}
 function rsUseClassOrder(data){if(Array.isArray(data?.classes)){rsClassTabOrder=ccOrderedClasses(data);rsRenderClassTabs()}}
 function rsRenderClassTabs(){
- const host=$('#rsClassTabs');if(!host)return;
+ const host=$('#rsClassTabs');if(!host||(state.rosterError&&!state.classes.length))return;
  const selected=$('#classSelect').value,scroll=host.scrollLeft;
  const classes=rsClassTabOrder||state.classes;
  const picker=$('#classSelect');for(const c of classes){if(![...picker.options].some(o=>o.value===c.name))picker.add(new Option(c.display_name||c.name,c.name));}
@@ -1561,7 +1561,7 @@ function rsRenderClassTabs(){
 }
 let staffClassPreferenceKey='';
 async function loadClasses(){
- state.rosterError='';
+ state.rosterError='';$('#statusText').textContent='';
  $('#rsClassTabs').textContent='Loading classes…';$('#rsClassTabs').setAttribute('aria-busy','true');
  $('#studentList').setAttribute('aria-busy','true');
  if(trackingVisible())$('#studentList').innerHTML='<div class="empty">Loading classes…</div>';
