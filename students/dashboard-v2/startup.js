@@ -1,0 +1,38 @@
+/* Dashboard initial reveal; authoritative identity always precedes learner data. */
+(()=>{
+'use strict';
+const root=document.documentElement;
+root.classList.add('dashboard-starting');
+let authResolve,profileResolve,readyResolve,authSettled=false,profileSettled=false,done=false;
+const auth=new Promise(r=>authResolve=r),profile=new Promise(r=>profileResolve=r),ready=new Promise(r=>readyResolve=r);
+let identity=false,layout=false,basket=false,core=false,waitingForMap=false,mapTimer=0,basketTimer=0;
+let mapReady=false,rankReady=false,rankTimer=0;
+const layoutOK=()=>layout&&(basket||basketTimer===-1);
+function reveal(){
+ if(done||!identity||!core||!layoutOK())return;
+ if(!mapReady&&!waitingForMap&&root.dataset.abDashboardView==='map'){
+  waitingForMap=true;mapTimer=setTimeout(()=>{mapReady=true;reveal()},1600);return;
+ }
+ if(root.dataset.abDashboardView==='map'&&!mapReady)return;
+ if((root.dataset.abDashboardView==='rank'||root.classList.contains('leaderboard-only'))&&!rankReady){if(!rankTimer)rankTimer=setTimeout(()=>{rankReady=true;reveal()},1200);return;}
+ done=true;clearTimeout(mapTimer);clearTimeout(rankTimer);clearTimeout(basketTimer);
+ root.classList.add('dashboard-revealed');root.classList.remove('dashboard-starting');
+ const cover=document.getElementById('dashboardStartup');if(cover){cover.setAttribute('aria-hidden','true');cover.inert=true;setTimeout(()=>cover.remove(),250)}
+ window.WillenaGeniusBoot?.finish?.('ready');readyResolve(true);
+}
+function setAuth(who){
+ if(authSettled)return;authSettled=true;identity=!!who;
+ authResolve(who||null);if(!who){setProfile(null);readyResolve(false)}
+}
+function setProfile(value){if(profileSettled)return;profileSettled=true;profileResolve(value)}
+function layoutReady(){
+ if(layout)return;layout=true;
+ if(!basket){basketTimer=setTimeout(()=>{basketTimer=-1;reveal()},900)}
+ reveal()
+}
+window.WillenaDashboardStartup={auth,profile,ready,setAuth,setProfile,
+ get starting(){return !done},coreReady(){core=true;reveal()},layoutReady,basketReady(){basket=true;clearTimeout(basketTimer);reveal()},
+ mapReady(){mapReady=true;clearTimeout(mapTimer);reveal()},rankReady(){rankReady=true;clearTimeout(rankTimer);reveal()}};
+setTimeout(()=>{if(!done){const title=document.getElementById('dashboardStartupStatus');if(title)title.textContent='연결이 조금 늦어지고 있어요.';const retry=document.getElementById('dashboardStartupRetry');if(retry)retry.hidden=false}},9000);
+document.addEventListener('DOMContentLoaded',()=>{document.getElementById('dashboardStartupRetry')?.addEventListener('click',()=>location.reload())},{once:true});
+})();

@@ -6,11 +6,11 @@ import {createCharacterCelebration} from './celebration-card.js?v=20261116-p4-vi
 const root=document.getElementById('characterCollection');
 const celebrationNames={bunny:'BUNNY FOX',pigfish:'PIGFISH',willi:'WILLO',willy:'AI WILLI 2',dusk:'DUSK',steve:'SERGEANT STEVE'};
 const number=n=>Math.max(0,Math.floor(Number(n)||0)).toLocaleString();
-let verifiedPoints=NaN;
+let verifiedPoints=NaN,drawn=false;
 const isUnlocked=(c,points)=>c.unlockPoints===0||(Number.isFinite(points)&&points>=c.unlockPoints);
 function draw(points){
- if(!root)return;
- root.replaceChildren();
+ if(!root||drawn&&Object.is(verifiedPoints,points))return;
+ drawn=true;root.replaceChildren();
  const valid=Number.isFinite(points);
  verifiedPoints=valid?points:NaN;
  const characters=charactersInMenu();
@@ -72,4 +72,4 @@ function playCollectionCelebration(c){
  close.focus({preventScroll:true});
 }
 if(window.__willenaDashboardOverview)draw(window.__willenaDashboardOverview.points==null?NaN:Number(window.__willenaDashboardOverview.points));
-else draw(NaN);
+else if(window.WillenaDashboardStartup)window.WillenaDashboardStartup.ready.then(ok=>{if(ok&&!drawn)draw(NaN)});else draw(NaN);

@@ -6,7 +6,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let starLaunching=false;
 let books=[],identity=null,identityPending=null,loading=false,version=0,loaded=false,selectedBook='',lastMap=null;
 const api=async path=>{const r=await window.WillenaAPI.fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Request failed');return r.json()};
-const profile=async()=>{if(identity)return identity;if(identityPending)return identityPending;identityPending=(async()=>{const who=await studentIdentity();const p=await signedInProfile(who.id);if(p.role!=='student'||!p.approved)throw Error('Student account required');return identity={...who,...p}})().finally(()=>{identityPending=null});return identityPending};
+const profile=async()=>{if(identity)return identity;if(identityPending)return identityPending;identityPending=(async()=>{const boot=window.WillenaDashboardStartup;const initial=boot?await boot.auth:null;if(boot&&!initial)throw Error('Sign in required');const who=initial?{id:String(initial.user_id||initial.id),className:String(initial.class||''),data:initial}:await studentIdentity();const p=await signedInProfile(who.id);if(p.role!=='student'||!p.approved)throw Error('Student account required');return identity={...who,...p}})().finally(()=>{identityPending=null});return identityPending};
 // The backend remains the source of truth for available jellies.
 let jellyEnergyPending=null,lastJellyCheck=0,jellyGoldKeys=null;
 const jellySeenInMemory=new Map();
@@ -143,6 +143,7 @@ function energy(){
    }
    // On first use, already collected jellies are not announced again.
    // Existing unclaimed rewards are announced once, as are later increases.
+   const boot=window.WillenaDashboardStartup;if(boot?.starting&&!(await boot.ready))return;
    const seen=readJellySeen(p.id),baseline=Math.max(seen??row.given,row.given);
    const delta=Math.min(row.owed,Math.max(0,row.earned-baseline));
    const hasStreak=queueStreakMilestones(row,String(p.id),delta);
@@ -189,7 +190,7 @@ const pct=(n,d)=>Math.max(0,Math.min(100,Math.round(n*100/d)));
 let extra={};
 const cache=new Map(),catalogPending=new Map(),readPending=new Map();
 let cacheKey='';
- function mapState(state,text=''){const status=by('luStatus');status.dataset.state=state;status.textContent=text;}
+ function mapState(state,text=''){const status=by('luStatus');status.dataset.state=state;status.textContent=text;if(['ready','empty','error'].includes(state))window.WillenaDashboardStartup?.mapReady();}
  function busyMap(active){const grid=by('luGrid');if(active)grid.setAttribute('aria-busy','true');else grid.removeAttribute('aria-busy');grid.style.opacity='';}
 const catalogPrefix='willena-learning-catalog-v1:';
 const manualReload=performance.getEntriesByType?.('navigation')?.[0]?.type==='reload';
@@ -219,7 +220,7 @@ const missions=window.WillenaMissionBasket?.getMapMissions?.()||[];
 const names={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius Books',talk:'Free Talking Genius',writing:'Writing Genius',puzzles:'Puzzles'};
 const q=u=>'?book='+encodeURIComponent(book.id)+'&unit='+encodeURIComponent(u.id);
 const mapApps=apps.filter(a=>a.kind!=='puzzles');
-by('luGrid').innerHTML='<strong>Unit</strong>'+mapApps.map((a,i)=>'<strong class="lu-col">'+headerIcons[i]+esc(a.label)+'</strong>').join('')+units.map((u,i)=>{
+const markup='<strong>Unit</strong>'+mapApps.map((a,i)=>'<strong class="lu-col">'+headerIcons[i]+esc(a.label)+'</strong>').join('')+units.map((u,i)=>{
 return '<div class="lu-label" title="'+esc(u.title)+'"><strong>'+esc(u.unit_number)+'</strong></div>'+mapApps.map((app,j)=>{
 let p=null, label='Open',state='unknown',url=app.path;
 if(app.kind==='word'){if(wordGold.has(String(u.id))){p=100;label='Gold';state='gold';}url+=q(u);}
@@ -239,6 +240,7 @@ const mission=missions.some(m=>m.app===names[app.kind]&&m.book===String(book.id)
 return cell(label,p,url,state,'cyan',mission,{app:app.kind,book:book.title,unit:app.kind==='puzzles'?'':u.unit_number});
 }).join('');
 }).join('');
+const grid=by('luGrid');if(grid._willenaMarkup!==markup){grid._willenaMarkup=markup;grid.innerHTML=markup}
 }
 function bookTabs(){
 by('luBooks').innerHTML=books.map(b=>'<button type="button" data-book="'+esc(b.id)+'" aria-pressed="'+(String(b.id)===selectedBook)+'">'+esc(b.title)+'</button>').join('');
@@ -248,7 +250,7 @@ async function loadBook(force=false){
 const ticket=++version,book=books.find(x=>String(x.id)===selectedBook)||books[0];if(!book)return;
 const cached=cache.get(String(book.id));
 let loadingNotice;
-if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);mapState(cached.units.length?'ready':'empty',cached.units.length?'':'No units available.');if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){busyMap(false);return}}else{lastMap=null;extra={};by('luGrid').innerHTML='';mapState('loading');loadingNotice=setTimeout(()=>{if(ticket===version&&!lastMap)mapState('loading','Loading unit progress…')},250);}
+if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);mapState(cached.units.length?'ready':'empty',cached.units.length?'':'No units available.');if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){busyMap(false);return}}else{lastMap=null;extra={};by('luGrid')._willenaMarkup=null;by('luGrid').innerHTML='';mapState('loading');loadingNotice=setTimeout(()=>{if(ticket===version&&!lastMap)mapState('loading','Loading unit progress…')},250);}
 busyMap(true);
 let pendingExtra={};
 try{
@@ -288,7 +290,7 @@ pendingExtra.writing=units.map(u=>{
  const rows=writing.filter(r=>String(r.unit_id)===String(u.id));
  return rows.length?Math.max(...rows.map(r=>r.questions?.length?pct((r.responses||[]).slice(0,r.questions.length).filter(x=>x?.feedback?.grade==='correct').length,r.questions.length):0)):null;
 });
-if(!cached){clearTimeout(loadingNotice);extra=Object.fromEntries(Object.entries(pendingExtra).map(([k,v])=>[k,[...v]]));render(book,units,new Set(gold),[...results]);mapState(units.length?'ready':'empty',units.length?'':'No units available.');}
+// First render follows the completed batched progress; warm cache stays visible.
 const targetMap=new Map();for(const r of targets||[]){const k=String(r.unit_id);if(!targetMap.has(k))targetMap.set(k,new Set());targetMap.get(k).add(r.lexical_entry_id)}
 const questionUnits=new Set((questions||[]).map(r=>String(r.unit_id)));
 const passedMap=new Map();for(const x of mastery?.items||[]){if(x.content_type!=='sentence'||Number(x.accuracy)<=0)continue;const k=String(x.unit_id);if(!passedMap.has(k))passedMap.set(k,new Set());passedMap.get(k).add(x.skill+':'+x.content_id)}
@@ -306,7 +308,7 @@ await mapPool(tasks,4);
 if(ticket!==version)return;extra=pendingExtra;render(book,units,gold,results);remember(book,units,gold,results);mapState(units.length?'ready':'empty',units.length?'':'No units available.');
  }catch(e){if(ticket===version)mapState(lastMap?'ready':'error',lastMap?'Could not refresh progress. Try Refresh.':'Could not load progress. Try Refresh.');}finally{clearTimeout(loadingNotice);if(ticket===version)busyMap(false);}
 }
-async function load(){if(loading)return;loading=true;try{const p=await profile();try{books=await assignedBooks(p.className)}catch(e){if(e.message==='No active book assignment'||e.message==='No class assigned to this student.')books=[];else throw e;}if(!cacheKey){cacheKey='willena-learning-map-v4:'+p.id;restore()}if(!books.some(b=>String(b.id)===selectedBook))selectedBook=String(books[0]?.id||'');bookTabs();if(!books.length){lastMap=null;by('luGrid').innerHTML='';busyMap(false);mapState('empty','No assigned books yet.');loaded=true;return}await loadBook();loaded=true;}catch(e){busyMap(false);mapState('error','Curriculum unavailable. Try Refresh.');}finally{loading=false}}
+async function load(){if(loading)return;loading=true;try{const p=await profile();try{books=await assignedBooks(p.className)}catch(e){if(e.message==='No active book assignment'||e.message==='No class assigned to this student.')books=[];else throw e;}if(!cacheKey){cacheKey='willena-learning-map-v4:'+p.id;restore()}if(!books.some(b=>String(b.id)===selectedBook))selectedBook=String(books[0]?.id||'');bookTabs();if(!books.length){lastMap=null;by('luGrid')._willenaMarkup=null;by('luGrid').innerHTML='';busyMap(false);mapState('empty','No assigned books yet.');loaded=true;return}await loadBook();loaded=true;}catch(e){busyMap(false);mapState('error','Curriculum unavailable. Try Refresh.');}finally{loading=false}}
 // Show the map guide once per student per browser, only when the map is visible.
 const mapLegend=by('luMapLegend');
 let legendInitialized=false,legendPending=null,legendInteracted=false,legendAutoClose=null,legendMotion=null,legendTarget=false;
@@ -464,5 +466,5 @@ hero?.addEventListener('click',event=>{
  try{showNeonPortal(link,x,y,{title,icon})}catch(error){console.warn('[App portal]',error)}
 });
 window.addEventListener('pagehide',clearMapLaunch);
-let initial=false;try{initial=localStorage.getItem('willena-staging-dashboard-view')==='map'}catch{}view(initial);void energy();window.addEventListener('pageshow',e=>{if(e.persisted){clearMapLaunch();void energy();if(legendInitialized&&mapLegend)setLegendOpen(false,false);if(!by('luMap').hidden){initMapLegend();void loadBook(true)}}});
+let initial=false;try{initial=localStorage.getItem('willena-staging-dashboard-view')==='map'}catch{}if(window.WillenaDashboardStartup){by('luApps').setAttribute('aria-pressed','true');by('luMapTab').setAttribute('aria-pressed','false');window.WillenaDashboardStartup.auth.then(who=>{if(who)void energy()});}else{view(initial);void energy();}window.addEventListener('pageshow',e=>{if(e.persisted){clearMapLaunch();void energy();if(legendInitialized&&mapLegend)setLegendOpen(false,false);if(!by('luMap').hidden){initMapLegend();void loadBook(true)}}});
 }

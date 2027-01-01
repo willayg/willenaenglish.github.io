@@ -88,6 +88,8 @@ function working(){
 }
 function eligible(){return !prompting&&!busy&&!document.hidden&&(pendingCheck||now()-last>=IDLE_MS)&&(!working()||accountChanged||newTab);}
 async function profile(signal){
+ const boot=window.WillenaDashboardStartup;
+ if(boot?.starting){const identity=await boot.auth;if(!identity)return null;const person=await boot.profile;if(person?.name)return person;}
  const api=window.WillenaAPI;
  if(!api?.fetch)return null;
  const result=await api.fetch('/.netlify/functions/supabase_auth?action=get_profile_name',{credentials:'include',cache:'no-store',signal});

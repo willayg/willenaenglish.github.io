@@ -446,9 +446,10 @@ async function mount(host,options={}){
  if(state.errors.length)console.warn('[dashboard missions] Some feeds unavailable:',state.errors);
  }catch(error){if(!options.stableLoading)throw error;console.warn('[mission basket] startup failed',error);const b=host.querySelector('.dm-toggle');if(b){b.disabled=false;b.removeAttribute('aria-disabled');b.querySelector('.dm-count').textContent='다시 시도';b.onclick=()=>{delete host.dataset.missionMounted;state.items=[];void mount(host,options)};}host.querySelector('.dm-head')?.removeAttribute('aria-busy');}
 }
-let refreshing=false;
-async function refresh(){
+let refreshing=false,lastDashboardRefresh=0;
+async function refresh(trigger){
  if(refreshing||!state.host)return;
+ if(state.host.id==='dashboardMissionBasket'&&trigger?.type){if(window.WillenaDashboardStartup?.starting||Date.now()-lastDashboardRefresh<15000)return;lastDashboardRefresh=Date.now()}
  refreshing=true;
  try{
   const feedAccount=archiveStorageKey();
@@ -474,9 +475,9 @@ async function refresh(){
   await resolveTeacherNames();render();
  }finally{refreshing=false}
 }
-window.addEventListener('pageshow',event=>{if(event.persisted)refresh()});
+window.addEventListener('pageshow',event=>{if(event.persisted)refresh(event)});
 window.addEventListener('focus',refresh);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',event=>{if(!document.hidden)refresh(event)});
 async function getAchievementMissions(){
  const results=await Promise.allSettled([standardHomework(),sentences(),naesin()]);
  const rows=results.flatMap(r=>r.status==='fulfilled'?r.value:[]);

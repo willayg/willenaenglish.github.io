@@ -2,7 +2,7 @@
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const far=$('#far'),mid=$('#mid'),near=$('#near');
-let currentUserId='',overviewTimer=0,currentScope='global',currentPeriod='month',currentMetric='super',visibleCount=5,currentData=null,leaderRequest=0,renderedQuery='';
+let currentUserId='',overviewPending=null,lastOverviewAt=0,lastFocus=0,overviewTimer=0,currentScope='global',currentPeriod='month',currentMetric='super',visibleCount=5,currentData=null,leaderRequest=0,renderedQuery='';
 const classCache=new Map(),globalCache=new Map();
 function addShapes(layer,specs){if(!layer)return;specs.forEach(([type,x,y,size,color,rot=0])=>{const e=document.createElement('span');e.className=`shape ${type}`;e.style.left=x+'%';e.style.top=y+'px';e.style.width=size+'px';e.style.height=(type==='pillshape'?Math.max(14,Math.round(size*.28)):size)+'px';if(type==='ringshape'||type==='plusshape')e.style.color=color;else e.style.background=color;if(rot)e.style.transform=`rotate(${rot}deg)`;layer.appendChild(e)})}
 addShapes(far,[['circle',5,80,14,'#ff9bc5'],['pillshape',46,118,38,'#a9c4ff',12],['ringshape',88,150,28,'#82dfe5'],['diamond',18,210,16,'#b7afff'],['circle',54,245,10,'#9fe6bf'],['plusshape',76,275,20,'#ffd76f'],['ringshape',32,312,20,'#ffb9d7'],['circle',72,340,12,'#9fe6bf'],['diamond',92,378,13,'#72dce3'],['pillshape',11,410,54,'#ffd76f',-15],['circle',48,448,11,'#b7afff'],['ringshape',86,470,24,'#ff9bc5'],['plusshape',6,505,16,'#82dfe5'],['diamond',34,540,14,'#72dce3'],['pillshape',72,566,40,'#9fe6bf',8],['plusshape',64,600,18,'#9b8cff'],['circle',8,665,16,'#a9c4ff'],['ringshape',47,696,18,'#ffd76f'],['diamond',89,730,18,'#ffb9d7'],['circle',58,760,10,'#82dfe5'],['ringshape',20,790,26,'#9fe6bf'],['pillshape',43,824,44,'#a9c4ff',-11],['plusshape',77,860,18,'#72dce3'],['diamond',13,895,12,'#b7afff'],['circle',82,930,13,'#ffd76f'],['ringshape',54,962,20,'#72dce3'],['pillshape',28,990,46,'#ff9bc5',20],['plusshape',91,1028,16,'#9fe6bf'],['diamond',72,1060,16,'#b7afff'],['circle',18,1098,11,'#ffb9d7'],['circle',62,1130,12,'#82dfe5'],['pillshape',38,1164,42,'#ffd76f',10],['ringshape',9,1200,24,'#ffd76f'],['diamond',49,1236,14,'#72dce3'],['plusshape',87,1270,20,'#ff9bc5']]);
@@ -13,7 +13,7 @@ async function getSession(){let x=await jsonFetch(`/.netlify/functions/supabase_
 function firstLetter(v){return String(v||'Student').trim().charAt(0).toUpperCase()||'S'}
 function applyProfile(name,avatar,cls){const n=name||'Student';if($('#profileName'))$('#profileName').textContent=n;if($('#headerName'))$('#headerName').textContent=n;const av=avatar||firstLetter(n);window.WillenaAvatar.render($('#profileAvatar'),av);window.WillenaAvatar.render($('.avatar'),av);if(cls&&$('#headerClass'))$('#headerClass').textContent=cls}
 function applyOverview(ov){if(!ov)return;const stars=Number(ov.stars),pts=Number(ov.points);if(Number.isFinite(stars)&&$('#headerStars'))$('#headerStars').textContent=`⭐ ${stars.toLocaleString()}`;if(Number.isFinite(pts)&&$('#headerPoints'))$('#headerPoints').textContent=`+ ${pts.toLocaleString()}`;window.__willenaDashboardOverview={points:Number.isFinite(pts)?pts:null};document.dispatchEvent(new CustomEvent('willena:profile-overview',{detail:window.__willenaDashboardOverview}))}
-async function loadOverview(){try{const {r,d}=await jsonFetch(`/.netlify/functions/progress_summary?section=overview&_=${Date.now()}`);if(r.ok)applyOverview(d)}catch(e){console.warn('[dashboard] overview',e)}}
+function loadOverview(){if(overviewPending)return overviewPending;if(!currentUserId)return Promise.resolve();lastOverviewAt=Date.now();overviewPending=(async()=>{try{const {r,d}=await jsonFetch(`/.netlify/functions/progress_summary?section=overview&_=${Date.now()}`);if(r.ok){applyOverview(d);if(currentUserId&&Number.isFinite(Number(d.points))&&Number.isFinite(Number(d.stars))){try{sessionStorage.setItem('willena:dashboard-overview-v1:'+currentUserId,JSON.stringify({at:Date.now(),points:Number(d.points),stars:Number(d.stars)}))}catch{}}}}catch(e){console.warn('[dashboard] overview',e)}})().finally(()=>{overviewPending=null});return overviewPending}
 function scheduleOverview(){clearTimeout(overviewTimer);overviewTimer=setTimeout(loadOverview,300)}
 function updateTabUI(scope){$$('.scope-tabs .tab').forEach(btn=>{const active=btn.dataset.scope===scope;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')})}
 function updatePeriodUI(){ $$('.period-tabs .tab').forEach(btn=>{const active=btn.dataset.period===currentPeriod;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',active?'true':'false')}); }
@@ -82,13 +82,35 @@ async function showGrammarMemoryNotice(uid){
  }catch(e){console.warn('[grammar-memory notice] unavailable',e)}
 }
 
- async function bootIdentity(){if(!window.WillenaAPI){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}try{const who=await getSession();if(!who){location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname));return}currentUserId=who.user_id||who.id||'';let name=who.name||who.full_name||who.username||who.display_name||'';if(name)applyProfile(name,who.avatar||'',who.class||'');const names=jsonFetch(`/.netlify/functions/supabase_auth?action=get_profile_name&_=${Date.now()}`).then(({r,d})=>{if(r.ok&&d.success)applyProfile(d.name||d.username||name,d.avatar||'',d.class||'');else if(!name)applyProfile('','','')}).catch(()=>{if(!name)applyProfile('','','')});const overview=loadOverview();await Promise.all([names,overview]);/* Exam-period grammar notice disabled after finals. */window.WillenaGeniusBoot?.finish?.('ready');await loadLeaderboard('global',true)}catch(e){console.error('[dashboard] identity',e);location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname))}}
+ async function bootIdentity(){
+ const boot=window.WillenaDashboardStartup;
+ const redirect=()=>{boot?.setAuth(null);location.replace('/students/signin.html?next='+encodeURIComponent(location.pathname+location.search))};
+ if(!window.WillenaAPI){redirect();return}
+ try{
+  const who=await getSession();if(!who){redirect();return}
+  currentUserId=who.user_id||who.id||'';if(!currentUserId){redirect();return}
+  try{const cached=JSON.parse(sessionStorage.getItem('willena:dashboard-overview-v1:'+currentUserId)||'null');if(cached&&Date.now()-cached.at<60000&&Number.isFinite(cached.points)&&Number.isFinite(cached.stars))applyOverview(cached)}catch{}
+  // The token is normally written by sign-in; cookie-only sessions need one refresh before parallel readers start.
+  if(!WillenaAPI.getLocalAccessToken?.()){try{const {r,d}=await jsonFetch('/.netlify/functions/supabase_auth?action=refresh&_='+Date.now(),{cache:'no-store'});if(r.ok&&d.access_token)WillenaAPI.setLocalTokens?.(d.access_token,'')}catch{}}
+  boot?.setAuth(who);
+  let name=who.name||who.full_name||who.username||who.display_name||'';
+  if(name)applyProfile(name,who.avatar||'',who.class||'');
+  const names=jsonFetch(`/.netlify/functions/supabase_auth?action=get_profile_name&_=${Date.now()}`).then(({r,d})=>{
+   if(r.ok&&d.success){applyProfile(d.name||d.username||name,d.avatar||'',d.class||'');boot?.setProfile({id:currentUserId,name:d.name||d.username||name,className:d.class||''})}
+   else{if(!name)applyProfile('','','');boot?.setProfile(null)}
+  }).catch(()=>{if(!name)applyProfile('','','');boot?.setProfile(null)});
+  const overview=loadOverview();
+  void loadLeaderboard('global',true).finally(()=>boot?.rankReady());
+  let timer;await Promise.race([Promise.allSettled([names,overview]),new Promise(r=>{timer=setTimeout(r,4000)})]);clearTimeout(timer);
+  if(boot)boot.coreReady();else window.WillenaGeniusBoot?.finish?.('ready');
+ }catch(e){console.error('[dashboard] identity',e);redirect()}
+}
 $$('.scope-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>loadLeaderboard(btn.dataset.scope||'global',false)));
 $$('.period-tabs .tab').forEach(btn=>btn.addEventListener('click',()=>{const period=btn.dataset.period||'month';if(period===currentPeriod)return;currentPeriod=period;loadLeaderboard(currentScope,false)}));
 $$('.metric-tab').forEach(btn=>btn.addEventListener('click',()=>{currentMetric=btn.dataset.metric||'super';updateMetricUI(currentMetric);loadLeaderboard(currentScope,false)}));
 $('#leaderMore')?.addEventListener('click',()=>{visibleCount+=5;renderLeaderboard()});
 window.addEventListener('points:update',e=>{if(Number.isFinite(Number(e.detail?.total))&&$('#headerPoints'))$('#headerPoints').textContent=`+ ${Number(e.detail.total).toLocaleString()}`;else scheduleOverview()});
-window.addEventListener('stars:optimistic-bump',scheduleOverview);window.addEventListener('stars:refresh',()=>{scheduleOverview();classCache.clear();globalCache.clear();if(currentUserId)loadLeaderboard(currentScope,true)});window.addEventListener('session:ended',()=>{scheduleOverview();classCache.clear();globalCache.clear();if(currentUserId)loadLeaderboard(currentScope,true)});window.addEventListener('focus',()=>{loadOverview();if(currentUserId){classCache.clear();globalCache.clear();loadLeaderboard(currentScope,false)}});
+window.addEventListener('stars:optimistic-bump',scheduleOverview);window.addEventListener('stars:refresh',()=>{scheduleOverview();classCache.clear();globalCache.clear();if(currentUserId)loadLeaderboard(currentScope,true)});window.addEventListener('session:ended',()=>{scheduleOverview();classCache.clear();globalCache.clear();if(currentUserId)loadLeaderboard(currentScope,true)});window.addEventListener('focus',()=>{if(!currentUserId||window.WillenaDashboardStartup?.starting||Date.now()-lastFocus<15000)return;lastFocus=Date.now();if(Date.now()-lastOverviewAt>=15000)loadOverview();loadLeaderboard(currentScope,false)});
 window.addEventListener('willena:avatar-changed',e=>{const avatar=e.detail?.avatar;if(!avatar||!currentUserId)return;const patch=data=>{if(!Array.isArray(data?.leaderboard))return;for(const row of data.leaderboard){if(row.self||row.user_id===currentUserId)row.avatar=avatar}};patch(currentData);for(const entry of classCache.values())patch(entry.data);for(const entry of globalCache.values())patch(entry.data);if(currentData)renderLeaderboard()});
 updateTabUI('global');updateMetricUI('super');bootIdentity();
 })();
