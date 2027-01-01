@@ -1,0 +1,13 @@
+{
+  "appId": "com.willena.phonicsgenius.preview",
+  "appName": "Phonics Genius",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "server": {
+    "hostname": "localhost",
+    "androidScheme": "https"
+  }
+}
