@@ -25,7 +25,7 @@ async function getIdentity() {
     const roleData = await roleRes.json().catch(() => ({}));
     const profile = await profileRes.json().catch(() => ({}));
     role = String(roleData?.role || profile?.role || '').toLowerCase();
-    name = String(profile?.name || profile?.username || '').trim();
+    name = String(profile?.name || profile?.username || profile?.email || '').trim();
   } catch {}
   return { role, name };
 }
@@ -33,7 +33,7 @@ async function getIdentity() {
 function makeLogo() {
   const wrap = document.createElement('a');
   wrap.className = 'th-brand';
-  wrap.href = '/Teachers/';
+  wrap.href = '/Teachers/?view=students&tab=tracking';
   wrap.setAttribute('aria-label', 'Willena Teacher Home');
   wrap.innerHTML = `
     <img src="/Assets/Images/Logo.png" alt="Willena">
@@ -54,7 +54,7 @@ function makeCenter({ mode, title }) {
     sw.className = 'th-switch';
     sw.setAttribute('aria-label', 'Staff apps');
     sw.innerHTML = `
-      <a data-th-teacher href="/Teachers/dashboard-v2/">Teacher</a>
+      <a data-th-teacher href="/Teachers/?view=students&tab=tracking">Teacher</a>
       <a data-th-admin href="/Teachers/admin-v2/" hidden>Admin</a>
       <a data-th-library href="/Teachers/library/" hidden>Library</a>
     `;
@@ -110,7 +110,8 @@ export async function mountTeacherHeader(options = {}) {
     title = '',
     activeApp = '',
     sticky = true,
-    replaceTarget = false
+    replaceTarget = false,
+    revision = ''
   } = options;
 
   if (instance?.root?.isConnected) return instance;
@@ -147,11 +148,26 @@ export async function mountTeacherHeader(options = {}) {
     legacyMenu.style.margin = '0';
   }
 
+  const mobileAccount = mode==='dashboard' ? document.createElement('div') : null;
+  if(mobileAccount){mobileAccount.className='th-mobile-account';mobileAccount.textContent='Checking account…';root.appendChild(mobileAccount)}
+
   const identity = await getIdentity();
+  const roleLabel = {teacher:'Teacher',admin:'Admin',agents:'Agents',owner:'Owner'}[identity.role] || '';
+  const accountLabel = [identity.name,roleLabel].filter(Boolean).join(' · ') || 'Account not verified';
+  if(mobileAccount)mobileAccount.textContent=accountLabel;
+  // Keep the role and revision in the existing menu instead of a fixed page overlay.
+  const drop=root.querySelector('.burger-dropdown');
+  if(drop&&mode==='dashboard'){
+    const info=document.createElement('div');info.className='th-menu-account';info.textContent=accountLabel;
+    drop.prepend(info);
+    if(revision){const ver=document.createElement('div');ver.className='th-menu-revision';ver.textContent='Dashboard '+revision;drop.appendChild(ver)}
+    const home=drop.querySelector('a[href="/Teachers/index.html"]');if(home)home.href='/Teachers/?view=students&tab=tracking';
+  }
   const userName = root.querySelector('[data-th-user-name]');
   if (userName) {
-    userName.textContent = identity.name || '';
-    userName.hidden = !identity.name;
+    userName.textContent = mode==='dashboard' ? accountLabel : identity.name || '';
+    userName.title = accountLabel;
+    userName.hidden = mode==='dashboard' ? false : !identity.name;
   }
 
   if (mode === 'dashboard') applyDashboardState(root, identity, activeApp);

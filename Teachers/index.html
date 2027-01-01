@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="./word-genius-mastery.css?v=20261019-goldunits1">
 <link id="grammarFoundationsTeacherCss" rel="stylesheet" href="./grammar-foundations-teacher.css?v=20260928-challenge-data1">
 <link id="dashboardV2Polish" rel="stylesheet" href="./dashboard-v2-polish.css?v=20261203-restore-rail">
-<link rel="stylesheet" href="/components/teacher-header/teacher-header.css?v=20260919-p2-3">
+<link rel="stylesheet" href="/components/teacher-header/teacher-header.css?v=20270101-accountnav1">
 <link rel="stylesheet" href="./naesin-v2/naesin-v2.css?v=20261009-distinct71">
 <link rel="stylesheet" href="./naesin-v2/naesin-v2-overview.css?v=20261030-4">
 <link rel="stylesheet" href="./naesin-v2/naesin-v2-p6.css?v=20260912-r12-2">
@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="./naesin-v2/naesin-v2-assignment.css?v=20260912-r12-2">
 <link rel="stylesheet" href="./naesin-v2/naesin-v2-r12-2.css?v=20260912-r12-2">
 <link rel="stylesheet" href="./teacher-sidebar-groups.css?v=20261203-c2">
+<link rel="stylesheet" href="./mobile-navigation.css?v=20270101-nav1">
 <script src="./dashboard-shell-polish.js?v=20261216-homework-tracker1" defer></script>
 <script src="./teacher-sidebar-groups.js?v=20261230-phonics1" defer></script>
 <link rel="stylesheet" href="./homework-tracker-native.css?v=20261216-native4">
@@ -773,8 +774,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <script type="module">
-import { mountTeacherHeader } from '/components/teacher-header/teacher-header.js?v=20261128-makeupembed2';
-mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'teacher' })
+import { mountTeacherHeader } from '/components/teacher-header/teacher-header.js?v=20270101-accountnav1';
+mountTeacherHeader({ target:'#teacher-header', mode:'dashboard', activeApp:'teacher', revision:'v14.86' })
   .catch((e)=>console.error('Teacher header init failed', e));
 </script>
 <div class="layout"><script>
@@ -1441,7 +1442,7 @@ try{
 <div class="wc-dialog-actions"><button id="wcDelete" class="wc-button wc-delete" type="button" hidden>Delete</button><button class="wc-button" type="button" id="wcCancel">Cancel</button><button class="wc-button wc-primary" id="wcSave" type="submit">Save event</button></div></form></dialog>
 <div id="rosterAssignmentsOverlay" class="rs-assign-overlay" hidden><section class="rs-assign-dialog" role="dialog" aria-modal="true" aria-label="Student assignments"><div class="rs-assign-head"><div><h2 id="rosterAssignmentsTitle">Assignments</h2><p>Student mission history</p></div><button type="button" id="rosterAssignmentsClose" aria-label="Close assignments">×</button></div><div class="rs-assign-tabs"><button data-rs-assign-tab="current" class="active" type="button">Current</button><button data-rs-assign-tab="history" type="button">History</button></div><div id="rosterAssignmentsBody" class="rs-assign-body"></div></section></div>
 <div class="drawer-bg" id="drawerBg"><aside class="drawer"><div class="drawer-head"><div class="drawer-head-main"><div class="drawer-name" id="drawerName">Student</div><div class="drawer-meta" id="drawerMeta"></div><div id="rsDrawerBooks" class="rs-dr-books"></div></div><button class="close" id="closeDrawer" aria-label="Close student details">×</button></div><nav id="rsDrawerTabs" role="tablist" aria-label="Student details"><button type="button" role="tab" data-rs-drawer-tab="Overview" aria-selected="false">Overview</button><button type="button" role="tab" data-rs-drawer-tab="Missions" aria-selected="false">Missions</button><button type="button" role="tab" data-rs-drawer-tab="Activity" aria-selected="false">Activity</button><button type="button" role="tab" data-rs-drawer-tab="Mistakes" aria-selected="false">Mistakes</button><button type="button" role="tab" data-rs-drawer-tab="History" aria-selected="false">History</button></nav><div class="drawer-body" id="drawerBody"><div class="empty">Loading…</div></div></aside></div>
-<div id="naesinV2Rev" style="position:fixed;right:12px;bottom:8px;z-index:2147483647;color:#7b8c93;font:700 9px/1.2 Poppins,sans-serif;letter-spacing:.04em;pointer-events:none">v14.85</div>
+
 <script>
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const FN=n=>`/.netlify/functions/${n}`;
@@ -1468,7 +1469,21 @@ function normalizeAnswer(value,skill=''){
   }
   return String(parsed);
 }
-async function api(url){const resolved=window.WillenaAPI?window.WillenaAPI.getApiUrl(url):url;const r=await fetch(resolved,{credentials:'include',cache:'no-store'});let j={};try{j=await r.json()}catch{}if(!r.ok||j.success===false)throw Error(j.error||`Request failed (${r.status})`);return j}
+async function api(url,{timeout=0}={}){const resolved=window.WillenaAPI?window.WillenaAPI.getApiUrl(url):url;const opts={credentials:'include',cache:'no-store'};if(timeout&&typeof AbortSignal.timeout==='function')opts.signal=AbortSignal.timeout(timeout);const r=await fetch(resolved,opts);let j={};try{j=await r.json()}catch{}if(!r.ok||j.success===false){const e=Error(j.error||'Request failed ('+r.status+')');e.status=r.status;throw e}return j}
+function showTeacherRosterError(error,retry,title='Could not load student data'){
+ const denied=Number(error?.status)===403||/access required|access denied|permission denied|approved.+only/i.test(String(error?.message||''));
+ const session=Number(error?.status)===401;
+ const timedOut=error?.name==='TimeoutError'||error?.name==='AbortError';
+ const detail=denied?'Your account does not have permission for this data. Check the signed-in account or retry.':session?'Your session may have expired. Retry, or switch accounts from the menu.':timedOut?'The connection took too long. Please try again.':String(error?.message||'Check your connection and retry.');
+ state.rosterError=detail;state.rosterLoading=false;
+ const host=$('#studentList'),status=$('#statusText');
+ if(status)status.textContent=denied?'Access unavailable':title;
+ if(host){host.setAttribute('aria-busy','false');host.innerHTML='<div class="teacher-roster-error" role="status"><strong>'+esc(denied?'Access unavailable':title)+'</strong><small>'+esc(detail)+'</small><button type="button" class="control" data-roster-retry>Retry</button></div>';host.querySelector('[data-roster-retry]').onclick=()=>retry()}
+ const count=$('#studentCount');if(count)count.textContent='—';
+ const summary=$('#rosterSummary');if(summary)summary.replaceChildren();
+}
+function showTeacherSessionError(error,retry,title){const tabs=$('#rsClassTabs');if(tabs){tabs.removeAttribute('aria-busy');tabs.textContent='Class list unavailable'}showTeacherRosterError(error,retry,title)}
+
 let privateHomeworkTrackerAllowed=false;
 async function checkPrivateHomeworkTracker(role){
   privateHomeworkTrackerAllowed=false;
@@ -1495,9 +1510,7 @@ async function auth(){
   }
   if(!session?.success || !session.user_id){
     if(session?.temporary){
-      if(status)status.textContent='Unable to verify your session. Check your connection and press Refresh.';
-      $('#studentList').innerHTML='<div class="empty">Connection problem — your login has not been cleared. <button id="retryTeacherAuth" type="button">Retry connection</button></div>';
-      $('#retryTeacherAuth').onclick=()=>auth().then(ok=>{if(ok)loadClasses()});
+      showTeacherSessionError(Error('Connection problem — your login has not been cleared.'),bootDashboard,'Unable to verify your session');
       return false;
     }
     location.replace('/Teachers/login.html?redirect='+encodeURIComponent(location.pathname+location.search));
@@ -1510,9 +1523,7 @@ async function auth(){
       break;
     }catch(e){
       if(attempt===2){
-        if(status)status.textContent='Could not load teacher permissions. Your login is still saved.';
-        $('#studentList').innerHTML='<div class="empty">Connection problem — <button id="retryTeacherAuth" type="button">Retry connection</button></div>';
-        $('#retryTeacherAuth').onclick=()=>auth().then(ok=>{if(ok)loadClasses()});
+        showTeacherSessionError(Error('Your login is still saved. Could not verify permissions.'),bootDashboard,'Could not load teacher permissions');
         return false;
       }
       await wait(700*(attempt+1));
@@ -1522,7 +1533,8 @@ async function auth(){
     location.href='/Teachers/access-student.html?next='+encodeURIComponent(location.pathname+location.search);
     return false;
   }
-  try{const p=await api(`${FN('supabase_auth')}?action=get_profile&user_id=${encodeURIComponent(session.user_id)}`);$('#teacherName').textContent=p.name||p.username||'Teacher'}catch{}
+  const accountRole=String(role.role||'').toLowerCase();
+  if(accountRole==='agents')for(const b of document.querySelectorAll('[data-view="staff-calendar"]')){b.hidden=true;b.style.display='none'}
   if(status)status.textContent='';
   staffCanSeeFamily=String(role.role||'').toLowerCase()==='admin';
   staffClassPreferenceKey='willena.teachers.selectedClass.v1:'+session.user_id;
@@ -1548,7 +1560,29 @@ function rsRenderClassTabs(){
  const active=host.querySelector('.active');if(active){const left=active.offsetLeft-host.offsetLeft;if(left<host.scrollLeft||left+active.offsetWidth>host.scrollLeft+host.clientWidth)host.scrollLeft=Math.max(0,left-8)}
 }
 let staffClassPreferenceKey='';
-async function loadClasses(){try{const j=await api(endpoint('teacher_classes'));state.classes=filterFamilyClasses(j.classes||[]);$('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)} (${c.student_count})</option>`).join('');const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');if(state.classes.length){let saved='';try{if(staffClassPreferenceKey)saved=localStorage.getItem(staffClassPreferenceKey)||''}catch{};const selected=state.classes.find(c=>c.name===saved)||state.classes[0];$('#classSelect').value=selected.name;rsRenderClassTabs();if(trackingVisible()&&!state.rosterLoading&&!state.rosterRequest)await loadClass()}else rsRenderClassTabs()}catch(e){$('#classSelect').innerHTML='<option>Could not load classes</option>';$('#rsClassTabs').textContent='Could not load classes';$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load students.'}}
+async function loadClasses(){
+ state.rosterError='';
+ $('#rsClassTabs').textContent='Loading classes…';$('#rsClassTabs').setAttribute('aria-busy','true');
+ $('#studentList').setAttribute('aria-busy','true');
+ if(trackingVisible())$('#studentList').innerHTML='<div class="empty">Loading classes…</div>';
+ try{
+  const j=await api(endpoint('teacher_classes'),{timeout:20000});
+  state.classes=filterFamilyClasses(j.classes||[]);
+  $('#classSelect').innerHTML='<option value="">Select class</option>'+state.classes.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+' ('+Number(c.student_count||0)+')</option>').join('');
+  const puzzleClass=$('#puzzleClass');if(puzzleClass)puzzleClass.innerHTML='<option value="">All classes</option>'+state.classes.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  if(!state.classes.length){
+   $('#rsClassTabs').textContent='No classes available';$('#studentList').innerHTML='<div class="teacher-roster-error" role="status"><strong>No classes available</strong><small>No classes were returned for this account.</small><button type="button" class="control" data-roster-retry>Retry</button></div>';
+   $('#studentList [data-roster-retry]').onclick=()=>loadClasses();$('#studentCount').textContent='0 students';return;
+  }
+  let saved='';try{if(staffClassPreferenceKey)saved=localStorage.getItem(staffClassPreferenceKey)||''}catch{}
+  const selected=state.classes.find(c=>c.name===saved)||state.classes[0];$('#classSelect').value=selected.name;rsRenderClassTabs();
+  if(trackingVisible()&&!state.rosterLoading&&(!state.rosterRequest||state.rosterNeedsInit))await loadClass();
+ }catch(e){
+  state.classes=[];state.students=[];state.rosterNeedsInit=true;state.rosterRequest=(state.rosterRequest||0)+1;$('#classSelect').innerHTML='<option>Could not load classes</option>';
+  $('#rsClassTabs').textContent='Could not load classes';
+  showTeacherRosterError(e,loadClasses,'Could not load classes');
+ }finally{$('#rsClassTabs').removeAttribute('aria-busy');if(!state.rosterLoading)$('#studentList').removeAttribute('aria-busy')}
+}
 
 const rosterAssignments={className:'',loading:false,error:'',items:[],history:[],request:0};
 const assignmentModeLabels={quiz:'Quiz',spelling_coach:'Spelling Coach',spelling_test:'Spelling Test',speaking:'Speaking'};
@@ -2005,7 +2039,7 @@ function rsAssignmentsPanelRender(id,tab){
 function rsOpenAssignments(id){openStudent(id,'Missions')}
 function rsCloseAssignments(){$('#rosterAssignmentsOverlay').hidden=true;window.rsAssignmentStudent=null}
 function renderStudents(){
- if(!state.students.length&&state.rosterLoading)return;
+ if(state.rosterError||(!state.students.length&&state.rosterLoading))return;
  const query=($('#searchInput').value||'').trim().toLowerCase(),filter=$('#rosterAssignmentFilter')?.value||'all';
  const list=state.students.filter(s=>{
   if(query&&![s.name,s.registered_name,s.english_name,s.korean_name,s.username].some(v=>String(v||'').toLowerCase().includes(query)))return false;
@@ -2041,7 +2075,7 @@ function renderStudents(){
   if(submitted||drafts)extras.push('Writing Genius · '+submitted+' submitted · '+drafts+' drafts');
   return '<article class="roster-student-card" data-id="'+esc(id)+'" data-expanded="'+expanded+'">'+
    '<button type="button" class="roster-student-card-head rs-card-toggle" data-rs-toggle="'+esc(id)+'" aria-expanded="'+expanded+'" aria-label="'+esc((expanded?'Collapse ':'Expand ')+name)+'"><div class="roster-student-identity"><div class="roster-student-avatar">'+esc(initials)+'</div><div><div class="roster-student-name">'+esc(name)+'</div><div class="roster-student-ko">'+esc(secondary)+'</div></div></div>'+
-   '<span class="rs-card-toggle-right"><span class="roster-student-badge">'+(ready?assigned.length+' books':'Loading')+'</span><span class="rs-card-chevron" aria-hidden="true"></span></span></button>'+pips+books+
+   '<span class="rs-card-toggle-right"><span class="roster-student-badge">'+(ready?assigned.length+' books':rosterCurriculum.error?'Unavailable':'Loading')+'</span><span class="rs-card-chevron" aria-hidden="true"></span></span></button>'+pips+books+
    (extras.length?'<div class="roster-specials">'+extras.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+
    '<div class="roster-card-actions"><button type="button" data-rs-assignments="'+esc(id)+'">Assignments · Current / History</button><button type="button" data-rs-detail="'+esc(id)+'">Full student details</button></div></article>';
  }).join('');
@@ -2059,14 +2093,15 @@ async function loadClass(force=false){
   try{if(staffClassPreferenceKey)localStorage.setItem(staffClassPreferenceKey,name)}catch{}
   rsRenderClassTabs();
   const request=(state.rosterRequest||0)+1;state.rosterRequest=request;
-  state.className=name;state.days=Number($('#daysSelect').value)||30;state.students=[];state.rosterLoading=true;
+  state.className=name;state.days=Number($('#daysSelect').value)||30;state.students=[];state.rosterLoading=true;state.rosterError='';state.rosterNeedsInit=false;
+  $('#studentList').setAttribute('aria-busy','true');
   ++rosterAssignments.request;Object.assign(rosterAssignments,{className:name,loading:true,error:'',items:[],history:[]});
   $('#studentList').innerHTML='<div class="empty">Loading students…</div>';$('#statusText').textContent='';
   if(force){curriculum.unitCache.clear();rsClassCache.delete(name);}
-  const rosterTask=Promise.all([api(endpoint('teacher_class_insights',{class:name,days:String(state.days)})),ccRpc('teacher_class_student_roster_v1',{p_class:name}).catch(()=>[])]).then(([data,roster])=>{const byId=new Map((Array.isArray(roster)?roster:[]).map(s=>[String(s.id),s]));return {...data,students:(data.students||[]).map(s=>{const p=byId.get(String(s.user_id||s.id));return p?.english_name?{...s,registered_name:p.registered_name||s.name,english_name:p.english_name,name:p.name}:s})}});
+  const rosterTask=Promise.all([api(endpoint('teacher_class_insights',{class:name,days:String(state.days)}),{timeout:25000}),ccRpc('teacher_class_student_roster_v1',{p_class:name}).catch(()=>[])]).then(([data,roster])=>{const byId=new Map((Array.isArray(roster)?roster:[]).map(s=>[String(s.id),s]));return {...data,students:(data.students||[]).map(s=>{const p=byId.get(String(s.user_id||s.id));return p?.english_name?{...s,registered_name:p.registered_name||s.name,english_name:p.english_name,name:p.name}:s})}});
   void loadRosterCurriculum(name,force);
   const assignmentTask=loadRosterAssignments(name);
-  try{const j=await rosterTask;if(state.rosterRequest!==request)return;state.students=j.students||[];state.rosterLoading=false;renderStudents();await assignmentTask}catch(e){if(state.rosterRequest!==request)return;state.rosterLoading=false;$('#studentList').innerHTML=`<div class="empty">${esc(e.message)}</div>`;$('#statusText').textContent='Could not load student data.'}
+  try{const j=await rosterTask;if(state.rosterRequest!==request)return;state.students=j.students||[];state.rosterLoading=false;$('#studentList').removeAttribute('aria-busy');renderStudents();await assignmentTask}catch(e){if(state.rosterRequest!==request)return;showTeacherRosterError(e,()=>loadClass(true),'Could not load student data')}
 }
 
 function renderSkills(skills){if(!skills?.length)return'<div class="empty">No skill-level evidence yet.</div>';return skills.map(s=>`<div class="skill"><div><div class="skill-name">${esc(friendly(s.skill))}</div><div class="skill-meta">${esc(s.correct)}/${esc(s.attempts)} correct${typeof s.trend==='number'?` · ${s.trend>0?'+':''}${esc(s.trend)} pts trend`:''}</div></div><div class="skill-acc">${s.accuracy==null?'—':esc(s.accuracy)+'%'}</div></div>`).join('')}
@@ -3502,7 +3537,7 @@ async function loadClassOverview(force=false){
 async function openClassFromOverview(name,days){$('#classSelect').value=name;$('#daysSelect').value=String(days);state.className=name;state.days=days;switchView('students');await loadClass()}
 const teacherStudentsTabKey='willena.teachers.studentsSubtab.v1';
 function trackingVisible(){return !!$('#view-students')?.classList.contains('active')&&!$('#studentTrackingPanel')?.hidden}
-function loadInitialTracking(){if(trackingVisible()&&state.classes.length&&$('#classSelect').value&&!state.rosterRequest&&!state.rosterLoading)void loadClass()}
+function loadInitialTracking(){if(trackingVisible()&&state.classes.length&&$('#classSelect').value&&(!state.rosterRequest||state.rosterNeedsInit)&&!state.rosterLoading)void loadClass()}
 function openStudentsSubtab(tab){
  const live=tab==='live';
  const tracking=document.getElementById('studentTrackingPanel');
@@ -3532,7 +3567,37 @@ document.querySelectorAll('[data-rs-assign-tab]').forEach(b=>b.onclick=()=>{if(w
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#rosterAssignmentsOverlay').hidden)rsCloseAssignments()});
 $('#classSelect').onchange=loadClass;$('#daysSelect').onchange=loadClass;$('#refreshBtn').onclick=()=>loadClass(true);$('#searchInput').oninput=renderStudents;$('#rosterAssignmentFilter').onchange=renderStudents;$('#classRefreshBtn').onclick=()=>loadClassOverview(true);$('#puzzleClass').onchange=()=>loadPuzzleInsights(true);$('#puzzleDays').onchange=()=>loadPuzzleInsights(true);$('#puzzleRefreshBtn').onclick=()=>loadPuzzleInsights(true);$('#arcadeDays').onchange=()=>loadArcadeInsights(true);$('#arcadeRefreshBtn').onclick=()=>loadArcadeInsights(true);$('#leaderScope').onchange=()=>loadTeacherLeaderboard(true);$('#leaderMetric').onchange=()=>loadTeacherLeaderboard(true);$('#leaderPeriod').onchange=()=>loadTeacherLeaderboard(true);$('#leaderRefreshBtn').onclick=()=>loadTeacherLeaderboard(true);$('#closeDrawer').onclick=()=>window.TeacherHistory?.requestClose?.('student')||closeStudentDrawerDirect();$('#drawerBg').onclick=e=>{if(e.target===$('#drawerBg')){if(window.TeacherHistory?.requestClose)window.TeacherHistory.requestClose('student');else closeStudentDrawerDirect()}};$$('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
-(async()=>{if(await auth()){let restored='students';try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{};if(['staff-calendar','lesson-log','scheduler','homework-tracker','worlds-beyond-stats','phonics-genius-stats','app-adoption'].includes(new URLSearchParams(location.search).get('view')))restored=new URLSearchParams(location.search).get('view');if(document.documentElement.classList.contains('leader-embed'))restored='leaderboard';if(restored==='writing-genius')window.WritingGeniusTeacher?.openView?.();else if(document.getElementById('view-'+restored))switchView(restored);void loadClasses()}})();
+let bootDashboardPending=false;
+async function bootDashboard(){
+ if(bootDashboardPending)return;bootDashboardPending=true;
+ try{
+  if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+  if(!(await auth()))return;
+  // Let existing staff permission checks hide protected views before resolving URL bookmarks.
+  if(window.WillenaTeacherNavReady)await Promise.race([window.WillenaTeacherNavReady,new Promise(resolve=>setTimeout(resolve,7000))]);
+  const q=new URLSearchParams(location.search),explicit=q.get('view');
+  let restored='students';
+  try{restored=localStorage.getItem(teacherViewKey)||sessionStorage.getItem(teacherViewKey)||'students'}catch{}
+  if(explicit)restored=explicit;
+  if(document.documentElement.classList.contains('willena-calendar-embed'))restored=document.documentElement.classList.contains('leader-embed')?'leaderboard':'staff-calendar';
+  const tab=restored==='students'&&explicit?(q.get('tab')==='live'?'live':'tracking'):null;
+  const historyApi=window.TeacherHistory;
+  // Only allow actual tools with existing eligible controls; late-mounted tools share the same routing.
+  const opened=historyApi?historyApi.openView(restored,{tab}):false;
+  const ready=opened&&(await historyApi.waitForView(restored));
+  if(!ready){
+   historyApi?.openView('students',{tab:'tracking'});
+   if(!historyApi)switchView('students');
+   if(explicit&&restored!=='students'&&!document.documentElement.classList.contains('willena-calendar-embed')){
+    const notice=document.createElement('p');notice.className='teacher-route-notice';notice.setAttribute('role','status');notice.textContent='The requested tool is not available to this account. Choose an available tool below.';$('.workspace').prepend(notice);setTimeout(()=>notice.remove(),10000);
+   }
+  }
+  historyApi?.start();
+  void loadClasses();
+ }catch(e){showTeacherSessionError(e,bootDashboard,'Could not open teacher dashboard')}
+ finally{bootDashboardPending=false}
+}
+void bootDashboard();
 </script>
 <script src="./vocab-v1.js?v=20261025-genius-snapshot-v1"></script>
 <script src="./word-genius-mastery.js?v=20261019-goldunits1"></script>
@@ -3572,7 +3637,8 @@ window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 <script src="./grammar-foundations-teacher.js?v=20261019-grammar-genius1"></script>
 <script src="./grammar-books-teacher.js?v=20261116-question-label1"></script>
 <script src="./writing-genius-teacher.js?v=20261201-writing-export6"></script>
-<script src="./dashboard-history.js?v=20261008-student-nav1"></script>
+<script src="./dashboard-history.js?v=20270101-nav1"></script>
+<script src="./mobile-navigation.js?v=20270101-nav1"></script>
 <!-- Genius Apps navigation replaced by read-only usage analytics; existing app views are retained. -->
 
 <style id="willena-assignment-success-style">
@@ -3970,7 +4036,7 @@ window.addEventListener('message',async event=>{
 })();
 </script><script src="/Teachers/dashboard-v2/app-adoption.js?v=1"></script><script src="./genius-usage-analytics.js?v=20261129-perf3"></script><script src="./exam-trap-tracker.js?v=20261216-1"></script><script src="/Teachers/dashboard-v2/worlds-beyond-stats.js?v=20261224-christmas1"></script><script src="/Teachers/dashboard-v2/phonics-genius-stats.js?v=2-more"></script>
 <script src="./teacher-homework-bell.js?v=20261218-dashboard-load1"></script>
-<script type="module">import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=5';async function applyStaffNav(){try{const p=await loadStaffPermissions();for(const el of document.querySelectorAll('[data-view="teacher-resources"]')){const allowed=(p.teacher_resources||0)>=1;el.hidden=!allowed;el.style.display=allowed?'':'none'}hideRestrictedNavigation(p)}catch{}}window.addEventListener('willena:teacher-header-ready',applyStaffNav);void applyStaffNav();</script><script type="module" src="/Teachers/shared/operations-notice.js?v=20261129-1"></script><script>
+<script type="module">import {loadStaffPermissions,hideRestrictedNavigation} from '/Teachers/shared/staff-permissions.js?v=5';async function applyStaffNav(){try{const p=await loadStaffPermissions();for(const [view,feature] of [['teacher-resources','teacher_resources'],['scheduler','scheduler']])for(const el of document.querySelectorAll('[data-view="'+view+'"]')){const allowed=(p[feature]||0)>=1;el.hidden=!allowed;el.style.display=allowed?'':'none'}hideRestrictedNavigation(p)}catch{}}window.addEventListener('willena:teacher-header-ready',()=>{window.WillenaTeacherNavReady=applyStaffNav()});window.WillenaTeacherNavReady=applyStaffNav();</script><script type="module" src="/Teachers/shared/operations-notice.js?v=20261129-1"></script><script>
 (function(){
 'use strict';
 const teacher=location.pathname.startsWith('/Teachers/');

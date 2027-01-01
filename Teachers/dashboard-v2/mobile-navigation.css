@@ -1,0 +1,38 @@
+
+/* Main dashboard only. Desktop continues to use its existing grouped sidebar. */
+.teacher-mobile-nav,.teacher-mobile-sheet,.teacher-mobile-backdrop{display:none}
+body>#liveNowLaunch{display:none!important}
+.teacher-header #liveNowLaunch{display:grid;position:static;inset:auto;width:34px;height:34px;margin:0 6px;flex:0 0 34px;border-color:#b9e8e6;box-shadow:none;align-self:center}
+.teacher-header #liveNowLaunch .live-dot{width:9px;height:9px}
+.teacher-route-notice{padding:10px 12px;margin:0 0 12px;border-radius:10px;border:1px solid #ecdab3;background:#fff8e7;color:#705019;font-size:13px}
+.teacher-roster-error{display:grid;gap:6px;justify-items:center;text-align:center;padding:24px 14px;color:#455d66}
+.teacher-roster-error strong{color:#2d4652}
+.teacher-roster-error small{max-width:360px;overflow-wrap:anywhere}
+.teacher-roster-error .control{flex:0 0 auto;margin-top:6px;padding:9px 16px;min-height:40px;cursor:pointer;background:#e9f7f8;color:#1c7783;border-color:#a8dce2}
+@media(max-width:700px){
+ html.teacher-mobile-ready .mobile-tabs{display:none!important}
+ html.teacher-mobile-ready .workspace{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))!important}
+ html.teacher-mobile-ready .teacher-mobile-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:180;min-height:64px;padding:4px 5px calc(4px + env(safe-area-inset-bottom,0px));background:#344954;color:#fff;box-shadow:0 -2px 12px #152a333b;box-sizing:border-box}
+ .teacher-mobile-nav button{border:0;background:transparent;color:#d2dee2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border-radius:9px;min-width:0;min-height:52px;padding:3px 1px;cursor:pointer;font:600 11px/1.2 Poppins,system-ui,sans-serif;white-space:nowrap}
+ .teacher-mobile-nav button svg{display:block;flex:none;opacity:.92}
+ .teacher-mobile-nav button:disabled{opacity:.38;cursor:default}
+ .teacher-mobile-nav button.is-current{background:#e9f8f8;color:#1d7884;font-weight:750}
+ .teacher-mobile-nav button[aria-expanded=true]{box-shadow:inset 0 0 0 2px #47c8d3}
+ .teacher-mobile-nav button:focus-visible,.teacher-mobile-tool:focus-visible,.teacher-mobile-sheet button:focus-visible,.teacher-header #liveNowLaunch:focus-visible{outline:2px solid #10b4c4;outline-offset:-2px}
+ .teacher-mobile-backdrop:not([hidden]){display:block;position:fixed;inset:0;z-index:178;border:0;background:#1b323b42;cursor:pointer}
+ .teacher-mobile-sheet:not([hidden]){display:flex;flex-direction:column;position:fixed;z-index:179;bottom:calc(70px + env(safe-area-inset-bottom,0px));left:8px;right:8px;margin:0 auto;max-width:540px;max-height:min(70vh,540px);box-sizing:border-box;background:#fff;color:#314854;border:1px solid #cce4e8;border-radius:16px;box-shadow:0 8px 36px #1835414a;overflow:hidden}
+ .teacher-mobile-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#f1f8f9;border-bottom:1px solid #d9e9eb;font-size:15px}
+ .teacher-mobile-sheet-head button{min-width:36px;height:36px;border:1px solid #c5dfe1;border-radius:8px;background:#fff;color:#37737b;font-size:25px;line-height:1;cursor:pointer}
+ .teacher-mobile-tool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+ .teacher-mobile-tool{display:flex;align-items:center;min-height:44px;box-sizing:border-box;border:1px solid #d9e8eb;border-radius:9px;padding:9px 11px;text-decoration:none;color:#365d66;background:#f8fbfb;font:650 12px/1.35 Poppins,system-ui,sans-serif;overflow-wrap:anywhere}
+ .teacher-mobile-tool[aria-current="page"]{background:#e1f4f6;color:#147481;border-color:#62cbd2}
+ .teacher-header #liveNowLaunch{width:29px;height:29px;margin:0 1px;flex-basis:29px}
+}
+@media(max-width:360px){
+ .teacher-mobile-nav button{font-size:10px}
+ .teacher-mobile-sheet:not([hidden]){left:5px;right:5px}
+ .teacher-mobile-tool{padding:8px;font-size:11px}
+ .teacher-header #liveNowLaunch{width:26px;height:26px;flex-basis:26px}
+}
+@media (prefers-reduced-motion:reduce){.teacher-mobile-nav *, .teacher-mobile-sheet *{transition:none!important}}
+html.willena-calendar-embed .teacher-mobile-nav,html.willena-calendar-embed .teacher-mobile-sheet,html.willena-calendar-embed .teacher-mobile-backdrop{display:none!important}
