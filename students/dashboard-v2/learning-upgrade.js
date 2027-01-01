@@ -193,7 +193,13 @@ let extra={};
 const cache=new Map(),catalogPending=new Map(),readPending=new Map();
 let cacheKey='';
  function mapState(state,text=''){const status=by('luStatus');status.dataset.state=state;status.textContent=text;const empty=by('luEmptyApps');if(empty)empty.hidden=state!=='empty';const retry=by('luMapRetry');if(retry)retry.hidden=!(state==='error'||state==='ready'&&text);if(['ready','empty','error'].includes(state))window.WillenaDashboardStartup?.mapReady();}
- function busyMap(active){const grid=by('luGrid');if(active)grid.setAttribute('aria-busy','true');else grid.removeAttribute('aria-busy');grid.style.opacity='';}
+ function busyMap(active){
+ const grid=by('luGrid'),stale=!!lastMap&&String(lastMap.book.id)!==selectedBook;
+ if(active)grid.setAttribute('aria-busy','true');else grid.removeAttribute('aria-busy');
+ grid.toggleAttribute('data-stale-book',stale);
+ // A previous book remains visible but cannot launch lessons for the wrong book.
+ grid.inert=stale;
+}
 const catalogPrefix='willena-learning-catalog-v1:';
 const manualReload=performance.getEntriesByType?.('navigation')?.[0]?.type==='reload';
 if(manualReload)try{for(let i=sessionStorage.length-1;i>=0;i--){const k=sessionStorage.key(i);if(k?.startsWith(catalogPrefix))sessionStorage.removeItem(k)}}catch{}
@@ -252,7 +258,13 @@ async function loadBook(force=false){
 const ticket=++version,book=books.find(x=>String(x.id)===selectedBook)||books[0];if(!book)return;
 const cached=cache.get(String(book.id));
 let loadingNotice;
-if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);mapState(cached.units.length?'ready':'empty',cached.units.length?'':'No units available.');if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){busyMap(false);return}}else{lastMap=null;extra={};by('luGrid')._willenaMarkup=null;by('luGrid').innerHTML='';mapState('loading');loadingNotice=setTimeout(()=>{if(ticket===version&&!lastMap)mapState('loading','Loading unit progress…')},250);}
+if(cached){extra=cached.extra;render(book,cached.units,cached.gold,cached.results);mapState(cached.units.length?'ready':'empty',cached.units.length?'':'No units available.');if(!force&&!manualReload&&Date.now()-(cached.at||0)<30000){busyMap(false);return}}else{
+ // Preserve the last good grid until the requested textbook is ready.
+ // On a completely cold load, the status remains a compact loading row.
+ if(!lastMap){extra={};by('luGrid')._willenaMarkup=null;by('luGrid').innerHTML='';}
+ mapState('loading',lastMap?'교재를 불러오는 중…':'');
+ if(!lastMap)loadingNotice=setTimeout(()=>{if(ticket===version&&!lastMap)mapState('loading','학습 정보를 확인하고 있어요…')},250);
+}
 busyMap(true);
 let pendingExtra={};
 try{
@@ -308,7 +320,7 @@ units.forEach((u,i)=>{
 });
 await mapPool(tasks,4);
 if(ticket!==version)return;extra=pendingExtra;render(book,units,gold,results);remember(book,units,gold,results);mapState(units.length?'ready':'empty',units.length?'':'No units available.');
- }catch(e){if(ticket===version)mapState(lastMap?'ready':'error',lastMap?'Could not refresh progress. Try Refresh.':'Could not load progress. Try Refresh.');}finally{clearTimeout(loadingNotice);if(ticket===version)busyMap(false);}
+ }catch(e){if(ticket===version){const same=lastMap&&String(lastMap.book.id)===selectedBook;mapState(same?'ready':'error',same?'Could not refresh progress. Try Refresh.':'교재를 불러오지 못했어요. 다시 시도해 주세요.');}}finally{clearTimeout(loadingNotice);if(ticket===version)busyMap(false);}
 }
 async function load(){if(loading)return;loading=true;try{const p=await profile();if(p.role!=='student'||!p.approved){busyMap(false);mapState('empty','학생 계정에 배정된 교재가 표시됩니다.');loaded=true;return}try{books=await assignedBooks(p.className)}catch(e){if(e.message==='No active book assignment'||e.message==='No class assigned to this student.')books=[];else throw e;}if(!cacheKey){cacheKey='willena-learning-map-v4:'+p.id;restore()}if(!books.some(b=>String(b.id)===selectedBook))selectedBook=String(books[0]?.id||'');bookTabs();if(!books.length){lastMap=null;by('luGrid')._willenaMarkup=null;by('luGrid').innerHTML='';busyMap(false);mapState('empty','No assigned books yet.');loaded=true;return}await loadBook();loaded=true;}catch(e){busyMap(false);mapState('error','Curriculum unavailable. Try Refresh.');}finally{loading=false}}
 // Show the map guide once per student per browser, only when the map is visible.
@@ -379,7 +391,7 @@ function initMapLegend(){
 }
 function view(map){by('luApps').setAttribute('aria-pressed',String(!map));by('luMapTab').setAttribute('aria-pressed',String(map));hero.hidden=map;by('luMap').hidden=!map;try{localStorage.setItem('willena-staging-dashboard-view',map?'map':'apps')}catch{}if(map){void profile().then(p=>{if(p.role==='student'&&p.approved)initMapLegend()}).catch(()=>{});if(!loaded)void load()}}
 by('luApps').onclick=()=>view(false);by('luEmptyApps')?.addEventListener('click',()=>view(false));by('luMapRetry')?.addEventListener('click',async()=>{if(window.WillenaDashboardStartup&&!(await window.WillenaDashboardStartup.account)){location.reload();return}if(loading)return;mapState('loading','학습 정보를 확인하고 있어요…');if(books.length&&selectedBook)void loadBook(true);else void load()});by('luMapTab').onclick=()=>view(true);by('luBooks').onclick=e=>{const b=e.target.closest('[data-book]');if(!b)return;if(selectedBook===b.dataset.book)return;selectedBook=b.dataset.book;bookTabs();void loadBook()};
-window.addEventListener('willena:map-missions',()=>{if(!starLaunching&&lastMap){const {book,units,wordGold,sentenceResults}=lastMap;render(book,units,wordGold,sentenceResults)}});
+window.addEventListener('willena:map-missions',()=>{if(!starLaunching&&lastMap&&String(lastMap.book.id)===selectedBook){const {book,units,wordGold,sentenceResults}=lastMap;render(book,units,wordGold,sentenceResults)}});
 const launchTitles={word:'Word Genius',sentence:'Sentence Genius',grammar:'Grammar Genius Books',talk:'Free Talking Genius',writing:'Writing Genius',puzzles:'Puzzles'};
 let portalTimer=null,launchTimer=null;
 function clearMapLaunch(){

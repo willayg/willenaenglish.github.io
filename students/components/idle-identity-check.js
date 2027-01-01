@@ -187,7 +187,7 @@ async function ask(){
   ui.yes.disabled=false;ui.no.disabled=false;ui.no.textContent="아니요, 다른 학생이에요";
   ui.root.hidden=false;
   if(typeof ui.root.showModal==="function"&&!ui.root.open)ui.root.showModal();
-  prompting=true;confirmed=true;ui.yes.focus();
+  prompting=true;confirmed=true;window.WillenaDashboardStartup?.confirmationPending?.();ui.yes.focus();
  }catch(e){console.warn("[Idle Identity] check unavailable",e);pendingCheck=true;}
  finally{
   clearTimeout(slowTimer);clearTimeout(deadline);

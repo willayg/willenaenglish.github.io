@@ -136,3 +136,28 @@ html.dashboard-nonstudent .willena-install-banner--dashboard{display:none!import
 #luEmptyApps{font-family:inherit;font-size:15px;font-weight:700}
 
 #luMapRetry{display:block;margin:10px auto;padding:9px 20px;border:1px solid #8ed6dd;border-radius:10px;background:var(--dash-card,#fff);color:var(--ink,#247c88);font:inherit;font-weight:700}#luMapRetry[hidden]{display:none!important}
+
+
+/* Keep textbook changes visually stable; old links are inert while switching. */
+#learningUpgrade #luGrid[data-stale-book]{opacity:.42;cursor:progress}
+#learningUpgrade #luStatus[data-state="loading"]{margin:5px 0;min-height:0;color:var(--muted,#64848c);font-size:12px;text-align:center}
+#learningUpgrade #luStatus[data-state="loading"]:empty{display:none}
+#learningUpgrade #luStatus[data-state="error"]{font-size:13px;text-align:center}
+#learningUpgrade #luGrid[aria-busy=true][data-stale-book]{pointer-events:none}
+#learningUpgrade .lu-tabs{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+#learningUpgrade .lu-tabs button{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:0;max-width:none;width:100%;writing-mode:horizontal-tb;white-space:nowrap!important;word-break:keep-all;overflow-wrap:normal;line-height:1.2}
+#learningUpgrade #luMobileSwipeHint .lu-swipe-sr{position:static;width:auto;height:auto;margin:0;clip-path:none;overflow:visible;font-size:11px;white-space:normal}
+#learningUpgrade #luMobileSwipeHint .lu-swipe-chip{gap:5px}
+#learningUpgrade .lu-scroll.lu-has-more-right{mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 12px),transparent 100%);-webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 12px),transparent 100%)}
+@media(max-width:520px){
+ #learningUpgrade #luMap .lu-scroll .lu-grid{grid-template-columns:35px repeat(5,minmax(64px,1fr));min-width:380px;column-gap:5px;row-gap:9px}
+ #learningUpgrade #luMap .lu-grid>.lu-cell{height:61px}
+ #learningUpgrade #luMap .lu-grid>.lu-label{min-height:58px}
+ #learningUpgrade #luMap .lu-grid .lu-ring{width:55px;height:59px}
+ #learningUpgrade #luMap .lu-col{font-size:10px;overflow-wrap:normal;word-break:normal}
+ #learningUpgrade #luMap .lu-col :is(svg,img){width:25px;height:25px}
+}
+/* Short views should end at the last content, not force a scrollable blank panel. */
+html.ab-home-pilot:is([data-ab-dashboard-view=map],[data-ab-dashboard-view=rank]):not(.ab-homework-screen) .page{min-height:0;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+html.ab-home-pilot[data-ab-dashboard-view=rank] #dashboardRankPanel{padding-bottom:0;margin-bottom:0!important}
+html.ab-home-pilot[data-ab-dashboard-view=map] #learningUpgrade{margin-bottom:0!important}
