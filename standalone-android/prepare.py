@@ -38,7 +38,7 @@ for p in pg.glob('*.html'):
  s=s.replace('<head>','<head><meta http-equiv="Content-Security-Policy" content="default-src \'self\' data: blob:; script-src \'self\' \'unsafe-inline\' \'unsafe-eval\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; media-src \'self\' data: blob:; connect-src \'self\'; font-src \'self\' data:;">',1)
  p.write_text(s)
 # Localize URL base strings (including dynamically constructed voice URLs).
-for p in pg.rglob('*'):
+for p in out.rglob('*'):
  if p.suffix not in {'.js','.html','.css'}:continue
  s=p.read_text();s=re.sub(r'https://fonts\.googleapis\.com/css2\?family=[^\x22\x27\s)<>]+','/media/fonts/fonts.css',s);s=s.replace('https://get-audio-urls.willena.workers.dev/audio/','/media/audio/').replace('https://willena-learning-audio.willena.workers.dev/published/images/','/media/images/')
  # unify module keys in packaged build, keeping a single shared account instance
