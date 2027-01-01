@@ -2503,7 +2503,8 @@ const ccHost=()=>document.querySelector('#view-assignments.active #assignmentCla
 window.addEventListener('willena:curriculum-mount',()=>{
  if(!document.querySelector('#view-assignments.active #assignmentClassGrid'))return;
  try{curriculum.assignmentSubview=['curriculum','missions','history','rewards'].includes(sessionStorage.getItem('willena:assignments:all-classes-view'))?sessionStorage.getItem('willena:assignments:all-classes-view'):'curriculum'}catch{}
- loadClassOverview(true);
+ // Reuse the same short-lived, account-scoped snapshot when returning to Work.
+ loadClassOverview();
 });
 const ccOp='https://fiieuiktlsivwfgyivai.supabase.co/rest/v1/';
 const ccOpKey='sb_publishable_e-K50PquV9gHdfmefG6tmg_o-vVSl0e';
@@ -3390,79 +3391,112 @@ function ccRenderStudentDrilldown(book,unit,group){
    ccJellyControl(student.id,verified,jelly)+'</div>';
  }).join('')+'</div><p class="cc-helper">Progress reflects distinct passed unit targets. Below Level 3, Spelling Coach is required and Spelling Test is optional. At Level 3 and above, Spelling Test is required and Spelling Coach is optional. Only required skills determine unit completion.</p></section>';
 }
-async function loadClassOverview(force=false){
- if(curriculum.pending){curriculum.refreshRequested=curriculum.refreshRequested||force;return;}
- if(curriculum.data&&!force&&curriculum.extraActivity.length&&!curriculum.extraError&&Date.now()-curriculum.loadedAt<60000){
-  if(ccHost()?.id==='assignmentClassGrid'){if(!curriculum.selectedClass){try{curriculum.selectedClass=sessionStorage.getItem('willena:assignments:curriculum-class')||''}catch{}}ccRenderDetail();}
-  else if(curriculum.selectedClass)ccRenderDetail();else ccRenderOverview();
-  return
- }
- curriculum.pending=true;ccHost().innerHTML='<div class="empty">Loading active class books and practice records…</div>';
+// Scope the in-memory overview to the authenticated caller. Tokens are never
+// persisted here; a normal refresh for the same account keeps its warm snapshot.
+function ccAccountKey(){
+ const token=ccToken();if(!token)return '';
  try{
-  if(force){curriculum.conversationEvidence=[];curriculum.unitCache.clear();curriculum.availability.clear();curriculum.wordMasteryTotals.clear();curriculum.puzzleDetail.clear();curriculum.puzzlePending.clear();curriculum.skillDetail.clear();curriculum.jellyRewards.clear();curriculum.puzzleOverview=[];curriculum.extraActivity=[];curriculum.sentenceEvidence=[];curriculum.writingUnits=[];curriculum.writingEntries=[];curriculum.wordSnapshots=[];curriculum.evidenceReady={word:false,sentence:false,writing:false,extra:false,freeconversation:false};}
+  const raw=token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+  const sub=JSON.parse(atob(raw.padEnd(Math.ceil(raw.length/4)*4,'='))).sub;
+  if(typeof sub==='string'&&sub)return sub;
+ }catch{}
+ return token;
+}
+function ccPaintLoadedOverview(){
+ if(ccHost()?.id==='assignmentClassGrid'){
+  if(!curriculum.selectedClass){try{curriculum.selectedClass=sessionStorage.getItem('willena:assignments:curriculum-class')||''}catch{}}
+  if(!curriculum.data.classes.some(c=>c.name===curriculum.selectedClass)){curriculum.selectedClass=curriculum.data.classes[0]?.name||'';curriculum.selectedBook='';}
+  ccRenderDetail();
+ }else if(curriculum.selectedClass)ccRenderDetail();else ccRenderOverview();
+}
+async function ccReadPool(items,read,concurrency=4){
+ const result=new Array(items.length);let next=0;
+ await Promise.all(Array.from({length:Math.min(items.length,concurrency)},async()=>{
+  for(;;){const i=next++;if(i>=items.length)return;result[i]=await read(items[i]);}
+ }));
+ return result;
+}
+async function loadClassOverview(force=false){
+ const token=ccToken(),account=ccAccountKey(),changed=curriculum.loadedFor!==account||curriculum.loadedToken!==token;
+ if(curriculum.pending){curriculum.refreshRequested=curriculum.refreshRequested||force||curriculum.pendingFor!==account;return;}
+ if(curriculum.data&&account&&!changed&&curriculum.loadedToken===token&&!force&&curriculum.evidenceReady.extra&&!curriculum.extraError&&Date.now()-curriculum.loadedAt<60000){
+  ccPaintLoadedOverview();return;
+ }
+ curriculum.pending=true;curriculum.pendingFor=account;curriculum.error='';ccHost().innerHTML='<div class="empty">Loading active class books and practice records…</div>';
+ try{
+  if(force||changed){
+   // Never reuse an old account's evidence or drill-down caches.
+   if(changed){curriculum.data=null;curriculum.loadedAt=0;curriculum.selectedClass='';curriculum.selectedBook='';curriculum.selectedUnit='';curriculum.selectedSkill='';ccJellySummaryCache.clear();}
+   curriculum.conversationEvidence=[];curriculum.unitCache.clear();curriculum.availability.clear();curriculum.wordMasteryTotals.clear();curriculum.puzzleDetail.clear();curriculum.puzzlePending.clear();curriculum.skillDetail.clear();curriculum.jellyRewards.clear();curriculum.puzzleOverview=[];curriculum.extraActivity=[];curriculum.sentenceEvidence=[];curriculum.writingUnits=[];curriculum.writingEntries=[];curriculum.wordSnapshots=[];curriculum.evidenceReady={word:false,sentence:false,writing:false,extra:false,freeconversation:false};
+  }
   ccCellProgressCache.clear();
-  curriculum.data=await ccRpc('teacher_curriculum_overview_v1');
-  rsUseClassOrder(curriculum.data);
-  try{const rows=await ccRpc('teacher_curriculum_word_snapshot_overview_v1');if(!Array.isArray(rows))throw Error('Unexpected Word Genius snapshot response');curriculum.wordSnapshots=rows;curriculum.evidenceReady.word=true;}catch(e){console.warn('[Class Curriculum] Word Genius mastery:',e.message);curriculum.wordSnapshots=[];curriculum.evidenceReady.word=false;}
-  try{const puzzle=await ccRpc('teacher_curriculum_puzzle_overview_v1');curriculum.puzzleOverview=Array.isArray(puzzle)?puzzle:[]}catch(e){console.warn('[Class Curriculum] Puzzle overview:',e.message);curriculum.puzzleOverview=[];}
-  try{const extra=await ccRpc('teacher_curriculum_extra_activity_v1');if(!Array.isArray(extra))throw Error('Unexpected curriculum evidence response');curriculum.extraActivity=extra;curriculum.extraError='';curriculum.evidenceReady.extra=true;}catch(e){console.warn('[Class Curriculum] Grammar / Talking overview:',e.message);curriculum.extraActivity=[];curriculum.extraError=e.message||'Unavailable';curriculum.evidenceReady.extra=false;}
-  try{
-   // The two mission modes are intentionally separate. Conversation progress
-   // comes from its own verified mission RPC and is never copied from Speaking.
-   const live=await ccRpc('teacher_free_talking_conversation_mission_progress_v1',{p_assignment_id:null});
-   curriculum.conversationEvidence=(Array.isArray(live)?live:[]).flatMap(m=>(m.students||[]).map(st=>({
+  const data=await ccRpc('teacher_curriculum_overview_v1');
+  if(!account||ccAccountKey()!==account)throw Error('Teacher session changed. Open Work again.');
+  // Each evidence source has independent failure/unknown semantics. Fetch them
+  // concurrently rather than blocking each on the previous unrelated RPC.
+  const allIds=[...new Set(data.books.map(b=>b.book_id).filter(Boolean))];
+  const rowsResult=async(name,label,args,convert)=>{
+   try{return {ok:true,value:convert(await ccRpc(name,args))}}catch(e){console.warn('[Class Curriculum] '+label+':',e.message);return {ok:false,error:e.message||'Unavailable',value:[]}}
+  };
+  const arrayRows=rows=>{if(!Array.isArray(rows))throw Error('Unexpected curriculum evidence response');return rows};
+  const evidenceTask=Promise.all([
+   rowsResult('teacher_curriculum_word_snapshot_overview_v1','Word Genius mastery',{},arrayRows),
+   rowsResult('teacher_curriculum_puzzle_overview_v1','Puzzle overview',{},rows=>Array.isArray(rows)?rows:[]),
+   rowsResult('teacher_curriculum_extra_activity_v1','Grammar / Talking overview',{},arrayRows),
+   rowsResult('teacher_free_talking_conversation_mission_progress_v1','Conversation overview',{p_assignment_id:null},live=>(Array.isArray(live)?live:[]).flatMap(m=>(m.students||[]).map(st=>({
     class:m.class,book_id:m.book_id,unit_id:m.unit_id,student_id:st.student_id||st.id,
     skill:'conversation',done:Math.min(8,Math.max(0,Number(st.completed_questions??st.contributions??(Number(st.percent||0)*8/100)))),
-    total:8,finished:st.complete===true||st.completed===true,
-    last_at:st.last_at||st.completed_at||null
-   }))).filter(r=>r.student_id&&r.book_id&&r.unit_id);curriculum.evidenceReady.freeconversation=true;
-  }catch(e){console.warn('[Class Curriculum] Conversation overview:',e.message);curriculum.conversationEvidence=[];curriculum.evidenceReady.freeconversation=false;}
-  try{const sentence=await ccRpc('teacher_curriculum_sentence_overview_v1');if(!Array.isArray(sentence))throw Error('Unexpected Sentence Genius overview');curriculum.sentenceEvidence=sentence;curriculum.evidenceReady.sentence=true}catch(e){console.warn('[Class Curriculum] Sentence overview:',e.message);curriculum.sentenceEvidence=[];curriculum.evidenceReady.sentence=false;}
-  try{
-   const writing=await ccRpc('teacher_curriculum_writing_overview_v1');
-   curriculum.writingUnits=Array.isArray(writing.unit_rows)?writing.unit_rows:[];
-   curriculum.writingEntries=Array.isArray(writing.writing_rows)?writing.writing_rows:[];curriculum.evidenceReady.writing=Array.isArray(writing.unit_rows);
-  }catch(e){console.warn('[Class Curriculum] Writing overview:',e.message);curriculum.writingUnits=[];curriculum.writingEntries=[];curriculum.evidenceReady.writing=false;}
-  const allIds=[...new Set(curriculum.data.books.map(b=>b.book_id).filter(Boolean))];
-  const byId=new Map();
-  await Promise.all(allIds.map(async id=>{try{byId.set(id,await ccUnits(id))}catch(e){console.warn('[Class Curriculum] Catalog:',e.message)}}));
-  curriculum.data.books.forEach(b=>{b._units=ccCurriculumUnits(byId.get(b.book_id)||[]);b._className=curriculum.data.classes.find(c=>c.id===b.class_id)?.name||''});
-  // Catalog presence is separate from student progress. Unknown fetches remain white,
-  // rather than incorrectly reporting that a skill is unavailable.
-  try{
-   // All app availability comes from published runnable catalog content.
-   // Puzzle availability is an aggregate of words across the entire book.
-   const snapshot=await ccLoadPublishedAvailability(allIds);
-   for(const id of allIds)curriculum.availability.set(String(id),snapshot.get(String(id))||null);
-  }catch(e){
-   console.warn('[Class Curriculum] Published content unavailable; using conservative fallback:',e);
-   // Safe fallback: failed lookups never become proof of no content.
-   await Promise.all(allIds.map(async id=>{
-    const [word,sentence,grammar,freeconversation]=await Promise.all([
-     rsCatalogTotals(id,'unit_vocab_targets','lexical_entry_id','&active=eq.true').catch(()=>null),
-     rsCatalogTotals(id,'source_content_occurrences','sentence_id','&sentence_id=not.is.null&status=in.(review,published)').catch(()=>null),
-     ccCatalogAvailability(id,'grammar_coursebook_live_questions','unit_number','question_id','&status=eq.published').catch(()=>null),
-     ccCatalogAvailability(id,'free_talking_questions','unit_id','id','&is_published=eq.true').catch(()=>null)
-    ]);
-    curriculum.availability.set(String(id),{word,sentence,grammar,talking:freeconversation,freeconversation});
-   }));
-  }
-  // Load authoritative mastery denominators independently of availability.
-  curriculum.wordMasteryTotals.clear();
-  await Promise.all(allIds.map(async id=>{
-   try{curriculum.wordMasteryTotals.set(String(id),await ccLoadWordMasteryTotals(id))}
-   catch(e){console.warn('[Class Curriculum] Word mastery targets:',e.message)}
-  }));
-  ccCellProgressCache.clear();
-  curriculum.loadedAt=Date.now();
-  curriculum.refreshRequested=false;
-  if(ccHost()?.id==='assignmentClassGrid'){
-   if(!curriculum.selectedClass){try{curriculum.selectedClass=sessionStorage.getItem('willena:assignments:curriculum-class')||''}catch{}}
-   if(!curriculum.data.classes.some(c=>c.name===curriculum.selectedClass)){curriculum.selectedClass=curriculum.data.classes[0]?.name||'';curriculum.selectedBook='';}
-   ccRenderDetail();
-  }else if(curriculum.selectedClass)ccRenderDetail();else ccRenderOverview();
- }catch(e){curriculum.error=e.message;ccHost().innerHTML='<div class="cc-empty">Could not load class curriculum: '+ccEscape(e.message)+' <button class="cc-btn" id="ccRetry">Retry</button></div>';ccHost().querySelector('#ccRetry').onclick=()=>loadClassOverview(true)}
- finally{curriculum.pending=false;if(curriculum.refreshRequested){curriculum.refreshRequested=false;void loadClassOverview(true)}}
+    total:8,finished:st.complete===true||st.completed===true,last_at:st.last_at||st.completed_at||null
+   }))).filter(r=>r.student_id&&r.book_id&&r.unit_id)),
+   rowsResult('teacher_curriculum_sentence_overview_v1','Sentence overview',{},arrayRows),
+   rowsResult('teacher_curriculum_writing_overview_v1','Writing overview',{},writing=>({units:Array.isArray(writing.unit_rows)?writing.unit_rows:[],entries:Array.isArray(writing.writing_rows)?writing.writing_rows:[],ready:Array.isArray(writing.unit_rows)}))
+  ]);
+  // Catalog tasks use public content only; run with the evidence reads. The
+  // final grid is still painted once, after denominators and availability.
+  const unitTask=ccReadPool(allIds,async id=>{try{return [id,await ccUnits(id)]}catch(e){console.warn('[Class Curriculum] Catalog:',e.message);return [id,[]]}});
+  const availabilityTask=(async()=>{
+   const availability=new Map();
+   try{
+    const snapshot=await ccLoadPublishedAvailability(allIds);
+    for(const id of allIds)availability.set(String(id),snapshot.get(String(id))||null);
+   }catch(e){
+    console.warn('[Class Curriculum] Published content unavailable; using conservative fallback:',e);
+    await ccReadPool(allIds,async id=>{
+     const [word,sentence,grammar,freeconversation]=await Promise.all([
+      rsCatalogTotals(id,'unit_vocab_targets','lexical_entry_id','&active=eq.true').catch(()=>null),
+      rsCatalogTotals(id,'source_content_occurrences','sentence_id','&sentence_id=not.is.null&status=in.(review,published)').catch(()=>null),
+      ccCatalogAvailability(id,'grammar_coursebook_live_questions','unit_number','question_id','&status=eq.published').catch(()=>null),
+      ccCatalogAvailability(id,'free_talking_questions','unit_id','id','&is_published=eq.true').catch(()=>null)
+     ]);
+     availability.set(String(id),{word,sentence,grammar,talking:freeconversation,freeconversation});
+    });
+   }
+   return availability;
+  })();
+  const totalsTask=(async()=>{
+   const totals=new Map();
+   await ccReadPool(allIds,async id=>{try{totals.set(String(id),await ccLoadWordMasteryTotals(id))}catch(e){console.warn('[Class Curriculum] Word mastery targets:',e.message)}});
+   return totals;
+  })();
+  const [evidence,unitRows,availability,wordMasteryTotals]=await Promise.all([evidenceTask,unitTask,availabilityTask,totalsTask]);
+  if(ccAccountKey()!==account)throw Error('Teacher session changed. Open Work again.');
+  const [word,puzzle,extra,conversation,sentence,writing]=evidence,byId=new Map(unitRows);
+  data.books.forEach(b=>{b._units=ccCurriculumUnits(byId.get(b.book_id)||[]);b._className=data.classes.find(c=>c.id===b.class_id)?.name||''});
+  Object.assign(curriculum,{data,loadedFor:account,loadedToken:token,wordSnapshots:word.value,puzzleOverview:puzzle.value,
+   extraActivity:extra.value,extraError:extra.ok?'':extra.error,conversationEvidence:conversation.value,sentenceEvidence:sentence.value,
+   writingUnits:writing.ok?writing.value.units:[],writingEntries:writing.ok?writing.value.entries:[],availability,wordMasteryTotals,
+   evidenceReady:{word:word.ok,extra:extra.ok,freeconversation:conversation.ok,sentence:sentence.ok,writing:writing.ok&&writing.value.ready},
+   loadedAt:Date.now()});
+  rsUseClassOrder(curriculum.data);
+  ccCellProgressCache.clear();ccPaintLoadedOverview();
+ }catch(e){
+  curriculum.error=e.message;const host=ccHost();
+  host.innerHTML='<div class="cc-empty">Could not load class curriculum: '+ccEscape(e.message)+' <button class="cc-btn" id="ccRetry">Retry</button></div>';
+  host.querySelector('#ccRetry').onclick=()=>loadClassOverview(true);
+ }finally{
+  curriculum.pending=false;curriculum.pendingFor='';
+  if(curriculum.refreshRequested){curriculum.refreshRequested=false;void loadClassOverview(true)}
+ }
 }
 
 async function openClassFromOverview(name,days){$('#classSelect').value=name;$('#daysSelect').value=String(days);state.className=name;state.days=days;switchView('students');await loadClass()}
@@ -3525,7 +3559,7 @@ window.TeacherStudentDrawer={open:openStudent,close:closeStudentDrawerDirect};
 <script src="./homework-recipient-picker.js?v=20261209-recipient-position1"></script>
 <script src="./free-talking-teacher.js?v=20261204-recipients2"></script>
 <script src="./book-select-helper.js?v=20261102-secure-classbook2"></script>
-<script src="./universal-assignments.js?v=20261218-dashboard-load1"></script>
+<script src="./universal-assignments.js?v=20270101-work-fast1"></script>
 <script src="./sentence-genius-teacher.js?v=20261204-recipients2"></script>
 <script src="./grammar-homework.js?v=20261204-recipients2"></script>
 <script src="./grammar-books-homework.js?v=20261204-recipients2"></script>
