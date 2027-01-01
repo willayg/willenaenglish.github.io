@@ -1,0 +1,57 @@
+name: Phonics Genius Google Play internal release candidate
+on:
+  push:
+    branches: [pg-play-internal]
+    paths: ['standalone-android/**', '.github/workflows/pg-play-internal.yml']
+concurrency:
+  group: pg-play-internal
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: standalone-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: standalone-android/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: pip install Pillow
+      - name: Provision Android SDK
+        run: |
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL --retry 3 https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip -o "$RUNNER_TEMP/sdk-tools.zip"
+          unzip -q "$RUNNER_TEMP/sdk-tools.zip" -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: python download-media.py .. media-cache
+      - run: python prepare.py .. www media-cache
+      - name: Set stable Play package identity (separate from preview)
+        run: |
+          sed -i 's/com.willena.phonicsgenius.preview/com.willena.phonicsgenius/' capacitor.config.json
+          sed -i 's@com/willena/phonicsgenius/preview/MainActivity.java@com/willena/phonicsgenius/MainActivity.java@g; s/com.willena.phonicsgenius.preview/com.willena.phonicsgenius/g' configure-native.py
+          npx cap add android
+          python configure-native.py
+          npx cap sync android
+      - run: cd android && ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Phonics-Genius-Play-Unsigned
+          path: standalone-android/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 7
