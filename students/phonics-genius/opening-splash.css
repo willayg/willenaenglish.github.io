@@ -40,3 +40,15 @@ html[data-phonics-opening-layout="wide"] [data-phonics-loading] .pg-boot-art:aft
 
 /* Only the opening artwork carries the visible copyright credit. */
 [data-phonics-loading] .pg-boot-credit{max-width:calc(100vw - 32px);color:#fff7e9;background:#152b3fbb;border-radius:6px;padding:3px 8px;line-height:1.35;text-align:center;font:500 clamp(9px,1.65vmin,12px)/1.35 system-ui,sans-serif;pointer-events:none}
+
+
+/* Preserve the full artwork; matching blurred edge fills remove hard bands
+   instead of stretching or cropping the narrow-phone illustration. */
+html[data-phonics-opening-layout="portrait"] [data-phonics-loading] .pg-boot-art:after{inset:0;width:100%;height:100%;background-size:contain;background-position:center;mask-image:none}
+html[data-phonics-opening-layout="portrait"] [data-phonics-loading] .pg-boot-art:before{display:block;opacity:1;filter:blur(25px);transform:scale(1.1)}
+html[data-phonics-opening-layout="wide"] [data-phonics-loading] .pg-boot-art:after{background-size:contain;background-position:center}
+html[data-phonics-opening-layout="wide"] [data-phonics-loading] .pg-boot-art:before{display:block;opacity:1;filter:blur(25px)}
+html.pg-warm-opening [data-phonics-loading]{background:#244456}
+html.pg-warm-opening [data-phonics-loading] :is(.pg-boot-art,.pg-boot-title,.pg-boot-credit){visibility:hidden}
+[data-phonics-loading].pg-boot-leaving{opacity:0;pointer-events:none;transition:opacity .3s ease}
+@media(prefers-reduced-motion:reduce){[data-phonics-loading].pg-boot-leaving{transition:none}}

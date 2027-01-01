@@ -82,6 +82,7 @@
     }
   }
   function startAndroidReminder() {
+    if(window.WillenaDashboardStartup)return; // Dashboard uses its existing non-blocking install banner.
     const modal = document.getElementById('androidInstallReminder');
     if (!modal || typeof modal.showModal !== 'function' || !android()) return;
     const root = document.documentElement;

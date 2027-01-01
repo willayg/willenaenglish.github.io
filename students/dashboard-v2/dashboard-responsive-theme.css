@@ -109,3 +109,30 @@ html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #dashb
 html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-jelly-inventory-label{color:var(--dash-pink-text);border-color:var(--dash-pink-border)}
 html:is([data-dashboard-theme="dark"],[data-dashboard-theme="cyberpunk"]) #learningUpgrade .lu-jelly-total.is-empty{background:var(--dash-pink-surface);color:var(--dash-pink-text)}
 
+
+
+/* Stable default energy strip; intentional tap may reveal its inventory. */
+#learningUpgrade #luEnergyPanel[hidden]{display:none!important}
+#learningUpgrade #luEnergyPanel{box-sizing:border-box;min-height:62px;padding:7px 14px;border-radius:17px;transition:none}
+#learningUpgrade #luEnergyPanel .lu-head{max-height:none;opacity:1;min-height:26px;display:flex;justify-content:space-between;gap:8px;transition:none}
+#learningUpgrade #luEnergyPanel .lu-jelly-title{font-size:clamp(11px,3vw,15px)}
+#learningUpgrade #luEnergyPanel .lu-jelly-title svg{width:25px;height:25px}
+#learningUpgrade #luEnergyPanel #luEnergyText{font-size:13px;white-space:nowrap}
+#learningUpgrade #luEnergyPanel .lu-meter{height:9px;margin:3px 0;transition:none}
+#learningUpgrade #luEnergyPanel[data-state=error] .lu-meter{opacity:.4}
+#learningUpgrade #luEnergyPanel[data-state=loading] .lu-meter{opacity:.6}
+#learningUpgrade .lu-tabs button{min-width:0;flex:1 1 0;padding:10px 3px!important;white-space:nowrap;font-size:clamp(14px,4.3vw,20px)!important;overflow:visible}
+html.dashboard-nonstudent :is(#headerStars,#headerPoints,#luEnergyPanel,.character-collection,#dashboardMissionBasket){display:none!important}
+html[data-dashboard-stats=loading] :is(#headerStars,#headerPoints){min-width:74px;position:relative;color:transparent!important;overflow:hidden}
+html[data-dashboard-stats=loading] :is(#headerStars,#headerPoints)::after{content:'';position:absolute;inset:9px 13px;border-radius:6px;background:currentColor;color:var(--dash-line,#d6eced);opacity:.8}
+#luEmptyApps{display:block;width:max-content;max-width:100%;margin:12px auto 4px;padding:10px 20px;border:1px solid #8ed6dd;border-radius:12px;background:var(--dash-card,#fff);color:var(--ink,#247c88);font:700 15px inherit}
+#luEmptyApps[hidden]{display:none!important}
+#luStatus[data-state=empty]{padding:24px 12px 10px;text-align:center;font-size:14px;line-height:1.5}
+#luStatus[data-state=empty]~.lu-grid{display:none}
+html.ab-home-pilot[data-ab-dashboard-view=apps] .willena-install-banner--dashboard:not([hidden]){display:flex!important}
+html.dashboard-nonstudent .willena-install-banner--dashboard{display:none!important}
+
+#luMap:has(#luStatus[data-state=empty]) :is(.lu-scroll,#luMapLegend,#luMobileSwipeHint,#luBooks){display:none!important}
+#luEmptyApps{font-family:inherit;font-size:15px;font-weight:700}
+
+#luMapRetry{display:block;margin:10px auto;padding:9px 20px;border:1px solid #8ed6dd;border-radius:10px;background:var(--dash-card,#fff);color:var(--ink,#247c88);font:inherit;font-weight:700}#luMapRetry[hidden]{display:none!important}

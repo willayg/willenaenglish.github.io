@@ -89,7 +89,7 @@ function working(){
 function eligible(){return !prompting&&!busy&&!document.hidden&&(pendingCheck||now()-last>=IDLE_MS)&&(!working()||accountChanged||newTab);}
 async function profile(signal){
  const boot=window.WillenaDashboardStartup;
- if(boot?.starting){const identity=await boot.auth;if(!identity)return null;const person=await boot.profile;if(person?.name)return person;}
+ if(boot?.starting){const identity=await boot.auth;if(!identity)return null;const person=await boot.profile;if(person?.name){await boot.account;return person;}}
  const api=window.WillenaAPI;
  if(!api?.fetch)return null;
  const result=await api.fetch('/.netlify/functions/supabase_auth?action=get_profile_name',{credentials:'include',cache:'no-store',signal});
@@ -141,7 +141,7 @@ dialog#wil-idle-check::backdrop{background:transparent}
   try{sessionStorage.setItem(VERIFIED_KEY,verifiedId);}catch{}
   record();
   if(mustReload)location.reload();
-  else if(TEST_PREP_V2)window.dispatchEvent(new Event("willena:identity-confirmed"));
+  else {window.WillenaDashboardStartup?.confirmReady();if(TEST_PREP_V2)window.dispatchEvent(new Event("willena:identity-confirmed"));}
  });
  no.addEventListener("click",async()=>{
   yes.disabled=true;no.disabled=true;no.textContent="로그아웃 중…";
@@ -182,7 +182,7 @@ async function ask(){
   if(verifiedId&&person.id!==verifiedId)accountChanged=true;
   if(accountChanged){pendingCheck=true;}
   verifiedId=person.id;
-  const ui=mount();ui.root.dataset.phase="confirm";ui.spinner.hidden=true;ui.actions.hidden=false;ui.title.textContent=person.name+" 학생 맞나요?";
+  const ui=mount();ui.root.dataset.phase="confirm";ui.spinner.hidden=true;ui.actions.hidden=false;ui.title.textContent=person.name+(document.documentElement.classList.contains("dashboard-nonstudent")?" 계정이 맞나요?":" 학생 맞나요?");
   ui.sub.textContent=person.className||"";
   ui.yes.disabled=false;ui.no.disabled=false;ui.no.textContent="아니요, 다른 학생이에요";
   ui.root.hidden=false;
@@ -235,7 +235,7 @@ async function checkForStudentChange(){
   if(!verifiedId){
    verifiedId=person.id;
    try{sessionStorage.setItem(VERIFIED_KEY,verifiedId);}catch{}
-   if(newTab&&!document.hidden)ask();
+   if((newTab||pendingCheck||now()-last>=IDLE_MS)&&!document.hidden){pendingCheck=true;ask()}else window.WillenaDashboardStartup?.confirmReady();
    return;
   }
   if(person.id!==verifiedId){
@@ -243,7 +243,7 @@ async function checkForStudentChange(){
    if(!document.hidden)ask();
   }else{
    accountChanged=false;
-   if(now()-last<IDLE_MS&&!newTab)pendingCheck=false;
+   if(now()-last<IDLE_MS&&!newTab){pendingCheck=false;window.WillenaDashboardStartup?.confirmReady()}else if(!document.hidden){pendingCheck=true;ask()}
   }
  }catch(error){console.debug("[Idle Identity] account check unavailable",error);}
 }

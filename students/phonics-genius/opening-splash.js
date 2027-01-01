@@ -19,7 +19,8 @@
  const navigation=globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.type;
  const preserveRetry=read('sessionStorage',retain)==='1';remove('sessionStorage',retain);
  const prior=slot(read('sessionStorage',current));
- const sameLaunch=preserveRetry||navigation==='back_forward'||(internal&&!(hub&&navigation==='reload'));
+ const warm=hub&&(navigation==='reload'||navigation==='back_forward'||internal)&&Date.now()-Number(read('sessionStorage','willena:phonics-hub-ready:v1')||0)<1800000&&!preserveRetry;
+ const sameLaunch=preserveRetry||warm||navigation==='back_forward'||(internal&&!(hub&&navigation==='reload'));
  let index;
  if(sameLaunch&&prior>=0){index=prior}
  else{
@@ -32,7 +33,7 @@
  const media=globalThis.matchMedia?.('(min-aspect-ratio: 11/10)');
  let url=null,link=null;
  const root=document.documentElement;
- root.dataset.phonicsOpening=selected.name;
+ root.dataset.phonicsOpening=selected.name;if(warm)root.classList.add('pg-warm-opening');
  root.style.setProperty('--pg-opening-sky',selected.sky);
  root.style.setProperty('--pg-opening-ground',selected.ground);
  function refresh(){
@@ -46,8 +47,8 @@
   if(!link){link=document.createElement('link');link.rel='preload';link.as='image';link.setAttribute('fetchpriority','high');link.setAttribute('data-phonics-opening-preload','');link.href=url;document.head.append(link)}
   else link.href=url;
  }
- refresh();
+ if(!warm)refresh();else setTimeout(()=>{if(document.querySelector('[data-phonics-loading]:not(.pg-boot-leaving)')){refresh();root.classList.remove('pg-warm-opening')}},850);
  const reflow=()=>{if(document.querySelector('[data-phonics-loading]'))refresh()};
  if(media?.addEventListener)media.addEventListener('change',reflow);else media?.addListener?.(reflow);
- globalThis.__phonicsOpening=Object.freeze({name:selected.name,index,get url(){return url},refresh,retainForRetry:()=>write('sessionStorage',retain,'1')});
+ globalThis.__phonicsOpening=Object.freeze({name:selected.name,index,warm,markReady:()=>write('sessionStorage','willena:phonics-hub-ready:v1',Date.now()),get url(){return url},refresh,retainForRetry:()=>write('sessionStorage',retain,'1')});
 })();
