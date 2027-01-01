@@ -179,24 +179,33 @@ async function fetchPaged(select,env,table,queryBase,pageSize=1000,maxPages=30){
 async function requireTeacher(env,userId,select){
   const rows=await select(env,'profiles',`id=eq.${encodeURIComponent(userId)}&select=id,role,approved,name,username`);
   const p=rows&&rows[0];
-  if(!p||!['teacher','admin'].includes(String(p.role||'').toLowerCase())||p.approved===false)return null;
+  if(!p||!['teacher','admin','agents'].includes(String(p.role||'').toLowerCase())||p.approved!==true)return null;
   return p;
 }
+
+// The approved Agents role has ordinary teaching operations access, not Family access.
+// Family checks are server-side because this Worker queries using its service key.
+const normalizedName=value=>String(value||'').trim().toLowerCase();
+const mayViewFamily=staff=>normalizedName(staff?.role)==='admin'&&staff.approved===true;
+const isFamilyClass=value=>typeof value==='object'&&value!==null
+  ?[value.name,value.display_name,value.legacy_class_name].some(v=>normalizedName(v)==='family')
+  :normalizedName(value)==='family';
+const mayViewClass=(staff,value)=>!isFamilyClass(value)||mayViewFamily(staff);
 
 async function canonicalClasses(env,select){
   const rows=await select(env,'classes','status=eq.active&select=id,name,display_name,legacy_class_name,status&order=name.asc');
   return Array.isArray(rows)?rows:[];
 }
 
-async function studentsForCanonicalClass(env,select,className){
+async function studentsForCanonicalClass(env,select,className,staff){
   const classes=await select(env,'classes',`status=eq.active&name=eq.${encodeURIComponent(className)}&select=id,name,display_name`);
   const cls=classes&&classes[0];
-  if(!cls)return {classRow:null,students:[]};
+  if(!cls||!mayViewClass(staff,cls))return {classRow:null,students:[]};
   const enrollments=await select(env,'class_enrollments',`class_id=eq.${encodeURIComponent(cls.id)}&status=eq.active&select=student_id`);
   const ids=[...new Set((enrollments||[]).map(r=>r.student_id).filter(Boolean))];
   if(!ids.length)return {classRow:cls,students:[]};
   const rows=await select(env,'profiles',`id=in.(${ids.join(',')})&role=eq.student&approved=eq.true&select=id,name,username,korean_name,class`);
-  const byId=new Map((rows||[]).map(r=>[r.id,{...r,class:cls.display_name||cls.name}]));
+  const byId=new Map((rows||[]).filter(r=>mayViewClass(staff,r.class)).map(r=>[r.id,{...r,class:cls.display_name||cls.name}]));
   return {classRow:cls,students:ids.map(id=>byId.get(id)).filter(Boolean)};
 }
 
@@ -227,11 +236,11 @@ function studentInsight(profile,attempts,includeDetail=false){
 export async function handleTeacherInsights({request,env,userId,section,origin,jsonResponse,supabaseSelect}){
   if(!section.startsWith('teacher_'))return null;
   const teacher=await requireTeacher(env,userId,supabaseSelect);
-  if(!teacher)return jsonResponse({success:false,error:'Teacher or admin access required'},403,origin,0);
+  if(!teacher)return jsonResponse({success:false,error:'Approved teaching staff access required'},403,origin,0);
   const url=new URL(request.url),days=clamp(Number(url.searchParams.get('days')||30)||30,7,90);
 
   if(section==='teacher_classes'){
-    const canonical=await canonicalClasses(env,supabaseSelect);
+    const canonical=(await canonicalClasses(env,supabaseSelect)).filter(c=>mayViewClass(teacher,c));
     const ids=canonical.map(c=>c.id).filter(Boolean);
     let enrollments=[];
     if(ids.length)enrollments=await supabaseSelect(env,'class_enrollments',`class_id=in.(${ids.join(',')})&status=eq.active&select=class_id,student_id`);
@@ -244,7 +253,8 @@ export async function handleTeacherInsights({request,env,userId,section,origin,j
   if(section==='teacher_class_insights'){
     const className=String(url.searchParams.get('class')||'').trim();
     if(!className)return jsonResponse({success:false,error:'Missing class'},400,origin,0);
-    const resolved=await studentsForCanonicalClass(env,supabaseSelect,className);
+    if(!mayViewClass(teacher,className))return jsonResponse({success:false,error:'Class not found'},404,origin,0);
+    const resolved=await studentsForCanonicalClass(env,supabaseSelect,className,teacher);
     if(!resolved.classRow)return jsonResponse({success:false,error:'Class not found'},404,origin,0);
     const profiles=resolved.students,ids=profiles.map(p=>p.id),attempts=await fetchAttempts(env,supabaseSelect,ids,days);
     const byStudent=new Map();attempts.forEach(a=>{if(!byStudent.has(a.student_id))byStudent.set(a.student_id,[]);byStudent.get(a.student_id).push(a);});
@@ -258,7 +268,16 @@ export async function handleTeacherInsights({request,env,userId,section,origin,j
     const studentId=String(url.searchParams.get('student_id')||'').trim();
     if(!studentId)return jsonResponse({success:false,error:'Missing student_id'},400,origin,0);
     const rows=await supabaseSelect(env,'profiles',`id=eq.${encodeURIComponent(studentId)}&role=eq.student&select=id,name,username,korean_name,class`),profile=rows&&rows[0];
-    if(!profile)return jsonResponse({success:false,error:'Student not found'},404,origin,0);
+    if(!profile||!mayViewClass(teacher,profile.class))return jsonResponse({success:false,error:'Student not found'},404,origin,0);
+    if(!mayViewFamily(teacher)){
+      // Check canonical active enrollment too: profile.class may briefly lag a class move.
+      const classes=await canonicalClasses(env,supabaseSelect);
+      const familyIds=classes.filter(isFamilyClass).map(c=>c.id).filter(Boolean);
+      if(familyIds.length){
+        const familyEnrollments=await supabaseSelect(env,'class_enrollments',`class_id=in.(${familyIds.join(',')})&student_id=eq.${encodeURIComponent(studentId)}&status=eq.active&select=student_id&limit=1`);
+        if(familyEnrollments?.length)return jsonResponse({success:false,error:'Student not found'},404,origin,0);
+      }
+    }
     const attempts=await fetchAttempts(env,supabaseSelect,[studentId],days);
     return jsonResponse({success:true,days,student:studentInsight(profile,attempts,true)},200,origin,10);
   }
