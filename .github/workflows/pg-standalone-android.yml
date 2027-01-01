@@ -3,6 +3,9 @@ on:
   push:
     branches: [pg-standalone-android]
     paths: ['standalone-android/**', '.github/workflows/pg-standalone-android.yml']
+concurrency:
+  group: pg-standalone-prototype
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

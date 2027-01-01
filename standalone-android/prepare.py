@@ -27,7 +27,7 @@ patch('app.js',lambda s:s.replace("phonicsAccount,loginUrl","phonicsAccount,logi
 patch('region-map.js',lambda s:s.replace("open('학생 계정'","open('모험가'").replace("'학생 변경'","'모험가 변경'").replace("accountButton.title='학생 변경","accountButton.title='모험가 변경"))
 # Local Hall of Fame, no public data and no remote auth dependency.
 patch('phonics-hall-of-fame.js',lambda s:s.replace("import {staffAccessToken} from '../sentence-genius/content.js?v=sg-no-approval-v4.1';","import {readPractice,readStars} from './achievement-ledger.js?v=account1';").replace("if(preview){leaders=example;loaded=true;render();return}","if(preview){leaders=example;loaded=true;render();return}\n const profiles=JSON.parse(localStorage.getItem('willena-phonics-genius:v1')||'{}').profiles||[];leaders=profiles.map(p=>({name:p.name,adventures:readPractice(p.id).worlds.length,stages:readPractice(p.id).stages.length,stars:Object.values(readStars(p.id)).reduce((a,b)=>a+b,0),isMe:p.id===profile.id})).sort((a,b)=>b.stars-a.stars||b.adventures-a.adventures).map((p,i)=>({...p,rank:i+1}));me=leaders.find(x=>x.isMe);loaded=true;render();return;"))
-patch('phonics-display.js',lambda s:s.replace("if(registerOnce||","if(true||registerOnce||"))
+patch('phonics-display.js',lambda s:s.replace("if(registerOnce||","if(globalThis.__phonicsAccount?.standalone||true||registerOnce||"))
 patch('runner.js',lambda s:s.replace('/api/sprite-studio?character_id=bunny-fox&variant=side-view','/media/sprites/bunny-fox.json'))
 # Remove academy scripts and browser installation UI from every packaged route.
 for p in pg.glob('*.html'):
