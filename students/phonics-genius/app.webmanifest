@@ -4,7 +4,7 @@
  "short_name":"Phonics Genius",
  "description":"Bunny Fox phonics adventures from Willena English Academy.",
  "start_url":"/students/phonics-genius/?pwa_launch=phonics_genius",
- "scope":"/students/phonics-genius/",
+ "scope":"/students/",
  "display":"standalone",
  "display_override":["fullscreen","standalone"],
  "background_color":"#193044",

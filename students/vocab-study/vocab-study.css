@@ -1066,3 +1066,23 @@ html.vocab-focused-boot #vocabLoading[hidden]{display:grid!important}
 .vocab-focused-boot .vocab-loading-card #vocabLoadingText{color:#276f79;font-size:1.1rem;line-height:1.45}
 .vocab-loading-subtext{color:#7c969b;font-size:.76rem;font-weight:700;line-height:1.5}
 .vocab-focused-load-error{margin:12px 0;padding:13px;border:1.5px solid #dfadc5;border-radius:12px;color:#965170;background:#fff}
+
+/* Short landscape tablets: expose textbook and activity controls without
+   requiring a scroll through portrait-sized decorative spacing. */
+@media (orientation:landscape) and (min-width:650px) and (max-height:720px) {
+  .vocab-page { padding:9px 14px 24px; }
+  .vocab-home-card, .vocab-front-menu { margin-top:6px; padding:16px 20px; }
+  #vocabBookScreen .vocab-subscreen-head { margin-bottom:6px; }
+  #vocabBookScreen .vocab-screen-back { min-height:44px; }
+  #vocabBookScreen .vocab-book-picker { margin-top:0; padding:6px; }
+  #vocabBookScreen .vocab-book-choice { min-height:44px; padding:6px 10px; flex-basis:120px; }
+  #vocabBookScreen .vocab-unit-selector { margin-top:10px; }
+  #vocabBookScreen .study-v2-unit { min-height:44px; padding:5px 10px; }
+  #vocabBookScreen .vocab-unit-summary { margin-top:10px; }
+  #vocabBookScreen .vocab-word-card { min-height:44px; min-width:150px; padding:0 12px; }
+  #vocabBookScreen .vocab-skill-grid { margin-top:12px; gap:10px; }
+  #vocabBookScreen .vocab-skill-card { min-height:88px; padding:10px; gap:9px; }
+  #vocabBookScreen .vocab-skill-ring { flex-basis:54px; width:54px; height:54px; }
+  #vocabBookScreen .vocab-skill-ring::before { width:42px; height:42px; }
+  #vocabBookScreen .vocab-achievements { margin-top:14px!important; padding-top:12px; }
+}

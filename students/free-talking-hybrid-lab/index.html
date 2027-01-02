@@ -715,6 +715,57 @@ body.ft-release #demo .wrap{min-height:0}
 
 #demo #ftSpeechRetry{margin:5px auto 8px;padding:7px 11px;max-width:min(90%,460px);border:1px solid #9bdbe4;border-radius:12px;background:#fff;color:#285f68;text-align:center;font:700 clamp(12px,3.3vw,15px)/1.45 Poppins,system-ui,sans-serif}
 #demo #ftSpeechRetry[hidden]{display:none!important}
+
+/* Keep the existing press-to-speak action within its own stage, rather than
+   letting the fixed 225px avatar push the action under the status strip.
+   The stage uses the available space inside the native host, not screen width. */
+body.ft-release #demo #talk #actorStage{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;overflow:hidden!important;container-type:size;
+ padding:4px 10px!important;
+}
+body.ft-release #demo #actorStage .ft-original-character-stage{
+ --ft-stage-fit:clamp(64px,calc(100dvh - 310px),225px);
+ width:var(--ft-stage-fit)!important;height:var(--ft-stage-fit)!important;
+ min-width:0!important;min-height:0!important;flex:0 0 var(--ft-stage-fit)!important;
+}
+@supports(width:1cqh){
+ body.ft-release #demo #actorStage .ft-original-character-stage{
+  --ft-stage-fit:max(48px,min(225px,calc(100cqh - 64px),100cqw));
+ }
+}
+body.ft-release #demo #actorStage .ft-original-character-stage .ft-animal-avatar{
+ width:92.45%!important;height:92.45%!important;min-width:0!important;min-height:0!important;
+}
+body.ft-release #demo #actorStage #ftPushToSpeak{
+ flex:0 0 auto!important;width:min(190px,100%)!important;min-height:52px!important;
+ margin:6px auto 0!important;z-index:16!important;
+}
+body.ft-release #demo #actorStage #ftPushToSpeak[hidden]{display:none!important}
+/* On wide, short screens, spend the extra width on a side-by-side
+   conversation: character/action left; state, question and transcript right. */
+@media (orientation:landscape) and (min-width:600px) and (max-height:720px){
+ body.ft-release #demo #talk{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  grid-template-rows:auto auto auto minmax(0,1fr);
+  align-items:stretch!important;justify-content:stretch!important;
+ }
+ body.ft-release #demo #topicTicker{grid-column:1/-1;grid-row:1;padding:7px 14px!important}
+ body.ft-release #demo #talk #actorStage{grid-column:1;grid-row:2/5;height:auto!important}
+ body.ft-release #demo #ftConversationState{
+  grid-column:2;grid-row:2;min-height:44px;padding:6px 12px;
+  border-left:1px solid #d7edef;
+ }
+ body.ft-release #demo #ftSpeechRetry{grid-column:2;grid-row:3}
+ body.ft-release #demo #talk .conversation-text{
+  grid-column:2;grid-row:4;min-height:0!important;max-height:none!important;
+  padding:10px 14px!important;border-left:1px solid #d7edef;
+ }
+ body.ft-release #demo #talk #conversationDiagnostics{display:contents}
+ body.ft-release #demo #ftHelpBtn{right:12px;top:52px}
+ body.ft-release #demo #ftGuide .ft-guide-card,
+ body.ft-release #demo #ftCelebration .ft-sheet{max-height:100%}
+}
 </style><link rel="stylesheet" href="./shared-character-stage.css?v=20261113-restore-old-shared1"><script src="/students/components/avatar-renderer.js?v=20261127-animal-art1"></script><script src="/students/components/genius-app-boot.js?v=20261127-originals-only1"></script><script type="module" src="/students/components/student-header.js?v=20261127-animal-art1"></script>
 <script defer src="/students/shared/safari-mic-advice.js?v=20261210-1"></script></head><body><student-header id="ftLiveStudentHeader" title="프리토킹 지니어스" show-id="false" show-home="false" show-points="true" show-logout="true"></student-header>
 <div data-willena-safari-mic-advice hidden></div>

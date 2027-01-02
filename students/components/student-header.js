@@ -476,6 +476,15 @@ class StudentHeader extends HTMLElement {
   }
   .page-title { display:flex; align-items:center; gap:8px; font-weight:800; color:var(--student-header-title,var(--pri,#19777e)); margin:0 auto; justify-content:center; text-align:center; min-width:0; }
   .page-title ::slotted(img), .page-title ::slotted(svg) { height: 4em; max-height: 4em; display:block; margin-left:auto; margin-right:auto; }
+  /* Short tablet windows: preserve the controls, use width instead of height. */
+  @media (orientation: landscape) and (min-width:650px) and (max-height:720px) {
+    :host([compact-landscape]) header { padding:6px 12px; }
+    :host([compact-landscape]) .info { flex-direction:row; gap:7px; min-width:0; }
+    :host([compact-landscape]) .info .title { max-width:clamp(80px,20vw,180px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    :host([compact-landscape]) .points-pill { margin-bottom:0!important; }
+    :host([compact-landscape]) .avatar { width:38px; height:38px; }
+    :host([compact-landscape]) .dropdown { max-height:calc(100dvh - 76px); }
+  }
   .spacer { flex:1; }
   .btn { border:1px solid var(--acc, #93cbcf); background: var(--acc, #93cbcf); color:#fff; padding:8px 12px; border-radius:10px; cursor:pointer; font-weight:700; }
   .avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--student-header-avatar-bg,#fff); border:2px solid var(--student-header-avatar-border,var(--pri,#19777e)); font-size:22px; }

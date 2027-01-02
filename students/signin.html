@@ -231,6 +231,26 @@
     }
     .modal-close:hover { color: #1aafb9; }
 
+    .auth-code-helper { margin-bottom: 12px; }
+    @media (max-height: 700px) {
+      .modal-overlay { padding: 12px; }
+      .modal-content { padding: 16px 18px; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+      .modal-title { font-size: 1.25rem; line-height: 1.25; margin-bottom: 10px; padding-inline: 22px; }
+      .modal-body { margin-bottom: 10px; }
+      .modal-body .field { margin-bottom: 0; }
+      .modal-btn { min-height: 44px; padding-block: 8px; }
+      .auth-code-helper { margin-bottom: 6px; }
+      #authCodeNumpad .willena-numpad { gap: 5px; margin: 6px 0 0; }
+      #authCodeNumpad .willena-numpad button { min-height: 44px; padding: 5px 8px; line-height: 1.1; }
+    }
+    @media (orientation: landscape) and (min-width: 600px) and (max-height: 700px) {
+      .modal-content { max-width: 620px; }
+      .auth-code-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: center; gap: 16px; }
+      .auth-code-field .auth-code-details { text-align: left; min-width: 0; }
+      #authCodeNumpad { min-width: 0; }
+      #authCodeNumpad .willena-numpad { margin: 0; }
+    }
+
     /* Use the same pink Willena wordmark as the student dashboard. */
     .willena-install-banner.willena-install-banner--signin {
       justify-content:center;border:0;background:none;padding:0;margin:18px 0 0;
@@ -611,9 +631,11 @@
     function showStep4() {
       modalTitle.textContent = mt('enterAuthCode');
       modalBody.innerHTML = `
-        <div class="field">
-          <p style="margin-bottom:12px;">${mt('authCodeHelper')}</p>
-          <input id="authCodeInput" class="field input" placeholder="${mt('authCodePlaceholder')}" style="width:100%;" inputmode="none" maxlength="4" autocomplete="off" readonly />
+        <div class="field auth-code-field">
+          <div class="auth-code-details">
+            <p class="auth-code-helper">${mt('authCodeHelper')}</p>
+            <input id="authCodeInput" class="field input" placeholder="${mt('authCodePlaceholder')}" style="width:100%;" inputmode="none" maxlength="4" autocomplete="off" readonly />
+          </div>
           <div id="authCodeNumpad"></div>
         </div>
       `;
