@@ -3,8 +3,8 @@ import {hubRoute,changeHub,backHub,onNavigation,goAdventure} from './phonics-nav
 import {createCarryGuide} from './carry-guide.js?v=journey3';
 import {mountGardenAlbum} from './garden-album.js?v=nav1';
 import {recordPractice} from './achievement-ledger.js?v=account1';
-import {showSkillBook} from './skill-book.js?v=realmportraits1';
-import {ORDER,isRealmOpen,isTest,passedRealms} from './journey-progress.js?v=starsgate1';
+import {showSkillBook} from './skill-book.js?v=storylands1';
+import {ORDER,isRealmOpen,isTest,passedRealms,PREVIEW_CODE} from './journey-progress.js?v=starsgate1';
 import {STOPS} from './garden-data.js?v=sky1';
 import {gardenIcons as icons} from './garden.js?v=sky1';
 import {achievementsFor} from './observatory-achievements.js?v=sky1';
@@ -314,7 +314,7 @@ export function mountRegionMap(screen,{profile,route,next,passed,play,soundMap,l
  }});
  }
  function openHallOfFame(){openPanel('hall-of-fame');open('Hall of Fame','<div class="hof-body"></div>');disposePanel=mountHallOfFame(pop.querySelector('.hof-body'),{profile,preview:isTest()})}
- function openWall(){openPanel('book');const r=hubRoute();disposePanel=showSkillBook(pop,{profile,stats,close,pageSound:motionSound,initial:r,onState:v=>changeHub(v,{replace:true}),onChapter:v=>changeHub(v),onContents:v=>backHub(v)})}
+ function openWall(){openPanel('book');const r=hubRoute();disposePanel=showSkillBook(pop,{profile,stats,close,pageSound:motionSound,storylandsHref:'./storylands.html'+(isTest()?'?test='+encodeURIComponent(PREVIEW_CODE):''),initial:r,onState:v=>changeHub(v,{replace:true}),onChapter:v=>changeHub(v),onContents:v=>backHub(v)})}
  back.onclick=()=>{if(leaving)return;returnToTree()};
  accountButton.onclick=openAccount;hofButton.onclick=openHallOfFame;
  const mute=root.querySelector('#region-mute');
