@@ -21,6 +21,9 @@ header{display:flex;align-items:center;gap:10px;height:48px;min-height:42px;colo
 @media(max-height:580px) and (orientation:portrait){.storyline.dense{font-size:24px}.shelf-title{font-size:24px}.shelf .shelf-card .book-name{font-size:14px}.shelf .shelf-card .book-focus{font-size:10px}}
 @supports (width:1cqh){.artpage,.shelf-cover{container-type:size}.artframe,.shelf-cover .cover{width:min(100cqw,100cqh);height:min(100cqw,100cqh);max-width:100%;max-height:100%;flex:none}}
 .control.speaking{background:#f9e5b3;border-color:#d6b16e}
+ .starter-noun{color:#ad6447}.storyline.starter{font-size:clamp(34px,5vw,64px);line-height:1.25}
+@media(orientation:portrait){.storyline.starter{font-size:clamp(30px,9vw,43px)}}@media(max-height:500px) and (orientation:landscape){.storyline.starter{font-size:clamp(30px,4.6vw,43px)}}@media(max-height:580px) and (orientation:portrait){.storyline.starter{font-size:clamp(27px,8vw,32px)}} 
+ .storyline.phrase{font-size:clamp(42px,7vw,76px)}@media(orientation:portrait){.storyline.phrase{font-size:clamp(37px,12vw,54px)}}@media(max-height:470px) and (orientation:landscape){.storyline.phrase{font-size:clamp(36px,6vw,52px)}}@media(max-height:580px) and (orientation:portrait){.storyline.phrase{font-size:clamp(34px,10vw,41px)}}
 </style></head><body>
 <main class="shelf" id="shelf"><header><a class="round" id="treeLink" href="./?temple=1" aria-label="Return to Living Tree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 5 3 12l7 7M3 12h18"/></svg></a><div class="brand">STORYLANDS<small>PHONICS GENIUS</small></div></header><div class="shelf-head"><h1 class="shelf-title">My storybook library</h1><span class="shelf-meta" id="shelfMeta">Checking progress…</span></div><div id="shelfGrid" class="shelf-grid"></div><p class="shelf-status" id="shelfStatus" role="status">Loading your books…</p><footer class="shelf-nav"><button class="nav" id="shelfPrev" aria-label="Previous books">‹</button><strong id="shelfPage">1 / 6</strong><button class="nav next" id="shelfNext" aria-label="Next books">Next ›</button></footer></main>
 <main class="shell" id="reader" hidden><header><button class="reader-home" id="readerHome" aria-label="Back to Storylands library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 5 3 12l7 7M3 12h18"/></svg><span>Library</span></button>
@@ -43,15 +46,15 @@ header{display:flex;align-items:center;gap:10px;height:48px;min-height:42px;colo
 <script type="module">
 import {registeredWordAudio} from './voices.js?v=batfix1';
 import {speak,silence,setSound} from './audio.js';
-import {STORYLANDS} from './storylands-catalogue.js?v=series1';
+import {STORYLANDS} from './storylands-catalogue.js?v=first1';
 import {ensurePhonicsAccount} from './phonics-account.js?v=starsgate1';
 import {readPractice} from './achievement-ledger.js?v=account1';
 import {passedRealms,PREVIEW_CODE} from './journey-progress.js?v=starsgate1';
 import {createBunnyAudio} from '../bunny-fox/audio.js?v=bookturn1';
-const byId=new Map(STORYLANDS.map(b=>[b.id,b]));
+const byId=new Map(STORYLANDS.map(b=>[b.id,b]));const starters=STORYLANDS.filter(b=>b.mode==='starter'),adventures=STORYLANDS.filter(b=>b.mode!=='starter');const paginate=list=>Array.from({length:Math.ceil(list.length/4)},(_,i)=>list.slice(i*4,i*4+4));const starterPageCount=paginate(starters).length,shelfPages=[...paginate(starters),...paginate(adventures)];
 let account=null,book=null,pages=[],shelfPage=0,fx=null,shelfSwipeUntil=0;
-const canRead=id=>account?.preview===true||Boolean(account?.id&&(readPractice(account.id).worlds.includes(id)||passedRealms().includes(id)));
-const artPath=b=>b.id==='short-a'?'./storylands-cat-hat.webp':'./storylands-art/'+b.id+'.webp';
+const canRead=id=>Boolean(account?.id&&(byId.get(id)?.mode==="starter"||account.preview===true||readPractice(account.id).worlds.includes(id)||passedRealms().includes(id)));
+const artPath=(b,p)=>{const id=p?.artId||b.id;return id==='short-a'?'./storylands-cat-hat.webp':'./storylands-art/'+id+'.webp'};
 function routeURL(id){const u=new URL(location.href);if(id)u.searchParams.set('book',id);else u.searchParams.delete('book');return u}
 function playPageTurn(){if(muted||document.hidden)return;try{fx??=createBunnyAudio({muteKey:'willena:storylands:fx',fxGain:.85});fx.setMuted(false);Promise.resolve(fx.unlock()).then(v=>{if(v!==false&&!muted&&!document.hidden)fx.play('page-turn')}).catch(()=>{})}catch{}}
 const $=q=>document.querySelector(q), record=$('#record'), playback=$('#playback'), play=$('#play'),help=$('#help'),status=$('#status'),art=$('#artframe');
@@ -80,8 +83,8 @@ playback.addEventListener('ended',()=>{stopPlayback();message(defaultStatus())})
 function say(word,el){if(muted||active||pending)return;const src=registeredWordAudio(word);if(!src)return;stopPlayback();speak([{src,el}]).then(ok=>{if(ok===false&&!muted&&!active&&!pending)message('Word audio unavailable. Try again.','error')}).catch(()=>{})}
 help.addEventListener('click',()=>{if(muted||active||pending||!pages[page]?.audio)return;stopPlayback();const current=book?.id,index=page;message('Listening… · 듣기');speak([{src:pages[page].audio,el:help}]).then(ok=>{if(book?.id===current&&page===index&&!active&&!pending)message(ok===false?'Page audio unavailable. Try again.':defaultStatus(),ok===false?'error':'')}).catch(()=>{});});
 function draw(){
- if(!book||!pages[page])return;let p=pages[page];$('#booktitle').textContent=book.title;$('#readerEdition').textContent=book.focus;$('#book').setAttribute('aria-label',book.title+' storybook');$('#picture').style.backgroundImage='url("'+artPath(book)+'")';$('#storyline').classList.toggle('dense',p.lines.join(' ').length>36);art.setAttribute('aria-label',p.alt);$('#picture').style.backgroundPosition=`${(page%3)*50}% ${Math.floor(page/3)*100}%`;art.classList.remove('enter');void art.offsetWidth;art.classList.add('enter');$('#storyline').replaceChildren();
- p.lines.forEach((line,i)=>{if(i){let br=document.createElement('span');br.className='linebreak';br.setAttribute('aria-hidden','true');$('#storyline').append(br)}line.split(' ').forEach(raw=>{const w=raw.toLowerCase().replace(/[^a-z]/g,'');const known=Boolean(registeredWordAudio(w));let e=document.createElement(known?'button':'span');e.className='word'+(known?' help':'');if(known){e.type='button';e.setAttribute('aria-label','Hear '+w);e.addEventListener('click',()=>say(w,e))}for(const c of raw){let s=document.createElement('span');s.textContent=c;if(book.id==='short-a'&&c==='a'&&w.length>1)s.className='shorta';e.append(s)}$('#storyline').append(e)})});
+ if(!book||!pages[page])return;let p=pages[page];$('#booktitle').textContent=book.title;const phrase=book.id==='first-a'||book.id==='first-the';$('#booktitle').hidden=phrase;$('#storyline').classList.toggle('phrase',phrase);$('#readerEdition').textContent=book.mode==='starter'?'FIRST READERS':book.focus;$('#storyline').classList.toggle('starter',book.mode==='starter');$('#book').setAttribute('aria-label',book.title+' storybook');$('#picture').style.backgroundImage='url("'+artPath(book,p)+'")';$('#storyline').classList.toggle('dense',p.lines.join(' ').length>36);art.setAttribute('aria-label',p.alt);$('#picture').style.backgroundPosition=`${((p.artIndex??page)%3)*50}% ${Math.floor((p.artIndex??page)/3)*100}%`;art.classList.remove('enter');void art.offsetWidth;art.classList.add('enter');$('#storyline').replaceChildren();
+ p.lines.forEach((line,i)=>{if(i){let br=document.createElement('span');br.className='linebreak';br.setAttribute('aria-hidden','true');$('#storyline').append(br)}line.split(' ').forEach(raw=>{const w=raw.toLowerCase().replace(/[^a-z]/g,'');const known=Boolean(registeredWordAudio(w));let e=document.createElement(known?'button':'span');e.className='word'+(known?' help':'');if(known){e.type='button';e.setAttribute('aria-label','Hear '+w);e.addEventListener('click',()=>say(w,e))}for(const c of raw){let s=document.createElement('span');s.textContent=c;if(book.id==='short-a'&&c==='a'&&w.length>1)s.className='shorta';if(book.mode==='starter'&&w===p.help)s.className='starter-noun';e.append(s)}$('#storyline').append(e)})});
  $('#pageNum').textContent=`${page+1} / ${pages.length}`;$('#prev').disabled=page===0;$('#next').setAttribute('aria-label',page===pages.length-1?'Read again':'Next page');$('#nextLabel').textContent=page===pages.length-1?'Again':'Next';$('#progress').replaceChildren(...pages.map((_,i)=>{let s=document.createElement('i');s.className=i===page?'current':i<page?'previous':'';return s}));$('#progress').setAttribute('aria-label',`Page ${page+1} of ${pages.length}`);help.setAttribute('aria-label','Listen to page '+(page+1));refreshControls();message(defaultStatus());fitPicture()
 }
 function fitPicture(){const r=$('#artpage').getBoundingClientRect(),style=getComputedStyle($('#artpage'));const size=Math.floor(Math.min(r.width-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),r.height-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)));if(size>0)art.style.setProperty('--fit',size+'px')}
@@ -100,28 +103,28 @@ const lock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 function shelfDraw(){
  if(!account)return;
  const count=STORYLANDS.filter(b=>canRead(b.id)).length;
- $('#shelfMeta').textContent=account.preview?'All 23 open · test mode':count+' / '+STORYLANDS.length+' unlocked';
- $('#shelfStatus').textContent='Finish an adventure to unlock its story. · 모험을 완료하면 이야기책이 열려요.';
- const grid=$('#shelfGrid');grid.replaceChildren();let visible=STORYLANDS.slice(shelfPage*4,shelfPage*4+4);
+ $('#shelf .shelf-title').textContent=shelfPage<starterPageCount?'First Readers':'My storybook library';$('#shelfMeta').textContent=account.preview?'All '+STORYLANDS.length+' open · test mode':shelfPage<starterPageCount?'Open to everyone':(count-STORYLANDS.filter(b=>b.mode==='starter').length)+' / '+STORYLANDS.filter(b=>b.mode!=='starter').length+' earned';
+ $('#shelfStatus').textContent=shelfPage<starterPageCount?'Read the same words again and again. · 쉬운 문장을 읽어요.':'Finish an adventure to unlock its story. · 모험을 완료하면 이야기책이 열려요.';
+ const grid=$('#shelfGrid');grid.replaceChildren();let visible=shelfPages[shelfPage]||[];
  visible.forEach(b=>{
  const btn=document.createElement('button');btn.className='shelf-card';let open=canRead(b.id);btn.classList.toggle('locked',!open);btn.setAttribute('aria-label',b.title+(open?'':' · Locked'));
- const cv=document.createElement('div');cv.className='shelf-cover';let frame=document.createElement('div');frame.className='cover';frame.style.backgroundImage='url("./storylands-covers.webp")';frame.style.backgroundSize='500% 500%';const n=STORYLANDS.indexOf(b);frame.style.backgroundPosition=(n%5)*25+'% '+Math.floor(n/5)*25+'%';cv.append(frame);btn.append(cv);
+ const cv=document.createElement('div');cv.className='shelf-cover';let frame=document.createElement('div');frame.className='cover';frame.style.backgroundImage='url("./storylands-covers-v2.webp")';frame.style.backgroundSize='500% 600%';const n=STORYLANDS.indexOf(b);frame.style.backgroundPosition=(n%5)*25+'% '+Math.floor(n/5)*20+'%';cv.append(frame);btn.append(cv);
  if(!open){let marker=document.createElement('span');marker.className='lock-mark';marker.innerHTML=lock;btn.append(marker)}
  let title=document.createElement('strong');title.className='book-name';title.textContent=b.title;let focus=document.createElement('small');focus.className='book-focus';focus.textContent=b.focus;btn.append(title,focus);
  btn.onclick=()=>{if(performance.now()<shelfSwipeUntil)return;if(!canRead(b.id)){$('#shelfStatus').textContent='This story unlocks after '+b.focus+'. · 먼저 모험을 완료해요.';return}history.pushState({storylands:true},'',routeURL(b.id));route()};grid.append(btn)
  });
  for(let i=visible.length;i<4;i++){let el=document.createElement('div');el.className='shelf-card empty';grid.append(el)}
- $('#shelfPage').textContent=(shelfPage+1)+' / '+Math.ceil(STORYLANDS.length/4);$('#shelfPrev').disabled=shelfPage===0;$('#shelfNext').disabled=shelfPage>=Math.ceil(STORYLANDS.length/4)-1;requestAnimationFrame(coverFit)
+ $('#shelfPage').textContent=(shelfPage+1)+' / '+shelfPages.length;$('#shelfPrev').disabled=shelfPage===0;$('#shelfNext').disabled=shelfPage>=shelfPages.length-1;requestAnimationFrame(coverFit)
 }
 function showShelf(){if(book){stopCapture(true);stopPlayback();silence();takes.clear()}book=null;pages=[];$('#reader').hidden=true;$('#shelf').hidden=false;shelfDraw()}
 function route(){if(!account)return;const id=new URL(location.href).searchParams.get('book'),candidate=byId.get(id);if(!candidate||!canRead(id)){showShelf();if(id){history.replaceState({},'',routeURL(null));$('#shelfStatus').textContent='That story is still locked. · 아직 잠겨 있어요.'}return}
  if(book?.id===id)return;
  if(book){stopCapture(true);stopPlayback();silence();takes.clear()}
- book=candidate;pages=book.pages;page=0;shelfPage=Math.floor(STORYLANDS.findIndex(b=>b.id===id)/4);$('#shelf').hidden=true;$('#reader').hidden=false;draw()
+ book=candidate;pages=book.pages;page=0;shelfPage=Math.max(0,shelfPages.findIndex(list=>list.some(b=>b.id===id)));$('#shelf').hidden=true;$('#reader').hidden=false;draw()
 }
 $('#readerHome').addEventListener('click',()=>{history.replaceState({},'',routeURL(null));showShelf()});
 $('#shelfPrev').addEventListener('click',()=>{if(shelfPage>0){shelfPage--;shelfDraw();playPageTurn()}});
-$('#shelfNext').addEventListener('click',()=>{if(shelfPage<Math.ceil(STORYLANDS.length/4)-1){shelfPage++;shelfDraw();playPageTurn()}});
+$('#shelfNext').addEventListener('click',()=>{if(shelfPage<shelfPages.length-1){shelfPage++;shelfDraw();playPageTurn()}});
 let swipeStart=null;$('#shelfGrid').addEventListener('pointerdown',e=>{swipeStart={x:e.clientX,y:e.clientY}});$('#shelfGrid').addEventListener('pointerup',e=>{if(!swipeStart)return;const dx=e.clientX-swipeStart.x,dy=e.clientY-swipeStart.y;swipeStart=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){e.preventDefault();e.stopPropagation();shelfSwipeUntil=performance.now()+350;(dx<0?$('#shelfNext'):$('#shelfPrev')).click()}});$('#shelfGrid').addEventListener('pointercancel',()=>swipeStart=null);
 window.addEventListener('popstate',route);window.addEventListener('phonics:journey-synced',()=>{if(!book)shelfDraw()});
 $('#shelfPrev').disabled=true;$('#shelfNext').disabled=true;
