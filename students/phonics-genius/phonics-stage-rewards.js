@@ -2,7 +2,7 @@ import {trackFinaleRun,recordFinaleReceipt} from './finale-ledger.js?v=jelly1';
 // Every production decision uses this durable stage event queue. The server,
 // not this client, selects the expected answer from its immutable catalogue.
 import {phonicsAccount,phonicsStageRpc,mergeServerRealm} from './phonics-account.js?v=starsgate1';
-import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write} from './phonics-outbox.js?v=1';
+import {createRewardDrainer,findOutboxes,readOutbox as read,writeOutbox as write} from './phonics-outbox.js?v=quiet2';
 const PREFIX='willena:phonics-stage-run:v2:',ACTIVE='willena:phonics-stage-active:v2:',STAR='willena:phonics-stars:v1:',PREVIEW='willena:phonics-preview-ratings:v2:';
 const account=()=>phonicsAccount()||globalThis.__phonicsAccount;
 const runKey=(u,id)=>PREFIX+u+':'+id;
@@ -10,7 +10,6 @@ const activeKey=(u,realm,stage)=>ACTIVE+u+':'+realm+':'+stage;
 const active=(u,realm,stage)=>{try{return sessionStorage.getItem(activeKey(u,realm,stage))}catch{return null}};
 const setActive=(u,realm,stage,id)=>{try{if(id)sessionStorage.setItem(activeKey(u,realm,stage),id);else sessionStorage.removeItem(activeKey(u,realm,stage))}catch{}};
 let drainer=null,drainerOwner=null,onlineHooked=false;
-function rewardNotice(message){const a=account();if(!a?.reward_eligible||a.preview)return;setRewardOutboxNotice('stage',message,()=>void stageDrainer(a).retry())}
 function stageDrainer(a){
  if(drainer&&drainerOwner===a.id)return drainer;
  drainerOwner=a.id;
@@ -18,12 +17,11 @@ function stageDrainer(a){
   list:()=>account()?.id===a.id?findOutboxes(PREFIX+a.id+':'):[],
   send:(s,batch)=>phonicsStageRpc({p_action:'sync',p_realm:s.realm,p_stage:s.stage,p_run:s.id,p_events:batch}),
   onPending:(e,s)=>window.dispatchEvent(new CustomEvent('phonics:reward-pending',{detail:{realm:s.realm,error:e.message}})),
-  onReceipt:(result,s)=>{recordFinaleReceipt(a.id,s.realm,s.stage,s.id,result);mergeServerRealm(s.realm,{done:result.realm_done,stages:result.completed_stages,best_stars:result.stars},a.id);notify(result);if(result.status==='complete')window.dispatchEvent(new CustomEvent('phonics:checkpoints-changed'))},
-  onState:({blocked,pending})=>rewardNotice(blocked?'Rewards need retry · 다시 저장':pending?'Rewards pending · 다시 저장':null)
+  onReceipt:(result,s)=>{recordFinaleReceipt(a.id,s.realm,s.stage,s.id,result);mergeServerRealm(s.realm,{done:result.realm_done,stages:result.completed_stages,best_stars:result.stars},a.id);notify(result);if(result.status==='complete')window.dispatchEvent(new CustomEvent('phonics:checkpoints-changed'))}
  });
  return drainer
 }
-function queue(){const a=account();if(a?.reward_eligible&&!a.preview)void stageDrainer(a).flush()}
+function queue(event){const a=account();if(a?.reward_eligible&&!a.preview)void stageDrainer(a).flush(event)}
 function notify(result){window.__phonicsRewardReceipt=result;window.dispatchEvent(new CustomEvent('phonics:reward-receipt',{detail:result}));if(result.new_points||result.new_stars||result.jelly){window.dispatchEvent(new CustomEvent('stars:refresh',{detail:{earned:result.new_stars||0}}));try{localStorage.setItem('stars:refresh',String(Date.now()))}catch{}}}
 export function retryStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).retry():Promise.resolve(null)}
 export function flushStageRewards(){const a=account();return a?.reward_eligible&&!a.preview?stageDrainer(a).flush():Promise.resolve(null)}
@@ -43,8 +41,8 @@ function showTrackingIssue(a,realm,stage,reason,detail={}){
  const k=trackingKey(a.id,realm,stage),prior=issueFor(a,realm,stage);
  const issue=prior||{realm,stage,reason,at:Date.now(),...detail};
  if(reason==='practice-course'||!write(k,issue))transientIssues.set(k,issue);
- const legacy=issue.reason==='practice-course',label=legacy?'Practice course · Play again for rewards · 연습 모드':'Rewards paused · Play again to save this level · 다시 플레이';
- if(document.body){
+ const legacy=issue.reason==='practice-course',label='Practice course · Play again for rewards · 연습 모드';
+ if(legacy&&document.body){
   let b=document.getElementById('phonics-tracking-notice');
   if(!b){b=document.createElement('button');b.id='phonics-tracking-notice';b.type='button';b.setAttribute('aria-live','assertive');b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:48px;max-width:calc(100vw - 18px);z-index:2147483001;background:#60455fed;color:#fff3d9;border:1px solid #e5bddc;border-radius:13px;padding:8px 11px;font:600 12px Poppins,sans-serif;box-sizing:border-box;pointer-events:auto';document.body.append(b)}
   b.dataset.realm=realm;b.dataset.stage=String(stage);b.textContent=label;b.onclick=()=>{const action=recoveryActions.get(realm);if(action){void Promise.resolve(action(stage)).catch(()=>{})}};b.disabled=!recoveryActions.has(realm);

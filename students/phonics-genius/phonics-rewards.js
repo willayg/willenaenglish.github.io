@@ -1,6 +1,6 @@
 // Authenticated, durable, account-scoped outbox shared by future games.
 import {phonicsAccount,phonicsRpc} from './phonics-account.js?v=starsgate1';
-import {createRewardDrainer,setRewardOutboxNotice,findOutboxes,readOutbox as read,writeOutbox as write,removeOutbox as remove} from './phonics-outbox.js?v=1';
+import {createRewardDrainer,findOutboxes,readOutbox as read,writeOutbox as write,removeOutbox as remove} from './phonics-outbox.js?v=quiet2';
 const controllers=new Map();
 function lostOutbox(owner,realm){
  const id=owner+':'+realm,legacy='willena:phonics-reward-outbox:v1:'+id,prefix='willena:phonics-reward-outbox:v2:'+id+':';
@@ -15,13 +15,12 @@ function lostOutbox(owner,realm){
  const drainer=createRewardDrainer({list,
   send:(s,batch)=>phonicsRpc({p_action:'sync',p_realm:realm,p_run:s.run,p_events:batch}),
   onReceipt:(data,s)=>{for(const cb of subscribers)cb.receipt?.(data,s)},
-  onPending:(e,s)=>{for(const cb of subscribers)cb.pending?.(e,s)},
-  onState:({blocked,pending})=>setRewardOutboxNotice('lost:'+id,blocked?'Rewards need retry · 다시 저장':pending?'Rewards pending · 다시 저장':null,()=>void drainer.retry())
+  onPending:(e,s)=>{for(const cb of subscribers)cb.pending?.(e,s)}
  });
- window.addEventListener('online',()=>void drainer.flush());
+ window.addEventListener('online',event=>void drainer.flush(event));
  const controller={...drainer,subscribe(cb){subscribers.add(cb);return()=>subscribers.delete(cb)},setPriority(run){priority=run},
   record(run){migrate();return read(key(run))},
-  append(run,event){migrate();const k=key(run),s=read(k,{run,events:[],created:Date.now(),closed:true});s.events.push(event);if(!write(k,s)){setRewardOutboxNotice('lost:'+id,'Cannot save rewards · 다시 저장',()=>void drainer.retry());return false}void drainer.flush();return true},
+  append(run,event){migrate();const k=key(run),s=read(k,{run,events:[],created:Date.now(),closed:true});s.events.push(event);if(!write(k,s))return false;void drainer.flush();return true},
   reconcile(run,nextSeq){const k=key(run),s=read(k);if(!s)return;if(Number.isSafeInteger(nextSeq)){s.events=s.events.filter(e=>e.seq>=nextSeq);if(s.events.length)write(k,s);else remove(k)}},
   get pending(){return list().reduce((n,x)=>n+x.s.events.length,0)},
   block(run,message){const k=key(run),s=read(k);if(s?.events.length){s.blocked={message,at:Date.now(),code:'restart'};write(k,s);drainer.refresh()}}

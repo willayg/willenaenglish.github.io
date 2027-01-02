@@ -21,7 +21,7 @@ function cue(name){
  if(effects.muted){if(name.startsWith('spell-'))chime(name==='spell-word'?'complete':'star')}
  else effects.play(name);
 }
-import {endings as locks,puzzle} from './locks.js';
+import {endings as locks,puzzle} from './locks.js?v=repair2';
 import {landscape} from './vistas.js?v=seam1';
 import {createTrail} from './trail.js?v=5';
 import {mountRunner} from './runner.js?v=3';
@@ -60,7 +60,10 @@ const clues={s:'sun',a:'apple',t:'tent',p:'pig'};
 const code=codes.includes(savedRoute?.code)?savedRoute.code:pick(codes);
 const requested=new URLSearchParams(location.search).get('lock');
 const kind=Object.values(locks).includes(requested)?requested:locks[vowel];
-const puzzleStep=puzzle(kind,{code,all,combos,clues,picture,icon,sound,wordAudio,shuffle});
+// A resumed repair must play the same word even after a wrong guess.
+const priorWords=savedRoute?.repairWords;
+const repairWords=kind==='repair'?(Array.isArray(priorWords)&&priorWords.length===combos.length&&combos.every(w=>priorWords.includes(w))?priorWords:shuffle(combos)):undefined;
+const puzzleStep=puzzle(kind,{code,all,combos,repairWords,clues,picture,icon,sound,wordAudio,shuffle});
 let lock;
 const stages=[[...introLetters],endings,combos,crossing,[...code]];
 const titles=['Find the sound','Join the sounds','Three jumps','Cross the gorge','First sound • Crack the code'];
@@ -68,7 +71,7 @@ let intro=false,queued;
 let stage=Math.max(0,Math.min(4,(Number(new URLSearchParams(location.search).get('stage'))||firstIncompleteStage('short-'+vowel))-1)),index=0,part=0,busy=true,on=true,hintTimer,listenTimer,turn=0,answer,options,repeat=()=>{},last=-1;
 const checkpointValid=savedRoute?.stage===stage&&Number.isInteger(savedRoute.index)&&savedRoute.index>=0&&savedRoute.index<=stages[stage].length&&Number.isInteger(savedRoute.part)&&savedRoute.part>=0&&savedRoute.part<=2;
  if(checkpointValid){index=savedRoute.index;part=savedRoute.part}
- function checkpoint(i=index,p=part,finished=false){saveRouteCheckpoint({stage,index:i,part:p,crossing,code,finished})}
+ function checkpoint(i=index,p=part,finished=false){saveRouteCheckpoint({stage,index:i,part:p,crossing,code,repairWords,finished})}
  function nextStageHref(n){const u=new URL(location.href);u.searchParams.set('stage',String(n));u.searchParams.set('stage-nav','1');return u}
  const slots=()=>[...$('#slots').children];
 function hud(){
@@ -236,7 +239,7 @@ async function choose(i,id){
  options.forEach(el=>el.classList.remove('pending'));
  busy=true;clearHelp();silence();
  const b=options[i],correct=b.dataset.value===answer;
- const rewardKey=stage===3?stages[stage][index]:stage===4?kind==='repair'||kind==='rhyme'?lock.face:code:String(index);
+ const rewardKey=stage===3?stages[stage][index]:stage===4?kind==='repair'?lock.face.replace('_',lock.answer):kind==='rhyme'?lock.face:code:String(index);
  rewardAnswer('short-'+vowel,stage+1,index,stage===2?part:0,rewardKey,b.dataset.value,answer,stage===2?3:1);
  if(correct){if(stage===2&&part<2)checkpoint(index,part+1);else checkpoint(index+1,0)}
  if(!correct){

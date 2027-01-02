@@ -1,8 +1,8 @@
 // A lock owns its clues and controls. The journey owns retries, voice and rewards.
 export const endings={a:'pictures',e:'repair',i:'echo',o:'rhyme',u:'wheels'};
-export function puzzle(kind,{code,all,combos,clues,picture,icon,sound,wordAudio,shuffle}){
+export function puzzle(kind,{code,all,combos,repairWords,clues,picture,icon,sound,wordAudio,shuffle}){
  const keys=shuffle([...code]);
- const rows=shuffle(combos);
+ const rows=repairWords??shuffle(combos);
  const candidates=shuffle(all.filter(w=>w.length===3&&all.some(x=>x!==w&&x.slice(1)===w.slice(1))));
  const distract=(c,pool)=>shuffle([c,...shuffle([...pool].filter(x=>x!==c)).slice(0,2)]);
  return i=>{
